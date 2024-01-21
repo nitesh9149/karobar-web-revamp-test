@@ -1,14 +1,16 @@
 import "./globals.css";
 import { Inter } from "next/font/google";
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+});
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
-      <body className={`${inter.className}`}>
-        <h1>This is the root layout</h1>
-        <div>{children}</div>
+    <html data-theme="semi-light" lang="en">
+      <body className={`${inter.className} font-normal text-base`}>
+        {children}
       </body>
     </html>
   );

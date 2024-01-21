@@ -9,6 +9,23 @@ module.exports = {
     colors: {
       white: "var(--white)",
       black: "var(--black)",
+      sidebar: {
+        text: "var(--sidebar-text)",
+        primary: {
+          9: "var(--sidebar-primary-9)",
+          10: "var(--sidebar-primary-10)",
+        },
+        neutral: {
+          2: "var(--sidebar-neutral-2)",
+          5: "var(--sidebar-neutral-5)",
+          10: "var(--sidebar-neutral-10)",
+          11: "var(--sidebar-neutral-11)",
+          12: "var(--sidebar-neutral-12)",
+          alpha: {
+            3: "var(--sidebar-neutral-alpha-3)",
+          },
+        },
+      },
       primary: {
         1: "var(--primary-1)",
         2: "var(--primary-2)",
