@@ -1,18 +1,29 @@
 "use client";
+
 import { useCallback, useEffect, useState } from "react";
 import Sidebar from "./sidebar";
 import Header from "./header";
+import { SIDEBAR_KEY } from "@/lib/constants";
 
 /*
 This component was only made for sharing state between sidebar and header
 */
 
-export default function HeaderSidebarLayout({ children }) {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+export default function HeaderSidebarLayout({ children, initialSidebarValue }) {
+  const [isSidebarOpen, setIsSidebarOpen] = useState(initialSidebarValue);
 
+  /*
+  this state updater function should be memoized
+  otherwise, the keypress event will  be added
+  and removed, every time component renders
+  */
   const handleToggleSidebar = useCallback(() => {
     setIsSidebarOpen((prev) => !prev);
   }, []);
+
+  useEffect(() => {
+    document.cookie = `${SIDEBAR_KEY}=${isSidebarOpen}`;
+  }, [isSidebarOpen]);
 
   return (
     <>

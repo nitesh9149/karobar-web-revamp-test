@@ -2,10 +2,6 @@
 import { useTheme } from "next-themes";
 import React from "react";
 
-// export const metadata = {
-//   title: "Dashboard",
-// };
-
 export default function DashboardIndexPage() {
   const { setTheme } = useTheme();
   return (

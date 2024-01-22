@@ -3,13 +3,38 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import Image from "next/image";
+import VisuallyHidden from "./ui/visually-hidden";
+
+function SidebarLogo() {
+  // showing suitable logo through css
+  return (
+    <Link href="/">
+      <div data-hide-on-theme="light">
+        <Image
+          alt="Logo for karobar"
+          width={132}
+          height={24}
+          src="/img/karobar-dark.png"
+        />
+      </div>
+      <div data-hide-on-theme="dark-and-semi-light">
+        <Image
+          alt="Logo for karobar"
+          width={132}
+          height={24}
+          src={"/img/karobar-light.png"}
+        />
+      </div>
+    </Link>
+  );
+}
 
 export default function Sidebar({ isOpen, handleToggleSidebar }) {
   useEffect(() => {
     // since \ is used for escaping special character's in javascript
     // we have to use use two \\ for javascript compiler to treat it as a \ character
     function handleKeyPress(event) {
-      console.log({ event });
       if (event.ctrlKey && event.key == "\\") {
         handleToggleSidebar();
       }
@@ -39,25 +64,29 @@ export default function Sidebar({ isOpen, handleToggleSidebar }) {
         animate={{ x: isOpen ? "0%" : "-100%" }}
         className="fixed inset-y-0 left-0 w-[260px] bg-sidebar-neutral-2 border-r border-neutral-alpha-4 flex flex-col"
       >
-        <div className="flex items-center justify-end h-16 px-6 py-4">
+        <div className="flex items-center justify-between h-16 px-6 py-4">
+          <SidebarLogo />
           <button
             onClick={handleToggleSidebar}
             className="transition-colors text-sidebar-neutral-12"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={1.5}
-              stroke="currentColor"
-              className="w-6 h-6"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
-              />
-            </svg>
+            <span>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                strokeWidth={1.5}
+                stroke="currentColor"
+                className="w-6 h-6"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
+                />
+              </svg>
+            </span>
+            <VisuallyHidden>Menu</VisuallyHidden>
           </button>{" "}
         </div>
         <div className="px-3 py-4">

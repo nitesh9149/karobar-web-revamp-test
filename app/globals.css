@@ -626,3 +626,9 @@ html[data-theme="semi-light"] {
   --sidebar-primary-10: #717b8a33;
   --sidebar-text: #ffff;
 }
+
+[data-theme="dark"] [data-hide-on-theme="dark-and-semi-light"],
+[data-theme="semi-light"] [data-hide-on-theme="dark-and-semi-light"],
+[data-theme="light"] [data-hide-on-theme="light"] {
+  display: none;
+}
