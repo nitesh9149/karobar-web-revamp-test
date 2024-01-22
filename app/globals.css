@@ -8,6 +8,15 @@ body {
 }
 
 :root {
+  --radius-1: 2px;
+  --radius-2: 4px;
+  --radius-3: 6px;
+  --radius-4: 8px;
+  --radius-5: 12px;
+  --radius-6: 16px;
+  --radius-7: 24px;
+  --radius-8: 32px;
+
   --sidebar-neutral-2: #faf9fb;
   --sidebar-neutral-5: #e6e3e9;
   --sidebar-neutral-10: #817f8b;

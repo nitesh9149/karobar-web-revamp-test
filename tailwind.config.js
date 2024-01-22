@@ -1,4 +1,5 @@
 /** @type {import('tailwindcss').Config} */
+
 module.exports = {
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
@@ -6,6 +7,16 @@ module.exports = {
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
+    borderRadius: {
+      1: "var(--radius-1)",
+      2: "var(--radius-2)",
+      3: "var(--radius-3)",
+      4: "var(--radius-4)",
+      5: "var(--radius-5)",
+      6: "var(--radius-6)",
+      7: "var(--radius-7)",
+      8: "var(--radius-8)",
+    },
     colors: {
       white: "var(--white)",
       black: "var(--black)",

@@ -1,9 +1,23 @@
-import { cn } from "@/lib/utils";
+import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { cn } from "@/lib/utils";
 
 export default function Sidebar({ isOpen, handleToggleSidebar }) {
+  useEffect(() => {
+    // since \ is used for escaping special character's in javascript
+    // we have to use use two \\ for javascript compiler to treat it as a \ character
+    function handleKeyPress(event) {
+      console.log({ event });
+      if (event.ctrlKey && event.key == "\\") {
+        handleToggleSidebar();
+      }
+    }
+    window.document.addEventListener("keydown", handleKeyPress);
+    return () => window.document.removeEventListener("keydown", handleKeyPress);
+  }, [handleToggleSidebar]);
+
   return (
     <MotionConfig
       transition={{
@@ -12,7 +26,14 @@ export default function Sidebar({ isOpen, handleToggleSidebar }) {
         ease: [0.77, 0, 0.175, 1],
       }}
     >
-      <motion.div initial={false} animate={{ width: isOpen ? 260 : 0 }} />
+      {/* it helps to have that grow and shrink effect for main content */}
+      <motion.div
+        className="flex-shrink-0"
+        initial={false}
+        animate={{ width: isOpen ? 260 : 0 }}
+      />
+
+      {/* it is fixed and sit on top of the above sibling node */}
       <motion.aside
         initial={false}
         animate={{ x: isOpen ? "0%" : "-100%" }}
@@ -37,7 +58,7 @@ export default function Sidebar({ isOpen, handleToggleSidebar }) {
                 d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
               />
             </svg>
-          </button>
+          </button>{" "}
         </div>
         <div className="px-3 py-4">
           <ul className="flex-grow space-y-4">
@@ -80,7 +101,7 @@ function SideBarItem({ title, Icon, href, categories, level }) {
           paddingLeft: `${level * 16}px`,
         }}
         className={cn(
-          "pr-4 flex items-center gap-x-3 transition-colors py-2 rounded-lg text-sidebar-neutral-11 ",
+          "pr-4 flex items-center gap-x-3 transition-colors py-2 rounded-3 text-sidebar-neutral-11 ",
           isActive
             ? level === 1
               ? "bg-sidebar-primary-9 font-medium  text-white"
