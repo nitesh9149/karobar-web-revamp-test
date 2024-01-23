@@ -5,12 +5,10 @@ import React from "react";
 export default function DashboardIndexPage() {
   const { setTheme } = useTheme();
   return (
-    <div>
-      <div className="flex items-center justify-between">
-        <button onClick={() => setTheme("light")}>Light</button>
-        <button onClick={() => setTheme("dark")}>Dark</button>
-        <button onClick={() => setTheme("semi-light")}>Semi Light</button>
-      </div>
+    <div className="flex items-center justify-between">
+      <button onClick={() => setTheme("light")}>Light</button>
+      <button onClick={() => setTheme("dark")}>Dark</button>
+      <button onClick={() => setTheme("semi-light")}>Semi Light</button>
     </div>
   );
 }

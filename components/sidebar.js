@@ -62,7 +62,7 @@ export default function Sidebar({ isOpen, handleToggleSidebar }) {
       <motion.aside
         initial={false}
         animate={{ x: isOpen ? "0%" : "-100%" }}
-        className="fixed inset-y-0 left-0 w-[260px] bg-sidebar-neutral-2 border-r border-neutral-alpha-4 flex flex-col"
+        className="fixed inset-y-0 left-0 w-[260px] bg-sidebar-neutral-2 border-r border-border flex flex-col"
       >
         <div className="flex items-center justify-between h-16 px-6 py-4">
           <SidebarLogo />
@@ -133,9 +133,9 @@ function SideBarItem({ title, Icon, href, categories, level }) {
           "pr-4 flex items-center gap-x-3 transition-colors py-2 rounded-3 text-sidebar-neutral-11 ",
           isActive
             ? level === 1
-              ? "bg-sidebar-primary-9 font-medium  text-white"
-              : "text-sidebar-text font-medium hover:bg-sidebar-neutral-alpha-3"
-            : "hover:bg-sidebar-neutral-alpha-3"
+              ? "bg-sidebar-primary-9 font-medium text-white"
+              : "text-sidebar-active-text font-medium hover:bg-sidebar-neutral-alpha-5"
+            : "hover:bg-sidebar-neutral-alpha-5"
         )}
       >
         {Icon && <Icon useFill={isActive} />}
@@ -407,11 +407,11 @@ const sideBarOptions = [
         href: "/inventory",
         categories: [
           {
-            title: "dummy",
+            title: "Dummy",
             href: "/inventory",
           },
           {
-            title: "sub",
+            title: "Sub Inventory",
             href: "/demo-inventory",
           },
         ],

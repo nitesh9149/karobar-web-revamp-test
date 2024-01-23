@@ -9,9 +9,9 @@ const inter = Inter({
 
 export default function RootLayout({ children }) {
   return (
-    <html data-theme="light" lang="en">
+    <html lang="en">
       <body
-        className={`${inter.className} overflow-x-hidden font-normal text-base`}
+        className={`${inter.className} overflow-x-hidden font-normal text-text  text-base`}
       >
         <ThemeProvider>{children}</ThemeProvider>
       </body>
