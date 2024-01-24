@@ -1,10 +1,12 @@
-import { useEffect } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 import VisuallyHidden from "./ui/visually-hidden";
+import { useKeyPress } from "@/hooks/use-key-press";
+import { MenuIcon } from "./icons";
+import { usePathname } from "next/navigation";
 
 function SidebarLogo() {
   // showing suitable logo through css
@@ -18,7 +20,7 @@ function SidebarLogo() {
           src="/img/karobar-dark.png"
         />
       </div>
-      <div data-hide-on-theme="dark-and-semi-light">
+      <div data-hide-on-theme="dark-and-classic">
         <Image
           alt="Logo for karobar"
           width={132}
@@ -31,18 +33,28 @@ function SidebarLogo() {
 }
 
 export default function Sidebar({ isOpen, handleToggleSidebar }) {
-  useEffect(() => {
-    // since \ is used for escaping special character's in javascript
-    // we have to use use two \\ for javascript compiler to treat it as a \ character
-    function handleKeyPress(event) {
+  const pathname = usePathname();
+  const [activeHref, setActiveHref] = useState(() => pathname);
+
+  const handleKeyPress = useCallback(
+    (event) => {
+      // since \ is used for escaping special character's in javascript
+      // we have to use use two \\ for javascript compiler to treat it as a \ character
       if (event.ctrlKey && event.key == "\\") {
         handleToggleSidebar();
       }
-    }
-    window.document.addEventListener("keydown", handleKeyPress);
-    return () => window.document.removeEventListener("keydown", handleKeyPress);
-  }, [handleToggleSidebar]);
+    },
+    [handleToggleSidebar]
+  );
 
+  function updateActiveHref(href) {
+    // if the prev snaphshot for activeHref is same as currently provided
+    // then set it to null
+    // it allows to toggle the list
+    setActiveHref((prevHref) => (prevHref === href ? null : href));
+  }
+
+  useKeyPress("keydown", handleKeyPress);
   return (
     <MotionConfig
       transition={{
@@ -62,7 +74,7 @@ export default function Sidebar({ isOpen, handleToggleSidebar }) {
       <motion.aside
         initial={false}
         animate={{ x: isOpen ? "0%" : "-100%" }}
-        className="fixed inset-y-0 left-0 w-[260px] bg-sidebar-neutral-2 border-r border-border flex flex-col"
+        className="fixed inset-y-0 left-0 w-[260px]  bg-sidebar-neutral-2 border-r border-border flex flex-col"
       >
         <div className="flex items-center justify-between h-16 px-6 py-4">
           <SidebarLogo />
@@ -70,22 +82,7 @@ export default function Sidebar({ isOpen, handleToggleSidebar }) {
             onClick={handleToggleSidebar}
             className="transition-colors text-sidebar-neutral-12"
           >
-            <span>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth={1.5}
-                stroke="currentColor"
-                className="w-6 h-6"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
-                />
-              </svg>
-            </span>
+            <MenuIcon />
             <VisuallyHidden>Menu</VisuallyHidden>
           </button>{" "}
         </div>
@@ -94,12 +91,18 @@ export default function Sidebar({ isOpen, handleToggleSidebar }) {
             {sideBarOptions.map(({ title, categories }) => (
               <ul key={title}>
                 <li className="flex gap-2.5 flex-col">
-                  <h2 className="px-4 text-sm text-sidebar-neutral-10">
+                  <h2 className="px-4 py-2 text-sm text-sidebar-neutral-10">
                     {title}
                   </h2>
                   <ul className="space-y-1.5">
                     {categories.map((option) => (
-                      <SideBarItem level={1} key={option.title} {...option} />
+                      <SideBarItem
+                        activeHref={activeHref}
+                        updateActiveHref={updateActiveHref}
+                        level={1}
+                        key={option.title}
+                        {...option}
+                      />
                     ))}
                   </ul>
                 </li>
@@ -112,25 +115,36 @@ export default function Sidebar({ isOpen, handleToggleSidebar }) {
   );
 }
 
-function SideBarItem({ title, Icon, href, categories, level }) {
-  const pathname = usePathname();
+function SideBarItem({
+  title,
+  Icon,
+  href,
+  categories,
+  level,
+  activeHref,
+  updateActiveHref,
+}) {
   const isExpandable = !!categories?.length;
-  const links = categories?.filter(Boolean).map((el) => el.href);
+
+  const itemHref = isExpandable
+    ? categories.find((category) => Boolean(category.href)).href
+    : href;
 
   const isActive =
-    categories?.length && level === 1
-      ? links?.includes(pathname)
-      : pathname === href;
+    (isExpandable &&
+      categories.map((category) => category.href).includes(activeHref)) ||
+    href === activeHref;
 
   return (
-    <li className="flex flex-col">
+    <li className="flex flex-col text-16">
       <Link
-        href={href || "/"}
+        href={itemHref}
         style={{
           paddingLeft: `${level * 16}px`,
         }}
+        onClick={() => updateActiveHref(itemHref)}
         className={cn(
-          "pr-4 flex items-center gap-x-3 transition-colors py-2 rounded-3 text-sidebar-neutral-11 ",
+          "pr-4 flex items-center gap-x-3 py-2  rounded-3 text-sidebar-neutral-11 ",
           isActive
             ? level === 1
               ? "bg-sidebar-primary-9 font-medium text-white"
@@ -205,7 +219,13 @@ function SideBarItem({ title, Icon, href, categories, level }) {
           >
             <ul className="pt-2.5 flex flex-col gap-y-2.5">
               {categories?.map((option) => (
-                <SideBarItem level={level + 1} key={option.title} {...option} />
+                <SideBarItem
+                  key={option.title}
+                  level={level + 1}
+                  activeHref={activeHref}
+                  updateActiveHref={updateActiveHref}
+                  {...option}
+                />
               ))}
             </ul>
           </motion.div>
@@ -404,17 +424,199 @@ const sideBarOptions = [
               </g>
             </svg>
           ),
-        href: "/inventory",
         categories: [
-          {
-            title: "Dummy",
-            href: "/inventory",
-          },
           {
             title: "Sub Inventory",
             href: "/demo-inventory",
           },
+          {
+            title: "Dummy",
+            href: "/inventory",
+          },
         ],
+      },
+      {
+        title: "Sales",
+        Icon({ useFill }) {
+          return useFill ? (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+            >
+              <path
+                d="M12.25 19.4C11.8667 19.7833 11.3917 19.975 10.825 19.975C10.2583 19.975 9.78333 19.7833 9.4 19.4L0.6 10.6C0.416667 10.4167 0.270833 10.2 0.1625 9.95C0.0541667 9.7 0 9.43333 0 9.15V2C0 1.45 0.195833 0.979167 0.5875 0.5875C0.979167 0.195833 1.45 0 2 0H9.15C9.43333 0 9.7 0.0541667 9.95 0.1625C10.2 0.270833 10.4167 0.416667 10.6 0.6L19.4 9.425C19.7833 9.80833 19.975 10.2792 19.975 10.8375C19.975 11.3958 19.7833 11.8667 19.4 12.25L12.25 19.4ZM4.5 6C4.91667 6 5.27083 5.85417 5.5625 5.5625C5.85417 5.27083 6 4.91667 6 4.5C6 4.08333 5.85417 3.72917 5.5625 3.4375C5.27083 3.14583 4.91667 3 4.5 3C4.08333 3 3.72917 3.14583 3.4375 3.4375C3.14583 3.72917 3 4.08333 3 4.5C3 4.91667 3.14583 5.27083 3.4375 5.5625C3.72917 5.85417 4.08333 6 4.5 6Z"
+                fill="currentcolor"
+              />
+            </svg>
+          ) : (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+            >
+              <path
+                d="M12.25 19.4C11.8667 19.7833 11.3917 19.975 10.825 19.975C10.2583 19.975 9.78333 19.7833 9.4 19.4L0.6 10.6C0.416667 10.4167 0.270833 10.2 0.1625 9.95C0.0541667 9.7 0 9.43333 0 9.15V2C0 1.45 0.195833 0.979167 0.5875 0.5875C0.979167 0.195833 1.45 0 2 0H9.15C9.43333 0 9.7 0.0541667 9.95 0.1625C10.2 0.270833 10.4167 0.416667 10.6 0.6L19.4 9.425C19.7833 9.80833 19.975 10.2792 19.975 10.8375C19.975 11.3958 19.7833 11.8667 19.4 12.25L12.25 19.4ZM10.825 18L17.975 10.85L9.15 2H2V9.15L10.825 18ZM4.5 6C4.91667 6 5.27083 5.85417 5.5625 5.5625C5.85417 5.27083 6 4.91667 6 4.5C6 4.08333 5.85417 3.72917 5.5625 3.4375C5.27083 3.14583 4.91667 3 4.5 3C4.08333 3 3.72917 3.14583 3.4375 3.4375C3.14583 3.72917 3 4.08333 3 4.5C3 4.91667 3.14583 5.27083 3.4375 5.5625C3.72917 5.85417 4.08333 6 4.5 6Z"
+                fill="currentcolor"
+              />
+            </svg>
+          );
+        },
+        categories: [
+          {
+            title: "Sales Invoices",
+            href: "/sales-invoices",
+          },
+          // {
+          //   title: "Payment In",
+          //   href: "/payment-in",
+          // },
+          // {
+          //   title: "Quotations",
+          //   href: "/quotations",
+          // },
+          // {
+          //   title: "Sales Return",
+          //   href: "/sales-return",
+          // },
+        ],
+      },
+
+      // {
+      //   title: "Purchase",
+      //   Icon({ useFill }) {
+      //     return useFill ? (
+      //       <svg
+      //         xmlns="http://www.w3.org/2000/svg"
+      //         width="24"
+      //         height="24"
+      //         fill="none"
+      //         viewBox="0 0 24 24"
+      //       >
+      //         <mask
+      //           id="mask0_1650_2098"
+      //           style={{ maskType: "alpha" }}
+      //           width="24"
+      //           height="24"
+      //           x="0"
+      //           y="0"
+      //           maskUnits="userSpaceOnUse"
+      //         >
+      //           <path fill="#D9D9D9" d="M0 0H24V24H0z"></path>
+      //         </mask>
+      //         <g mask="url(#mask0_1650_2098)">
+      //           <path
+      //             fill="#fff"
+      //             d="M7 22c-.55 0-1.02-.196-1.412-.587A1.926 1.926 0 015 20c0-.55.196-1.02.588-1.413A1.926 1.926 0 017 18c.55 0 1.02.196 1.412.587C8.804 18.98 9 19.45 9 20s-.196 1.02-.588 1.413A1.926 1.926 0 017 22zm10 0c-.55 0-1.02-.196-1.412-.587A1.926 1.926 0 0115 20c0-.55.196-1.02.588-1.413A1.926 1.926 0 0117 18c.55 0 1.02.196 1.413.587.391.392.587.863.587 1.413s-.196 1.02-.587 1.413A1.926 1.926 0 0117 22zM5.2 4h14.75c.383 0 .675.17.875.513.2.341.208.687.025 1.037l-3.55 6.4c-.183.333-.43.592-.738.775A1.945 1.945 0 0115.55 13H8.1L7 15h11c.283 0 .52.096.712.287.192.192.288.43.288.713s-.096.52-.288.712A.968.968 0 0118 17H7c-.75 0-1.317-.33-1.7-.988-.383-.658-.4-1.312-.05-1.962L6.6 11.6 3 4H2a.968.968 0 01-.712-.288A.968.968 0 011 3c0-.283.096-.52.288-.712A.968.968 0 012 2h1.625c.183 0 .358.05.525.15.167.1.292.242.375.425L5.2 4z"
+      //           ></path>
+      //         </g>
+      //       </svg>
+      //     ) : (
+      //       <svg
+      //         xmlns="http://www.w3.org/2000/svg"
+      //         width="24"
+      //         height="24"
+      //         fill="none"
+      //         viewBox="0 0 24 24"
+      //       >
+      //         <mask
+      //           id="mask0_1650_2094"
+      //           style={{ maskType: "alpha" }}
+      //           width="24"
+      //           height="24"
+      //           x="0"
+      //           y="0"
+      //           maskUnits="userSpaceOnUse"
+      //         >
+      //           <path fill="#D9D9D9" d="M0 0H24V24H0z"></path>
+      //         </mask>
+      //         <g mask="url(#mask0_1650_2094)">
+      //           <path
+      //             fill="#65636D"
+      //             d="M7 22c-.55 0-1.02-.196-1.412-.587A1.926 1.926 0 015 20c0-.55.196-1.02.588-1.413A1.926 1.926 0 017 18c.55 0 1.02.196 1.412.587C8.804 18.98 9 19.45 9 20s-.196 1.02-.588 1.413A1.926 1.926 0 017 22zm10 0c-.55 0-1.02-.196-1.412-.587A1.926 1.926 0 0115 20c0-.55.196-1.02.588-1.413A1.926 1.926 0 0117 18c.55 0 1.02.196 1.413.587.391.392.587.863.587 1.413s-.196 1.02-.587 1.413A1.926 1.926 0 0117 22zM6.15 6l2.4 5h7l2.75-5H6.15zM5.2 4h14.75c.383 0 .675.17.875.513.2.341.208.687.025 1.037l-3.55 6.4c-.183.333-.43.592-.738.775A1.945 1.945 0 0115.55 13H8.1L7 15h11c.283 0 .52.096.712.287.192.192.288.43.288.713s-.096.52-.288.712A.968.968 0 0118 17H7c-.75 0-1.317-.33-1.7-.988-.383-.658-.4-1.312-.05-1.962L6.6 11.6 3 4H2a.968.968 0 01-.712-.288A.968.968 0 011 3c0-.283.096-.52.288-.712A.968.968 0 012 2h1.625c.183 0 .358.05.525.15.167.1.292.242.375.425L5.2 4z"
+      //           ></path>
+      //         </g>
+      //       </svg>
+      //     );
+      //   },
+      //   categories: [
+      //     {
+      //       title: "Purchase",
+      //       href: "/purchase",
+      //     },
+      //     {
+      //       title: "Payment Out",
+      //       href: "/payment-out",
+      //     },
+      //     {
+      //       title: "Payment Return",
+      //       href: "/payment-return",
+      //     },
+      //   ],
+      // },
+
+      {
+        title: "Expense",
+        Icon({ useFill }) {
+          return useFill ? (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              fill="none"
+              viewBox="0 0 24 24"
+            >
+              <mask
+                id="mask0_1650_2124"
+                style={{ maskType: "alpha" }}
+                width="24"
+                height="24"
+                x="0"
+                y="0"
+                maskUnits="userSpaceOnUse"
+              >
+                <path fill="#D9D9D9" d="M0 0H24V24H0z"></path>
+              </mask>
+              <g mask="url(#mask0_1650_2124)">
+                <path
+                  fill="currentcolor"
+                  d="M5 21c-.55 0-1.02-.196-1.413-.587A1.926 1.926 0 013 19V5c0-.55.196-1.02.587-1.413A1.926 1.926 0 015 3h14c.55 0 1.02.196 1.413.587C20.803 3.98 21 4.45 21 5h-8c-1.183 0-2.146.37-2.887 1.112C9.37 6.854 9 7.817 9 9v6c0 1.183.37 2.146 1.113 2.887C10.854 18.63 11.817 19 13 19h8c0 .55-.196 1.02-.587 1.413A1.926 1.926 0 0119 21H5zm8-4c-.55 0-1.02-.196-1.412-.587A1.926 1.926 0 0111 15V9c0-.55.196-1.02.588-1.412A1.926 1.926 0 0113 7h7c.55 0 1.02.196 1.413.588.391.391.587.862.587 1.412v6c0 .55-.196 1.02-.587 1.413A1.926 1.926 0 0120 17h-7zm3-3.5c.433 0 .792-.142 1.075-.425.283-.283.425-.642.425-1.075 0-.433-.142-.792-.425-1.075-.283-.283-.642-.425-1.075-.425-.433 0-.792.142-1.075.425-.283.283-.425.642-.425 1.075 0 .433.142.792.425 1.075.283.283.642.425 1.075.425z"
+                ></path>
+              </g>
+            </svg>
+          ) : (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              fill="none"
+              viewBox="0 0 24 24"
+            >
+              <mask
+                id="mask0_1650_2106"
+                style={{ maskType: "alpha" }}
+                width="24"
+                height="24"
+                x="0"
+                y="0"
+                maskUnits="userSpaceOnUse"
+              >
+                <path fill="#D9D9D9" d="M0 0H24V24H0z"></path>
+              </mask>
+              <g mask="url(#mask0_1650_2106)">
+                <path
+                  fill="currentcolor"
+                  d="M5 21c-.55 0-1.02-.196-1.413-.587A1.926 1.926 0 013 19V5c0-.55.196-1.02.587-1.413A1.926 1.926 0 015 3h14c.55 0 1.02.196 1.413.587C20.803 3.98 21 4.45 21 5v2.5h-2V5H5v14h14v-2.5h2V19c0 .55-.196 1.02-.587 1.413A1.926 1.926 0 0119 21H5zm8-4c-.55 0-1.02-.196-1.412-.587A1.926 1.926 0 0111 15V9c0-.55.196-1.02.588-1.412A1.926 1.926 0 0113 7h7c.55 0 1.02.196 1.413.588.391.391.587.862.587 1.412v6c0 .55-.196 1.02-.587 1.413A1.926 1.926 0 0120 17h-7zm7-2V9h-7v6h7zm-4-1.5c.417 0 .77-.146 1.063-.438.291-.291.437-.645.437-1.062 0-.417-.146-.77-.438-1.063A1.446 1.446 0 0016 10.5c-.417 0-.77.146-1.063.438A1.446 1.446 0 0014.5 12c0 .417.146.77.438 1.063.291.291.645.437 1.062.437z"
+                ></path>
+              </g>
+            </svg>
+          );
+        },
+        href: "/expense",
       },
     ],
   },

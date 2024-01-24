@@ -19,7 +19,7 @@ export default function DashboardLayout({ children }) {
   return (
     <div className="flex min-h-full">
       <HeaderSidebarLayout initialSidebarValue={initialSidebarValue}>
-        <main className="flex-grow p-6 bg-neutral-1 ">{children}</main>
+        <main className="flex-grow p-6 bg-neutral-1">{children}</main>
       </HeaderSidebarLayout>
     </div>
   );

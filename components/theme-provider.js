@@ -8,7 +8,7 @@ export function ThemeProvider(props) {
     <T
       defaultTheme="light"
       enableSystem={true}
-      themes={["light", "dark", "semi-light"]}
+      themes={["light", "dark", "classic"]}
       {...props}
     />
   );

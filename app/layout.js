@@ -1,17 +1,13 @@
 import { ThemeProvider } from "@/components/theme-provider";
-import "./globals.css";
-import { Inter } from "next/font/google";
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
+import "@/styles/globals.css";
+import "@/styles/icons.css";
+import { GeistSans } from "geist/font/sans";
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body
-        className={`${inter.className} overflow-x-hidden font-normal text-text  text-base`}
+        className={`${GeistSans.className} overflow-x-hidden font-normal text-text text-base`}
       >
         <ThemeProvider>{children}</ThemeProvider>
       </body>

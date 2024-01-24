@@ -16,9 +16,60 @@ module.exports = {
       6: "var(--radius-6)",
       7: "var(--radius-7)",
       8: "var(--radius-8)",
+      full: "9999999px",
     },
-
-    // these values are extended so they can use the color's defined
+    fontSize: {
+      12: ["0.75rem", 1.33],
+      14: ["0.875rem", 1.4],
+      16: ["1rem", 1.5],
+      18: ["1.125rem", 1.55],
+      20: [
+        "1.25rem",
+        ,
+        {
+          lineHeight: "1.4",
+          letterSpacing: "-0.2px",
+        },
+      ],
+      24: [
+        "1.5rem",
+        ,
+        {
+          lineHeight: "1.3",
+          letterSpacing: "-0.2px",
+        },
+      ],
+      32: [
+        "2rem",
+        {
+          lineHeight: "1.3",
+          letterSpacing: "-0.3px",
+        },
+      ],
+      36: [
+        "2.25rem",
+        {
+          lineHeight: "1.3",
+          letterSpacing: "-0.54px",
+        },
+      ],
+    },
+    ringColor: {
+      focus: "var(--primary-alpha-8)",
+    },
+    ringOffsetColor: {
+      soft: "var(--primary-3)",
+    },
+    boxShadow: {
+      1: "var(--shadow-1)",
+      2: "var(--shadow-2)",
+      3: "var(--shadow-3)",
+      4: "var(--shadow-4)",
+      5: "var(--shadow-5)",
+      6: "var(--shadow-6)",
+      button: "var(--shadow-button)",
+      "button-active": "var(--shadow-button-active)",
+    },
     extend: {
       backgroundColor: {
         secondary: "var(--neutral-2)",
@@ -77,6 +128,7 @@ module.exports = {
           fill: "var(--neutral-9)",
         },
         surface: {
+          DEFAULT: "var(--neutral-alpha-3)",
           active: "var(--neutral-alpha-5)",
           disabled: "var(--neutral-alpha-3)",
           hover: "var(--neutral-alpha-4)",
@@ -125,7 +177,6 @@ module.exports = {
             active: "var(--warning-alpha-5)",
             hover: "var(--warning-alpha-4)",
           },
-          surface: "var(--neutral-alpha-3)",
         },
       },
       borderColor: {
@@ -150,16 +201,56 @@ module.exports = {
         success: "var(--success-alpha-6)",
         warning: "var(--warning-alpha-6)",
         border: "var(--neutral-alpha-5)",
+        soft: "var(--neutral-alpha-3)",
       },
       textColor: {
+        icon: {
+          active: "var(--neutral-12)",
+          blue: "var(--blue-9)",
+          cyan: "var(--cyan-9)",
+          disabled: "var(--neutral-7)",
+          error: "var(--error-9)",
+          hover: "var(--neutral-12)",
+          info: "var(--info-9-Main)",
+          inverse: {
+            DEFAULT: "var(--neutral-1)",
+            secondary: "var(--neutral-6)",
+          },
+          orange: "var(--orange-9)",
+          primary: {
+            DEFAULT: "var(--primary-9-Main)",
+            "on-bg-fill": "var(--white)",
+          },
+          secondary: {
+            DEFAULT: "var(--secondary-9)",
+            "on-bg-fill": "var(--white)",
+          },
+          success: "var(--success-9)",
+          warning: "var(--warning-9)",
+          icon: "var(--neutral-11)",
+        },
+        default: {
+          DEFAULT: "var(--neutral-12)",
+          secondary: "var(--neutral-11)",
+          tertiary: "var(--neutral-10)",
+        },
         disabled: "var(--neutral-alpha-8)",
-        tertiary: "var(--neutral-10)",
-        text: "var(--neutral-12)",
         primary: {
           DEFAULT: "var(--primary-9)",
           hover: "var(--primary-10)",
           "on-bg-fill-hover": "var(--neutral-2)",
-          "on-bg-fill": "var(--base-white)",
+          "on-bg-fill": "var(--white)",
+        },
+        secondary: {
+          DEFAULT: "var(--secondary-9)",
+          hover: "var(--secondary-10)",
+          "on-bg-fill-hover": "var(--neutral-2)",
+          "on-bg-fill": "var(--white)",
+        },
+        cyan: {
+          DEFAULT: "var(--cyan-9)",
+          active: "var(--cyan-10)",
+          hover: "var(--cyan-11)",
         },
         error: {
           DEFAULT: "var(--error-9)",
@@ -178,7 +269,6 @@ module.exports = {
           secondary: "var(--neutral-2)",
           tertiary: "var(--neutral-3)",
         },
-        secondary: "var(--neutral-11)",
         success: {
           DEFAULT: "var(--success-9)",
           active: "var(--success-10)",
@@ -194,9 +284,9 @@ module.exports = {
       },
     },
     colors: {
+      transparent: "transparent",
       white: "var(--white)",
       black: "var(--black)",
-      // only meant to use use for sidebar
       sidebar: {
         "active-text": "var(--sidebar-active-text)",
         primary: {
