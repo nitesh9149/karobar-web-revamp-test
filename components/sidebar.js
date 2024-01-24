@@ -47,11 +47,15 @@ export default function Sidebar({ isOpen, handleToggleSidebar }) {
     [handleToggleSidebar]
   );
 
-  function updateActiveHref(href) {
+  function updateActiveHref(href, expandable) {
     // if the prev snaphshot for activeHref is same as currently provided
     // then set it to null
     // it allows to toggle the list
-    setActiveHref((prevHref) => (prevHref === href ? null : href));
+    // only allow to toggle if it is done by the element which is expandable
+    setActiveHref((prevHref) => {
+      if (expandable) return prevHref === href ? null : href;
+      return href;
+    });
   }
 
   useKeyPress("keydown", handleKeyPress);
@@ -142,7 +146,7 @@ function SideBarItem({
         style={{
           paddingLeft: `${level * 16}px`,
         }}
-        onClick={() => updateActiveHref(itemHref)}
+        onClick={() => updateActiveHref(itemHref, isExpandable)}
         className={cn(
           "pr-4 flex items-center gap-x-3 py-2  rounded-3 text-sidebar-neutral-11 ",
           isActive
