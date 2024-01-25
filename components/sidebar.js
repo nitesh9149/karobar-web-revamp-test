@@ -195,7 +195,7 @@ function SideBarItem({
           </span>
         )}
       </Link>
-      <AnimatePresence>
+      <AnimatePresence initial={false}>
         {isExpandable && isActive && (
           <motion.div
             initial={{ height: 0, opacity: 0 }}
