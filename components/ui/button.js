@@ -33,7 +33,7 @@ const buttonVariants = cva(
       intent: "primary",
       size: "normal",
     },
-  }
+  },
 );
 
 const Button = React.forwardRef(function (
@@ -46,7 +46,7 @@ const Button = React.forwardRef(function (
     children,
     ...props
   },
-  ref
+  ref,
 ) {
   const Comp = asChild ? Slot : "button";
   return (
