@@ -275,6 +275,12 @@ module.exports = {
           hover: "var(--success-10)",
           "on-bg-fill": "var(--success-1)",
         },
+        orange: {
+          DEFAULT: "var(--orange-9)",
+          active: "var(--orange-11)",
+          hover: "var(--orange-10)",
+          "on-bg-fill": "var(--orange-1)",
+        },
         warning: {
           DEFAULT: "var(--warning-9)",
           active: "var(--warning-10)",

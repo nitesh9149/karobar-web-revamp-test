@@ -44,7 +44,7 @@ export default function Sidebar({ isOpen, handleToggleSidebar }) {
         handleToggleSidebar();
       }
     },
-    [handleToggleSidebar],
+    [handleToggleSidebar]
   );
 
   function updateActiveHref(href, expandable) {
@@ -153,7 +153,7 @@ function SideBarItem({
             ? level === 1
               ? "bg-sidebar-primary-9 font-medium text-white"
               : "text-sidebar-active-text font-medium hover:bg-sidebar-neutral-alpha-5"
-            : "hover:bg-sidebar-neutral-alpha-5",
+            : "hover:bg-sidebar-neutral-alpha-5"
         )}
       >
         {Icon && <Icon useFill={isActive} />}
@@ -162,7 +162,7 @@ function SideBarItem({
           <span
             className={cn(
               "ml-auto  transition-transform",
-              isActive && "rotate-90",
+              isActive && "rotate-90"
             )}
           >
             <svg
