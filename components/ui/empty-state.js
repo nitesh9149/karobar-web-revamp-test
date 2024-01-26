@@ -21,7 +21,7 @@ function EmptyDescription({ as: Tag = "p", className, ...props }) {
   return (
     <Tag
       className={cn(
-        "text-16 mt-1.5 text-secondary font-normal text-center",
+        "text-16 mt-1.5 text-default-secondary font-normal text-center",
         className
       )}
       {...props}
