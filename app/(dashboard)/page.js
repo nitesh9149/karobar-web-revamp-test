@@ -3,15 +3,7 @@
 import React from "react";
 import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Input, Textarea } from "@/components/ui/input";
 
 export default function DashboardIndexPage() {
   const { setTheme } = useTheme();
@@ -24,6 +16,16 @@ export default function DashboardIndexPage() {
           Dark
         </Button>
         <Button onClick={() => setTheme("classic")}>Semi Light</Button>
+        <div className="block space-y-4 w-[400px]">
+          <Input error placeholder="Value" />
+          <Input placeholder="Value" />
+          <Input readOnly={true} placeholder="Value readonly" />
+          <Input placeholder="Value disabled" disabled />
+          <Input placeholder="Value disabled" disabled size="slim" />
+          <Input size="slim" disabled placeholder="Value" />
+          <Textarea placeholder="value" />
+          <Textarea error />
+        </div>
       </div>
     </div>
   );
