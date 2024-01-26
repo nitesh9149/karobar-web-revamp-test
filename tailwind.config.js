@@ -54,6 +54,9 @@ module.exports = {
         },
       ],
     },
+    fill: {
+      tertiary: "var(--neutral-3)",
+    },
     ringColor: {
       focus: "var(--primary-alpha-8)",
     },
@@ -76,6 +79,7 @@ module.exports = {
         tertiary: "var(--neutral-3)",
         background: "var(--neutral-1)",
         fill: {
+          DEFAULT: "var(--neutral-9)",
           active: "var(--neutral-10)",
           disabled: "var(--neutral-alpha-3)",
           hover: "var(--neutral-10)",
@@ -125,7 +129,6 @@ module.exports = {
             hover: "var(--warning-10)",
             DEFAULT: "var(--warning-9)",
           },
-          fill: "var(--neutral-9)",
         },
         surface: {
           DEFAULT: "var(--neutral-alpha-3)",
@@ -312,5 +315,5 @@ module.exports = {
       },
     },
   },
-  plugins: [],
+  plugins: [require("tailwindcss-animate")],
 };
