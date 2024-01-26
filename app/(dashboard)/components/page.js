@@ -30,6 +30,21 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuIcon,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuPortal,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 function Section({ children }) {
   return <section className="space-y-4 text-center">{children}</section>;
@@ -432,6 +447,194 @@ export default function Components() {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
+      </Section>
+      <Section className="w-full h-[500px]">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button intent="outline">Dropdown</Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuPortal>
+            <DropdownMenuContent>
+              <DropdownMenuLabel>Label</DropdownMenuLabel>
+              <DropdownMenuGroup>
+                <DropdownMenuItem disabled>Text</DropdownMenuItem>
+                <DropdownMenuItem intent="error">Text</DropdownMenuItem>
+              </DropdownMenuGroup>
+              <DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem intent="primary">
+                  <DropdownMenuIcon>
+                    <span className="material-symbols-outlined">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 16 16"
+                        fill="none"
+                      >
+                        <path
+                          fill-rule="evenodd"
+                          clip-rule="evenodd"
+                          d="M6.59396 4.46066C6.78141 4.2732 7.08533 4.2732 7.27278 4.46066L10.4728 7.66066C10.5628 7.75068 10.6134 7.87277 10.6134 8.00007C10.6134 8.12738 10.5628 8.24947 10.4728 8.33949L7.27278 11.5394C7.08533 11.727 6.78141 11.727 6.59396 11.5394C6.40651 11.352 6.40651 11.0481 6.59396 10.8607L9.45455 8.00007L6.59396 5.13949C6.40651 4.95203 6.40651 4.64812 6.59396 4.46066Z"
+                          fill="currentColor"
+                        />
+                      </svg>
+                    </span>
+                  </DropdownMenuIcon>
+                  Texta
+                  <DropdownMenuShortcut>
+                    <span className="material-symbols-outlined">⌘+t</span>
+                  </DropdownMenuShortcut>
+                </DropdownMenuItem>
+                <DropdownMenuItem intent="error">
+                  <DropdownMenuIcon>
+                    <span className="material-symbols-outlined">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 16 16"
+                        fill="none"
+                      >
+                        <path
+                          fill-rule="evenodd"
+                          clip-rule="evenodd"
+                          d="M6.59396 4.46066C6.78141 4.2732 7.08533 4.2732 7.27278 4.46066L10.4728 7.66066C10.5628 7.75068 10.6134 7.87277 10.6134 8.00007C10.6134 8.12738 10.5628 8.24947 10.4728 8.33949L7.27278 11.5394C7.08533 11.727 6.78141 11.727 6.59396 11.5394C6.40651 11.352 6.40651 11.0481 6.59396 10.8607L9.45455 8.00007L6.59396 5.13949C6.40651 4.95203 6.40651 4.64812 6.59396 4.46066Z"
+                          fill="currentColor"
+                        />
+                      </svg>
+                    </span>
+                  </DropdownMenuIcon>
+                  Texta
+                  <DropdownMenuShortcut>
+                    <span className="material-symbols-outlined">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 16 16"
+                        fill="none"
+                      >
+                        <path
+                          fill-rule="evenodd"
+                          clip-rule="evenodd"
+                          d="M6.59396 4.46066C6.78141 4.2732 7.08533 4.2732 7.27278 4.46066L10.4728 7.66066C10.5628 7.75068 10.6134 7.87277 10.6134 8.00007C10.6134 8.12738 10.5628 8.24947 10.4728 8.33949L7.27278 11.5394C7.08533 11.727 6.78141 11.727 6.59396 11.5394C6.40651 11.352 6.40651 11.0481 6.59396 10.8607L9.45455 8.00007L6.59396 5.13949C6.40651 4.95203 6.40651 4.64812 6.59396 4.46066Z"
+                          fill="currentColor"
+                        />
+                      </svg>
+                    </span>
+                  </DropdownMenuShortcut>
+                </DropdownMenuItem>
+                <DropdownMenuItem intent="error" disabled>
+                  <DropdownMenuIcon>
+                    <span className="material-symbols-outlined">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 16 16"
+                        fill="none"
+                      >
+                        <path
+                          fill-rule="evenodd"
+                          clip-rule="evenodd"
+                          d="M6.59396 4.46066C6.78141 4.2732 7.08533 4.2732 7.27278 4.46066L10.4728 7.66066C10.5628 7.75068 10.6134 7.87277 10.6134 8.00007C10.6134 8.12738 10.5628 8.24947 10.4728 8.33949L7.27278 11.5394C7.08533 11.727 6.78141 11.727 6.59396 11.5394C6.40651 11.352 6.40651 11.0481 6.59396 10.8607L9.45455 8.00007L6.59396 5.13949C6.40651 4.95203 6.40651 4.64812 6.59396 4.46066Z"
+                          fill="currentColor"
+                        />
+                      </svg>
+                    </span>
+                  </DropdownMenuIcon>
+                  Texta
+                  <DropdownMenuShortcut>
+                    <span className="material-symbols-outlined">⌘+t</span>
+                  </DropdownMenuShortcut>
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem intent="error">
+                <DropdownMenuIcon>
+                  <span className="material-symbols-outlined">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                    >
+                      <path
+                        fill-rule="evenodd"
+                        clip-rule="evenodd"
+                        d="M6.59396 4.46066C6.78141 4.2732 7.08533 4.2732 7.27278 4.46066L10.4728 7.66066C10.5628 7.75068 10.6134 7.87277 10.6134 8.00007C10.6134 8.12738 10.5628 8.24947 10.4728 8.33949L7.27278 11.5394C7.08533 11.727 6.78141 11.727 6.59396 11.5394C6.40651 11.352 6.40651 11.0481 6.59396 10.8607L9.45455 8.00007L6.59396 5.13949C6.40651 4.95203 6.40651 4.64812 6.59396 4.46066Z"
+                        fill="currentColor"
+                      />
+                    </svg>
+                  </span>
+                </DropdownMenuIcon>
+                Texta
+                <DropdownMenuShortcut>
+                  <span className="material-symbols-outlined">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                    >
+                      <path
+                        fill-rule="evenodd"
+                        clip-rule="evenodd"
+                        d="M6.59396 4.46066C6.78141 4.2732 7.08533 4.2732 7.27278 4.46066L10.4728 7.66066C10.5628 7.75068 10.6134 7.87277 10.6134 8.00007C10.6134 8.12738 10.5628 8.24947 10.4728 8.33949L7.27278 11.5394C7.08533 11.727 6.78141 11.727 6.59396 11.5394C6.40651 11.352 6.40651 11.0481 6.59396 10.8607L9.45455 8.00007L6.59396 5.13949C6.40651 4.95203 6.40651 4.64812 6.59396 4.46066Z"
+                        fill="currentColor"
+                      />
+                    </svg>
+                  </span>
+                </DropdownMenuShortcut>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenuPortal>
+        </DropdownMenu>
+      </Section>
+
+      <Section>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button>Checkbox</Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuPortal>
+            <DropdownMenuContent>
+              <DropdownMenuGroup>
+                <DropdownMenuCheckboxItem>Text</DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem>Text</DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem>Text</DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem checked>
+                  Text
+                </DropdownMenuCheckboxItem>
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenuPortal>
+        </DropdownMenu>
+      </Section>
+      <Section>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button>Radio</Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuPortal>
+            <DropdownMenuContent>
+              <DropdownMenuRadioGroup value="first">
+                <DropdownMenuRadioItem value="first">
+                  first
+                </DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="second">
+                  second
+                </DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="third">
+                  third
+                </DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenuPortal>
+        </DropdownMenu>
       </Section>
     </div>
   );
