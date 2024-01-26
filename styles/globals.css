@@ -10,6 +10,7 @@ body {
 :root {
   --black: #161619;
   --white: #ffffff;
+  --overlay: rgba(22, 22, 25, 0.6);
 
   --shadow-1: inset 0 0 0 1px rgba(0 0 46 / 0.11),
     inset 0 1.5px 2px 0 rgba(0 0 0 / 0.13);
@@ -325,6 +326,7 @@ body {
 html[data-theme="dark"] {
   --black: #161619;
   --white: #ffffff;
+  --overlay: rgba(22, 22, 25, 0.8);
 
   --shadow-1: inset 0 0 0 1px rgba(0 0 46 / 0.11),
     inset 0 1.5px 2px 0 rgba(0 0 0 / 0.13);
@@ -629,4 +631,10 @@ html[data-theme="classic"] {
 
 .text-demo {
   color: var(--primary-1);
+}
+
+@layer components {
+  .overlay {
+    @apply fixed  inset-0 z-10 bg-overlay-overlay data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0;
+  }
 }

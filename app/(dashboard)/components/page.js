@@ -1,9 +1,31 @@
 "use client";
+import React from "react";
 import { MenuIcon } from "@/components/icons";
+import {
+  AlertDialog,
+  AlertDialogTrigger,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogAction,
+  AlertDialogTitle,
+  AlertDialogDescription,
+} from "@/components/ui/alert-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import {
   Empty,
   EmptyDescription,
@@ -18,18 +40,17 @@ import {
   TooltipTrigger,
   TooltipArrow,
 } from "@/components/ui/tooltip";
-import React from "react";
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useTheme } from "next-themes";
 
 function Section({ children }) {
   return <section className="space-y-4 text-center">{children}</section>;
@@ -48,6 +69,7 @@ function HorizontalSpace4({ children }) {
 }
 
 export default function Components() {
+  const { setTheme } = useTheme();
   return (
     <div className="space-y-4">
       <Section>
@@ -412,27 +434,117 @@ export default function Components() {
         </ShowCase>
       </Section>
       <Section>
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button variant="outline">Show Dialog</Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+        <h1>Alert Dialog</h1>
+        <ShowCase>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button>Trigger Alert Dialog</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Title</AlertDialogTitle>
+              </AlertDialogHeader>
               <AlertDialogDescription>
-                This action cannot be undone. This will permanently delete your
-                account and remove your data from our servers.
+                Lorem ipsum, dolor sit amet consectetur adipisicing elit.
+                Facere, commodi nobis corporis, voluptates perspiciatis vitae
+                cum ad alias ab nostrum adipisci inventore tempore
+                necessitatibus, doloremque assumenda illum aperiam dicta iure.
               </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel intent="neutralAccent">
-                Cancel
-              </AlertDialogCancel>
-              <AlertDialogAction intent="secondary">Action</AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+              <AlertDialogFooter>
+                <AlertDialogCancel asChild>
+                  <Button size="normal" intent="outline">
+                    Cancel
+                  </Button>
+                </AlertDialogCancel>
+                <AlertDialogAction asChild>
+                  <Button size="normal" intent="secondary">
+                    Action
+                  </Button>
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </ShowCase>
       </Section>
+      <Section>
+        <h1>Dialog Modal</h1>
+        <ShowCase>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button intent="secondary">Dialog Trigger</Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>
+                  Here is the title for the dialog of the world and the nicest
+                  thing
+                </DialogTitle>
+                <DialogDescription>
+                  Lorem ipsum dolor sit amet consectetur adipisicing elit.
+                  Dolores voluptate aut, saepe beatae explicabo quos laudantium
+                  sit tempora, in, ipsa minus accusantium est quae quidem
+                  perferendis harum! Magni, labore cum.
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <DialogClose asChild>
+                  <Button intent="outline">Cancel</Button>
+                </DialogClose>
+                <Button intent="primary">Okay</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </ShowCase>
+      </Section>
+      <Section>
+        <h1>Select</h1>
+        <ShowCase>
+          <Select>
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder="Select a fruit" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectLabel>Fruits</SelectLabel>
+                {[...Array(20).keys()].map((id) => (
+                  <SelectItem key={id} value={id}>
+                    Fruit {id}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+              <SelectSeparator />
+              <SelectGroup>
+                <SelectLabel>Vegetables</SelectLabel>
+                {[...Array(20).keys()].map((id) => (
+                  <SelectItem key={id + 20} value={id + 20}>
+                    Vegetable {id + 20}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </ShowCase>
+      </Section>
+
+      <div>
+        <Button onClick={() => setTheme("light")}>Light</Button>
+        <Button intent="secondary" onClick={() => setTheme("dark")}>
+          Dark
+        </Button>
+        <Button onClick={() => setTheme("classic")}>Semi Light</Button>
+      </div>
+      <p className="text-32">
+        Lorem ipsum dolor sit amet consectetur adipisicing elit. Aliquid modi
+        quibusdam ut suscipit in iste nemo doloremque! Consectetur suscipit ad
+        quidem ipsum, delectus alias similique numquam dolorem expedita, eaque
+        maxime. Lorem ipsum dolor sit amet consectetur adipisicing elit. Aliquid
+        modi quibusdam ut suscipit in iste nemo doloremque! Consectetur suscipit
+        ad quidem ipsum, delectus alias similique numquam dolorem expedita,
+        eaque maxime. Lorem ipsum dolor sit amet consectetur adipisicing elit.
+        Aliquid modi quibusdam ut suscipit in iste nemo doloremque! Consectetur
+        suscipit ad quidem ipsum, delectus alias similique numquam dolorem
+        expedita, eaque maxime.
+      </p>
     </div>
   );
 }

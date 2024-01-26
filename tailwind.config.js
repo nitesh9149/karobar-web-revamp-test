@@ -75,6 +75,9 @@ module.exports = {
     },
     extend: {
       backgroundColor: {
+        overlay: {
+          overlay: "var(--overlay)",
+        },
         secondary: "var(--neutral-2)",
         tertiary: "var(--neutral-3)",
         background: "var(--neutral-1)",
@@ -135,6 +138,7 @@ module.exports = {
           active: "var(--neutral-alpha-5)",
           disabled: "var(--neutral-alpha-3)",
           hover: "var(--neutral-alpha-4)",
+          separator: "var(--neutral-alpha-5)",
           blue: {
             DEFAULT: "var(--blue-alpha-3)",
             active: "var(--blue-alpha-5)",

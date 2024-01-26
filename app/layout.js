@@ -10,6 +10,7 @@ export default function RootLayout({ children }) {
         className={`${GeistSans.className} overflow-x-hidden font-normal text-text text-base`}
       >
         <ThemeProvider>{children}</ThemeProvider>
+        <div className="portal"></div>
       </body>
     </html>
   );
