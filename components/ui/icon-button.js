@@ -1,5 +1,6 @@
 import { cva } from "class-variance-authority";
 import React from "react";
+import VisuallyHidden from "./visually-hidden";
 
 const iconButtonVariants = cva(
   "inline-flex group rounded-4 relative  outline-none gap-x-2 focus-visible:ring-2  focus-visible:ring-offset-2 focus-visible:ring-focus  focus-visible:ring-offset-soft  items-center justify-center disabled:cursor-not-allowed",
@@ -10,12 +11,16 @@ const iconButtonVariants = cva(
           "bg-fill-primary hover:bg-fill-primary-hover active:bg-fill-primary-active text-primary-on-bg-fill",
         secondary:
           "bg-fill-secondary text-secondary-on-bg-fill  hover:bg-fill-secondary-hover active:bg-fill-secondary-active",
+        neutralOutline:
+          "bg-background text-icon-icon border border-border hover:text-icon-hover",
+        neutralSoft:
+          "bg-surface hover:bg-surface-hover hover:text-icon-hover text-icon-icon",
       },
       size: {
-        small: "rounded-2 p-1",
-        medium: "px-2.5 py-2",
-        normal: "p-2.5",
-        large: "px-3 py-2.5",
+        1: "rounded-2 p-1",
+        2: "p-2.5",
+        3: "p-2.5",
+        4: "px-3",
       },
       disabled: {
         true: "text-disabled active:text-disabled hover:text-disabled bg-surface-disabled hover:bg-surface-disabled active:bg-surface-disabled",
@@ -23,13 +28,17 @@ const iconButtonVariants = cva(
     },
     defaultVariants: {
       intent: "primary",
-      size: "normal",
+      size: "2",
     },
   }
 );
 
 const IconButton = React.forwardRef(
-  ({ asChild, intent, size, className, disabled, ...props }, ref) => {
+  (
+    { asChild, label, children, intent, size, className, disabled, ...props },
+    ref
+  ) => {
+    if (!label) throw new Error("label must be passed for accessibility");
     const Comp = asChild ? Slot : "button";
     return (
       <Comp
@@ -37,7 +46,10 @@ const IconButton = React.forwardRef(
         className={iconButtonVariants({ intent, className, size, disabled })}
         ref={ref}
         {...props}
-      />
+      >
+        <VisuallyHidden>{label}</VisuallyHidden>
+        <span aria-hidden>{children}</span>
+      </Comp>
     );
   }
 );

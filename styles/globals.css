@@ -2,11 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-html,
-body {
-  @apply h-full;
-}
-
 :root {
   --black: #161619;
   --white: #ffffff;

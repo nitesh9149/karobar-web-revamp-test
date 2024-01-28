@@ -403,18 +403,16 @@ export default function Components() {
         <h1>Tooltip</h1>
         <ShowCase>
           <div className="flex gap-x-3">
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button>Hover</Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  Create new view
-                  <p className="text-left text-default-tertiary">Ctrl + \</p>
-                  <TooltipArrow />
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button>Hover</Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                Create new view
+                <p className="text-left text-default-tertiary">Ctrl + \</p>
+                <TooltipArrow />
+              </TooltipContent>
+            </Tooltip>
 
             <TooltipProvider>
               <Tooltip>

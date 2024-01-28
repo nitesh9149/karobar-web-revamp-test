@@ -24,7 +24,7 @@ const DropdownMenuContent = React.forwardRef(
         ref={ref}
         sideOffset={sideOffset}
         className={cn(
-          "z-50 min-w-[9.5rem] flex flex-col items-start overflow-hidden rounded-md border border-border shadow-5 bg-background p-2 rounded-6",
+          "z-50 min-w-[9.5rem] flex flex-col items-start overflow-hidden  border border-border shadow-5 bg-background p-2 rounded-4",
           "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
           className
         )}
@@ -36,11 +36,11 @@ const DropdownMenuContent = React.forwardRef(
 DropdownMenuContent.displayName = DropdownMenuPrimitive.Content.displayName;
 
 const menuVariants = cva(
-  "relative w-full flex items-center gap-2 bg-error rounded-3 items-center rounded-sm px-2 h-8 text-14 outline-none transition-colors cursor-pointer data-[disabled]:pointer-events-none data-[disabled]:text-disabled",
+  "relative w-full flex  gap-2 bg-error rounded-3 items-center rounded-sm p-2 text-14 outline-none transition-colors cursor-pointer data-[disabled]:pointer-events-none data-[disabled]:text-disabled",
   {
     variants: {
       intent: {
-        primary: "data-[highlighted]:bg-secondary",
+        primary: "data-[highlighted]:bg-tertiary",
         error: "text-error data-[highlighted]:bg-surface-error",
       },
     },
@@ -96,6 +96,7 @@ const DropdownMenuCheckboxItem = React.forwardRef(
     </DropdownMenuPrimitive.CheckboxItem>
   )
 );
+
 DropdownMenuCheckboxItem.displayName =
   DropdownMenuPrimitive.CheckboxItem.displayName;
 
@@ -103,25 +104,39 @@ const DropdownMenuRadioItem = React.forwardRef(
   ({ className, intent, children, ...props }, ref) => (
     <DropdownMenuPrimitive.RadioItem
       ref={ref}
-      className={menuVariants({ intent, className })}
+      className={menuVariants({ intent, className: `pl-8 ${className}` })}
       {...props}
     >
-      <span className="flex h-3.5 text-12 w-3.5 items-center justify-center">
+      <span className="text-icon-primary absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
         <DropdownMenuPrimitive.ItemIndicator>
           <svg
-            width="15"
-            height="15"
-            viewBox="0 0 15 15"
-            fill="none"
             xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            fill="none"
+            viewBox="0 0 16 16"
           >
-            <path
-              d="M9.875 7.5C9.875 8.81168 8.81168 9.875 7.5 9.875C6.18832 9.875 5.125 8.81168 5.125 7.5C5.125 6.18832 6.18832 5.125 7.5 5.125C8.81168 5.125 9.875 6.18832 9.875 7.5Z"
-              fill="currentColor"
-            ></path>
+            <mask
+              id="mask0_2094_28725"
+              style={{ maskType: "alpha" }}
+              width="16"
+              height="16"
+              x="0"
+              y="0"
+              maskUnits="userSpaceOnUse"
+            >
+              <path fill="#D9D9D9" d="M0 0H16V16H0z"></path>
+            </mask>
+            <g mask="url(#mask0_2094_28725)">
+              <path
+                fill="#3AB98D"
+                d="M6.367 10.1l5.65-5.65a.65.65 0 01.475-.2c.183 0 .341.067.475.2.133.133.2.292.2.475a.649.649 0 01-.2.475l-6.134 6.133a.64.64 0 01-.466.2.64.64 0 01-.467-.2L3.033 8.667a.62.62 0 01-.191-.475.68.68 0 01.208-.475.649.649 0 01.475-.2c.183 0 .342.066.475.2L6.367 10.1z"
+              ></path>
+            </g>
           </svg>
         </DropdownMenuPrimitive.ItemIndicator>
       </span>
+
       {children}
     </DropdownMenuPrimitive.RadioItem>
   )
@@ -166,7 +181,7 @@ DropdownMenuShortcut.displayName = "DropdownMenuShortcut";
 
 const DropdownMenuIcon = ({ className, ...props }) => {
   return (
-    <span className={cn("text-12 tracking-widest", className)} {...props} />
+    <span className={cn("text-12 text-icon-icon", className)} {...props} />
   );
 };
 DropdownMenuIcon.displayName = "DropdownMenuIcon";

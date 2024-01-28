@@ -17,6 +17,7 @@ module.exports = {
       7: "var(--radius-7)",
       8: "var(--radius-8)",
       full: "9999999px",
+      none: "0px",
     },
     fontSize: {
       12: ["0.75rem", 1.33],
@@ -219,10 +220,7 @@ module.exports = {
           error: "var(--error-9)",
           hover: "var(--neutral-12)",
           info: "var(--info-9-Main)",
-          inverse: {
-            DEFAULT: "var(--neutral-1)",
-            secondary: "var(--neutral-6)",
-          },
+          inverse: "var(--white)",
           orange: "var(--orange-9)",
           primary: {
             DEFAULT: "var(--primary-9-Main)",

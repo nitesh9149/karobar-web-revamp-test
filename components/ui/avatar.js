@@ -6,10 +6,10 @@ import { cn } from "@/lib/utils";
 import { cva } from "class-variance-authority";
 
 const avatarVariants = cva(
-  "flex text-18 font-medium aspect-square overflow-hidden  shrink-0",
+  "flex text-18 font-medium aspect-square overflow-hidden shrink-0",
   {
     variants: {
-      variant: {
+      intent: {
         solid: "bg-fill-primary text-primary-on-bg-fill",
         soft: "bg-surface-primary text-primary-hover",
       },
@@ -20,6 +20,10 @@ const avatarVariants = cva(
         4: "rounded-5 w-20",
         5: "rounded-5 w-24",
       },
+    },
+    defaultVariants: {
+      intent: "solid",
+      size: 2,
     },
   }
 );

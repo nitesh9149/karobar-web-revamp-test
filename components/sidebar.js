@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import Image from "next/image";
 import VisuallyHidden from "./ui/visually-hidden";
 import { useKeyPress } from "@/hooks/use-key-press";
-import { MenuIcon } from "./icons";
+import { DoubleChevronLeftIcon, MenuIcon } from "./icons";
 import { usePathname } from "next/navigation";
 
 function SidebarLogo() {
@@ -84,9 +84,10 @@ export default function Sidebar({ isOpen, handleToggleSidebar }) {
           <SidebarLogo />
           <button
             onClick={handleToggleSidebar}
-            className="transition-colors text-sidebar-neutral-12"
+            className="relative group transition-colors text-sidebar-neutral-12"
           >
-            <MenuIcon />
+            <MenuIcon className="transition-all group-hover:opacity-0" />
+            <DoubleChevronLeftIcon className="rotate-180 text-icon-active transition-all  absolute inset-0 group-hover:opacity-100 opacity-0 " />
             <VisuallyHidden>Menu</VisuallyHidden>
           </button>{" "}
         </div>

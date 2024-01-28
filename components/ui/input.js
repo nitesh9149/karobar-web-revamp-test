@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { SearchIcon } from "../icons";
 
 const Input = React.forwardRef(
   (
@@ -11,7 +12,7 @@ const Input = React.forwardRef(
         readOnly={readOnly}
         type={type}
         className={cn(
-          "flex self-stretch items-center h-11 w-full rounded-4 border border-border px-3 py-1.5 text-16 transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-16 placeholder:text-default-tertiary text-default disabled:cursor-not-allowed disabled:bg-fill-primary-disabled disabled:placeholder:text-disabled disabled:text-disabled",
+          "flex self-stretch items-center h-11 w-full  rounded-4 border border-border px-3 py-2 text-16 placeholder:text-16 placeholder:text-default-tertiary text-default disabled:cursor-not-allowed disabled:bg-fill-primary-disabled disabled:placeholder:text-disabled disabled:text-disabled",
           size == "slim" && "py-1 h-9 placeholder:text-14 text-14",
           error && "bg-surface-error border-error focus:outline-none",
           readOnly && "bg-surface-disabled text-secondary pointer-events-none",
@@ -25,6 +26,26 @@ const Input = React.forwardRef(
     );
   }
 );
+
 Input.displayName = "Input";
 
-export { Input };
+const SearchInput = React.forwardRef(function SearchInput(
+  { className, placeholder = "Search", ...props },
+  ref
+) {
+  return (
+    <div className="relative  flex-grow flex items-stretch">
+      <div className="pointer-events-none absolute inset-y-0  pl-3 left-0 flex items-center">
+        <SearchIcon />
+      </div>
+      <Input
+        ref={ref}
+        className={cn("pl-10 w-full", className)}
+        placeholder={placeholder}
+        {...props}
+      />
+    </div>
+  );
+});
+
+export { Input, SearchInput };

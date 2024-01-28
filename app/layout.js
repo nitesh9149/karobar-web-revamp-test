@@ -1,16 +1,19 @@
 import { ThemeProvider } from "@/components/theme-provider";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { GeistSans } from "geist/font/sans";
+
 import "@/styles/globals.css";
 import "@/styles/icons.css";
-import { GeistSans } from "geist/font/sans";
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html className="h-full" lang="en">
       <body
-        className={`${GeistSans.className} overflow-x-hidden font-normal text-text text-base`}
+        className={`${GeistSans.className}  font-normal text-text text-base h-full`}
       >
-        <ThemeProvider>{children}</ThemeProvider>
-        <div className="portal"></div>
+        <TooltipProvider delayDuration={200}>
+          <ThemeProvider>{children}</ThemeProvider>
+        </TooltipProvider>
       </body>
     </html>
   );

@@ -20,10 +20,10 @@ const buttonVariants = cva(
         link: "text-primary hover:underline",
       },
       size: {
-        small: "text-12 font-medium px-2 py-1",
-        normal: "text-14 font-medium px-3 py-2",
-        medium: "font-medium text-16 px-7 py-3",
-        large: "rounded-5 font-medium text-16 px-12 py-3.5",
+        1: "text-12 font-medium px-2 py-1",
+        2: "text-14 font-medium px-3 py-2",
+        3: "font-medium text-16 px-7 py-3",
+        4: "rounded-5 font-medium text-16 px-12 py-3.5",
       },
       disabled: {
         true: "text-disabled active:text-disabled hover:text-disabled bg-surface-disabled hover:bg-surface-disabled active:bg-surface-disabled",
@@ -31,7 +31,7 @@ const buttonVariants = cva(
     },
     defaultVariants: {
       intent: "primary",
-      size: "medium",
+      size: 3,
     },
   }
 );

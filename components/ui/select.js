@@ -9,17 +9,23 @@ const SelectGroup = SelectPrimitive.Group;
 const SelectValue = SelectPrimitive.Value;
 
 const SelectTrigger = React.forwardRef(
-  ({ className, children, ...props }, ref) => (
+  ({ className, children, intent = "fill", size = 1, ...props }, ref) => (
     <SelectPrimitive.Trigger
       ref={ref}
       className={cn(
-        "group border border-border hover:border-hover text-default-secondary  flex items-center ring-offset-2 ring-offset-soft justify-between outline-none focus-visible:ring-2 focus-visible:ring-focus  transition px-3 py-2 rounded-4 w-full text-14 disabled:cursor-not-allowed disabled:text-disabled disabled:bg-surface-disabled",
+        "group  text-default-secondary  flex items-center ring-offset-2 ring-offset-soft justify-between outline-none focus-visible:ring-2 focus-visible:ring-focus  transition  py-2 rounded-4 w-full text-14 disabled:cursor-not-allowed disabled:text-disabled disabled:bg-surface-disabled",
+        intent == "fill"
+          ? "bg-surface-hover"
+          : intent == "outline"
+          ? "border-border border hover:border-hover "
+          : "",
+        size == 1 ? "px-3" : size == 2 ? "px-4" : "",
         className
       )}
       {...props}
     >
       {children}
-      <SelectPrimitive.Icon className="text-icon-icon group-disabled:text-icon-disabled">
+      <SelectPrimitive.Icon className="text-icon-icon ml-3 group-disabled:text-icon-disabled">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="16"
@@ -123,7 +129,7 @@ const SelectItem = React.forwardRef(
     <SelectPrimitive.Item
       ref={ref}
       className={cn(
-        "relative text-14 flex w-full rounded-3 select-none items-center pl-8 pr-1.5 py-2 text-default outline-none  data-[disabled]:cursor-not-allowed data-[highlighted]:bg-fill-blue",
+        "relative text-14 flex w-full rounded-3 select-none items-center pl-8 pr-1.5 py-2 text-default outline-none  data-[disabled]:cursor-not-allowed data-[highlighted]:bg-tertiary",
         className
       )}
       {...props}
@@ -150,7 +156,7 @@ const SelectItem = React.forwardRef(
             </mask>
             <g mask="url(#mask0_2046_785)">
               <path
-                fill="currentcolor"
+                fill="#3AB98D"
                 d="M6.367 10.1l5.65-5.65a.65.65 0 01.475-.2c.183 0 .341.067.475.2.133.133.2.292.2.475a.649.649 0 01-.2.475l-6.134 6.133a.64.64 0 01-.466.2.64.64 0 01-.467-.2L3.033 8.667a.62.62 0 01-.191-.475.68.68 0 01.208-.475.649.649 0 01.475-.2c.183 0 .342.066.475.2L6.367 10.1z"
               ></path>
             </g>
