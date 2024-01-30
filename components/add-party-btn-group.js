@@ -15,7 +15,7 @@ import {
 
 export default function AddPartyBtnGroup() {
   return (
-    <div>
+    <div className="flex">
       <Button size="2" className="rounded-tr-none rounded-br-none" asChild>
         <Link href="/add-parties">
           <span>

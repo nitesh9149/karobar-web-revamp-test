@@ -36,7 +36,7 @@ const DropdownMenuContent = React.forwardRef(
 DropdownMenuContent.displayName = DropdownMenuPrimitive.Content.displayName;
 
 const menuVariants = cva(
-  "relative w-full flex  gap-2 bg-error rounded-3 items-center rounded-sm p-2 text-14 outline-none transition-colors cursor-pointer data-[disabled]:pointer-events-none data-[disabled]:text-disabled",
+  "relative w-full flex gap-2 bg-error rounded-3 items-center rounded-sm p-2 text-14 outline-none transition-colors cursor-pointer data-[disabled]:pointer-events-none data-[disabled]:text-disabled",
   {
     variants: {
       intent: {
@@ -181,7 +181,10 @@ DropdownMenuShortcut.displayName = "DropdownMenuShortcut";
 
 const DropdownMenuIcon = ({ className, ...props }) => {
   return (
-    <span className={cn("text-12 text-icon-icon", className)} {...props} />
+    <span
+      className={cn("flex-shrink-0 text-12 text-icon-icon", className)}
+      {...props}
+    />
   );
 };
 DropdownMenuIcon.displayName = "DropdownMenuIcon";

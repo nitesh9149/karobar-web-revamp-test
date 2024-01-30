@@ -3,9 +3,10 @@ import { Avatar, AvatarFallback, AvatarImage } from "./avatar";
 import { BodyMd, BodySm } from "./typography";
 import { cn } from "@/lib/utils";
 
-export default function PartiesCard({ active }) {
+export default function PartiesCard({ active, id, handleActiveParty }) {
   return (
     <li
+      onClick={() => handleActiveParty(id)}
       className={cn(
         "relative cursor-pointer border-l-2 border-transparent hover:border-primary py-4 px-6",
         active

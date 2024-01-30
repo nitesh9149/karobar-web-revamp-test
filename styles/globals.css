@@ -630,6 +630,6 @@ html[data-theme="classic"] {
 
 @layer components {
   .overlay {
-    @apply fixed  inset-0 z-10 bg-overlay-overlay data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0;
+    @apply fixed  inset-0 z-20 bg-overlay-overlay data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0;
   }
 }

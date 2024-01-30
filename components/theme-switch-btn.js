@@ -31,7 +31,7 @@ export function ThemeSwitchButton() {
             </IconButton>
           </TooltipTrigger>
         </DropdownMenuTrigger>
-        <DropdownMenuContent>
+        <DropdownMenuContent align="end">
           {themeOptions.map(({ label, value, Icon }) => (
             <DropdownMenuItem key={value} onClick={() => setTheme(value)}>
               {Icon && (

@@ -17,7 +17,7 @@ export default function DashboardLayout({ children }) {
     typeof parsedIsSidebarOpen == "boolean" ? parsedIsSidebarOpen : true;
 
   return (
-    <div className="flex min-h-full">
+    <div className="flex h-full">
       <HeaderSidebarLayout initialSidebarValue={initialSidebarValue}>
         <main className="flex-grow bg-neutral-1">{children}</main>
       </HeaderSidebarLayout>

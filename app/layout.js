@@ -11,9 +11,9 @@ export default function RootLayout({ children }) {
       <body
         className={`${GeistSans.className}  font-normal text-text text-base h-full`}
       >
-        <TooltipProvider delayDuration={200}>
-          <ThemeProvider>{children}</ThemeProvider>
-        </TooltipProvider>
+        <ThemeProvider>
+          <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

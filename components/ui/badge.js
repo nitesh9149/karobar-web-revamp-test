@@ -2,7 +2,7 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 
 const badgeVariants = cva(
-  "inline-flex items-center justify-center px-2 py-1.5",
+  "inline-flex items-center justify-center px-2 py-1.5 font-medium",
   {
     variants: {
       intent: {
