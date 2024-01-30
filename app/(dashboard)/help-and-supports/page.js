@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 import {
   BodyMd,
   HeadingLg,
@@ -14,6 +15,56 @@ export const metadata = {
   title: "Help and Supports",
 };
 export default function HelpAndSupportsPage() {
+  const card_list = [
+    {
+      id: 1,
+      image:
+        "https://karobarproduction.s3.amazonaws.com/media/9807036300/Sajilo%20Bazzar/sample_6_WR27Iqz.jpg",
+      title: "General Questions",
+      desc: "Know all about karobar app",
+      slug: "general-questions",
+    },
+    {
+      id: 2,
+      image:
+        "https://karobarproduction.s3.amazonaws.com/media/9807036300/Sajilo%20Bazzar/sample_6_WR27Iqz.jpg",
+      title: "General Questions",
+      desc: "Know all about karobar app",
+      slug: "general-questions",
+    },
+    {
+      id: 3,
+      image:
+        "https://karobarproduction.s3.amazonaws.com/media/9807036300/Sajilo%20Bazzar/sample_6_WR27Iqz.jpg",
+      title: "General Questions",
+      desc: "Know all about karobar app",
+      slug: "general-questions",
+    },
+    {
+      id: 4,
+      image:
+        "https://karobarproduction.s3.amazonaws.com/media/9807036300/Sajilo%20Bazzar/sample_6_WR27Iqz.jpg",
+      title: "General Questions",
+      desc: "Know all about karobar app",
+      slug: "general-questions",
+    },
+    {
+      id: 5,
+      image:
+        "https://karobarproduction.s3.amazonaws.com/media/9807036300/Sajilo%20Bazzar/sample_6_WR27Iqz.jpg",
+      title: "General Questions",
+      desc: "Know all about karobar app",
+      slug: "general-questions",
+    },
+    {
+      id: 6,
+      image:
+        "https://karobarproduction.s3.amazonaws.com/media/9807036300/Sajilo%20Bazzar/sample_6_WR27Iqz.jpg",
+      title: "General Questions",
+      desc: "Know all about karobar app",
+      slug: "general-questions",
+    },
+  ];
   return (
     <section className="py-8 px-6">
       <div className="max-w-[900px] mx-auto">
@@ -27,72 +78,24 @@ export default function HelpAndSupportsPage() {
           </div>
         </header>
         <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 grid-cols-1 gap-6 mb-8">
-          <div className="border border-soft p-6 rounded-5">
-            <img
-              className="w-[36px] h-[36px] rounded-full"
-              src="https://karobarproduction.s3.amazonaws.com/media/9807036300/Sajilo%20Bazzar/sample_6_WR27Iqz.jpg"
-              alt=""
-            />
-            <HeadingMd className="pt-5 leading-7">General Questions</HeadingMd>
-            <BodyMd weight={"400"} className="text-default-secondary leading-6">
-              Know all about karobar app
-            </BodyMd>
-          </div>
-          <div className="border border-soft p-6 rounded-5">
-            <img
-              className="w-[36px] h-[36px] rounded-full"
-              src="https://karobarproduction.s3.amazonaws.com/media/9807036300/Sajilo%20Bazzar/sample_6_WR27Iqz.jpg"
-              alt=""
-            />
-            <HeadingMd className="pt-5 leading-7">General Questions</HeadingMd>
-            <BodyMd weight={"400"} className="text-default-secondary leading-6">
-              Know all about karobar app
-            </BodyMd>
-          </div>
-          <div className="border border-soft p-6 rounded-5">
-            <img
-              className="w-[36px] h-[36px] rounded-full"
-              src="https://karobarproduction.s3.amazonaws.com/media/9807036300/Sajilo%20Bazzar/sample_6_WR27Iqz.jpg"
-              alt=""
-            />
-            <HeadingMd className="pt-5 leading-7">General Questions</HeadingMd>
-            <BodyMd weight={"400"} className="text-default-secondary leading-6">
-              Know all about karobar app
-            </BodyMd>
-          </div>
-          <div className="border border-soft p-6 rounded-5">
-            <img
-              className="w-[36px] h-[36px] rounded-full"
-              src="https://karobarproduction.s3.amazonaws.com/media/9807036300/Sajilo%20Bazzar/sample_6_WR27Iqz.jpg"
-              alt=""
-            />
-            <HeadingMd className="pt-5 leading-7">General Questions</HeadingMd>
-            <BodyMd weight={"400"} className="text-default-secondary leading-6">
-              Know all about karobar app
-            </BodyMd>
-          </div>
-          <div className="border border-soft p-6 rounded-5">
-            <img
-              className="w-[36px] h-[36px] rounded-full"
-              src="https://karobarproduction.s3.amazonaws.com/media/9807036300/Sajilo%20Bazzar/sample_6_WR27Iqz.jpg"
-              alt=""
-            />
-            <HeadingMd className="pt-5 leading-7">General Questions</HeadingMd>
-            <BodyMd weight={"400"} className="text-default-secondary leading-6">
-              Know all about karobar app
-            </BodyMd>
-          </div>
-          <div className="border border-soft p-6 rounded-5">
-            <img
-              className="w-[36px] h-[36px] rounded-full"
-              src="https://karobarproduction.s3.amazonaws.com/media/9807036300/Sajilo%20Bazzar/sample_6_WR27Iqz.jpg"
-              alt=""
-            />
-            <HeadingMd className="pt-5 leading-7">General Questions</HeadingMd>
-            <BodyMd weight={"400"} className="text-default-secondary leading-6">
-              Know all about karobar app
-            </BodyMd>
-          </div>
+          {card_list.map(({ title, desc, image, id, slug }) => (
+            <Link href={`/help-and-supports/${slug}`}>
+              <div key={id} className="border border-soft p-6 rounded-5">
+                <img
+                  className="w-[36px] h-[36px] rounded-full"
+                  src={image}
+                  alt=""
+                />
+                <HeadingMd className="pt-5 leading-7">{title}</HeadingMd>
+                <BodyMd
+                  weight={"400"}
+                  className="text-default-secondary leading-6"
+                >
+                  {desc}
+                </BodyMd>
+              </div>
+            </Link>
+          ))}
         </div>
         <div className="flex items-center justify-center sm:justify-between md:justify-between lg:justify-between flex-wrap gap-4 p-6 mb-4 border border-soft rounded-5 bg-secondary">
           <div>
@@ -126,7 +129,7 @@ export default function HelpAndSupportsPage() {
                   href="tel:+977 9761812176"
                   className="flex items-center gap-4"
                 >
-                  <span class="material-symbols-outlined text-primary">
+                  <span className="material-symbols-outlined text-primary">
                     call
                   </span>
                   +977 9761812176
@@ -137,7 +140,7 @@ export default function HelpAndSupportsPage() {
                   href="tel:+977 9828134832"
                   className="flex items-center gap-4"
                 >
-                  <span class="material-symbols-outlined text-primary">
+                  <span className="material-symbols-outlined text-primary">
                     call
                   </span>
                   +977 9828134832
@@ -148,7 +151,7 @@ export default function HelpAndSupportsPage() {
                   href="mailto:contact@karobarapp.com"
                   className="flex items-center gap-4"
                 >
-                  <span class="material-symbols-outlined text-primary">
+                  <span className="material-symbols-outlined text-primary">
                     mail
                   </span>
                   contact@karobarapp.com
