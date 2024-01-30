@@ -8,6 +8,30 @@ function HeadingLg({ as: Tag = "h2", className, ...props }) {
     />
   );
 }
+function HeadingXl({ as: Tag = "h2", className, ...props }) {
+  return (
+    <Tag
+      className={cn("text-24 font-bold text-default", className)}
+      {...props}
+    />
+  );
+}
+function HeadingMd({ as: Tag = "h2", className, ...props }) {
+  return (
+    <Tag
+      className={cn("text-18 font-semibold text-default", className)}
+      {...props}
+    />
+  );
+}
+function HeadingSm({ as: Tag = "h2", className, ...props }) {
+  return (
+    <Tag
+      className={cn("text-16 font-semibold text-default", className)}
+      {...props}
+    />
+  );
+}
 
 function BodyMd({ weight = 500, as: Tag = "h3", className, ...props }) {
   const weightClassName = {
@@ -37,4 +61,4 @@ function BodySm({ as: Tag = "p", className, ...props }) {
   );
 }
 
-export { HeadingLg, BodySm, BodyMd };
+export { HeadingLg, HeadingXl, HeadingMd, HeadingSm, BodySm, BodyMd };
