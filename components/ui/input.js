@@ -1,6 +1,10 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { SearchIcon } from "../icons";
+import { CalendarIcon, SearchIcon } from "../icons";
+import { Popover, PopoverContent, PopoverTrigger } from "./popover.js";
+import { Calendar } from "./calendar";
+import { Avatar, AvatarFallback, AvatarImage } from "./avatar";
+import { format } from "date-fns";
 
 const Input = React.forwardRef(
   (
@@ -34,8 +38,8 @@ const SearchInput = React.forwardRef(function SearchInput(
   ref
 ) {
   return (
-    <div className="relative  flex-grow flex items-stretch">
-      <div className="pointer-events-none absolute inset-y-0  pl-3 left-0 flex items-center">
+    <div className="relative flex-grow flex items-stretch">
+      <div className="pointer-events-none absolute inset-y-0 pl-3 left-0 flex items-center">
         <SearchIcon />
       </div>
       <Input
@@ -48,4 +52,81 @@ const SearchInput = React.forwardRef(function SearchInput(
   );
 });
 
-export { Input, SearchInput };
+const InputwithLeadingText = React.forwardRef(function InputwithLeadingText(
+  { className, text = "", placeholder = "", ...props },
+  ref
+) {
+  return (
+    <div className="relative items-stretch">
+      <span className="text-16 text-default pointer-events-none absolute inset-y-0 top-0 start-0 ps-3 flex items-center">
+        {text}
+      </span>
+      <Input
+        ref={ref}
+        className={cn("w-full", text && "pl-10", className)}
+        placeholder={placeholder}
+        {...props}
+      />
+    </div>
+  );
+});
+
+const ImageInput = React.forwardRef(function ImageInput(
+  { className, preview, placeholder = "", ...props },
+  ref
+) {
+  return (
+    <div className={cn("flex flex-col items-center gap-3", className)}>
+      <Avatar className="w-[110px]">
+        <AvatarImage src={preview || "/img/avatar.png"}></AvatarImage>
+        <AvatarFallback>avatar</AvatarFallback>
+      </Avatar>
+      <div className="relative border border-soft h-9 px-3 flex items-center justify-center self-stretch rounded-4 overflow-hidden">
+        <input
+          ref={ref}
+          {...props}
+          className="w-full h-full absolute opacity-0"
+          type="file"
+        />
+        <span className="text-14 font-medium text-default">Choose File</span>
+      </div>
+    </div>
+  );
+});
+ImageInput.displayName = "ImageInput";
+
+const DatePicker = React.forwardRef(function DatePicker(
+  { placeholder = "Pick a date", date, setDate, className = "", ...props },
+  ref
+) {
+  return (
+    <Popover>
+      <PopoverTrigger>
+        <div className="relative flex-grow flex items-stretch">
+          <Input
+            className={cn("pr-10 w-full", className)}
+            placeholder={placeholder}
+            ref={ref}
+            value={date && format(date, "PPP")}
+            onChange={() => {}}
+            {...props}
+          />
+          <div className="pointer-events-none absolute end-2.5 bottom-2.5 flex items-center">
+            <CalendarIcon />
+          </div>
+        </div>
+      </PopoverTrigger>
+      <PopoverContent className="w-auto p-0" sideOffset="1">
+        <Calendar
+          mode="single"
+          selected={date}
+          onSelect={setDate}
+          initialFocus
+        />
+      </PopoverContent>
+    </Popover>
+  );
+});
+DatePicker.displayName = "Datepicker";
+
+export { Input, SearchInput, InputwithLeadingText, DatePicker, ImageInput };
