@@ -1,0 +1,103 @@
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { zodResolver } from "@hookform/resolvers/zod";
+import React from "react";
+import { z } from "zod";
+import MultiButtons from "./multi-buttons";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useForm } from "react-hook-form";
+import { Button } from "@/components/ui/button";
+
+const fieldTypes = [
+  { label: "Text", value: "text" },
+  { label: "Number", value: "number" },
+  { label: "Date", value: "date" },
+];
+
+const customFieldSchema = z.object({
+  fieldName: z.string({ required_error: "Field Name is required" }),
+  fieldType: z.string(),
+  showInPrint: z.boolean().default(false).optional(),
+});
+
+const CustomFieldForm = () => {
+  const form = useForm({
+    resolver: zodResolver(customFieldSchema),
+    defaultValues: {
+      fieldType: "text",
+      showInPrint: false,
+    },
+  });
+  function onSubmit(values) {
+    console.log(values);
+  }
+  return (
+    <>
+      <Form {...form}>
+        <form
+          onSubmit={form.handleSubmit(onSubmit)}
+          className="space-y-6 w-full px-5 max-w-lg h-auto"
+        >
+          <FormField
+            control={form.control}
+            name="fieldName"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Field Name</FormLabel>
+                <FormControl>
+                  <Input placeholder="Enter custom field name" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="fieldType"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Party Type</FormLabel>
+                <FormControl>
+                  <MultiButtons
+                    className="gap-4"
+                    buttons={fieldTypes}
+                    selected={field.value}
+                    setSelected={field.onChange}
+                  />
+                </FormControl>
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="showInPrint"
+            render={({ field }) => (
+              <FormItem className="flex flex-row items-center justify-start space-x-2">
+                <FormControl>
+                  <Checkbox
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                    {...field}
+                  />
+                </FormControl>
+                <FormLabel className="text-default text-16 py-1">
+                  Show in Print
+                </FormLabel>
+              </FormItem>
+            )}
+          />
+          {/* <Button type="submit">Submit</Button> */}
+        </form>
+      </Form>
+    </>
+  );
+};
+
+export default CustomFieldForm;

@@ -8,7 +8,7 @@ const MultiButtons = ({ buttons, selected, setSelected, className = "" }) => {
       {buttons?.map(({ label, value }) => (
         <Button
           key={value}
-          intent={selected === value ? "primary" : "neutralAccent"}
+          intent={selected === value ? "primaryAccent" : "neutralAccent"}
           size="2"
           type="button"
           className="font-normal text-default-secondary"

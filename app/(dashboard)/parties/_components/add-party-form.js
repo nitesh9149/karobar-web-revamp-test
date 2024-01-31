@@ -29,6 +29,16 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import MultiButtons from "./multi-buttons";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import CustomFieldForm from "./custom-field-form";
+import { ChevronLeft } from "@/components/icons";
 
 const partyTypes = [
   { label: "Customer", value: "customer" },
@@ -46,6 +56,7 @@ const partyCategories = [
 ];
 
 const formSchema = z.object({
+  userImage: z.any(),
   fullName: z.string({ required_error: "Full name is required" }).min(5, {
     message: "Full name must be at least 5 characters.",
   }),
@@ -62,7 +73,6 @@ const formSchema = z.object({
   asOfDate: z.date(),
   partyAddress: z.string(),
   partyEmail: z.string().email("Must be a valid email"),
-  userImage: z.any(),
 });
 
 const getImageData = (e) => {
@@ -73,19 +83,22 @@ const getImageData = (e) => {
   return { files, displayUrl };
 };
 
-const AddPartyForm = () => {
+const AddPartyForm = ({ setCustomFieldModalOpen, setAddPartyModalOpen }) => {
+  const [isImageInputDisabled, setImageInputDisabled] = useState(false);
+  const [isPartyCategoryDisabled, setPartyCategoryDisabled] = useState(false);
   const [imgPreview, setImgPreview] = useState("");
   const form = useForm({
     resolver: zodResolver(formSchema),
     defaultValues: {
       fullName: "",
       phoneNumber: "",
-      partyCategory: "",
       balanceType: "",
       partyType: "customer",
       paymentType: "toGive",
       partyAddress: "",
       partyEmail: "",
+      asOfDate: "",
+      openingBalance: 0,
     },
   });
   function onSubmit(values) {
@@ -95,29 +108,31 @@ const AddPartyForm = () => {
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className="space-y-7 px-2 w-full h-auto"
+        className="space-y-7 px-7 w-full h-auto"
       >
         <div className="flex flex-col md:flex-row items-center md:items-start self-stretch gap-7">
-          <FormField
-            control={form.control}
-            name="userImage"
-            render={({ field: { value, onChange, ...rest } }) => (
-              <FormItem>
-                <FormControl>
-                  <ImageInput
-                    preview={imgPreview}
-                    type="file"
-                    {...rest}
-                    onChange={(e) => {
-                      const { files, displayUrl } = getImageData(e);
-                      setImgPreview(displayUrl);
-                      onChange(files);
-                    }}
-                  />
-                </FormControl>
-              </FormItem>
-            )}
-          />
+          {!isImageInputDisabled && (
+            <FormField
+              control={form.control}
+              name="userImage"
+              render={({ field: { value, onChange, ...rest } }) => (
+                <FormItem>
+                  <FormControl>
+                    <ImageInput
+                      preview={imgPreview}
+                      type="file"
+                      {...rest}
+                      onChange={(e) => {
+                        const { files, displayUrl } = getImageData(e);
+                        setImgPreview(displayUrl);
+                        onChange(files);
+                      }}
+                    />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+          )}
           <div className="w-full grid md:grid-cols-2 gap-6">
             <FormField
               control={form.control}
@@ -145,36 +160,38 @@ const AddPartyForm = () => {
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="partyCategory"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Party Category</FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                  >
-                    <FormControl>
-                      <SelectTrigger
-                        intent="outline"
-                        className="h-11 py-0 bg-background hover:bg-secondary text-default-tertiary text-16"
-                      >
-                        <SelectValue placeholder="Select Category" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {partyCategories.map(({ label, value }) => (
-                        <SelectItem key={value} value={value}>
-                          {label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            {!isPartyCategoryDisabled && (
+              <FormField
+                control={form.control}
+                name="partyCategory"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Party Category</FormLabel>
+                    <Select
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                    >
+                      <FormControl>
+                        <SelectTrigger
+                          intent="outline"
+                          className="h-11 py-0 bg-background hover:bg-secondary text-default-tertiary text-16"
+                        >
+                          <SelectValue placeholder="Select Category" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {partyCategories.map(({ label, value }) => (
+                          <SelectItem key={value} value={value}>
+                            {label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
             <FormField
               control={form.control}
               name="partyType"
@@ -200,24 +217,43 @@ const AddPartyForm = () => {
             <TabsTrigger value="additional">Additional Info</TabsTrigger>
           </TabsList>
           <TabsContent value="credit">
-            <div className="w-full max-w-[600px] grid grid-cols-1 md:grid-cols-2 gap-6">
-              <FormField
-                control={form.control}
-                name="openingBalance"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Opening Balance</FormLabel>
-                    <FormControl>
-                      <InputwithLeadingText
-                        text="Rs."
-                        type="number"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+            <div className="w-full md:max-w-[600px] grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="flex flex-col gap-3">
+                <FormField
+                  control={form.control}
+                  name="openingBalance"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Opening Balance</FormLabel>
+                      <FormControl>
+                        <InputwithLeadingText
+                          text="Rs."
+                          type="number"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="paymentType"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormControl>
+                        <MultiButtons
+                          className="gap-4"
+                          buttons={paymentTypes}
+                          selected={field.value}
+                          setSelected={field.onChange}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
               <FormField
                 control={form.control}
                 name="asOfDate"
@@ -231,27 +267,10 @@ const AddPartyForm = () => {
                   </FormItem>
                 )}
               />
-              <FormField
-                control={form.control}
-                name="paymentType"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormControl>
-                      <MultiButtons
-                        className="gap-4"
-                        buttons={paymentTypes}
-                        selected={field.value}
-                        setSelected={field.onChange}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
             </div>
           </TabsContent>
           <TabsContent value="additional">
-            <div className="w-full max-w-[600px] grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="w-full md:max-w-[600px] grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
               <FormField
                 control={form.control}
                 name="partyAddress"
@@ -279,12 +298,26 @@ const AddPartyForm = () => {
                 )}
               />
             </div>
+            <Button
+              type="button"
+              onClick={() => {
+                setCustomFieldModalOpen(true);
+                setAddPartyModalOpen(false);
+              }}
+              intent="plain"
+              className="gap-x-4 pl-0"
+            >
+              <span>
+                <ChevronLeft />
+              </span>
+              <span>Add Custom Field</span>
+            </Button>
           </TabsContent>
         </Tabs>
-        {/* <div className="w-full border-t-2 border-t-soft flex gap-4 justify-end py-4 px-6">
+        <div className="w-full border-t-2 border-t-soft flex gap-4 justify-end py-4 px-6">
           <Button intent="outline">Save & New</Button>
           <Button intent="primary">Save Party</Button>
-        </div> */}
+        </div>
       </form>
     </Form>
   );
