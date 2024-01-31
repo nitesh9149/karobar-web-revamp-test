@@ -97,22 +97,22 @@ export default function HelpAndSupportsPage() {
   return (
     <section className="py-8 px-6">
       <div className="max-w-[900px] mx-auto">
-        <header className="text-center pb-8">
+        <header className="text-center pb-10">
           <HeadingXl>How can we help you</HeadingXl>
           <BodyMd weight={"400"} className="text-default-secondary pb-4 pt-1">
             Just pop your question below to get an answer or browse topics
           </BodyMd>
-          <form className="max-w-[350px] mx-auto">
+          <div className="max-w-[350px] mx-auto">
             <SearchInput
               onChange={(e) => {
                 setSearchValue(e.target.value);
               }}
               placeholder="Search help topic"
             />
-          </form>
+          </div>
         </header>
-        {searchValue ? (
-          <div className="mb-8">
+        {searchValue && searchValue.length <= 10 ? (
+          <div className="mb-10">
             <BodyLg className="pb-4" weight={"500"}>
               {accordionList.length} Results
             </BodyLg>
@@ -153,8 +153,22 @@ export default function HelpAndSupportsPage() {
               ))}
             </Accordion>
           </div>
+        ) : searchValue && searchValue.length > 10 ? (
+          <div className="mb-10 py-8 text-center">
+            <Image
+              className="m-auto"
+              alt="no results"
+              width={226}
+              height={226}
+              src="/img/no-result.png"
+            />
+            <HeadingLg weight={"600"}>No Result were Found</HeadingLg>
+            <BodyMd className="text-default-secondary" weight={"400"}>
+              Please try searching another keywords
+            </BodyMd>
+          </div>
         ) : (
-          <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 grid-cols-1 gap-6 mb-8">
+          <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 grid-cols-1 gap-6 mb-10">
             {card_list.map(({ title, desc, image, id, slug }) => (
               <Link key={id} href={`/help-and-supports/${slug}`}>
                 <div key={id} className="border border-soft p-6 rounded-5">
