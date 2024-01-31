@@ -41,59 +41,61 @@ const CustomFieldForm = () => {
   return (
     <>
       <Form {...form}>
-        <form
-          onSubmit={form.handleSubmit(onSubmit)}
-          className="space-y-6 w-full px-5 max-w-lg h-auto"
-        >
-          <FormField
-            control={form.control}
-            name="fieldName"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Field Name</FormLabel>
-                <FormControl>
-                  <Input placeholder="Enter custom field name" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="fieldType"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Party Type</FormLabel>
-                <FormControl>
-                  <MultiButtons
-                    className="gap-4"
-                    buttons={fieldTypes}
-                    selected={field.value}
-                    setSelected={field.onChange}
-                  />
-                </FormControl>
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="showInPrint"
-            render={({ field }) => (
-              <FormItem className="flex flex-row items-center justify-start space-x-2">
-                <FormControl>
-                  <Checkbox
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                    {...field}
-                  />
-                </FormControl>
-                <FormLabel className="text-default text-16 py-1">
-                  Show in Print
-                </FormLabel>
-              </FormItem>
-            )}
-          />
-          {/* <Button type="submit">Submit</Button> */}
+        <form onSubmit={form.handleSubmit(onSubmit)}>
+          <div className="space-y-6 w-full p-5 max-w-lg h-auto">
+            <FormField
+              control={form.control}
+              name="fieldName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Field Name</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Enter custom field name" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="fieldType"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Party Type</FormLabel>
+                  <FormControl>
+                    <MultiButtons
+                      className="gap-4"
+                      buttons={fieldTypes}
+                      selected={field.value}
+                      setSelected={field.onChange}
+                    />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="showInPrint"
+              render={({ field }) => (
+                <FormItem className="flex flex-row items-center justify-start space-x-2">
+                  <FormControl>
+                    <Checkbox
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormLabel className="text-default text-16 py-1">
+                    Show in Print
+                  </FormLabel>
+                </FormItem>
+              )}
+            />
+          </div>
+          <div className="w-full border-t-2 border-t-soft flex gap-4 justify-end py-4 px-6">
+            <Button intent="outline">Cancel</Button>
+            <Button intent="primary">Save</Button>
+          </div>
         </form>
       </Form>
     </>
