@@ -1,19 +1,27 @@
-import React from "react";
+"use client";
+import React, { useState } from "react";
 import Link from "next/link";
 import {
+  BodyLg,
   BodyMd,
   HeadingLg,
   HeadingMd,
   HeadingSm,
   HeadingXl,
 } from "@/components/ui/typography";
+import {
+  Accordion,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionContent,
+} from "@/components/ui/accordion";
 import { SearchInput } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ChevronRight } from "@/components/icons";
 import Image from "next/image";
-export const metadata = {
-  title: "Help and Supports",
-};
+// export const metadata = {
+//   title: "Help and Supports",
+// };
 export default function HelpAndSupportsPage() {
   const card_list = [
     {
@@ -65,6 +73,27 @@ export default function HelpAndSupportsPage() {
       slug: "general-questions",
     },
   ];
+  const accordionList = [
+    {
+      id: 1,
+      title: "How can i delete transactions?",
+      desc: "You can delete transaction by clicking right side of .",
+      video: "video_link",
+    },
+    {
+      id: 2,
+      title: "How can i edit my transaction?",
+      desc: "You can edit transaction by clicking right side of .",
+      video: "",
+    },
+    {
+      id: 3,
+      title: "How can i edit my transaction?",
+      desc: "You can edit transaction by clicking right side of the card. Although your transaction will be deleted permanently.",
+      video: "",
+    },
+  ];
+  const [searchValue, setSearchValue] = useState("");
   return (
     <section className="py-8 px-6">
       <div className="max-w-[900px] mx-auto">
@@ -73,32 +102,82 @@ export default function HelpAndSupportsPage() {
           <BodyMd weight={"400"} className="text-default-secondary pb-4 pt-1">
             Just pop your question below to get an answer or browse topics
           </BodyMd>
-          <div className="max-w-[350px] mx-auto">
-            <SearchInput placeholder="Search help topic" />
-          </div>
+          <form className="max-w-[350px] mx-auto">
+            <SearchInput
+              onChange={(e) => {
+                setSearchValue(e.target.value);
+              }}
+              placeholder="Search help topic"
+            />
+          </form>
         </header>
-        <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 grid-cols-1 gap-6 mb-8">
-          {card_list.map(({ title, desc, image, id, slug }) => (
-            <Link key={id} href={`/help-and-supports/${slug}`}>
-              <div key={id} className="border border-soft p-6 rounded-5">
-                <Image
-                  className="w-[36px] h-[36px] rounded-full"
-                  width={36}
-                  height={36}
-                  src={image}
-                  alt=""
-                />
-                <HeadingMd className="pt-5 leading-7">{title}</HeadingMd>
-                <BodyMd
-                  weight={"400"}
-                  className="text-default-secondary leading-6"
-                >
-                  {desc}
-                </BodyMd>
-              </div>
-            </Link>
-          ))}
-        </div>
+        {searchValue ? (
+          <div className="mb-8">
+            <BodyLg className="pb-4" weight={"500"}>
+              {accordionList.length} Results
+            </BodyLg>
+            <Accordion type="multiple" collapsible>
+              {accordionList.map(({ title, desc, id, video }) => (
+                <AccordionItem key={id} value={`item-${id}`}>
+                  <AccordionTrigger>
+                    <HeadingMd className="py-4">{title}</HeadingMd>
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    <BodyMd
+                      className="text-default-secondary pb-4"
+                      weight={"400"}
+                    >
+                      {desc}
+                    </BodyMd>
+                    {video && (
+                      <Button className="!px-0 !py-0" intent="link">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="16"
+                          height="16"
+                          fill="none"
+                          viewBox="0 0 16 16"
+                        >
+                          <g>
+                            <path
+                              fill="#3AB98D"
+                              d="M7.1 10.5l3.25-2.083A.47.47 0 0010.583 8a.47.47 0 00-.233-.417L7.1 5.5a.459.459 0 00-.509-.025.47.47 0 00-.258.442v4.166c0 .2.086.348.258.442A.459.459 0 007.1 10.5zm.9 4.167a6.492 6.492 0 01-2.6-.525 6.732 6.732 0 01-2.117-1.425A6.733 6.733 0 011.858 10.6 6.492 6.492 0 011.333 8c0-.922.175-1.789.525-2.6a6.732 6.732 0 011.425-2.117c.6-.6 1.306-1.075 2.117-1.425A6.492 6.492 0 018 1.333c.922 0 1.789.175 2.6.525.81.35 1.516.825 2.116 1.425.6.6 1.075 1.306 1.425 2.117.35.811.525 1.678.525 2.6 0 .922-.175 1.789-.525 2.6a6.733 6.733 0 01-1.425 2.117c-.6.6-1.305 1.075-2.116 1.425a6.492 6.492 0 01-2.6.525z"
+                            ></path>
+                          </g>
+                        </svg>
+                        Watch Video
+                      </Button>
+                    )}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </div>
+        ) : (
+          <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 grid-cols-1 gap-6 mb-8">
+            {card_list.map(({ title, desc, image, id, slug }) => (
+              <Link key={id} href={`/help-and-supports/${slug}`}>
+                <div key={id} className="border border-soft p-6 rounded-5">
+                  <Image
+                    className="w-[36px] h-[36px] rounded-full"
+                    width={36}
+                    height={36}
+                    src={image}
+                    alt=""
+                  />
+                  <HeadingMd className="pt-5 leading-7">{title}</HeadingMd>
+                  <BodyMd
+                    weight={"400"}
+                    className="text-default-secondary leading-6"
+                  >
+                    {desc}
+                  </BodyMd>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+
         <div className="flex items-center justify-center sm:justify-between md:justify-between lg:justify-between flex-wrap gap-4 p-6 mb-4 border border-soft rounded-5 bg-secondary">
           <div>
             <HeadingLg className="pb-3">
