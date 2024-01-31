@@ -3,7 +3,6 @@ import React from "react";
 import AddPartyForm from "../parties/_components/add-party-form";
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogFooter,
   DialogHeader,

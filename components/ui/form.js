@@ -7,7 +7,7 @@ import { Label } from "./label";
 
 const Form = FormProvider;
 
-const FormFieldContext = React.createContext({});
+const FormFieldContext = React.createContext(null);
 
 const FormField = ({ ...props }) => {
   return (
@@ -40,7 +40,7 @@ const useFormField = () => {
   };
 };
 
-const FormItemContext = React.createContext({});
+const FormItemContext = React.createContext(null);
 
 const FormItem = React.forwardRef(({ className, ...props }, ref) => {
   const id = React.useId();
@@ -97,7 +97,7 @@ const FormDescription = React.forwardRef(({ className, ...props }, ref) => {
     <p
       ref={ref}
       id={formDescriptionId}
-      className={cn("text-[0.8rem] text-muted-foreground", className)}
+      className={cn("text-[0.8rem] text-disabled", className)}
       {...props}
     />
   );
@@ -118,7 +118,7 @@ const FormMessage = React.forwardRef(
         ref={ref}
         id={formMessageId}
         className={cn(
-          "text-[0.8rem] font-medium text-destructive",
+          "text-[0.8rem] font-medium",
           error && "text-error",
           className
         )}

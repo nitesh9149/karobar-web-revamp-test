@@ -36,8 +36,8 @@ const partyTypes = [
 ];
 
 const paymentTypes = [
-  { label: "To Give", value: "to_give" },
-  { label: "To Receive", value: "to_receive" },
+  { label: "To Give", value: "toGive" },
+  { label: "To Receive", value: "toReceive" },
 ];
 
 const partyCategories = [
@@ -46,23 +46,23 @@ const partyCategories = [
 ];
 
 const formSchema = z.object({
-  full_name: z.string({ required_error: "Full name is required" }).min(5, {
+  fullName: z.string({ required_error: "Full name is required" }).min(5, {
     message: "Full name must be at least 5 characters.",
   }),
-  phone_number: z
+  phoneNumber: z
     .string()
     .min(8, { message: "Phone number must be atleast 8 characters" })
     .max(12, { message: "Phone number cannot be more than 12 characters" }),
-  party_category: z.string({ required_error: "Party Category is required" }),
-  party_type: z.string(),
-  payment_type: z.string(),
-  opening_balance: z.coerce
+  partyCategory: z.string({ required_error: "Party Category is required" }),
+  partyType: z.string(),
+  paymentType: z.string(),
+  openingBalance: z.coerce
     .number({ required_error: "Opening balance is required" })
     .nonnegative({ message: "Balance cannot be negative" }),
-  as_of_date: z.date(),
-  party_address: z.string(),
-  party_email: z.string().email("Must be a valid email"),
-  user_image: z.any(),
+  asOfDate: z.date(),
+  partyAddress: z.string(),
+  partyEmail: z.string().email("Must be a valid email"),
+  userImage: z.any(),
 });
 
 const getImageData = (e) => {
@@ -78,15 +78,14 @@ const AddPartyForm = () => {
   const form = useForm({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      full_name: "",
-      phone_number: "",
-      party_category: "",
-      opening_balance: 0,
-      balance_type: "",
-      party_type: "customer",
-      payment_type: "to_give",
-      party_address: "",
-      party_email: "",
+      fullName: "",
+      phoneNumber: "",
+      partyCategory: "",
+      balanceType: "",
+      partyType: "customer",
+      paymentType: "toGive",
+      partyAddress: "",
+      partyEmail: "",
     },
   });
   function onSubmit(values) {
@@ -101,13 +100,14 @@ const AddPartyForm = () => {
         <div className="flex flex-col md:flex-row items-center md:items-start self-stretch gap-7">
           <FormField
             control={form.control}
-            name="user_image"
-            render={({ field: { onChange, value, ...rest } }) => (
+            name="userImage"
+            render={({ field: { value, onChange, ...rest } }) => (
               <FormItem>
                 <FormControl>
                   <ImageInput
                     preview={imgPreview}
                     type="file"
+                    {...rest}
                     onChange={(e) => {
                       const { files, displayUrl } = getImageData(e);
                       setImgPreview(displayUrl);
@@ -121,7 +121,7 @@ const AddPartyForm = () => {
           <div className="w-full grid md:grid-cols-2 gap-6">
             <FormField
               control={form.control}
-              name="full_name"
+              name="fullName"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Full Name</FormLabel>
@@ -134,7 +134,7 @@ const AddPartyForm = () => {
             />
             <FormField
               control={form.control}
-              name="phone_number"
+              name="phoneNumber"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Phone Number</FormLabel>
@@ -147,7 +147,7 @@ const AddPartyForm = () => {
             />
             <FormField
               control={form.control}
-              name="party_category"
+              name="partyCategory"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Party Category</FormLabel>
@@ -177,7 +177,7 @@ const AddPartyForm = () => {
             />
             <FormField
               control={form.control}
-              name="party_type"
+              name="partyType"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Party Type</FormLabel>
@@ -203,7 +203,7 @@ const AddPartyForm = () => {
             <div className="w-full max-w-[600px] grid grid-cols-1 md:grid-cols-2 gap-6">
               <FormField
                 control={form.control}
-                name="opening_balance"
+                name="openingBalance"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Opening Balance</FormLabel>
@@ -220,7 +220,7 @@ const AddPartyForm = () => {
               />
               <FormField
                 control={form.control}
-                name="as_of_date"
+                name="asOfDate"
                 render={({ field }) => (
                   <FormItem className="bg-sidebar-neutral-5">
                     <FormLabel>As of Date</FormLabel>
@@ -233,7 +233,7 @@ const AddPartyForm = () => {
               />
               <FormField
                 control={form.control}
-                name="payment_type"
+                name="paymentType"
                 render={({ field }) => (
                   <FormItem>
                     <FormControl>
@@ -254,7 +254,7 @@ const AddPartyForm = () => {
             <div className="w-full max-w-[600px] grid grid-cols-1 md:grid-cols-2 gap-6">
               <FormField
                 control={form.control}
-                name="party_address"
+                name="partyAddress"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Party&apos;s Address</FormLabel>
@@ -267,7 +267,7 @@ const AddPartyForm = () => {
               />
               <FormField
                 control={form.control}
-                name="party_email"
+                name="partyEmail"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Party&apos;s Email</FormLabel>
