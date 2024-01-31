@@ -79,10 +79,12 @@ export default function HelpAndSupportsPage() {
         </header>
         <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 grid-cols-1 gap-6 mb-8">
           {card_list.map(({ title, desc, image, id, slug }) => (
-            <Link href={`/help-and-supports/${slug}`}>
+            <Link key={id} href={`/help-and-supports/${slug}`}>
               <div key={id} className="border border-soft p-6 rounded-5">
-                <img
+                <Image
                   className="w-[36px] h-[36px] rounded-full"
+                  width={36}
+                  height={36}
                   src={image}
                   alt=""
                 />
@@ -103,7 +105,7 @@ export default function HelpAndSupportsPage() {
               Need Assistance for any issue?
             </HeadingLg>
             <BodyMd weight={"400"} className="text-default-secondary pb-5">
-              Don't worry we're here for you
+              Don&apos;t worry we&apos;re here for you
             </BodyMd>
             <div className="flex flex-wrap gap-3">
               <Button>Contact Support</Button>

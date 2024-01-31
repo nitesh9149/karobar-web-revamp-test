@@ -60,6 +60,7 @@ const AccordionItem = React.forwardRef(
     </AccordionPrimitive.Item>
   )
 );
+AccordionItem.displayName = AccordionPrimitive.Item.displayName;
 
 const AccordionTrigger = React.forwardRef(
   ({ children, className, ...props }, forwardedRef) => (
@@ -80,7 +81,7 @@ const AccordionTrigger = React.forwardRef(
     </AccordionPrimitive.Header>
   )
 );
-
+AccordionTrigger.displayName = AccordionPrimitive.Trigger.displayName;
 const AccordionContent = React.forwardRef(
   ({ children, className, ...props }, forwardedRef) => (
     <AccordionPrimitive.Content
@@ -95,5 +96,6 @@ const AccordionContent = React.forwardRef(
     </AccordionPrimitive.Content>
   )
 );
+AccordionContent.displayName = AccordionPrimitive.Content.displayName;
 
 export default Accordion;
