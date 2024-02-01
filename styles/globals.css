@@ -632,4 +632,8 @@ html[data-theme="classic"] {
   .overlay {
     @apply fixed  inset-0 z-20 bg-overlay-overlay data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0;
   }
+
+  /* .custom-scrollbar {
+    @apply scrollbar-thin scrollbar-thumb-rounded-full scrollbar-track-black scrollbar-thumb-white;
+  } */
 }

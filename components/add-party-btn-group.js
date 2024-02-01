@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Button } from "./ui/button";
+import { Button, buttonVariants } from "./ui/button";
 import Link from "next/link";
 import { ChevronDown, ImportIcon, PlusIcon } from "./icons";
 import { IconButton } from "./ui/icon-button";
@@ -16,14 +16,18 @@ import {
 export default function AddPartyBtnGroup() {
   return (
     <div className="flex">
-      <Button size="2" className="rounded-tr-none rounded-br-none" asChild>
-        <Link href="/add-parties">
-          <span>
-            <PlusIcon />
-          </span>
-          <span>Add Party</span>
-        </Link>
-      </Button>
+      <Link
+        className={buttonVariants({
+          size: "2",
+          className: "rounded-tr-none rounded-br-none",
+        })}
+        href="/add-parties"
+      >
+        <span aria-hidden>
+          <PlusIcon />
+        </span>
+        <span>Add Party</span>
+      </Link>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <IconButton
