@@ -27,7 +27,11 @@ const customFieldSchema = z.object({
   showInPrint: z.boolean().default(false).optional(),
 });
 
-const CustomFieldForm = () => {
+const CustomFieldForm = ({
+  mutateAdditionalFields,
+  toggleAddPartyModal,
+  toggleCustomFieldModal,
+}) => {
   const form = useForm({
     resolver: zodResolver(customFieldSchema),
     defaultValues: {
@@ -36,7 +40,9 @@ const CustomFieldForm = () => {
     },
   });
   function onSubmit(values) {
-    console.log(values);
+    mutateAdditionalFields(values);
+    toggleCustomFieldModal();
+    toggleAddPartyModal();
   }
   return (
     <>
@@ -93,8 +99,12 @@ const CustomFieldForm = () => {
             />
           </div>
           <div className="w-full border-t-2 border-t-soft flex gap-4 justify-end py-4 px-6">
-            <Button intent="outline">Cancel</Button>
-            <Button intent="primary">Save</Button>
+            <Button intent="outline" type="button">
+              Cancel
+            </Button>
+            <Button intent="primary" type="submit">
+              Save
+            </Button>
           </div>
         </form>
       </Form>

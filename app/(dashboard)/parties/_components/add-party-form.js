@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -24,10 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
 import { ChevronLeft } from "@/components/icons";
 import ButtonGroup from "./button-group";
 
@@ -46,51 +42,17 @@ const partyCategories = [
   { label: "Supplier", value: "supplier" },
 ];
 
-const formSchema = z.object({
-  userImage: z.any(),
-  fullName: z.string({ required_error: "Full name is required" }).min(5, {
-    message: "Full name must be at least 5 characters.",
-  }),
-  phoneNumber: z
-    .string()
-    .min(8, { message: "Phone number must be atleast 8 characters" })
-    .max(12, { message: "Phone number cannot be more than 12 characters" }),
-  partyCategory: z.string({ required_error: "Party Category is required" }),
-  partyType: z.string(),
-  paymentType: z.string(),
-  openingBalance: z.coerce
-    .number({ required_error: "Opening balance is required" })
-    .nonnegative({ message: "Balance cannot be negative" }),
-  asOfDate: z.date(),
-  partyAddress: z.string(),
-  partyEmail: z.string().email("Must be a valid email"),
-});
-
-// const getImageData = (e) => {
-//   const dataTransfer = new DataTransfer();
-//   Array.from(e.target?.files).forEach((image) => dataTransfer.items.add(image));
-//   const files = dataTransfer.files;
-//   return files;
-// };
-
-const AddPartyForm = ({ toggleCustomFieldModal, toggleAddPartyModal }) => {
+const AddPartyForm = ({
+  toggleCustomFieldModal,
+  toggleAddPartyModal,
+  additionalFields,
+  currentTab,
+  changeTab,
+  form,
+}) => {
   const [isImageInputDisabled, setImageInputDisabled] = useState(false);
   const [isPartyCategoryDisabled, setPartyCategoryDisabled] = useState(false);
   const [imgPreview, setImgPreview] = useState("");
-  const form = useForm({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      fullName: "",
-      phoneNumber: "",
-      balanceType: "",
-      partyType: "customer",
-      paymentType: "toGive",
-      partyAddress: "",
-      partyEmail: "",
-      asOfDate: "",
-      openingBalance: 0,
-    },
-  });
 
   const watchUserImage = form.watch("userImage");
 
@@ -107,15 +69,13 @@ const AddPartyForm = ({ toggleCustomFieldModal, toggleAddPartyModal }) => {
     return () => URL.revokeObjectURL(objectUrl);
   }, [watchUserImage]);
 
-  console.log("watc", watchUserImage);
-
   function onSubmit(values) {
     console.log(values);
   }
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)}>
-        <div className="space-y-7 px-7 py-5 w-full h-auto">
+        <div className="space-y-7 px-7 py-5 w-full h-auto max-h-[70vh] overflow-y-auto">
           <div className="flex flex-col md:flex-row items-center md:items-start self-stretch gap-7">
             {!isImageInputDisabled && (
               <FormField
@@ -128,6 +88,7 @@ const AddPartyForm = ({ toggleCustomFieldModal, toggleAddPartyModal }) => {
                         preview={imgPreview}
                         onChange={(e) => onChange(e.target.files[0])}
                         type="file"
+                        accept="image/*"
                         {...rest}
                       />
                     </FormControl>
@@ -213,7 +174,7 @@ const AddPartyForm = ({ toggleCustomFieldModal, toggleAddPartyModal }) => {
               />
             </div>
           </div>
-          <Tabs defaultValue="credit" className="w-full">
+          <Tabs value={currentTab} onValueChange={changeTab} className="w-full">
             <TabsList aria-label="Info tabs" className="my-5">
               <TabsTrigger value="credit">Credit Info</TabsTrigger>
               <TabsTrigger value="additional">Additional Info</TabsTrigger>
@@ -302,6 +263,35 @@ const AddPartyForm = ({ toggleCustomFieldModal, toggleAddPartyModal }) => {
                     </FormItem>
                   )}
                 />
+                {additionalFields.map(({ fieldName, fieldType }, index) => {
+                  return (
+                    <FormField
+                      key={index}
+                      control={form.control}
+                      name={`${fieldName}-${index}`}
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{fieldName}</FormLabel>
+                          <FormControl>
+                            {fieldType === "date" ? (
+                              <DatePicker
+                                date={field.value}
+                                setDate={field.onChange}
+                              />
+                            ) : (
+                              <Input
+                                placeholder={`Enter ${fieldName}`}
+                                type={fieldType}
+                                {...field}
+                              />
+                            )}
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  );
+                })}
               </div>
               <Button
                 type="button"
