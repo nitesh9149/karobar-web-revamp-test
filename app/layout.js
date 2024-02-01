@@ -9,11 +9,11 @@ export default function RootLayout({ children }) {
   return (
     <html className="h-full" lang="en">
       <body
-        className={`${GeistSans.className}  font-normal text-text text-base h-full`}
+        className={`${GeistSans.className} overflow-hidden  font-normal text-text text-base h-full`}
       >
-        <TooltipProvider delayDuration={200}>
-          <ThemeProvider>{children}</ThemeProvider>
-        </TooltipProvider>
+        <ThemeProvider>
+          <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

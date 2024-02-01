@@ -18,25 +18,28 @@ const DropdownMenuPortal = DropdownMenuPrimitive.Portal;
 const DropdownMenuSub = DropdownMenuPrimitive.Sub;
 
 const DropdownMenuContent = React.forwardRef(
-  ({ className, sideOffset = 4, ...props }, ref) => (
-    <DropdownMenuPrimitive.Portal>
-      <DropdownMenuPrimitive.Content
-        ref={ref}
-        sideOffset={sideOffset}
-        className={cn(
-          "z-50 min-w-[9.5rem] flex flex-col items-start overflow-hidden  border border-border shadow-5 bg-background p-2 rounded-4",
-          "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
-          className
-        )}
-        {...props}
-      />
-    </DropdownMenuPrimitive.Portal>
-  )
+  ({ className, sideOffset = 4, ...props }, ref) => {
+    return (
+      <DropdownMenuPrimitive.Portal>
+        <DropdownMenuPrimitive.Content
+          ref={ref}
+          sideOffset={sideOffset}
+          className={cn(
+            "z-50 min-w-[11rem] overflow-auto  max-h-[22rem] border border-border shadow-5 bg-background p-2 rounded-4",
+            "data-[state=open]:animate-in data-[state=closed]:duration-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+            className
+          )}
+          {...props}
+        />
+      </DropdownMenuPrimitive.Portal>
+    );
+  }
 );
+
 DropdownMenuContent.displayName = DropdownMenuPrimitive.Content.displayName;
 
 const menuVariants = cva(
-  "relative w-full flex  gap-2 bg-error rounded-3 items-center rounded-sm p-2 text-14 outline-none transition-colors cursor-pointer data-[disabled]:pointer-events-none data-[disabled]:text-disabled",
+  "relative w-full flex gap-2 bg-error rounded-3 items-center rounded-sm p-2 text-14 outline-none transition-colors cursor-pointer data-[disabled]:pointer-events-none data-[disabled]:text-disabled",
   {
     variants: {
       intent: {
@@ -181,7 +184,10 @@ DropdownMenuShortcut.displayName = "DropdownMenuShortcut";
 
 const DropdownMenuIcon = ({ className, ...props }) => {
   return (
-    <span className={cn("text-12 text-icon-icon", className)} {...props} />
+    <span
+      className={cn("flex-shrink-0 text-12 text-icon-icon", className)}
+      {...props}
+    />
   );
 };
 DropdownMenuIcon.displayName = "DropdownMenuIcon";
