@@ -29,7 +29,7 @@ DialogHeader.displayName = "DialogHeader";
 const DialogTitle = React.forwardRef(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn("font-semibold pr-6 text-20 text-default", className)}
+    className={cn("font-semibold text-20 text-default", className)}
     {...props}
   />
 ));

@@ -28,17 +28,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import MultiButtons from "./multi-buttons";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import CustomFieldForm from "./custom-field-form";
 import { ChevronLeft } from "@/components/icons";
+import ButtonGroup from "./button-group";
 
 const partyTypes = [
   { label: "Customer", value: "customer" },
@@ -83,7 +74,7 @@ const getImageData = (e) => {
   return { files, displayUrl };
 };
 
-const AddPartyForm = ({ setCustomFieldModalOpen, setAddPartyModalOpen }) => {
+const AddPartyForm = ({ toggleCustomFieldModal, toggleAddPartyModal }) => {
   const [isImageInputDisabled, setImageInputDisabled] = useState(false);
   const [isPartyCategoryDisabled, setPartyCategoryDisabled] = useState(false);
   const [imgPreview, setImgPreview] = useState("");
@@ -197,7 +188,7 @@ const AddPartyForm = ({ setCustomFieldModalOpen, setAddPartyModalOpen }) => {
                   <FormItem>
                     <FormLabel>Party Type</FormLabel>
                     <FormControl>
-                      <MultiButtons
+                      <ButtonGroup
                         className="gap-4"
                         buttons={partyTypes}
                         selected={field.value}
@@ -240,7 +231,7 @@ const AddPartyForm = ({ setCustomFieldModalOpen, setAddPartyModalOpen }) => {
                     render={({ field }) => (
                       <FormItem>
                         <FormControl>
-                          <MultiButtons
+                          <ButtonGroup
                             className="gap-4"
                             buttons={paymentTypes}
                             selected={field.value}
@@ -302,8 +293,8 @@ const AddPartyForm = ({ setCustomFieldModalOpen, setAddPartyModalOpen }) => {
               <Button
                 type="button"
                 onClick={() => {
-                  setCustomFieldModalOpen(true);
-                  setAddPartyModalOpen(false);
+                  toggleCustomFieldModal();
+                  toggleAddPartyModal();
                 }}
                 intent="plain"
                 className="gap-x-4 pl-0"

@@ -10,10 +10,10 @@ import { Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React from "react";
 import { z } from "zod";
-import MultiButtons from "./multi-buttons";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
+import ButtonGroup from "./button-group";
 
 const fieldTypes = [
   { label: "Text", value: "text" },
@@ -63,7 +63,7 @@ const CustomFieldForm = () => {
                 <FormItem>
                   <FormLabel>Party Type</FormLabel>
                   <FormControl>
-                    <MultiButtons
+                    <ButtonGroup
                       className="gap-4"
                       buttons={fieldTypes}
                       selected={field.value}

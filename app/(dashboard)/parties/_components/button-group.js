@@ -2,7 +2,7 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const MultiButtons = ({ buttons, selected, setSelected, className = "" }) => {
+const ButtonGroup = ({ buttons, selected, setSelected, className = "" }) => {
   return (
     <div className={cn("flex gap-2", className)}>
       {buttons?.map(({ label, value }) => (
@@ -21,4 +21,4 @@ const MultiButtons = ({ buttons, selected, setSelected, className = "" }) => {
   );
 };
 
-export default MultiButtons;
+export default ButtonGroup;
