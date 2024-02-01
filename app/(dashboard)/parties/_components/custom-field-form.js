@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React from "react";
+import React, { useState } from "react";
 import { z } from "zod";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useForm } from "react-hook-form";
@@ -31,7 +31,9 @@ const CustomFieldForm = ({
   mutateAdditionalFields,
   toggleAddPartyModal,
   toggleCustomFieldModal,
+  checkDuplicateField,
 }) => {
+  const [error, setError] = useState("");
   const form = useForm({
     resolver: zodResolver(customFieldSchema),
     defaultValues: {
@@ -40,6 +42,11 @@ const CustomFieldForm = ({
     },
   });
   function onSubmit(values) {
+    setError("");
+    const isError = checkDuplicateField(values);
+    if (isError) {
+      return setError("Field already exists");
+    }
     mutateAdditionalFields(values);
     toggleCustomFieldModal();
     toggleAddPartyModal();
@@ -49,6 +56,11 @@ const CustomFieldForm = ({
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
           <div className="space-y-6 w-full p-5 max-w-lg h-auto">
+            {error.length > 0 && (
+              <div className="bg-surface-error p-3 rounded-4 text-12 text-error">
+                <p>{error}</p>
+              </div>
+            )}
             <FormField
               control={form.control}
               name="fieldName"
@@ -98,6 +110,7 @@ const CustomFieldForm = ({
               )}
             />
           </div>
+
           <div className="w-full border-t-2 border-t-soft flex gap-4 justify-end py-4 px-6">
             <Button intent="outline" type="button">
               Cancel

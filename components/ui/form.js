@@ -4,6 +4,7 @@ import { Controller, FormProvider, useFormContext } from "react-hook-form";
 
 import { cn } from "@/lib/utils";
 import { Label } from "./label";
+import VisuallyHidden from "./visually-hidden";
 
 const Form = FormProvider;
 
@@ -49,7 +50,7 @@ const FormItem = React.forwardRef(({ className, ...props }, ref) => {
     <FormItemContext.Provider value={{ id }}>
       <div
         ref={ref}
-        className={cn("flex flex-col gap-1", className)}
+        className={cn("relative flex flex-col gap-1", className)}
         {...props}
       />
     </FormItemContext.Provider>

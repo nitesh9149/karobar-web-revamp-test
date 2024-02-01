@@ -26,6 +26,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useEffect, useState } from "react";
 import { ChevronLeft } from "@/components/icons";
 import ButtonGroup from "./button-group";
+import VisuallyHidden from "@/components/ui/visually-hidden";
 
 const partyTypes = [
   { label: "Customer", value: "customer" },
@@ -100,6 +101,13 @@ const AddPartyForm = ({
               <FormField
                 control={form.control}
                 name="fullName"
+                rules={{
+                  required: "Full Name is required",
+                  minLength: {
+                    value: 5,
+                    message: "Name must be atleast 5 characters",
+                  },
+                }}
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Full Name</FormLabel>
@@ -113,6 +121,16 @@ const AddPartyForm = ({
               <FormField
                 control={form.control}
                 name="phoneNumber"
+                rules={{
+                  minLength: {
+                    value: 10,
+                    message: "Phone Number must be atleast 10 characters",
+                  },
+                  maxLength: {
+                    value: 14,
+                    message: "Phone Number cant be more than 14 characters",
+                  },
+                }}
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Phone Number</FormLabel>
@@ -253,6 +271,12 @@ const AddPartyForm = ({
                 <FormField
                   control={form.control}
                   name="partyEmail"
+                  rules={{
+                    pattern: {
+                      value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,4}$/i,
+                      message: "Please enter a valid email address",
+                    },
+                  }}
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Party&apos;s Email</FormLabel>
@@ -268,10 +292,12 @@ const AddPartyForm = ({
                     <FormField
                       key={index}
                       control={form.control}
-                      name={`${fieldName}-${index}`}
+                      name={`${fieldName}`}
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>{fieldName}</FormLabel>
+                          <FormLabel className="capitalize">
+                            {fieldName}
+                          </FormLabel>
                           <FormControl>
                             {fieldType === "date" ? (
                               <DatePicker
