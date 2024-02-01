@@ -110,6 +110,38 @@ export function ChevronDown() {
   );
 }
 
+export function ChevronRight() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="16"
+      height="16"
+      fill="none"
+      viewBox="0 0 16 16"
+    >
+      <g>
+        <mask
+          id="mask0_2185_558"
+          style={{ maskType: "alpha" }}
+          width="16"
+          height="16"
+          x="0"
+          y="0"
+          maskUnits="userSpaceOnUse"
+        >
+          <path fill="#D9D9D9" d="M0 0H16V16H0z"></path>
+        </mask>
+        <g mask="url(#mask0_2185_558)">
+          <path
+            fill="#65636D"
+            d="M8.4 8L5.8 5.4a.632.632 0 01-.184-.467c0-.189.061-.344.184-.466a.632.632 0 01.466-.184c.19 0 .345.061.467.184L9.8 7.533a.585.585 0 01.141.217.738.738 0 01.042.25.738.738 0 01-.042.25.585.585 0 01-.141.217l-3.067 3.066a.632.632 0 01-.467.184.632.632 0 01-.466-.184.632.632 0 01-.184-.466c0-.19.061-.345.184-.467L8.4 8z"
+          ></path>
+        </g>
+      </g>
+    </svg>
+  );
+}
+
 export function FilterIcon() {
   return (
     <svg
