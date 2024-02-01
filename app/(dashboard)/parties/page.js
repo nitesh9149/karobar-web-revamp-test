@@ -7,6 +7,10 @@ import {
 } from "@/components/ui/empty-state";
 import Image from "next/image";
 
+export const metadata = {
+  title: "Parties",
+};
+
 export default function PartiesPage() {
   return (
     <div className="h-full grid place-content-center">
