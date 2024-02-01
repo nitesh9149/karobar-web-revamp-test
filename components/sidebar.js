@@ -8,6 +8,8 @@ import { useKeyPress } from "@/hooks/use-key-press";
 import { DoubleChevronLeftIcon, MenuIcon } from "./icons";
 import { usePathname } from "next/navigation";
 
+const SIDEBAR_WIDTH = 260;
+
 function SidebarLogo() {
   // showing suitable logo through css
   return (
@@ -71,14 +73,15 @@ export default function Sidebar({ isOpen, handleToggleSidebar }) {
       <motion.div
         className="flex-shrink-0"
         initial={false}
-        animate={{ width: isOpen ? 260 : 0 }}
+        animate={{ width: isOpen ? SIDEBAR_WIDTH : 0 }}
       />
 
       {/* it is fixed and sit on top of the above sibling node */}
       <motion.aside
         initial={false}
         animate={{ x: isOpen ? "0%" : "-100%" }}
-        className="fixed inset-y-0 left-0 w-[260px]  bg-sidebar-neutral-2 border-r border-border flex flex-col"
+        style={{ width: SIDEBAR_WIDTH }}
+        className="fixed inset-y-0 left-0 bg-sidebar-neutral-2 border-r border-border flex flex-col"
       >
         <div className="flex items-center justify-between h-16 px-6 py-4">
           <SidebarLogo />
@@ -145,7 +148,7 @@ function SideBarItem({
       <Link
         href={itemHref}
         style={{
-          paddingLeft: `${level * 16}px`,
+          paddingLeft: level === 1 ? "16px" : "48px",
         }}
         onClick={() => updateActiveHref(itemHref, isExpandable)}
         className={cn(

@@ -52,7 +52,7 @@ function BodyLg({ weight = 500, as: Tag = "h3", className, ...props }) {
   );
 }
 
-function BodyMd({ weight = 500, as: Tag = "h3", className, ...props }) {
+function BodyMd({ weight = "400", as: Tag = "h3", className, ...props }) {
   const weightClassName = {
     400: "font-normal",
     500: "font-medium",
