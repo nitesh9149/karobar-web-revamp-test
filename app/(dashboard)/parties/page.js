@@ -6,7 +6,7 @@ import PartiesCard from "@/components/ui/parties-card";
 import AddPartyBtnGroup from "@/components/add-party-btn-group";
 import PartySearchWithFilter from "@/components/party-search-with-filter";
 import { useTheme } from "next-themes";
-import AddPartyForm from "./_components/add-party-form";
+import AddPartyForm from "../../../components/parties/add-party-form";
 
 // export const metadata = {
 //   title: "Parties",

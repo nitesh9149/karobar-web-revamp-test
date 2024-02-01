@@ -26,7 +26,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useEffect, useState } from "react";
 import { ChevronLeft } from "@/components/icons";
 import ButtonGroup from "./button-group";
-import VisuallyHidden from "@/components/ui/visually-hidden";
 
 const partyTypes = [
   { label: "Customer", value: "customer" },

@@ -1,5 +1,5 @@
 "use client";
-import AddPartyForm from "../parties/_components/add-party-form";
+import AddPartyForm from "../../../components/parties/add-party-form";
 import {
   Dialog,
   DialogContent,
@@ -7,7 +7,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import CustomFieldForm from "../parties/_components/custom-field-form";
+import CustomFieldForm from "../../../components/parties/custom-field-form";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -37,7 +37,6 @@ const DemoAddPage = () => {
   };
   const mutateAdditionalFields = (data) => {
     setAdditionalFields([...additionalFields, data]);
-    return;
   };
   const form = useForm({
     // resolver: zodResolver(formSchema),
