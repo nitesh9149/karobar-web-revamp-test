@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { ChevronLeft } from "@/components/icons";
@@ -66,13 +66,12 @@ const formSchema = z.object({
   partyEmail: z.string().email("Must be a valid email"),
 });
 
-const getImageData = (e) => {
-  const dataTransfer = new DataTransfer();
-  Array.from(e.target?.files).forEach((image) => dataTransfer.items.add(image));
-  const files = dataTransfer.files;
-  const displayUrl = URL.createObjectURL(e.target.files[0]);
-  return { files, displayUrl };
-};
+// const getImageData = (e) => {
+//   const dataTransfer = new DataTransfer();
+//   Array.from(e.target?.files).forEach((image) => dataTransfer.items.add(image));
+//   const files = dataTransfer.files;
+//   return files;
+// };
 
 const AddPartyForm = ({ toggleCustomFieldModal, toggleAddPartyModal }) => {
   const [isImageInputDisabled, setImageInputDisabled] = useState(false);
@@ -92,6 +91,24 @@ const AddPartyForm = ({ toggleCustomFieldModal, toggleAddPartyModal }) => {
       openingBalance: 0,
     },
   });
+
+  const watchUserImage = form.watch("userImage");
+
+  useEffect(() => {
+    if (!watchUserImage) {
+      setImgPreview(undefined);
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(watchUserImage);
+    setImgPreview(objectUrl);
+
+    // free memory when ever this component is unmounted
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [watchUserImage]);
+
+  console.log("watc", watchUserImage);
+
   function onSubmit(values) {
     console.log(values);
   }
@@ -109,13 +126,9 @@ const AddPartyForm = ({ toggleCustomFieldModal, toggleAddPartyModal }) => {
                     <FormControl>
                       <ImageInput
                         preview={imgPreview}
+                        onChange={(e) => onChange(e.target.files[0])}
                         type="file"
                         {...rest}
-                        onChange={(e) => {
-                          const { files, displayUrl } = getImageData(e);
-                          setImgPreview(displayUrl);
-                          onChange(files);
-                        }}
                       />
                     </FormControl>
                   </FormItem>
