@@ -4,7 +4,6 @@ import { Controller, FormProvider, useFormContext } from "react-hook-form";
 
 import { cn } from "@/lib/utils";
 import { Label } from "./label";
-import VisuallyHidden from "./visually-hidden";
 
 const Form = FormProvider;
 
@@ -132,6 +131,10 @@ const FormMessage = React.forwardRef(
 );
 FormMessage.displayName = "FormMessage";
 
+const FormSeparator = (className = "") => {
+  return <div className={cn("w-full border-t border-t-soft", className)}></div>;
+};
+
 export {
   useFormField,
   Form,
@@ -141,4 +144,5 @@ export {
   FormDescription,
   FormMessage,
   FormField,
+  FormSeparator,
 };

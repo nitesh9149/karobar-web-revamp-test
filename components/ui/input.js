@@ -71,6 +71,43 @@ const InputwithLeadingText = React.forwardRef(function InputwithLeadingText(
   );
 });
 
+const InputwithIcons = React.forwardRef(function InputwithLeadingText(
+  { className, leadingIcon, trailingIcon, placeholder = "", ...props },
+  ref
+) {
+  return (
+    <div className="relative items-stretch">
+      {leadingIcon && (
+        <span
+          aria-hidden
+          className="text-16 text-default pointer-events-none absolute inset-y-0 top-0 start-0 ps-3 flex items-center"
+        >
+          {leadingIcon}
+        </span>
+      )}
+      <Input
+        ref={ref}
+        className={cn(
+          "w-full",
+          leadingIcon && "pl-10",
+          trailingIcon && "pr-10",
+          className
+        )}
+        placeholder={placeholder}
+        {...props}
+      />
+      {trailingIcon && (
+        <span
+          aria-hidden
+          className="text-16 text-default pointer-events-none absolute inset-y-0 top-0 end-0 pe-3 flex items-center"
+        >
+          {trailingIcon}
+        </span>
+      )}
+    </div>
+  );
+});
+
 const ImageInput = React.forwardRef(function ImageInput(
   { className, preview, placeholder = "", ...props },
   ref
@@ -129,4 +166,11 @@ const DatePicker = React.forwardRef(function DatePicker(
 });
 DatePicker.displayName = "Datepicker";
 
-export { Input, SearchInput, InputwithLeadingText, DatePicker, ImageInput };
+export {
+  Input,
+  SearchInput,
+  InputwithLeadingText,
+  InputwithIcons,
+  DatePicker,
+  ImageInput,
+};

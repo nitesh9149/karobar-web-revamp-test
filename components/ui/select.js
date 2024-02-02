@@ -13,7 +13,7 @@ const SelectTrigger = React.forwardRef(
     <SelectPrimitive.Trigger
       ref={ref}
       className={cn(
-        "group  text-default-secondary  flex items-center ring-offset-2 ring-offset-soft justify-between outline-none focus-visible:ring-2 focus-visible:ring-focus  transition  py-2 rounded-4 w-full text-14 disabled:cursor-not-allowed disabled:text-disabled disabled:bg-surface-disabled",
+        "relative group text-default-secondary flex items-center ring-offset-2 ring-offset-soft justify-between outline-none focus-visible:ring-2 focus-visible:ring-focus  transition  py-2 rounded-4 w-full text-14 disabled:cursor-not-allowed disabled:text-disabled disabled:bg-surface-disabled",
         intent == "fill"
           ? "bg-surface-hover"
           : intent == "outline"
@@ -25,7 +25,7 @@ const SelectTrigger = React.forwardRef(
       {...props}
     >
       {children}
-      <SelectPrimitive.Icon className="text-icon-icon ml-3 group-disabled:text-icon-disabled">
+      <SelectPrimitive.Icon className="text-icon-icon absolute top-0 end-0 pe-3 pt-3 group-disabled:text-icon-disabled">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="16"
