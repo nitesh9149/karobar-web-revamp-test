@@ -27,12 +27,24 @@ const DemoAddPage = () => {
     setCustomFieldModalOpen(false);
   };
 
+  const removeAdditionalField = (fieldName) => {
+    const updatedFields = additionalFields.filter(
+      (field) => field.fieldName !== fieldName
+    );
+    setAdditionalFields(updatedFields);
+    form.unregister(fieldName);
+  };
+
   const checkDuplicateField = (data) => {
     return additionalFields.some(
       (field) =>
         field.fieldName.toLowerCase().replace(/\s/g, "") ===
         data.fieldName.toLowerCase().replace(/\s/g, "")
     );
+  };
+
+  const changeTab = (tab) => {
+    setCurrentTab(tab);
   };
 
   const addAdditionalFields = (data) => {
@@ -68,9 +80,9 @@ const DemoAddPage = () => {
             form={form}
             openCustomFieldModal={openCustomFieldModal}
             additionalFields={additionalFields}
-            setAdditionalFields={setAdditionalFields}
+            removeAdditionalField={removeAdditionalField}
             currentTab={currentTab}
-            setCurrentTab={setCurrentTab}
+            changeTab={changeTab}
           />
         </DialogContent>
       </Dialog>

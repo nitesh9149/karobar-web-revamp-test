@@ -45,9 +45,9 @@ const partyCategories = [
 const AddPartyForm = ({
   openCustomFieldModal,
   additionalFields,
-  setAdditionalFields,
+  removeAdditionalField,
   currentTab,
-  setCurrentTab,
+  changeTab,
   form,
 }) => {
   const [isImageInputDisabled, setImageInputDisabled] = useState(false);
@@ -71,18 +71,6 @@ const AddPartyForm = ({
   function onSubmit(values) {
     console.log(values);
   }
-
-  const removeAdditionalField = (fieldName) => {
-    const updatedFields = additionalFields.filter(
-      (field) => field.fieldName !== fieldName
-    );
-    setAdditionalFields(updatedFields);
-    form.unregister(fieldName);
-  };
-
-  const changeTab = (tab) => {
-    setCurrentTab(tab);
-  };
 
   return (
     <Form {...form}>

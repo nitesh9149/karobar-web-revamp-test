@@ -52,8 +52,6 @@ const CustomFieldForm = ({
     },
   });
 
-  console.log("custom form rerender");
-
   function onSubmit(values) {
     setError("");
     const isError = checkDuplicateField(values);

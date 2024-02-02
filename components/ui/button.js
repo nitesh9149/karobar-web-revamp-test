@@ -43,6 +43,7 @@ const Button = React.forwardRef(function (
     asChild,
     disabled = false,
     intent,
+    type = "button",
     size,
     className,
     children,
@@ -53,6 +54,7 @@ const Button = React.forwardRef(function (
   return (
     <button
       ref={ref}
+      type={type}
       disabled={disabled}
       className={cn(buttonVariants({ intent, size, disabled, className }))}
       {...props}
