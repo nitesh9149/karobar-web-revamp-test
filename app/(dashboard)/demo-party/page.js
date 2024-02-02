@@ -17,15 +17,14 @@ const DemoAddPage = () => {
   const [currentTab, setCurrentTab] = useState("credit");
   const [additionalFields, setAdditionalFields] = useState([]);
 
-  const changeTab = (tab) => {
-    setCurrentTab(tab);
+  const openCustomFieldModal = () => {
+    setAddPartyModalOpen(false);
+    setCustomFieldModalOpen(true);
   };
 
-  const toggleCustomFieldModal = () => {
-    setCustomFieldModalOpen(!isCustomFieldModalOpen);
-  };
-  const toggleAddPartyModal = () => {
-    setAddPartyModalOpen(!isAddPartyModalOpen);
+  const closeCustomFieldModal = () => {
+    setAddPartyModalOpen(true);
+    setCustomFieldModalOpen(false);
   };
 
   const checkDuplicateField = (data) => {
@@ -35,9 +34,11 @@ const DemoAddPage = () => {
         data.fieldName.toLowerCase().replace(/\s/g, "")
     );
   };
-  const mutateAdditionalFields = (data) => {
+
+  const addAdditionalFields = (data) => {
     setAdditionalFields([...additionalFields, data]);
   };
+
   const form = useForm({
     // resolver: zodResolver(formSchema),
     defaultValues: {
@@ -65,27 +66,29 @@ const DemoAddPage = () => {
           </DialogHeader>
           <AddPartyForm
             form={form}
-            toggleCustomFieldModal={toggleCustomFieldModal}
-            toggleAddPartyModal={toggleAddPartyModal}
+            openCustomFieldModal={openCustomFieldModal}
             additionalFields={additionalFields}
+            setAdditionalFields={setAdditionalFields}
             currentTab={currentTab}
-            changeTab={changeTab}
+            setCurrentTab={setCurrentTab}
           />
         </DialogContent>
       </Dialog>
       <Dialog
         open={isCustomFieldModalOpen}
-        onOpenChange={setCustomFieldModalOpen}
+        onOpenChange={
+          isCustomFieldModalOpen ? closeCustomFieldModal : openCustomFieldModal
+        }
       >
         <DialogContent className="p-0 w-4/5 lg:w-full lg:max-w-lg overflow-y-auto">
           <DialogHeader className="py-3.5 px-6 border-b-2 border-b-soft">
             <DialogTitle>Add Custom Field</DialogTitle>
           </DialogHeader>
           <CustomFieldForm
-            mutateAdditionalFields={mutateAdditionalFields}
-            toggleAddPartyModal={toggleAddPartyModal}
-            toggleCustomFieldModal={toggleCustomFieldModal}
+            openCustomFieldModal={openCustomFieldModal}
+            closeCustomFieldModal={closeCustomFieldModal}
             checkDuplicateField={checkDuplicateField}
+            addAdditionalFields={addAdditionalFields}
           />
         </DialogContent>
       </Dialog>

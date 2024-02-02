@@ -21,36 +21,53 @@ const fieldTypes = [
   { label: "Date", value: "date" },
 ];
 
+const camelize = (str) => {
+  return str.replace(/(?:^\w|[A-Z]|\b\w|\s+)/g, function (match, index) {
+    if (+match === 0) return "";
+    // or if (/\s+/.test(match)) for white spaces
+    return index === 0 ? match.toLowerCase() : match.toUpperCase();
+  });
+};
+
 const customFieldSchema = z.object({
-  fieldName: z.string({ required_error: "Field Name is required" }),
+  fieldName: z
+    .string({ required_error: "Field Name is required" })
+    .min(3, { message: "FieldName must be atleast 3 characters long" }),
   fieldType: z.string(),
   showInPrint: z.boolean().default(false).optional(),
 });
 
 const CustomFieldForm = ({
-  mutateAdditionalFields,
-  toggleAddPartyModal,
-  toggleCustomFieldModal,
+  closeCustomFieldModal,
   checkDuplicateField,
+  addAdditionalFields,
 }) => {
   const [error, setError] = useState("");
   const form = useForm({
     resolver: zodResolver(customFieldSchema),
     defaultValues: {
+      fieldName: "",
       fieldType: "text",
       showInPrint: false,
     },
   });
+
+  console.log("custom form rerender");
+
   function onSubmit(values) {
     setError("");
     const isError = checkDuplicateField(values);
     if (isError) {
       return setError("Field already exists");
     }
-    mutateAdditionalFields(values);
-    toggleCustomFieldModal();
-    toggleAddPartyModal();
+    const fieldName = camelize(values.fieldName);
+    const fieldLabel = values.fieldName;
+    let data = { ...values, fieldName, fieldLabel };
+    addAdditionalFields(data);
+    form.reset(values);
+    closeCustomFieldModal();
   }
+
   return (
     <>
       <Form {...form}>
@@ -112,7 +129,11 @@ const CustomFieldForm = ({
           </div>
 
           <div className="w-full border-t-2 border-t-soft flex gap-4 justify-end py-4 px-6">
-            <Button intent="outline" type="button">
+            <Button
+              intent="outline"
+              type="button"
+              onClick={closeCustomFieldModal}
+            >
               Cancel
             </Button>
             <Button intent="primary" type="submit">

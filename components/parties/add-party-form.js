@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useEffect, useState } from "react";
-import { ChevronLeft } from "@/components/icons";
+import { ChevronLeft, CrossIcon } from "@/components/icons";
 import ButtonGroup from "./button-group";
 
 const partyTypes = [
@@ -43,11 +43,11 @@ const partyCategories = [
 ];
 
 const AddPartyForm = ({
-  toggleCustomFieldModal,
-  toggleAddPartyModal,
+  openCustomFieldModal,
   additionalFields,
+  setAdditionalFields,
   currentTab,
-  changeTab,
+  setCurrentTab,
   form,
 }) => {
   const [isImageInputDisabled, setImageInputDisabled] = useState(false);
@@ -55,7 +55,6 @@ const AddPartyForm = ({
   const [imgPreview, setImgPreview] = useState("");
 
   const watchUserImage = form.watch("userImage");
-
   useEffect(() => {
     if (!watchUserImage) {
       setImgPreview(undefined);
@@ -72,6 +71,19 @@ const AddPartyForm = ({
   function onSubmit(values) {
     console.log(values);
   }
+
+  const removeAdditionalField = (fieldName) => {
+    const updatedFields = additionalFields.filter(
+      (field) => field.fieldName !== fieldName
+    );
+    setAdditionalFields(updatedFields);
+    form.unregister(fieldName);
+  };
+
+  const changeTab = (tab) => {
+    setCurrentTab(tab);
+  };
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)}>
@@ -134,7 +146,11 @@ const AddPartyForm = ({
                   <FormItem>
                     <FormLabel>Phone Number</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter party phone no." {...field} />
+                      <Input
+                        placeholder="Enter party phone no."
+                        type="number"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -201,6 +217,7 @@ const AddPartyForm = ({
                 <div className="flex flex-col gap-3">
                   <FormField
                     control={form.control}
+                    rules={{ valueAsNumber: true }}
                     name="openingBalance"
                     render={({ field }) => (
                       <FormItem>
@@ -286,43 +303,53 @@ const AddPartyForm = ({
                     </FormItem>
                   )}
                 />
-                {additionalFields.map(({ fieldName, fieldType }, index) => {
-                  return (
-                    <FormField
-                      key={index}
-                      control={form.control}
-                      name={`${fieldName}`}
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="capitalize">
-                            {fieldName}
-                          </FormLabel>
-                          <FormControl>
-                            {fieldType === "date" ? (
-                              <DatePicker
-                                date={field.value}
-                                setDate={field.onChange}
-                              />
-                            ) : (
-                              <Input
-                                placeholder={`Enter ${fieldName}`}
-                                type={fieldType}
-                                {...field}
-                              />
-                            )}
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  );
-                })}
+                {additionalFields.map(
+                  ({ fieldName, fieldType, fieldLabel }) => {
+                    return (
+                      <FormField
+                        key={fieldName}
+                        control={form.control}
+                        name={`${fieldName}`}
+                        defaultValue={fieldType === "number" ? 0 : ""}
+                        render={({ field }) => (
+                          <FormItem className="relative group">
+                            <FormLabel className="capitalize pr-4">
+                              {fieldLabel}
+                            </FormLabel>
+                            <FormControl>
+                              {fieldType === "date" ? (
+                                <DatePicker
+                                  date={field.value}
+                                  setDate={field.onChange}
+                                />
+                              ) : (
+                                <Input
+                                  placeholder={`Enter ${fieldName}`}
+                                  type={fieldType}
+                                  {...field}
+                                />
+                              )}
+                            </FormControl>
+                            <FormMessage />
+                            <span
+                              onClick={() => removeAdditionalField(fieldName)}
+                              aria-hidden="true"
+                              aria-label="Close Icon"
+                              className="absolute top-0 hidden group-hover:block right-0 cursor-pointer"
+                            >
+                              <CrossIcon />
+                            </span>
+                          </FormItem>
+                        )}
+                      />
+                    );
+                  }
+                )}
               </div>
               <Button
                 type="button"
                 onClick={() => {
-                  toggleCustomFieldModal();
-                  toggleAddPartyModal();
+                  openCustomFieldModal();
                 }}
                 intent="plain"
                 className="gap-x-4 pl-0"
