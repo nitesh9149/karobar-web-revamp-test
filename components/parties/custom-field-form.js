@@ -127,11 +127,7 @@ const CustomFieldForm = ({
           </div>
 
           <div className="w-full border-t-2 border-t-soft flex gap-4 justify-end py-4 px-6">
-            <Button
-              intent="outline"
-              type="button"
-              onClick={closeCustomFieldModal}
-            >
+            <Button intent="outline" onClick={closeCustomFieldModal}>
               Cancel
             </Button>
             <Button intent="primary" type="submit">

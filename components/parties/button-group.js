@@ -10,7 +10,6 @@ const ButtonGroup = ({ buttons, selected, setSelected, className = "" }) => {
           key={value}
           intent={selected === value ? "primaryAccent" : "neutralAccent"}
           size="2"
-          type="button"
           className="font-normal text-default-secondary"
           onClick={() => setSelected(value)}
         >

@@ -1,24 +1,71 @@
-import React from "react";
-import { MenuIcon, SignatureIcon } from "../icons";
+import React, { useEffect, useRef, useState } from "react";
+import { AutoRenewIcon, DeleteIcon, SignatureIcon } from "../icons";
 import { IconButton } from "../ui/icon-button";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 
-const AuthorizedSignature = () => {
+const AuthorizedSignature = React.forwardRef(function AuthorizedSignature(
+  { placeholder, value, onRemove, ...props },
+  ref
+) {
+  const [signaturePreview, setSignaturePreview] = useState("");
+  useEffect(() => {
+    if (!value) {
+      setSignaturePreview("");
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(value);
+    setSignaturePreview(objectUrl);
+
+    // free memory when ever this component is unmounted
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [value]);
+
   return (
-    <div className="relative flex flex-col items-center justify-center gap-3 rounded-5 border border-dashed border-border bg-background w-2/5 lg:w-[400px] aspect-[2.66]">
-      <span>
-        <SignatureIcon />
-      </span>
-      <span>Click to upload your signature</span>
-      <div className="absolute top-3 right-3 flex gap-1">
-        <IconButton size="small" label="remove signature">
-          <MenuIcon />
-        </IconButton>
-        <IconButton size="small" label="change signature">
-          <MenuIcon />
-        </IconButton>
-      </div>
+    <div className="relative rounded-5 border border-dashed border-border bg-background w-3/5 lg:w-[400px] aspect-video lg:aspect-[2.66] overflow-hidden">
+      <input
+        ref={ref}
+        {...props}
+        className="w-full h-full absolute opacity-0"
+        type="file"
+        aria-label="upload signature"
+      />
+      {!signaturePreview ? (
+        <div className="w-full h-full flex flex-col items-center justify-center gap-3">
+          <span>
+            <SignatureIcon />
+          </span>
+          <span>Click to upload your signature</span>
+        </div>
+      ) : (
+        <div className="w-full h-full flex flex-col gap-3 p-3 ">
+          <div className="w-full flex gap-1 justify-end items-center overflow-hidden z-10">
+            <IconButton
+              className="rounded-4 size-9 bg-transparent hover:bg-transparent active:bg-transparent"
+              label="remove signature"
+              onClick={() => onRemove("")}
+            >
+              <DeleteIcon />
+            </IconButton>
+            <IconButton
+              className="rounded-4 size-9 bg-transparent text-default hover:bg-transparent active:bg-transparent"
+              label="change signature"
+            >
+              <AutoRenewIcon />
+            </IconButton>
+          </div>
+          <div className="overflow-hidden w-full h-full">
+            <Avatar className="w-full h-full rounded-none">
+              <AvatarImage
+                src={signaturePreview || "/img/avatar.png"}
+              ></AvatarImage>
+              <AvatarFallback>signature</AvatarFallback>
+            </Avatar>
+          </div>
+        </div>
+      )}
     </div>
   );
-};
+});
 
 export default AuthorizedSignature;
