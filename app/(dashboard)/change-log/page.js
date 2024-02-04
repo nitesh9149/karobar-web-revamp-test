@@ -9,6 +9,7 @@ import {
 export default function ChangeLog() {
   let changeLogList = [
     {
+      id: 1,
       date: "Wed, Jan 29, 2024",
       title: "New January karobar update is live now",
       video: "video",
@@ -24,6 +25,7 @@ export default function ChangeLog() {
       ],
     },
     {
+      id: 2,
       date: "Wed, Jan 29, 2024",
       title: "New January karobar update is live now",
       video: "",
@@ -39,6 +41,7 @@ export default function ChangeLog() {
       ],
     },
     {
+      id: 3,
       date: "Wed, Jan 29, 2024",
       title: "New January karobar update is live now",
       video: "",
@@ -60,16 +63,16 @@ export default function ChangeLog() {
         <div className="max-w-[690px] mx-auto">
           <header>
             <HeadingXl className="pb-3">
-              Check out what's new at New Karobar
+              Check out what&apos;s new at New Karobar
             </HeadingXl>
             <BodyMd className="text-default-secondary">
-              Don't miss anything from Karobar{" "}
+              Don&apos;t miss anything from Karobar{" "}
             </BodyMd>
           </header>
           <div className="pt-10">
             <ul>
               {changeLogList.map((list) => (
-                <li className="flex gap-x-4">
+                <li key={list.id} className="flex gap-x-4">
                   <div className="mt-1 relative after:content-[''] after:absolute after:h-full after:w-[1px] after:bg-fill-primary after:left-[5.5px] after:top-[6px]">
                     <div className="w-3 h-3 bg-fill-primary rounded-full"></div>
                   </div>
@@ -80,7 +83,7 @@ export default function ChangeLog() {
                     </HeadingMd>
                     <ul className="text-default-secondary leading-7 pb-6">
                       {list.changeLog.map((item) => (
-                        <li>- {item}</li>
+                        <li key={item}>- {item}</li>
                       ))}
                     </ul>
                     {list?.video && (
