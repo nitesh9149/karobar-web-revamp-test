@@ -7,6 +7,7 @@ const AuthorizedSignature = React.forwardRef(function AuthorizedSignature(
   { placeholder, value, onRemove, ...props },
   ref
 ) {
+  const inputRef = useRef(null);
   const [signaturePreview, setSignaturePreview] = useState("");
   useEffect(() => {
     if (!value) {
@@ -24,7 +25,7 @@ const AuthorizedSignature = React.forwardRef(function AuthorizedSignature(
   return (
     <div className="relative rounded-5 border border-dashed border-border bg-background w-3/5 lg:w-[400px] aspect-video lg:aspect-[2.66] overflow-hidden">
       <input
-        ref={ref}
+        ref={inputRef}
         {...props}
         className="w-full h-full absolute opacity-0"
         type="file"
@@ -50,6 +51,7 @@ const AuthorizedSignature = React.forwardRef(function AuthorizedSignature(
             <IconButton
               className="rounded-4 size-9 bg-transparent text-default hover:bg-transparent active:bg-transparent"
               label="change signature"
+              onClick={() => inputRef.current?.click()}
             >
               <AutoRenewIcon />
             </IconButton>
@@ -59,7 +61,9 @@ const AuthorizedSignature = React.forwardRef(function AuthorizedSignature(
               <AvatarImage
                 src={signaturePreview || "/img/avatar.png"}
               ></AvatarImage>
-              <AvatarFallback>signature</AvatarFallback>
+              <AvatarFallback className="bg-background">
+                signature
+              </AvatarFallback>
             </Avatar>
           </div>
         </div>

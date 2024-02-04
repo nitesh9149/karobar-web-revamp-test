@@ -344,7 +344,7 @@ const BusinessProfileForm = () => {
                           >
                             <SelectValue />
                           </SelectTrigger>
-                          <SelectContent className="max-w-full">
+                          <SelectContent className="p-0" align="end">
                             {panTypes?.map(({ label, value }) => (
                               <SelectItem key={value} value={value}>
                                 {label}

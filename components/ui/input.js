@@ -160,7 +160,7 @@ const SelectInput = React.forwardRef(function SelectInput(
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
       </FormControl>
-      <SelectContent className="max-w-full">
+      <SelectContent className="p-0">
         {options?.map(({ label, value }) => (
           <SelectItem key={value} value={value}>
             {label}
