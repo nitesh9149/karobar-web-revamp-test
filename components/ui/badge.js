@@ -39,7 +39,7 @@ const badgeVariants = cva(
         infoSurface: "border text-info-active border-info bg-surface-info",
 
         orangeSolid: "bg-fill-orange text-primary-on-bg-fill",
-        orangeSoft: "text-orange-active bg-surface-orange",
+        orangeSoft: "text-orange bg-surface-orange",
         orangeOutline: "border border-orange text-orange-active",
         orangeSurface:
           "border text-orange-active border-orange bg-surface-orange",

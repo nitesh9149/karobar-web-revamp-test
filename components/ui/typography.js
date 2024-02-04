@@ -79,5 +79,22 @@ function BodySm({ as: Tag = "p", className, ...props }) {
     />
   );
 }
+function BodyXs({ as: Tag = "p", className, ...props }) {
+  return (
+    <Tag
+      className={cn("text-12 font-normal text-default-secondary", className)}
+      {...props}
+    />
+  );
+}
 
-export { HeadingLg, HeadingXl, HeadingMd, HeadingSm, BodySm, BodyMd, BodyLg };
+export {
+  HeadingLg,
+  HeadingXl,
+  HeadingMd,
+  HeadingSm,
+  BodySm,
+  BodyMd,
+  BodyLg,
+  BodyXs,
+};
