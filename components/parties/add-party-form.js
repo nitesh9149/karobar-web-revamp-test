@@ -11,21 +11,16 @@ import {
 } from "@/components/ui/form";
 import {
   DatePicker,
-  ImageInput,
+  SelectInput,
+  ImageUpload,
   Input,
-  InputwithLeadingText,
+  InputwithIcons,
 } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ChevronLeft, CrossIcon } from "@/components/icons";
-import ButtonGroup from "./button-group";
+import { Label } from "../ui/label";
+import { ButtonGroup } from "./button-group";
 
 const partyTypes = [
   { label: "Customer", value: "customer" },
@@ -42,7 +37,7 @@ const partyCategories = [
   { label: "Supplier", value: "supplier" },
 ];
 
-const AddPartyForm = ({
+export const AddPartyForm = ({
   openCustomFieldModal,
   additionalFields,
   removeAdditionalField,
@@ -52,21 +47,6 @@ const AddPartyForm = ({
 }) => {
   const [isImageInputDisabled, setImageInputDisabled] = useState(false);
   const [isPartyCategoryDisabled, setPartyCategoryDisabled] = useState(false);
-  const [imgPreview, setImgPreview] = useState("");
-
-  const watchUserImage = form.watch("userImage");
-  useEffect(() => {
-    if (!watchUserImage) {
-      setImgPreview(undefined);
-      return;
-    }
-
-    const objectUrl = URL.createObjectURL(watchUserImage);
-    setImgPreview(objectUrl);
-
-    // free memory when ever this component is unmounted
-    return () => URL.revokeObjectURL(objectUrl);
-  }, [watchUserImage]);
 
   function onSubmit(values) {
     console.log(values);
@@ -84,9 +64,12 @@ const AddPartyForm = ({
                 render={({ field: { value, onChange, ...rest } }) => (
                   <FormItem>
                     <FormControl>
-                      <ImageInput
-                        preview={imgPreview}
-                        onChange={(e) => onChange(e.target.files[0])}
+                      <ImageUpload
+                        value={value}
+                        onChange={(e) => {
+                          if (!e.target?.files?.length > 0) return;
+                          onChange(e.target.files[0]);
+                        }}
                         type="file"
                         accept="image/*"
                         {...rest}
@@ -151,26 +134,12 @@ const AddPartyForm = ({
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Party Category</FormLabel>
-                      <Select
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                      >
-                        <FormControl>
-                          <SelectTrigger
-                            intent="outline"
-                            className="h-11 py-0 bg-background hover:bg-secondary text-default-tertiary text-16"
-                          >
-                            <SelectValue placeholder="Select Category" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {partyCategories.map(({ label, value }) => (
-                            <SelectItem key={value} value={value}>
-                              {label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <SelectInput
+                        placeholder="Select Party Category"
+                        options={partyCategories}
+                        value={field.value}
+                        onChange={(value) => field.onChange(value)}
+                      />
                       <FormMessage />
                     </FormItem>
                   )}
@@ -181,7 +150,8 @@ const AddPartyForm = ({
                 name="partyType"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Party Type</FormLabel>
+                    {/* <FormLabel>Party Type</FormLabel> */}
+                    <Label>Form Party</Label>
                     <FormControl>
                       <ButtonGroup
                         className="gap-4"
@@ -206,13 +176,16 @@ const AddPartyForm = ({
                   <FormField
                     control={form.control}
                     rules={{ valueAsNumber: true }}
+                    defaultValue=""
                     name="openingBalance"
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Opening Balance</FormLabel>
                         <FormControl>
-                          <InputwithLeadingText
-                            text="Rs."
+                          <InputwithIcons
+                            startIcon={
+                              <span className="text-16 text-default">Rs.</span>
+                            }
                             type="number"
                             {...field}
                           />
@@ -335,7 +308,6 @@ const AddPartyForm = ({
                 )}
               </div>
               <Button
-                type="button"
                 onClick={() => {
                   openCustomFieldModal();
                 }}
@@ -352,11 +324,11 @@ const AddPartyForm = ({
         </div>
         <div className="w-full border-t-2 border-t-soft flex gap-4 justify-end py-4 px-6">
           <Button intent="outline">Save & New</Button>
-          <Button intent="primary">Save Party</Button>
+          <Button intent="primary" type="submit">
+            Save Party
+          </Button>
         </div>
       </form>
     </Form>
   );
 };
-
-export default AddPartyForm;

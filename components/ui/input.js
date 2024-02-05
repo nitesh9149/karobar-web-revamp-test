@@ -5,10 +5,26 @@ import { Popover, PopoverContent, PopoverTrigger } from "./popover.js";
 import { Calendar } from "./calendar";
 import { Avatar, AvatarFallback, AvatarImage } from "./avatar";
 import { format } from "date-fns";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./select";
+import { FormControl } from "./form";
+import Image from "next/image";
 
 const Input = React.forwardRef(
   (
-    { className, type, size, readOnly = false, error = false, ...props },
+    {
+      className,
+      type = "text",
+      size,
+      readOnly = false,
+      error = false,
+      ...props
+    },
     ref
   ) => {
     return (
@@ -52,48 +68,120 @@ const SearchInput = React.forwardRef(function SearchInput(
   );
 });
 
-const InputwithLeadingText = React.forwardRef(function InputwithLeadingText(
-  { className, text = "", placeholder = "", ...props },
+const InputwithIcons = React.forwardRef(function InputWithIcons(
+  { className, startIcon, endIcon, placeholder = "", ...props },
   ref
 ) {
   return (
-    <div className="relative items-stretch">
-      <span className="text-16 text-default pointer-events-none absolute inset-y-0 top-0 start-0 ps-3 flex items-center">
-        {text}
-      </span>
+    <div className="relative items-stretch ">
+      {startIcon && (
+        <span
+          aria-hidden
+          className="text-16 text-default  pointer-events-none absolute inset-y-0 ps-3 flex items-center"
+        >
+          {startIcon}
+        </span>
+      )}
       <Input
         ref={ref}
-        className={cn("w-full", text && "pl-10", className)}
+        className={cn(
+          "w-full",
+          startIcon && "pl-10",
+          endIcon && "pr-10",
+          className
+        )}
         placeholder={placeholder}
         {...props}
       />
+      {endIcon && (
+        <span
+          aria-hidden
+          className="text-16 text-default pointer-events-none absolute inset-y-0 end-0 pe-3 flex items-center"
+        >
+          {endIcon}
+        </span>
+      )}
     </div>
   );
 });
 
-const ImageInput = React.forwardRef(function ImageInput(
-  { className, preview, placeholder = "", ...props },
+const ImageUpload = React.forwardRef(function ImageUpload(
+  { className, value, placeholder = "Choose File", ...props },
   ref
 ) {
+  const [imgPreview, setImgPreview] = React.useState("");
+  React.useEffect(() => {
+    if (!value) {
+      setImgPreview("");
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(value);
+    setImgPreview(objectUrl);
+
+    // free memory when ever this component is unmounted
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [value]);
+
   return (
     <div className={cn("flex flex-col items-center gap-3", className)}>
-      <Avatar className="w-[110px]">
-        <AvatarImage src={preview || "/img/avatar.png"}></AvatarImage>
-        <AvatarFallback>avatar</AvatarFallback>
-      </Avatar>
+      <figure className="relative size-[110px] rounded-4 overflow-hidden">
+        <Image
+          src={imgPreview || "/img/avatar.png"}
+          alt="image preview"
+          fill
+          className="object-cover"
+        />
+      </figure>
       <div className="relative border border-soft h-9 px-3 flex items-center justify-center self-stretch rounded-4 overflow-hidden">
         <input
           ref={ref}
-          {...props}
           className="w-full h-full absolute opacity-0"
           type="file"
+          aria-label={placeholder}
+          {...props}
         />
-        <span className="text-14 font-medium text-default">Choose File</span>
+        <span className="text-14 font-medium text-default">{placeholder}</span>
       </div>
     </div>
   );
 });
-ImageInput.displayName = "ImageInput";
+
+const SelectInput = React.forwardRef(function SelectInput(
+  {
+    className,
+    icon,
+    placeholder = "Select Value",
+    options = [],
+    value,
+    onChange,
+  },
+  ref
+) {
+  return (
+    <Select ref={ref} onValueChange={onChange} value={value}>
+      <FormControl>
+        <SelectTrigger
+          intent="outline"
+          className={cn(
+            "h-11 gap-2 justify-start py-0 hover:bg-secondary active:border-hover active:bg-secondary bg-background focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-soft focus:ring-offset-2 focus:border-primary data-[placeholder]:text-default-tertiary text-default text-16",
+            className
+          )}
+        >
+          {icon && <span>{icon}</span>}
+          <SelectValue placeholder={placeholder} />
+        </SelectTrigger>
+      </FormControl>
+      <SelectContent className="p-0">
+        {options?.map(({ label, value }) => (
+          <SelectItem key={value} value={value}>
+            {label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+});
 
 const DatePicker = React.forwardRef(function DatePicker(
   { placeholder = "Pick a date", date, setDate, className = "", ...props },
@@ -111,7 +199,7 @@ const DatePicker = React.forwardRef(function DatePicker(
             onChange={() => {}}
             {...props}
           />
-          <div className="pointer-events-none absolute end-2.5 bottom-2.5 flex items-center">
+          <div className="pointer-events-none absolute inset-y-0 end-0 pe-3 flex items-center">
             <CalendarIcon />
           </div>
         </div>
@@ -127,6 +215,12 @@ const DatePicker = React.forwardRef(function DatePicker(
     </Popover>
   );
 });
-DatePicker.displayName = "Datepicker";
 
-export { Input, SearchInput, InputwithLeadingText, DatePicker, ImageInput };
+export {
+  Input,
+  SearchInput,
+  InputwithIcons,
+  DatePicker,
+  ImageUpload,
+  SelectInput,
+};

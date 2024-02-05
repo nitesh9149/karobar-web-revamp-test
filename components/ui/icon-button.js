@@ -36,7 +36,17 @@ const iconButtonVariants = cva(
 
 const IconButton = React.forwardRef(
   (
-    { asChild, label, children, intent, size, className, disabled, ...props },
+    {
+      asChild,
+      label,
+      children,
+      type = "button",
+      intent,
+      size,
+      className,
+      disabled,
+      ...props
+    },
     ref
   ) => {
     if (!label) throw new Error("label must be passed for accessibility");
@@ -44,6 +54,7 @@ const IconButton = React.forwardRef(
     return (
       <Comp
         disabled={disabled}
+        type={type}
         className={cn(
           iconButtonVariants({ intent, className, size, disabled })
         )}

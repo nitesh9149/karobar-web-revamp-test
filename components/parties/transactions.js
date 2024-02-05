@@ -51,7 +51,6 @@ export function Transactions() {
           <HeadingLg>Transactions (13)</HeadingLg>
           <div className="flex-grow" />
           <ExpandableSearch />
-
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button size="2" intent="outline">

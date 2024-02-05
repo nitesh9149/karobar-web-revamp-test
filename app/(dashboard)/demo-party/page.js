@@ -1,5 +1,4 @@
 "use client";
-import AddPartyForm from "../../../components/parties/add-party-form";
 import {
   Dialog,
   DialogContent,
@@ -7,9 +6,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import CustomFieldForm from "../../../components/parties/custom-field-form";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { CustomFieldForm } from "@/components/parties/custom-field-form";
+import { AddPartyForm } from "@/components/parties/add-party-form";
 
 const DemoAddPage = () => {
   const [isCustomFieldModalOpen, setCustomFieldModalOpen] = useState(false);
