@@ -16,9 +16,11 @@ import {
   AccordionContent,
 } from "@/components/ui/accordion";
 import { SearchInput } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { ChevronRight } from "@/components/icons";
 import Image from "next/image";
+import { EmptyResultState } from "@/components/empty-result-state";
+import {ContactSupportDialog} from "@/components/contact-support-dialog";
 // export const metadata = {
 //   title: "Help and Supports",
 // };
@@ -116,7 +118,7 @@ export default function HelpAndSupportsPage() {
             <BodyLg className="pb-4" weight={"500"}>
               {accordionList.length} Results
             </BodyLg>
-            <Accordion type="multiple" collapsible>
+            <Accordion type="multiple">
               {accordionList.map(({ title, desc, id, video }) => (
                 <AccordionItem key={id} value={`item-${id}`}>
                   <AccordionTrigger>
@@ -155,17 +157,11 @@ export default function HelpAndSupportsPage() {
           </div>
         ) : searchValue && searchValue.length > 10 ? (
           <div className="mb-10 py-8 text-center">
-            <Image
-              className="m-auto"
-              alt="no results"
-              width={226}
-              height={226}
-              src="/img/no-result.png"
-            />
-            <HeadingLg weight={"600"}>No Result were Found</HeadingLg>
-            <BodyMd className="text-default-secondary" weight={"400"}>
-              Please try searching another keywords
-            </BodyMd>
+            <EmptyResultState
+              imageSrc="/img/no-result.png"
+              title="No Result were Found"
+              description=" Please try searching another keywords"
+            ></EmptyResultState>
           </div>
         ) : (
           <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 grid-cols-1 gap-6 mb-10">
@@ -201,11 +197,19 @@ export default function HelpAndSupportsPage() {
               Don&apos;t worry we&apos;re here for you
             </BodyMd>
             <div className="flex flex-wrap gap-3">
-              <Button>Contact Support</Button>
-              <Button size="3" intent="outline">
+              <ContactSupportDialog />
+              <Link
+                className={buttonVariants({
+                  size: "3",
+                  intent: "outline",
+                })}
+                href="/help-and-supports/support-messages"
+              >
                 <span>View All Support Messages</span>
-                <ChevronRight />
-              </Button>
+                <span aria-hidden>
+                  <ChevronRight />
+                </span>
+              </Link>
             </div>
           </div>
           <Image

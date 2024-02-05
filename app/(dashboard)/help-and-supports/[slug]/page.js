@@ -7,7 +7,7 @@ import {
   AccordionTrigger,
   AccordionContent,
 } from "@/components/ui/accordion";
-import GoBackButton from "@/components/ui/go-back-button";
+import {GoBackButton} from "@/components/ui/go-back-button";
 import { notFound } from "next/navigation";
 export async function generateMetadata({ params }) {
   if (params.slug != "general-questions") {

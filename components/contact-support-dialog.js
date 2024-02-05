@@ -1,0 +1,130 @@
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Button, ButtonWithLoader, buttonVariants } from "./ui/button";
+import { PlusIcon } from "./icons";
+import { BodySm } from "./ui/typography";
+import { Textarea } from "./ui/text-area";
+import CustomUpload from "./custom-upload";
+import { useState } from "react";
+import { EmptyResultState } from "./empty-result-state";
+import Link from "next/link";
+function ContactSupportDialog({ iconDisplay }) {
+  const [formSubmitted, setFormSubmitted] = useState(false);
+  const selectList = [
+    { id: 1, title: "Inquiry About App" },
+    { id: 2, title: "Report Problem" },
+    { id: 3, title: "Provide Feedback" },
+    { id: 4, title: "New Feature Request" },
+    { id: 5, title: "Others" },
+  ];
+  function submit(e) {
+    setFormSubmitted(true);
+  }
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>
+          {iconDisplay && <PlusIcon />}
+          <span>Contact Support</span>
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Contact Support</DialogTitle>
+          {!formSubmitted && (
+            <hr className="border-soft w-screen ml-[-24px] my-1"></hr>
+          )}
+          {!formSubmitted ? (
+            <div>
+              <div className="pb-6">
+                <BodySm className="font-medium text-default pb-1">
+                  Subject
+                </BodySm>
+                <Select>
+                  <SelectTrigger
+                    intent="outline"
+                    className="text-16 w-full h-[44px]"
+                  >
+                    <SelectValue placeholder="Select a subject" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {selectList.map(({ id, title }) => (
+                      <SelectItem key={id} value={id}>
+                        {title}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="pb-6">
+                <BodySm className="font-medium text-default pb-1">
+                  Message
+                </BodySm>
+                <Textarea
+                  className="bg-transparent"
+                  placeholder="Write down about your issues or feedback... "
+                ></Textarea>
+              </div>
+              <CustomUpload />
+            </div>
+          ) : (
+            <div>
+              <EmptyResultState
+                imageSrc="/img/submission.png"
+                title="Thank you for submission!"
+                description="Ticket ID 32321 has been successfully assigned. We'll get back to you soon."
+              ></EmptyResultState>
+            </div>
+          )}
+        </DialogHeader>
+        {!formSubmitted ? (
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button intent="outline">Cancel</Button>
+            </DialogClose>
+            <ButtonWithLoader loading={false} onClick={submit} intent="primary">
+              Submit
+            </ButtonWithLoader>
+          </DialogFooter>
+        ) : (
+          <DialogFooter className="justify-center sm:justify-center md:justify-center">
+            <DialogClose asChild>
+              <Link
+                className={buttonVariants({
+                  intent: "primary",
+                })}
+                href="/help-and-supports/support-messages"
+              >
+                <span>View Support Messages</span>
+              </Link>
+            </DialogClose>
+
+            <Link
+              className={buttonVariants({
+                intent: "outline",
+              })}
+              href="/"
+            >
+              <span>Back to Dashboard</span>
+            </Link>
+          </DialogFooter>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+export { ContactSupportDialog };

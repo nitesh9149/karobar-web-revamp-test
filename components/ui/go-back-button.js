@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import VisuallyHidden from "./visually-hidden";
-export default function GoBackButton() {
+function GoBackButton() {
   const router = useRouter();
   return (
     <button type="button" onClick={router.back} className="flex item-center">
@@ -12,3 +12,4 @@ export default function GoBackButton() {
     </button>
   );
 }
+export { GoBackButton };
