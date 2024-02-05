@@ -14,7 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Button, ButtonWithLoader, buttonVariants } from "./ui/button";
+import { Button, buttonVariants } from "./ui/button";
 import { PlusIcon } from "./icons";
 import { BodySm } from "./ui/typography";
 import { Textarea } from "./ui/text-area";
@@ -96,9 +96,9 @@ function ContactSupportDialog({ iconDisplay }) {
             <DialogClose asChild>
               <Button intent="outline">Cancel</Button>
             </DialogClose>
-            <ButtonWithLoader loading={false} onClick={submit} intent="primary">
+            <Button loading={false} onClick={submit} intent="primary">
               Submit
-            </ButtonWithLoader>
+            </Button>
           </DialogFooter>
         ) : (
           <DialogFooter className="justify-center sm:justify-center md:justify-center">
