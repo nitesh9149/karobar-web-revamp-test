@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Input } from "./ui/input";
 import Image from "next/image";
 
@@ -7,15 +7,25 @@ export default function CustomUpload() {
   const [selectedFile, setSelectedFile] = useState();
   const [preview, setPreview] = useState();
 
-  const onSelectFile = (e) => {
-    if (!e.target.files || e.target.files.length === 0) {
-      setSelectedFile(undefined);
+  useEffect(() => {
+    if (!selectedFile) {
       setPreview(undefined);
       return;
     }
+
+    const objectUrl = URL.createObjectURL(selectedFile);
+    setPreview(objectUrl);
+
+    // free memory when ever this component is unmounted
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [selectedFile]);
+
+  const onSelectFile = (e) => {
+    if (!e.target.files || e.target.files.length === 0) {
+      setSelectedFile(undefined);
+      return;
+    }
     setSelectedFile(e.target.files[0]);
-    setPreview(URL.createObjectURL(e.target.files[0]));
-    URL.revokeObjectURL(e.target.files[0]);
   };
   const onChooseFile = () => {
     inputRef.current.click();
@@ -27,7 +37,7 @@ export default function CustomUpload() {
   console.log(selectedFile);
   return (
     <div className="flex items-center gap-2">
-      {selectedFile && (
+      {preview && (
         <div className="relative">
           <button
             onClick={removeFile}
