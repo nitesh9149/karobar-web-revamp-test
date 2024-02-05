@@ -19,8 +19,8 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState } from "react";
 import { ChevronLeft, CrossIcon } from "@/components/icons";
-import ButtonGroup from "./button-group";
 import { Label } from "../ui/label";
+import { ButtonGroup } from "./button-group";
 
 const partyTypes = [
   { label: "Customer", value: "customer" },
@@ -37,7 +37,7 @@ const partyCategories = [
   { label: "Supplier", value: "supplier" },
 ];
 
-const AddPartyForm = ({
+export const AddPartyForm = ({
   openCustomFieldModal,
   additionalFields,
   removeAdditionalField,
@@ -176,6 +176,7 @@ const AddPartyForm = ({
                   <FormField
                     control={form.control}
                     rules={{ valueAsNumber: true }}
+                    defaultValue=""
                     name="openingBalance"
                     render={({ field }) => (
                       <FormItem>
@@ -331,5 +332,3 @@ const AddPartyForm = ({
     </Form>
   );
 };
-
-export default AddPartyForm;

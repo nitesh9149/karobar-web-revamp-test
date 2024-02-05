@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { AutoRenewIcon, DeleteIcon, SignatureIcon } from "../icons";
 import { IconButton } from "../ui/icon-button";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import Image from "next/image";
 
 const AuthorizedSignature = React.forwardRef(function AuthorizedSignature(
   { placeholder, value, onRemove, ...props },
@@ -57,14 +58,14 @@ const AuthorizedSignature = React.forwardRef(function AuthorizedSignature(
             </IconButton>
           </div>
           <div className="overflow-hidden w-full h-full">
-            <Avatar className="w-full h-full rounded-none">
-              <AvatarImage
+            <figure className="relative w-full h-full rounded-4 overflow-hidden">
+              <Image
                 src={signaturePreview || "/img/avatar.png"}
-              ></AvatarImage>
-              <AvatarFallback className="bg-background">
-                signature
-              </AvatarFallback>
-            </Avatar>
+                alt="image preview"
+                fill
+                className="object-cover"
+              />
+            </figure>
           </div>
         </div>
       )}

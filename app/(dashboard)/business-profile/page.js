@@ -1,7 +1,7 @@
-import BusinessProfileForm from "@/components/settings/business-profile-form";
+import { BusinessProfileForm } from "@/components/settings/business-profile-form";
 import React from "react";
 
-const BusinessProfileage = () => {
+const BusinessProfilePage = () => {
   return (
     <div className="h-[calc(100dvh-4rem)] overflow-y-auto">
       <BusinessProfileForm />
@@ -9,4 +9,4 @@ const BusinessProfileage = () => {
   );
 };
 
-export default BusinessProfileage;
+export default BusinessProfilePage;

@@ -13,10 +13,18 @@ import {
   SelectValue,
 } from "./select";
 import { FormControl } from "./form";
+import Image from "next/image";
 
 const Input = React.forwardRef(
   (
-    { className, type, size, readOnly = false, error = false, ...props },
+    {
+      className,
+      type = "text",
+      size,
+      readOnly = false,
+      error = false,
+      ...props
+    },
     ref
   ) => {
     return (
@@ -65,11 +73,11 @@ const InputwithIcons = React.forwardRef(function InputWithIcons(
   ref
 ) {
   return (
-    <div className="relative items-stretch">
+    <div className="relative items-stretch ">
       {startIcon && (
         <span
           aria-hidden
-          className="text-16 text-default pointer-events-none absolute inset-y-0 ps-3 flex items-center"
+          className="text-16 text-default  pointer-events-none absolute inset-y-0 ps-3 flex items-center"
         >
           {startIcon}
         </span>
@@ -117,10 +125,14 @@ const ImageUpload = React.forwardRef(function ImageUpload(
 
   return (
     <div className={cn("flex flex-col items-center gap-3", className)}>
-      <Avatar className="w-[110px] rounded-4">
-        <AvatarImage src={imgPreview || "/img/avatar.png"}></AvatarImage>
-        <AvatarFallback className="bg-background">Logo</AvatarFallback>
-      </Avatar>
+      <figure className="relative size-[110px] rounded-4 overflow-hidden">
+        <Image
+          src={imgPreview || "/img/avatar.png"}
+          alt="image preview"
+          fill
+          className="object-cover"
+        />
+      </figure>
       <div className="relative border border-soft h-9 px-3 flex items-center justify-center self-stretch rounded-4 overflow-hidden">
         <input
           ref={ref}

@@ -83,7 +83,7 @@ const businessProfileSchema = z.object({
   authorizedSignature: z.any().optional(),
 });
 
-const BusinessProfileForm = () => {
+export const BusinessProfileForm = () => {
   const form = useForm({
     resolver: zodResolver(businessProfileSchema),
     defaultValues: {
@@ -219,7 +219,7 @@ const BusinessProfileForm = () => {
                       value={field.value}
                       onChange={(value) => field.onChange(value)}
                       placeholder="Select Business Category"
-                      icon={<CategoryIcon />}
+                      icon={<LocationIcon />}
                     />
                     <FormMessage />
                   </FormItem>
@@ -418,5 +418,3 @@ const BusinessProfileForm = () => {
     </Form>
   );
 };
-
-export default BusinessProfileForm;

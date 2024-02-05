@@ -13,7 +13,7 @@ import { z } from "zod";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
-import ButtonGroup from "./button-group";
+import { ButtonGroup } from "./button-group";
 
 const fieldTypes = [
   { label: "Text", value: "text" },
@@ -37,7 +37,7 @@ const customFieldSchema = z.object({
   showInPrint: z.boolean().default(false).optional(),
 });
 
-const CustomFieldForm = ({
+export const CustomFieldForm = ({
   closeCustomFieldModal,
   checkDuplicateField,
   addAdditionalFields,
@@ -139,5 +139,3 @@ const CustomFieldForm = ({
     </>
   );
 };
-
-export default CustomFieldForm;
