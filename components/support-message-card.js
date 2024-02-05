@@ -4,7 +4,7 @@ import { Badge } from "./ui/badge";
 import { BodyLg, BodyMd, BodySm, BodyXs } from "./ui/typography";
 const SupportMessageCard = React.forwardRef(
   (
-    { id, title, status, status_value, desc, date, time, images, ...props },
+    { id, title, status, statusValue, desc, date, time, images, ...props },
     ref
   ) => {
     return (
@@ -19,7 +19,7 @@ const SupportMessageCard = React.forwardRef(
             <span className="text-12 material-symbols-outlined">
               {status === "pending" ? "update" : "check_circle"}
             </span>{" "}
-            {status_value}
+            {statusValue}
           </Badge>
         </div>
         <BodyLg weight={"500"}>{title}</BodyLg>

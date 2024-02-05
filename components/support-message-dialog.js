@@ -12,11 +12,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "./ui/button";
 import { WhatsappIcon } from "./icons";
 import ImageDialog from "./image-dialog";
-export default function SupportMessageDialog({
+function SupportMessageDialog({
   id,
   title,
   status,
-  status_value,
+  statusValue,
   desc,
   date,
   time,
@@ -29,7 +29,7 @@ export default function SupportMessageDialog({
           id={id}
           title={title}
           status={status}
-          status_value={status_value}
+          statusValue={statusValue}
           desc={desc}
           date={date}
           time={time}
@@ -63,7 +63,7 @@ export default function SupportMessageDialog({
                 <span className="text-12 material-symbols-outlined">
                   {status === "pending" ? "update" : "check_circle"}
                 </span>{" "}
-                {status_value}
+                {statusValue}
               </Badge>
             </div>
           </li>
@@ -92,3 +92,4 @@ export default function SupportMessageDialog({
     </Dialog>
   );
 }
+export { SupportMessageDialog };

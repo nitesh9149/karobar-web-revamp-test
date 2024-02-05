@@ -1,5 +1,5 @@
 "use client";
-import GoBackButton from "@/components/ui/go-back-button";
+import { GoBackButton } from "@/components/ui/go-back-button";
 import { HeadingLg } from "@/components/ui/typography";
 import {
   Select,
@@ -8,10 +8,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import EmptyResult from "@/components/empty-result";
-import { useEffect, useState } from "react";
-import ContactSupportDialog from "@/components/contact-support-dialog";
-import SupportMessageDialog from "@/components/support-message-dialog";
+import { EmptyResultState } from "@/components/empty-result-state";
+import { useState } from "react";
+import { ContactSupportDialog } from "@/components/contact-support-dialog";
+import { SupportMessageDialog } from "@/components/support-message-dialog";
 
 export default function SupportMessages() {
   const messageFilter = [
@@ -25,7 +25,7 @@ export default function SupportMessages() {
       id: "43232",
       title: "Inquiry",
       status: "pending",
-      status_value: "Pending",
+      statusValue: "Pending",
       desc: "How multiple user feature works? And also why my app is not working on internet?",
       date: "2023 Sep 25",
       time: "02:51 PM",
@@ -35,7 +35,7 @@ export default function SupportMessages() {
       id: "43233",
       title: "Inquiry",
       status: "solved",
-      status_value: "Solved",
+      statusValue: "Solved",
       desc: "How multiple user feature works? And also why my app is not working on internet?",
       date: "2023 Sep 25",
       time: "02:51 PM",
@@ -45,7 +45,7 @@ export default function SupportMessages() {
       id: "43234",
       title: "Inquiry",
       status: "solved",
-      status_value: "Solved",
+      statusValue: "Solved",
       desc: "How multiple user feature works? And also why my app is not working on internet?",
       date: "2023 Sep 25",
       time: "02:51 PM",
@@ -55,7 +55,7 @@ export default function SupportMessages() {
       id: "43235",
       title: "Inquiry",
       status: "solved",
-      status_value: "Solved",
+      statusValue: "Solved",
       desc: "How multiple user feature works? And also why my app is not working on internet?",
       date: "2023 Sep 25",
       time: "02:51 PM",
@@ -67,29 +67,14 @@ export default function SupportMessages() {
     },
   ];
   const [searchResult, setSearchResult] = useState([...messages]);
-  useEffect(() => {
-    setSearchResult([...messages]);
-  }, []);
-  function handleFilter(value) {
-    let filteredData = [];
-    switch (value) {
-      case "all":
-        setSearchResult([...messages]);
-        break;
-      case "solved":
-        filteredData = messages.filter((value) => {
-          return value.status === "solved";
-        });
-        setSearchResult(filteredData);
-        break;
-      case "pending":
-        filteredData = messages.filter((value) => {
-          return value.status === "pending";
-        });
-        setSearchResult(filteredData);
-        break;
-      case "empty":
-        setSearchResult([]);
+  function handleFilter(status) {
+    if (status === "all") {
+      setSearchResult([...messages]);
+    } else {
+      let filteredData = messages.filter((value) => {
+        return value.status === status;
+      });
+      setSearchResult(filteredData);
     }
   }
   return (
@@ -124,7 +109,7 @@ export default function SupportMessages() {
                 id,
                 title,
                 status,
-                status_value,
+                statusValue,
                 desc,
                 date,
                 time,
@@ -135,7 +120,7 @@ export default function SupportMessages() {
                   id={id}
                   title={title}
                   status={status}
-                  status_value={status_value}
+                  statusValue={statusValue}
                   desc={desc}
                   date={date}
                   time={time}
@@ -146,11 +131,11 @@ export default function SupportMessages() {
           </div>
         ) : (
           <div className="py-10">
-            <EmptyResult
+            <EmptyResultState
               imageSrc="/img/no-result.png"
               title="No Support Messages found!"
               description="There is no message in support. Let us know if you are facing problem by clicking contact support and our tech team will get on it."
-            ></EmptyResult>
+            ></EmptyResultState>
           </div>
         )}
       </div>

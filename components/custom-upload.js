@@ -4,22 +4,30 @@ import Image from "next/image";
 
 export default function CustomUpload() {
   const inputRef = useRef();
-  const [image, setImage] = useState(null);
-  // Handle the change event when a file is selected
-  const handleOnChange = (event) => {
-    if (event.target.files && event.target.files[0]) {
-      setImage(URL.createObjectURL(event.target.files[0]));
+  const [selectedFile, setSelectedFile] = useState();
+  const [preview, setPreview] = useState();
+
+  const onSelectFile = (e) => {
+    if (!e.target.files || e.target.files.length === 0) {
+      setSelectedFile(undefined);
+      setPreview(undefined);
+      return;
     }
+    setSelectedFile(e.target.files[0]);
+    setPreview(URL.createObjectURL(e.target.files[0]));
+    URL.revokeObjectURL(e.target.files[0]);
   };
   const onChooseFile = () => {
     inputRef.current.click();
   };
   const removeFile = () => {
-    setImage(null);
+    setSelectedFile(null);
+    setPreview(null);
   };
+  console.log(selectedFile);
   return (
     <div className="flex items-center gap-2">
-      {image && (
+      {selectedFile && (
         <div className="relative">
           <button
             onClick={removeFile}
@@ -29,7 +37,7 @@ export default function CustomUpload() {
           </button>
           <Image
             alt="Contact Image"
-            src={image}
+            src={preview}
             width={80}
             height={80}
             className="w-[80px] h-[80px] rounded-4 border border-soft object-cover"
@@ -38,7 +46,7 @@ export default function CustomUpload() {
       )}
       <Input
         ref={inputRef}
-        onChange={handleOnChange}
+        onChange={onSelectFile}
         className="hidden"
         accept="image/png, image/jpeg, image/jpg"
         type="file"

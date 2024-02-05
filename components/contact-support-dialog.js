@@ -14,15 +14,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Button, ButtonWithLoader } from "./ui/button";
+import { Button, ButtonWithLoader, buttonVariants } from "./ui/button";
 import { PlusIcon } from "./icons";
 import { BodySm } from "./ui/typography";
 import { Textarea } from "./ui/text-area";
 import CustomUpload from "./custom-upload";
 import { useState } from "react";
-import EmptyResult from "./empty-result";
+import { EmptyResultState } from "./empty-result-state";
 import Link from "next/link";
-export default function ContactSupportDialog({ iconDisplay }) {
+function ContactSupportDialog({ iconDisplay }) {
   const [formSubmitted, setFormSubmitted] = useState(false);
   const selectList = [
     { id: 1, title: "Inquiry About App" },
@@ -83,11 +83,11 @@ export default function ContactSupportDialog({ iconDisplay }) {
             </div>
           ) : (
             <div>
-              <EmptyResult
+              <EmptyResultState
                 imageSrc="/img/submission.png"
                 title="Thank you for submission!"
                 description="Ticket ID 32321 has been successfully assigned. We'll get back to you soon."
-              ></EmptyResult>
+              ></EmptyResultState>
             </div>
           )}
         </DialogHeader>
@@ -103,19 +103,28 @@ export default function ContactSupportDialog({ iconDisplay }) {
         ) : (
           <DialogFooter className="justify-center sm:justify-center md:justify-center">
             <DialogClose asChild>
-              <Button intent="primary" asChild>
-                <Link href="/help-and-supports/support-messages">
-                  View Support Message
-                </Link>
-              </Button>
+              <Link
+                className={buttonVariants({
+                  intent: "primary",
+                })}
+                href="/help-and-supports/support-messages"
+              >
+                <span>View Support Messages</span>
+              </Link>
             </DialogClose>
 
-            <Button intent="outline" asChild>
-              <Link href="/">Back to Dashboard</Link>
-            </Button>
+            <Link
+              className={buttonVariants({
+                intent: "outline",
+              })}
+              href="/"
+            >
+              <span>Back to Dashboard</span>
+            </Link>
           </DialogFooter>
         )}
       </DialogContent>
     </Dialog>
   );
 }
+export { ContactSupportDialog };

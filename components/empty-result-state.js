@@ -6,7 +6,7 @@ import {
 } from "@/components/ui/empty-state";
 import Image from "next/image";
 
-export default function EmptyResult({ imageSrc, title, description }) {
+function EmptyResultState({ imageSrc, title, description }) {
   return (
     <Empty className="max-w-[25rem]">
       <Image
@@ -23,3 +23,4 @@ export default function EmptyResult({ imageSrc, title, description }) {
     </Empty>
   );
 }
+export { EmptyResultState };
