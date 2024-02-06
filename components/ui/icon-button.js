@@ -18,10 +18,10 @@ const iconButtonVariants = cva(
           "bg-surface hover:bg-surface-hover hover:text-icon-hover text-icon-icon",
       },
       size: {
-        1: "rounded-2 p-1",
-        2: "p-2.5",
-        3: "p-2.5",
-        4: "px-3",
+        1: "rounded-2 w-6 h-6 p-1",
+        2: "p-2.5 w-9 h-9",
+        3: "p-2.5 w-10 h-10",
+        4: "px-3 w-12 h-12",
       },
       disabled: {
         true: "text-disabled active:text-disabled hover:text-disabled bg-surface-disabled hover:bg-surface-disabled active:bg-surface-disabled",

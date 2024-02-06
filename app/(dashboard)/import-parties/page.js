@@ -193,7 +193,7 @@ export default function ImportPartiesPage() {
       ) : (
         <Fragment>
           <PageHeader back title="Import Parties in 3 Steps" />
-          <div className="mt-6 grid grid-cols-2 gap-8">
+          <div className="mt-6 grid md:grid-cols-2 gap-8">
             <ImportPartiesSteps />
             <PartiesDropzone data={data} setData={setData} />
           </div>

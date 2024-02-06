@@ -3,7 +3,7 @@ import { BodySm, HeadingLg } from "./typography";
 import { GoBackButton } from "./go-back-button";
 
 function Page({ as: Comp = "section", className, ...props }) {
-  return <Comp className={cn("px-8 py-7", className)} {...props} />;
+  return <Comp className={cn("p-6", className)} {...props} />;
 }
 
 function PageHeader({ back = false, title, subtitle, children }) {

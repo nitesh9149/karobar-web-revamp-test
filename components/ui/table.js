@@ -67,7 +67,10 @@ TableHead.displayName = "TableHead";
 const TableCell = React.forwardRef(({ className, ...props }, ref) => (
   <td
     ref={ref}
-    className={cn("px-3 py-4 text-14 font-normal text-default", className)}
+    className={cn(
+      "min-w-[150px] px-3 py-4 text-14 font-normal text-default",
+      className
+    )}
     {...props}
   />
 ));
