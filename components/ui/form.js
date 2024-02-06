@@ -129,7 +129,7 @@ const FormMessage = React.forwardRef(
 );
 FormMessage.displayName = "FormMessage";
 
-const FormSeparator = (className = "") => {
+const FormSeparator = ({ className }) => {
   return <div className={cn("w-full border-t border-t-soft", className)}></div>;
 };
 

@@ -619,11 +619,11 @@ const sideBarOptions = [
         categories: [
           {
             title: "Import Parties",
-            href: "/import-parties",
+            href: "/import-data/parties",
           },
           {
             title: "Import Items",
-            href: "/import-items",
+            href: "/import-data/items",
           },
         ],
       },

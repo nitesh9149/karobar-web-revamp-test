@@ -1,9 +1,9 @@
+import * as XLSX from "xlsx";
 import { useCallback } from "react";
 import { useDropzone } from "react-dropzone";
-import * as XLSX from "xlsx";
+import { cn } from "@/lib/utils";
 import { BodyMd, BodySm } from "../ui/typography";
 import { Button } from "../ui/button";
-import { cn } from "@/lib/utils";
 
 const customDropzoneMessage = {
   "file-invalid-type": {
@@ -18,7 +18,7 @@ const customDropzoneMessage = {
   },
 };
 
-function PartiesDropzone({ data, setData }) {
+function CsvDropzone({ populate }) {
   const onDrop = useCallback(
     (acceptedFiles) => {
       const file = acceptedFiles[0];
@@ -33,11 +33,11 @@ function PartiesDropzone({ data, setData }) {
           ...data,
           id: index,
         }));
-        setData(sheetDataWithId);
+        populate(sheetDataWithId);
       };
       reader.readAsArrayBuffer(file);
     },
-    [setData]
+    [populate]
   );
 
   const { getRootProps, getInputProps, fileRejections } = useDropzone({
@@ -132,4 +132,4 @@ function PartiesDropzone({ data, setData }) {
   );
 }
 
-export { PartiesDropzone };
+export { CsvDropzone };

@@ -1,9 +1,8 @@
-import { useState } from "react";
 import Image from "next/image";
-import { BodySm, HeadingSm } from "../ui/typography";
-import { Button } from "../ui/button";
-import { cn, sleep } from "@/lib/utils";
-import { DownloadIcon, PlayIcon } from "../icons";
+import { Button } from "../../ui/button";
+import { PlayIcon } from "../../icons";
+import { ImportStep } from "../import-step";
+import { DownloadSampleButton } from "../download-sample-button";
 
 function ImportPartiesSteps() {
   return (
@@ -22,7 +21,9 @@ function ImportPartiesSteps() {
             />
           </figure>
           <div className="flex gap-x-3 mt-4">
-            <DownloadImportPartiesSampleButton />
+            <DownloadSampleButton sample="party">
+              Download Sample File
+            </DownloadSampleButton>
             <Button iconStart={PlayIcon} size="2" intent="plain">
               Watch Video
             </Button>
@@ -45,42 +46,3 @@ function ImportPartiesSteps() {
 }
 
 export { ImportPartiesSteps };
-
-function DownloadImportPartiesSampleButton() {
-  const [downloading, setDownloading] = useState(false);
-
-  async function handleDownloadSample() {
-    setDownloading(true);
-    await sleep(500);
-    const link = document.createElement("a");
-    link.href = "/img/import-sample.csv";
-    link.download = "Sample.csv";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    setDownloading(false);
-  }
-  return (
-    <Button
-      onClick={handleDownloadSample}
-      size="2"
-      disabled={downloading}
-      iconStart={DownloadIcon}
-      intent="outline"
-    >
-      Download Sample File
-    </Button>
-  );
-}
-
-function ImportStep({ className, title, description, children }) {
-  return (
-    <li className={cn("space-y-4", className)}>
-      <div className="space-y-2">
-        <HeadingSm as="h3">{title}</HeadingSm>
-        <BodySm>{description}</BodySm>
-      </div>
-      {children}
-    </li>
-  );
-}

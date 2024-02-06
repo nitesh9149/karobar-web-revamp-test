@@ -29,7 +29,7 @@ const TabsTrigger = React.forwardRef(
         )}
         {...props}
       >
-        <span className="p-2 rounded-2 group-hover:bg-surface-hover">
+        <span className="px-2 py-1 rounded-2 group-hover:bg-surface-hover">
           {children}
         </span>
       </TabsPrimitive.Trigger>
