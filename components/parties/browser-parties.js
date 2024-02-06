@@ -1,14 +1,14 @@
 "use client";
 import { useState } from "react";
 import Image from "next/image";
-import AddPartyBtnGroup from "../add-party-btn-group";
+import { AddPartyBtnGroup } from "./add-party-btn-group";
 import {
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
 } from "../ui/empty-state";
-import PartiesCard from "../ui/parties-card";
+import { PartiesCard } from "./parties-card";
 import { HeadingLg } from "../ui/typography";
 import { SearchInput } from "../ui/input";
 import {

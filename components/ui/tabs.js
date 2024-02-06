@@ -1,0 +1,52 @@
+"use client";
+import * as React from "react";
+import * as TabsPrimitive from "@radix-ui/react-tabs";
+import { cn } from "@/lib/utils";
+
+const Tabs = TabsPrimitive.Root;
+
+const TabsList = React.forwardRef(({ className, ...props }, ref) => (
+  <TabsPrimitive.List
+    ref={ref}
+    className={cn(
+      "inline-flex w-full items-center justify-start border-b-2 border-b-soft",
+      className
+    )}
+    {...props}
+  />
+));
+
+TabsList.displayName = TabsPrimitive.List.displayName;
+
+const TabsTrigger = React.forwardRef(
+  ({ children, className, ...props }, ref) => {
+    return (
+      <TabsPrimitive.Trigger
+        ref={ref}
+        className={cn(
+          "group inline-flex relative after:contents-[''] after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5  after:bg-transparent  data-[state=active]:after:bg-fill-primary items-center justify-start whitespace-nowrap px-3.5 py-2 text-16 text-default-secondary disabled:pointer-events-none disabled:opacity-50 data-[state=active]:font-medium data-[state=active]:text-primary",
+          className
+        )}
+        {...props}
+      >
+        <span className="p-2 rounded-2 group-hover:bg-surface-hover">
+          {children}
+        </span>
+      </TabsPrimitive.Trigger>
+    );
+  }
+);
+
+TabsTrigger.displayName = TabsPrimitive.Trigger.displayName;
+
+const TabsContent = React.forwardRef(({ className, ...props }, ref) => (
+  <TabsPrimitive.Content
+    ref={ref}
+    className={cn("mt-2 ring-offset-background", className)}
+    {...props}
+  />
+));
+
+TabsContent.displayName = TabsPrimitive.Content.displayName;
+
+export { Tabs, TabsList, TabsTrigger, TabsContent };

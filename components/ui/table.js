@@ -3,7 +3,12 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const Table = React.forwardRef(({ className, ...props }, ref) => (
-  <div className="border border-border rounded-4 relative w-full overflow-auto custom-scrollbar">
+  <div
+    className={cn(
+      "border border-border rounded-4 relative w-full overflow-auto custom-scrollbar",
+      className
+    )}
+  >
     <table ref={ref} className={cn("w-full", className)} {...props} />
   </div>
 ));
@@ -29,7 +34,7 @@ TableBody.displayName = "TableBody";
 const TableFooter = React.forwardRef(({ className, ...props }, ref) => (
   <tfoot
     ref={ref}
-    className={cn("border-tfont-medium [&>tr]:last:border-b-0", className)}
+    className={cn("border-t font-medium [&>tr]:last:border-b-0", className)}
     {...props}
   />
 ));
@@ -62,10 +67,7 @@ TableHead.displayName = "TableHead";
 const TableCell = React.forwardRef(({ className, ...props }, ref) => (
   <td
     ref={ref}
-    className={cn(
-      "px-3 py-4 min-w-[150px] text-14 font-normal text-default",
-      className
-    )}
+    className={cn("px-3 py-4 text-14 font-normal text-default", className)}
     {...props}
   />
 ));
