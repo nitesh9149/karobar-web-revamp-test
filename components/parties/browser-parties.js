@@ -118,24 +118,21 @@ function BrowseParties() {
                 </Button>
               );
             })}
-
-            <div>
-              <Select
-                value={selectedPaymentType}
-                onValueChange={setSelectedPaymentType}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Payment" />
-                </SelectTrigger>
-                <SelectContent>
-                  {paymentOptions.map(({ label, value }) => (
-                    <SelectItem key={value} value={value}>
-                      {label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            <Select
+              value={selectedPaymentType}
+              onValueChange={setSelectedPaymentType}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Payment" />
+              </SelectTrigger>
+              <SelectContent>
+                {paymentOptions.map(({ label, value }) => (
+                  <SelectItem key={value} value={value}>
+                    {label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
       </div>

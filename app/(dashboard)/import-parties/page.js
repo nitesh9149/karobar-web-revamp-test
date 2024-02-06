@@ -173,7 +173,7 @@ export default function ImportPartiesPage() {
                   </TabsTrigger>
                 ))}
               </TabsList>
-              <div className="mt-6">
+              <div className="mt-6 w-full">
                 <TabsContent value={tabOptions[0].value}>
                   <PartiesToImportTable
                     deleteDataRow={deleteDataRow}
