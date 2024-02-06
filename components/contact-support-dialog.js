@@ -42,7 +42,7 @@ function ContactSupportDialog({ iconDisplay }) {
           <span>Contact Support</span>
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-w-[500px]">
         <DialogHeader>
           <DialogTitle>Contact Support</DialogTitle>
           {!formSubmitted && (
@@ -106,6 +106,7 @@ function ContactSupportDialog({ iconDisplay }) {
               <Link
                 className={buttonVariants({
                   intent: "primary",
+                  size: 2,
                 })}
                 href="/help-and-supports/support-messages"
               >
@@ -116,6 +117,7 @@ function ContactSupportDialog({ iconDisplay }) {
             <Link
               className={buttonVariants({
                 intent: "outline",
+                size: 2,
               })}
               href="/"
             >

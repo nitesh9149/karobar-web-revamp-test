@@ -36,7 +36,7 @@ function SupportMessageDialog({
           images={images}
         />
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-w-[500px]">
         <DialogHeader>
           <DialogTitle>
             {title} - #{id}
