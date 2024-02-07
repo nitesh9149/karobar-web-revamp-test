@@ -113,10 +113,7 @@ export const BusinessProfileForm = () => {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)}>
-        <div className="py-6 mx-8 text-default text-20 font-semibold text-left">
-          Business Profile
-        </div>
-        <div className="flex flex-col lg:flex-row items-start self-stretch gap-4 lg:gap-8 px-8">
+        <div className="flex flex-col lg:flex-row items-start self-stretch gap-4 lg:gap-8">
           <FormField
             control={form.control}
             name="businessLogo"
@@ -125,6 +122,7 @@ export const BusinessProfileForm = () => {
                 <FormControl>
                   <ImageUpload
                     placeholder="Upload Logo"
+                    placeholderSource="/img/logo-placeholder.png"
                     value={value}
                     onChange={(e) => {
                       if (!e.target.files.length > 0) return;

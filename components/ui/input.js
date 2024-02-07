@@ -106,7 +106,13 @@ const InputwithIcons = React.forwardRef(function InputWithIcons(
 });
 
 const ImageUpload = React.forwardRef(function ImageUpload(
-  { className, value, placeholder = "Choose File", ...props },
+  {
+    className,
+    value,
+    placeholder = "Choose File",
+    placeholderSource = "/img/avatar.png",
+    ...props
+  },
   ref
 ) {
   const [imgPreview, setImgPreview] = React.useState("");
@@ -124,16 +130,18 @@ const ImageUpload = React.forwardRef(function ImageUpload(
   }, [value]);
 
   return (
-    <div className={cn("flex flex-col items-center gap-3", className)}>
-      <figure className="relative size-[110px] rounded-4 overflow-hidden">
+    <div
+      className={cn("w-[110px] flex flex-col items-center gap-3", className)}
+    >
+      <figure className="relative w-full aspect-square rounded-4 overflow-hidden">
         <Image
-          src={imgPreview || "/img/avatar.png"}
+          src={imgPreview || placeholderSource}
           alt="image preview"
           fill
           className="object-cover"
         />
       </figure>
-      <div className="relative border border-soft h-9 px-3 flex items-center justify-center self-stretch rounded-4 overflow-hidden">
+      <div className="w-full relative border border-soft h-9 flex items-center justify-center self-stretch rounded-4 overflow-hidden">
         <input
           ref={ref}
           className="w-full h-full absolute opacity-0"
