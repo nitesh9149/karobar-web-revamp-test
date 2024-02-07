@@ -664,3 +664,26 @@ export function InfoCircledIcon() {
     </svg>
   );
 }
+
+export function AlertCircleIcon() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="20"
+      height="20"
+      fill="none"
+      viewBox="0 0 20 20"
+    >
+      <path
+        fill="#E5484D"
+        d="M10 6a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 6zM11 13a1 1 0 11-2 0 1 1 0 012 0z"
+      ></path>
+      <path
+        fill="currentcolor"
+        fillRule="evenodd"
+        d="M17 10a7 7 0 11-14 0 7 7 0 0114 0zm-1.5 0a5.5 5.5 0 11-11 0 5.5 5.5 0 0111 0z"
+        clipRule="evenodd"
+      ></path>
+    </svg>
+  );
+}

@@ -4,6 +4,7 @@ import { Controller, FormProvider, useFormContext } from "react-hook-form";
 
 import { cn } from "@/lib/utils";
 import { Label } from "./label";
+import { AlertCircleIcon } from "../icons";
 
 const Form = FormProvider;
 
@@ -119,10 +120,16 @@ const FormMessage = React.forwardRef(
       <p
         ref={ref}
         id={formMessageId}
-        className={cn("text-error text-16  font-normal", className)}
+        className={cn(
+          "flex items-center gap-2 text-error text-16  font-normal",
+          className
+        )}
         {...props}
       >
-        {body}
+        <span className="text-icon-error">
+          <AlertCircleIcon />
+        </span>
+        <span className="text-error">{body}</span>
       </p>
     );
   }
