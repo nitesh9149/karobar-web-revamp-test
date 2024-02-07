@@ -1,34 +1,10 @@
 "use client";
 import React, { Fragment, useCallback, useState } from "react";
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
-import { Button } from "@/components/ui/button";
-import { EditIcon, TrashIcon } from "@/components/icons";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TabsContent } from "@radix-ui/react-tabs";
 import { ImportItemsSteps } from "@/components/import-data/items/import-items-steps";
 import { CsvDropzone } from "@/components/import-data/csv-dropzone";
-import { IconButton } from "@/components/ui/icon-button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogFooter,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import { useForm } from "react-hook-form";
-import { Input } from "@/components/ui/input";
-import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { sleep } from "@/lib/utils";
 import { ITEMS, ImportButton } from "@/components/import-data/import-btn";
 import { ItemsTable } from "@/components/import-data/items/items-table";
 
@@ -54,17 +30,28 @@ export const columns = [
   "Remarks",
 ];
 
+const alreadyExistErrorMessage = {
+  "Item Name": "Items with the same name Already Exist",
+  "Item Code": "Item's with the same code Already Exist",
+};
+
 export default function ImportItemsPage() {
   const [data, setData] = useState([]);
   const itemsToImport = [];
   const itemsWithError = [];
 
+  const cache = {
+    "Item Name": [],
+    "Item Code": [],
+  };
+
   data.forEach((row) => {
     let error = false;
     let modifiedRow = { ...row };
+
     columns.forEach((column) => {
       const cell = modifiedRow[column];
-      if (!cell) {
+      if (!cell && column !== "Item Code" && column !== "Remarks") {
         error = true;
         modifiedRow[column] = {
           type: "error",
@@ -72,10 +59,39 @@ export default function ImportItemsPage() {
           message: `${column} is Missing`,
           [column]: cell,
         };
+      } else if (cell && (column === "Item Name" || column === "Item Code")) {
+        const alreadyExist = cache[column].includes(cell);
+        if (alreadyExist) {
+          error = true;
+          modifiedRow[column] = {
+            type: "error",
+            title: cell,
+            message: alreadyExistErrorMessage[column],
+            [column]: cell,
+          };
+        } else {
+          cache[column].push(cell);
+        }
+      } else if (
+        (column === "Sales Price" ||
+          column === "Purchase Price" ||
+          column === "Opening Stock" ||
+          column === "Low Stock") &&
+        Number.isNaN(Number(cell))
+      ) {
+        error = true;
+        modifiedRow[column] = {
+          type: "error",
+          title: "Error",
+          message: `Error on ${column}`,
+          [column]: cell,
+        };
       }
     });
     if (error) {
       itemsWithError.push(modifiedRow);
+    } else {
+      itemsToImport.push(modifiedRow);
     }
   });
 
