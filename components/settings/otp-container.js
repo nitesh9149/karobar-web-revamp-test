@@ -33,14 +33,12 @@ const ResendOtpCounter = ({ counterTime = 30 }) => {
 
   useEffect(() => {
     const timerId = setInterval(() => {
-      if (count > 0) {
-        setCount((prev) => prev - 1);
-      }
+      setCount((prev) => prev > 0 && prev - 1);
     }, 1000);
     return () => {
       clearInterval(timerId);
     };
-  }, [count]);
+  }, []);
 
   const resetCount = () => {
     setCount(30);

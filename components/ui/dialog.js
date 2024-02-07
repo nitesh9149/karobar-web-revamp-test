@@ -57,6 +57,7 @@ const DialogContent = React.forwardRef(
         )}
         {...props}
       >
+        {children}
         {showClose && (
           <DialogPrimitive.Close className="flex items-center justify-center absolute right-6 top-6 rounded-sm opacity-70  transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-2 focus:ring-offset-soft rounded-1 disabled:pointer-events-none">
             <span aria-hidden className="text-icon-icon">
@@ -78,7 +79,6 @@ const DialogContent = React.forwardRef(
             <VisuallyHidden>Close</VisuallyHidden>
           </DialogPrimitive.Close>
         )}
-        {children}
       </DialogPrimitive.Content>
     </DialogPortal>
   )

@@ -50,16 +50,16 @@ export const Otp = ({ length = 4 }) => {
       return;
     }
 
-    let dupliacteOtp = [...otp];
+    let duplicateOtp = [...otp];
     // Paste data from focused input onwards
     for (let i = 0; i < length; ++i) {
       if (i >= activeOtpIndex && pastedData.length > 0) {
-        dupliacteOtp[i] = pastedData.shift() ?? "";
+        duplicateOtp[i] = pastedData.shift() ?? "";
         nextActiveInput++;
       }
     }
     focusInput(nextActiveInput);
-    setOtp(dupliacteOtp);
+    setOtp(duplicateOtp);
   };
 
   const focusInput = (index) => {
