@@ -18,6 +18,8 @@ const buttonVariants = cva(
           "text-default bg-surface hover:bg-surface-hover active:bg-surface-active",
         link: "text-primary hover:underline",
         plain: "text-primary",
+        plainError: "text-error",
+        danger: "bg-fill-error text-white",
       },
       size: {
         1: "text-12 font-medium px-2 py-1",
