@@ -10,19 +10,20 @@ import {
   LinkIcon,
   UnlinkIcon,
 } from "../icons";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "../ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../ui/dialog";
 import { AddPhoneNumber } from "./add-phone-number";
 import { OtpContainer } from "./otp-container";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "../ui/alert-dialog";
 
-export const SocialAccconts = ({ phoneNumber = "" }) => {
+export const SocialAccounts = ({ phoneNumber = "" }) => {
   const [isUnlinkDialogOpen, setUnlinkDialogOpen] = useState(false);
   const [isPhoneDialogOpen, setPhoneDialogOpen] = useState(false);
   const [isOtpDialogOpen, setOtpDialogOpen] = useState(false);
@@ -90,13 +91,13 @@ export const SocialAccconts = ({ phoneNumber = "" }) => {
           </div>
         </DialogContent>
       </Dialog>
-      <Dialog open={isUnlinkDialogOpen} onOpenChange={setUnlinkDialogOpen}>
+      <AlertDialog open={isUnlinkDialogOpen} onOpenChange={setUnlinkDialogOpen}>
         {phoneNumber ? (
           <UnlinkDialogContent />
         ) : (
           <AddNumberDialogContent openPhoneDialog={openPhoneDialog} />
         )}
-      </Dialog>
+      </AlertDialog>
     </div>
   );
 };
@@ -136,48 +137,48 @@ const SocialItem = ({ name, account, icon: Icon, openUnlinkDailog }) => {
 
 const AddNumberDialogContent = ({ openPhoneDialog }) => {
   return (
-    <DialogContent>
-      <DialogHeader>
-        <DialogTitle>Unable to Unlink Account</DialogTitle>
-        <DialogDescription>
+    <AlertDialogContent>
+      <AlertDialogHeader>
+        <AlertDialogTitle>Unable to Unlink Account</AlertDialogTitle>
+        <AlertDialogDescription>
           To ensure the security of your data, you must add at least one backup
           account or provide a phone number before unlinking your account from
           Karobar.
-        </DialogDescription>
-      </DialogHeader>
-      <DialogFooter className="gap-4">
-        <DialogClose asChild>
+        </AlertDialogDescription>
+      </AlertDialogHeader>
+      <AlertDialogFooter className="gap-4">
+        <AlertDialogCancel asChild>
           <Button size="2" intent="outline">
             Okay, Got It
           </Button>
-        </DialogClose>
+        </AlertDialogCancel>
         <Button size="2" intent="primary" onClick={openPhoneDialog}>
           Add Phone Number
         </Button>
-      </DialogFooter>
-    </DialogContent>
+      </AlertDialogFooter>
+    </AlertDialogContent>
   );
 };
 
 const UnlinkDialogContent = () => {
   return (
-    <DialogContent>
-      <DialogHeader>
-        <DialogTitle>Unlink your Account</DialogTitle>
-        <DialogDescription>
+    <AlertDialogContent>
+      <AlertDialogHeader>
+        <AlertDialogTitle>Unlink your Account</AlertDialogTitle>
+        <AlertDialogDescription>
           Are you sure you want to unlink your google account from Karobar?
-        </DialogDescription>
-      </DialogHeader>
-      <DialogFooter>
+        </AlertDialogDescription>
+      </AlertDialogHeader>
+      <AlertDialogFooter>
         <Button size="2" intent="outline">
           Unlink Account
         </Button>
-        <DialogClose asChild>
+        <AlertDialogCancel asChild>
           <Button size="2" intent="danger">
             Cancel
           </Button>
-        </DialogClose>
-      </DialogFooter>
-    </DialogContent>
+        </AlertDialogCancel>
+      </AlertDialogFooter>
+    </AlertDialogContent>
   );
 };

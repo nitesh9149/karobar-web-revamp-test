@@ -20,8 +20,6 @@ const buttonVariants = cva(
         plain: "text-primary",
         plainError: "text-error",
         danger: "bg-fill-error text-white",
-        outlineFocus:
-          "text-default border border-border focus:ring-2  focus:ring-offset-2 focus:ring-focus  focus:ring-offset-soft",
       },
       size: {
         1: "text-12 font-medium px-2 py-1",

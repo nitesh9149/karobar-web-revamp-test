@@ -63,6 +63,7 @@ export const Otp = ({ length = 4 }) => {
   };
 
   const focusInput = (index) => {
+    // check activeInput is greater than 0 and less than input length
     const activeInput = Math.max(Math.min(length - 1, index), 0);
     if (inputRefs.current[activeInput]) {
       inputRefs.current[activeInput]?.focus();

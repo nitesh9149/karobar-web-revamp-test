@@ -11,13 +11,7 @@ import {
   FormMessage,
 } from "../ui/form";
 import { ImageUpload, InputwithIcons } from "../ui/input";
-import {
-  CallIcon,
-  LogoutIcon,
-  MailIcon,
-  PersonIcon,
-  SearchIcon,
-} from "../icons";
+import { CallIcon, LogoutIcon, MailIcon, PersonIcon } from "../icons";
 import { z } from "zod";
 import { Button } from "../ui/button";
 
