@@ -81,7 +81,7 @@ export default function Sidebar({ isOpen, handleToggleSidebar }) {
         initial={false}
         animate={{ x: isOpen ? "0%" : "-100%" }}
         style={{ width: SIDEBAR_WIDTH }}
-        className="fixed inset-y-0 overflow-auto scrollbar-none left-0 bg-sidebar-neutral-2 border-r border-border flex flex-col"
+        className="fixed inset-y-0 overflow-y-scroll scrollbar-on-hover scrollbar-medium left-0 bg-sidebar-neutral-2 border-r border-border flex flex-col"
       >
         <div className="flex items-center justify-between h-16 px-6 py-4">
           <SidebarLogo />
@@ -90,7 +90,7 @@ export default function Sidebar({ isOpen, handleToggleSidebar }) {
             className="relative group transition-colors text-sidebar-neutral-12"
           >
             <MenuIcon className="transition-all group-hover:opacity-0" />
-            <DoubleChevronLeftIcon className="rotate-180 text-icon-active transition-all  absolute inset-0 group-hover:opacity-100 opacity-0 " />
+            <DoubleChevronLeftIcon className="text-icon-active transition-all  absolute inset-0 group-hover:opacity-100 opacity-0 " />
             <VisuallyHidden>Menu</VisuallyHidden>
           </button>{" "}
         </div>

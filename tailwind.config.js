@@ -372,6 +372,10 @@ module.exports = {
       },
     },
     colors: {
+      surface: {
+        DEFAULT: "var(--neutral-alpha-3)",
+        active: "var(--neutral-alpha-5)",
+      },
       transparent: "transparent",
       white: "var(--white)",
       black: "var(--black)",
@@ -408,8 +412,5 @@ module.exports = {
       slideUp: "slideUp 300ms cubic-bezier(0.87, 0, 0.13, 1)",
     },
   },
-  plugins: [
-    require("tailwindcss-animate"),
-    require("tailwind-scrollbar")({ nocompatible: true }),
-  ],
+  plugins: [require("tailwindcss-animate")],
 };

@@ -26,7 +26,7 @@ export default function Header({ handleToggleSidebar, isOpen }) {
               className="relative text-icon-active group"
             >
               <MenuIcon className="group-hover:opacity-0 transition-all" />
-              <DoubleChevronLeftIcon className="absolute inset-0 opacity-0  transition-all group-hover:opacity-100" />
+              <DoubleChevronLeftIcon className="rotate-180 absolute inset-0 opacity-0  transition-all group-hover:opacity-100" />
             </motion.button>
           )}
         </AnimatePresence>

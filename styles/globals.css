@@ -316,6 +316,11 @@
   --sidebar-primary-9: var(--primary-9);
   --sidebar-primary-10: var(--primary-10);
   --sidebar-active-text: var(--primary-9);
+
+  /* scrollbar variables */
+  --scrollbar-size: 12px;
+  --track: var(--neutral-alpha-3);
+  --thumb: var(--neutral-7);
 }
 
 html[data-theme="dark"] {
@@ -618,22 +623,51 @@ html[data-theme="classic"] {
   --sidebar-active-text: var(--white);
 }
 
+@layer components {
+  .overlay {
+    @apply fixed  inset-0 z-20 bg-overlay-overlay data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0;
+  }
+}
+
 [data-theme="dark"] [data-hide-on-theme="dark-and-classic"],
 [data-theme="classic"] [data-hide-on-theme="dark-and-classic"],
 [data-theme="light"] [data-hide-on-theme="light"] {
   display: none;
 }
 
-.text-demo {
-  color: var(--primary-1);
+/* scrollbar styles */
+.scrollbar-thin {
+  --scrollbar-size: 4px;
 }
 
-@layer components {
-  .overlay {
-    @apply fixed  inset-0 z-20 bg-overlay-overlay data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0;
-  }
+.scrollbar-medium {
+  --scrollbar-size: 8px;
+}
 
-  /* .custom-scrollbar {
-    @apply scrollbar-thin scrollbar-thumb-rounded-full scrollbar-track-black scrollbar-thumb-white;
-  } */
+.scrollbar-on-hover::-webkit-scrollbar-track,
+.scrollbar-on-hover::-webkit-scrollbar-thumb {
+  background-color: transparent;
+}
+
+.scrollbar-on-hover:hover::-webkit-scrollbar-track {
+  background-color: var(--track);
+}
+
+.scrollbar-on-hover:hover::-webkit-scrollbar-thumb {
+  background-color: var(--thumb);
+}
+
+::-webkit-scrollbar {
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
+}
+
+::-webkit-scrollbar-track {
+  border-radius: 100vw;
+  background-color: var(--track);
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 100vw;
+  background-color: var(--thumb);
 }

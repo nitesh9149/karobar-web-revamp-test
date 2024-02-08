@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 const Table = React.forwardRef(({ className, ...props }, ref) => (
   <div
     className={cn(
-      "border border-border rounded-4 relative w-full overflow-auto custom-scrollbar",
+      "border border-border rounded-4 relative w-full overflow-x-auto custom-scrollbar",
       className
     )}
   >
@@ -68,7 +68,7 @@ const TableCell = React.forwardRef(({ className, ...props }, ref) => (
   <td
     ref={ref}
     className={cn(
-      "min-w-[150px] px-3 py-4 text-14 font-normal text-default",
+      "min-w-[150px]  px-3 py-4 text-14 font-normal text-default",
       className
     )}
     {...props}

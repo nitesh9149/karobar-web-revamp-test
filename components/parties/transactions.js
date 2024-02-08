@@ -51,7 +51,6 @@ export function Transactions() {
           <HeadingLg>Transactions (13)</HeadingLg>
           <div className="flex-grow" />
           <ExpandableSearch />
-
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button size="2" intent="outline">
@@ -102,6 +101,7 @@ export function Transactions() {
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
+
         <Table>
           <TableHeader>
             <TableRow>
@@ -131,7 +131,7 @@ export function Transactions() {
                   <p className="text-primary">Rs. {formatNumber(40000)}</p>
                 </TableCell>
                 <TableCell>
-                  <p className="truncate max-w-[120px]">
+                  <p className="whitespace-nowrap">
                     Lorem, ipsum dolor sit amet consectetur adipisicing elit.
                     Asperiores non possimus fugit minus, harum maxime in sit
                     similique!

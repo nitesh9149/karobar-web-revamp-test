@@ -30,6 +30,7 @@ import {
   SelectValue,
 } from "../ui/select";
 import { cn } from "@/lib/utils";
+import { PartiesList } from "./parties-list";
 
 function BrowseParties() {
   const [partType, setPartType] = useState(null);
@@ -136,6 +137,7 @@ function BrowseParties() {
           </div>
         </div>
       </div>
+
       <PartiesList>
         {[...Array(20).keys()].map((id) => (
           <PartiesCard key={id + 1} id={id + 1} />
@@ -163,14 +165,6 @@ function NoPartiesEmptyView() {
         </EmptyDescription>
       </EmptyHeader>
     </Empty>
-  );
-}
-
-function PartiesList({ children }) {
-  return (
-    <ul className="h-[calc(100dvh-4rem-204px)] custom-scrollbar overflow-auto flex-grow">
-      {children}
-    </ul>
   );
 }
 

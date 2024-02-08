@@ -33,7 +33,6 @@
     "react-dropzone": "^14.2.3",
     "react-hook-form": "^7.50.0",
     "tailwind-merge": "^2.2.0",
-    "tailwind-scrollbar": "^3.0.5",
     "tailwindcss-animate": "^1.0.7",
     "xlsx": "^0.18.5",
     "zod": "^3.22.4"
