@@ -92,7 +92,7 @@ export const Otp = ({ length = 4 }) => {
             onKeyDown={(e) => handleKeyDown(e, index)}
             onFocus={(e) => handleFocus(e, index)}
             onPaste={(e) => handlePaste(e, index)}
-            className="size-12 text-center [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::selection]:bg-transparent [&::-moz-selection]:bg-transparent"
+            className="size-12 text-center [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-moz-appearance]:textfield [&::selection]:bg-transparent [&::-moz-selection]:bg-transparent"
             type="number"
             aria-label={`OTP input ${index + 1}`}
             value={otp[index]}

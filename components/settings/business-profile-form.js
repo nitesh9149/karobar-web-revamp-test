@@ -30,7 +30,7 @@ import {
   MapIcon,
   SearchIcon,
 } from "../icons";
-import AuthorizedSignature from "./authorized-signature";
+import { AuthorizedSignature } from "./my-account/authorized-signature";
 import {
   Select,
   SelectContent,

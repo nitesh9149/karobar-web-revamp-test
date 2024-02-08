@@ -1,5 +1,5 @@
-import { MyAccountForm } from "@/components/settings/my-account-form";
-import { SocialAccounts } from "@/components/settings/social-accconts";
+import { MyAccountForm } from "@/components/settings/my-account/my-account-form";
+import { SocialAccounts } from "@/components/settings/my-account/social-accconts";
 import { HeadingLg } from "@/components/ui/typography";
 import React from "react";
 

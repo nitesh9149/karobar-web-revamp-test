@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
-import { BodyMd, BodySm } from "../ui/typography";
-import { Button } from "../ui/button";
+import { BodyMd, BodySm } from "../../ui/typography";
+import { Button } from "../../ui/button";
 import {
   AppleIcon,
   ChevronLeft,
@@ -9,8 +9,13 @@ import {
   GoogleIcon,
   LinkIcon,
   UnlinkIcon,
-} from "../icons";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../ui/dialog";
+} from "../../icons";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "../../ui/dialog";
 import { AddPhoneNumber } from "./add-phone-number";
 import { OtpContainer } from "./otp-container";
 import {
@@ -21,7 +26,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "../ui/alert-dialog";
+} from "../../ui/alert-dialog";
 
 export const SocialAccounts = ({ phoneNumber = "" }) => {
   const [isUnlinkDialogOpen, setUnlinkDialogOpen] = useState(false);

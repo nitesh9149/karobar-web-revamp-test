@@ -16,12 +16,15 @@ const iconButtonVariants = cva(
           "bg-background text-icon-icon border border-border hover:text-icon-hover",
         neutralSoft:
           "bg-surface hover:bg-surface-hover hover:text-icon-hover text-icon-icon",
+        ghost:
+          "bg-transparent hover:bg-surface-hover hover:text-icon-hover text-icon-icon",
+        soft: "bg-secondary icon-active",
       },
       size: {
         1: "rounded-2 p-1",
         2: "p-2.5",
         3: "p-2.5",
-        4: "px-3",
+        4: "p-3",
       },
       disabled: {
         true: "text-disabled active:text-disabled hover:text-disabled bg-surface-disabled hover:bg-surface-disabled active:bg-surface-disabled",
@@ -49,7 +52,7 @@ const IconButton = React.forwardRef(
     },
     ref
   ) => {
-    if (!label) throw new Error("label must be passed for accessibility");
+    // if (!label) throw new Error("label must be passed for accessibility");
     const Comp = asChild ? Slot : "button";
     return (
       <Comp

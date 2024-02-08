@@ -9,11 +9,11 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "../ui/form";
-import { ImageUpload, InputwithIcons } from "../ui/input";
-import { CallIcon, LogoutIcon, MailIcon, PersonIcon } from "../icons";
+} from "../../ui/form";
+import { ImageUpload, InputwithIcons } from "../../ui/input";
+import { CallIcon, LogoutIcon, MailIcon, PersonIcon } from "../../icons";
 import { z } from "zod";
-import { Button } from "../ui/button";
+import { Button } from "../../ui/button";
 
 const myAccountSchema = z.object({
   photo: z.any(),
