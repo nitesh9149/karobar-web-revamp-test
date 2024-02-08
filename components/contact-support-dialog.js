@@ -1,3 +1,4 @@
+import { useForm } from "react-hook-form";
 import {
   Dialog,
   DialogClose,
@@ -22,8 +23,10 @@ import CustomUpload from "./custom-upload";
 import { useState } from "react";
 import { EmptyResultState } from "./empty-result-state";
 import Link from "next/link";
+import { Form } from "./ui/form";
 function ContactSupportDialog({ iconDisplay }) {
   const [formSubmitted, setFormSubmitted] = useState(false);
+  const [selectedSubject, setSelectedSubject] = useState(undefined);
   const selectList = [
     { id: 1, title: "Inquiry About App" },
     { id: 2, title: "Report Problem" },
@@ -31,7 +34,9 @@ function ContactSupportDialog({ iconDisplay }) {
     { id: 4, title: "New Feature Request" },
     { id: 5, title: "Others" },
   ];
-  function submit(e) {
+  const { register, handleSubmit } = useForm();
+  function onSubmit(data) {
+    console.log("data", data);
     setFormSubmitted(true);
   }
   return (
@@ -43,88 +48,96 @@ function ContactSupportDialog({ iconDisplay }) {
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-[500px]">
-        <DialogHeader>
-          <DialogTitle>Contact Support</DialogTitle>
-          {!formSubmitted && (
-            <hr className="border-soft w-screen ml-[-24px] my-1"></hr>
-          )}
-          {!formSubmitted ? (
-            <div>
-              <div className="pb-6">
-                <BodySm className="font-medium text-default pb-1">
-                  Subject
-                </BodySm>
-                <Select>
-                  <SelectTrigger
-                    intent="outline"
-                    className="text-16 w-full h-[44px]"
+        <Form>
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <DialogHeader>
+              <DialogTitle>Contact Support</DialogTitle>
+              {!formSubmitted && (
+                <hr className="border-soft w-screen ml-[-24px] my-1"></hr>
+              )}
+              {!formSubmitted ? (
+                <div>
+                  <div className="pb-6">
+                    <BodySm className="font-medium text-default pb-1">
+                      Subject
+                    </BodySm>
+                    <Select
+                      value={selectedSubject}
+                      onValueChange={setSelectedSubject}
+                    >
+                      <SelectTrigger
+                        intent="outline"
+                        className="text-16 w-full h-[44px]"
+                      >
+                        <SelectValue placeholder="Select a subject" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {selectList.map(({ id, title }) => (
+                          <SelectItem key={id} value={title}>
+                            {title}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="pb-6">
+                    <BodySm className="font-medium text-default pb-1">
+                      Message
+                    </BodySm>
+                    <Textarea
+                      {...register("message")}
+                      className="bg-transparent"
+                      placeholder="Write down about your issues or feedback... "
+                    ></Textarea>
+                  </div>
+                  <CustomUpload />
+                </div>
+              ) : (
+                <div>
+                  <EmptyResultState
+                    imageSrc="/img/submission.png"
+                    title="Thank you for submission!"
+                    description="Ticket ID 32321 has been successfully assigned. We'll get back to you soon."
+                  ></EmptyResultState>
+                </div>
+              )}
+            </DialogHeader>
+            {!formSubmitted ? (
+              <DialogFooter>
+                <DialogClose asChild>
+                  <Button intent="outline">Cancel</Button>
+                </DialogClose>
+                <Button type="submit" intent="primary">
+                  Submit
+                </Button>
+              </DialogFooter>
+            ) : (
+              <DialogFooter className="justify-center sm:justify-center md:justify-center">
+                <DialogClose asChild>
+                  <Link
+                    className={buttonVariants({
+                      intent: "primary",
+                      size: 2,
+                    })}
+                    href="/help-and-supports/support-messages"
                   >
-                    <SelectValue placeholder="Select a subject" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {selectList.map(({ id, title }) => (
-                      <SelectItem key={id} value={id}>
-                        {title}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="pb-6">
-                <BodySm className="font-medium text-default pb-1">
-                  Message
-                </BodySm>
-                <Textarea
-                  className="bg-transparent"
-                  placeholder="Write down about your issues or feedback... "
-                ></Textarea>
-              </div>
-              <CustomUpload />
-            </div>
-          ) : (
-            <div>
-              <EmptyResultState
-                imageSrc="/img/submission.png"
-                title="Thank you for submission!"
-                description="Ticket ID 32321 has been successfully assigned. We'll get back to you soon."
-              ></EmptyResultState>
-            </div>
-          )}
-        </DialogHeader>
-        {!formSubmitted ? (
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button intent="outline">Cancel</Button>
-            </DialogClose>
-            <Button loading={false} onClick={submit} intent="primary">
-              Submit
-            </Button>
-          </DialogFooter>
-        ) : (
-          <DialogFooter className="justify-center sm:justify-center md:justify-center">
-            <DialogClose asChild>
-              <Link
-                className={buttonVariants({
-                  intent: "primary",
-                  size: 2,
-                })}
-                href="/help-and-supports/support-messages"
-              >
-                <span>View Support Messages</span>
-              </Link>
-            </DialogClose>
+                    <span>View Support Messages</span>
+                  </Link>
+                </DialogClose>
 
-            <Link
-              className={buttonVariants({
-                intent: "outline",
-                size: 2,
-              })}
-              href="/"
-            >
-              <span>Back to Dashboard</span>
-            </Link>
-          </DialogFooter>
-        )}
+                <Link
+                  className={buttonVariants({
+                    intent: "outline",
+                    size: 2,
+                  })}
+                  href="/"
+                >
+                  <span>Back to Dashboard</span>
+                </Link>
+              </DialogFooter>
+            )}
+          </form>
+        </Form>
       </DialogContent>
     </Dialog>
   );
