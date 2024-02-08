@@ -22,6 +22,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "../../ui/popover";
 import { Button } from "../../ui/button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { cn } from "@/lib/utils";
+import { DialogClose } from "@/components/ui/dialog";
 
 const phoneNumberSchema = z.object({
   countryCode: z.string({ required_error: "Country Code is required" }),
@@ -134,8 +135,11 @@ export const AddPhoneNumber = ({ openOtpDialog }) => {
             />
           </div>
         </div>
-        <div className="w-full flex items-center justify-end">
-          <Button type="submit">Submit</Button>
+        <div className="w-full flex gap-4 items-center justify-end">
+          <DialogClose asChild>
+            <Button intent="outline">Cancel</Button>
+          </DialogClose>
+          <Button type="submit">Verify Number</Button>
         </div>
       </form>
     </Form>

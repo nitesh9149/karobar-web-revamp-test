@@ -128,7 +128,11 @@ const CustomFieldItem = ({ field, removeAdditionalField }) => {
         </BodySm>
       </CardBody>
       <span className="flex gap-4 items-center">
-        <Switch checked={showField} onCheckedChange={setShowField} />
+        <Switch
+          aria-label={`disable ${field.fieldName}`}
+          checked={showField}
+          onCheckedChange={setShowField}
+        />
         <DeleteFieldDialog
           field={field}
           removeAdditionalField={removeAdditionalField}
@@ -142,7 +146,7 @@ const DeleteFieldDialog = ({ field, removeAdditionalField }) => {
   const [isDeleteFieldOpen, setDeleteFieldOpen] = useState(false);
   return (
     <AlertDialog open={isDeleteFieldOpen} onOpenChange={setDeleteFieldOpen}>
-      <AlertDialogTrigger>
+      <AlertDialogTrigger asChild>
         <IconButton
           label="delete field"
           intent="ghost"
@@ -172,7 +176,7 @@ const DeleteFieldDialog = ({ field, removeAdditionalField }) => {
           >
             Yes, Delete
           </Button>
-          <AlertDialogCancel>
+          <AlertDialogCancel asChild>
             <Button intent="danger" size="2">
               No Keep
             </Button>

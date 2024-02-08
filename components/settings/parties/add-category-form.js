@@ -54,7 +54,7 @@ export const AddCategoryForm = ({ mode, category }) => {
           />
         </div>
         <DialogFooter className="border-t-2 border-t-soft gap-4 py-4 px-6">
-          <DialogClose>
+          <DialogClose asChild>
             <Button intent="outline">Cancel</Button>
           </DialogClose>
           <Button type="submit">{mode === "edit" ? "Update" : "Save"}</Button>

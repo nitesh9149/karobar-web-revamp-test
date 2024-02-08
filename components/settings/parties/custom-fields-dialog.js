@@ -25,7 +25,7 @@ export const CustomFieldsOpenDialog = ({
         open={isCustomFieldDialogOpen}
         onOpenChange={setCustomFieldDialogOpen}
       >
-        <DialogTrigger>
+        <DialogTrigger asChild>
           <Button iconStart={PlusIcon} size="2">
             Add Custom Field
           </Button>
