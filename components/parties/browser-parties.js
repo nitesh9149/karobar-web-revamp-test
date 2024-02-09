@@ -42,7 +42,7 @@ function BrowseParties() {
   }
 
   return (
-    <div className="flex flex-col bg-background border-r border-border">
+    <>
       <div className="px-6 pb-6 pt-7">
         <div className="flex items-center justify-between">
           <HeadingLg>Parties (42)</HeadingLg>
@@ -137,13 +137,12 @@ function BrowseParties() {
           </div>
         </div>
       </div>
-
       <PartiesList>
         {[...Array(20).keys()].map((id) => (
           <PartiesCard key={id + 1} id={id + 1} />
         ))}
       </PartiesList>
-    </div>
+    </>
   );
 }
 

@@ -64,7 +64,7 @@ export default function PartyDetailPage({ params: { id } }) {
   }
 
   return (
-    <section className="p-6 custom-scrollbar h-[calc(100dvh-4rem)] overflow-y-auto bg-background">
+    <section className="p-6 bg-background">
       <div className="border-b border-border pb-6">
         <div className="flex justify-between">
           <div className="flex gap-x-3">

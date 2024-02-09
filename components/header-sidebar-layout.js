@@ -31,7 +31,7 @@ export default function HeaderSidebarLayout({ children, initialSidebarValue }) {
         isOpen={isSidebarOpen}
         handleToggleSidebar={handleToggleSidebar}
       />
-      <div className="w-full flex flex-col flex-grow">
+      <div className="min-h-0 min-w-0 flex flex-col h-full flex-grow">
         <Header
           isOpen={isSidebarOpen}
           handleToggleSidebar={handleToggleSidebar}
