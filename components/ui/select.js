@@ -28,7 +28,10 @@ const SelectTrigger = React.forwardRef(
       {...props}
     >
       {children}
-      <SelectPrimitive.Icon className="text-icon-icon absolute inset-y-0 end-0 pe-3 flex items-center group-disabled:text-icon-disabled">
+      <SelectPrimitive.Icon
+        className="text-icon-icon ml-3 group-disabled:text-icon-disabled"
+        // className="text-icon-icon absolute inset-y-0 end-0 pe-3 flex items-center group-disabled:text-icon-disabled"
+      >
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="16"
