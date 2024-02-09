@@ -4,7 +4,7 @@ import { BodyMd, BodySm } from "../ui/typography";
 const SocialCard = ({ className, children }) => {
   <div
     className={cn(
-      "w-full p-4 flex gap-3 self-stretch bg-background rounded-4 border border-soft",
+      "w-full h-[500px] p-4 flex gap-3 self-stretch bg-background rounded-4 border border-soft",
       className
     )}
   >
@@ -41,7 +41,7 @@ const SocialCardTitle = ({ className, children }) => {
   </BodyMd>;
 };
 
-const SocialCardAccount = ({ className, account }) => {
+const SocialCardDescription = ({ className, account }) => {
   <BodySm className={cn("text-12 font-medium", className)}>
     {account ? account : "Not Connected"}
   </BodySm>;
@@ -52,5 +52,5 @@ export {
   SocialCardBody,
   SocialCardIcon,
   SocialCardTitle,
-  SocialCardAccount,
+  SocialCardDescription,
 };

@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
-import { BodyMd, BodySm } from "../ui/typography";
-import { Button } from "../ui/button";
+import { BodyMd, BodySm } from "../../ui/typography";
+import { Button } from "../../ui/button";
 import {
   AppleIcon,
   ChevronLeft,
@@ -9,8 +9,13 @@ import {
   GoogleIcon,
   LinkIcon,
   UnlinkIcon,
-} from "../icons";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../ui/dialog";
+} from "../../icons";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "../../ui/dialog";
 import { AddPhoneNumber } from "./add-phone-number";
 import { OtpContainer } from "./otp-container";
 import {
@@ -21,9 +26,11 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "../ui/alert-dialog";
+} from "../../ui/alert-dialog";
+import { Card, CardBody } from "@/components/ui/card";
+import { IconButton } from "@/components/ui/icon-button";
 
-export const SocialAccounts = ({ phoneNumber = "" }) => {
+export const SocialAccounts = ({ phoneNumber = "", account = "google" }) => {
   const [isUnlinkDialogOpen, setUnlinkDialogOpen] = useState(false);
   const [isPhoneDialogOpen, setPhoneDialogOpen] = useState(false);
   const [isOtpDialogOpen, setOtpDialogOpen] = useState(false);
@@ -104,23 +111,23 @@ export const SocialAccounts = ({ phoneNumber = "" }) => {
 
 const SocialItem = ({ name, account, icon: Icon, openUnlinkDailog }) => {
   return (
-    <div className="w-full p-4 flex gap-3 self-stretch bg-background rounded-4 border border-soft">
-      <span
-        className="size-[30px] self-center flex items-center justify-center"
-        aria-hidden
+    <Card>
+      <IconButton
+        intent="soft"
+        className="bg-transparent"
+        label={`${name} icon`}
       >
         <Icon />
-      </span>
-      <div className="flex flex-col justify-center items-start gap-1 self-stretch">
+      </IconButton>
+      <CardBody className="flex flex-col justify-center items-start gap-1 self-stretch">
         <BodyMd weight="500" className="text-left">
           {name}
         </BodyMd>
         <BodySm className="text-12 font-medium">
           {account ? account : "Not Connected"}
         </BodySm>
-      </div>
+      </CardBody>
       <Button
-        className="ml-auto"
         intent={account ? "plainError" : "plain"}
         iconStart={account ? UnlinkIcon : LinkIcon}
         onClick={() => {
@@ -131,7 +138,7 @@ const SocialItem = ({ name, account, icon: Icon, openUnlinkDailog }) => {
       >
         {account ? "Unlink" : "Connect"}
       </Button>
-    </div>
+    </Card>
   );
 };
 

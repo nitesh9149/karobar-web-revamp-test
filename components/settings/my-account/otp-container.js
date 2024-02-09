@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Otp } from "./otp";
-import { Button } from "../ui/button";
-import { BodyMd } from "../ui/typography";
+import { Button } from "../../ui/button";
+import { BodyMd } from "../../ui/typography";
 
 const otpValue = "123456";
 

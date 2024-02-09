@@ -9,11 +9,11 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "../ui/form";
-import { ImageUpload, InputwithIcons } from "../ui/input";
-import { CallIcon, LogoutIcon, MailIcon, PersonIcon } from "../icons";
+} from "../../ui/form";
+import { ImageUpload, InputwithIcons } from "../../ui/input";
+import { CallIcon, LogoutIcon, MailIcon, PersonIcon } from "../../icons";
 import { z } from "zod";
-import { Button } from "../ui/button";
+import { Button } from "../../ui/button";
 
 const myAccountSchema = z.object({
   photo: z.any(),
@@ -116,7 +116,7 @@ export const MyAccountForm = () => {
           </div>
         </div>
         <div className="w-full flex items-center justify-between py-4">
-          <Button iconStart={LogoutIcon} intent="plainError" className="px-0">
+          <Button iconStart={LogoutIcon} intent="plainError">
             Logout
           </Button>
           <Button type="submit">Save Account</Button>
