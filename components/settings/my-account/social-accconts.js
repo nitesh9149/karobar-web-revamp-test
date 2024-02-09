@@ -128,7 +128,6 @@ const SocialItem = ({ name, account, icon: Icon, openUnlinkDailog }) => {
         </BodySm>
       </CardBody>
       <Button
-        className="ml-auto"
         intent={account ? "plainError" : "plain"}
         iconStart={account ? UnlinkIcon : LinkIcon}
         onClick={() => {

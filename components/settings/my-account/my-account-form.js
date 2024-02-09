@@ -116,7 +116,7 @@ export const MyAccountForm = () => {
           </div>
         </div>
         <div className="w-full flex items-center justify-between py-4">
-          <Button iconStart={LogoutIcon} intent="plainError" className="px-0">
+          <Button iconStart={LogoutIcon} intent="plainError">
             Logout
           </Button>
           <Button type="submit">Save Account</Button>
