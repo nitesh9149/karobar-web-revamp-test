@@ -7,7 +7,7 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty-state";
-import { ImportIcon, PlusIcon } from "./icons";
+import { ImportIcon, PlusIcon } from "../icons";
 
 export function EmptyParties() {
   return (

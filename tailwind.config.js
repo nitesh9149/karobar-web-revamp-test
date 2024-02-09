@@ -132,6 +132,7 @@ module.exports = {
     },
     fill: {
       tertiary: "var(--neutral-3)",
+      error: "var(--error-9)",
     },
     ringColor: {
       focus: "var(--primary-alpha-8)",
@@ -371,6 +372,10 @@ module.exports = {
       },
     },
     colors: {
+      surface: {
+        DEFAULT: "var(--neutral-alpha-3)",
+        active: "var(--neutral-alpha-5)",
+      },
       transparent: "transparent",
       white: "var(--white)",
       black: "var(--black)",
@@ -395,20 +400,17 @@ module.exports = {
     keyframes: {
       slideDown: {
         from: { height: 0 },
-        to: { height: 'var(--radix-accordion-content-height)' },
+        to: { height: "var(--radix-accordion-content-height)" },
       },
       slideUp: {
-        from: { height: 'var(--radix-accordion-content-height)' },
+        from: { height: "var(--radix-accordion-content-height)" },
         to: { height: 0 },
       },
     },
     animation: {
-      slideDown: 'slideDown 300ms cubic-bezier(0.87, 0, 0.13, 1)',
-      slideUp: 'slideUp 300ms cubic-bezier(0.87, 0, 0.13, 1)',
+      slideDown: "slideDown 300ms cubic-bezier(0.87, 0, 0.13, 1)",
+      slideUp: "slideUp 300ms cubic-bezier(0.87, 0, 0.13, 1)",
     },
   },
-  plugins: [
-    require("tailwindcss-animate"),
-    require("tailwind-scrollbar")({ nocompatible: true }),
-  ],
+  plugins: [require("tailwindcss-animate")],
 };

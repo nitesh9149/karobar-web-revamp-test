@@ -1,11 +1,11 @@
 import React from "react";
-import { Avatar, AvatarFallback, AvatarImage } from "./avatar";
-import { BodyMd, BodySm } from "./typography";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { BodyMd, BodySm } from "../ui/typography";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
 
-export default function PartiesCard({ id }) {
+export function PartiesCard({ id }) {
   const segment = useSelectedLayoutSegment();
   const active = +segment === id;
   return (

@@ -1,14 +1,14 @@
 "use client";
 import { useState } from "react";
 import Image from "next/image";
-import AddPartyBtnGroup from "../add-party-btn-group";
+import { AddPartyBtnGroup } from "./add-party-btn-group";
 import {
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
 } from "../ui/empty-state";
-import PartiesCard from "../ui/parties-card";
+import { PartiesCard } from "./parties-card";
 import { HeadingLg } from "../ui/typography";
 import { SearchInput } from "../ui/input";
 import {
@@ -30,6 +30,7 @@ import {
   SelectValue,
 } from "../ui/select";
 import { cn } from "@/lib/utils";
+import { PartiesList } from "./parties-list";
 
 function BrowseParties() {
   const [partType, setPartType] = useState(null);
@@ -41,15 +42,15 @@ function BrowseParties() {
   }
 
   return (
-    <div className="flex flex-col bg-background border-r border-border">
+    <>
       <div className="px-6 pb-6 pt-7">
         <div className="flex items-center justify-between">
           <HeadingLg>Parties (42)</HeadingLg>
           <AddPartyBtnGroup />
         </div>
         <div className="flex flex-col gap-y-3">
-          <div className="flex  gap-2 mt-6">
-            <SearchInput placeholder="Search parties..." />
+          <div className="flex items-center  gap-2 mt-6">
+            <SearchInput size="slim" placeholder="Search parties..." />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <IconButton intent="neutralOutline" size="2" label="Filter">
@@ -118,24 +119,21 @@ function BrowseParties() {
                 </Button>
               );
             })}
-
-            <div>
-              <Select
-                value={selectedPaymentType}
-                onValueChange={setSelectedPaymentType}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Payment" />
-                </SelectTrigger>
-                <SelectContent>
-                  {paymentOptions.map(({ label, value }) => (
-                    <SelectItem key={value} value={value}>
-                      {label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            <Select
+              value={selectedPaymentType}
+              onValueChange={setSelectedPaymentType}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Payment" />
+              </SelectTrigger>
+              <SelectContent>
+                {paymentOptions.map(({ label, value }) => (
+                  <SelectItem key={value} value={value}>
+                    {label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
       </div>
@@ -144,7 +142,7 @@ function BrowseParties() {
           <PartiesCard key={id + 1} id={id + 1} />
         ))}
       </PartiesList>
-    </div>
+    </>
   );
 }
 
@@ -166,14 +164,6 @@ function NoPartiesEmptyView() {
         </EmptyDescription>
       </EmptyHeader>
     </Empty>
-  );
-}
-
-function PartiesList({ children }) {
-  return (
-    <ul className="h-[calc(100dvh-4rem-204px)] custom-scrollbar overflow-auto flex-grow">
-      {children}
-    </ul>
   );
 }
 
