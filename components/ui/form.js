@@ -59,12 +59,12 @@ const FormItem = React.forwardRef(({ className, ...props }, ref) => {
 FormItem.displayName = "FormItem";
 
 const FormLabel = React.forwardRef(({ className, ...props }, ref) => {
-  const { error, formItemId } = useFormField();
+  const { formItemId } = useFormField();
 
   return (
     <Label
       ref={ref}
-      className={cn(error && "text-error", className)}
+      className={cn(className)}
       htmlFor={formItemId}
       {...props}
     />
@@ -78,6 +78,7 @@ const FormControl = React.forwardRef(({ ...props }, ref) => {
   return (
     <Slot
       ref={ref}
+      error={error}
       id={formItemId}
       aria-describedby={
         !error

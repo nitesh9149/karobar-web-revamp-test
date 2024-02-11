@@ -3,7 +3,6 @@ import { cn } from "@/lib/utils";
 import { CalendarIcon, SearchIcon } from "../icons";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover.js";
 import { Calendar } from "./calendar";
-import { Avatar, AvatarFallback, AvatarImage } from "./avatar";
 import { format } from "date-fns";
 import {
   Select,

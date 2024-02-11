@@ -1,6 +1,10 @@
 import { EditIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
+  ButtonRadioGroup,
+  ButtonRadioItem,
+} from "@/components/ui/button-radio-group";
+import {
   Dialog,
   DialogClose,
   DialogContent,
@@ -19,7 +23,6 @@ import {
 } from "@/components/ui/form";
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
-import { ToggleButton, ToggleButtonGroup } from "@/components/ui/toggle-button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -126,28 +129,26 @@ function ImportPartyDetailForm({ afterSubmit }) {
             <FormField
               control={form.control}
               name="partyType"
-              render={({ field: { onChange, ...otherField } }) => (
+              render={({ field: { value, onChange, ...otherField } }) => (
                 <FormItem>
                   <FormLabel>Party Type</FormLabel>
-                  <ToggleButtonGroup>
+                  <ButtonRadioGroup value={value} onValueChange={onChange}>
                     {partyTypes.map((partyType) => (
-                      <ToggleButton
-                        onClick={() => {
-                          onChange(partyType);
-                        }}
+                      <ButtonRadioItem
+                        key={partyType}
+                        value={partyType}
                         size="2"
                         intent={
-                          otherField.value === partyType
-                            ? "primary"
+                          value === partyType
+                            ? "primaryAccent"
                             : "neutralAccent"
                         }
-                        key={partyType}
                         {...otherField}
                       >
                         {partyType}
-                      </ToggleButton>
+                      </ButtonRadioItem>
                     ))}
-                  </ToggleButtonGroup>
+                  </ButtonRadioGroup>
                   <FormMessage />
                 </FormItem>
               )}
@@ -185,25 +186,26 @@ function ImportPartyDetailForm({ afterSubmit }) {
             <FormField
               control={form.control}
               name="openingBalanceType"
-              render={({ field: { onChange, ...otherField } }) => (
+              render={({ field: { onChange, value, ...otherField } }) => (
                 <FormItem>
                   <FormLabel>Opening Balance Type</FormLabel>
-                  <ToggleButtonGroup>
+                  <ButtonRadioGroup value={value} onValueChange={onChange}>
                     {openingBalanceTypes.map((openingBalanceType) => (
-                      <ToggleButton
+                      <ButtonRadioItem
+                        size="2"
+                        value={openingBalanceType}
                         key={openingBalanceType}
-                        onClick={() => onChange(openingBalanceType)}
                         intent={
-                          otherField.value === openingBalanceType
-                            ? "primary"
+                          value === openingBalanceType
+                            ? "primaryAccent"
                             : "neutralAccent"
                         }
                         {...otherField}
                       >
                         {openingBalanceType}
-                      </ToggleButton>
+                      </ButtonRadioItem>
                     ))}
-                  </ToggleButtonGroup>
+                  </ButtonRadioGroup>
                   <FormMessage />
                 </FormItem>
               )}
