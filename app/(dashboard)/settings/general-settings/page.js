@@ -1,13 +1,13 @@
 import React from "react";
-import { HeadingLg } from "@/components/ui/typography";
 import { GeneralSettingsSection } from "@/components/settings/general-settings/general-settings-section";
+import { Page, PageHeader } from "@/components/ui/page";
 
 const GeneralSetingsPage = () => {
   return (
-    <div className="w-full min-h-full px-8 pb-8 bg-secondary">
-      <HeadingLg className="py-6">General Settings</HeadingLg>
+    <Page className="px-8 bg-secondary min-h-full space-y-6">
+      <PageHeader title="General Settings" />
       <GeneralSettingsSection />
-    </div>
+    </Page>
   );
 };
 
