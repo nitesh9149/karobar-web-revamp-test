@@ -48,6 +48,7 @@ const Button = React.forwardRef(function (
     disabled = false,
     intent,
     size,
+    iconEndClassName,
     className,
     children,
     ...props
@@ -69,7 +70,7 @@ const Button = React.forwardRef(function (
       )}
       {children}
       {IconEnd && (
-        <span aria-hidden>
+        <span aria-hidden className={cn(iconEndClassName)}>
           <IconEnd />
         </span>
       )}
