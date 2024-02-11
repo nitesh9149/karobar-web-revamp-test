@@ -120,8 +120,8 @@ const CustomFieldItem = ({ field, removeAdditionalField }) => {
         <Icon />
       </IconButton>
       <CardBody>
-        <BodyMd weight="500" className="text-left">
-          {field.fieldName}
+        <BodyMd weight="500" className="capitalize">
+          {field.fieldLabel}
         </BodyMd>
         <BodySm className="text-12 font-medium capitalize">
           {field.fieldType}

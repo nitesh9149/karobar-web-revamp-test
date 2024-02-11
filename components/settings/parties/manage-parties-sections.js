@@ -3,10 +3,14 @@ import React, { useState } from "react";
 import { BodyMd, BodySm } from "../../ui/typography";
 import { ChevronRight } from "../../icons";
 import { Switch } from "../../ui/switch";
-import { cn } from "@/lib/utils";
 import { buttonVariants } from "../../ui/button";
 import Link from "next/link";
-import { Card, CardBody } from "@/components/ui/card";
+import {
+  Card,
+  CardBody,
+  CardSeparator,
+  CardWrapper,
+} from "@/components/ui/card";
 
 export const ManagePartiesSections = () => {
   const [isPartiesChecked, setPartiesChecked] = useState(false);
@@ -17,7 +21,7 @@ export const ManagePartiesSections = () => {
         <CardBody>
           <Link
             href="/settings/feature-settings/parties/custom-fields"
-            className="text-left font-medium text-16 text-default"
+            className="font-medium text-16 text-default"
           >
             Manage Custom Fields
           </Link>
@@ -32,12 +36,10 @@ export const ManagePartiesSections = () => {
           <ChevronRight />
         </Link>
       </Card>
-      <Card className={cn("flex flex-col gap-4")}>
+      <CardWrapper>
         <div className="w-full flex items-center justify-between">
           <CardBody>
-            <BodyMd weight="500" className="text-left">
-              Party Category
-            </BodyMd>
+            <BodyMd weight="500">Party Category</BodyMd>
             <BodySm className="text-12 font-medium">
               Enable Party Category to effortlessly manage parties.
             </BodySm>
@@ -50,7 +52,7 @@ export const ManagePartiesSections = () => {
         </div>
         {isPartiesChecked && (
           <>
-            <div className="full border-t-2 border-t-soft"></div>
+            <CardSeparator />
             <div className="w-full flex justify-between items-center">
               <Link
                 href="/settings/feature-settings/parties/categories"
@@ -61,13 +63,14 @@ export const ManagePartiesSections = () => {
               <Link
                 href="/settings/feature-settings/parties/categories"
                 className="p-2.5"
+                aria-hidden
               >
                 <ChevronRight />
               </Link>
             </div>
           </>
         )}
-      </Card>
+      </CardWrapper>
       <Card>
         <CardBody>
           <BodyMd weight="500" className="text-left">

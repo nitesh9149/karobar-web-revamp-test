@@ -49,10 +49,7 @@ TableRow.displayName = "TableRow";
 const TableHead = React.forwardRef(({ className, ...props }, ref) => (
   <th
     ref={ref}
-    className={cn(
-      "h-11 text-default-secondary p-3 text-left font-medium",
-      className
-    )}
+    className={cn("h-11 text-default-secondary p-3 font-medium", className)}
     {...props}
   />
 ));

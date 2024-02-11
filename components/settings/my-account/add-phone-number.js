@@ -23,6 +23,7 @@ import { Button } from "../../ui/button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { cn } from "@/lib/utils";
 import { DialogClose } from "@/components/ui/dialog";
+import Image from "next/image";
 
 const phoneNumberSchema = z.object({
   countryCode: z.string({ required_error: "Country Code is required" }),
@@ -33,10 +34,14 @@ const phoneNumberSchema = z.object({
 });
 
 const codes = [
-  { label: "Nepal", value: "+977" },
-  { label: "Bangladesh", value: "+911" },
-  { label: "India", value: "+42" },
-  { label: "United States of America", value: "+91" },
+  { label: "Nepal", value: "+977", src: "/img/flags/flag-nepal.png" },
+  { label: "Bangladesh", value: "+911", src: "/img/flags/flag-bangladesh.png" },
+  { label: "India", value: "+42", src: "/img/flags/flag-india.png" },
+  {
+    label: "United States of America",
+    value: "+91",
+    src: "/img/flags/flag-us.png",
+  },
 ];
 
 export const AddPhoneNumber = ({ openOtpDialog }) => {
@@ -86,7 +91,7 @@ export const AddPhoneNumber = ({ openOtpDialog }) => {
                       />
                       <CommandEmpty>Country not found.</CommandEmpty>
                       <CommandGroup>
-                        {codes.map(({ label, value }) => (
+                        {codes.map(({ label, value, src }) => (
                           <CommandItem
                             key={value}
                             value={label}
@@ -104,6 +109,9 @@ export const AddPhoneNumber = ({ openOtpDialog }) => {
                             >
                               <CheckIcon />
                             </span>
+                            <figure className="relative size-4 overflow-hidden mr-2">
+                              <Image src={src} alt={`${src} flag`} fill />
+                            </figure>
                             {`${label} (${value})`}
                           </CommandItem>
                         ))}

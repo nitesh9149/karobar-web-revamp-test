@@ -43,7 +43,7 @@ export const AuthorizedSignature = React.forwardRef(
           <div className="w-full h-full flex flex-col gap-3 p-3 ">
             <div className="w-full flex gap-1 justify-end items-center overflow-hidden z-10">
               <IconButton
-                className="rounded-4 size-9 bg-transparent hover:bg-transparent active:bg-transparent"
+                className="rounded-4 size-9 bg-transparent hover:bg-transparent active:bg-transparent text-icon-error"
                 label="remove signature"
                 onClick={() => onRemove("")}
               >
