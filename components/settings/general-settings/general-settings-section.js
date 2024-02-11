@@ -346,7 +346,6 @@ const SettingsSelect = ({ value, onChange, options = [] }) => {
             key={option.value}
             value={option.value}
             additionalInfo={option?.info || ""}
-            icon={option?.icon}
           >
             {option.label}
           </SelectItem>

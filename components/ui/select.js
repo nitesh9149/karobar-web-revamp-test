@@ -129,7 +129,7 @@ const SelectLabel = React.forwardRef(({ className, ...props }, ref) => (
 SelectLabel.displayName = SelectPrimitive.Label.displayName;
 
 const SelectItem = React.forwardRef(
-  ({ className, additionalInfo = "", icon: Icon, children, ...props }, ref) => (
+  ({ className, additionalInfo = "", children, ...props }, ref) => (
     <SelectPrimitive.Item
       ref={ref}
       className={cn(
@@ -167,14 +167,7 @@ const SelectItem = React.forwardRef(
           </svg>
         </SelectPrimitive.ItemIndicator>
       </span>
-      <div className="flex justify-start items-center gap-4">
-        {Icon && (
-          <span aria-hidden>
-            <Icon />
-          </span>
-        )}
-        <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
-      </div>
+      <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
       {additionalInfo && (
         <span className="text-default-secondary">{additionalInfo}</span>
       )}
