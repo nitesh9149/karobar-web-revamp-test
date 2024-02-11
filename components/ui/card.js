@@ -1,20 +1,12 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "./select";
-import { Button } from "./button";
 
 const Card = React.forwardRef(({ className, ...props }, ref) => (
   <div
     ref={ref}
     className={cn(
-      "w-full p-4 gap-3 flex items-center bg-background rounded-4 border border-soft",
+      "w-full p-4 gap-3 flex flex-col md:flex-row items-start md:items-center bg-background rounded-4 border border-soft",
       className
     )}
     {...props}
@@ -75,6 +67,18 @@ const CardBody = React.forwardRef(({ className, ...props }, ref) => (
 ));
 CardBody.displayName = "CardBody";
 
+const CardBodyWrapper = React.forwardRef(({ className, ...props }, ref) => (
+  <div
+    ref={ref}
+    className={cn(
+      "flex flex-col items-start justify-center gap-3 md:gap-0 md:flex-row md:between md:items-center",
+      className
+    )}
+    {...props}
+  />
+));
+CardBodyWrapper.displayName = "CardBodyWrapper";
+
 const CardFooter = React.forwardRef(({ className, ...props }, ref) => (
   <div
     ref={ref}
@@ -99,4 +103,5 @@ export {
   CardBody,
   CardWrapper,
   CardSeparator,
+  CardBodyWrapper,
 };

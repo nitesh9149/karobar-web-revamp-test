@@ -15,7 +15,7 @@ export const ButtonGroup = ({
           key={value}
           intent={selected === value ? "primaryAccent" : "neutralAccent"}
           size="2"
-          className="font-normal text-default-secondary"
+          className={cn(selected === value && "border border-primary")}
           onClick={() => setSelected(value)}
         >
           <span>{label}</span>

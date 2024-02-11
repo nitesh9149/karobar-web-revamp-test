@@ -76,7 +76,7 @@ export const PinDialog = () => {
         )}
         <div className="w-full flex flex-col items-center justify-center gap-6">
           <div className="flex flex-col justify-center gap-4 items-center px-[72px]">
-            <span>
+            <span aria-hidden>
               <PincLockedIcon />
             </span>
             <BodyLg weight="600">
@@ -131,7 +131,7 @@ export const DashboardDialog = ({
       <DialogContent className="max-w-md p-6">
         <div className="w-full flex flex-col items-center justify-center gap-6">
           <div className="flex flex-col justify-center gap-4 items-center px-[72px]">
-            <span>
+            <span className="aria-hidden">
               <PincLockedIcon />
             </span>
             <BodyLg weight="600">Dashboard Locked</BodyLg>

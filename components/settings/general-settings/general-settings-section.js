@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardBody,
+  CardBodyWrapper,
   CardSeparator,
   CardWrapper,
 } from "@/components/ui/card";
@@ -33,6 +34,7 @@ import {
 } from "@/components/ui/command";
 import { PinDialog } from "./pin-dialog";
 import { ButtonGroup } from "@/components/parties/button-group";
+import { useTheme } from "next-themes";
 
 const currencyTypes = [
   { label: "Nepalese Rupee (Rs)", value: "Rs", prefix: "रु" },
@@ -84,7 +86,6 @@ const themes = [
 ];
 
 export const GeneralSettingsSection = () => {
-  const [selectedTheme, setSelectedTheme] = useState(themes[0].value);
   const [showPinDialog, setShowPinDialog] = useState(false);
   const [language, setLanguage] = useState(languages[0].value);
   const [currencyType, setCurrencyType] = useState(currencyTypes[0].value);
@@ -106,10 +107,7 @@ export const GeneralSettingsSection = () => {
           <BodyMd weight="600">Appearance</BodyMd>
           <BodySm>To adjust font size, choose from three preset options</BodySm>
         </CardBody>
-        <ThemeItems
-          value={selectedTheme}
-          onChange={(value) => setSelectedTheme(value)}
-        />
+        <ThemeItems />
       </CardWrapper>
       {/* Language Card */}
       <Card>
@@ -120,10 +118,7 @@ export const GeneralSettingsSection = () => {
           </BodySm>
         </CardBody>
         <Select onValueChange={setLanguage} value={language}>
-          <SelectTrigger
-            className="bg-transparent text-default focus-visible:ring-0 focus-visible:ring-offset-0"
-            size="3"
-          >
+          <SelectTrigger className="bg-transparent text-default" size="3">
             <SelectValue />
           </SelectTrigger>
           <SelectContent className="p-0 min-w-52" align="end">
@@ -150,7 +145,7 @@ export const GeneralSettingsSection = () => {
       </Card>
       {/* Currency Card */}
       <CardWrapper>
-        <div className="flex items-center justify-between">
+        <CardBodyWrapper>
           <CardBody>
             <BodyMd weight="600">Currency</BodyMd>
             <BodySm>
@@ -189,6 +184,7 @@ export const GeneralSettingsSection = () => {
                       }}
                     >
                       <span
+                        aria-hidden
                         className={cn(
                           "mr-2",
                           value === currencyType ? "opacity-100" : "opacity-0"
@@ -206,9 +202,9 @@ export const GeneralSettingsSection = () => {
               </Command>
             </PopoverContent>
           </Popover>
-        </div>
+        </CardBodyWrapper>
         <CardSeparator />
-        <div className="flex items-center justify-between">
+        <CardBodyWrapper>
           <CardBody>
             <BodySm className="font-medium text-default">
               Currency Position
@@ -219,11 +215,11 @@ export const GeneralSettingsSection = () => {
             onChange={(value) => setCurrencyPosition(value)}
             options={currencyPositions}
           />
-        </div>
+        </CardBodyWrapper>
       </CardWrapper>
       {/* CalendarCard */}
       <CardWrapper>
-        <div className="flex items-center justify-between">
+        <CardBodyWrapper>
           <CardBody>
             <BodyMd weight="600">Calendar</BodyMd>
             <BodySm>
@@ -235,9 +231,9 @@ export const GeneralSettingsSection = () => {
             setSelected={(value) => setCalendarType(value)}
             buttons={calendarTypes}
           />
-        </div>
+        </CardBodyWrapper>
         <CardSeparator />
-        <div className="flex items-center justify-between">
+        <CardBodyWrapper>
           <CardBody>
             <BodySm className="font-medium text-default">Date Format</BodySm>
           </CardBody>
@@ -246,7 +242,7 @@ export const GeneralSettingsSection = () => {
             onChange={(value) => setDateFormat(value)}
             options={dateFormatTypes}
           />
-        </div>
+        </CardBodyWrapper>
       </CardWrapper>
       {/* DecimalPlacesCard */}
       <Card>
@@ -274,7 +270,7 @@ export const GeneralSettingsSection = () => {
       </Card>
       {/* Lock Screen Card */}
       <CardWrapper>
-        <div className="flex justify-between items-center">
+        <CardBodyWrapper>
           <CardBody>
             <BodyMd weight="600">Lock Screen</BodyMd>
             <BodySm>
@@ -286,7 +282,7 @@ export const GeneralSettingsSection = () => {
             checked={showPinDialog}
             onCheckedChange={setShowPinDialog}
           />
-        </div>
+        </CardBodyWrapper>
         {showPinDialog && (
           <>
             <CardSeparator />
@@ -300,32 +296,39 @@ export const GeneralSettingsSection = () => {
   );
 };
 
-const ThemeItems = ({ value, onChange }) => {
+const ThemeItems = () => {
+  const { theme, setTheme } = useTheme();
   return (
-    <div className="grid grid-cols-3 gap-6">
-      {themes.map((theme) => (
-        <div
-          key={theme.value}
-          onClick={() => onChange(theme.value)}
-          className="flex flex-col gap-3 cursor-pointer"
-        >
-          <figure
-            className={cn(
-              "w-full aspect-square relative overflow-hidden rounded-4 border-2 border-transparent",
-              value === theme.value &&
-                "border-focus-soft outline-none ring-2 ring-offset-0 ring-focus"
-            )}
-          >
-            <Image src={theme.src} alt={theme.value} fill />
-            {value === theme.value && (
-              <span aria-hidden className="absolute bottom-[8px] left-[8px]">
-                <CheckCircle />
-              </span>
-            )}
-          </figure>
-          <BodyMd weight="500">{theme.label}</BodyMd>
-        </div>
-      ))}
+    <div aria-label="Theme Switcher">
+      <ul
+        role="list"
+        className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6"
+      >
+        {themes.map(({ label, value, src }) => (
+          <li role="listitem" key={value} onClick={() => setTheme(value)}>
+            <button className="w-full flex flex-col gap-3 cursor-pointer">
+              <figure
+                className={cn(
+                  "w-full aspect-square relative overflow-hidden rounded-4 border-2 border-transparent",
+                  theme === value &&
+                    "border-focus-soft outline-none ring-2 ring-offset-0 ring-focus"
+                )}
+              >
+                <Image src={src} alt={`preview of ${value} theme`} fill />
+                {theme === value && (
+                  <span
+                    aria-hidden
+                    className="absolute bottom-[8px] left-[8px]"
+                  >
+                    <CheckCircle />
+                  </span>
+                )}
+              </figure>
+              <BodyMd weight="500">{label}</BodyMd>
+            </button>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 };
@@ -333,10 +336,7 @@ const ThemeItems = ({ value, onChange }) => {
 const SettingsSelect = ({ value, onChange, options = [] }) => {
   return (
     <Select onValueChange={onChange} value={value}>
-      <SelectTrigger
-        className="bg-transparent text-default focus-visible:ring-0 focus-visible:ring-offset-0"
-        size="3"
-      >
+      <SelectTrigger className="bg-transparent text-default" size="3">
         <SelectValue />
       </SelectTrigger>
       <SelectContent className="p-0 min-w-52" align="end">
