@@ -58,7 +58,7 @@ export const PinDialog = () => {
         setPinDialogOpen(!isPinDialogOpen);
       }}
     >
-      <DialogTrigger asChild>
+      <DialogTrigger aria-label="Change Pin" asChild>
         <Button intent="plain">Change Pin</Button>
       </DialogTrigger>
 
