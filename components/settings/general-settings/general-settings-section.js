@@ -1,5 +1,11 @@
 "use client";
-import { CheckCircle, CheckIcon, ChevronDown } from "@/components/icons";
+import {
+  CaretRight,
+  CheckCircle,
+  CheckIcon,
+  ChevronDown,
+  ChevronRight,
+} from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -38,6 +44,7 @@ import {
   ButtonRadioGroup,
   ButtonRadioItem,
 } from "@/components/ui/button-radio-group";
+import { IconButton } from "@/components/ui/icon-button";
 
 const currencyTypes = [
   { label: "Nepalese Rupee (Rs)", value: "Rs", prefix: "रु" },
@@ -102,13 +109,20 @@ export const GeneralSettingsSection = () => {
   const [numberFormat, setNumberFormat] = useState(numberFormatTypes[0].value);
   const [dateFormat, setDateFormat] = useState(dateFormatTypes[0].value);
   const [calendarType, setCalendarType] = useState(calendarTypes[0].value);
+  const [isPinDialogOpen, setPinDialogOpen] = useState(false);
+
+  const closePinDialog = () => {
+    setPinDialogOpen(false);
+  };
 
   return (
     <div className="space-y-4 w-full lg:max-w-[620px]">
       <CardWrapper className="flex-col gap-4">
         <CardBody>
           <BodyMd weight="600">Appearance</BodyMd>
-          <BodySm>To adjust font size, choose from three preset options</BodySm>
+          <BodySm>
+            To adjust website theme, choose from three preset options
+          </BodySm>
         </CardBody>
         <ThemeItems />
       </CardWrapper>
@@ -116,16 +130,17 @@ export const GeneralSettingsSection = () => {
       <Card>
         <CardBody>
           <BodyMd weight="600">Language</BodyMd>
-          <BodySm>
-            To adjust font size, choose from three preset options{" "}
+          <BodySm id="languages">
+            To adjust language, choose from four preset options
           </BodySm>
         </CardBody>
-        <Select
-          aria-label="Language"
-          onValueChange={setLanguage}
-          value={language}
-        >
-          <SelectTrigger className="bg-transparent text-default px-3" size="3">
+        <Select onValueChange={setLanguage} value={language}>
+          <SelectTrigger
+            aria-label="Language"
+            aria-describedby="languages"
+            className="bg-transparent text-default px-3"
+            size="3"
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent className="p-0 min-w-60" align="end">
@@ -155,15 +170,19 @@ export const GeneralSettingsSection = () => {
         <CardBodyWrapper>
           <CardBody>
             <BodyMd weight="600">Currency</BodyMd>
-            <BodySm>
-              To adjust font size, choose from three preset options
+            <BodySm id="currencyType">
+              To adjust curency type, choose from four preset options
             </BodySm>
           </CardBody>
           <Popover
             open={currencyPopoverOpen}
             onOpenChange={setCurrencyPopoverOpen}
           >
-            <PopoverTrigger aria-label="Currency Type" asChild>
+            <PopoverTrigger
+              aria-label="Currency Type"
+              aria-describedby="currencyType"
+              asChild
+            >
               <Button
                 intent="plain"
                 role="combobox"
@@ -216,9 +235,13 @@ export const GeneralSettingsSection = () => {
             <BodySm className="font-medium text-default">
               Currency Position
             </BodySm>
+            <BodySm className="sr-only" id="currencyPosition">
+              To adjust currency position, choose from two preset options{" "}
+            </BodySm>
           </CardBody>
           <SettingsSelect
-            label="Currency Position"
+            aria-label="Currency Position"
+            aria-describedby="currencyPosition"
             value={currencyPosition}
             onChange={(value) => setCurrencyPosition(value)}
             options={currencyPositions}
@@ -230,11 +253,13 @@ export const GeneralSettingsSection = () => {
         <CardBodyWrapper>
           <CardBody>
             <BodyMd weight="600">Calendar</BodyMd>
-            <BodySm>
-              To adjust font size, choose from three preset options{" "}
+            <BodySm id="calendarType">
+              To adjust calendar type, choose from two preset options
             </BodySm>
           </CardBody>
           <ButtonRadioGroup
+            aria-label="Calendar Type"
+            aria-describedby="calendarType"
             value={calendarType}
             onValueChange={setCalendarType}
           >
@@ -256,9 +281,13 @@ export const GeneralSettingsSection = () => {
         <CardBodyWrapper>
           <CardBody>
             <BodySm className="font-medium text-default">Date Format</BodySm>
+            <BodySm className="sr-only" id="dateFormat">
+              To adjust date format, choose from four preset options
+            </BodySm>
           </CardBody>
           <SettingsSelect
-            label="Date Format"
+            aria-label="Date Format"
+            aria-describedby="dateFormat"
             value={dateFormat}
             onChange={(value) => setDateFormat(value)}
             options={dateFormatTypes}
@@ -269,10 +298,13 @@ export const GeneralSettingsSection = () => {
       <Card>
         <CardBody>
           <BodyMd weight="600">Decimal Places</BodyMd>
-          <BodySm>To adjust font size, choose from three preset options</BodySm>
+          <BodySm id="decimalPlaces">
+            To adjust decimal places, choose from four preset options
+          </BodySm>
         </CardBody>
         <SettingsSelect
-          label="Decimal Places"
+          aria-label="Decimal Places"
+          aria-describedby="decimalPlaces"
           value={decimalPlaces}
           onChange={(value) => setDecimalPlaces(value)}
           options={decimalPlacesTypes}
@@ -282,10 +314,13 @@ export const GeneralSettingsSection = () => {
       <Card>
         <CardBody>
           <BodyMd weight="600">Number Format</BodyMd>
-          <BodySm>To adjust font size, choose from three preset options</BodySm>
+          <BodySm id="numberFormat">
+            To adjust number format, choose from two preset options
+          </BodySm>
         </CardBody>
         <SettingsSelect
-          label="Number Format"
+          aria-label="Number Format"
+          aria-describedby="numberFormat"
           value={numberFormat}
           onChange={(value) => setNumberFormat(value)}
           options={numberFormatTypes}
@@ -296,9 +331,6 @@ export const GeneralSettingsSection = () => {
         <CardBodyWrapper>
           <CardBody>
             <BodyMd weight="600">Lock Screen</BodyMd>
-            <BodySm>
-              To adjust font size, choose from three preset options
-            </BodySm>
           </CardBody>
           <Switch
             aria-label="Change Pin Section"
@@ -309,9 +341,25 @@ export const GeneralSettingsSection = () => {
         {showPinDialog && (
           <>
             <CardSeparator />
-            <CardBody>
-              <PinDialog />
-            </CardBody>
+            <CardBodyWrapper>
+              <CardBody>
+                <Button intent="plain" onClick={() => setPinDialogOpen(true)}>
+                  Change Pin
+                </Button>
+                <PinDialog
+                  isPinDialogOpen={isPinDialogOpen}
+                  closePinDialog={closePinDialog}
+                />
+              </CardBody>
+              <IconButton
+                onClick={() => setPinDialogOpen(true)}
+                label="Open Pin Dialog"
+                intent="ghost"
+                size="3"
+              >
+                <CaretRight />
+              </IconButton>
+            </CardBodyWrapper>
           </>
         )}
       </CardWrapper>
@@ -352,7 +400,7 @@ const ThemeItems = () => {
           intent="plain"
           key={value}
           value={value}
-          className="w-full flex flex-col items-start gap-3 rounded-4 focus-visible:outline-2 focus-visible:outline-offset-[6px] focus-visible:outline-sidebar-neutral-10 focus-visible:ring-offset-0 focus-visible:ring-0 p-0 cursor-pointer"
+          className="w-full flex flex-col items-start gap-3 rounded-4 focus-visible:ring-offset-[6px] p-0 cursor-pointer"
         >
           <figure
             className={cn(
@@ -379,13 +427,13 @@ const ThemeItems = () => {
   );
 };
 
-const SettingsSelect = ({ label, value, onChange, options = [] }) => {
+const SettingsSelect = ({ value, onChange, options = [], ...props }) => {
   return (
     <Select onValueChange={onChange} value={value}>
       <SelectTrigger
-        aria-label={label}
         className="bg-transparent text-default px-3"
         size="3"
+        {...props}
       >
         <SelectValue />
       </SelectTrigger>

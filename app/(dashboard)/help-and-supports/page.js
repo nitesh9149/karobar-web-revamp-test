@@ -20,7 +20,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { ChevronRight } from "@/components/icons";
 import Image from "next/image";
 import { EmptyResultState } from "@/components/empty-result-state";
-import {ContactSupportDialog} from "@/components/contact-support-dialog";
+import { ContactSupportDialog } from "@/components/contact-support-dialog";
 // export const metadata = {
 //   title: "Help and Supports",
 // };

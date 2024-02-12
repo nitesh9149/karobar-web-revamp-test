@@ -14,8 +14,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Otp } from "../otp";
 
-export const PinDialog = () => {
-  const [isPinDialogOpen, setPinDialogOpen] = useState(false);
+export const PinDialog = ({ isPinDialogOpen, closePinDialog }) => {
   const [pin, setPin] = useState("");
   const [confirmPin, setConfirmPin] = useState("");
   const [error, setError] = useState("");
@@ -29,12 +28,12 @@ export const PinDialog = () => {
     if (confirmPin.length === 4) {
       const isMatch = pin === confirmPin;
       if (isMatch) {
-        setPinDialogOpen(false);
+        closePinDialog();
       } else {
         setError("Pin doesn't match");
       }
     }
-  }, [confirmPin, pin, step]);
+  }, [confirmPin, pin, step, closePinDialog]);
 
   const onPinChange = (value) => {
     setPin(value);
@@ -55,13 +54,9 @@ export const PinDialog = () => {
       open={isPinDialogOpen}
       onOpenChange={() => {
         clearPins();
-        setPinDialogOpen(!isPinDialogOpen);
+        closePinDialog();
       }}
     >
-      <DialogTrigger aria-label="Change Pin" asChild>
-        <Button intent="plain">Change Pin</Button>
-      </DialogTrigger>
-
       <DialogContent className="max-w-md p-6">
         {step === 2 && (
           <div
@@ -143,7 +138,7 @@ export const DashboardDialog = ({
               error={error}
               inputType="password"
               onChange={onPinChange}
-              className="justify-center gap-3 font-extrabold"
+              className="justify-center gap-3 font-extrabold text-primary"
             />
             {error && (
               <div className="flex gap-2 items-center">

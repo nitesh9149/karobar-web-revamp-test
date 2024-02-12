@@ -1374,6 +1374,36 @@ export function PincLockedIcon() {
   );
 }
 
+export function CaretRight() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="16"
+      height="16"
+      fill="none"
+      viewBox="0 0 16 16"
+    >
+      <mask
+        id="mask0_2793_15070"
+        style={{ maskType: "alpha" }}
+        width="16"
+        height="16"
+        x="0"
+        y="0"
+        maskUnits="userSpaceOnUse"
+      >
+        <path fill="#D9D9D9" d="M0 0H16V16H0z"></path>
+      </mask>
+      <g mask="url(#mask0_2793_15070)">
+        <path
+          fill="#65636D"
+          d="M8.4 8L5.8 5.4a.632.632 0 01-.183-.467c0-.189.06-.344.183-.466a.632.632 0 01.467-.184c.189 0 .344.061.466.184L9.8 7.533a.585.585 0 01.142.217.738.738 0 01.041.25.738.738 0 01-.041.25.585.585 0 01-.142.217l-3.067 3.066a.632.632 0 01-.466.184.632.632 0 01-.467-.184.632.632 0 01-.183-.466c0-.19.06-.345.183-.467L8.4 8z"
+        ></path>
+      </g>
+    </svg>
+  );
+}
+
 export function NoPartiesCreatedIcon() {
   return (
     <svg

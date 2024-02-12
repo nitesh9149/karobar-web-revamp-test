@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import { BodyMd, BodySm } from "../../ui/typography";
-import { ChevronRight } from "../../icons";
+import { CaretRight, ChevronRight } from "../../icons";
 import { Switch } from "../../ui/switch";
 import { buttonVariants } from "../../ui/button";
 import Link from "next/link";
@@ -11,6 +11,7 @@ import {
   CardSeparator,
   CardWrapper,
 } from "@/components/ui/card";
+import { iconButtonVariants } from "@/components/ui/icon-button";
 
 export const ManagePartiesSections = () => {
   const [isPartiesChecked, setPartiesChecked] = useState(false);
@@ -21,31 +22,35 @@ export const ManagePartiesSections = () => {
         <CardBody>
           <Link
             href="/settings/feature-settings/parties/custom-fields"
+            aria-label="Visit Manage Custom Fields Page"
+            aria-describedby="manageCustomFields"
             className="font-medium text-16 text-default"
           >
             Manage Custom Fields
           </Link>
-          <BodySm className="text-12 font-medium">
+          <BodySm id="manageCustomFields" className="text-12 font-medium">
             Manage Custom Fields for party-related information
           </BodySm>
         </CardBody>
         <Link
           href="/settings/feature-settings/parties/custom-fields"
-          className="p-2.5"
+          aria-label="Visit Manage Custom Fields Page"
+          aria-describedby="manageCustomFields"
+          className={iconButtonVariants({ intent: "ghost" })}
         >
-          <ChevronRight />
+          <CaretRight />
         </Link>
       </Card>
       <CardWrapper>
         <div className="w-full flex items-center justify-between">
           <CardBody>
             <BodyMd weight="500">Party Category</BodyMd>
-            <BodySm className="text-12 font-medium">
+            <BodySm id="partyCategory" className="text-12 font-medium">
               Enable Party Category to effortlessly manage parties.
             </BodySm>
           </CardBody>
           <Switch
-            aria-label="party category"
+            aria-label="Party Category"
             checked={isPartiesChecked}
             onCheckedChange={setPartiesChecked}
           />
@@ -62,10 +67,11 @@ export const ManagePartiesSections = () => {
               </Link>
               <Link
                 href="/settings/feature-settings/parties/categories"
-                className="p-2.5"
-                aria-hidden
+                aria-label="Visit Manage Parties Page"
+                aria-describedby="partyCategory"
+                className={iconButtonVariants({ intent: "ghost", size: 3 })}
               >
-                <ChevronRight />
+                <CaretRight />
               </Link>
             </div>
           </>
