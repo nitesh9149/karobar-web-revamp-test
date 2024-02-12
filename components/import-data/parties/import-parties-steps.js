@@ -3,6 +3,12 @@ import { Button } from "../../ui/button";
 import { PlayIcon } from "../../icons";
 import { ImportStep } from "../import-step";
 import { DownloadSampleButton } from "../download-sample-button";
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogContentBase,
+} from "@/components/ui/dialog";
 
 function ImportPartiesSteps() {
   return (
@@ -20,7 +26,7 @@ function ImportPartiesSteps() {
               src={"/img/import-sample-eg.png"}
             />
           </figure>
-          <div className="flex gap-x-3 mt-4">
+          <div className="flex md:flex-row flex-col gap-3 mt-4">
             <DownloadSampleButton sample="party">
               Download Sample File
             </DownloadSampleButton>

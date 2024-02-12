@@ -15,7 +15,7 @@ export default function Header({ handleToggleSidebar, isOpen }) {
         ease: [0.77, 0, 0.175, 1],
       }}
     >
-      <header className="flex-shrink-0 bg-background flex items-center h-16 px-6 py-4 border-b border-border">
+      <header className="flex-shrink-0 bg-background flex items-center h-16 px-4 md:px-6 py-4 border-b border-border">
         <AnimatePresence initial={false}>
           {!isOpen && (
             <motion.button

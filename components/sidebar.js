@@ -71,17 +71,24 @@ export default function Sidebar({ isOpen, handleToggleSidebar }) {
     >
       {/* it helps to have that grow and shrink effect for main content */}
       <motion.div
-        className="flex-shrink-0"
+        className="hidden md:block flex-shrink-0"
         initial={false}
         animate={{ width: isOpen ? SIDEBAR_WIDTH : 0 }}
       />
+
+      {isOpen && (
+        <div
+          onClick={handleToggleSidebar}
+          className="md:hidden block z-20 fixed inset-0 bg-overlay-overlay"
+        />
+      )}
 
       {/* it is fixed and sit on top of the above sibling node */}
       <motion.aside
         initial={false}
         animate={{ x: isOpen ? "0%" : "-100%" }}
         style={{ width: SIDEBAR_WIDTH }}
-        className="fixed inset-y-0 overflow-y-scroll scrollbar-on-hover scrollbar-medium left-0 bg-sidebar-neutral-2 border-r border-border flex flex-col"
+        className="fixed z-20 inset-y-0 overflow-y-scroll scrollbar-on-hover scrollbar-medium left-0 bg-sidebar-neutral-2 border-r border-border flex flex-col"
       >
         <div className="flex items-center justify-between h-16 px-6 py-4">
           <SidebarLogo />
