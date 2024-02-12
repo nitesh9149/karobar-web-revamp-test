@@ -24,12 +24,11 @@ export const ChangePinSection = ({ closePinDialog }) => {
     if (confirmPin.length === 4) {
       const isMatch = pin === confirmPin;
       if (isMatch) {
-        closePinDialog();
       } else {
         setError("Pin doesn't match");
       }
     }
-  }, [confirmPin, pin, closePinDialog]);
+  }, [confirmPin, pin]);
 
   const onPinChange = (value) => {
     setPin(value);
