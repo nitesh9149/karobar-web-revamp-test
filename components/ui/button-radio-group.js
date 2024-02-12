@@ -13,7 +13,7 @@ const ButtonRadioGroup = React.forwardRef(({ className, ...props }, ref) => (
   />
 ));
 
-ButtonRadioGroup.displayName = RadioGroup.Root.displayName;
+ButtonRadioGroup.displayName = "ButtonRadioGroup";
 
 const ButtonRadioItem = React.forwardRef(
   ({ intent, size, className, disabled, ...props }, ref) => {
@@ -28,6 +28,6 @@ const ButtonRadioItem = React.forwardRef(
   }
 );
 
-ButtonRadioItem.displayName = RadioGroup.Item.displayName;
+ButtonRadioItem.displayName = "ButtonRadioItem";
 
 export { ButtonRadioGroup, ButtonRadioItem };

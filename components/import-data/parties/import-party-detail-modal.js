@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/form";
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
+import { sleep } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -131,24 +132,31 @@ function ImportPartyDetailForm({ afterSubmit }) {
               name="partyType"
               render={({ field: { value, onChange, ...otherField } }) => (
                 <FormItem>
-                  <FormLabel>Party Type</FormLabel>
-                  <ButtonRadioGroup value={value} onValueChange={onChange}>
-                    {partyTypes.map((partyType) => (
-                      <ButtonRadioItem
-                        key={partyType}
-                        value={partyType}
-                        size="2"
-                        intent={
-                          value === partyType
-                            ? "primaryAccent"
-                            : "neutralAccent"
-                        }
-                        {...otherField}
-                      >
-                        {partyType}
-                      </ButtonRadioItem>
-                    ))}
-                  </ButtonRadioGroup>
+                  <FormLabel id="partyType">Party Type</FormLabel>
+                  <FormControl>
+                    <ButtonRadioGroup
+                      aria-labelledby="partyType"
+                      value={value}
+                      onValueChange={onChange}
+                    >
+                      {partyTypes.map((partyType) => (
+                        <ButtonRadioItem
+                          key={partyType}
+                          value={partyType}
+                          size="2"
+                          intent={
+                            value === partyType
+                              ? "primaryAccent"
+                              : "neutralAccent"
+                          }
+                          {...otherField}
+                        >
+                          {partyType}
+                        </ButtonRadioItem>
+                      ))}
+                    </ButtonRadioGroup>
+                  </FormControl>
+
                   <FormMessage />
                 </FormItem>
               )}
@@ -186,26 +194,34 @@ function ImportPartyDetailForm({ afterSubmit }) {
             <FormField
               control={form.control}
               name="openingBalanceType"
-              render={({ field: { onChange, value, ...otherField } }) => (
+              render={({ field: { onChange, value } }) => (
                 <FormItem>
-                  <FormLabel>Opening Balance Type</FormLabel>
-                  <ButtonRadioGroup value={value} onValueChange={onChange}>
-                    {openingBalanceTypes.map((openingBalanceType) => (
-                      <ButtonRadioItem
-                        size="2"
-                        value={openingBalanceType}
-                        key={openingBalanceType}
-                        intent={
-                          value === openingBalanceType
-                            ? "primaryAccent"
-                            : "neutralAccent"
-                        }
-                        {...otherField}
-                      >
-                        {openingBalanceType}
-                      </ButtonRadioItem>
-                    ))}
-                  </ButtonRadioGroup>
+                  <FormLabel id="openingBalanceType">
+                    Opening Balance Type
+                  </FormLabel>
+                  <FormControl>
+                    <ButtonRadioGroup
+                      aria-labelledby="openingBalanceType"
+                      value={value}
+                      onValueChange={onChange}
+                    >
+                      {openingBalanceTypes.map((openingBalanceType) => (
+                        <ButtonRadioItem
+                          size="2"
+                          key={openingBalanceType}
+                          value={openingBalanceType}
+                          intent={
+                            value === openingBalanceType
+                              ? "primaryAccent"
+                              : "neutralAccent"
+                          }
+                        >
+                          {openingBalanceType}
+                        </ButtonRadioItem>
+                      ))}
+                    </ButtonRadioGroup>
+                  </FormControl>
+
                   <FormMessage />
                 </FormItem>
               )}

@@ -1,9 +1,10 @@
 "use client";
-import { Button } from "@/components/ui/button";
+import React from "react";
 import {
   ButtonRadioGroup,
   ButtonRadioItem,
 } from "@/components/ui/button-radio-group";
+import { Label } from "@/components/ui/label";
 import {
   Form,
   FormControl,
@@ -12,7 +13,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import React from "react";
 import { useForm } from "react-hook-form";
 
 const partyTypes = ["Customer", "Supplier"];
@@ -34,33 +34,35 @@ export default function DashboardPage() {
         <form onSubmit={form.handleSubmit(onSubmit)}>
           <FormField
             name="partyType"
-            render={({ field: { value, onChange } }) => {
-              console.log({ value, onChange });
-              return (
-                <FormItem>
-                  <FormLabel>Nice body</FormLabel>
-                  <FormControl>
-                    <ButtonRadioGroup value={value} onValueChange={onChange}>
-                      {partyTypes.map((partyType) => (
-                        <ButtonRadioItem
-                          intent={
-                            value === partyType ? "primaryAccent" : "secondary"
-                          }
-                          value={partyType}
-                          key={partyType}
-                        >
-                          {partyType}
-                        </ButtonRadioItem>
-                      ))}
-                    </ButtonRadioGroup>
-                  </FormControl>
-
-                  <FormMessage />
-                </FormItem>
-              );
-            }}
+            control={form.control}
+            rules={{ required: "Party Type is Required" }}
+            render={({ field: { value, onChange, ...otherField } }) => (
+              <FormItem>
+                <FormLabel id="partyTypeLabel">Party Type</FormLabel>
+                <FormControl>
+                  <ButtonRadioGroup
+                    aria-labelledby="partyTypeLabel"
+                    value={value}
+                    onValueChange={onChange}
+                  >
+                    {partyTypes.map((partyType) => (
+                      <ButtonRadioItem
+                        key={partyType}
+                        intent={
+                          value === partyType ? "primaryAccent" : "outline"
+                        }
+                        value={partyType}
+                      >
+                        {partyType}
+                      </ButtonRadioItem>
+                    ))}
+                  </ButtonRadioGroup>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
           />
-          <Button typ="submit">Submit</Button>
+          <button>Submit</button>
         </form>
       </Form>
     </div>
