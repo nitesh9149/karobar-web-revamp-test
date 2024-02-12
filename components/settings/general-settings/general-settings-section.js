@@ -18,7 +18,7 @@ import { Switch } from "@/components/ui/switch";
 import { BodyMd, BodySm } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { SelectValue } from "@radix-ui/react-select";
 import {
   Popover,
@@ -33,8 +33,11 @@ import {
   CommandItem,
 } from "@/components/ui/command";
 import { PinDialog } from "./pin-dialog";
-import { ButtonGroup } from "@/components/parties/button-group";
 import { useTheme } from "next-themes";
+import {
+  ButtonRadioGroup,
+  ButtonRadioItem,
+} from "@/components/ui/button-radio-group";
 
 const currencyTypes = [
   { label: "Nepalese Rupee (Rs)", value: "Rs", prefix: "रु" },
@@ -102,13 +105,12 @@ export const GeneralSettingsSection = () => {
 
   return (
     <div className="space-y-4 w-full lg:max-w-[620px]">
-      <ThemeItems />
-
       <CardWrapper className="flex-col gap-4">
         <CardBody>
           <BodyMd weight="600">Appearance</BodyMd>
           <BodySm>To adjust font size, choose from three preset options</BodySm>
         </CardBody>
+        <ThemeItems />
       </CardWrapper>
       {/* Language Card */}
       <Card>
@@ -123,10 +125,10 @@ export const GeneralSettingsSection = () => {
           onValueChange={setLanguage}
           value={language}
         >
-          <SelectTrigger className="bg-transparent text-default" size="3">
+          <SelectTrigger className="bg-transparent text-default px-3" size="3">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="p-0 min-w-52" align="end">
+          <SelectContent className="p-0 min-w-60" align="end">
             {languages?.map((language) => (
               <SelectItem
                 className="justify-between"
@@ -166,9 +168,9 @@ export const GeneralSettingsSection = () => {
                 intent="plain"
                 role="combobox"
                 iconEnd={ChevronDown}
-                className="justify-between text-default font-normal text-14 h-11 py-0 bg-background"
+                className="justify-between text-default font-normal text-14 h-11 py-0 px-3 bg-background"
               >
-                {currencyType || "Select Currenty"}
+                {currencyType || "Select Currency"}
               </Button>
             </PopoverTrigger>
             <PopoverContent align="end" className="w-[310px] p-0">
@@ -232,12 +234,23 @@ export const GeneralSettingsSection = () => {
               To adjust font size, choose from three preset options{" "}
             </BodySm>
           </CardBody>
-          <ButtonGroup
-            aria-label="Calendar Types"
-            selected={calendarType}
-            setSelected={(value) => setCalendarType(value)}
-            buttons={calendarTypes}
-          />
+          <ButtonRadioGroup
+            value={calendarType}
+            onValueChange={setCalendarType}
+          >
+            {calendarTypes.map(({ label, value }) => (
+              <ButtonRadioItem
+                key={value}
+                value={value}
+                intent={
+                  calendarType === value ? "primaryAccent" : "neutralAccent"
+                }
+                size="2"
+              >
+                {label}
+              </ButtonRadioItem>
+            ))}
+          </ButtonRadioGroup>
         </CardBodyWrapper>
         <CardSeparator />
         <CardBodyWrapper>
@@ -308,43 +321,61 @@ export const GeneralSettingsSection = () => {
 
 const ThemeItems = () => {
   const { theme, setTheme } = useTheme();
+  const [isMounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!isMounted)
+    return (
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+        {[...Array(3)].map((_, i) => (
+          <div key={i} className="flex flex-col gap-3">
+            <div className="animate-pulse w-full aspect-square rounded-4 bg-surface-hover" />
+            <div className="animate-pulse h-6 w-3/5 bg-surface-hover" />
+          </div>
+        ))}
+      </div>
+    );
 
   return (
-    <div aria-label="Theme Switcher">
-      <ul
-        role="list"
-        className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6"
-      >
-        {themes.map(({ label, value, src }) => (
-          <li role="listitem" key={value} onClick={() => setTheme(value)}>
-            <button
-              type="button"
-              className="w-full flex flex-col gap-3 rounded-4 outline-offset-2 cursor-pointer"
+    <ButtonRadioGroup
+      aria-label="Theme Switcher"
+      value={theme}
+      onValueChange={setTheme}
+      loop={false}
+      className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+    >
+      {themes.map(({ label, value, src }) => (
+        <ButtonRadioItem
+          intent="plain"
+          key={value}
+          value={value}
+          className="w-full flex flex-col items-start gap-3 rounded-4 focus-visible:outline-2 focus-visible:outline-offset-[6px] focus-visible:outline-sidebar-neutral-10 focus-visible:ring-offset-0 focus-visible:ring-0 p-0 cursor-pointer"
+        >
+          <figure
+            className={cn(
+              "w-full aspect-square relative overflow-hidden rounded-4",
+              value === theme &&
+                "ring-2 ring-offset-2 ring-offset-soft ring-focus"
+            )}
+          >
+            <Image src={src} alt={`preview of ${value} theme`} fill />
+            <span
+              aria-hidden
+              className={cn(
+                "absolute bottom-2 left-2 opacity-0",
+                value === theme && "opacity-100"
+              )}
             >
-              <figure
-                className={cn(
-                  "w-full aspect-square relative overflow-hidden rounded-4 border-2 border-transparent",
-                  value === theme &&
-                    "border-focus-soft outline-none ring-2 ring-offset-0 ring-focus"
-                )}
-              >
-                <Image src={src} alt={`preview of ${value} theme`} fill />
-                <span
-                  aria-hidden
-                  className={cn(
-                    "absolute bottom-2 left-2 opacity-0",
-                    value === theme && "opacity-100"
-                  )}
-                >
-                  <CheckCircle />
-                </span>
-              </figure>
-              <BodyMd weight="500">{label}</BodyMd>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
+              <CheckCircle />
+            </span>
+          </figure>
+          <BodyMd weight="500">{label}</BodyMd>
+        </ButtonRadioItem>
+      ))}
+    </ButtonRadioGroup>
   );
 };
 
@@ -353,7 +384,7 @@ const SettingsSelect = ({ label, value, onChange, options = [] }) => {
     <Select onValueChange={onChange} value={value}>
       <SelectTrigger
         aria-label={label}
-        className="bg-transparent text-default"
+        className="bg-transparent text-default px-3"
         size="3"
       >
         <SelectValue />

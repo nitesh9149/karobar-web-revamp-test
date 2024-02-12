@@ -395,16 +395,26 @@ module.exports = {
     keyframes: {
       slideDown: {
         from: { height: 0 },
-        to: { height: 'var(--radix-accordion-content-height)' },
+        to: { height: "var(--radix-accordion-content-height)" },
       },
       slideUp: {
-        from: { height: 'var(--radix-accordion-content-height)' },
+        from: { height: "var(--radix-accordion-content-height)" },
         to: { height: 0 },
+      },
+      pulse: {
+        "0%": {
+          opacity: "1",
+        },
+        "50%": {
+          opacity: ".5",
+        },
+        "100%": { opacity: "1" },
       },
     },
     animation: {
-      slideDown: 'slideDown 300ms cubic-bezier(0.87, 0, 0.13, 1)',
-      slideUp: 'slideUp 300ms cubic-bezier(0.87, 0, 0.13, 1)',
+      slideDown: "slideDown 300ms cubic-bezier(0.87, 0, 0.13, 1)",
+      slideUp: "slideUp 300ms cubic-bezier(0.87, 0, 0.13, 1)",
+      pulse: "pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite",
     },
   },
   plugins: [

@@ -13,7 +13,7 @@ import { z } from "zod";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
-import { ButtonGroup } from "./button-group";
+import { ButtonRadioGroup, ButtonRadioItem } from "../ui/button-radio-group";
 
 const fieldTypes = [
   { label: "Text", value: "text" },
@@ -47,7 +47,7 @@ export const CustomFieldForm = ({
     resolver: zodResolver(customFieldSchema),
     defaultValues: {
       fieldName: "",
-      fieldType: "text",
+      fieldType: fieldTypes[0].value,
       showInPrint: false,
     },
   });
@@ -96,12 +96,30 @@ export const CustomFieldForm = ({
                 <FormItem>
                   <FormLabel>Party Type</FormLabel>
                   <FormControl>
-                    <ButtonGroup
-                      className="gap-4"
-                      buttons={fieldTypes}
-                      selected={field.value}
-                      setSelected={field.onChange}
-                    />
+                    <ButtonRadioGroup
+                      value={field.value}
+                      onValueChange={field.onChange}
+                    >
+                      {fieldTypes.map(({ label, value }) => (
+                        <FormItem key={value}>
+                          <FormLabel className="sr-only">{label}</FormLabel>
+                          <FormControl>
+                            <ButtonRadioItem
+                              key={value}
+                              value={value}
+                              size="2"
+                              intent={
+                                value === field.value
+                                  ? "primaryAccent"
+                                  : "neutralAccent"
+                              }
+                            >
+                              {label}
+                            </ButtonRadioItem>
+                          </FormControl>
+                        </FormItem>
+                      ))}
+                    </ButtonRadioGroup>
                   </FormControl>
                 </FormItem>
               )}
