@@ -119,7 +119,7 @@ export function AddPartyBtnGroup() {
         <DropdownMenuTrigger asChild>
           <IconButton
             size="2"
-            label="Chevron Down"
+            label="Import Parties"
             className="rounded-tl-none rounded-bl-none bg-fill-primary-hover"
           >
             <ChevronDown />

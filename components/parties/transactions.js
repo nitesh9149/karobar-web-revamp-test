@@ -25,6 +25,7 @@ import {
 } from "../ui/table";
 import { Badge } from "../ui/badge";
 import { cn, formatDate, formatNumber } from "@/lib/utils";
+import VisuallyHidden from "../ui/visually-hidden";
 
 const SORT_BY_KEY = "Sort By";
 const FILTER_BY_KEY = "Filter By";
@@ -175,6 +176,7 @@ const ExpandableSearch = React.forwardRef(function (
             className="absolute inset-y-0  pr-3 right-0 flex items-center"
           >
             <CrossIcon />
+            <VisuallyHidden>Clear Search</VisuallyHidden>
           </button>
         </div>
       ) : (
