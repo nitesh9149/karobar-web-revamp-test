@@ -38,13 +38,14 @@ import {
   CommandInput,
   CommandItem,
 } from "@/components/ui/command";
-import { PinDialog } from "./pin-dialog";
+import { ChangePinSection, PinDialog } from "./pin-dialog";
 import { useTheme } from "next-themes";
 import {
   ButtonRadioGroup,
   ButtonRadioItem,
 } from "@/components/ui/button-radio-group";
 import { IconButton } from "@/components/ui/icon-button";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 
 const currencyTypes = [
   { label: "Nepalese Rupee (Rs)", value: "Rs", prefix: "रु" },
@@ -171,7 +172,7 @@ export const GeneralSettingsSection = () => {
           <CardBody>
             <BodyMd weight="600">Currency</BodyMd>
             <BodySm id="currencyType">
-              To adjust curency type, choose from four preset options
+              To adjust currency type, choose from four preset options
             </BodySm>
           </CardBody>
           <Popover
@@ -331,6 +332,7 @@ export const GeneralSettingsSection = () => {
         <CardBodyWrapper>
           <CardBody>
             <BodyMd weight="600">Lock Screen</BodyMd>
+            <BodySm id="pinDialog">Create new lock screen pin</BodySm>
           </CardBody>
           <Switch
             aria-label="Change Pin Section"
@@ -343,17 +345,18 @@ export const GeneralSettingsSection = () => {
             <CardSeparator />
             <CardBodyWrapper>
               <CardBody>
-                <Button intent="plain" onClick={() => setPinDialogOpen(true)}>
+                <Button
+                  intent="plain"
+                  aria-describedby="pinDialog"
+                  onClick={() => setPinDialogOpen(true)}
+                >
                   Change Pin
                 </Button>
-                <PinDialog
-                  isPinDialogOpen={isPinDialogOpen}
-                  closePinDialog={closePinDialog}
-                />
               </CardBody>
               <IconButton
                 onClick={() => setPinDialogOpen(true)}
                 label="Open Pin Dialog"
+                aria-describedby="pinDialog"
                 intent="ghost"
                 size="3"
               >
@@ -363,6 +366,11 @@ export const GeneralSettingsSection = () => {
           </>
         )}
       </CardWrapper>
+      <Dialog open={isPinDialogOpen} onOpenChange={setPinDialogOpen}>
+        <DialogContent className="max-w-md p-0">
+          <ChangePinSection closeDialog={closePinDialog} />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

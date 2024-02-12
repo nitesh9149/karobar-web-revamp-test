@@ -5,9 +5,9 @@ import { useState, useRef, useEffect } from "react";
 export const Otp = ({
   length = 4,
   inputType = "number",
-  error = false,
   onChange,
   className,
+  ...props
 }) => {
   const [otp, setOtp] = useState([...Array(length).fill("")]);
   const [activeOtpIndex, setActiveOtpIndex] = useState(0);
@@ -106,7 +106,8 @@ export const Otp = ({
             type={inputType}
             aria-label={`OTP input ${index + 1}`}
             value={otp[index]}
-            error={error}
+            autoComplete="new-password"
+            {...props}
           />
         );
       })}
