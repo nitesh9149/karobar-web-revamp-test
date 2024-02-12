@@ -11,7 +11,7 @@ import {
 import { EmptyResultState } from "@/components/empty-result-state";
 import { useState } from "react";
 import { ContactSupportDialog } from "@/components/contact-support-dialog";
-import { SupportMessageDialog } from "@/components/support-message-dialog";
+import { SupportMessageDialog } from "@/components/help-and-supports/support-message-dialog";
 
 export default function SupportMessages() {
   const messageFilter = [

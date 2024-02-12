@@ -166,7 +166,10 @@ export default function HelpAndSupportsPage() {
           <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 grid-cols-1 gap-6 mb-10">
             {card_list.map(({ title, desc, image, id, slug }) => (
               <Link key={id} href={`/help-and-supports/${slug}`}>
-                <div key={id} className="border border-soft p-6 rounded-5 hover:bg-secondary hover:border-hover">
+                <div
+                  key={id}
+                  className="border border-soft p-6 rounded-5 hover:bg-secondary hover:border-hover"
+                >
                   <Image
                     className="w-[36px] h-[36px] rounded-full"
                     width={36}
@@ -187,7 +190,7 @@ export default function HelpAndSupportsPage() {
           </div>
         )}
         <NeedAssistanceSection />
-        <div className="grid lg:grid-cols-2 md:grid-cols-2 sm:grid-cols-1 grid-cols-1 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <ContactInformationSection />
           <FollowUsSection />
         </div>

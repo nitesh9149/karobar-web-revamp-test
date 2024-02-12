@@ -1,6 +1,5 @@
-import Link from "next/link";
 import { ContactSupportDialog } from "./contact-support-dialog";
-import { buttonVariants } from "./ui/button";
+import { ButtonLink } from "./ui/button";
 import { BodyMd, HeadingLg } from "./ui/typography";
 import { ChevronRight } from "./icons";
 import Image from "next/image";
@@ -14,18 +13,15 @@ function NeedAssistanceSection() {
         </BodyMd>
         <div className="flex flex-wrap gap-3">
           <ContactSupportDialog />
-          <Link
-            className={buttonVariants({
-              size: "3",
-              intent: "outline",
-            })}
+          <ButtonLink
+            size="3"
+            intent="outline"
+            iconEndClassName="transition ease-in-out duration-500 group-hover:translate-x-1 group-hover:duration-500"
             href="/help-and-supports/support-messages"
+            iconEnd={ChevronRight}
           >
             <span>View All Support Messages</span>
-            <span aria-hidden>
-              <ChevronRight />
-            </span>
-          </Link>
+          </ButtonLink>
         </div>
       </div>
       <Image

@@ -1,7 +1,7 @@
 import * as React from "react";
 import Image from "next/image";
-import { Badge } from "./ui/badge";
-import { BodyLg, BodyMd, BodySm, BodyXs } from "./ui/typography";
+import { Badge } from "../ui/badge";
+import { BodyLg, BodyMd, BodySm, BodyXs } from "../ui/typography";
 const SupportMessageCard = React.forwardRef(
   (
     { id, title, status, statusValue, desc, date, time, images, ...props },
@@ -11,7 +11,7 @@ const SupportMessageCard = React.forwardRef(
       <div
         {...props}
         ref={ref}
-        className="border border-border rounded-5 p-6 cursor-pointer"
+        className="border border-border rounded-5 p-6 cursor-pointer hover:bg-secondary hover:border-hover"
       >
         <div className="flex items-center justify-between pb-1">
           <BodySm className="text-primary">#{id}</BodySm>

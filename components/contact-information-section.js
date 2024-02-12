@@ -11,11 +11,14 @@ function ContactInformationSection() {
       <HeadingSm className="pb-5">Contact Information</HeadingSm>
       <ul>
         {contactLinks.map(({ info, icon }) => (
-          <li key={info} className="pb-5 w-fit last:pb-0">
-            <a href={`tel:${info}`} className="flex items-center gap-4">
-              <span className="material-symbols-outlined text-primary">
-                {icon}
-              </span>
+          <li
+            key={info}
+            className="flex items-center gap-4 pb-5 w-fit last:pb-0"
+          >
+            <span className="material-symbols-outlined text-primary">
+              {icon}
+            </span>
+            <a href={`tel:${info}`} className="hover:underline">
               {info}
             </a>
           </li>

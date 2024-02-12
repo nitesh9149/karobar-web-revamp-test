@@ -7,11 +7,11 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { SupportMessageCard } from "@/components/support-message-card";
+import { SupportMessageCard } from "@/components/help-and-supports/support-message-card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "./ui/button";
-import { WhatsappIcon } from "./icons";
-import ImageDialog from "./image-dialog";
+import { Button } from "../ui/button";
+import { WhatsappIcon } from "../icons";
+import ImageDialog from "../image-dialog";
 function SupportMessageDialog({
   id,
   title,

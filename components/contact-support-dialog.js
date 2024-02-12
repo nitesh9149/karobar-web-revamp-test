@@ -15,14 +15,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Button, buttonVariants } from "./ui/button";
+import { Button, ButtonLink } from "./ui/button";
 import { PlusIcon } from "./icons";
 import { BodySm } from "./ui/typography";
 import { Textarea } from "./ui/text-area";
 import CustomUpload from "./custom-upload";
 import { useState } from "react";
 import { EmptyResultState } from "./empty-result-state";
-import Link from "next/link";
 import { Form } from "./ui/form";
 function ContactSupportDialog({ iconDisplay }) {
   const [formSubmitted, setFormSubmitted] = useState(false);
@@ -114,26 +113,18 @@ function ContactSupportDialog({ iconDisplay }) {
             ) : (
               <DialogFooter className="justify-center sm:justify-center md:justify-center">
                 <DialogClose asChild>
-                  <Link
-                    className={buttonVariants({
-                      intent: "primary",
-                      size: 2,
-                    })}
+                  <ButtonLink
+                    intent="primary"
+                    size="2"
                     href="/help-and-supports/support-messages"
                   >
                     <span>View Support Messages</span>
-                  </Link>
+                  </ButtonLink>
                 </DialogClose>
 
-                <Link
-                  className={buttonVariants({
-                    intent: "outline",
-                    size: 2,
-                  })}
-                  href="/"
-                >
+                <ButtonLink intent="outline" size="2" href="/">
                   <span>Back to Dashboard</span>
-                </Link>
+                </ButtonLink>
               </DialogFooter>
             )}
           </form>
