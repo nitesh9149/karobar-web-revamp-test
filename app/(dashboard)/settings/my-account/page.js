@@ -1,5 +1,5 @@
 import { MyAccountForm } from "@/components/settings/my-account/my-account-form";
-import { SocialAccounts } from "@/components/settings/my-account/social-accconts";
+import { SocialAccounts } from "@/components/settings/my-account/social-accounts";
 import { Page, PageHeader } from "@/components/ui/page";
 import React from "react";
 
