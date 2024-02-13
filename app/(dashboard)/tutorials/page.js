@@ -1,7 +1,7 @@
 "use client";
 import { EmptyResultState } from "@/components/empty-result-state";
 import { TutorialVideoCard } from "@/components/tutorials/tutorial-video-card";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { SearchInput } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -12,10 +12,47 @@ import { NeedAssistanceSection } from "@/components/need-assistance-section";
 import { ContactInformationSection } from "@/components/contact-information-section";
 import { FollowUsSection } from "@/components/follow-us-section";
 import { IconButton } from "@/components/ui/icon-button";
+import { ChevronDown } from "@/components/icons";
 
 export default function Tutorials() {
   const [isActive, SetIsActive] = useState("all-videos");
   const [searchValue, setSearchValue] = useState("");
+  let videosList = [
+    {
+      id: 1,
+      title: "How to Use Karobar App?",
+      link: "https://www.youtube.com/watch?v=G6he_-asZag",
+      linkEmbed:
+        "https://www.youtube.com/embed/" +
+        getId("https://www.youtube.com/watch?v=G6he_-asZag"),
+    },
+    {
+      id: 2,
+      title: "How to import Parties in Karobar?",
+      link: "https://www.youtube.com/watch?v=GK66jfthQF8",
+      linkEmbed:
+        "https://www.youtube.com/embed/" +
+        getId("https://www.youtube.com/watch?v=GK66jfthQF8"),
+    },
+    {
+      id: 3,
+      title: "How to Use Karobar App?",
+      link: "https://www.youtube.com/watch?v=G6he_-asZag",
+      linkEmbed:
+        "https://www.youtube.com/embed/" +
+        getId("https://www.youtube.com/watch?v=G6he_-asZag"),
+    },
+    {
+      id: 4,
+      title: "How to import Parties in Karobar?",
+      link: "https://www.youtube.com/watch?v=GK66jfthQF8",
+      linkEmbed:
+        "https://www.youtube.com/embed/" +
+        getId("https://www.youtube.com/watch?v=GK66jfthQF8"),
+    },
+  ];
+  const [videos, setVideos] = useState(videosList);
+  const [isNextVideos, setIsNextVideos] = useState(true);
   const scrollRef = useRef(null);
   const { scrollXProgress, scrollX } = useScroll({ container: scrollRef });
   const prevBtnDisplay = useTransform(scrollX, (value) =>
@@ -57,40 +94,29 @@ export default function Tutorials() {
 
     return match && match[2].length === 11 ? match[2] : null;
   }
-  const videosList = [
-    {
-      id: 1,
-      title: "How to Use Karobar App?",
-      link: "https://www.youtube.com/watch?v=G6he_-asZag",
-      linkEmbed:
-        "https://www.youtube.com/embed/" +
-        getId("https://www.youtube.com/watch?v=G6he_-asZag"),
-    },
-    {
-      id: 2,
-      title: "How to import Parties in Karobar?",
-      link: "https://www.youtube.com/watch?v=GK66jfthQF8",
-      linkEmbed:
-        "https://www.youtube.com/embed/" +
-        getId("https://www.youtube.com/watch?v=GK66jfthQF8"),
-    },
-    {
-      id: 3,
-      title: "How to Use Karobar App?",
-      link: "https://www.youtube.com/watch?v=G6he_-asZag",
-      linkEmbed:
-        "https://www.youtube.com/embed/" +
-        getId("https://www.youtube.com/watch?v=G6he_-asZag"),
-    },
-    {
-      id: 4,
-      title: "How to import Parties in Karobar?",
-      link: "https://www.youtube.com/watch?v=GK66jfthQF8",
-      linkEmbed:
-        "https://www.youtube.com/embed/" +
-        getId("https://www.youtube.com/watch?v=GK66jfthQF8"),
-    },
-  ];
+  function addVideos() {
+    let moreVideos = [
+      {
+        id: 5,
+        title: "How to Use Karobar App?",
+        link: "https://www.youtube.com/watch?v=G6he_-asZag",
+        linkEmbed:
+          "https://www.youtube.com/embed/" +
+          getId("https://www.youtube.com/watch?v=G6he_-asZag"),
+      },
+      {
+        id: 6,
+        title: "How to Use Karobar App?",
+        link: "https://www.youtube.com/watch?v=G6he_-asZag",
+        linkEmbed:
+          "https://www.youtube.com/embed/" +
+          getId("https://www.youtube.com/watch?v=G6he_-asZag"),
+      },
+    ];
+    videosList.push(...moreVideos);
+    setVideos(videosList);
+    setIsNextVideos(false);
+  }
   return (
     <section className="px-6 pb-12">
       <div className="max-w-[900px] mx-auto">
@@ -109,7 +135,7 @@ export default function Tutorials() {
           </div>
         </header>
         {!searchValue && (
-          <div className="flex mb-10 relative">
+          <div className="flex mb-10 relative max-w-[calc(100dvw-70px)]">
             <motion.div
               style={{ display: prevBtnDisplay }}
               className={cn(
@@ -118,8 +144,7 @@ export default function Tutorials() {
             >
               <div
                 style={{
-                  background:
-                    "linear-gradient(270deg, rgba(12, 19, 25, 0.00) 0%, #ffffff 57.29%)",
+                  background: "var(--linear-gradient-left)",
                 }}
                 className="absolute inset-0"
               />
@@ -162,7 +187,7 @@ export default function Tutorials() {
 
             <div
               ref={scrollRef}
-              className="flex gap-3 overflow-x-auto scrollbar-none"
+              className="flex gap-3 overflow-x-auto scrollbar-none p-1"
             >
               {buttonsList.map(({ id, title, value }) => (
                 <Button
@@ -184,10 +209,9 @@ export default function Tutorials() {
             >
               <div
                 style={{
-                  background:
-                    "linear-gradient(270deg, #ffffff 39.12%, rgba(12, 19, 25, 0.00) 100%)",
+                  background: "var(--linear-gradient-right)",
                 }}
-                className="absolute inset-0 "
+                className="absolute inset-0"
               />
               <IconButton
                 onClick={() => scrollTo("right")}
@@ -259,39 +283,51 @@ export default function Tutorials() {
           <Fragment>
             {isActive === "all-videos" && !searchValue && (
               <HeadingMd className="pb-4">
-                All videos ({videosList.length})
+                All videos ({videos.length})
               </HeadingMd>
             )}
-            <div
-              className={cn(
-                "grid grid-cols-1 gap-6 pb-10",
-                searchValue
-                  ? "sm:grid-cols-1 md:grid-cols-1"
-                  : "sm:grid-cols-2 md:grid-cols-2"
+            <div className="pb-10">
+              <div
+                className={cn(
+                  "grid grid-cols-1 gap-6 pb-4",
+                  searchValue
+                    ? "sm:grid-cols-1 md:grid-cols-1"
+                    : "sm:grid-cols-2 md:grid-cols-2"
+                )}
+              >
+                {videos.map(({ id, title, linkEmbed }) => (
+                  <Dialog key={id}>
+                    <DialogTrigger asChild>
+                      <div className="flex items-center justify-between border border-border rounded-5 p-4 cursor-pointer">
+                        <BodyLg weight={"500"}>{title}</BodyLg>
+                        <span className="material-symbols-outlined text-primary">
+                          play_circle
+                        </span>
+                      </div>
+                    </DialogTrigger>
+                    <DialogContent className="video-play-dialog max-w-[1080px] min-h-[604px] bg-transparent border-none shadow-0">
+                      <iframe
+                        className="w-full h-[604px] mt-8 rounded-5"
+                        src={linkEmbed}
+                        title={title}
+                        allowFullScreen
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      ></iframe>
+                    </DialogContent>
+                  </Dialog>
+                ))}
+              </div>
+              {isNextVideos && (
+                <div className="flex items-center justify-center">
+                  <Button
+                    onClick={addVideos}
+                    intent="outline"
+                    iconEnd={ChevronDown}
+                  >
+                    View More Videos
+                  </Button>
+                </div>
               )}
-            >
-              {videosList.map(({ id, title, linkEmbed }) => (
-                <Dialog key={id}>
-                  <DialogTrigger asChild>
-                    <div className="flex items-center justify-between border border-border rounded-5 p-4 cursor-pointer">
-                      <BodyLg weight={"500"}>{title}</BodyLg>
-                      <span className="material-symbols-outlined text-primary">
-                        play_circle
-                      </span>
-                    </div>
-                  </DialogTrigger>
-                  <DialogContent className="video-play-dialog max-w-[1080px] min-h-[604px] bg-transparent border-none shadow-0">
-                    <iframe
-                      className="w-full h-[604px] mt-8 rounded-5"
-                      src={linkEmbed}
-                      title={title}
-                      frameborder="0"
-                      allowFullScreen
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    ></iframe>
-                  </DialogContent>
-                </Dialog>
-              ))}
             </div>
           </Fragment>
         )}

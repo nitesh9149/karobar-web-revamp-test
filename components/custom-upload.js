@@ -27,7 +27,8 @@ export default function CustomUpload() {
     }
     setSelectedFile(e.target.files[0]);
   };
-  const onChooseFile = () => {
+  const onChooseFile = (e) => {
+    e.preventDefault();
     inputRef.current.click();
   };
   const removeFile = () => {

@@ -23,7 +23,7 @@ import CustomUpload from "./custom-upload";
 import { useState } from "react";
 import { EmptyResultState } from "./empty-result-state";
 import { Form } from "./ui/form";
-function ContactSupportDialog({ iconDisplay }) {
+function ContactSupportDialog({ iconDisplay, size }) {
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [selectedSubject, setSelectedSubject] = useState(undefined);
   const selectList = [
@@ -34,14 +34,19 @@ function ContactSupportDialog({ iconDisplay }) {
     { id: 5, title: "Others" },
   ];
   const { register, handleSubmit } = useForm();
+  function handleDialogState(value) {
+    if (!value) {
+      setFormSubmitted(false);
+    }
+  }
   function onSubmit(data) {
     console.log("data", data);
     setFormSubmitted(true);
   }
   return (
-    <Dialog>
+    <Dialog onOpenChange={handleDialogState}>
       <DialogTrigger asChild>
-        <Button>
+        <Button size={size}>
           {iconDisplay && <PlusIcon />}
           <span>Contact Support</span>
         </Button>
@@ -70,7 +75,7 @@ function ContactSupportDialog({ iconDisplay }) {
                       >
                         <SelectValue placeholder="Select a subject" />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent className="w-[var(--radix-select-trigger-width)]">
                         {selectList.map(({ id, title }) => (
                           <SelectItem key={id} value={title}>
                             {title}
@@ -85,7 +90,7 @@ function ContactSupportDialog({ iconDisplay }) {
                     </BodySm>
                     <Textarea
                       {...register("message")}
-                      className="bg-transparent"
+                      className="bg-transparent resize-none"
                       placeholder="Write down about your issues or feedback... "
                     ></Textarea>
                   </div>

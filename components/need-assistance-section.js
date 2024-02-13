@@ -12,9 +12,9 @@ function NeedAssistanceSection() {
           Don&apos;t worry we&apos;re here for you
         </BodyMd>
         <div className="flex flex-wrap gap-3">
-          <ContactSupportDialog />
+          <ContactSupportDialog size="2" />
           <ButtonLink
-            size="3"
+            size="2"
             intent="outline"
             iconEndClassName="transition ease-in-out duration-500 group-hover:translate-x-1 group-hover:duration-500"
             href="/help-and-supports/support-messages"

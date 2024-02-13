@@ -83,10 +83,10 @@ export default function SupportMessages() {
         <header className="flex gap-2 py-8 items-center justify-between flex-wrap">
           <div className="flex gap-2 items-center">
             <GoBackButton />
-            <HeadingLg>Suport Messages ({messages.length})</HeadingLg>
+            <HeadingLg>Support Messages ({messages.length})</HeadingLg>
           </div>
           <div className="flex gap-2 flex-wrap">
-            <Select onValueChange={handleFilter}>
+            <Select defaultValue="all" onValueChange={handleFilter}>
               <SelectTrigger intent="outline" className="w-[180px]">
                 <SelectValue placeholder="All Messages" />
               </SelectTrigger>
@@ -99,7 +99,7 @@ export default function SupportMessages() {
               </SelectContent>
             </Select>
             {/* iconDisplay is to display plus icon on left side of button */}
-            <ContactSupportDialog iconDisplay />
+            <ContactSupportDialog size="2" iconDisplay />
           </div>
         </header>
         {searchResult.length > 0 ? (
