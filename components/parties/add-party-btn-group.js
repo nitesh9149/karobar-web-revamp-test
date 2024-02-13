@@ -1,17 +1,22 @@
 "use client";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { CustomFieldForm } from "@/components/parties/custom-field-form";
-import { AddPartyForm } from "@/components/parties/add-party-form";
 
-const DemoAddPage = () => {
+import React, { useState } from "react";
+import { ChevronDown, ImportIcon, PlusIcon } from "../icons";
+import { IconButton } from "../ui/icon-button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuIcon,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "../ui/dropdown-menu";
+import { Button } from "../ui/button";
+import { useForm } from "react-hook-form";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../ui/dialog";
+import { AddPartyForm } from "./add-party-form";
+import { CustomFieldForm } from "./custom-field-form";
+
+export function AddPartyBtnGroup() {
   const [isCustomFieldModalOpen, setCustomFieldModalOpen] = useState(false);
   const [isAddPartyModalOpen, setAddPartyModalOpen] = useState(false);
   const [currentTab, setCurrentTab] = useState("credit");
@@ -52,7 +57,6 @@ const DemoAddPage = () => {
   };
 
   const form = useForm({
-    // resolver: zodResolver(formSchema),
     defaultValues: {
       fullName: "",
       phoneNumber: "",
@@ -67,10 +71,16 @@ const DemoAddPage = () => {
   });
 
   return (
-    <div>
-      <Button onClick={() => setAddPartyModalOpen(true)} intent="secondary">
-        Open Form
+    <div className="flex">
+      <Button
+        size="2"
+        onClick={() => setAddPartyModalOpen(true)}
+        className="rounded-tr-none rounded-br-none"
+        iconStart={PlusIcon}
+      >
+        Add Party
       </Button>
+
       <Dialog open={isAddPartyModalOpen} onOpenChange={setAddPartyModalOpen}>
         <DialogContent className="p-0 w-4/5 lg:w-full lg:max-w-[850px] overflow-y-auto">
           <DialogHeader className="py-3.5 px-6 border-b-2 border-b-soft">
@@ -104,8 +114,26 @@ const DemoAddPage = () => {
           />
         </DialogContent>
       </Dialog>
+
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <IconButton
+            size="2"
+            label="Import Parties"
+            className="rounded-tl-none rounded-bl-none bg-fill-primary-hover"
+          >
+            <ChevronDown />
+          </IconButton>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem>
+            <DropdownMenuIcon>
+              <ImportIcon />
+            </DropdownMenuIcon>
+            Import Parties
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
-};
-
-export default DemoAddPage;
+}

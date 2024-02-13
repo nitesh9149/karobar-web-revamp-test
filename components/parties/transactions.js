@@ -25,6 +25,7 @@ import {
 } from "../ui/table";
 import { Badge } from "../ui/badge";
 import { cn, formatDate, formatNumber } from "@/lib/utils";
+import VisuallyHidden from "../ui/visually-hidden";
 
 const SORT_BY_KEY = "Sort By";
 const FILTER_BY_KEY = "Filter By";
@@ -101,6 +102,7 @@ export function Transactions() {
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
+
         <Table>
           <TableHeader>
             <TableRow>
@@ -130,7 +132,7 @@ export function Transactions() {
                   <p className="text-primary">Rs. {formatNumber(40000)}</p>
                 </TableCell>
                 <TableCell>
-                  <p className="truncate max-w-[120px]">
+                  <p className="whitespace-nowrap">
                     Lorem, ipsum dolor sit amet consectetur adipisicing elit.
                     Asperiores non possimus fugit minus, harum maxime in sit
                     similique!
@@ -174,6 +176,7 @@ const ExpandableSearch = React.forwardRef(function (
             className="absolute inset-y-0  pr-3 right-0 flex items-center"
           >
             <CrossIcon />
+            <VisuallyHidden>Clear Search</VisuallyHidden>
           </button>
         </div>
       ) : (

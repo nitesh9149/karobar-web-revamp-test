@@ -1,0 +1,244 @@
+import { EditIcon } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import {
+  ButtonRadioGroup,
+  ButtonRadioItem,
+} from "@/components/ui/button-radio-group";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { IconButton } from "@/components/ui/icon-button";
+import { Input } from "@/components/ui/input";
+import { sleep } from "@/lib/utils";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+
+const partyTypes = ["Customer", "Supplier"];
+const openingBalanceTypes = ["To Give", "To Recieve"];
+
+const schema = z.object({
+  fullName: z.string().min(1, {
+    message: "Full Name is required",
+  }),
+  phoneNumber: z.coerce.number().min(1, {
+    message: "Phone Number is required",
+  }),
+  partyType: z.string().min(1, {
+    message: "Party Type is required",
+  }),
+  partyAddress: z.string().min(1, { message: "Party Address is required" }),
+  openingBalance: z.coerce.number().min(1, {
+    message: "Opening Balance is required",
+  }),
+  openingBalanceType: z.string().min(1, {
+    message: "Opening Balance Type is required",
+  }),
+});
+
+function ImportPartyDetailModal() {
+  const [open, setOpen] = useState(false);
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <IconButton
+          label="Edit"
+          intent="neutralSoft"
+          className="bg-transparent"
+        >
+          <EditIcon />
+        </IconButton>
+      </DialogTrigger>
+      <DialogContent className="py-4 max-w-2xl">
+        <DialogHeader>
+          <DialogTitle className="pb-3.5">Edit Party Details</DialogTitle>
+        </DialogHeader>
+        <ImportPartyDetailForm afterSubmit={() => setOpen(false)} />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ImportPartyDetailForm({ afterSubmit }) {
+  const form = useForm({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      fullName: "",
+      phoneNumber: "",
+      partyType: "",
+      partyAddress: "",
+      openingBalance: "",
+      openingBalanceType: "",
+    },
+  });
+
+  async function onSubmit(values) {
+    await sleep(5000);
+    afterSubmit();
+  }
+
+  return (
+    <Form {...form}>
+      <form noValidate onSubmit={form.handleSubmit(onSubmit)}>
+        <div className="-mx-6 px-6 py-4 border-y border-border">
+          <div className="grid grid-cols-2 gap-6">
+            <FormField
+              control={form.control}
+              name="fullName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Full Name</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Enter the name of party" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="phoneNumber"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Phone Number</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      placeholder="Enter party phone no."
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="partyType"
+              render={({ field: { value, onChange, ...otherField } }) => (
+                <FormItem>
+                  <FormLabel id="partyType">Party Type</FormLabel>
+                  <FormControl>
+                    <ButtonRadioGroup
+                      aria-labelledby="partyType"
+                      value={value}
+                      onValueChange={onChange}
+                    >
+                      {partyTypes.map((partyType) => (
+                        <ButtonRadioItem
+                          key={partyType}
+                          value={partyType}
+                          size="2"
+                          intent={
+                            value === partyType
+                              ? "primaryAccent"
+                              : "neutralAccent"
+                          }
+                          {...otherField}
+                        >
+                          {partyType}
+                        </ButtonRadioItem>
+                      ))}
+                    </ButtonRadioGroup>
+                  </FormControl>
+
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="partyAddress"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Party Address</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Enter party address" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="openingBalance"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Opening Balance</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      placeholder="Enter opening balance"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="openingBalanceType"
+              render={({ field: { onChange, value } }) => (
+                <FormItem>
+                  <FormLabel id="openingBalanceType">
+                    Opening Balance Type
+                  </FormLabel>
+                  <FormControl>
+                    <ButtonRadioGroup
+                      aria-labelledby="openingBalanceType"
+                      value={value}
+                      onValueChange={onChange}
+                    >
+                      {openingBalanceTypes.map((openingBalanceType) => (
+                        <ButtonRadioItem
+                          size="2"
+                          key={openingBalanceType}
+                          value={openingBalanceType}
+                          intent={
+                            value === openingBalanceType
+                              ? "primaryAccent"
+                              : "neutralAccent"
+                          }
+                        >
+                          {openingBalanceType}
+                        </ButtonRadioItem>
+                      ))}
+                    </ButtonRadioGroup>
+                  </FormControl>
+
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+        </div>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button intent="outline">Cancel</Button>
+          </DialogClose>
+          <Button disabled={form.formState.isSubmitting} type="submit">
+            Update Details
+          </Button>
+        </DialogFooter>
+      </form>
+    </Form>
+  );
+}
+
+export { ImportPartyDetailModal };

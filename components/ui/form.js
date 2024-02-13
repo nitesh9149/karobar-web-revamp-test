@@ -1,9 +1,9 @@
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { Controller, FormProvider, useFormContext } from "react-hook-form";
-
 import { cn } from "@/lib/utils";
 import { Label } from "./label";
+import { AlertCircleIcon } from "../icons";
 
 const Form = FormProvider;
 
@@ -77,6 +77,7 @@ const FormControl = React.forwardRef(({ ...props }, ref) => {
   return (
     <Slot
       ref={ref}
+      error={error}
       id={formItemId}
       error={error}
       aria-describedby={
@@ -98,11 +99,12 @@ const FormDescription = React.forwardRef(({ className, ...props }, ref) => {
     <p
       ref={ref}
       id={formDescriptionId}
-      className={cn("text-[0.8rem] text-disabled", className)}
+      className={cn("text-16 text-disabled", className)}
       {...props}
     />
   );
 });
+
 FormDescription.displayName = "FormDescription";
 
 const FormMessage = React.forwardRef(
@@ -119,20 +121,22 @@ const FormMessage = React.forwardRef(
         ref={ref}
         id={formMessageId}
         className={cn(
-          "text-[0.8rem] font-medium",
-          error && "text-error",
+          "flex items-center gap-2 text-error text-16  font-normal",
           className
         )}
         {...props}
       >
-        {body}
+        <span className="text-icon-error">
+          <AlertCircleIcon />
+        </span>
+        <span className="text-error">{body}</span>
       </p>
     );
   }
 );
 FormMessage.displayName = "FormMessage";
 
-const FormSeparator = (className = "") => {
+const FormSeparator = ({ className }) => {
   return <div className={cn("w-full border-t border-t-soft", className)}></div>;
 };
 

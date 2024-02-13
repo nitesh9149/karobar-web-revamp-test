@@ -1,6 +1,7 @@
 import React from "react";
 import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
 
 const buttonVariants = cva(
   "inline-flex group relative rounded-4 outline-none gap-x-2 focus-visible:ring-2  focus-visible:ring-offset-2 focus-visible:ring-focus  focus-visible:ring-offset-soft  items-center justify-center disabled:cursor-not-allowed",
@@ -24,7 +25,7 @@ const buttonVariants = cva(
       size: {
         1: "text-12 font-medium px-2 py-1",
         2: "text-14 font-medium px-3 py-2",
-        3: "font-medium text-16 px-7 py-3",
+        3: "font-medium text-16 px-5 py-2.5",
         4: "rounded-5 font-medium text-16 px-12 py-3.5",
       },
       disabled: {
@@ -40,13 +41,14 @@ const buttonVariants = cva(
 
 const Button = React.forwardRef(function (
   {
+    as: Comp = "button",
     iconStart: IconStart,
     iconEnd: IconEnd,
-    asChild,
+    type = "button",
     disabled = false,
     intent,
-    type = "button",
     size,
+    iconEndClassName,
     className,
     children,
     ...props
@@ -54,7 +56,7 @@ const Button = React.forwardRef(function (
   ref
 ) {
   return (
-    <button
+    <Comp
       ref={ref}
       type={type}
       disabled={disabled}
@@ -68,14 +70,18 @@ const Button = React.forwardRef(function (
       )}
       {children}
       {IconEnd && (
-        <span aria-hidden>
+        <span aria-hidden className={cn(iconEndClassName)}>
           <IconEnd />
         </span>
       )}
-    </button>
+    </Comp>
   );
 });
 
 Button.displayName = "Button";
 
-export { Button, buttonVariants };
+function ButtonLink({ href, ...props }) {
+  return <Button as={Link} href={href} {...props} />;
+}
+
+export { Button, ButtonLink, buttonVariants };

@@ -3,7 +3,6 @@ import { cn } from "@/lib/utils";
 import { CalendarIcon, SearchIcon } from "../icons";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover.js";
 import { Calendar } from "./calendar";
-import { Avatar, AvatarFallback, AvatarImage } from "./avatar";
 import { format } from "date-fns";
 import {
   Select,
@@ -32,8 +31,8 @@ const Input = React.forwardRef(
         readOnly={readOnly}
         type={type}
         className={cn(
-          "flex self-stretch items-center h-11 w-full  rounded-4 border border-border px-3 py-2 text-16 placeholder:text-16 placeholder:text-default-tertiary text-default disabled:cursor-not-allowed disabled:bg-fill-primary-disabled disabled:placeholder:text-disabled disabled:text-disabled",
-          size == "slim" && "py-1 h-9 placeholder:text-14 text-14",
+          "flex  items-center h-11  w-full  rounded-4 border border-border px-3 py-2 text-16 placeholder:text-16 placeholder:text-default-tertiary text-default disabled:cursor-not-allowed disabled:bg-fill-primary-disabled disabled:placeholder:text-disabled disabled:text-disabled",
+          size == "slim" && "py-1 h-9  placeholder:text-14 text-14",
           error && "bg-surface-error border-error focus:outline-none",
           readOnly && "bg-surface-disabled text-secondary pointer-events-none",
           !error &&
