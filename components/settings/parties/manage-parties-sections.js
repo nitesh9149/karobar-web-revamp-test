@@ -1,12 +1,17 @@
 "use client";
 import React, { useState } from "react";
 import { BodyMd, BodySm } from "../../ui/typography";
-import { ChevronRight } from "../../icons";
+import { CaretRight } from "../../icons";
 import { Switch } from "../../ui/switch";
-import { cn } from "@/lib/utils";
-import { buttonVariants } from "../../ui/button";
+import { ButtonLink } from "../../ui/button";
+import {
+  Card,
+  CardBody,
+  CardSeparator,
+  CardWrapper,
+} from "@/components/ui/card";
+import { iconButtonVariants } from "@/components/ui/icon-button";
 import Link from "next/link";
-import { Card, CardBody } from "@/components/ui/card";
 
 export const ManagePartiesSections = () => {
   const [isPartiesChecked, setPartiesChecked] = useState(false);
@@ -17,68 +22,73 @@ export const ManagePartiesSections = () => {
         <CardBody>
           <Link
             href="/settings/feature-settings/parties/custom-fields"
-            className="text-left font-medium text-16 text-default"
+            aria-describedby="manageCustomFields"
+            className="font-medium text-16 text-default"
           >
             Manage Custom Fields
           </Link>
-          <BodySm className="text-12 font-medium">
+          <BodySm id="manageCustomFields" className="text-12 font-medium">
             Manage Custom Fields for party-related information
           </BodySm>
         </CardBody>
         <Link
           href="/settings/feature-settings/parties/custom-fields"
-          className="p-2.5"
+          aria-label="Manage Custom Fields"
+          aria-describedby="manageCustomFields"
+          className={iconButtonVariants({ intent: "ghost" })}
         >
-          <ChevronRight />
+          <CaretRight />
         </Link>
       </Card>
-      <Card className={cn("flex flex-col gap-4")}>
+      <CardWrapper>
         <div className="w-full flex items-center justify-between">
           <CardBody>
-            <BodyMd weight="500" className="text-left">
-              Party Category
-            </BodyMd>
-            <BodySm className="text-12 font-medium">
+            <BodyMd weight="500">Party Category</BodyMd>
+            <BodySm id="partyCategory" className="text-12 font-medium">
               Enable Party Category to effortlessly manage parties.
             </BodySm>
           </CardBody>
           <Switch
-            aria-label="party category"
+            aria-label="Party Category"
+            aria-describedby="partyCategory"
             checked={isPartiesChecked}
             onCheckedChange={setPartiesChecked}
           />
         </div>
         {isPartiesChecked && (
           <>
-            <div className="full border-t-2 border-t-soft"></div>
+            <CardSeparator />
             <div className="w-full flex justify-between items-center">
-              <Link
+              <ButtonLink
                 href="/settings/feature-settings/parties/categories"
-                className={buttonVariants({ intent: "plain" })}
+                intent="plain"
               >
                 Manage Parties
-              </Link>
+              </ButtonLink>
               <Link
                 href="/settings/feature-settings/parties/categories"
-                className="p-2.5"
+                aria-label="Manage Parties"
+                aria-describedby="partyCategory"
+                className={iconButtonVariants({ intent: "ghost", size: 3 })}
               >
-                <ChevronRight />
+                <CaretRight />
               </Link>
             </div>
           </>
         )}
-      </Card>
+      </CardWrapper>
       <Card>
         <CardBody>
-          <BodyMd weight="500" className="text-left">
+          <BodyMd id="partyImageLabel" weight="500" className="text-left">
             Upload Party Image
           </BodyMd>
-          <BodySm className="text-12 font-medium">
-            Enable party image uploads to recognize parties easily.{" "}
+          <BodySm id="partyImageDesc" className="text-12 font-medium">
+            Enable party image uploads to recognize parties easily
           </BodySm>
         </CardBody>
         <Switch
-          aria-label="upload party image"
+          aria-labelledby="partyImageLabel"
+          aria-describedby="partyImageDesc"
           checked={isPartyImageChecked}
           onCheckedChange={setPartyImageChecked}
         />
@@ -86,5 +96,3 @@ export const ManagePartiesSections = () => {
     </div>
   );
 };
-
-ManagePartiesSections;

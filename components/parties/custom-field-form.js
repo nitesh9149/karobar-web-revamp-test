@@ -13,7 +13,7 @@ import { z } from "zod";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
-import { ButtonGroup } from "./button-group";
+import { ButtonRadioGroup, ButtonRadioItem } from "../ui/button-radio-group";
 
 const fieldTypes = [
   { label: "Text", value: "text" },
@@ -94,15 +94,27 @@ export const CustomFieldForm = ({
               name="fieldType"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Party Type</FormLabel>
-                  <FormControl>
-                    <ButtonGroup
-                      className="gap-4"
-                      buttons={fieldTypes}
-                      selected={field.value}
-                      setSelected={field.onChange}
-                    />
-                  </FormControl>
+                  <FormLabel id="fieldTypeDesc">Field Type</FormLabel>
+                  <ButtonRadioGroup
+                    value={field.value}
+                    aria-labelledby="fieldTypeDesc"
+                    onValueChange={field.onChange}
+                  >
+                    {fieldTypes.map(({ label, value }) => (
+                      <ButtonRadioItem
+                        intent={
+                          field.value === value
+                            ? "primaryAccent"
+                            : "neutralAccent"
+                        }
+                        size="2"
+                        key={value}
+                        value={value}
+                      >
+                        {label}
+                      </ButtonRadioItem>
+                    ))}
+                  </ButtonRadioGroup>
                 </FormItem>
               )}
             />

@@ -41,17 +41,21 @@ export const AuthorizedSignature = React.forwardRef(
           </div>
         ) : (
           <div className="w-full h-full flex flex-col gap-3 p-3 ">
-            <div className="w-full flex gap-1 justify-end items-center overflow-hidden z-10">
+            <div className="w-full flex gap-1 justify-end items-center z-10">
               <IconButton
-                className="rounded-4 size-9 bg-transparent hover:bg-transparent active:bg-transparent"
+                intent="ghost"
+                className="text-icon-error hover:text-icon-erro"
                 label="remove signature"
+                size="1"
                 onClick={() => onRemove("")}
               >
                 <TrashIcon />
               </IconButton>
               <IconButton
-                className="rounded-4 size-9 bg-transparent text-default hover:bg-transparent active:bg-transparent"
+                intent="ghost"
+                size="1"
                 label="change signature"
+                aria-description="Re-Upload Your Signature"
                 onClick={() => inputRef.current?.click()}
               >
                 <AutoRenewIcon />

@@ -146,6 +146,7 @@ export const BusinessProfileForm = () => {
                     <FormLabel>Business Name</FormLabel>
                     <FormControl>
                       <InputwithIcons
+                        aria-required
                         startIcon={<SearchIcon />}
                         placeholder="Enter your Business Name"
                         {...field}

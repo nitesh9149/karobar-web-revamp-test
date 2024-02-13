@@ -1,14 +1,13 @@
-"use client";
 import { ManagePartiesSections } from "@/components/settings/parties/manage-parties-sections";
-import { HeadingLg } from "@/components/ui/typography";
+import { Page, PageHeader } from "@/components/ui/page";
 import React from "react";
 
 const PartiesFeaturesPage = () => {
   return (
-    <div className="px-8 bg-secondary min-h-full">
-      <HeadingLg className="py-6">Parties Settings</HeadingLg>
+    <Page className="px-8 bg-secondary space-y-6">
+      <PageHeader title="Parties Settings" />
       <ManagePartiesSections />
-    </div>
+    </Page>
   );
 };
 

@@ -36,7 +36,7 @@ const Input = React.forwardRef(
           error && "bg-surface-error border-error focus:outline-none",
           readOnly && "bg-surface-disabled text-secondary pointer-events-none",
           !error &&
-            "hover:border-hover hover:bg-secondary active:border-hover active:bg-secondary bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-soft focus-visible:ring-offset-2 focus-visible:border-primary",
+            "hover:border-hover hover:bg-secondary active:border-hover active:bg-secondary bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-soft focus-visible:ring-offset-2",
           className
         )}
         ref={ref}
@@ -68,7 +68,7 @@ const SearchInput = React.forwardRef(function SearchInput(
 });
 
 const InputwithIcons = React.forwardRef(function InputWithIcons(
-  { className, startIcon, endIcon, placeholder = "", ...props },
+  { className, startIcon, endIcon, placeholder = "", error, ...props },
   ref
 ) {
   return (
@@ -76,7 +76,10 @@ const InputwithIcons = React.forwardRef(function InputWithIcons(
       {startIcon && (
         <span
           aria-hidden
-          className="text-16 text-default  pointer-events-none absolute inset-y-0 ps-3 flex items-center"
+          className={cn(
+            "text-16 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 ps-3 flex items-center",
+            error && "text-icon-error"
+          )}
         >
           {startIcon}
         </span>
@@ -89,13 +92,17 @@ const InputwithIcons = React.forwardRef(function InputWithIcons(
           endIcon && "pr-10",
           className
         )}
+        error={error}
         placeholder={placeholder}
         {...props}
       />
       {endIcon && (
         <span
           aria-hidden
-          className="text-16 text-default pointer-events-none absolute inset-y-0 end-0 pe-3 flex items-center"
+          className={cn(
+            "text-16 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 end-0 pe-3 flex items-center",
+            error && "text-icon-error"
+          )}
         >
           {endIcon}
         </span>
@@ -148,7 +155,9 @@ const ImageUpload = React.forwardRef(function ImageUpload(
           aria-label={placeholder}
           {...props}
         />
-        <span className="text-14 font-medium text-default">{placeholder}</span>
+        <button className="w-full h-full rounded-4 outline text-14 font-medium text-default">
+          {placeholder}
+        </button>
       </div>
     </div>
   );
@@ -162,6 +171,7 @@ const SelectInput = React.forwardRef(function SelectInput(
     options = [],
     value,
     onChange,
+    ...props
   },
   ref
 ) {
@@ -171,11 +181,22 @@ const SelectInput = React.forwardRef(function SelectInput(
         <SelectTrigger
           intent="outline"
           className={cn(
-            "h-11 gap-2 justify-start py-0 hover:bg-secondary active:border-hover active:bg-secondary bg-background focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-soft focus:ring-offset-2 focus:border-primary data-[placeholder]:text-default-tertiary text-default text-16",
+            "relative h-11 justify-between py-0 hover:bg-secondary active:border-hover active:bg-secondary bg-background focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-soft focus:ring-offset-2 focus:border-primary data-[placeholder]:text-default-tertiary text-default text-16",
+            icon && "pl-10",
             className
           )}
+          {...props}
         >
-          {icon && <span>{icon}</span>}
+          {icon && (
+            <span
+              aria-hidden
+              className={cn(
+                "text-icon-icon hover:text-icon-hover absolute inset-y-0 left-0 pl-3 flex items-center"
+              )}
+            >
+              {icon}
+            </span>
+          )}
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
       </FormControl>
