@@ -1,12 +1,17 @@
 "use client";
 import React, { useState } from "react";
 import { BodyMd, BodySm } from "../../ui/typography";
-import { ChevronRight } from "../../icons";
+import { CaretRight, ChevronRight } from "../../icons";
 import { Switch } from "../../ui/switch";
-import { cn } from "@/lib/utils";
 import { buttonVariants } from "../../ui/button";
 import Link from "next/link";
-import { Card, CardBody } from "@/components/ui/card";
+import {
+  Card,
+  CardBody,
+  CardSeparator,
+  CardWrapper,
+} from "@/components/ui/card";
+import { iconButtonVariants } from "@/components/ui/icon-button";
 
 export const ManagePartiesSections = () => {
   const [isPartiesChecked, setPartiesChecked] = useState(false);
@@ -17,40 +22,42 @@ export const ManagePartiesSections = () => {
         <CardBody>
           <Link
             href="/settings/feature-settings/parties/custom-fields"
-            className="text-left font-medium text-16 text-default"
+            aria-label="Visit Manage Custom Fields Page"
+            aria-describedby="manageCustomFields"
+            className="font-medium text-16 text-default"
           >
             Manage Custom Fields
           </Link>
-          <BodySm className="text-12 font-medium">
+          <BodySm id="manageCustomFields" className="text-12 font-medium">
             Manage Custom Fields for party-related information
           </BodySm>
         </CardBody>
         <Link
           href="/settings/feature-settings/parties/custom-fields"
-          className="p-2.5"
+          aria-label="Visit Manage Custom Fields Page"
+          aria-describedby="manageCustomFields"
+          className={iconButtonVariants({ intent: "ghost" })}
         >
-          <ChevronRight />
+          <CaretRight />
         </Link>
       </Card>
-      <Card className={cn("flex flex-col gap-4")}>
+      <CardWrapper>
         <div className="w-full flex items-center justify-between">
           <CardBody>
-            <BodyMd weight="500" className="text-left">
-              Party Category
-            </BodyMd>
-            <BodySm className="text-12 font-medium">
+            <BodyMd weight="500">Party Category</BodyMd>
+            <BodySm id="partyCategory" className="text-12 font-medium">
               Enable Party Category to effortlessly manage parties.
             </BodySm>
           </CardBody>
           <Switch
-            aria-label="party category"
+            aria-label="Party Category"
             checked={isPartiesChecked}
             onCheckedChange={setPartiesChecked}
           />
         </div>
         {isPartiesChecked && (
           <>
-            <div className="full border-t-2 border-t-soft"></div>
+            <CardSeparator />
             <div className="w-full flex justify-between items-center">
               <Link
                 href="/settings/feature-settings/parties/categories"
@@ -60,14 +67,16 @@ export const ManagePartiesSections = () => {
               </Link>
               <Link
                 href="/settings/feature-settings/parties/categories"
-                className="p-2.5"
+                aria-label="Visit Manage Parties Page"
+                aria-describedby="partyCategory"
+                className={iconButtonVariants({ intent: "ghost", size: 3 })}
               >
-                <ChevronRight />
+                <CaretRight />
               </Link>
             </div>
           </>
         )}
-      </Card>
+      </CardWrapper>
       <Card>
         <CardBody>
           <BodyMd weight="500" className="text-left">

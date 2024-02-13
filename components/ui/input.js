@@ -140,7 +140,7 @@ const ImageUpload = React.forwardRef(function ImageUpload(
           className="object-cover"
         />
       </figure>
-      <div className="w-full relative border border-soft h-9 flex items-center justify-center self-stretch rounded-4 overflow-hidden">
+      <div className="w-full relative bg-background border border-soft h-9 flex items-center justify-center self-stretch rounded-4 overflow-hidden">
         <input
           ref={ref}
           className="w-full h-full absolute opacity-0"
@@ -171,12 +171,14 @@ const SelectInput = React.forwardRef(function SelectInput(
         <SelectTrigger
           intent="outline"
           className={cn(
-            "h-11 gap-2 justify-start py-0 hover:bg-secondary active:border-hover active:bg-secondary bg-background focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-soft focus:ring-offset-2 focus:border-primary data-[placeholder]:text-default-tertiary text-default text-16",
+            "h-11 justify-between py-0 hover:bg-secondary active:border-hover active:bg-secondary bg-background focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-soft focus:ring-offset-2 focus:border-primary data-[placeholder]:text-default-tertiary text-default text-16",
             className
           )}
         >
-          {icon && <span>{icon}</span>}
-          <SelectValue placeholder={placeholder} />
+          <div className="flex justify-start items-center gap-2">
+            {icon && <span>{icon}</span>}
+            <SelectValue placeholder={placeholder} />
+          </div>
         </SelectTrigger>
       </FormControl>
       <SelectContent className="p-0">

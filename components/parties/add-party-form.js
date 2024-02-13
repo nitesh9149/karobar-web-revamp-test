@@ -20,7 +20,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState } from "react";
 import { ChevronLeft, CrossIcon } from "@/components/icons";
 import { Label } from "../ui/label";
-import { ButtonGroup } from "./button-group";
+import { ButtonRadioGroup, ButtonRadioItem } from "../ui/button-radio-group";
 
 const partyTypes = [
   { label: "Customer", value: "customer" },
@@ -103,6 +103,7 @@ export const AddPartyForm = ({
               <FormField
                 control={form.control}
                 name="phoneNumber"
+                aria-required
                 rules={{
                   minLength: {
                     value: 10,
@@ -150,15 +151,31 @@ export const AddPartyForm = ({
                 name="partyType"
                 render={({ field }) => (
                   <FormItem>
-                    {/* <FormLabel>Party Type</FormLabel> */}
-                    <Label>Form Party</Label>
+                    <FormLabel>Party Type</FormLabel>
                     <FormControl>
-                      <ButtonGroup
-                        className="gap-4"
-                        buttons={partyTypes}
-                        selected={field.value}
-                        setSelected={field.onChange}
-                      />
+                      <ButtonRadioGroup
+                        value={field.value}
+                        onValueChange={field.onChange}
+                      >
+                        {partyTypes.map(({ label, value }) => (
+                          <FormItem key={value}>
+                            <FormLabel className="sr-only">{label}</FormLabel>
+                            <FormControl>
+                              <ButtonRadioItem
+                                value={value}
+                                size="2"
+                                intent={
+                                  value === field.value
+                                    ? "primaryAccent"
+                                    : "neutralAccent"
+                                }
+                              >
+                                {label}
+                              </ButtonRadioItem>
+                            </FormControl>
+                          </FormItem>
+                        ))}
+                      </ButtonRadioGroup>
                     </FormControl>
                   </FormItem>
                 )}
@@ -199,13 +216,34 @@ export const AddPartyForm = ({
                     name="paymentType"
                     render={({ field }) => (
                       <FormItem>
+                        <FormLabel className="sr-only">Payment Type</FormLabel>
                         <FormControl>
-                          <ButtonGroup
-                            className="gap-4"
-                            buttons={paymentTypes}
-                            selected={field.value}
-                            setSelected={field.onChange}
-                          />
+                          <ButtonRadioGroup
+                            value={field.value}
+                            onValueChange={field.onChange}
+                          >
+                            {paymentTypes.map(({ label, value }) => (
+                              <FormItem key={value}>
+                                <FormLabel className="sr-only">
+                                  {label}
+                                </FormLabel>
+                                <FormControl>
+                                  <ButtonRadioItem
+                                    key={value}
+                                    value={value}
+                                    size="2"
+                                    intent={
+                                      value === field.value
+                                        ? "primaryAccent"
+                                        : "neutralAccent"
+                                    }
+                                  >
+                                    {label}
+                                  </ButtonRadioItem>
+                                </FormControl>
+                              </FormItem>
+                            ))}
+                          </ButtonRadioGroup>
                         </FormControl>
                         <FormMessage />
                       </FormItem>

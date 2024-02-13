@@ -52,7 +52,7 @@ const parties = [
 
 export const PartiesCategories = () => {
   return (
-    <div className="w-full">
+    <div className="w-full lg:max-w-[620px] min-h-full">
       <div className="flex items-center justify-between py-6">
         <div className="flex items-center gap-1">
           <GoBackButton />

@@ -65,7 +65,7 @@ export const CustomFieldItems = () => {
   };
 
   return (
-    <div>
+    <div className="w-full lg:max-w-[620px] min-h-full">
       <div className="w-full flex justify-between items-center py-6">
         <div className="flex items-center gap-1">
           <GoBackButton />
@@ -120,8 +120,8 @@ const CustomFieldItem = ({ field, removeAdditionalField }) => {
         <Icon />
       </IconButton>
       <CardBody>
-        <BodyMd weight="500" className="text-left">
-          {field.fieldName}
+        <BodyMd weight="500" className="capitalize">
+          {field.fieldLabel}
         </BodyMd>
         <BodySm className="text-12 font-medium capitalize">
           {field.fieldType}

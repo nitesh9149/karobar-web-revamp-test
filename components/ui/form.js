@@ -79,6 +79,7 @@ const FormControl = React.forwardRef(({ ...props }, ref) => {
       ref={ref}
       error={error}
       id={formItemId}
+      error={error}
       aria-describedby={
         !error
           ? `${formDescriptionId}`

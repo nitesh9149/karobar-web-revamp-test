@@ -1,7 +1,14 @@
 import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import { useState, useRef, useEffect } from "react";
 
-export const Otp = ({ length = 4 }) => {
+export const Otp = ({
+  length = 4,
+  inputType = "number",
+  onChange,
+  className,
+  ...props
+}) => {
   const [otp, setOtp] = useState([...Array(length).fill("")]);
   const [activeOtpIndex, setActiveOtpIndex] = useState(0);
   const inputRefs = useRef([]);
@@ -17,6 +24,7 @@ export const Otp = ({ length = 4 }) => {
     const newOtp = [...otp];
     newOtp[index] = value;
     setOtp(newOtp);
+    onChange(newOtp.join(""));
     focusInput(activeOtpIndex + 1);
   };
 
@@ -26,6 +34,7 @@ export const Otp = ({ length = 4 }) => {
       let duplicateOtp = [...otp];
       duplicateOtp[index] = "";
       setOtp(duplicateOtp);
+      onChange(duplicateOtp.join(""));
       focusInput(activeOtpIndex - 1);
     }
     // React does not trigger onChange when the same value is entered
@@ -60,6 +69,7 @@ export const Otp = ({ length = 4 }) => {
     }
     focusInput(nextActiveInput);
     setOtp(duplicateOtp);
+    onChange(duplicateOtp.join(""));
   };
 
   const focusInput = (index) => {
@@ -82,7 +92,7 @@ export const Otp = ({ length = 4 }) => {
   }, []);
 
   return (
-    <div className="w-full flex items-center justify-between">
+    <div className={cn("w-full flex items-center justify-between", className)}>
       {otp.map((_, index) => {
         return (
           <Input
@@ -93,9 +103,11 @@ export const Otp = ({ length = 4 }) => {
             onFocus={(e) => handleFocus(e, index)}
             onPaste={(e) => handlePaste(e, index)}
             className="size-12 text-center [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-moz-appearance]:textfield [&::selection]:bg-transparent [&::-moz-selection]:bg-transparent"
-            type="number"
+            type={inputType}
             aria-label={`OTP input ${index + 1}`}
             value={otp[index]}
+            autoComplete="new-password"
+            {...props}
           />
         );
       })}

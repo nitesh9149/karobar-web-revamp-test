@@ -16,22 +16,20 @@ const SelectTrigger = React.forwardRef(
     <SelectPrimitive.Trigger
       ref={ref}
       className={cn(
-        "relative group text-default-secondary flex items-center ring-offset-2 ring-offset-soft justify-between outline-none focus-visible:ring-2 focus-visible:ring-focus  transition  py-2 rounded-4 text-14 disabled:cursor-not-allowed disabled:text-disabled disabled:bg-surface-disabled",
+        "group text-default-secondary flex items-center ring-offset-2 ring-offset-soft justify-between outline-none focus-visible:ring-2 focus-visible:ring-focus transition py-2 rounded-4 text-14 disabled:cursor-not-allowed disabled:text-disabled disabled:bg-surface-disabled",
         intent == "fill"
           ? "bg-surface-hover"
           : intent == "outline"
           ? "border-border border hover:border-hover "
           : "",
+
         size == 1 ? "px-3" : size == 2 ? "px-4" : "",
         className
       )}
       {...props}
     >
       {children}
-      <SelectPrimitive.Icon
-        className="text-icon-icon ml-3 group-disabled:text-icon-disabled"
-        // className="text-icon-icon absolute inset-y-0 end-0 pe-3 flex items-center group-disabled:text-icon-disabled"
-      >
+      <SelectPrimitive.Icon className="text-icon-icon ml-3 group-disabled:text-icon-disabled">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="16"
@@ -131,7 +129,7 @@ const SelectLabel = React.forwardRef(({ className, ...props }, ref) => (
 SelectLabel.displayName = SelectPrimitive.Label.displayName;
 
 const SelectItem = React.forwardRef(
-  ({ className, children, ...props }, ref) => (
+  ({ className, additionalInfo = "", children, ...props }, ref) => (
     <SelectPrimitive.Item
       ref={ref}
       className={cn(
@@ -170,6 +168,9 @@ const SelectItem = React.forwardRef(
         </SelectPrimitive.ItemIndicator>
       </span>
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+      {additionalInfo && (
+        <span className="text-default-secondary">{additionalInfo}</span>
+      )}
     </SelectPrimitive.Item>
   )
 );
@@ -179,7 +180,7 @@ SelectItem.displayName = SelectPrimitive.Item.displayName;
 const SelectSeparator = React.forwardRef(({ className, ...props }, ref) => (
   <SelectPrimitive.Separator
     ref={ref}
-    className={cn("h-px my-2 w-[90%] mx-auto  bg-surface-separator", className)}
+    className={cn("h-px my-2 w-[90%] mx-auto bg-surface-separator", className)}
     {...props}
   />
 ));

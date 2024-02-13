@@ -93,7 +93,7 @@ export const SocialAccounts = ({ phoneNumber = "", account = "google" }) => {
               Verify OTP
             </DialogTitle>
           </DialogHeader>
-          <div className="p-4">
+          <div className="px-6 py-4">
             <OtpContainer toggleOtpDialog={closeOtpDialog} />
           </div>
         </DialogContent>
@@ -120,7 +120,7 @@ const SocialItem = ({ name, account, icon: Icon, openUnlinkDailog }) => {
         <Icon />
       </IconButton>
       <CardBody className="flex flex-col justify-center items-start gap-1 self-stretch">
-        <BodyMd weight="500" className="text-left">
+        <BodyMd weight="500" className>
           {name}
         </BodyMd>
         <BodySm className="text-12 font-medium">
