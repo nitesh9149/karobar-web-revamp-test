@@ -13,6 +13,7 @@ import {
 import { iconButtonVariants } from "@/components/ui/icon-button";
 import Link from "next/link";
 
+  
 export const ManagePartiesSections = () => {
   const [isPartiesChecked, setPartiesChecked] = useState(false);
   const [isPartyImageChecked, setPartyImageChecked] = useState(false);

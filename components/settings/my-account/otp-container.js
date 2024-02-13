@@ -1,24 +1,25 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Otp } from "./otp";
 import { Button } from "../../ui/button";
 import { BodyMd } from "../../ui/typography";
 import { DialogDescription } from "@/components/ui/dialog";
+import { Otp } from "../otp";
 
 const otpValue = "123456";
 
+
 export const OtpContainer = ({ toggleOtpDialog }) => {
+  const [otp, setOtp] = useState("");
+  const onOtpChange = (value) => {
+    setOtp(value);
+  };
   return (
     <div className="space-y-6">
       <DialogDescription className="text-default">
         An OTP code has been sent to +977 9803237322
       </DialogDescription>
       <div className="flex flex-col gap-3 items-start justify-center">
-        <Otp
-          length={6}
-          correctOtp={otpValue}
-          toggleOtpDialog={toggleOtpDialog}
-        />
+        <Otp length={6} onChange={onOtpChange} />
         <ResendOtpCounter counterTime={30} />
       </div>
       <div className="flex justify-end gap-3 items-center">

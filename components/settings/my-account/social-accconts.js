@@ -121,7 +121,7 @@ const SocialItem = ({ name, account, icon: Icon, openUnlinkDailog }) => {
         <Icon />
       </span>
       <CardBody className="flex flex-col justify-center items-start gap-1 self-stretch">
-        <BodyMd weight="500" className="text-left">
+        <BodyMd weight="500" className>
           {name}
         </BodyMd>
         <BodySm className="text-12 font-medium">

@@ -47,7 +47,7 @@ export const CustomFieldForm = ({
     resolver: zodResolver(customFieldSchema),
     defaultValues: {
       fieldName: "",
-      fieldType: "text",
+      fieldType: fieldTypes[0].value,
       showInPrint: false,
     },
   });

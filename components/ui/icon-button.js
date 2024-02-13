@@ -3,7 +3,7 @@ import React from "react";
 import VisuallyHidden from "./visually-hidden";
 import { cn } from "@/lib/utils";
 
-const iconButtonVariants = cva(
+export const iconButtonVariants = cva(
   "inline-flex group rounded-4 relative  outline-none gap-x-2 focus-visible:ring-2  focus-visible:ring-offset-2 focus-visible:ring-focus  focus-visible:ring-offset-soft  items-center justify-center disabled:cursor-not-allowed",
   {
     variants: {

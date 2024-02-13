@@ -103,6 +103,7 @@ export const AddPartyForm = ({
               <FormField
                 control={form.control}
                 name="phoneNumber"
+                aria-required
                 rules={{
                   minLength: {
                     value: 10,

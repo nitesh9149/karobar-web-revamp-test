@@ -1,11 +1,12 @@
 import { PartiesCategories } from "@/components/settings/parties/parties-categories";
+import { Page } from "@/components/ui/page";
 import React from "react";
 
 const PartiesCategoriesPage = () => {
   return (
-    <div className="w-full lg:max-w-[620px] px-6">
+    <Page className="px-8 bg-secondary min-h-full">
       <PartiesCategories />
-    </div>
+    </Page>
   );
 };
 

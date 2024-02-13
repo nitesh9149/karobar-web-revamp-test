@@ -147,7 +147,7 @@ const ImageUpload = React.forwardRef(function ImageUpload(
           className="object-cover"
         />
       </figure>
-      <div className="w-full relative border border-soft h-9 flex items-center justify-center self-stretch rounded-4 overflow-hidden">
+      <div className="w-full relative bg-background border border-soft h-9 flex items-center justify-center self-stretch rounded-4 overflow-hidden">
         <input
           ref={ref}
           className="w-full h-full absolute opacity-0"
