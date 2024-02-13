@@ -94,33 +94,27 @@ export const CustomFieldForm = ({
               name="fieldType"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Party Type</FormLabel>
-                  <FormControl>
-                    <ButtonRadioGroup
-                      value={field.value}
-                      onValueChange={field.onChange}
-                    >
-                      {fieldTypes.map(({ label, value }) => (
-                        <FormItem key={value}>
-                          <FormLabel className="sr-only">{label}</FormLabel>
-                          <FormControl>
-                            <ButtonRadioItem
-                              key={value}
-                              value={value}
-                              size="2"
-                              intent={
-                                value === field.value
-                                  ? "primaryAccent"
-                                  : "neutralAccent"
-                              }
-                            >
-                              {label}
-                            </ButtonRadioItem>
-                          </FormControl>
-                        </FormItem>
-                      ))}
-                    </ButtonRadioGroup>
-                  </FormControl>
+                  <FormLabel id="fieldTypeDesc">Field Type</FormLabel>
+                  <ButtonRadioGroup
+                    value={field.value}
+                    aria-labelledby="fieldTypeDesc"
+                    onValueChange={field.onChange}
+                  >
+                    {fieldTypes.map(({ label, value }) => (
+                      <ButtonRadioItem
+                        intent={
+                          field.value === value
+                            ? "primaryAccent"
+                            : "neutralAccent"
+                        }
+                        size="2"
+                        key={value}
+                        value={value}
+                      >
+                        {label}
+                      </ButtonRadioItem>
+                    ))}
+                  </ButtonRadioGroup>
                 </FormItem>
               )}
             />

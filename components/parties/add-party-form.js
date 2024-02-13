@@ -79,7 +79,7 @@ export const AddPartyForm = ({
                 )}
               />
             )}
-            <div className="w-full grid md:grid-cols-2 gap-6">
+            <div className="w-full grid lg:grid-cols-2 gap-6">
               <FormField
                 control={form.control}
                 name="fullName"
@@ -151,32 +151,28 @@ export const AddPartyForm = ({
                 name="partyType"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Party Type</FormLabel>
-                    <FormControl>
-                      <ButtonRadioGroup
-                        value={field.value}
-                        onValueChange={field.onChange}
-                      >
-                        {partyTypes.map(({ label, value }) => (
-                          <FormItem key={value}>
-                            <FormLabel className="sr-only">{label}</FormLabel>
-                            <FormControl>
-                              <ButtonRadioItem
-                                value={value}
-                                size="2"
-                                intent={
-                                  value === field.value
-                                    ? "primaryAccent"
-                                    : "neutralAccent"
-                                }
-                              >
-                                {label}
-                              </ButtonRadioItem>
-                            </FormControl>
-                          </FormItem>
-                        ))}
-                      </ButtonRadioGroup>
-                    </FormControl>
+                    <Label id="partyTypeDesc">Party Type</Label>
+                    <ButtonRadioGroup
+                      value={field.value}
+                      aria-labelledby="partyTypeDesc"
+                      onValueChange={field.onChange}
+                    >
+                      {partyTypes.map(({ label, value }) => (
+                        <ButtonRadioItem
+                          intent={
+                            field.value === value
+                              ? "primaryAccent"
+                              : "neutralAccent"
+                          }
+                          size="2"
+                          key={value}
+                          value={value}
+                        >
+                          {label}
+                        </ButtonRadioItem>
+                      ))}
+                    </ButtonRadioGroup>
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -188,7 +184,7 @@ export const AddPartyForm = ({
               <TabsTrigger value="additional">Additional Info</TabsTrigger>
             </TabsList>
             <TabsContent value="credit">
-              <div className="w-full md:max-w-[600px] grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="w-full md:max-w-[600px] grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="flex flex-col gap-3">
                   <FormField
                     control={form.control}
@@ -216,35 +212,29 @@ export const AddPartyForm = ({
                     name="paymentType"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="sr-only">Payment Type</FormLabel>
-                        <FormControl>
-                          <ButtonRadioGroup
-                            value={field.value}
-                            onValueChange={field.onChange}
-                          >
-                            {paymentTypes.map(({ label, value }) => (
-                              <FormItem key={value}>
-                                <FormLabel className="sr-only">
-                                  {label}
-                                </FormLabel>
-                                <FormControl>
-                                  <ButtonRadioItem
-                                    key={value}
-                                    value={value}
-                                    size="2"
-                                    intent={
-                                      value === field.value
-                                        ? "primaryAccent"
-                                        : "neutralAccent"
-                                    }
-                                  >
-                                    {label}
-                                  </ButtonRadioItem>
-                                </FormControl>
-                              </FormItem>
-                            ))}
-                          </ButtonRadioGroup>
-                        </FormControl>
+                        <Label id="paymentTypeDesc" className="sr-only">
+                          Payment Type
+                        </Label>
+                        <ButtonRadioGroup
+                          value={field.value}
+                          aria-labelledby="paymentTypeDesc"
+                          onValueChange={field.onChange}
+                        >
+                          {paymentTypes.map(({ label, value }) => (
+                            <ButtonRadioItem
+                              intent={
+                                field.value === value
+                                  ? "primaryAccent"
+                                  : "neutralAccent"
+                              }
+                              size="2"
+                              key={value}
+                              value={value}
+                            >
+                              {label}
+                            </ButtonRadioItem>
+                          ))}
+                        </ButtonRadioGroup>
                         <FormMessage />
                       </FormItem>
                     )}
@@ -269,7 +259,7 @@ export const AddPartyForm = ({
               </div>
             </TabsContent>
             <TabsContent value="additional">
-              <div className="w-full md:max-w-[600px] grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+              <div className="w-full md:max-w-[600px] grid grid-cols-1 lg:grid-cols-2 gap-6 mb-4">
                 <FormField
                   control={form.control}
                   name="partyAddress"

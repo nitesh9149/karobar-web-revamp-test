@@ -1,10 +1,9 @@
 "use client";
 import React, { useState } from "react";
 import { BodyMd, BodySm } from "../../ui/typography";
-import { CaretRight, ChevronRight } from "../../icons";
+import { CaretRight } from "../../icons";
 import { Switch } from "../../ui/switch";
-import { buttonVariants } from "../../ui/button";
-import Link from "next/link";
+import { ButtonLink } from "../../ui/button";
 import {
   Card,
   CardBody,
@@ -12,7 +11,9 @@ import {
   CardWrapper,
 } from "@/components/ui/card";
 import { iconButtonVariants } from "@/components/ui/icon-button";
+import Link from "next/link";
 
+  
 export const ManagePartiesSections = () => {
   const [isPartiesChecked, setPartiesChecked] = useState(false);
   const [isPartyImageChecked, setPartyImageChecked] = useState(false);
@@ -22,7 +23,6 @@ export const ManagePartiesSections = () => {
         <CardBody>
           <Link
             href="/settings/feature-settings/parties/custom-fields"
-            aria-label="Visit Manage Custom Fields Page"
             aria-describedby="manageCustomFields"
             className="font-medium text-16 text-default"
           >
@@ -34,7 +34,7 @@ export const ManagePartiesSections = () => {
         </CardBody>
         <Link
           href="/settings/feature-settings/parties/custom-fields"
-          aria-label="Visit Manage Custom Fields Page"
+          aria-label="Manage Custom Fields"
           aria-describedby="manageCustomFields"
           className={iconButtonVariants({ intent: "ghost" })}
         >
@@ -51,6 +51,7 @@ export const ManagePartiesSections = () => {
           </CardBody>
           <Switch
             aria-label="Party Category"
+            aria-describedby="partyCategory"
             checked={isPartiesChecked}
             onCheckedChange={setPartiesChecked}
           />
@@ -59,15 +60,15 @@ export const ManagePartiesSections = () => {
           <>
             <CardSeparator />
             <div className="w-full flex justify-between items-center">
-              <Link
+              <ButtonLink
                 href="/settings/feature-settings/parties/categories"
-                className={buttonVariants({ intent: "plain" })}
+                intent="plain"
               >
                 Manage Parties
-              </Link>
+              </ButtonLink>
               <Link
                 href="/settings/feature-settings/parties/categories"
-                aria-label="Visit Manage Parties Page"
+                aria-label="Manage Parties"
                 aria-describedby="partyCategory"
                 className={iconButtonVariants({ intent: "ghost", size: 3 })}
               >
@@ -79,15 +80,16 @@ export const ManagePartiesSections = () => {
       </CardWrapper>
       <Card>
         <CardBody>
-          <BodyMd weight="500" className="text-left">
+          <BodyMd id="partyImageLabel" weight="500" className="text-left">
             Upload Party Image
           </BodyMd>
-          <BodySm className="text-12 font-medium">
-            Enable party image uploads to recognize parties easily.{" "}
+          <BodySm id="partyImageDesc" className="text-12 font-medium">
+            Enable party image uploads to recognize parties easily
           </BodySm>
         </CardBody>
         <Switch
-          aria-label="upload party image"
+          aria-labelledby="partyImageLabel"
+          aria-describedby="partyImageDesc"
           checked={isPartyImageChecked}
           onCheckedChange={setPartyImageChecked}
         />
@@ -95,5 +97,3 @@ export const ManagePartiesSections = () => {
     </div>
   );
 };
-
-ManagePartiesSections;

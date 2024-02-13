@@ -29,8 +29,8 @@ const phoneNumberSchema = z.object({
   countryCode: z.string({ required_error: "Country Code is required" }),
   phoneNumber: z
     .string({ required_error: "Phone Number is required" })
-    .min(10, "Phone Number should be 10 digits")
-    .max(10, "Phone Number should be 10 digits"),
+    .min(10, "Number must be 10 digits")
+    .max(10, "Number must be 10 digits"),
 });
 
 const codes = [
@@ -59,8 +59,8 @@ export const AddPhoneNumber = ({ openOtpDialog }) => {
   }
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        <div className="flex items-start gap-3">
+      <form onSubmit={form.handleSubmit(onSubmit)}>
+        <div className="flex items-start gap-3 py-6">
           <FormField
             control={form.control}
             name="countryCode"
@@ -74,7 +74,7 @@ export const AddPhoneNumber = ({ openOtpDialog }) => {
                         intent="outline"
                         role="combobox"
                         iconEnd={UnfoldIcon}
-                        className="w-40 justify-between font-normal h-11 py-0 bg-background hover:bg-secondary"
+                        className="w-40 justify-between font-normal h-11 py-0 bg-background hover:bg-secondary focus-visible:ring-2 focus-visible:ring-offset-soft focus-visible:ring-offset-2"
                       >
                         {field.value
                           ? codes.find(({ value }) => value === field.value)
@@ -147,7 +147,12 @@ export const AddPhoneNumber = ({ openOtpDialog }) => {
           <DialogClose asChild>
             <Button intent="outline">Cancel</Button>
           </DialogClose>
-          <Button type="submit">Verify Number</Button>
+          <Button
+            type="submit"
+            aria-description="An OTP Will Be Sent To The Provided Phone Number"
+          >
+            Verify Number
+          </Button>
         </div>
       </form>
     </Form>

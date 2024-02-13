@@ -18,7 +18,7 @@ export const iconButtonVariants = cva(
           "bg-surface hover:bg-surface-hover hover:text-icon-hover text-icon-icon",
         ghost:
           "bg-transparent hover:bg-surface-hover hover:text-icon-hover text-icon-icon",
-        soft: "bg-secondary icon-active",
+        soft: "bg-secondary text-icon-icon hover:text-icon-icon",
       },
       size: {
         1: "rounded-2 w-6 h-6 p-1",
@@ -73,4 +73,4 @@ const IconButton = React.forwardRef(
 
 IconButton.displayName = "IconButton";
 
-export { IconButton };
+export { IconButton, iconButtonVariants };

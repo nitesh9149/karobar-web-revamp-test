@@ -116,9 +116,12 @@ const CustomFieldItem = ({ field, removeAdditionalField }) => {
   const Icon = IconTypes[field.fieldType];
   return (
     <Card>
-      <IconButton size="4" intent="soft" label="date field">
+      <span
+        className="bg-secondary text-icon-icon hover:text-icon-icon size-12 flex items-center justify-center"
+        aria-hidden
+      >
         <Icon />
-      </IconButton>
+      </span>
       <CardBody>
         <BodyMd weight="500" className="capitalize">
           {field.fieldLabel}
@@ -129,7 +132,7 @@ const CustomFieldItem = ({ field, removeAdditionalField }) => {
       </CardBody>
       <span className="flex gap-4 items-center">
         <Switch
-          aria-label={`disable ${field.fieldName}`}
+          aria-label={`Show/Hide ${field.fieldName} field`}
           checked={showField}
           onCheckedChange={setShowField}
         />
