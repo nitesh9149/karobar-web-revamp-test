@@ -61,7 +61,10 @@ CardContent.displayName = "CardContent";
 const CardBody = React.forwardRef(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("flex flex-1 flex-col items-start justify-center", className)}
+    className={cn(
+      "flex flex-1 flex-col items-start justify-center gap-1",
+      className
+    )}
     {...props}
   />
 ));

@@ -4,7 +4,6 @@ import {
   CheckCircle,
   CheckIcon,
   ChevronDown,
-  ChevronRight,
 } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
@@ -38,7 +37,7 @@ import {
   CommandInput,
   CommandItem,
 } from "@/components/ui/command";
-import { ChangePinSection, PinDialog } from "./pin-dialog";
+import { ChangePinSection } from "./pin-dialog";
 import { useTheme } from "next-themes";
 import {
   ButtonRadioGroup,
@@ -46,55 +45,6 @@ import {
 } from "@/components/ui/button-radio-group";
 import { IconButton } from "@/components/ui/icon-button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-
-const currencyTypes = [
-  { label: "Nepalese Rupee (Rs)", value: "Rs", prefix: "रु" },
-  { label: "Bangladeshi Taka (BDT)", value: "Bdt", prefix: "৳" },
-  { label: "United States Dollar (USD)", value: "Usd", prefix: "$" },
-  { label: "European Dollar (EURO)", value: "Euro", prefix: "€" },
-];
-
-const dateFormatTypes = [
-  { label: "dd/mm/yyyy", value: "dd/mm/yyyy" },
-  { label: "mm/dd/yyyy", value: "mm/dd/yyyy" },
-  { label: "Mon dd yyyy", value: "Mon dd yyyy" },
-  { label: "yyyy/mm/dd", value: "yyyy/mm/dd" },
-];
-
-const languages = [
-  { label: "English", value: "english", src: "/img/flags/flag-us.png" },
-  { label: "Nepali", value: "nepali", src: "/img/flags/flag-nepal.png" },
-  { label: "Bangla", value: "bangla", src: "/img/flags/flag-bangladesh.png" },
-  { label: "Hindi", value: "hindi", src: "/img/flags/flag-india.png" },
-];
-
-const currencyPositions = [
-  { label: "Start", value: "start", info: "Rs 100" },
-  { label: "End", value: "end", info: "100 Rs" },
-];
-
-const decimalPlacesTypes = [
-  { label: "0", value: "0", info: "12" },
-  { label: "1", value: "1", info: "12.3" },
-  { label: "2", value: "2", info: "12.35" },
-  { label: "3", value: "3", info: "12.357" },
-];
-
-const calendarTypes = [
-  { label: "B.S.", value: "bs" },
-  { label: "A.D.", value: "ad" },
-];
-
-const numberFormatTypes = [
-  { label: "10,00,000", value: "10,00,000" },
-  { label: "1,000,000", value: "1,000,000" },
-];
-
-const themes = [
-  { label: "Light Theme", value: "light", src: "/img/light-theme.png" },
-  { label: "Classic Theme", value: "classic", src: "/img/classic-theme.png" },
-  { label: "Dark Theme", value: "dark", src: "/img/dark-theme.png" },
-];
 
 export const GeneralSettingsSection = () => {
   const [showPinDialog, setShowPinDialog] = useState(false);
@@ -460,3 +410,52 @@ const SettingsSelect = ({ value, onChange, options = [], ...props }) => {
     </Select>
   );
 };
+
+const currencyTypes = [
+  { label: "Nepalese Rupee (Rs)", value: "Rs", prefix: "रु" },
+  { label: "Bangladeshi Taka (BDT)", value: "Bdt", prefix: "৳" },
+  { label: "United States Dollar (USD)", value: "Usd", prefix: "$" },
+  { label: "European Dollar (EURO)", value: "Euro", prefix: "€" },
+];
+
+const dateFormatTypes = [
+  { label: "dd/mm/yyyy", value: "dd/mm/yyyy" },
+  { label: "mm/dd/yyyy", value: "mm/dd/yyyy" },
+  { label: "Mon dd yyyy", value: "Mon dd yyyy" },
+  { label: "yyyy/mm/dd", value: "yyyy/mm/dd" },
+];
+
+const languages = [
+  { label: "English", value: "english", src: "/img/flags/flag-us.png" },
+  { label: "Nepali", value: "nepali", src: "/img/flags/flag-nepal.png" },
+  { label: "Bangla", value: "bangla", src: "/img/flags/flag-bangladesh.png" },
+  { label: "Hindi", value: "hindi", src: "/img/flags/flag-india.png" },
+];
+
+const currencyPositions = [
+  { label: "Start", value: "start", info: "Rs 100" },
+  { label: "End", value: "end", info: "100 Rs" },
+];
+
+const decimalPlacesTypes = [
+  { label: "0", value: "0", info: "12" },
+  { label: "1", value: "1", info: "12.3" },
+  { label: "2", value: "2", info: "12.35" },
+  { label: "3", value: "3", info: "12.357" },
+];
+
+const calendarTypes = [
+  { label: "B.S.", value: "bs" },
+  { label: "A.D.", value: "ad" },
+];
+
+const numberFormatTypes = [
+  { label: "10,00,000", value: "10,00,000" },
+  { label: "1,000,000", value: "1,000,000" },
+];
+
+const themes = [
+  { label: "Light Theme", value: "light", src: "/img/light-theme.png" },
+  { label: "Classic Theme", value: "classic", src: "/img/classic-theme.png" },
+  { label: "Dark Theme", value: "dark", src: "/img/dark-theme.png" },
+];

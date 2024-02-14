@@ -30,19 +30,6 @@ import { Button } from "@/components/ui/button";
 import { GoBackButton } from "@/components/ui/go-back-button";
 import { CustomFieldsOpenDialog } from "./custom-fields-dialog";
 
-let customFields = [
-  {
-    fieldName: "Helo",
-    fieldType: "number",
-    showField: false,
-  },
-  {
-    fieldName: "Second",
-    fieldType: "date",
-    showField: true,
-  },
-];
-
 export const CustomFieldItems = () => {
   const [customFields, setCustomFields] = useState([]);
 
@@ -154,7 +141,7 @@ const DeleteFieldDialog = ({ field, removeAdditionalField }) => {
           label="delete field"
           intent="ghost"
           size="2"
-          className="text-icon-error hover:text-icon-error"
+          className="text-icon-error hover:text-icon-error "
         >
           <TrashIcon />
         </IconButton>
@@ -189,3 +176,16 @@ const DeleteFieldDialog = ({ field, removeAdditionalField }) => {
     </AlertDialog>
   );
 };
+
+let customFields = [
+  {
+    fieldName: "Helo",
+    fieldType: "number",
+    showField: false,
+  },
+  {
+    fieldName: "Second",
+    fieldType: "date",
+    showField: true,
+  },
+];
