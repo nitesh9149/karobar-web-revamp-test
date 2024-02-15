@@ -15,28 +15,6 @@ import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { ButtonRadioGroup, ButtonRadioItem } from "../ui/button-radio-group";
 
-const fieldTypes = [
-  { label: "Text", value: "text" },
-  { label: "Number", value: "number" },
-  { label: "Date", value: "date" },
-];
-
-const camelize = (str) => {
-  return str.replace(/(?:^\w|[A-Z]|\b\w|\s+)/g, function (match, index) {
-    if (+match === 0) return "";
-    // or if (/\s+/.test(match)) for white spaces
-    return index === 0 ? match.toLowerCase() : match.toUpperCase();
-  });
-};
-
-const customFieldSchema = z.object({
-  fieldName: z
-    .string({ required_error: "Field Name is required" })
-    .min(3, { message: "FieldName must be atleast 3 characters long" }),
-  fieldType: z.string(),
-  showInPrint: z.boolean().default(false).optional(),
-});
-
 export const CustomFieldForm = ({
   closeCustomFieldModal,
   checkDuplicateField,
@@ -151,3 +129,24 @@ export const CustomFieldForm = ({
     </>
   );
 };
+const fieldTypes = [
+  { label: "Text", value: "text" },
+  { label: "Number", value: "number" },
+  { label: "Date", value: "date" },
+];
+
+const camelize = (str) => {
+  return str.replace(/(?:^\w|[A-Z]|\b\w|\s+)/g, function (match, index) {
+    if (+match === 0) return "";
+    // or if (/\s+/.test(match)) for white spaces
+    return index === 0 ? match.toLowerCase() : match.toUpperCase();
+  });
+};
+
+const customFieldSchema = z.object({
+  fieldName: z
+    .string({ required_error: "Field Name is required" })
+    .min(3, { message: "FieldName must be atleast 3 characters long" }),
+  fieldType: z.string(),
+  showInPrint: z.boolean().default(false).optional(),
+});

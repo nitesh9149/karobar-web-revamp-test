@@ -22,21 +22,6 @@ import { ChevronLeft, CrossIcon } from "@/components/icons";
 import { Label } from "../ui/label";
 import { ButtonRadioGroup, ButtonRadioItem } from "../ui/button-radio-group";
 
-const partyTypes = [
-  { label: "Customer", value: "customer" },
-  { label: "Supplier", value: "supplier" },
-];
-
-const paymentTypes = [
-  { label: "To Give", value: "toGive" },
-  { label: "To Receive", value: "toReceive" },
-];
-
-const partyCategories = [
-  { label: "Customer", value: "customer" },
-  { label: "Supplier", value: "supplier" },
-];
-
 export const AddPartyForm = ({
   openCustomFieldModal,
   additionalFields,
@@ -360,3 +345,18 @@ export const AddPartyForm = ({
     </Form>
   );
 };
+
+const partyTypes = [
+  { label: "Customer", value: "customer" },
+  { label: "Supplier", value: "supplier" },
+];
+
+const paymentTypes = [
+  { label: "To Give", value: "toGive" },
+  { label: "To Receive", value: "toReceive" },
+];
+
+const partyCategories = [
+  { label: "Customer", value: "customer" },
+  { label: "Supplier", value: "supplier" },
+];

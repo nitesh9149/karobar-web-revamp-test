@@ -155,7 +155,7 @@ const ImageUpload = React.forwardRef(function ImageUpload(
           aria-label={placeholder}
           {...props}
         />
-        <button className="w-full h-full rounded-4 outline text-14 font-medium text-default">
+        <button className="w-full h-full rounded-4 outline-none text-14 font-medium text-default">
           {placeholder}
         </button>
       </div>
