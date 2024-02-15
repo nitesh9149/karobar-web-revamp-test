@@ -10,10 +10,9 @@ import {
   CardSeparator,
   CardWrapper,
 } from "@/components/ui/card";
-import { iconButtonVariants } from "@/components/ui/icon-button";
+import { IconButton, iconButtonVariants } from "@/components/ui/icon-button";
 import Link from "next/link";
 
-  
 export const ManagePartiesSections = () => {
   const [isPartiesChecked, setPartiesChecked] = useState(false);
   const [isPartyImageChecked, setPartyImageChecked] = useState(false);
@@ -32,14 +31,14 @@ export const ManagePartiesSections = () => {
             Manage Custom Fields for party-related information
           </BodySm>
         </CardBody>
-        <Link
+        <IconButton
           href="/settings/feature-settings/parties/custom-fields"
-          aria-label="Manage Custom Fields"
+          label="Manage Custom Fields"
           aria-describedby="manageCustomFields"
-          className={iconButtonVariants({ intent: "ghost" })}
+          intent="ghost"
         >
           <CaretRight />
-        </Link>
+        </IconButton>
       </Card>
       <CardWrapper>
         <div className="w-full flex items-center justify-between">

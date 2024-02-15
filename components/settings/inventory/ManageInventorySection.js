@@ -63,14 +63,14 @@ export const ManageInventorySections = () => {
             Manage Custom Fields for inventory-related information
           </BodySm>
         </CardBody>
-        <Link
+        <IconButton
           href="/settings/feature-settings/inventory/custom-fields"
-          aria-label="Manage Custom Fields"
+          label="Manage Custom Fields"
           aria-describedby="manageCustomFields"
-          className={iconButtonVariants({ intent: "ghost" })}
+          intent="ghost"
         >
           <CaretRight />
-        </Link>
+        </IconButton>
       </Card>
       <Card>
         <CardBody>
@@ -106,38 +106,38 @@ export const PricingSection = () => {
         Pricing & Inventory Management
       </BodyMd>
       <div className="p-4 space-y-5 bg-background rounded-4 border border-soft">
-        <PriceCard
+        <InventorySettingsCard
           title="Wholesale Price"
           checked={isWholesaleChecked}
           onChange={() => setWholesaleChecked(!isWholesaleChecked)}
         />
         <CardSeparator />
-        <PriceCard
+        <InventorySettingsCard
           title="Item Wise Tax"
           checked={isItemWiseTaxChecked}
           onChange={() => setItemWiseTaxChecked(!isItemWiseTaxChecked)}
         />
         <CardSeparator />
-        <PriceCard
+        <InventorySettingsCard
           title="Item Location"
           checked={isItemLocationChecked}
           onChange={() => setItemLocationChecked(!isItemLocationChecked)}
         />
         <CardSeparator />
-        <PriceCard
+        <InventorySettingsCard
           title="Party Wise Item Rate"
           checked={isPartyItemRateChecked}
           onChange={() => setPartyItemRateChecked(!isPartyItemRateChecked)}
         />
         <CardSeparator />
-        <PriceCard
+        <InventorySettingsCard
           title="Party Wise Discount"
           checked={isPartyDiscountChecked}
           onChange={() => setPartyDiscountChecked(!isPartyDiscountChecked)}
         />
         <CardSeparator />
         <div className="space-y-3">
-          <PriceCard
+          <InventorySettingsCard
             title="Default Unit"
             aria-label="Show Set Default Unit Section"
             checked={showDefaultUnit}
@@ -213,7 +213,7 @@ export const TrackingSection = () => {
       </BodyMd>
       <div className="space-y-4">
         <CardWrapper className="md:flex-col">
-          <PriceCard
+          <InventorySettingsCard
             title="Batch Tracking"
             description="Organize items by batches, each with its own pricing and details."
             checked={isBatchTrackingOpen}
@@ -246,7 +246,7 @@ export const TrackingSection = () => {
           )}
         </CardWrapper>
         <CardWrapper>
-          <PriceCard
+          <InventorySettingsCard
             title="Serial Number Tracking"
             description="Manage your inventory with serial and IMEI tracking."
             checked={isSerialNumberTrackingOpen}
@@ -344,7 +344,7 @@ export const OthersSection = () => {
   );
 };
 
-const PriceCard = ({
+const InventorySettingsCard = ({
   title,
   description,
   info = "This is info",
