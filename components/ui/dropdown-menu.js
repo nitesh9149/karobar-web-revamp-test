@@ -2,16 +2,36 @@
 
 import * as React from "react";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
-
 import { cn } from "@/lib/utils";
 import { cva } from "class-variance-authority";
 import { Checkbox } from "./checkbox";
 
+const iconClassNames = {
+  primary: "text-icon-icon",
+  secondary: "text-icon-secondary",
+  error: "text-icon-error",
+};
+
+const menuVariants = cva(
+  "relative w-full flex gap-2 bg-error rounded-3 items-center rounded-sm p-2 text-14 outline-none transition-colors cursor-pointer data-[disabled]:pointer-events-none data-[disabled]:text-disabled",
+  {
+    variants: {
+      intent: {
+        primary: "data-[highlighted]:bg-tertiary text-default",
+        secondary:
+          "data-[highlighted]:bg-surface-secondary-hover text-secondary",
+        error: "text-error data-[highlighted]:bg-surface-error",
+      },
+    },
+    defaultVariants: {
+      intent: "primary",
+    },
+  }
+);
+
 const DropdownMenu = DropdownMenuPrimitive.Root;
 
 const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
-
-// const DropdownMenuGroup = DropdownMenuPrimitive.Group;
 
 const DropdownMenuPortal = DropdownMenuPrimitive.Portal;
 
@@ -38,29 +58,27 @@ const DropdownMenuContent = React.forwardRef(
 
 DropdownMenuContent.displayName = DropdownMenuPrimitive.Content.displayName;
 
-const menuVariants = cva(
-  "relative w-full flex gap-2 bg-error rounded-3 items-center rounded-sm p-2 text-14 outline-none transition-colors cursor-pointer data-[disabled]:pointer-events-none data-[disabled]:text-disabled",
-  {
-    variants: {
-      intent: {
-        primary: "data-[highlighted]:bg-tertiary",
-        error: "text-error data-[highlighted]:bg-surface-error",
-      },
-    },
-    defaultVariants: {
-      intent: "primary",
-    },
-  }
-);
-
 const DropdownMenuItem = React.forwardRef(
-  ({ className, intent, ...props }, ref) => (
-    <DropdownMenuPrimitive.Item
-      ref={ref}
-      className={menuVariants({ intent, className })}
-      {...props}
-    />
-  )
+  ({ className, children, intent, ...props }, ref) => {
+    const modifiedChildren = React.Children.map(children, (child) => {
+      if (child.type === DropdownMenuIcon) {
+        return React.cloneElement(child, {
+          intent,
+        });
+      }
+      return child;
+    });
+
+    return (
+      <DropdownMenuPrimitive.Item
+        ref={ref}
+        className={menuVariants({ intent, className })}
+        {...props}
+      >
+        {modifiedChildren}
+      </DropdownMenuPrimitive.Item>
+    );
+  }
 );
 DropdownMenuItem.displayName = DropdownMenuPrimitive.Item.displayName;
 
@@ -144,6 +162,7 @@ const DropdownMenuRadioItem = React.forwardRef(
     </DropdownMenuPrimitive.RadioItem>
   )
 );
+
 DropdownMenuRadioItem.displayName = DropdownMenuPrimitive.RadioItem.displayName;
 
 const DropdownMenuLabel = React.forwardRef(
@@ -182,14 +201,16 @@ const DropdownMenuShortcut = ({ className, ...props }) => {
 };
 DropdownMenuShortcut.displayName = "DropdownMenuShortcut";
 
-const DropdownMenuIcon = ({ className, ...props }) => {
+const DropdownMenuIcon = ({ className, intent, ...props }) => {
+  const iconClassName = iconClassNames[intent];
   return (
     <span
-      className={cn("flex-shrink-0 text-12 text-icon-icon", className)}
+      className={cn("flex-shrink-0 text-12", iconClassName, className)}
       {...props}
     />
   );
 };
+
 DropdownMenuIcon.displayName = "DropdownMenuIcon";
 
 export {

@@ -9,7 +9,7 @@ const Table = React.forwardRef(({ className, ...props }, ref) => (
       className
     )}
   >
-    <table ref={ref} className={cn("w-full", className)} {...props} />
+    <table ref={ref} className={cn("w-full")} {...props} />
   </div>
 ));
 
@@ -67,10 +67,7 @@ TableHead.displayName = "TableHead";
 const TableCell = React.forwardRef(({ className, ...props }, ref) => (
   <td
     ref={ref}
-    className={cn(
-      "min-w-[160px] px-3 py-4 text-14 font-normal text-default",
-      className
-    )}
+    className={cn("px-3 py-4 text-14 font-normal text-default", className)}
     {...props}
   />
 ));
