@@ -10,7 +10,7 @@ import { motion, AnimatePresence } from "framer-motion";
 
 const SIDEBAR_WIDTH = 260;
 
-export function SettingSidebar() {
+function SettingSidebar() {
   const pathname = usePathname();
   const [activeHref, setActiveHref] = useState(pathname);
 
@@ -419,10 +419,8 @@ export const settingLinks = [
   },
 ];
 
-export const settingHrefs = [];
-
+const settingHrefs = [];
 function collectHref(settingLinks) {
-  console.log("is this called many times??");
   settingLinks.forEach((setting) => {
     if (setting.href) {
       settingHrefs.push(setting.href);
@@ -433,3 +431,5 @@ function collectHref(settingLinks) {
 }
 
 collectHref(settingLinks);
+
+export { SettingSidebar, settingHrefs };
