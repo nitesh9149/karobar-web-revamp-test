@@ -14,6 +14,7 @@ function NeedAssistanceSection() {
         <div className="flex flex-wrap gap-3">
           <ContactSupportDialog size="2" />
           <ButtonLink
+            className="w-full sm:w-auto"
             size="2"
             intent="outline"
             iconEndClassName="transition ease-in-out duration-500 group-hover:translate-x-1 group-hover:duration-500"

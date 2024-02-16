@@ -209,8 +209,9 @@ function FollowUsSection() {
       <HeadingSm className="pb-5">Follow us on</HeadingSm>
       <ul className="flex gap-3 flex-wrap">
         {buttonsList.map(({ id, icon, ariaLabel, link, label }) => (
-          <li key={id}>
+          <li key={id} className="w-full sm:w-auto">
             <ButtonLink
+              className="w-full"
               aria-label={ariaLabel}
               intent="outline"
               size="2"

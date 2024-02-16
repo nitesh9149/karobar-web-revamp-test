@@ -15,7 +15,7 @@ function ContactInformationSection() {
             key={info}
             className="flex items-center gap-4 pb-5 w-fit last:pb-0"
           >
-            <span className="material-symbols-outlined text-primary">
+            <span className="material-symbols-outlined outline-icon outline-icon text-primary">
               {icon}
             </span>
             <a href={`tel:${info}`} className="hover:underline">

@@ -16,7 +16,7 @@ const SupportMessageCard = React.forwardRef(
         <div className="flex items-center justify-between pb-1">
           <BodySm className="text-primary">#{id}</BodySm>
           <Badge intent={status === "pending" ? "orangeSoft" : "primarySoft"}>
-            <span className="text-12 material-symbols-outlined">
+            <span className="text-12 material-symbols-outlined filled-icon">
               {status === "pending" ? "update" : "check_circle"}
             </span>{" "}
             {statusValue}

@@ -124,7 +124,7 @@ export default function Tutorials() {
           <div className="flex gap-2 items-center">
             <HeadingLg>Browse Tutorial Videos</HeadingLg>
           </div>
-          <div className="max-w-[270px]">
+          <div className="w-full sm:w-[270px]">
             <SearchInput
               className="h-9"
               onChange={(e) => {
@@ -134,123 +134,128 @@ export default function Tutorials() {
             />
           </div>
         </header>
-        {!searchValue && (
-          <div className="flex mb-10 relative max-w-[calc(100dvw-70px)]">
-            <motion.div
-              style={{ display: prevBtnDisplay }}
-              className={cn(
-                "absolute z-10 pointer-events-none inset-y-0 w-[50px] md:w-[117px]  left-0   items-center"
-              )}
-            >
-              <div
-                style={{
-                  background: "var(--linear-gradient-left)",
-                }}
-                className="absolute inset-0"
-              />
-              <IconButton
-                onClick={() => scrollTo("left")}
-                className="relative pointer-events-auto bg-transparent"
-                intent="neutralSoft"
-                size="2"
-                label="tutorials categories button"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="18"
-                  height="18"
-                  fill="none"
-                  viewBox="0 0 18 18"
-                >
-                  <g>
-                    <mask
-                      id="mask0_2724_142506"
-                      style={{ maskType: "alpha" }}
-                      width="18"
-                      height="18"
-                      x="0"
-                      y="0"
-                      maskUnits="userSpaceOnUse"
-                    >
-                      <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
-                    </mask>
-                    <g mask="url(#mask0_2724_142506)">
-                      <path
-                        fill="#65636D"
-                        d="M8.1 9l2.925 2.925a.711.711 0 01.206.525.711.711 0 01-.206.525.711.711 0 01-.525.206.711.711 0 01-.525-.206l-3.45-3.45a.658.658 0 01-.16-.244A.83.83 0 016.318 9c0-.1.016-.194.047-.282a.658.658 0 01.16-.243l3.45-3.45a.711.711 0 01.525-.207c.212 0 .387.07.525.207a.711.711 0 01.206.525.711.711 0 01-.206.525L8.1 9z"
-                      ></path>
-                    </g>
-                  </g>
-                </svg>
-              </IconButton>
-            </motion.div>
 
+        <div
+          className={cn(
+            "flex mb-10 relative max-w-[calc(100dvw-70px)]",
+            searchValue ? "hidden" : ""
+          )}
+        >
+          <motion.div
+            style={{ display: prevBtnDisplay }}
+            className={cn(
+              "absolute z-10 pointer-events-none inset-y-0 w-[50px] md:w-[117px]  left-0   items-center"
+            )}
+          >
             <div
-              ref={scrollRef}
-              className="flex gap-3 overflow-x-auto scrollbar-none p-1"
+              style={{
+                background: "var(--linear-gradient-left)",
+              }}
+              className="absolute inset-0"
+            />
+            <IconButton
+              onClick={() => scrollTo("left")}
+              className="relative pointer-events-auto bg-transparent"
+              intent="neutralSoft"
+              size="2"
+              label="tutorials categories button"
             >
-              {buttonsList.map(({ id, title, value }) => (
-                <Button
-                  className="flex-shrink-0"
-                  onClick={() => SetIsActive(value)}
-                  key={id}
-                  intent={value === isActive ? "primary" : "neutralAccent"}
-                  size="2"
-                >
-                  {title}
-                </Button>
-              ))}
-            </div>
-            <motion.div
-              style={{ display: nextBtnDisplay }}
-              className={cn(
-                "z-10 absolute pointer-events-none inset-y-0 w-[50px] md:w-[117px]  right-0  justify-end items-center"
-              )}
-            >
-              <div
-                style={{
-                  background: "var(--linear-gradient-right)",
-                }}
-                className="absolute inset-0"
-              />
-              <IconButton
-                onClick={() => scrollTo("right")}
-                className="relative pointer-events-auto bg-transparent"
-                intent="neutralSoft"
-                size="2"
-                label="tutorials categories button"
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                fill="none"
+                viewBox="0 0 18 18"
               >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="18"
-                  height="18"
-                  fill="none"
-                  viewBox="0 0 18 18"
-                >
-                  <g>
-                    <mask
-                      id="mask0_2724_142466"
-                      style={{ maskType: "alpha" }}
-                      width="18"
-                      height="18"
-                      x="0"
-                      y="0"
-                      maskUnits="userSpaceOnUse"
-                    >
-                      <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
-                    </mask>
-                    <g mask="url(#mask0_2724_142466)">
-                      <path
-                        fill="#65636D"
-                        d="M9.45 9L6.525 6.075a.711.711 0 01-.207-.525c0-.213.07-.388.207-.525a.711.711 0 01.525-.207c.212 0 .387.07.525.207l3.45 3.45a.659.659 0 01.159.243.831.831 0 01.047.282c0 .1-.016.193-.047.28a.659.659 0 01-.16.245l-3.45 3.45a.711.711 0 01-.524.206.711.711 0 01-.525-.206.711.711 0 01-.207-.525c0-.213.07-.388.207-.525L9.45 9z"
-                      ></path>
-                    </g>
+                <g>
+                  <mask
+                    id="mask0_2724_142506"
+                    style={{ maskType: "alpha" }}
+                    width="18"
+                    height="18"
+                    x="0"
+                    y="0"
+                    maskUnits="userSpaceOnUse"
+                  >
+                    <path fill="currentColor" d="M0 0H18V18H0z"></path>
+                  </mask>
+                  <g mask="url(#mask0_2724_142506)">
+                    <path
+                      fill="#65636D"
+                      d="M8.1 9l2.925 2.925a.711.711 0 01.206.525.711.711 0 01-.206.525.711.711 0 01-.525.206.711.711 0 01-.525-.206l-3.45-3.45a.658.658 0 01-.16-.244A.83.83 0 016.318 9c0-.1.016-.194.047-.282a.658.658 0 01.16-.243l3.45-3.45a.711.711 0 01.525-.207c.212 0 .387.07.525.207a.711.711 0 01.206.525.711.711 0 01-.206.525L8.1 9z"
+                    ></path>
                   </g>
-                </svg>
-              </IconButton>
-            </motion.div>
+                </g>
+              </svg>
+            </IconButton>
+          </motion.div>
+
+          <div
+            ref={scrollRef}
+            className="flex gap-3 overflow-x-auto scrollbar-none p-1"
+          >
+            {buttonsList.map(({ id, title, value }) => (
+              <Button
+                className="flex-shrink-0"
+                onClick={() => SetIsActive(value)}
+                key={id}
+                intent={value === isActive ? "primary" : "neutralAccent"}
+                size="2"
+              >
+                {title}
+              </Button>
+            ))}
           </div>
-        )}
+          <motion.div
+            style={{ display: nextBtnDisplay }}
+            className={cn(
+              "z-10 absolute pointer-events-none inset-y-0 w-[50px] md:w-[117px]  right-0  justify-end items-center"
+            )}
+          >
+            <div
+              style={{
+                background: "var(--linear-gradient-right)",
+              }}
+              className="absolute inset-0"
+            />
+            <IconButton
+              onClick={() => scrollTo("right")}
+              className="relative pointer-events-auto bg-transparent"
+              intent="neutralSoft"
+              size="2"
+              label="tutorials categories button"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                fill="none"
+                viewBox="0 0 18 18"
+              >
+                <g>
+                  <mask
+                    id="mask0_2724_142466"
+                    style={{ maskType: "alpha" }}
+                    width="18"
+                    height="18"
+                    x="0"
+                    y="0"
+                    maskUnits="userSpaceOnUse"
+                  >
+                    <path fill="currentColor" d="M0 0H18V18H0z"></path>
+                  </mask>
+                  <g mask="url(#mask0_2724_142466)">
+                    <path
+                      fill="#65636D"
+                      d="M9.45 9L6.525 6.075a.711.711 0 01-.207-.525c0-.213.07-.388.207-.525a.711.711 0 01.525-.207c.212 0 .387.07.525.207l3.45 3.45a.659.659 0 01.159.243.831.831 0 01.047.282c0 .1-.016.193-.047.28a.659.659 0 01-.16.245l-3.45 3.45a.711.711 0 01-.524.206.711.711 0 01-.525-.206.711.711 0 01-.207-.525c0-.213.07-.388.207-.525L9.45 9z"
+                    ></path>
+                  </g>
+                </g>
+              </svg>
+            </IconButton>
+          </motion.div>
+        </div>
+
         {isActive === "all-videos" && !searchValue && (
           <div className="grid grid-cols-1 sm:grid-cols-2 mb-10 gap-6">
             <TutorialVideoCard
@@ -300,7 +305,7 @@ export default function Tutorials() {
                     <DialogTrigger asChild>
                       <div className="flex items-center justify-between border border-border rounded-5 p-4 cursor-pointer">
                         <BodyLg weight={"500"}>{title}</BodyLg>
-                        <span className="material-symbols-outlined text-primary">
+                        <span className="material-symbols-outlined filled-icon text-primary">
                           play_circle
                         </span>
                       </div>

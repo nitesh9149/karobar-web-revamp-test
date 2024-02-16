@@ -60,7 +60,7 @@ function SupportMessageDialog({
               <Badge
                 intent={status === "pending" ? "orangeSoft" : "primarySoft"}
               >
-                <span className="text-12 material-symbols-outlined">
+                <span className="text-12 material-symbols-outlined filled-icon">
                   {status === "pending" ? "update" : "check_circle"}
                 </span>{" "}
                 {statusValue}

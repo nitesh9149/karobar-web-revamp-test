@@ -7,12 +7,10 @@ function TutorialVideoCard({ thumbnail, title, linkEmbed }) {
     <Dialog>
       <DialogTrigger asChild>
         <div className="border border-soft bg-secondary rounded-4 cursor-pointer overflow-hidden group ">
-          <div className="w-full h-auto sm:h-[246px] relative overflow-hidden">
+          <div className="w-full h-[246px] relative overflow-hidden">
             <Image
-              className="w-full h-full"
               src={thumbnail}
-              width={438}
-              height={246}
+              fill={true}
               alt={title}
             />
             <div className="w-full h-full bg-overlay-light absolute top-0 z-10 flex justify-center items-center opacity-0 group-hover:opacity-100">

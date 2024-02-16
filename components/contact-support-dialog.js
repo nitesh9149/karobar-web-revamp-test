@@ -46,7 +46,7 @@ function ContactSupportDialog({ iconDisplay, size }) {
   return (
     <Dialog onOpenChange={handleDialogState}>
       <DialogTrigger asChild>
-        <Button size={size}>
+        <Button size={size} className="w-full sm:w-auto">
           {iconDisplay && <PlusIcon />}
           <span>Contact Support</span>
         </Button>
