@@ -640,6 +640,10 @@ html[data-theme="classic"] {
   --scrollbar-size: 4px;
 }
 
+.scrollbar-none {
+  --scrollbar-size: 0px;
+}
+
 .scrollbar-medium {
   --scrollbar-size: 8px;
 }
