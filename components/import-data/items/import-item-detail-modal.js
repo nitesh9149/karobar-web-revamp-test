@@ -3,9 +3,8 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogClose,
-  DialogContent,
-  DialogFooter,
-  DialogTitle,
+  DialogContentBordered,
+  DialogFooterBordered,
   DialogTrigger,
 } from "@/components/ui/dialog";
 import {
@@ -37,15 +36,14 @@ function ImportItemDetailModal() {
           <EditIcon />
         </IconButton>
       </DialogTrigger>
-      <DialogContent className="max-w-2xl py-4">
-        <DialogTitle className="pb-3.5">Edit Item Details</DialogTitle>
+      <DialogContentBordered className="max-w-2xl" title="Edit Item Details">
         <ImportItemDetailForm afterSubmit={() => setOpen(false)} />
-      </DialogContent>
+      </DialogContentBordered>
     </Dialog>
   );
 }
 
-function ImportItemDetailForm({ afterSubmit }) {
+function ImportItemDetailForm({ afterSubmit, ...props }) {
   const form = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -66,131 +64,128 @@ function ImportItemDetailForm({ afterSubmit }) {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)}>
-        <div className="-mx-6 px-6 py-4 border-y border-border">
-          <div className="grid md:grid-cols-2 grid-cols-1 gap-6">
-            <FormField
-              name="itemName"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Item Name</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Enter item name" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+      <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
+        <div className="grid md:grid-cols-2 grid-cols-1 gap-6">
+          <FormField
+            name="itemName"
+            control={form.control}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Item Name</FormLabel>
+                <FormControl>
+                  <Input placeholder="Enter item name" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-            <FormField
-              name="itemCategory"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Item Category</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Enter item category name" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+          <FormField
+            name="itemCategory"
+            control={form.control}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Item Category</FormLabel>
+                <FormControl>
+                  <Input placeholder="Enter item category name" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-            <FormField
-              name="salesPrice"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Sales Price</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Enter sales price" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+          <FormField
+            name="salesPrice"
+            control={form.control}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Sales Price</FormLabel>
+                <FormControl>
+                  <Input placeholder="Enter sales price" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-            <FormField
-              name="purchasePrice"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Purchase Price</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Enter purchase price" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+          <FormField
+            name="purchasePrice"
+            control={form.control}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Purchase Price</FormLabel>
+                <FormControl>
+                  <Input placeholder="Enter purchase price" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-            <FormField
-              name="openingStock"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Opening Stock</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Enter opening stock" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+          <FormField
+            name="openingStock"
+            control={form.control}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Opening Stock</FormLabel>
+                <FormControl>
+                  <Input placeholder="Enter opening stock" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-            <FormField
-              name="lowStock"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Low Stock</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Enter low stock" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+          <FormField
+            name="lowStock"
+            control={form.control}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Low Stock</FormLabel>
+                <FormControl>
+                  <Input placeholder="Enter low stock" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-            <FormField
-              name="itemCode"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Item Code</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Enter Item Code" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+          <FormField
+            name="itemCode"
+            control={form.control}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Item Code</FormLabel>
+                <FormControl>
+                  <Input placeholder="Enter Item Code" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-            <FormField
-              name="remarks"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Remarks</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Enter remarks" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
+          <FormField
+            name="remarks"
+            control={form.control}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Remarks</FormLabel>
+                <FormControl>
+                  <Input placeholder="Enter remarks" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
         </div>
-
-        <DialogFooter>
+        <DialogFooterBordered>
           <DialogClose asChild>
             <Button intent="outline">Cancel</Button>
           </DialogClose>
           <Button disabled={form.formState.isSubmitting} type="submit">
             Update Details
           </Button>
-        </DialogFooter>
+        </DialogFooterBordered>
       </form>
     </Form>
   );

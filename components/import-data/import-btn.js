@@ -8,10 +8,11 @@ import {
   DialogContent,
   DialogDescription,
   DialogTitle,
+  DialogContentBasic,
 } from "../ui/dialog";
 import { ImportIcon, InfoCircledIcon } from "../icons";
 import { Button, ButtonLink } from "../ui/button";
-import { sleep } from "@/lib/utils";
+import { capitalize, sleep } from "@/lib/utils";
 
 export const PARTIES = "parties";
 export const ITEMS = "items";
@@ -77,15 +78,13 @@ function ImportButton({ noOfErrors, noOfImports, type }) {
             Import Parties
           </Button>
         </DialogTrigger>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle className="capitalize">
-              Confirm Import {type}
-            </DialogTitle>
-            <DialogDescription>
-              Are you sure you want to import {noOfImports} {type}?
-            </DialogDescription>
-          </DialogHeader>
+        <DialogContentBasic
+          className="max-w-lg"
+          title={`Confirm Import ${capitalize(type)}`}
+          description={`Are you sure you want to import ${noOfImports} ${capitalize(
+            type
+          )}?`}
+        >
           <div className="relative overflow-hidden flex items-center gap-2 px-4 mt-4 py-5  h-14 rounded-1 bg-surface-error before:contents-[''] before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-fill-error-active ">
             <span className="text-icon-error">
               <InfoCircledIcon />
@@ -102,7 +101,7 @@ function ImportButton({ noOfErrors, noOfImports, type }) {
               Upload Anyway
             </Button>
           </DialogFooter>
-        </DialogContent>
+        </DialogContentBasic>
       </Dialog>
     </>
   );
