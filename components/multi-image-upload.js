@@ -1,0 +1,91 @@
+"use client";
+import Image from "next/image";
+import React from "react";
+import { IconButton } from "./ui/icon-button";
+
+export const MultiImageUpload = React.forwardRef(function MultiImageUpload(
+  { value, onChange, className = "", ...props },
+  ref
+) {
+  const handleUpload = (e) => {
+    if (value.length > 4 || !e.target?.files[0]) return;
+    const newImg = e.target.files[0];
+    const key = crypto.randomUUID();
+    //revoke
+    const url = URL.createObjectURL(newImg);
+    const duplicateArr = [...value, { key, url, file: newImg }];
+    onChange(duplicateArr);
+  };
+
+  const handleDelete = (key) => {
+    let duplicateImages = [...value];
+    let filteredImages = duplicateImages.filter((item) => item.key !== key);
+    onChange(filteredImages);
+  };
+
+  return (
+    <div className="w-full justify-start flex gap-2.5">
+      {!!value?.length &&
+        value.map((item) => (
+          <figure
+            key={item.key}
+            className="relative size-20 bg-surface-blue overflow-hidden rounded-3 border border-soft"
+          >
+            <Image fill src={item.url} alt="img" className="object-cover" />
+            <IconButton
+              label="delete image"
+              size="1"
+              intent="ghost"
+              className="absolute w-3.5 h-3.5 top-1 right-1 rounded-full bg-white hover:bg-white"
+              onClick={() => handleDelete(item.key)}
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="15"
+                height="15"
+                fill="none"
+                viewBox="0 0 15 15"
+              >
+                <rect
+                  width="14.629"
+                  height="14.553"
+                  x="0.371"
+                  fill="#EAEBF0"
+                  rx="7.276"
+                ></rect>
+                <path
+                  fill="currentColor"
+                  d="M9.61 5.35a.45.45 0 010 .641L8.327 7.274 9.603 8.55a.452.452 0 01-.322.774.446.446 0 01-.32-.131L7.683 7.917 6.401 9.2a.45.45 0 01-.641 0 .456.456 0 01-.132-.319c0-.119.049-.235.134-.32l1.283-1.283-1.276-1.276a.446.446 0 01-.13-.321.45.45 0 01.452-.453.446.446 0 01.32.13l1.277 1.277L8.97 5.352a.457.457 0 01.32-.134c.122 0 .235.047.32.132z"
+                ></path>
+              </svg>
+            </IconButton>
+          </figure>
+        ))}
+      {value?.length < 5 && (
+        <div className="size-20 relative rounded-3 border border-soft flex items-center justify-center cursor-pointer">
+          <input
+            ref={ref}
+            {...props}
+            type="file"
+            className="opacity-0 absolute h-full w-full"
+            onChange={handleUpload}
+          />
+          <span aria-hidden>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="32"
+              height="32"
+              fill="none"
+              viewBox="0 0 32 32"
+            >
+              <path
+                fill="#65636D"
+                d="M26.666 9.334a1.29 1.29 0 01-.95-.383 1.29 1.29 0 01-.383-.95V6.667H24a1.29 1.29 0 01-.95-.383 1.29 1.29 0 01-.384-.95c0-.378.128-.694.384-.95a1.29 1.29 0 01.95-.383h1.333V2.667c0-.377.128-.694.383-.95a1.29 1.29 0 01.95-.383c.378 0 .695.128.95.383.256.256.384.573.384.95v1.334h1.333c.378 0 .695.127.95.383.256.256.383.572.383.95s-.127.694-.383.95a1.29 1.29 0 01-.95.383H28v1.334c0 .377-.128.694-.384.95a1.29 1.29 0 01-.95.383zm-12 14c1.667 0 3.084-.583 4.25-1.75 1.167-1.167 1.75-2.583 1.75-4.25 0-1.667-.583-3.083-1.75-4.25-1.166-1.167-2.583-1.75-4.25-1.75-1.666 0-3.083.583-4.25 1.75-1.166 1.167-1.75 2.583-1.75 4.25 0 1.667.584 3.083 1.75 4.25 1.167 1.167 2.584 1.75 4.25 1.75zm0-2.667c-.933 0-1.722-.322-2.366-.966-.645-.645-.967-1.434-.967-2.367s.322-1.722.967-2.367c.644-.644 1.433-.966 2.366-.966.934 0 1.723.322 2.367.966.644.645.967 1.434.967 2.367s-.323 1.722-.967 2.367c-.644.644-1.433.966-2.367.966zM4 28.001a2.568 2.568 0 01-1.884-.784 2.568 2.568 0 01-.783-1.883v-16c0-.733.261-1.361.783-1.883A2.568 2.568 0 014 6.667h4.2l1.666-1.8c.245-.266.54-.477.884-.633a2.603 2.603 0 011.083-.233h6.833c.378 0 .695.127.95.383.256.256.384.572.384.95v2c0 .556.194 1.028.583 1.417.389.389.861.583 1.417.583h.666v.667c0 .555.195 1.027.584 1.416.389.39.86.584 1.416.584h2c.378 0 .695.127.95.383.256.255.384.572.384.95v12c0 .733-.261 1.361-.784 1.883a2.568 2.568 0 01-1.883.784H4z"
+              ></path>
+            </svg>{" "}
+          </span>
+        </div>
+      )}
+    </div>
+  );
+});

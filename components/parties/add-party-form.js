@@ -231,12 +231,7 @@ export const AddPartyForm = ({
                   render={({ field }) => (
                     <FormItem className="bg-sidebar-neutral-5">
                       <FormLabel>As of Date</FormLabel>
-                      <FormControl>
-                        <DatePicker
-                          date={field.value}
-                          setDate={field.onChange}
-                        />
-                      </FormControl>
+                      <DatePicker date={field.value} setDate={field.onChange} />
                       <FormMessage />
                     </FormItem>
                   )}

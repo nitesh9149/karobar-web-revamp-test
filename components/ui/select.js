@@ -3,6 +3,7 @@ import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
 
 import { cn } from "@/lib/utils";
+import Image from "next/image";
 
 const Select = SelectPrimitive.Root;
 const SelectGroup = SelectPrimitive.Group;
@@ -129,11 +130,11 @@ const SelectLabel = React.forwardRef(({ className, ...props }, ref) => (
 SelectLabel.displayName = SelectPrimitive.Label.displayName;
 
 const SelectItem = React.forwardRef(
-  ({ className, additionalInfo = "", children, ...props }, ref) => (
+  ({ className, children, ...props }, ref) => (
     <SelectPrimitive.Item
       ref={ref}
       className={cn(
-        "relative text-14 flex w-full rounded-3 select-none items-center pl-8 pr-1.5 py-2 text-default outline-none  data-[disabled]:cursor-not-allowed data-[highlighted]:bg-tertiary",
+        "relative text-14 flex w-full rounded-3 select-none items-center pl-8 pr-1.5 py-2 text-default outline-none data-[disabled]:cursor-not-allowed data-[highlighted]:bg-tertiary",
         className
       )}
       {...props}
@@ -167,10 +168,9 @@ const SelectItem = React.forwardRef(
           </svg>
         </SelectPrimitive.ItemIndicator>
       </span>
-      <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
-      {additionalInfo && (
-        <span className="text-default-secondary">{additionalInfo}</span>
-      )}
+      <span className="grow">
+        <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+      </span>
     </SelectPrimitive.Item>
   )
 );

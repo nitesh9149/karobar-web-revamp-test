@@ -1,0 +1,91 @@
+"use client";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import React, { useState } from "react";
+import { ExpenseForm } from "./add-expense-form";
+import { Button } from "../ui/button";
+import { ChevronLeft, PlusIcon } from "../icons";
+import { PrefixForm } from "../sales/payment-in/prefix-form";
+import { IconButton } from "../ui/icon-button";
+import { AddCategoryForm } from "../settings/parties/add-category-form";
+
+export const AddExpenseDialog = () => {
+  const [showExpenseDialog, setShowExpenseDialog] = useState(false);
+  const [showPrefixDialog, setShowPrefixDialog] = useState(false);
+  const [showCategoryDialog, setShowCategoryDialog] = useState(false);
+  const openPrefixDialog = () => {
+    setShowExpenseDialog(false);
+    setShowPrefixDialog(true);
+  };
+
+  const onPrefixClose = () => {
+    setShowPrefixDialog(false);
+  };
+
+  const openCategoryDialog = () => {
+    setShowExpenseDialog(false);
+    setShowCategoryDialog(true);
+  };
+
+  return (
+    <>
+      <Dialog open={showExpenseDialog} onOpenChange={setShowExpenseDialog}>
+        <DialogTrigger asChild>
+          <Button iconStart={PlusIcon} size="2">
+            Add New Expense
+          </Button>
+        </DialogTrigger>
+        <DialogContent className="p-0">
+          <DialogHeader className="border-b border-b-soft py-3.5 px-6">
+            <DialogTitle>Add Expense</DialogTitle>
+          </DialogHeader>
+          <ExpenseForm
+            openPrefixDialog={openPrefixDialog}
+            openCategoryDialog={openCategoryDialog}
+          />
+        </DialogContent>
+      </Dialog>
+      <Dialog open={showPrefixDialog} onOpenChange={onPrefixClose}>
+        <DialogContent className="p-0 max-w-md">
+          <DialogHeader className="flex-row md:flex-row items-center gap-2 py-3 px-6 border-b-2 border-b-soft">
+            <IconButton
+              intent="ghost"
+              label="Back to Expenses"
+              onClick={() => {
+                setShowPrefixDialog(false);
+                setShowExpenseDialog(true);
+              }}
+            >
+              <ChevronLeft />
+            </IconButton>
+            <DialogTitle>Add Prefix</DialogTitle>
+          </DialogHeader>
+          <PrefixForm onClose={onPrefixClose} />
+        </DialogContent>
+      </Dialog>
+      <Dialog open={showCategoryDialog} onOpenChange={setShowCategoryDialog}>
+        <DialogContent className="p-0 max-w-md">
+          <DialogHeader className="flex-row md:flex-row items-center gap-2 py-3.5 px-6 border-b-2 border-b-soft">
+            <IconButton
+              intent="ghost"
+              label="Back to Expenses"
+              onClick={() => {
+                setShowCategoryDialog(false);
+                setShowExpenseDialog(true);
+              }}
+            >
+              <ChevronLeft />
+            </IconButton>
+            <DialogTitle>Add Expense Category</DialogTitle>
+          </DialogHeader>
+          <AddCategoryForm />
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+};

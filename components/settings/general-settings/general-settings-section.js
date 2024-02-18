@@ -393,17 +393,17 @@ const SettingsSelect = ({ value, onChange, options = [], ...props }) => {
         size="3"
         {...props}
       >
-        <SelectValue />
+        <SelectValue>
+          {options.find((option) => option.value === value)?.label}
+        </SelectValue>
       </SelectTrigger>
       <SelectContent className="p-0 min-w-52" align="end">
         {options?.map((option) => (
-          <SelectItem
-            className="justify-between"
-            key={option.value}
-            value={option.value}
-            additionalInfo={option?.info || ""}
-          >
-            {option.label}
+          <SelectItem key={option.value} value={option.value}>
+            <div className="flex items-center justify-between">
+              {option.label}
+              <span>{option.info}</span>
+            </div>
           </SelectItem>
         ))}
       </SelectContent>
