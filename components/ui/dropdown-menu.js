@@ -61,13 +61,10 @@ const DropdownMenuItem = React.forwardRef(
   ({ className, children, intent = "primary", ...props }, ref) => {
     const modifiedChildren = React.Children.map(children, (child) => {
       if (child.type === DropdownMenuIcon) {
-        return React.cloneElement(child, {
-          intent,
-        });
+        return React.cloneElement(child, { intent });
       }
       return child;
     });
-
     return (
       <DropdownMenuPrimitive.Item
         ref={ref}
@@ -88,6 +85,7 @@ const DropdownMenuGroup = React.forwardRef(({ className, ...props }, ref) => (
     {...props}
   />
 ));
+
 DropdownMenuGroup.displayName = DropdownMenuGroup.displayName;
 
 const DropdownMenuRadioGroup = React.forwardRef(
@@ -191,16 +189,11 @@ const DropdownMenuSeparator = React.forwardRef(
 DropdownMenuSeparator.displayName = DropdownMenuPrimitive.Separator.displayName;
 
 const DropdownMenuShortcut = ({ className, ...props }) => {
-  return (
-    <span
-      className={cn("ml-auto text-12 tracking-widest", className)}
-      {...props}
-    />
-  );
+  return <span className={cn("ml-auto text-12", className)} {...props} />;
 };
 DropdownMenuShortcut.displayName = "DropdownMenuShortcut";
 
-const DropdownMenuIcon = ({ className, intent = "primary", ...props }) => {
+const DropdownMenuIcon = ({ className, intent, ...props }) => {
   const iconClassName = iconClassNames[intent];
   return (
     <span

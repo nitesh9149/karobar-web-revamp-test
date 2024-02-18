@@ -1,3 +1,4 @@
+import React from "react";
 import { VerticalDotIcon } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
 import {
@@ -10,7 +11,6 @@ import {
 } from "@/components/ui/table";
 import { BodySm } from "@/components/ui/typography";
 import { TABLE_FALLBACK_TEXT } from "@/lib/constants";
-import React from "react";
 import { StockActions } from "./stock-actions";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
