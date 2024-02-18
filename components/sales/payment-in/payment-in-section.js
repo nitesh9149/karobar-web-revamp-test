@@ -67,6 +67,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { DeletePaymentDialog } from "./delete-payment";
 
 export const PaymentInSection = ({ type = "Payment In" }) => {
   const [search, setSearch] = useState("");
@@ -75,6 +76,7 @@ export const PaymentInSection = ({ type = "Payment In" }) => {
   const [selectedPaymentMode, setSelectedPaymentMode] = useState(undefined);
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   const togglePaymentDialogDialog = () => {
     setShowPaymentDialog(!showPaymentDialog);
@@ -213,30 +215,22 @@ export const PaymentInSection = ({ type = "Payment In" }) => {
                           </Tooltip>
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem
-                              onSelect={(e) => {
-                                e.preventDefault();
-                                togglePaymentDialogDialog();
-                              }}
+                              onSelect={togglePaymentDialogDialog}
                             >
                               <DropdownMenuIcon className="text-icon">
                                 <EditIcon />
                               </DropdownMenuIcon>
                               Edit {type}
                             </DropdownMenuItem>
-                            <AlertDialog>
-                              <AlertDialogTrigger>
-                                <DropdownMenuItem
-                                  className="text-error"
-                                  onSelect={(e) => e.preventDefault()}
-                                >
-                                  <DropdownMenuIcon className="text-icon-error hover:text-icon-error">
-                                    <TrashIcon />
-                                  </DropdownMenuIcon>
-                                  Delete {type}
-                                </DropdownMenuItem>
-                              </AlertDialogTrigger>
-                              <DeletePaymentDialogContent />
-                            </AlertDialog>
+                            <DropdownMenuItem
+                              className="text-error"
+                              onSelect={() => setShowDeleteDialog(true)}
+                            >
+                              <DropdownMenuIcon className="text-icon-error hover:text-icon-error">
+                                <TrashIcon />
+                              </DropdownMenuIcon>
+                              Delete {type}
+                            </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>
@@ -258,6 +252,10 @@ export const PaymentInSection = ({ type = "Payment In" }) => {
         showPaymentDialog={showPaymentDialog}
         type={type}
         togglePaymentDialogDialog={togglePaymentDialogDialog}
+      />
+      <DeletePaymentDialog
+        isOpen={showDeleteDialog}
+        onClose={()=>setShowDeleteDialog(false)}
       />
     </div>
   );
@@ -409,29 +407,6 @@ const PaymentInEmptySection = ({ togglePaymentDialogDialog, type }) => {
         </EmptyFooter>
       </div>
     </Empty>
-  );
-};
-const DeletePaymentDialogContent = () => {
-  return (
-    <AlertDialogContent className="max-w-md">
-      <AlertDialogHeader>
-        <AlertDialogTitle>Delete Transaction</AlertDialogTitle>
-        <AlertDialogDescription>
-          Are you sure you want to delete this transaction? The transaction
-          cannot be recovered once it has been deleted.
-        </AlertDialogDescription>
-      </AlertDialogHeader>
-      <AlertDialogFooter>
-        <Button intent="outline" size="2">
-          Yes, Delete
-        </Button>
-        <AlertDialogCancel asChild>
-          <Button intent="danger" size="2">
-            Cancel
-          </Button>
-        </AlertDialogCancel>
-      </AlertDialogFooter>
-    </AlertDialogContent>
   );
 };
 

@@ -6,7 +6,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { DatePicker, Input, InputwithIcons } from "@/components/ui/input";
+import { DatePicker, Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React from "react";
 import { z } from "zod";
@@ -26,7 +26,7 @@ import { MultiImageUpload } from "../multi-image-upload";
 import { cn } from "@/lib/utils";
 import { AddExpenseItem } from "./add-expense-item";
 
-export const ExpenseForm = ({ openPrefixDialog, openCategoryDialog }) => {
+export const ExpenseForm = ({ openPrefixDialog }) => {
   const form = useForm({
     resolver: zodResolver(expenseSchema),
     defaultValues: {
@@ -45,8 +45,6 @@ export const ExpenseForm = ({ openPrefixDialog, openCategoryDialog }) => {
     console.log("vals", values);
   }
 
-  let prefix = 1;
-
   return (
     <>
       <Form {...form}>
@@ -60,11 +58,7 @@ export const ExpenseForm = ({ openPrefixDialog, openCategoryDialog }) => {
                   <FormItem className="flex-col-reverse">
                     <FormMessage />
                     <FormControl>
-                      <InputwithIcons
-                        startIcon={prefix}
-                        placeholder="Enter expense no"
-                        {...field}
-                      />
+                      <Input placeholder="Enter expense no" {...field} />
                     </FormControl>
                     <div className="flex items-center justify-between">
                       <FormLabel>Expense No.</FormLabel>
@@ -89,7 +83,11 @@ export const ExpenseForm = ({ openPrefixDialog, openCategoryDialog }) => {
                   <FormItem>
                     <FormLabel id="fieldTypeDesc">Date</FormLabel>
                     <FormControl>
-                      <DatePicker date={field.value} setDate={field.onChange} />
+                      <DatePicker
+                        date={field.value}
+                        setDate={field.onChange}
+                        {...field}
+                      />
                     </FormControl>
                   </FormItem>
                 )}
@@ -125,8 +123,7 @@ export const ExpenseForm = ({ openPrefixDialog, openCategoryDialog }) => {
                         intent="plain"
                         iconStart={PlusIcon}
                         size="2"
-                        className="text-default font-medium ml-3"
-                        onClick={openCategoryDialog}
+                        className="text-default"
                       >
                         Add New Category
                       </Button>
@@ -144,8 +141,7 @@ export const ExpenseForm = ({ openPrefixDialog, openCategoryDialog }) => {
                   <FormItem>
                     <FormLabel>Total Amount</FormLabel>
                     <FormControl>
-                      <InputwithIcons
-                        startIcon={"Rs."}
+                      <Input
                         value={field.value}
                         onChange={field.onChange}
                         placeholder="Enter total amount"

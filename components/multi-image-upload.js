@@ -29,7 +29,7 @@ export const MultiImageUpload = React.forwardRef(function MultiImageUpload(
         value.map((item) => (
           <figure
             key={item.key}
-            className="relative size-20 bg-surface-blue overflow-hidden rounded-3 border border-soft"
+            className="relative size-20 bg-surface-blue overflow-hidden rounded-3 border border-border"
           >
             <Image fill src={item.url} alt="img" className="object-cover" />
             <IconButton
@@ -63,8 +63,12 @@ export const MultiImageUpload = React.forwardRef(function MultiImageUpload(
         ))}
       {value?.length < 5 && (
         <div className="size-20 relative rounded-3 border border-soft flex items-center justify-center cursor-pointer">
+          <label htmlFor="imageInput" className="sr-only">
+            Upload Expense Images
+          </label>
           <input
             ref={ref}
+            id="imageInput"
             {...props}
             type="file"
             className="opacity-0 absolute h-full w-full"

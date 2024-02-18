@@ -12,6 +12,7 @@ import {
 } from "./select";
 import { FormControl } from "./form";
 import Image from "next/image";
+import { Button } from "./button";
 
 const Input = React.forwardRef(
   (
@@ -218,15 +219,16 @@ const DatePicker = React.forwardRef(function DatePicker(
     <Popover>
       <FormControl>
         <PopoverTrigger asChild>
-          <InputwithIcons
-            endIcon={<CalendarIcon />}
-            className={cn("pr-10 w-full", className)}
-            placeholder={placeholder}
-            ref={ref}
-            value={date && formatDate(date)}
-            onChange={() => {}}
-            {...props}
-          />
+          <Button
+            iconEnd={CalendarIcon}
+            intent="outline"
+            className={cn(
+              "justify-between bg-background hover:bg-secondary font-normal",
+              !date && "text-default-secondary"
+            )}
+          >
+            {(date && formatDate(date)) || "Select a Date"}
+          </Button>
         </PopoverTrigger>
       </FormControl>
 
