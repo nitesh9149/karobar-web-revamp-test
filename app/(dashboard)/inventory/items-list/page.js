@@ -1,6 +1,11 @@
 import React from "react";
 import { FlexGrow } from "@/components/flex-grow";
-import { ImportIcon, PlusIcon, SettingsIcon } from "@/components/icons";
+import {
+  ImportIcon,
+  PlusIcon,
+  SettingsIcon,
+  VerticalDotIcon,
+} from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
   Empty,
@@ -18,6 +23,13 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuIcon,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export const metadata = {
   title: "Item's List",
@@ -27,8 +39,36 @@ export default function ItemsListPage() {
   return (
     <Page>
       <PageHeader title="Items List">
-        <FlexGrow />
-        <PageActions>
+        <PageActions className="md:hidden flex">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <IconButton intent="neutralSoft">
+                <VerticalDotIcon />
+              </IconButton>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem>
+                <DropdownMenuIcon>
+                  <SettingsIcon />
+                </DropdownMenuIcon>
+                Inventory Setting
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <DropdownMenuIcon>
+                  <ImportIcon />
+                </DropdownMenuIcon>
+                Import Items
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <DropdownMenuIcon>
+                  <PlusIcon />
+                </DropdownMenuIcon>
+                Add New Item
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </PageActions>
+        <PageActions className="md:flex hidden">
           <Tooltip>
             <TooltipTrigger asChild>
               <IconButton intent="neutralOutline">
@@ -37,7 +77,6 @@ export default function ItemsListPage() {
             </TooltipTrigger>
             <TooltipContent title="Inventory Setting's" />
           </Tooltip>
-
           <Button intent="outline" size="2" iconStart={ImportIcon}>
             Import Items
           </Button>

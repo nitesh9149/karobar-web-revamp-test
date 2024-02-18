@@ -18,8 +18,7 @@ const menuVariants = cva(
     variants: {
       intent: {
         primary: "data-[highlighted]:bg-tertiary text-default",
-        secondary:
-          "data-[highlighted]:bg-surface-secondary-hover text-secondary",
+        secondary: "data-[highlighted]:bg-surface-error text-secondary",
         error: "text-error data-[highlighted]:bg-surface-error",
       },
     },
@@ -59,7 +58,7 @@ const DropdownMenuContent = React.forwardRef(
 DropdownMenuContent.displayName = DropdownMenuPrimitive.Content.displayName;
 
 const DropdownMenuItem = React.forwardRef(
-  ({ className, children, intent, ...props }, ref) => {
+  ({ className, children, intent = "primary", ...props }, ref) => {
     const modifiedChildren = React.Children.map(children, (child) => {
       if (child.type === DropdownMenuIcon) {
         return React.cloneElement(child, {
@@ -201,7 +200,7 @@ const DropdownMenuShortcut = ({ className, ...props }) => {
 };
 DropdownMenuShortcut.displayName = "DropdownMenuShortcut";
 
-const DropdownMenuIcon = ({ className, intent, ...props }) => {
+const DropdownMenuIcon = ({ className, intent = "primary", ...props }) => {
   const iconClassName = iconClassNames[intent];
   return (
     <span
