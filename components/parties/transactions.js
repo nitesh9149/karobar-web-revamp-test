@@ -134,8 +134,6 @@ export function Transactions() {
                 <TableCell>
                   <p className="max-w-32 truncate">
                     Lorem, ipsum dolor sit amet consectetur adipisicing elit.
-                    Asperiores non possimus fugit minus, harum maxime in sit
-                    similique!
                   </p>
                 </TableCell>
               </TableRow>

@@ -133,6 +133,7 @@ module.exports = {
     fill: {
       tertiary: "var(--neutral-3)",
       error: "var(--error-9)",
+      warning: "var(--orange-9)",
     },
     ringColor: {
       focus: "var(--primary-alpha-8)",
