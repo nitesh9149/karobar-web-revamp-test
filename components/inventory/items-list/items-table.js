@@ -3,7 +3,6 @@ import { IconButton } from "@/components/ui/icon-button";
 import {
   Table,
   TableBody,
-  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
@@ -18,7 +17,6 @@ import { StockActions } from "./stock-actions";
 export function ItemsTable() {
   return (
     <Table className="mt-4">
-      <TableCaption>Inventory Items List</TableCaption>
       <TableHeader>
         <TableRow>
           <TableHead>Item Name</TableHead>
