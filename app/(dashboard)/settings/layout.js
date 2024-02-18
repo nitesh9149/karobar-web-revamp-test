@@ -1,14 +1,12 @@
-import React from "react";
-
-const SIDEBAR_WIDTH = 236;
+import { SettingSidebar } from "@/components/settings/setting-sidebar";
 
 export default function SettingsLayout({ children }) {
   return (
-    <div className="flex">
-      <aside style={{ width: SIDEBAR_WIDTH }} className="flex-shrink-0">
-        this is aside
-      </aside>
-      <div className="flex-grow">{children}</div>
+    <div className="h-full flex bg-surface">
+      <SettingSidebar />
+      <div className="min-h-0 min-w-0 scrollbar-medium overflow-y-auto flex-1">
+        {children}
+      </div>
     </div>
   );
 }

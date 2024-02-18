@@ -13,6 +13,7 @@ import {
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "../../ui/dialog";
@@ -64,38 +65,42 @@ export const SocialAccounts = ({ phoneNumber = "", account = "google" }) => {
       />
       <SocialItem name="Facebook" account="" icon={FacebookIcon} />
       <SocialItem name="Apple" account="" icon={AppleIcon} />
+      {/* add phone number dialog */}
       <Dialog open={isPhoneDialogOpen} onOpenChange={setPhoneDialogOpen}>
-        <DialogContent className="p-0 w-4/5 lg:w-full lg:max-w-md overflow-y-auto">
-          <DialogHeader className="py-3.5 px-6 border-b-2 border-b-soft">
+        <DialogContent className="p-6 w-4/5 lg:max-w-md overflow-y-auto">
+          <DialogHeader>
             <DialogTitle>Add Phone Number</DialogTitle>
+            <DialogDescription>
+              You must need to verify phone number to connect with karobar
+              account.
+            </DialogDescription>
           </DialogHeader>
-          <div className="p-4">
-            <AddPhoneNumber openOtpDialog={openOtpDialog} />
-          </div>
+          <AddPhoneNumber openOtpDialog={openOtpDialog} />
         </DialogContent>
       </Dialog>
+      {/* otp dialog */}
       <Dialog open={isOtpDialogOpen} onOpenChange={setOtpDialogOpen}>
         <DialogContent
           showClose={false}
-          className="p-0 w-4/5 lg:w-full lg:max-w-md overflow-y-auto"
+          className="p-6 w-4/5 lg:max-w-md overflow-y-auto"
         >
-          <DialogHeader className="py-3.5 px-6 border-b-2 border-b-soft">
-            <DialogTitle className="flex items-center gap-3">
-              <span
-                onClick={() => {
-                  setOtpDialogOpen(false);
-                  setPhoneDialogOpen(true);
-                }}
-                className="cursor-pointer"
-              >
-                <ChevronLeft />
-              </span>
+          <DialogHeader className="flex-row items-center gap-3">
+            <IconButton
+              intent="ghost"
+              label="Back to Add Phone Number"
+              onClick={() => {
+                setOtpDialogOpen(false);
+                setPhoneDialogOpen(true);
+              }}
+              className="cursor-pointer"
+            >
+              <ChevronLeft />
+            </IconButton>
+            <DialogTitle className="font-semibold text-20 text-default">
               Verify OTP
             </DialogTitle>
           </DialogHeader>
-          <div className="p-4">
-            <OtpContainer toggleOtpDialog={closeOtpDialog} />
-          </div>
+          <OtpContainer toggleOtpDialog={closeOtpDialog} />
         </DialogContent>
       </Dialog>
       <AlertDialog open={isUnlinkDialogOpen} onOpenChange={setUnlinkDialogOpen}>
@@ -112,15 +117,11 @@ export const SocialAccounts = ({ phoneNumber = "", account = "google" }) => {
 const SocialItem = ({ name, account, icon: Icon, openUnlinkDailog }) => {
   return (
     <Card>
-      <IconButton
-        intent="soft"
-        className="bg-transparent"
-        label={`${name} icon`}
-      >
+      <span aria-hidden className="p-1.5">
         <Icon />
-      </IconButton>
+      </span>
       <CardBody className="flex flex-col justify-center items-start gap-1 self-stretch">
-        <BodyMd weight="500" className="text-left">
+        <BodyMd weight="500" className>
           {name}
         </BodyMd>
         <BodySm className="text-12 font-medium">
@@ -129,6 +130,11 @@ const SocialItem = ({ name, account, icon: Icon, openUnlinkDailog }) => {
       </CardBody>
       <Button
         intent={account ? "plainError" : "plain"}
+        aria-description={
+          account
+            ? `Unlink your ${name} Account From Karobar`
+            : `Link your ${name} Account with Karobar`
+        }
         iconStart={account ? UnlinkIcon : LinkIcon}
         onClick={() => {
           if (account) {

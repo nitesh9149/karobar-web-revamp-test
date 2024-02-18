@@ -82,7 +82,7 @@ export function AddPartyBtnGroup() {
       </Button>
 
       <Dialog open={isAddPartyModalOpen} onOpenChange={setAddPartyModalOpen}>
-        <DialogContent className="p-0 w-4/5 lg:w-full lg:max-w-[850px] overflow-y-auto">
+        <DialogContent className="p-0 w-4/5 lg:w-full lg:max-w-[850px] overflow-y-auto scrollbar-thin">
           <DialogHeader className="py-3.5 px-6 border-b-2 border-b-soft">
             <DialogTitle>Add New Party</DialogTitle>
           </DialogHeader>

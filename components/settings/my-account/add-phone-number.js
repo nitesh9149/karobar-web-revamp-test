@@ -23,20 +23,25 @@ import { Button } from "../../ui/button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { cn } from "@/lib/utils";
 import { DialogClose } from "@/components/ui/dialog";
+import Image from "next/image";
 
 const phoneNumberSchema = z.object({
   countryCode: z.string({ required_error: "Country Code is required" }),
   phoneNumber: z
     .string({ required_error: "Phone Number is required" })
-    .min(10, "Phone Number should be 10 digits")
-    .max(10, "Phone Number should be 10 digits"),
+    .min(10, "Number must be 10 digits")
+    .max(10, "Number must be 10 digits"),
 });
 
 const codes = [
-  { label: "Nepal", value: "+977" },
-  { label: "Bangladesh", value: "+911" },
-  { label: "India", value: "+42" },
-  { label: "United States of America", value: "+91" },
+  { label: "Nepal", value: "+977", src: "/img/flags/flag-nepal.png" },
+  { label: "Bangladesh", value: "+911", src: "/img/flags/flag-bangladesh.png" },
+  { label: "India", value: "+42", src: "/img/flags/flag-india.png" },
+  {
+    label: "United States of America",
+    value: "+91",
+    src: "/img/flags/flag-us.png",
+  },
 ];
 
 export const AddPhoneNumber = ({ openOtpDialog }) => {
@@ -54,8 +59,8 @@ export const AddPhoneNumber = ({ openOtpDialog }) => {
   }
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        <div className="flex items-start gap-3">
+      <form onSubmit={form.handleSubmit(onSubmit)}>
+        <div className="flex items-start gap-3 py-6">
           <FormField
             control={form.control}
             name="countryCode"
@@ -69,7 +74,7 @@ export const AddPhoneNumber = ({ openOtpDialog }) => {
                         intent="outline"
                         role="combobox"
                         iconEnd={UnfoldIcon}
-                        className="w-40 justify-between font-normal h-11 py-0 bg-background hover:bg-secondary"
+                        className="w-40 justify-between font-normal h-11 py-0 bg-background hover:bg-secondary focus-visible:ring-2 focus-visible:ring-offset-soft focus-visible:ring-offset-2"
                       >
                         {field.value
                           ? codes.find(({ value }) => value === field.value)
@@ -86,7 +91,7 @@ export const AddPhoneNumber = ({ openOtpDialog }) => {
                       />
                       <CommandEmpty>Country not found.</CommandEmpty>
                       <CommandGroup>
-                        {codes.map(({ label, value }) => (
+                        {codes.map(({ label, value, src }) => (
                           <CommandItem
                             key={value}
                             value={label}
@@ -104,6 +109,9 @@ export const AddPhoneNumber = ({ openOtpDialog }) => {
                             >
                               <CheckIcon />
                             </span>
+                            <figure className="relative size-4 overflow-hidden mr-2">
+                              <Image src={src} alt={`${src} flag`} fill />
+                            </figure>
                             {`${label} (${value})`}
                           </CommandItem>
                         ))}
@@ -139,7 +147,12 @@ export const AddPhoneNumber = ({ openOtpDialog }) => {
           <DialogClose asChild>
             <Button intent="outline">Cancel</Button>
           </DialogClose>
-          <Button type="submit">Verify Number</Button>
+          <Button
+            type="submit"
+            aria-description="An OTP Will Be Sent To The Provided Phone Number"
+          >
+            Verify Number
+          </Button>
         </div>
       </form>
     </Form>

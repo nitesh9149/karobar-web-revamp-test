@@ -13,29 +13,7 @@ import { z } from "zod";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
-import { ButtonGroup } from "./button-group";
-
-const fieldTypes = [
-  { label: "Text", value: "text" },
-  { label: "Number", value: "number" },
-  { label: "Date", value: "date" },
-];
-
-const camelize = (str) => {
-  return str.replace(/(?:^\w|[A-Z]|\b\w|\s+)/g, function (match, index) {
-    if (+match === 0) return "";
-    // or if (/\s+/.test(match)) for white spaces
-    return index === 0 ? match.toLowerCase() : match.toUpperCase();
-  });
-};
-
-const customFieldSchema = z.object({
-  fieldName: z
-    .string({ required_error: "Field Name is required" })
-    .min(3, { message: "FieldName must be atleast 3 characters long" }),
-  fieldType: z.string(),
-  showInPrint: z.boolean().default(false).optional(),
-});
+import { ButtonRadioGroup, ButtonRadioItem } from "../ui/button-radio-group";
 
 export const CustomFieldForm = ({
   closeCustomFieldModal,
@@ -47,7 +25,7 @@ export const CustomFieldForm = ({
     resolver: zodResolver(customFieldSchema),
     defaultValues: {
       fieldName: "",
-      fieldType: "text",
+      fieldType: fieldTypes[0].value,
       showInPrint: false,
     },
   });
@@ -94,15 +72,27 @@ export const CustomFieldForm = ({
               name="fieldType"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Party Type</FormLabel>
-                  <FormControl>
-                    <ButtonGroup
-                      className="gap-4"
-                      buttons={fieldTypes}
-                      selected={field.value}
-                      setSelected={field.onChange}
-                    />
-                  </FormControl>
+                  <FormLabel id="fieldTypeDesc">Field Type</FormLabel>
+                  <ButtonRadioGroup
+                    value={field.value}
+                    aria-labelledby="fieldTypeDesc"
+                    onValueChange={field.onChange}
+                  >
+                    {fieldTypes.map(({ label, value }) => (
+                      <ButtonRadioItem
+                        intent={
+                          field.value === value
+                            ? "primaryAccent"
+                            : "neutralAccent"
+                        }
+                        size="2"
+                        key={value}
+                        value={value}
+                      >
+                        {label}
+                      </ButtonRadioItem>
+                    ))}
+                  </ButtonRadioGroup>
                 </FormItem>
               )}
             />
@@ -139,3 +129,24 @@ export const CustomFieldForm = ({
     </>
   );
 };
+const fieldTypes = [
+  { label: "Text", value: "text" },
+  { label: "Number", value: "number" },
+  { label: "Date", value: "date" },
+];
+
+const camelize = (str) => {
+  return str.replace(/(?:^\w|[A-Z]|\b\w|\s+)/g, function (match, index) {
+    if (+match === 0) return "";
+    // or if (/\s+/.test(match)) for white spaces
+    return index === 0 ? match.toLowerCase() : match.toUpperCase();
+  });
+};
+
+const customFieldSchema = z.object({
+  fieldName: z
+    .string({ required_error: "Field Name is required" })
+    .min(3, { message: "FieldName must be atleast 3 characters long" }),
+  fieldType: z.string(),
+  showInPrint: z.boolean().default(false).optional(),
+});

@@ -12,7 +12,7 @@ const checkBoxVariants = cva(
     variants: {
       intent: {
         primary:
-          "hover:border-primary hover:bg-surface-primary data-[state=checked]:bg-fill-primary data-[state=checked]:text-icon-inverse text-icon-inverse disabled:cursor-not-allowed",
+          "hover:border-primary data-[state=checked]:bg-fill-primary data-[state=checked]:text-icon-inverse text-icon-inverse disabled:cursor-not-allowed",
         neutral:
           "hover:bg-secondary hover:border-hover text-icon-active data-[state=checked]:text-icon-active data-[state=checked]:bg-surface disabled:!text-icon-disabled disabled:cursor-not-allowed",
       },

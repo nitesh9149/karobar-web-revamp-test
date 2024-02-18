@@ -11,7 +11,7 @@ function GoBackButton() {
       size="2"
       onClick={back}
       intent="neutralSoft"
-      className="bg-background"
+      className="bg-transparent"
     >
       <svg
         className="text-icon-icon"

@@ -3,12 +3,6 @@ import { Button } from "../../ui/button";
 import { PlayIcon } from "../../icons";
 import { ImportStep } from "../import-step";
 import { DownloadSampleButton } from "../download-sample-button";
-import {
-  Dialog,
-  DialogTrigger,
-  DialogContent,
-  DialogContentBase,
-} from "@/components/ui/dialog";
 
 function ImportPartiesSteps() {
   return (

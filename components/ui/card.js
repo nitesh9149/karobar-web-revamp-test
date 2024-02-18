@@ -6,13 +6,25 @@ const Card = React.forwardRef(({ className, ...props }, ref) => (
   <div
     ref={ref}
     className={cn(
-      "w-full p-4 gap-3 flex items-center bg-background rounded-4 border border-soft",
+      "w-full p-4 gap-3 flex flex-col md:flex-row items-start md:items-center bg-background rounded-4 border border-soft",
       className
     )}
     {...props}
   />
 ));
 Card.displayName = "Card";
+
+const CardWrapper = React.forwardRef(({ className, ...props }, ref) => (
+  <div
+    ref={ref}
+    className={cn(
+      "w-full p-4 flex flex-col gap-4 justify-center bg-background rounded-4 border border-soft",
+      className
+    )}
+    {...props}
+  />
+));
+CardWrapper.displayName = "CardWrapper";
 
 const CardHeader = React.forwardRef(({ className, ...props }, ref) => (
   <div
@@ -49,11 +61,26 @@ CardContent.displayName = "CardContent";
 const CardBody = React.forwardRef(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("flex flex-1 flex-col items-start justify-center", className)}
+    className={cn(
+      "flex flex-1 flex-col items-start justify-center gap-1",
+      className
+    )}
     {...props}
   />
 ));
 CardBody.displayName = "CardBody";
+
+const CardBodyWrapper = React.forwardRef(({ className, ...props }, ref) => (
+  <div
+    ref={ref}
+    className={cn(
+      "flex flex-col items-start justify-center gap-3 md:gap-0 md:flex-row md:between md:items-center",
+      className
+    )}
+    {...props}
+  />
+));
+CardBodyWrapper.displayName = "CardBodyWrapper";
 
 const CardFooter = React.forwardRef(({ className, ...props }, ref) => (
   <div
@@ -64,6 +91,11 @@ const CardFooter = React.forwardRef(({ className, ...props }, ref) => (
 ));
 CardFooter.displayName = "CardFooter";
 
+const CardSeparator = ({ className }) => {
+  return <div className={cn("w-full border-t-2 border-t-soft", className)} />;
+};
+CardSeparator.displayName = "CardSeparator";
+
 export {
   Card,
   CardHeader,
@@ -72,4 +104,7 @@ export {
   CardDescription,
   CardContent,
   CardBody,
+  CardWrapper,
+  CardSeparator,
+  CardBodyWrapper,
 };

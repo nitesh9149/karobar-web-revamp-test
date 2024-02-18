@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -7,7 +7,9 @@ import VisuallyHidden from "./ui/visually-hidden";
 import { useKeyPress } from "@/hooks/use-key-press";
 import { DoubleChevronLeftIcon, MenuIcon } from "./icons";
 import { usePathname } from "next/navigation";
+import { settingHrefs } from "./settings/setting-sidebar";
 
+const SETTINGS_LABEL = "Settings";
 const SIDEBAR_WIDTH = 260;
 
 function SidebarLogo() {
@@ -34,7 +36,7 @@ function SidebarLogo() {
   );
 }
 
-export default function Sidebar({ isOpen, handleToggleSidebar }) {
+export default function Sidebar({ isOpen, handleToggleSidebar, closeSidebar }) {
   const pathname = usePathname();
   const [activeHref, setActiveHref] = useState(() => pathname);
 
@@ -78,7 +80,7 @@ export default function Sidebar({ isOpen, handleToggleSidebar }) {
 
       {isOpen && (
         <div
-          onClick={handleToggleSidebar}
+          onClick={closeSidebar}
           className="md:hidden block z-20 fixed inset-0 bg-overlay-overlay"
         />
       )}
@@ -112,10 +114,11 @@ export default function Sidebar({ isOpen, handleToggleSidebar }) {
                   <ul className="space-y-1.5">
                     {categories.map((option) => (
                       <SideBarItem
+                        key={option.title}
                         activeHref={activeHref}
+                        closeSidebar={closeSidebar}
                         updateActiveHref={updateActiveHref}
                         level={1}
-                        key={option.title}
                         {...option}
                       />
                     ))}
@@ -137,6 +140,7 @@ function SideBarItem({
   categories,
   level,
   activeHref,
+  closeSidebar,
   updateActiveHref,
 }) {
   const isExpandable = !!categories?.length;
@@ -148,7 +152,14 @@ function SideBarItem({
   const isActive =
     (isExpandable &&
       categories.map((category) => category.href).includes(activeHref)) ||
-    href === activeHref;
+    href === activeHref ||
+    (title === SETTINGS_LABEL && settingHrefs.includes(activeHref));
+
+  useEffect(() => {
+    if (title === SETTINGS_LABEL && settingHrefs.includes(activeHref)) {
+      closeSidebar();
+    }
+  }, [activeHref, closeSidebar, title]);
 
   return (
     <li className="flex flex-col text-16">
@@ -157,7 +168,12 @@ function SideBarItem({
         style={{
           paddingLeft: level === 1 ? "16px" : "48px",
         }}
-        onClick={() => updateActiveHref(itemHref, isExpandable)}
+        onClick={() => {
+          updateActiveHref(itemHref, isExpandable);
+          if (title === SETTINGS_LABEL) {
+            closeSidebar();
+          }
+        }}
         className={cn(
           "pr-4 flex items-center gap-x-3 py-2  rounded-3 text-sidebar-neutral-11 ",
           isActive
@@ -712,7 +728,7 @@ const sideBarOptions = [
             >
               <g>
                 <path
-                  fill="#fff"
+                  fill="currentColor"
                   d="M9 15.75a6.53 6.53 0 01-2.634-.534 6.86 6.86 0 01-2.138-1.444 6.862 6.862 0 01-1.444-2.138A6.53 6.53 0 012.25 9c0-.938.178-1.816.534-2.634a6.861 6.861 0 011.444-2.138 6.861 6.861 0 012.138-1.444A6.53 6.53 0 019 2.25c1.025 0 1.997.219 2.916.656a6.548 6.548 0 012.334 1.857V3.75c0-.212.072-.39.216-.534A.726.726 0 0115 3c.213 0 .39.072.534.216a.726.726 0 01.216.534v3c0 .213-.072.39-.216.534A.726.726 0 0115 7.5h-3a.726.726 0 01-.534-.216.726.726 0 01-.216-.534c0-.213.072-.39.216-.534A.726.726 0 0112 6h1.313a5.573 5.573 0 00-1.894-1.65c-.75-.4-1.556-.6-2.419-.6-1.463 0-2.703.51-3.722 1.528C4.26 6.297 3.75 7.538 3.75 9c0 1.463.51 2.703 1.528 3.722C6.297 13.74 7.538 14.25 9 14.25c1.188 0 2.25-.356 3.188-1.069a4.99 4.99 0 001.856-2.756.78.78 0 01.337-.45.815.815 0 01.544-.112.73.73 0 01.506.271.556.556 0 01.113.516c-.363 1.487-1.15 2.71-2.363 3.666-1.212.956-2.606 1.434-4.181 1.434zm.75-7.05l1.875 1.875a.711.711 0 01.206.525.711.711 0 01-.206.525.711.711 0 01-.525.206.711.711 0 01-.525-.206l-2.1-2.1a.75.75 0 01-.225-.544V6c0-.213.072-.39.216-.534A.726.726 0 019 5.25c.213 0 .39.072.534.216A.726.726 0 019.75 6v2.7z"
                 ></path>
               </g>
@@ -727,13 +743,72 @@ const sideBarOptions = [
             >
               <g>
                 <path
-                  fill="#65636D"
+                  fill="currentColor"
                   d="M9 15.75a6.53 6.53 0 01-2.634-.534 6.86 6.86 0 01-2.138-1.444 6.862 6.862 0 01-1.444-2.138A6.53 6.53 0 012.25 9c0-.938.178-1.816.534-2.634a6.861 6.861 0 011.444-2.138 6.861 6.861 0 012.138-1.444A6.53 6.53 0 019 2.25c1.025 0 1.997.219 2.916.656a6.548 6.548 0 012.334 1.857V3.75c0-.212.072-.39.216-.534A.726.726 0 0115 3c.213 0 .39.072.534.216a.726.726 0 01.216.534v3c0 .213-.072.39-.216.534A.726.726 0 0115 7.5h-3a.726.726 0 01-.534-.216.726.726 0 01-.216-.534c0-.213.072-.39.216-.534A.726.726 0 0112 6h1.313a5.573 5.573 0 00-1.894-1.65c-.75-.4-1.556-.6-2.419-.6-1.463 0-2.703.51-3.722 1.528C4.26 6.297 3.75 7.538 3.75 9c0 1.463.51 2.703 1.528 3.722C6.297 13.74 7.538 14.25 9 14.25c1.188 0 2.25-.356 3.188-1.069a4.99 4.99 0 001.856-2.756.78.78 0 01.337-.45.815.815 0 01.544-.112.73.73 0 01.506.271.556.556 0 01.113.516c-.363 1.487-1.15 2.71-2.363 3.666-1.212.956-2.606 1.434-4.181 1.434zm.75-7.05l1.875 1.875a.711.711 0 01.206.525.711.711 0 01-.206.525.711.711 0 01-.525.206.711.711 0 01-.525-.206l-2.1-2.1a.75.75 0 01-.225-.544V6c0-.213.072-.39.216-.534A.726.726 0 019 5.25c.213 0 .39.072.534.216A.726.726 0 019.75 6v2.7z"
                 ></path>
               </g>
             </svg>
           ),
         href: "/change-log",
+      },
+      {
+        title: SETTINGS_LABEL,
+        href: "/settings/general-settings",
+        Icon({ useFill }) {
+          return useFill ? (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              fill="none"
+              viewBox="0 0 18 18"
+            >
+              <mask
+                id="mask0_3075_83123"
+                style={{ maskType: "alpha" }}
+                width="18"
+                height="18"
+                x="0"
+                y="0"
+                maskUnits="userSpaceOnUse"
+              >
+                <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
+              </mask>
+              <g mask="url(#mask0_3075_83123)">
+                <path
+                  fill="currentColor"
+                  d="M7.594 16.5a.7.7 0 01-.488-.188.748.748 0 01-.243-.468L6.638 14.1a2.847 2.847 0 01-.46-.225 6.181 6.181 0 01-.422-.281l-1.631.675a.738.738 0 01-.937-.3L1.8 11.55a.705.705 0 01-.094-.525.72.72 0 01.282-.45l1.406-1.069a1.79 1.79 0 01-.019-.253v-.506c0-.081.006-.166.019-.253L1.988 7.425a.72.72 0 01-.282-.45.705.705 0 01.094-.525l1.388-2.419a.738.738 0 01.937-.3l1.631.675c.138-.1.282-.193.432-.281.15-.088.3-.163.45-.225l.225-1.744a.747.747 0 01.243-.469.7.7 0 01.488-.187h2.812a.7.7 0 01.488.188.747.747 0 01.243.468l.226 1.744c.162.063.315.137.459.225.144.088.284.181.422.281l1.631-.675a.738.738 0 01.938.3L16.2 6.45c.1.162.131.337.094.525a.72.72 0 01-.282.45l-1.406 1.069c.013.087.019.172.019.253v.506a.92.92 0 01-.037.253l1.406 1.069a.72.72 0 01.281.45.705.705 0 01-.094.525l-1.387 2.4a.78.78 0 01-.422.338.718.718 0 01-.534-.02l-1.594-.674c-.138.1-.281.194-.431.281-.15.088-.3.162-.45.225l-.226 1.744a.747.747 0 01-.243.469.7.7 0 01-.488.187H7.594zm1.444-4.875a2.53 2.53 0 001.856-.769A2.53 2.53 0 0011.662 9a2.53 2.53 0 00-.768-1.856 2.53 2.53 0 00-1.856-.769c-.738 0-1.36.256-1.866.769A2.545 2.545 0 006.412 9c0 .725.254 1.344.76 1.856.506.513 1.128.769 1.866.769z"
+                ></path>
+              </g>
+            </svg>
+          ) : (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              fill="none"
+              viewBox="0 0 18 18"
+            >
+              <mask
+                id="mask0_3075_51960"
+                style={{ maskType: "alpha" }}
+                width="18"
+                height="18"
+                x="0"
+                y="0"
+                maskUnits="userSpaceOnUse"
+              >
+                <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
+              </mask>
+              <g mask="url(#mask0_3075_51960)">
+                <path
+                  fill="currentColor"
+                  d="M7.594 16.5a.7.7 0 01-.488-.188.748.748 0 01-.243-.468L6.638 14.1a2.847 2.847 0 01-.46-.225 6.181 6.181 0 01-.422-.281l-1.631.675a.738.738 0 01-.937-.3L1.8 11.55a.705.705 0 01-.094-.525.72.72 0 01.282-.45l1.406-1.069a1.79 1.79 0 01-.019-.253v-.506c0-.081.006-.166.019-.253L1.988 7.425a.72.72 0 01-.282-.45.705.705 0 01.094-.525l1.388-2.419a.738.738 0 01.937-.3l1.631.675c.138-.1.282-.193.432-.281.15-.088.3-.163.45-.225l.225-1.744a.747.747 0 01.243-.469.7.7 0 01.488-.187h2.812a.7.7 0 01.488.188.747.747 0 01.243.468l.226 1.744c.162.063.315.137.459.225.144.088.284.181.422.281l1.631-.675a.738.738 0 01.938.3L16.2 6.45c.1.162.131.337.094.525a.72.72 0 01-.282.45l-1.406 1.069c.013.087.019.172.019.253v.506a.92.92 0 01-.037.253l1.406 1.069a.72.72 0 01.281.45.705.705 0 01-.094.525l-1.387 2.4a.78.78 0 01-.422.338.718.718 0 01-.534-.02l-1.594-.674c-.138.1-.281.194-.431.281-.15.088-.3.162-.45.225l-.226 1.744a.747.747 0 01-.243.469.7.7 0 01-.488.187H7.594zM8.25 15h1.481l.263-1.988c.387-.1.747-.246 1.078-.44.331-.194.634-.428.91-.703l1.856.768.73-1.274-1.612-1.22c.063-.174.107-.359.132-.552a4.61 4.61 0 000-1.182 2.647 2.647 0 00-.132-.553l1.613-1.218-.732-1.276-1.856.788a4.167 4.167 0 00-.91-.722 4.204 4.204 0 00-1.077-.44L9.75 3H8.269l-.263 1.987c-.387.1-.747.247-1.078.441a4.482 4.482 0 00-.91.703l-1.855-.769-.732 1.276 1.613 1.2a3.052 3.052 0 00-.131.562 4.545 4.545 0 000 1.181c.025.188.068.375.13.563l-1.612 1.219.732 1.274 1.856-.787c.275.287.578.528.91.722.33.194.69.34 1.077.44L8.25 15zm.788-3.375a2.53 2.53 0 001.856-.769A2.53 2.53 0 0011.662 9a2.53 2.53 0 00-.768-1.856 2.53 2.53 0 00-1.856-.769c-.738 0-1.36.256-1.866.769A2.545 2.545 0 006.412 9c0 .725.254 1.344.76 1.856.506.513 1.128.769 1.866.769z"
+                ></path>
+              </g>
+            </svg>
+          );
+        },
       },
     ],
   },

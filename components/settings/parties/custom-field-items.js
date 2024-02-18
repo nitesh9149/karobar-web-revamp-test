@@ -30,19 +30,6 @@ import { Button } from "@/components/ui/button";
 import { GoBackButton } from "@/components/ui/go-back-button";
 import { CustomFieldsOpenDialog } from "./custom-fields-dialog";
 
-let customFields = [
-  {
-    fieldName: "Helo",
-    fieldType: "number",
-    showField: false,
-  },
-  {
-    fieldName: "Second",
-    fieldType: "date",
-    showField: true,
-  },
-];
-
 export const CustomFieldItems = () => {
   const [customFields, setCustomFields] = useState([]);
 
@@ -65,7 +52,7 @@ export const CustomFieldItems = () => {
   };
 
   return (
-    <div>
+    <div className="w-full lg:max-w-[620px] min-h-full">
       <div className="w-full flex justify-between items-center py-6">
         <div className="flex items-center gap-1">
           <GoBackButton />
@@ -116,12 +103,15 @@ const CustomFieldItem = ({ field, removeAdditionalField }) => {
   const Icon = IconTypes[field.fieldType];
   return (
     <Card>
-      <IconButton size="4" intent="soft" label="date field">
+      <span
+        className="bg-secondary text-icon-icon hover:text-icon-icon size-12 flex items-center justify-center"
+        aria-hidden
+      >
         <Icon />
-      </IconButton>
+      </span>
       <CardBody>
-        <BodyMd weight="500" className="text-left">
-          {field.fieldName}
+        <BodyMd weight="500" className="capitalize">
+          {field.fieldLabel}
         </BodyMd>
         <BodySm className="text-12 font-medium capitalize">
           {field.fieldType}
@@ -129,7 +119,7 @@ const CustomFieldItem = ({ field, removeAdditionalField }) => {
       </CardBody>
       <span className="flex gap-4 items-center">
         <Switch
-          aria-label={`disable ${field.fieldName}`}
+          aria-label={`Show/Hide ${field.fieldName} field`}
           checked={showField}
           onCheckedChange={setShowField}
         />
@@ -151,7 +141,7 @@ const DeleteFieldDialog = ({ field, removeAdditionalField }) => {
           label="delete field"
           intent="ghost"
           size="2"
-          className="text-icon-error hover:text-icon-error"
+          className="text-icon-error hover:text-icon-error "
         >
           <TrashIcon />
         </IconButton>
@@ -186,3 +176,16 @@ const DeleteFieldDialog = ({ field, removeAdditionalField }) => {
     </AlertDialog>
   );
 };
+
+let customFields = [
+  {
+    fieldName: "Helo",
+    fieldType: "number",
+    showField: false,
+  },
+  {
+    fieldName: "Second",
+    fieldType: "date",
+    showField: true,
+  },
+];

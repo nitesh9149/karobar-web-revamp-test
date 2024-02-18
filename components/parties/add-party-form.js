@@ -20,22 +20,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState } from "react";
 import { ChevronLeft, CrossIcon } from "@/components/icons";
 import { Label } from "../ui/label";
-import { ButtonGroup } from "./button-group";
-
-const partyTypes = [
-  { label: "Customer", value: "customer" },
-  { label: "Supplier", value: "supplier" },
-];
-
-const paymentTypes = [
-  { label: "To Give", value: "toGive" },
-  { label: "To Receive", value: "toReceive" },
-];
-
-const partyCategories = [
-  { label: "Customer", value: "customer" },
-  { label: "Supplier", value: "supplier" },
-];
+import { ButtonRadioGroup, ButtonRadioItem } from "../ui/button-radio-group";
 
 export const AddPartyForm = ({
   openCustomFieldModal,
@@ -79,7 +64,7 @@ export const AddPartyForm = ({
                 )}
               />
             )}
-            <div className="w-full grid md:grid-cols-2 gap-6">
+            <div className="w-full grid lg:grid-cols-2 gap-6">
               <FormField
                 control={form.control}
                 name="fullName"
@@ -103,6 +88,7 @@ export const AddPartyForm = ({
               <FormField
                 control={form.control}
                 name="phoneNumber"
+                aria-required
                 rules={{
                   minLength: {
                     value: 10,
@@ -150,16 +136,28 @@ export const AddPartyForm = ({
                 name="partyType"
                 render={({ field }) => (
                   <FormItem>
-                    {/* <FormLabel>Party Type</FormLabel> */}
-                    <Label>Form Party</Label>
-                    <FormControl>
-                      <ButtonGroup
-                        className="gap-4"
-                        buttons={partyTypes}
-                        selected={field.value}
-                        setSelected={field.onChange}
-                      />
-                    </FormControl>
+                    <Label id="partyTypeDesc">Party Type</Label>
+                    <ButtonRadioGroup
+                      value={field.value}
+                      aria-labelledby="partyTypeDesc"
+                      onValueChange={field.onChange}
+                    >
+                      {partyTypes.map(({ label, value }) => (
+                        <ButtonRadioItem
+                          intent={
+                            field.value === value
+                              ? "primaryAccent"
+                              : "neutralAccent"
+                          }
+                          size="2"
+                          key={value}
+                          value={value}
+                        >
+                          {label}
+                        </ButtonRadioItem>
+                      ))}
+                    </ButtonRadioGroup>
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -171,7 +169,7 @@ export const AddPartyForm = ({
               <TabsTrigger value="additional">Additional Info</TabsTrigger>
             </TabsList>
             <TabsContent value="credit">
-              <div className="w-full md:max-w-[600px] grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="w-full md:max-w-[600px] grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="flex flex-col gap-3">
                   <FormField
                     control={form.control}
@@ -199,14 +197,29 @@ export const AddPartyForm = ({
                     name="paymentType"
                     render={({ field }) => (
                       <FormItem>
-                        <FormControl>
-                          <ButtonGroup
-                            className="gap-4"
-                            buttons={paymentTypes}
-                            selected={field.value}
-                            setSelected={field.onChange}
-                          />
-                        </FormControl>
+                        <Label id="paymentTypeDesc" className="sr-only">
+                          Payment Type
+                        </Label>
+                        <ButtonRadioGroup
+                          value={field.value}
+                          aria-labelledby="paymentTypeDesc"
+                          onValueChange={field.onChange}
+                        >
+                          {paymentTypes.map(({ label, value }) => (
+                            <ButtonRadioItem
+                              intent={
+                                field.value === value
+                                  ? "primaryAccent"
+                                  : "neutralAccent"
+                              }
+                              size="2"
+                              key={value}
+                              value={value}
+                            >
+                              {label}
+                            </ButtonRadioItem>
+                          ))}
+                        </ButtonRadioGroup>
                         <FormMessage />
                       </FormItem>
                     )}
@@ -231,7 +244,7 @@ export const AddPartyForm = ({
               </div>
             </TabsContent>
             <TabsContent value="additional">
-              <div className="w-full md:max-w-[600px] grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+              <div className="w-full md:max-w-[600px] grid grid-cols-1 lg:grid-cols-2 gap-6 mb-4">
                 <FormField
                   control={form.control}
                   name="partyAddress"
@@ -332,3 +345,18 @@ export const AddPartyForm = ({
     </Form>
   );
 };
+
+const partyTypes = [
+  { label: "Customer", value: "customer" },
+  { label: "Supplier", value: "supplier" },
+];
+
+const paymentTypes = [
+  { label: "To Give", value: "toGive" },
+  { label: "To Receive", value: "toReceive" },
+];
+
+const partyCategories = [
+  { label: "Customer", value: "customer" },
+  { label: "Supplier", value: "supplier" },
+];

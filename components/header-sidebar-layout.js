@@ -21,6 +21,10 @@ export default function HeaderSidebarLayout({ children }) {
     setIsSidebarOpen((prev) => !prev);
   }, []);
 
+  const closeSidebar = useCallback(() => {
+    setIsSidebarOpen(false);
+  }, []);
+
   useEffect(() => {
     document.cookie = `${SIDEBAR_KEY}=${isSidebarOpen}`;
   }, [isSidebarOpen]);
@@ -29,6 +33,7 @@ export default function HeaderSidebarLayout({ children }) {
     <>
       <Sidebar
         isOpen={isSidebarOpen}
+        closeSidebar={closeSidebar}
         handleToggleSidebar={handleToggleSidebar}
       />
       <div className="min-h-0 min-w-0 flex flex-col h-full flex-grow">
