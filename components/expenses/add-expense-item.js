@@ -23,18 +23,10 @@ export const AddExpenseItem = ({ form }) => {
   return (
     <div
       className={cn(
-        "border border-border rounded-4 flex flex-col-reverse items-start",
+        "border border-border rounded-4",
         fields.length === 0 && "border-none"
       )}
     >
-      <Button
-        intent="plain"
-        iconStart={PlusIcon}
-        onClick={() => append({ name: "", quantity: "", rate: "" })}
-        className="!p-3"
-      >
-        Add Expense Item
-      </Button>
       {fields.length > 0 && (
         <Table className="rounded-none border-none">
           <TableHeader>
@@ -54,6 +46,7 @@ export const AddExpenseItem = ({ form }) => {
                     <ExpenseInputCell
                       value={field.value}
                       onChange={field.onChange}
+                      placeholder="enter item name"
                     />
                   )}
                 />
@@ -64,7 +57,7 @@ export const AddExpenseItem = ({ form }) => {
                     <ExpenseInputCell
                       value={field.value}
                       type="number"
-                      className="w-1/3"
+                      className="w-[30%]"
                       onChange={field.onChange}
                     />
                   )}
@@ -75,7 +68,7 @@ export const AddExpenseItem = ({ form }) => {
                   render={({ field }) => (
                     <ExpenseInputCell
                       value={field.value}
-                      className="w-1/4"
+                      className="w-[28%]"
                       name="rate"
                       onChange={field.onChange}
                       onDeleteClick={() => remove(index)}
@@ -88,6 +81,14 @@ export const AddExpenseItem = ({ form }) => {
           </TableBody>
         </Table>
       )}
+      <Button
+        intent="plain"
+        iconStart={PlusIcon}
+        onClick={() => append({ name: "", quantity: "", rate: "" })}
+        className="!p-3"
+      >
+        Add Expense Item
+      </Button>
     </div>
   );
 };
@@ -103,7 +104,7 @@ const ExpenseInputCell = ({ className, name, onDeleteClick, ...props }) => {
       <input
         className={cn(
           "p-3 w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
-          name === "rate" && "px-9"
+          name === "rate" && "px-10"
         )}
         {...props}
       />
