@@ -1,0 +1,12 @@
+import { BrowseItems } from "@/components/inventory/items-list/item-detail/browse-items";
+
+export default function ItemDetailLayout({ children }) {
+  return (
+    <div className="h-full flex">
+      <div className="flex flex-col border-r border-border min-h-0 basis-[420px] bg-background flex-shrink-0">
+        <BrowseItems />
+      </div>
+      <div className="flex-1">{children}</div>
+    </div>
+  );
+}
