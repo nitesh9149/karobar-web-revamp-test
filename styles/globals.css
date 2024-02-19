@@ -620,6 +620,11 @@ html[data-theme="classic"] {
 .video-play-dialog .text-icon-icon {
   color: var(--white);
 }
+.image-preview-dialog button {
+  background-color: var(--overlay);
+  top: -3rem;
+  right: 0;
+}
 
 @layer components {
   .overlay {

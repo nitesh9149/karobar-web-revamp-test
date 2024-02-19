@@ -9,11 +9,19 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { EmptyResultState } from "@/components/empty-result-state";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ContactSupportDialog } from "@/components/contact-support-dialog";
 import { SupportMessageDialog } from "@/components/help-and-supports/support-message-dialog";
 
 export default function SupportMessages() {
+  const [selectedMessageType, setSelectedMessageType] = useState(undefined);
+  useEffect(() => {
+    setSelectedMessageType("all");
+  }, []);
+  useEffect(() => {
+    handleFilter(selectedMessageType);
+  }, [selectedMessageType]);
+
   const messageFilter = [
     { id: 1, title: "All Messages", value: "all" },
     { id: 2, title: "Solved", value: "solved" },
@@ -78,16 +86,19 @@ export default function SupportMessages() {
     }
   }
   return (
-    <section className="px-6">
+    <section className="px-6 pb-6">
       <div className="max-w-[900px] mx-auto">
-        <header className="flex gap-2 py-8 items-center justify-between flex-wrap">
+        <header className="flex gap-4 py-8 items-center justify-between flex-wrap">
           <div className="flex gap-2 items-center">
             <GoBackButton />
             <HeadingLg>Support Messages ({messages.length})</HeadingLg>
           </div>
           <div className="flex gap-2 flex-wrap">
-            <Select defaultValue="all" onValueChange={handleFilter}>
-              <SelectTrigger intent="outline" className="w-[180px]">
+            <Select
+              value={selectedMessageType}
+              onValueChange={setSelectedMessageType}
+            >
+              <SelectTrigger intent="outline" className="w-fill sm:w-[180px]">
                 <SelectValue placeholder="All Messages" />
               </SelectTrigger>
               <SelectContent>

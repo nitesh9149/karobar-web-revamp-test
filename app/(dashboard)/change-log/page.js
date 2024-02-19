@@ -66,9 +66,9 @@ export default function ChangeLog() {
         "Option to remove user & business image",
         "Added more business categories for you to select",
         "View learn-to-use videos within the app",
-        "Option to remove user & business image",
-        "Added more business categories for you to select",
-        "View learn-to-use videos within the app",
+        "Option hk to remove user & business image",
+        "Added lkjl more business categories for you to select",
+        "View poip learn-to-use videos within the app",
       ],
     },
   ];
