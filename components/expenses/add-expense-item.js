@@ -23,10 +23,18 @@ export const AddExpenseItem = ({ form }) => {
   return (
     <div
       className={cn(
-        "border border-border rounded-4",
+        "border border-border rounded-4 flex flex-col-reverse items-start",
         fields.length === 0 && "border-none"
       )}
     >
+      <Button
+        intent="plain"
+        iconStart={PlusIcon}
+        onClick={() => append({ name: "", quantity: "", rate: "" })}
+        className="!p-3"
+      >
+        Add Expense Item
+      </Button>
       {fields.length > 0 && (
         <Table className="rounded-none border-none">
           <TableHeader>
@@ -80,26 +88,13 @@ export const AddExpenseItem = ({ form }) => {
           </TableBody>
         </Table>
       )}
-      <Button
-        intent="plain"
-        iconStart={PlusIcon}
-        onClick={() => append({ name: "", quantity: "", rate: "" })}
-        className="!p-3"
-      >
-        Add Expense Item
-      </Button>
     </div>
   );
 };
 
 const ExpenseInputCell = ({ className, name, onDeleteClick, ...props }) => {
   return (
-    <td
-      className={cn(
-        "relative p-0 focus-within:ring-1 focus-within:ring-focus z-10 h-12 border-soft border text-14 font-normal text-default",
-        className
-      )}
-    >
+    <td className={cn("relative p-0 h-12 border-soft border", className)}>
       {name === "rate" && (
         <span className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
           Rs.{" "}
@@ -107,7 +102,7 @@ const ExpenseInputCell = ({ className, name, onDeleteClick, ...props }) => {
       )}
       <input
         className={cn(
-          "p-3 w-full h-full rounded-none outline-none bg-background hover:bg-secondary [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
+          "p-3 w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
           name === "rate" && "px-9"
         )}
         {...props}
