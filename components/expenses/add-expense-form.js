@@ -26,7 +26,7 @@ import { MultiImageUpload } from "../multi-image-upload";
 import { cn } from "@/lib/utils";
 import { AddExpenseItem } from "./add-expense-item";
 
-export const ExpenseForm = ({ openPrefixDialog }) => {
+export const ExpenseForm = ({ openPrefixDialog, openCategoryDialog }) => {
   const form = useForm({
     resolver: zodResolver(expenseSchema),
     defaultValues: {
@@ -104,8 +104,7 @@ export const ExpenseForm = ({ openPrefixDialog }) => {
                       <SelectTrigger
                         intent="outline"
                         className={cn(
-                          "h-11 hover:bg-secondary active:border-hover active:bg-secondary bg-background text-16 text-default",
-                          !value && "text-default-tertiary"
+                          "h-11 hover:bg-secondary active:border-hover active:bg-secondary bg-background text-16 text-default data-[placeholder]:text-default-tertiary"
                         )}
                         {...rest}
                       >
@@ -123,7 +122,8 @@ export const ExpenseForm = ({ openPrefixDialog }) => {
                         intent="plain"
                         iconStart={PlusIcon}
                         size="2"
-                        className="text-default"
+                        className="text-default ml-4"
+                        onClick={openCategoryDialog}
                       >
                         Add New Category
                       </Button>
@@ -225,12 +225,11 @@ export const ExpenseForm = ({ openPrefixDialog }) => {
             <FormField
               control={form.control}
               name="images"
-              render={({ field: { value, onChange, ...rest } }) => (
+              render={({ field: { value, onChange } }) => (
                 <FormItem>
                   <MultiImageUpload
                     value={value}
                     onChange={(value) => onChange(value)}
-                    {...rest}
                   />
                 </FormItem>
               )}
@@ -238,7 +237,7 @@ export const ExpenseForm = ({ openPrefixDialog }) => {
             <FormField
               control={form.control}
               name="expenseItems"
-              render={({ field: { value, onChange, ...rest } }) => (
+              render={({ field: { value, onChange } }) => (
                 <FormItem>
                   <AddExpenseItem
                     value={value}
