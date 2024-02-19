@@ -98,18 +98,9 @@ export function ExpenseTable() {
                   </p>
                 </TableCell>
                 <TableCell>
-                  <Tooltip>
-                    <TooltipTrigger>
-                      <AddExpenseDialog mode="Edit" />
-                    </TooltipTrigger>
-                    <TooltipContent title="Edit Item" />
-                  </Tooltip>
-                  <Tooltip>
-                    <TooltipTrigger>
-                      <DeleteExpenseItem />
-                    </TooltipTrigger>
-                    <TooltipContent title="Delete Item" />
-                  </Tooltip>
+                  <AddExpenseDialog mode="Edit" />
+
+                  <DeleteExpenseItem />
                 </TableCell>
               </TableRow>
             ))}
@@ -123,19 +114,24 @@ export function ExpenseTable() {
 const DeleteExpenseItem = () => {
   return (
     <AlertDialog>
-      <AlertDialogTrigger>
-        <IconButton
-          label="Delete Expense Item"
-          intent="ghost"
-          className="text-icon-error hover:text-icon-error"
-          size="2"
-        >
-          <TrashIcon />
-        </IconButton>
-      </AlertDialogTrigger>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <AlertDialogTrigger asChild>
+            <IconButton
+              label="Delete Expense Item"
+              intent="ghost"
+              className="text-icon-error hover:text-icon-error"
+              size="2"
+            >
+              <TrashIcon />
+            </IconButton>
+          </AlertDialogTrigger>
+        </TooltipTrigger>
+        <TooltipContent title="Delete Item" />
+      </Tooltip>
       <AlertDialogContent className="lg:max-w-md">
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete Category</AlertDialogTitle>
+          <AlertDialogTitle>Delete Expense Item</AlertDialogTitle>
         </AlertDialogHeader>
         <AlertDialogDescription className="text-default">
           Are you sure you want to delete the expense Item?

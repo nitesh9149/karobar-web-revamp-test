@@ -238,7 +238,6 @@ export const ExpenseForm = ({ openPrefixDialog, openCategoryDialog }) => {
                   <MultiImageUpload
                     value={value}
                     onChange={(value) => onChange(value)}
-                    {...rest}
                   />
                 </FormItem>
               )}
@@ -257,7 +256,7 @@ export const ExpenseForm = ({ openPrefixDialog, openCategoryDialog }) => {
 };
 
 const expenseSchema = z.object({
-  expenseNumber: z.string().min(1, { message: "expense Number is required" }),
+  expenseNumber: z.string().min(1, { message: "Expense Number is required" }),
   date: z.string().optional(),
   expenseCategory: z.string().optional(),
   totalAmount: z.coerce.number().optional(),

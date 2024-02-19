@@ -13,6 +13,7 @@ import { ChevronLeft, EditIcon, PlusIcon } from "../icons";
 import { PrefixForm } from "../sales/payment-in/prefix-form";
 import { IconButton } from "../ui/icon-button";
 import { AddCategoryForm } from "../settings/parties/add-category-form";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 
 export const AddExpenseDialog = ({ mode = "Add" }) => {
   const [showExpenseDialog, setShowExpenseDialog] = useState(false);
@@ -35,17 +36,22 @@ export const AddExpenseDialog = ({ mode = "Add" }) => {
   return (
     <>
       <Dialog open={showExpenseDialog} onOpenChange={setShowExpenseDialog}>
-        <DialogTrigger asChild>
-          {mode === "Add" ? (
-            <Button iconStart={PlusIcon} size="2">
-              Add New Expense
-            </Button>
-          ) : (
-            <IconButton intent="ghost" size="2" label="Edit Expense Item">
-              <EditIcon />
-            </IconButton>
-          )}
-        </DialogTrigger>
+        <Tooltip>
+          <DialogTrigger asChild>
+            {mode === "Add" ? (
+              <Button iconStart={PlusIcon} size="2">
+                Add New Expense
+              </Button>
+            ) : (
+              <TooltipTrigger asChild>
+                <IconButton intent="ghost" size="2" label="Edit Expense Item">
+                  <EditIcon />
+                </IconButton>
+              </TooltipTrigger>
+            )}
+          </DialogTrigger>
+          <TooltipContent title="Edit Item" />
+        </Tooltip>
         <DialogContent className="p-0">
           <DialogHeader className="border-b border-b-soft py-3.5 px-6">
             <DialogTitle>Add Expense</DialogTitle>

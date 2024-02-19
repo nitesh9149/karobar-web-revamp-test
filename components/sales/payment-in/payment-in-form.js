@@ -215,7 +215,6 @@ export const PaymentInForm = ({ openPrefixDialog, type }) => {
                   <MultiImageUpload
                     value={value}
                     onChange={(value) => onChange(value)}
-                    {...rest}
                   />
                 </FormItem>
               )}
