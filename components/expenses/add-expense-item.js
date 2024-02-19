@@ -1,8 +1,7 @@
 "use client";
-import { PlusIcon, TrashIcon } from "@/components/icons";
+import { PlusIcon, TrashFillIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
-import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -11,100 +10,80 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
-import React, { useState } from "react";
+import { useFieldArray } from "react-hook-form";
+import { FormField } from "../ui/form";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 
-export const AddExpenseItem = ({ value, onChange }) => {
-  const [expenseItem, setExpenseItem] = useState({
-    name: "",
-    quantity: "",
-    rate: "",
+export const AddExpenseItem = ({ form }) => {
+  const { fields, append, remove } = useFieldArray({
+    name: "expenseItems",
+    control: form.control,
   });
-  const addItem = () => {
-    let isDuplicate = value.some(
-      (item) =>
-        item.name.toLowerCase().replace(/\s/g, "") ===
-        expenseItem.name.toLowerCase().replace(/\s/g, "")
-    );
-    if (
-      isDuplicate ||
-      expenseItem.name === "" ||
-      expenseItem.rate === "" ||
-      expenseItem.quantity === ""
-    )
-      return;
-    onChange([...value, expenseItem]);
-    setExpenseItem({ name: "", quantity: "", rate: "" });
-  };
 
-  const removeItem = (name) => {
-    let itemArr = [...value];
-    itemArr = itemArr.filter((item) => item.name !== name);
-    onChange(itemArr);
-  };
   return (
-    <div className="border border-border rounded-4">
-      <Table className="rounded-none border-none">
-        <TableHeader>
-          <TableRow>
-            <TableHead>Name</TableHead>
-            <TableHead>Quantity</TableHead>
-            <TableHead>Rate</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {!!value.length &&
-            value.map(({ name, quantity, rate }) => (
-              <TableRow key={name}>
-                <ExpenseTableCell className="py-2 border border-soft w-[40%]">
-                  {name}a
-                </ExpenseTableCell>
-                <ExpenseTableCell className="py-2 border border-soft w-1/5">
-                  {quantity}
-                </ExpenseTableCell>
-                <ExpenseTableCell className="py-2 border border-soft w-1/5">
-                  <div className="flex items-center justify-between">
-                    Rs. {rate}{" "}
-                    <IconButton
-                      className="bg-transparent hover:bg-transparent text-icon-error hover:text-icon-error"
-                      size="2"
-                      label="delete row"
-                      onClick={() => removeItem(name)}
-                    >
-                      <TrashIcon />
-                    </IconButton>
-                  </div>
-                </ExpenseTableCell>
+    <div
+      className={cn(
+        "border border-border rounded-4",
+        fields.length === 0 && "border-none"
+      )}
+    >
+      {fields.length > 0 && (
+        <Table className="rounded-none border-none">
+          <TableHeader>
+            <TableRow>
+              <TableHead className="border-r border-soft">Name</TableHead>
+              <TableHead className="border-r border-soft">Quantity</TableHead>
+              <TableHead>Rate</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {fields.map((field, index) => (
+              <TableRow key={field.id}>
+                <FormField
+                  control={form.control}
+                  name={`expenseItems.${index}.name`}
+                  render={({ field }) => (
+                    <ExpenseInputCell
+                      value={field.value}
+                      onChange={field.onChange}
+                    />
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name={`expenseItems.${index}.quantity`}
+                  render={({ field }) => (
+                    <ExpenseInputCell
+                      value={field.value}
+                      type="number"
+                      className="w-1/3"
+                      onChange={field.onChange}
+                    />
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name={`expenseItems.${index}.rate`}
+                  render={({ field }) => (
+                    <ExpenseInputCell
+                      value={field.value}
+                      className="w-1/4"
+                      name="rate"
+                      onChange={field.onChange}
+                      onDeleteClick={() => remove(index)}
+                      type="number"
+                    />
+                  )}
+                />
               </TableRow>
             ))}
-          <TableRow>
-            <ExpenseInputCell
-              value={expenseItem?.name}
-              placeholder="Enter item name"
-              onChange={(e) =>
-                setExpenseItem({ ...expenseItem, name: e.target.value })
-              }
-            />
-            <ExpenseInputCell
-              value={expenseItem?.quantity}
-              type="number"
-              onChange={(e) =>
-                setExpenseItem({ ...expenseItem, quantity: e.target.value })
-              }
-            />
-            <ExpenseInputCell
-              type="number"
-              value={expenseItem?.rate}
-              onChange={(e) =>
-                setExpenseItem({ ...expenseItem, rate: e.target.value })
-              }
-            />
-          </TableRow>
-        </TableBody>
-      </Table>
+          </TableBody>
+        </Table>
+      )}
       <Button
         intent="plain"
         iconStart={PlusIcon}
-        onClick={addItem}
+        onClick={() => append({ name: "", quantity: "", rate: "" })}
         className="!p-3"
       >
         Add Expense Item
@@ -113,27 +92,41 @@ export const AddExpenseItem = ({ value, onChange }) => {
   );
 };
 
-const ExpenseTableCell = ({ children, className }) => {
+const ExpenseInputCell = ({ className, name, onDeleteClick, ...props }) => {
   return (
     <td
       className={cn(
-        "p-3 h-12 border-soft border text-14 font-normal text-default",
+        "relative p-0 focus-within:ring-1 focus-within:ring-focus z-10 h-12 border-soft border text-14 font-normal text-default",
         className
       )}
     >
-      {children}
-    </td>
-  );
-};
-const ExpenseInputCell = ({ value, onChange, ...props }) => {
-  return (
-    <ExpenseTableCell className="p-0 focus-within:ring-1 focus-within:ring-focus z-10">
+      {name === "rate" && (
+        <span className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
+          Rs.{" "}
+        </span>
+      )}
       <input
-        value={value}
-        className="p-3 w-full h-full rounded-none outline-none bg-transparent focus-visible:ring-offset-0"
-        onChange={onChange}
+        className={cn(
+          "p-3 w-full h-full rounded-none outline-none bg-background hover:bg-secondary [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
+          name === "rate" && "px-9"
+        )}
         {...props}
       />
-    </ExpenseTableCell>
+      {name === "rate" && (
+        <span
+          onClick={onDeleteClick}
+          className="absolute inset-y-0 right-3 text-icon-error hover:text-icon-error flex items-center cursor-pointer"
+        >
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <IconButton intent="ghost" size="1" label="Remove Item">
+                <TrashFillIcon />
+              </IconButton>
+            </TooltipTrigger>
+            <TooltipContent title="Remove Item" />
+          </Tooltip>
+        </span>
+      )}
+    </td>
   );
 };

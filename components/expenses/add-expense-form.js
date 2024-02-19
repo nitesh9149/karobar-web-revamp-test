@@ -36,7 +36,7 @@ export const ExpenseForm = ({ openPrefixDialog, openCategoryDialog }) => {
       totalAmount: "",
       paymentMethod: "",
       remarks: "",
-      expenseItems: [{ name: "ads", quantity: "2", rate: "4" }],
+      expenseItems: [],
       expenseImages: [],
     },
   });
@@ -137,6 +137,7 @@ export const ExpenseForm = ({ openPrefixDialog, openCategoryDialog }) => {
                 </FormItem>
               )}
             />
+            <AddExpenseItem form={form} />
             <div className="w-full border border-soft" />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <FormField
@@ -231,30 +232,6 @@ export const ExpenseForm = ({ openPrefixDialog, openCategoryDialog }) => {
             />
             <FormField
               control={form.control}
-              name="images"
-              render={({ field: { value, onChange } }) => (
-                <FormItem>
-                  <MultiImageUpload
-                    value={value}
-                    onChange={(value) => onChange(value)}
-                  />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="expenseItems"
-              render={({ field: { value, onChange } }) => (
-                <FormItem>
-                  <AddExpenseItem
-                    value={value}
-                    onChange={(value) => onChange(value)}
-                  />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
               name="expenseImages"
               render={({ field: { value, onChange, ...rest } }) => (
                 <FormItem>
@@ -279,18 +256,18 @@ export const ExpenseForm = ({ openPrefixDialog, openCategoryDialog }) => {
   );
 };
 
-const expenseItemSchema = z.object({
-  name: z.string().optional,
-  quantity: z.coerce.number().optional,
-  rate: z.coerce.number().optional,
-});
-
 const expenseSchema = z.object({
   expenseNumber: z.string().min(1, { message: "expense Number is required" }),
   date: z.string().optional(),
   expenseCategory: z.string().optional(),
   totalAmount: z.coerce.number().optional(),
-  expenseItems: z.array(z.any()),
+  expenseItems: z.array(
+    z.object({
+      name: z.string().optional,
+      quantity: z.coerce.number().optional,
+      rate: z.coerce.number().optional,
+    })
+  ),
   paymentMethod: z.string().optional(),
   remarks: z.string().optional(),
   expenseImages: z.array().optional(),
