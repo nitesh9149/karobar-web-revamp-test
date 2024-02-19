@@ -12,11 +12,11 @@ export default function ImageDialog({ image }) {
           height={48}
         />
       </DialogTrigger>
-      <DialogContent className="image-preview-dialog border-none bg-white w-fit shadow-0 px-0">
+      <DialogContent className="image-preview-dialog border-none bg-white w-full sm:w-fit shadow-0 px-0">
         <Image
           alt="support message images"
           key={image}
-          className="w-[500px] h-[500px] bg-white object-contain"
+          className="w-full sm:w-[500px] h-[500px] bg-white object-contain"
           src={image}
           width={500}
           height={500}
