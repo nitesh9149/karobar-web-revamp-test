@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { EditIcon, PlusIcon, TrashIcon } from "@/components/icons";
+import { EditIcon, PlusIcon, TrashFill, TrashIcon } from "@/components/icons";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -17,6 +17,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { BodyMd, HeadingLg } from "@/components/ui/typography";
 import { ExpenseTable } from "@/components/expenses/expense-table";
 import { AddExpenseDialog } from "@/components/expenses/add-expense-dialog";
+import { AddCategoryDialog } from "@/components/expenses/add-category-dialog";
 
 export default function ExpenseDetailPage({ params: { id } }) {
   return (
@@ -27,11 +28,9 @@ export default function ExpenseDetailPage({ params: { id } }) {
             <HeadingLg as="h3">House</HeadingLg>
             <BodyMd className="text-default-secondary">Rs. 42000</BodyMd>
           </div>
-          <div className="space-x-1.5 space-y-2">
-            <IconButton size="2" intent="neutralSoft" label="edit expense">
-              <EditIcon />
-            </IconButton>
+          <div className="flex items-start gap-1.5">
             <DeleteCategoryModal />
+            <AddCategoryDialog mode="Edit" />
             <AddExpenseDialog />
           </div>
         </div>
@@ -47,8 +46,8 @@ function DeleteCategoryModal() {
       <AlertDialogTrigger asChild>
         <IconButton
           size="2"
-          intent="neutralSoft"
-          label="edit expense"
+          intent="neutralOutline"
+          label="Delete Expense Category"
           className="text-icon-error hover:text-icon-error"
         >
           <TrashIcon />

@@ -6,7 +6,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { DatePicker, Input } from "@/components/ui/input";
+import { DatePicker, Input, InputwithIcons } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React from "react";
 import { z } from "zod";
@@ -36,7 +36,7 @@ export const ExpenseForm = ({ openPrefixDialog, openCategoryDialog }) => {
       totalAmount: "",
       paymentMethod: "",
       remarks: "",
-      expenseItems: [],
+      expenseItems: [{ name: "ads", quantity: "2", rate: "4" }],
       expenseImages: [],
     },
   });
@@ -49,7 +49,7 @@ export const ExpenseForm = ({ openPrefixDialog, openCategoryDialog }) => {
     <>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
-          <div className="space-y-6 py-4 px-6 max-h-[70vh] overflow-y-auto">
+          <div className="space-y-6 py-4 px-6 max-h-[70vh] overflow-y-auto scrollbar-thin">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <FormField
                 control={form.control}
@@ -58,7 +58,12 @@ export const ExpenseForm = ({ openPrefixDialog, openCategoryDialog }) => {
                   <FormItem className="flex-col-reverse">
                     <FormMessage />
                     <FormControl>
-                      <Input placeholder="Enter expense no" {...field} />
+                      <InputwithIcons
+                        className="pl-8"
+                        startIcon="1"
+                        placeholder="Enter expense no"
+                        {...field}
+                      />
                     </FormControl>
                     <div className="flex items-center justify-between">
                       <FormLabel>Expense No.</FormLabel>
@@ -141,7 +146,9 @@ export const ExpenseForm = ({ openPrefixDialog, openCategoryDialog }) => {
                   <FormItem>
                     <FormLabel>Total Amount</FormLabel>
                     <FormControl>
-                      <Input
+                      <InputwithIcons
+                        startIcon="Rs."
+                        type="number"
                         value={field.value}
                         onChange={field.onChange}
                         placeholder="Enter total amount"
@@ -282,7 +289,7 @@ const expenseSchema = z.object({
   expenseNumber: z.string().min(1, { message: "expense Number is required" }),
   date: z.string().optional(),
   expenseCategory: z.string().optional(),
-  totalAmount: z.string().optional(),
+  totalAmount: z.coerce.number().optional(),
   expenseItems: z.array(z.any()),
   paymentMethod: z.string().optional(),
   remarks: z.string().optional(),

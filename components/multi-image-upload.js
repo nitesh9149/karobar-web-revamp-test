@@ -62,8 +62,11 @@ export const MultiImageUpload = ({ value, onChange, className = "" }) => {
         ))}
       {value?.length < 5 && (
         <Button
-          onClick={() => {
-            inputRef.current.select();
+          onKeyPress={(e) => {
+            e.preventDefault();
+            if (e.key === "Enter") {
+              inputRef.current.click();
+            }
           }}
           aria-label="Upload Expense Images"
           intent="soft"

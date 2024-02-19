@@ -1,5 +1,4 @@
 import * as React from "react";
-import { cn, formatDate } from "@/lib/utils";
 import { CalendarIcon, SearchIcon } from "../icons";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover.js";
 import { Calendar } from "./calendar";
@@ -13,6 +12,8 @@ import {
 import { FormControl } from "./form";
 import Image from "next/image";
 import { Button } from "./button";
+import { cn } from "@/lib/utils";
+import { formatDate } from "date-fns";
 
 const Input = React.forwardRef(
   (
@@ -212,7 +213,7 @@ const SelectInput = React.forwardRef(function SelectInput(
 });
 
 const DatePicker = React.forwardRef(function DatePicker(
-  { placeholder = "Pick a date", date, setDate, className = "", ...props },
+  { placeholder = "Pick a date", date, setDate, className = "" },
   ref
 ) {
   return (
@@ -227,7 +228,7 @@ const DatePicker = React.forwardRef(function DatePicker(
               !date && "text-default-secondary"
             )}
           >
-            {(date && formatDate(date)) || "Select a Date"}
+            {(date && formatDate(date, "yyyy-MM-dd")) || "Select a Date"}
           </Button>
         </PopoverTrigger>
       </FormControl>

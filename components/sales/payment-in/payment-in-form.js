@@ -120,11 +120,12 @@ export const PaymentInForm = ({ openPrefixDialog, type }) => {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      {type === "Payment In" ? "Received" : "Paid"} Amount
+                      {type === "Payment In" ? "Received" : "Paid"} Amountss
                     </FormLabel>
                     <FormControl>
                       <InputwithIcons
-                        startIcon={"Rs"}
+                        startIcon="Rs."
+                        type="number"
                         value={field.value}
                         onChange={field.onChange}
                         {...field}
@@ -235,9 +236,9 @@ export const PaymentInForm = ({ openPrefixDialog, type }) => {
 
 const paymentInSchema = z.object({
   receiptNumber: z.string().min(1, { message: "Receipt Number is required" }),
-  date: z.coerce.date().optional(),
+  date: z.date().optional(),
   partyName: z.string().optional(),
-  receivedAmount: z.string().optional(),
+  receivedAmount: z.coerce.number().optional(),
   paymentMethod: z.string().optional(),
   remarks: z.string().optional(),
   images: z.array(z.any()).optional(),

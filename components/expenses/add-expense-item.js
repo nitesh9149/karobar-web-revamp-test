@@ -46,28 +46,27 @@ export const AddExpenseItem = ({ value, onChange }) => {
       <Table className="rounded-none border-none">
         <TableHeader>
           <TableRow>
-            <TableHead className="w-1/3">Name</TableHead>
-            <TableHead className="w-1/3">Quantity</TableHead>
-            <TableHead className="w-1/3">Rate</TableHead>
+            <TableHead>Name</TableHead>
+            <TableHead>Quantity</TableHead>
+            <TableHead>Rate</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {!!value.length &&
             value.map(({ name, quantity, rate }) => (
               <TableRow key={name}>
-                <ExpenseTableCell className="py-2 border border-soft">
+                <ExpenseTableCell className="py-2 border border-soft w-[40%]">
                   {name}a
                 </ExpenseTableCell>
-                <ExpenseTableCell className="py-2 border border-soft">
+                <ExpenseTableCell className="py-2 border border-soft w-1/5">
                   {quantity}
                 </ExpenseTableCell>
-                <ExpenseTableCell className="py-2 border border-soft">
+                <ExpenseTableCell className="py-2 border border-soft w-1/5">
                   <div className="flex items-center justify-between">
                     Rs. {rate}{" "}
                     <IconButton
-                      className="text-icon-error hover:text-icon-error"
+                      className="bg-transparent hover:bg-transparent text-icon-error hover:text-icon-error"
                       size="2"
-                      intent="soft"
                       label="delete row"
                       onClick={() => removeItem(name)}
                     >

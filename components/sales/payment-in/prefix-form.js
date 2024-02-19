@@ -66,7 +66,11 @@ export const PrefixForm = ({ mode = "Add", prefix, onClose }) => {
               )}
             />
           </div>
-          <Button intent="plainError" iconStart={TrashIcon}>
+          <Button
+            intent="plainError"
+            iconStart={TrashIcon}
+            className="hover:bg-transparent"
+          >
             Remove Prefix
           </Button>
         </div>

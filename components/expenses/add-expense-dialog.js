@@ -9,12 +9,12 @@ import {
 import React, { useState } from "react";
 import { ExpenseForm } from "./add-expense-form";
 import { Button } from "../ui/button";
-import { ChevronLeft, PlusIcon } from "../icons";
+import { ChevronLeft, EditIcon, PlusIcon } from "../icons";
 import { PrefixForm } from "../sales/payment-in/prefix-form";
 import { IconButton } from "../ui/icon-button";
 import { AddCategoryForm } from "../settings/parties/add-category-form";
 
-export const AddExpenseDialog = () => {
+export const AddExpenseDialog = ({ mode = "Add" }) => {
   const [showExpenseDialog, setShowExpenseDialog] = useState(false);
   const [showPrefixDialog, setShowPrefixDialog] = useState(false);
   const [showCategoryDialog, setShowCategoryDialog] = useState(false);
@@ -36,9 +36,15 @@ export const AddExpenseDialog = () => {
     <>
       <Dialog open={showExpenseDialog} onOpenChange={setShowExpenseDialog}>
         <DialogTrigger asChild>
-          <Button iconStart={PlusIcon} size="2">
-            Add New Expense
-          </Button>
+          {mode === "Add" ? (
+            <Button iconStart={PlusIcon} size="2">
+              Add New Expense
+            </Button>
+          ) : (
+            <IconButton intent="ghost" size="2" label="Edit Expense Item">
+              <EditIcon />
+            </IconButton>
+          )}
         </DialogTrigger>
         <DialogContent className="p-0">
           <DialogHeader className="border-b border-b-soft py-3.5 px-6">

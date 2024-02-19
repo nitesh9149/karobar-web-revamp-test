@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from "react";
+import React, { useState } from "react";
 import { HeadingLg } from "../ui/typography";
 import {
   CrossIcon,
@@ -13,8 +13,6 @@ import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuRadioItem,
   DropdownMenuRadioGroup,
 } from "../ui/dropdown-menu";
@@ -29,24 +27,21 @@ import {
 } from "../ui/table";
 import { cn, formatDate, formatNumber } from "@/lib/utils";
 import VisuallyHidden from "../ui/visually-hidden";
-
-const SORT_BY_KEY = "Sort By";
-const FILTER_BY_KEY = "Filter By";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
+import { AddExpenseDialog } from "./add-expense-dialog";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "../ui/alert-dialog";
 
 export function ExpenseTable() {
   const [selectedSortBy, setSelectedSortBy] = useState(null);
-  const [selectedFilterBy, setSelectedFilterBy] = useState(null);
-
-  const accessRespectiveDropdownState = {
-    [SORT_BY_KEY]: {
-      state: selectedSortBy,
-      updater: setSelectedSortBy,
-    },
-    [FILTER_BY_KEY]: {
-      state: selectedFilterBy,
-      updater: setSelectedFilterBy,
-    },
-  };
 
   return (
     <div className="pt-7">
@@ -65,22 +60,16 @@ export function ExpenseTable() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              {sortByOptions.map(({ label, options }) => (
-                <Fragment key={label}>
-                  <DropdownMenuLabel>{label}</DropdownMenuLabel>
-                  <DropdownMenuRadioGroup
-                    value={accessRespectiveDropdownState[label].state}
-                    onValueChange={accessRespectiveDropdownState[label].updater}
-                  >
-                    {options.map(({ label, value }) => (
-                      <DropdownMenuRadioItem key={value} value={value}>
-                        {label}
-                      </DropdownMenuRadioItem>
-                    ))}
-                  </DropdownMenuRadioGroup>
-                  <DropdownMenuSeparator />
-                </Fragment>
-              ))}
+              <DropdownMenuRadioGroup
+                value={selectedSortBy}
+                onValueChange={setSelectedSortBy}
+              >
+                {sortByOptions.map(({ label, value }) => (
+                  <DropdownMenuRadioItem key={value} value={value}>
+                    {label}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -109,17 +98,18 @@ export function ExpenseTable() {
                   </p>
                 </TableCell>
                 <TableCell>
-                  <IconButton size="2" intent="ghost" label="Edit Row">
-                    <EditIcon />
-                  </IconButton>
-                  <IconButton
-                    className="text-icon-error hover:text-icon-error"
-                    size="2"
-                    intent="ghost"
-                    label="Delte Row"
-                  >
-                    <TrashIcon />
-                  </IconButton>
+                  <Tooltip>
+                    <TooltipTrigger>
+                      <AddExpenseDialog mode="Edit" />
+                    </TooltipTrigger>
+                    <TooltipContent title="Edit Item" />
+                  </Tooltip>
+                  <Tooltip>
+                    <TooltipTrigger>
+                      <DeleteExpenseItem />
+                    </TooltipTrigger>
+                    <TooltipContent title="Delete Item" />
+                  </Tooltip>
                 </TableCell>
               </TableRow>
             ))}
@@ -129,6 +119,41 @@ export function ExpenseTable() {
     </div>
   );
 }
+
+const DeleteExpenseItem = () => {
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger>
+        <IconButton
+          label="Delete Expense Item"
+          intent="ghost"
+          className="text-icon-error hover:text-icon-error"
+          size="2"
+        >
+          <TrashIcon />
+        </IconButton>
+      </AlertDialogTrigger>
+      <AlertDialogContent className="lg:max-w-md">
+        <AlertDialogHeader>
+          <AlertDialogTitle>Delete Category</AlertDialogTitle>
+        </AlertDialogHeader>
+        <AlertDialogDescription className="text-default">
+          Are you sure you want to delete the expense Item?
+        </AlertDialogDescription>
+        <AlertDialogFooter className="gap-4">
+          <AlertDialogCancel asChild>
+            <Button intent="outline" size="2">
+              Cancel
+            </Button>
+          </AlertDialogCancel>
+          <Button intent="danger" size="2">
+            Yes Delete
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+};
 
 const ExpandableSearch = React.forwardRef(function (
   { className, placeholder = "Search", ...props },
@@ -179,63 +204,19 @@ ExpandableSearch.displayName = "ExpandableSearch";
 
 const sortByOptions = [
   {
-    label: SORT_BY_KEY,
-    options: [
-      {
-        label: "Latest",
-        value: "latest",
-      },
-      {
-        label: "Oldest",
-        value: "oldest",
-      },
-      {
-        label: "Amount: Low to High",
-        value: "low_to_high",
-      },
-      {
-        label: "Amount: Hight to Low",
-        value: "high_to_low",
-      },
-    ],
+    label: "Latest",
+    value: "latest",
   },
-
   {
-    label: FILTER_BY_KEY,
-    options: [
-      {
-        label: "All Transactions",
-        value: "all_transactions",
-      },
-      {
-        label: "Sales",
-        value: "sales",
-      },
-      {
-        label: "Purchase",
-        value: "purchase",
-      },
-      {
-        label: "Payment In",
-        value: "payment_in",
-      },
-
-      {
-        label: "Payment Out",
-        value: "payment_out",
-      },
-      {
-        label: "Sales Return",
-        value: "sales_return",
-      },
-      {
-        label: "Purchase Return",
-        value: "purchase_return",
-      },
-      {
-        label: "Quotation",
-        value: "quotation",
-      },
-    ],
+    label: "Oldest",
+    value: "oldest",
+  },
+  {
+    label: "Amount: Low to High",
+    value: "low_to_high",
+  },
+  {
+    label: "Amount: Hight to Low",
+    value: "high_to_low",
   },
 ];
