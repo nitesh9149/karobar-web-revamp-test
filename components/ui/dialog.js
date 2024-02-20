@@ -201,6 +201,30 @@ function DialogFooterBordered({ className, ...props }) {
   );
 }
 
+function DialogCross() {
+  return (
+    <DialogPrimitive.Close className="ml-auto flex items-center justify-center rounded-sm opacity-70  transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-2 focus:ring-offset-soft rounded-1 disabled:pointer-events-none">
+      <span aria-hidden className="text-icon-icon">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          strokeWidth={1.5}
+          stroke="currentColor"
+          className="w-6 h-6"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M6 18 18 6M6 6l12 12"
+          />
+        </svg>
+      </span>
+      <VisuallyHidden>Close</VisuallyHidden>
+    </DialogPrimitive.Close>
+  );
+}
+
 export {
   Dialog,
   DialogTrigger,
@@ -216,4 +240,5 @@ export {
   DialogContentBasic,
   DialogContentBordered,
   DialogFooterBordered,
+  DialogCross,
 };

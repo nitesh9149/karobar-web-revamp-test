@@ -1,4 +1,4 @@
-import { BrowseItems } from "@/components/inventory/items-list/item-detail/browse-items";
+import { BrowseItems } from "@/components/inventory/item-detail/browse-items";
 
 export default function ItemDetailLayout({ children }) {
   return (
@@ -6,7 +6,9 @@ export default function ItemDetailLayout({ children }) {
       <div className="flex flex-col border-r border-border min-h-0 basis-[420px] bg-background flex-shrink-0">
         <BrowseItems />
       </div>
-      <div className="flex-1">{children}</div>
+      <div className="min-h-0 overflow-y-scroll scrollbar-medium flex-1">
+        {children}
+      </div>
     </div>
   );
 }

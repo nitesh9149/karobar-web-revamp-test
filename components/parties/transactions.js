@@ -1,8 +1,6 @@
 import React, { Fragment, useState } from "react";
 import { HeadingLg } from "../ui/typography";
-import { CrossIcon, PlusIcon, SearchIcon, UnfoldIcon } from "../icons";
-import { Input } from "../ui/input";
-import { IconButton } from "../ui/icon-button";
+import { PlusIcon, UnfoldIcon } from "../icons";
 import {
   DropdownMenu,
   DropdownMenuIcon,
@@ -24,8 +22,8 @@ import {
   TableRow,
 } from "../ui/table";
 import { Badge } from "../ui/badge";
-import { cn, formatDate, formatNumber } from "@/lib/utils";
-import VisuallyHidden from "../ui/visually-hidden";
+import { formatDate, formatNumber } from "@/lib/utils";
+import { ExpandableSearch } from "../expandable-search";
 
 const SORT_BY_KEY = "Sort By";
 const FILTER_BY_KEY = "Filter By";
@@ -54,11 +52,8 @@ export function Transactions() {
           <ExpandableSearch />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button size="2" intent="outline">
-                <span aria-hidden>
-                  <UnfoldIcon />
-                </span>
-                <span>Sort</span>
+              <Button iconStart={UnfoldIcon} size="2" intent="outline">
+                Sort
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
@@ -144,53 +139,6 @@ export function Transactions() {
     </div>
   );
 }
-
-const ExpandableSearch = React.forwardRef(function (
-  { className, placeholder = "Search", ...props },
-  ref
-) {
-  const [search, setSearch] = useState("");
-  const [showSearchInput, setShowSearchInput] = useState(false);
-  return (
-    <>
-      {showSearchInput ? (
-        <div className="relative flex items-stretch">
-          <div className="pointer-events-none absolute inset-y-0  pl-3 left-0 flex items-center">
-            <SearchIcon />
-          </div>
-          <Input
-            ref={ref}
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            className={cn("pl-10 h-auto pr-10", className)}
-            placeholder="Search records..."
-            {...props}
-          />
-          <button
-            onClick={(event) => {
-              event.stopPropagation();
-              setSearch("");
-            }}
-            className="absolute inset-y-0  pr-3 right-0 flex items-center"
-          >
-            <CrossIcon />
-            <VisuallyHidden>Clear Search</VisuallyHidden>
-          </button>
-        </div>
-      ) : (
-        <IconButton
-          label="Search"
-          intent="neutralOutline"
-          onClick={() => setShowSearchInput(!showSearchInput)}
-        >
-          <SearchIcon />
-        </IconButton>
-      )}
-    </>
-  );
-});
-
-ExpandableSearch.displayName = "ExpandableSearch";
 
 const addTransactionOptions = [
   {

@@ -43,7 +43,7 @@ import { BodyMd, HeadingLg } from "@/components/ui/typography";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { writeToClipboard } from "@/lib/utils";
-import Avatar from "@/components/parties/avatar";
+import Avatar from "@/components/avatar";
 import { Transactions } from "@/components/parties/transactions";
 
 export default function PartyDetailPage({ params: { id } }) {
@@ -96,9 +96,7 @@ export default function PartyDetailPage({ params: { id } }) {
           <IconButton intent="neutralOutline" label="Party Report">
             <PdfIcon />
           </IconButton>
-
           <div className="flex-grow" />
-
           <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
             <DropdownMenuTrigger asChild>
               <Button
