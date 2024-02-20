@@ -46,7 +46,7 @@ export const AddExpenseItem = ({ form }) => {
                     <ExpenseInputCell
                       value={field.value}
                       onChange={field.onChange}
-                      placeholder="enter item name"
+                      placeholder="Enter item name"
                     />
                   )}
                 />

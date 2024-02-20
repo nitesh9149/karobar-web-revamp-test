@@ -28,7 +28,7 @@ export default function ExpenseDetailPage({ params: { id } }) {
             <HeadingLg as="h3">House</HeadingLg>
             <BodyMd className="text-default-secondary">Rs. 42000</BodyMd>
           </div>
-          <div className="flex items-start gap-1.5">
+          <div className="flex items-start gap-2">
             <DeleteCategoryModal />
             <AddCategoryDialog mode="Edit" />
             <AddExpenseDialog />

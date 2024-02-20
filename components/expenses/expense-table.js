@@ -1,12 +1,6 @@
 import React, { useState } from "react";
-import { HeadingLg } from "../ui/typography";
-import {
-  CrossIcon,
-  EditIcon,
-  SearchIcon,
-  TrashIcon,
-  UnfoldIcon,
-} from "../icons";
+import { HeadingSm } from "../ui/typography";
+import { CrossIcon, SearchIcon, TrashIcon, UnfoldIcon } from "../icons";
 import { Input } from "../ui/input";
 import { IconButton } from "../ui/icon-button";
 import {
@@ -46,17 +40,14 @@ export function ExpenseTable() {
   return (
     <div className="pt-7">
       <div className="space-y-6">
-        <div className="flex gap-3">
-          <HeadingLg>All Expenses (10)</HeadingLg>
+        <div className="flex gap-3 items-center">
+          <HeadingSm>All Expenses (10)</HeadingSm>
           <div className="flex-grow" />
           <ExpandableSearch />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button size="2" intent="outline">
-                <span aria-hidden>
-                  <UnfoldIcon />
-                </span>
-                <span>Sort</span>
+              <Button iconStart={UnfoldIcon} size="2" intent="outline">
+                Sort
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">

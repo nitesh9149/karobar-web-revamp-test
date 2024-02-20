@@ -2,7 +2,7 @@
 import {
   CalendarIcon,
   EditIcon,
-  PictureAsPdfIcon,
+  PdfIcon,
   PlusIcon,
   TrashIcon,
   UnfoldIcon,
@@ -111,7 +111,8 @@ export const PaymentInSection = ({ type = "Payment In" }) => {
               >
                 <SelectTrigger
                   aria-description="Filter List Based on Payment Mode"
-                  className="h-9 bg-background text-default-secondary border border-border text-14 font-normal"
+                  intent="outline"
+                  className="h-9 bg-background text-default-secondary text-14 font-normal"
                 >
                   <SelectValue placeholder="Payment Mode" />
                 </SelectTrigger>
@@ -197,7 +198,7 @@ export const PaymentInSection = ({ type = "Payment In" }) => {
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <IconButton intent="ghost" label="action">
-                              <PictureAsPdfIcon />
+                              <PdfIcon />
                             </IconButton>
                           </TooltipTrigger>
                           <TooltipContent title="Preview Receipt" />
@@ -255,7 +256,7 @@ export const PaymentInSection = ({ type = "Payment In" }) => {
       />
       <DeletePaymentDialog
         isOpen={showDeleteDialog}
-        onClose={()=>setShowDeleteDialog(false)}
+        onClose={() => setShowDeleteDialog(false)}
       />
     </div>
   );

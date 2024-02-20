@@ -103,7 +103,7 @@ export const ExpenseForm = ({ openPrefixDialog, openCategoryDialog }) => {
               name="expenseCategory"
               render={({ field: { value, onChange, ...rest } }) => (
                 <FormItem>
-                  <FormLabel>Expense Category Name</FormLabel>
+                  <FormLabel>Expense Category</FormLabel>
                   <Select>
                     <FormControl>
                       <SelectTrigger
@@ -113,7 +113,7 @@ export const ExpenseForm = ({ openPrefixDialog, openCategoryDialog }) => {
                         )}
                         {...rest}
                       >
-                        <SelectValue placeholder="Select expense Category" />
+                        <SelectValue placeholder="Select Category" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent className="p-0">
@@ -137,6 +137,7 @@ export const ExpenseForm = ({ openPrefixDialog, openCategoryDialog }) => {
                 </FormItem>
               )}
             />
+            <div className="w-full border border-soft" />
             <AddExpenseItem form={form} />
             <div className="w-full border border-soft" />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -244,7 +245,7 @@ export const ExpenseForm = ({ openPrefixDialog, openCategoryDialog }) => {
             />
           </div>
           <DialogFooter className="border-t-2 border-t-soft gap-4 py-4 px-6">
-            <Button intent="outline">Save and New</Button>
+            <Button intent="outline">Save & New</Button>
             <Button intent="primary" type="submit">
               Save Expense
             </Button>

@@ -3,11 +3,17 @@ import Image from "next/image";
 import React, { useRef } from "react";
 import { IconButton } from "./ui/icon-button";
 import { Button } from "./ui/button";
+import { cn } from "@/lib/utils";
 
-export const MultiImageUpload = ({ value, onChange, className = "" }) => {
+export const MultiImageUpload = ({
+  value,
+  onChange,
+  imageCount = 5,
+  className = "",
+}) => {
   const inputRef = useRef();
   const handleUpload = (e) => {
-    if (value.length > 4 || !e.target?.files[0]) return;
+    if (value.length > imageCount || !e.target?.files[0]) return;
     const newImg = e.target.files[0];
     const key = crypto.randomUUID();
     const url = URL.createObjectURL(newImg);
@@ -22,12 +28,12 @@ export const MultiImageUpload = ({ value, onChange, className = "" }) => {
   };
 
   return (
-    <div className="w-full justify-start flex gap-2.5">
+    <div className={cn("w-full justify-start flex gap-2.5", className)}>
       {!!value?.length &&
         value.map((item, i) => (
           <figure
             key={item.key}
-            className="relative size-20 bg-surface-blue overflow-hidden rounded-3 border border-border"
+            className="relative size-20 overflow-hidden rounded-3 border border-border"
           >
             <Image fill src={item.url} alt="img" className="object-cover" />
             <IconButton
@@ -49,7 +55,7 @@ export const MultiImageUpload = ({ value, onChange, className = "" }) => {
                   width="14.629"
                   height="14.553"
                   x="0.371"
-                  fill="currentColor"
+                  fill="#EAEBF0"
                   rx="7.276"
                 ></rect>
                 <path
@@ -60,7 +66,7 @@ export const MultiImageUpload = ({ value, onChange, className = "" }) => {
             </IconButton>
           </figure>
         ))}
-      {value?.length < 5 && (
+      {value?.length < imageCount && (
         <Button
           onKeyPress={(e) => {
             e.preventDefault();
@@ -69,8 +75,7 @@ export const MultiImageUpload = ({ value, onChange, className = "" }) => {
             }
           }}
           aria-label="Upload Expense Images"
-          intent="soft"
-          className="size-20 relative rounded-3 border border-border flex items-center justify-center cursor-pointer"
+          className="size-20 bg-transparent active:bg-transparent hover:bg-transparent relative rounded-3 border border-border flex items-center justify-center cursor-pointer"
         >
           <input
             type="file"

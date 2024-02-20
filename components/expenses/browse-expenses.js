@@ -13,7 +13,7 @@ export function BrowseExpenses() {
           <AddCategoryDialog />
         </div>
         <div className="mt-7">
-          <SearchInput placeholder="Search expenses..." />
+          <SearchInput size="slim" placeholder="Search category..." />
         </div>
       </div>
 

@@ -143,7 +143,10 @@ export const PaymentInForm = ({ openPrefixDialog, type }) => {
                     <FormLabel>Payment Method</FormLabel>
                     <Select value={field.value} onValueChange={field.onChange}>
                       <FormControl>
-                        <SelectTrigger className="h-11 py-0 hover:bg-secondary active:border-hover active:bg-secondary bg-background border border-border data-[placeholder]:text-default-tertiary text-default text-16">
+                        <SelectTrigger
+                          intent="outline"
+                          className="h-11 py-0 hover:bg-secondary active:border-hover active:bg-secondary bg-background data-[placeholder]:text-default-tertiary text-default text-16"
+                        >
                           {paymentMethods.find(
                             (option) => option.value === field.value
                           )?.label || "Select Method"}
@@ -222,7 +225,7 @@ export const PaymentInForm = ({ openPrefixDialog, type }) => {
           </div>
 
           <DialogFooter className="border-t-2 border-t-soft gap-4 py-4 px-6">
-            <Button intent="outline">Save and New</Button>
+            <Button intent="outline">Save & New</Button>
             <Button intent="primary" type="submit">
               Save {type}
             </Button>
