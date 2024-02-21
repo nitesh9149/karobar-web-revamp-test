@@ -1,5 +1,5 @@
 import * as React from "react";
-import { CalendarIcon, SearchIcon } from "../icons";
+import { CalendarIcon, ChevronDown, SearchIcon } from "../icons";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover.js";
 import { Calendar } from "./calendar";
 import {
@@ -14,6 +14,7 @@ import Image from "next/image";
 import { Button } from "./button";
 import { cn } from "@/lib/utils";
 import { formatDate } from "date-fns";
+import * as SelectPrimitive from "@radix-ui/react-select";
 
 const Input = React.forwardRef(
   (
@@ -108,6 +109,84 @@ const InputwithIcons = React.forwardRef(function InputWithIcons(
           {endIcon}
         </span>
       )}
+    </div>
+  );
+});
+
+const InputwithDropdown = React.forwardRef(function InputwithDropdown(
+  {
+    className,
+    startIcon,
+    value,
+    onChange,
+    selectValue,
+    onSelectChange,
+    options,
+    selectClassName,
+    placeholder = "",
+    error,
+    ...props
+  },
+  ref
+) {
+  return (
+    <div className="relative w-full">
+      {startIcon && (
+        <span
+          aria-hidden
+          className={cn(
+            "text-16 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 ps-3 flex items-center",
+            error && "text-icon-error"
+          )}
+        >
+          {startIcon}
+        </span>
+      )}
+      <FormControl>
+        <Input
+          ref={ref}
+          className={cn("w-full pr-10", startIcon && "pl-10", className)}
+          error={error}
+          value={value}
+          onChange={onChange}
+          placeholder={placeholder}
+          {...props}
+        />
+      </FormControl>
+      <Select
+        onValueChange={onSelectChange}
+        defaultValue={selectValue}
+        className="relative"
+      >
+        {/* <SelectTrigger
+          intent="outline"
+          className={cn(
+            "absolute inset-y-1 end-1 bg-surface hover:bg-secondary text-default text-12 rounded-3",
+            selectClassName
+          )}
+        >
+          <SelectValue />
+        </SelectTrigger> */}
+        <SelectPrimitive.Trigger
+          className={cn(
+            "absolute inset-y-1 end-1 bg-surface flex items-center justify-start gap-1 px-3 py-2 border border-border hover:bg-secondary text-default text-14 rounded-4",
+            selectClassName
+          )}
+        >
+          <SelectValue />
+          <SelectPrimitive.Icon>
+            <ChevronDown />
+          </SelectPrimitive.Icon>
+        </SelectPrimitive.Trigger>
+
+        <SelectContent className="p-0" align="end">
+          {options?.map(({ label, value }) => (
+            <SelectItem key={value} value={value}>
+              {label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </div>
   );
 });
@@ -252,4 +331,5 @@ export {
   DatePicker,
   ImageUpload,
   SelectInput,
+  InputwithDropdown,
 };

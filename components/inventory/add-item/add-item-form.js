@@ -1,0 +1,475 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import {
+  SelectInput,
+  Input,
+  InputwithIcons,
+  DatePicker,
+  InputwithDropdown,
+} from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Textarea } from "@/components/ui/text-area";
+import { MultiImageUpload } from "@/components/multi-image-upload";
+import { Label } from "@/components/ui/label";
+import {
+  ButtonRadioGroup,
+  ButtonRadioItem,
+} from "@/components/ui/button-radio-group";
+import { z } from "zod";
+import {
+  BarcodeIcon,
+  ChevronDown,
+  ChevronRight,
+  InfoIcon,
+  PlusIcon,
+} from "@/components/icons";
+import { Card, CardSeparator } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { IconButton } from "@/components/ui/icon-button";
+import { BodyMd } from "@/components/ui/typography";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useState } from "react";
+import { StockDetailsCard } from "./stock-details-card";
+
+export const AddItemForm = ({ openUnitDialog, openCategoryDialog }) => {
+  const itemWiseTax = true;
+  const [lowStockAlert, setLowStockAlert] = useState(false);
+  const form = useForm({
+    resolver: zodResolver(AddInventoryFormSchema),
+    defaultValues: {
+      itemName: "",
+      itemCategory: "",
+      itemType: itemTypes[0].value,
+      measuringUnit: "",
+      taxRate: "",
+      salesPrice: "",
+      purchasePrice: "",
+      mrpPrice: "",
+      wholesaleQuantity: "",
+      wholesalePrice: "",
+      itemCode: "",
+      description: "",
+      itemImages: [],
+      openingStock: "",
+      lowStockAlert: false,
+      lowStockPrice: "",
+      asOfDate: "",
+      batchDetail: {
+        batchName: "",
+        mfgDate: "",
+        expiryDate: "",
+      },
+    },
+  });
+
+  function onSubmit(values) {
+    console.log("valuess", values);
+  }
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+        <div className="space-y-6">
+          <FormField
+            control={form.control}
+            name="itemName"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Item Name</FormLabel>
+                <FormControl>
+                  <Input placeholder="eg Noodles" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="itemCategory"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Item Category</FormLabel>
+                <Select value={field.value} onValueChange={field.onChange}>
+                  <SelectTrigger
+                    intent="outline"
+                    className="h-12 bg-background hover:bg-secondary"
+                  >
+                    <SelectValue placeholder="Select Category" />
+                  </SelectTrigger>
+                  <SelectContent className="p-0">
+                    {itemCategories.map(({ label, value }) => (
+                      <SelectItem key={value} value={value}>
+                        {label}
+                      </SelectItem>
+                    ))}
+                    <SelectSeparator />
+                    <Button
+                      intent="plain"
+                      className="text-default ml-5"
+                      iconStart={PlusIcon}
+                      onClick={openCategoryDialog}
+                    >
+                      Add New Category
+                    </Button>
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="itemType"
+            render={({ field }) => (
+              <FormItem>
+                <Label id="itemTypeDesc">Item Type</Label>
+                <ButtonRadioGroup
+                  value={field.value}
+                  aria-labelledby="itemTypeDesc"
+                  onValueChange={field.onChange}
+                >
+                  {itemTypes.map(({ label, value }) => (
+                    <ButtonRadioItem
+                      intent={
+                        field.value === value
+                          ? "primaryAccent"
+                          : "neutralAccent"
+                      }
+                      size="2"
+                      key={value}
+                      value={value}
+                    >
+                      {label}
+                    </ButtonRadioItem>
+                  ))}
+                </ButtonRadioGroup>
+              </FormItem>
+            )}
+          />
+        </div>
+        <Tabs defaultValue="pricing" className="w-full">
+          <TabsList aria-label="Pricing tab" className="my-5">
+            <TabsTrigger value="pricing">Pricing Info</TabsTrigger>
+            <TabsTrigger value="stock">Stock Details</TabsTrigger>
+            <TabsTrigger value="others">Others</TabsTrigger>
+          </TabsList>
+          <TabsContent value="pricing" className="space-y-6">
+            <FormField
+              control={form.control}
+              name="measuringUnit"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Measuring Unit</FormLabel>
+                  <FormControl>
+                    <Button
+                      iconEnd={ChevronRight}
+                      intent="outline"
+                      onClick={openUnitDialog}
+                      className="justify-between font-normal py-2.5 bg-background hover:bg-secondary active:bg-secondary text-default-tertiary"
+                    >
+                      Select Unit
+                    </Button>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            {itemWiseTax && (
+              <FormField
+                control={form.control}
+                name="taxRate"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Tax Rate</FormLabel>
+                    <FormControl>
+                      <SelectInput
+                        placeholder="Select Tax"
+                        options={taxTypes}
+                        value={field.value}
+                        onChange={(value) => field.onChange(value)}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
+            <FormField
+              control={form.control}
+              name="salesPrice"
+              render={({ field: { value, onChange, ...rest } }) => (
+                <FormItem>
+                  <FormLabel>Sales Price</FormLabel>
+                  {!itemWiseTax ? (
+                    <FormControl>
+                      <InputwithIcons startIcon="Rs. " {...field} />
+                    </FormControl>
+                  ) : (
+                    <InputwithDropdown
+                      value={value}
+                      onChange={(e) => onChange(e.target.value)}
+                      selectValue={taxOptionTypes[0].value}
+                      options={taxOptionTypes}
+                      className="pr-32"
+                      startIcon="Rs. "
+                      {...rest}
+                    />
+                  )}
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="purchasePrice"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Purchase Price</FormLabel>
+                  <FormControl>
+                    <InputwithIcons startIcon="Rs. " {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="mrpPrice"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>MRP Price</FormLabel>
+                  <FormControl>
+                    <InputwithIcons startIcon="Rs. " {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <FormField
+                control={form.control}
+                name="wholesalePrice"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Wholesale Price</FormLabel>
+                    <FormControl>
+                      <InputwithIcons startIcon="Rs. " {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="wholesaleQuantity"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Min Wholesale Quantity</FormLabel>
+                    <FormControl>
+                      <InputwithIcons endIcon="Kg" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            {form.getValues("wholesaleQuantity") && (
+              <div className="flex gap-2.5 items-start text-16">
+                <span aria-hidden className="p-1">
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 18 18"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M9.0013 13.168C9.23741 13.168 9.43533 13.0881 9.59505 12.9284C9.75478 12.7687 9.83464 12.5707 9.83464 12.3346V9.0013C9.83464 8.76519 9.75478 8.56728 9.59505 8.40755C9.43533 8.24783 9.23741 8.16797 9.0013 8.16797C8.76519 8.16797 8.56728 8.24783 8.40755 8.40755C8.24783 8.56728 8.16797 8.76519 8.16797 9.0013V12.3346C8.16797 12.5707 8.24783 12.7687 8.40755 12.9284C8.56728 13.0881 8.76519 13.168 9.0013 13.168ZM9.0013 6.5013C9.23741 6.5013 9.43533 6.42144 9.59505 6.26172C9.75478 6.102 9.83464 5.90408 9.83464 5.66797C9.83464 5.43186 9.75478 5.23394 9.59505 5.07422C9.43533 4.9145 9.23741 4.83464 9.0013 4.83464C8.76519 4.83464 8.56728 4.9145 8.40755 5.07422C8.24783 5.23394 8.16797 5.43186 8.16797 5.66797C8.16797 5.90408 8.24783 6.102 8.40755 6.26172C8.56728 6.42144 8.76519 6.5013 9.0013 6.5013ZM9.0013 17.3346C7.84852 17.3346 6.76519 17.1159 5.7513 16.6784C4.73741 16.2409 3.85547 15.6471 3.10547 14.8971C2.35547 14.1471 1.76172 13.2652 1.32422 12.2513C0.886719 11.2374 0.667969 10.1541 0.667969 9.0013C0.667969 7.84852 0.886719 6.76519 1.32422 5.7513C1.76172 4.73741 2.35547 3.85547 3.10547 3.10547C3.85547 2.35547 4.73741 1.76172 5.7513 1.32422C6.76519 0.886719 7.84852 0.667969 9.0013 0.667969C10.1541 0.667969 11.2374 0.886719 12.2513 1.32422C13.2652 1.76172 14.1471 2.35547 14.8971 3.10547C15.6471 3.85547 16.2409 4.73741 16.6784 5.7513C17.1159 6.76519 17.3346 7.84852 17.3346 9.0013C17.3346 10.1541 17.1159 11.2374 16.6784 12.2513C16.2409 13.2652 15.6471 14.1471 14.8971 14.8971C14.1471 15.6471 13.2652 16.2409 12.2513 16.6784C11.2374 17.1159 10.1541 17.3346 9.0013 17.3346Z"
+                      fill="#3AB98D"
+                    />
+                  </svg>
+                </span>
+                <span>
+                  Items will be billed at wholesale price for{" "}
+                  {form.getValues("wholesaleQuantity")} units or more.
+                </span>
+              </div>
+            )}
+          </TabsContent>
+          <TabsContent value="stock" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <FormField
+                control={form.control}
+                name="openingStock"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Opening Stock</FormLabel>
+                    <FormControl>
+                      <InputwithIcons startIcon="Rs. " {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="asOfDate"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>As Of Date</FormLabel>
+                    <FormControl>
+                      <DatePicker
+                        date={field.value}
+                        setDate={(value) => field.onChange(value)}
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            <FormField
+              control={form.control}
+              name="lowStockQuantity"
+              render={({ field }) => <StockDetailsCard field={field} />}
+            />
+          </TabsContent>
+          <TabsContent value="others" className="space-y-6">
+            <FormField
+              control={form.control}
+              name="itemCode"
+              render={({ field }) => (
+                <FormItem className="relative">
+                  <FormLabel>Item Code</FormLabel>
+                  <div className="relative">
+                    <FormControl>
+                      <InputwithIcons startIcon="Rs. " {...field} />
+                    </FormControl>
+                    <Button
+                      intent="neutralAccent"
+                      size="2"
+                      iconStart={BarcodeIcon}
+                      className="absolute h-auto inset-y-1 right-1"
+                    >
+                      Generate Code
+                    </Button>
+                  </div>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="description"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Description</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      className="min-h-13"
+                      placeholder="Write Description here..."
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="itemImages"
+              render={({ field }) => (
+                <FormItem>
+                  <Label>Add Images</Label>
+                  <MultiImageUpload
+                    value={field.value}
+                    onChange={(value) => field.onChange(value)}
+                  />
+                </FormItem>
+              )}
+            />
+          </TabsContent>
+        </Tabs>
+        <div className="border border-border"></div>
+        <div className="flex justify-end gap-2">
+          <Button type="submit" intent="outline" size="2">
+            Save & New
+          </Button>
+          <Button type="submit" size="2">
+            Add Item
+          </Button>
+        </div>
+      </form>
+    </Form>
+  );
+};
+
+const AddInventoryFormSchema = z.object({
+  itemName: z.string().min(1, { message: "Item Name is required" }),
+  itemCategory: z.string().optional(),
+  itemType: z.string().optional(),
+  measuringUnit: z.string().optional(),
+  taxRate: z.string().optional(),
+  salesPrice: z.coerce.number().optional(),
+  purchasePrice: z.coerce.number().optional(),
+  mrpPrice: z.coerce.number().optional(),
+  wholesalePrice: z.coerce.number().optional(),
+  wholesaleQuantity: z.coerce.number().optional(),
+  itemCode: z.string().optional(),
+  description: z.string().optional(),
+  itemImages: z.array(z.any()).optional(),
+  openingStock: z.coerce.number().optional(),
+  lowStockAlert: z.boolean().default(false),
+  lowStockQuantity: z.coerce.number().optional(),
+  asOfDate: z.string().optional(),
+  batchDetail: z.object({
+    batchName: z.string().optional(),
+    mfgDate: z.string().optional(),
+    expiryDate: z.string().optional(),
+  }),
+});
+
+const taxTypes = [
+  { label: "None", value: "none" },
+  { label: "Exempt", value: "exempt" },
+  { label: "VAT 0%", value: "0" },
+  { label: "VAT 13%", value: "13" },
+];
+
+const itemCategories = [
+  { label: "Category1", value: "category1" },
+  { label: "Category2", value: "category2" },
+];
+const itemTypes = [
+  { label: "Product", value: "product" },
+  { label: "Service", value: "service" },
+];
+
+const taxOptionTypes = [
+  { label: "With Tax", value: "tax" },
+  { label: "Without Tax", value: "noTax" },
+];
