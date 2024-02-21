@@ -96,10 +96,7 @@ DialogContent.displayName = DialogPrimitive.Content.displayName;
 
 const DialogFooter = ({ className, ...props }) => (
   <div
-    className={cn(
-      "flex flex-col-reverse pt-4 sm:flex-row sm:justify-end gap-2",
-      className
-    )}
+    className={cn("flex pt-4 flex-row justify-end gap-2", className)}
     {...props}
   />
 );

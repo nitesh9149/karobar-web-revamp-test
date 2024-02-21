@@ -1,11 +1,18 @@
 "use client";
 
-import React from "react";
-import { FilterIcon } from "@/components/icons";
+import React, { useState } from "react";
+import { FilterIcon, ManageCategoryIcon } from "@/components/icons";
 import { GoBackButton } from "@/components/ui/go-back-button";
 import { IconButton } from "@/components/ui/icon-button";
 import { SearchInput } from "@/components/ui/input";
-import { Select, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { BodyMd, BodySm, HeadingLg } from "@/components/ui/typography";
 import { AddItemBtnGroup } from "./add-item-btn-group";
 import { cn } from "@/lib/utils";
@@ -14,6 +21,10 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 
 export function BrowseItems() {
+  const [category, setCategory] = useState(categories[0].value);
+  const [type, setType] = useState(typeOptions[0].value);
+  const [stock, setStock] = useState(stockOptions[0].value);
+
   return (
     <>
       <div className="p-6">
@@ -30,20 +41,60 @@ export function BrowseItems() {
             </IconButton>
           </div>
           <div className="flex items-center gap-x-2">
-            <Select>
+            <Select value={category} onValueChange={setCategory}>
               <SelectTrigger>
-                <SelectValue placeholder="Category" />
+                <SelectValue placeholder="Category">
+                  {categories.find((c) => c.value === category)?.label}
+                </SelectValue>
               </SelectTrigger>
+              <SelectContent className="min-w-[230px]">
+                {categories.map(({ label, value }) => (
+                  <SelectItem key={label} value={value}>
+                    {label}
+                  </SelectItem>
+                ))}
+                <SelectSeparator />
+                <Link className="flex items-center gap-x-2 py-2" href="/">
+                  <span className="text-icon-active">
+                    <ManageCategoryIcon />
+                  </span>
+                  <BodySm
+                    as="span"
+                    className="font-medium text-14 text-default"
+                  >
+                    Manage Categories
+                  </BodySm>
+                </Link>
+              </SelectContent>
             </Select>
-            <Select>
+            <Select value={stock} onValueChange={setStock}>
               <SelectTrigger>
-                <SelectValue placeholder="Stock" />
+                <SelectValue placeholder="Stock">
+                  {stockOptions.find((s) => s.value === stock)?.label}
+                </SelectValue>
               </SelectTrigger>
+              <SelectContent>
+                {stockOptions.map(({ label, value }) => (
+                  <SelectItem key={value} value={value}>
+                    {label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
             </Select>
-            <Select>
+            <Select value={type} onValueChange={setType}>
               <SelectTrigger>
-                <SelectValue placeholder="Type" />
+                <SelectValue placeholder="Type">
+                  {typeOptions.find((t) => t.value === type)?.label}
+                </SelectValue>
               </SelectTrigger>
+
+              <SelectContent>
+                {typeOptions.map(({ label, value }) => (
+                  <SelectItem key={value} value={value}>
+                    {label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
             </Select>
           </div>
         </div>
@@ -112,5 +163,62 @@ const data = [
     category: "Games",
     image:
       "https://images.unsplash.com/photo-1587654780291-39c9404d746b?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8bGVnb3xlbnwwfHwwfHx8MA%3D%3D",
+  },
+];
+
+const stockOptions = [
+  {
+    label: "All Stock",
+    value: "allStock",
+  },
+  {
+    label: "Low Stock",
+    value: "lowStock",
+  },
+  {
+    label: "In Stock",
+    value: "inStock",
+  },
+  {
+    label: "Out of Stock",
+    value: "outOfStock",
+  },
+];
+
+const typeOptions = [
+  {
+    label: "All Items",
+    value: "allItems",
+  },
+  {
+    label: "Product",
+    value: "product",
+  },
+  {
+    label: "Services",
+    value: "services",
+  },
+];
+
+const categories = [
+  {
+    label: "All Categories",
+    value: "allCategories",
+  },
+  {
+    label: "General",
+    value: "general",
+  },
+  {
+    label: "Mobile Phone",
+    value: "mobilePhone",
+  },
+  {
+    label: "Electronics",
+    value: "electronics",
+  },
+  {
+    label: "Desktop",
+    value: "Desktop",
   },
 ];

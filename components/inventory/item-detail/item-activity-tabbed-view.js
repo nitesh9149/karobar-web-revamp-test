@@ -120,7 +120,7 @@ export function ItemActivityTabbedView() {
                       </button>
                     </HoverCardTrigger>
                     <HoverCardContent>
-                      <p className="text-default-secondary text-14 font-normal">
+                      <p>
                         Lorem, ipsum dolor sit amet consectetur adipisicing
                         elit. Velit alias facilis tenetur laborum deleniti,
                         quidem autem explicabo exercitationem nobis veniam
