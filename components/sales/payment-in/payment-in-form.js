@@ -238,7 +238,7 @@ export const PaymentInForm = ({ openPrefixDialog, type }) => {
 
 const paymentInSchema = z.object({
   receiptNumber: z.string().min(1, { message: "Receipt Number is required" }),
-  date: z.date().optional(),
+  date: z.string().optional(),
   partyName: z.string().optional(),
   receivedAmount: z.coerce.number().optional(),
   paymentMethod: z.string().optional(),

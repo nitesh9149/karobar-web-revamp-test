@@ -57,17 +57,8 @@ import {
 } from "@/components/ui/tooltip";
 import { PaymentInDialogs } from "./payment-in-dialogs";
 import { MultiImageUpload } from "../../multi-image-upload";
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { DeletePaymentDialog } from "./delete-payment";
+import { useToggle } from "@/hooks/use-toggle";
 
 export const PaymentInSection = ({ type = "Payment In" }) => {
   const [search, setSearch] = useState("");
@@ -75,17 +66,13 @@ export const PaymentInSection = ({ type = "Payment In" }) => {
   const [selectedDate, setSelectedDate] = useState(undefined);
   const [selectedPaymentMode, setSelectedPaymentMode] = useState(undefined);
   const [calendarOpen, setCalendarOpen] = useState(false);
-  const [showPaymentDialog, setShowPaymentDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
-
-  const togglePaymentDialogDialog = () => {
-    setShowPaymentDialog(!showPaymentDialog);
-  };
+  const [showPaymentDialog, togglePaymentDialogDialog] = useToggle();
   return (
     <div className="h-full">
       {paymentInData.length > 0 ? (
         <>
-          <div className="flex justify-between items-center pt-6 pb-8">
+          <div className="flex flex-col sm:flex-row justify-start sm:justify-between items=start sm:items-center pt-6 pb-8 gap-y-2">
             <HeadingLg>{type} (12)</HeadingLg>
             <Button
               size="2"

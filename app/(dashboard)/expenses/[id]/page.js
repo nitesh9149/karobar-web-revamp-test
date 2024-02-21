@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { EditIcon, PlusIcon, TrashFill, TrashIcon } from "@/components/icons";
+import { TrashIcon } from "@/components/icons";
 import {
   AlertDialog,
   AlertDialogCancel,

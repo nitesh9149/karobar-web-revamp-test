@@ -78,7 +78,7 @@ const InputwithIcons = React.forwardRef(function InputWithIcons(
         <span
           aria-hidden
           className={cn(
-            "text-16 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 ps-3 flex items-center",
+            "text-16 py-2 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 ps-3 flex items-center",
             error && "text-icon-error"
           )}
         >
@@ -101,7 +101,7 @@ const InputwithIcons = React.forwardRef(function InputWithIcons(
         <span
           aria-hidden
           className={cn(
-            "text-16 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 end-0 pe-3 flex items-center",
+            "text-16 py-2 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 end-0 pe-3 flex items-center",
             error && "text-icon-error"
           )}
         >
@@ -213,7 +213,7 @@ const SelectInput = React.forwardRef(function SelectInput(
 });
 
 const DatePicker = React.forwardRef(function DatePicker(
-  { placeholder = "Pick a date", date, setDate, className = "" },
+  { placeholder = "Pick a date", date, setDate },
   ref
 ) {
   return (
@@ -223,12 +223,13 @@ const DatePicker = React.forwardRef(function DatePicker(
           <Button
             iconEnd={CalendarIcon}
             intent="outline"
+            size="2"
             className={cn(
-              "justify-between bg-background hover:bg-secondary font-normal",
-              !date && "text-default-secondary"
+              "justify-between bg-background hover:bg-secondary font-normal h-11 text-16",
+              !date && "text-default-tertiary"
             )}
           >
-            {(date && formatDate(date, "yyyy-MM-dd")) || "Select a Date"}
+            {(date && formatDate(date, "yyyy-MM-dd")) || placeholder}
           </Button>
         </PopoverTrigger>
       </FormControl>
