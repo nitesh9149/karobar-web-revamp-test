@@ -8,6 +8,14 @@ function HeadingLg({ as: Tag = "h2", className, ...props }) {
     />
   );
 }
+function Heading2Xl({ as: Tag = "h2", className, ...props }) {
+  return (
+    <Tag
+      className={cn("text-32 font-bold text-default", className)}
+      {...props}
+    />
+  );
+}
 function HeadingXl({ as: Tag = "h2", className, ...props }) {
   return (
     <Tag
@@ -90,6 +98,7 @@ function BodyXs({ as: Tag = "p", className, ...props }) {
 
 export {
   HeadingLg,
+  Heading2Xl,
   HeadingXl,
   HeadingMd,
   HeadingSm,
