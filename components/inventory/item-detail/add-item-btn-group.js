@@ -1,0 +1,44 @@
+import React from "react";
+import { ChevronDown, ImportIcon, PlusIcon } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuIcon,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+export function AddItemBtnGroup() {
+  return (
+    <div className="flex ml-auto">
+      <Button
+        size="2"
+        className="rounded-tr-none rounded-br-none"
+        iconStart={PlusIcon}
+      >
+        Add Item
+      </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <IconButton
+            size="2"
+            label="Import Parties"
+            className="rounded-tl-none rounded-bl-none bg-fill-primary-hover"
+          >
+            <ChevronDown />
+          </IconButton>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem>
+            <DropdownMenuIcon>
+              <ImportIcon />
+            </DropdownMenuIcon>
+            Import Parties
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+}

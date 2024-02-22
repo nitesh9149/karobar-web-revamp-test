@@ -19,6 +19,14 @@ const AlertDialogOverlay = React.forwardRef(({ className, ...props }, ref) => (
 
 AlertDialogOverlay.displayName = AlertDialogPrimitive.Overlay.displayName;
 
+const AlertDialogHeader = ({ children, className, ...props }) => (
+  <div className={cn("flex flex-col gap-2", className)} {...props}>
+    {children}
+  </div>
+);
+
+AlertDialogHeader.displayName = "AlertDialogHeader";
+
 const AlertDialogTitle = React.forwardRef(({ className, ...props }, ref) => (
   <AlertDialogPrimitive.Title
     ref={ref}
@@ -33,75 +41,85 @@ const AlertDialogDescription = React.forwardRef(
   ({ className, ...props }, ref) => (
     <AlertDialogPrimitive.Description
       ref={ref}
-      className={cn(
-        "text-16 mt-2.5 text-default-secondary font-normal",
-        className
-      )}
+      className={cn("text-16 text-default-secondary font-normal", className)}
       {...props}
     />
   )
 );
-
-const AlertDialogHeader = ({ children, className, ...props }) => (
-  <div className={cn("flex flex-col gap-2", className)} {...props}>
-    {children}
-  </div>
-);
-AlertDialogHeader.displayName = "AlertDialogHeader";
 
 AlertDialogDescription.displayName =
   AlertDialogPrimitive.Description.displayName;
 
 const AlertDialogFooter = ({ className, ...props }) => (
   <div
-    className={cn(
-      "flex flex-col-reverse mt-4 sm:flex-row sm:justify-end gap-2",
-      className
-    )}
+    className={cn("flex mt-4 flex-row justify-end gap-2", className)}
     {...props}
   />
 );
 
 AlertDialogFooter.displayName = "AlertDialogFooter";
 
-const AlertDialogContent = React.forwardRef(
-  ({ className, children, ...props }, ref) => (
+const AlertDialogContent = React.forwardRef(({ ...props }, ref) => (
+  <AlertDialogContentBase {...props} />
+));
+
+AlertDialogContent.displayName = AlertDialogPrimitive.Content.displayName;
+
+const AlertDialogContentBase = React.forwardRef(
+  ({ className, ...props }, ref) => (
     <AlertDialogPortal>
       <AlertDialogOverlay />
       <AlertDialogPrimitive.Content
         ref={ref}
         className={cn(
-          "fixed z-20 border max-w-lg w-full p-6 border-border rounded-4 bg-secondary top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 shadow-5 duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] ",
+          "fixed left-1/2  rounded-4 top-1/2 z-50  w-[90vw] max-w-lg -translate-x-1/2 -translate-y-1/2 border border-border bg-secondary shadow-5 p-6  duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg",
           className
         )}
         {...props}
-      >
-        {children}
-        <AlertDialogCancel className="flex items-center justify-center absolute right-6 top-6 rounded-sm opacity-70  transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-2 focus:ring-offset-soft rounded-1 disabled:pointer-events-none">
-          <span aria-hidden className="text-icon-icon">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={1.5}
-              stroke="currentColor"
-              className="w-6 h-6"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M6 18 18 6M6 6l12 12"
-              />
-            </svg>
-          </span>
-          <VisuallyHidden>Close</VisuallyHidden>
-        </AlertDialogCancel>
-      </AlertDialogPrimitive.Content>
+      />
     </AlertDialogPortal>
   )
 );
 
-AlertDialogContent.displayName = AlertDialogPrimitive.Content.displayName;
+AlertDialogContentBase.displayName = "AlertDialogContentBase";
+
+function AlertDialogContentBasic({ title, children, description, ...props }) {
+  return (
+    <AlertDialogContentBase {...props}>
+      {title && (
+        <div className="flex gap-x-3 items-center">
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogPrimitive.Cancel className="ml-auto flex items-center justify-center  rounded-sm opacity-70  transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-2 focus:ring-offset-soft rounded-1 disabled:pointer-events-none">
+            <span aria-hidden className="text-icon-icon">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                strokeWidth={1.5}
+                stroke="currentColor"
+                className="w-6 h-6"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M6 18 18 6M6 6l12 12"
+                />
+              </svg>
+            </span>
+            <VisuallyHidden>Close</VisuallyHidden>
+          </AlertDialogPrimitive.Cancel>
+        </div>
+      )}
+      {description && (
+        <AlertDialogDescription className="mt-2">
+          {description}
+        </AlertDialogDescription>
+      )}
+
+      {children}
+    </AlertDialogContentBase>
+  );
+}
 
 export {
   AlertDialogOverlay,
@@ -115,4 +133,5 @@ export {
   AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
+  AlertDialogContentBasic,
 };
