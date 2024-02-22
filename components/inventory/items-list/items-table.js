@@ -44,13 +44,16 @@ export function ItemsTable() {
 
           const { itemName, category, image, quantity } =
             data[Math.floor(Math.random() * data.length)];
+
           const quantityMode =
             quantity > 5 ? "normal" : quantity <= 0 ? "out" : "low";
 
+          const Comp = quantityMode === "normal" ? "p" : "button";
+
           const quantityNode = (
-            <button className={quantityClassNames[quantityMode]}>
+            <Comp className={quantityClassNames[quantityMode]}>
               {quantity} Pcs
-            </button>
+            </Comp>
           );
 
           return (

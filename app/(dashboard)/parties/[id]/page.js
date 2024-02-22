@@ -14,11 +14,8 @@ import {
 import {
   AlertDialog,
   AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
+  AlertDialogContentBasic,
   AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
@@ -165,15 +162,12 @@ export default function PartyDetailPage({ params: { id } }) {
 
 function ManagePartyAlertModal() {
   return (
-    <AlertDialogContent>
-      <AlertDialogHeader>
-        <AlertDialogTitle>Cannot Delete This Party</AlertDialogTitle>
-        <AlertDialogDescription>
-          You can&apos;t delete this party because there are transactions linked
+    <AlertDialogContentBasic
+      title="Cannot Delete This Party"
+      description="You can't delete this party because there are transactions linked
           to it. Please remove or settle the transactions before deleting the
-          party.
-        </AlertDialogDescription>
-      </AlertDialogHeader>
+          party."
+    >
       <AlertDialogFooter>
         <AlertDialogCancel asChild>
           <Button size="2" intent="outline">
@@ -181,7 +175,7 @@ function ManagePartyAlertModal() {
           </Button>
         </AlertDialogCancel>
       </AlertDialogFooter>
-    </AlertDialogContent>
+    </AlertDialogContentBasic>
   );
 }
 

@@ -21,50 +21,107 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useState } from "react";
+import { Dialog } from "@/components/ui/dialog";
+import {
+  StockDialogContent,
+  StockForm,
+} from "../item-detail/stock-form-dialog";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContentBasic,
+  AlertDialogFooter,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
 
 export function StockActions({ children }) {
+  const [openAddStock, setOpenAddStock] = useState(false);
+  const [openDeleteItem, setOpenDeleteItem] = useState(false);
+  const [openReduceStock, setOpenReduceStock] = useState(false);
   return (
-    <DropdownMenu>
-      <Tooltip>
-        <DropdownMenuTrigger asChild>
-          <TooltipTrigger asChild>{children}</TooltipTrigger>
-        </DropdownMenuTrigger>
-        <TooltipContent title="More Action" />
-      </Tooltip>
-      <DropdownMenuContent align="end">
-        <DropdownMenuLabel>Adjust Stock</DropdownMenuLabel>
-        <DropdownMenuGroup>
-          <DropdownMenuItem>
-            <DropdownMenuIcon>
-              <AddStockIcon />
-            </DropdownMenuIcon>
-            Add Stock
-          </DropdownMenuItem>
-          <DropdownMenuItem intent="secondary">
-            <DropdownMenuIcon>
-              <ReduceStockIcon />
-            </DropdownMenuIcon>
-            Reduce Stock
-          </DropdownMenuItem>
-        </DropdownMenuGroup>
+    <>
+      <DropdownMenu>
+        <Tooltip>
+          <DropdownMenuTrigger asChild>
+            <TooltipTrigger asChild>{children}</TooltipTrigger>
+          </DropdownMenuTrigger>
+          <TooltipContent title="More Action" />
+        </Tooltip>
+        <DropdownMenuContent align="end">
+          <DropdownMenuLabel>Adjust Stock</DropdownMenuLabel>
+          <DropdownMenuGroup>
+            <DropdownMenuItem onSelect={() => setOpenAddStock(true)}>
+              <DropdownMenuIcon>
+                <AddStockIcon />
+              </DropdownMenuIcon>
+              Add Stock
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              intent="secondary"
+              onSelect={() => setOpenReduceStock(true)}
+            >
+              <DropdownMenuIcon>
+                <ReduceStockIcon />
+              </DropdownMenuIcon>
+              Reduce Stock
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
 
-        <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>Actions</DropdownMenuLabel>
-          <DropdownMenuItem>
-            <DropdownMenuIcon>
-              <EditIcon />
-            </DropdownMenuIcon>
-            Edit Item
-          </DropdownMenuItem>
-          <DropdownMenuItem intent="error">
-            <DropdownMenuIcon>
-              <TrashIcon />
-            </DropdownMenuIcon>
-            Delete Item
-          </DropdownMenuItem>
-        </DropdownMenuGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+          <DropdownMenuSeparator />
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+            <DropdownMenuItem>
+              <DropdownMenuIcon>
+                <EditIcon />
+              </DropdownMenuIcon>
+              Edit Item
+            </DropdownMenuItem>
+
+            <DropdownMenuItem
+              intent="error"
+              onSelect={() => setOpenDeleteItem(true)}
+            >
+              <DropdownMenuIcon>
+                <TrashIcon />
+              </DropdownMenuIcon>
+              Delete Item
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <AlertDialog open={openDeleteItem} onOpenChange={setOpenDeleteItem}>
+        <AlertDialogContentBasic
+          title="Delete Item?"
+          description="Are you sure you want to delete this item? There is no stock
+              available for this item."
+          className="max-w-[432px]"
+        >
+          <AlertDialogFooter>
+            <AlertDialogCancel asChild>
+              <Button size="2" intent="outline">
+                No, Keep
+              </Button>
+            </AlertDialogCancel>
+            <Button size="2" intent="secondary">
+              Yes, Delete
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContentBasic>
+      </AlertDialog>
+
+      <Dialog open={openAddStock} onOpenChange={setOpenAddStock}>
+        <StockDialogContent title="Add Stock">
+          <StockForm type="add" />
+        </StockDialogContent>
+      </Dialog>
+
+      <Dialog open={openReduceStock} onOpenChange={setOpenReduceStock}>
+        <StockDialogContent title="Reduce Stock">
+          <StockForm type="reduce" />
+        </StockDialogContent>
+      </Dialog>
+    </>
   );
 }
