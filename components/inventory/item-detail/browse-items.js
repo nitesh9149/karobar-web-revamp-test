@@ -1,5 +1,4 @@
 "use client";
-
 import React, { useState } from "react";
 import { FilterIcon, ManageCategoryIcon } from "@/components/icons";
 import { GoBackButton } from "@/components/ui/go-back-button";
@@ -19,11 +18,20 @@ import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export function BrowseItems() {
-  const [category, setCategory] = useState(categories[0].value);
+  const [category, setCategory] = useState(categories[1].value);
   const [type, setType] = useState(typeOptions[0].value);
   const [stock, setStock] = useState(stockOptions[0].value);
+  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
 
   return (
     <>
@@ -36,10 +44,29 @@ export function BrowseItems() {
         <div className="flex flex-col gap-y-3">
           <div className="flex items-center gap-2 mt-6">
             <SearchInput size="slim" placeholder="Search items..." />
-            <IconButton intent="neutralOutline" size="2" label="Filter">
-              <FilterIcon />
-            </IconButton>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <IconButton intent="neutralOutline" size="2" label="Filter">
+                  <FilterIcon />
+                </IconButton>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuLabel>Sort By</DropdownMenuLabel>
+                <DropdownMenuRadioGroup
+                  value={sortBy}
+                  onValueChange={setSortBy}
+                >
+                  {sortByOptions.map(({ label, value }) => (
+                    <DropdownMenuRadioItem key={value} value={value}>
+                      {label}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
+
           <div className="flex items-center gap-x-2">
             <Select value={category} onValueChange={setCategory}>
               <SelectTrigger>
@@ -67,6 +94,7 @@ export function BrowseItems() {
                 </Link>
               </SelectContent>
             </Select>
+
             <Select value={stock} onValueChange={setStock}>
               <SelectTrigger>
                 <SelectValue placeholder="Stock">
@@ -81,13 +109,13 @@ export function BrowseItems() {
                 ))}
               </SelectContent>
             </Select>
+
             <Select value={type} onValueChange={setType}>
               <SelectTrigger>
                 <SelectValue placeholder="Type">
-                  {typeOptions.find((t) => t.value === type)?.label}
+                  {typeOptions.find((r) => r.value === type)?.label}
                 </SelectValue>
               </SelectTrigger>
-
               <SelectContent>
                 {typeOptions.map(({ label, value }) => (
                   <SelectItem key={value} value={value}>
@@ -101,7 +129,7 @@ export function BrowseItems() {
       </div>
       <div className="flex-1 min-h-0 scrollbar-medium overflow-y-scroll mr-1">
         <ul>
-          {[...Array(100).keys()].map((id) => {
+          {[...Array(10).keys()].map((id) => {
             // const randomObj = data[Math.floor(Math.random() * data.length)];
             const randomObj = data[1];
             return <Item id={id} key={id} {...randomObj} />;
@@ -120,7 +148,7 @@ function Item({ id, title, category, image }) {
       <Link
         href={`/inventory/items-list/${id}`}
         className={cn(
-          "relative cursor-pointer border-l-2 border-transparent hover:border-primary py-4 px-6",
+          "relative focus-visible:bg-surface-primary focus-visible:border-primary outline-none cursor-pointer border-l-2 border-transparent hover:border-primary py-4 px-6",
           active
             ? "bg-surface-primary hover:bg-surface-primary-hover border-primary"
             : "bg-background hover:shadow-3 hover:z-10"
@@ -220,5 +248,47 @@ const categories = [
   {
     label: "Desktop",
     value: "Desktop",
+  },
+];
+
+function SelectBasic({ placeholder, value, onValueChange, options }) {
+  return (
+    <Select value={value} onValueChange={onValueChange}>
+      <SelectTrigger>
+        <SelectValue placeholder={placeholder}>
+          {options.find((o) => o.value === value)?.label}
+        </SelectValue>
+      </SelectTrigger>
+      <SelectContent>
+        {options.map(({ label, value }) => (
+          <SelectItem key={value} value={value}>
+            {label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+const sortByOptions = [
+  {
+    label: "Latest",
+    value: "latest",
+  },
+  {
+    label: "Amount: High to Low",
+    value: "amountHightToLow",
+  },
+  {
+    label: "Amount: Low to High",
+    value: "amountLowToHigh",
+  },
+  {
+    label: "Name: A to Z",
+    value: "nameAToZ",
+  },
+  {
+    label: "Name: Z to A",
+    value: "nameZToA",
   },
 ];

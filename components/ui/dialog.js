@@ -222,6 +222,18 @@ function DialogCross() {
   );
 }
 
+function DialogContentBorderedScrollableArea({ className, ...props }) {
+  return (
+    <div
+      className={cn(
+        "-mx-6 -my-4 py-4  px-6 scrollbar-thin max-h-[calc(100vh-200px)] overflow-y-auto",
+        className
+      )}
+      {...props}
+    />
+  );
+}
+
 export {
   Dialog,
   DialogTrigger,
@@ -238,4 +250,5 @@ export {
   DialogContentBordered,
   DialogFooterBordered,
   DialogCross,
+  DialogContentBorderedScrollableArea,
 };

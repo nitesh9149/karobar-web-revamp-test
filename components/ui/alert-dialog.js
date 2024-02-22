@@ -33,10 +33,7 @@ const AlertDialogDescription = React.forwardRef(
   ({ className, ...props }, ref) => (
     <AlertDialogPrimitive.Description
       ref={ref}
-      className={cn(
-        "text-16 mt-2.5 text-default-secondary font-normal",
-        className
-      )}
+      className={cn("text-16 text-default-secondary font-normal", className)}
       {...props}
     />
   )
@@ -54,10 +51,7 @@ AlertDialogDescription.displayName =
 
 const AlertDialogFooter = ({ className, ...props }) => (
   <div
-    className={cn(
-      "flex flex-col-reverse mt-4 sm:flex-row sm:justify-end gap-2",
-      className
-    )}
+    className={cn("flex mt-4 flex-row justify-end gap-2", className)}
     {...props}
   />
 );

@@ -38,7 +38,7 @@ export function ItemActivityTabbedView() {
   const [sort, setSort] = useState(sortOptions[0].value);
   return (
     <div>
-      <div div className="flex items-center">
+      <div className="flex items-center">
         <HeadingLg>Item Activity (4)</HeadingLg>
         <div className="ml-auto flex gap-x-3">
           <ExpandableSearch />
@@ -60,6 +60,7 @@ export function ItemActivityTabbedView() {
           </DropdownMenu>
         </div>
       </div>
+
       <Table className="mt-7">
         <TableHeader>
           <TableRow>

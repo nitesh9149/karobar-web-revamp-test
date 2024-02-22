@@ -1,5 +1,4 @@
 "use client";
-
 import { z } from "zod";
 import {
   AddStockIcon,
@@ -16,6 +15,7 @@ import {
   Dialog,
   DialogClose,
   DialogContentBordered,
+  DialogContentBorderedScrollableArea,
   DialogFooterBordered,
 } from "@/components/ui/dialog";
 import {
@@ -35,7 +35,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { IconButton } from "@/components/ui/icon-button";
-import { Input, InputwithIcons } from "@/components/ui/input";
+import { Input, InputWithSelect, InputwithIcons } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -55,6 +55,16 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { format } from "date-fns";
 import { BodySm } from "@/components/ui/typography";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Slot, Slottable } from "@radix-ui/react-slot";
 
 export function AdjustStockDropdown() {
   const [openAddStock, setOpenAddStock] = useState(false);
@@ -112,35 +122,84 @@ function StockDialogContent({ title, children }) {
 }
 
 export function AdditionalOption() {
+  const [openEditModal, setOpenEditModal] = useState(false);
+  const [openDeleteModal, setOpenDeleteModal] = useState(false);
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <IconButton intent="neutralOutline">
-          <VerticalDotIcon />
-        </IconButton>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem>
-          <DropdownMenuIcon>
-            <EditIcon />
-          </DropdownMenuIcon>
-          Edit Item
-        </DropdownMenuItem>
-        <DropdownMenuItem>
-          <DropdownMenuIcon>
-            <ShareIcon />
-          </DropdownMenuIcon>
-          Share Item
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem intent="error">
-          <DropdownMenuIcon>
-            <TrashIcon />
-          </DropdownMenuIcon>
-          Delete Item
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <IconButton intent="neutralOutline">
+            <VerticalDotIcon />
+          </IconButton>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onSelect={() => setOpenEditModal(true)}>
+            <DropdownMenuIcon>
+              <EditIcon />
+            </DropdownMenuIcon>
+            Edit Item
+          </DropdownMenuItem>
+          <DropdownMenuItem>
+            <DropdownMenuIcon>
+              <ShareIcon />
+            </DropdownMenuIcon>
+            Share Item
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            intent="error"
+            onSelect={() => setOpenDeleteModal(true)}
+          >
+            <DropdownMenuIcon>
+              <TrashIcon />
+            </DropdownMenuIcon>
+            Delete Item
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <AlertDialog open={openEditModal} onOpenChange={setOpenEditModal}>
+        <AlertDialogContent className="max-w-[432px]">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Stock Availability Alert</AlertDialogTitle>
+            <AlertDialogDescription>
+              This item cannot be deleted as there is still stock available.
+              Please sell or reduce the stock to zero before attempting to
+              delete the item.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>
+              <Button size="2" intent="outline">
+                Okay, Got It
+              </Button>
+            </AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={openDeleteModal} onOpenChange={setOpenDeleteModal}>
+        <AlertDialogContent className="max-w-[432px]">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Item?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete this item? There is no stock
+              available for this item.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>
+              <Button size="2" intent="outline">
+                No, Keep
+              </Button>
+            </AlertDialogCancel>
+            <Button size="2" intent="secondary">
+              Yes, Delete
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }
 
@@ -175,109 +234,111 @@ function StockForm({ type, ...props }) {
   return (
     <Form {...form}>
       <form {...props} onSubmit={form.handleSubmit(onSubmit)}>
-        <div className="flex flex-col gap-y-6">
-          <div className="space-y-2">
-            <FormField
-              control={form.control}
-              name="quantityToAdd"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="capitalize">
-                    Quantity to {type}
-                  </FormLabel>
-                  <div className="relative">
+        <DialogContentBorderedScrollableArea>
+          <div className="flex flex-col gap-y-6">
+            <div className="space-y-2">
+              <FormField
+                control={form.control}
+                name="quantityToAdd"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="capitalize">
+                      Quantity to {type}
+                    </FormLabel>
+
                     <FormControl>
-                      <Input {...field} />
+                      <InputWithSelect className="pr-[94px]" {...field}>
+                        <Select defaultValue={quantityTypes[0].value}>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Box" />
+                          </SelectTrigger>
+                          <SelectContent
+                            align="end"
+                            className=" min-w-[8rem] data-[side=bottom]:translate-y-2"
+                          >
+                            {quantityTypes.map(({ label, value }) => (
+                              <SelectItem key={value} value={value}>
+                                {label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </InputWithSelect>
                     </FormControl>
-                    <div className="flex p-1 pl-0 items-center justify-center absolute right-0 top-0 inset-y-0">
-                      <Select defaultValue={quantityTypes[0].value}>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Box" />
-                        </SelectTrigger>
-                        <SelectContent
-                          align="end"
-                          className="data-[side=bottom]:translate-y-2"
-                        >
-                          {quantityTypes.map(({ label, value }) => (
-                            <SelectItem key={value} value={value}>
-                              {label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <p className="space-x-1">
-              <BodySm as="span">Current Stock:</BodySm>
-              <BodySm as="span" className="text-default font-medium">
-                10 Box
-              </BodySm>
-            </p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <p className="space-x-1">
+                <BodySm as="span">Current Stock:</BodySm>
+                <BodySm as="span" className="text-default font-medium">
+                  10 Box
+                </BodySm>
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <FormField
+                control={form.control}
+                name="purchasePrice"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Purchase Price</FormLabel>
+                    <FormControl>
+                      <InputwithIcons type="number" startIcon="Rs" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                name="adjustedDate"
+                control={form.control}
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Adjusted Date</FormLabel>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <FormControl>
+                          <InputwithIcons
+                            value={format(field.value, "PPP")}
+                            endIcon={<CalendarIcon />}
+                          />
+                        </FormControl>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0">
+                        <Calendar
+                          mode="single"
+                          selected={field.value}
+                          onSelect={field.onChange}
+                        />
+                      </PopoverContent>
+                    </Popover>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
             <FormField
+              name="description"
               control={form.control}
-              name="purchasePrice"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Purchase Price</FormLabel>
+                  <FormLabel>Description</FormLabel>
                   <FormControl>
-                    <InputwithIcons type="number" startIcon="Rs" {...field} />
+                    <Textarea
+                      placeholder="Write Description here..."
+                      className="max-h-56"
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            <FormField
-              name="adjustedDate"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Adjusted Date</FormLabel>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <FormControl>
-                        <InputwithIcons
-                          value={format(field.value, "PPP")}
-                          endIcon={<CalendarIcon />}
-                        />
-                      </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0">
-                      <Calendar
-                        mode="single"
-                        selected={field.value}
-                        onSelect={field.onChange}
-                      />
-                    </PopoverContent>
-                  </Popover>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
           </div>
-          <FormField
-            name="description"
-            control={form.control}
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Description</FormLabel>
-                <FormControl>
-                  <Textarea
-                    placeholder="Write Description here..."
-                    className="max-h-56"
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
+        </DialogContentBorderedScrollableArea>
+
         <DialogFooterBordered>
           <DialogClose asChild>
             <Button intent="outline">Cancel</Button>
