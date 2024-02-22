@@ -1,0 +1,110 @@
+"use client";
+import { PlusIcon, TrashIcon } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import { DialogClose, DialogFooter } from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { IconButton } from "@/components/ui/icon-button";
+import { Input } from "@/components/ui/input";
+import { zodResolver } from "@hookform/resolvers/zod";
+import React from "react";
+import { useFieldArray, useForm } from "react-hook-form";
+import { z } from "zod";
+
+const serialNumberSchema = z.object({
+  numbers: z.array(
+    z.string().min(1, { message: "Serial number cannot be empty!" })
+  ),
+});
+
+export const AddSerialNumberForm = ({ action }) => {
+  const form = useForm({
+    resolver: zodResolver(serialNumberSchema),
+    defaultValues: {
+      numbers: [""],
+    },
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    name: "numbers",
+    control: form.control,
+  });
+
+  function onSubmit(values) {
+    console.log(values);
+    action(values);
+  }
+  const watchNumbers = form.watch("numbers");
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)}>
+        <div className="px-6 pb-5 pt-3 max-h-[70vh] overflow-y-auto scrollbar-thin space-y-4">
+          <div className="flex items-center justify-between p-4 rounded-4 text-16 font-normal bg-tertiary">
+            <h3 className="text-default-secondary">Opening Stock</h3>
+            <h3 className="font-medium text-primary-hover">
+              {watchNumbers.length} Pcs
+            </h3>
+          </div>
+          {fields.map((field, index) => (
+            <div
+              key={field.id}
+              className="w-full flex items-start justify-start gap-2"
+            >
+              <div className="grow">
+                <FormField
+                  control={form.control}
+                  name={`numbers[${index}]`}
+                  className="w-full"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="sr-only">Serial Number</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="Enter Serial number"
+                          type="number"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              {watchNumbers.length > 1 && (
+                <IconButton
+                  label="delete"
+                  intent="neutralOutline"
+                  size="4"
+                  className="size-11 text-icon-error hover:text-icon-error grow-0"
+                  onClick={() => remove(index)}
+                >
+                  <TrashIcon />
+                </IconButton>
+              )}
+            </div>
+          ))}
+          <Button
+            intent="plain"
+            iconStart={PlusIcon}
+            onClick={() => append("")}
+          >
+            Add More Serial No.
+          </Button>
+        </div>
+        <DialogFooter className="border-t-2 border-t-soft gap-4 py-4 px-6">
+          <DialogClose asChild>
+            <Button intent="outline">Cancel</Button>
+          </DialogClose>
+          <Button type="submit">Save</Button>
+        </DialogFooter>
+      </form>
+    </Form>
+  );
+};

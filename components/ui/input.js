@@ -155,21 +155,12 @@ const InputwithDropdown = React.forwardRef(function InputwithDropdown(
       </FormControl>
       <Select
         onValueChange={onSelectChange}
-        defaultValue={selectValue}
+        value={selectValue}
         className="relative"
       >
-        {/* <SelectTrigger
-          intent="outline"
-          className={cn(
-            "absolute inset-y-1 end-1 bg-surface hover:bg-secondary text-default text-12 rounded-3",
-            selectClassName
-          )}
-        >
-          <SelectValue />
-        </SelectTrigger> */}
         <SelectPrimitive.Trigger
           className={cn(
-            "absolute inset-y-1 end-1 bg-surface flex items-center justify-start gap-1 px-3 py-2 border border-border hover:bg-secondary text-default text-14 rounded-4",
+            "absolute inset-y-1 end-1 bg-surface flex items-center justify-start gap-1 px-3 py-2 border border-border hover:bg-secondary text-default text-14 rounded-3 outline-none ring-offset-2 ring-offset-soft focus-visible:ring-2 focus-visible:ring-focus",
             selectClassName
           )}
         >
@@ -292,7 +283,7 @@ const SelectInput = React.forwardRef(function SelectInput(
 });
 
 const DatePicker = React.forwardRef(function DatePicker(
-  { placeholder = "Pick a date", date, setDate, className = "" },
+  { placeholder = "Pick a date", date, setDate },
   ref
 ) {
   return (
@@ -302,12 +293,13 @@ const DatePicker = React.forwardRef(function DatePicker(
           <Button
             iconEnd={CalendarIcon}
             intent="outline"
+            size="2"
             className={cn(
-              "justify-between bg-background hover:bg-secondary font-normal",
-              !date && "text-default-secondary"
+              "justify-between bg-background hover:bg-secondary font-normal h-11 text-16",
+              !date && "text-default-tertiary"
             )}
           >
-            {(date && formatDate(date, "yyyy-MM-dd")) || "Select a Date"}
+            {(date && formatDate(date, "yyyy-MM-dd")) || placeholder}
           </Button>
         </PopoverTrigger>
       </FormControl>

@@ -74,17 +74,10 @@ export const MultiImageUpload = ({
               inputRef.current.click();
             }
           }}
+          onClick={() => inputRef.current.click()}
           aria-label="Upload Expense Images"
-          className="size-20 bg-transparent active:bg-transparent hover:bg-transparent relative rounded-3 border border-border flex items-center justify-center cursor-pointer"
+          className="size-20 bg-transparent active:bg-transparent hover:bg-transparent relative rounded-3 border border-border flex items-center justify-center !cursor-pointer"
         >
-          <input
-            type="file"
-            aria-hidden
-            ref={inputRef}
-            tabIndex="-1"
-            className="opacity-0 absolute h-full w-full"
-            onChange={handleUpload}
-          />
           <span aria-hidden>
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -99,6 +92,14 @@ export const MultiImageUpload = ({
               ></path>
             </svg>
           </span>
+          <input
+            type="file"
+            aria-hidden
+            ref={inputRef}
+            tabIndex="-1"
+            className="opacity-0 absolute h-full w-full -z-10"
+            onChange={handleUpload}
+          />
         </Button>
       )}
     </div>

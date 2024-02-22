@@ -13,7 +13,6 @@ import {
   SelectInput,
   Input,
   InputwithIcons,
-  DatePicker,
   InputwithDropdown,
 } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -27,22 +26,7 @@ import {
   ButtonRadioItem,
 } from "@/components/ui/button-radio-group";
 import { z } from "zod";
-import {
-  BarcodeIcon,
-  ChevronDown,
-  ChevronRight,
-  InfoIcon,
-  PlusIcon,
-} from "@/components/icons";
-import { Card, CardSeparator } from "@/components/ui/card";
-import { Switch } from "@/components/ui/switch";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { IconButton } from "@/components/ui/icon-button";
-import { BodyMd } from "@/components/ui/typography";
+import { BarcodeIcon, ChevronRight, PlusIcon } from "@/components/icons";
 import {
   Select,
   SelectContent,
@@ -51,12 +35,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useState } from "react";
-import { StockDetailsCard } from "./stock-details-card";
+import { StockDetailsSection } from "./stock-details-section";
+import { HSNDialog } from "./hsn-dialog";
 
-export const AddItemForm = ({ openUnitDialog, openCategoryDialog }) => {
-  const itemWiseTax = true;
-  const [lowStockAlert, setLowStockAlert] = useState(false);
+export const AddItemForm = ({
+  openUnitDialog,
+  openCategoryDialog,
+  toggleOpeningStockDialog,
+}) => {
+  const itemWiseTax = false;
   const form = useForm({
     resolver: zodResolver(AddInventoryFormSchema),
     defaultValues: {
@@ -65,25 +52,27 @@ export const AddItemForm = ({ openUnitDialog, openCategoryDialog }) => {
       itemType: itemTypes[0].value,
       measuringUnit: "",
       taxRate: "",
-      salesPrice: "",
-      purchasePrice: "",
+      sales: { price: "", taxType: taxOptionTypes[0].value },
+      purchase: { price: "", taxType: taxOptionTypes[0].value },
+      salesSecondary: { price: "", taxType: taxOptionTypes[0].value },
       mrpPrice: "",
       wholesaleQuantity: "",
       wholesalePrice: "",
       itemCode: "",
       description: "",
       itemImages: [],
-      openingStock: "",
+      openingStock: { stock: "", unit: "kg" },
       lowStockAlert: false,
+      lowStockQuantity: "",
       lowStockPrice: "",
-      asOfDate: "",
-      batchDetail: {
-        batchName: "",
-        mfgDate: "",
-        expiryDate: "",
-      },
+      batchName: "",
+      hsn: "",
+      gst: "",
+      sac: "",
     },
   });
+
+  const watchWholesaleQuantity = form.watch("wholesaleQuantity");
 
   function onSubmit(values) {
     console.log("valuess", values);
@@ -113,12 +102,14 @@ export const AddItemForm = ({ openUnitDialog, openCategoryDialog }) => {
               <FormItem>
                 <FormLabel>Item Category</FormLabel>
                 <Select value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger
-                    intent="outline"
-                    className="h-12 bg-background hover:bg-secondary"
-                  >
-                    <SelectValue placeholder="Select Category" />
-                  </SelectTrigger>
+                  <FormControl>
+                    <SelectTrigger
+                      intent="outline"
+                      className="h-11 bg-background hover:bg-secondary text-16"
+                    >
+                      <SelectValue placeholder="Select Category" />
+                    </SelectTrigger>
+                  </FormControl>
                   <SelectContent className="p-0">
                     {itemCategories.map(({ label, value }) => (
                       <SelectItem key={value} value={value}>
@@ -128,7 +119,7 @@ export const AddItemForm = ({ openUnitDialog, openCategoryDialog }) => {
                     <SelectSeparator />
                     <Button
                       intent="plain"
-                      className="text-default ml-5"
+                      className="text-default text-14 ml-5"
                       iconStart={PlusIcon}
                       onClick={openCategoryDialog}
                     >
@@ -188,7 +179,7 @@ export const AddItemForm = ({ openUnitDialog, openCategoryDialog }) => {
                       iconEnd={ChevronRight}
                       intent="outline"
                       onClick={openUnitDialog}
-                      className="justify-between font-normal py-2.5 bg-background hover:bg-secondary active:bg-secondary text-default-tertiary"
+                      className="justify-between font-normal h-11 bg-background hover:bg-secondary active:bg-secondary text-default-tertiary"
                     >
                       Select Unit
                     </Button>
@@ -217,21 +208,118 @@ export const AddItemForm = ({ openUnitDialog, openCategoryDialog }) => {
                 )}
               />
             )}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <FormField
+                control={form.control}
+                name="sales"
+                render={({ field: { value, onChange, ...rest } }) => (
+                  <FormItem>
+                    <FormLabel>Sales Price</FormLabel>
+                    {!itemWiseTax ? (
+                      <FormControl>
+                        <InputwithIcons
+                          value={value.price}
+                          onChange={(e) =>
+                            onChange({ ...value, price: e.target.value })
+                          }
+                          type="number"
+                          startIcon="Rs. "
+                          endIcon="/kg"
+                          {...rest}
+                        />
+                      </FormControl>
+                    ) : (
+                      <InputwithDropdown
+                        value={value.price}
+                        selectValue={value.taxType}
+                        type="number"
+                        onChange={(e) =>
+                          onChange({ ...value, price: e.target.value })
+                        }
+                        onSelectChange={(val) =>
+                          onChange({ price: "", taxType: val })
+                        }
+                        options={taxOptionTypes}
+                        className="pr-32"
+                        startIcon="Rs. "
+                        {...rest}
+                      />
+                    )}
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="purchase"
+                render={({ field: { value, onChange, ...rest } }) => (
+                  <FormItem>
+                    <FormLabel>Purchase Price</FormLabel>
+                    {!itemWiseTax ? (
+                      <FormControl>
+                        <InputwithIcons
+                          value={value.price}
+                          onChange={(e) =>
+                            onChange({ ...value, price: e.target.value })
+                          }
+                          type="number"
+                          startIcon="Rs. "
+                          endIcon="/kg"
+                          {...rest}
+                        />
+                      </FormControl>
+                    ) : (
+                      <InputwithDropdown
+                        value={value.price}
+                        selectValue={value.taxType}
+                        type="number"
+                        onChange={(e) =>
+                          onChange({ ...value, price: e.target.value })
+                        }
+                        onSelectChange={(val) =>
+                          onChange({ price: "", taxType: val })
+                        }
+                        options={taxOptionTypes}
+                        className="pr-32"
+                        startIcon="Rs. "
+                        {...rest}
+                      />
+                    )}
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
             <FormField
               control={form.control}
-              name="salesPrice"
+              name="salesSecondary"
               render={({ field: { value, onChange, ...rest } }) => (
                 <FormItem>
-                  <FormLabel>Sales Price</FormLabel>
+                  <FormLabel>Sales Price for Secondary Unit</FormLabel>
                   {!itemWiseTax ? (
                     <FormControl>
-                      <InputwithIcons startIcon="Rs. " {...field} />
+                      <InputwithIcons
+                        value={value.price}
+                        onChange={(e) =>
+                          onChange({ ...value, price: e.target.value })
+                        }
+                        type="number"
+                        startIcon="Rs. "
+                        endIcon="/gm"
+                        {...rest}
+                      />
                     </FormControl>
                   ) : (
                     <InputwithDropdown
-                      value={value}
-                      onChange={(e) => onChange(e.target.value)}
-                      selectValue={taxOptionTypes[0].value}
+                      value={value.price}
+                      selectValue={value.taxType}
+                      type="number"
+                      onChange={(e) =>
+                        onChange({ ...value, price: e.target.value })
+                      }
+                      onSelectChange={(val) =>
+                        onChange({ price: "", taxType: val })
+                      }
                       options={taxOptionTypes}
                       className="pr-32"
                       startIcon="Rs. "
@@ -242,19 +330,38 @@ export const AddItemForm = ({ openUnitDialog, openCategoryDialog }) => {
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="purchasePrice"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Purchase Price</FormLabel>
-                  <FormControl>
-                    <InputwithIcons startIcon="Rs. " {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="grid grid-cols1 md:grid-cols-2 gap-6">
+              <FormField
+                control={form.control}
+                name="hsn"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>HSN</FormLabel>
+                    <FormControl>
+                      <Input type="number" placeholder="eg. 4010" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                    <HSNDialog onChange={(value) => field.onChange(value)} />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="gst"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>GST</FormLabel>
+                    <SelectInput
+                      value={field.value}
+                      onChange={(value) => field.onChange(value)}
+                      placeholder="Select GST"
+                      options={gstTypes}
+                    />
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
             <FormField
               control={form.control}
               name="mrpPrice"
@@ -262,100 +369,83 @@ export const AddItemForm = ({ openUnitDialog, openCategoryDialog }) => {
                 <FormItem>
                   <FormLabel>MRP Price</FormLabel>
                   <FormControl>
-                    <InputwithIcons startIcon="Rs. " {...field} />
+                    <InputwithIcons
+                      type="number"
+                      startIcon="Rs. "
+                      endIcon="/kg"
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <FormField
-                control={form.control}
-                name="wholesalePrice"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Wholesale Price</FormLabel>
-                    <FormControl>
-                      <InputwithIcons startIcon="Rs. " {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="wholesaleQuantity"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Min Wholesale Quantity</FormLabel>
-                    <FormControl>
-                      <InputwithIcons endIcon="Kg" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-            {form.getValues("wholesaleQuantity") && (
-              <div className="flex gap-2.5 items-start text-16">
-                <span aria-hidden className="p-1">
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 18 18"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M9.0013 13.168C9.23741 13.168 9.43533 13.0881 9.59505 12.9284C9.75478 12.7687 9.83464 12.5707 9.83464 12.3346V9.0013C9.83464 8.76519 9.75478 8.56728 9.59505 8.40755C9.43533 8.24783 9.23741 8.16797 9.0013 8.16797C8.76519 8.16797 8.56728 8.24783 8.40755 8.40755C8.24783 8.56728 8.16797 8.76519 8.16797 9.0013V12.3346C8.16797 12.5707 8.24783 12.7687 8.40755 12.9284C8.56728 13.0881 8.76519 13.168 9.0013 13.168ZM9.0013 6.5013C9.23741 6.5013 9.43533 6.42144 9.59505 6.26172C9.75478 6.102 9.83464 5.90408 9.83464 5.66797C9.83464 5.43186 9.75478 5.23394 9.59505 5.07422C9.43533 4.9145 9.23741 4.83464 9.0013 4.83464C8.76519 4.83464 8.56728 4.9145 8.40755 5.07422C8.24783 5.23394 8.16797 5.43186 8.16797 5.66797C8.16797 5.90408 8.24783 6.102 8.40755 6.26172C8.56728 6.42144 8.76519 6.5013 9.0013 6.5013ZM9.0013 17.3346C7.84852 17.3346 6.76519 17.1159 5.7513 16.6784C4.73741 16.2409 3.85547 15.6471 3.10547 14.8971C2.35547 14.1471 1.76172 13.2652 1.32422 12.2513C0.886719 11.2374 0.667969 10.1541 0.667969 9.0013C0.667969 7.84852 0.886719 6.76519 1.32422 5.7513C1.76172 4.73741 2.35547 3.85547 3.10547 3.10547C3.85547 2.35547 4.73741 1.76172 5.7513 1.32422C6.76519 0.886719 7.84852 0.667969 9.0013 0.667969C10.1541 0.667969 11.2374 0.886719 12.2513 1.32422C13.2652 1.76172 14.1471 2.35547 14.8971 3.10547C15.6471 3.85547 16.2409 4.73741 16.6784 5.7513C17.1159 6.76519 17.3346 7.84852 17.3346 9.0013C17.3346 10.1541 17.1159 11.2374 16.6784 12.2513C16.2409 13.2652 15.6471 14.1471 14.8971 14.8971C14.1471 15.6471 13.2652 16.2409 12.2513 16.6784C11.2374 17.1159 10.1541 17.3346 9.0013 17.3346Z"
-                      fill="#3AB98D"
-                    />
-                  </svg>
-                </span>
-                <span>
-                  Items will be billed at wholesale price for{" "}
-                  {form.getValues("wholesaleQuantity")} units or more.
-                </span>
+            <div className="space-y-2">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <FormField
+                  control={form.control}
+                  name="wholesalePrice"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Wholesale Price</FormLabel>
+                      <FormControl>
+                        <InputwithIcons
+                          type="number"
+                          startIcon="Rs. "
+                          endIcon="/kg"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="wholesaleQuantity"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Min Wholesale Quantity</FormLabel>
+                      <FormControl>
+                        <InputwithIcons
+                          type="number"
+                          endIcon="/kg"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
               </div>
-            )}
+              {form.getValues("wholesaleQuantity") && (
+                <div className="flex gap-2 items-start text-16">
+                  <span aria-hidden className="p-1">
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 18 18"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="M9.0013 13.168C9.23741 13.168 9.43533 13.0881 9.59505 12.9284C9.75478 12.7687 9.83464 12.5707 9.83464 12.3346V9.0013C9.83464 8.76519 9.75478 8.56728 9.59505 8.40755C9.43533 8.24783 9.23741 8.16797 9.0013 8.16797C8.76519 8.16797 8.56728 8.24783 8.40755 8.40755C8.24783 8.56728 8.16797 8.76519 8.16797 9.0013V12.3346C8.16797 12.5707 8.24783 12.7687 8.40755 12.9284C8.56728 13.0881 8.76519 13.168 9.0013 13.168ZM9.0013 6.5013C9.23741 6.5013 9.43533 6.42144 9.59505 6.26172C9.75478 6.102 9.83464 5.90408 9.83464 5.66797C9.83464 5.43186 9.75478 5.23394 9.59505 5.07422C9.43533 4.9145 9.23741 4.83464 9.0013 4.83464C8.76519 4.83464 8.56728 4.9145 8.40755 5.07422C8.24783 5.23394 8.16797 5.43186 8.16797 5.66797C8.16797 5.90408 8.24783 6.102 8.40755 6.26172C8.56728 6.42144 8.76519 6.5013 9.0013 6.5013ZM9.0013 17.3346C7.84852 17.3346 6.76519 17.1159 5.7513 16.6784C4.73741 16.2409 3.85547 15.6471 3.10547 14.8971C2.35547 14.1471 1.76172 13.2652 1.32422 12.2513C0.886719 11.2374 0.667969 10.1541 0.667969 9.0013C0.667969 7.84852 0.886719 6.76519 1.32422 5.7513C1.76172 4.73741 2.35547 3.85547 3.10547 3.10547C3.85547 2.35547 4.73741 1.76172 5.7513 1.32422C6.76519 0.886719 7.84852 0.667969 9.0013 0.667969C10.1541 0.667969 11.2374 0.886719 12.2513 1.32422C13.2652 1.76172 14.1471 2.35547 14.8971 3.10547C15.6471 3.85547 16.2409 4.73741 16.6784 5.7513C17.1159 6.76519 17.3346 7.84852 17.3346 9.0013C17.3346 10.1541 17.1159 11.2374 16.6784 12.2513C16.2409 13.2652 15.6471 14.1471 14.8971 14.8971C14.1471 15.6471 13.2652 16.2409 12.2513 16.6784C11.2374 17.1159 10.1541 17.3346 9.0013 17.3346Z"
+                        fill="#3AB98D"
+                      />
+                    </svg>
+                  </span>
+                  <span>
+                    Items will be billed at wholesale price for{" "}
+                    {watchWholesaleQuantity} units or more.
+                  </span>
+                </div>
+              )}
+            </div>
           </TabsContent>
           <TabsContent value="stock" className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <FormField
-                control={form.control}
-                name="openingStock"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Opening Stock</FormLabel>
-                    <FormControl>
-                      <InputwithIcons startIcon="Rs. " {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="asOfDate"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>As Of Date</FormLabel>
-                    <FormControl>
-                      <DatePicker
-                        date={field.value}
-                        setDate={(value) => field.onChange(value)}
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-            <FormField
+            <StockDetailsSection
               control={form.control}
-              name="lowStockQuantity"
-              render={({ field }) => <StockDetailsCard field={field} />}
+              toggleOpeningStockDialog={toggleOpeningStockDialog}
             />
           </TabsContent>
           <TabsContent value="others" className="space-y-6">
@@ -434,23 +524,37 @@ const AddInventoryFormSchema = z.object({
   itemType: z.string().optional(),
   measuringUnit: z.string().optional(),
   taxRate: z.string().optional(),
-  salesPrice: z.coerce.number().optional(),
-  purchasePrice: z.coerce.number().optional(),
+  sales: z.object({
+    price: z.coerce.number().optional(),
+    taxType: z.string().optional(),
+  }),
+  purchase: z.object({
+    price: z.coerce.number().optional(),
+    taxType: z.string().optional(),
+  }),
+  salesSecondary: z.object({
+    price: z.coerce.number().optional(),
+    taxType: z.string().optional(),
+  }),
   mrpPrice: z.coerce.number().optional(),
   wholesalePrice: z.coerce.number().optional(),
   wholesaleQuantity: z.coerce.number().optional(),
   itemCode: z.string().optional(),
   description: z.string().optional(),
   itemImages: z.array(z.any()).optional(),
-  openingStock: z.coerce.number().optional(),
+  openingStock: z.object({ stock: z.coerce.number(), unit: z.string() }),
   lowStockAlert: z.boolean().default(false),
   lowStockQuantity: z.coerce.number().optional(),
-  asOfDate: z.string().optional(),
-  batchDetail: z.object({
-    batchName: z.string().optional(),
-    mfgDate: z.string().optional(),
-    expiryDate: z.string().optional(),
-  }),
+  asOfDate: z.coerce
+    .date()
+    .optional()
+    .default(() => new Date()),
+  batchName: z.string().optional(),
+  mfgDate: z.coerce.date().default(() => new Date()),
+  expiryDate: z.coerce.date().default(() => new Date()),
+  hsn: z.coerce.number().optional(),
+  gst: z.string().optional(),
+  sac: z.string().optional(),
 });
 
 const taxTypes = [
@@ -458,6 +562,13 @@ const taxTypes = [
   { label: "Exempt", value: "exempt" },
   { label: "VAT 0%", value: "0" },
   { label: "VAT 13%", value: "13" },
+];
+
+const gstTypes = [
+  { label: "GST 1%", value: "1" },
+  { label: "GST 2%", value: "2" },
+  { label: "GST 3%", value: "3" },
+  { label: "GST 4%", value: "4" },
 ];
 
 const itemCategories = [
@@ -470,6 +581,6 @@ const itemTypes = [
 ];
 
 const taxOptionTypes = [
-  { label: "With Tax", value: "tax" },
-  { label: "Without Tax", value: "noTax" },
+  { label: "Without Tax", value: "without" },
+  { label: "With Tax", value: "with" },
 ];

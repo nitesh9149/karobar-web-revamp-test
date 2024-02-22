@@ -45,7 +45,7 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }) {
         day_range_start: "day-range-start",
         day_range_end: "day-range-end",
         day_selected:
-          "bg-fill-primary text-primary-on-bg-fill hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground",
+          "!bg-fill-primary text-primary-on-bg-fill hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground",
         day_today: "bg-surface-primary text-default",
         day_outside:
           "day-outside text-disabled aria-selected:bg-accent/50 aria-selected:text-disabled aria-selected:opacity-30",
