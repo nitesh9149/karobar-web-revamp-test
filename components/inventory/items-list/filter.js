@@ -33,6 +33,7 @@ export default function Filter() {
       <div className="flex md:flex-row flex-col flex-wrap gap-3">
         <div className="w-full md:max-w-[326px]">
           <SearchInput
+            size="slim"
             value={searchTerm}
             onValueChange={setSearchTerm}
             placeholder="Search items..."
