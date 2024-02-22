@@ -1,4 +1,5 @@
 "use client";
+
 import { z } from "zod";
 import {
   AddStockIcon,
@@ -35,7 +36,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { IconButton } from "@/components/ui/icon-button";
-import { Input, InputWithSelect, InputwithIcons } from "@/components/ui/input";
+import { InputWithSelect, InputwithIcons } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -64,9 +65,19 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Slot, Slottable } from "@radix-ui/react-slot";
 
-export function AdjustStockDropdown() {
+const quantityTypes = [
+  {
+    label: "Box",
+    value: "box",
+  },
+  {
+    label: "Pcs",
+    value: "pcs",
+  },
+];
+
+export function ItemOperationDropdown() {
   const [openAddStock, setOpenAddStock] = useState(false);
   const [openReduceStock, setOpenReduceStock] = useState(false);
 
@@ -121,7 +132,7 @@ function StockDialogContent({ title, children }) {
   );
 }
 
-export function AdditionalOption() {
+export function ItemActionDropdown() {
   const [openEditModal, setOpenEditModal] = useState(false);
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   return (
@@ -355,14 +366,3 @@ function StockForm({ type, ...props }) {
     </Form>
   );
 }
-
-const quantityTypes = [
-  {
-    label: "Box",
-    value: "box",
-  },
-  {
-    label: "Pcs",
-    value: "pcs",
-  },
-];

@@ -26,6 +26,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { BrowseCard } from "@/components/browse-card";
 
 export function BrowseItems() {
   const [category, setCategory] = useState(categories[1].value);
@@ -67,7 +68,7 @@ export function BrowseItems() {
             </DropdownMenu>
           </div>
 
-          <div className="flex items-center gap-x-2">
+          <div className="flex gap-x-2">
             <Select value={category} onValueChange={setCategory}>
               <SelectTrigger>
                 <SelectValue placeholder="Category">
@@ -130,7 +131,6 @@ export function BrowseItems() {
       <div className="flex-1 min-h-0 scrollbar-medium overflow-y-scroll mr-1">
         <ul>
           {[...Array(10).keys()].map((id) => {
-            // const randomObj = data[Math.floor(Math.random() * data.length)];
             const randomObj = data[1];
             return <Item id={id} key={id} {...randomObj} />;
           })}
@@ -145,15 +145,7 @@ function Item({ id, title, category, image }) {
   const active = +params.id === id;
   return (
     <li className="flex flex-col">
-      <Link
-        href={`/inventory/items-list/${id}`}
-        className={cn(
-          "relative focus-visible:bg-surface-primary focus-visible:border-primary outline-none cursor-pointer border-l-2 border-transparent hover:border-primary py-4 px-6",
-          active
-            ? "bg-surface-primary hover:bg-surface-primary-hover border-primary"
-            : "bg-background hover:shadow-3 hover:z-10"
-        )}
-      >
+      <BrowseCard active={active} href={`/inventory/items-list/${id}`}>
         <div className="flex gap-x-3">
           <Avatar className="w-12">
             <AvatarImage src={image} alt={title} />
@@ -164,7 +156,7 @@ function Item({ id, title, category, image }) {
             <BodySm>{category}</BodySm>
           </div>
         </div>
-      </Link>
+      </BrowseCard>
     </li>
   );
 }

@@ -1,7 +1,7 @@
 import Avatar from "@/components/avatar";
 import {
-  AdditionalOption,
-  AdjustStockDropdown,
+  ItemOperationDropdown,
+  ItemActionDropdown,
 } from "@/components/inventory/item-detail/item-detail-operations";
 import { ItemDetailTabbedView } from "@/components/inventory/item-detail/item-detail-tabbed-view";
 import { ItemActivityTabbedView } from "@/components/inventory/item-detail/item-activity-tabbed-view";
@@ -27,10 +27,11 @@ export default function ItemDetailPage() {
           </div>
         </div>
         <div className="flex gap-x-2">
-          <AdjustStockDropdown />
-          <AdditionalOption />
+          <ItemOperationDropdown />
+          <ItemActionDropdown />
         </div>
       </div>
+
       <div className="mt-6">
         <ul className="flex flex-wrap gap-x-14 ">
           <ItemInfo label="Stock Quantity" value="5 Pac" />
