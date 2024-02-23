@@ -18,9 +18,28 @@ import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 
 const serialNumberSchema = z.object({
-  numbers: z.array(
-    z.string().min(1, { message: "Serial number cannot be empty!" })
-  ),
+  numbers: z
+    .array(z.string().min(1, { message: "Serial number cannot be empty!" }))
+    .superRefine((items, ctx) => {
+      const uniqueValues = new Map();
+      items.forEach((item, idx) => {
+        const firstAppearanceIndex = uniqueValues.get(item);
+        if (firstAppearanceIndex !== undefined) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: `Serial Number Already in Use. Enter Different One.`,
+            path: [idx],
+          });
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: `Serial Number Already in Use. Enter Different One.`,
+            path: [firstAppearanceIndex],
+          });
+          return;
+        }
+        uniqueValues.set(item, idx);
+      });
+    }),
 });
 
 export const AddSerialNumberForm = ({ action }) => {
@@ -38,7 +57,6 @@ export const AddSerialNumberForm = ({ action }) => {
 
   function onSubmit(values) {
     console.log(values);
-    action(values);
   }
   const watchNumbers = form.watch("numbers");
 
@@ -77,17 +95,15 @@ export const AddSerialNumberForm = ({ action }) => {
                   )}
                 />
               </div>
-              {watchNumbers.length > 1 && (
-                <IconButton
-                  label="delete"
-                  intent="neutralOutline"
-                  size="4"
-                  className="size-11 text-icon-error hover:text-icon-error grow-0"
-                  onClick={() => remove(index)}
-                >
-                  <TrashIcon />
-                </IconButton>
-              )}
+              <IconButton
+                label="delete"
+                intent="neutralOutline"
+                size="4"
+                className="size-11 text-icon-error hover:text-icon-error grow-0"
+                onClick={() => remove(index)}
+              >
+                <TrashIcon />
+              </IconButton>
             </div>
           ))}
           <Button

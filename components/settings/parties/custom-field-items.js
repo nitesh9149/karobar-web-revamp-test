@@ -53,7 +53,7 @@ export const CustomFieldItems = () => {
 
   return (
     <div className="w-full lg:max-w-[620px] min-h-full">
-      <div className="w-full flex justify-between items-center py-6">
+      <div className="flex flex-col items-start md:items-center md:flex-row justify-between py-6 gap-y-4">
         <div className="flex items-center gap-1">
           <GoBackButton />
           <HeadingLg>Manage Custom Fields</HeadingLg>

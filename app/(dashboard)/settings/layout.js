@@ -6,7 +6,7 @@ export default function SettingsLayout({ children }) {
       <aside className="bg-background" style={{ width: SIDEBAR_WIDTH }}>
         This is the aside
       </aside>
-      <div className="min-h-0 overflow-y-auto flex-1">{children}</div>
+      <div className="h-full overflow-y-auto flex-1">{children}</div>
     </div>
   );
 }

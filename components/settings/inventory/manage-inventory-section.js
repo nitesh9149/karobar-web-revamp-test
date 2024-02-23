@@ -50,7 +50,7 @@ export const ManageInventorySections = () => {
   const [isItemImageChecked, setItemImageChecked] = useState(false);
   return (
     <div className="space-y-4 w-full">
-      <Card>
+      <Card className="flex-row items-center">
         <CardBody>
           <Link
             href="/settings/feature-settings/inventory/custom-fields"
@@ -72,7 +72,7 @@ export const ManageInventorySections = () => {
           <CaretRight />
         </IconButton>
       </Card>
-      <Card>
+      <Card className="flex-row items-center">
         <CardBody>
           <BodyMd id="inventoryImageLabel" weight="500" className="text-left">
             Upload Item Image
@@ -146,14 +146,14 @@ export const PricingSection = () => {
           {showDefaultUnit && <DefaultUnitDialog />}
         </div>
         <CardSeparator />
-        <div className="flex justify-between items-center">
+        <div className="flex flex-col md:flex-row items-start justify-between gap-y-2 md:items-center">
           <div className="flex items-center gap-2">
             <BodyMd weight="400" id="quantityDesc">
               Quantity (Upto Decimal Places)
             </BodyMd>
             <Tooltip>
               <TooltipTrigger asChild>
-                <IconButton label="Quantity" intent="ghost" size="1">
+                <IconButton intent="ghost" size="1">
                   <InfoIcon />
                 </IconButton>
               </TooltipTrigger>
@@ -308,11 +308,7 @@ export const OthersSection = () => {
           </BodyMd>
           <Tooltip>
             <TooltipTrigger asChild>
-              <IconButton
-                label="Stock Value Calculation"
-                intent="ghost"
-                size="1"
-              >
+              <IconButton intent="ghost" size="1">
                 <InfoIcon />
               </IconButton>
             </TooltipTrigger>
@@ -360,7 +356,7 @@ const InventorySettingsCard = ({
           {info && (
             <Tooltip>
               <TooltipTrigger asChild>
-                <IconButton label={title} intent="ghost" size="1">
+                <IconButton intent="ghost" size="1">
                   <InfoIcon />
                 </IconButton>
               </TooltipTrigger>

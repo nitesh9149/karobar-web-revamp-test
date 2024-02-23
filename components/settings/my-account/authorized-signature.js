@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { AutoRenewIcon, SignatureIcon, TrashIcon } from "../../icons";
 import { IconButton } from "../../ui/icon-button";
 import Image from "next/image";
+import { Button } from "@/components/ui/button";
+import { HeadingSm } from "@/components/ui/typography";
 
 export const AuthorizedSignature = ({
   placeholder,
@@ -24,21 +26,32 @@ export const AuthorizedSignature = ({
     return () => URL.revokeObjectURL(objectUrl);
   }, [value]);
 
+  const handleKeyPress = (e) => {
+    e.preventDefault();
+    if (e.key === "Enter") {
+      inputRef.current?.click();
+    }
+  };
+
   return (
-    <div className="relative rounded-5 border border-dashed border-border bg-background w-3/5 lg:w-[400px] aspect-video lg:aspect-[2.66] overflow-hidden">
+    <div className="relative rounded-5 border border-dashed border-border bg-background w-full sm:w-[400px] aspect-video lg:aspect-[2.66] overflow-hidden">
       <input
         ref={inputRef}
         {...props}
+        tabIndex="-1"
+        aria-hidden
         className="w-full h-full absolute opacity-0"
         type="file"
         aria-label="upload signature"
       />
       {!signaturePreview ? (
         <div className="w-full h-full flex flex-col items-center justify-center gap-3">
-          <span>
+          <span aria-hidden>
             <SignatureIcon />
           </span>
-          <span>Click to upload your signature</span>
+          <HeadingSm className="font-normal">
+            Click to upload your signature
+          </HeadingSm>
         </div>
       ) : (
         <div className="w-full h-full flex flex-col gap-3 p-3 ">
@@ -58,20 +71,24 @@ export const AuthorizedSignature = ({
               label="change signature"
               aria-description="Re-Upload Your Signature"
               onClick={() => inputRef.current?.click()}
+              onKeyPress={handleKeyPress}
             >
               <AutoRenewIcon />
             </IconButton>
           </div>
-          <div className="overflow-hidden w-full h-full">
-            <figure className="relative w-full h-full rounded-4 overflow-hidden">
-              <Image
-                src={signaturePreview || "/img/avatar.png"}
-                alt="image preview"
-                fill
-                className="object-cover"
-              />
-            </figure>
-          </div>
+          <Button
+            onKeyPress={handleKeyPress}
+            onClick={() => inputRef.current?.click()}
+            aria-label="Upload Signature"
+            className="relative rounded-4 overflow-hidden w-full h-full bg-transparent active:bg-transparent hover:bg-transparent !cursor-pointer"
+          >
+            <Image
+              src={signaturePreview || "/img/avatar.png"}
+              alt="image preview"
+              fill
+              className="object-cover"
+            />
+          </Button>
         </div>
       )}
     </div>

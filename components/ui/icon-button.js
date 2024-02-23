@@ -54,7 +54,6 @@ const IconButton = React.forwardRef(
     },
     ref
   ) => {
-    if (!label) throw new Error("label must be passed for accessibility");
     const Comp = asChild ? Slot : href ? Link : "button";
     return (
       <Comp

@@ -204,7 +204,7 @@ export const StockDetailsSection = ({ control, toggleOpeningStockDialog }) => {
               <BodyMd weight="600">Low Stock Alert</BodyMd>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <IconButton label="Info" intent="ghost" size="1">
+                  <IconButton intent="ghost" size="1">
                     <InfoCircledIcon />
                   </IconButton>
                 </TooltipTrigger>
@@ -302,7 +302,7 @@ const TrackingCard = ({ checked, onChange, title, info = "info" }) => {
         <BodySm className="font-medium text-default">{title}</BodySm>
         <Tooltip>
           <TooltipTrigger asChild>
-            <IconButton size="1" intent="ghost" label={title}>
+            <IconButton size="1" intent="ghost">
               <InfoCircledIcon />
             </IconButton>
           </TooltipTrigger>
