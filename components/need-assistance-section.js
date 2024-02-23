@@ -1,5 +1,5 @@
 import { ContactSupportDialog } from "./contact-support-dialog";
-import { ButtonLink } from "./ui/button";
+import { Button, ButtonLink } from "./ui/button";
 import { BodyMd, HeadingLg } from "./ui/typography";
 import { ChevronRight } from "./icons";
 import Image from "next/image";
@@ -12,7 +12,11 @@ function NeedAssistanceSection() {
           Don&apos;t worry we&apos;re here for you
         </BodyMd>
         <div className="flex flex-wrap gap-3">
-          <ContactSupportDialog size="2" />
+          <ContactSupportDialog>
+            <Button size="2" className="w-full sm:w-auto">
+              <span>Contact Support</span>
+            </Button>
+          </ContactSupportDialog>
           <ButtonLink
             className="w-full sm:w-auto"
             size="2"

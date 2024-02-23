@@ -14,43 +14,16 @@ import { FollowUsSection } from "@/components/follow-us-section";
 import { IconButton } from "@/components/ui/icon-button";
 import { ChevronDown } from "@/components/icons";
 
+function getId(url) {
+  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+  const match = url.match(regExp);
+
+  return match && match[2].length === 11 ? match[2] : null;
+}
+
 export default function Tutorials() {
   const [isActive, SetIsActive] = useState("all-videos");
   const [searchValue, setSearchValue] = useState("");
-  let videosList = [
-    {
-      id: 1,
-      title: "How to Use Karobar App?",
-      link: "https://www.youtube.com/watch?v=G6he_-asZag",
-      linkEmbed:
-        "https://www.youtube.com/embed/" +
-        getId("https://www.youtube.com/watch?v=G6he_-asZag"),
-    },
-    {
-      id: 2,
-      title: "How to import Parties in Karobar?",
-      link: "https://www.youtube.com/watch?v=GK66jfthQF8",
-      linkEmbed:
-        "https://www.youtube.com/embed/" +
-        getId("https://www.youtube.com/watch?v=GK66jfthQF8"),
-    },
-    {
-      id: 3,
-      title: "How to Use Karobar App?",
-      link: "https://www.youtube.com/watch?v=G6he_-asZag",
-      linkEmbed:
-        "https://www.youtube.com/embed/" +
-        getId("https://www.youtube.com/watch?v=G6he_-asZag"),
-    },
-    {
-      id: 4,
-      title: "How to import Parties in Karobar?",
-      link: "https://www.youtube.com/watch?v=GK66jfthQF8",
-      linkEmbed:
-        "https://www.youtube.com/embed/" +
-        getId("https://www.youtube.com/watch?v=GK66jfthQF8"),
-    },
-  ];
   const [videos, setVideos] = useState(videosList);
   const [isNextVideos, setIsNextVideos] = useState(true);
   const scrollRef = useRef(null);
@@ -61,21 +34,6 @@ export default function Tutorials() {
   const nextBtnDisplay = useTransform(scrollXProgress, (value) =>
     value > 0.98 ? "none" : "inline-flex"
   );
-  const buttonsList = [
-    { id: 1, title: "All Videos", value: "all-videos" },
-    { id: 2, title: "Get Started", value: "get-started" },
-    { id: 3, title: "Transactions", value: "transactions" },
-    { id: 4, title: "Inventory", value: "inventory" },
-    { id: 5, title: "Invoice", value: "invoice" },
-    { id: 6, title: "Sales", value: "sales" },
-    { id: 7, title: "Tips & Tricks", value: "tips-tricks" },
-    { id: 8, title: "Management", value: "management" },
-    { id: 9, title: "Inventory", value: "inventory2" },
-    { id: 10, title: "Invoice", value: "invoice2" },
-    { id: 11, title: "Sales", value: "sales2" },
-    { id: 12, title: "Tips & Tricks", value: "tips-tricks2" },
-    { id: 13, title: "Management", value: "management2" },
-  ];
   function scrollTo(position) {
     const element = scrollRef.current;
     const scrollLeft = element.scrollLeft;
@@ -87,32 +45,7 @@ export default function Tutorials() {
       behavior: "smooth",
     });
   }
-  function getId(url) {
-    const regExp =
-      /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-    const match = url.match(regExp);
-
-    return match && match[2].length === 11 ? match[2] : null;
-  }
   function addVideos() {
-    let moreVideos = [
-      {
-        id: 5,
-        title: "How to Use Karobar App?",
-        link: "https://www.youtube.com/watch?v=G6he_-asZag",
-        linkEmbed:
-          "https://www.youtube.com/embed/" +
-          getId("https://www.youtube.com/watch?v=G6he_-asZag"),
-      },
-      {
-        id: 6,
-        title: "How to Use Karobar App?",
-        link: "https://www.youtube.com/watch?v=G6he_-asZag",
-        linkEmbed:
-          "https://www.youtube.com/embed/" +
-          getId("https://www.youtube.com/watch?v=G6he_-asZag"),
-      },
-    ];
     videosList.push(...moreVideos);
     setVideos(videosList);
     setIsNextVideos(false);
@@ -126,7 +59,7 @@ export default function Tutorials() {
           </div>
           <div className="w-full sm:w-[270px]">
             <SearchInput
-              className="h-9"
+              size="slim"
               onChange={(e) => {
                 setSearchValue(e.target.value);
               }}
@@ -137,7 +70,7 @@ export default function Tutorials() {
 
         <div
           className={cn(
-            "flex mb-10 relative max-w-[calc(100dvw-70px)]",
+            "flex mb-10 relative max-w-[calc(100dvw-50px)]",
             searchValue ? "hidden" : ""
           )}
         >
@@ -149,7 +82,7 @@ export default function Tutorials() {
           >
             <div
               style={{
-                background: "var(--linear-gradient-left)",
+                background: "var(--scrollbar-left-linear-gradient)",
               }}
               className="absolute inset-0"
             />
@@ -214,7 +147,7 @@ export default function Tutorials() {
           >
             <div
               style={{
-                background: "var(--linear-gradient-right)",
+                background: "var(--scrollbar-right-linear-gradient)",
               }}
               className="absolute inset-0"
             />
@@ -345,3 +278,71 @@ export default function Tutorials() {
     </section>
   );
 }
+
+let videosList = [
+  {
+    id: 1,
+    title: "How to Use Karobar App?",
+    link: "https://www.youtube.com/watch?v=G6he_-asZag",
+    linkEmbed:
+      "https://www.youtube.com/embed/" +
+      getId("https://www.youtube.com/watch?v=G6he_-asZag"),
+  },
+  {
+    id: 2,
+    title: "How to import Parties in Karobar?",
+    link: "https://www.youtube.com/watch?v=GK66jfthQF8",
+    linkEmbed:
+      "https://www.youtube.com/embed/" +
+      getId("https://www.youtube.com/watch?v=GK66jfthQF8"),
+  },
+  {
+    id: 3,
+    title: "How to Use Karobar App?",
+    link: "https://www.youtube.com/watch?v=G6he_-asZag",
+    linkEmbed:
+      "https://www.youtube.com/embed/" +
+      getId("https://www.youtube.com/watch?v=G6he_-asZag"),
+  },
+  {
+    id: 4,
+    title: "How to import Parties in Karobar?",
+    link: "https://www.youtube.com/watch?v=GK66jfthQF8",
+    linkEmbed:
+      "https://www.youtube.com/embed/" +
+      getId("https://www.youtube.com/watch?v=GK66jfthQF8"),
+  },
+];
+const buttonsList = [
+  { id: 1, title: "All Videos", value: "all-videos" },
+  { id: 2, title: "Get Started", value: "get-started" },
+  { id: 3, title: "Transactions", value: "transactions" },
+  { id: 4, title: "Inventory", value: "inventory" },
+  { id: 5, title: "Invoice", value: "invoice" },
+  { id: 6, title: "Sales", value: "sales" },
+  { id: 7, title: "Tips & Tricks", value: "tips-tricks" },
+  { id: 8, title: "Management", value: "management" },
+  { id: 9, title: "Inventory", value: "inventory2" },
+  { id: 10, title: "Invoice", value: "invoice2" },
+  { id: 11, title: "Sales", value: "sales2" },
+  { id: 12, title: "Tips & Tricks", value: "tips-tricks2" },
+  { id: 13, title: "Management", value: "management2" },
+];
+let moreVideos = [
+  {
+    id: 5,
+    title: "How to Use Karobar App?",
+    link: "https://www.youtube.com/watch?v=G6he_-asZag",
+    linkEmbed:
+      "https://www.youtube.com/embed/" +
+      getId("https://www.youtube.com/watch?v=G6he_-asZag"),
+  },
+  {
+    id: 6,
+    title: "How to Use Karobar App?",
+    link: "https://www.youtube.com/watch?v=G6he_-asZag",
+    linkEmbed:
+      "https://www.youtube.com/embed/" +
+      getId("https://www.youtube.com/watch?v=G6he_-asZag"),
+  },
+];

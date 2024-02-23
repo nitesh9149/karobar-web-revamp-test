@@ -18,7 +18,10 @@ function ContactInformationSection() {
             <span className="material-symbols-outlined outline-icon outline-icon text-primary">
               {icon}
             </span>
-            <a href={`tel:${info}`} className="hover:underline">
+            <a
+              href={icon === "call" ? `tel:${info}` : `mailto:${info}`}
+              className="hover:underline"
+            >
               {info}
             </a>
           </li>

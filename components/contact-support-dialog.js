@@ -16,14 +16,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button, ButtonLink } from "./ui/button";
-import { PlusIcon } from "./icons";
 import { BodySm } from "./ui/typography";
 import { Textarea } from "./ui/text-area";
 import CustomUpload from "./custom-upload";
 import { useState } from "react";
 import { EmptyResultState } from "./empty-result-state";
 import { Form } from "./ui/form";
-function ContactSupportDialog({ iconDisplay, size }) {
+function ContactSupportDialog({ children }) {
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [selectedSubject, setSelectedSubject] = useState(undefined);
   const selectList = [
@@ -45,12 +44,7 @@ function ContactSupportDialog({ iconDisplay, size }) {
   }
   return (
     <Dialog onOpenChange={handleDialogState}>
-      <DialogTrigger asChild>
-        <Button size={size} className="w-full sm:w-auto">
-          {iconDisplay && <PlusIcon />}
-          <span>Contact Support</span>
-        </Button>
-      </DialogTrigger>
+      <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="max-w-[500px]">
         <Form>
           <form onSubmit={handleSubmit(onSubmit)}>

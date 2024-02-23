@@ -12,6 +12,8 @@ import { EmptyResultState } from "@/components/empty-result-state";
 import { useEffect, useState } from "react";
 import { ContactSupportDialog } from "@/components/contact-support-dialog";
 import { SupportMessageDialog } from "@/components/help-and-supports/support-message-dialog";
+import { Button } from "@/components/ui/button";
+import { PlusIcon } from "@/components/icons";
 
 export default function SupportMessages() {
   const [selectedMessageType, setSelectedMessageType] = useState(undefined);
@@ -109,8 +111,15 @@ export default function SupportMessages() {
                 ))}
               </SelectContent>
             </Select>
-            {/* iconDisplay is to display plus icon on left side of button */}
-            <ContactSupportDialog size="2" iconDisplay />
+            <ContactSupportDialog>
+              <Button
+                size="2"
+                iconStart={PlusIcon}
+                className="w-full sm:w-auto"
+              >
+                <span>Contact Support</span>
+              </Button>
+            </ContactSupportDialog>
           </div>
         </header>
         {searchResult.length > 0 ? (
