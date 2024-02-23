@@ -3,7 +3,7 @@ import {
   OthersSection,
   PricingSection,
   TrackingSection,
-} from "@/components/settings/inventory/ManageInventorySection";
+} from "@/components/settings/inventory/manage-inventory-section";
 import { Page, PageHeader } from "@/components/ui/page";
 import React from "react";
 

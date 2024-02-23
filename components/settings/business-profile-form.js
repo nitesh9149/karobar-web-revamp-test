@@ -400,7 +400,6 @@ export const BusinessProfileForm = () => {
                           }}
                           type="file"
                           accept="image/*"
-                          {...rest}
                         />
                       </FormControl>
                     </FormItem>

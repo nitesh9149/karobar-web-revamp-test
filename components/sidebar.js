@@ -516,6 +516,14 @@ const sideBarOptions = [
             title: "Sales Invoices",
             href: "/sales-invoices",
           },
+          {
+            title: "Payment In",
+            href: "/sales/payment-in",
+          },
+          {
+            title: "Payment Out",
+            href: "/sales/payment-out",
+          },
         ],
       },
       {
@@ -575,7 +583,7 @@ const sideBarOptions = [
             </svg>
           );
         },
-        href: "/expense",
+        href: "/expenses",
       },
     ],
   },

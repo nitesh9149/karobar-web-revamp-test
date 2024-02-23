@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { DefaultUnitForm } from "./DefaultUnitForm";
+import { DefaultUnitForm } from "./default-unit-form";
 import {
   ButtonRadioGroup,
   ButtonRadioItem,
@@ -44,7 +44,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { SerialNumberForm } from "./SerialNumberForm";
+import { SerialNumberForm } from "./serial-number-form";
 
 export const ManageInventorySections = () => {
   const [isItemImageChecked, setItemImageChecked] = useState(false);

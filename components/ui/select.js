@@ -127,7 +127,7 @@ const SelectLabel = React.forwardRef(({ className, ...props }, ref) => (
 SelectLabel.displayName = SelectPrimitive.Label.displayName;
 
 const SelectItem = React.forwardRef(
-  ({ className, additionalInfo = "", children, ...props }, ref) => (
+  ({ className, children, ...props }, ref) => (
     <SelectPrimitive.Item
       ref={ref}
       className={cn(
@@ -165,10 +165,9 @@ const SelectItem = React.forwardRef(
           </svg>
         </SelectPrimitive.ItemIndicator>
       </span>
-      <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
-      {additionalInfo && (
-        <span className="text-default-secondary">{additionalInfo}</span>
-      )}
+      <span className="grow">
+        <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+      </span>
     </SelectPrimitive.Item>
   )
 );
