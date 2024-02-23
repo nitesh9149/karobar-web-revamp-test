@@ -8,8 +8,9 @@ import { ItemActivityTabbedView } from "@/components/inventory/item-detail/item-
 import { Page } from "@/components/ui/page";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BodyMd, BodySm, HeadingLg } from "@/components/ui/typography";
+import ItemBatchesTabbedView from "@/components/inventory/item-detail/item-batches-tabbed-view";
 
-const tabs = ["Item Activity", "Item Details"];
+const tabs = ["Item Batches", "Item Activity", "Item Details"];
 
 export default function ItemDetailPage() {
   return (
@@ -52,9 +53,12 @@ export default function ItemDetailPage() {
           </TabsList>
           <div className="mt-6">
             <TabsContent value={tabs[0]}>
-              <ItemActivityTabbedView />
+              <ItemBatchesTabbedView />
             </TabsContent>
             <TabsContent value={tabs[1]}>
+              <ItemActivityTabbedView />
+            </TabsContent>
+            <TabsContent value={tabs[2]}>
               <ItemDetailTabbedView />
             </TabsContent>
           </div>

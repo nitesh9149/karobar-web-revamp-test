@@ -65,6 +65,7 @@ export function ItemActivityTabbedView() {
         <TableHeader>
           <TableRow>
             <TableHead>Type</TableHead>
+            <TableHead>Batch</TableHead>
             <TableHead>Date</TableHead>
             <TableHead>Change</TableHead>
             <TableHead>Quantity</TableHead>
@@ -86,6 +87,7 @@ export function ItemActivityTabbedView() {
                     )}
                   </div>
                 </TableCell>
+                <TableCell>Batch {id + 1}</TableCell>
                 <TableCell>
                   <Tooltip>
                     <TooltipTrigger>{formatDate(new Date())}</TooltipTrigger>
