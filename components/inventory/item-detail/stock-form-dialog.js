@@ -48,7 +48,7 @@ const quantityTypes = [
 
 function StockDialogContent({ title, children }) {
   return (
-    <DialogContentBordered className="max-w-xl" title={title}>
+    <DialogContentBordered className="max-w-[34rem]" title={title}>
       {children}
     </DialogContentBordered>
   );
@@ -207,4 +207,132 @@ function StockForm({ type, ...props }) {
   );
 }
 
-export { StockDialogContent, StockForm };
+function createBatchStockSchema(type) {
+  return z.object({
+    quantity: z.coerce
+      .number({ invalid_type_error: "Quantity must be a valid number" })
+      .min(1, { message: "Quantity is required" }),
+    ...(type === "add"
+      ? {
+          purchasePrice: z.coerce
+            .number({
+              invalid_type_error: "Purchase Price must be a valid number",
+            })
+            .min(1, { message: "Purchase Price is required" }),
+        }
+      : {
+          salesPrice: z.coerce
+            .number({
+              invalid_type_error: "Sales Price must be a valid number",
+            })
+            .min(1, { message: "Sales Price is required" }),
+        }),
+    description: z.string().min(1, { message: "Description is required" }),
+  });
+}
+
+function BatchStockForm({ type, ...props }) {
+  const form = useForm({
+    resolver: zodResolver(createBatchStockSchema(type)),
+    defaultValues: {
+      quantity: "0",
+      purchasePrice: "0",
+      salesPrice: "0",
+      description: "",
+    },
+  });
+
+  function onSubmit(values) {
+    console.log({ values });
+  }
+
+  console.log(form.formState.errors);
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
+        <DialogContentBorderedScrollableArea>
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <FormField
+                name="quantity"
+                control={form.control}
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Quantity</FormLabel>
+                    <FormControl>
+                      <InputwithIcons endIcon="Box" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {type === "add" ? (
+                <FormField
+                  name="purchasePrice"
+                  control={form.control}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Purchase Price</FormLabel>
+                      <FormControl>
+                        <InputwithIcons endIcon="Box" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              ) : (
+                <FormField
+                  name="salesPrice"
+                  control={form.control}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Sales Price</FormLabel>
+                      <FormControl>
+                        <InputwithIcons endIcon="Box" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
+            </div>
+
+            <FormField
+              name="description"
+              control={form.control}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Description</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      placeholder="Write Description here...."
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+        </DialogContentBorderedScrollableArea>
+
+        <DialogFooterBordered>
+          <DialogClose asChild>
+            <Button intent="outline">Cancel</Button>
+          </DialogClose>
+          <Button
+            type="submit"
+            className="capitalize"
+            intent={type === "add" ? "primary" : "secondary"}
+          >
+            {type} Stock
+          </Button>
+        </DialogFooterBordered>
+      </form>
+    </Form>
+  );
+}
+
+export { StockDialogContent, StockForm, BatchStockForm };
