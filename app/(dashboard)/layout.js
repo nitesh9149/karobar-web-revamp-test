@@ -9,7 +9,7 @@ export default function DashboardLayout({ children }) {
   return (
     <div className="flex h-full">
       <HeaderSidebarLayout>
-        <main className="min-w-0 min-h-0 flex-grow overflow-y-auto bg-neutral-1">
+        <main className="min-w-0 min-h-0 flex-grow scrollbar-medium overflow-y-auto bg-neutral-1">
           {children}
         </main>
       </HeaderSidebarLayout>

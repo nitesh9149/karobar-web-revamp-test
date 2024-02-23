@@ -1,3 +1,5 @@
+"use client";
+
 import { cva } from "class-variance-authority";
 import React from "react";
 import VisuallyHidden from "./visually-hidden";
@@ -54,7 +56,6 @@ const IconButton = React.forwardRef(
     },
     ref
   ) => {
-    if (!label) throw new Error("label must be passed for accessibility");
     const Comp = asChild ? Slot : href ? Link : "button";
     return (
       <Comp

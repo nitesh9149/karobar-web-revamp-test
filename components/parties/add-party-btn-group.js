@@ -125,7 +125,7 @@ export function AddPartyBtnGroup() {
             <ChevronDown />
           </IconButton>
         </DropdownMenuTrigger>
-        <DropdownMenuContent>
+        <DropdownMenuContent align="end">
           <DropdownMenuItem>
             <DropdownMenuIcon>
               <ImportIcon />

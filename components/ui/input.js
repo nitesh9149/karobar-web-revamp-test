@@ -1,5 +1,6 @@
 import * as React from "react";
-import { CalendarIcon, SearchIcon } from "../icons";
+import { cn } from "@/lib/utils";
+import { CalendarIcon, CrossIcon, SearchIcon } from "../icons";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover.js";
 import { Calendar } from "./calendar";
 import {
@@ -12,8 +13,9 @@ import {
 import { FormControl } from "./form";
 import Image from "next/image";
 import { Button } from "./button";
-import { cn } from "@/lib/utils";
 import { formatDate } from "date-fns";
+import VisuallyHidden from "./visually-hidden";
+import { Slot, Slottable } from "@radix-ui/react-slot";
 
 const Input = React.forwardRef(
   (
@@ -50,20 +52,35 @@ const Input = React.forwardRef(
 Input.displayName = "Input";
 
 const SearchInput = React.forwardRef(function SearchInput(
-  { className, placeholder = "Search", ...props },
+  { value, onValueChange, className, placeholder = "Search", ...props },
   ref
 ) {
+  const handleInputChange = (event) => onValueChange(event.target.value);
   return (
     <div className="relative flex-grow flex items-stretch">
-      <div className="pointer-events-none absolute inset-y-0 pl-3 left-0 flex items-center">
+      <div className="text-icon-icon pointer-events-none absolute inset-y-0 pl-3 left-0 flex items-center">
         <SearchIcon />
       </div>
       <Input
         ref={ref}
-        className={cn("pl-10 w-full", className)}
+        value={value}
+        onChange={handleInputChange}
+        className={cn("px-10 w-full", className)}
         placeholder={placeholder}
         {...props}
       />
+      {value && (
+        <button
+          onClick={(event) => {
+            event.stopPropagation();
+            onValueChange("");
+          }}
+          className="text-icon-icon outline-none focus-visible:ring-1 focus-visible:ring-focus flex items-center justify-center absolute inset-y-0 right-2"
+        >
+          <CrossIcon />
+          <VisuallyHidden>Clear Search</VisuallyHidden>
+        </button>
+      )}
     </div>
   );
 });
@@ -246,6 +263,21 @@ const DatePicker = React.forwardRef(function DatePicker(
   );
 });
 
+function InputWithSelect({ children, ...props }) {
+  return (
+    <Slot>
+      <div className="relative">
+        <Slottable>
+          <Input {...props} />
+        </Slottable>
+        <div className="flex p-1 pl-0 items-center justify-center absolute right-0 top-0 inset-y-0">
+          {children}
+        </div>
+      </div>
+    </Slot>
+  );
+}
+
 export {
   Input,
   SearchInput,
@@ -253,4 +285,5 @@ export {
   DatePicker,
   ImageUpload,
   SelectInput,
+  InputWithSelect,
 };
