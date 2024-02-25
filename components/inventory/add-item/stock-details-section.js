@@ -34,7 +34,7 @@ import {
 import { BodyMd, BodySm } from "@/components/ui/typography";
 import { useToggle } from "@/hooks/use-toggle";
 import React from "react";
-import { primaryUnitOptions } from "@/components/settings/inventory/default-unit-form";
+import { primaryUnitOptions } from "@/components/default-unit-form";
 
 export const StockDetailsSection = ({ control, toggleOpeningStockDialog }) => {
   const [isStockAlert, toggleStockAlert] = useToggle();
@@ -141,59 +141,61 @@ export const StockDetailsSection = ({ control, toggleOpeningStockDialog }) => {
           </IconButton>
         </Card>
       )}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <FormField
-          control={control}
-          name="openingStock"
-          render={({ field: { value, onChange, ...rest } }) => (
-            <FormItem>
-              <FormLabel>Opening Stock</FormLabel>
-              {!unitSelected ? (
-                <FormControl>
-                  <InputwithIcons
-                    type="number"
+      {!isSerialTracking && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <FormField
+            control={control}
+            name="openingStock"
+            render={({ field: { value, onChange, ...rest } }) => (
+              <FormItem>
+                <FormLabel>Opening Stock</FormLabel>
+                {!unitSelected ? (
+                  <FormControl>
+                    <InputwithIcons
+                      type="number"
+                      value={value.stock}
+                      onChange={(e) => onChange(e.target.value)}
+                      endIcon="/kg"
+                      {...rest}
+                    />
+                  </FormControl>
+                ) : (
+                  <InputwithDropdown
                     value={value.stock}
-                    onChange={(e) => onChange(e.target.value)}
-                    endIcon="/kg"
+                    onChange={(e) =>
+                      onChange({ ...value, stock: e.target.value })
+                    }
+                    type="number"
+                    selectValue={value.unit}
+                    className="pr-28"
+                    onSelectChange={(val) => onChange({ stock: "", unit: val })}
+                    options={primaryUnitOptions}
                     {...rest}
                   />
+                )}
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={control}
+            name="asOfDate"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>As Of Date</FormLabel>
+                <FormControl>
+                  <DatePicker
+                    date={field.value}
+                    setDate={(value) => field.onChange(value)}
+                    {...field}
+                  />
                 </FormControl>
-              ) : (
-                <InputwithDropdown
-                  value={value.stock}
-                  onChange={(e) =>
-                    onChange({ ...value, stock: e.target.value })
-                  }
-                  type="number"
-                  selectValue={value.unit}
-                  className="pr-28"
-                  onSelectChange={(val) => onChange({ stock: "", unit: val })}
-                  options={primaryUnitOptions}
-                  {...rest}
-                />
-              )}
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={control}
-          name="asOfDate"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>As Of Date</FormLabel>
-              <FormControl>
-                <DatePicker
-                  date={field.value}
-                  setDate={(value) => field.onChange(value)}
-                  {...field}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-      </div>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+      )}
       <Card className="border-border md:flex-col space-y-6">
         <div className="w-full flex justify-between items-center">
           <div className="flex flex-col gap-1 justify-center">

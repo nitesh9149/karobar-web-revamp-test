@@ -19,25 +19,29 @@ import { z } from "zod";
 
 const serialNumberSchema = z.object({
   numbers: z
-    .array(z.string().min(1, { message: "Serial number cannot be empty!" }))
+    .array(
+      z.object({
+        value: z.string().min(1, { message: "Serial number cannot be empty!" }),
+      })
+    )
     .superRefine((items, ctx) => {
       const uniqueValues = new Map();
       items.forEach((item, idx) => {
-        const firstAppearanceIndex = uniqueValues.get(item);
+        const firstAppearanceIndex = uniqueValues.get(item.value);
         if (firstAppearanceIndex !== undefined) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
-            message: `Serial Number Already in Use. Enter Different One.`,
-            path: [idx],
+            message: "Serial Number Already in Use. Enter Different One.",
+            path: [idx, "value"],
           });
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
-            message: `Serial Number Already in Use. Enter Different One.`,
-            path: [firstAppearanceIndex],
+            message: "Serial Number Already in Use",
+            path: [firstAppearanceIndex, "value"],
           });
           return;
         }
-        uniqueValues.set(item, idx);
+        uniqueValues.set(item.value, idx);
       });
     }),
 });
@@ -46,8 +50,9 @@ export const AddSerialNumberForm = ({ action }) => {
   const form = useForm({
     resolver: zodResolver(serialNumberSchema),
     defaultValues: {
-      numbers: [""],
+      numbers: [{ value: "" }],
     },
+    mode: "onSubmit",
   });
 
   const { fields, append, remove } = useFieldArray({
@@ -78,17 +83,13 @@ export const AddSerialNumberForm = ({ action }) => {
               <div className="grow">
                 <FormField
                   control={form.control}
-                  name={`numbers[${index}]`}
+                  name={`numbers[${index}].value`}
                   className="w-full"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel className="sr-only">Serial Number</FormLabel>
                       <FormControl>
-                        <Input
-                          placeholder="Enter Serial number"
-                          type="number"
-                          {...field}
-                        />
+                        <Input placeholder="Enter Serial number" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -96,7 +97,10 @@ export const AddSerialNumberForm = ({ action }) => {
                 />
               </div>
               <IconButton
-                label="delete"
+                label="Delete"
+                aria-describedby={`Delete Serial Number in Position ${
+                  index + 1
+                }`}
                 intent="neutralOutline"
                 size="4"
                 className="size-11 text-icon-error hover:text-icon-error grow-0"
@@ -109,7 +113,7 @@ export const AddSerialNumberForm = ({ action }) => {
           <Button
             intent="plain"
             iconStart={PlusIcon}
-            onClick={() => append("")}
+            onClick={() => append({ value: "" })}
           >
             Add More Serial No.
           </Button>

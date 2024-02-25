@@ -32,7 +32,7 @@ const CommandDialog = ({ children, ...props }) => {
 };
 
 const CommandInput = React.forwardRef(({ className, ...props }, ref) => (
-  <div className="w-full relative flex flex-grow" cmdk-input-wrapper="">
+  <div className="w-full relative" cmdk-input-wrapper="">
     <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-icon-icon hover:text-icon-hover">
       <SearchIcon />
     </span>

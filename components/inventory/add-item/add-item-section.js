@@ -9,13 +9,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { DefaultUnitForm } from "@/components/settings/inventory/default-unit-form";
-import { AddCategoryForm } from "@/components/settings/parties/add-category-form";
+import { DefaultUnitForm } from "@/components/default-unit-form";
+import { AddCategoryForm } from "@/components/add-category-form";
 import { useToggle } from "@/hooks/use-toggle";
-import { AddSerialNumberForm } from "./add-serial-number-form";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
 import { BodyMd, HeadingLg } from "@/components/ui/typography";
+import { AddSerialNumberForm } from "../add-serial-number-form";
 
 export const AddItemSection = () => {
   const [isUnitDialogOpen, setUnitDialogOpen] = useState(false);

@@ -1,5 +1,5 @@
 import { EditIcon, PlusIcon } from "../icons";
-import { AddCategoryForm } from "../settings/parties/add-category-form";
+import { AddCategoryForm } from "../add-category-form";
 import { Button } from "../ui/button";
 import {
   Dialog,

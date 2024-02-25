@@ -13,10 +13,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useToggle } from "@/hooks/use-toggle";
 import React from "react";
 
-export const HSNDialog = ({ onChange }) => {
+export const HSNDialog = ({ onChange, type = "HSN" }) => {
   const [isHsnDialogOpen, toggleHsnDialog] = useToggle();
   return (
     <>
@@ -26,26 +27,24 @@ export const HSNDialog = ({ onChange }) => {
         size="5"
         onClick={toggleHsnDialog}
       >
-        Find HSN Code
+        Find {type} Code
       </Button>
 
-      <Dialog open={isHsnDialogOpen} onOpenChange={toggleHsnDialog}>
-        <DialogContent className="p-6 max-w-[400px] lg:right-6 lg:top-6 lg:left-auto lg:translate-x-0 lg:translate-y-0">
-          <DialogHeader>
-            <DialogTitle>HSN</DialogTitle>
-          </DialogHeader>
-          <Command className="bg-transparent p-0 pt-4">
+      <Sheet open={isHsnDialogOpen} onOpenChange={toggleHsnDialog}>
+        <SheetContent className="w-full md:w-[400px]" side="right">
+          <SheetTitle>{type}</SheetTitle>
+          <Command className="p-0 pt-4">
             <CommandInput
               placeholder="Search HSN of the item ..."
-              className="h-9 bg-background border-border mx-1"
+              className="border-border"
               aria-label="Search HSN of The Item By Name"
             />
-            <div className="max-h-[75vh] overflow-auto scrollbar-thin">
-              <CommandEmpty>No HSN found.</CommandEmpty>
-              <CommandGroup>
+            <CommandEmpty>No HSN found.</CommandEmpty>
+            <div className="scrollbar-thin h-[calc(100vh-150px)] -mx-6 px-6 overflow-y-auto">
+              <CommandGroup className="px-0">
                 {hsnItems.map((item) => (
                   <CommandItem
-                    className="py-3 flex items-start justify-start gap-4 rounded-none cursor-pointer"
+                    className="py-3 px-1.5 flex items-start justify-start gap-4 rounded-none cursor-pointer"
                     key={item.value}
                     value={item.label}
                     onSelect={(currentValue) => {
@@ -67,8 +66,8 @@ export const HSNDialog = ({ onChange }) => {
               </CommandGroup>
             </div>
           </Command>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
     </>
   );
 };
@@ -83,9 +82,19 @@ const hsnItems = [
   { label: "Sweaters", value: "1010" },
   { label: "Pullovers", value: "1023" },
   { label: "Sweaters and Pullovers", value: "1090" },
+  { label: "Sweate", value: "1090" },
+  { label: "Sweaterss", value: "1090" },
   { label: "Women's suits, jackets, and blazers", value: "1077" },
   {
     label: "Rice Medicaments (excluding vaccines) in measured doses or packing",
+    value: "3803",
+  },
+  {
+    label: "Rice (excluding vaccines) in measured doses or packing",
+    value: "3803",
+  },
+  {
+    label: "Rice Medicaments ( vaccines) in measured doses or packing",
     value: "3803",
   },
 ];

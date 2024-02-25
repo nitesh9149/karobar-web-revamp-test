@@ -35,7 +35,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { AddCategoryForm } from "./add-category-form";
+import { AddCategoryForm } from "../../add-category-form";
 import {
   Empty,
   EmptyDescription,

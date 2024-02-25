@@ -45,7 +45,7 @@ export const AddItemForm = ({
 }) => {
   const itemWiseTax = false;
   const form = useForm({
-    resolver: zodResolver(AddInventoryFormSchema),
+    resolver: zodResolver(addInventoryFormSchema),
     defaultValues: {
       itemName: "",
       itemCategory: "",
@@ -73,6 +73,7 @@ export const AddItemForm = ({
   });
 
   const watchWholesaleQuantity = form.watch("wholesaleQuantity");
+  const watchItemType = form.watch("itemType");
 
   function onSubmit(values) {
     console.log("valuess", values);
@@ -164,7 +165,9 @@ export const AddItemForm = ({
         <Tabs defaultValue="pricing" className="w-full">
           <TabsList aria-label="Pricing tab" className="my-5">
             <TabsTrigger value="pricing">Pricing Info</TabsTrigger>
-            <TabsTrigger value="stock">Stock Details</TabsTrigger>
+            {watchItemType === "product" && (
+              <TabsTrigger value="stock">Stock Details</TabsTrigger>
+            )}
             <TabsTrigger value="others">Others</TabsTrigger>
           </TabsList>
           <TabsContent value="pricing" className="space-y-6">
@@ -208,7 +211,7 @@ export const AddItemForm = ({
                 )}
               />
             )}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="w-full grid content-stretch grid-cols-1 md:grid-cols-2 gap-6">
               <FormField
                 control={form.control}
                 name="sales"
@@ -249,46 +252,48 @@ export const AddItemForm = ({
                   </FormItem>
                 )}
               />
-              <FormField
-                control={form.control}
-                name="purchase"
-                render={({ field: { value, onChange, ...rest } }) => (
-                  <FormItem>
-                    <FormLabel>Purchase Price</FormLabel>
-                    {!itemWiseTax ? (
-                      <FormControl>
-                        <InputwithIcons
+              {watchItemType === "product" && (
+                <FormField
+                  control={form.control}
+                  name="purchase"
+                  render={({ field: { value, onChange, ...rest } }) => (
+                    <FormItem>
+                      <FormLabel>Purchase Price</FormLabel>
+                      {!itemWiseTax ? (
+                        <FormControl>
+                          <InputwithIcons
+                            value={value.price}
+                            onChange={(e) =>
+                              onChange({ ...value, price: e.target.value })
+                            }
+                            type="number"
+                            startIcon="Rs. "
+                            endIcon="/kg"
+                            {...rest}
+                          />
+                        </FormControl>
+                      ) : (
+                        <InputwithDropdown
                           value={value.price}
+                          selectValue={value.taxType}
+                          type="number"
                           onChange={(e) =>
                             onChange({ ...value, price: e.target.value })
                           }
-                          type="number"
+                          onSelectChange={(val) =>
+                            onChange({ price: "", taxType: val })
+                          }
+                          options={taxOptionTypes}
+                          className="pr-32"
                           startIcon="Rs. "
-                          endIcon="/kg"
                           {...rest}
                         />
-                      </FormControl>
-                    ) : (
-                      <InputwithDropdown
-                        value={value.price}
-                        selectValue={value.taxType}
-                        type="number"
-                        onChange={(e) =>
-                          onChange({ ...value, price: e.target.value })
-                        }
-                        onSelectChange={(val) =>
-                          onChange({ price: "", taxType: val })
-                        }
-                        options={taxOptionTypes}
-                        className="pr-32"
-                        startIcon="Rs. "
-                        {...rest}
-                      />
-                    )}
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                      )}
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
             </div>
             <FormField
               control={form.control}
@@ -418,7 +423,7 @@ export const AddItemForm = ({
                   )}
                 />
               </div>
-              {form.getValues("wholesaleQuantity") && (
+              {watchWholesaleQuantity && (
                 <div className="flex gap-2 items-start text-16">
                   <span aria-hidden className="p-1">
                     <svg
@@ -457,7 +462,12 @@ export const AddItemForm = ({
                   <FormLabel>Item Code</FormLabel>
                   <div className="relative">
                     <FormControl>
-                      <InputwithIcons startIcon="Rs. " {...field} />
+                      <InputwithIcons
+                        startIcon="Rs. "
+                        type="number"
+                        className="pr-[160px]"
+                        {...field}
+                      />
                     </FormControl>
                     <Button
                       intent="neutralAccent"
@@ -518,7 +528,7 @@ export const AddItemForm = ({
   );
 };
 
-const AddInventoryFormSchema = z.object({
+const addInventoryFormSchema = z.object({
   itemName: z.string().min(1, { message: "Item Name is required" }),
   itemCategory: z.string().optional(),
   itemType: z.string().optional(),

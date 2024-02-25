@@ -13,6 +13,14 @@ import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { DialogClose, DialogFooter } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./ui/select";
+import { cn } from "@/lib/utils";
 
 const defaultUnitSchema = z.object({
   primaryUnit: z.string().min(1, "Primary Unit is required"),
@@ -20,7 +28,10 @@ const defaultUnitSchema = z.object({
   conversionRate: z.coerce.number().min(1, "Conversion Rate is Required"),
 });
 
-export const DefaultUnitForm = ({ closeDefaultUnitDialog }) => {
+export const DefaultUnitForm = ({
+  closeDefaultUnitDialog,
+  type = "product",
+}) => {
   const form = useForm({
     resolver: zodResolver(defaultUnitSchema),
     defaultValues: {
@@ -35,6 +46,8 @@ export const DefaultUnitForm = ({ closeDefaultUnitDialog }) => {
     console.log("vals", values);
   }
 
+  console.log("watc", watchUnits);
+
   return (
     <>
       <Form {...form}>
@@ -47,11 +60,13 @@ export const DefaultUnitForm = ({ closeDefaultUnitDialog }) => {
                 <FormItem>
                   <FormLabel>Primary Unit</FormLabel>
                   <FormControl>
-                    <SelectInput
+                    <UnitSelect
                       options={primaryUnitOptions}
                       value={field.value}
                       onChange={(value) => field.onChange(value)}
-                      placeholder="eg. Kilogram"
+                      placeholder={
+                        type === "product" ? "eg. Kilogram" : "eg. Days"
+                      }
                     />
                   </FormControl>
                   <FormMessage />
@@ -65,11 +80,13 @@ export const DefaultUnitForm = ({ closeDefaultUnitDialog }) => {
                 <FormItem>
                   <FormLabel>Secondary Unit</FormLabel>
                   <FormControl>
-                    <SelectInput
+                    <UnitSelect
                       options={secondaryUnitOptions}
                       value={field.value}
                       onChange={(value) => field.onChange(value)}
-                      placeholder="eg. gram"
+                      placeholder={
+                        type === "product" ? "eg. Gram" : "eg. Hours"
+                      }
                     />
                   </FormControl>
                   <FormMessage />
@@ -83,10 +100,10 @@ export const DefaultUnitForm = ({ closeDefaultUnitDialog }) => {
                 <FormItem>
                   <FormLabel>Conversion Rate</FormLabel>
                   <FormControl>
-                    <Input placeholder="eg. 10" {...field} />
+                    <Input type="number" placeholder="eg. 10" {...field} />
                   </FormControl>
                   {watchUnits[0] && (
-                    <div className="flex gap-2.5 items-center text-16">
+                    <div className="flex gap-2 items-center text-16 pt-1">
                       <span aria-hidden>
                         <svg
                           width="18"
@@ -102,7 +119,7 @@ export const DefaultUnitForm = ({ closeDefaultUnitDialog }) => {
                         </svg>
                       </span>
                       <span>
-                        1 kg{" "}
+                        1 {watchUnits[0]}{" "}
                         <span className="text-default-secondary">
                           = {field.value || 0}{" "}
                           {watchUnits[1] ? watchUnits[1] : "?"}
@@ -126,6 +143,39 @@ export const DefaultUnitForm = ({ closeDefaultUnitDialog }) => {
         </form>
       </Form>
     </>
+  );
+};
+
+const UnitSelect = ({
+  options,
+  value,
+  onChange,
+  placeholder,
+  className,
+  ...props
+}) => {
+  return (
+    <Select onValueChange={onChange} value={value}>
+      <FormControl>
+        <SelectTrigger
+          intent="outline"
+          className={cn(
+            "relative h-11 justify-between py-0 hover:bg-secondary active:border-hover active:bg-secondary bg-background focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-soft focus:ring-offset-2 focus:border-primary data-[placeholder]:text-default-tertiary text-default text-16",
+            className
+          )}
+          {...props}
+        >
+          <SelectValue placeholder={placeholder} />
+        </SelectTrigger>
+      </FormControl>
+      <SelectContent className="p-0">
+        {options?.map(({ label, value }) => (
+          <SelectItem key={value} value={value}>
+            {`${label} (${value})`}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 };
 
