@@ -5,7 +5,7 @@ import Image from "next/image";
 import React from "react";
 
 const BusinessPhotoUpload = React.forwardRef(function ImageUpload(
-  { className, value, removeFile, placeholder = "Choose File", ...props },
+  { className, value, onChange, removeFile, placeholder = "Choose File", ...props },
   ref
 ) {
   const [imgPreview, setImgPreview] = React.useState("");
@@ -38,6 +38,7 @@ const BusinessPhotoUpload = React.forwardRef(function ImageUpload(
         <input
           ref={ref}
           key={imgPreview}
+          onChange={onChange}
           className="upload-input hidden"
           type="file"
           aria-label={placeholder}

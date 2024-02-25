@@ -2,9 +2,7 @@
 import { ChevronLeft, ChevronRight, DownloadIcon } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
 import { HeadingLg } from "@/components/ui/typography";
-import {
-  BusinessCardStandard,
-} from "./business-card-standard";
+import { BusinessCardStandard } from "./business-card-standard";
 import { cn } from "@/lib/utils";
 import {
   motion,
@@ -13,14 +11,13 @@ import {
   useScroll,
   useTransform,
 } from "framer-motion";
-import React, { Fragment, useContext, useRef, useState } from "react";
-import { BusinessContext } from "@/app/(dashboard)/business-tools/business-cards/page";
+import React, { Fragment, useRef, useState } from "react";
 import { BusinessCardSimple } from "./business-card-simple";
 import { toPng } from "html-to-image";
 import { Button } from "@/components/ui/button";
 import { debounce } from "lodash";
 
-const SelectBusinessCard = () => {
+const SelectBusinessCard = ({ formValues }) => {
   const [color, setColor] = useState("#3AB98D");
   const [colorActive, setColorActive] = useState("#129165");
   const [activeBtn, setActiveBtn] = useState("#3AB98D");
@@ -33,7 +30,6 @@ const SelectBusinessCard = () => {
       setScrollValue(value);
     }, 100)
   );
-
   function scrollTo(position) {
     const element = scrollRef.current;
     const scrollLeft = element.scrollLeft;
@@ -80,7 +76,6 @@ const SelectBusinessCard = () => {
     setColorActive(colorActive);
     setActiveBtn(color);
   }
-  const { formValues } = useContext(BusinessContext);
   let cards = [
     {
       id: 1,
@@ -123,8 +118,7 @@ const SelectBusinessCard = () => {
         link.href = dataUrl;
         link.click();
       })
-      .catch((err) => {
-      });
+      .catch((err) => {});
   };
   function restoreDefault() {
     setColor("#3AB98D");

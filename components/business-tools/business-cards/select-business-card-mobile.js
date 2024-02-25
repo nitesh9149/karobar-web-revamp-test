@@ -8,8 +8,7 @@ import {
 } from "./business-card-standard";
 import { cn } from "@/lib/utils";
 import { useScroll, useTransform } from "framer-motion";
-import React, { Fragment, useContext, useRef, useState } from "react";
-import { BusinessContext } from "@/app/(dashboard)/business-tools/business-cards/page";
+import React, { Fragment, useRef, useState } from "react";
 import {
   BusinessCardSimple,
   BusinessCardSimpleSmall,
@@ -18,7 +17,7 @@ import { toPng } from "html-to-image";
 import { Button } from "@/components/ui/button";
 import { debounce } from "lodash";
 
-const SelectBusinessCardMobile = () => {
+const SelectBusinessCardMobile = ({ formValues }) => {
   const [color, setColor] = useState("#3AB98D");
   const [colorActive, setColorActive] = useState("#129165");
   const [activeBtn, setActiveBtn] = useState("#3AB98D");
@@ -101,7 +100,6 @@ const SelectBusinessCardMobile = () => {
     setColorActive(colorActive);
     setActiveBtn(color);
   }
-  const { formValues } = useContext(BusinessContext);
 
   const standardCardRef = useRef(null);
   const simpleCardRef = useRef(null);
@@ -162,8 +160,7 @@ const SelectBusinessCardMobile = () => {
         link.href = dataUrl;
         link.click();
       })
-      .catch((err) => {
-      });
+      .catch((err) => {});
   };
   function restoreDefault() {
     setColor("#3AB98D");
