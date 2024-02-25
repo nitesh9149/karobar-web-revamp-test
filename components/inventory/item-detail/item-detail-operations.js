@@ -36,8 +36,10 @@ import {
 export function ItemOperationDropdown() {
   const [openAddStock, setOpenAddStock] = useState(false);
   const [openBatchAddStock, setOpenBatchAddStock] = useState(false);
+  const [openSerialAddStock, setOpenSerialAddStock] = useState(false);
   const [openReduceStock, setOpenReduceStock] = useState(false);
   const [openBatchReduceStock, setOpenBatchReduceStock] = useState(false);
+  const [openSerialReduceStock, setOpenSerialReduceStock] = useState(false);
 
   return (
     <>
@@ -81,6 +83,23 @@ export function ItemOperationDropdown() {
               <ReduceStockIcon />
             </DropdownMenuIcon>
             Reduce Stock (Batch)
+          </DropdownMenuItem>
+
+          <DropdownMenuItem onSelect={() => setOpenSerialAddStock(true)}>
+            <DropdownMenuIcon>
+              <AddStockIcon />
+            </DropdownMenuIcon>
+            Add Stock (Serial No.)
+          </DropdownMenuItem>
+
+          <DropdownMenuItem
+            intent="secondary"
+            onSelect={() => setOpenSerialReduceStock(true)}
+          >
+            <DropdownMenuIcon>
+              <ReduceStockIcon />
+            </DropdownMenuIcon>
+            Reduce Stock (Serial No.)
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

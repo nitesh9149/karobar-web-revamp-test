@@ -1,3 +1,4 @@
+"use client";
 import * as React from "react";
 import { SearchIcon } from "./icons";
 import { SearchInput } from "./ui/input";
