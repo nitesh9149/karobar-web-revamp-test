@@ -1,6 +1,7 @@
-import { CalendarIcon } from "@/components/icons";
+import { CalendarIcon, PlusIcon, TrashIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   DialogClose,
   DialogContentBordered,
@@ -15,7 +16,14 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { InputWithSelect, InputwithIcons } from "@/components/ui/input";
+import { IconButton } from "@/components/ui/icon-button";
+import {
+  Input,
+  InputWithSelect,
+  InputwithIcons,
+  SearchInput,
+} from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Popover,
   PopoverContent,
@@ -29,10 +37,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/text-area";
-import { BodySm } from "@/components/ui/typography";
+import { BodyMd, BodySm, HeadingLg } from "@/components/ui/typography";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
-import { useForm } from "react-hook-form";
+import { Fragment, useState } from "react";
+import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 
 const quantityTypes = [
@@ -246,8 +255,6 @@ function BatchStockForm({ type, ...props }) {
     console.log({ values });
   }
 
-  console.log(form.formState.errors);
-
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
@@ -335,4 +342,196 @@ function BatchStockForm({ type, ...props }) {
   );
 }
 
-export { StockDialogContent, StockForm, BatchStockForm };
+function SerialAddStock({ className }) {
+  const [addManually, setAddManually] = useState(false);
+
+  const form = useForm({
+    defaultValues: {
+      serialNumbers: [{ serialNo: "" }],
+    },
+  });
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "serialNumbers",
+  });
+
+  function onSubmit(values) {
+    console.log({ values });
+  }
+
+  return (
+    <div className={className}>
+      {addManually ? (
+        <div className="flex pb-6 flex-col items-center">
+          <figure className="w-[226px] aspect-square "></figure>
+          <div className="text-center space-y-1.5">
+            <HeadingLg>Ready to Add Your Products?</HeadingLg>
+            <BodyMd>You can do it by typing it manually.</BodyMd>
+          </div>
+
+          <div className="mt-6 flex gap-x-3 justify-center">
+            <Button size="2" intent="outline">
+              Cancel
+            </Button>
+            <Button
+              size="2"
+              iconStart={PlusIcon}
+              onClick={() => setAddManually(true)}
+            >
+              Add Manually
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)}>
+              <DialogContentBorderedScrollableArea>
+                <div className="space-y-4">
+                  {fields.map((field, index) => (
+                    <FormField
+                      key={field.id}
+                      control={form.control}
+                      rules={{ required: "Serial number cannot be empty" }}
+                      name={`serialNumbers[${index}].serialNo`}
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel hidden>Serial No {index + 1}</FormLabel>
+                          <div className="flex gap-2">
+                            <div className="flex-grow">
+                              <FormControl>
+                                <Input
+                                  placeholder="Enter Serial number"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage className="mt-1" />
+                            </div>
+                            <IconButton
+                              intent="neutralOutline"
+                              label="Delete Serial Number"
+                              className="flex-shrink-0 size-11 p-3 text-icon-error hover:text-icon-error"
+                              onClick={() => remove(index)}
+                            >
+                              <TrashIcon />
+                            </IconButton>
+                          </div>
+                        </FormItem>
+                      )}
+                    />
+                  ))}
+                  <Button
+                    type="button"
+                    intent="plain"
+                    iconStart={PlusIcon}
+                    onClick={() => append({ serialNo: "" })}
+                  >
+                    Add More Serial No.
+                  </Button>
+                </div>
+              </DialogContentBorderedScrollableArea>
+              <DialogFooterBordered>
+                <DialogClose asChild>
+                  <Button intent="outline">Cancel</Button>
+                </DialogClose>
+                <Button type="submit">Add Stock</Button>
+              </DialogFooterBordered>
+            </form>
+          </Form>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SerialReduceStock({ className }) {
+  const [noStock, setNoStock] = useState(false);
+  const [search, setSearch] = useState("");
+  const filteredItemListSerialNo = itemListSerialNo.filter((item) =>
+    item.includes(search)
+  );
+
+  return (
+    <div className={className}>
+      <div className="flex bg-tertiary rounded-4 px-4 py-3 items-center justify-between">
+        <BodyMd weight="400" className="text-default-secondary">
+          Current Stock
+        </BodyMd>
+        <BodyMd weight="500">7 Pcs</BodyMd>
+      </div>
+      <div className="mt-4">
+        {noStock ? (
+          <div className="pt-10 px-6 rounded-5 border border-soft pb-16">
+            <figure className="w-[226px] aspect-square mx-auto"></figure>
+            <div className="space-y-1.5 text-center">
+              <HeadingLg>No Stock Available!</HeadingLg>
+              <BodyMd>
+                Before reducing stock, ensure items have been added to
+                inventory.
+              </BodyMd>
+            </div>
+            <div className="flex mt-4 item-center justify-center gap-x-2">
+              <Button size="2" iconStart={PlusIcon}>
+                Add Stock
+              </Button>
+              <DialogClose asChild>
+                <Button size="2" intent="outline">
+                  Close
+                </Button>
+              </DialogClose>
+            </div>
+          </div>
+        ) : (
+          <Fragment>
+            <SearchInput
+              value={search}
+              onValueChange={setSearch}
+              className="bg-transparent"
+              placeholder="Search items..."
+            />
+            <div className="mt-4">
+              {filteredItemListSerialNo.length ? (
+                <ul className="max-h-[300px] scrollbar-thin overflow-y-auto p-2 rounded-4 border-soft border bg-secondary">
+                  {filteredItemListSerialNo.map((serialNo) => (
+                    <li key={serialNo} className="px-3 py-4 rounded-3">
+                      <Label className="flex items-center gap-x-2">
+                        <Checkbox />
+                        {serialNo}
+                      </Label>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>No Result&apos;s found for term: search</p>
+              )}
+            </div>
+            <DialogFooterBordered>
+              <DialogClose asChild>
+                <Button intent="outline">Cancel</Button>
+              </DialogClose>
+              <Button intent="secondary">Reduce Stock</Button>
+            </DialogFooterBordered>
+          </Fragment>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const itemListSerialNo = [
+  "UIQBH21200001000",
+  "EESBH21200001088",
+  "TTABH21200001099",
+  "LKJBH21200001000",
+  "PROBH21200001044",
+  "NNBBH21200001033",
+  "M01BH21200001016",
+];
+
+export {
+  StockDialogContent,
+  StockForm,
+  BatchStockForm,
+  SerialAddStock,
+  SerialReduceStock,
+};

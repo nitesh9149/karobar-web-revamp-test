@@ -10,7 +10,7 @@ import {
   VerticalDotIcon,
 } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
+import { Dialog, DialogContentBordered } from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -29,6 +29,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import {
   BatchStockForm,
+  SerialAddStock,
+  SerialReduceStock,
   StockDialogContent,
   StockForm,
 } from "./stock-form-dialog";
@@ -103,6 +105,21 @@ export function ItemOperationDropdown() {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+
+      <Dialog open={openSerialAddStock} onOpenChange={setOpenSerialAddStock}>
+        <DialogContentBordered className="max-w-[32rem]" title="Add Stock">
+          <SerialAddStock />
+        </DialogContentBordered>
+      </Dialog>
+
+      <Dialog
+        open={openSerialReduceStock}
+        onOpenChange={setOpenSerialReduceStock}
+      >
+        <DialogContentBordered className="max-w-[32rem]" title="Reduce Stock">
+          <SerialReduceStock />
+        </DialogContentBordered>
+      </Dialog>
 
       <Dialog open={openAddStock} onOpenChange={setOpenAddStock}>
         <StockDialogContent title="Add Stock">

@@ -216,7 +216,7 @@ function DeleteSerialNoDialog({ children }) {
         description="Are you sure you want to remove this serial Number stock from Ice-Cream? "
       >
         <AlertDialogFooter>
-          <AlertDialogCancel>
+          <AlertDialogCancel asChild>
             <Button size="2" intent="outline">
               No, Keep
             </Button>
