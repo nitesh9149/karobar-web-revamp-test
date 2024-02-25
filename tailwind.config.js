@@ -271,7 +271,7 @@ module.exports = {
         },
         blue: "var(--blue-alpha-6)",
         cyan: "var(--cyan-alpha-6)",
-        disabled: "var(--neutral-alpha-6)",
+        disabled: "var(--neutral-alpha-2)",
         error: "var(--error-alpha-6)",
         hover: "var(--neutral-alpha-6)",
         info: "var(--info-alpha-6)",
