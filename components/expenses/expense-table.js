@@ -33,6 +33,11 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "../ui/alert-dialog";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "../ui/hover-card";
 
 export function ExpenseTable() {
   const [selectedSortBy, setSelectedSortBy] = useState(null);
@@ -84,9 +89,23 @@ export function ExpenseTable() {
                 <TableCell>Cash</TableCell>
                 <TableCell>Rs. {formatNumber(7000)}</TableCell>
                 <TableCell>
-                  <p className="whitespace-nowrap">
-                    Lorem, ipsum dolor sit amet...
-                  </p>
+                  <HoverCard>
+                    <HoverCardTrigger asChild>
+                      <button className="max-w-40 truncate">
+                        Lorem ipsum dolor, sit amet consectetur adipisicing
+                        elit...
+                      </button>
+                    </HoverCardTrigger>
+                    <HoverCardContent>
+                      <p>
+                        Lorem, ipsum dolor sit amet consectetur adipisicing
+                        elit. Velit alias facilis tenetur laborum deleniti,
+                        quidem autem explicabo exercitationem nobis veniam
+                        tempora, beatae omnis id ipsum voluptatum accusamus
+                        libero illum voluptates!
+                      </p>
+                    </HoverCardContent>
+                  </HoverCard>
                 </TableCell>
                 <TableCell>
                   <AddExpenseDialog mode="Edit" />

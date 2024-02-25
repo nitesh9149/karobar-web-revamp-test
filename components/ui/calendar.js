@@ -4,7 +4,7 @@ import * as React from "react";
 import { DayPicker } from "react-day-picker";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "./button";
-import { ChevronLeft, ChevronRight } from "../icons";
+import { CaretLeft, CaretRight } from "../icons";
 
 function Calendar({ className, classNames, showOutsideDays = true, ...props }) {
   return (
@@ -18,14 +18,14 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }) {
         months: "flex flex-col sm:flex-row space-y-4 sm:space-x-4 sm:space-y-0",
         month: "space-y-4",
         caption: "flex justify-center pt-1 relative items-center",
-        nav_button_previous: "absolute left-2 border-border",
-        nav_button_next: "absolute left-3 border-border",
         caption_label: "text-14 font-medium",
         nav: "space-x-1 flex items-center",
         nav_button: cn(
           buttonVariants({ intent: "outline" }),
           "h-7 w-7 bg-transparent p-0 opacity-50 hover:opacity-100"
         ),
+        nav_button_previous: "absolute left-1",
+        nav_button_next: "absolute right-1",
         table: "w-full border-collapse space-y-1",
         head_row: "flex",
         head_cell:
@@ -47,7 +47,7 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }) {
           "!bg-fill-primary text-primary-on-bg-fill hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground",
         day_today: "bg-surface-primary text-default",
         day_outside:
-          "day-outside text-disabled aria-selected:bg-accent/50 aria-selected:text-disabled aria-selected:opacity-30",
+          "day-outside text-disabled aria-selected:bg-fill-primary aria-selected:text-white aria-selected:opacity-80",
         day_disabled: "text-disabled opacity-50",
         day_range_middle:
           "aria-selected:bg-surface-primary aria-selected:text-default",
@@ -55,8 +55,8 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }) {
         ...classNames,
       }}
       components={{
-        IconLeft: ({ ...props }) => <ChevronLeft {...props} />,
-        IconRight: ({ ...props }) => <ChevronRight {...props} />,
+        IconLeft: () => <CaretLeft />,
+        IconRight: () => <CaretRight />,
       }}
       {...props}
     />

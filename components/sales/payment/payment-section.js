@@ -33,7 +33,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import React, { useState } from "react";
-import { paymentMethods } from "./payment-in-form";
+import { paymentMethods } from "./payment-form";
 import {
   Table,
   TableBody,
@@ -55,12 +55,12 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { PaymentInDialogs } from "./payment-in-dialogs";
 import { MultiImageUpload } from "../../multi-image-upload";
 import { DeletePaymentDialog } from "./delete-payment";
 import { useToggle } from "@/hooks/use-toggle";
+import { PaymentDialogs } from "./payment-dialogs";
 
-export const PaymentInSection = ({ type = "Payment In" }) => {
+export const PaymentSection = ({ type = "Payment In" }) => {
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState("");
   const [selectedDate, setSelectedDate] = useState(undefined);
@@ -236,7 +236,7 @@ export const PaymentInSection = ({ type = "Payment In" }) => {
         />
       )}
       <MultiImageUpload />
-      <PaymentInDialogs
+      <PaymentDialogs
         showPaymentDialog={showPaymentDialog}
         type={type}
         togglePaymentDialogDialog={togglePaymentDialogDialog}

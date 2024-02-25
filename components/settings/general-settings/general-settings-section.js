@@ -298,6 +298,7 @@ export const GeneralSettingsSection = () => {
                 <Button
                   intent="plain"
                   aria-describedby="pinDialog"
+                  className="text-default"
                   onClick={() => setPinDialogOpen(true)}
                 >
                   Change Pin
@@ -317,7 +318,7 @@ export const GeneralSettingsSection = () => {
         )}
       </CardWrapper>
       <Dialog open={isPinDialogOpen} onOpenChange={setPinDialogOpen}>
-        <DialogContent className="max-w-md p-0">
+        <DialogContent className="max-w-[400px]">
           <ChangePinSection closeDialog={closePinDialog} />
         </DialogContent>
       </Dialog>
