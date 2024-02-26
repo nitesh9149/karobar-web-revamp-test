@@ -13,6 +13,7 @@ import { ContactInformationSection } from "@/components/contact-information-sect
 import { FollowUsSection } from "@/components/follow-us-section";
 import { IconButton } from "@/components/ui/icon-button";
 import { ChevronDown } from "@/components/icons";
+import { IframeComponent } from "@/components/iframe-component";
 
 function getId(url) {
   const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
@@ -244,13 +245,7 @@ export default function Tutorials() {
                       </div>
                     </DialogTrigger>
                     <DialogContent className="video-play-dialog max-w-[1080px] min-h-[604px] bg-transparent border-none shadow-0">
-                      <iframe
-                        className="w-full h-[604px] mt-8 rounded-5"
-                        src={linkEmbed}
-                        title={title}
-                        allowFullScreen
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      ></iframe>
+                      <IframeComponent linkEmbed={linkEmbed} title={title} />
                     </DialogContent>
                   </Dialog>
                 ))}

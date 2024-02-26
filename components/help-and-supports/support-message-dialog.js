@@ -119,10 +119,10 @@ function SupportMessageDialog({
         </DialogContent>
       </Dialog>
       <Dialog open={isImageModalOpen} onOpenChange={closeImageDialog}>
-        <DialogContent className="image-preview-dialog border-none bg-white w-[96dvw] sm:w-fit shadow-0 px-0">
+        <DialogContent className="image-preview-dialog border-none bg-secondary w-[96dvw] sm:w-fit shadow-0 px-0">
           <Image
             alt="support message images"
-            className="w-full sm:w-[500px] h-[500px] bg-white object-contain"
+            className="w-full sm:w-[500px] h-[500px] bg-secondary object-contain"
             src={currentImage}
             width={500}
             height={500}

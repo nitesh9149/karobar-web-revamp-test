@@ -1,3 +1,4 @@
+import { IframeComponent } from "./iframe-component";
 import { Button } from "./ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 
@@ -24,13 +25,7 @@ function WatchVideoDialog({ linkEmbed, title, videoLabel }) {
         </Button>
       </DialogTrigger>
       <DialogContent className="video-play-dialog max-w-[1080px] min-h-[604px] bg-transparent border-none shadow-0">
-        <iframe
-          className="w-full h-[604px] mt-8 rounded-5"
-          src={linkEmbed}
-          title={title}
-          allowFullScreen
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        ></iframe>
+        <IframeComponent linkEmbed={linkEmbed} title={title} />
       </DialogContent>
     </Dialog>
   );
