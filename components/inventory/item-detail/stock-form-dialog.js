@@ -18,10 +18,10 @@ import {
 } from "@/components/ui/form";
 import { IconButton } from "@/components/ui/icon-button";
 import {
-  Input,
   InputWithSelect,
   InputwithIcons,
   SearchInput,
+  TransparentInput,
 } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -58,6 +58,14 @@ const quantityTypes = [
 function StockDialogContent({ title, children }) {
   return (
     <DialogContentBordered className="max-w-[34rem]" title={title}>
+      {children}
+    </DialogContentBordered>
+  );
+}
+
+function SerialStockDialogContent({ title, children }) {
+  return (
+    <DialogContentBordered className="max-w-[32rem]" title={title}>
       {children}
     </DialogContentBordered>
   );
@@ -343,6 +351,7 @@ function BatchStockForm({ type, ...props }) {
 }
 
 function SerialAddStock({ className }) {
+  const currentStock = 7;
   const [addManually, setAddManually] = useState(false);
 
   const form = useForm({
@@ -350,6 +359,7 @@ function SerialAddStock({ className }) {
       serialNumbers: [{ serialNo: "" }],
     },
   });
+
   const { fields, append, remove } = useFieldArray({
     control: form.control,
     name: "serialNumbers",
@@ -361,14 +371,13 @@ function SerialAddStock({ className }) {
 
   return (
     <div className={className}>
-      {addManually ? (
+      {!addManually ? (
         <div className="flex pb-6 flex-col items-center">
           <figure className="w-[226px] aspect-square "></figure>
           <div className="text-center space-y-1.5">
             <HeadingLg>Ready to Add Your Products?</HeadingLg>
             <BodyMd>You can do it by typing it manually.</BodyMd>
           </div>
-
           <div className="mt-6 flex gap-x-3 justify-center">
             <Button size="2" intent="outline">
               Cancel
@@ -384,6 +393,24 @@ function SerialAddStock({ className }) {
         </div>
       ) : (
         <div>
+          <div className="mb-4 rounded-4 px-4 py-3 space-y-4 bg-tertiary">
+            <div className="flex items-center justify-between">
+              <BodyMd weight="400" className="text-default-secondary">
+                Current Stock
+              </BodyMd>
+              <BodyMd weight="500">{currentStock} Pcs</BodyMd>
+            </div>
+            {currentStock !== currentStock + fields.length && (
+              <div className="flex items-center justify-between">
+                <BodyMd weight="400" className="text-default-secondary">
+                  New Stock
+                </BodyMd>
+                <BodyMd className="text-primary" weight="500">
+                  {currentStock + fields.length} Pcs
+                </BodyMd>
+              </div>
+            )}
+          </div>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)}>
               <DialogContentBorderedScrollableArea>
@@ -400,7 +427,7 @@ function SerialAddStock({ className }) {
                           <div className="flex gap-2">
                             <div className="flex-grow">
                               <FormControl>
-                                <Input
+                                <TransparentInput
                                   placeholder="Enter Serial number"
                                   {...field}
                                 />
@@ -410,7 +437,7 @@ function SerialAddStock({ className }) {
                             <IconButton
                               intent="neutralOutline"
                               label="Delete Serial Number"
-                              className="flex-shrink-0 size-11 p-3 text-icon-error hover:text-icon-error"
+                              className="bg-transparent flex-shrink-0 size-11 p-3 text-icon-error hover:text-icon-error"
                               onClick={() => remove(index)}
                             >
                               <TrashIcon />
@@ -444,8 +471,7 @@ function SerialAddStock({ className }) {
   );
 }
 
-function SerialReduceStock({ className }) {
-  const [noStock, setNoStock] = useState(false);
+function SerialReduceStock({ className, noStock }) {
   const [search, setSearch] = useState("");
   const filteredItemListSerialNo = itemListSerialNo.filter((item) =>
     item.includes(search)
@@ -465,16 +491,16 @@ function SerialReduceStock({ className }) {
             <figure className="w-[226px] aspect-square mx-auto"></figure>
             <div className="space-y-1.5 text-center">
               <HeadingLg>No Stock Available!</HeadingLg>
-              <BodyMd>
+              <BodyMd className="text-default-secondary">
                 Before reducing stock, ensure items have been added to
                 inventory.
               </BodyMd>
             </div>
-            <div className="flex mt-4 item-center justify-center gap-x-2">
+            <div className="mt-4 flex items-center justify-center gap-x-3 ">
               <Button size="2" iconStart={PlusIcon}>
                 Add Stock
               </Button>
-              <DialogClose asChild>
+              <DialogClose>
                 <Button size="2" intent="outline">
                   Close
                 </Button>
@@ -493,7 +519,10 @@ function SerialReduceStock({ className }) {
               {filteredItemListSerialNo.length ? (
                 <ul className="max-h-[300px] scrollbar-thin overflow-y-auto p-2 rounded-4 border-soft border bg-secondary">
                   {filteredItemListSerialNo.map((serialNo) => (
-                    <li key={serialNo} className="px-3 py-4 rounded-3">
+                    <li
+                      key={serialNo}
+                      className="hover:bg-surface px-3 py-4 rounded-3"
+                    >
                       <Label className="flex items-center gap-x-2">
                         <Checkbox />
                         {serialNo}
@@ -502,7 +531,15 @@ function SerialReduceStock({ className }) {
                   ))}
                 </ul>
               ) : (
-                <p>No Result&apos;s found for term: search</p>
+                <div className="py-6 rounded-5 border border-soft">
+                  <div className="space-y-1.5 text-center">
+                    <figure className="w-[226px] aspect-square mx-auto"></figure>
+                    <HeadingLg>No Serial Number Found!</HeadingLg>
+                    <BodyMd className="text-default-secondary">
+                      Please search different serial number
+                    </BodyMd>
+                  </div>
+                </div>
               )}
             </div>
             <DialogFooterBordered>
@@ -529,6 +566,7 @@ const itemListSerialNo = [
 ];
 
 export {
+  SerialStockDialogContent,
   StockDialogContent,
   StockForm,
   BatchStockForm,

@@ -10,7 +10,7 @@ import {
   VerticalDotIcon,
 } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContentBordered } from "@/components/ui/dialog";
+import { Dialog } from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,6 +31,7 @@ import {
   BatchStockForm,
   SerialAddStock,
   SerialReduceStock,
+  SerialStockDialogContent,
   StockDialogContent,
   StockForm,
 } from "./stock-form-dialog";
@@ -106,21 +107,6 @@ export function ItemOperationDropdown() {
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <Dialog open={openSerialAddStock} onOpenChange={setOpenSerialAddStock}>
-        <DialogContentBordered className="max-w-[32rem]" title="Add Stock">
-          <SerialAddStock />
-        </DialogContentBordered>
-      </Dialog>
-
-      <Dialog
-        open={openSerialReduceStock}
-        onOpenChange={setOpenSerialReduceStock}
-      >
-        <DialogContentBordered className="max-w-[32rem]" title="Reduce Stock">
-          <SerialReduceStock />
-        </DialogContentBordered>
-      </Dialog>
-
       <Dialog open={openAddStock} onOpenChange={setOpenAddStock}>
         <StockDialogContent title="Add Stock">
           <StockForm type="add" />
@@ -131,6 +117,21 @@ export function ItemOperationDropdown() {
         <StockDialogContent title="Add Stock">
           <BatchStockForm type="add" />
         </StockDialogContent>
+      </Dialog>
+
+      <Dialog open={openSerialAddStock} onOpenChange={setOpenSerialAddStock}>
+        <SerialStockDialogContent title="Add Stock">
+          <SerialAddStock />
+        </SerialStockDialogContent>
+      </Dialog>
+
+      <Dialog
+        open={openSerialReduceStock}
+        onOpenChange={setOpenSerialReduceStock}
+      >
+        <SerialStockDialogContent title="Reduce Stock">
+          <SerialReduceStock />
+        </SerialStockDialogContent>
       </Dialog>
 
       <Dialog open={openReduceStock} onOpenChange={setOpenReduceStock}>

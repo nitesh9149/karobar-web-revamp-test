@@ -49,6 +49,14 @@ const Input = React.forwardRef(
 
 Input.displayName = "Input";
 
+const TransparentInput = React.forwardRef(({ className, ...props }, ref) => {
+  return (
+    <Input ref={ref} className={cn("bg-transparent", className)} {...props} />
+  );
+});
+
+TransparentInput.displayName = "TransparentInput";
+
 const SearchInput = React.forwardRef(function SearchInput(
   { value, onValueChange, className, placeholder = "Search", ...props },
   ref
@@ -284,4 +292,5 @@ export {
   ImageUpload,
   SelectInput,
   InputWithSelect,
+  TransparentInput,
 };
