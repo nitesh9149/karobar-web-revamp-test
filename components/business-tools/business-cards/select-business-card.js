@@ -2,80 +2,50 @@
 import { ChevronLeft, ChevronRight, DownloadIcon } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
 import { HeadingLg } from "@/components/ui/typography";
-import { BusinessCardStandard } from "./business-card-standard";
-import { cn } from "@/lib/utils";
 import {
-  motion,
-  AnimatePresence,
-  MotionConfig,
-  useScroll,
-  useTransform,
-} from "framer-motion";
-import React, { Fragment, useRef, useState } from "react";
-import { BusinessCardSimple } from "./business-card-simple";
+  BusinessCardStandard,
+  BusinessCardStandardSmall,
+} from "./business-card-standard";
+import { cn } from "@/lib/utils";
+import { motion, MotionConfig, useScroll } from "framer-motion";
+import React, { Fragment, useEffect, useRef, useState } from "react";
+import {
+  BusinessCardSimple,
+  BusinessCardSimpleSmall,
+} from "./business-card-simple";
 import { toPng } from "html-to-image";
 import { Button } from "@/components/ui/button";
-import { debounce } from "lodash";
+import { scrollTo } from "@/lib/horizontal-scroll-to";
 
 const SelectBusinessCard = ({ formValues }) => {
-  const [color, setColor] = useState("#3AB98D");
-  const [colorActive, setColorActive] = useState("#129165");
-  const [activeBtn, setActiveBtn] = useState("#3AB98D");
-  const [scrollValue, setScrollValue] = useState(0);
+  const [isColor, setIsColor] = useState("#3AB98D");
+  const [prevBtnDisabled, setPrevBtnDisabled] = useState(true);
+  const [nextBtnDisabled, setNextBtnDisabled] = useState(false);
   const scrollRef = useRef(null);
-  const scrollXProgress = useScroll({ container: scrollRef });
-  useTransform(
-    scrollXProgress.scrollXProgress,
-    debounce((value) => {
-      setScrollValue(value);
-    }, 100)
-  );
-  function scrollTo(position) {
-    const element = scrollRef.current;
-    const scrollLeft = element.scrollLeft;
-    const scrollAmount = 200;
-    const direction = position == "left" ? -1 : 1;
-    element.scrollTo({
-      top: 0,
-      left: scrollLeft + direction * scrollAmount,
-      behavior: "smooth",
+  const { scrollXProgress } = useScroll({ container: scrollRef });
+  useEffect(() => {
+    return scrollXProgress.on("change", (latest) => {
+      if (latest) {
+        setPrevBtnDisabled(false);
+      } else {
+        setPrevBtnDisabled(true);
+      }
     });
-  }
+  }, [scrollXProgress]);
+
+  useEffect(() => {
+    return scrollXProgress.on("change", (latest) => {
+      if (latest > 0.99) {
+        setNextBtnDisabled(true);
+      } else {
+        setNextBtnDisabled(false);
+      }
+    });
+  }, [scrollXProgress]);
 
   const standardCardRef = useRef(null);
   const simpleCardRef = useRef(null);
-  const buttonList = [
-    {
-      colorActive: "#129165",
-      color: "#3AB98D",
-    },
-    {
-      colorActive: "#ca244d",
-      color: "#E54666",
-    },
-    {
-      colorActive: "#0b68cb",
-      color: "#0091FF",
-    },
-    {
-      colorActive: "#99543a",
-      color: "#F76808",
-    },
-    {
-      colorActive: "#0c7792",
-      color: "#05A2C2",
-    },
-    { colorActive: "#0e6b3e", color: "#12864E" },
-    { colorActive: "#9e2576", color: "#C62F94" },
-    { colorActive: "#b6a608", color: "#e4d00a" },
-    { colorActive: "#5d5491", color: "#756ab6" },
-  ];
   let [index, setIndex] = useState(0);
-  function colorChange(color, colorActive) {
-    setColor(color);
-    setColorActive(colorActive);
-    setActiveBtn(color);
-  }
   let cards = [
     {
       id: 1,
@@ -84,8 +54,16 @@ const SelectBusinessCard = ({ formValues }) => {
           ref={standardCardRef}
           key={1}
           formValues={formValues}
-          color={color}
-          colorActive={colorActive}
+          color={isColor}
+          colorDarkShade={colorShades[isColor]}
+        />
+      ),
+      cardSmall: (
+        <BusinessCardStandardSmall
+          key={1}
+          formValues={formValues}
+          color={isColor}
+          colorDarkShade={colorShades[isColor]}
         />
       ),
     },
@@ -96,8 +74,14 @@ const SelectBusinessCard = ({ formValues }) => {
           key={2}
           ref={simpleCardRef}
           formValues={formValues}
-          color={color}
-          colorActive={colorActive}
+          color={isColor}
+        />
+      ),
+      cardSmall: (
+        <BusinessCardSimpleSmall
+          key={2}
+          formValues={formValues}
+          color={isColor}
         />
       ),
     },
@@ -120,70 +104,45 @@ const SelectBusinessCard = ({ formValues }) => {
       })
       .catch((err) => {});
   };
-  function restoreDefault() {
-    setColor("#3AB98D");
-    setColorActive("#129165");
-    setActiveBtn("#3AB98D");
-  }
   return (
     <Fragment>
-      <div className="w-full border border-soft bg-secondary rounded-6 p-8">
-        <header className="flex justify-between items-center pb-6">
+      <div className="w-full border border-soft bg-secondary rounded-6 p-3 sm:p-7">
+        <header className="flex justify-between items-center pb-5">
           <HeadingLg>Select Card Style</HeadingLg>
           <div className="flex">
-            <AnimatePresence initial={false}>
-              {index > 0 ? (
-                <motion.div onClick={() => setIndex(index - 1)}>
-                  <IconButton
-                    intent="neutralSoft"
-                    label="Business card icon for left slide"
-                    className="rounded-tr-none rounded-br-none"
-                  >
-                    <ChevronLeft />
-                  </IconButton>
-                </motion.div>
-              ) : (
-                <IconButton
-                  disabled
-                  intent="neutralSoft"
-                  label="Business card icon for left slide"
-                  className="rounded-tr-none rounded-br-none"
-                >
-                  <ChevronLeft />
-                </IconButton>
-              )}
-            </AnimatePresence>
-            <AnimatePresence initial={false}>
-              {index + 1 < cards.length ? (
-                <motion.div onClick={() => setIndex(index + 1)}>
-                  <IconButton
-                    intent="neutralSoft"
-                    label="Business card icon for right slide"
-                    className="rounded-tl-none rounded-bl-none"
-                  >
-                    <ChevronRight />
-                  </IconButton>
-                </motion.div>
-              ) : (
-                <IconButton
-                  disabled
-                  intent="neutralSoft"
-                  label="Business card icon for right slide"
-                  className="rounded-tl-none rounded-bl-none"
-                >
-                  <ChevronRight />
-                </IconButton>
-              )}
-            </AnimatePresence>
+            <IconButton
+              onClick={() => setIndex(index - 1)}
+              disabled={index === 0 ? true : false}
+              intent="neutralSoft"
+              label="Business card icon for left slide"
+              className="rounded-tr-none rounded-br-none"
+            >
+              <ChevronLeft />
+            </IconButton>
+            <IconButton
+              onClick={() => setIndex(index + 1)}
+              disabled={index + 1 < cards.length ? false : true}
+              intent="neutralSoft"
+              label="Business card icon for right slide"
+              className="rounded-tl-none rounded-bl-none"
+            >
+              <ChevronRight />
+            </IconButton>
           </div>
         </header>
         <MotionConfig transition={{ duration: 0.7, ease: [0.32, 0.72, 0, 1] }}>
-          <div className="relative overflow-hidden mb-8">
-            <motion.div animate={{ x: `-${index * 100}%` }} className="flex">
-              {cards.map(({ card, id }) => (
-                <div key={id} className="mx-5 my-2">
-                  {card}
-                </div>
+          <div className="relative overflow-hidden mb-6">
+            <motion.div
+              animate={{ x: `-${index * 100}%` }}
+              className="flex gap-x-1"
+            >
+              {cards.map(({ card, cardSmall, id }) => (
+                <Fragment key={id}>
+                  <div className="my-[2px]">
+                    <div className="hidden sm:flex ml-[2px]">{card}</div>
+                    <div className="flex sm:hidden ml-[2px]">{cardSmall}</div>
+                  </div>
+                </Fragment>
               ))}
             </motion.div>
           </div>
@@ -191,61 +150,44 @@ const SelectBusinessCard = ({ formValues }) => {
         <div className="flex justify-between items-center pb-4">
           <HeadingLg>Select Card Style</HeadingLg>
           <div>
-            {scrollValue == 0 ? (
-              <IconButton
-                disabled
-                intent="neutralSoft"
-                label="Business card icon for left slide"
-                className="rounded-tr-none rounded-br-none"
-              >
-                <ChevronLeft />
-              </IconButton>
-            ) : (
-              <IconButton
-                onClick={() => scrollTo("left")}
-                intent="neutralSoft"
-                label="Business card icon for left slide"
-                className="rounded-tr-none rounded-br-none"
-              >
-                <ChevronLeft />
-              </IconButton>
-            )}
+            <IconButton
+              onClick={() => scrollTo("left", scrollRef, 200)}
+              as={motion.button}
+              disabled={prevBtnDisabled}
+              intent="neutralSoft"
+              label="Business card icon for left slide"
+              className="rounded-tr-none rounded-br-none"
+            >
+              <ChevronLeft />
+            </IconButton>
 
-            {scrollValue < 0.99 ? (
-              <IconButton
-                onClick={() => scrollTo("right")}
-                intent="neutralSoft"
-                label="Business card icon for right slide"
-                className="rounded-tl-none rounded-bl-none"
-              >
-                <ChevronRight />
-              </IconButton>
-            ) : (
-              <IconButton
-                disabled
-                intent="neutralSoft"
-                label="Business card icon for right slide"
-                className="rounded-tl-none rounded-bl-none"
-              >
-                <ChevronRight />
-              </IconButton>
-            )}
+            <IconButton
+              onClick={() => scrollTo("right", scrollRef, 200)}
+              disabled={nextBtnDisabled}
+              as={motion.button}
+              intent="neutralSoft"
+              label="Business card icon for right slide"
+              className="rounded-tl-none rounded-bl-none"
+            >
+              <ChevronRight />
+            </IconButton>
           </div>
         </div>
         <div
           ref={scrollRef}
-          className="flex gap-3 overflow-x-auto p-1"
+          className="flex gap-2 sm:gap-3 overflow-x-auto p-1"
           style={{ scrollbarWidth: "none" }}
         >
-          {buttonList.map(({ color, colorActive }) => (
+          {buttonList.map(({ color }) => (
             <IconButton
               key={color}
               onClick={(e) => {
-                colorChange(color, colorActive);
+                setIsColor(color);
               }}
+              aria-checked={isColor === color}
               style={{ backgroundColor: color }}
               className={cn(
-                "w-[64px] h-[48px] rounded-5 leading-4 flex-shrink-0"
+                "w-[52px] h-[39px] sm:w-[64px] sm:h-[48px] rounded-5 leading-4 flex-shrink-0"
               )}
               intent="primary"
               label="checkicon"
@@ -254,7 +196,7 @@ const SelectBusinessCard = ({ formValues }) => {
                 aria-hidden
                 className={cn(
                   "material-symbols-outlined h-[18px] w-[18px] text-20 opacity-0 pointer-events-none",
-                  activeBtn === color ? "opacity-1" : ""
+                  isColor === color ? "opacity-1" : ""
                 )}
               >
                 done
@@ -263,12 +205,12 @@ const SelectBusinessCard = ({ formValues }) => {
           ))}
         </div>
       </div>
-      <div className="flex justify-between items-center pt-6">
+      <div className="flex justify-between items-center pt-6 flex-wrap sm:flex-nowrap gap-3">
         <Button
           onClick={() => {
-            restoreDefault();
+            setIsColor(buttonList[0].color);
           }}
-          className="rounded-5"
+          className="rounded-5 w-full sm:w-fit"
           intent="outline"
         >
           Restore to Default
@@ -277,13 +219,50 @@ const SelectBusinessCard = ({ formValues }) => {
           onClick={() => {
             htmlToImageConvert(index);
           }}
-          className="rounded-5"
+          className="rounded-5 w-full sm:w-fit"
           iconStart={DownloadIcon}
         >
           Download Business Card
         </Button>
       </div>
+      <div className="flex fixed sm:hidden z-0">
+        {cards.map(({ card, id }) => (
+          <div key={id}>{card}</div>
+        ))}
+      </div>
     </Fragment>
   );
+};
+const buttonList = [
+  {
+    color: "#3AB98D",
+  },
+  {
+    color: "#E54666",
+  },
+  {
+    color: "#0091FF",
+  },
+  {
+    color: "#F76808",
+  },
+  {
+    color: "#05A2C2",
+  },
+  { color: "#12864E" },
+  { color: "#C62F94" },
+  { color: "#e4d00a" },
+  { color: "#756ab6" },
+];
+const colorShades = {
+  "#3AB98D": "#129165",
+  "#E54666": "#ca244d",
+  "#0091FF": "#0b68cb",
+  "#F76808": "#99543a",
+  "#05A2C2": "#0c7792",
+  "#12864E": "#0e6b3e",
+  "#C62F94": "#9e2576",
+  "#e4d00a": "#b6a608",
+  "#756ab6": "#5d5491",
 };
 export { SelectBusinessCard };

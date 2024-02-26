@@ -2,6 +2,7 @@ import { cva } from "class-variance-authority";
 import React from "react";
 import VisuallyHidden from "./visually-hidden";
 import { cn } from "@/lib/utils";
+import { Slot } from "@radix-ui/react-slot";
 
 const iconButtonVariants = cva(
   "inline-flex group rounded-4 relative  outline-none gap-x-2 focus-visible:ring-2  focus-visible:ring-offset-2 focus-visible:ring-focus  focus-visible:ring-offset-soft  items-center justify-center disabled:cursor-not-allowed",
@@ -41,6 +42,7 @@ const IconButton = React.forwardRef(
   (
     {
       asChild,
+      as = "button",
       label,
       children,
       type = "button",
@@ -53,7 +55,7 @@ const IconButton = React.forwardRef(
     ref
   ) => {
     if (!label) throw new Error("label must be passed for accessibility");
-    const Comp = asChild ? Slot : "button";
+    const Comp = asChild ? Slot : as;
     return (
       <Comp
         disabled={disabled}

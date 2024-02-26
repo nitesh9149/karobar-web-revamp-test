@@ -1,4 +1,3 @@
-"use client";
 import {
   CallIcon,
   LocationIcon,
@@ -8,34 +7,18 @@ import {
 } from "@/components/icons";
 import { InputwithIcons } from "@/components/ui/input";
 import { BusinessPhotoUpload } from "./business-photo-upload";
-import { useEffect, useState } from "react";
-import { BodySm } from "@/components/ui/typography";
+import { Label } from "@/components/ui/label";
 
-function BusinessForm({ handleValuePass }) {
-  let defaultValues = {
-    yourName: "Ram Karki",
-    businessName: "Hamro Pasal",
-    businessAddress: "Itahari, Morang",
-    contactNumber: "+977 9812345678",
-    businessEmail: "contact@hamropasal.com",
-    businessImage: null,
-  };
-  const [formValues, setFormValues] = useState(defaultValues);
-  const [selectedFile, setSelectedFile] = useState(null);
-  function handleValueChange(e) {
-    setFormValues((v) => ({ ...v, [e.target.id]: e.target.value }));
-  }
-  useEffect(() => {
-    handleValuePass(formValues);
-  }, [formValues]);
-
+function BusinessForm({ handleValueChange, formValues, removeFile }) {
+  let { businessImage } = formValues;
   return (
     <form>
       <div className="w-full md:max-w-[400px] flex flex-col gap-y-6">
         <div>
-          <BodySm className="text-default font-medium pb-1">Your Name</BodySm>
+          <Label htmlFor="yourName">Your Name</Label>
           <InputwithIcons
             id="yourName"
+            name="yourName"
             startIcon={<PersonIcon />}
             placeholder="Enter your name"
             value={formValues?.yourName}
@@ -43,11 +26,10 @@ function BusinessForm({ handleValuePass }) {
           />
         </div>
         <div>
-          <BodySm className="text-default font-medium pb-1">
-            Business Name
-          </BodySm>
+          <Label htmlFor="businessName">Business Name</Label>
           <InputwithIcons
             id="businessName"
+            name="businessName"
             startIcon={<StoreIcon />}
             placeholder="Enter business name"
             value={formValues?.businessName}
@@ -55,11 +37,10 @@ function BusinessForm({ handleValuePass }) {
           />
         </div>
         <div>
-          <BodySm className="text-default font-medium pb-1">
-            Business Address
-          </BodySm>
+          <Label htmlFor="businessAddress">Business Address</Label>
           <InputwithIcons
             id="businessAddress"
+            name="businessAddress"
             value={formValues?.businessAddress}
             startIcon={<LocationIcon />}
             placeholder="Enter business address"
@@ -67,11 +48,10 @@ function BusinessForm({ handleValuePass }) {
           />
         </div>
         <div>
-          <BodySm className="text-default font-medium pb-1">
-            Your Contact Number
-          </BodySm>
+          <Label htmlFor="contactNumber">Your Contact Number</Label>
           <InputwithIcons
             id="contactNumber"
+            name="contactNumber"
             value={formValues?.contactNumber}
             onChange={handleValueChange}
             startIcon={<CallIcon />}
@@ -80,11 +60,10 @@ function BusinessForm({ handleValuePass }) {
           />
         </div>
         <div>
-          <BodySm className="text-default font-medium pb-1">
-            Business Email
-          </BodySm>
+          <Label htmlFor="businessEmail">Business Email</Label>
           <InputwithIcons
             id="businessEmail"
+            name="businessEmail"
             value={formValues?.businessEmail}
             onChange={handleValueChange}
             startIcon={<MailIcon />}
@@ -92,24 +71,13 @@ function BusinessForm({ handleValuePass }) {
           />
         </div>
         <div>
+          <Label htmlFor="businessImage">Business Logo</Label>
           <BusinessPhotoUpload
             id="businessImage"
-            value={selectedFile}
-            onChange={(e) => {
-              if (!e.target?.files?.length > 0) return;
-              setSelectedFile(e.target.files[0]);
-              setFormValues((v) => ({
-                ...v,
-                businessImage: e.target.files[0],
-              }));
-            }}
-            removeFile={() => {
-              setSelectedFile(null);
-              setFormValues((v) => ({
-                ...v,
-                businessImage: null,
-              }));
-            }}
+            name="businessImage"
+            value={businessImage}
+            onChange={handleValueChange}
+            removeFile={removeFile}
             type="file"
             accept="image/*"
           />

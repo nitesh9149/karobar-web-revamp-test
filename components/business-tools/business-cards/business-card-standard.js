@@ -5,7 +5,7 @@ import { Heading2Xl } from "@/components/ui/typography";
 
 // business card for large screens
 const BusinessCardStandard = React.forwardRef(
-  ({ formValues, color, colorActive }, ref) => {
+  ({ formValues, color, colorDarkShade }, ref) => {
     const [imgPreview, setImgPreview] = useState("");
     useEffect(() => {
       if (!formValues?.businessImage) {
@@ -70,7 +70,7 @@ const BusinessCardStandard = React.forwardRef(
             viewBox="0 0 157 292"
           >
             <path
-              fill={colorActive}
+              fill={colorDarkShade}
               d="M156.339 291.429C4.554 232.232 63.75 0 155.58 0H0l7.59 291.429h148.749z"
             ></path>
           </svg>
@@ -219,7 +219,7 @@ const BusinessCardStandard = React.forwardRef(
 );
 // business card for small screens
 const BusinessCardStandardSmall = React.forwardRef(
-  ({ formValues, color, colorActive }, ref) => {
+  ({ formValues, color, colorDarkShade }, ref) => {
     const [imgPreview, setImgPreview] = useState("");
     useEffect(() => {
       if (!formValues?.businessImage) {
@@ -284,7 +284,7 @@ const BusinessCardStandardSmall = React.forwardRef(
             viewBox="0 0 157 292"
           >
             <path
-              fill={colorActive}
+              fill={colorDarkShade}
               d="M156.339 291.429C4.554 232.232 63.75 0 155.58 0H0l7.59 291.429h148.749z"
             ></path>
           </svg>
@@ -412,9 +412,9 @@ const BusinessCardStandardSmall = React.forwardRef(
           <div className="bg-white h-full w-[172px] relative flex justify-center items-center">
             {imgPreview ? (
               <Image
-                className="z-50 mr-12 w-[120px] h-auto"
-                width={120}
-                height={40}
+                className="z-50 mr-12 w-[80px] h-auto"
+                width={80}
+                height={27}
                 src={imgPreview}
                 alt="business card logo"
               />

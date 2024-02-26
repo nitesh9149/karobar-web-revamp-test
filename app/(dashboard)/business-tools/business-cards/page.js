@@ -1,14 +1,10 @@
 "use client";
 import { BusinessForm } from "@/components/business-tools/business-cards/business-form";
 import { SelectBusinessCard } from "@/components/business-tools/business-cards/select-business-card";
-import { SelectBusinessCardMobile } from "@/components/business-tools/business-cards/select-business-card-mobile";
 import { Page, PageHeader } from "@/components/ui/page";
-import useMedia from "@/components/useMedia";
 import { useState } from "react";
 
 function BusinessCardsPage() {
-  // breakpoint where cards become small and slider changes to scroll to view cards
-  const isBreakpoint = useMedia("(max-width: 640px)", false);
   let defaultValues = {
     yourName: "Ram Karki",
     businessName: "Hamro Pasal",
@@ -18,6 +14,16 @@ function BusinessCardsPage() {
     businessImage: null,
   };
   const [formValues, setFormValues] = useState(defaultValues);
+  function handleValueChange(e) {
+    if (e.target.type == "file") {
+      setFormValues((v) => ({ ...v, [e.target.id]: e.target.files[0] }));
+    } else {
+      setFormValues((v) => ({ ...v, [e.target.id]: e.target.value }));
+    }
+  }
+  function removeFile() {
+    setFormValues((v) => ({ ...v, ["businessImage"]: null }));
+  }
   return (
     <Page>
       <header className="pb-6">
@@ -25,15 +31,15 @@ function BusinessCardsPage() {
       </header>
       <div className="flex justify-between flex-wrap gap-8">
         <div className="flex-grow">
-          <BusinessForm handleValuePass={setFormValues} />
+          <BusinessForm
+            formValues={formValues}
+            handleValueChange={handleValueChange}
+            removeFile={removeFile}
+          />
         </div>
-        <div className="overflow-x-auto">
-          <div className="max-w-[625px] p-1">
-            {isBreakpoint ? (
-              <SelectBusinessCardMobile formValues={formValues} />
-            ) : (
-              <SelectBusinessCard formValues={formValues} />
-            )}
+        <div className="overflow-x-auto w-full sm:w-fit">
+          <div className="w-[396px] sm:w-[583px] mx-auto">
+            <SelectBusinessCard formValues={formValues} />
           </div>
         </div>
       </div>
