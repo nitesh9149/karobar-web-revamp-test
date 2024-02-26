@@ -899,7 +899,7 @@ export function DoubleChevronLeftIcon({ className = "" }) {
       height="24"
       fill="none"
       viewBox="0 0 24 24"
-      className={className}
+      className={cn("w-6 h-6", className)}
     >
       <mask
         id="mask0_2102_72750"

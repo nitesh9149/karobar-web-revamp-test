@@ -92,15 +92,15 @@ export default function Sidebar({ isOpen, handleToggleSidebar, closeSidebar }) {
         style={{ width: SIDEBAR_WIDTH }}
         className="fixed z-20 inset-y-0 overflow-y-scroll scrollbar-on-hover scrollbar-medium left-0 bg-sidebar-neutral-2 border-r border-border flex flex-col"
       >
-        <div className="flex items-center justify-between h-16 px-6 py-4">
+        <div className="flex items-center justify-between h-16 px-6 py-5">
           <SidebarLogo />
           <button
             onClick={handleToggleSidebar}
-            className="relative group transition-colors text-sidebar-neutral-12"
+            className="relative group text-sidebar-neutral-12"
           >
-            <MenuIcon className="transition-all group-hover:opacity-0" />
-            <DoubleChevronLeftIcon className="text-icon-active transition-all  absolute inset-0 group-hover:opacity-100 opacity-0 " />
-            <VisuallyHidden>Menu</VisuallyHidden>
+            <MenuIcon className=" transition-opacity group-hover:opacity-0" />
+            <DoubleChevronLeftIcon className="transition-opacity text-icon-active absolute inset-0 group-hover:opacity-100 opacity-0 " />
+            <VisuallyHidden>Close Menu</VisuallyHidden>
           </button>{" "}
         </div>
         <div className="px-3 py-4">
