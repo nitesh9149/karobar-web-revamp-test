@@ -5,6 +5,7 @@ import { IconButton } from "./ui/icon-button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { DoubleChevronLeftIcon, MenuIcon } from "./icons";
+import VisuallyHidden from "./ui/visually-hidden";
 
 export default function Header({ handleToggleSidebar, isOpen }) {
   return (
@@ -27,6 +28,7 @@ export default function Header({ handleToggleSidebar, isOpen }) {
             >
               <MenuIcon className="group-hover:opacity-0 transition-all" />
               <DoubleChevronLeftIcon className="rotate-180 absolute inset-0 opacity-0  transition-all group-hover:opacity-100" />
+              <VisuallyHidden>Open Menu</VisuallyHidden>
             </motion.button>
           )}
         </AnimatePresence>
