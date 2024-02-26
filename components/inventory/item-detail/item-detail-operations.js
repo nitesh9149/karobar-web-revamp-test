@@ -29,6 +29,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import {
   BatchStockForm,
+  SerialAddStock,
+  SerialReduceStock,
+  SerialStockDialogContent,
   StockDialogContent,
   StockForm,
 } from "./stock-form-dialog";
@@ -36,8 +39,10 @@ import {
 export function ItemOperationDropdown() {
   const [openAddStock, setOpenAddStock] = useState(false);
   const [openBatchAddStock, setOpenBatchAddStock] = useState(false);
+  const [openSerialAddStock, setOpenSerialAddStock] = useState(false);
   const [openReduceStock, setOpenReduceStock] = useState(false);
   const [openBatchReduceStock, setOpenBatchReduceStock] = useState(false);
+  const [openSerialReduceStock, setOpenSerialReduceStock] = useState(false);
 
   return (
     <>
@@ -82,6 +87,23 @@ export function ItemOperationDropdown() {
             </DropdownMenuIcon>
             Reduce Stock (Batch)
           </DropdownMenuItem>
+
+          <DropdownMenuItem onSelect={() => setOpenSerialAddStock(true)}>
+            <DropdownMenuIcon>
+              <AddStockIcon />
+            </DropdownMenuIcon>
+            Add Stock (Serial No.)
+          </DropdownMenuItem>
+
+          <DropdownMenuItem
+            intent="secondary"
+            onSelect={() => setOpenSerialReduceStock(true)}
+          >
+            <DropdownMenuIcon>
+              <ReduceStockIcon />
+            </DropdownMenuIcon>
+            Reduce Stock (Serial No.)
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
@@ -95,6 +117,21 @@ export function ItemOperationDropdown() {
         <StockDialogContent title="Add Stock">
           <BatchStockForm type="add" />
         </StockDialogContent>
+      </Dialog>
+
+      <Dialog open={openSerialAddStock} onOpenChange={setOpenSerialAddStock}>
+        <SerialStockDialogContent title="Add Stock">
+          <SerialAddStock />
+        </SerialStockDialogContent>
+      </Dialog>
+
+      <Dialog
+        open={openSerialReduceStock}
+        onOpenChange={setOpenSerialReduceStock}
+      >
+        <SerialStockDialogContent title="Reduce Stock">
+          <SerialReduceStock />
+        </SerialStockDialogContent>
       </Dialog>
 
       <Dialog open={openReduceStock} onOpenChange={setOpenReduceStock}>

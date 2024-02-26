@@ -8,9 +8,10 @@ import { ItemActivityTabbedView } from "@/components/inventory/item-detail/item-
 import { Page } from "@/components/ui/page";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BodyMd, BodySm, HeadingLg } from "@/components/ui/typography";
-import ItemBatchesTabbedView from "@/components/inventory/item-detail/item-batches-tabbed-view";
+import { ItemBatchesTabbedView } from "@/components/inventory/item-detail/item-batches-tabbed-view";
+import { ItemSerialNoTabbedView } from "@/components/inventory/item-detail/item-serial-no-tabbed-view";
 
-const tabs = ["Item Batches", "Item Activity", "Item Details"];
+const tabs = ["Serial Number", "Item Batches", "Item Activity", "Item Details"];
 
 export default function ItemDetailPage() {
   return (
@@ -53,12 +54,15 @@ export default function ItemDetailPage() {
           </TabsList>
           <div className="mt-6">
             <TabsContent value={tabs[0]}>
-              <ItemBatchesTabbedView />
+              <ItemSerialNoTabbedView />
             </TabsContent>
             <TabsContent value={tabs[1]}>
-              <ItemActivityTabbedView />
+              <ItemBatchesTabbedView />
             </TabsContent>
             <TabsContent value={tabs[2]}>
+              <ItemActivityTabbedView />
+            </TabsContent>
+            <TabsContent value={tabs[3]}>
               <ItemDetailTabbedView />
             </TabsContent>
           </div>

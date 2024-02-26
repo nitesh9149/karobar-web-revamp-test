@@ -4,7 +4,7 @@ import { HeadingLg } from "@/components/ui/typography";
 import React from "react";
 import BatchTable from "./batch-table";
 
-export default function ItemBatchesTabbedView() {
+export function ItemBatchesTabbedView() {
   return (
     <div>
       <div className="flex items-center justify-between">
