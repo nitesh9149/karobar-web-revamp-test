@@ -47,6 +47,7 @@ function useMediaQueryCallback(mq, callback) {
 }
 export function UnitsPageAction() {
   const [mobileActionOpen, setMobileActionOpen] = useState(false);
+  const [addUnitModalOpen, setAddUnitModalOpen] = useState(false);
   const closeMobileActionMenu = useCallback(
     () => setMobileActionOpen(false),
     []
@@ -76,7 +77,11 @@ export function UnitsPageAction() {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuGroup>
-              <DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  setAddUnitModalOpen(true);
+                }}
+              >
                 <DropdownMenuIcon>
                   <PlusIcon />
                 </DropdownMenuIcon>
@@ -87,53 +92,59 @@ export function UnitsPageAction() {
         </DropdownMenu>
       </PageActions>
       <PageActions className="md:flex hidden">
-        <Dialog>
+        <Dialog open={addUnitModalOpen} onOpenChange={setAddUnitModalOpen}>
           <DialogTrigger asChild>
             <Button size="2" iconStart={PlusIcon}>
               Add New Unit
             </Button>
           </DialogTrigger>
           <DialogContentBordered title="Add New Unit">
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="py-4">
-                <div className="flex flex-col gap-y-6">
-                  <FormField
-                    name="unitName"
-                    control={form.control}
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Unit Name</FormLabel>
-                        <FormControl>
-                          <Input placeholder="eg. Kilogram" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    name="shortUnitName"
-                    control={form.control}
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Short Unit Name</FormLabel>
-                        <FormControl>
-                          <Input placeholder="eg. Kg" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-                <DialogFooterBordered>
-                  <DialogClose asChild>
-                    <Button intent="outline">Cancel</Button>
-                  </DialogClose>
-                  <Button type="submit" className="capitalize" intent="primary">
-                    Add Unit
-                  </Button>
-                </DialogFooterBordered>
-              </form>
-            </Form>
+            <div>
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)}>
+                  <div className="flex flex-col gap-y-6">
+                    <FormField
+                      name="unitName"
+                      control={form.control}
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Unit Name</FormLabel>
+                          <FormControl>
+                            <Input placeholder="eg. Kilogram" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      name="shortUnitName"
+                      control={form.control}
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Short Unit Name</FormLabel>
+                          <FormControl>
+                            <Input placeholder="eg. Kg" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <DialogFooterBordered>
+                    <DialogClose asChild>
+                      <Button intent="outline">Cancel</Button>
+                    </DialogClose>
+                    <Button
+                      type="submit"
+                      className="capitalize"
+                      intent="primary"
+                    >
+                      Add Unit
+                    </Button>
+                  </DialogFooterBordered>
+                </form>
+              </Form>
+            </div>
           </DialogContentBordered>
         </Dialog>
       </PageActions>
