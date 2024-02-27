@@ -326,7 +326,7 @@ export const OthersSection = () => {
               value={value}
               intent={
                 value === stockCalculationType
-                  ? "primaryAccent"
+                  ? "primaryAccentBordered"
                   : "neutralAccent"
               }
               size="2"

@@ -37,6 +37,7 @@ import {
 } from "@/components/ui/select";
 import { StockDetailsSection } from "./stock-details-section";
 import { HSNDialog } from "./hsn-dialog";
+import { cn } from "@/lib/utils";
 
 export const AddItemForm = ({
   openUnitDialog,
@@ -147,7 +148,7 @@ export const AddItemForm = ({
                     <ButtonRadioItem
                       intent={
                         field.value === value
-                          ? "primaryAccent"
+                          ? "primaryAccentBordered"
                           : "neutralAccent"
                       }
                       size="2"
@@ -211,7 +212,12 @@ export const AddItemForm = ({
                 )}
               />
             )}
-            <div className="w-full grid content-stretch grid-cols-1 md:grid-cols-2 gap-6">
+            <div
+              className={cn(
+                "w-full grid content-stretch grid-cols-1 gap-6",
+                watchItemType === "product" && "md:grid-cols-2"
+              )}
+            >
               <FormField
                 control={form.control}
                 name="sales"
@@ -490,7 +496,7 @@ export const AddItemForm = ({
                   <FormLabel>Description</FormLabel>
                   <FormControl>
                     <Textarea
-                      className="min-h-13"
+                      className="h-13"
                       placeholder="Write Description here..."
                       {...field}
                     />
