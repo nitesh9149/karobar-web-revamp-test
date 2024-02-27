@@ -148,6 +148,7 @@ module.exports = {
       4: "var(--shadow-4)",
       5: "var(--shadow-5)",
       6: "var(--shadow-6)",
+      none: "none",
       button: "var(--shadow-button)",
       "button-active": "var(--shadow-button-active)",
     },
