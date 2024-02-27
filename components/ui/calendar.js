@@ -9,7 +9,7 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }) {
     <DayPicker
       showOutsideDays={showOutsideDays}
       className={cn(
-        "p-3 bg-background rounded-4 border border-border",
+        "p-3 bg-background rounded-4 border border-border shadow-4 font-normal",
         className
       )}
       classNames={{
