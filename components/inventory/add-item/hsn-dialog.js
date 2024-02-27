@@ -31,9 +31,9 @@ export const HSNDialog = ({ onChange, type = "HSN" }) => {
       </Button>
 
       <Sheet open={isHsnDialogOpen} onOpenChange={toggleHsnDialog}>
-        <SheetContent className="w-full md:w-[400px]" side="right">
-          <SheetTitle>{type}</SheetTitle>
-          <Command className="p-0 pt-4">
+        <SheetContent className="p-0 w-full md:w-[400px]" side="right">
+          <SheetTitle className="px-6 pt-6">{type}</SheetTitle>
+          <Command className="px-6">
             <CommandInput
               placeholder="Search HSN of the item ..."
               className="border-border"
