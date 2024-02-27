@@ -26,7 +26,7 @@ import {
   ButtonRadioItem,
 } from "@/components/ui/button-radio-group";
 import { z } from "zod";
-import { BarcodeIcon, ChevronRight, PlusIcon } from "@/components/icons";
+import { BarcodeIcon, PlusIcon } from "@/components/icons";
 import {
   Select,
   SelectContent,
@@ -36,11 +36,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { StockDetailsSection } from "./stock-details-section";
-import { HSNDialog } from "./hsn-dialog";
+import { FindItemCodes } from "./find-item-codes";
 import { cn } from "@/lib/utils";
+import { MeasuringUnitSection } from "./measuring-unit-section";
 
 export const AddItemForm = ({
-  openUnitDialog,
   openCategoryDialog,
   toggleOpeningStockDialog,
 }) => {
@@ -51,7 +51,7 @@ export const AddItemForm = ({
       itemName: "",
       itemCategory: "",
       itemType: itemTypes[0].value,
-      measuringUnit: "",
+      measuringUnit: { primaryUnit: "", secondaryUnit: "", conversionRate: "" },
       taxRate: "",
       sales: { price: "", taxType: taxOptionTypes[0].value },
       purchase: { price: "", taxType: taxOptionTypes[0].value },
@@ -77,7 +77,7 @@ export const AddItemForm = ({
   const watchItemType = form.watch("itemType");
 
   function onSubmit(values) {
-    console.log("valuess", values);
+    console.log("values", values);
   }
 
   return (
@@ -177,19 +177,27 @@ export const AddItemForm = ({
               name="measuringUnit"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Measuring Unit</FormLabel>
-                  <FormControl>
-                    <Button
-                      iconEnd={ChevronRight}
-                      intent="outline"
-                      onClick={openUnitDialog}
-                      className="justify-between font-normal h-11 bg-background hover:bg-secondary active:bg-secondary text-default-tertiary"
-                    >
-                      Select Unit
-                    </Button>
-                  </FormControl>
-                  <FormMessage />
+                  <Label>Measuring Unit</Label>
+                  <MeasuringUnitSection
+                    value={field.value}
+                    onChange={(value) => field.onChange(value)}
+                  />
                 </FormItem>
+
+                // <FormItem>
+                //   <FormLabel>Measuring Unit</FormLabel>
+                //   <FormControl>
+                //     <Button
+                //       iconEnd={ChevronRight}
+                //       intent="outline"
+                //       onClick={openUnitDialog}
+                //       className="justify-between font-normal h-11 bg-background hover:bg-secondary active:bg-secondary text-default-tertiary"
+                //     >
+                //       Select Unit
+                //     </Button>
+                //   </FormControl>
+                //   <FormMessage />
+                // </FormItem>
               )}
             />
             {itemWiseTax && (
@@ -342,20 +350,51 @@ export const AddItemForm = ({
               )}
             />
             <div className="grid grid-cols1 md:grid-cols-2 gap-6">
-              <FormField
-                control={form.control}
-                name="hsn"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>HSN</FormLabel>
-                    <FormControl>
-                      <Input type="number" placeholder="eg. 4010" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                    <HSNDialog onChange={(value) => field.onChange(value)} />
-                  </FormItem>
-                )}
-              />
+              {watchItemType === "product" ? (
+                <FormField
+                  control={form.control}
+                  name="hsn"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>HSN</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          placeholder="eg. 4010"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                      <FindItemCodes
+                        type="HSN"
+                        onChange={(value) => field.onChange(value)}
+                      />
+                    </FormItem>
+                  )}
+                />
+              ) : (
+                <FormField
+                  control={form.control}
+                  name="sac"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>SAC</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          placeholder="eg. 4010"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                      <FindItemCodes
+                        type="SAC"
+                        onChange={(value) => field.onChange(value)}
+                      />
+                    </FormItem>
+                  )}
+                />
+              )}
               <FormField
                 control={form.control}
                 name="gst"
@@ -468,12 +507,7 @@ export const AddItemForm = ({
                   <FormLabel>Item Code</FormLabel>
                   <div className="relative">
                     <FormControl>
-                      <InputwithIcons
-                        startIcon="Rs. "
-                        type="number"
-                        className="pr-[160px]"
-                        {...field}
-                      />
+                      <Input type="number" className="pr-[160px]" {...field} />
                     </FormControl>
                     <Button
                       intent="neutralAccent"
@@ -538,7 +572,13 @@ const addInventoryFormSchema = z.object({
   itemName: z.string().min(1, { message: "Item Name is required" }),
   itemCategory: z.string().optional(),
   itemType: z.string().optional(),
-  measuringUnit: z.string().optional(),
+  measuringUnit: z
+    .object({
+      primaryUnit: z.string(),
+      secondaryUnit: z.string(),
+      conversionRate: z.coerce.number(),
+    })
+    .optional(),
   taxRate: z.string().optional(),
   sales: z.object({
     price: z.coerce.number().optional(),

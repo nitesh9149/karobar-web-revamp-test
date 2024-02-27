@@ -7,39 +7,33 @@ import {
   CommandInput,
   CommandItem,
 } from "@/components/ui/command";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useToggle } from "@/hooks/use-toggle";
 import React from "react";
 
-export const HSNDialog = ({ onChange, type = "HSN" }) => {
-  const [isHsnDialogOpen, toggleHsnDialog] = useToggle();
+export const FindItemCodes = ({ onChange, type = "HSN" }) => {
+  const [isDialogOpen, toggleDialog] = useToggle();
   return (
     <>
       <Button
         intent="plain"
         className="p-0 text-primary-hover self-start"
         size="5"
-        onClick={toggleHsnDialog}
+        onClick={toggleDialog}
       >
         Find {type} Code
       </Button>
 
-      <Sheet open={isHsnDialogOpen} onOpenChange={toggleHsnDialog}>
+      <Sheet open={isDialogOpen} onOpenChange={toggleDialog}>
         <SheetContent className="p-0 w-full md:w-[400px]" side="right">
           <SheetTitle className="px-6 pt-6">{type}</SheetTitle>
           <Command className="px-6">
             <CommandInput
-              placeholder="Search HSN of the item ..."
+              placeholder={`Search ${type} of the item ...`}
               className="border-border"
               aria-label="Search HSN of The Item By Name"
             />
-            <CommandEmpty>No HSN found.</CommandEmpty>
+            <CommandEmpty>No {type} found.</CommandEmpty>
             <div className="scrollbar-thin h-[calc(100vh-150px)] -mx-6 px-6 overflow-y-auto">
               <CommandGroup className="px-0">
                 {hsnItems.map((item) => (
@@ -52,7 +46,7 @@ export const HSNDialog = ({ onChange, type = "HSN" }) => {
                         (option) => option.label.toLowerCase() === currentValue
                       )?.value;
                       onChange(value ?? "");
-                      toggleHsnDialog();
+                      toggleDialog();
                     }}
                   >
                     <span className="min-w-[75px] font-medium">
@@ -82,8 +76,8 @@ const hsnItems = [
   { label: "Sweaters", value: "1010" },
   { label: "Pullovers", value: "1023" },
   { label: "Sweaters and Pullovers", value: "1090" },
-  { label: "Sweate", value: "1090" },
-  { label: "Sweaterss", value: "1090" },
+  { label: "Sweate", value: "1098" },
+  { label: "Sweaterss", value: "1092" },
   { label: "Women's suits, jackets, and blazers", value: "1077" },
   {
     label: "Rice Medicaments (excluding vaccines) in measured doses or packing",
@@ -91,10 +85,10 @@ const hsnItems = [
   },
   {
     label: "Rice (excluding vaccines) in measured doses or packing",
-    value: "3803",
+    value: "3833",
   },
   {
-    label: "Rice Medicaments ( vaccines) in measured doses or packing",
-    value: "3803",
+    label: "Rice Medicaments ( vaccines) in measured doses, packing",
+    value: "3873",
   },
 ];

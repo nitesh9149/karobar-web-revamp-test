@@ -63,7 +63,6 @@ export const AddSerialNumberForm = ({ action }) => {
   function onSubmit(values) {
     console.log(values);
   }
-  const watchNumbers = form.watch("numbers");
 
   return (
     <Form {...form}>
@@ -72,7 +71,7 @@ export const AddSerialNumberForm = ({ action }) => {
           <div className="flex items-center justify-between p-4 rounded-4 text-16 font-normal bg-tertiary">
             <h3 className="text-default-secondary">Opening Stock</h3>
             <h3 className="font-medium text-primary-hover">
-              {watchNumbers.length} Pcs
+              {fields.length} Pcs
             </h3>
           </div>
           {fields.map((field, index) => (

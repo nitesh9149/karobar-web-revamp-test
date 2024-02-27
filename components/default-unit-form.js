@@ -6,7 +6,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Input, SelectInput } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React from "react";
 import { z } from "zod";
@@ -22,31 +22,27 @@ import {
 } from "./ui/select";
 import { cn } from "@/lib/utils";
 
-const defaultUnitSchema = z.object({
-  primaryUnit: z.string().min(1, "Primary Unit is required"),
-  secondaryUnit: z.string().min(1, "Secondary Unit is Required"),
-  conversionRate: z.coerce.number().min(1, "Conversion Rate is Required"),
-});
-
 export const DefaultUnitForm = ({
-  closeDefaultUnitDialog,
+  closeDialog,
   type = "product",
+  initialValues,
+  action,
 }) => {
   const form = useForm({
     resolver: zodResolver(defaultUnitSchema),
     defaultValues: {
-      primaryUnit: "",
-      secondaryUnit: "",
-      conversionRate: "",
+      primaryUnit: initialValues?.primaryUnit || "",
+      secondaryUnit: initialValues?.secondaryUnit || "",
+      conversionRate: initialValues?.conversionRate || "",
     },
   });
   const watchUnits = form.watch(["primaryUnit", "secondaryUnit"]);
 
   function onSubmit(values) {
     console.log("vals", values);
+    action(values);
+    closeDialog();
   }
-
-  console.log("watc", watchUnits);
 
   return (
     <>
@@ -102,6 +98,7 @@ export const DefaultUnitForm = ({
                   <FormControl>
                     <Input type="number" placeholder="eg. 10" {...field} />
                   </FormControl>
+                  <FormMessage />
                   {watchUnits[0] && (
                     <div className="flex gap-2 items-center text-16 pt-1">
                       <span aria-hidden>
@@ -178,6 +175,22 @@ const UnitSelect = ({
     </Select>
   );
 };
+
+const defaultUnitSchema = z.object({
+  primaryUnit: z.string().min(1, "Primary Unit is required"),
+  secondaryUnit: z.string().optional(),
+  conversionRate: z.coerce
+    .number()
+    .optional()
+    .refine(
+      (value, data) => {
+        console.log("slla", value, data);
+        // Conversion rate is required if secondaryUnit is provided
+        return !data || !data.secondaryUnit || value !== undefined;
+      },
+      { message: "Conversion rate is required" }
+    ),
+});
 
 export const primaryUnitOptions = [
   { label: "Kilogram", value: "kg" },
