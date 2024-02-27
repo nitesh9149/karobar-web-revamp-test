@@ -1,8 +1,9 @@
 import * as React from "react";
 import Image from "next/image";
-import { Badge } from "./ui/badge";
-import { BodyLg, BodyMd, BodySm, BodyXs } from "./ui/typography";
-const SupportMessageCard = React.forwardRef(
+import { Badge } from "../ui/badge";
+import { BodyLg, BodyMd, BodySm, BodyXs } from "../ui/typography";
+
+const SupportMessageDialog = React.forwardRef(
   (
     { id, title, status, statusValue, desc, date, time, images, ...props },
     ref
@@ -11,12 +12,12 @@ const SupportMessageCard = React.forwardRef(
       <div
         {...props}
         ref={ref}
-        className="border border-border rounded-5 p-6 cursor-pointer"
+        className="border border-border rounded-5 p-6 cursor-pointer hover:bg-secondary hover:border-hover"
       >
         <div className="flex items-center justify-between pb-1">
           <BodySm className="text-primary">#{id}</BodySm>
           <Badge intent={status === "pending" ? "orangeSoft" : "primarySoft"}>
-            <span className="text-12 material-symbols-outlined">
+            <span className="text-12 material-symbols-outlined filled-icon">
               {status === "pending" ? "update" : "check_circle"}
             </span>{" "}
             {statusValue}
@@ -55,5 +56,7 @@ const SupportMessageCard = React.forwardRef(
     );
   }
 );
-SupportMessageCard.displayName = "Support Message Card";
-export { SupportMessageCard };
+
+SupportMessageDialog.displayName = "SupportMessageDialog";
+
+export { SupportMessageDialog };
