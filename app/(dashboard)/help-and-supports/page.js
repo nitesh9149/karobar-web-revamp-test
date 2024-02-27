@@ -20,80 +20,8 @@ import { EmptyResultState } from "@/components/empty-result-state";
 import { NeedAssistanceSection } from "@/components/need-assistance-section";
 import { ContactInformationSection } from "@/components/contact-information-section";
 import { FollowUsSection } from "@/components/follow-us-section";
-// export const metadata = {
-//   title: "Help and Supports",
-// };
+
 export default function HelpAndSupportsPage() {
-  const card_list = [
-    {
-      id: 1,
-      image:
-        "https://karobarproduction.s3.amazonaws.com/media/9807036300/Sajilo%20Bazzar/sample_6_WR27Iqz.jpg",
-      title: "General Questions",
-      desc: "Know all about karobar app",
-      slug: "general-questions",
-    },
-    {
-      id: 2,
-      image:
-        "https://karobarproduction.s3.amazonaws.com/media/9807036300/Sajilo%20Bazzar/sample_6_WR27Iqz.jpg",
-      title: "General Questions",
-      desc: "Know all about karobar app",
-      slug: "general-questions",
-    },
-    {
-      id: 3,
-      image:
-        "https://karobarproduction.s3.amazonaws.com/media/9807036300/Sajilo%20Bazzar/sample_6_WR27Iqz.jpg",
-      title: "General Questions",
-      desc: "Know all about karobar app",
-      slug: "general-questions",
-    },
-    {
-      id: 4,
-      image:
-        "https://karobarproduction.s3.amazonaws.com/media/9807036300/Sajilo%20Bazzar/sample_6_WR27Iqz.jpg",
-      title: "General Questions",
-      desc: "Know all about karobar app",
-      slug: "general-questions",
-    },
-    {
-      id: 5,
-      image:
-        "https://karobarproduction.s3.amazonaws.com/media/9807036300/Sajilo%20Bazzar/sample_6_WR27Iqz.jpg",
-      title: "General Questions",
-      desc: "Know all about karobar app",
-      slug: "general-questions",
-    },
-    {
-      id: 6,
-      image:
-        "https://karobarproduction.s3.amazonaws.com/media/9807036300/Sajilo%20Bazzar/sample_6_WR27Iqz.jpg",
-      title: "General Questions",
-      desc: "Know all about karobar app",
-      slug: "general-questions",
-    },
-  ];
-  const accordionList = [
-    {
-      id: 1,
-      title: "How can i delete transactions?",
-      desc: "You can delete transaction by clicking right side of .",
-      video: "video_link",
-    },
-    {
-      id: 2,
-      title: "How can i edit my transaction?",
-      desc: "You can edit transaction by clicking right side of .",
-      video: "",
-    },
-    {
-      id: 3,
-      title: "How can i edit my transaction?",
-      desc: "You can edit transaction by clicking right side of the card. Although your transaction will be deleted permanently.",
-      video: "",
-    },
-  ];
   const [searchValue, setSearchValue] = useState("");
   return (
     <section className="py-8 px-6">
@@ -105,9 +33,7 @@ export default function HelpAndSupportsPage() {
           </BodyMd>
           <div className="max-w-[350px] mx-auto">
             <SearchInput
-              onChange={(e) => {
-                setSearchValue(e.target.value);
-              }}
+              onChange={(e) => setSearchValue(e.target.value)}
               placeholder="Search help topic"
             />
           </div>
@@ -160,11 +86,11 @@ export default function HelpAndSupportsPage() {
               imageSrc="/img/no-result.png"
               title="No Result were Found"
               description=" Please try searching another keywords"
-            ></EmptyResultState>
+            />
           </div>
         ) : (
           <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 grid-cols-1 gap-6 mb-10">
-            {card_list.map(({ title, desc, image, id, slug }) => (
+            {cardList.map(({ title, desc, image, id, slug }) => (
               <Link key={id} href={`/help-and-supports/${slug}`}>
                 <div
                   key={id}
@@ -175,6 +101,7 @@ export default function HelpAndSupportsPage() {
                     width={36}
                     height={36}
                     src={image}
+                    // TODO: alt text is missing
                     alt=""
                   />
                   <HeadingMd className="pt-5 leading-7">{title}</HeadingMd>
@@ -189,6 +116,7 @@ export default function HelpAndSupportsPage() {
             ))}
           </div>
         )}
+
         <NeedAssistanceSection />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <ContactInformationSection />
@@ -198,3 +126,75 @@ export default function HelpAndSupportsPage() {
     </section>
   );
 }
+
+const accordionList = [
+  {
+    id: 1,
+    title: "How can i delete transactions?",
+    desc: "You can delete transaction by clicking right side of .",
+    video: "video_link",
+  },
+  {
+    id: 2,
+    title: "How can i edit my transaction?",
+    desc: "You can edit transaction by clicking right side of .",
+    video: "",
+  },
+  {
+    id: 3,
+    title: "How can i edit my transaction?",
+    desc: "You can edit transaction by clicking right side of the card. Although your transaction will be deleted permanently.",
+    video: "",
+  },
+];
+
+const cardList = [
+  {
+    id: 1,
+    image:
+      "https://karobarproduction.s3.amazonaws.com/media/9807036300/Sajilo%20Bazzar/sample_6_WR27Iqz.jpg",
+    title: "General Questions",
+    desc: "Know all about karobar app",
+    slug: "general-questions",
+  },
+  {
+    id: 2,
+    image:
+      "https://karobarproduction.s3.amazonaws.com/media/9807036300/Sajilo%20Bazzar/sample_6_WR27Iqz.jpg",
+    title: "General Questions",
+    desc: "Know all about karobar app",
+    slug: "general-questions",
+  },
+  {
+    id: 3,
+    image:
+      "https://karobarproduction.s3.amazonaws.com/media/9807036300/Sajilo%20Bazzar/sample_6_WR27Iqz.jpg",
+    title: "General Questions",
+    desc: "Know all about karobar app",
+    slug: "general-questions",
+  },
+  {
+    id: 4,
+    image:
+      "https://karobarproduction.s3.amazonaws.com/media/9807036300/Sajilo%20Bazzar/sample_6_WR27Iqz.jpg",
+    title: "General Questions",
+    desc: "Know all about karobar app",
+    slug: "general-questions",
+  },
+  {
+    id: 5,
+    image:
+      "https://karobarproduction.s3.amazonaws.com/media/9807036300/Sajilo%20Bazzar/sample_6_WR27Iqz.jpg",
+    title: "General Questions",
+    desc: "Know all about karobar app",
+    slug: "general-questions",
+  },
+  {
+    id: 6,
+    image:
+      "https://karobarproduction.s3.amazonaws.com/media/9807036300/Sajilo%20Bazzar/sample_6_WR27Iqz.jpg",
+    title: "General Questions",
+    desc: "Know all about karobar app",
+    slug: "general-questions",
+  },
+];

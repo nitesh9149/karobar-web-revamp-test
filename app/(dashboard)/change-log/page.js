@@ -6,72 +6,9 @@ import {
   HeadingMd,
   HeadingXl,
 } from "@/components/ui/typography";
+import { getYoutubeIdFromEmbedLink } from "@/lib/utils";
 
 export default function ChangeLog() {
-  function getId(url) {
-    const regExp =
-      /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-    const match = url.match(regExp);
-
-    return match && match[2].length === 11 ? match[2] : null;
-  }
-  let changeLogList = [
-    {
-      id: 1,
-      date: "Wed, Jan 29, 2024",
-      title: "New January karobar update is live now",
-      link: "https://www.youtube.com/watch?v=G6he_-asZag",
-      linkEmbed:
-        "https://www.youtube.com/embed/" +
-        getId("https://www.youtube.com/watch?v=G6he_-asZag"),
-      changeLog: [
-        "Added Karobar Quick Entry in the homepage to recordtransactions faster",
-        "New homepage layout to view parties and transactions",
-        "Upload images on Income Expense- Share greeting cards directly to social media",
-        "View respective transaction details while clicking reports",
-        "Hide karobar branding on pdf file name for premium users",
-        "Option to remove user & business image",
-        "Added more business categories for you to select",
-        "View learn-to-use videos within the app",
-      ],
-    },
-    {
-      id: 2,
-      date: "Wed, Jan 29, 2024",
-      title: "New January karobar update is live now",
-      link: "",
-      linkEmbed: "",
-      changeLog: [
-        "Added Karobar Quick Entry in the homepage to recordtransactions faster",
-        "New homepage layout to view parties and transactions",
-        "Upload images on Income Expense- Share greeting cards directly to social media",
-        "View respective transaction details while clicking reports",
-        "Hide karobar branding on pdf file name for premium users",
-        "Option to remove user & business image",
-      ],
-    },
-    {
-      id: 3,
-      date: "Wed, Jan 29, 2024",
-      title: "New January karobar update is live now",
-      video: "",
-      link: "",
-      linkEmbed: "",
-      changeLog: [
-        "Added Karobar Quick Entry in the homepage to recordtransactions faster",
-        "New homepage layout to view parties and transactions",
-        "Upload images on Income Expense- Share greeting cards directly to social media",
-        "View respective transaction details while clicking reports",
-        "Hide karobar branding on pdf file name for premium users",
-        "Option to remove user & business image",
-        "Added more business categories for you to select",
-        "View learn-to-use videos within the app",
-        "Option hk to remove user & business image",
-        "Added lkjl more business categories for you to select",
-        "View poip learn-to-use videos within the app",
-      ],
-    },
-  ];
   return (
     <section className="px-6 pt-8">
       <div className="max-w-[690px] mx-auto">
@@ -116,3 +53,61 @@ export default function ChangeLog() {
     </section>
   );
 }
+
+const changeLogList = [
+  {
+    id: 1,
+    date: "Wed, Jan 29, 2024",
+    title: "New January karobar update is live now",
+    link: "https://www.youtube.com/watch?v=G6he_-asZag",
+    linkEmbed:
+      "https://www.youtube.com/embed/" +
+      getYoutubeIdFromEmbedLink("https://www.youtube.com/watch?v=G6he_-asZag"),
+    changeLog: [
+      "Added Karobar Quick Entry in the homepage to recordtransactions faster",
+      "New homepage layout to view parties and transactions",
+      "Upload images on Income Expense- Share greeting cards directly to social media",
+      "View respective transaction details while clicking reports",
+      "Hide karobar branding on pdf file name for premium users",
+      "Option to remove user & business image",
+      "Added more business categories for you to select",
+      "View learn-to-use videos within the app",
+    ],
+  },
+  {
+    id: 2,
+    date: "Wed, Jan 29, 2024",
+    title: "New January karobar update is live now",
+    link: "",
+    linkEmbed: "",
+    changeLog: [
+      "Added Karobar Quick Entry in the homepage to recordtransactions faster",
+      "New homepage layout to view parties and transactions",
+      "Upload images on Income Expense- Share greeting cards directly to social media",
+      "View respective transaction details while clicking reports",
+      "Hide karobar branding on pdf file name for premium users",
+      "Option to remove user & business image",
+    ],
+  },
+  {
+    id: 3,
+    date: "Wed, Jan 29, 2024",
+    title: "New January karobar update is live now",
+    video: "",
+    link: "",
+    linkEmbed: "",
+    changeLog: [
+      "Added Karobar Quick Entry in the homepage to recordtransactions faster",
+      "New homepage layout to view parties and transactions",
+      "Upload images on Income Expense- Share greeting cards directly to social media",
+      "View respective transaction details while clicking reports",
+      "Hide karobar branding on pdf file name for premium users",
+      "Option to remove user & business image",
+      "Added more business categories for you to select",
+      "View learn-to-use videos within the app",
+      "Option hk to remove user & business image",
+      "Added lkjl more business categories for you to select",
+      "View poip learn-to-use videos within the app",
+    ],
+  },
+];

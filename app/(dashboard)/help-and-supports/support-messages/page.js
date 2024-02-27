@@ -11,18 +11,17 @@ import {
 import { EmptyResultState } from "@/components/empty-result-state";
 import { useState } from "react";
 import { ContactSupportDialog } from "@/components/contact-support-dialog";
-import { SupportMessageDialog } from "@/components/help-and-supports/support-message-dialog";
+import { SupportMessageCard } from "@/components/help-and-supports/support-message-card";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
 
 export default function SupportMessages() {
   const [selectedMessageType, setSelectedMessageType] = useState("all");
-  let searchResult =
+
+  const searchResult =
     selectedMessageType == "all"
       ? messages
-      : messages.filter((value) => {
-          return value.status === selectedMessageType;
-        });
+      : messages.filter((value) => value.status === selectedMessageType);
 
   return (
     <section className="px-6 pb-6">
@@ -59,6 +58,7 @@ export default function SupportMessages() {
             </ContactSupportDialog>
           </div>
         </header>
+
         {searchResult.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-6">
             {searchResult.map(
@@ -72,7 +72,7 @@ export default function SupportMessages() {
                 time,
                 images,
               }) => (
-                <SupportMessageDialog
+                <SupportMessageCard
                   key={id}
                   id={id}
                   title={title}
@@ -92,7 +92,7 @@ export default function SupportMessages() {
               imageSrc="/img/no-result.png"
               title="No Support Messages found!"
               description="There is no message in support. Let us know if you are facing problem by clicking contact support and our tech team will get on it."
-            ></EmptyResultState>
+            />
           </div>
         )}
       </div>

@@ -3,6 +3,7 @@ import { Button, ButtonLink } from "./ui/button";
 import { BodyMd, HeadingLg } from "./ui/typography";
 import { ChevronRight } from "./icons";
 import Image from "next/image";
+
 function NeedAssistanceSection() {
   return (
     <div className="flex items-center justify-center sm:justify-between md:justify-between lg:justify-between flex-wrap gap-4 p-6 mb-4 border border-soft rounded-5 bg-secondary">

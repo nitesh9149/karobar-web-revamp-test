@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-function IframeComponent({ linkEmbed, title }) {
+function IFrameWithFallback({ linkEmbed, title }) {
   const [showVideo, setShowVideo] = useState(false);
   return (
     <iframe
@@ -16,4 +16,4 @@ function IframeComponent({ linkEmbed, title }) {
     ></iframe>
   );
 }
-export { IframeComponent };
+export { IFrameWithFallback };

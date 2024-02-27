@@ -1,10 +1,10 @@
 "use client";
 import { EmptyResultState } from "@/components/empty-result-state";
 import { TutorialVideoCard } from "@/components/tutorials/tutorial-video-card";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { SearchInput } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
+import { cn, getYoutubeIdFromEmbedLink } from "@/lib/utils";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { BodyLg, HeadingLg, HeadingMd } from "@/components/ui/typography";
 import { Fragment, useRef, useState } from "react";
@@ -13,21 +13,16 @@ import { ContactInformationSection } from "@/components/contact-information-sect
 import { FollowUsSection } from "@/components/follow-us-section";
 import { IconButton } from "@/components/ui/icon-button";
 import { ChevronDown } from "@/components/icons";
-import { IframeComponent } from "@/components/iframe-component";
-
-function getId(url) {
-  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-  const match = url.match(regExp);
-
-  return match && match[2].length === 11 ? match[2] : null;
-}
+import { IFrameWithFallback } from "@/components/iframe";
 
 export default function Tutorials() {
   const [isActive, SetIsActive] = useState("all-videos");
   const [searchValue, setSearchValue] = useState("");
   const [videos, setVideos] = useState(videosList);
   const [isNextVideos, setIsNextVideos] = useState(true);
+
   const scrollRef = useRef(null);
+
   const { scrollXProgress, scrollX } = useScroll({ container: scrollRef });
   const prevBtnDisplay = useTransform(scrollX, (value) =>
     value ? "inline-flex" : "none"
@@ -35,6 +30,7 @@ export default function Tutorials() {
   const nextBtnDisplay = useTransform(scrollXProgress, (value) =>
     value > 0.98 ? "none" : "inline-flex"
   );
+
   function scrollTo(position) {
     const element = scrollRef.current;
     const scrollLeft = element.scrollLeft;
@@ -51,6 +47,7 @@ export default function Tutorials() {
     setVideos(videosList);
     setIsNextVideos(false);
   }
+
   return (
     <section className="px-6 pb-12">
       <div className="max-w-[900px] mx-auto">
@@ -61,9 +58,7 @@ export default function Tutorials() {
           <div className="w-full sm:w-[270px]">
             <SearchInput
               size="slim"
-              onChange={(e) => {
-                setSearchValue(e.target.value);
-              }}
+              onChange={(e) => setSearchValue(e.target.value)}
               placeholder="Search videos"
             />
           </div>
@@ -189,7 +184,6 @@ export default function Tutorials() {
             </IconButton>
           </motion.div>
         </div>
-
         {isActive === "all-videos" && !searchValue && (
           <div className="grid grid-cols-1 sm:grid-cols-2 mb-10 gap-6">
             <TutorialVideoCard
@@ -197,7 +191,9 @@ export default function Tutorials() {
               title="How to get started with karobar app? How to get started with karobar app?"
               linkEmbed={
                 "https://www.youtube.com/embed/" +
-                getId("https://www.youtube.com/watch?v=G6he_-asZag")
+                getYoutubeIdFromEmbedLink(
+                  "https://www.youtube.com/watch?v=G6he_-asZag"
+                )
               }
             />
             <TutorialVideoCard
@@ -205,7 +201,9 @@ export default function Tutorials() {
               title="How to get started with karobar app?"
               linkEmbed={
                 "https://www.youtube.com/embed/" +
-                getId("https://www.youtube.com/watch?v=G6he_-asZag")
+                getYoutubeIdFromEmbedLink(
+                  "https://www.youtube.com/watch?v=G6he_-asZag"
+                )
               }
             />
           </div>
@@ -245,7 +243,7 @@ export default function Tutorials() {
                       </div>
                     </DialogTrigger>
                     <DialogContent className="video-play-dialog max-w-[1080px] min-h-[604px] bg-transparent border-none shadow-0">
-                      <IframeComponent linkEmbed={linkEmbed} title={title} />
+                      <IFrameWithFallback linkEmbed={linkEmbed} title={title} />
                     </DialogContent>
                   </Dialog>
                 ))}
@@ -281,7 +279,7 @@ let videosList = [
     link: "https://www.youtube.com/watch?v=G6he_-asZag",
     linkEmbed:
       "https://www.youtube.com/embed/" +
-      getId("https://www.youtube.com/watch?v=G6he_-asZag"),
+      getYoutubeIdFromEmbedLink("https://www.youtube.com/watch?v=G6he_-asZag"),
   },
   {
     id: 2,
@@ -289,7 +287,7 @@ let videosList = [
     link: "https://www.youtube.com/watch?v=GK66jfthQF8",
     linkEmbed:
       "https://www.youtube.com/embed/" +
-      getId("https://www.youtube.com/watch?v=GK66jfthQF8"),
+      getYoutubeIdFromEmbedLink("https://www.youtube.com/watch?v=GK66jfthQF8"),
   },
   {
     id: 3,
@@ -297,7 +295,7 @@ let videosList = [
     link: "https://www.youtube.com/watch?v=G6he_-asZag",
     linkEmbed:
       "https://www.youtube.com/embed/" +
-      getId("https://www.youtube.com/watch?v=G6he_-asZag"),
+      getYoutubeIdFromEmbedLink("https://www.youtube.com/watch?v=G6he_-asZag"),
   },
   {
     id: 4,
@@ -305,7 +303,7 @@ let videosList = [
     link: "https://www.youtube.com/watch?v=GK66jfthQF8",
     linkEmbed:
       "https://www.youtube.com/embed/" +
-      getId("https://www.youtube.com/watch?v=GK66jfthQF8"),
+      getYoutubeIdFromEmbedLink("https://www.youtube.com/watch?v=GK66jfthQF8"),
   },
 ];
 const buttonsList = [
@@ -330,14 +328,15 @@ let moreVideos = [
     link: "https://www.youtube.com/watch?v=G6he_-asZag",
     linkEmbed:
       "https://www.youtube.com/embed/" +
-      getId("https://www.youtube.com/watch?v=G6he_-asZag"),
+      getYoutubeIdFromEmbedLink("https://www.youtube.com/watch?v=G6he_-asZag"),
   },
+
   {
     id: 6,
     title: "How to Use Karobar App?",
     link: "https://www.youtube.com/watch?v=G6he_-asZag",
     linkEmbed:
       "https://www.youtube.com/embed/" +
-      getId("https://www.youtube.com/watch?v=G6he_-asZag"),
+      getYoutubeIdFromEmbedLink("https://www.youtube.com/watch?v=G6he_-asZag"),
   },
 ];

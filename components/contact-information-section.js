@@ -1,11 +1,6 @@
 import { HeadingSm } from "./ui/typography";
 
 function ContactInformationSection() {
-  const contactLinks = [
-    { info: "+977 9761812176", icon: "call" },
-    { info: "+977 9828134832", icon: "call" },
-    { info: "contact@karobarapp.com", icon: "mail" },
-  ];
   return (
     <div className="p-6 bg-secondary border border-soft rounded-5">
       <HeadingSm className="pb-5">Contact Information</HeadingSm>
@@ -31,3 +26,9 @@ function ContactInformationSection() {
   );
 }
 export { ContactInformationSection };
+
+const contactLinks = [
+  { info: "+977 9761812176", icon: "call" },
+  { info: "+977 9828134832", icon: "call" },
+  { info: "contact@karobarapp.com", icon: "mail" },
+];

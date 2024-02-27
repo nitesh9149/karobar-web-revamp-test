@@ -1,59 +1,138 @@
-import * as React from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { SupportMessageDialog } from "@/components/help-and-supports/support-message-dialog.js";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "../ui/button";
+import { WhatsappIcon } from "../icons";
+import { Fragment, useState } from "react";
 import Image from "next/image";
-import { Badge } from "../ui/badge";
-import { BodyLg, BodyMd, BodySm, BodyXs } from "../ui/typography";
-const SupportMessageCard = React.forwardRef(
-  (
-    { id, title, status, statusValue, desc, date, time, images, ...props },
-    ref
-  ) => {
-    return (
-      <div
-        {...props}
-        ref={ref}
-        className="border border-border rounded-5 p-6 cursor-pointer hover:bg-secondary hover:border-hover"
+
+function SupportMessageCard({
+  id,
+  title,
+  status,
+  statusValue,
+  desc,
+  date,
+  time,
+  images,
+}) {
+  const [isSupportMessageModalOpen, setSupportMessageModalOpen] =
+    useState(false);
+  const [isImageModalOpen, setImageModalOpen] = useState(false);
+  const [currentImage, setCurrentImage] = useState("");
+
+  const openImageDialog = () => {
+    setSupportMessageModalOpen(false);
+    setImageModalOpen(true);
+  };
+
+  const closeImageDialog = () => {
+    setImageModalOpen(false);
+    setSupportMessageModalOpen(true);
+  };
+
+  return (
+    <Fragment>
+      <Dialog
+        open={isSupportMessageModalOpen}
+        onOpenChange={setSupportMessageModalOpen}
       >
-        <div className="flex items-center justify-between pb-1">
-          <BodySm className="text-primary">#{id}</BodySm>
-          <Badge intent={status === "pending" ? "orangeSoft" : "primarySoft"}>
-            <span className="text-12 material-symbols-outlined filled-icon">
-              {status === "pending" ? "update" : "check_circle"}
-            </span>{" "}
-            {statusValue}
-          </Badge>
-        </div>
-        <BodyLg weight={"500"}>{title}</BodyLg>
-        <BodyMd weight={"400"} className="py-3 text-default-secondary">
-          {desc}
-        </BodyMd>
-        {images.length > 0 && (
-          <div className="flex pb-3 gap-x-2">
-            {images.map((image) => (
-              <Image
-                alt="support message images"
-                key={image}
-                className="rounded-2 w-8 h-8 object-contain"
-                src={image}
-                width={32}
-                height={32}
-              />
-            ))}
-          </div>
-        )}
-        <ul className="flex items-center gap-1">
-          <li>
-            <BodyXs className="text-default-tertiary">{date}</BodyXs>
-          </li>
-          <li>
-            <span className="block w-1 h-1 rounded-full bg-surface-active"></span>
-          </li>
-          <li>
-            <BodyXs className="text-default-tertiary">{time}</BodyXs>
-          </li>
-        </ul>
-      </div>
-    );
-  }
-);
-SupportMessageCard.displayName = "Support Message Card";
+        <DialogTrigger asChild>
+          <SupportMessageDialog
+            id={id}
+            title={title}
+            status={status}
+            statusValue={statusValue}
+            desc={desc}
+            date={date}
+            time={time}
+            images={images}
+          />
+        </DialogTrigger>
+        <DialogContent className="max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle>
+              {title} - #{id}
+            </DialogTitle>
+            <DialogDescription className="text-default text-18">
+              {desc}
+            </DialogDescription>
+          </DialogHeader>
+          {images.length > 0 && (
+            <div className="flex pb-3 gap-x-2 pt-4">
+              {images.map((image) => (
+                <Image
+                  key={image}
+                  onClick={() => {
+                    setCurrentImage(image);
+                    openImageDialog();
+                  }}
+                  // TODO: Suitable alt text is missing
+                  alt="support message images"
+                  className="rounded-2 w-12 h-12 cursor-pointer object-contain"
+                  src={image}
+                  width={48}
+                  height={48}
+                />
+              ))}
+            </div>
+          )}
+          <ul className="mt-6 border border-soft rounded-4">
+            <li className="flex p-4 border-b border-b-soft">
+              <div className="w-[120px]">Status: </div>
+              <div>
+                <Badge
+                  intent={status === "pending" ? "orangeSoft" : "primarySoft"}
+                >
+                  <span className="text-12 material-symbols-outlined filled-icon">
+                    {status === "pending" ? "update" : "check_circle"}
+                  </span>{" "}
+                  {statusValue}
+                </Badge>
+              </div>
+            </li>
+            <li className="flex p-4 border-b border-b-soft">
+              <div className="w-[120px]">Issued Date:</div>
+              <div>
+                {date} {time}
+              </div>
+            </li>
+            <li className="flex p-4 border-b border-b-soft">
+              <div className="w-[120px]">Solved Date:</div>
+              <div>--</div>
+            </li>
+            <li className="flex p-4">
+              <div className="w-[120px]">Remarks:</div>
+              <div>--</div>
+            </li>
+          </ul>
+          <DialogFooter>
+            <Button intent="outline">
+              <WhatsappIcon /> Chat with Us
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={isImageModalOpen} onOpenChange={closeImageDialog}>
+        <DialogContent className="image-preview-dialog border-none bg-secondary w-[96dvw] sm:w-fit shadow-0 px-0">
+          <Image
+            alt="support message images"
+            className="w-full sm:w-[500px] h-[500px] bg-secondary object-contain"
+            src={currentImage}
+            width={500}
+            height={500}
+          />
+        </DialogContent>
+      </Dialog>
+    </Fragment>
+  );
+}
 export { SupportMessageCard };

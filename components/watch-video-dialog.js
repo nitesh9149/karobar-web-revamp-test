@@ -1,4 +1,4 @@
-import { IframeComponent } from "./iframe-component";
+import { IFrameWithFallback } from "./iframe";
 import { Button } from "./ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 
@@ -25,7 +25,7 @@ function WatchVideoDialog({ linkEmbed, title, videoLabel }) {
         </Button>
       </DialogTrigger>
       <DialogContent className="video-play-dialog max-w-[1080px] min-h-[604px] bg-transparent border-none shadow-0">
-        <IframeComponent linkEmbed={linkEmbed} title={title} />
+        <IFrameWithFallback linkEmbed={linkEmbed} title={title} />
       </DialogContent>
     </Dialog>
   );

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { BodyLg } from "../ui/typography";
 import { Dialog, DialogContent, DialogTrigger } from "../ui/dialog";
-import { IframeComponent } from "../iframe-component";
+import { IFrameWithFallback } from "../iframe";
 
 function TutorialVideoCard({ thumbnail, title, linkEmbed }) {
   return (
@@ -42,7 +42,7 @@ function TutorialVideoCard({ thumbnail, title, linkEmbed }) {
         </div>
       </DialogTrigger>
       <DialogContent className="video-play-dialog max-w-[1080px] min-h-[604px] bg-transparent border-none shadow-0">
-        <IframeComponent linkEmbed={linkEmbed} title={title} />
+        <IFrameWithFallback linkEmbed={linkEmbed} title={title} />
       </DialogContent>
     </Dialog>
   );
