@@ -1,5 +1,3 @@
-import React from "react";
-
-export default function DashboardIndexPage() {
-  return <div></div>;
+export default function DashboardPage() {
+  return <div className="flex gap-3"></div>;
 }

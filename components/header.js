@@ -5,6 +5,7 @@ import { IconButton } from "./ui/icon-button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { DoubleChevronLeftIcon, MenuIcon } from "./icons";
+import VisuallyHidden from "./ui/visually-hidden";
 
 export default function Header({ handleToggleSidebar, isOpen }) {
   return (
@@ -15,7 +16,7 @@ export default function Header({ handleToggleSidebar, isOpen }) {
         ease: [0.77, 0, 0.175, 1],
       }}
     >
-      <header className="sticky flex-shrink-0 top-0 z-20 bg-background flex items-center h-16 px-6 py-4 border-b border-border">
+      <header className="flex-shrink-0 bg-background flex items-center h-16 px-4 md:px-6 py-4 border-b border-border">
         <AnimatePresence initial={false}>
           {!isOpen && (
             <motion.button
@@ -26,7 +27,8 @@ export default function Header({ handleToggleSidebar, isOpen }) {
               className="relative text-icon-active group"
             >
               <MenuIcon className="group-hover:opacity-0 transition-all" />
-              <DoubleChevronLeftIcon className="absolute inset-0 opacity-0  transition-all group-hover:opacity-100" />
+              <DoubleChevronLeftIcon className="rotate-180 absolute inset-0 opacity-0  transition-all group-hover:opacity-100" />
+              <VisuallyHidden>Open Menu</VisuallyHidden>
             </motion.button>
           )}
         </AnimatePresence>

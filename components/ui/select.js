@@ -16,19 +16,20 @@ const SelectTrigger = React.forwardRef(
     <SelectPrimitive.Trigger
       ref={ref}
       className={cn(
-        "relative group text-default-secondary flex items-center ring-offset-2 ring-offset-soft justify-between outline-none focus-visible:ring-2 focus-visible:ring-focus  transition  py-2 rounded-4 w-full text-14 disabled:cursor-not-allowed disabled:text-disabled disabled:bg-surface-disabled",
+        "group h-9 text-default-secondary flex items-center ring-offset-2 ring-offset-soft justify-between outline-none focus-visible:ring-2 focus-visible:ring-focus transition py-2 rounded-4 text-14 disabled:cursor-not-allowed disabled:text-disabled disabled:bg-surface-disabled",
         intent == "fill"
           ? "bg-surface-hover"
           : intent == "outline"
           ? "border-border border hover:border-hover "
           : "",
+
         size == 1 ? "px-3" : size == 2 ? "px-4" : "",
         className
       )}
       {...props}
     >
       {children}
-      <SelectPrimitive.Icon className="text-icon-icon absolute inset-y-0 end-0 pe-3 flex items-center group-disabled:text-icon-disabled">
+      <SelectPrimitive.Icon className="text-icon-icon ml-3 group-disabled:text-icon-disabled">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="16"
@@ -88,7 +89,7 @@ const SelectContent = React.forwardRef(
       <SelectPrimitive.Content
         ref={ref}
         className={cn(
-          "relative z-50 p-2 max-h-96 min-w-[10rem] overflow-hidden rounded-4 border bg-background border-border text-default shadow-5 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+          "relative z-50 p-2 max-h-96  min-w-[12rem] overflow-hidden rounded-4 border bg-background border-border text-default shadow-5 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
           position === "popper" &&
             "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
           className
@@ -96,7 +97,6 @@ const SelectContent = React.forwardRef(
         position={position}
         {...props}
       >
-        {/* <SelectScrollUpButton /> */}
         <SelectPrimitive.Viewport
           className={cn(
             "p-1",
@@ -106,7 +106,6 @@ const SelectContent = React.forwardRef(
         >
           {children}
         </SelectPrimitive.Viewport>
-        {/* <SelectScrollDownButton /> */}
       </SelectPrimitive.Content>
     </SelectPrimitive.Portal>
   )
@@ -132,7 +131,7 @@ const SelectItem = React.forwardRef(
     <SelectPrimitive.Item
       ref={ref}
       className={cn(
-        "relative text-14 flex w-full rounded-3 select-none items-center pl-8 pr-1.5 py-2 text-default outline-none  data-[disabled]:cursor-not-allowed data-[highlighted]:bg-tertiary",
+        "relative text-14 flex w-full rounded-3 select-none items-center pl-8 pr-1.5 py-2 text-default outline-none data-[state=checked]:font-medium   data-[disabled]:cursor-not-allowed data-[highlighted]:bg-tertiary",
         className
       )}
       {...props}
@@ -145,6 +144,7 @@ const SelectItem = React.forwardRef(
             height="16"
             fill="none"
             viewBox="0 0 16 16"
+            className={"w-4 h-4"}
           >
             <mask
               id="mask0_2046_785"
@@ -166,7 +166,9 @@ const SelectItem = React.forwardRef(
           </svg>
         </SelectPrimitive.ItemIndicator>
       </span>
-      <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+      <span className="grow">
+        <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+      </span>
     </SelectPrimitive.Item>
   )
 );
@@ -176,7 +178,7 @@ SelectItem.displayName = SelectPrimitive.Item.displayName;
 const SelectSeparator = React.forwardRef(({ className, ...props }, ref) => (
   <SelectPrimitive.Separator
     ref={ref}
-    className={cn("h-px my-2 w-[90%] mx-auto  bg-surface-separator", className)}
+    className={cn("h-px my-2 w-[90%] mx-auto bg-surface-separator", className)}
     {...props}
   />
 ));

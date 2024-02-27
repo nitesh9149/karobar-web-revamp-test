@@ -1,7 +1,10 @@
+"use client";
+
 import { cva } from "class-variance-authority";
 import React from "react";
 import VisuallyHidden from "./visually-hidden";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
 
 const iconButtonVariants = cva(
   "inline-flex group rounded-4 relative  outline-none gap-x-2 focus-visible:ring-2  focus-visible:ring-offset-2 focus-visible:ring-focus  focus-visible:ring-offset-soft  items-center justify-center disabled:cursor-not-allowed",
@@ -16,12 +19,15 @@ const iconButtonVariants = cva(
           "bg-background text-icon-icon border border-border hover:text-icon-hover",
         neutralSoft:
           "bg-surface hover:bg-surface-hover hover:text-icon-hover text-icon-icon",
+        ghost:
+          "bg-transparent hover:bg-surface-hover hover:text-icon-hover text-icon-icon",
+        soft: "bg-secondary text-icon-icon hover:text-icon-icon",
       },
       size: {
-        1: "rounded-2 p-1",
-        2: "p-2.5",
-        3: "p-2.5",
-        4: "px-3",
+        1: "rounded-2 w-6 h-6 p-1",
+        2: "p-2.5 w-9 h-9",
+        3: "p-2.5 w-10 h-10",
+        4: "px-3 w-12 h-12",
       },
       disabled: {
         true: "text-disabled active:text-disabled hover:text-disabled bg-surface-disabled hover:bg-surface-disabled active:bg-surface-disabled",
@@ -42,6 +48,7 @@ const IconButton = React.forwardRef(
       children,
       type = "button",
       intent,
+      href,
       size,
       className,
       disabled,
@@ -49,8 +56,7 @@ const IconButton = React.forwardRef(
     },
     ref
   ) => {
-    if (!label) throw new Error("label must be passed for accessibility");
-    const Comp = asChild ? Slot : "button";
+    const Comp = asChild ? Slot : href ? Link : "button";
     return (
       <Comp
         disabled={disabled}
@@ -59,6 +65,7 @@ const IconButton = React.forwardRef(
           iconButtonVariants({ intent, className, size, disabled })
         )}
         ref={ref}
+        href={href}
         {...props}
       >
         <VisuallyHidden>{label}</VisuallyHidden>
@@ -70,4 +77,4 @@ const IconButton = React.forwardRef(
 
 IconButton.displayName = "IconButton";
 
-export { IconButton };
+export { IconButton, iconButtonVariants };

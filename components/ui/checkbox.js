@@ -7,12 +7,12 @@ import { cn } from "@/lib/utils";
 import { cva } from "class-variance-authority";
 
 const checkBoxVariants = cva(
-  "w-4 h-4 shrink-0 transition  outline-none focus-visible:ring-2 focus-visible:ring-focus  rounded-2 border border-border",
+  "w-4 h-4 flex items-center justify-center shrink-0 transition  outline-none focus-visible:ring-2 focus-visible:ring-focus  rounded-2 border border-border",
   {
     variants: {
       intent: {
         primary:
-          "hover:border-primary hover:bg-surface-primary data-[state=checked]:bg-fill-primary data-[state=checked]:text-icon-inverse text-icon-inverse disabled:cursor-not-allowed",
+          "hover:border-primary data-[state=checked]:bg-fill-primary data-[state=checked]:text-icon-inverse text-icon-inverse disabled:cursor-not-allowed",
         neutral:
           "hover:bg-secondary hover:border-hover text-icon-active data-[state=checked]:text-icon-active data-[state=checked]:bg-surface disabled:!text-icon-disabled disabled:cursor-not-allowed",
       },

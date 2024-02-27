@@ -14,11 +14,8 @@ import {
 import {
   AlertDialog,
   AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
+  AlertDialogContentBasic,
   AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
@@ -43,7 +40,7 @@ import { BodyMd, HeadingLg } from "@/components/ui/typography";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { writeToClipboard } from "@/lib/utils";
-import Avatar from "@/components/parties/avatar";
+import Avatar from "@/components/avatar";
 import { Transactions } from "@/components/parties/transactions";
 
 export default function PartyDetailPage({ params: { id } }) {
@@ -64,7 +61,7 @@ export default function PartyDetailPage({ params: { id } }) {
   }
 
   return (
-    <section className="p-6 custom-scrollbar h-[calc(100dvh-4rem)] overflow-auto bg-background">
+    <section className="p-6 bg-background">
       <div className="border-b border-border pb-6">
         <div className="flex justify-between">
           <div className="flex gap-x-3">
@@ -96,9 +93,7 @@ export default function PartyDetailPage({ params: { id } }) {
           <IconButton intent="neutralOutline" label="Party Report">
             <PdfIcon />
           </IconButton>
-
           <div className="flex-grow" />
-
           <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
             <DropdownMenuTrigger asChild>
               <Button
@@ -167,15 +162,12 @@ export default function PartyDetailPage({ params: { id } }) {
 
 function ManagePartyAlertModal() {
   return (
-    <AlertDialogContent>
-      <AlertDialogHeader>
-        <AlertDialogTitle>Cannot Delete This Party</AlertDialogTitle>
-        <AlertDialogDescription>
-          You can&apos;t delete this party because there are transactions linked
+    <AlertDialogContentBasic
+      title="Cannot Delete This Party"
+      description="You can't delete this party because there are transactions linked
           to it. Please remove or settle the transactions before deleting the
-          party.
-        </AlertDialogDescription>
-      </AlertDialogHeader>
+          party."
+    >
       <AlertDialogFooter>
         <AlertDialogCancel asChild>
           <Button size="2" intent="outline">
@@ -183,7 +175,7 @@ function ManagePartyAlertModal() {
           </Button>
         </AlertDialogCancel>
       </AlertDialogFooter>
-    </AlertDialogContent>
+    </AlertDialogContentBasic>
   );
 }
 
