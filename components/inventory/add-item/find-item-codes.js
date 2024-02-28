@@ -38,7 +38,7 @@ export const FindItemCodes = ({ onChange, type = "HSN" }) => {
               <CommandGroup className="px-0">
                 {hsnItems.map((item) => (
                   <CommandItem
-                    className="py-3 px-1.5 flex items-start justify-start gap-4 rounded-none cursor-pointer"
+                    className="py-3 px-1.5 flex items-start justify-start gap-4 rounded-3 cursor-pointer"
                     key={item.value}
                     value={item.label}
                     onSelect={(currentValue) => {

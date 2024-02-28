@@ -36,12 +36,16 @@ export const DefaultUnitForm = ({
       conversionRate: initialValues?.conversionRate || "",
     },
   });
-  const watchUnits = form.watch(["primaryUnit", "secondaryUnit"]);
+  const [watchPrimaryUnit, watchSecondaryUnit] = form.watch([
+    "primaryUnit",
+    "secondaryUnit",
+  ]);
 
   function onSubmit(values) {
     action(values);
     closeDialog();
   }
+  console.log("faor", form.handleSubmit);
 
   return (
     <>
@@ -103,7 +107,7 @@ export const DefaultUnitForm = ({
                     <Input type="number" placeholder="eg. 10" {...field} />
                   </FormControl>
                   <FormMessage />
-                  {watchUnits[0] && (
+                  {watchPrimaryUnit && (
                     <div className="flex gap-2 items-center text-16 pt-1">
                       <span aria-hidden>
                         <svg
@@ -120,10 +124,10 @@ export const DefaultUnitForm = ({
                         </svg>
                       </span>
                       <span>
-                        1 {watchUnits[0]}{" "}
+                        1 {watchPrimaryUnit}{" "}
                         <span className="text-default-secondary">
                           = {field.value || 0}{" "}
-                          {watchUnits[1] ? watchUnits[1] : "?"}
+                          {watchSecondaryUnit ? watchSecondaryUnit : "?"}
                         </span>
                       </span>
                     </div>

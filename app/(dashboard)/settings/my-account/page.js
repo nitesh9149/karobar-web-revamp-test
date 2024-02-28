@@ -11,7 +11,7 @@ const MyAccountPage = () => {
   return (
     <Page className="w-full bg-secondary px-8 space-y-6">
       <PageHeader title="My Account" />
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <MyAccountForm />
         <SocialAccounts />
       </div>

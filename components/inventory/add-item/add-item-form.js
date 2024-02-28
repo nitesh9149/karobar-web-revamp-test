@@ -417,7 +417,7 @@ export const AddItemForm = ({
               )}
             />
             <div className="space-y-2">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <FormField
                   control={form.control}
                   name="wholesalePrice"
@@ -493,7 +493,7 @@ export const AddItemForm = ({
                   <FormLabel>Item Code</FormLabel>
                   <div className="relative">
                     <FormControl>
-                      <Input type="number" className="pr-[160px]" {...field} />
+                      <Input className="pr-[160px]" {...field} />
                     </FormControl>
                     <Button
                       intent="neutralAccent"

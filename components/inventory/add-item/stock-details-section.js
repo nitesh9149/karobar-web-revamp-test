@@ -45,7 +45,7 @@ export const StockDetailsSection = ({ control, toggleOpeningStockDialog }) => {
   const unitSelected = true;
   return (
     <>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <TrackingCard
           checked={isBatchTracking}
           onChange={
@@ -84,7 +84,7 @@ export const StockDetailsSection = ({ control, toggleOpeningStockDialog }) => {
               </FormItem>
             )}
           />
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormField
               control={control}
               name="mfgDate"
@@ -142,7 +142,7 @@ export const StockDetailsSection = ({ control, toggleOpeningStockDialog }) => {
         </Card>
       )}
       {!isSerialTracking && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <FormField
             control={control}
             name="openingStock"
