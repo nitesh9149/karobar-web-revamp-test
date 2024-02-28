@@ -12,17 +12,17 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Dialog,
-  DialogClose,
-  DialogDescription,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 function SalesActions({ children }) {
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   return (
@@ -54,28 +54,32 @@ function SalesActions({ children }) {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <Dialog
+      <AlertDialog
         open={openDeleteModal}
         onOpenChange={() => {
           setOpenDeleteModal(false);
         }}
       >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Delete Sale Invoice</DialogTitle>
-          </DialogHeader>
-          <DialogDescription className="pt-2 pb-4">
+        <AlertDialogContent className="lg:max-w-md">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Sales Invoice</AlertDialogTitle>
+          </AlertDialogHeader>
+          <AlertDialogDescription className="text-default pt-1">
             Are you sure you want to delete this transaction? The transaction
             cannot be recovered once it has been deleted.
-          </DialogDescription>
-          <DialogFooter>
-            <Button intent="outline">Yes, Delete</Button>
-            <DialogClose asChild>
-              <Button intent="danger">Cancel</Button>
-            </DialogClose>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </AlertDialogDescription>
+          <AlertDialogFooter>
+            <Button size="2" intent="outline">
+              Yes, Delete
+            </Button>
+            <AlertDialogCancel asChild>
+              <Button size="2" intent="danger">
+                Cancel
+              </Button>
+            </AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }

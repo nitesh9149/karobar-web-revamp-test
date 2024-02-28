@@ -65,6 +65,7 @@ function Filter() {
         <div className="w-full md:max-w-[326px]">
           <SearchInput
             value={searchTerm}
+            size="slim"
             onValueChange={setSearchTerm}
             placeholder="Search invoices..."
           />

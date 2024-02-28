@@ -16,21 +16,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useCallback, useEffect, useState } from "react";
-
-// this hooks call's the callback function when the specified media query matches
-function useMediaQueryCallback(mq, callback) {
-  useEffect(() => {
-    const media = window.matchMedia(mq);
-    function observeMediaQueryChange() {
-      if (media.matches) {
-        callback();
-      }
-    }
-    media.addEventListener("change", observeMediaQueryChange);
-    return () => media.removeEventListener("change", observeMediaQueryChange);
-  }, [callback, mq]);
-}
+import { useMediaQueryCallback } from "@/lib/use-media-callback";
+import { useCallback, useState } from "react";
 
 function SalesInvoicesPageAction() {
   const [mobileActionOpen, setMobileActionOpen] = useState(false);

@@ -3,7 +3,6 @@ import { cn } from "@/lib/utils";
 import { CalendarIcon, CrossIcon, SearchIcon } from "../icons";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover.js";
 import { Calendar } from "./calendar";
-import { format } from "date-fns";
 import {
   Select,
   SelectContent,
@@ -13,7 +12,10 @@ import {
 } from "./select";
 import { FormControl } from "./form";
 import Image from "next/image";
+import { Button } from "./button";
+import { formatDate } from "date-fns";
 import VisuallyHidden from "./visually-hidden";
+import { Slot, Slottable } from "@radix-ui/react-slot";
 
 const Input = React.forwardRef(
   (
@@ -32,12 +34,10 @@ const Input = React.forwardRef(
         readOnly={readOnly}
         type={type}
         className={cn(
-          "flex  items-center h-11  w-full  rounded-4 border border-border px-3 py-2 text-16 placeholder:text-16 placeholder:text-default-tertiary text-default disabled:cursor-not-allowed disabled:bg-fill-primary-disabled disabled:placeholder:text-disabled disabled:text-disabled",
+          "flex items-center h-11 w-full  rounded-4 border border-border px-3 py-2 text-16 placeholder:text-16 placeholder:text-default-tertiary text-default disabled:cursor-not-allowed disabled:bg-fill-primary-disabled disabled:placeholder:text-disabled disabled:text-disabled hover:border-hover hover:bg-secondary active:border-hover active:bg-secondary bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-soft focus-visible:ring-offset-2",
           size == "slim" && "py-1 h-9  placeholder:text-14 text-14",
-          error && "bg-surface-error border-error focus:outline-none",
+          error && "bg-surface-error border-error",
           readOnly && "bg-surface-disabled text-secondary pointer-events-none",
-          !error &&
-            "hover:border-hover hover:bg-secondary active:border-hover active:bg-secondary bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-soft focus-visible:ring-offset-2",
           className
         )}
         ref={ref}
@@ -49,6 +49,14 @@ const Input = React.forwardRef(
 
 Input.displayName = "Input";
 
+const TransparentInput = React.forwardRef(({ className, ...props }, ref) => {
+  return (
+    <Input ref={ref} className={cn("bg-transparent", className)} {...props} />
+  );
+});
+
+TransparentInput.displayName = "TransparentInput";
+
 const SearchInput = React.forwardRef(function SearchInput(
   { value, onValueChange, className, placeholder = "Search", ...props },
   ref
@@ -56,7 +64,7 @@ const SearchInput = React.forwardRef(function SearchInput(
   const handleInputChange = (event) => onValueChange(event.target.value);
   return (
     <div className="relative flex-grow flex items-stretch">
-      <div className="pointer-events-none absolute inset-y-0 pl-3 left-0 flex items-center">
+      <div className="text-icon-icon pointer-events-none absolute inset-y-0 pl-3 left-0 flex items-center">
         <SearchIcon />
       </div>
       <Input
@@ -88,12 +96,12 @@ const InputwithIcons = React.forwardRef(function InputWithIcons(
   ref
 ) {
   return (
-    <div className="relative items-stretch ">
+    <div className="relative w-full">
       {startIcon && (
         <span
           aria-hidden
           className={cn(
-            "text-16 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 ps-3 flex items-center",
+            "text-16 py-2 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 ps-3 flex items-center",
             error && "text-icon-error"
           )}
         >
@@ -116,7 +124,7 @@ const InputwithIcons = React.forwardRef(function InputWithIcons(
         <span
           aria-hidden
           className={cn(
-            "text-16 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 end-0 pe-3 flex items-center",
+            "text-16 py-2 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 end-0 pe-3 flex items-center",
             error && "text-icon-error"
           )}
         >
@@ -228,26 +236,27 @@ const SelectInput = React.forwardRef(function SelectInput(
 });
 
 const DatePicker = React.forwardRef(function DatePicker(
-  { placeholder = "Pick a date", date, setDate, className = "", ...props },
+  { placeholder = "Pick a date", date, setDate },
   ref
 ) {
   return (
     <Popover>
-      <PopoverTrigger>
-        <div className="relative flex-grow flex items-stretch">
-          <Input
-            className={cn("pr-10 w-full", className)}
-            placeholder={placeholder}
-            ref={ref}
-            value={date && format(date, "PPP")}
-            onChange={() => {}}
-            {...props}
-          />
-          <div className="pointer-events-none absolute inset-y-0 end-0 pe-3 flex items-center">
-            <CalendarIcon />
-          </div>
-        </div>
-      </PopoverTrigger>
+      <FormControl>
+        <PopoverTrigger asChild>
+          <Button
+            iconEnd={CalendarIcon}
+            intent="outline"
+            size="2"
+            className={cn(
+              "justify-between bg-background hover:bg-secondary font-normal h-11 text-16",
+              !date && "text-default-tertiary"
+            )}
+          >
+            {(date && formatDate(date, "yyyy-MM-dd")) || placeholder}
+          </Button>
+        </PopoverTrigger>
+      </FormControl>
+
       <PopoverContent className="w-auto p-0" sideOffset="1">
         <Calendar
           mode="single"
@@ -260,6 +269,21 @@ const DatePicker = React.forwardRef(function DatePicker(
   );
 });
 
+function InputWithSelect({ children, ...props }) {
+  return (
+    <Slot>
+      <div className="relative">
+        <Slottable>
+          <Input {...props} />
+        </Slottable>
+        <div className="flex p-1 pl-0 items-center justify-center absolute right-0 top-0 inset-y-0">
+          {children}
+        </div>
+      </div>
+    </Slot>
+  );
+}
+
 export {
   Input,
   SearchInput,
@@ -267,4 +291,6 @@ export {
   DatePicker,
   ImageUpload,
   SelectInput,
+  InputWithSelect,
+  TransparentInput,
 };

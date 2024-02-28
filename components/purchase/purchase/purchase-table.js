@@ -119,7 +119,7 @@ function PurchaseTable() {
               <TableCell>{amount}</TableCell>
               <TableCell>
                 {unpaidAmount ? unpaidAmount : TABLE_FALLBACK_TEXT}
-                <BodyXs className="text-error-hover pt-[6px]">
+                <BodyXs className="text-error-hover pt-[6px] font-medium">
                   {due ? due : ""}
                 </BodyXs>
               </TableCell>

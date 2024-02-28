@@ -16,7 +16,7 @@ const SelectTrigger = React.forwardRef(
     <SelectPrimitive.Trigger
       ref={ref}
       className={cn(
-        "group text-default-secondary flex items-center ring-offset-2 ring-offset-soft justify-between outline-none focus-visible:ring-2 focus-visible:ring-focus transition py-2 rounded-4 text-14 disabled:cursor-not-allowed disabled:text-disabled disabled:bg-surface-disabled",
+        "group h-9 text-default-secondary flex items-center ring-offset-2 ring-offset-soft justify-between outline-none focus-visible:ring-2 focus-visible:ring-focus transition py-2 rounded-4 text-14 disabled:cursor-not-allowed disabled:text-disabled disabled:bg-surface-disabled",
         intent == "fill"
           ? "bg-surface-hover"
           : intent == "outline"
@@ -127,7 +127,7 @@ const SelectLabel = React.forwardRef(({ className, ...props }, ref) => (
 SelectLabel.displayName = SelectPrimitive.Label.displayName;
 
 const SelectItem = React.forwardRef(
-  ({ className, additionalInfo = "", children, ...props }, ref) => (
+  ({ className, children, ...props }, ref) => (
     <SelectPrimitive.Item
       ref={ref}
       className={cn(
@@ -144,6 +144,7 @@ const SelectItem = React.forwardRef(
             height="16"
             fill="none"
             viewBox="0 0 16 16"
+            className={"w-4 h-4"}
           >
             <mask
               id="mask0_2046_785"
@@ -165,10 +166,9 @@ const SelectItem = React.forwardRef(
           </svg>
         </SelectPrimitive.ItemIndicator>
       </span>
-      <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
-      {additionalInfo && (
-        <span className="text-default-secondary">{additionalInfo}</span>
-      )}
+      <span className="grow">
+        <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+      </span>
     </SelectPrimitive.Item>
   )
 );

@@ -7,7 +7,7 @@ const Textarea = React.forwardRef(
       <textarea
         readOnly={readOnly}
         className={cn(
-          "flex min-h-[152px] self-stretch items-center w-full rounded-4 border border-border px-3 py-1.5 text-16 transition-colors  placeholder:text-16 placeholder:text-default-tertiary text-default disabled:cursor-not-allowed disabled:bg-fill-primary-disabled disabled:placeholder:text-disabled disabled:text-disabled",
+          "flex resize-none scrollbar-thin max-h-[152px] self-stretch items-center w-full rounded-4 border border-border px-3 py-1.5 text-16 transition-colors  placeholder:text-16 placeholder:text-default-tertiary text-default disabled:cursor-not-allowed disabled:bg-fill-primary-disabled disabled:placeholder:text-disabled disabled:text-disabled",
           error && "bg-surface-error border-error focus:outline-none",
           readOnly && "bg-surface-disabled text-secondary pointer-events-none",
           !error &&

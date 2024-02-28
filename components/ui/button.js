@@ -27,7 +27,7 @@ const buttonVariants = cva(
 
       size: {
         1: "text-12 font-medium px-2 py-1",
-        2: "text-14 font-medium px-3 py-2",
+        2: "text-14 h-9 font-medium px-3 py-2",
         3: "font-medium text-16 px-5 py-2.5",
         4: "rounded-5 font-medium text-16 px-12 py-3.5",
       },
@@ -85,6 +85,7 @@ const Button = React.forwardRef(function (
         </span>
       )}
       {children}
+
       {IconEnd && (
         <span aria-hidden className={cn(iconClassName, iconEndClassName)}>
           <IconEnd />
@@ -99,5 +100,6 @@ Button.displayName = "Button";
 function ButtonLink({ href, ...props }) {
   return <Button as={Link} href={href} {...props} />;
 }
+
 
 export { Button, ButtonLink, buttonVariants };

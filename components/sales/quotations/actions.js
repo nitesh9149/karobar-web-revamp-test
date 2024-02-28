@@ -11,21 +11,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { IconButton } from "@/components/ui/icon-button";
 import { PageActions } from "@/components/ui/page";
-import { useCallback, useEffect, useState } from "react";
-
-// this hooks call's the callback function when the specified media query matches
-function useMediaQueryCallback(mq, callback) {
-  useEffect(() => {
-    const media = window.matchMedia(mq);
-    function observeMediaQueryChange() {
-      if (media.matches) {
-        callback();
-      }
-    }
-    media.addEventListener("change", observeMediaQueryChange);
-    return () => media.removeEventListener("change", observeMediaQueryChange);
-  }, [callback, mq]);
-}
+import { useMediaQueryCallback } from "@/lib/use-media-callback";
+import { useCallback, useState } from "react";
 
 function QuotationsPageAction() {
   const [mobileActionOpen, setMobileActionOpen] = useState(false);

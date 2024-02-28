@@ -92,15 +92,15 @@ export default function Sidebar({ isOpen, handleToggleSidebar, closeSidebar }) {
         style={{ width: SIDEBAR_WIDTH }}
         className="fixed z-20 inset-y-0 overflow-y-scroll scrollbar-on-hover scrollbar-medium left-0 bg-sidebar-neutral-2 border-r border-border flex flex-col"
       >
-        <div className="flex items-center justify-between h-16 px-6 py-4">
+        <div className="flex items-center justify-between h-16 px-6 py-5">
           <SidebarLogo />
           <button
             onClick={handleToggleSidebar}
-            className="relative group transition-colors text-sidebar-neutral-12"
+            className="relative group text-sidebar-neutral-12"
           >
-            <MenuIcon className="transition-all group-hover:opacity-0" />
-            <DoubleChevronLeftIcon className="text-icon-active transition-all  absolute inset-0 group-hover:opacity-100 opacity-0 " />
-            <VisuallyHidden>Menu</VisuallyHidden>
+            <MenuIcon className=" transition-opacity group-hover:opacity-0" />
+            <DoubleChevronLeftIcon className="transition-opacity text-icon-active absolute inset-0 group-hover:opacity-100 opacity-0 " />
+            <VisuallyHidden>Close Menu</VisuallyHidden>
           </button>{" "}
         </div>
         <div className="px-3 py-4">
@@ -449,6 +449,10 @@ const sideBarOptions = [
             href: "/inventory/items-list",
           },
           {
+            title: "Units",
+            href: "/inventory/units",
+          },
+          {
             title: "Dummy",
             href: "/inventory/nona",
           },
@@ -596,6 +600,14 @@ const sideBarOptions = [
             title: "Purchase Return",
             href: "/purchase/purchase-return",
           },
+          {
+            title: "Payment In",
+            href: "/sales/payment-in",
+          },
+          {
+            title: "Payment Out",
+            href: "/sales/payment-out",
+          },
         ],
       },
       {
@@ -655,7 +667,7 @@ const sideBarOptions = [
             </svg>
           );
         },
-        href: "/expense",
+        href: "/expenses",
       },
     ],
   },
@@ -794,6 +806,68 @@ const sideBarOptions = [
             </svg>
           ),
         href: "/help-and-supports",
+      },
+      {
+        title: "Tutorials",
+        Icon: ({ useFill }) =>
+          useFill ? (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              fill="none"
+              viewBox="0 0 18 18"
+            >
+              <g>
+                <mask
+                  id="mask0_2494_2009"
+                  style={{ maskType: "alpha" }}
+                  width="18"
+                  height="18"
+                  x="0"
+                  y="0"
+                  maskUnits="userSpaceOnUse"
+                >
+                  <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
+                </mask>
+                <g mask="url(#mask0_2494_2009)">
+                  <path
+                    fill="#fff"
+                    d="M13.144 7.969a.529.529 0 00.262-.469c0-.2-.087-.356-.262-.469L9.488 4.688a.516.516 0 00-.572-.029.529.529 0 00-.291.497v4.688c0 .225.097.39.29.497a.516.516 0 00.573-.028l3.656-2.344zM6 13.5c-.412 0-.766-.147-1.06-.44A1.445 1.445 0 014.5 12V3c0-.413.147-.766.44-1.06.294-.293.647-.44 1.06-.44h9c.412 0 .766.147 1.06.44.293.294.44.647.44 1.06v9c0 .412-.147.766-.44 1.06-.294.293-.647.44-1.06.44H6zm-3 3c-.413 0-.766-.147-1.06-.44A1.445 1.445 0 011.5 15V5.25c0-.213.072-.39.216-.534A.726.726 0 012.25 4.5c.212 0 .39.072.534.216A.726.726 0 013 5.25V15h9.75c.213 0 .39.072.534.216a.726.726 0 01.216.534c0 .213-.072.39-.216.534a.726.726 0 01-.534.216H3z"
+                  ></path>
+                </g>
+              </g>
+            </svg>
+          ) : (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              fill="none"
+              viewBox="0 0 18 18"
+            >
+              <g>
+                <mask
+                  id="mask0_2494_7062"
+                  style={{ maskType: "alpha" }}
+                  width="18"
+                  height="18"
+                  x="0"
+                  y="0"
+                  maskUnits="userSpaceOnUse"
+                >
+                  <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
+                </mask>
+                <g mask="url(#mask0_2494_7062)">
+                  <path
+                    fill="#65636D"
+                    d="M13.144 7.969a.529.529 0 00.262-.469c0-.2-.087-.356-.262-.469L9.488 4.688a.516.516 0 00-.572-.029.529.529 0 00-.291.497v4.688c0 .225.097.39.29.497a.516.516 0 00.573-.028l3.656-2.344zM6 13.5c-.412 0-.766-.147-1.06-.44A1.445 1.445 0 014.5 12V3c0-.413.147-.766.44-1.06.294-.293.647-.44 1.06-.44h9c.412 0 .766.147 1.06.44.293.294.44.647.44 1.06v9c0 .412-.147.766-.44 1.06-.294.293-.647.44-1.06.44H6zM6 12h9V3H6v9zm-3 4.5c-.413 0-.766-.147-1.06-.44A1.445 1.445 0 011.5 15V5.25c0-.213.072-.39.216-.534A.726.726 0 012.25 4.5c.212 0 .39.072.534.216A.726.726 0 013 5.25V15h9.75c.213 0 .39.072.534.216a.726.726 0 01.216.534c0 .213-.072.39-.216.534a.726.726 0 01-.534.216H3z"
+                  ></path>
+                </g>
+              </g>
+            </svg>
+          ),
+        href: "/tutorials",
       },
       {
         title: "What's New",
