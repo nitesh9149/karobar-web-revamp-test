@@ -11,7 +11,7 @@ import {
 import { cn } from "@/lib/utils";
 import React, { useState } from "react";
 
-export const MeasuringUnitSection = ({ value, onChange }) => {
+export const MeasuringUnitSection = ({ value, onChange, type }) => {
   //check for default unit after api integration
   const isDefaultUnitSet = false;
   const [isUnitDialogOpen, setUnitDialogOpen] = useState(false);
@@ -42,6 +42,7 @@ export const MeasuringUnitSection = ({ value, onChange }) => {
             action={onChange}
             initialValues={value}
             closeDialog={() => setUnitDialogOpen(false)}
+            type={type}
           />
         </DialogContent>
       </Dialog>

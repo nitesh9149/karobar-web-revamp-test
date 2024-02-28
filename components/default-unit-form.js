@@ -23,10 +23,10 @@ import {
 import { cn } from "@/lib/utils";
 
 export const DefaultUnitForm = ({
-  closeDialog,
+  closeDialog = () => {},
   type = "product",
   initialValues,
-  action,
+  action = () => {},
 }) => {
   const form = useForm({
     resolver: zodResolver(defaultUnitSchema),
@@ -39,7 +39,6 @@ export const DefaultUnitForm = ({
   const watchUnits = form.watch(["primaryUnit", "secondaryUnit"]);
 
   function onSubmit(values) {
-    console.log("vals", values);
     action(values);
     closeDialog();
   }
@@ -47,7 +46,12 @@ export const DefaultUnitForm = ({
   return (
     <>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)}>
+        <form
+          onSubmit={(e) => {
+            e.stopPropagation();
+            form.handleSubmit(onSubmit)(e);
+          }}
+        >
           <div className="space-y-6 py-5 px-6">
             <FormField
               control={form.control}
@@ -176,21 +180,16 @@ const UnitSelect = ({
   );
 };
 
-const defaultUnitSchema = z.object({
-  primaryUnit: z.string().min(1, "Primary Unit is required"),
-  secondaryUnit: z.string().optional(),
-  conversionRate: z.coerce
-    .number()
-    .optional()
-    .refine(
-      (value, data) => {
-        console.log("slla", value, data);
-        // Conversion rate is required if secondaryUnit is provided
-        return !data || !data.secondaryUnit || value !== undefined;
-      },
-      { message: "Conversion rate is required" }
-    ),
-});
+const defaultUnitSchema = z
+  .object({
+    primaryUnit: z.string().min(1, "Primary Unit is required"),
+    secondaryUnit: z.string().optional(),
+    conversionRate: z.coerce.number().optional(),
+  })
+  .refine((data) => !data.secondaryUnit || data.conversionRate, {
+    message: "Conversion Rate is required",
+    path: ["conversionRate"], // path of error
+  });
 
 export const primaryUnitOptions = [
   { label: "Kilogram", value: "kg" },

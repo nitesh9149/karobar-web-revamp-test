@@ -180,24 +180,10 @@ export const AddItemForm = ({
                   <Label>Measuring Unit</Label>
                   <MeasuringUnitSection
                     value={field.value}
+                    type={watchItemType}
                     onChange={(value) => field.onChange(value)}
                   />
                 </FormItem>
-
-                // <FormItem>
-                //   <FormLabel>Measuring Unit</FormLabel>
-                //   <FormControl>
-                //     <Button
-                //       iconEnd={ChevronRight}
-                //       intent="outline"
-                //       onClick={openUnitDialog}
-                //       className="justify-between font-normal h-11 bg-background hover:bg-secondary active:bg-secondary text-default-tertiary"
-                //     >
-                //       Select Unit
-                //     </Button>
-                //   </FormControl>
-                //   <FormMessage />
-                // </FormItem>
               )}
             />
             {itemWiseTax && (
