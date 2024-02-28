@@ -1,4 +1,5 @@
 "use client";
+
 import {
   AddStockIcon,
   ChevronDown,
@@ -26,11 +27,22 @@ import {
   AlertDialogContentBasic,
   AlertDialogFooter,
 } from "@/components/ui/alert-dialog";
-import { StockDialogContent, StockForm } from "./stock-form-dialog";
+import {
+  BatchStockForm,
+  SerialAddStock,
+  SerialReduceStock,
+  SerialStockDialogContent,
+  StockDialogContent,
+  StockForm,
+} from "./stock-form-dialog";
 
 export function ItemOperationDropdown() {
   const [openAddStock, setOpenAddStock] = useState(false);
+  const [openBatchAddStock, setOpenBatchAddStock] = useState(false);
+  const [openSerialAddStock, setOpenSerialAddStock] = useState(false);
   const [openReduceStock, setOpenReduceStock] = useState(false);
+  const [openBatchReduceStock, setOpenBatchReduceStock] = useState(false);
+  const [openSerialReduceStock, setOpenSerialReduceStock] = useState(false);
 
   return (
     <>
@@ -57,6 +69,41 @@ export function ItemOperationDropdown() {
             </DropdownMenuIcon>
             Reduce Stock
           </DropdownMenuItem>
+
+          {/* for batched forms */}
+          <DropdownMenuItem onSelect={() => setOpenBatchAddStock(true)}>
+            <DropdownMenuIcon>
+              <AddStockIcon />
+            </DropdownMenuIcon>
+            Add Stock (Batch)
+          </DropdownMenuItem>
+
+          <DropdownMenuItem
+            intent="secondary"
+            onSelect={() => setOpenBatchReduceStock(true)}
+          >
+            <DropdownMenuIcon>
+              <ReduceStockIcon />
+            </DropdownMenuIcon>
+            Reduce Stock (Batch)
+          </DropdownMenuItem>
+
+          <DropdownMenuItem onSelect={() => setOpenSerialAddStock(true)}>
+            <DropdownMenuIcon>
+              <AddStockIcon />
+            </DropdownMenuIcon>
+            Add Stock (Serial No.)
+          </DropdownMenuItem>
+
+          <DropdownMenuItem
+            intent="secondary"
+            onSelect={() => setOpenSerialReduceStock(true)}
+          >
+            <DropdownMenuIcon>
+              <ReduceStockIcon />
+            </DropdownMenuIcon>
+            Reduce Stock (Serial No.)
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
@@ -66,9 +113,39 @@ export function ItemOperationDropdown() {
         </StockDialogContent>
       </Dialog>
 
+      <Dialog open={openBatchAddStock} onOpenChange={setOpenBatchAddStock}>
+        <StockDialogContent title="Add Stock">
+          <BatchStockForm type="add" />
+        </StockDialogContent>
+      </Dialog>
+
+      <Dialog open={openSerialAddStock} onOpenChange={setOpenSerialAddStock}>
+        <SerialStockDialogContent title="Add Stock">
+          <SerialAddStock />
+        </SerialStockDialogContent>
+      </Dialog>
+
+      <Dialog
+        open={openSerialReduceStock}
+        onOpenChange={setOpenSerialReduceStock}
+      >
+        <SerialStockDialogContent title="Reduce Stock">
+          <SerialReduceStock />
+        </SerialStockDialogContent>
+      </Dialog>
+
       <Dialog open={openReduceStock} onOpenChange={setOpenReduceStock}>
         <StockDialogContent title="Reduce Stock">
           <StockForm type="reduce" />
+        </StockDialogContent>
+      </Dialog>
+
+      <Dialog
+        open={openBatchReduceStock}
+        onOpenChange={setOpenBatchReduceStock}
+      >
+        <StockDialogContent title="Reduce Stock">
+          <BatchStockForm type="reduce" />
         </StockDialogContent>
       </Dialog>
     </>

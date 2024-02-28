@@ -34,12 +34,10 @@ const Input = React.forwardRef(
         readOnly={readOnly}
         type={type}
         className={cn(
-          "flex items-center h-11 w-full  rounded-4 border border-border px-3 py-2 text-16 placeholder:text-16 placeholder:text-default-tertiary text-default disabled:cursor-not-allowed disabled:bg-fill-primary-disabled disabled:placeholder:text-disabled disabled:text-disabled",
+          "flex items-center h-11 w-full  rounded-4 border border-border px-3 py-2 text-16 placeholder:text-16 placeholder:text-default-tertiary text-default disabled:cursor-not-allowed disabled:bg-fill-primary-disabled disabled:placeholder:text-disabled disabled:text-disabled hover:border-hover hover:bg-secondary active:border-hover active:bg-secondary bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-soft focus-visible:ring-offset-2",
           size == "slim" && "py-1 h-9  placeholder:text-14 text-14",
-          error && "bg-surface-error border-error focus:outline-none",
+          error && "bg-surface-error border-error",
           readOnly && "bg-surface-disabled text-secondary pointer-events-none",
-          !error &&
-            "hover:border-hover hover:bg-secondary active:border-hover active:bg-secondary bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-soft focus-visible:ring-offset-2",
           className
         )}
         ref={ref}
@@ -50,6 +48,14 @@ const Input = React.forwardRef(
 );
 
 Input.displayName = "Input";
+
+const TransparentInput = React.forwardRef(({ className, ...props }, ref) => {
+  return (
+    <Input ref={ref} className={cn("bg-transparent", className)} {...props} />
+  );
+});
+
+TransparentInput.displayName = "TransparentInput";
 
 const SearchInput = React.forwardRef(function SearchInput(
   { value, onValueChange, className, placeholder = "Search", ...props },
@@ -287,4 +293,5 @@ export {
   ImageUpload,
   SelectInput,
   InputWithSelect,
+  TransparentInput,
 };

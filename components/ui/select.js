@@ -144,6 +144,7 @@ const SelectItem = React.forwardRef(
             height="16"
             fill="none"
             viewBox="0 0 16 16"
+            className={"w-4 h-4"}
           >
             <mask
               id="mask0_2046_785"

@@ -1,5 +1,5 @@
-import React from "react";
+import * as React from "react";
 
 export default function DemoPage() {
-  return <div>DemoPage</div>;
+  return <div></div>;
 }

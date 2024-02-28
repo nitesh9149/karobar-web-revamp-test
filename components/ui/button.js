@@ -18,7 +18,7 @@ const buttonVariants = cva(
         neutralAccent:
           "text-default bg-surface hover:bg-surface-hover active:bg-surface-active",
         link: "text-primary hover:underline",
-        plain: "text-primary !px-0",
+        plain: "text-primary !p-0",
         plainError: "text-error !px-0 hover:bg-surface-hover",
         danger: "bg-fill-error text-white",
       },
@@ -83,6 +83,7 @@ const Button = React.forwardRef(function (
         </span>
       )}
       {children}
+
       {IconEnd && (
         <span aria-hidden className={cn(iconClassName, iconEndClassName)}>
           <IconEnd />
@@ -97,5 +98,6 @@ Button.displayName = "Button";
 function ButtonLink({ href, ...props }) {
   return <Button as={Link} href={href} {...props} />;
 }
+
 
 export { Button, ButtonLink, buttonVariants };

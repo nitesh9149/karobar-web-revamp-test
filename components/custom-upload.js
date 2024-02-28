@@ -27,7 +27,8 @@ export default function CustomUpload() {
     }
     setSelectedFile(e.target.files[0]);
   };
-  const onChooseFile = () => {
+  const onChooseFile = (e) => {
+    e.preventDefault();
     inputRef.current.click();
   };
   const removeFile = () => {
@@ -41,7 +42,7 @@ export default function CustomUpload() {
         <div className="relative">
           <button
             onClick={removeFile}
-            className="material-symbols-outlined text-default text-12 absolute bg-secondary rounded-full w-4 h-4 border border-soft right-1 top-1"
+            className="material-symbols-outlined filled-icon text-default text-12 absolute bg-secondary rounded-full w-4 h-4 border border-soft right-1 top-1"
           >
             close
           </button>
@@ -63,7 +64,7 @@ export default function CustomUpload() {
       />
       <button
         onClick={onChooseFile}
-        className="material-symbols-outlined flex items-center text-icon-icon justify-center cursor-pointer text-32 border border-border w-[80px] h-[80px] rounded-4"
+        className="material-symbols-outlined filled-icon flex items-center text-icon-icon justify-center cursor-pointer text-32 border border-border w-[80px] h-[80px] rounded-4"
       >
         add_a_photo
       </button>
