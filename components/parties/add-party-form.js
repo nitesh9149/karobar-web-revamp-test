@@ -64,7 +64,7 @@ export const AddPartyForm = ({
                 )}
               />
             )}
-            <div className="w-full grid lg:grid-cols-2 gap-6">
+            <div className="w-full grid md:grid-cols-2 gap-6">
               <FormField
                 control={form.control}
                 name="fullName"
@@ -146,7 +146,7 @@ export const AddPartyForm = ({
                         <ButtonRadioItem
                           intent={
                             field.value === value
-                              ? "primaryAccent"
+                              ? "primaryAccentBordered"
                               : "neutralAccent"
                           }
                           size="2"
@@ -169,7 +169,7 @@ export const AddPartyForm = ({
               <TabsTrigger value="additional">Additional Info</TabsTrigger>
             </TabsList>
             <TabsContent value="credit">
-              <div className="w-full md:max-w-[600px] grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="w-full md:max-w-[600px] grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="flex flex-col gap-3">
                   <FormField
                     control={form.control}
@@ -239,7 +239,7 @@ export const AddPartyForm = ({
               </div>
             </TabsContent>
             <TabsContent value="additional">
-              <div className="w-full md:max-w-[600px] grid grid-cols-1 lg:grid-cols-2 gap-6 mb-4">
+              <div className="w-full md:max-w-[600px] grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
                 <FormField
                   control={form.control}
                   name="partyAddress"

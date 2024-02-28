@@ -1,0 +1,129 @@
+"use client";
+import { PlusIcon, TrashIcon } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import { DialogClose, DialogFooter } from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { IconButton } from "@/components/ui/icon-button";
+import { Input } from "@/components/ui/input";
+import { zodResolver } from "@hookform/resolvers/zod";
+import React from "react";
+import { useFieldArray, useForm } from "react-hook-form";
+import { z } from "zod";
+
+const serialNumberSchema = z.object({
+  numbers: z
+    .array(
+      z.object({
+        value: z.string().min(1, { message: "Serial number cannot be empty!" }),
+      })
+    )
+    .superRefine((items, ctx) => {
+      const uniqueValues = new Map();
+      items.forEach((item, idx) => {
+        const firstAppearanceIndex = uniqueValues.get(item.value);
+        if (firstAppearanceIndex !== undefined) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Serial Number Already in Use. Enter Different One.",
+            path: [idx, "value"],
+          });
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Serial Number Already in Use",
+            path: [firstAppearanceIndex, "value"],
+          });
+          return;
+        }
+        uniqueValues.set(item.value, idx);
+      });
+    }),
+});
+
+export const AddSerialNumberForm = ({ action }) => {
+  const form = useForm({
+    resolver: zodResolver(serialNumberSchema),
+    defaultValues: {
+      numbers: [{ value: "" }],
+    },
+    mode: "onSubmit",
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    name: "numbers",
+    control: form.control,
+  });
+
+  function onSubmit(values) {
+    console.log(values);
+  }
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)}>
+        <div className="px-6 pb-5 pt-3 max-h-[70vh] overflow-y-auto scrollbar-thin space-y-4">
+          <div className="flex items-center justify-between p-4 rounded-4 text-16 font-normal bg-tertiary">
+            <h3 className="text-default-secondary">Opening Stock</h3>
+            <h3 className="font-medium text-primary-hover">
+              {fields.length} Pcs
+            </h3>
+          </div>
+          {fields.map((field, index) => (
+            <div
+              key={field.id}
+              className="w-full flex items-start justify-start gap-2"
+            >
+              <div className="grow">
+                <FormField
+                  control={form.control}
+                  name={`numbers[${index}].value`}
+                  className="w-full"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="sr-only">Serial Number</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Enter Serial number" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <IconButton
+                label="Delete"
+                aria-describedby={`Delete Serial Number in Position ${
+                  index + 1
+                }`}
+                intent="neutralOutline"
+                size="4"
+                className="size-11 text-icon-error hover:text-icon-error grow-0"
+                onClick={() => remove(index)}
+              >
+                <TrashIcon />
+              </IconButton>
+            </div>
+          ))}
+          <Button
+            intent="plain"
+            iconStart={PlusIcon}
+            onClick={() => append({ value: "" })}
+          >
+            Add More Serial No.
+          </Button>
+        </div>
+        <DialogFooter className="border-t-2 border-t-soft gap-4 py-4 px-6">
+          <DialogClose asChild>
+            <Button intent="outline">Cancel</Button>
+          </DialogClose>
+          <Button type="submit">Save</Button>
+        </DialogFooter>
+      </form>
+    </Form>
+  );
+};

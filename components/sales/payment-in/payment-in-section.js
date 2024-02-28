@@ -56,7 +56,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { PaymentInDialogs } from "./payment-in-dialogs";
-import { MultiImageUpload } from "../../multi-image-upload";
 import { DeletePaymentDialog } from "./delete-payment";
 import { useToggle } from "@/hooks/use-toggle";
 
@@ -69,7 +68,7 @@ export const PaymentInSection = ({ type = "Payment In" }) => {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showPaymentDialog, togglePaymentDialogDialog] = useToggle();
   return (
-    <div className="h-full">
+    <div className="h-full pb-4">
       {paymentInData.length > 0 ? (
         <>
           <div className="flex flex-col sm:flex-row justify-start sm:justify-between items=start sm:items-center pt-6 pb-8 gap-y-2">
@@ -184,7 +183,7 @@ export const PaymentInSection = ({ type = "Payment In" }) => {
                       <TableCell>
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <IconButton intent="ghost" label="action">
+                            <IconButton intent="ghost">
                               <PdfIcon />
                             </IconButton>
                           </TooltipTrigger>
@@ -194,7 +193,7 @@ export const PaymentInSection = ({ type = "Payment In" }) => {
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <DropdownMenuTrigger asChild>
-                                <IconButton intent="ghost" label="action">
+                                <IconButton intent="ghost">
                                   <VerticalDotsIcon />
                                 </IconButton>
                               </DropdownMenuTrigger>
@@ -235,7 +234,6 @@ export const PaymentInSection = ({ type = "Payment In" }) => {
           type={type}
         />
       )}
-      <MultiImageUpload />
       <PaymentInDialogs
         showPaymentDialog={showPaymentDialog}
         type={type}
@@ -433,6 +431,55 @@ const paymentInData = [
     date: "2021 oct 25",
     paymentMode: "Bank",
     amount: "Rs.5000",
+  },
+  {
+    receiptNumber: "123",
+    partyName: "Party 1",
+    date: "2023 sep 25",
+    paymentMode: "Cash",
+    amount: "Rs.25000",
+  },
+  {
+    receiptNumber: "123",
+    partyName: "Party 1",
+    date: "2023 sep 25",
+    paymentMode: "Cash",
+    amount: "Rs.25000",
+  },
+  {
+    receiptNumber: "123",
+    partyName: "Party 1",
+    date: "2023 sep 25",
+    paymentMode: "Cash",
+    amount: "Rs.25000",
+  },
+  {
+    receiptNumber: "123",
+    partyName: "Party 1",
+    date: "2023 sep 25",
+    paymentMode: "Cash",
+    amount: "Rs.25000",
+  },
+  {
+    receiptNumber: "123",
+    partyName: "Party 1",
+    date: "2023 sep 25",
+    paymentMode: "Cash",
+    amount: "Rs.25000",
+  },
+  {
+    receiptNumber: "123",
+    partyName: "Party 1",
+    date: "2023 sep 25",
+    paymentMode: "Cash",
+    amount: "Rs.25000",
+  },
+  {
+    receiptNumber: "123",
+    partyName: "Party 1",
+    date: "2023 sep 25",
+    paymentMode: "Cash",
+    amount: "Rs.25000",
   },
   {
     receiptNumber: "123",

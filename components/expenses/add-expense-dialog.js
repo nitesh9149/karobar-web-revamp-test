@@ -12,7 +12,7 @@ import { Button } from "../ui/button";
 import { ChevronLeft, EditIcon, PlusIcon } from "../icons";
 import { PrefixForm } from "../sales/payment-in/prefix-form";
 import { IconButton } from "../ui/icon-button";
-import { AddCategoryForm } from "../settings/parties/add-category-form";
+import { AddCategoryForm } from "../add-category-form";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 
 export const AddExpenseDialog = ({ mode = "Add" }) => {

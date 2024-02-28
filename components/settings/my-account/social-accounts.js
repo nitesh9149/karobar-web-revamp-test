@@ -67,7 +67,7 @@ export const SocialAccounts = ({ phoneNumber = "", account = "google" }) => {
       <SocialItem name="Apple" account="" icon={AppleIcon} />
       {/* add phone number dialog */}
       <Dialog open={isPhoneDialogOpen} onOpenChange={setPhoneDialogOpen}>
-        <DialogContent className="p-6 w-4/5 lg:max-w-md overflow-y-auto">
+        <DialogContent className="max-w-[500px]">
           <DialogHeader>
             <DialogTitle>Add Phone Number</DialogTitle>
             <DialogDescription>
@@ -80,10 +80,7 @@ export const SocialAccounts = ({ phoneNumber = "", account = "google" }) => {
       </Dialog>
       {/* otp dialog */}
       <Dialog open={isOtpDialogOpen} onOpenChange={setOtpDialogOpen}>
-        <DialogContent
-          showClose={false}
-          className="p-6 w-4/5 lg:max-w-md overflow-y-auto"
-        >
+        <DialogContent showClose={false} className="max-w-[432px]">
           <DialogHeader className="flex-row items-center gap-3">
             <IconButton
               intent="ghost"
@@ -104,11 +101,10 @@ export const SocialAccounts = ({ phoneNumber = "", account = "google" }) => {
         </DialogContent>
       </Dialog>
       <AlertDialog open={isUnlinkDialogOpen} onOpenChange={setUnlinkDialogOpen}>
-        {phoneNumber ? (
-          <UnlinkDialogContent />
-        ) : (
-          <AddNumberDialogContent openPhoneDialog={openPhoneDialog} />
-        )}
+        <AddNumberDialogContent
+          openPhoneDialog={openPhoneDialog}
+          phoneNumber={phoneNumber}
+        />
       </AlertDialog>
     </div>
   );
@@ -116,7 +112,7 @@ export const SocialAccounts = ({ phoneNumber = "", account = "google" }) => {
 
 const SocialItem = ({ name, account, icon: Icon, openUnlinkDailog }) => {
   return (
-    <Card>
+    <Card className="flex-row items-center">
       <span aria-hidden className="p-1.5">
         <Icon />
       </span>
@@ -148,49 +144,43 @@ const SocialItem = ({ name, account, icon: Icon, openUnlinkDailog }) => {
   );
 };
 
-const AddNumberDialogContent = ({ openPhoneDialog }) => {
+const AddNumberDialogContent = ({ openPhoneDialog, phoneNumber }) => {
   return (
-    <AlertDialogContent>
+    <AlertDialogContent className="max-w-[420px]">
       <AlertDialogHeader>
-        <AlertDialogTitle>Unable to Unlink Account</AlertDialogTitle>
-        <AlertDialogDescription>
-          To ensure the security of your data, you must add at least one backup
-          account or provide a phone number before unlinking your account from
-          Karobar.
+        <AlertDialogTitle>
+          {phoneNumber ? "Unlink your Account" : "Unable to Unlink Account"}
+        </AlertDialogTitle>
+        <AlertDialogDescription className="mt-2">
+          {phoneNumber
+            ? "Are you sure you want to unlink your google account from Karobar?"
+            : "To ensure the security of your data, you must add at least one backup account or provide a phone number before unlinking your account from Karobar."}
         </AlertDialogDescription>
       </AlertDialogHeader>
-      <AlertDialogFooter className="gap-4">
-        <AlertDialogCancel asChild>
-          <Button size="2" intent="outline">
-            Okay, Got It
-          </Button>
-        </AlertDialogCancel>
-        <Button size="2" intent="primary" onClick={openPhoneDialog}>
-          Add Phone Number
-        </Button>
-      </AlertDialogFooter>
-    </AlertDialogContent>
-  );
-};
-
-const UnlinkDialogContent = () => {
-  return (
-    <AlertDialogContent>
-      <AlertDialogHeader>
-        <AlertDialogTitle>Unlink your Account</AlertDialogTitle>
-        <AlertDialogDescription>
-          Are you sure you want to unlink your google account from Karobar?
-        </AlertDialogDescription>
-      </AlertDialogHeader>
-      <AlertDialogFooter>
-        <Button size="2" intent="outline">
-          Unlink Account
-        </Button>
-        <AlertDialogCancel asChild>
-          <Button size="2" intent="danger">
-            Cancel
-          </Button>
-        </AlertDialogCancel>
+      <AlertDialogFooter className="gap-4 p-0">
+        {phoneNumber ? (
+          <>
+            <Button size="2" intent="outline">
+              Unlink Account
+            </Button>
+            <AlertDialogCancel asChild>
+              <Button size="2" intent="danger">
+                Cancel
+              </Button>
+            </AlertDialogCancel>
+          </>
+        ) : (
+          <>
+            <AlertDialogCancel asChild>
+              <Button size="2" intent="outline">
+                Okay, Got It
+              </Button>
+            </AlertDialogCancel>
+            <Button size="2" intent="primary" onClick={openPhoneDialog}>
+              Add Phone Number
+            </Button>
+          </>
+        )}
       </AlertDialogFooter>
     </AlertDialogContent>
   );

@@ -13,6 +13,7 @@ import {
   ImageUpload,
   Input,
   InputwithIcons,
+  InputwithDropdown,
 } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React from "react";
@@ -313,45 +314,27 @@ export const BusinessProfileForm = () => {
                   render={({ field: { value, onChange, ...rest } }) => (
                     <FormItem>
                       <FormLabel>Pan/Vat Number</FormLabel>
-                      <div className="relative">
-                        <FormControl>
-                          <InputwithIcons
-                            value={value.number}
-                            onChange={(e) =>
-                              onChange({ ...value, number: e.target.value })
-                            }
-                            startIcon={<HeapSnapshotIcon />}
-                            className="pl-10 pr-20"
-                            {...rest}
-                            placeholder={
-                              value.type === "vat"
-                                ? "Please enter VAT"
-                                : "Please enter PAN Number"
-                            }
-                          />
-                        </FormControl>
-                        <Select
-                          onValueChange={(data) => {
-                            onChange({ number: "", type: data });
-                          }}
-                          defaultValue={value.type}
-                          className="relative"
-                        >
-                          <SelectTrigger
-                            intent="outline"
-                            className="absolute max-w-16 inset-y-1 end-1 bg-surface hover:bg-secondary text-default text-12 rounded-3"
-                          >
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent className="p-0" align="end">
-                            {panTypes?.map(({ label, value }) => (
-                              <SelectItem key={value} value={value}>
-                                {label}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
+                      <FormControl>
+                        <InputwithDropdown
+                          value={value.number}
+                          onChange={(e) =>
+                            onChange({ ...value, number: e.target.value })
+                          }
+                          selectValue={value.type}
+                          onSelectChange={(data) =>
+                            onChange({ number: "", type: data })
+                          }
+                          options={panTypes}
+                          startIcon={<HeapSnapshotIcon />}
+                          className="pl-10 pr-20"
+                          {...rest}
+                          placeholder={
+                            value.type === "vat"
+                              ? "Please enter VAT"
+                              : "Please enter PAN Number"
+                          }
+                        />
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
