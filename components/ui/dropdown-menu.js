@@ -1,19 +1,18 @@
 "use client";
-
 import * as React from "react";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { cn } from "@/lib/utils";
 import { cva } from "class-variance-authority";
 import { Checkbox } from "./checkbox";
 
-const iconClassNames = {
+const iconsClasses = {
   primary: "text-icon-icon",
   secondary: "text-icon-secondary",
   error: "text-icon-error",
 };
 
 const menuVariants = cva(
-  "relative w-full flex gap-2 bg-error rounded-3 items-center rounded-sm p-2 text-14 outline-none transition-colors cursor-pointer data-[disabled]:pointer-events-none data-[disabled]:text-disabled",
+  "relative group w-full flex gap-2 rounded-3 items-center rounded-sm p-2 text-14 outline-none transition-colors cursor-pointer data-[disabled]:pointer-events-none data-[disabled]:text-disabled",
   {
     variants: {
       intent: {
@@ -194,7 +193,7 @@ const DropdownMenuShortcut = ({ className, ...props }) => {
 DropdownMenuShortcut.displayName = "DropdownMenuShortcut";
 
 const DropdownMenuIcon = ({ className, intent, ...props }) => {
-  const iconClassName = iconClassNames[intent];
+  const iconClassName = iconsClasses[intent];
   return (
     <span
       className={cn("flex-shrink-0 text-12", iconClassName, className)}

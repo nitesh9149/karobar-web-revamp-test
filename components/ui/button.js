@@ -18,9 +18,9 @@ const buttonVariants = cva(
         neutralAccent:
           "text-default bg-surface hover:bg-surface-hover active:bg-surface-active",
         link: "text-primary hover:underline",
-        plain: "text-primary !p-0",
-        plainError: "text-error !px-0 hover:bg-surface-hover",
-        danger: "bg-fill-error text-white",
+        plain: "text-primary p-0 hover:bg-surface-hover",
+        danger:
+          "bg-fill-error text-white hover:bg-fill-error-hover active:bg-fill-error-active",
       },
 
       size: {
@@ -42,14 +42,14 @@ const buttonVariants = cva(
 
 const iconsClasses = {
   primary: "text-icon-primary-on-bg-fill",
-  secondary: "",
-  primaryAccent: "",
-  outline: "text-icon-icon hover:text-icon-hover active:text-icon-active",
-  neutralAccent: "",
-  link: "",
-  plain: "",
-  plainError: "",
-  danger: "",
+  secondary: "text-icon-primary-on-bg-fill",
+  primaryAccent: "text-icon-primary",
+  outline:
+    "text-icon-icon group-hover:text-icon-hover group-active:text-icon-active",
+  neutralAccent: "text-icon-icon",
+  link: "text-icon-primary",
+  plain: "text-icon-primary",
+  danger: "text-icon-primary-on-bg-fill",
 };
 
 const Button = React.forwardRef(function (

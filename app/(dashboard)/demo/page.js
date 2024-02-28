@@ -7,11 +7,22 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
-import { Input, TransparentInput } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { TransparentInput } from "@/components/ui/input";
+import { format } from "date-fns";
+
+const regex = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[1-2][0-9]|3[0-1])$/;
+
+function formatCalendarInput(date, focus) {
+  return format(date, focus ? "yyyy-MM-dd" : "MMMM dd, yyyy");
+}
 
 export default function DemoPage() {
+  const [startDateFocus, setStartDateFocus] = React.useState(false);
+  const [endDateFocus, setEndDateFocus] = React.useState(false);
+  const [startDate, setStartDate] = React.useState(new Date());
+  const [endDate, setEndDate] = React.useState(new Date());
   const [range, setRange] = React.useState({ from: null, to: null });
+
   return (
     <div className="p-6 text-center">
       <Popover>
@@ -20,20 +31,53 @@ export default function DemoPage() {
         </PopoverTrigger>
         <PopoverContent className="p-0 shadow-none">
           <div className="rounded-4 bg-secondary border border-soft flex">
-            <div className="border-r border-soft basis-[170px] flex-shrink-0"></div>
+            <div className="border-r border-soft flex-shrink-0"></div>
             <div className="w-full p-3 space-y-3">
               <div className="flex items-center gap-2">
-                <TransparentInput size="slim" placeholder="YYYY-MM-DD" />
+                <TransparentInput
+                  size="slim"
+                  placeholder="YYYY-MM-DD"
+                  onFocus={() => setStartDateFocus(true)}
+                  onBlur={() => setStartDateFocus(false)}
+                  value={formatCalendarInput(startDate, startDateFocus)}
+                  onChange={(e) => {
+                    const nextValue = sanitizeInput(e.target.value);
+                    setStartDate(nextValue);
+                  }}
+                />
                 <div className="flex-shrink-0">
                   <RangeSeperator />
                 </div>
-                <TransparentInput size="slim" placeholder="YYYY-MM-DD" />
+
+                <TransparentInput
+                  size="slim"
+                  placeholder="YYYY-MM-DD"
+                  onFocus={() => setEndDateFocus(true)}
+                  onBlur={() => setEndDateFocus(false)}
+                  value={formatCalendarInput(endDate, endDateFocus)}
+                  onChange={(e) => {
+                    const nextValue = sanitizeInput(e.target.value);
+                    setEndDate(nextValue);
+                  }}
+                />
               </div>
               <div className="w-full">
                 <Calendar
                   mode="range"
                   selected={range}
-                  onSelect={setRange}
+                  onSelect={(date) => {
+                    const { from, to } = date;
+
+                    if (from) {
+                      setStartDate(from);
+                    }
+
+                    if (to) {
+                      setEndDate(to);
+                    }
+
+                    setRange(date);
+                  }}
                   className="border-soft bg-inherit shadow-none"
                 />
               </div>
@@ -76,4 +120,11 @@ function RangeSeperator() {
       </g>
     </svg>
   );
+}
+
+function sanitizeInput(inputValue) {
+  var regex = /[0-9\-]/g;
+  var sanitizedValue = inputValue.match(regex);
+  sanitizedValue = sanitizedValue ? sanitizedValue.join("") : "";
+  return sanitizedValue;
 }
