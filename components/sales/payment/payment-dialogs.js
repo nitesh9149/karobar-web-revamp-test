@@ -1,18 +1,12 @@
 "use client";
-import { ChevronLeft } from "@/components/icons";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { Dialog } from "@/components/ui/dialog";
+import { PaymentDialogContent, PaymentForm } from "./payment-form";
+import { PrefixDialogContent, PrefixForm } from "./prefix-form";
 import { IconButton } from "@/components/ui/icon-button";
-import React, { useState } from "react";
-import { PrefixForm } from "./prefix-form";
-import { PaymentInForm } from "./payment-in-form";
+import { ChevronLeft } from "@/components/icons";
+import { useState } from "react";
 
-export const PaymentInDialogs = ({
+export const PaymentDialogs = ({
   mode = "Add",
   type = "Payment In",
   showPaymentDialog,
@@ -30,23 +24,18 @@ export const PaymentInDialogs = ({
   return (
     <>
       <Dialog open={showPaymentDialog} onOpenChange={togglePaymentDialogDialog}>
-        <DialogTrigger asChild></DialogTrigger>
-        <DialogContent className="py-2 px-0 w-4/5 lg:max-w-xl">
-          <DialogHeader className="px-6 py-3 border-b-2 border-b-soft">
-            <DialogTitle>
-              {mode} {type}
-            </DialogTitle>
-          </DialogHeader>
-          <PaymentInForm
+        <PaymentDialogContent title={`${mode} ${type}`}>
+          <PaymentForm
             closePaymentInDialog={togglePaymentDialogDialog}
             openPrefixDialog={openPrefixDialog}
             type={type}
           />
-        </DialogContent>
+        </PaymentDialogContent>
       </Dialog>
       <Dialog open={showPrefixDialog} onOpenChange={onPrefixClose}>
-        <DialogContent className="p-0 max-w-md">
-          <DialogHeader className="flex-row md:flex-row items-center gap-2 py-3 px-6 border-b-2 border-b-soft">
+        <PrefixDialogContent
+          title="Add Prefix"
+          leadingNode={
             <IconButton
               intent="ghost"
               label="Back to Payment In"
@@ -57,10 +46,10 @@ export const PaymentInDialogs = ({
             >
               <ChevronLeft />
             </IconButton>
-            <DialogTitle>Add Prefix</DialogTitle>
-          </DialogHeader>
+          }
+        >
           <PrefixForm onClose={onPrefixClose} />
-        </DialogContent>
+        </PrefixDialogContent>
       </Dialog>
     </>
   );

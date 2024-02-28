@@ -1,6 +1,11 @@
 "use client";
 import { Button } from "@/components/ui/button";
-import { DialogClose, DialogFooter } from "@/components/ui/dialog";
+import {
+  DialogClose,
+  DialogContentBordered,
+  DialogContentBorderedScrollableArea,
+  DialogFooterBordered,
+} from "@/components/ui/dialog";
 import {
   Form,
   FormControl,
@@ -15,15 +20,21 @@ import React from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-const customFieldSchema = z.object({
-  name: z
-    .string({ required_error: "Category Name is required" })
-    .min(3, { message: "Category Name must be atleast 3 characters long" }),
-});
+const CategoryDialogContent = ({ title, leadingNode, children }) => {
+  return (
+    <DialogContentBordered
+      className="max-w-[400px]"
+      title={title}
+      leadingNode={leadingNode}
+    >
+      {children}
+    </DialogContentBordered>
+  );
+};
 
-export const AddCategoryForm = ({ mode, category }) => {
+const AddCategoryForm = ({ mode, category, ...props }) => {
   const form = useForm({
-    resolver: zodResolver(customFieldSchema),
+    resolver: zodResolver(categorySchema),
     defaultValues: {
       name: category?.name || "",
     },
@@ -35,8 +46,8 @@ export const AddCategoryForm = ({ mode, category }) => {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)}>
-        <div className="px-6 py-5">
+      <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
+        <DialogContentBorderedScrollableArea>
           <FormField
             control={form.control}
             name="name"
@@ -50,14 +61,22 @@ export const AddCategoryForm = ({ mode, category }) => {
               </FormItem>
             )}
           />
-        </div>
-        <DialogFooter className="border-t-2 border-t-soft gap-4 py-4 px-6">
+        </DialogContentBorderedScrollableArea>
+        <DialogFooterBordered className="gap-4">
           <DialogClose asChild>
             <Button intent="outline">Cancel</Button>
           </DialogClose>
           <Button type="submit">{mode === "edit" ? "Update" : "Save"}</Button>
-        </DialogFooter>
+        </DialogFooterBordered>
       </form>
     </Form>
   );
 };
+
+const categorySchema = z.object({
+  name: z
+    .string({ required_error: "Category Name is required" })
+    .min(3, { message: "Category Name must be atleast 3 characters long" }),
+});
+
+export { CategoryDialogContent, AddCategoryForm };

@@ -13,11 +13,13 @@ import {
 import {
   Dialog,
   DialogContent,
+  DialogContentBasic,
+  DialogContentBordered,
   DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "../../ui/dialog";
-import { AddPhoneNumber } from "./add-phone-number";
+import { AddPhoneNumber, AddPhoneNumberForm } from "./add-phone-number";
 import { OtpContainer } from "./otp-container";
 import {
   AlertDialog,
@@ -67,23 +69,24 @@ export const SocialAccounts = ({ phoneNumber = "", account = "google" }) => {
       <SocialItem name="Apple" account="" icon={AppleIcon} />
       {/* add phone number dialog */}
       <Dialog open={isPhoneDialogOpen} onOpenChange={setPhoneDialogOpen}>
-        <DialogContent className="max-w-[500px]">
-          <DialogHeader>
-            <DialogTitle>Add Phone Number</DialogTitle>
-            <DialogDescription>
-              You must need to verify phone number to connect with karobar
-              account.
-            </DialogDescription>
-          </DialogHeader>
-          <AddPhoneNumber openOtpDialog={openOtpDialog} />
-        </DialogContent>
+        <DialogContentBordered
+          title="Add Phone Number"
+          description="You must need to verify phone number to connect with karobar
+              account."
+          className="max-w-[500px]"
+        >
+          <AddPhoneNumberForm openOtpDialog={openOtpDialog} />
+        </DialogContentBordered>
       </Dialog>
       {/* otp dialog */}
       <Dialog open={isOtpDialogOpen} onOpenChange={setOtpDialogOpen}>
-        <DialogContent showClose={false} className="max-w-[432px]">
-          <DialogHeader className="flex-row items-center gap-3">
+        <DialogContentBasic
+          showClose={false}
+          title="Verify OTP"
+          leadingNode={
             <IconButton
               intent="ghost"
+              size="1"
               label="Back to Add Phone Number"
               onClick={() => {
                 setOtpDialogOpen(false);
@@ -93,12 +96,11 @@ export const SocialAccounts = ({ phoneNumber = "", account = "google" }) => {
             >
               <ChevronLeft />
             </IconButton>
-            <DialogTitle className="font-semibold text-20 text-default">
-              Verify OTP
-            </DialogTitle>
-          </DialogHeader>
+          }
+          className="p-6 w-4/5 lg:max-w-md overflow-y-auto"
+        >
           <OtpContainer toggleOtpDialog={closeOtpDialog} />
-        </DialogContent>
+        </DialogContentBasic>
       </Dialog>
       <AlertDialog open={isUnlinkDialogOpen} onOpenChange={setUnlinkDialogOpen}>
         <AddNumberDialogContent

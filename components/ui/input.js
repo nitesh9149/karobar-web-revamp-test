@@ -319,6 +319,7 @@ const DatePicker = React.forwardRef(function DatePicker(
             iconEnd={CalendarIcon}
             intent="outline"
             size="2"
+            ref={ref}
             className={cn(
               "justify-between bg-background hover:bg-secondary font-normal h-11 text-16",
               !date && "text-default-tertiary"

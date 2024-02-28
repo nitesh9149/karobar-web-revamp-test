@@ -21,6 +21,7 @@ import Link from "next/link";
 import {
   Dialog,
   DialogContent,
+  DialogContentBordered,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -383,12 +384,9 @@ const DefaultUnitDialog = () => {
       <DialogTrigger asChild>
         <Button intent="plain">Set Default Unit</Button>
       </DialogTrigger>
-      <DialogContent className="p-0 max-w-md">
-        <DialogHeader className="border-b-2 border-soft px-6 pt-6 pb-4">
-          <DialogTitle>Set Default Unit</DialogTitle>
-        </DialogHeader>
+      <DialogContentBordered title="Set Default Unit" className="max-w-md">
         <DefaultUnitForm />
-      </DialogContent>
+      </DialogContentBordered>
     </Dialog>
   );
 };
