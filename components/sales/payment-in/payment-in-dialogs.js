@@ -38,7 +38,7 @@ export const PaymentInDialogs = ({
             </DialogTitle>
           </DialogHeader>
           <PaymentInForm
-            closePaymentInDialog={() => togglePaymentDialogDialog()}
+            closePaymentInDialog={togglePaymentDialogDialog}
             openPrefixDialog={openPrefixDialog}
             type={type}
           />

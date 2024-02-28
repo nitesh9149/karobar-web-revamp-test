@@ -1,5 +1,6 @@
 import * as React from "react";
-import { CalendarIcon, ChevronDown, SearchIcon } from "../icons";
+import { cn } from "@/lib/utils";
+import { CalendarIcon, CrossIcon, SearchIcon, ChevronDown } from "../icons";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover.js";
 import { Calendar } from "./calendar";
 import {
@@ -12,9 +13,10 @@ import {
 import { FormControl } from "./form";
 import Image from "next/image";
 import { Button } from "./button";
-import { cn } from "@/lib/utils";
 import { formatDate } from "date-fns";
 import * as SelectPrimitive from "@radix-ui/react-select";
+import VisuallyHidden from "./visually-hidden";
+import { Slot, Slottable } from "@radix-ui/react-slot";
 
 const Input = React.forwardRef(
   (
@@ -35,7 +37,7 @@ const Input = React.forwardRef(
         className={cn(
           "flex items-center h-11 w-full  rounded-4 border border-border px-3 py-2 text-16 placeholder:text-16 placeholder:text-default-tertiary text-default disabled:cursor-not-allowed disabled:bg-fill-primary-disabled disabled:placeholder:text-disabled disabled:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-soft focus-visible:ring-offset-2",
           size == "slim" && "py-1 h-9  placeholder:text-14 text-14",
-          error && "bg-surface-error border-error focus:outline-none",
+          error && "bg-surface-error border-error",
           readOnly && "bg-surface-disabled text-secondary pointer-events-none",
           !error &&
             "hover:border-hover hover:bg-secondary active:border-hover active:bg-secondary bg-background ",
@@ -50,21 +52,44 @@ const Input = React.forwardRef(
 
 Input.displayName = "Input";
 
+const TransparentInput = React.forwardRef(({ className, ...props }, ref) => {
+  return (
+    <Input ref={ref} className={cn("bg-transparent", className)} {...props} />
+  );
+});
+
+TransparentInput.displayName = "TransparentInput";
+
 const SearchInput = React.forwardRef(function SearchInput(
-  { className, placeholder = "Search", ...props },
+  { value, onValueChange, className, placeholder = "Search", ...props },
   ref
 ) {
+  const handleInputChange = (event) => onValueChange(event.target.value);
   return (
     <div className="relative flex-grow flex items-stretch">
-      <div className="pointer-events-none absolute inset-y-0 pl-3 left-0 flex items-center">
+      <div className="text-icon-icon pointer-events-none absolute inset-y-0 pl-3 left-0 flex items-center">
         <SearchIcon />
       </div>
       <Input
         ref={ref}
-        className={cn("pl-10 w-full", className)}
+        value={value}
+        onChange={handleInputChange}
+        className={cn("px-10 w-full", className)}
         placeholder={placeholder}
         {...props}
       />
+      {value && (
+        <button
+          onClick={(event) => {
+            event.stopPropagation();
+            onValueChange("");
+          }}
+          className="text-icon-icon outline-none focus-visible:ring-1 focus-visible:ring-focus flex items-center justify-center absolute inset-y-0 right-2"
+        >
+          <CrossIcon />
+          <VisuallyHidden>Clear Search</VisuallyHidden>
+        </button>
+      )}
     </div>
   );
 });
@@ -79,7 +104,7 @@ const InputwithIcons = React.forwardRef(function InputWithIcons(
         <span
           aria-hidden
           className={cn(
-            "text-16 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 ps-3 flex items-center",
+            "text-16 py-2 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 ps-3 flex items-center",
             error && "text-icon-error"
           )}
         >
@@ -102,7 +127,7 @@ const InputwithIcons = React.forwardRef(function InputWithIcons(
         <span
           aria-hidden
           className={cn(
-            "text-16 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 end-0 pe-3 flex items-center",
+            "text-16 py-2 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 end-0 pe-3 flex items-center",
             error && "text-icon-error"
           )}
         >
@@ -316,6 +341,21 @@ const DatePicker = React.forwardRef(function DatePicker(
   );
 });
 
+function InputWithSelect({ children, ...props }) {
+  return (
+    <Slot>
+      <div className="relative">
+        <Slottable>
+          <Input {...props} />
+        </Slottable>
+        <div className="flex p-1 pl-0 items-center justify-center absolute right-0 top-0 inset-y-0">
+          {children}
+        </div>
+      </div>
+    </Slot>
+  );
+}
+
 export {
   Input,
   SearchInput,
@@ -324,4 +364,6 @@ export {
   ImageUpload,
   SelectInput,
   InputwithDropdown,
+  InputWithSelect,
+  TransparentInput
 };

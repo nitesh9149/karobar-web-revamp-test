@@ -1,6 +1,3 @@
-"use client";
-import React from "react";
-
 export default function DashboardPage() {
-  return <div></div>;
+  return <div className="flex gap-3"></div>;
 }

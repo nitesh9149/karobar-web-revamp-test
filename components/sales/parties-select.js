@@ -4,8 +4,6 @@ import { FormControl } from "../ui/form";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { BodySm } from "../ui/typography";
-import Avatar from "../parties/avatar";
-import { AvatarFallback, AvatarImage } from "../ui/avatar";
 
 export const PartiesSelect = React.forwardRef(function PartiesSelect(
   { value, onChange, placeholder = "Select a Party", ...props },
@@ -30,13 +28,6 @@ export const PartiesSelect = React.forwardRef(function PartiesSelect(
         {parties.map(({ value, label, amount, type }) => (
           <SelectItem key={value} value={value}>
             <div className="flex justify-start gap-2 items-center">
-              {/* <Avatar className="w-6 h-6" size="2">
-                <AvatarImage
-                  src="/img/avatar.png"
-                  alt={`avatar of ${value}`}
-                ></AvatarImage>
-                <AvatarFallback>NB</AvatarFallback>
-              </Avatar> */}
               <Image
                 src="/img/avatar.png"
                 alt={`avatar of ${label}`}

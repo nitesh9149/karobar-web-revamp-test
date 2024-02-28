@@ -52,7 +52,7 @@ export const AddExpenseDialog = ({ mode = "Add" }) => {
           </DialogTrigger>
           <TooltipContent title="Edit Item" />
         </Tooltip>
-        <DialogContent className="p-0">
+        <DialogContent className="p-0 max-w-[550px]">
           <DialogHeader className="border-b border-b-soft py-3.5 px-6">
             <DialogTitle>Add Expense</DialogTitle>
           </DialogHeader>
@@ -63,14 +63,14 @@ export const AddExpenseDialog = ({ mode = "Add" }) => {
         </DialogContent>
       </Dialog>
       <Dialog open={showPrefixDialog} onOpenChange={onPrefixClose}>
-        <DialogContent className="p-0 max-w-md">
+        <DialogContent className="p-0 max-w-[400px]">
           <DialogHeader className="flex-row md:flex-row items-center gap-2 py-3 px-6 border-b-2 border-b-soft">
             <IconButton
               intent="ghost"
               label="Back to Expenses"
               onClick={() => {
-                setShowPrefixDialog(false);
                 setShowExpenseDialog(true);
+                setShowPrefixDialog(false);
               }}
             >
               <ChevronLeft />
@@ -81,14 +81,14 @@ export const AddExpenseDialog = ({ mode = "Add" }) => {
         </DialogContent>
       </Dialog>
       <Dialog open={showCategoryDialog} onOpenChange={setShowCategoryDialog}>
-        <DialogContent className="p-0 max-w-md">
+        <DialogContent className="p-0 max-w-[400px]">
           <DialogHeader className="flex-row md:flex-row items-center gap-2 py-3.5 px-6 border-b-2 border-b-soft">
             <IconButton
               intent="ghost"
               label="Back to Expenses"
               onClick={() => {
-                setShowCategoryDialog(false);
                 setShowExpenseDialog(true);
+                setShowCategoryDialog(false);
               }}
             >
               <ChevronLeft />

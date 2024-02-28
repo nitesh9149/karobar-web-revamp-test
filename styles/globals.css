@@ -6,6 +6,7 @@
   --black: #161619;
   --white: #ffffff;
   --overlay: rgba(22, 22, 25, 0.6);
+  --overlay-light: rgba(33, 31, 38, 0.1);
 
   --shadow-1: inset 0 0 0 1px rgba(0 0 46 / 0.11),
     inset 0 1.5px 2px 0 rgba(0 0 0 / 0.13);
@@ -317,7 +318,17 @@
   --sidebar-primary-10: var(--primary-10);
   --sidebar-active-text: var(--primary-9);
 
-  /* scrollbar variables */
+  --scrollbar-left-linear-gradient: linear-gradient(
+    270deg,
+    rgba(12, 19, 25, 0) 0%,
+    var(--white) 57.29%
+  );
+  --scrollbar-right-linear-gradient: linear-gradient(
+    270deg,
+    var(--white) 39.12%,
+    rgba(12, 19, 25, 0) 100%
+  );
+
   --scrollbar-size: 12px;
   --track: var(--neutral-alpha-3);
   --thumb: var(--neutral-7);
@@ -610,6 +621,16 @@ html[data-theme="dark"] {
   --warning-alpha-11: #ffee33;
   --warning-alpha-12: #fff6ad;
   --sidebar-active-text: var(--white);
+  --scrollbar-left-linear-gradient: linear-gradient(
+    270deg,
+    rgba(12, 19, 25, 0) 0%,
+    #121212 57.29%
+  );
+  --scrollbar-right-linear-gradient: linear-gradient(
+    270deg,
+    #121212 39.12%,
+    rgba(12, 19, 25, 0) 100%
+  );
 }
 
 html[data-theme="classic"] {
@@ -638,6 +659,25 @@ html[data-theme="classic"] {
 /* scrollbar styles */
 .scrollbar-thin {
   --scrollbar-size: 4px;
+}
+
+.video-play-dialog button {
+  background-color: var(--overlay);
+}
+
+.video-play-dialog .text-icon-icon {
+  color: var(--white);
+}
+
+.image-preview-dialog button {
+  background-color: var(--overlay);
+  top: -3rem;
+  right: 0;
+}
+
+
+.scrollbar-none {
+  --scrollbar-size: 0px;
 }
 
 .scrollbar-medium {

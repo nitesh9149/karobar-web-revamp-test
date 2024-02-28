@@ -133,6 +133,7 @@ module.exports = {
     fill: {
       tertiary: "var(--neutral-3)",
       error: "var(--error-9)",
+      warning: "var(--orange-9)",
     },
     ringColor: {
       focus: "var(--primary-alpha-8)",
@@ -154,6 +155,7 @@ module.exports = {
       backgroundColor: {
         overlay: {
           overlay: "var(--overlay)",
+          light: "var(--overlay-light)",
         },
         secondary: "var(--neutral-2)",
         tertiary: "var(--neutral-3)",
@@ -264,6 +266,7 @@ module.exports = {
         },
       },
       borderColor: {
+        inherit: "inherit",
         focus: {
           DEFAULT: "var(--primary-alpha-8)",
           soft: "var(--primary-3)",

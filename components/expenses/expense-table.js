@@ -155,6 +155,7 @@ const ExpandableSearch = React.forwardRef(function (
           <div className="pointer-events-none absolute inset-y-0  pl-3 left-0 flex items-center">
             <SearchIcon />
           </div>
+
           <Input
             ref={ref}
             value={search}

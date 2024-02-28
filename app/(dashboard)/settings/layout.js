@@ -1,12 +1,12 @@
-const SIDEBAR_WIDTH = 236;
+import { SettingSidebar } from "@/components/settings/setting-sidebar";
 
 export default function SettingsLayout({ children }) {
   return (
-    <div className="flex bg-surface">
-      <aside className="bg-background" style={{ width: SIDEBAR_WIDTH }}>
-        This is the aside
-      </aside>
-      <div className="h-full overflow-y-auto flex-1">{children}</div>
+    <div className="h-full flex bg-surface">
+      <SettingSidebar />
+      <div className="min-h-0 min-w-0 scrollbar-medium overflow-y-auto flex-1">
+        {children}
+      </div>
     </div>
   );
 }

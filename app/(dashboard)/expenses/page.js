@@ -23,11 +23,11 @@ export default function ExpensesPage() {
             alt="Image for Empty List"
           />
         </figure>
-        <EmptyHeader className="max-w-[400px] px-5">
+        <EmptyHeader className="max-w-[400px] px-3">
           <EmptyTitle>No Expense Found</EmptyTitle>
           <EmptyDescription>
-            To add expense to this category, click on the &apos;Add New Expense
-            &apos;Button.
+            To add expense to this category, click on the &apos;Add New
+            Expense&apos; Button.
           </EmptyDescription>
         </EmptyHeader>
       </Empty>

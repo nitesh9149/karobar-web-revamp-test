@@ -20,13 +20,14 @@ const buttonVariants = cva(
         neutralAccent:
           "text-default bg-surface hover:bg-surface-hover active:bg-surface-active",
         link: "text-primary hover:underline",
-        plain: "text-primary !px-0",
+        plain: "text-primary !p-0",
         plainError: "text-error !px-0 hover:bg-surface-hover",
         danger: "bg-fill-error text-white",
       },
+
       size: {
         1: "text-12 font-medium px-2 py-1",
-        2: "text-14 font-medium px-3 py-2",
+        2: "text-14 h-9 font-medium px-3 py-2",
         3: "font-medium text-16 px-5 py-2.5",
         4: "rounded-5 font-medium text-16 px-12 py-3.5",
       },
@@ -40,6 +41,18 @@ const buttonVariants = cva(
     },
   }
 );
+
+const iconsClasses = {
+  primary: "text-icon-primary-on-bg-fill",
+  secondary: "",
+  primaryAccent: "",
+  outline: "text-icon-icon hover:text-icon-hover active:text-icon-active",
+  neutralAccent: "",
+  link: "",
+  plain: "",
+  plainError: "",
+  danger: "",
+};
 
 const Button = React.forwardRef(function (
   {
@@ -57,6 +70,7 @@ const Button = React.forwardRef(function (
   },
   ref
 ) {
+  const iconClassName = iconsClasses[intent];
   return (
     <Comp
       ref={ref}
@@ -66,13 +80,14 @@ const Button = React.forwardRef(function (
       {...props}
     >
       {IconStart && (
-        <span aria-hidden>
+        <span className={cn(iconClassName)} aria-hidden>
           <IconStart />
         </span>
       )}
       {children}
+
       {IconEnd && (
-        <span aria-hidden className={cn(iconEndClassName)}>
+        <span aria-hidden className={cn(iconClassName, iconEndClassName)}>
           <IconEnd />
         </span>
       )}
@@ -85,5 +100,6 @@ Button.displayName = "Button";
 function ButtonLink({ href, ...props }) {
   return <Button as={Link} href={href} {...props} />;
 }
+
 
 export { Button, ButtonLink, buttonVariants };

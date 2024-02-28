@@ -14,10 +14,10 @@ import { useFieldArray } from "react-hook-form";
 import { FormField } from "../ui/form";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 
-export const AddExpenseItem = ({ form }) => {
+export const AddExpenseItem = ({ control }) => {
   const { fields, append, remove } = useFieldArray({
     name: "expenseItems",
-    control: form.control,
+    control: control,
   });
 
   return (
@@ -28,7 +28,7 @@ export const AddExpenseItem = ({ form }) => {
       )}
     >
       {fields.length > 0 && (
-        <Table className="rounded-none border-none">
+        <Table className="border-none">
           <TableHeader>
             <TableRow>
               <TableHead className="border-r border-soft">Name</TableHead>
@@ -40,7 +40,7 @@ export const AddExpenseItem = ({ form }) => {
             {fields.map((field, index) => (
               <TableRow key={field.id}>
                 <FormField
-                  control={form.control}
+                  control={control}
                   name={`expenseItems.${index}.name`}
                   render={({ field }) => (
                     <ExpenseInputCell
@@ -51,7 +51,7 @@ export const AddExpenseItem = ({ form }) => {
                   )}
                 />
                 <FormField
-                  control={form.control}
+                  control={control}
                   name={`expenseItems.${index}.quantity`}
                   render={({ field }) => (
                     <ExpenseInputCell
@@ -63,7 +63,7 @@ export const AddExpenseItem = ({ form }) => {
                   )}
                 />
                 <FormField
-                  control={form.control}
+                  control={control}
                   name={`expenseItems.${index}.rate`}
                   render={({ field }) => (
                     <ExpenseInputCell
