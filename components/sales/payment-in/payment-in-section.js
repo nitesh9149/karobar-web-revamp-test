@@ -59,20 +59,24 @@ import { PaymentInDialogs } from "./payment-in-dialogs";
 import { MultiImageUpload } from "../../multi-image-upload";
 import { DeletePaymentDialog } from "./delete-payment";
 import { useToggle } from "@/hooks/use-toggle";
+import { CalendarRangePopover } from "@/components/calendar-range-popover";
 
 export const PaymentInSection = ({ type = "Payment In" }) => {
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState("");
-  const [selectedDate, setSelectedDate] = useState(undefined);
+  const [dateDisplay, setDateDisplay] = useState("All Date");
+  const [selectedDate, setSelectedDate] = useState({
+    from: undefined,
+    range: undefined,
+  });
   const [selectedPaymentMode, setSelectedPaymentMode] = useState(undefined);
-  const [calendarOpen, setCalendarOpen] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showPaymentDialog, togglePaymentDialogDialog] = useToggle();
   return (
     <div className="h-full">
       {paymentInData.length > 0 ? (
         <>
-          <div className="flex flex-col sm:flex-row justify-start sm:justify-between items=start sm:items-center pt-6 pb-8 gap-y-2">
+          <div className="flex flex-col sm:flex-row justify-start sm:justify-between items=start sm:items-center pt-3 pb-8 gap-y-2">
             <HeadingLg>{type} (12)</HeadingLg>
             <Button
               size="2"
@@ -111,7 +115,7 @@ export const PaymentInSection = ({ type = "Payment In" }) => {
                   ))}
                 </SelectContent>
               </Select>
-              <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+              <Popover>
                 <PopoverTrigger asChild>
                   <Button
                     iconEnd={CalendarIcon}
@@ -119,18 +123,17 @@ export const PaymentInSection = ({ type = "Payment In" }) => {
                     intent="outline"
                     className="text-default-secondary font-normal h-9"
                   >
-                    All Date
+                    {dateDisplay}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" sideOffset="1">
-                  <Calendar
-                    mode="single"
-                    initialFocus
+                <PopoverContent
+                  className="shadow-none w-auto p-0"
+                  sideOffset="1"
+                >
+                  <CalendarRangePopover
                     selected={selectedDate}
-                    onSelect={(value) => {
-                      setSelectedDate(value);
-                      setCalendarOpen(false);
-                    }}
+                    onSelect={setSelectedDate}
+                    onDateDisplayChange={setDateDisplay}
                   />
                 </PopoverContent>
               </Popover>

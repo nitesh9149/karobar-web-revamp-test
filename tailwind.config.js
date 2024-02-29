@@ -303,7 +303,7 @@ module.exports = {
           inverse: "var(--white)",
           orange: "var(--orange-9)",
           primary: {
-            DEFAULT: "var(--primary-9-Main)",
+            DEFAULT: "var(--primary-9)",
             "on-bg-fill": "var(--white)",
           },
           secondary: {

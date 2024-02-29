@@ -19,6 +19,7 @@ const buttonVariants = cva(
           "text-default bg-surface hover:bg-surface-hover active:bg-surface-active",
         link: "text-primary hover:underline",
         plain: "text-primary p-0 hover:bg-surface-hover",
+        ghost: "text-default hover:bg-surface active:bg-surface-hover",
         danger:
           "bg-fill-error text-white hover:bg-fill-error-hover active:bg-fill-error-active",
       },
@@ -50,6 +51,7 @@ const iconsClasses = {
   link: "text-icon-primary",
   plain: "text-icon-primary",
   danger: "text-icon-primary-on-bg-fill",
+  ghost: "text-icon-icon group-hover:text-icon-active",
 };
 
 const Button = React.forwardRef(function (
