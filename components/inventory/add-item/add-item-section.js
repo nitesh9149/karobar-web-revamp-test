@@ -9,12 +9,18 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { AddCategoryForm } from "@/components/add-category-form";
+import {
+  AddCategoryForm,
+  CategoryDialogContent,
+} from "@/components/add-category-form";
 import { useToggle } from "@/hooks/use-toggle";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
 import { BodyMd, HeadingLg } from "@/components/ui/typography";
-import { AddSerialNumberForm } from "../add-serial-number-form";
+import {
+  AddSerialNumberDialogContent,
+  AddSerialNumberForm,
+} from "../add-serial-number-form";
 
 export const AddItemSection = () => {
   const [isCategoryDialogOpen, setCategoryDialogOpen] = useState(false);
@@ -27,12 +33,9 @@ export const AddItemSection = () => {
         toggleOpeningStockDialog={toggleOpeningStockDialog}
       />
       <Dialog open={isCategoryDialogOpen} onOpenChange={setCategoryDialogOpen}>
-        <DialogContent className="p-0 max-w-lg">
-          <DialogHeader className="border-b-2 border-b-soft py-3.5 px-6">
-            <DialogTitle>Add New Category</DialogTitle>
-          </DialogHeader>
+        <CategoryDialogContent title="Add New Category">
           <AddCategoryForm />
-        </DialogContent>
+        </CategoryDialogContent>
       </Dialog>
       <Dialog
         open={isOpeningStockDialogOpen}
@@ -76,12 +79,9 @@ export const AddItemSection = () => {
         open={isAddSerialNumberDialogOpen}
         onOpenChange={toggleSerialNumberDialog}
       >
-        <DialogContent className="p-0 max-w-[500px]">
-          <DialogHeader className="border-b-2 border-b-soft py-3.5 px-6">
-            <DialogTitle>Add Serial Number</DialogTitle>
-          </DialogHeader>
+        <AddSerialNumberDialogContent title="Add Serial Number">
           <AddSerialNumberForm />
-        </DialogContent>
+        </AddSerialNumberDialogContent>
       </Dialog>
     </>
   );

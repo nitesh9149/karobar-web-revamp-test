@@ -49,8 +49,8 @@ const parties = [
 
 export const PartiesCategories = () => {
   return (
-    <div className="w-full lg:max-w-[620px] min-h-full">
-      <div className="flex flex-col items-start md:items-center md:flex-row justify-between py-6 gap-y-4">
+    <div className="w-full">
+      <div className="flex flex-col items-start md:items-center md:flex-row justify-between mb-6 gap-y-4">
         <div className="flex items-center gap-1">
           <GoBackButton />
           <HeadingLg>Manage Parties Categories</HeadingLg>
@@ -116,7 +116,7 @@ const DeleteCategoryDialog = ({ category }) => {
         <AlertDialogDescription className="text-default">
           Are you sure you want to delete the party Category?
         </AlertDialogDescription>
-        <AlertDialogFooter className="gap-4">
+        <AlertDialogFooter>
           <AlertDialogCancel asChild>
             <Button intent="outline" size="2">
               Cancel

@@ -126,7 +126,7 @@ const PaymentForm = ({ openPrefixDialog, type, ...props }) => {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        {type === "Payment In" ? "Received" : "Paid"} Amounts
+                        {type === "Payment In" ? "Received" : "Paid"} Amount
                       </FormLabel>
                       <FormControl>
                         <InputwithIcons
@@ -152,10 +152,7 @@ const PaymentForm = ({ openPrefixDialog, type, ...props }) => {
                         onValueChange={field.onChange}
                       >
                         <FormControl>
-                          <SelectTrigger
-                            intent="outline"
-                            className="h-11 py-0 hover:bg-secondary active:border-hover active:bg-secondary bg-background data-[placeholder]:text-default-tertiary text-default text-16"
-                          >
+                          <SelectTrigger intent="form">
                             {paymentMethods.find(
                               (option) => option.value === field.value
                             )?.label || "Select Method"}

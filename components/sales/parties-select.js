@@ -14,11 +14,8 @@ export const PartiesSelect = React.forwardRef(function PartiesSelect(
       <FormControl>
         <SelectTrigger
           {...props}
-          className={cn(
-            "h-11 hover:bg-secondary active:border-hover active:bg-secondary bg-background text-16 text-default",
-            !value && "text-default-tertiary"
-          )}
-          intent="outline"
+          className={cn(!value && "text-default-tertiary")}
+          intent="form"
         >
           {parties.find((party) => party.value === value)?.label ||
             "Select a Party"}

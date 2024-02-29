@@ -1,5 +1,8 @@
 "use client";
-import { DefaultUnitForm } from "@/components/default-unit-form";
+import {
+  DefaultUnitDialogContent,
+  DefaultUnitForm,
+} from "@/components/default-unit-form";
 import { CaretRight } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
@@ -34,17 +37,14 @@ export const MeasuringUnitSection = ({ value, onChange, type }) => {
           : "Select Unit"}
       </Button>
       <Dialog open={isUnitDialogOpen} onOpenChange={setUnitDialogOpen}>
-        <DialogContent className="p-0 lg:max-w-lg">
-          <DialogHeader className="border-b-2 border-b-soft py-3.5 px-6">
-            <DialogTitle>Select Measuring Unit</DialogTitle>
-          </DialogHeader>
+        <DefaultUnitDialogContent title="Select Measuring Unit">
           <DefaultUnitForm
             action={onChange}
             initialValues={value}
             closeDialog={() => setUnitDialogOpen(false)}
             type={type}
           />
-        </DialogContent>
+        </DefaultUnitDialogContent>
       </Dialog>
     </>
   );

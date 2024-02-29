@@ -131,7 +131,7 @@ const CustomFieldForm = ({
               />
             </div>
           </DialogContentBorderedScrollableArea>
-          <DialogFooterBordered className="gap-4">
+          <DialogFooterBordered>
             <Button intent="outline" onClick={closeCustomFieldModal}>
               Cancel
             </Button>

@@ -120,13 +120,7 @@ const ExpenseForm = ({ openPrefixDialog, openCategoryDialog, ...props }) => {
                     <FormLabel>Expense Category</FormLabel>
                     <Select>
                       <FormControl>
-                        <SelectTrigger
-                          intent="outline"
-                          className={cn(
-                            "h-11 hover:bg-secondary active:border-hover active:bg-secondary bg-background text-16 text-default data-[placeholder]:text-default-tertiary"
-                          )}
-                          {...rest}
-                        >
+                        <SelectTrigger intent="form" {...rest}>
                           <SelectValue placeholder="Select Category" />
                         </SelectTrigger>
                       </FormControl>
@@ -186,7 +180,7 @@ const ExpenseForm = ({ openPrefixDialog, openCategoryDialog, ...props }) => {
                         onValueChange={field.onChange}
                       >
                         <FormControl>
-                          <SelectTrigger className="h-11 py-0 hover:bg-secondary active:border-hover active:bg-secondary bg-background border border-border data-[placeholder]:text-default-tertiary text-default text-16">
+                          <SelectTrigger intent="form">
                             {paymentMethods.find(
                               (option) => option.value === field.value
                             )?.label || "Select Method"}

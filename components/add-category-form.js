@@ -62,7 +62,7 @@ const AddCategoryForm = ({ mode, category, ...props }) => {
             )}
           />
         </DialogContentBorderedScrollableArea>
-        <DialogFooterBordered className="gap-4">
+        <DialogFooterBordered>
           <DialogClose asChild>
             <Button intent="outline">Cancel</Button>
           </DialogClose>

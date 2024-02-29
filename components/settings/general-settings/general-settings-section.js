@@ -89,7 +89,7 @@ export const GeneralSettingsSection = () => {
           <SelectTrigger
             aria-label="Language"
             aria-describedby="languages"
-            className="bg-transparent text-default px-3"
+            className="bg-transparent text-default"
             size="3"
           >
             <SelectValue />
@@ -390,7 +390,7 @@ const SettingsSelect = ({ value, onChange, options = [], ...props }) => {
   return (
     <Select onValueChange={onChange} value={value}>
       <SelectTrigger
-        className="bg-transparent text-default px-3"
+        className="bg-transparent text-default"
         size="3"
         {...props}
       >

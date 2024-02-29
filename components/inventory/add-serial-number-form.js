@@ -1,7 +1,13 @@
 "use client";
 import { PlusIcon, TrashIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { DialogClose, DialogFooter } from "@/components/ui/dialog";
+import {
+  DialogClose,
+  DialogContentBordered,
+  DialogContentBorderedScrollableArea,
+  DialogFooter,
+  DialogFooterBordered,
+} from "@/components/ui/dialog";
 import {
   Form,
   FormControl,
@@ -17,6 +23,97 @@ import React from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 
+const AddSerialNumberDialogContent = ({ title, children }) => {
+  return (
+    <DialogContentBordered className="max-w-[500px]" title={title}>
+      {children}
+    </DialogContentBordered>
+  );
+};
+
+const AddSerialNumberForm = ({ action, ...props }) => {
+  const form = useForm({
+    resolver: zodResolver(serialNumberSchema),
+    defaultValues: {
+      numbers: [{ value: "" }],
+    },
+    mode: "onSubmit",
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    name: "numbers",
+    control: form.control,
+  });
+
+  function onSubmit(values) {
+    console.log(values);
+  }
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} {...form}>
+        <DialogContentBorderedScrollableArea>
+          <div className="px-6 pb-5 pt-3 max-h-[70vh] overflow-y-auto scrollbar-thin space-y-4">
+            <div className="flex items-center justify-between p-4 rounded-4 text-16 font-normal bg-tertiary">
+              <h3 className="text-default-secondary">Opening Stock</h3>
+              <h3 className="font-medium text-primary-hover">
+                {fields.length} Pcs
+              </h3>
+            </div>
+            {fields.map((field, index) => (
+              <div
+                key={field.id}
+                className="w-full flex items-start justify-start gap-2"
+              >
+                <div className="grow">
+                  <FormField
+                    control={form.control}
+                    name={`numbers[${index}].value`}
+                    className="w-full"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="sr-only">Serial Number</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Enter Serial number" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                <IconButton
+                  label="Delete"
+                  aria-describedby={`Delete Serial Number in Position ${
+                    index + 1
+                  }`}
+                  intent="neutralOutline"
+                  size="4"
+                  className="size-11 text-icon-error hover:text-icon-error grow-0"
+                  onClick={() => remove(index)}
+                >
+                  <TrashIcon />
+                </IconButton>
+              </div>
+            ))}
+            <Button
+              intent="plain"
+              iconStart={PlusIcon}
+              onClick={() => append({ value: "" })}
+            >
+              Add More Serial No.
+            </Button>
+          </div>
+        </DialogContentBorderedScrollableArea>
+        <DialogFooterBordered>
+          <DialogClose asChild>
+            <Button intent="outline">Cancel</Button>
+          </DialogClose>
+          <Button type="submit">Save</Button>
+        </DialogFooterBordered>
+      </form>
+    </Form>
+  );
+};
 const serialNumberSchema = z.object({
   numbers: z
     .array(
@@ -46,84 +143,4 @@ const serialNumberSchema = z.object({
     }),
 });
 
-export const AddSerialNumberForm = ({ action }) => {
-  const form = useForm({
-    resolver: zodResolver(serialNumberSchema),
-    defaultValues: {
-      numbers: [{ value: "" }],
-    },
-    mode: "onSubmit",
-  });
-
-  const { fields, append, remove } = useFieldArray({
-    name: "numbers",
-    control: form.control,
-  });
-
-  function onSubmit(values) {
-    console.log(values);
-  }
-
-  return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)}>
-        <div className="px-6 pb-5 pt-3 max-h-[70vh] overflow-y-auto scrollbar-thin space-y-4">
-          <div className="flex items-center justify-between p-4 rounded-4 text-16 font-normal bg-tertiary">
-            <h3 className="text-default-secondary">Opening Stock</h3>
-            <h3 className="font-medium text-primary-hover">
-              {fields.length} Pcs
-            </h3>
-          </div>
-          {fields.map((field, index) => (
-            <div
-              key={field.id}
-              className="w-full flex items-start justify-start gap-2"
-            >
-              <div className="grow">
-                <FormField
-                  control={form.control}
-                  name={`numbers[${index}].value`}
-                  className="w-full"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="sr-only">Serial Number</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Enter Serial number" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              <IconButton
-                label="Delete"
-                aria-describedby={`Delete Serial Number in Position ${
-                  index + 1
-                }`}
-                intent="neutralOutline"
-                size="4"
-                className="size-11 text-icon-error hover:text-icon-error grow-0"
-                onClick={() => remove(index)}
-              >
-                <TrashIcon />
-              </IconButton>
-            </div>
-          ))}
-          <Button
-            intent="plain"
-            iconStart={PlusIcon}
-            onClick={() => append({ value: "" })}
-          >
-            Add More Serial No.
-          </Button>
-        </div>
-        <DialogFooter className="border-t-2 border-t-soft gap-4 py-4 px-6">
-          <DialogClose asChild>
-            <Button intent="outline">Cancel</Button>
-          </DialogClose>
-          <Button type="submit">Save</Button>
-        </DialogFooter>
-      </form>
-    </Form>
-  );
-};
+export { AddSerialNumberDialogContent, AddSerialNumberForm };

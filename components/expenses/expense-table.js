@@ -146,7 +146,7 @@ const DeleteExpenseItem = () => {
         <AlertDialogDescription className="text-default">
           Are you sure you want to delete the expense Item?
         </AlertDialogDescription>
-        <AlertDialogFooter className="gap-4">
+        <AlertDialogFooter>
           <AlertDialogCancel asChild>
             <Button intent="outline" size="2">
               Cancel
