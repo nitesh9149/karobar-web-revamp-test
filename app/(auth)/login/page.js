@@ -14,7 +14,7 @@ export default function AuthIndexPage() {
   return (
     <div className="h-full overflow-y-auto scrollbar-medium bg-secondary p-10">
       <div className="w-full max-w-7xl mx-auto">
-        <section className="bg-background rounded-5 grid md:grid-cols-[0.9fr_1fr] gap-3  p-3">
+        <section className="bg-background shadow-3 rounded-5 grid md:grid-cols-[0.9fr_1fr] gap-3  p-3">
           <div className="flex justify-center py-[38px]">
             <div className="max-w-[472px] w-full">
               <div className="mb-[100px]">

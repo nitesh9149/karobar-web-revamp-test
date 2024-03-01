@@ -1,3 +1,4 @@
+"use client";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useState, useRef, useEffect } from "react";
@@ -7,6 +8,7 @@ export const Otp = ({
   inputType = "number",
   onChange,
   className,
+  inputClassName,
   ...props
 }) => {
   const [otp, setOtp] = useState([...Array(length).fill("")]);
@@ -102,7 +104,10 @@ export const Otp = ({
             onKeyDown={(e) => handleKeyDown(e, index)}
             onFocus={(e) => handleFocus(e, index)}
             onPaste={(e) => handlePaste(e, index)}
-            className="size-12 text-center [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-moz-appearance]:textfield [&::selection]:bg-transparent [&::-moz-selection]:bg-transparent"
+            className={cn(
+              "size-12 text-center [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-moz-appearance]:textfield [&::selection]:bg-transparent [&::-moz-selection]:bg-transparent",
+              inputClassName
+            )}
             type={inputType}
             aria-label={`OTP input ${index + 1}`}
             value={otp[index]}

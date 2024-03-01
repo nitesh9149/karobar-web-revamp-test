@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "../../ui/button";
 import { BodyMd } from "../../ui/typography";
 import {
@@ -8,6 +8,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Otp } from "../otp";
+import { useOtpCount } from "@/hooks/use-otp-count";
 
 const otpValue = "123456";
 
@@ -36,22 +37,7 @@ export const OtpContainer = ({ toggleOtpDialog }) => {
 };
 
 const ResendOtpCounter = ({ counterTime = 30 }) => {
-  const [count, setCount] = useState(counterTime);
-
-  useEffect(() => {
-    if (count > 0) {
-      const timerId = setInterval(() => {
-        setCount((prev) => prev - 1);
-      }, 1000);
-      return () => {
-        clearInterval(timerId);
-      };
-    }
-  }, [count]);
-
-  const resetCount = () => {
-    setCount(counterTime);
-  };
+  const [count, resetCount] = useOtpCount(counterTime);
 
   return (
     <>
