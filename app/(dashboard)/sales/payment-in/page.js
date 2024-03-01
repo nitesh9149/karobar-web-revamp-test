@@ -8,7 +8,7 @@ export const metadata = {
 
 const PaymentInPage = () => {
   return (
-    <Page className="h-full">
+    <Page>
       <PaymentSection />
     </Page>
   );
