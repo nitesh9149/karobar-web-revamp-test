@@ -2,11 +2,14 @@
 import { useEffect, useState } from "react";
 import { Button } from "../../ui/button";
 import { BodyMd } from "../../ui/typography";
-import { DialogDescription } from "@/components/ui/dialog";
+import {
+  DialogClose,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { Otp } from "../otp";
 
 const otpValue = "123456";
-
 
 export const OtpContainer = ({ toggleOtpDialog }) => {
   const [otp, setOtp] = useState("");
@@ -22,12 +25,12 @@ export const OtpContainer = ({ toggleOtpDialog }) => {
         <Otp length={6} onChange={onOtpChange} />
         <ResendOtpCounter counterTime={30} />
       </div>
-      <div className="flex justify-end gap-3 items-center">
-        <Button intent="outline" onClick={toggleOtpDialog}>
-          Cancel
-        </Button>
+      <DialogFooter>
+        <DialogClose>
+          <Button intent="outline">Cancel</Button>
+        </DialogClose>
         <Button>Verify OTP</Button>
-      </div>
+      </DialogFooter>
     </div>
   );
 };

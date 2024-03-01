@@ -14,11 +14,25 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { ButtonRadioGroup, ButtonRadioItem } from "../ui/button-radio-group";
+import {
+  DialogContentBordered,
+  DialogContentBorderedScrollableArea,
+  DialogFooterBordered,
+} from "../ui/dialog";
 
-export const CustomFieldForm = ({
+const CustomFIeldDialogContent = ({ title, children }) => {
+  return (
+    <DialogContentBordered className="max-w-[420px]" title={title}>
+      {children}
+    </DialogContentBordered>
+  );
+};
+
+const CustomFieldForm = ({
   closeCustomFieldModal,
   checkDuplicateField,
   addAdditionalFields,
+  ...props
 }) => {
   const [error, setError] = useState("");
   const form = useForm({
@@ -47,83 +61,84 @@ export const CustomFieldForm = ({
   return (
     <>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)}>
-          <div className="space-y-6 w-full p-5 max-w-lg h-auto">
-            {error.length > 0 && (
-              <div className="bg-surface-error p-3 rounded-4 text-12 text-error">
-                <p>{error}</p>
-              </div>
-            )}
-            <FormField
-              control={form.control}
-              name="fieldName"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Field Name</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Enter custom field name" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
+        <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
+          <DialogContentBorderedScrollableArea>
+            <div className="space-y-6">
+              {error.length > 0 && (
+                <div className="bg-surface-error p-3 rounded-4 text-12 text-error">
+                  <p>{error}</p>
+                </div>
               )}
-            />
-            <FormField
-              control={form.control}
-              name="fieldType"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel id="fieldTypeDesc">Field Type</FormLabel>
-                  <ButtonRadioGroup
-                    value={field.value}
-                    aria-labelledby="fieldTypeDesc"
-                    onValueChange={field.onChange}
-                  >
-                    {fieldTypes.map(({ label, value }) => (
-                      <ButtonRadioItem
-                        intent={
-                          field.value === value
-                            ? "primaryAccent"
-                            : "neutralAccent"
-                        }
-                        size="2"
-                        key={value}
-                        value={value}
-                      >
-                        {label}
-                      </ButtonRadioItem>
-                    ))}
-                  </ButtonRadioGroup>
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="showInPrint"
-              render={({ field }) => (
-                <FormItem className="flex flex-row items-center justify-start space-x-2">
-                  <FormControl>
-                    <Checkbox
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormLabel className="text-default text-16 py-1">
-                    Show in Print
-                  </FormLabel>
-                </FormItem>
-              )}
-            />
-          </div>
-
-          <div className="w-full border-t-2 border-t-soft flex gap-4 justify-end py-4 px-6">
+              <FormField
+                control={form.control}
+                name="fieldName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Field Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter custom field name" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="fieldType"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel id="fieldTypeDesc">Field Type</FormLabel>
+                    <ButtonRadioGroup
+                      value={field.value}
+                      aria-labelledby="fieldTypeDesc"
+                      onValueChange={field.onChange}
+                    >
+                      {fieldTypes.map(({ label, value }) => (
+                        <ButtonRadioItem
+                          intent={
+                            field.value === value
+                              ? "primaryAccent"
+                              : "neutralAccent"
+                          }
+                          size="2"
+                          key={value}
+                          value={value}
+                        >
+                          {label}
+                        </ButtonRadioItem>
+                      ))}
+                    </ButtonRadioGroup>
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="showInPrint"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center justify-start space-x-2">
+                    <FormControl>
+                      <Checkbox
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormLabel className="text-default text-16 py-1">
+                      Show in Print
+                    </FormLabel>
+                  </FormItem>
+                )}
+              />
+            </div>
+          </DialogContentBorderedScrollableArea>
+          <DialogFooterBordered>
             <Button intent="outline" onClick={closeCustomFieldModal}>
               Cancel
             </Button>
             <Button intent="primary" type="submit">
               Save
             </Button>
-          </div>
+          </DialogFooterBordered>
         </form>
       </Form>
     </>
@@ -150,3 +165,5 @@ const customFieldSchema = z.object({
   fieldType: z.string(),
   showInPrint: z.boolean().default(false).optional(),
 });
+
+export { CustomFIeldDialogContent, CustomFieldForm };

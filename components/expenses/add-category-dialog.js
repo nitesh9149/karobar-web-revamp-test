@@ -1,13 +1,7 @@
 import { EditIcon, PlusIcon } from "../icons";
-import { AddCategoryForm } from "../settings/parties/add-category-form";
+import { AddCategoryForm } from "../add-category-form";
 import { Button } from "../ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "../ui/dialog";
+import { Dialog, DialogContentBordered, DialogTrigger } from "../ui/dialog";
 import { IconButton } from "../ui/icon-button";
 
 export const AddCategoryDialog = ({ mode = "Add" }) => {
@@ -28,14 +22,12 @@ export const AddCategoryDialog = ({ mode = "Add" }) => {
           </IconButton>
         )}
       </DialogTrigger>
-      <DialogContent className="p-0 max-w-md">
-        <DialogHeader className="border-b-2 border-b-soft py-3.5 px-6">
-          <DialogTitle>
-            {mode === "Add" ? "Add New" : "Edit"} Category
-          </DialogTitle>
-        </DialogHeader>
+      <DialogContentBordered
+        className="max-w-md"
+        title={`${mode === "Add" ? "Add New" : "Edit"} Category`}
+      >
         <AddCategoryForm category={{ name: "House" }} />
-      </DialogContent>
+      </DialogContentBordered>
     </Dialog>
   );
 };

@@ -12,9 +12,9 @@ import {
 } from "../ui/dropdown-menu";
 import { Button } from "../ui/button";
 import { useForm } from "react-hook-form";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../ui/dialog";
+import { Dialog, DialogContentBordered } from "../ui/dialog";
 import { AddPartyForm } from "./add-party-form";
-import { CustomFieldForm } from "./custom-field-form";
+import { CustomFIeldDialogContent, CustomFieldForm } from "./custom-field-form";
 
 export function AddPartyBtnGroup() {
   const [isCustomFieldModalOpen, setCustomFieldModalOpen] = useState(false);
@@ -82,10 +82,7 @@ export function AddPartyBtnGroup() {
       </Button>
 
       <Dialog open={isAddPartyModalOpen} onOpenChange={setAddPartyModalOpen}>
-        <DialogContent className="p-0 w-4/5 lg:w-full lg:max-w-[850px] overflow-y-auto scrollbar-thin">
-          <DialogHeader className="py-3.5 px-6 border-b-2 border-b-soft">
-            <DialogTitle>Add New Party</DialogTitle>
-          </DialogHeader>
+        <DialogContentBordered className="max-w-[850px]" title="Add New Party">
           <AddPartyForm
             form={form}
             openCustomFieldModal={openCustomFieldModal}
@@ -94,7 +91,7 @@ export function AddPartyBtnGroup() {
             currentTab={currentTab}
             changeTab={changeTab}
           />
-        </DialogContent>
+        </DialogContentBordered>
       </Dialog>
       <Dialog
         open={isCustomFieldModalOpen}
@@ -102,19 +99,15 @@ export function AddPartyBtnGroup() {
           isCustomFieldModalOpen ? closeCustomFieldModal : openCustomFieldModal
         }
       >
-        <DialogContent className="p-0 w-4/5 lg:w-full lg:max-w-lg overflow-y-auto">
-          <DialogHeader className="py-3.5 px-6 border-b-2 border-b-soft">
-            <DialogTitle>Add Custom Field</DialogTitle>
-          </DialogHeader>
+        <CustomFIeldDialogContent title="Add Custom Field">
           <CustomFieldForm
             openCustomFieldModal={openCustomFieldModal}
             closeCustomFieldModal={closeCustomFieldModal}
             checkDuplicateField={checkDuplicateField}
             addAdditionalFields={addAdditionalFields}
           />
-        </DialogContent>
+        </CustomFIeldDialogContent>
       </Dialog>
-
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <IconButton

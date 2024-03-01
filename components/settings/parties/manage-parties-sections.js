@@ -18,7 +18,7 @@ export const ManagePartiesSections = () => {
   const [isPartyImageChecked, setPartyImageChecked] = useState(false);
   return (
     <div className="space-y-4 w-full lg:max-w-[620px]">
-      <Card>
+      <Card className="flex-row items-center">
         <CardBody>
           <Link
             href="/settings/feature-settings/parties/custom-fields"
@@ -77,7 +77,7 @@ export const ManagePartiesSections = () => {
           </>
         )}
       </CardWrapper>
-      <Card>
+      <Card className="flex-row items-center">
         <CardBody>
           <BodyMd id="partyImageLabel" weight="500" className="text-left">
             Upload Party Image
