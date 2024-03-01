@@ -9,9 +9,9 @@ import React from "react";
 
 const InventoryFeaturesPage = () => {
   return (
-    <Page className="px-8 bg-secondary space-y-6">
+    <Page className="px-8 max-w-[620px] space-y-6">
       <PageHeader title="Inventory Settings" />
-      <div className="lg:max-w-[620px] space-y-8">
+      <div className="space-y-8">
         <ManageInventorySections />
         <PricingSection />
         <TrackingSection />

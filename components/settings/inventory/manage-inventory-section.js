@@ -28,7 +28,10 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { DefaultUnitForm } from "../../default-unit-form";
+import {
+  DefaultUnitDialogContent,
+  DefaultUnitForm,
+} from "../../default-unit-form";
 import {
   ButtonRadioGroup,
   ButtonRadioItem,
@@ -230,7 +233,7 @@ export const TrackingSection = () => {
                 <Select value={alertDays} onValueChange={setAlertDays}>
                   <SelectTrigger
                     aria-labelledby="alertLabel"
-                    className="bg-transparent px-3"
+                    className="bg-transparent"
                   >
                     <SelectValue />
                   </SelectTrigger>
@@ -384,9 +387,9 @@ const DefaultUnitDialog = () => {
       <DialogTrigger asChild>
         <Button intent="plain">Set Default Unit</Button>
       </DialogTrigger>
-      <DialogContentBordered title="Set Default Unit" className="max-w-md">
+      <DefaultUnitDialogContent title="Set Default Unit">
         <DefaultUnitForm />
-      </DialogContentBordered>
+      </DefaultUnitDialogContent>
     </Dialog>
   );
 };

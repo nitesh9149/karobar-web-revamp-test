@@ -1,7 +1,13 @@
 import React from "react";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "../ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
 import { FormControl } from "../ui/form";
-import { cn } from "@/lib/utils";
+import { cn, findLabelByValue } from "@/lib/utils";
 import Image from "next/image";
 import { BodySm } from "../ui/typography";
 
@@ -12,16 +18,10 @@ export const PartiesSelect = React.forwardRef(function PartiesSelect(
   return (
     <Select ref={ref} value={value} onValueChange={onChange}>
       <FormControl>
-        <SelectTrigger
-          {...props}
-          className={cn(
-            "h-11 hover:bg-secondary active:border-hover active:bg-secondary bg-background text-16 text-default",
-            !value && "text-default-tertiary"
-          )}
-          intent="outline"
-        >
-          {parties.find((party) => party.value === value)?.label ||
-            "Select a Party"}
+        <SelectTrigger intent="form" size="2" {...props}>
+          <SelectValue placeholder={placeholder}>
+            {findLabelByValue(parties, value)}
+          </SelectValue>
         </SelectTrigger>
       </FormControl>
       <SelectContent className="p-0">

@@ -4,7 +4,7 @@ import { Page } from "@/components/ui/page";
 
 const InventoryCustomFieldsPage = () => {
   return (
-    <Page className="px-8 bg-secondary min-h-full">
+    <Page className="px-8 max-w-[620px]">
       <CustomFieldItems />
     </Page>
   );

@@ -4,7 +4,7 @@ import React from "react";
 
 const PartiesCategoriesPage = () => {
   return (
-    <Page className="px-8 bg-secondary min-h-full">
+    <Page className="px-8 max-w-[620px]">
       <PartiesCategories />
     </Page>
   );

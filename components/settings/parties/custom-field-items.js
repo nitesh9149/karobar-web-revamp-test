@@ -52,8 +52,8 @@ export const CustomFieldItems = () => {
   };
 
   return (
-    <div className="w-full lg:max-w-[620px] min-h-full">
-      <div className="flex flex-col items-start md:items-center md:flex-row justify-between py-6 gap-y-4">
+    <div className="w-full">
+      <div className="flex flex-col items-start md:items-center md:flex-row justify-between mb-6 gap-y-4">
         <div className="flex items-center gap-1">
           <GoBackButton />
           <HeadingLg>Manage Custom Fields</HeadingLg>
@@ -102,7 +102,7 @@ const CustomFieldItem = ({ field, removeAdditionalField }) => {
   const [showField, setShowField] = useState(field.showField || false);
   const Icon = IconTypes[field.fieldType];
   return (
-    <Card>
+    <Card className="flex-row">
       <span
         className="bg-secondary text-icon-icon hover:text-icon-icon size-12 flex items-center justify-center"
         aria-hidden
