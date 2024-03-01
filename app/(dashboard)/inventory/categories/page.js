@@ -24,7 +24,7 @@ export default function CategoryListPage() {
         <EmptyHeader className="max-w-[400px] px-3">
           <EmptyTitle>No Items Found</EmptyTitle>
           <EmptyDescription>
-            To add items to this category, click on the 'Add New Item' button.
+            To add items to this category, click on the &apos;Add New Item&apos; button.
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
