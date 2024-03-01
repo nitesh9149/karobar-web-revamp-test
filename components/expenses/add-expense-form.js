@@ -28,7 +28,7 @@ import {
 } from "@/components/ui/select";
 import { PlusIcon } from "@/components/icons";
 import { MultiImageUpload } from "../multi-image-upload";
-import { cn } from "@/lib/utils";
+import { cn, findLabelByValue } from "@/lib/utils";
 import { AddExpenseItem } from "./add-expense-item";
 
 const ExpenseDialogContent = ({ title, children }) => {
@@ -120,7 +120,7 @@ const ExpenseForm = ({ openPrefixDialog, openCategoryDialog, ...props }) => {
                     <FormLabel>Expense Category</FormLabel>
                     <Select>
                       <FormControl>
-                        <SelectTrigger intent="form" {...rest}>
+                        <SelectTrigger intent="form" size="2" {...rest}>
                           <SelectValue placeholder="Select Category" />
                         </SelectTrigger>
                       </FormControl>
@@ -174,16 +174,16 @@ const ExpenseForm = ({ openPrefixDialog, openCategoryDialog, ...props }) => {
                   name="paymentMethod"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Payment Method</FormLabel>
+                      <FormLabel>Payment Methodss</FormLabel>
                       <Select
                         value={field.value}
                         onValueChange={field.onChange}
                       >
                         <FormControl>
-                          <SelectTrigger intent="form">
-                            {paymentMethods.find(
-                              (option) => option.value === field.value
-                            )?.label || "Select Method"}
+                          <SelectTrigger intent="form" size="2">
+                            <SelectValue placeholder="Select Method">
+                              {findLabelByValue(paymentMethods, field.value)}
+                            </SelectValue>
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent className="px-0">
@@ -245,7 +245,7 @@ const ExpenseForm = ({ openPrefixDialog, openCategoryDialog, ...props }) => {
               <FormField
                 control={form.control}
                 name="expenseImages"
-                render={({ field: { value, onChange, ...rest } }) => (
+                render={({ field: { value, onChange } }) => (
                   <FormItem>
                     <MultiImageUpload
                       value={value}

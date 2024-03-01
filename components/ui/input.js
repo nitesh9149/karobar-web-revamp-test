@@ -276,6 +276,7 @@ const SelectInput = React.forwardRef(function SelectInput(
       <FormControl>
         <SelectTrigger
           intent="form"
+          size="2"
           className={cn(icon && "pl-10", className)}
           {...props}
         >

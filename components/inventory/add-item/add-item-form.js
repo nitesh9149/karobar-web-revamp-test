@@ -105,7 +105,7 @@ export const AddItemForm = ({
                 <FormLabel>Item Category</FormLabel>
                 <Select value={field.value} onValueChange={field.onChange}>
                   <FormControl>
-                    <SelectTrigger intent="form">
+                    <SelectTrigger intent="form" size="2">
                       <SelectValue placeholder="Select Category" />
                     </SelectTrigger>
                   </FormControl>

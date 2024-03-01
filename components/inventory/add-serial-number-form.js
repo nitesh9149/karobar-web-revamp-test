@@ -51,9 +51,9 @@ const AddSerialNumberForm = ({ action, ...props }) => {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
         <DialogContentBorderedScrollableArea>
-          <div className="px-6 pb-5 pt-3 max-h-[70vh] overflow-y-auto scrollbar-thin space-y-4">
+          <div className="space-y-4">
             <div className="flex items-center justify-between p-4 rounded-4 text-16 font-normal bg-tertiary">
               <h3 className="text-default-secondary">Opening Stock</h3>
               <h3 className="font-medium text-primary-hover">

@@ -24,11 +24,12 @@ import {
   SelectItem,
   SelectSeparator,
   SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import { PlusIcon } from "@/components/icons";
 import { MultiImageUpload } from "../../multi-image-upload";
 import { PartiesSelect, parties } from "../parties-select";
-import { cn } from "@/lib/utils";
+import { cn, findLabelByValue } from "@/lib/utils";
 import { BodySm } from "@/components/ui/typography";
 
 const PaymentDialogContent = ({ title, children }) => {
@@ -152,10 +153,10 @@ const PaymentForm = ({ openPrefixDialog, type, ...props }) => {
                         onValueChange={field.onChange}
                       >
                         <FormControl>
-                          <SelectTrigger intent="form">
-                            {paymentMethods.find(
-                              (option) => option.value === field.value
-                            )?.label || "Select Method"}
+                          <SelectTrigger intent="form" size="2">
+                            <SelectValue placeholder="Select Method">
+                              {findLabelByValue(paymentMethods, field.value)}
+                            </SelectValue>
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent className="px-0">
