@@ -1,25 +1,27 @@
 "use client";
+
 import { Button } from "@/components/ui/button";
 import { ToastAction } from "@/components/ui/toast";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Form() {
   const { toast } = useToast();
-
   return (
-    <Button
-      variant="outline"
-      onClick={() => {
-        toast({
-          title: "Scheduled: Catch up ",
-          description: "Friday, February 10, 2023 at 5:57 PM",
-          action: (
-            <ToastAction altText="Goto schedule to undo">Undo</ToastAction>
-          ),
-        });
-      }}
-    >
-      Notify
-    </Button>
+    <div className="space-x-4">
+      <Button
+        intent="primary"
+        onClick={() => {
+          toast({
+            title: "This is title",
+            description: "here goes the description",
+            action: (
+              <ToastAction altText="There is something">Undo</ToastAction>
+            ),
+          });
+        }}
+      >
+        Button
+      </Button>
+    </div>
   );
 }
