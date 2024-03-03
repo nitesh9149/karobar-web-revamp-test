@@ -14,7 +14,7 @@ export function OtpVerification() {
   function onSubmit(values) {}
 
   return (
-    <div className="shadow-3 bg-background p-12 rounded-5 max-w-[550px] w-full">
+    <div className="shadow-3 bg-background p-6 md:p-12 rounded-5 max-w-[550px] w-full">
       <div className="mb-16">
         <LightAndClassicModeImage>
           <Image
@@ -51,14 +51,17 @@ export function OtpVerification() {
                   length={6}
                   onChange={onChange}
                   inputClassName="size-11"
-                  className="justify-start gap-x-3"
+                  className="justify-start gap-3"
                 />
               )}
             />
           </div>
           <ResendOtpVerficationCode />
         </div>
-        <div className="mt-16 flex items-center justify-end">
+        <div className="mt-16 flex items-center justify-between">
+          <Button size="2" iconStart={ChevronRight} intent="ghost">
+            Back
+          </Button>
           <Button type="submit" size="2">
             Verify Code
           </Button>
@@ -80,5 +83,35 @@ function ResendOtpVerficationCode() {
         </Button>
       )}
     </div>
+  );
+}
+
+function ChevronRight() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="16"
+      height="16"
+      fill="none"
+      viewBox="0 0 16 16"
+    >
+      <mask
+        id="mask0_5723_10206"
+        style={{ maskType: "alpha" }}
+        width="16"
+        height="16"
+        x="0"
+        y="0"
+        maskUnits="userSpaceOnUse"
+      >
+        <path fill="#D9D9D9" d="M0 0H16V16H0z"></path>
+      </mask>
+      <g mask="url(#mask0_5723_10206)">
+        <path
+          fill="currentColor"
+          d="M7.2 8l2.6 2.6a.632.632 0 01.183.467.632.632 0 01-.183.466.632.632 0 01-.467.184.632.632 0 01-.466-.184L5.8 8.467a.585.585 0 01-.142-.217.738.738 0 01-.041-.25c0-.089.014-.172.041-.25a.585.585 0 01.142-.217l3.067-3.066a.632.632 0 01.466-.184c.19 0 .345.062.467.184a.632.632 0 01.183.466.632.632 0 01-.183.467L7.2 8z"
+        ></path>
+      </g>
+    </svg>
   );
 }

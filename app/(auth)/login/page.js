@@ -1,25 +1,58 @@
-import { LoginForm } from "@/components/login/login-form";
-import { Button } from "@/components/ui/button";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  DarkModeImage,
+  LightAndClassicModeImage,
+} from "@/components/image-mode";
+import { LanguageSelect } from "@/components/login/language-select";
+import { LoginForm } from "@/components/login/login-form";
+import { ScanQrCodeDialog } from "@/components/login/scan-qr-code-dialog";
+import { Button } from "@/components/ui/button";
 import { BodyLg, Heading2xl } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 import Image from "next/image";
 
+export const dynamic = "force-dynamic";
+export const metadata = {
+  title: "Login",
+};
+
 export default function AuthIndexPage() {
+  const showLoginForm = Math.random() > 0.5;
   return (
-    <div className="h-full overflow-y-auto scrollbar-medium bg-secondary p-10">
-      <div className="w-full max-w-7xl mx-auto">
-        <section className="bg-background shadow-3 rounded-5 grid md:grid-cols-[0.9fr_1fr] gap-3  p-3">
-          <div className="flex justify-center py-[38px]">
+    <div
+      className={cn(
+        "h-full overflow-y-auto scrollbar-medium bg-secondary",
+        !showLoginForm && "flex items-center justify-center p-3"
+      )}
+    >
+      <div className="w-full max-w-7xl mx-auto lg:p-10">
+        <section
+          className={cn(
+            "bg-background shadow-2 lg:rounded-5 grid lg:grid-cols-[0.8fr_1fr] gap-3  p-3",
+            !showLoginForm && "rounded-5"
+          )}
+        >
+          <div className="flex justify-center px-6 lg:px-[44px] py-[38px]">
             <div className="max-w-[472px] w-full">
-              <div className="mb-[100px]">
-                <div className="flex items-baseline justify-between">
-                  <h1>Logo</h1>
+              <div className="mb-[72px] lg:mb-[100px]">
+                <div className="flex items-center justify-between">
+                  <div className="flex">
+                    <LightAndClassicModeImage>
+                      <Image
+                        alt="Logo for karobar"
+                        width={132}
+                        height={24}
+                        src="/img/karobar-dark.png"
+                      />
+                    </LightAndClassicModeImage>
+                    <DarkModeImage>
+                      <Image
+                        alt="Logo for karobar"
+                        width={132}
+                        height={24}
+                        src={"/img/karobar-light.png"}
+                      />
+                    </DarkModeImage>
+                  </div>
                   <LanguageSelect />
                 </div>
               </div>
@@ -27,16 +60,22 @@ export default function AuthIndexPage() {
                 <div className="space-y-3">
                   <Heading2xl>Let’s Get Started</Heading2xl>
                   <BodyLg className="text-default-secondary font-normal" as="p">
-                    Please enter phone number to continue
+                    {showLoginForm
+                      ? "Please enter phone number to continue"
+                      : "Please Login in to Continue"}
                   </BodyLg>
                 </div>
                 <div className="space-y-8">
-                  <LoginForm />
-                  <div className="after:top-1/2 after:-translate-y-1/2 text-center relative after:contents-[''] after:absolute after:inset-x-0 after:border after:border-soft ">
-                    <span className="px-2 bg-background font-medium text-16 text-default  relative z-10">
-                      or
-                    </span>
-                  </div>
+                  {showLoginForm && (
+                    <>
+                      <LoginForm />
+                      <div className="after:top-1/2 after:-translate-y-1/2 text-center relative after:contents-[''] after:absolute after:inset-x-0 after:border after:border-soft ">
+                        <span className="px-2 bg-background font-medium text-16 text-default  relative z-10">
+                          or
+                        </span>
+                      </div>
+                    </>
+                  )}
                   <ul className="[&>li>button]:w-full  space-y-4">
                     <li>
                       <Button iconStart={GoogleIcon} intent="neutralAccent">
@@ -53,12 +92,27 @@ export default function AuthIndexPage() {
                         Continue with Apple
                       </Button>
                     </li>
+                    <li>
+                      <ScanQrCodeDialog>
+                        <Button
+                          style={{
+                            backgroundColor: "var(--neutral-12)",
+                          }}
+                          iconStart={ScanQrCodeIcon}
+                          className="text-inverse hover:opacity-95 active:opacity-100"
+                        >
+                          Login by Scanning QR Code
+                        </Button>
+                      </ScanQrCodeDialog>
+                    </li>
                   </ul>
                 </div>
               </div>
             </div>
           </div>
-          <div className="md:block hidden bg-tertiary rounded-5 p-12"></div>
+          <div className="lg:flex items-center justify-center  hidden bg-tertiary rounded-5 p-12">
+            <h1>Mock Up with Slider</h1>
+          </div>
         </section>
       </div>
     </div>
@@ -136,22 +190,31 @@ function AppleIcon() {
   );
 }
 
-function LanguageSelect() {
+function ScanQrCodeIcon() {
   return (
-    <Select defaultValue="nepali">
-      <SelectTrigger className="bg-secondary">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value="nepali">
-          <div className="flex gap-2">
-            <figure className="w-4 h-4 relative">
-              <Image alt="Nepal Flag" fill src={"/img/flags/flag-nepal.png"} />
-            </figure>
-            Nepali
-          </div>
-        </SelectItem>
-      </SelectContent>
-    </Select>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="20"
+      height="20"
+      fill="none"
+      viewBox="0 0 20 20"
+      className="text-icon-inverse-secondary"
+    >
+      <g>
+        <g fill="currentColor">
+          <path d="M11.429 17.143h2.857V20h-2.857v-2.857z"></path>
+          <path d="M17.143 17.143H20V20h-2.857v-2.857z"></path>
+          <path d="M11.429 11.429h2.857v2.857h-2.857v-2.857z"></path>
+          <path d="M14.286 14.286h2.857v2.857h-2.857v-2.857z"></path>
+          <path d="M17.143 11.429H20v2.857h-2.857v-2.857z"></path>
+          <path d="M0 2.857A2.857 2.857 0 012.857 0h2.857a2.857 2.857 0 012.857 2.857v2.857a2.857 2.857 0 01-2.857 2.857H2.857A2.857 2.857 0 010 5.714V2.857zM2.857 1.43c-.789 0-1.428.64-1.428 1.428v2.857c0 .79.64 1.429 1.428 1.429h2.857c.79 0 1.429-.64 1.429-1.429V2.857c0-.789-.64-1.428-1.429-1.428H2.857z"></path>
+          <path d="M2.857 2.857h2.857v2.857H2.857V2.857z"></path>
+          <path d="M0 14.286a2.857 2.857 0 012.857-2.857h2.857a2.857 2.857 0 012.857 2.857v2.857A2.857 2.857 0 015.714 20H2.857A2.857 2.857 0 010 17.143v-2.857zm2.857-1.429c-.789 0-1.428.64-1.428 1.429v2.857c0 .789.64 1.429 1.428 1.429h2.857c.79 0 1.429-.64 1.429-1.429v-2.857c0-.79-.64-1.429-1.429-1.429H2.857z"></path>
+          <path d="M2.857 14.286h2.857v2.857H2.857v-2.857z"></path>
+          <path d="M11.429 2.857A2.857 2.857 0 0114.286 0h2.857A2.857 2.857 0 0120 2.857v2.857a2.857 2.857 0 01-2.857 2.857h-2.857a2.857 2.857 0 01-2.857-2.857V2.857zm2.857-1.428c-.79 0-1.429.64-1.429 1.428v2.857c0 .79.64 1.429 1.429 1.429h2.857c.789 0 1.428-.64 1.428-1.429V2.857c0-.789-.64-1.428-1.428-1.428h-2.857z"></path>
+          <path d="M14.286 2.857h2.857v2.857h-2.857V2.857z"></path>
+        </g>
+      </g>
+    </svg>
   );
 }

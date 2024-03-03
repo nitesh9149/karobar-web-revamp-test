@@ -94,7 +94,12 @@ export const Otp = ({
   }, []);
 
   return (
-    <div className={cn("w-full flex items-center justify-between", className)}>
+    <div
+      className={cn(
+        "w-full flex-wrap flex items-center justify-between",
+        className
+      )}
+    >
       {otp.map((_, index) => {
         return (
           <Input

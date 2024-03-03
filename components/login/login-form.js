@@ -10,8 +10,9 @@ import {
   FormMessage,
 } from "../ui/form";
 import { useForm } from "react-hook-form";
-import { Input } from "../ui/input";
+import { InputwithIcons } from "../ui/input";
 import { Button } from "../ui/button";
+import Image from "next/image";
 
 export function LoginForm() {
   const form = useForm({
@@ -21,7 +22,7 @@ export function LoginForm() {
   });
 
   function onSubmit(values) {
-    alert(JSON.stringify(values));
+    console.log({ values });
   }
 
   return (
@@ -35,7 +36,12 @@ export function LoginForm() {
             <FormItem>
               <FormLabel>Phone Number</FormLabel>
               <FormControl>
-                <Input placeholder="Enter phone number" {...field} />
+                <InputwithIcons
+                  startIcon={<PhoneCodeWithFlag />}
+                  className="pl-[87px]"
+                  placeholder="Enter phone number"
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -46,5 +52,21 @@ export function LoginForm() {
         </Button>
       </form>
     </Form>
+  );
+}
+
+function PhoneCodeWithFlag() {
+  return (
+    <div className="flex items-center gap-x-2 text-default text-16 font-normal">
+      <figure className="relative w-4 h-4">
+        <Image
+          alt="Nepal Flag"
+          className="object-cover"
+          fill
+          src={"/img/flags/flag-nepal.png"}
+        />
+      </figure>
+      +977
+    </div>
   );
 }

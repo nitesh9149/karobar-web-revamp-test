@@ -301,7 +301,10 @@ module.exports = {
           error: "var(--error-9)",
           hover: "var(--neutral-12)",
           info: "var(--info-9-Main)",
-          inverse: "var(--white)",
+          inverse: {
+            DEFAULT: "var(--white)",
+            secondary: "var(--neutral-6)",
+          },
           orange: "var(--orange-9)",
           primary: {
             DEFAULT: "var(--primary-9-Main)",

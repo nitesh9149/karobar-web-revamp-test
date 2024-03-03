@@ -30,7 +30,7 @@ export function AccountSetup() {
     console.log({ values });
   }
   return (
-    <div className="shadow-3 bg-background p-12 rounded-5  max-w-[550px] w-full">
+    <div className="shadow-3 bg-background p-6 md:p-12 rounded-5  max-w-[550px] w-full">
       <div className="mb-16">
         <LightAndClassicModeImage>
           <Image
@@ -91,9 +91,8 @@ export function AccountSetup() {
                     <FormLabel>Business Category</FormLabel>
                     <Select>
                       <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger intent="form" size="2">
                           <SelectValue
-                            intent="form"
                             placeholder="Select Category"
                             {...field}
                           />
