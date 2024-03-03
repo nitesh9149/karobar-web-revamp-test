@@ -1,18 +1,12 @@
 "use client";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import React, { useState } from "react";
-import { ExpenseForm } from "./add-expense-form";
+import { ExpenseDialogContent, ExpenseForm } from "./add-expense-form";
 import { Button } from "../ui/button";
 import { ChevronLeft, EditIcon, PlusIcon } from "../icons";
-import { PrefixForm } from "../sales/payment-in/prefix-form";
+import { PrefixDialogContent, PrefixForm } from "../sales/payment/prefix-form";
 import { IconButton } from "../ui/icon-button";
-import { AddCategoryForm } from "../settings/parties/add-category-form";
+import { AddCategoryForm, CategoryDialogContent } from "../add-category-form";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 
 export const AddExpenseDialog = ({ mode = "Add" }) => {
@@ -52,19 +46,17 @@ export const AddExpenseDialog = ({ mode = "Add" }) => {
           </DialogTrigger>
           <TooltipContent title="Edit Item" />
         </Tooltip>
-        <DialogContent className="p-0 max-w-[550px]">
-          <DialogHeader className="border-b border-b-soft py-3.5 px-6">
-            <DialogTitle>Add Expense</DialogTitle>
-          </DialogHeader>
+        <ExpenseDialogContent title="Add Expense">
           <ExpenseForm
             openPrefixDialog={openPrefixDialog}
             openCategoryDialog={openCategoryDialog}
           />
-        </DialogContent>
+        </ExpenseDialogContent>
       </Dialog>
       <Dialog open={showPrefixDialog} onOpenChange={onPrefixClose}>
-        <DialogContent className="p-0 max-w-[400px]">
-          <DialogHeader className="flex-row md:flex-row items-center gap-2 py-3 px-6 border-b-2 border-b-soft">
+        <PrefixDialogContent
+          title="Add Prefix"
+          leadingNode={
             <IconButton
               intent="ghost"
               label="Back to Expenses"
@@ -75,14 +67,15 @@ export const AddExpenseDialog = ({ mode = "Add" }) => {
             >
               <ChevronLeft />
             </IconButton>
-            <DialogTitle>Add Prefix</DialogTitle>
-          </DialogHeader>
+          }
+        >
           <PrefixForm onClose={onPrefixClose} />
-        </DialogContent>
+        </PrefixDialogContent>
       </Dialog>
       <Dialog open={showCategoryDialog} onOpenChange={setShowCategoryDialog}>
-        <DialogContent className="p-0 max-w-[400px]">
-          <DialogHeader className="flex-row md:flex-row items-center gap-2 py-3.5 px-6 border-b-2 border-b-soft">
+        <CategoryDialogContent
+          title="Add Expense Category"
+          leadingNode={
             <IconButton
               intent="ghost"
               label="Back to Expenses"
@@ -93,10 +86,10 @@ export const AddExpenseDialog = ({ mode = "Add" }) => {
             >
               <ChevronLeft />
             </IconButton>
-            <DialogTitle>Add Expense Category</DialogTitle>
-          </DialogHeader>
+          }
+        >
           <AddCategoryForm />
-        </DialogContent>
+        </CategoryDialogContent>
       </Dialog>
     </>
   );

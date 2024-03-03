@@ -156,6 +156,7 @@ module.exports = {
       backgroundColor: {
         overlay: {
           overlay: "var(--overlay)",
+          light: "var(--overlay-light)",
         },
         secondary: "var(--neutral-2)",
         tertiary: "var(--neutral-3)",
@@ -422,7 +423,7 @@ module.exports = {
     animation: {
       slideDown: "slideDown 300ms cubic-bezier(0.87, 0, 0.13, 1)",
       slideUp: "slideUp 300ms cubic-bezier(0.87, 0, 0.13, 1)",
-      pulse: "pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+      pulse: "pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite"
     },
   },
   plugins: [require("tailwindcss-animate")],

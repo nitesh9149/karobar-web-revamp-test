@@ -52,20 +52,20 @@ export const ChangePinSection = ({ closePinDialog }) => {
   };
 
   return (
-    <form onSubmit={submitPin} className="p-6">
+    <form onSubmit={submitPin}>
       {step === 2 && (
         <div
           onClick={clearPins}
           className="flex items-center justify-start cursor-pointer gap-1 pb-5"
         >
-          <IconButton intent="ghost" label="back to create pin">
+          <IconButton intent="ghost" label="back to create pin" size="1">
             <ChevronLeft />
           </IconButton>
           <BodyMd weight="500">Back</BodyMd>
         </div>
       )}
-      <div className="w-full flex flex-col items-center justify-center gap-6">
-        <div className="flex flex-col justify-center gap-4 items-center px-[72px]">
+      <div className="w-full flex flex-col items-center justify-center gap-6 pb-6">
+        <div className="flex flex-col justify-center gap-4 items-center">
           <span aria-hidden>
             <PinLockedIcon />
           </span>
@@ -73,7 +73,7 @@ export const ChangePinSection = ({ closePinDialog }) => {
             {step === 1 ? "Create New Karobar Pin" : "Confirm Your Karobar Pin"}
           </BodyLg>
         </div>
-        <div className="space-y-2">
+        <div className="space-y-3">
           <Otp
             aria-describedby={
               error ? "pinError" : step === 1 ? "createPin" : "confirmPin"
@@ -97,7 +97,7 @@ export const ChangePinSection = ({ closePinDialog }) => {
           )}
         </div>
       </div>
-      <DialogFooter className="sm:justify-center gap-5 pt-5">
+      <DialogFooter className="sm:justify-center pb-0 pt-4">
         <DialogClose asChild>
           <Button
             aria-label="Close Pin Dialog"

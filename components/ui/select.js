@@ -3,33 +3,44 @@ import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
 
 import { cn } from "@/lib/utils";
+import { cva } from "class-variance-authority";
 
 const Select = SelectPrimitive.Root;
 const SelectGroup = SelectPrimitive.Group;
 const SelectValue = SelectPrimitive.Value;
 
+const selectTriggerVariants = cva(
+  "group text-default-secondary flex items-center ring-offset-2 ring-offset-soft justify-between outline-none focus-visible:ring-2 focus-visible:ring-focus transition py-2 rounded-4 text-14 disabled:cursor-not-allowed disabled:text-disabled disabled:bg-surface-disabled",
+  {
+    variants: {
+      intent: {
+        outline: "border-border border hover:border-hover",
+        fill: "bg-surface-hover",
+        ghost: "bg-transparent text-default",
+        // used inside forms
+        form: "relative hover:bg-secondary active:border-hover active:bg-secondary bg-background focus:outline-none data-[placeholder]:text-default-tertiary text-default text-16 border-border border hover:border-hover",
+      },
+      size: {
+        1: "px-3 h-9",
+        2: "px-4 h-11",
+      },
+    },
+    defaultVariants: {
+      intent: "fill",
+      size: 1,
+    },
+  }
+);
+
 const SelectTrigger = React.forwardRef(
-  (
-    { className, iconClassName, children, intent = "fill", size = 1, ...props },
-    ref
-  ) => (
+  ({ className, iconClassName, children, intent, size, ...props }, ref) => (
     <SelectPrimitive.Trigger
       ref={ref}
-      className={cn(
-        "group text-default-secondary flex items-center ring-offset-2 ring-offset-soft justify-between outline-none focus-visible:ring-2 focus-visible:ring-focus transition py-2 rounded-4 text-14 disabled:cursor-not-allowed disabled:text-disabled disabled:bg-surface-disabled",
-        intent == "fill"
-          ? "bg-surface-hover"
-          : intent == "outline"
-          ? "border-border border hover:border-hover "
-          : "",
-
-        size == 1 ? "h-9 px-3" : size == 2 ? "px-4 h-11" : "",
-        className
-      )}
+      className={cn(selectTriggerVariants({ intent, size, className }))}
       {...props}
     >
       {children}
-      <SelectPrimitive.Icon className="text-icon-icon ml-3 group-disabled:text-icon-disabled">
+      <SelectPrimitive.Icon className="text-icon-icon hover:text-icon-hover ml-3 group-disabled:text-icon-disabled">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="16"
@@ -196,4 +207,5 @@ export {
   SelectSeparator,
   SelectScrollUpButton,
   SelectScrollDownButton,
+  selectTriggerVariants,
 };

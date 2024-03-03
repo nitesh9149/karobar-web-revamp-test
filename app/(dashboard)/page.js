@@ -1,37 +1,27 @@
 "use client";
 
-import * as React from "react";
-import {
-  PopoverContent,
-  Popover,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
-import { CalendarRangePopover } from "@/components/calendar-range-popover";
+import { ToastAction } from "@/components/ui/toast";
+import { useToast } from "@/hooks/use-toast";
 
-export default function DemoPage() {
-  const [dateDisplay, setDateDisplay] = React.useState("All Date");
-  const [selectedRange, setSelectedRange] = React.useState({
-    from: undefined,
-    to: undefined,
-  });
-
+export default function Form() {
+  const { toast } = useToast();
   return (
-    <div className="p-6 text-center">
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button size="2" intent="outline">
-            {dateDisplay ?? "Pick a Date"}
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent className="p-0 shadow-none">
-          <CalendarRangePopover
-            selected={selectedRange}
-            onSelect={setSelectedRange}
-            onDateDisplayChange={setDateDisplay}
-          />
-        </PopoverContent>
-      </Popover>
+    <div className="space-x-4">
+      <Button
+        intent="primary"
+        onClick={() => {
+          toast({
+            title: "This is title",
+            description: "here goes the description",
+            action: (
+              <ToastAction altText="There is something">Undo</ToastAction>
+            ),
+          });
+        }}
+      >
+        Button
+      </Button>
     </div>
   );
 }

@@ -33,7 +33,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import React, { useState } from "react";
-import { paymentMethods } from "./payment-in-form";
+import { paymentMethods } from "./payment-form";
 import {
   Table,
   TableBody,
@@ -48,20 +48,18 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { Calendar } from "@/components/ui/calendar";
 import { HeadingLg } from "@/components/ui/typography";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { PaymentInDialogs } from "./payment-in-dialogs";
-import { MultiImageUpload } from "../../multi-image-upload";
 import { DeletePaymentDialog } from "./delete-payment";
 import { useToggle } from "@/hooks/use-toggle";
 import { CalendarRangePopover } from "@/components/calendar-range-popover";
+import { PaymentDialogs } from "./payment-dialogs";
 
-export const PaymentInSection = ({ type = "Payment In" }) => {
+export const PaymentSection = ({ type = "Payment In" }) => {
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState("");
   const [dateDisplay, setDateDisplay] = useState("All Date");
@@ -73,7 +71,7 @@ export const PaymentInSection = ({ type = "Payment In" }) => {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showPaymentDialog, togglePaymentDialogDialog] = useToggle();
   return (
-    <div className="h-full">
+    <div className="h-full pb-4">
       {paymentInData.length > 0 ? (
         <>
           <div className="flex flex-col sm:flex-row justify-start sm:justify-between items=start sm:items-center pt-3 pb-8 gap-y-2">
@@ -187,7 +185,7 @@ export const PaymentInSection = ({ type = "Payment In" }) => {
                       <TableCell>
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <IconButton intent="ghost" label="action">
+                            <IconButton intent="ghost">
                               <PdfIcon />
                             </IconButton>
                           </TooltipTrigger>
@@ -197,7 +195,7 @@ export const PaymentInSection = ({ type = "Payment In" }) => {
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <DropdownMenuTrigger asChild>
-                                <IconButton intent="ghost" label="action">
+                                <IconButton intent="ghost">
                                   <VerticalDotsIcon />
                                 </IconButton>
                               </DropdownMenuTrigger>
@@ -238,8 +236,7 @@ export const PaymentInSection = ({ type = "Payment In" }) => {
           type={type}
         />
       )}
-      <MultiImageUpload />
-      <PaymentInDialogs
+      <PaymentDialogs
         showPaymentDialog={showPaymentDialog}
         type={type}
         togglePaymentDialogDialog={togglePaymentDialogDialog}

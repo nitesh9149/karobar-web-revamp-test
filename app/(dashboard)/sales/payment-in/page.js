@@ -1,6 +1,6 @@
 import React from "react";
 import { Page } from "@/components/ui/page";
-import { PaymentInSection } from "@/components/sales/payment-in/payment-in-section";
+import { PaymentSection } from "@/components/sales/payment/payment-section";
 
 export const metadata = {
   title: "Payment In",
@@ -9,7 +9,7 @@ export const metadata = {
 const PaymentInPage = () => {
   return (
     <Page className="h-full">
-      <PaymentInSection />
+      <PaymentSection />
     </Page>
   );
 };

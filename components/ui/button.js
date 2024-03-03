@@ -14,6 +14,8 @@ const buttonVariants = cva(
           "bg-fill-secondary text-secondary-on-bg-fill  hover:bg-fill-secondary-hover active:bg-fill-secondary-active",
         primaryAccent:
           "bg-surface-primary text-primary hover:bg-surface-primary-hover active:bg-surface-primary-active",
+        primaryAccentBordered:
+          "bg-surface-primary text-primary hover:bg-surface-primary-hover active:bg-surface-primary-active border border-primary",
         outline: "text-default border border-border",
         neutralAccent:
           "text-default bg-surface hover:bg-surface-hover active:bg-surface-active",
@@ -85,6 +87,7 @@ const Button = React.forwardRef(function (
         </span>
       )}
       {children}
+
       {IconEnd && (
         <span aria-hidden className={cn(iconClassName, iconEndClassName)}>
           <IconEnd />

@@ -28,7 +28,7 @@ export const AddExpenseItem = ({ control }) => {
       )}
     >
       {fields.length > 0 && (
-        <Table className="border-none">
+        <Table className="border-none rounded-b-none">
           <TableHeader>
             <TableRow>
               <TableHead className="border-r border-soft">Name</TableHead>
