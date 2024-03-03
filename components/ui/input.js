@@ -275,12 +275,9 @@ const SelectInput = React.forwardRef(function SelectInput(
     <Select ref={ref} onValueChange={onChange} value={value}>
       <FormControl>
         <SelectTrigger
-          intent="outline"
-          className={cn(
-            "relative h-11 justify-between py-0 hover:bg-secondary active:border-hover active:bg-secondary bg-background focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-soft focus:ring-offset-2 focus:border-primary data-[placeholder]:text-default-tertiary text-default text-16",
-            icon && "pl-10",
-            className
-          )}
+          intent="form"
+          size="2"
+          className={cn(icon && "pl-10", className)}
           {...props}
         >
           {icon && (
@@ -366,5 +363,5 @@ export {
   SelectInput,
   InputwithDropdown,
   InputWithSelect,
-  TransparentInput
+  TransparentInput,
 };

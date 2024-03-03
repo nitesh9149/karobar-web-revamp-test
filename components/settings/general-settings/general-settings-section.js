@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { BodyMd, BodySm } from "@/components/ui/typography";
-import { cn } from "@/lib/utils";
+import { cn, findLabelByValue } from "@/lib/utils";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import { SelectValue } from "@radix-ui/react-select";
@@ -89,8 +89,7 @@ export const GeneralSettingsSection = () => {
           <SelectTrigger
             aria-label="Language"
             aria-describedby="languages"
-            className="bg-transparent text-default px-3"
-            size="3"
+            intent="ghost"
           >
             <SelectValue />
           </SelectTrigger>
@@ -389,14 +388,8 @@ const ThemeItems = () => {
 const SettingsSelect = ({ value, onChange, options = [], ...props }) => {
   return (
     <Select onValueChange={onChange} value={value}>
-      <SelectTrigger
-        className="bg-transparent text-default px-3"
-        size="3"
-        {...props}
-      >
-        <SelectValue>
-          {options.find((option) => option.value === value)?.label}
-        </SelectValue>
+      <SelectTrigger intent="ghost" {...props}>
+        <SelectValue>{findLabelByValue(options, value)}</SelectValue>
       </SelectTrigger>
       <SelectContent className="p-0 min-w-52" align="end">
         {options?.map((option) => (

@@ -32,13 +32,6 @@ import {
   SearchIcon,
 } from "../icons";
 import { AuthorizedSignature } from "./my-account/authorized-signature";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../ui/select";
 import { Button } from "../ui/button";
 
 const provinces = [

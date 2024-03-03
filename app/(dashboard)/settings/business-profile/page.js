@@ -4,7 +4,7 @@ import { Page, PageHeader } from "@/components/ui/page";
 
 const BusinessProfilePage = () => {
   return (
-    <Page className="px-8 min-h-full bg-secondary space-y-6">
+    <Page className="px-8 space-y-6">
       <PageHeader title="Business Profile" />
       <BusinessProfileForm />
     </Page>

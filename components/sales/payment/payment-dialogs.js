@@ -25,11 +25,7 @@ export const PaymentDialogs = ({
     <>
       <Dialog open={showPaymentDialog} onOpenChange={togglePaymentDialogDialog}>
         <PaymentDialogContent title={`${mode} ${type}`}>
-          <PaymentForm
-            closePaymentInDialog={togglePaymentDialogDialog}
-            openPrefixDialog={openPrefixDialog}
-            type={type}
-          />
+          <PaymentForm openPrefixDialog={openPrefixDialog} type={type} />
         </PaymentDialogContent>
       </Dialog>
       <Dialog open={showPrefixDialog} onOpenChange={onPrefixClose}>
