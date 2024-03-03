@@ -35,6 +35,7 @@ export const PaymentDialogs = ({
             <IconButton
               intent="ghost"
               label="Back to Payment In"
+              size="1"
               onClick={() => {
                 setShowPrefixDialog(false);
                 togglePaymentDialogDialog();
