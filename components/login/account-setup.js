@@ -17,6 +17,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
 import Image from "next/image";
+import { Select, SelectTrigger } from "../ui/select";
+import { SelectValue } from "@radix-ui/react-select";
 
 export function AccountSetup() {
   const form = useForm({
@@ -81,7 +83,28 @@ export function AccountSetup() {
                   </FormItem>
                 )}
               />
+
+              <FormField
+                name="businessCategory"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Business Category</FormLabel>
+                    <Select>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue
+                            intent="form"
+                            placeholder="Select Category"
+                            {...field}
+                          />
+                        </SelectTrigger>
+                      </FormControl>
+                    </Select>
+                  </FormItem>
+                )}
+              />
             </div>
+
             <div className="text-right mt-16">
               <Button type="submit" size="2">
                 Create an Account
