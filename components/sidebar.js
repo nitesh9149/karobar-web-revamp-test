@@ -8,30 +8,30 @@ import { useKeyPress } from "@/hooks/use-key-press";
 import { DoubleChevronLeftIcon, MenuIcon } from "./icons";
 import { usePathname } from "next/navigation";
 import { settingHrefs } from "./settings/setting-sidebar";
+import { DarkModeImage, LightAndClassicModeImage } from "./image-mode";
 
 const SETTINGS_LABEL = "Settings";
 const SIDEBAR_WIDTH = 260;
 
 function SidebarLogo() {
-  // showing suitable logo through css
   return (
     <Link href="/">
-      <div data-hide-on-theme="light">
+      <LightAndClassicModeImage>
         <Image
           alt="Logo for karobar"
           width={132}
           height={24}
           src="/img/karobar-dark.png"
         />
-      </div>
-      <div data-hide-on-theme="dark-and-classic">
+      </LightAndClassicModeImage>
+      <DarkModeImage>
         <Image
           alt="Logo for karobar"
           width={132}
           height={24}
           src={"/img/karobar-light.png"}
         />
-      </div>
+      </DarkModeImage>
     </Link>
   );
 }

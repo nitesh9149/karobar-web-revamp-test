@@ -1,0 +1,117 @@
+"use client";
+
+import React from "react";
+import { BodyLg, BodySm, HeadingXl } from "../ui/typography";
+import { Controller, useForm } from "react-hook-form";
+import { Otp } from "../settings/otp";
+import { useOtpCount } from "@/hooks/use-otp-count";
+import { Button } from "../ui/button";
+import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
+import Image from "next/image";
+
+export function OtpVerification() {
+  const form = useForm({ defaultValues: { otpValue: "" } });
+  function onSubmit(values) {}
+
+  return (
+    <div className="shadow-3 bg-background p-6 md:p-12 rounded-5 max-w-[550px] w-full">
+      <div className="mb-16">
+        <LightAndClassicModeImage>
+          <Image
+            alt="Logo for karobar"
+            width={132}
+            height={24}
+            src="/img/karobar-dark.png"
+          />
+        </LightAndClassicModeImage>
+        <DarkModeImage>
+          <Image
+            alt="Logo for karobar"
+            width={132}
+            height={24}
+            src={"/img/karobar-light.png"}
+          />
+        </DarkModeImage>
+      </div>
+      <form onSubmit={form.handleSubmit(onSubmit)}>
+        <div className="space-y-2">
+          <HeadingXl>OTP Verification</HeadingXl>
+          <BodyLg as="p" className="font-normal text-default-secondary">
+            We’ve sent you a 6-digit code at +977 98********78
+          </BodyLg>
+        </div>
+        <div className="mt-8 max-w-[324px]">
+          <div className="space-y-1">
+            <h4 className="text-default font-medium text-14">Enter Code</h4>
+            <Controller
+              name="otpValue"
+              control={form.control}
+              render={({ field: { onChange } }) => (
+                <Otp
+                  length={6}
+                  onChange={onChange}
+                  inputClassName="size-11"
+                  className="justify-start gap-3"
+                />
+              )}
+            />
+          </div>
+          <ResendOtpVerficationCode />
+        </div>
+        <div className="mt-16 flex items-center justify-between">
+          <Button size="2" iconStart={ChevronRight} intent="ghost">
+            Back
+          </Button>
+          <Button type="submit" size="2">
+            Verify Code
+          </Button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+function ResendOtpVerficationCode() {
+  const [otpCount, resetOtpCount] = useOtpCount(30);
+  return (
+    <div className="mt-3">
+      {otpCount > 0 ? (
+        <BodySm>Resend Code in {otpCount}s</BodySm>
+      ) : (
+        <Button className="text-14" onClick={resetOtpCount} intent="plain">
+          Resend Code
+        </Button>
+      )}
+    </div>
+  );
+}
+
+function ChevronRight() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="16"
+      height="16"
+      fill="none"
+      viewBox="0 0 16 16"
+    >
+      <mask
+        id="mask0_5723_10206"
+        style={{ maskType: "alpha" }}
+        width="16"
+        height="16"
+        x="0"
+        y="0"
+        maskUnits="userSpaceOnUse"
+      >
+        <path fill="#D9D9D9" d="M0 0H16V16H0z"></path>
+      </mask>
+      <g mask="url(#mask0_5723_10206)">
+        <path
+          fill="currentColor"
+          d="M7.2 8l2.6 2.6a.632.632 0 01.183.467.632.632 0 01-.183.466.632.632 0 01-.467.184.632.632 0 01-.466-.184L5.8 8.467a.585.585 0 01-.142-.217.738.738 0 01-.041-.25c0-.089.014-.172.041-.25a.585.585 0 01.142-.217l3.067-3.066a.632.632 0 01.466-.184c.19 0 .345.062.467.184a.632.632 0 01.183.466.632.632 0 01-.183.467L7.2 8z"
+        ></path>
+      </g>
+    </svg>
+  );
+}
