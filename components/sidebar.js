@@ -9,6 +9,7 @@ import { DoubleChevronLeftIcon, MenuIcon } from "./icons";
 import { usePathname } from "next/navigation";
 import { settingHrefs } from "./settings/setting-sidebar";
 import { DarkModeImage, LightAndClassicModeImage } from "./image-mode";
+import AccountSwitch from "./account-switch";
 
 const SETTINGS_LABEL = "Settings";
 const SIDEBAR_WIDTH = 260;
@@ -102,6 +103,9 @@ export default function Sidebar({ isOpen, handleToggleSidebar, closeSidebar }) {
             <DoubleChevronLeftIcon className="transition-opacity text-icon-active absolute inset-0 group-hover:opacity-100 opacity-0 " />
             <VisuallyHidden>Close Menu</VisuallyHidden>
           </button>{" "}
+        </div>
+        <div className="px-3 pt-4 flex items-center justify-center">
+          <AccountSwitch />
         </div>
         <div className="px-3 py-4">
           <ul className="flex-grow space-y-4">
