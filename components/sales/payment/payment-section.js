@@ -177,7 +177,12 @@ export const PaymentSection = ({ type = "Payment In" }) => {
                     <TableRow key={receiptNumber}>
                       <TableCell>{receiptNumber}</TableCell>
                       <TableCell>{partyName}</TableCell>
-                      <TableCell>{date}</TableCell>
+                      <TableCell>
+                        <Tooltip>
+                          <TooltipTrigger>{date}</TooltipTrigger>
+                          <TooltipContent title={date} />
+                        </Tooltip>
+                      </TableCell>
                       <TableCell>{paymentMode}</TableCell>
                       <TableCell>{amount}</TableCell>
                       <TableCell>
