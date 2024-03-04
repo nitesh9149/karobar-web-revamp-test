@@ -58,6 +58,7 @@ import {
 import { DeletePaymentDialog } from "./delete-payment";
 import { useToggle } from "@/hooks/use-toggle";
 import { PaymentDialogs } from "./payment-dialogs";
+import { formatDate } from "@/lib/utils";
 
 export const PaymentSection = ({ type = "Payment In" }) => {
   const [search, setSearch] = useState("");

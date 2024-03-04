@@ -24,10 +24,9 @@ export default function ExpensesPage() {
           />
         </figure>
         <EmptyHeader className="max-w-[400px] px-3">
-          <EmptyTitle>No Expense Found</EmptyTitle>
+          <EmptyTitle>Expense Category Not Selected!</EmptyTitle>
           <EmptyDescription>
-            To add expense to this category, click on the &apos;Add New
-            Expense&apos; Button.
+            Click any category to view details.
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
