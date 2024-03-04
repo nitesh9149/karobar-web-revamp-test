@@ -68,10 +68,10 @@ export const PaymentSection = ({ type = "Payment In" }) => {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showPaymentDialog, togglePaymentDialogDialog] = useToggle();
   return (
-    <div className="h-full pb-4">
+    <div className="h-full pb-6">
       {paymentInData.length > 0 ? (
         <>
-          <div className="flex flex-col sm:flex-row justify-start sm:justify-between items=start sm:items-center pt-6 pb-8 gap-y-2">
+          <div className="flex flex-col sm:flex-row justify-start sm:justify-between items=start sm:items-center pb-8 gap-y-2">
             <HeadingLg>{type} (12)</HeadingLg>
             <Button
               size="2"
@@ -102,7 +102,7 @@ export const PaymentSection = ({ type = "Payment In" }) => {
                 >
                   <SelectValue placeholder="Payment Mode" />
                 </SelectTrigger>
-                <SelectContent className="px-0">
+                <SelectContent className="p-1">
                   {paymentMethods.map(({ label, value }) => (
                     <SelectItem key={value} value={value}>
                       {label}

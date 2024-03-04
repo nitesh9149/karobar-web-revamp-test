@@ -18,10 +18,13 @@ export const PartiesSelect = React.forwardRef(function PartiesSelect(
   return (
     <Select ref={ref} value={value} onValueChange={onChange}>
       <FormControl>
-        <SelectTrigger intent="form" size="2" {...props}>
-          <SelectValue placeholder={placeholder}>
-            {findLabelByValue(parties, value)}
-          </SelectValue>
+        <SelectTrigger
+          intent="form"
+          className={!value && "text-default-tertiary"}
+          size="2"
+          {...props}
+        >
+          {findLabelByValue(parties, value) || placeholder}
         </SelectTrigger>
       </FormControl>
       <SelectContent className="p-0">
