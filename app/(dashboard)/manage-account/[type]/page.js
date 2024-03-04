@@ -18,7 +18,7 @@ export default function AccountTypePage({ params: { type } }) {
             </span>
             <HeadingLg as="h3">{headings[type].title}</HeadingLg>
           </div>
-          <AccountActions />
+          <AccountActions type={type} />
         </div>
         <div className="w-full flex items-center justify-between">
           <div className="space-y-1.5">

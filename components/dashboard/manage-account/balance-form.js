@@ -38,11 +38,11 @@ const BalanceDialogContent = ({ title, children }) => {
   );
 };
 
-const BalanceForm = ({ type, ...props }) => {
+const BalanceForm = ({ type = "adjust", selectType, ...props }) => {
   const form = useForm({
     resolver: zodResolver(BalanceSchema),
     defaultValues: {
-      type: "addMoney",
+      type: selectType || "addMoney",
       transferFrom: "",
       transferTo: "",
       totalAmount: "",
@@ -63,51 +63,53 @@ const BalanceForm = ({ type, ...props }) => {
         <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
           <DialogContentBorderedScrollableArea>
             <div className="space-y-6">
-              <FormField
-                control={form.control}
-                name="type"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel id="typeDesc">Select Type</FormLabel>
-                    <ButtonRadioGroup
-                      value={field.value}
-                      aria-labelledby="typeDesc"
-                      onValueChange={field.onChange}
-                    >
-                      <ButtonRadioItem
-                        intent={
-                          field.value === "addMoney"
-                            ? "primaryAccentBordered"
-                            : "neutralAccent"
-                        }
-                        iconStart={PlusIcon}
-                        size="2"
-                        value="addMoney"
+              {type !== "transfer" && (
+                <FormField
+                  control={form.control}
+                  name="type"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel id="typeDesc">Select Type</FormLabel>
+                      <ButtonRadioGroup
+                        value={field.value}
+                        aria-labelledby="typeDesc"
+                        onValueChange={field.onChange}
                       >
-                        <span>
-                          <PlusIcon />
-                        </span>
-                        AddMoney
-                      </ButtonRadioItem>
-                      <ButtonRadioItem
-                        intent={
-                          field.value === "reduceMoney"
-                            ? "secondaryAccentBordered"
-                            : "neutralAccent"
-                        }
-                        iconStart={MinusIcon}
-                        size="2"
-                        value="reduceMoney"
-                      >
-                        <span>
-                          <MinusIcon />
-                        </span>
-                        Reduce Money
-                      </ButtonRadioItem>
-                    </ButtonRadioGroup>
-                  </FormItem>
-                )}
-              />
+                        <ButtonRadioItem
+                          intent={
+                            field.value === "addMoney"
+                              ? "primaryAccentBordered"
+                              : "neutralAccent"
+                          }
+                          iconStart={PlusIcon}
+                          size="2"
+                          value="addMoney"
+                        >
+                          <span>
+                            <PlusIcon />
+                          </span>
+                          AddMoney
+                        </ButtonRadioItem>
+                        <ButtonRadioItem
+                          intent={
+                            field.value === "reduceMoney"
+                              ? "secondaryAccentBordered"
+                              : "neutralAccent"
+                          }
+                          iconStart={MinusIcon}
+                          size="2"
+                          value="reduceMoney"
+                        >
+                          <span>
+                            <MinusIcon />
+                          </span>
+                          Reduce Money
+                        </ButtonRadioItem>
+                      </ButtonRadioGroup>
+                    </FormItem>
+                  )}
+                />
+              )}
               <div
                 className={cn(
                   "grid grid-cols-1 md:grid-cols-2 gap-6",

@@ -26,7 +26,7 @@ export default function ManageAccountPage() {
         <EmptyHeader className="max-w-[400px] px-3">
           <EmptyTitle>Account Not Selected!</EmptyTitle>
           <EmptyDescription>
-            Click any account to view their transactions.
+            Click any account to view their transactions.{" "}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>

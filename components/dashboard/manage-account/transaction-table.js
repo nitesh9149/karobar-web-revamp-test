@@ -173,7 +173,9 @@ export function TransactionTable() {
               <TableCell>
                 <Tooltip>
                   <TooltipTrigger>{formatDate(new Date())}</TooltipTrigger>
-                  <TooltipContent title={formatDate(new Date())} />
+                  <TooltipContent
+                    title={formatDate(new Date(), "dd MMM yyyy h:mm a")}
+                  />
                 </Tooltip>
               </TableCell>
               <TableCell>Rs. {formatNumber(7000)}</TableCell>

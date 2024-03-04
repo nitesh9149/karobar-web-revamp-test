@@ -173,14 +173,18 @@ export const PaymentSection = ({ type = "Payment In" }) => {
               </TableHeader>
               <TableBody>
                 {paymentInData.map(
-                  ({ receiptNumber, partyName, date, paymentMode, amount }) => (
+                  ({ receiptNumber, partyName, paymentMode, amount }) => (
                     <TableRow key={receiptNumber}>
                       <TableCell>{receiptNumber}</TableCell>
                       <TableCell>{partyName}</TableCell>
                       <TableCell>
                         <Tooltip>
-                          <TooltipTrigger>{date}</TooltipTrigger>
-                          <TooltipContent title={date} />
+                          <TooltipTrigger>
+                            {formatDate(new Date())}
+                          </TooltipTrigger>
+                          <TooltipContent
+                            title={formatDate(new Date(), "dd MMM yyyy h:mm a")}
+                          />
                         </Tooltip>
                       </TableCell>
                       <TableCell>{paymentMode}</TableCell>

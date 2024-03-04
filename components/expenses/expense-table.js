@@ -85,7 +85,14 @@ export function ExpenseTable() {
             {new Array(20).fill().map((_, idx) => (
               <TableRow key={idx}>
                 <TableCell>1002</TableCell>
-                <TableCell>{formatDate(new Date())}</TableCell>
+                <TableCell>
+                  <Tooltip>
+                    <TooltipTrigger>{formatDate(new Date())}</TooltipTrigger>
+                    <TooltipContent
+                      title={formatDate(new Date(), "dd MMM yyyy h:mm a")}
+                    />
+                  </Tooltip>
+                </TableCell>
                 <TableCell>Cash</TableCell>
                 <TableCell>Rs. {formatNumber(7000)}</TableCell>
                 <TableCell>
