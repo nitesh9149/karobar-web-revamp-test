@@ -32,6 +32,7 @@ function HeadingMd({ as: Tag = "h2", className, ...props }) {
     />
   );
 }
+
 function HeadingSm({ as: Tag = "h2", className, ...props }) {
   return (
     <Tag

@@ -20,7 +20,7 @@ function ImportPartiesSteps() {
               src={"/img/import-sample-eg.png"}
             />
           </figure>
-          <div className="flex gap-x-3 mt-4">
+          <div className="flex md:flex-row flex-col gap-3 mt-4">
             <DownloadSampleButton sample="party">
               Download Sample File
             </DownloadSampleButton>

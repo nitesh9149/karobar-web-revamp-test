@@ -28,19 +28,16 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { AddCategoryForm } from "./add-category-form";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import {
   Empty,
   EmptyDescription,
   EmptyTitle,
 } from "@/components/ui/empty-state";
+import {
+  AddCategoryForm,
+  CategoryDialogContent,
+} from "@/components/add-category-form";
 
 const parties = [
   { id: 1, name: "Category1", total: 10 },
@@ -53,12 +50,12 @@ const parties = [
 export const PartiesCategories = () => {
   return (
     <div className="w-full">
-      <div className="flex items-center justify-between py-6">
+      <div className="flex flex-col items-start md:items-center md:flex-row justify-between mb-6 gap-y-4">
         <div className="flex items-center gap-1">
           <GoBackButton />
           <HeadingLg>Manage Parties Categories</HeadingLg>
         </div>
-        <AddCategoryModal />
+        <AddCategoryDialog />
       </div>
       {parties?.length > 0 ? (
         <Table>
@@ -75,7 +72,7 @@ export const PartiesCategories = () => {
                 <TableCell>{name}</TableCell>
                 <TableCell>{total}</TableCell>
                 <TableCell className="gap-3">
-                  <EditCategoryModal category={{ id, name }} />
+                  <EditCategoryDialog category={{ id, name }} />
                   <DeleteCategoryDialog category={{ id, name }} />
                 </TableCell>
               </TableRow>
@@ -119,7 +116,7 @@ const DeleteCategoryDialog = ({ category }) => {
         <AlertDialogDescription className="text-default">
           Are you sure you want to delete the party Category?
         </AlertDialogDescription>
-        <AlertDialogFooter className="gap-4">
+        <AlertDialogFooter>
           <AlertDialogCancel asChild>
             <Button intent="outline" size="2">
               Cancel
@@ -134,7 +131,7 @@ const DeleteCategoryDialog = ({ category }) => {
   );
 };
 
-const AddCategoryModal = () => {
+const AddCategoryDialog = () => {
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -142,17 +139,14 @@ const AddCategoryModal = () => {
           Add New Category
         </Button>
       </DialogTrigger>
-      <DialogContent className="p-0 lg:max-w-md overflow-y-auto">
-        <DialogHeader className="py-3.5 px-6 border-b-2 border-b-soft">
-          <DialogTitle>Create Party Category</DialogTitle>
-        </DialogHeader>
+      <CategoryDialogContent title="Create Party Category">
         <AddCategoryForm />
-      </DialogContent>
+      </CategoryDialogContent>
     </Dialog>
   );
 };
 
-const EditCategoryModal = ({ category }) => {
+const EditCategoryDialog = ({ category }) => {
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -160,12 +154,9 @@ const EditCategoryModal = ({ category }) => {
           <EditIcon />
         </IconButton>
       </DialogTrigger>
-      <DialogContent className="p-0 lg:max-w-md overflow-y-auto">
-        <DialogHeader className="py-3.5 px-6 border-b-2 border-b-soft">
-          <DialogTitle>Edit Category</DialogTitle>
-        </DialogHeader>
+      <CategoryDialogContent title="Create Party Category">
         <AddCategoryForm mode="edit" category={category} />
-      </DialogContent>
+      </CategoryDialogContent>
     </Dialog>
   );
 };

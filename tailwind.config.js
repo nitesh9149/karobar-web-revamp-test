@@ -133,6 +133,7 @@ module.exports = {
     fill: {
       tertiary: "var(--neutral-3)",
       error: "var(--error-9)",
+      warning: "var(--orange-9)",
     },
     ringColor: {
       focus: "var(--primary-alpha-8)",
@@ -154,6 +155,7 @@ module.exports = {
       backgroundColor: {
         overlay: {
           overlay: "var(--overlay)",
+          light: "var(--overlay-light)",
         },
         secondary: "var(--neutral-2)",
         tertiary: "var(--neutral-3)",
@@ -264,6 +266,7 @@ module.exports = {
         },
       },
       borderColor: {
+        inherit: "inherit",
         focus: {
           DEFAULT: "var(--primary-alpha-8)",
           soft: "var(--primary-3)",
@@ -406,10 +409,20 @@ module.exports = {
         from: { height: "var(--radix-accordion-content-height)" },
         to: { height: 0 },
       },
+      pulse: {
+        "0%": {
+          opacity: "1",
+        },
+        "50%": {
+          opacity: ".5",
+        },
+        "100%": { opacity: "1" },
+      },
     },
     animation: {
       slideDown: "slideDown 300ms cubic-bezier(0.87, 0, 0.13, 1)",
       slideUp: "slideUp 300ms cubic-bezier(0.87, 0, 0.13, 1)",
+      pulse: "pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite"
     },
   },
   plugins: [require("tailwindcss-animate")],

@@ -1,10 +1,16 @@
 import { EditIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
+  ButtonRadioGroup,
+  ButtonRadioItem,
+} from "@/components/ui/button-radio-group";
+import {
   Dialog,
   DialogClose,
   DialogContent,
+  DialogContentBordered,
   DialogFooter,
+  DialogFooterBordered,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -19,7 +25,7 @@ import {
 } from "@/components/ui/form";
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
-import { ToggleButton, ToggleButtonGroup } from "@/components/ui/toggle-button";
+import { sleep } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -49,6 +55,7 @@ const schema = z.object({
 
 function ImportPartyDetailModal() {
   const [open, setOpen] = useState(false);
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
@@ -60,17 +67,14 @@ function ImportPartyDetailModal() {
           <EditIcon />
         </IconButton>
       </DialogTrigger>
-      <DialogContent className="py-4 max-w-2xl">
-        <DialogHeader>
-          <DialogTitle className="pb-3.5">Edit Party Details</DialogTitle>
-        </DialogHeader>
+      <DialogContentBordered className="max-w-2xl" title="Edit Party Details">
         <ImportPartyDetailForm afterSubmit={() => setOpen(false)} />
-      </DialogContent>
+      </DialogContentBordered>
     </Dialog>
   );
 }
 
-function ImportPartyDetailForm({ afterSubmit }) {
+function ImportPartyDetailForm({ afterSubmit, ...props }) {
   const form = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -90,134 +94,146 @@ function ImportPartyDetailForm({ afterSubmit }) {
 
   return (
     <Form {...form}>
-      <form noValidate onSubmit={form.handleSubmit(onSubmit)}>
-        <div className="-mx-6 px-6 py-4 border-y border-border">
-          <div className="grid grid-cols-2 gap-6">
-            <FormField
-              control={form.control}
-              name="fullName"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Full Name</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Enter the name of party" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="phoneNumber"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Phone Number</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="number"
-                      placeholder="Enter party phone no."
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="partyType"
-              render={({ field: { onChange, ...otherField } }) => (
-                <FormItem>
-                  <FormLabel>Party Type</FormLabel>
-                  <ToggleButtonGroup>
+      <form noValidate {...props} onSubmit={form.handleSubmit(onSubmit)}>
+        <div className="grid grid-cols-2 gap-6">
+          <FormField
+            control={form.control}
+            name="fullName"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Full Name</FormLabel>
+                <FormControl>
+                  <Input placeholder="Enter the name of party" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="phoneNumber"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Phone Number</FormLabel>
+                <FormControl>
+                  <Input
+                    type="number"
+                    placeholder="Enter party phone no."
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="partyType"
+            render={({ field: { value, onChange, ...otherField } }) => (
+              <FormItem>
+                <FormLabel id="partyType">Party Type</FormLabel>
+                <FormControl>
+                  <ButtonRadioGroup
+                    aria-labelledby="partyType"
+                    value={value}
+                    onValueChange={onChange}
+                  >
                     {partyTypes.map((partyType) => (
-                      <ToggleButton
-                        onClick={() => {
-                          onChange(partyType);
-                        }}
+                      <ButtonRadioItem
+                        key={partyType}
+                        value={partyType}
                         size="2"
                         intent={
-                          otherField.value === partyType
-                            ? "primary"
+                          value === partyType
+                            ? "primaryAccent"
                             : "neutralAccent"
                         }
-                        key={partyType}
                         {...otherField}
                       >
                         {partyType}
-                      </ToggleButton>
+                      </ButtonRadioItem>
                     ))}
-                  </ToggleButtonGroup>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="partyAddress"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Party Address</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Enter party address" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="openingBalance"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Opening Balance</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="number"
-                      placeholder="Enter opening balance"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="openingBalanceType"
-              render={({ field: { onChange, ...otherField } }) => (
-                <FormItem>
-                  <FormLabel>Opening Balance Type</FormLabel>
-                  <ToggleButtonGroup>
+                  </ButtonRadioGroup>
+                </FormControl>
+
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="partyAddress"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Party Address</FormLabel>
+                <FormControl>
+                  <Input placeholder="Enter party address" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="openingBalance"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Opening Balance</FormLabel>
+                <FormControl>
+                  <Input
+                    type="number"
+                    placeholder="Enter opening balance"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="openingBalanceType"
+            render={({ field: { onChange, value } }) => (
+              <FormItem>
+                <FormLabel id="openingBalanceType">
+                  Opening Balance Type
+                </FormLabel>
+                <FormControl>
+                  <ButtonRadioGroup
+                    aria-labelledby="openingBalanceType"
+                    value={value}
+                    onValueChange={onChange}
+                  >
                     {openingBalanceTypes.map((openingBalanceType) => (
-                      <ToggleButton
+                      <ButtonRadioItem
+                        size="2"
                         key={openingBalanceType}
-                        onClick={() => onChange(openingBalanceType)}
+                        value={openingBalanceType}
                         intent={
-                          otherField.value === openingBalanceType
-                            ? "primary"
+                          value === openingBalanceType
+                            ? "primaryAccentBordered"
                             : "neutralAccent"
                         }
-                        {...otherField}
                       >
                         {openingBalanceType}
-                      </ToggleButton>
+                      </ButtonRadioItem>
                     ))}
-                  </ToggleButtonGroup>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
+                  </ButtonRadioGroup>
+                </FormControl>
+
+                <FormMessage />
+              </FormItem>
+            )}
+          />
         </div>
-        <DialogFooter>
+        <DialogFooterBordered>
           <DialogClose asChild>
             <Button intent="outline">Cancel</Button>
           </DialogClose>
           <Button disabled={form.formState.isSubmitting} type="submit">
             Update Details
           </Button>
-        </DialogFooter>
+        </DialogFooterBordered>
       </form>
     </Form>
   );

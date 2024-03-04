@@ -1,11 +1,12 @@
 import React from "react";
 import { CustomFieldItems } from "@/components/settings/parties/custom-field-items";
+import { Page } from "@/components/ui/page";
 
 const CustomFieldsPage = () => {
   return (
-    <div className="w-full lg:max-w-[620px] min-h-full px-8">
+    <Page className="px-8 max-w-[620px]">
       <CustomFieldItems />
-    </div>
+    </Page>
   );
 };
 

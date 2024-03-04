@@ -9,8 +9,8 @@ import { SIDEBAR_KEY } from "@/lib/constants";
 This component was only made for sharing state between sidebar and header
 */
 
-export default function HeaderSidebarLayout({ children, initialSidebarValue }) {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(initialSidebarValue);
+export default function HeaderSidebarLayout({ children }) {
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   /*
   this state updater function should be memoized
@@ -21,6 +21,10 @@ export default function HeaderSidebarLayout({ children, initialSidebarValue }) {
     setIsSidebarOpen((prev) => !prev);
   }, []);
 
+  const closeSidebar = useCallback(() => {
+    setIsSidebarOpen(false);
+  }, []);
+
   useEffect(() => {
     document.cookie = `${SIDEBAR_KEY}=${isSidebarOpen}`;
   }, [isSidebarOpen]);
@@ -29,6 +33,7 @@ export default function HeaderSidebarLayout({ children, initialSidebarValue }) {
     <>
       <Sidebar
         isOpen={isSidebarOpen}
+        closeSidebar={closeSidebar}
         handleToggleSidebar={handleToggleSidebar}
       />
       <div className="min-h-0 min-w-0 flex flex-col h-full flex-grow">

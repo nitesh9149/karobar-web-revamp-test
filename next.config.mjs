@@ -7,6 +7,11 @@ const nextConfig = {
         hostname: "karobarproduction.s3.amazonaws.com",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+        pathname: "/**",
+      },
     ],
   },
 };

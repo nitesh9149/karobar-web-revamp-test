@@ -49,8 +49,9 @@ function BrowseParties() {
           <AddPartyBtnGroup />
         </div>
         <div className="flex flex-col gap-y-3">
-          <div className="flex items-center  gap-2 mt-6">
+          <div className="flex items-center gap-2 mt-6">
             <SearchInput size="slim" placeholder="Search parties..." />
+
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <IconButton intent="neutralOutline" size="2" label="Filter">

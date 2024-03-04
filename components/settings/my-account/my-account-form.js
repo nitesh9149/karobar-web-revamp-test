@@ -38,7 +38,7 @@ export const MyAccountForm = () => {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         <div className="w-full flex flex-col lg:flex-row items-stretch gap-4 lg:gap-8">
           <FormField
             control={form.control}
@@ -115,7 +115,7 @@ export const MyAccountForm = () => {
             />
           </div>
         </div>
-        <div className="w-full flex items-center justify-between py-4">
+        <div className="w-full flex items-center justify-between py-4 border-t border-t-soft">
           <Button iconStart={LogoutIcon} intent="plainError">
             Logout
           </Button>
