@@ -103,9 +103,7 @@ export function KeyboardShortcutsButton() {
             {keyList.addingData.map(({ label, key }) => (
               <li key={key} className="flex justify-between gap-x-2 px-2 py-2">
                 <BodyMd>{label}</BodyMd>
-                <BodyMd className="text-[var(--neutral-alpha-11)]">
-                  {key}
-                </BodyMd>
+                <BodyMd className="text-default-secondary">{key}</BodyMd>
               </li>
             ))}
           </ul>
@@ -114,9 +112,7 @@ export function KeyboardShortcutsButton() {
             {keyList.toPages.map(({ label, key }) => (
               <li key={key} className="flex justify-between gap-x-2 px-2 py-2">
                 <BodyMd>{label}</BodyMd>
-                <BodyMd className="text-[var(--neutral-alpha-11)]">
-                  {key}
-                </BodyMd>
+                <BodyMd className="text-default-secondary">{key}</BodyMd>
               </li>
             ))}
           </ul>
@@ -125,9 +121,7 @@ export function KeyboardShortcutsButton() {
             {keyList.navigation.map(({ label, key }) => (
               <li key={key} className="flex justify-between gap-x-2 px-2 py-2">
                 <BodyMd>{label}</BodyMd>
-                <BodyMd className="text-[var(--neutral-alpha-11)]">
-                  {key}
-                </BodyMd>
+                <BodyMd className="text-default-secondary">{key}</BodyMd>
               </li>
             ))}
           </ul>
