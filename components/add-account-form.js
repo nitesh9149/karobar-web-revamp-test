@@ -18,6 +18,15 @@ import {
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
 } from "./ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./ui/select";
+import Image from "next/image";
+import { findLabelByValue } from "@/lib/utils";
 
 const AddAccountDialogContent = ({ title, children }) => {
   return (
@@ -130,14 +139,34 @@ const AddAccountForm = ({ ...props }) => {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Bank Name</FormLabel>
-                        <FormControl>
-                          <SelectInput
-                            placeholder="eg. NIC asia"
-                            options={bankTypes}
-                            value={field.value}
-                            onChange={(value) => field.onChange(value)}
-                          />
-                        </FormControl>
+                        <Select
+                          value={field.value}
+                          onValueChange={field.onChange}
+                        >
+                          <FormControl>
+                            <SelectTrigger intent="form" size="2">
+                              <SelectValue placeholder="eg. NIC asia">
+                                {findLabelByValue(bankTypes, field.value)}
+                              </SelectValue>
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent className="p-0">
+                            {bankTypes.map(({ label, value, logoSrc }) => (
+                              <SelectItem key={value} value={value}>
+                                <div className="flex items-center gap-2">
+                                  <figure className="size-6 relative overflow-hidden">
+                                    <Image
+                                      src={logoSrc}
+                                      alt={`logo of ${label}`}
+                                      fill
+                                    />
+                                  </figure>
+                                  {label}
+                                </div>
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                         <FormMessage />
                       </FormItem>
                     )}

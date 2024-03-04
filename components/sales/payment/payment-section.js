@@ -72,7 +72,7 @@ export const PaymentSection = ({ type = "Payment In" }) => {
     <div className="h-full pb-6">
       {paymentInData.length > 0 ? (
         <>
-          <div className="flex flex-col sm:flex-row justify-start sm:justify-between items=start sm:items-center pb-8 gap-y-2">
+          <div className="flex flex-col sm:flex-row justify-start sm:justify-between items=start sm:items-center pb-6 gap-y-2">
             <HeadingLg>{type} (12)</HeadingLg>
             <Button
               size="2"

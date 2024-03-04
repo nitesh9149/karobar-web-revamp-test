@@ -1,5 +1,10 @@
 "use client";
-import { CalendarIcon, UnfoldIcon } from "@/components/icons";
+import {
+  CalendarIcon,
+  EditIcon,
+  TrashIcon,
+  UnfoldIcon,
+} from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -20,6 +25,7 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
+import { IconButton } from "@/components/ui/icon-button";
 import { SearchInput } from "@/components/ui/input";
 import {
   Popover,
@@ -161,6 +167,7 @@ export function TransactionTable() {
             <TableHead>Total</TableHead>
             <TableHead>Balance</TableHead>
             <TableHead>Remarks</TableHead>
+            <TableHead>Action</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -196,6 +203,28 @@ export function TransactionTable() {
                     <p>great job</p>
                   </HoverCardContent>
                 </HoverCard>
+              </TableCell>
+              <TableCell className="space-x-2">
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <IconButton intent="ghost" size="2">
+                      <EditIcon />
+                    </IconButton>
+                  </TooltipTrigger>
+                  <TooltipContent title="Edit Transaction" />
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <IconButton
+                      intent="ghost"
+                      size="2"
+                      className="text-icon-error hover:text-icon-error"
+                    >
+                      <TrashIcon />
+                    </IconButton>
+                  </TooltipTrigger>
+                  <TooltipContent title="Delete Transaction" />
+                </Tooltip>
               </TableCell>
             </TableRow>
           ))}

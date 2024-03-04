@@ -23,7 +23,7 @@ export default function ExpensesPage() {
             alt="Image for Empty List"
           />
         </figure>
-        <EmptyHeader className="max-w-[400px] px-3">
+        <EmptyHeader>
           <EmptyTitle>Expense Category Not Selected!</EmptyTitle>
           <EmptyDescription>
             Click any category to view details.

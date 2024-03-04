@@ -1,9 +1,9 @@
 "use client";
 import React from "react";
 import { cn } from "@/lib/utils";
-import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
 import { BodyMd } from "@/components/ui/typography";
+import { BrowseCard } from "@/components/browse-card";
 
 export function AccountCard({
   type,
@@ -16,15 +16,7 @@ export function AccountCard({
   const active = segment === type;
   return (
     <li className="flex flex-col">
-      <Link
-        href={`/manage-account/${type}`}
-        className={cn(
-          "relative cursor-pointer border-l-2 border-transparent hover:border-primary py-4 px-6",
-          active
-            ? "bg-surface-primary hover:bg-surface-primary-hover border-primary"
-            : "bg-background hover:shadow-3 hover:z-10"
-        )}
-      >
+      <BrowseCard active={active} href={`/manage-account/${type}`}>
         <div className="flex gap-3 items-center flex-grow">
           <span aria-hidden>{icon}</span>
           <BodyMd weight={active ? "600" : "500"}>{title}</BodyMd>
@@ -38,7 +30,7 @@ export function AccountCard({
             Rs. {balance}
           </BodyMd>
         </div>
-      </Link>
+      </BrowseCard>
     </li>
   );
 }
