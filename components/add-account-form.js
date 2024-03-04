@@ -31,7 +31,7 @@ const AddAccountForm = ({ ...props }) => {
   const form = useForm({
     resolver: zodResolver(addAccountSchema),
     defaultValues: {
-      accountType: "",
+      accountType: accountTypes[0].value,
       walletName: "",
       walletId: "",
       currentWalletBalance: "",
@@ -46,149 +46,154 @@ const AddAccountForm = ({ ...props }) => {
     console.log("val", values);
   }
 
+  const watchAccountType = form.watch("accountType");
+
   return (
     <>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
           <DialogContentBorderedScrollableArea>
             <div className="space-y-6">
-              <>
-                <FormField
-                  control={form.control}
-                  name="accountType"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Account Type</FormLabel>
-                      <FormControl>
-                        <SelectInput
-                          placeholder="Select Account Type"
-                          options={accountTypes}
-                          value={field.value}
-                          onChange={(value) => field.onChange(value)}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="walletName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Wallet Name</FormLabel>
-                      <FormControl>
-                        <Input placeholder="eg. Khalti" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="walletId"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Wallet ID</FormLabel>
-                      <FormControl>
-                        <Input
-                          type="number"
-                          placeholder="Enter Wallet ID"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="currentWalletBalance"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Current Wallet Balance</FormLabel>
-                      <FormControl>
-                        <InputwithIcons
-                          type="number"
-                          startIcon="Rs."
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </>
-              <>
-                <FormField
-                  control={form.control}
-                  name="bankName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Bank Name</FormLabel>
-                      <FormControl>
-                        <SelectInput
-                          placeholder="eg. NIC asia"
-                          options={bankTypes}
-                          value={field.value}
-                          onChange={(value) => field.onChange(value)}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="walletId"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Account Holder Name</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="Enter account holder name"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="accountNumber"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Account Number</FormLabel>
-                      <FormControl>
-                        <Input
-                          type="number"
-                          placeholder="Enter account number"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="currentBankBalance"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Current Account Balance</FormLabel>
-                      <FormControl>
-                        <InputwithIcons
-                          type="number"
-                          startIcon="Rs. "
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </>
+              <FormField
+                control={form.control}
+                name="accountType"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Account Type</FormLabel>
+                    <FormControl>
+                      <SelectInput
+                        placeholder="Select Account Type"
+                        options={accountTypes}
+                        value={field.value}
+                        onChange={(value) => field.onChange(value)}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              {watchAccountType === "wallet" ? (
+                <>
+                  <FormField
+                    control={form.control}
+                    name="walletName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Wallet Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="eg. Khalti" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="walletId"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Wallet ID</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            placeholder="Enter Wallet ID"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="currentWalletBalance"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Current Wallet Balance</FormLabel>
+                        <FormControl>
+                          <InputwithIcons
+                            type="number"
+                            startIcon="Rs."
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </>
+              ) : (
+                <>
+                  <FormField
+                    control={form.control}
+                    name="bankName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Bank Name</FormLabel>
+                        <FormControl>
+                          <SelectInput
+                            placeholder="eg. NIC asia"
+                            options={bankTypes}
+                            value={field.value}
+                            onChange={(value) => field.onChange(value)}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="walletId"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Account Holder Name</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="Enter account holder name"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="accountNumber"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Account Number</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            placeholder="Enter account number"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="currentBankBalance"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Current Account Balance</FormLabel>
+                        <FormControl>
+                          <InputwithIcons
+                            type="number"
+                            startIcon="Rs. "
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </>
+              )}
             </div>
           </DialogContentBorderedScrollableArea>
           <DialogFooterBordered>
@@ -218,12 +223,16 @@ const addAccountSchema = z.object({
 
 const accountTypes = [
   { label: "Wallet", value: "wallet" },
-  { label: "Bank", value: "bank" },
+  { label: "Bank Account", value: "bank" },
 ];
 
 const bankTypes = [
-  { label: "NIC Asia", value: "nic" },
-  { label: "Sunrise Bank", value: "sunrise" },
+  { label: "NIC Asia", value: "nic", logoSrc: "/img/bank-logos/nic-asia.png" },
+  {
+    label: "Sunrise Bank",
+    value: "sunrise",
+    logoSrc: "/img/bank-logos/nic-asia.png",
+  },
 ];
 
 export { AddAccountDialogContent, AddAccountForm };

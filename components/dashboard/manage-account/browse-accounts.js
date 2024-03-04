@@ -1,5 +1,3 @@
-"use client";
-import { AddCategoryDialog } from "@/components/expenses/add-category-dialog";
 import { AccountCard, AccountList } from "./account-card";
 import { BodyMd, BodySm, HeadingLg } from "@/components/ui/typography";
 import {
@@ -9,7 +7,6 @@ import {
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
-import { BalanceDialogContent, BalanceForm } from "./balance-form";
 
 export function BrowseAccounts() {
   return (
@@ -100,12 +97,9 @@ const AddAccountDialog = () => {
           Add Account
         </Button>
       </DialogTrigger>
-      {/* <AddAccountDialogContent title="Add New Account">
+      <AddAccountDialogContent title="Add New Account">
         <AddAccountForm />
-      </AddAccountDialogContent> */}
-      <BalanceDialogContent>
-        <BalanceForm />
-      </BalanceDialogContent>
+      </AddAccountDialogContent>
     </Dialog>
   );
 };

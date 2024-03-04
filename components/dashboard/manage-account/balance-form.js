@@ -28,6 +28,7 @@ import {
   DialogFooterBordered,
 } from "@/components/ui/dialog";
 import { MinusIcon, PlusIcon } from "@/components/icons";
+import { cn } from "@/lib/utils";
 
 const BalanceDialogContent = ({ title, children }) => {
   return (
@@ -37,11 +38,11 @@ const BalanceDialogContent = ({ title, children }) => {
   );
 };
 
-const BalanceForm = ({ ...props }) => {
+const BalanceForm = ({ type, ...props }) => {
   const form = useForm({
     resolver: zodResolver(BalanceSchema),
     defaultValues: {
-      type: adjustTypes[0].value,
+      type: "addMoney",
       transferFrom: "",
       transferTo: "",
       totalAmount: "",
@@ -53,6 +54,8 @@ const BalanceForm = ({ ...props }) => {
   function onSubmit(values) {
     console.log("val", values);
   }
+
+  const watchSelectType = form.watch("type");
 
   return (
     <>
@@ -71,26 +74,46 @@ const BalanceForm = ({ ...props }) => {
                       aria-labelledby="typeDesc"
                       onValueChange={field.onChange}
                     >
-                      {adjustTypes.map(({ label, value, icon }) => (
-                        <ButtonRadioItem
-                          intent={
-                            field.value === value
-                              ? "primaryAccentBordered"
-                              : "neutralAccent"
-                          }
-                          startIcon={icon}
-                          size="2"
-                          key={value}
-                          value={value}
-                        >
-                          {label}
-                        </ButtonRadioItem>
-                      ))}
+                      <ButtonRadioItem
+                        intent={
+                          field.value === "addMoney"
+                            ? "primaryAccentBordered"
+                            : "neutralAccent"
+                        }
+                        iconStart={PlusIcon}
+                        size="2"
+                        value="addMoney"
+                      >
+                        <span>
+                          <PlusIcon />
+                        </span>
+                        AddMoney
+                      </ButtonRadioItem>
+                      <ButtonRadioItem
+                        intent={
+                          field.value === "reduceMoney"
+                            ? "secondaryAccentBordered"
+                            : "neutralAccent"
+                        }
+                        iconStart={MinusIcon}
+                        size="2"
+                        value="reduceMoney"
+                      >
+                        <span>
+                          <MinusIcon />
+                        </span>
+                        Reduce Money
+                      </ButtonRadioItem>
                     </ButtonRadioGroup>
                   </FormItem>
                 )}
               />
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div
+                className={cn(
+                  "grid grid-cols-1 md:grid-cols-2 gap-6",
+                  type === "adjust" && "md:grid-cols-1"
+                )}
+              >
                 <FormField
                   control={form.control}
                   name="transferFrom"
@@ -109,24 +132,26 @@ const BalanceForm = ({ ...props }) => {
                     </FormItem>
                   )}
                 />
-                <FormField
-                  control={form.control}
-                  name="transferTo"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Transfer To</FormLabel>
-                      <FormControl>
-                        <SelectInput
-                          placeholder="Select Account"
-                          options={accountTypes}
-                          value={field.value}
-                          onChange={(value) => field.onChange(value)}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                {type !== "adjust" && (
+                  <FormField
+                    control={form.control}
+                    name="transferTo"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Transfer To</FormLabel>
+                        <FormControl>
+                          <SelectInput
+                            placeholder="Select Account"
+                            options={accountTypes}
+                            value={field.value}
+                            onChange={(value) => field.onChange(value)}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <FormField
@@ -183,8 +208,11 @@ const BalanceForm = ({ ...props }) => {
             <DialogClose>
               <Button intent="outline">Cancel</Button>
             </DialogClose>
-            <Button intent="primary" type="submit">
-              Add Money
+            <Button
+              intent={watchSelectType === "addMoney" ? "primary" : "secondary"}
+              type="submit"
+            >
+              {watchSelectType === "addMoney" ? "Add" : "Reduce"} Money
             </Button>
           </DialogFooterBordered>
         </form>
@@ -210,11 +238,6 @@ const accountTypes = [
 const bankTypes = [
   { label: "NIC Asia", value: "nic" },
   { label: "Sunrise Bank", value: "sunrise" },
-];
-
-const adjustTypes = [
-  { label: "Add Money", value: "add", icon: PlusIcon },
-  { label: "Reduce Money", value: "reduce", icon: MinusIcon },
 ];
 
 export { BalanceDialogContent, BalanceForm };
