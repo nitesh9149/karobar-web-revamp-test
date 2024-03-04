@@ -52,8 +52,10 @@ export function KeyboardShortcutsButton() {
         <TooltipContent title="Keyboard Shortcut" shortCut="Shift+K" />
       </Tooltip>
       <PopoverContent
-        className="w-fit sm:w-[400px] h-[87vh] overflow-y-auto scrollbar-none"
+        className="w-fit sm:w-[400px] h-[87vh] bg-background overflow-y-auto scrollbar-none"
         sideOffset="4"
+        align="end"
+        alignOffset={-40}
       >
         <header className="flex justify-between border-b-[1px] border-border pb-4 mb-4">
           <div className="flex items-center gap-3">
