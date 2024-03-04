@@ -269,7 +269,7 @@ const ExpenseForm = ({ openPrefixDialog, openCategoryDialog, ...props }) => {
 };
 
 const expenseSchema = z.object({
-  expenseNumber: z.string().min(1, { message: "Expense Number is required" }),
+  expenseNumber: z.string().min(1, { message: "Expense No is required" }),
   date: z.string().optional(),
   expenseCategory: z.string().optional(),
   totalAmount: z.coerce.number().optional(),

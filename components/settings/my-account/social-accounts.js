@@ -69,20 +69,20 @@ export const SocialAccounts = ({ phoneNumber = "", account = "google" }) => {
       <SocialItem name="Apple" account="" icon={AppleIcon} />
       {/* add phone number dialog */}
       <Dialog open={isPhoneDialogOpen} onOpenChange={setPhoneDialogOpen}>
-        <DialogContentBordered
+        <DialogContentBasic
           title="Add Phone Number"
-          description="You must need to verify phone number to connect with karobar
-              account."
+          description="You must need to verify phone number to connect with karobar account."
           className="max-w-[500px]"
         >
           <AddPhoneNumberForm openOtpDialog={openOtpDialog} />
-        </DialogContentBordered>
+        </DialogContentBasic>
       </Dialog>
       {/* otp dialog */}
       <Dialog open={isOtpDialogOpen} onOpenChange={setOtpDialogOpen}>
         <DialogContentBasic
           showClose={false}
           title="Verify OTP"
+          description="An OTP code has been sent to +977 9803237322"
           leadingNode={
             <IconButton
               intent="ghost"

@@ -24,7 +24,7 @@ import { z } from "zod";
 const PrefixDialogContent = ({ title, leadingNode, children }) => {
   return (
     <DialogContentBordered
-      className="max-w-[420px]"
+      className="max-w-[500px]"
       title={title}
       leadingNode={leadingNode}
     >
@@ -38,6 +38,7 @@ const PrefixForm = ({ mode = "Add", prefix, ...props }) => {
     resolver: zodResolver(prefixSchema),
     defaultValues: {
       prefix: prefix || "",
+      startingSerialNumber: "",
     },
   });
 
@@ -96,9 +97,7 @@ const PrefixForm = ({ mode = "Add", prefix, ...props }) => {
 
 const prefixSchema = z.object({
   prefix: z.string().min(1, { message: "Prefix is Required" }),
-  startingSerialNumber: z
-    .string()
-    .min(1, { message: "Starting Serial Number is Required" }),
+  startingSerialNumber: z.string().min(1, { message: "Serial No is Required" }),
 });
 
 export { PrefixDialogContent, PrefixForm };

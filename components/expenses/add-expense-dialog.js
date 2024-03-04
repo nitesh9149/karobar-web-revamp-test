@@ -78,6 +78,7 @@ export const AddExpenseDialog = ({ mode = "Add" }) => {
           leadingNode={
             <IconButton
               intent="ghost"
+              size="1"
               label="Back to Expenses"
               onClick={() => {
                 setShowExpenseDialog(true);

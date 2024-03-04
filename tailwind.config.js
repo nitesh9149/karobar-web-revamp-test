@@ -153,6 +153,7 @@ module.exports = {
     },
     extend: {
       backgroundColor: {
+        inherit: "inherit",
         overlay: {
           overlay: "var(--overlay)",
           light: "var(--overlay-light)",
@@ -300,7 +301,10 @@ module.exports = {
           error: "var(--error-9)",
           hover: "var(--neutral-12)",
           info: "var(--info-9-Main)",
-          inverse: "var(--white)",
+          inverse: {
+            DEFAULT: "var(--white)",
+            secondary: "var(--neutral-6)",
+          },
           orange: "var(--orange-9)",
           primary: {
             DEFAULT: "var(--primary-9-Main)",
@@ -422,7 +426,7 @@ module.exports = {
     animation: {
       slideDown: "slideDown 300ms cubic-bezier(0.87, 0, 0.13, 1)",
       slideUp: "slideUp 300ms cubic-bezier(0.87, 0, 0.13, 1)",
-      pulse: "pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite"
+      pulse: "pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite",
     },
   },
   plugins: [require("tailwindcss-animate")],

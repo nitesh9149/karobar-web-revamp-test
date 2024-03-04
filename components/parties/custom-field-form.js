@@ -98,7 +98,7 @@ const CustomFieldForm = ({
                         <ButtonRadioItem
                           intent={
                             field.value === value
-                              ? "primaryAccent"
+                              ? "primaryAccentBordered"
                               : "neutralAccent"
                           }
                           size="2"

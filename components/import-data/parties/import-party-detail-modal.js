@@ -211,7 +211,7 @@ function ImportPartyDetailForm({ afterSubmit, ...props }) {
                         value={openingBalanceType}
                         intent={
                           value === openingBalanceType
-                            ? "primaryAccent"
+                            ? "primaryAccentBordered"
                             : "neutralAccent"
                         }
                       >
