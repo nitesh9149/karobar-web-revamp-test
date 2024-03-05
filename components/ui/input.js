@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { CalendarIcon, CrossIcon, SearchIcon } from "../icons";
+import { CalendarIcon, CrossIcon, SearchIcon, ChevronDown } from "../icons";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover.js";
 import { Calendar } from "./calendar";
 import {
@@ -14,6 +14,7 @@ import { FormControl } from "./form";
 import Image from "next/image";
 import { Button } from "./button";
 import { formatDate } from "date-fns";
+import * as SelectPrimitive from "@radix-ui/react-select";
 import VisuallyHidden from "./visually-hidden";
 import { Slot, Slottable } from "@radix-ui/react-slot";
 
@@ -34,10 +35,12 @@ const Input = React.forwardRef(
         readOnly={readOnly}
         type={type}
         className={cn(
-          "flex items-center h-11 w-full  rounded-4 border border-border px-3 py-2 text-16 placeholder:text-16 placeholder:text-default-tertiary text-default disabled:cursor-not-allowed disabled:bg-fill-primary-disabled disabled:placeholder:text-disabled disabled:text-disabled hover:border-hover hover:bg-secondary active:border-hover active:bg-secondary bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-soft focus-visible:ring-offset-2",
+          "flex items-center h-11 w-full  rounded-4 border border-border px-3 py-2 text-16 placeholder:text-16 placeholder:text-default-tertiary text-default disabled:cursor-not-allowed disabled:bg-fill-primary-disabled disabled:placeholder:text-disabled disabled:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-soft focus-visible:ring-offset-2",
           size == "slim" && "py-1 h-9  placeholder:text-14 text-14",
           error && "bg-surface-error border-error",
           readOnly && "bg-surface-disabled text-secondary pointer-events-none",
+          !error &&
+            "hover:border-hover hover:bg-secondary active:border-hover active:bg-secondary bg-background ",
           className
         )}
         ref={ref}
@@ -135,6 +138,75 @@ const InputwithIcons = React.forwardRef(function InputWithIcons(
   );
 });
 
+const InputwithDropdown = React.forwardRef(function InputwithDropdown(
+  {
+    className,
+    startIcon,
+    value,
+    onChange,
+    selectValue,
+    onSelectChange,
+    options,
+    selectClassName,
+    placeholder = "",
+    error,
+    ...props
+  },
+  ref
+) {
+  return (
+    <div className="relative w-full">
+      {startIcon && (
+        <span
+          aria-hidden
+          className={cn(
+            "text-16 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 ps-3 flex items-center",
+            error && "text-icon-error"
+          )}
+        >
+          {startIcon}
+        </span>
+      )}
+      <FormControl>
+        <Input
+          ref={ref}
+          className={cn("w-full pr-10", startIcon && "pl-10", className)}
+          error={error}
+          value={value}
+          onChange={onChange}
+          placeholder={placeholder}
+          {...props}
+        />
+      </FormControl>
+      <Select
+        onValueChange={onSelectChange}
+        value={selectValue}
+        className="relative"
+      >
+        <SelectPrimitive.Trigger
+          className={cn(
+            "absolute inset-y-1 end-1 bg-surface flex items-center justify-start gap-1 px-3 py-2 border border-border hover:bg-secondary text-default text-14 rounded-3 outline-none ring-offset-2 ring-offset-soft focus-visible:ring-2 focus-visible:ring-focus",
+            selectClassName
+          )}
+        >
+          <SelectValue />
+          <SelectPrimitive.Icon>
+            <ChevronDown />
+          </SelectPrimitive.Icon>
+        </SelectPrimitive.Trigger>
+
+        <SelectContent className="p-0" align="end">
+          {options?.map(({ label, value }) => (
+            <SelectItem key={value} value={value}>
+              {label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+});
+
 const ImageUpload = React.forwardRef(function ImageUpload(
   {
     className,
@@ -203,12 +275,9 @@ const SelectInput = React.forwardRef(function SelectInput(
     <Select ref={ref} onValueChange={onChange} value={value}>
       <FormControl>
         <SelectTrigger
-          intent="outline"
-          className={cn(
-            "relative h-11 justify-between py-0 hover:bg-secondary active:border-hover active:bg-secondary bg-background focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-soft focus:ring-offset-2 focus:border-primary data-[placeholder]:text-default-tertiary text-default text-16",
-            icon && "pl-10",
-            className
-          )}
+          intent="form"
+          size="2"
+          className={cn(icon && "pl-10", className)}
           {...props}
         >
           {icon && (
@@ -247,6 +316,7 @@ const DatePicker = React.forwardRef(function DatePicker(
             iconEnd={CalendarIcon}
             intent="outline"
             size="2"
+            ref={ref}
             className={cn(
               "justify-between bg-background hover:bg-secondary font-normal h-11 text-16",
               !date && "text-default-tertiary"
@@ -291,6 +361,7 @@ export {
   DatePicker,
   ImageUpload,
   SelectInput,
+  InputwithDropdown,
   InputWithSelect,
   TransparentInput,
 };

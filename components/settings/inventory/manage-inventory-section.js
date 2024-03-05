@@ -21,13 +21,17 @@ import Link from "next/link";
 import {
   Dialog,
   DialogContent,
+  DialogContentBordered,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { DefaultUnitForm } from "./default-unit-form";
+import {
+  DefaultUnitDialogContent,
+  DefaultUnitForm,
+} from "../../default-unit-form";
 import {
   ButtonRadioGroup,
   ButtonRadioItem,
@@ -50,7 +54,7 @@ export const ManageInventorySections = () => {
   const [isItemImageChecked, setItemImageChecked] = useState(false);
   return (
     <div className="space-y-4 w-full">
-      <Card>
+      <Card className="flex-row items-center">
         <CardBody>
           <Link
             href="/settings/feature-settings/inventory/custom-fields"
@@ -72,7 +76,7 @@ export const ManageInventorySections = () => {
           <CaretRight />
         </IconButton>
       </Card>
-      <Card>
+      <Card className="flex-row items-center">
         <CardBody>
           <BodyMd id="inventoryImageLabel" weight="500" className="text-left">
             Upload Item Image
@@ -146,14 +150,14 @@ export const PricingSection = () => {
           {showDefaultUnit && <DefaultUnitDialog />}
         </div>
         <CardSeparator />
-        <div className="flex justify-between items-center">
+        <div className="flex flex-col md:flex-row items-start justify-between gap-y-2 md:items-center">
           <div className="flex items-center gap-2">
             <BodyMd weight="400" id="quantityDesc">
               Quantity (Upto Decimal Places)
             </BodyMd>
             <Tooltip>
               <TooltipTrigger asChild>
-                <IconButton label="Quantity" intent="ghost" size="1">
+                <IconButton intent="ghost" size="1">
                   <InfoIcon />
                 </IconButton>
               </TooltipTrigger>
@@ -229,7 +233,7 @@ export const TrackingSection = () => {
                 <Select value={alertDays} onValueChange={setAlertDays}>
                   <SelectTrigger
                     aria-labelledby="alertLabel"
-                    className="bg-transparent px-3"
+                    className="bg-transparent"
                   >
                     <SelectValue />
                   </SelectTrigger>
@@ -308,11 +312,7 @@ export const OthersSection = () => {
           </BodyMd>
           <Tooltip>
             <TooltipTrigger asChild>
-              <IconButton
-                label="Stock Value Calculation"
-                intent="ghost"
-                size="1"
-              >
+              <IconButton intent="ghost" size="1">
                 <InfoIcon />
               </IconButton>
             </TooltipTrigger>
@@ -330,7 +330,7 @@ export const OthersSection = () => {
               value={value}
               intent={
                 value === stockCalculationType
-                  ? "primaryAccent"
+                  ? "primaryAccentBordered"
                   : "neutralAccent"
               }
               size="2"
@@ -360,7 +360,7 @@ const InventorySettingsCard = ({
           {info && (
             <Tooltip>
               <TooltipTrigger asChild>
-                <IconButton label={title} intent="ghost" size="1">
+                <IconButton intent="ghost" size="1">
                   <InfoIcon />
                 </IconButton>
               </TooltipTrigger>
@@ -387,12 +387,9 @@ const DefaultUnitDialog = () => {
       <DialogTrigger asChild>
         <Button intent="plain">Set Default Unit</Button>
       </DialogTrigger>
-      <DialogContent className="p-0 max-w-md">
-        <DialogHeader className="border-b-2 border-soft px-6 pt-6 pb-4">
-          <DialogTitle>Set Default Unit</DialogTitle>
-        </DialogHeader>
+      <DefaultUnitDialogContent title="Set Default Unit">
         <DefaultUnitForm />
-      </DialogContent>
+      </DefaultUnitDialogContent>
     </Dialog>
   );
 };

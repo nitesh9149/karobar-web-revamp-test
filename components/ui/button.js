@@ -14,6 +14,8 @@ const buttonVariants = cva(
           "bg-fill-secondary text-secondary-on-bg-fill  hover:bg-fill-secondary-hover active:bg-fill-secondary-active",
         primaryAccent:
           "bg-surface-primary text-primary hover:bg-surface-primary-hover active:bg-surface-primary-active",
+        primaryAccentBordered:
+          "bg-surface-primary text-primary hover:bg-surface-primary-hover active:bg-surface-primary-active border border-primary",
         outline: "text-default border border-border",
         neutralAccent:
           "text-default bg-surface hover:bg-surface-hover active:bg-surface-active",
@@ -23,6 +25,7 @@ const buttonVariants = cva(
         ghost:
           "bg-transparent hover:bg-surface-hover",
         danger: "bg-fill-error text-white",
+        ghost: "text-default hover:bg-surface active:bg-surface-hover",
       },
 
       size: {
@@ -50,8 +53,8 @@ const iconsClasses = {
   neutralAccent: "",
   link: "",
   plain: "",
-  plainError: "",
   danger: "",
+  ghost: "text-icon-icon",
 };
 
 const Button = React.forwardRef(function (
@@ -100,6 +103,5 @@ Button.displayName = "Button";
 function ButtonLink({ href, ...props }) {
   return <Button as={Link} href={href} {...props} />;
 }
-
 
 export { Button, ButtonLink, buttonVariants };

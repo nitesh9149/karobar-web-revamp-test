@@ -1,5 +1,14 @@
 import { cn } from "@/lib/utils";
 
+function Heading2xl({ size = "2xl", as: Tag = "h2", className, ...props }) {
+  return (
+    <Tag
+      className={cn("text-32 font-bold text-default", className)}
+      {...props}
+    />
+  );
+}
+
 function HeadingLg({ as: Tag = "h2", className, ...props }) {
   return (
     <Tag
@@ -34,7 +43,7 @@ function HeadingSm({ as: Tag = "h2", className, ...props }) {
   );
 }
 
-function BodyLg({ weight = 500, as: Tag = "h3", className, ...props }) {
+function BodyLg({ weight = "500", as: Tag = "h3", className, ...props }) {
   const weightClassName = {
     400: "font-normal",
     500: "font-medium",
@@ -98,4 +107,5 @@ export {
   BodyMd,
   BodyLg,
   BodyXs,
+  Heading2xl,
 };
