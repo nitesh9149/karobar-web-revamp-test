@@ -86,7 +86,7 @@ export function KeyboardShortcutsButton() {
             </svg>
             <HeadingLg>Keyboard Shortcuts</HeadingLg>
           </div>
-          <PopoverClose>
+          <PopoverClose asChild>
             <IconButton size="2" intent="ghost">
               <CrossIcon />
             </IconButton>
