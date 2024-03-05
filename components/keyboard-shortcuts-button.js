@@ -18,7 +18,6 @@ export function KeyboardShortcutsButton() {
             <IconButton
               className="bg-transparent"
               intent="neutralSoft"
-              label="Keyboard Shortcuts"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
