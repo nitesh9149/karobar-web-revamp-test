@@ -85,7 +85,12 @@ function Filter() {
               ))}
             </SelectContent>
           </Select>
-          <Button size="2" intent="outline" iconEnd={CalendarMonthIcon}>
+          <Button
+            className="text-default-secondary font-normal"
+            size="2"
+            intent="outline"
+            iconEnd={CalendarMonthIcon}
+          >
             All Date
           </Button>
           <DropdownMenu>

@@ -46,7 +46,12 @@ function Filter() {
           />
         </div>
         <div className="flex flex-wrap gap-3 flex-1">
-          <Button size="2" intent="outline" iconEnd={CalendarMonthIcon}>
+          <Button
+            className="text-default-secondary font-normal"
+            size="2"
+            intent="outline"
+            iconEnd={CalendarMonthIcon}
+          >
             All Date
           </Button>
           <DropdownMenu>
