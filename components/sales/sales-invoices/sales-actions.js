@@ -17,11 +17,8 @@ import { useState } from "react";
 import {
   AlertDialog,
   AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
+  AlertDialogContentBasic,
   AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 function SalesActions({ children }) {
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
@@ -60,14 +57,12 @@ function SalesActions({ children }) {
           setOpenDeleteModal(false);
         }}
       >
-        <AlertDialogContent className="lg:max-w-md">
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete Sales Invoice</AlertDialogTitle>
-          </AlertDialogHeader>
-          <AlertDialogDescription className="text-default pt-1">
-            Are you sure you want to delete this transaction? The transaction
-            cannot be recovered once it has been deleted.
-          </AlertDialogDescription>
+        <AlertDialogContentBasic
+          title="Delete Sales Invoice"
+          description="Are you sure you want to delete this transaction? The transaction
+          cannot be recovered once it has been deleted."
+          className="max-w-[432px]"
+        >
           <AlertDialogFooter>
             <Button size="2" intent="outline">
               Yes, Delete
@@ -78,7 +73,7 @@ function SalesActions({ children }) {
               </Button>
             </AlertDialogCancel>
           </AlertDialogFooter>
-        </AlertDialogContent>
+        </AlertDialogContentBasic>
       </AlertDialog>
     </>
   );

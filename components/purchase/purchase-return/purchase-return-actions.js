@@ -15,11 +15,8 @@ import {
 import {
   AlertDialog,
   AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
+  AlertDialogContentBasic,
   AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
@@ -60,14 +57,12 @@ function PurchaseReturnActions({ children }) {
           setOpenDeleteModal(false);
         }}
       >
-        <AlertDialogContent className="lg:max-w-md">
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete Purchase Return</AlertDialogTitle>
-          </AlertDialogHeader>
-          <AlertDialogDescription className="text-default pt-1">
-            Are you sure you want to delete this transaction? The transaction
-            cannot be recovered once it has been deleted.
-          </AlertDialogDescription>
+        <AlertDialogContentBasic
+          title="Delete Purchase Return"
+          description="Are you sure you want to delete this transaction? The transaction
+          cannot be recovered once it has been deleted."
+          className="max-w-[432px]"
+        >
           <AlertDialogFooter>
             <Button size="2" intent="outline">
               Yes, Delete
@@ -78,7 +73,7 @@ function PurchaseReturnActions({ children }) {
               </Button>
             </AlertDialogCancel>
           </AlertDialogFooter>
-        </AlertDialogContent>
+        </AlertDialogContentBasic>
       </AlertDialog>
     </>
   );
