@@ -17,11 +17,8 @@ import { useState } from "react";
 import {
   AlertDialog,
   AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
+  AlertDialogContentBasic,
   AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import {
   Dialog,
@@ -72,14 +69,12 @@ function CategoryActions({ children }) {
           setOpenDeleteModal(false);
         }}
       >
-        <AlertDialogContent className="lg:max-w-md">
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete Item Category</AlertDialogTitle>
-          </AlertDialogHeader>
-          <AlertDialogDescription className="text-default pt-1">
-            Are you sure you want to delete this item category? This action
-            cannot be undone.
-          </AlertDialogDescription>
+        <AlertDialogContentBasic
+          title="Delete Item Category"
+          description="Are you sure you want to delete this item category? This action
+          cannot be undone."
+          className="max-w-[432px]"
+        >
           <AlertDialogFooter>
             <AlertDialogCancel asChild>
               <Button size="2" intent="outline">
@@ -90,7 +85,7 @@ function CategoryActions({ children }) {
               Yes, Delete
             </Button>
           </AlertDialogFooter>
-        </AlertDialogContent>
+        </AlertDialogContentBasic>
       </AlertDialog>
       <Dialog
         open={openEditCategoryModal}
