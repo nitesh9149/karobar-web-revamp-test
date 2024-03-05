@@ -10,7 +10,7 @@ import { ItemsTable } from "@/components/inventory/categories/items-table";
 export default function CategoryDetailPage({ params: { id } }) {
   return (
     <section className="p-6 bg-background">
-      <div className="border-b border-border pb-6">
+      <div className="pb-4">
         <div className="flex flex-col gap-4 lg:flex-row lg:justify-between">
           <div className="space-y-1.5">
             <HeadingLg as="h3">Electronics</HeadingLg>

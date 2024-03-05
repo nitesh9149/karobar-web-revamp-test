@@ -23,8 +23,16 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { AddCategoryForm } from "./add-category-form";
 function CategoryActions({ children }) {
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
+  const [openEditCategoryModal, setOpenEditCategoryModal] = useState(false);
   return (
     <>
       <DropdownMenu>
@@ -35,7 +43,11 @@ function CategoryActions({ children }) {
           <TooltipContent title="More Action" />
         </Tooltip>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={() => {
+              setOpenEditCategoryModal(true);
+            }}
+          >
             <DropdownMenuIcon>
               <EditIcon />
             </DropdownMenuIcon>
@@ -80,6 +92,17 @@ function CategoryActions({ children }) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      <Dialog
+        open={openEditCategoryModal}
+        onOpenChange={setOpenEditCategoryModal}
+      >
+        <DialogContent className="p-0 max-w-md">
+          <DialogHeader className="border-b-2 border-b-soft py-3.5 px-6">
+            <DialogTitle>Edit Category</DialogTitle>
+          </DialogHeader>
+          <AddCategoryForm mode="edit" />
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
