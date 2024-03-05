@@ -74,9 +74,7 @@ const AddCategoryForm = ({ mode, category, ...props }) => {
 };
 
 const categorySchema = z.object({
-  name: z
-    .string({ required_error: "Category Name is required" })
-    .min(3, { message: "Category Name must be atleast 3 characters long" }),
+  name: z.string().min(1, { message: "Category Name is required" }),
 });
 
 export { CategoryDialogContent, AddCategoryForm };

@@ -64,7 +64,8 @@ const DialogContentBase = React.forwardRef(({ className, ...props }, ref) => (
 
 DialogContentBase.displayName = "DialogContentBase";
 
-const DialogContent = React.forwardRef(({ children, showClose = true, ...props }, ref) => (
+const DialogContent = React.forwardRef(
+  ({ children, showClose = true, ...props }, ref) => (
     <DialogContentBase ref={ref} {...props}>
       {children}
       {showClose && (

@@ -91,6 +91,7 @@ const SelectScrollDownButton = React.forwardRef(
     </SelectPrimitive.ScrollDownButton>
   )
 );
+
 SelectScrollDownButton.displayName =
   SelectPrimitive.ScrollDownButton.displayName;
 

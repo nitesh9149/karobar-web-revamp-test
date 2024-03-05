@@ -155,7 +155,7 @@ export const AddPartyForm = ({
                           <ButtonRadioItem
                             intent={
                               field.value === value
-                                ? "primaryAccent"
+                                ? "primaryAccentBordered"
                                 : "neutralAccent"
                             }
                             size="2"
@@ -177,7 +177,7 @@ export const AddPartyForm = ({
               onValueChange={changeTab}
               className="w-full"
             >
-              <TabsList aria-label="Info tabs" className="my-5">
+              <TabsList aria-label="Info tabs" className="my-6">
                 <TabsTrigger value="credit">Credit Info</TabsTrigger>
                 <TabsTrigger value="additional">Additional Info</TabsTrigger>
               </TabsList>
@@ -224,7 +224,7 @@ export const AddPartyForm = ({
                               <ButtonRadioItem
                                 intent={
                                   field.value === value
-                                    ? "primaryAccent"
+                                    ? "primaryAccentBordered"
                                     : "neutralAccent"
                                 }
                                 size="2"
