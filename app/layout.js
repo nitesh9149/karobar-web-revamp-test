@@ -13,7 +13,7 @@ export default function RootLayout({ children }) {
   return (
     <html className="h-full" lang="en">
       <body
-        className={`${GeistSans.className} overflow-hidden font-normal  h-full`}
+        className={`${GeistSans.className} overflow-hidden  font-normal h-full bg-background`}
       >
         <ThemeProvider>
           <TooltipProvider delayDuration={200}>
