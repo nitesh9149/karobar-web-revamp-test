@@ -7,17 +7,15 @@ import {
   TrashIcon,
 } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import React, { useState } from "react";
 import { BalanceDialogContent, BalanceForm } from "./balance-form";
 import { IconButton } from "@/components/ui/icon-button";
 import {
   AlertDialog,
   AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
+  AlertDialogContentBasic,
   AlertDialogFooter,
-  AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import {
@@ -76,13 +74,12 @@ export const AccountActions = ({ type }) => {
               </TooltipTrigger>
               <TooltipContent title="Delete Account" />
             </Tooltip>
-            <AlertDialogContent>
-              <AlertDialogTitle>Unable to Delete Account</AlertDialogTitle>
-              <AlertDialogDescription>
-                This account cannot be deleted as there is still transaction
+            <AlertDialogContentBasic
+              title="Unable to Delete Account"
+              description="This account cannot be deleted as there is still transaction
                 available. Please transfer or reduce the amount to zero before
-                attempting to delete the account.
-              </AlertDialogDescription>
+                attempting to delete the account."
+            >
               <AlertDialogFooter>
                 <AlertDialogCancel asChild>
                   <Button intent="outline" size="2">
@@ -90,7 +87,7 @@ export const AccountActions = ({ type }) => {
                   </Button>
                 </AlertDialogCancel>
               </AlertDialogFooter>
-            </AlertDialogContent>
+            </AlertDialogContentBasic>
           </AlertDialog>
         </>
       )}

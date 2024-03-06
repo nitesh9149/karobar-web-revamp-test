@@ -43,11 +43,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { IconButton } from "@/components/ui/icon-button";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import { HeadingLg } from "@/components/ui/typography";
 import {
   Tooltip,
@@ -205,7 +200,7 @@ export const PaymentSection = ({ type = "Payment In" }) => {
                               Edit {type}
                             </DropdownMenuItem>
                             <DropdownMenuItem
-                              className="text-error"
+                              intent="secondary"
                               onSelect={() => setShowDeleteDialog(true)}
                             >
                               <DropdownMenuIcon className="text-icon-error hover:text-icon-error">

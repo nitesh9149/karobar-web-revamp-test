@@ -1,3 +1,4 @@
+"use client";
 import React, { useState } from "react";
 import { HeadingSm } from "../ui/typography";
 import { CrossIcon, SearchIcon, TrashIcon, UnfoldIcon } from "../icons";
@@ -19,25 +20,17 @@ import {
   TableHeader,
   TableRow,
 } from "../ui/table";
-import { cn, formatDate, formatNumber } from "@/lib/utils";
+import { cn, formatNumber } from "@/lib/utils";
 import VisuallyHidden from "../ui/visually-hidden";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { AddExpenseDialog } from "./add-expense-dialog";
 import {
   AlertDialog,
   AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
+  AlertDialogContentBasic,
   AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
   AlertDialogTrigger,
 } from "../ui/alert-dialog";
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "../ui/hover-card";
 import RemarkHoverCard from "../remark-hover-card";
 import DateTooltip from "../date-tooltip";
 
@@ -71,7 +64,6 @@ export function ExpenseTable() {
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
-
         <Table>
           <TableHeader>
             <TableRow>
@@ -126,13 +118,11 @@ const DeleteExpenseItem = () => {
         </TooltipTrigger>
         <TooltipContent title="Delete Item" />
       </Tooltip>
-      <AlertDialogContent className="lg:max-w-md">
-        <AlertDialogHeader>
-          <AlertDialogTitle>Delete Expense Item</AlertDialogTitle>
-        </AlertDialogHeader>
-        <AlertDialogDescription className="text-default">
-          Are you sure you want to delete the expense Item?
-        </AlertDialogDescription>
+      <AlertDialogContentBasic
+        className="lg:max-w-md"
+        title="Delete Expense Item"
+        description="Are you sure you want to delete the expense Item?"
+      >
         <AlertDialogFooter>
           <AlertDialogCancel asChild>
             <Button intent="outline" size="2">
@@ -143,7 +133,7 @@ const DeleteExpenseItem = () => {
             Yes Delete
           </Button>
         </AlertDialogFooter>
-      </AlertDialogContent>
+      </AlertDialogContentBasic>
     </AlertDialog>
   );
 };

@@ -21,11 +21,8 @@ import {
 import {
   AlertDialog,
   AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
+  AlertDialogContentBasic,
   AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
@@ -109,13 +106,12 @@ const DeleteCategoryDialog = ({ category }) => {
           <TrashIcon />
         </IconButton>
       </AlertDialogTrigger>
-      <AlertDialogContent className="lg:max-w-md">
-        <AlertDialogHeader>
-          <AlertDialogTitle>Delete Category</AlertDialogTitle>
-        </AlertDialogHeader>
-        <AlertDialogDescription className="text-default">
-          Are you sure you want to delete the party Category?
-        </AlertDialogDescription>
+      <AlertDialogContentBasic
+        className="lg:max-w-md"
+        title="Delete Category"
+        description="Are you sure you want to delete the party Category?
+"
+      >
         <AlertDialogFooter>
           <AlertDialogCancel asChild>
             <Button intent="outline" size="2">
@@ -126,7 +122,7 @@ const DeleteCategoryDialog = ({ category }) => {
             Yes Delete
           </Button>
         </AlertDialogFooter>
-      </AlertDialogContent>
+      </AlertDialogContentBasic>
     </AlertDialog>
   );
 };

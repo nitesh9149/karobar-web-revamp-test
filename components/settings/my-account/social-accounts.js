@@ -10,21 +10,13 @@ import {
   LinkIcon,
   UnlinkIcon,
 } from "../../icons";
-import {
-  Dialog,
-  DialogContent,
-  DialogContentBasic,
-  DialogContentBordered,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "../../ui/dialog";
-import { AddPhoneNumber, AddPhoneNumberForm } from "./add-phone-number";
+import { Dialog, DialogContentBasic } from "../../ui/dialog";
+import { AddPhoneNumberForm } from "./add-phone-number";
 import { OtpContainer } from "./otp-container";
 import {
   AlertDialog,
   AlertDialogCancel,
-  AlertDialogContent,
+  AlertDialogContentBasic,
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
@@ -148,11 +140,12 @@ const SocialItem = ({ name, account, icon: Icon, openUnlinkDailog }) => {
 
 const AddNumberDialogContent = ({ openPhoneDialog, phoneNumber }) => {
   return (
-    <AlertDialogContent className="max-w-[420px]">
+    <AlertDialogContentBasic
+      className="max-w-[420px]"
+      title={phoneNumber ? "Unlink your Account" : "Unable to Unlink Account"}
+    >
       <AlertDialogHeader>
-        <AlertDialogTitle>
-          {phoneNumber ? "Unlink your Account" : "Unable to Unlink Account"}
-        </AlertDialogTitle>
+        <AlertDialogTitle></AlertDialogTitle>
         <AlertDialogDescription className="mt-2">
           {phoneNumber
             ? "Are you sure you want to unlink your google account from Karobar?"
@@ -184,6 +177,6 @@ const AddNumberDialogContent = ({ openPhoneDialog, phoneNumber }) => {
           </>
         )}
       </AlertDialogFooter>
-    </AlertDialogContent>
+    </AlertDialogContentBasic>
   );
 };

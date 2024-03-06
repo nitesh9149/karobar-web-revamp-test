@@ -3,11 +3,8 @@ import { BellIcon, CaretRight, InfoCircledIcon } from "@/components/icons";
 import {
   AlertDialog,
   AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
+  AlertDialogContentBasic,
   AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardSeparator } from "@/components/ui/card";
@@ -269,13 +266,11 @@ const TrackingAlertDialog = ({
 }) => {
   return (
     <AlertDialog open={isOpen} onOpenChange={toggleDialog}>
-      <AlertDialogContent className="max-w-[430px]">
-        <AlertDialogHeader>
-          <AlertDialogTitle>Turn Off {type} Tracking?</AlertDialogTitle>
-        </AlertDialogHeader>
-        <AlertDialogDescription>
-          Are you sure you want to turn off {type} tracking for your inventory?
-        </AlertDialogDescription>
+      <AlertDialogContentBasic
+        className="max-w-[430px]"
+        title={`Turn Off ${type} Tracking?`}
+        description={`Are you sure you want to turn off ${type} tracking for your inventory?`}
+      >
         <AlertDialogFooter className="gap-3">
           <AlertDialogCancel asChild>
             <Button size="2" intent="outline">
@@ -292,7 +287,7 @@ const TrackingAlertDialog = ({
             Yes, Turn Off
           </Button>
         </AlertDialogFooter>
-      </AlertDialogContent>
+      </AlertDialogContentBasic>
     </AlertDialog>
   );
 };
