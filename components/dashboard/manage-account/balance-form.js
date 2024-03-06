@@ -207,7 +207,7 @@ const BalanceForm = ({ type = "adjust", selectType, ...props }) => {
             </div>
           </DialogContentBorderedScrollableArea>
           <DialogFooterBordered>
-            <DialogClose>
+            <DialogClose asChild>
               <Button intent="outline">Cancel</Button>
             </DialogClose>
             <Button

@@ -23,6 +23,7 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuIcon,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -101,25 +102,25 @@ export const AccountActions = ({ type }) => {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onClick={() => setAddMoneyDialogOpen(true)}>
-            <span className="pr-2" aria-hidden>
+            <DropdownMenuIcon>
               <PlusIcon />
-            </span>
+            </DropdownMenuIcon>
             Add Money
           </DropdownMenuItem>
           <DropdownMenuItem
             onClick={() => setReduceMoneyDialogOpen(true)}
             intent="error"
           >
-            <span className="pr-2" aria-hidden>
+            <DropdownMenuIcon>
               <MinusIcon />
-            </span>
+            </DropdownMenuIcon>
             Reduce Money
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => setTransferMoneyDialogOpen(true)}>
-            <span className="pr-2" aria-hidden>
+            <DropdownMenuIcon>
               <SwapIcon />
-            </span>
+            </DropdownMenuIcon>
             Transfer Money
           </DropdownMenuItem>
         </DropdownMenuContent>
