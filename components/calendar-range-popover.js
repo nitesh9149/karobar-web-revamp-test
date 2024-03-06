@@ -322,14 +322,22 @@ function getFilterValueFromCalendarRange(range) {
   }
 }
 
+const ALL_DATE = "All Date";
+const TODAY = "Today";
+const YESTERDAY = "Yesterday";
+const THIS_WEEK = "This Week";
+const THIS_MONTH = "This Month";
+const LAST_MONTH = "Last Month";
+const THIS_YEAR = "This Year";
+
 const calendarFilterOptions = [
-  "All Date",
-  "Today",
-  "Yesterday",
-  "This Week",
-  "This Month",
-  "Last Month",
-  "This Year",
+  ALL_DATE,
+  TODAY,
+  YESTERDAY,
+  THIS_WEEK,
+  THIS_MONTH,
+  LAST_MONTH,
+  THIS_YEAR,
 ];
 
 function ArrowRightIcon() {
@@ -365,4 +373,4 @@ function ArrowRightIcon() {
   );
 }
 
-export { CalendarRangePopover };
+export { CalendarRangePopover, ALL_DATE, calendarFilterOptions };

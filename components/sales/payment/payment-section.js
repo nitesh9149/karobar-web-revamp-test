@@ -56,13 +56,12 @@ import {
 } from "@/components/ui/tooltip";
 import { DeletePaymentDialog } from "./delete-payment";
 import { useToggle } from "@/hooks/use-toggle";
-import { CalendarRangePopover } from "@/components/calendar-range-popover";
 import { PaymentDialogs } from "./payment-dialogs";
+import { DateRangeFilter } from "@/components/date-range-filter";
 
 export const PaymentSection = ({ type = "Payment In" }) => {
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState("");
-  const [dateDisplay, setDateDisplay] = useState("All Date");
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
     range: undefined,
@@ -113,28 +112,12 @@ export const PaymentSection = ({ type = "Payment In" }) => {
                   ))}
                 </SelectContent>
               </Select>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    iconEnd={CalendarIcon}
-                    size="2"
-                    intent="outline"
-                    className="text-default-secondary font-normal h-9"
-                  >
-                    {dateDisplay}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent
-                  className="shadow-none w-auto p-0"
-                  sideOffset="1"
-                >
-                  <CalendarRangePopover
-                    selected={selectedDate}
-                    onSelect={setSelectedDate}
-                    onDateDisplayChange={setDateDisplay}
-                  />
-                </PopoverContent>
-              </Popover>
+
+              <DateRangeFilter
+                selected={selectedDate}
+                onSelect={setSelectedDate}
+              />
+
               <div className="md:ml-auto">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
