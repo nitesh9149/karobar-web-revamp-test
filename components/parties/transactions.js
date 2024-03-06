@@ -31,6 +31,8 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from "../ui/hover-card";
+import DateTooltip from "../date-tooltip";
+import RemarkHoverCard from "../remark-hover-card";
 
 const SORT_BY_KEY = "Sort By";
 const FILTER_BY_KEY = "Filter By";
@@ -122,7 +124,9 @@ export function Transactions() {
             {new Array(20).fill().map((_, idx) => (
               <TableRow key={idx}>
                 <TableCell>Payment In #1</TableCell>
-                <TableCell>{formatDate(new Date())}</TableCell>
+                <TableCell>
+                  <DateTooltip date={Date.now()} />
+                </TableCell>
                 <TableCell>Rs. {formatNumber(50000)}</TableCell>
                 <TableCell>
                   <Badge
@@ -136,21 +140,7 @@ export function Transactions() {
                   <p className="text-primary">Rs. {formatNumber(40000)}</p>
                 </TableCell>
                 <TableCell>
-                  <HoverCard>
-                    <HoverCardTrigger asChild>
-                      <p className="max-w-32 truncate">
-                        Lorem, ipsum dolor sit amet consectetur adipisicing
-                        elit.
-                      </p>
-                    </HoverCardTrigger>
-                    <HoverCardContent>
-                      Lorem ipsum dolor sit, amet consectetur adipisicing elit.
-                      Adipisci dolor voluptatibus voluptate quibusdam, corrupti
-                      culpa, maiores neque odit velit provident ipsam
-                      praesentium? Eligendi impedit perferendis mollitia iure
-                      dignissimos optio voluptatibus?
-                    </HoverCardContent>
-                  </HoverCard>
+                  <RemarkHoverCard remark="Lorem ipsum dolor sit amet consectetur adipisicing elit. Animi labore molestias voluptates, repudiandae suscipit dolore necessitatibus laborum optio mollitia sed rerum, maiores quos placeat quod! Corrupti repellat debitis quis consequatur!" />
                 </TableCell>
               </TableRow>
             ))}
