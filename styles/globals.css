@@ -690,3 +690,10 @@ html[data-theme="classic"] {
   border-radius: 100vw;
   background-color: var(--thumb);
 }
+
+/* This fixes the fadeout animation issue */
+/* https://github.com/rstacruz/nprogress/issues/56 */
+#nprogress {
+  position: relative;
+  z-index: 9999999;
+}
