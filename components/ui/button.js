@@ -16,6 +16,8 @@ const buttonVariants = cva(
           "bg-surface-primary text-primary hover:bg-surface-primary-hover active:bg-surface-primary-active",
         primaryAccentBordered:
           "bg-surface-primary text-primary hover:bg-surface-primary-hover active:bg-surface-primary-active border border-primary",
+        secondaryAccentBordered:
+          "bg-surface-secondary text-secondary-hover hover:bg-surface-secondary-hover active:bg-surface-secondary-active border border-secondary",
         outline: "text-default border border-border",
         neutralAccent:
           "text-default bg-surface hover:bg-surface-hover active:bg-surface-active",

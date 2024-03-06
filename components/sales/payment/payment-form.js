@@ -1,3 +1,4 @@
+"use client";
 import {
   Form,
   FormControl,
@@ -15,7 +16,6 @@ import { Button } from "@/components/ui/button";
 import {
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
-  DialogFooter,
   DialogFooterBordered,
 } from "@/components/ui/dialog";
 import {

@@ -158,7 +158,7 @@ const ExpandableSearch = React.forwardRef(function (
     <>
       {showSearchInput ? (
         <div className="relative flex items-stretch">
-          <div className="pointer-events-none absolute inset-y-0  pl-3 left-0 flex items-center">
+          <div className="pointer-events-none absolute inset-y-0 pl-3 left-0 flex items-center">
             <SearchIcon />
           </div>
 
