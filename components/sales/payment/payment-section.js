@@ -58,6 +58,7 @@ import { DeletePaymentDialog } from "./delete-payment";
 import { useToggle } from "@/hooks/use-toggle";
 import { PaymentDialogs } from "./payment-dialogs";
 import { DateRangeFilter } from "@/components/date-range-filter";
+import { formatDate } from "@/lib/utils";
 
 export const PaymentSection = ({ type = "Payment In" }) => {
   const [search, setSearch] = useState("");
@@ -73,7 +74,7 @@ export const PaymentSection = ({ type = "Payment In" }) => {
     <div className="h-full pb-6">
       {paymentInData.length > 0 ? (
         <>
-          <div className="flex flex-col sm:flex-row justify-start sm:justify-between items=start sm:items-center pb-8 gap-y-2">
+          <div className="flex flex-col sm:flex-row justify-start sm:justify-between items=start sm:items-center pb-6 gap-y-2">
             <HeadingLg>{type} (12)</HeadingLg>
             <Button
               size="2"
@@ -158,11 +159,20 @@ export const PaymentSection = ({ type = "Payment In" }) => {
               </TableHeader>
               <TableBody>
                 {paymentInData.map(
-                  ({ receiptNumber, partyName, date, paymentMode, amount }) => (
+                  ({ receiptNumber, partyName, paymentMode, amount }) => (
                     <TableRow key={receiptNumber}>
                       <TableCell>{receiptNumber}</TableCell>
                       <TableCell>{partyName}</TableCell>
-                      <TableCell>{date}</TableCell>
+                      <TableCell>
+                        <Tooltip>
+                          <TooltipTrigger>
+                            {formatDate(new Date())}
+                          </TooltipTrigger>
+                          <TooltipContent
+                            title={formatDate(new Date(), "dd MMM yyyy h:mm a")}
+                          />
+                        </Tooltip>
+                      </TableCell>
                       <TableCell>{paymentMode}</TableCell>
                       <TableCell>{amount}</TableCell>
                       <TableCell>
