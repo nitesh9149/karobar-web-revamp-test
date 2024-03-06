@@ -48,7 +48,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { Calendar } from "@/components/ui/calendar";
 import { HeadingLg } from "@/components/ui/typography";
 import {
   Tooltip,
@@ -58,14 +57,17 @@ import {
 import { DeletePaymentDialog } from "./delete-payment";
 import { useToggle } from "@/hooks/use-toggle";
 import { PaymentDialogs } from "./payment-dialogs";
+import { DateRangeFilter } from "@/components/date-range-filter";
 import { formatDate } from "@/lib/utils";
 
 export const PaymentSection = ({ type = "Payment In" }) => {
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState("");
-  const [selectedDate, setSelectedDate] = useState(undefined);
+  const [selectedDate, setSelectedDate] = useState({
+    from: undefined,
+    range: undefined,
+  });
   const [selectedPaymentMode, setSelectedPaymentMode] = useState(undefined);
-  const [calendarOpen, setCalendarOpen] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showPaymentDialog, togglePaymentDialogDialog] = useToggle();
   return (
@@ -111,29 +113,12 @@ export const PaymentSection = ({ type = "Payment In" }) => {
                   ))}
                 </SelectContent>
               </Select>
-              <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
-                <PopoverTrigger asChild>
-                  <Button
-                    iconEnd={CalendarIcon}
-                    size="2"
-                    intent="outline"
-                    className="text-default-secondary font-normal h-9"
-                  >
-                    All Date
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" sideOffset="1">
-                  <Calendar
-                    mode="single"
-                    initialFocus
-                    selected={selectedDate}
-                    onSelect={(value) => {
-                      setSelectedDate(value);
-                      setCalendarOpen(false);
-                    }}
-                  />
-                </PopoverContent>
-              </Popover>
+
+              <DateRangeFilter
+                selected={selectedDate}
+                onSelect={setSelectedDate}
+              />
+
               <div className="md:ml-auto">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>

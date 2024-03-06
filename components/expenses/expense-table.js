@@ -38,6 +38,8 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from "../ui/hover-card";
+import RemarkHoverCard from "../remark-hover-card";
+import DateTooltip from "../date-tooltip";
 
 export function ExpenseTable() {
   const [selectedSortBy, setSelectedSortBy] = useState(null);
@@ -86,37 +88,15 @@ export function ExpenseTable() {
               <TableRow key={idx}>
                 <TableCell>1002</TableCell>
                 <TableCell>
-                  <Tooltip>
-                    <TooltipTrigger>{formatDate(new Date())}</TooltipTrigger>
-                    <TooltipContent
-                      title={formatDate(new Date(), "dd MMM yyyy h:mm a")}
-                    />
-                  </Tooltip>
+                  <DateTooltip date={Date.now()} />
                 </TableCell>
                 <TableCell>Cash</TableCell>
                 <TableCell>Rs. {formatNumber(7000)}</TableCell>
                 <TableCell>
-                  <HoverCard>
-                    <HoverCardTrigger asChild>
-                      <button className="max-w-40 truncate">
-                        Lorem ipsum dolor, sit amet consectetur adipisicing
-                        elit...
-                      </button>
-                    </HoverCardTrigger>
-                    <HoverCardContent>
-                      <p>
-                        Lorem, ipsum dolor sit amet consectetur adipisicing
-                        elit. Velit alias facilis tenetur laborum deleniti,
-                        quidem autem explicabo exercitationem nobis veniam
-                        tempora, beatae omnis id ipsum voluptatum accusamus
-                        libero illum voluptates!
-                      </p>
-                    </HoverCardContent>
-                  </HoverCard>
+                  <RemarkHoverCard remark="Lorem, ipsum dolor sit amet consectetur adipisicing elit. Velit alias facilis tenetur laborum deleniti, quidem autem explicabo exercitationem nobis veniam tempora, beatae omnis id ipsum voluptatum accusamus libero illum voluptates!" />
                 </TableCell>
                 <TableCell>
                   <AddExpenseDialog mode="Edit" />
-
                   <DeleteExpenseItem />
                 </TableCell>
               </TableRow>
