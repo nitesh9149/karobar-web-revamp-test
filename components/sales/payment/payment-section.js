@@ -1,6 +1,5 @@
 "use client";
 import {
-  CalendarIcon,
   EditIcon,
   PdfIcon,
   PlusIcon,
@@ -200,10 +199,10 @@ export const PaymentSection = ({ type = "Payment In" }) => {
                               Edit {type}
                             </DropdownMenuItem>
                             <DropdownMenuItem
-                              intent="secondary"
+                              intent="error"
                               onSelect={() => setShowDeleteDialog(true)}
                             >
-                              <DropdownMenuIcon className="text-icon-error hover:text-icon-error">
+                              <DropdownMenuIcon>
                                 <TrashIcon />
                               </DropdownMenuIcon>
                               Delete {type}

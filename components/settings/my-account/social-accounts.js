@@ -143,15 +143,12 @@ const AddNumberDialogContent = ({ openPhoneDialog, phoneNumber }) => {
     <AlertDialogContentBasic
       className="max-w-[420px]"
       title={phoneNumber ? "Unlink your Account" : "Unable to Unlink Account"}
+      description={
+        phoneNumber
+          ? "Are you sure you want to unlink your google account from Karobar?"
+          : "To ensure the security of your data, you must add at least one backup account or provide a phone number before unlinking your account from Karobar."
+      }
     >
-      <AlertDialogHeader>
-        <AlertDialogTitle></AlertDialogTitle>
-        <AlertDialogDescription className="mt-2">
-          {phoneNumber
-            ? "Are you sure you want to unlink your google account from Karobar?"
-            : "To ensure the security of your data, you must add at least one backup account or provide a phone number before unlinking your account from Karobar."}
-        </AlertDialogDescription>
-      </AlertDialogHeader>
       <AlertDialogFooter className="gap-4 p-0">
         {phoneNumber ? (
           <>
