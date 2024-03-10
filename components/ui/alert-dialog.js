@@ -116,7 +116,6 @@ function AlertDialogContentBasic({ title, children, description, ...props }) {
           {description}
         </AlertDialogDescription>
       )}
-
       {children}
     </AlertDialogContentBase>
   );
