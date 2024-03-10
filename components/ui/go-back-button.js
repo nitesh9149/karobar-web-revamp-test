@@ -22,7 +22,7 @@ function GoBackButton() {
         viewBox="0 0 20 20"
       >
         <path
-          fill="#65636D"
+          fill="currentColor"
           fillRule="evenodd"
           d="M16.75 10a.75.75 0 01-.75.75H6.31l2.72 2.72a.75.75 0 01-1.06 1.06l-4-4a.75.75 0 010-1.06l4-4a.75.75 0 011.06 1.06L6.31 9.25H16a.75.75 0 01.75.75z"
           clipRule="evenodd"

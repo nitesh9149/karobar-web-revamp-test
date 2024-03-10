@@ -1,5 +1,4 @@
 "use client";
-
 import React, { useRef, useState } from "react";
 import {
   DropdownMenu,
@@ -24,46 +23,24 @@ import {
 } from "../ui/dialog";
 import { Input } from "../ui/input";
 import { writeToClipboard } from "@/lib/utils";
+import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
 
 function SendReminderDropdown() {
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [hasOpenDialog, setHasOpenDialog] = useState(false);
-  const dropdownTriggerRef = useRef(null);
-  const focusRef = useRef(null);
+  const {
+    dropdownOpen,
+    dialogOpen,
+    setDropdownOpen,
+    handleDialogItemOpenChange,
+  } = useDialogWithDropdown();
 
-  function handleDialogItemSelect() {
-    focusRef.current = dropdownTriggerRef.current;
-  }
-
-  function handleDialogItemOpenChange(open) {
-    setHasOpenDialog(open);
-    if (open === false) {
-      setDropdownOpen(false);
-    }
-  }
   return (
     <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
       <DropdownMenuTrigger className="ml-auto" asChild>
-        <Button
-          size="2"
-          intent="outline"
-          ref={dropdownTriggerRef}
-          iconStart={SendNotificationIcon}
-        >
+        <Button size="2" intent="outline" iconStart={SendNotificationIcon}>
           Send Reminder
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        hidden={hasOpenDialog}
-        onCloseAutoFocus={(event) => {
-          event.preventDefault();
-          if (focusRef.current) {
-            focusRef.current.focus();
-            focusRef.current = null;
-          }
-        }}
-      >
+      <DropdownMenuContent hidden={dialogOpen}>
         <DropdownMenuItem>
           <DropdownMenuIcon>
             <SMSIcon />
@@ -83,12 +60,9 @@ function SendReminderDropdown() {
           Set Reminder
         </DropdownMenuItem>
         <Dialog onOpenChange={handleDialogItemOpenChange}>
-          <DialogTrigger>
+          <DialogTrigger asChild>
             <DropdownMenuItem
-              onSelect={(event) => {
-                event.preventDefault();
-                handleDialogItemSelect();
-              }}
+              onSelect={(event) => event.preventDefault()}
               className="text-primary font-medium"
             >
               <DropdownMenuIcon className="text-icon-primary">

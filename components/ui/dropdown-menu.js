@@ -184,11 +184,15 @@ const DropdownMenuShortcut = ({ className, ...props }) => {
 
 DropdownMenuShortcut.displayName = "DropdownMenuShortcut";
 
-const DropdownMenuIcon = ({ className, ...props }) => {
+const DropdownMenuIcon = ({ className = "", ...props }) => {
   return (
     <span
       className={cn(
-        "flex-shrink-0 text-12 group-[.primary]:text-icon-icon group-[.secondary]:text-icon-secondary group-[.error]:text-icon-error ",
+        `flex-shrink-0 text-12 ${
+          // This helps us to give higher precedence to the utility provided by the consumer of the component
+          !className.includes("text-icon") &&
+          "group-[.primary]:text-icon-icon group-[.secondary]:text-icon-secondary group-[.error]:text-icon-error "
+        } `,
         className
       )}
       {...props}
