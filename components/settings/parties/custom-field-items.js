@@ -19,11 +19,8 @@ import {
 import {
   AlertDialog,
   AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
+  AlertDialogContentBasic,
   AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
@@ -146,14 +143,11 @@ const DeleteFieldDialog = ({ field, removeAdditionalField }) => {
           <TrashIcon />
         </IconButton>
       </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Delete Custom Field</AlertDialogTitle>
-        </AlertDialogHeader>
-        <AlertDialogDescription>
-          Are you sure you want to delete this party field? All information
-          stored in this fields will be lost.
-        </AlertDialogDescription>
+      <AlertDialogContentBasic
+        title="Delete Custom Field"
+        description="Are you sure you want to delete this party field? All information
+          stored in this fields will be lost."
+      >
         <AlertDialogFooter>
           <Button
             size="2"
@@ -172,20 +166,7 @@ const DeleteFieldDialog = ({ field, removeAdditionalField }) => {
             </Button>
           </AlertDialogCancel>
         </AlertDialogFooter>
-      </AlertDialogContent>
+      </AlertDialogContentBasic>
     </AlertDialog>
   );
 };
-
-let customFields = [
-  {
-    fieldName: "Helo",
-    fieldType: "number",
-    showField: false,
-  },
-  {
-    fieldName: "Second",
-    fieldType: "date",
-    showField: true,
-  },
-];
