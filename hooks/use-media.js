@@ -46,4 +46,4 @@ const useMedia = (query, defaultState) => {
   return state;
 };
 
-export default useMedia;
+export { useMedia };

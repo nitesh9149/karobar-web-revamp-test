@@ -1,145 +1,111 @@
-import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
-import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { cn } from "@/lib/utils";
-import Image from "next/image";
-import VisuallyHidden from "./ui/visually-hidden";
-import { useKeyPress } from "@/hooks/use-key-press";
-import { DoubleChevronLeftIcon, MenuIcon } from "./icons";
-import { usePathname } from "next/navigation";
-import { settingHrefs } from "./settings/setting-sidebar";
-import { DarkModeImage, LightAndClassicModeImage } from "./image-mode";
+import { useEffect } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { SIDEBAR_WIDTH } from "./mobile-desktop-sidebar";
 import ReactFocusLock from "react-focus-lock";
-import useMedia from "@/hooks/use-media";
-import * as PortalPrimitive from "@radix-ui/react-portal";
+import { DoubleChevronLeftIcon, MenuIcon } from "./icons";
+import VisuallyHidden from "./ui/visually-hidden";
+import Link from "next/link";
+import {
+  DarkAndClassicModeImage,
+  DarkModeImage,
+  LightModeImage,
+} from "./image-mode";
+import Image from "next/image";
+import { cn } from "@/lib/utils";
+import { settingHrefs } from "./settings/setting-sidebar";
 
 const SETTINGS_LABEL = "Settings";
-const SIDEBAR_WIDTH = 260;
 
 function SidebarLogo({ isSidebarOpen }) {
   return (
     <Link tabIndex={isSidebarOpen ? 0 : -1} href="/">
-      <LightAndClassicModeImage>
+      <LightModeImage>
         <Image
           alt="Logo for karobar"
           width={132}
           height={24}
-          src="/img/karobar-dark.png"
+          src={"/img/karobar-dark.png"}
         />
-      </LightAndClassicModeImage>
-      <DarkModeImage>
+      </LightModeImage>
+
+      <DarkAndClassicModeImage>
         <Image
           alt="Logo for karobar"
           width={132}
           height={24}
-          src={"/img/karobar-light.png"}
+          src="/img/karobar-light.png"
         />
-      </DarkModeImage>
+      </DarkAndClassicModeImage>
     </Link>
   );
 }
 
-export default function Sidebar({ isOpen, handleToggleSidebar, closeSidebar }) {
-  const pathname = usePathname();
-  const isLargeScreen = useMedia("(min-width:768px)");
-  const [activeHref, setActiveHref] = useState(() => pathname);
-
-  const handleKeyPress = useCallback(
-    (event) => {
-      // since \ is used for escaping special character's in javascript
-      // we have to use use two \\ for javascript compiler to treat it as a \ character
-      if (event.ctrlKey && event.key == "\\") {
-        handleToggleSidebar();
-      }
-    },
-    [handleToggleSidebar]
-  );
-
-  function updateActiveHref(href, expandable) {
-    // if the prev snaphshot for activeHref is same as currently provided
-    // then set it to null
-    // it allows to toggle the list
-    // only allow to toggle if it is done by the element which is expandable
-    setActiveHref((prevHref) => {
-      if (expandable) return prevHref === href ? null : href;
-      return href;
-    });
-  }
-
-  useKeyPress("keydown", handleKeyPress);
-
+function Sidebar({
+  closeSidebar,
+  updateActiveHref,
+  activeHref,
+  isOpen,
+  isLargeScreen,
+  handleToggleSidebar,
+  text,
+  className = "",
+}) {
   return (
-    <MotionConfig
-      transition={{
-        duration: 0.4,
-        type: "tween",
-        ease: [0.77, 0, 0.175, 1],
-      }}
-    >
-      {/* it helps to have that grow and shrink effect for main content */}
-      <motion.div
-        className="hidden md:block flex-shrink-0"
-        initial={false}
-        animate={{ width: isOpen ? SIDEBAR_WIDTH : 0 }}
-      />
-
-      {isOpen && (
-        <div
-          onClick={closeSidebar}
-          className="md:hidden block z-20 fixed inset-0 bg-overlay-overlay"
-        />
+    <motion.aside
+      initial={false}
+      animate={{ x: isOpen ? "0%" : "-100%" }}
+      style={{ width: SIDEBAR_WIDTH }}
+      className={cn(
+        "fixed z-20 inset-y-0 overflow-y-scroll scrollbar-on-hover scrollbar-none left-0 bg-sidebar-neutral-2 border-r border-border ",
+        className
       )}
-
-      {/* it is fixed and sit on top of the above sibling node */}
-
-      <motion.aside
-        initial={false}
-        animate={{ x: isOpen ? "0%" : "-100%" }}
-        style={{ width: SIDEBAR_WIDTH }}
-        className="fixed z-20 inset-y-0 overflow-y-scroll scrollbar-on-hover scrollbar-none left-0 bg-sidebar-neutral-2 border-r border-border "
+    >
+      {text}
+      {/* Focus Lock should also be diabled when the sidebar is outside the viewport */}
+      <ReactFocusLock
+        disabled={isLargeScreen || !isOpen}
+        className="flex flex-col"
       >
-        <ReactFocusLock disabled={isLargeScreen} className="flex flex-col">
-          <div className="flex items-center justify-between h-16 px-6 py-5">
-            <SidebarLogo isSidebarOpen={isOpen} />
-            <button
-              tabIndex={isOpen ? 0 : -1}
-              onClick={handleToggleSidebar}
-              className="relative group text-sidebar-neutral-12"
-            >
-              <MenuIcon className=" transition-opacity group-hover:opacity-0" />
-              <DoubleChevronLeftIcon className="transition-opacity text-icon-active absolute inset-0 group-hover:opacity-100 opacity-0 " />
-              <VisuallyHidden>Close Menu</VisuallyHidden>
-            </button>{" "}
-          </div>
-          <div className="px-3 py-4">
-            <ul className="flex-grow space-y-4">
-              {sideBarOptions.map(({ title, categories }) => (
-                <ul key={title}>
-                  <li className="flex gap-2.5 flex-col">
-                    <h2 className="px-4 py-2 text-sm text-sidebar-neutral-10">
-                      {title}
-                    </h2>
-                    <ul className="space-y-1.5">
-                      {categories.map((option) => (
-                        <SideBarItem
-                          key={option.title}
-                          isSidebarOpen={isOpen}
-                          activeHref={activeHref}
-                          closeSidebar={closeSidebar}
-                          updateActiveHref={updateActiveHref}
-                          level={1}
-                          {...option}
-                        />
-                      ))}
-                    </ul>
-                  </li>
-                </ul>
-              ))}
-            </ul>
-          </div>
-        </ReactFocusLock>
-      </motion.aside>
-    </MotionConfig>
+        <div className="flex items-center justify-between h-16 px-6 py-5">
+          <SidebarLogo isSidebarOpen={isOpen} />
+          <button
+            tabIndex={isOpen ? 0 : -1}
+            onClick={handleToggleSidebar}
+            className="relative group text-sidebar-neutral-12"
+          >
+            <MenuIcon className=" transition-opacity group-hover:opacity-0" />
+            <DoubleChevronLeftIcon className="transition-opacity text-icon-active absolute inset-0 group-hover:opacity-100 opacity-0 " />
+            <VisuallyHidden>Close Menu</VisuallyHidden>
+          </button>{" "}
+        </div>
+        <div className="px-3 py-4">
+          <ul className="flex-grow space-y-4">
+            {sideBarOptions.map(({ title, categories }) => (
+              <ul key={title}>
+                <li className="flex gap-2.5 flex-col">
+                  <h2 className="px-4 py-2 text-sm text-sidebar-neutral-10">
+                    {title}
+                  </h2>
+                  <ul className="space-y-1.5">
+                    {categories.map((option) => (
+                      <SideBarItem
+                        key={option.title}
+                        isSidebarOpen={isOpen}
+                        activeHref={activeHref}
+                        closeSidebar={closeSidebar}
+                        updateActiveHref={updateActiveHref}
+                        level={1}
+                        {...option}
+                      />
+                    ))}
+                  </ul>
+                </li>
+              </ul>
+            ))}
+          </ul>
+        </div>
+      </ReactFocusLock>
+    </motion.aside>
   );
 }
 
@@ -896,3 +862,5 @@ const sideBarOptions = [
     ],
   },
 ];
+
+export { Sidebar };

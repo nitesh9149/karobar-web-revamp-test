@@ -629,12 +629,26 @@ html[data-theme="classic"] {
     @apply fixed  inset-0 z-20 bg-overlay-overlay data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0;
   }
 }
-
+/* 
 [data-theme="dark"] [data-hide-on-theme="dark-and-classic"],
 [data-theme="classic"] [data-hide-on-theme="dark-and-classic"],
 [data-theme="light"] [data-hide-on-theme="light"] {
   display: none;
+} */
+
+html[data-theme="dark"] [data-hide-on-theme="dark-classic"],
+html[data-theme="classic"] [data-hide-on-theme="dark-classic"],
+html[data-theme="dark"] [data-hide-on-theme="dark"],
+html[data-theme="light"] [data-hide-on-theme="light"],
+html[data-theme="light"] [data-hide-on-theme="light-classic"],
+html[data-theme="classic"] [data-hide-on-theme="light-classic"] {
+  display: none;
 }
+/* html[data-theme="light"] [data-hide-on-theme="light"],
+html[data-theme="classic"] [data-hide-on-theme="dark"],
+html[data-theme="dark"] [data-hide-on-theme="dark"] {
+  display: none;
+} */
 
 /* scrollbar styles */
 .scrollbar-thin {
