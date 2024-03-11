@@ -8,7 +8,7 @@ import { DoubleChevronLeftIcon, MenuIcon } from "./icons";
 import VisuallyHidden from "./ui/visually-hidden";
 import { KeyboardShortcutsButton } from "./keyboard-shortcuts-button";
 
-export default function Header({ handleToggleSidebar, isOpen }) {
+export function Header({ handleToggleSidebar, isOpen }) {
   return (
     <MotionConfig
       transition={{
