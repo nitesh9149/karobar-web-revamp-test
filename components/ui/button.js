@@ -22,7 +22,11 @@ const buttonVariants = cva(
         neutralAccent:
           "text-default bg-surface hover:bg-surface-hover active:bg-surface-active",
         link: "text-primary hover:underline",
-        plain: "text-primary p-0 hover:bg-surface-hover",
+        plain: "text-primary !px-0",
+        plainError: "text-error !px-0",
+        ghost:
+          "bg-transparent hover:bg-surface-hover",
+        danger: "bg-fill-error text-white",
         ghost: "text-default hover:bg-surface active:bg-surface-hover",
         danger:
           "bg-fill-error text-white hover:bg-fill-error-hover active:bg-fill-error-active",

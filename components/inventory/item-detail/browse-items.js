@@ -7,14 +7,14 @@ import { SearchInput } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
-  SelectItem,
+  SelectItemWithItemText,
   SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
 import { BodyMd, BodySm, HeadingLg } from "@/components/ui/typography";
 import { AddItemBtnGroup } from "./add-item-btn-group";
-import { cn } from "@/lib/utils";
+import { cn, findLabelByValue } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -72,14 +72,14 @@ export function BrowseItems() {
             <Select value={category} onValueChange={setCategory}>
               <SelectTrigger>
                 <SelectValue placeholder="Category">
-                  {categories.find((c) => c.value === category)?.label}
+                  {findLabelByValue(categories, category)}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent className="min-w-[230px]">
                 {categories.map(({ label, value }) => (
-                  <SelectItem key={label} value={value}>
+                  <SelectItemWithItemText key={label} value={value}>
                     {label}
-                  </SelectItem>
+                  </SelectItemWithItemText>
                 ))}
                 <SelectSeparator />
                 <Link className="flex items-center gap-x-2 py-2" href="/">
@@ -99,14 +99,14 @@ export function BrowseItems() {
             <Select value={stock} onValueChange={setStock}>
               <SelectTrigger>
                 <SelectValue placeholder="Stock">
-                  {stockOptions.find((s) => s.value === stock)?.label}
+                  {findLabelByValue(stockOptions, stock)}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {stockOptions.map(({ label, value }) => (
-                  <SelectItem key={value} value={value}>
+                  <SelectItemWithItemText key={value} value={value}>
                     {label}
-                  </SelectItem>
+                  </SelectItemWithItemText>
                 ))}
               </SelectContent>
             </Select>
@@ -114,14 +114,14 @@ export function BrowseItems() {
             <Select value={type} onValueChange={setType}>
               <SelectTrigger>
                 <SelectValue placeholder="Type">
-                  {typeOptions.find((r) => r.value === type)?.label}
+                  {findLabelByValue(typeOptions, type)}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {typeOptions.map(({ label, value }) => (
-                  <SelectItem key={value} value={value}>
+                  <SelectItemWithItemText key={value} value={value}>
                     {label}
-                  </SelectItem>
+                  </SelectItemWithItemText>
                 ))}
               </SelectContent>
             </Select>
@@ -242,25 +242,6 @@ const categories = [
     value: "Desktop",
   },
 ];
-
-function SelectBasic({ placeholder, value, onValueChange, options }) {
-  return (
-    <Select value={value} onValueChange={onValueChange}>
-      <SelectTrigger>
-        <SelectValue placeholder={placeholder}>
-          {options.find((o) => o.value === value)?.label}
-        </SelectValue>
-      </SelectTrigger>
-      <SelectContent>
-        {options.map(({ label, value }) => (
-          <SelectItem key={value} value={value}>
-            {label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  );
-}
 
 const sortByOptions = [
   {

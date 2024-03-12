@@ -9,16 +9,13 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import { BodyMd, HeadingLg, HeadingMd } from "./ui/typography";
 
-export function KeyboardShortcutsButton() {
+export function KeyboardShortCutsPopover() {
   return (
     <Popover>
       <Tooltip>
         <PopoverTrigger asChild>
           <TooltipTrigger asChild>
-            <IconButton
-              className="bg-transparent"
-              intent="neutralSoft"
-            >
+            <IconButton className="bg-transparent" intent="neutralSoft">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="20"
@@ -50,11 +47,13 @@ export function KeyboardShortcutsButton() {
 
         <TooltipContent title="Keyboard Shortcut" shortCut="Shift+K" />
       </Tooltip>
+
       <PopoverContent
-        className="w-fit sm:w-[400px] h-[87vh] bg-background overflow-y-auto scrollbar-none"
-        sideOffset="4"
         align="end"
+        sideOffset="3"
         alignOffset={-40}
+        //TODO: find solution without using the important;
+        className="w-fit data-[state=closed]:!fade-out-100 data-[state=open]:!fade-in-100 data-[side=bottom]:!slide-in-from-top-0 data-[side=bottom]:!slide-in-from-right  data-[state=closed]:!slide-out-to-right data-[state=closed]:!zoom-out-100 data-[state=open]:!zoom-in-100 sm:w-[400px] bg-background overflow-y-auto scrollbar-none"
       >
         <header className="flex justify-between border-b-[1px] border-border pb-4 mb-4">
           <div className="flex items-center gap-3">
