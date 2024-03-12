@@ -358,7 +358,7 @@ const ThemeItems = () => {
           intent="plain"
           key={value}
           value={value}
-          className="w-full flex flex-col items-start gap-3 rounded-4 focus-visible:ring-offset-[6px] p-0 cursor-pointer"
+          className="w-full hover:bg-transparent flex flex-col items-start gap-3 rounded-4 focus-visible:ring-offset-[6px] p-0 cursor-pointer"
         >
           <figure
             className={cn(

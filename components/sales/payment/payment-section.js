@@ -48,11 +48,11 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { DeletePaymentDialog } from "./delete-payment";
 import { useToggle } from "@/hooks/use-toggle";
 import { PaymentDialogs } from "./payment-dialogs";
 import { DateRangeFilter } from "@/components/date-range-filter";
 import { formatDate } from "@/lib/utils";
+import { PaymentActions } from "./payment-actions";
 
 export const PaymentSection = ({ type = "Payment In" }) => {
   const [search, setSearch] = useState("");
@@ -62,7 +62,6 @@ export const PaymentSection = ({ type = "Payment In" }) => {
     range: undefined,
   });
   const [selectedPaymentMode, setSelectedPaymentMode] = useState(undefined);
-  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showPaymentDialog, togglePaymentDialogDialog] = useToggle();
   return (
     <div className="h-full pb-6">
@@ -169,7 +168,7 @@ export const PaymentSection = ({ type = "Payment In" }) => {
                       </TableCell>
                       <TableCell>{paymentMode}</TableCell>
                       <TableCell>{amount}</TableCell>
-                      <TableCell>
+                      <TableCell className="flex gap-2">
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <IconButton intent="ghost">
@@ -178,37 +177,7 @@ export const PaymentSection = ({ type = "Payment In" }) => {
                           </TooltipTrigger>
                           <TooltipContent title="Preview Receipt" />
                         </Tooltip>
-                        <DropdownMenu>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <DropdownMenuTrigger asChild>
-                                <IconButton intent="ghost">
-                                  <VerticalDotsIcon />
-                                </IconButton>
-                              </DropdownMenuTrigger>
-                            </TooltipTrigger>
-                            <TooltipContent title="Options" />
-                          </Tooltip>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem
-                              onSelect={togglePaymentDialogDialog}
-                            >
-                              <DropdownMenuIcon className="text-icon">
-                                <EditIcon />
-                              </DropdownMenuIcon>
-                              Edit {type}
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              intent="error"
-                              onSelect={() => setShowDeleteDialog(true)}
-                            >
-                              <DropdownMenuIcon>
-                                <TrashIcon />
-                              </DropdownMenuIcon>
-                              Delete {type}
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                        <PaymentActions />
                       </TableCell>
                     </TableRow>
                   )
@@ -227,10 +196,6 @@ export const PaymentSection = ({ type = "Payment In" }) => {
         showPaymentDialog={showPaymentDialog}
         type={type}
         togglePaymentDialogDialog={togglePaymentDialogDialog}
-      />
-      <DeletePaymentDialog
-        isOpen={showDeleteDialog}
-        onClose={() => setShowDeleteDialog(false)}
       />
     </div>
   );

@@ -35,10 +35,17 @@ import {
   AddAccountDialogContent,
   AddAccountForm,
 } from "@/components/add-account-form";
+import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
 
 export const AccountActions = ({ type }) => {
   const [isAddMoneyDialogOpen, setAddMoneyDialogOpen] = useState(false);
   const [isReduceMoneyDialogOpen, setReduceMoneyDialogOpen] = useState(false);
+  const {
+    dialogOpen,
+    dropdownOpen,
+    handleDialogItemOpenChange,
+    setDropdownOpen,
+  } = useDialogWithDropdown();
   const [isTransferMoneyDialogOpen, setTransferMoneyDialogOpen] =
     useState(false);
   return (
@@ -91,58 +98,58 @@ export const AccountActions = ({ type }) => {
           </AlertDialog>
         </>
       )}
-      <DropdownMenu>
+      <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
         <DropdownMenuTrigger asChild>
           <Button size="2" iconStart={SwapIcon}>
             Adjust Balance
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={() => setAddMoneyDialogOpen(true)}>
-            <DropdownMenuIcon>
-              <PlusIcon />
-            </DropdownMenuIcon>
-            Add Money
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onClick={() => setReduceMoneyDialogOpen(true)}
-            intent="error"
-          >
-            <DropdownMenuIcon>
-              <MinusIcon />
-            </DropdownMenuIcon>
-            Reduce Money
-          </DropdownMenuItem>
+        <DropdownMenuContent align="end" hidden={dialogOpen}>
+          <Dialog onOpenChange={handleDialogItemOpenChange}>
+            <DialogTrigger asChild>
+              <DropdownMenuItem onSelect={(event) => event.preventDefault()}>
+                <DropdownMenuIcon>
+                  <PlusIcon />
+                </DropdownMenuIcon>
+                Add Money
+              </DropdownMenuItem>
+            </DialogTrigger>
+            <BalanceDialogContent title="Adjust Balance">
+              <BalanceForm selectType="addMoney" />
+            </BalanceDialogContent>
+          </Dialog>
+          <Dialog onOpenChange={handleDialogItemOpenChange}>
+            <DialogTrigger asChild>
+              <DropdownMenuItem
+                onSelect={(event) => event.preventDefault()}
+                intent="error"
+              >
+                <DropdownMenuIcon>
+                  <MinusIcon />
+                </DropdownMenuIcon>
+                Reduce Money
+              </DropdownMenuItem>
+            </DialogTrigger>
+            <BalanceDialogContent title="Adjust Balance">
+              <BalanceForm selectType="reduceMoney" />
+            </BalanceDialogContent>
+          </Dialog>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={() => setTransferMoneyDialogOpen(true)}>
-            <DropdownMenuIcon>
-              <SwapIcon />
-            </DropdownMenuIcon>
-            Transfer Money
-          </DropdownMenuItem>
+          <Dialog onOpenChange={handleDialogItemOpenChange}>
+            <DialogTrigger asChild>
+              <DropdownMenuItem onSelect={(event) => event.preventDefault()}>
+                <DropdownMenuIcon>
+                  <SwapIcon />
+                </DropdownMenuIcon>
+                Transfer Money
+              </DropdownMenuItem>
+            </DialogTrigger>
+            <BalanceDialogContent title="Transfer Balance">
+              <BalanceForm type="transfer" />
+            </BalanceDialogContent>
+          </Dialog>
         </DropdownMenuContent>
       </DropdownMenu>
-      <Dialog open={isAddMoneyDialogOpen} onOpenChange={setAddMoneyDialogOpen}>
-        <BalanceDialogContent title="Adjust Balance">
-          <BalanceForm selectType="addMoney" />
-        </BalanceDialogContent>
-      </Dialog>
-      <Dialog
-        open={isReduceMoneyDialogOpen}
-        onOpenChange={setReduceMoneyDialogOpen}
-      >
-        <BalanceDialogContent title="Adjust Balance">
-          <BalanceForm selectType="reduceMoney" />
-        </BalanceDialogContent>
-      </Dialog>
-      <Dialog
-        open={isTransferMoneyDialogOpen}
-        onOpenChange={setTransferMoneyDialogOpen}
-      >
-        <BalanceDialogContent title="Transfer Balance">
-          <BalanceForm type="transfer" />
-        </BalanceDialogContent>
-      </Dialog>
     </div>
   );
 };
