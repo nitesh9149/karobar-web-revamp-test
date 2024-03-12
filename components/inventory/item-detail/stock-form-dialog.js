@@ -32,7 +32,7 @@ import {
 import {
   Select,
   SelectContent,
-  SelectItem,
+  SelectItemWithItemText,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -125,9 +125,9 @@ function StockForm({ type, ...props }) {
                             className=" min-w-[8rem] data-[side=bottom]:translate-y-2"
                           >
                             {quantityTypes.map(({ label, value }) => (
-                              <SelectItem key={value} value={value}>
+                              <SelectItemWithItemText key={value} value={value}>
                                 {label}
-                              </SelectItem>
+                              </SelectItemWithItemText>
                             ))}
                           </SelectContent>
                         </Select>

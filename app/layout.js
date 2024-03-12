@@ -8,13 +8,21 @@ import { Toaster } from "@/components/toaster";
 
 import "@/styles/globals.css";
 import "@/styles/icons.css";
+import NextTopLoader from "nextjs-toploader";
+
+export const dynamic = "force-dynamic";
 
 export default function RootLayout({ children }) {
   return (
     <html className="h-full" lang="en">
       <body
-        className={`${GeistSans.className} overflow-hidden  font-normal text-text text-base h-full bg-background`}
+        className={`${GeistSans.className} overflow-hidden  font-normal h-full bg-background`}
       >
+        <NextTopLoader
+          color="var(--primary-9)"
+          shadow={false}
+          showSpinner={false}
+        />
         <ThemeProvider>
           <TooltipProvider delayDuration={200}>
             <ToastProvider>{children}</ToastProvider>

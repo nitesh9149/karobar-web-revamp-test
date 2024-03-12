@@ -1,25 +1,20 @@
 import {
   AlertDialog,
   AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
+  AlertDialogContentBasic,
   AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 
 export const DeletePaymentDialog = ({ isOpen, onClose }) => {
   return (
     <AlertDialog open={isOpen} onOpenChange={onClose}>
-      <AlertDialogContent className="max-w-md">
-        <AlertDialogHeader>
-          <AlertDialogTitle>Delete Transaction</AlertDialogTitle>
-          <AlertDialogDescription>
-            Are you sure you want to delete this transaction? The transaction
-            cannot be recovered once it has been deleted.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
+      <AlertDialogContentBasic
+        className="max-w-md"
+        title="Delete Transaction"
+        description="Are you sure you want to delete this transaction? The transaction
+            cannot be recovered once it has been deleted."
+      >
         <AlertDialogFooter>
           <Button intent="outline" size="2">
             Yes, Delete
@@ -30,7 +25,7 @@ export const DeletePaymentDialog = ({ isOpen, onClose }) => {
             </Button>
           </AlertDialogCancel>
         </AlertDialogFooter>
-      </AlertDialogContent>
+      </AlertDialogContentBasic>
     </AlertDialog>
   );
 };

@@ -3,6 +3,7 @@ import {
   Select,
   SelectContent,
   SelectItem,
+  SelectItemText,
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
@@ -18,13 +19,8 @@ export const PartiesSelect = React.forwardRef(function PartiesSelect(
   return (
     <Select ref={ref} value={value} onValueChange={onChange}>
       <FormControl>
-        <SelectTrigger
-          intent="form"
-          className={!value && "text-default-tertiary"}
-          size="2"
-          {...props}
-        >
-          {findLabelByValue(parties, value) || placeholder}
+        <SelectTrigger intent="form" size="2" {...props}>
+          <SelectValue placeholder={placeholder} />
         </SelectTrigger>
       </FormControl>
       <SelectContent className="p-0">
@@ -38,7 +34,9 @@ export const PartiesSelect = React.forwardRef(function PartiesSelect(
                 height={24}
                 className="rounded-3"
               />
-              <BodySm className="flex-grow text-default">{label}</BodySm>
+              <SelectItemText>
+                <BodySm className="flex-grow text-default">{label}</BodySm>
+              </SelectItemText>
               <BodySm
                 className={cn(
                   "text-primary-hover",

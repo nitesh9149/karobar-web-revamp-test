@@ -3,6 +3,7 @@ import { AddCategoryForm } from "../add-category-form";
 import { Button } from "../ui/button";
 import { Dialog, DialogContentBordered, DialogTrigger } from "../ui/dialog";
 import { IconButton } from "../ui/icon-button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 
 export const AddCategoryDialog = ({ mode = "Add" }) => {
   return (
@@ -13,13 +14,14 @@ export const AddCategoryDialog = ({ mode = "Add" }) => {
             {mode} Category
           </Button>
         ) : (
-          <IconButton
-            label="Edit Expense Category"
-            intent="neutralOutline"
-            size="2"
-          >
-            <EditIcon />
-          </IconButton>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <IconButton intent="neutralOutline" size="2">
+                <EditIcon />
+              </IconButton>
+            </TooltipTrigger>
+            <TooltipContent title="Edit Category" />
+          </Tooltip>
         )}
       </DialogTrigger>
       <DialogContentBordered

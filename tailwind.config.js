@@ -148,6 +148,7 @@ module.exports = {
       4: "var(--shadow-4)",
       5: "var(--shadow-5)",
       6: "var(--shadow-6)",
+      none: "none",
       button: "var(--shadow-button)",
       "button-active": "var(--shadow-button-active)",
     },
@@ -307,7 +308,7 @@ module.exports = {
           },
           orange: "var(--orange-9)",
           primary: {
-            DEFAULT: "var(--primary-9-Main)",
+            DEFAULT: "var(--primary-9)",
             "on-bg-fill": "var(--white)",
           },
           secondary: {
@@ -405,11 +406,11 @@ module.exports = {
       },
     },
     keyframes: {
-      slideDown: {
+      "accordion-down": {
         from: { height: 0 },
         to: { height: "var(--radix-accordion-content-height)" },
       },
-      slideUp: {
+      "accordion-up": {
         from: { height: "var(--radix-accordion-content-height)" },
         to: { height: 0 },
       },
@@ -424,8 +425,8 @@ module.exports = {
       },
     },
     animation: {
-      slideDown: "slideDown 300ms cubic-bezier(0.87, 0, 0.13, 1)",
-      slideUp: "slideUp 300ms cubic-bezier(0.87, 0, 0.13, 1)",
+      "accordion-down": "accordion-down 300ms cubic-bezier(0.87, 0, 0.13, 1)",
+      "accordion-up": "accordion-up 300ms cubic-bezier(0.87, 0, 0.13, 1)",
       pulse: "pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite",
     },
   },

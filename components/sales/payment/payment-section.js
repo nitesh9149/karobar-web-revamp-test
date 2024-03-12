@@ -1,6 +1,5 @@
 "use client";
 import {
-  CalendarIcon,
   EditIcon,
   PdfIcon,
   PlusIcon,
@@ -43,12 +42,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { IconButton } from "@/components/ui/icon-button";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { Calendar } from "@/components/ui/calendar";
 import { HeadingLg } from "@/components/ui/typography";
 import {
   Tooltip,
@@ -58,20 +51,24 @@ import {
 import { DeletePaymentDialog } from "./delete-payment";
 import { useToggle } from "@/hooks/use-toggle";
 import { PaymentDialogs } from "./payment-dialogs";
+import { DateRangeFilter } from "@/components/date-range-filter";
+import { formatDate } from "@/lib/utils";
 
 export const PaymentSection = ({ type = "Payment In" }) => {
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState("");
-  const [selectedDate, setSelectedDate] = useState(undefined);
+  const [selectedDate, setSelectedDate] = useState({
+    from: undefined,
+    range: undefined,
+  });
   const [selectedPaymentMode, setSelectedPaymentMode] = useState(undefined);
-  const [calendarOpen, setCalendarOpen] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showPaymentDialog, togglePaymentDialogDialog] = useToggle();
   return (
     <div className="h-full pb-6">
       {paymentInData.length > 0 ? (
         <>
-          <div className="flex flex-col sm:flex-row justify-start sm:justify-between items=start sm:items-center pb-8 gap-y-2">
+          <div className="flex flex-col sm:flex-row justify-start sm:justify-between items=start sm:items-center pb-6 gap-y-2">
             <HeadingLg>{type} (12)</HeadingLg>
             <Button
               size="2"
@@ -110,29 +107,12 @@ export const PaymentSection = ({ type = "Payment In" }) => {
                   ))}
                 </SelectContent>
               </Select>
-              <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
-                <PopoverTrigger asChild>
-                  <Button
-                    iconEnd={CalendarIcon}
-                    size="2"
-                    intent="outline"
-                    className="text-default-secondary font-normal h-9"
-                  >
-                    All Date
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" sideOffset="1">
-                  <Calendar
-                    mode="single"
-                    initialFocus
-                    selected={selectedDate}
-                    onSelect={(value) => {
-                      setSelectedDate(value);
-                      setCalendarOpen(false);
-                    }}
-                  />
-                </PopoverContent>
-              </Popover>
+
+              <DateRangeFilter
+                selected={selectedDate}
+                onSelect={setSelectedDate}
+              />
+
               <div className="md:ml-auto">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -173,11 +153,20 @@ export const PaymentSection = ({ type = "Payment In" }) => {
               </TableHeader>
               <TableBody>
                 {paymentInData.map(
-                  ({ receiptNumber, partyName, date, paymentMode, amount }) => (
+                  ({ receiptNumber, partyName, paymentMode, amount }) => (
                     <TableRow key={receiptNumber}>
                       <TableCell>{receiptNumber}</TableCell>
                       <TableCell>{partyName}</TableCell>
-                      <TableCell>{date}</TableCell>
+                      <TableCell>
+                        <Tooltip>
+                          <TooltipTrigger>
+                            {formatDate(new Date())}
+                          </TooltipTrigger>
+                          <TooltipContent
+                            title={formatDate(new Date(), "dd MMM yyyy h:mm a")}
+                          />
+                        </Tooltip>
+                      </TableCell>
                       <TableCell>{paymentMode}</TableCell>
                       <TableCell>{amount}</TableCell>
                       <TableCell>
@@ -210,10 +199,10 @@ export const PaymentSection = ({ type = "Payment In" }) => {
                               Edit {type}
                             </DropdownMenuItem>
                             <DropdownMenuItem
-                              className="text-error"
+                              intent="error"
                               onSelect={() => setShowDeleteDialog(true)}
                             >
-                              <DropdownMenuIcon className="text-icon-error hover:text-icon-error">
+                              <DropdownMenuIcon>
                                 <TrashIcon />
                               </DropdownMenuIcon>
                               Delete {type}
