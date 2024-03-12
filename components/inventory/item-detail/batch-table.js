@@ -1,3 +1,4 @@
+import DateTooltip from "@/components/date-tooltip";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -26,8 +27,12 @@ export default function BatchTable() {
           <TableRow key={id}>
             <TableCell>Batch {id}</TableCell>
             <TableCell>100 PCS</TableCell>
-            <TableCell>25 Jan 2024</TableCell>
-            <TableCell>25 Jan 2024</TableCell>
+            <TableCell>
+              <DateTooltip date={Date.now()} />
+            </TableCell>
+            <TableCell>
+              <DateTooltip date={Date.now()} />
+            </TableCell>
             <TableCell>
               <Badge intent="secondarySurface">Expired {id + 1} days go</Badge>
             </TableCell>

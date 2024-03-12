@@ -10,21 +10,13 @@ import {
   LinkIcon,
   UnlinkIcon,
 } from "../../icons";
-import {
-  Dialog,
-  DialogContent,
-  DialogContentBasic,
-  DialogContentBordered,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "../../ui/dialog";
-import { AddPhoneNumber, AddPhoneNumberForm } from "./add-phone-number";
+import { Dialog, DialogContentBasic } from "../../ui/dialog";
+import { AddPhoneNumberForm } from "./add-phone-number";
 import { OtpContainer } from "./otp-container";
 import {
   AlertDialog,
   AlertDialogCancel,
-  AlertDialogContent,
+  AlertDialogContentBasic,
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
@@ -148,17 +140,15 @@ const SocialItem = ({ name, account, icon: Icon, openUnlinkDailog }) => {
 
 const AddNumberDialogContent = ({ openPhoneDialog, phoneNumber }) => {
   return (
-    <AlertDialogContent className="max-w-[420px]">
-      <AlertDialogHeader>
-        <AlertDialogTitle>
-          {phoneNumber ? "Unlink your Account" : "Unable to Unlink Account"}
-        </AlertDialogTitle>
-        <AlertDialogDescription className="mt-2">
-          {phoneNumber
-            ? "Are you sure you want to unlink your google account from Karobar?"
-            : "To ensure the security of your data, you must add at least one backup account or provide a phone number before unlinking your account from Karobar."}
-        </AlertDialogDescription>
-      </AlertDialogHeader>
+    <AlertDialogContentBasic
+      className="max-w-[420px]"
+      title={phoneNumber ? "Unlink your Account" : "Unable to Unlink Account"}
+      description={
+        phoneNumber
+          ? "Are you sure you want to unlink your google account from Karobar?"
+          : "To ensure the security of your data, you must add at least one backup account or provide a phone number before unlinking your account from Karobar."
+      }
+    >
       <AlertDialogFooter className="gap-4 p-0">
         {phoneNumber ? (
           <>
@@ -184,6 +174,6 @@ const AddNumberDialogContent = ({ openPhoneDialog, phoneNumber }) => {
           </>
         )}
       </AlertDialogFooter>
-    </AlertDialogContent>
+    </AlertDialogContentBasic>
   );
 };

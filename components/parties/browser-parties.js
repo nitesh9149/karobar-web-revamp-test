@@ -25,7 +25,7 @@ import { Button } from "../ui/button";
 import {
   Select,
   SelectContent,
-  SelectItem,
+  SelectItemWithItemText,
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
@@ -33,6 +33,7 @@ import { cn } from "@/lib/utils";
 import { PartiesList } from "./parties-list";
 
 function BrowseParties() {
+  const [search, setSearch] = useState("");
   const [partType, setPartType] = useState(null);
   const [selectedPaymentType, setSelectedPaymentType] = useState(undefined);
   const [selectedSortBy, setSelectedSortBy] = useState(sortByOptions[0].value);
@@ -50,7 +51,12 @@ function BrowseParties() {
         </div>
         <div className="flex flex-col gap-y-3">
           <div className="flex items-center gap-2 mt-6">
-            <SearchInput size="slim" placeholder="Search parties..." />
+            <SearchInput
+              size="slim"
+              value={search}
+              onValueChange={setSearch}
+              placeholder="Search parties..."
+            />
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -129,9 +135,9 @@ function BrowseParties() {
               </SelectTrigger>
               <SelectContent>
                 {paymentOptions.map(({ label, value }) => (
-                  <SelectItem key={value} value={value}>
+                  <SelectItemWithItemText key={value} value={value}>
                     {label}
-                  </SelectItem>
+                  </SelectItemWithItemText>
                 ))}
               </SelectContent>
             </Select>

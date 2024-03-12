@@ -1,3 +1,4 @@
+"use client";
 import React, { useState } from "react";
 import { HeadingSm } from "../ui/typography";
 import { CrossIcon, SearchIcon, TrashIcon, UnfoldIcon } from "../icons";
@@ -19,25 +20,19 @@ import {
   TableHeader,
   TableRow,
 } from "../ui/table";
-import { cn, formatDate, formatNumber } from "@/lib/utils";
+import { cn, formatNumber } from "@/lib/utils";
 import VisuallyHidden from "../ui/visually-hidden";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { AddExpenseDialog } from "./add-expense-dialog";
 import {
   AlertDialog,
   AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
+  AlertDialogContentBasic,
   AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
   AlertDialogTrigger,
 } from "../ui/alert-dialog";
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "../ui/hover-card";
+import RemarkHoverCard from "../remark-hover-card";
+import DateTooltip from "../date-tooltip";
 
 export function ExpenseTable() {
   const [selectedSortBy, setSelectedSortBy] = useState(null);
@@ -69,7 +64,6 @@ export function ExpenseTable() {
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
-
         <Table>
           <TableHeader>
             <TableRow>
@@ -85,31 +79,16 @@ export function ExpenseTable() {
             {new Array(20).fill().map((_, idx) => (
               <TableRow key={idx}>
                 <TableCell>1002</TableCell>
-                <TableCell>{formatDate(new Date())}</TableCell>
+                <TableCell>
+                  <DateTooltip date={Date.now()} />
+                </TableCell>
                 <TableCell>Cash</TableCell>
                 <TableCell>Rs. {formatNumber(7000)}</TableCell>
                 <TableCell>
-                  <HoverCard>
-                    <HoverCardTrigger asChild>
-                      <button className="max-w-40 truncate">
-                        Lorem ipsum dolor, sit amet consectetur adipisicing
-                        elit...
-                      </button>
-                    </HoverCardTrigger>
-                    <HoverCardContent>
-                      <p>
-                        Lorem, ipsum dolor sit amet consectetur adipisicing
-                        elit. Velit alias facilis tenetur laborum deleniti,
-                        quidem autem explicabo exercitationem nobis veniam
-                        tempora, beatae omnis id ipsum voluptatum accusamus
-                        libero illum voluptates!
-                      </p>
-                    </HoverCardContent>
-                  </HoverCard>
+                  <RemarkHoverCard remark="Lorem, ipsum dolor sit amet consectetur adipisicing elit. Velit alias facilis tenetur laborum deleniti, quidem autem explicabo exercitationem nobis veniam tempora, beatae omnis id ipsum voluptatum accusamus libero illum voluptates!" />
                 </TableCell>
                 <TableCell>
                   <AddExpenseDialog mode="Edit" />
-
                   <DeleteExpenseItem />
                 </TableCell>
               </TableRow>
@@ -139,13 +118,11 @@ const DeleteExpenseItem = () => {
         </TooltipTrigger>
         <TooltipContent title="Delete Item" />
       </Tooltip>
-      <AlertDialogContent className="lg:max-w-md">
-        <AlertDialogHeader>
-          <AlertDialogTitle>Delete Expense Item</AlertDialogTitle>
-        </AlertDialogHeader>
-        <AlertDialogDescription className="text-default">
-          Are you sure you want to delete the expense Item?
-        </AlertDialogDescription>
+      <AlertDialogContentBasic
+        className="lg:max-w-md"
+        title="Delete Expense Item"
+        description="Are you sure you want to delete the expense Item?"
+      >
         <AlertDialogFooter>
           <AlertDialogCancel asChild>
             <Button intent="outline" size="2">
@@ -156,7 +133,7 @@ const DeleteExpenseItem = () => {
             Yes Delete
           </Button>
         </AlertDialogFooter>
-      </AlertDialogContent>
+      </AlertDialogContentBasic>
     </AlertDialog>
   );
 };
@@ -171,7 +148,7 @@ const ExpandableSearch = React.forwardRef(function (
     <>
       {showSearchInput ? (
         <div className="relative flex items-stretch">
-          <div className="pointer-events-none absolute inset-y-0  pl-3 left-0 flex items-center">
+          <div className="pointer-events-none absolute inset-y-0 pl-3 left-0 flex items-center">
             <SearchIcon />
           </div>
 
