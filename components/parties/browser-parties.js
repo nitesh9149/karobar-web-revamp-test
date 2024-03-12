@@ -25,7 +25,7 @@ import { Button } from "../ui/button";
 import {
   Select,
   SelectContent,
-  SelectItem,
+  SelectItemWithItemText,
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
@@ -135,9 +135,9 @@ function BrowseParties() {
               </SelectTrigger>
               <SelectContent>
                 {paymentOptions.map(({ label, value }) => (
-                  <SelectItem key={value} value={value}>
+                  <SelectItemWithItemText key={value} value={value}>
                     {label}
-                  </SelectItem>
+                  </SelectItemWithItemText>
                 ))}
               </SelectContent>
             </Select>
