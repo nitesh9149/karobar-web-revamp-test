@@ -1,13 +1,11 @@
+import { AddCategoryForm } from "@/components/add-category-form";
 import { PlusIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
+  DialogContentBordered,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { AddCategoryForm } from "./add-category-form";
 
 export const AddCategoryDialog = () => {
   return (
@@ -17,12 +15,9 @@ export const AddCategoryDialog = () => {
           Add Category
         </Button>
       </DialogTrigger>
-      <DialogContent className="p-0 max-w-md">
-        <DialogHeader className="border-b-2 border-b-soft py-3.5 px-6">
-          <DialogTitle>Add New Category</DialogTitle>
-        </DialogHeader>
-        <AddCategoryForm mode="add" />
-      </DialogContent>
+      <DialogContentBordered className="max-w-md" title="Add New Category">
+        <AddCategoryForm />
+      </DialogContentBordered>
     </Dialog>
   );
 };

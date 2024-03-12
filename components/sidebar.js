@@ -90,7 +90,7 @@ export default function Sidebar({ isOpen, handleToggleSidebar, closeSidebar }) {
         initial={false}
         animate={{ x: isOpen ? "0%" : "-100%" }}
         style={{ width: SIDEBAR_WIDTH }}
-        className="fixed z-20 inset-y-0 overflow-y-scroll scrollbar-on-hover scrollbar-medium left-0 bg-sidebar-neutral-2 border-r border-border flex flex-col"
+        className="fixed z-20 inset-y-0 overflow-y-scroll scrollbar-on-hover scrollbar-none left-0 bg-sidebar-neutral-2 border-r border-border flex flex-col"
       >
         <div className="flex items-center justify-between h-16 px-6 py-5">
           <SidebarLogo />

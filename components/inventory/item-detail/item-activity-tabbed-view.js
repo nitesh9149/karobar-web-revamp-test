@@ -1,5 +1,6 @@
 "use client";
 
+import DateTooltip from "@/components/date-tooltip";
 import { ExpandableSearch } from "@/components/expandable-search";
 import { UnfoldIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
@@ -89,12 +90,7 @@ export function ItemActivityTabbedView() {
                 </TableCell>
                 <TableCell>Batch {id + 1}</TableCell>
                 <TableCell>
-                  <Tooltip>
-                    <TooltipTrigger>{formatDate(new Date())}</TooltipTrigger>
-                    <TooltipContent
-                      title={formatDate(new Date(), "dd MMM yyyy h:mm a")}
-                    />
-                  </Tooltip>
+                  <DateTooltip date={Date.now()} />
                 </TableCell>
                 <TableCell>
                   <p

@@ -148,6 +148,7 @@ module.exports = {
       4: "var(--shadow-4)",
       5: "var(--shadow-5)",
       6: "var(--shadow-6)",
+      none: "none",
       button: "var(--shadow-button)",
       "button-active": "var(--shadow-button-active)",
     },
@@ -307,7 +308,7 @@ module.exports = {
           },
           orange: "var(--orange-9)",
           primary: {
-            DEFAULT: "var(--primary-9-Main)",
+            DEFAULT: "var(--primary-9)",
             "on-bg-fill": "var(--white)",
           },
           secondary: {
