@@ -6,9 +6,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { DoubleChevronLeftIcon, MenuIcon } from "./icons";
 import VisuallyHidden from "./ui/visually-hidden";
-import { KeyboardShortcutsButton } from "./keyboard-shortcuts-button";
+import { KeyboardShortCutsPopover } from "./keyboard-shortcuts-popover";
 
-export default function Header({ handleToggleSidebar, isOpen }) {
+export function Header({ handleToggleSidebar, isOpen }) {
   return (
     <MotionConfig
       transition={{
@@ -46,7 +46,7 @@ export default function Header({ handleToggleSidebar, isOpen }) {
             </TooltipTrigger>
             <TooltipContent title="Language" />
           </Tooltip>
-          <KeyboardShortcutsButton />
+          <KeyboardShortCutsPopover />
           <ThemeSwitchButton />
         </div>
       </header>

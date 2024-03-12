@@ -1,100 +1,75 @@
-import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
-import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { cn } from "@/lib/utils";
-import Image from "next/image";
-import VisuallyHidden from "./ui/visually-hidden";
-import { useKeyPress } from "@/hooks/use-key-press";
+import { useEffect } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { SIDEBAR_WIDTH } from "./mobile-desktop-sidebar";
+import ReactFocusLock from "react-focus-lock";
 import { DoubleChevronLeftIcon, MenuIcon } from "./icons";
-import { usePathname } from "next/navigation";
+import VisuallyHidden from "./ui/visually-hidden";
+import Link from "next/link";
+import {
+  DarkAndClassicModeImage,
+  DarkModeImage,
+  LightModeImage,
+} from "./image-mode";
+import Image from "next/image";
+import { cn } from "@/lib/utils";
 import { settingHrefs } from "./settings/setting-sidebar";
-import { DarkModeImage, LightAndClassicModeImage } from "./image-mode";
 
 const SETTINGS_LABEL = "Settings";
-const SIDEBAR_WIDTH = 260;
 
-function SidebarLogo() {
+function SidebarLogo({ isSidebarOpen }) {
   return (
-    <Link href="/">
-      <LightAndClassicModeImage>
+    <Link tabIndex={isSidebarOpen ? 0 : -1} href="/">
+      <LightModeImage>
         <Image
           alt="Logo for karobar"
           width={132}
           height={24}
-          src="/img/karobar-dark.png"
+          src={"/img/karobar-dark.png"}
         />
-      </LightAndClassicModeImage>
-      <DarkModeImage>
+      </LightModeImage>
+
+      <DarkAndClassicModeImage>
         <Image
           alt="Logo for karobar"
           width={132}
           height={24}
-          src={"/img/karobar-light.png"}
+          src="/img/karobar-light.png"
         />
-      </DarkModeImage>
+      </DarkAndClassicModeImage>
     </Link>
   );
 }
 
-export default function Sidebar({ isOpen, handleToggleSidebar, closeSidebar }) {
-  const pathname = usePathname();
-  const [activeHref, setActiveHref] = useState(() => pathname);
-
-  const handleKeyPress = useCallback(
-    (event) => {
-      // since \ is used for escaping special character's in javascript
-      // we have to use use two \\ for javascript compiler to treat it as a \ character
-      if (event.ctrlKey && event.key == "\\") {
-        handleToggleSidebar();
-      }
-    },
-    [handleToggleSidebar]
-  );
-
-  function updateActiveHref(href, expandable) {
-    // if the prev snaphshot for activeHref is same as currently provided
-    // then set it to null
-    // it allows to toggle the list
-    // only allow to toggle if it is done by the element which is expandable
-    setActiveHref((prevHref) => {
-      if (expandable) return prevHref === href ? null : href;
-      return href;
-    });
-  }
-
-  useKeyPress("keydown", handleKeyPress);
+function Sidebar({
+  closeSidebar,
+  updateActiveHref,
+  activeHref,
+  isOpen,
+  isLargeScreen,
+  handleToggleSidebar,
+  text,
+  className = "",
+}) {
   return (
-    <MotionConfig
-      transition={{
-        duration: 0.4,
-        type: "tween",
-        ease: [0.77, 0, 0.175, 1],
-      }}
-    >
-      {/* it helps to have that grow and shrink effect for main content */}
-      <motion.div
-        className="hidden md:block flex-shrink-0"
-        initial={false}
-        animate={{ width: isOpen ? SIDEBAR_WIDTH : 0 }}
-      />
-
-      {isOpen && (
-        <div
-          onClick={closeSidebar}
-          className="md:hidden block z-20 fixed inset-0 bg-overlay-overlay"
-        />
+    <motion.aside
+      initial={false}
+      animate={{ x: isOpen ? "0%" : "-100%" }}
+      style={{ width: SIDEBAR_WIDTH }}
+      className={cn(
+        "fixed z-20 inset-y-0 overflow-y-scroll scrollbar-on-hover scrollbar-none left-0 bg-sidebar-neutral-2 border-r border-border ",
+        className
       )}
-
-      {/* it is fixed and sit on top of the above sibling node */}
-      <motion.aside
-        initial={false}
-        animate={{ x: isOpen ? "0%" : "-100%" }}
-        style={{ width: SIDEBAR_WIDTH }}
-        className="fixed z-20 inset-y-0 overflow-y-scroll scrollbar-on-hover scrollbar-none left-0 bg-sidebar-neutral-2 border-r border-border flex flex-col"
+    >
+      {text}
+      {/* Focus Lock should also be diabled when the sidebar is outside the viewport */}
+      <ReactFocusLock
+        disabled={isLargeScreen || !isOpen}
+        className="flex flex-col"
       >
         <div className="flex items-center justify-between h-16 px-6 py-5">
-          <SidebarLogo />
+          <SidebarLogo isSidebarOpen={isOpen} />
           <button
+            tabIndex={isOpen ? 0 : -1}
             onClick={handleToggleSidebar}
             className="relative group text-sidebar-neutral-12"
           >
@@ -115,6 +90,7 @@ export default function Sidebar({ isOpen, handleToggleSidebar, closeSidebar }) {
                     {categories.map((option) => (
                       <SideBarItem
                         key={option.title}
+                        isSidebarOpen={isOpen}
                         activeHref={activeHref}
                         closeSidebar={closeSidebar}
                         updateActiveHref={updateActiveHref}
@@ -128,8 +104,8 @@ export default function Sidebar({ isOpen, handleToggleSidebar, closeSidebar }) {
             ))}
           </ul>
         </div>
-      </motion.aside>
-    </MotionConfig>
+      </ReactFocusLock>
+    </motion.aside>
   );
 }
 
@@ -138,6 +114,7 @@ function SideBarItem({
   Icon,
   href,
   categories,
+  isSidebarOpen,
   level,
   activeHref,
   closeSidebar,
@@ -165,6 +142,7 @@ function SideBarItem({
     <li className="flex flex-col text-16">
       <Link
         href={itemHref}
+        tabIndex={isSidebarOpen ? 0 : -1}
         style={{
           paddingLeft: level === 1 ? "16px" : "48px",
         }}
@@ -253,6 +231,7 @@ function SideBarItem({
                 <SideBarItem
                   key={option.title}
                   level={level + 1}
+                  isSidebarOpen={isSidebarOpen}
                   activeHref={activeHref}
                   updateActiveHref={updateActiveHref}
                   {...option}
@@ -522,7 +501,87 @@ const sideBarOptions = [
         categories: [
           {
             title: "Sales Invoices",
-            href: "/sales-invoices",
+            href: "/sales/sales-invoices",
+          },
+          {
+            title: "Sales Return",
+            href: "/sales/sales-return",
+          },
+          {
+            title: "Quotations",
+            href: "/sales/quotations",
+          },
+        ],
+      },
+      {
+        title: "Purchase",
+        Icon({ useFill }) {
+          return useFill ? (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              fill="none"
+              viewBox="0 0 18 18"
+            >
+              <g>
+                <mask
+                  id="mask0_5283_2485"
+                  style={{ maskType: "alpha" }}
+                  width="18"
+                  height="18"
+                  x="0"
+                  y="0"
+                  maskUnits="userSpaceOnUse"
+                >
+                  <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
+                </mask>
+                <g mask="url(#mask0_5283_2485)">
+                  <path
+                    fill="currentColor"
+                    d="M5.25 16.5c-.412 0-.766-.147-1.06-.44A1.445 1.445 0 013.75 15c0-.412.147-.766.44-1.06.294-.293.647-.44 1.06-.44.412 0 .766.147 1.06.44.293.294.44.648.44 1.06 0 .412-.147.766-.44 1.06-.294.293-.647.44-1.06.44zm7.5 0c-.412 0-.766-.147-1.06-.44a1.445 1.445 0 01-.44-1.06c0-.412.147-.766.44-1.06.294-.293.648-.44 1.06-.44.412 0 .766.147 1.06.44.293.294.44.648.44 1.06 0 .412-.147.766-.44 1.06-.294.293-.648.44-1.06.44zM3.9 3h11.063c.287 0 .506.128.656.384.15.257.156.516.018.778l-2.662 4.8c-.137.25-.322.444-.553.582a1.459 1.459 0 01-.76.206H6.075l-.825 1.5h8.25c.213 0 .39.072.534.216a.726.726 0 01.216.534c0 .213-.072.39-.216.534a.726.726 0 01-.534.216H5.25c-.563 0-.987-.247-1.275-.74-.288-.494-.3-.985-.038-1.473L4.95 8.7 2.25 3H1.5a.726.726 0 01-.534-.216.726.726 0 01-.216-.534c0-.212.072-.39.216-.534A.726.726 0 011.5 1.5h1.219c.137 0 .268.038.393.113a.7.7 0 01.282.318L3.9 3z"
+                  ></path>
+                </g>
+              </g>
+            </svg>
+          ) : (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              fill="none"
+              viewBox="0 0 18 18"
+            >
+              <g>
+                <mask
+                  id="mask0_5283_9762"
+                  style={{ maskType: "alpha" }}
+                  width="18"
+                  height="18"
+                  x="0"
+                  y="0"
+                  maskUnits="userSpaceOnUse"
+                >
+                  <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
+                </mask>
+                <g mask="url(#mask0_5283_9762)">
+                  <path
+                    fill="currentColor"
+                    d="M5.25 16.5c-.412 0-.766-.147-1.06-.44A1.445 1.445 0 013.75 15c0-.412.147-.766.44-1.06.294-.293.647-.44 1.06-.44.412 0 .766.147 1.06.44.293.294.44.648.44 1.06 0 .412-.147.766-.44 1.06-.294.293-.647.44-1.06.44zm7.5 0c-.412 0-.766-.147-1.06-.44a1.445 1.445 0 01-.44-1.06c0-.412.147-.766.44-1.06.294-.293.648-.44 1.06-.44.412 0 .766.147 1.06.44.293.294.44.648.44 1.06 0 .412-.147.766-.44 1.06-.294.293-.648.44-1.06.44zm-8.137-12l1.8 3.75h5.25l2.062-3.75H4.612zM3.9 3h11.063c.287 0 .506.128.656.384.15.257.156.516.018.778l-2.662 4.8c-.137.25-.322.444-.553.582a1.459 1.459 0 01-.76.206H6.075l-.825 1.5h8.25c.213 0 .39.072.534.216a.726.726 0 01.216.534c0 .213-.072.39-.216.534a.726.726 0 01-.534.216H5.25c-.563 0-.987-.247-1.275-.74-.288-.494-.3-.985-.038-1.473L4.95 8.7 2.25 3H1.5a.726.726 0 01-.534-.216.726.726 0 01-.216-.534c0-.212.072-.39.216-.534A.726.726 0 011.5 1.5h1.219c.137 0 .268.038.393.113a.7.7 0 01.282.318L3.9 3z"
+                  ></path>
+                </g>
+              </g>
+            </svg>
+          );
+        },
+        categories: [
+          {
+            title: "Purchase",
+            href: "/purchase/purchase",
+          },
+          {
+            title: "Purchase Return",
+            href: "/purchase/purchase-return",
           },
           {
             title: "Payment In",
@@ -784,7 +843,7 @@ const sideBarOptions = [
                 </mask>
                 <g mask="url(#mask0_2494_7062)">
                   <path
-                    fill="#65636D"
+                    fill="currentColor"
                     d="M13.144 7.969a.529.529 0 00.262-.469c0-.2-.087-.356-.262-.469L9.488 4.688a.516.516 0 00-.572-.029.529.529 0 00-.291.497v4.688c0 .225.097.39.29.497a.516.516 0 00.573-.028l3.656-2.344zM6 13.5c-.412 0-.766-.147-1.06-.44A1.445 1.445 0 014.5 12V3c0-.413.147-.766.44-1.06.294-.293.647-.44 1.06-.44h9c.412 0 .766.147 1.06.44.293.294.44.647.44 1.06v9c0 .412-.147.766-.44 1.06-.294.293-.647.44-1.06.44H6zM6 12h9V3H6v9zm-3 4.5c-.413 0-.766-.147-1.06-.44A1.445 1.445 0 011.5 15V5.25c0-.213.072-.39.216-.534A.726.726 0 012.25 4.5c.212 0 .39.072.534.216A.726.726 0 013 5.25V15h9.75c.213 0 .39.072.534.216a.726.726 0 01.216.534c0 .213-.072.39-.216.534a.726.726 0 01-.534.216H3z"
                   ></path>
                 </g>
@@ -891,3 +950,5 @@ const sideBarOptions = [
     ],
   },
 ];
+
+export { Sidebar };
