@@ -14,7 +14,7 @@ function BusinessForm({ handleValueChange, formValues, removeFile }) {
   return (
     <form>
       <div className="w-full md:max-w-[400px] flex flex-col gap-y-6">
-        <div>
+        <div className="flex flex-col gap-1">
           <Label htmlFor="yourName">Your Name</Label>
           <InputwithIcons
             id="yourName"
@@ -25,7 +25,7 @@ function BusinessForm({ handleValueChange, formValues, removeFile }) {
             onChange={handleValueChange}
           />
         </div>
-        <div>
+        <div className="flex flex-col gap-1">
           <Label htmlFor="businessName">Business Name</Label>
           <InputwithIcons
             id="businessName"
@@ -36,7 +36,7 @@ function BusinessForm({ handleValueChange, formValues, removeFile }) {
             onChange={handleValueChange}
           />
         </div>
-        <div>
+        <div className="flex flex-col gap-1">
           <Label htmlFor="businessAddress">Business Address</Label>
           <InputwithIcons
             id="businessAddress"
@@ -47,7 +47,7 @@ function BusinessForm({ handleValueChange, formValues, removeFile }) {
             onChange={handleValueChange}
           />
         </div>
-        <div>
+        <div className="flex flex-col gap-1">
           <Label htmlFor="contactNumber">Your Contact Number</Label>
           <InputwithIcons
             id="contactNumber"
@@ -59,7 +59,7 @@ function BusinessForm({ handleValueChange, formValues, removeFile }) {
             maxLength="15"
           />
         </div>
-        <div>
+        <div className="flex flex-col gap-1">
           <Label htmlFor="businessEmail">Business Email</Label>
           <InputwithIcons
             id="businessEmail"
@@ -70,7 +70,7 @@ function BusinessForm({ handleValueChange, formValues, removeFile }) {
             placeholder="Enter business email"
           />
         </div>
-        <div>
+        <div className="flex flex-col gap-1">
           <Label htmlFor="businessImage">Business Logo</Label>
           <BusinessPhotoUpload
             id="businessImage"

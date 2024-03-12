@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { cn } from "@/lib/utils";
+import { cn, getFirstLetterOfEveryWord } from "@/lib/utils";
 import React, { useEffect, useState } from "react";
 import { Heading2Xl } from "@/components/ui/typography";
 // business card for large screens
@@ -17,27 +17,6 @@ const BusinessCardSimple = React.forwardRef(({ formValues, color }, ref) => {
     // free memory when ever this component is unmounted
     return () => URL.revokeObjectURL(objectUrl);
   }, [formValues?.businessImage]);
-  function getFirstLetterOfEveryWord(inputString) {
-    if (!inputString || inputString.length === 0) {
-      return "";
-    }
-
-    // Split the input string into an array of words
-    const words = inputString.split(" ");
-
-    // Extract the first letter of each word
-    const firstLetters = words.map((word) => {
-      // Ensure that the word is not empty
-      if (word.length > 0) {
-        return word.charAt(0); // Get the first character of the word
-      } else {
-        return ""; // Return an empty string for empty words
-      }
-    });
-
-    // Join the first letters back into a single string
-    return firstLetters.join("");
-  }
   return (
     <div
       ref={ref}
@@ -210,27 +189,6 @@ const BusinessCardSimpleSmall = React.forwardRef(
       // free memory when ever this component is unmounted
       return () => URL.revokeObjectURL(objectUrl);
     }, [formValues?.businessImage]);
-    function getFirstLetterOfEveryWord(inputString) {
-      if (!inputString || inputString.length === 0) {
-        return "";
-      }
-
-      // Split the input string into an array of words
-      const words = inputString.split(" ");
-
-      // Extract the first letter of each word
-      const firstLetters = words.map((word) => {
-        // Ensure that the word is not empty
-        if (word.length > 0) {
-          return word.charAt(0); // Get the first character of the word
-        } else {
-          return ""; // Return an empty string for empty words
-        }
-      });
-
-      // Join the first letters back into a single string
-      return firstLetters.join("");
-    }
     return (
       <div
         ref={ref}
@@ -374,7 +332,7 @@ const BusinessCardSimpleSmall = React.forwardRef(
             <Image
               className="z-50 mr-12 w-[80px] h-auto"
               width={80}
-                height={27}
+              height={27}
               src={imgPreview}
               alt="business card logo"
             />
@@ -390,6 +348,6 @@ const BusinessCardSimpleSmall = React.forwardRef(
     );
   }
 );
-BusinessCardSimple.displayName = "Simple business card for large screens";
-BusinessCardSimpleSmall.displayName = "Simple business card for small screens";
+BusinessCardSimple.displayName = "BusinessCardSimple";
+BusinessCardSimpleSmall.displayName = "BusinessCardSimpleSmall";
 export { BusinessCardSimple, BusinessCardSimpleSmall };

@@ -4,7 +4,7 @@ import { TutorialVideoCard } from "@/components/tutorials/tutorial-video-card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { SearchInput } from "@/components/ui/input";
-import { cn, getYoutubeIdFromEmbedLink } from "@/lib/utils";
+import { cn, getYoutubeIdFromEmbedLink, scrollTo } from "@/lib/utils";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { BodyLg, HeadingLg, HeadingMd } from "@/components/ui/typography";
 import { Fragment, useRef, useState } from "react";
@@ -31,17 +31,6 @@ export default function Tutorials() {
     value > 0.98 ? "none" : "inline-flex"
   );
 
-  function scrollTo(position) {
-    const element = scrollRef.current;
-    const scrollLeft = element.scrollLeft;
-    const scrollAmount = 200;
-    const direction = position == "left" ? -1 : 1;
-    element.scrollTo({
-      top: 0,
-      left: scrollLeft + direction * scrollAmount,
-      behavior: "smooth",
-    });
-  }
   function addVideos() {
     videosList.push(...moreVideos);
     setVideos(videosList);
@@ -83,7 +72,7 @@ export default function Tutorials() {
               className="absolute inset-0"
             />
             <IconButton
-              onClick={() => scrollTo("left")}
+              onClick={() => scrollTo("left", scrollRef, 200)}
               className="relative pointer-events-auto bg-transparent"
               intent="neutralSoft"
               size="2"
@@ -148,7 +137,7 @@ export default function Tutorials() {
               className="absolute inset-0"
             />
             <IconButton
-              onClick={() => scrollTo("right")}
+              onClick={() => scrollTo("right", scrollRef, 200)}
               className="relative pointer-events-auto bg-transparent"
               intent="neutralSoft"
               size="2"

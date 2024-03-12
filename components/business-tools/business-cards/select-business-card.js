@@ -6,7 +6,7 @@ import {
   BusinessCardStandard,
   BusinessCardStandardSmall,
 } from "./business-card-standard";
-import { cn } from "@/lib/utils";
+import { cn, scrollTo } from "@/lib/utils";
 import { motion, MotionConfig, useScroll } from "framer-motion";
 import React, { Fragment, useEffect, useRef, useState } from "react";
 import {
@@ -15,13 +15,15 @@ import {
 } from "./business-card-simple";
 import { toPng } from "html-to-image";
 import { Button } from "@/components/ui/button";
-import { scrollTo } from "@/lib/horizontal-scroll-to";
 
 const SelectBusinessCard = ({ formValues }) => {
   const [isColor, setIsColor] = useState("#3AB98D");
   const [prevBtnDisabled, setPrevBtnDisabled] = useState(true);
   const [nextBtnDisabled, setNextBtnDisabled] = useState(false);
   const scrollRef = useRef(null);
+  const standardCardRef = useRef(null);
+  const simpleCardRef = useRef(null);
+  let [index, setIndex] = useState(0);
   const { scrollXProgress } = useScroll({ container: scrollRef });
   useEffect(() => {
     return scrollXProgress.on("change", (latest) => {
@@ -42,17 +44,12 @@ const SelectBusinessCard = ({ formValues }) => {
       }
     });
   }, [scrollXProgress]);
-
-  const standardCardRef = useRef(null);
-  const simpleCardRef = useRef(null);
-  let [index, setIndex] = useState(0);
   let cards = [
     {
       id: 1,
       card: (
         <BusinessCardStandard
           ref={standardCardRef}
-          key={1}
           formValues={formValues}
           color={isColor}
           colorDarkShade={colorShades[isColor]}
@@ -60,7 +57,6 @@ const SelectBusinessCard = ({ formValues }) => {
       ),
       cardSmall: (
         <BusinessCardStandardSmall
-          key={1}
           formValues={formValues}
           color={isColor}
           colorDarkShade={colorShades[isColor]}
@@ -71,18 +67,13 @@ const SelectBusinessCard = ({ formValues }) => {
       id: 2,
       card: (
         <BusinessCardSimple
-          key={2}
           ref={simpleCardRef}
           formValues={formValues}
           color={isColor}
         />
       ),
       cardSmall: (
-        <BusinessCardSimpleSmall
-          key={2}
-          formValues={formValues}
-          color={isColor}
-        />
+        <BusinessCardSimpleSmall formValues={formValues} color={isColor} />
       ),
     },
   ];
@@ -112,7 +103,7 @@ const SelectBusinessCard = ({ formValues }) => {
           <div className="flex">
             <IconButton
               onClick={() => setIndex(index - 1)}
-              disabled={index === 0 ? true : false}
+              disabled={index === 0}
               intent="neutralSoft"
               label="Business card icon for left slide"
               className="rounded-tr-none rounded-br-none"
@@ -121,7 +112,7 @@ const SelectBusinessCard = ({ formValues }) => {
             </IconButton>
             <IconButton
               onClick={() => setIndex(index + 1)}
-              disabled={index + 1 < cards.length ? false : true}
+              disabled={!(index + 1 < cards.length)}
               intent="neutralSoft"
               label="Business card icon for right slide"
               className="rounded-tl-none rounded-bl-none"
@@ -138,9 +129,9 @@ const SelectBusinessCard = ({ formValues }) => {
             >
               {cards.map(({ card, cardSmall, id }) => (
                 <Fragment key={id}>
-                  <div className="my-[2px]">
-                    <div className="hidden sm:flex ml-[2px]">{card}</div>
-                    <div className="flex sm:hidden ml-[2px]">{cardSmall}</div>
+                  <div className="my-0.5">
+                    <div className="hidden sm:flex ml-0.5">{card}</div>
+                    <div className="flex sm:hidden ml-0.5">{cardSmall}</div>
                   </div>
                 </Fragment>
               ))}
@@ -178,7 +169,7 @@ const SelectBusinessCard = ({ formValues }) => {
           className="flex gap-2 sm:gap-3 overflow-x-auto p-1"
           style={{ scrollbarWidth: "none" }}
         >
-          {buttonList.map(({ color }) => (
+          {selectColorButtons.map(({ color }) => (
             <IconButton
               key={color}
               onClick={(e) => {
@@ -208,7 +199,7 @@ const SelectBusinessCard = ({ formValues }) => {
       <div className="flex justify-between items-center pt-6 flex-wrap sm:flex-nowrap gap-3">
         <Button
           onClick={() => {
-            setIsColor(buttonList[0].color);
+            setIsColor(selectColorButtons[0].color);
           }}
           className="rounded-5 w-full sm:w-fit"
           intent="outline"
@@ -225,7 +216,7 @@ const SelectBusinessCard = ({ formValues }) => {
           Download Business Card
         </Button>
       </div>
-      <div className="flex fixed sm:hidden z-0">
+      <div className="flex fixed z-0 -right-[66rem]">
         {cards.map(({ card, id }) => (
           <div key={id}>{card}</div>
         ))}
@@ -233,7 +224,7 @@ const SelectBusinessCard = ({ formValues }) => {
     </Fragment>
   );
 };
-const buttonList = [
+const selectColorButtons = [
   {
     color: "#3AB98D",
   },
