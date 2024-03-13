@@ -11,7 +11,7 @@ import {
 import {
   Select,
   SelectContent,
-  SelectItem,
+  SelectItemWithItemText,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -70,11 +70,11 @@ function ContactSupportDialog({ children }) {
                       >
                         <SelectValue placeholder="Select a subject" />
                       </SelectTrigger>
-                      <SelectContent className="w-[var(--radix-select-trigger-width)]">
+                      <SelectContent sameAsTriggerWidth>
                         {selectList.map(({ id, title }) => (
-                          <SelectItem key={id} value={title}>
+                          <SelectItemWithItemText key={id} value={title}>
                             {title}
-                          </SelectItem>
+                          </SelectItemWithItemText>
                         ))}
                       </SelectContent>
                     </Select>
@@ -85,6 +85,7 @@ function ContactSupportDialog({ children }) {
                     </BodySm>
                     <Textarea
                       {...register("message")}
+                      rows="5"
                       className="bg-transparent resize-none"
                       placeholder="Write down about your issues or feedback... "
                     ></Textarea>
