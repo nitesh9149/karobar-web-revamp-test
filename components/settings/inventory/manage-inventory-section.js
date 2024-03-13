@@ -45,6 +45,7 @@ import {
   Select,
   SelectContent,
   SelectItem,
+  SelectItemText,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -231,16 +232,13 @@ export const TrackingSection = () => {
                   Alert On Expiry
                 </BodySm>
                 <Select value={alertDays} onValueChange={setAlertDays}>
-                  <SelectTrigger
-                    aria-labelledby="alertLabel"
-                    className="bg-transparent"
-                  >
+                  <SelectTrigger aria-labelledby="alertLabel" intent="ghost">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent align="end">
                     {alertTypes.map(({ label, value }) => (
                       <SelectItem key={value} value={value}>
-                        {label}
+                        <SelectItemText>{label}</SelectItemText>
                       </SelectItem>
                     ))}
                   </SelectContent>

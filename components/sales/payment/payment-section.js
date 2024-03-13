@@ -28,11 +28,11 @@ import {
   Select,
   SelectContent,
   SelectItem,
+  SelectItemText,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
 import React, { useState } from "react";
-import { paymentMethods } from "./payment-form";
 import {
   Table,
   TableBody,
@@ -53,6 +53,7 @@ import { PaymentDialogs } from "./payment-dialogs";
 import { DateRangeFilter } from "@/components/date-range-filter";
 import { formatDate } from "@/lib/utils";
 import { PaymentActions } from "./payment-actions";
+import { paymentMethods } from "@/components/payment-select";
 
 export const PaymentSection = ({ type = "Payment In" }) => {
   const [search, setSearch] = useState("");
@@ -101,7 +102,7 @@ export const PaymentSection = ({ type = "Payment In" }) => {
                 <SelectContent className="p-1">
                   {paymentMethods.map(({ label, value }) => (
                     <SelectItem key={value} value={value}>
-                      {label}
+                      <SelectItemText>{label}</SelectItemText>
                     </SelectItem>
                   ))}
                 </SelectContent>

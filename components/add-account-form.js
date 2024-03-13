@@ -22,11 +22,11 @@ import {
   Select,
   SelectContent,
   SelectItem,
+  SelectItemText,
   SelectTrigger,
   SelectValue,
 } from "./ui/select";
 import Image from "next/image";
-import { findLabelByValue } from "@/lib/utils";
 
 const AddAccountDialogContent = ({ title, children }) => {
   return (
@@ -145,9 +145,7 @@ const AddAccountForm = ({ ...props }) => {
                         >
                           <FormControl>
                             <SelectTrigger intent="form" size="2">
-                              <SelectValue placeholder="eg. NIC asia">
-                                {findLabelByValue(bankTypes, field.value)}
-                              </SelectValue>
+                              <SelectValue placeholder="eg. NIC asia" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent className="p-0">
@@ -161,7 +159,7 @@ const AddAccountForm = ({ ...props }) => {
                                       fill
                                     />
                                   </figure>
-                                  {label}
+                                  <SelectItemText>{label}</SelectItemText>
                                 </div>
                               </SelectItem>
                             ))}

@@ -21,12 +21,12 @@ import {
   AlertDialogCancel,
   AlertDialogContentBasic,
   AlertDialogFooter,
+  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
 
 export const PaymentActions = ({ type = "Payment In" }) => {
-  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showPaymentDialog, togglePaymentDialogDialog] = useToggle();
   const {
     dropdownOpen,
@@ -36,7 +36,7 @@ export const PaymentActions = ({ type = "Payment In" }) => {
   } = useDialogWithDropdown();
   return (
     <div>
-      <DropdownMenu>
+      <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
         <Tooltip>
           <TooltipTrigger asChild>
             <DropdownMenuTrigger asChild>
@@ -47,10 +47,11 @@ export const PaymentActions = ({ type = "Payment In" }) => {
           </TooltipTrigger>
           <TooltipContent title="Options" />
         </Tooltip>
-        <DropdownMenuContent align="end" hidden={dropdownOpen}>
+        <DropdownMenuContent align="end" hidden={dialogOpen}>
           <DropdownMenuItem
-            onSelect={() => {
-              togglePaymentDialogDialog;
+            onSelect={(e) => {
+              e.preventDefault();
+              togglePaymentDialogDialog();
             }}
           >
             <DropdownMenuIcon>
@@ -58,50 +59,48 @@ export const PaymentActions = ({ type = "Payment In" }) => {
             </DropdownMenuIcon>
             Edit {type}
           </DropdownMenuItem>
-          <DropdownMenuItem
-            intent="error"
-            onSelect={() => setShowDeleteDialog(true)}
-          >
-            <DropdownMenuIcon>
-              <TrashIcon />
-            </DropdownMenuIcon>
-            Delete {type}
-          </DropdownMenuItem>
+          <AlertDialog onOpenChange={handleDialogItemOpenChange}>
+            <AlertDialogTrigger asChild>
+              <DropdownMenuItem
+                intent="error"
+                onSelect={(e) => {
+                  e.preventDefault();
+                }}
+              >
+                <DropdownMenuIcon>
+                  <TrashIcon />
+                </DropdownMenuIcon>
+                Delete {type}
+              </DropdownMenuItem>
+            </AlertDialogTrigger>
+            <AlertDialogContentBasic
+              className="max-w-md"
+              title="Delete Transaction"
+              description="Are you sure you want to delete this transaction? The transaction
+          cannot be recovered once it has been deleted."
+            >
+              <AlertDialogFooter>
+                <Button intent="outline" size="2">
+                  Yes, Delete
+                </Button>
+                <AlertDialogCancel asChild>
+                  <Button intent="danger" size="2">
+                    Cancel
+                  </Button>
+                </AlertDialogCancel>
+              </AlertDialogFooter>
+            </AlertDialogContentBasic>
+          </AlertDialog>
         </DropdownMenuContent>
       </DropdownMenu>
       <PaymentDialogs
         showPaymentDialog={showPaymentDialog}
         type={type}
-        togglePaymentDialogDialog={togglePaymentDialogDialog}
-      />
-      <DeletePaymentDialog
-        isOpen={showDeleteDialog}
-        onClose={() => setShowDeleteDialog(false)}
+        togglePaymentDialogDialog={() => {
+          togglePaymentDialogDialog();
+          handleDialogItemOpenChange();
+        }}
       />
     </div>
-  );
-};
-
-const DeletePaymentDialog = ({ isOpen, onClose }) => {
-  return (
-    <AlertDialog open={isOpen} onOpenChange={onClose}>
-      <AlertDialogContentBasic
-        className="max-w-md"
-        title="Delete Transaction"
-        description="Are you sure you want to delete this transaction? The transaction
-          cannot be recovered once it has been deleted."
-      >
-        <AlertDialogFooter>
-          <Button intent="outline" size="2">
-            Yes, Delete
-          </Button>
-          <AlertDialogCancel asChild>
-            <Button intent="danger" size="2">
-              Cancel
-            </Button>
-          </AlertDialogCancel>
-        </AlertDialogFooter>
-      </AlertDialogContentBasic>
-    </AlertDialog>
   );
 };
