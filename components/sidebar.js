@@ -431,6 +431,14 @@ const sideBarOptions = [
             title: "Units",
             href: "/inventory/units",
           },
+          {
+            title: "Categories",
+            href: "/inventory/categories",
+          },
+          {
+            title: "Dummy",
+            href: "/inventory/nona",
+          },
         ],
       },
       {
