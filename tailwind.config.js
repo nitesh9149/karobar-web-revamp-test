@@ -380,6 +380,8 @@ module.exports = {
       },
     },
     colors: {
+      track: "var(--track)",
+      thumb: "var(--thumb)",
       surface: {
         DEFAULT: "var(--neutral-alpha-3)",
         active: "var(--neutral-alpha-5)",
@@ -430,5 +432,5 @@ module.exports = {
       pulse: "pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite",
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [require("tailwindcss-animate"), require("tailwind-scrollbar")],
 };
