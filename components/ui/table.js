@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 const Table = React.forwardRef(({ className, ...props }, ref) => (
   <div
     className={cn(
-      "border border-border rounded-4 relative w-full overflow-x-auto scrollbar-medium",
+      "border border-border rounded-4 relative w-full overflow-x-auto scrollbar-thin",
       className
     )}
   >

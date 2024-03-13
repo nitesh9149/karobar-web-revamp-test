@@ -6,7 +6,7 @@ export default function ManageAccountLayout({ children }) {
       <div className="min-h-0 flex flex-col bg-background border-r border-border min-w-0 basis-[420px] flex-shrink-0">
         <BrowseAccounts />
       </div>
-      <div className="overflow-y-auto scrollbar-medium min-w-0 min-h-0 flex-1">
+      <div className="overflow-y-auto scrollbar-thin min-w-0 min-h-0 flex-1">
         {children}
       </div>
     </div>
