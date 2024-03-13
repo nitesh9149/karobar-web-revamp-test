@@ -10,11 +10,11 @@ export const PaymentDialogs = ({
   mode = "Add",
   type = "Payment In",
   showPaymentDialog,
-  togglePaymentDialogDialog,
+  togglePaymentDialog,
 }) => {
   const [showPrefixDialog, setShowPrefixDialog] = useState(false);
   const openPrefixDialog = () => {
-    togglePaymentDialogDialog();
+    togglePaymentDialog();
     setShowPrefixDialog(true);
   };
 
@@ -23,7 +23,7 @@ export const PaymentDialogs = ({
   };
   return (
     <>
-      <Dialog open={showPaymentDialog} onOpenChange={togglePaymentDialogDialog}>
+      <Dialog open={showPaymentDialog} onOpenChange={togglePaymentDialog}>
         <PaymentDialogContent title={`${mode} ${type}`}>
           <PaymentForm openPrefixDialog={openPrefixDialog} type={type} />
         </PaymentDialogContent>
@@ -38,7 +38,7 @@ export const PaymentDialogs = ({
               size="1"
               onClick={() => {
                 setShowPrefixDialog(false);
-                togglePaymentDialogDialog();
+                togglePaymentDialog();
               }}
             >
               <ChevronLeft />

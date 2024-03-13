@@ -63,18 +63,14 @@ export const PaymentSection = ({ type = "Payment In" }) => {
     range: undefined,
   });
   const [selectedPaymentMode, setSelectedPaymentMode] = useState(undefined);
-  const [showPaymentDialog, togglePaymentDialogDialog] = useToggle();
+  const [showPaymentDialog, togglePaymentDialog] = useToggle();
   return (
     <div className="h-full pb-6">
       {paymentInData.length > 0 ? (
         <>
           <div className="flex flex-col sm:flex-row justify-start sm:justify-between items=start sm:items-center pb-6 gap-y-2">
             <HeadingLg>{type} (12)</HeadingLg>
-            <Button
-              size="2"
-              iconStart={PlusIcon}
-              onClick={togglePaymentDialogDialog}
-            >
+            <Button size="2" iconStart={PlusIcon} onClick={togglePaymentDialog}>
               Add {type}
             </Button>
           </div>
@@ -189,20 +185,20 @@ export const PaymentSection = ({ type = "Payment In" }) => {
         </>
       ) : (
         <PaymentInEmptySection
-          togglePaymentDialogDialog={togglePaymentDialogDialog}
+          togglePaymentDialog={togglePaymentDialog}
           type={type}
         />
       )}
       <PaymentDialogs
         showPaymentDialog={showPaymentDialog}
         type={type}
-        togglePaymentDialogDialog={togglePaymentDialogDialog}
+        togglePaymentDialog={togglePaymentDialog}
       />
     </div>
   );
 };
 
-const PaymentInEmptySection = ({ togglePaymentDialogDialog, type }) => {
+const PaymentInEmptySection = ({ togglePaymentDialog, type }) => {
   return (
     <Empty className="w-full h-full flex flex-col items-center justify-center gap-6">
       <span aria-hidden>
@@ -338,11 +334,7 @@ const PaymentInEmptySection = ({ togglePaymentDialogDialog, type }) => {
           Click on the Add {type} button and start managing your transactions.
         </EmptyDescription>
         <EmptyFooter>
-          <Button
-            size="2"
-            iconStart={PlusIcon}
-            onClick={togglePaymentDialogDialog}
-          >
+          <Button size="2" iconStart={PlusIcon} onClick={togglePaymentDialog}>
             Add {type}
           </Button>
         </EmptyFooter>
