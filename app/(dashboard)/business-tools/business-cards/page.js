@@ -38,7 +38,7 @@ function BusinessCardsPage() {
           />
         </div>
         <div className="overflow-x-auto w-full sm:w-fit">
-          <div className="w-[396px] sm:w-[583px] mx-auto">
+          <div className="w-[396px] sm:w-[583px]">
             <SelectBusinessCard formValues={formValues} />
           </div>
         </div>
