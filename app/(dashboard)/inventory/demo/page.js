@@ -67,7 +67,7 @@ export default function DemoPage() {
             </div>
           </div>
         </div>
-        <div className="min-h-0 overflow-y-scroll scrollbar-medium mr-1 flex-1">
+        <div className="min-h-0 overflow-y-scroll scrollbar-thin mr-1 flex-1">
           <ItemList>
             {[...Array(100).keys()].map((id) => {
               const randomObj = data[Math.floor(Math.random() * data.length)];
@@ -76,7 +76,7 @@ export default function DemoPage() {
           </ItemList>
         </div>
       </div>
-      <div className="overflow-y-auto scrollbar-medium min-w-0 min-h-0 flex-1"></div>
+      <div className="overflow-y-auto scrollbar-thin min-w-0 min-h-0 flex-1"></div>
     </div>
   );
 }
