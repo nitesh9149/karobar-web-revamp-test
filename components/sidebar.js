@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { SIDEBAR_WIDTH } from "./mobile-desktop-sidebar";
-import ReactFocusLock from "react-focus-lock";
 import { DoubleChevronLeftIcon, MenuIcon } from "./icons";
 import VisuallyHidden from "./ui/visually-hidden";
 import Link from "next/link";
@@ -62,10 +61,7 @@ function Sidebar({
     >
       {text}
       {/* Focus Lock should also be diabled when the sidebar is outside the viewport */}
-      <ReactFocusLock
-        disabled={isLargeScreen || !isOpen}
-        className="flex flex-col"
-      >
+      <div className="flex flex-col">
         <div className="flex items-center justify-between h-16 px-6 py-5">
           <SidebarLogo isSidebarOpen={isOpen} />
           <button
@@ -104,7 +100,7 @@ function Sidebar({
             ))}
           </ul>
         </div>
-      </ReactFocusLock>
+      </div>
     </motion.aside>
   );
 }
