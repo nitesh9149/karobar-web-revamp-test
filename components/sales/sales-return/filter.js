@@ -1,11 +1,11 @@
 "use client";
-import { CalendarMonthIcon, UnfoldIcon } from "@/components/icons";
+import { UnfoldIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
-  SelectItem,
+  SelectItemWithItemText,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -17,6 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useState } from "react";
+import { DateRangeFilter } from "@/components/date-range-filter";
 const statusOptions = [
   {
     label: "All Status",
@@ -59,6 +60,10 @@ function Filter() {
   const [searchTerm, setSearchTerm] = useState("");
   const [status, setStatus] = useState(statusOptions[0].value);
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
+  const [selectedDate, setSelectedDate] = useState({
+    from: undefined,
+    range: undefined,
+  });
   return (
     <div className="mt-8">
       <div className="flex md:flex-row flex-col flex-wrap gap-3">
@@ -79,20 +84,13 @@ function Filter() {
             </SelectTrigger>
             <SelectContent>
               {statusOptions.map(({ label, value }) => (
-                <SelectItem key={label} value={value}>
+                <SelectItemWithItemText key={label} value={value}>
                   {label}
-                </SelectItem>
+                </SelectItemWithItemText>
               ))}
             </SelectContent>
           </Select>
-          <Button
-            className="text-default-secondary font-normal"
-            size="2"
-            intent="outline"
-            iconEnd={CalendarMonthIcon}
-          >
-            All Date
-          </Button>
+          <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
