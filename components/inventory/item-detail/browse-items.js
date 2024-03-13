@@ -128,7 +128,7 @@ export function BrowseItems() {
           </div>
         </div>
       </div>
-      <div className="flex-1 min-h-0 scrollbar-medium overflow-y-scroll mr-1">
+      <div className="flex-1 min-h-0 scrollbar-thin overflow-y-scroll mr-1">
         <ul>
           {[...Array(10).keys()].map((id) => {
             const randomObj = data[1];

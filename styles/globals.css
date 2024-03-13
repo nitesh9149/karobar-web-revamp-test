@@ -318,8 +318,6 @@
     var(--white) 39.12%,
     rgba(12, 19, 25, 0) 100%
   );
-
-  --scrollbar-size: 12px;
   --track: var(--neutral-alpha-3);
   --thumb: var(--neutral-7);
 }
@@ -624,17 +622,18 @@ html[data-theme="classic"] {
   --sidebar-active-text: var(--white);
 }
 
+@layer base {
+  button,
+  a {
+    @apply outline-none  focus-visible:ring-offset-soft focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2;
+  }
+}
+
 @layer components {
   .overlay {
     @apply fixed  inset-0 z-20 bg-overlay-overlay data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0;
   }
 }
-/* 
-[data-theme="dark"] [data-hide-on-theme="dark-and-classic"],
-[data-theme="classic"] [data-hide-on-theme="dark-and-classic"],
-[data-theme="light"] [data-hide-on-theme="light"] {
-  display: none;
-} */
 
 html[data-theme="dark"] [data-hide-on-theme="dark-classic"],
 html[data-theme="classic"] [data-hide-on-theme="dark-classic"],
@@ -644,15 +643,12 @@ html[data-theme="light"] [data-hide-on-theme="light-classic"],
 html[data-theme="classic"] [data-hide-on-theme="light-classic"] {
   display: none;
 }
-/* html[data-theme="light"] [data-hide-on-theme="light"],
-html[data-theme="classic"] [data-hide-on-theme="dark"],
-html[data-theme="dark"] [data-hide-on-theme="dark"] {
-  display: none;
-} */
 
-/* scrollbar styles */
-.scrollbar-thin {
-  --scrollbar-size: 4px;
+/* This fixes the fadeout animation issue */
+/* https://github.com/rstacruz/nprogress/issues/56 */
+#nprogress {
+  position: relative;
+  z-index: 9999999;
 }
 
 .video-play-dialog button {
@@ -667,47 +663,4 @@ html[data-theme="dark"] [data-hide-on-theme="dark"] {
   background-color: var(--overlay);
   top: -3rem;
   right: 0;
-}
-
-.scrollbar-none {
-  --scrollbar-size: 0px;
-}
-
-.scrollbar-medium {
-  --scrollbar-size: 8px;
-}
-
-.scrollbar-on-hover::-webkit-scrollbar-track,
-.scrollbar-on-hover::-webkit-scrollbar-thumb {
-  background-color: transparent;
-}
-
-.scrollbar-on-hover:hover::-webkit-scrollbar-track {
-  background-color: var(--track);
-}
-
-.scrollbar-on-hover:hover::-webkit-scrollbar-thumb {
-  background-color: var(--thumb);
-}
-
-::-webkit-scrollbar {
-  width: var(--scrollbar-size);
-  height: var(--scrollbar-size);
-}
-
-::-webkit-scrollbar-track {
-  border-radius: 100vw;
-  background-color: var(--track);
-}
-
-::-webkit-scrollbar-thumb {
-  border-radius: 100vw;
-  background-color: var(--thumb);
-}
-
-/* This fixes the fadeout animation issue */
-/* https://github.com/rstacruz/nprogress/issues/56 */
-#nprogress {
-  position: relative;
-  z-index: 9999999;
 }
