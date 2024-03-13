@@ -500,6 +500,14 @@ const sideBarOptions = [
         },
         categories: [
           {
+            title: "Payment In",
+            href: "/sales/payment-in",
+          },
+          {
+            title: "Payment Out",
+            href: "/sales/payment-out",
+          },
+          {
             title: "Sales Invoices",
             href: "/sales/sales-invoices",
           },
@@ -582,14 +590,6 @@ const sideBarOptions = [
           {
             title: "Purchase Return",
             href: "/purchase/purchase-return",
-          },
-          {
-            title: "Payment In",
-            href: "/sales/payment-in",
-          },
-          {
-            title: "Payment Out",
-            href: "/sales/payment-out",
           },
         ],
       },
