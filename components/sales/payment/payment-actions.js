@@ -52,6 +52,7 @@ export const PaymentActions = ({ type = "Payment In" }) => {
             onSelect={(e) => {
               e.preventDefault();
               togglePaymentDialog();
+              handleDialogItemOpenChange(!showPaymentDialog);
             }}
           >
             <DropdownMenuIcon>
@@ -96,9 +97,10 @@ export const PaymentActions = ({ type = "Payment In" }) => {
       <PaymentDialogs
         showPaymentDialog={showPaymentDialog}
         type={type}
+        handleDialogItemOpenChange={handleDialogItemOpenChange}
         togglePaymentDialog={() => {
           togglePaymentDialog();
-          handleDialogItemOpenChange();
+          handleDialogItemOpenChange(!showPaymentDialog);
         }}
       />
     </div>

@@ -11,11 +11,13 @@ export const PaymentDialogs = ({
   type = "Payment In",
   showPaymentDialog,
   togglePaymentDialog,
+  handleDialogItemOpenChange,
 }) => {
   const [showPrefixDialog, setShowPrefixDialog] = useState(false);
   const openPrefixDialog = () => {
     togglePaymentDialog();
     setShowPrefixDialog(true);
+    handleDialogItemOpenChange && handleDialogItemOpenChange(!showPrefixDialog);
   };
 
   const onPrefixClose = () => {
@@ -39,6 +41,8 @@ export const PaymentDialogs = ({
               onClick={() => {
                 setShowPrefixDialog(false);
                 togglePaymentDialog();
+                handleDialogItemOpenChange &&
+                  handleDialogItemOpenChange(!showPrefixDialog);
               }}
             >
               <ChevronLeft />
