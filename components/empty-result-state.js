@@ -15,6 +15,7 @@ function EmptyResultState({ imageSrc, title, description }) {
         width={226}
         height={226}
         src={imageSrc}
+        unoptimized={true}
       />
       <EmptyHeader>
         <EmptyTitle className="text-20 font-semibold">{title}</EmptyTitle>
