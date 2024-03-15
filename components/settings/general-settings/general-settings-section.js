@@ -18,6 +18,7 @@ import {
   SelectContent,
   SelectItem,
   SelectItemText,
+  SelectJustifyBetween,
   SelectTrigger,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
@@ -395,10 +396,10 @@ const SettingsSelect = ({ value, onChange, options = [], ...props }) => {
       <SelectContent className="min-w-52" align="end">
         {options?.map((option) => (
           <SelectItem key={option.value} value={option.value}>
-            <div className="w-full flex items-center justify-between">
+            <SelectJustifyBetween>
               <SelectItemText>{option.label}</SelectItemText>
               <span>{option.info}</span>
-            </div>
+            </SelectJustifyBetween>
           </SelectItem>
         ))}
       </SelectContent>

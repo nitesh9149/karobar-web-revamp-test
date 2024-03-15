@@ -78,7 +78,6 @@ export const SocialAccounts = ({ phoneNumber = "", account = "google" }) => {
           leadingNode={
             <IconButton
               intent="ghost"
-              size="1"
               label="Back to Add Phone Number"
               onClick={() => {
                 setOtpDialogOpen(false);

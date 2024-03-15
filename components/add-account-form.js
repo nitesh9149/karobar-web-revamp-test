@@ -224,7 +224,7 @@ const AddAccountForm = ({ ...props }) => {
             </div>
           </DialogContentBorderedScrollableArea>
           <DialogFooterBordered>
-            <DialogClose>
+            <DialogClose asChild>
               <Button intent="outline">Cancel</Button>
             </DialogClose>
             <Button intent="primary" type="submit">

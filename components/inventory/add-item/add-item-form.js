@@ -30,7 +30,7 @@ import { BarcodeIcon, PlusIcon } from "@/components/icons";
 import {
   Select,
   SelectContent,
-  SelectItem,
+  SelectItemWithItemText,
   SelectSeparator,
   SelectTrigger,
   SelectValue,
@@ -109,11 +109,11 @@ export const AddItemForm = ({
                       <SelectValue placeholder="Select Category" />
                     </SelectTrigger>
                   </FormControl>
-                  <SelectContent className="p-0">
+                  <SelectContent sameAsTriggerWidth>
                     {itemCategories.map(({ label, value }) => (
-                      <SelectItem key={value} value={value}>
+                      <SelectItemWithItemText key={value} value={value}>
                         {label}
-                      </SelectItem>
+                      </SelectItemWithItemText>
                     ))}
                     <SelectSeparator />
                     <Button

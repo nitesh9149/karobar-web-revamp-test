@@ -37,6 +37,7 @@ import {
   SelectContent,
   SelectItem,
   SelectItemText,
+  SelectItemWithItemText,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -90,9 +91,9 @@ export function TransactionTable() {
           </SelectTrigger>
           <SelectContent className="p-1">
             {transactionTypes.map(({ label, value }) => (
-              <SelectItem key={value} value={value}>
-                <SelectItemText>{label}</SelectItemText>
-              </SelectItem>
+              <SelectItemWithItemText key={value} value={value}>
+                {label}
+              </SelectItemWithItemText>
             ))}
           </SelectContent>
         </Select>

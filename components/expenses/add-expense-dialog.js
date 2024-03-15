@@ -20,6 +20,7 @@ export const AddExpenseDialog = ({ mode = "Add" }) => {
 
   const onPrefixClose = () => {
     setShowPrefixDialog(false);
+    setShowExpenseDialog(true);
   };
 
   const openCategoryDialog = () => {
@@ -60,10 +61,7 @@ export const AddExpenseDialog = ({ mode = "Add" }) => {
             <IconButton
               intent="ghost"
               label="Back to Expenses"
-              onClick={() => {
-                setShowExpenseDialog(true);
-                setShowPrefixDialog(false);
-              }}
+              onClick={onPrefixClose}
             >
               <ChevronLeft />
             </IconButton>

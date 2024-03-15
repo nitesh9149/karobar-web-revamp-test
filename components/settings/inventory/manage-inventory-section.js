@@ -46,6 +46,7 @@ import {
   SelectContent,
   SelectItem,
   SelectItemText,
+  SelectItemWithItemText,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -55,21 +56,17 @@ export const ManageInventorySections = () => {
   const [isItemImageChecked, setItemImageChecked] = useState(false);
   return (
     <div className="space-y-4 w-full">
-      <Card className="flex-row items-center">
+      <Card
+        href="/settings/feature-settings/inventory/custom-fields"
+        className="flex-row items-center"
+      >
         <CardBody>
-          <Link
-            href="/settings/feature-settings/inventory/custom-fields"
-            aria-describedby="manageCustomFields"
-            className="font-medium text-16 text-default"
-          >
-            Manage Custom Fields
-          </Link>
+          <BodyMd weight="500">Manage Custom Fields</BodyMd>{" "}
           <BodySm id="manageCustomFields" className="text-12 font-medium">
             Manage Custom Fields for inventory-related information
           </BodySm>
         </CardBody>
         <IconButton
-          href="/settings/feature-settings/inventory/custom-fields"
           label="Manage Custom Fields"
           aria-describedby="manageCustomFields"
           intent="ghost"
@@ -181,7 +178,7 @@ export const PricingSection = () => {
               value={quantity}
               readOnly
               aria-label="Current Quantity"
-              className="size-9 text-default-secondary"
+              className="size-9 text-default"
               onChange={(e) => {
                 if (e.target.value > 4 || e.target.value < 0) return;
                 setQuantity(e.target.value);
@@ -237,9 +234,9 @@ export const TrackingSection = () => {
                   </SelectTrigger>
                   <SelectContent align="end">
                     {alertTypes.map(({ label, value }) => (
-                      <SelectItem key={value} value={value}>
-                        <SelectItemText>{label}</SelectItemText>
-                      </SelectItem>
+                      <SelectItemWithItemText key={value} value={value}>
+                        {label}
+                      </SelectItemWithItemText>
                     ))}
                   </SelectContent>
                 </Select>

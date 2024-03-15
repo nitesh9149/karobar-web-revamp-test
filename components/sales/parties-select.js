@@ -38,7 +38,6 @@ export const PartiesSelect = React.forwardRef(function PartiesSelect(
                 />
                 <SelectItemText>{label}</SelectItemText>
               </div>
-
               <BodySm
                 className={cn(
                   "text-primary-hover",

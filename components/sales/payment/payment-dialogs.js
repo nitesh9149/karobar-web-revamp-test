@@ -22,6 +22,7 @@ export const PaymentDialogs = ({
 
   const onPrefixClose = () => {
     setShowPrefixDialog(false);
+    togglePaymentDialog();
   };
   return (
     <>
@@ -37,13 +38,7 @@ export const PaymentDialogs = ({
             <IconButton
               intent="ghost"
               label="Back to Payment In"
-              size="1"
-              onClick={() => {
-                setShowPrefixDialog(false);
-                togglePaymentDialog();
-                handleDialogItemOpenChange &&
-                  handleDialogItemOpenChange(!showPrefixDialog);
-              }}
+              onClick={onPrefixClose}
             >
               <ChevronLeft />
             </IconButton>
