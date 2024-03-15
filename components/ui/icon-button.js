@@ -4,6 +4,7 @@ import { cva } from "class-variance-authority";
 import React from "react";
 import VisuallyHidden from "./visually-hidden";
 import { cn } from "@/lib/utils";
+import { Slot } from "@radix-ui/react-slot";
 import Link from "next/link";
 
 const iconButtonVariants = cva(
@@ -44,6 +45,7 @@ const IconButton = React.forwardRef(
   (
     {
       asChild,
+      as = "button",
       label,
       children,
       type = "button",

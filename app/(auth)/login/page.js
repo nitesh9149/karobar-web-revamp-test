@@ -20,7 +20,7 @@ export default function AuthIndexPage() {
   return (
     <div
       className={cn(
-        "h-full overflow-y-auto scrollbar-medium bg-secondary",
+        "h-full overflow-y-auto scrollbar-thin bg-secondary",
         !showLoginForm && "flex items-center justify-center p-3"
       )}
     >
