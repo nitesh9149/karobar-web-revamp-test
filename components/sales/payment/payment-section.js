@@ -28,11 +28,12 @@ import {
   Select,
   SelectContent,
   SelectItem,
+  SelectItemText,
+  SelectItemWithItemText,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
 import React, { useState } from "react";
-import { paymentMethods } from "./payment-form";
 import {
   Table,
   TableBody,
@@ -48,11 +49,12 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { DeletePaymentDialog } from "./delete-payment";
 import { useToggle } from "@/hooks/use-toggle";
 import { PaymentDialogs } from "./payment-dialogs";
 import { DateRangeFilter } from "@/components/date-range-filter";
 import { formatDate } from "@/lib/utils";
+import { PaymentActions } from "./payment-actions";
+import { paymentMethods } from "@/components/payment-select";
 
 export const PaymentSection = ({ type = "Payment In" }) => {
   const [search, setSearch] = useState("");
@@ -62,19 +64,14 @@ export const PaymentSection = ({ type = "Payment In" }) => {
     range: undefined,
   });
   const [selectedPaymentMode, setSelectedPaymentMode] = useState(undefined);
-  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
-  const [showPaymentDialog, togglePaymentDialogDialog] = useToggle();
+  const [showPaymentDialog, togglePaymentDialog] = useToggle();
   return (
     <div className="h-full pb-6">
       {paymentInData.length > 0 ? (
         <>
           <div className="flex flex-col sm:flex-row justify-start sm:justify-between items=start sm:items-center pb-6 gap-y-2">
             <HeadingLg>{type} (12)</HeadingLg>
-            <Button
-              size="2"
-              iconStart={PlusIcon}
-              onClick={togglePaymentDialogDialog}
-            >
+            <Button size="2" iconStart={PlusIcon} onClick={togglePaymentDialog}>
               Add {type}
             </Button>
           </div>
@@ -101,9 +98,9 @@ export const PaymentSection = ({ type = "Payment In" }) => {
                 </SelectTrigger>
                 <SelectContent className="p-1">
                   {paymentMethods.map(({ label, value }) => (
-                    <SelectItem key={value} value={value}>
+                    <SelectItemWithItemText key={value} value={value}>
                       {label}
-                    </SelectItem>
+                    </SelectItemWithItemText>
                   ))}
                 </SelectContent>
               </Select>
@@ -169,7 +166,7 @@ export const PaymentSection = ({ type = "Payment In" }) => {
                       </TableCell>
                       <TableCell>{paymentMode}</TableCell>
                       <TableCell>{amount}</TableCell>
-                      <TableCell>
+                      <TableCell className="flex gap-2">
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <IconButton intent="ghost">
@@ -178,37 +175,7 @@ export const PaymentSection = ({ type = "Payment In" }) => {
                           </TooltipTrigger>
                           <TooltipContent title="Preview Receipt" />
                         </Tooltip>
-                        <DropdownMenu>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <DropdownMenuTrigger asChild>
-                                <IconButton intent="ghost">
-                                  <VerticalDotsIcon />
-                                </IconButton>
-                              </DropdownMenuTrigger>
-                            </TooltipTrigger>
-                            <TooltipContent title="Options" />
-                          </Tooltip>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem
-                              onSelect={togglePaymentDialogDialog}
-                            >
-                              <DropdownMenuIcon className="text-icon">
-                                <EditIcon />
-                              </DropdownMenuIcon>
-                              Edit {type}
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              intent="error"
-                              onSelect={() => setShowDeleteDialog(true)}
-                            >
-                              <DropdownMenuIcon>
-                                <TrashIcon />
-                              </DropdownMenuIcon>
-                              Delete {type}
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                        <PaymentActions />
                       </TableCell>
                     </TableRow>
                   )
@@ -219,24 +186,20 @@ export const PaymentSection = ({ type = "Payment In" }) => {
         </>
       ) : (
         <PaymentInEmptySection
-          togglePaymentDialogDialog={togglePaymentDialogDialog}
+          togglePaymentDialog={togglePaymentDialog}
           type={type}
         />
       )}
       <PaymentDialogs
         showPaymentDialog={showPaymentDialog}
         type={type}
-        togglePaymentDialogDialog={togglePaymentDialogDialog}
-      />
-      <DeletePaymentDialog
-        isOpen={showDeleteDialog}
-        onClose={() => setShowDeleteDialog(false)}
+        togglePaymentDialog={togglePaymentDialog}
       />
     </div>
   );
 };
 
-const PaymentInEmptySection = ({ togglePaymentDialogDialog, type }) => {
+const PaymentInEmptySection = ({ togglePaymentDialog, type }) => {
   return (
     <Empty className="w-full h-full flex flex-col items-center justify-center gap-6">
       <span aria-hidden>
@@ -372,11 +335,7 @@ const PaymentInEmptySection = ({ togglePaymentDialogDialog, type }) => {
           Click on the Add {type} button and start managing your transactions.
         </EmptyDescription>
         <EmptyFooter>
-          <Button
-            size="2"
-            iconStart={PlusIcon}
-            onClick={togglePaymentDialogDialog}
-          >
+          <Button size="2" iconStart={PlusIcon} onClick={togglePaymentDialog}>
             Add {type}
           </Button>
         </EmptyFooter>
