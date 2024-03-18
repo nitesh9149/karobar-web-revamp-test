@@ -24,9 +24,13 @@ import { cn } from "@/lib/utils";
 import { BodySm } from "@/components/ui/typography";
 import { PaymentSelect } from "@/components/payment-select";
 
-const PaymentDialogContent = ({ title, children }) => {
+const PaymentDialogContent = ({ title, children, trailingNode }) => {
   return (
-    <DialogContentBordered className="max-w-[550px]" title={title}>
+    <DialogContentBordered
+      className="max-w-[550px]"
+      title={title}
+      trailingNode={trailingNode}
+    >
       {children}
     </DialogContentBordered>
   );
@@ -159,6 +163,7 @@ const PaymentForm = ({
                       <FormLabel>Payment Method</FormLabel>
                       <PaymentSelect
                         value={field.value}
+                        readOnly={readOnlyMode}
                         onChange={(value) => field.onChange(value)}
                       />
                       <FormMessage />

@@ -15,10 +15,10 @@ import { Button } from "./ui/button";
 import { PlusIcon } from "./icons";
 import { cn } from "@/lib/utils";
 
-export const PaymentSelect = ({ value, onChange }) => {
+export const PaymentSelect = ({ value, onChange, readOnly = false }) => {
   return (
     <>
-      <Select value={value} onValueChange={onChange}>
+      <Select disabled={readOnly} value={value} onValueChange={onChange}>
         <FormControl>
           <SelectTrigger intent="form" size="2">
             <SelectValue placeholder="Select Method" />

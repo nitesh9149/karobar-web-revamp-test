@@ -61,7 +61,7 @@ const TableDeleteAction = ({ title = "Delete Forever?", description }) => {
             </IconButton>
           </AlertDialogTrigger>
         </TooltipTrigger>
-        <TooltipContent title="Delete Permanently" />
+        <TooltipContent title="Delete Permanently?" />
         <AlertDialogContentBasic
           className="max-w-[420px]"
           title={title}

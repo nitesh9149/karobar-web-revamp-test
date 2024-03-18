@@ -32,10 +32,28 @@ import {
   PaymentDialogContent,
   PaymentForm,
 } from "../sales/payment/payment-form";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogContentBasic,
+  AlertDialogFooter,
+} from "../ui/alert-dialog";
 
 export const DeletedPayments = () => {
   const [selectedFilter, setSelectedFilter] = useState(paymentTypes[0].value);
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);
+  const [showRestoreDialog, setShowRestoreDialog] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const openDeleteDialog = () => {
+    setShowPaymentDialog(false);
+    setShowDeleteDialog(true);
+  };
+  const openRestoreDialog = () => {
+    setShowPaymentDialog(false);
+    setShowRestoreDialog(true);
+  };
   return (
     <>
       <ComponentHeader title="Payments">
@@ -103,10 +121,65 @@ export const DeletedPayments = () => {
         </TableBody>
       </Table>
       <Dialog open={showPaymentDialog} onOpenChange={setShowPaymentDialog}>
-        <PaymentDialogContent title="Payment In #1">
-          <PaymentForm />
+        <PaymentDialogContent
+          title="Payment In #1"
+          trailingNode={<Badge intent="errorSoft">Deleted</Badge>}
+        >
+          <PaymentForm
+            readOnlyMode={true}
+            readOnlyFooter={
+              <>
+                <Button
+                  onClick={openDeleteDialog}
+                  iconStart={TrashIcon}
+                  intent="dangerOutline"
+                >
+                  Delete
+                </Button>
+                <Button onClick={openRestoreDialog} iconStart={CycleIcon}>
+                  Restore
+                </Button>
+              </>
+            }
+          />
         </PaymentDialogContent>
       </Dialog>
+      <AlertDialog open={showRestoreDialog} onOpenChange={setShowRestoreDialog}>
+        <AlertDialogContentBasic
+          title="Restore Bill?"
+          description="Are you sure you want to restore this bill?"
+        >
+          <AlertDialogFooter>
+            <AlertDialogCancel asChild>
+              <Button size="2" intent="outline">
+                Cancel
+              </Button>
+            </AlertDialogCancel>
+            <AlertDialogAction asChild>
+              <Button size="2">Yes, Restore</Button>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContentBasic>
+      </AlertDialog>
+      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <AlertDialogContentBasic
+          title="Delete Permanently?"
+          description="Are you sure you want to delete this bill? This bill cannot be recovered once it has been deleted."
+        >
+          <AlertDialogFooter>
+            <AlertDialogCancel asChild>
+              <Button size="2" intent="outline">
+                No, Keep
+              </Button>
+            </AlertDialogCancel>
+            <AlertDialogAction asChild>
+              <Button size="2" intent="danger">
+                Yes, Delete
+              </Button>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContentBasic>
+      </AlertDialog>
     </>
   );
 };
