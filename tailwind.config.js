@@ -93,6 +93,7 @@ module.exports = {
       8: "var(--radius-8)",
       full: "9999999px",
       none: "0px",
+      inherit: "inherit",
     },
     fontSize: {
       12: ["0.75rem", 1.33],

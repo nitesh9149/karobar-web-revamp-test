@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import Link from "next/link";
 
 const buttonVariants = cva(
-  "inline-flex group relative rounded-4 outline-none gap-x-2 focus-visible:ring-2  focus-visible:ring-offset-2 focus-visible:ring-focus  focus-visible:ring-offset-soft  items-center justify-center disabled:cursor-not-allowed",
+  "inline-flex group transition duration-200 relative rounded-4  outline-none gap-x-2 focus-visible:ring-2  focus-visible:ring-offset-2 focus-visible:ring-focus  focus-visible:ring-offset-soft  items-center justify-center disabled:cursor-not-allowed",
   {
     variants: {
       intent: {
@@ -29,8 +29,8 @@ const buttonVariants = cva(
         ghost: "text-default hover:bg-surface active:bg-surface-hover",
         danger:
           "bg-fill-error text-white hover:bg-fill-error-hover active:bg-fill-error-active",
+        none: "",
       },
-
       size: {
         1: "text-12 font-medium px-2 py-1",
         2: "text-14 h-9 font-medium px-3 py-2",
@@ -59,6 +59,7 @@ const iconsClasses = {
   plain: "text-icon-primary",
   danger: "text-icon-primary-on-bg-fill",
   ghost: "text-icon-icon group-hover:text-icon-active",
+  none: "",
 };
 
 const Button = React.forwardRef(function (
