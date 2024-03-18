@@ -5,7 +5,7 @@ import QRCode from "react-qr-code";
 import { cn, sleep } from "@/lib/utils";
 
 export function ScanQrCode() {
-  const randomUUID = "Secret123";
+  const randomUUID = "www.facebook.com";
   const [available, setAvailable] = useState(false);
 
   useEffect(() => {
