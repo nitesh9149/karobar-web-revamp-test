@@ -2,9 +2,9 @@ import {
   DarkModeImage,
   LightAndClassicModeImage,
 } from "@/components/image-mode";
+import { LoginViaQrCode } from "@/components/login-via-qr-code";
 import { LanguageSelect } from "@/components/login/language-select";
 import { LoginForm } from "@/components/login/login-form";
-import { ScanQrCodeDialog } from "@/components/login/scan-qr-code-dialog";
 import { Button } from "@/components/ui/button";
 import { BodyLg, Heading2xl } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
@@ -93,17 +93,7 @@ export default function AuthIndexPage() {
                       </Button>
                     </li>
                     <li>
-                      <ScanQrCodeDialog>
-                        <Button
-                          style={{
-                            backgroundColor: "var(--neutral-12)",
-                          }}
-                          iconStart={ScanQrCodeIcon}
-                          className="text-inverse hover:opacity-95 active:opacity-100"
-                        >
-                          Login by Scanning QR Code
-                        </Button>
-                      </ScanQrCodeDialog>
+                      <LoginViaQrCode />
                     </li>
                   </ul>
                 </div>
@@ -181,40 +171,12 @@ function AppleIcon() {
       height="24"
       fill="none"
       viewBox="0 0 24 24"
+      className="text-icon-active"
     >
       <path
-        fill="#211F26"
+        fill="currentColor"
         d="M21.28 18.424c-.347.803-.759 1.543-1.236 2.223-.65.927-1.183 1.569-1.593 1.925-.636.585-1.317.885-2.047.902-.524 0-1.156-.15-1.891-.452-.738-.3-1.416-.45-2.036-.45-.65 0-1.348.15-2.094.45-.747.303-1.348.46-1.808.476-.7.03-1.398-.278-2.094-.926-.444-.387-1-1.052-1.666-1.993-.714-1.005-1.302-2.17-1.762-3.5-.493-1.435-.74-2.825-.74-4.17 0-1.542.333-2.871 1-3.985a5.867 5.867 0 012.095-2.12 5.635 5.635 0 012.832-.798c.556 0 1.285.172 2.19.51.904.339 1.484.51 1.738.51.19 0 .835-.2 1.927-.601 1.033-.372 1.904-.526 2.618-.465 1.935.156 3.39.919 4.356 2.293-1.73 1.049-2.587 2.517-2.57 4.401.016 1.468.548 2.69 1.595 3.659.474.45 1.003.798 1.593 1.045-.128.37-.263.725-.406 1.066zM16.844.96c0 1.15-.42 2.224-1.258 3.218-1.011 1.182-2.234 1.865-3.56 1.757A3.58 3.58 0 0112 5.5c0-1.105.48-2.287 1.334-3.253.426-.489.968-.896 1.626-1.22.656-.32 1.276-.497 1.86-.527.017.154.024.308.024.46z"
       ></path>
-    </svg>
-  );
-}
-
-function ScanQrCodeIcon() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="20"
-      height="20"
-      fill="none"
-      viewBox="0 0 20 20"
-      className="text-icon-inverse-secondary"
-    >
-      <g>
-        <g fill="currentColor">
-          <path d="M11.429 17.143h2.857V20h-2.857v-2.857z"></path>
-          <path d="M17.143 17.143H20V20h-2.857v-2.857z"></path>
-          <path d="M11.429 11.429h2.857v2.857h-2.857v-2.857z"></path>
-          <path d="M14.286 14.286h2.857v2.857h-2.857v-2.857z"></path>
-          <path d="M17.143 11.429H20v2.857h-2.857v-2.857z"></path>
-          <path d="M0 2.857A2.857 2.857 0 012.857 0h2.857a2.857 2.857 0 012.857 2.857v2.857a2.857 2.857 0 01-2.857 2.857H2.857A2.857 2.857 0 010 5.714V2.857zM2.857 1.43c-.789 0-1.428.64-1.428 1.428v2.857c0 .79.64 1.429 1.428 1.429h2.857c.79 0 1.429-.64 1.429-1.429V2.857c0-.789-.64-1.428-1.429-1.428H2.857z"></path>
-          <path d="M2.857 2.857h2.857v2.857H2.857V2.857z"></path>
-          <path d="M0 14.286a2.857 2.857 0 012.857-2.857h2.857a2.857 2.857 0 012.857 2.857v2.857A2.857 2.857 0 015.714 20H2.857A2.857 2.857 0 010 17.143v-2.857zm2.857-1.429c-.789 0-1.428.64-1.428 1.429v2.857c0 .789.64 1.429 1.428 1.429h2.857c.79 0 1.429-.64 1.429-1.429v-2.857c0-.79-.64-1.429-1.429-1.429H2.857z"></path>
-          <path d="M2.857 14.286h2.857v2.857H2.857v-2.857z"></path>
-          <path d="M11.429 2.857A2.857 2.857 0 0114.286 0h2.857A2.857 2.857 0 0120 2.857v2.857a2.857 2.857 0 01-2.857 2.857h-2.857a2.857 2.857 0 01-2.857-2.857V2.857zm2.857-1.428c-.79 0-1.429.64-1.429 1.428v2.857c0 .79.64 1.429 1.429 1.429h2.857c.789 0 1.428-.64 1.428-1.429V2.857c0-.789-.64-1.428-1.428-1.428h-2.857z"></path>
-          <path d="M14.286 2.857h2.857v2.857h-2.857V2.857z"></path>
-        </g>
-      </g>
     </svg>
   );
 }

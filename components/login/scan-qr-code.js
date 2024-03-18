@@ -1,31 +1,42 @@
 "use client";
-import {
-  Dialog,
-  DialogTrigger,
-  DialogContentBase,
-  DialogTitle,
-  DialogCross,
-} from "../ui/dialog";
-import React from "react";
-import { cn } from "@/lib/utils";
+import { DialogTitle, DialogCross } from "../ui/dialog";
+import React, { Fragment, useEffect, useState } from "react";
+import QRCode from "react-qr-code";
+import { cn, sleep } from "@/lib/utils";
 
-export function ScanQrCodeDialog({ children }) {
+export function ScanQrCode() {
+  const randomUUID = "Secret123";
+  const [available, setAvailable] = useState(false);
+
+  useEffect(() => {
+    sleep(5000).then(() => {
+      setAvailable(true);
+    });
+  }, []);
+
   return (
-    <Dialog>
-      <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContentBase className="max-w-[500px]">
-        <div className="flex items-center justify-between">
-          <DialogTitle className="text-24 font-bold">
-            Login With QR Code
-          </DialogTitle>
-          <DialogCross />
-        </div>
-        <div className="space-y-8 pt-4">
-          <StepsToLoginWithQrCode />
-          <figure className="w-[200px] aspect-square bg-surface-disabled"></figure>
-        </div>
-      </DialogContentBase>
-    </Dialog>
+    <Fragment>
+      <div className="flex items-center justify-between">
+        <DialogTitle className="text-24 font-bold">
+          Login With QR Code
+        </DialogTitle>
+        <DialogCross />
+      </div>
+      <div className="space-y-8 pt-4">
+        <StepsToLoginWithQrCode />
+        {available ? (
+          <QRCode
+            style={{
+              width: "200px",
+              height: "200px",
+            }}
+            value={randomUUID}
+          />
+        ) : (
+          <div className="animate-pulse bg-surface-disabled w-[200px] aspect-square"></div>
+        )}
+      </div>
+    </Fragment>
   );
 }
 
