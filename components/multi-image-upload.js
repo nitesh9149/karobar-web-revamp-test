@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 export const MultiImageUpload = ({
   value,
   onChange,
+  readOnly = false,
   imageCount = 5,
   className = "",
 }) => {
@@ -36,37 +37,39 @@ export const MultiImageUpload = ({
             className="relative size-20 overflow-hidden rounded-3 border border-border"
           >
             <Image fill src={item.url} alt="img" className="object-cover" />
-            <IconButton
-              label="delete image"
-              aria-description={`delete expense image on position ${i + 1}`}
-              size="1"
-              intent="ghost"
-              className="absolute w-3.5 h-3.5 top-1 right-1 rounded-full bg-"
-              onClick={() => handleDelete(item.key)}
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="15"
-                height="15"
-                fill="none"
-                viewBox="0 0 15 15"
+            {!readOnly && (
+              <IconButton
+                label="delete image"
+                aria-description={`delete expense image on position ${i + 1}`}
+                size="1"
+                intent="ghost"
+                className="absolute w-3.5 h-3.5 top-1 right-1 rounded-full bg-"
+                onClick={() => handleDelete(item.key)}
               >
-                <rect
-                  width="14.629"
-                  height="14.553"
-                  x="0.371"
-                  fill="#EAEBF0"
-                  rx="7.276"
-                ></rect>
-                <path
-                  fill="#151B28"
-                  d="M9.61 5.35a.45.45 0 010 .641L8.327 7.274 9.603 8.55a.452.452 0 01-.322.774.446.446 0 01-.32-.131L7.683 7.917 6.401 9.2a.45.45 0 01-.641 0 .456.456 0 01-.132-.319c0-.119.049-.235.134-.32l1.283-1.283-1.276-1.276a.446.446 0 01-.13-.321.45.45 0 01.452-.453.446.446 0 01.32.13l1.277 1.277L8.97 5.352a.457.457 0 01.32-.134c.122 0 .235.047.32.132z"
-                ></path>
-              </svg>
-            </IconButton>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="15"
+                  height="15"
+                  fill="none"
+                  viewBox="0 0 15 15"
+                >
+                  <rect
+                    width="14.629"
+                    height="14.553"
+                    x="0.371"
+                    fill="#EAEBF0"
+                    rx="7.276"
+                  ></rect>
+                  <path
+                    fill="#151B28"
+                    d="M9.61 5.35a.45.45 0 010 .641L8.327 7.274 9.603 8.55a.452.452 0 01-.322.774.446.446 0 01-.32-.131L7.683 7.917 6.401 9.2a.45.45 0 01-.641 0 .456.456 0 01-.132-.319c0-.119.049-.235.134-.32l1.283-1.283-1.276-1.276a.446.446 0 01-.13-.321.45.45 0 01.452-.453.446.446 0 01.32.13l1.277 1.277L8.97 5.352a.457.457 0 01.32-.134c.122 0 .235.047.32.132z"
+                  ></path>
+                </svg>
+              </IconButton>
+            )}
           </figure>
         ))}
-      {value?.length < imageCount && (
+      {value?.length < imageCount && !readOnly && (
         <Button
           onKeyPress={(e) => {
             e.preventDefault();

@@ -307,7 +307,7 @@ const SelectInput = React.forwardRef(function SelectInput(
 });
 
 const DatePicker = React.forwardRef(function DatePicker(
-  { placeholder = "Pick a date", date, setDate },
+  { placeholder = "Pick a date", readOnly, date, setDate },
   ref
 ) {
   return (
@@ -317,6 +317,7 @@ const DatePicker = React.forwardRef(function DatePicker(
           <Button
             iconEnd={CalendarIcon}
             intent="outline"
+            disabled={readOnly}
             size="2"
             ref={ref}
             className={cn(
@@ -328,7 +329,6 @@ const DatePicker = React.forwardRef(function DatePicker(
           </Button>
         </PopoverTrigger>
       </FormControl>
-
       <PopoverContent className="w-auto p-0" sideOffset="1">
         <Calendar
           mode="single"
