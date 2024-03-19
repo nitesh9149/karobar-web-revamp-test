@@ -14,6 +14,7 @@ import { ImageUpload, InputwithIcons } from "../../ui/input";
 import { CallIcon, LogoutIcon, MailIcon, PersonIcon } from "../../icons";
 import { z } from "zod";
 import { Button } from "../../ui/button";
+import { BodyMd } from "@/components/ui/typography";
 
 const myAccountSchema = z.object({
   photo: z.any(),
@@ -29,6 +30,7 @@ export const MyAccountForm = () => {
       photo: "",
       fullName: "",
       email: "",
+      phoneNumber: "",
     },
   });
 
@@ -38,30 +40,15 @@ export const MyAccountForm = () => {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        <div className="w-full flex flex-col lg:flex-row items-stretch gap-4 lg:gap-8">
-          <FormField
-            control={form.control}
-            name="photo"
-            render={({ field: { value, onChange, ...rest } }) => (
-              <FormItem>
-                <FormControl>
-                  <ImageUpload
-                    placeholder="Upload Photo"
-                    value={value}
-                    onChange={(e) => {
-                      if (!e.target.files.length > 0) return;
-                      onChange(e.target.files[0]);
-                    }}
-                    type="file"
-                    accept="image/*"
-                    {...rest}
-                  />
-                </FormControl>
-              </FormItem>
-            )}
-          />
-          <div className="flex-grow space-y-6">
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="bg-background border border-soft rounded-4"
+      >
+        <BodyMd weight="600" className="py-4 px-6">
+          Basic Information
+        </BodyMd>
+        <div className="grid grid-cols-[1fr_110px] gap-8 p-6 border-t border-soft">
+          <div className="space-y-6">
             <FormField
               control={form.control}
               name="fullName"
@@ -114,8 +101,29 @@ export const MyAccountForm = () => {
               )}
             />
           </div>
+          <FormField
+            control={form.control}
+            name="photo"
+            render={({ field: { value, onChange, ...rest } }) => (
+              <FormItem>
+                <FormControl>
+                  <ImageUpload
+                    placeholder="Upload Photo"
+                    value={value}
+                    onChange={(e) => {
+                      if (!e.target.files.length > 0) return;
+                      onChange(e.target.files[0]);
+                    }}
+                    type="file"
+                    accept="image/*"
+                    {...rest}
+                  />
+                </FormControl>
+              </FormItem>
+            )}
+          />
         </div>
-        <div className="w-full flex items-center justify-between py-4">
+        <div className="w-full flex items-center justify-between py-4 border-t border-soft px-6">
           <Button iconStart={LogoutIcon} intent="plain" className="text-error">
             Logout
           </Button>

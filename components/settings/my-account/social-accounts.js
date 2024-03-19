@@ -17,10 +17,7 @@ import {
   AlertDialog,
   AlertDialogCancel,
   AlertDialogContentBasic,
-  AlertDialogDescription,
   AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
 } from "../../ui/alert-dialog";
 import { Card, CardBody } from "@/components/ui/card";
 import { IconButton } from "@/components/ui/icon-button";
@@ -49,8 +46,10 @@ export const SocialAccounts = ({ phoneNumber = "", account = "google" }) => {
   };
 
   return (
-    <div className="w-full space-y-4">
-      <BodyMd weight="600">Link Account</BodyMd>
+    <div className="w-full border border-soft rounded-4 bg-background overflow-hidden">
+      <BodyMd weight="600" className="border-b border-soft py-4 px-6">
+        Link Account
+      </BodyMd>
       <SocialItem
         name="Google"
         account="abc@gmail.com"
@@ -105,7 +104,7 @@ export const SocialAccounts = ({ phoneNumber = "", account = "google" }) => {
 
 const SocialItem = ({ name, account, icon: Icon, openUnlinkDailog }) => {
   return (
-    <Card className="flex-row items-center">
+    <Card className="flex-row items-center px-6 rounded-none">
       <span aria-hidden className="p-1.5">
         <Icon />
       </span>
@@ -113,9 +112,7 @@ const SocialItem = ({ name, account, icon: Icon, openUnlinkDailog }) => {
         <BodyMd weight="500" className>
           {name}
         </BodyMd>
-        <BodySm className="text-12 font-medium">
-          {account ? account : "Not Connected"}
-        </BodySm>
+        <BodySm>{account ? account : "Not Connected"}</BodySm>
       </CardBody>
       <Button
         intent={account ? "plainError" : "plain"}
