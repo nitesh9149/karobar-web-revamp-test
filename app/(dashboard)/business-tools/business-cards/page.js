@@ -25,12 +25,12 @@ function BusinessCardsPage() {
     setFormValues((v) => ({ ...v, ["businessImage"]: null }));
   }
   return (
-    <Page>
+    <Page className="2xl:w-fit 2xl:mx-auto">
       <header className="pb-6">
         <PageHeader title="Generate Your Business Card"></PageHeader>
       </header>
       <div className="flex justify-between flex-wrap gap-8">
-        <div className="flex-grow">
+        <div className="flex-grow 2xl:flex-grow-0">
           <BusinessForm
             formValues={formValues}
             handleValueChange={handleValueChange}

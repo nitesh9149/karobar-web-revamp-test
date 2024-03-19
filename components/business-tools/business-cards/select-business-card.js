@@ -106,7 +106,7 @@ const SelectBusinessCard = ({ formValues }) => {
               disabled={index === 0}
               intent="neutralSoft"
               label="Business card icon for left slide"
-              className="rounded-tr-none rounded-br-none"
+              className="rounded-tr-none rounded-br-none border-r-[1px] border-soft"
             >
               <ChevronLeft />
             </IconButton>
@@ -139,7 +139,7 @@ const SelectBusinessCard = ({ formValues }) => {
           </div>
         </MotionConfig>
         <div className="flex justify-between items-center pb-4">
-          <HeadingLg>Select Card Style</HeadingLg>
+          <HeadingLg>Select Color</HeadingLg>
           <div>
             <IconButton
               onClick={() => scrollTo("left", scrollRef, 200)}
@@ -147,7 +147,7 @@ const SelectBusinessCard = ({ formValues }) => {
               disabled={prevBtnDisabled}
               intent="neutralSoft"
               label="Business card icon for left slide"
-              className="rounded-tr-none rounded-br-none"
+              className="rounded-tr-none rounded-br-none border-r-[1px] border-soft"
             >
               <ChevronLeft />
             </IconButton>

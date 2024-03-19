@@ -35,6 +35,7 @@ export default function HelpAndSupportsPage() {
             <SearchInput
               onChange={(e) => setSearchValue(e.target.value)}
               placeholder="Search help topic"
+              size="slim"
             />
           </div>
         </header>
