@@ -11,8 +11,9 @@ import { SupportMessageDialog } from "@/components/help-and-supports/support-mes
 import { Badge } from "@/components/ui/badge";
 import { Button } from "../ui/button";
 import { WhatsappIcon } from "../icons";
-import { Fragment, useState } from "react";
+import { Fragment, useCallback, useState } from "react";
 import Image from "next/image";
+import { useKeyPress } from "@/hooks/use-key-press";
 
 function SupportMessageCard({
   id,
@@ -27,7 +28,7 @@ function SupportMessageCard({
   const [isSupportMessageModalOpen, setSupportMessageModalOpen] =
     useState(false);
   const [isImageModalOpen, setImageModalOpen] = useState(false);
-  const [currentImage, setCurrentImage] = useState("");
+  let [index, setIndex] = useState(0);
 
   const openImageDialog = () => {
     setSupportMessageModalOpen(false);
@@ -38,7 +39,25 @@ function SupportMessageCard({
     setImageModalOpen(false);
     setSupportMessageModalOpen(true);
   };
-
+  const handleKeyPress = useCallback(
+    (event) => {
+      if (isImageModalOpen) {
+        if (event.key == "ArrowLeft") {
+          setIndex((prevIndex) => prevIndex - 1);
+        }
+        if (event.key == "ArrowRight") {
+          setIndex((prevIndex) => prevIndex + 1);
+        }
+      }
+    },
+    [isImageModalOpen]
+  );
+  if (images.length && index === images.length) {
+    setIndex(0);
+  } else if (images.length && index < 0) {
+    setIndex(images.length - 1);
+  }
+  useKeyPress("keydown", handleKeyPress);
   return (
     <Fragment>
       <Dialog
@@ -68,14 +87,13 @@ function SupportMessageCard({
           </DialogHeader>
           {images.length > 0 && (
             <div className="flex pb-3 gap-x-2 pt-4">
-              {images.map((image) => (
+              {images.map((image, index) => (
                 <Image
                   key={image}
                   onClick={() => {
-                    setCurrentImage(image);
+                    setIndex(index);
                     openImageDialog();
                   }}
-                  // TODO: Suitable alt text is missing
                   alt="support message images"
                   className="rounded-2 w-12 h-12 cursor-pointer object-contain"
                   src={image}
@@ -126,7 +144,7 @@ function SupportMessageCard({
           <Image
             alt="support message images"
             className="w-full sm:w-[500px] h-[500px] bg-secondary object-contain"
-            src={currentImage}
+            src={images[index]}
             width={500}
             height={500}
           />
