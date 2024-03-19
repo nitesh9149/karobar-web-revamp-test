@@ -772,6 +772,10 @@ const sideBarOptions = [
             title: "Business Cards",
             href: "/business-tools/business-cards",
           },
+          {
+            title: "Greeting Cards",
+            href: "/business-tools/greeting-cards",
+          },
         ],
       },
     ],
