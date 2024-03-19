@@ -1,4 +1,4 @@
-import { BrowseAccounts } from "@/components/dashboard/manage-account/browse-accounts";
+import { BrowseAccounts } from "@/components/manage-account/browse-accounts";
 
 export default function ManageAccountLayout({ children }) {
   return (
