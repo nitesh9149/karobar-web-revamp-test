@@ -36,7 +36,7 @@ export const DeletedPurchases = () => {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button intent="outline" size="2" iconStart={FilterIcon}>
-              filter
+              Filter
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent>

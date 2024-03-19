@@ -106,7 +106,7 @@ export const BusinessProfileForm = () => {
               <FormField
                 control={form.control}
                 name="businessLogo"
-                render={({ field: { value, onChange, ...rest } }) => (
+                render={({ field: { value, onChange } }) => (
                   <FormItem>
                     <FormControl>
                       <ImageUpload
@@ -119,7 +119,6 @@ export const BusinessProfileForm = () => {
                         }}
                         type="file"
                         accept="image/*"
-                        {...rest}
                       />
                     </FormControl>
                   </FormItem>

@@ -52,7 +52,7 @@ export const MyAccountForm = () => {
             <FormField
               control={form.control}
               name="photo"
-              render={({ field: { value, onChange, ...rest } }) => (
+              render={({ field: { value, onChange } }) => (
                 <FormItem>
                   <FormControl>
                     <ImageUpload
@@ -64,7 +64,6 @@ export const MyAccountForm = () => {
                       }}
                       type="file"
                       accept="image/*"
-                      {...rest}
                     />
                   </FormControl>
                 </FormItem>

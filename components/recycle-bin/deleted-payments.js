@@ -62,7 +62,7 @@ export const DeletedPayments = () => {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button intent="outline" size="2" iconStart={FilterIcon}>
-              filter
+              Filter
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent>
@@ -148,6 +148,7 @@ export const DeletedPayments = () => {
       </Dialog>
       <AlertDialog open={showRestoreDialog} onOpenChange={setShowRestoreDialog}>
         <AlertDialogContentBasic
+          className="max-w-[420px]"
           title="Restore Bill?"
           description="Are you sure you want to restore this bill?"
         >
@@ -165,6 +166,7 @@ export const DeletedPayments = () => {
       </AlertDialog>
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
         <AlertDialogContentBasic
+          className="max-w-[420px]"
           title="Delete Permanently?"
           description="Are you sure you want to delete this bill? This bill cannot be recovered once it has been deleted."
         >

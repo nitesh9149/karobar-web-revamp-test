@@ -126,7 +126,7 @@ const items = [
     ),
   },
   {
-    type: "incomeExpenses",
+    type: "income-expenses",
     text: "Income Expenses",
     icon: (
       <svg

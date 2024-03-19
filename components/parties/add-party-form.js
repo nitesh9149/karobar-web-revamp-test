@@ -52,7 +52,7 @@ export const AddPartyForm = ({
                 <FormField
                   control={form.control}
                   name="userImage"
-                  render={({ field: { value, onChange, ...rest } }) => (
+                  render={({ field: { value, onChange } }) => (
                     <FormItem>
                       <FormControl>
                         <ImageUpload
@@ -63,7 +63,6 @@ export const AddPartyForm = ({
                           }}
                           type="file"
                           accept="image/*"
-                          {...rest}
                         />
                       </FormControl>
                     </FormItem>

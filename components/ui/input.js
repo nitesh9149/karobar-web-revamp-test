@@ -209,16 +209,14 @@ const InputwithDropdown = React.forwardRef(function InputwithDropdown(
   );
 });
 
-const ImageUpload = React.forwardRef(function ImageUpload(
-  {
-    className,
-    value,
-    placeholder = "Choose File",
-    placeholderSource = "/img/avatar.png",
-    ...props
-  },
-  ref
-) {
+const ImageUpload = ({
+  className,
+  value,
+  placeholder = "Choose File",
+  placeholderSource = "/img/avatar.png",
+  ...props
+}) => {
+  const imageRef = React.useRef(null);
   const [imgPreview, setImgPreview] = React.useState("");
   React.useEffect(() => {
     if (!value) {
@@ -245,21 +243,26 @@ const ImageUpload = React.forwardRef(function ImageUpload(
           className="object-cover"
         />
       </figure>
-      <div className="w-full relative bg-background border border-border h-9 flex items-center justify-center self-stretch rounded-4 overflow-hidden">
-        <input
-          ref={ref}
-          className="w-full h-full absolute opacity-0"
-          type="file"
-          aria-label={placeholder}
-          {...props}
-        />
-        <button className="w-full h-full rounded-4 outline-none text-14 font-medium text-default">
-          {placeholder}
-        </button>
-      </div>
+      <input
+        ref={imageRef}
+        aria-hidden
+        className="w-full h-full absolute opacity-0 -z-50"
+        type="file"
+        aria-label={placeholder}
+        tabIndex="-1"
+        {...props}
+      />
+      <Button
+        onClick={() => imageRef.current.click()}
+        intent="outline"
+        className="px-2"
+        size="2"
+      >
+        {placeholder}
+      </Button>
     </div>
   );
-});
+};
 
 const SelectInput = React.forwardRef(function SelectInput(
   {

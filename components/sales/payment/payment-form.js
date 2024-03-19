@@ -194,7 +194,7 @@ const PaymentForm = ({
               <FormField
                 control={form.control}
                 name="images"
-                render={({ field: { value, onChange, ...rest } }) => (
+                render={({ field: { value, onChange } }) => (
                   <FormItem>
                     <MultiImageUpload
                       readOnly={readOnlyMode}

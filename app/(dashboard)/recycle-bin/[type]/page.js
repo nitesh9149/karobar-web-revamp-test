@@ -28,7 +28,7 @@ export default function RecycleTypePage({ params: { type } }) {
     case "payments":
       Comp = DeletedPayments;
       break;
-    case "incomeExpenses":
+    case "income-expenses":
       Comp = DeletedIncomeExpense;
       break;
     default:
