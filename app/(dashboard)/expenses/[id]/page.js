@@ -1,5 +1,5 @@
 import React from "react";
-import { TrashIcon } from "@/components/icons";
+import { EditIcon, TrashIcon } from "@/components/icons";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -12,12 +12,16 @@ import { IconButton } from "@/components/ui/icon-button";
 import { BodyMd, HeadingLg } from "@/components/ui/typography";
 import { ExpenseTable } from "@/components/expenses/expense-table";
 import { AddExpenseDialog } from "@/components/expenses/add-expense-dialog";
-import { AddCategoryDialog } from "@/components/expenses/add-category-dialog";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import {
+  AddCategoryForm,
+  CategoryDialogContent,
+} from "@/components/add-category-form";
 
 export default function ExpenseDetailPage({ params: { id } }) {
   return (
@@ -30,7 +34,21 @@ export default function ExpenseDetailPage({ params: { id } }) {
           </div>
           <div className="flex items-start gap-2">
             <DeleteCategoryModal />
-            <AddCategoryDialog mode="Edit" />
+            <Dialog>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <DialogTrigger asChild>
+                    <IconButton intent="neutralOutline" size="2">
+                      <EditIcon />
+                    </IconButton>
+                  </DialogTrigger>
+                </TooltipTrigger>
+                <TooltipContent title="Edit Category" />
+              </Tooltip>
+              <CategoryDialogContent title="Edit Category">
+                <AddCategoryForm />
+              </CategoryDialogContent>
+            </Dialog>
             <AddExpenseDialog />
           </div>
         </div>
