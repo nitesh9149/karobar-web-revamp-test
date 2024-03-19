@@ -17,6 +17,8 @@ import {
   Select,
   SelectContent,
   SelectItem,
+  SelectItemText,
+  SelectJustifyBetween,
   SelectTrigger,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
@@ -93,7 +95,7 @@ export const GeneralSettingsSection = () => {
           >
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="p-0 min-w-60" align="end">
+          <SelectContent className="min-w-60" align="end">
             {languages?.map((language) => (
               <SelectItem
                 className="justify-between"
@@ -108,7 +110,7 @@ export const GeneralSettingsSection = () => {
                       fill
                     />
                   </figure>
-                  {language.label}
+                  <SelectItemText>{language.label}</SelectItemText>
                 </div>
               </SelectItem>
             ))}
@@ -358,7 +360,7 @@ const ThemeItems = () => {
           intent="plain"
           key={value}
           value={value}
-          className="w-full flex flex-col items-start gap-3 rounded-4 focus-visible:ring-offset-[6px] p-0 cursor-pointer"
+          className="w-full hover:bg-transparent flex flex-col items-start gap-3 rounded-4 focus-visible:ring-offset-[6px] p-0 cursor-pointer"
         >
           <figure
             className={cn(
@@ -389,15 +391,15 @@ const SettingsSelect = ({ value, onChange, options = [], ...props }) => {
   return (
     <Select onValueChange={onChange} value={value}>
       <SelectTrigger intent="ghost" {...props}>
-        <SelectValue>{findLabelByValue(options, value)}</SelectValue>
+        <SelectValue />
       </SelectTrigger>
-      <SelectContent className="p-0 min-w-52" align="end">
+      <SelectContent className="min-w-52" align="end">
         {options?.map((option) => (
           <SelectItem key={option.value} value={option.value}>
-            <div className="flex items-center justify-between">
-              {option.label}
+            <SelectJustifyBetween>
+              <SelectItemText>{option.label}</SelectItemText>
               <span>{option.info}</span>
-            </div>
+            </SelectJustifyBetween>
           </SelectItem>
         ))}
       </SelectContent>

@@ -21,9 +21,13 @@ import {
   DialogFooterBordered,
 } from "../ui/dialog";
 
-const CustomFIeldDialogContent = ({ title, children }) => {
+const CustomFieldDialogContent = ({ title, leadingNode, children }) => {
   return (
-    <DialogContentBordered className="max-w-[420px]" title={title}>
+    <DialogContentBordered
+      className="max-w-[420px]"
+      title={title}
+      leadingNode={leadingNode}
+    >
       {children}
     </DialogContentBordered>
   );
@@ -167,4 +171,4 @@ const customFieldSchema = z.object({
   showInPrint: z.boolean().default(false).optional(),
 });
 
-export { CustomFIeldDialogContent, CustomFieldForm };
+export { CustomFieldDialogContent, CustomFieldForm };

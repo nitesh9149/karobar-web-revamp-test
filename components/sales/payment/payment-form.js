@@ -18,19 +18,11 @@ import {
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
 } from "@/components/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectSeparator,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { PlusIcon } from "@/components/icons";
 import { MultiImageUpload } from "../../multi-image-upload";
 import { PartiesSelect, parties } from "../parties-select";
-import { cn, findLabelByValue } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { BodySm } from "@/components/ui/typography";
+import { PaymentSelect } from "@/components/payment-select";
 
 const PaymentDialogContent = ({ title, children }) => {
   return (
@@ -148,52 +140,10 @@ const PaymentForm = ({ openPrefixDialog, type, ...props }) => {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Payment Method</FormLabel>
-                      <Select
+                      <PaymentSelect
                         value={field.value}
-                        onValueChange={field.onChange}
-                      >
-                        <FormControl>
-                          <SelectTrigger intent="form" size="2">
-                            <SelectValue placeholder="Select Method">
-                              {findLabelByValue(paymentMethods, field.value)}
-                            </SelectValue>
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent className="px-0">
-                          {paymentMethods.map(
-                            ({ label, value, amount, type }) => (
-                              <SelectItem
-                                key={value}
-                                value={value}
-                                className="justify-between"
-                              >
-                                <div className="flex justify-between items-center">
-                                  <BodySm className="text-default">
-                                    {label}
-                                  </BodySm>
-                                  <BodySm
-                                    className={cn(
-                                      "text-primary-hover",
-                                      type === "debit" && "text-secondary-hover"
-                                    )}
-                                  >
-                                    {amount}
-                                  </BodySm>
-                                </div>
-                              </SelectItem>
-                            )
-                          )}
-                          <SelectSeparator />
-                          <Button
-                            iconStart={PlusIcon}
-                            intent="ghost"
-                            size="2"
-                            className="text-14"
-                          >
-                            Add New Account
-                          </Button>
-                        </SelectContent>
-                      </Select>
+                        onChange={(value) => field.onChange(value)}
+                      />
                       <FormMessage />
                     </FormItem>
                   )}
@@ -266,11 +216,5 @@ const paymentSchema = z.object({
   remarks: z.string().optional(),
   images: z.array(z.any()).optional(),
 });
-
-export const paymentMethods = [
-  { label: "Cash", value: "cash", amount: "Rs. 120,000", type: "debit" },
-  { label: "Wallet", value: "wallet", amount: "Rs. 1530", type: "credit" },
-  { label: "Bank", value: "bank", amount: "Rs. 150", type: "debit" },
-];
 
 export { PaymentDialogContent, PaymentForm };

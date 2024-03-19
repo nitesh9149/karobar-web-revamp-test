@@ -114,22 +114,16 @@ const SelectLabel = React.forwardRef(({ className, ...props }, ref) => (
 
 SelectLabel.displayName = SelectPrimitive.Label.displayName;
 
-const SelectItem = React.forwardRef(({ className, ...props }, ref) => (
-  <SelectPrimitive.Item
-    ref={ref}
-    className={cn(
-      "relative text-14 flex w-full rounded-3 select-none items-center pl-8 pr-1.5 py-2 text-default outline-none data-[state=checked]:font-medium   data-[disabled]:cursor-not-allowed data-[highlighted]:bg-tertiary",
-      className
-    )}
-    {...props}
-  />
-));
-
-SelectItem.displayName = SelectPrimitive.Item.displayName;
-
-const SelectItemWithItemText = React.forwardRef(
+const SelectItem = React.forwardRef(
   ({ className, children, ...props }, ref) => (
-    <SelectItem ref={ref} className={className} {...props}>
+    <SelectPrimitive.Item
+      ref={ref}
+      className={cn(
+        "relative text-14 flex w-full rounded-3 select-none items-center pl-8 pr-1.5 py-2 text-default outline-none data-[state=checked]:font-medium   data-[disabled]:cursor-not-allowed data-[highlighted]:bg-tertiary",
+        className
+      )}
+      {...props}
+    >
       <SelectPrimitive.ItemIndicator className="text-icon-primary absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -158,13 +152,22 @@ const SelectItemWithItemText = React.forwardRef(
           </g>
         </svg>
       </SelectPrimitive.ItemIndicator>
+      {children}
+    </SelectPrimitive.Item>
+  )
+);
+
+SelectItem.displayName = SelectPrimitive.Item.displayName;
+
+const SelectItemWithItemText = React.forwardRef(
+  ({ className, children, ...props }, ref) => (
+    <SelectItem ref={ref} className={className} {...props}>
       <SelectItemText>{children}</SelectItemText>
     </SelectItem>
   )
 );
 
 SelectItemWithItemText.displayName = "SelectItemWithItemText";
-
 const SelectSeparator = React.forwardRef(({ className, ...props }, ref) => (
   <SelectPrimitive.Separator
     ref={ref}

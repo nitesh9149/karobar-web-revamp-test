@@ -10,20 +10,23 @@ export const PaymentDialogs = ({
   mode = "Add",
   type = "Payment In",
   showPaymentDialog,
-  togglePaymentDialogDialog,
+  togglePaymentDialog,
+  handleDialogItemOpenChange,
 }) => {
   const [showPrefixDialog, setShowPrefixDialog] = useState(false);
   const openPrefixDialog = () => {
-    togglePaymentDialogDialog();
+    togglePaymentDialog();
     setShowPrefixDialog(true);
+    handleDialogItemOpenChange && handleDialogItemOpenChange(!showPrefixDialog);
   };
 
   const onPrefixClose = () => {
     setShowPrefixDialog(false);
+    togglePaymentDialog();
   };
   return (
     <>
-      <Dialog open={showPaymentDialog} onOpenChange={togglePaymentDialogDialog}>
+      <Dialog open={showPaymentDialog} onOpenChange={togglePaymentDialog}>
         <PaymentDialogContent title={`${mode} ${type}`}>
           <PaymentForm openPrefixDialog={openPrefixDialog} type={type} />
         </PaymentDialogContent>
@@ -35,11 +38,7 @@ export const PaymentDialogs = ({
             <IconButton
               intent="ghost"
               label="Back to Payment In"
-              size="1"
-              onClick={() => {
-                setShowPrefixDialog(false);
-                togglePaymentDialogDialog();
-              }}
+              onClick={onPrefixClose}
             >
               <ChevronLeft />
             </IconButton>

@@ -18,21 +18,17 @@ export const ManagePartiesSections = () => {
   const [isPartyImageChecked, setPartyImageChecked] = useState(false);
   return (
     <div className="space-y-4 w-full lg:max-w-[620px]">
-      <Card className="flex-row items-center">
+      <Card
+        href="/settings/feature-settings/parties/custom-fields"
+        className="flex-row items-center"
+      >
         <CardBody>
-          <Link
-            href="/settings/feature-settings/parties/custom-fields"
-            aria-describedby="manageCustomFields"
-            className="font-medium text-16 text-default"
-          >
-            Manage Custom Fields
-          </Link>
+          <BodyMd weight="500">Manage Custom Fields</BodyMd>
           <BodySm id="manageCustomFields" className="text-12 font-medium">
             Manage Custom Fields for party-related information
           </BodySm>
         </CardBody>
         <IconButton
-          href="/settings/feature-settings/parties/custom-fields"
           label="Manage Custom Fields"
           aria-describedby="manageCustomFields"
           intent="ghost"

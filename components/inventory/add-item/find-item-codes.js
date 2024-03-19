@@ -23,7 +23,6 @@ export const FindItemCodes = ({ onChange, type = "HSN" }) => {
       >
         Find {type} Code
       </Button>
-
       <Sheet open={isDialogOpen} onOpenChange={toggleDialog}>
         <SheetContent className="p-0 w-full md:w-[400px]" side="right">
           <SheetTitle className="px-6 pt-6">{type}</SheetTitle>

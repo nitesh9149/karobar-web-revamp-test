@@ -22,6 +22,7 @@ import {
   Select,
   SelectContent,
   SelectItem,
+  SelectItemText,
   SelectTrigger,
   SelectValue,
 } from "./ui/select";
@@ -185,10 +186,13 @@ const UnitSelect = ({
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
       </FormControl>
-      <SelectContent className="p-0">
+      <SelectContent sameAsTriggerWidth>
         {options?.map(({ label, value }) => (
           <SelectItem key={value} value={value}>
-            {`${label} (${value})`}
+            <SelectItemText>
+              <span>{label}</span>
+              <span className="ml-0.5">({value})</span>
+            </SelectItemText>
           </SelectItem>
         ))}
       </SelectContent>

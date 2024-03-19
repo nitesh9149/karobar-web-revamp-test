@@ -7,6 +7,8 @@ import {
   Select,
   SelectContent,
   SelectItem,
+  SelectItemText,
+  SelectItemWithItemText,
   SelectTrigger,
   SelectValue,
 } from "./select";
@@ -195,11 +197,11 @@ const InputwithDropdown = React.forwardRef(function InputwithDropdown(
           </SelectPrimitive.Icon>
         </SelectPrimitive.Trigger>
 
-        <SelectContent className="p-0" align="end">
+        <SelectContent align="end">
           {options?.map(({ label, value }) => (
-            <SelectItem key={value} value={value}>
+            <SelectItemWithItemText key={value} value={value}>
               {label}
-            </SelectItem>
+            </SelectItemWithItemText>
           ))}
         </SelectContent>
       </Select>
@@ -293,11 +295,11 @@ const SelectInput = React.forwardRef(function SelectInput(
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
       </FormControl>
-      <SelectContent className="p-0">
+      <SelectContent sameAsTriggerWidth>
         {options?.map(({ label, value }) => (
-          <SelectItem key={value} value={value}>
+          <SelectItemWithItemText key={value} value={value}>
             {label}
-          </SelectItem>
+          </SelectItemWithItemText>
         ))}
       </SelectContent>
     </Select>
