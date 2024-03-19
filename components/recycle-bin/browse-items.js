@@ -1,11 +1,15 @@
 import { HeadingLg } from "../ui/typography";
 import { ItemCard, ItemsList } from "./items-card";
+import { WatchVideo } from "./watch-video";
 
 export function BrowseItems() {
   return (
     <>
       <div className="p-6">
         <HeadingLg>Recycle Bin</HeadingLg>
+      </div>
+      <div className="px-6">
+        <WatchVideo />
       </div>
       <ItemsList>
         {items.map(({ type, text, icon }) => (

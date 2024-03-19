@@ -24,14 +24,9 @@ export const PartiesSelect = React.forwardRef(function PartiesSelect(
   ref
 ) {
   return (
-    <Select
-      disabled={readOnly}
-      ref={ref}
-      value={value}
-      onValueChange={onChange}
-    >
+    <Select ref={ref} value={value} onValueChange={onChange}>
       <FormControl>
-        <SelectTrigger intent="form" size="2" {...props}>
+        <SelectTrigger readOnly={readOnly} intent="form" size="2" {...props}>
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
       </FormControl>

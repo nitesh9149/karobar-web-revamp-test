@@ -6,8 +6,6 @@ import { Calendar } from "./calendar";
 import {
   Select,
   SelectContent,
-  SelectItem,
-  SelectItemText,
   SelectItemWithItemText,
   SelectTrigger,
   SelectValue,
@@ -40,9 +38,11 @@ const Input = React.forwardRef(
           "flex items-center h-11 w-full  rounded-4 border border-border px-3 py-2 text-16 placeholder:text-16 placeholder:text-default-tertiary text-default disabled:cursor-not-allowed disabled:bg-fill-primary-disabled disabled:placeholder:text-disabled disabled:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-soft focus-visible:ring-offset-2",
           size == "slim" && "py-1 h-9  placeholder:text-14 text-14",
           error && "bg-surface-error border-error",
-          readOnly && "bg-surface-disabled text-secondary pointer-events-none",
           !error &&
             "hover:border-hover hover:bg-secondary active:border-hover active:bg-secondary bg-background ",
+          readOnly &&
+            "bg-surface-disabled hover:bg-surface-disabled text-default pointer-events-none",
+
           className
         )}
         ref={ref}
@@ -317,7 +317,7 @@ const DatePicker = React.forwardRef(function DatePicker(
           <Button
             iconEnd={CalendarIcon}
             intent="outline"
-            disabled={readOnly}
+            readOnly={readOnly}
             size="2"
             ref={ref}
             className={cn(

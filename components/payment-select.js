@@ -18,9 +18,9 @@ import { cn } from "@/lib/utils";
 export const PaymentSelect = ({ value, onChange, readOnly = false }) => {
   return (
     <>
-      <Select disabled={readOnly} value={value} onValueChange={onChange}>
+      <Select value={value} onValueChange={onChange}>
         <FormControl>
-          <SelectTrigger intent="form" size="2">
+          <SelectTrigger intent="form" readOnly={readOnly} size="2">
             <SelectValue placeholder="Select Method" />
           </SelectTrigger>
         </FormControl>

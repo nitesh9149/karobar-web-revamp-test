@@ -39,7 +39,10 @@ const buttonVariants = cva(
         4: "rounded-5 font-medium text-16 px-12 py-3.5",
       },
       disabled: {
-        true: "text-disabled active:text-disabled hover:text-disabled bg-surface-disabled hover:bg-surface-disabled active:bg-surface-disabled",
+        true: "text-disabled active:text-disaSbled hover:text-disabled bg-surface-disabled hover:bg-surface-disabled active:bg-surface-disabled",
+      },
+      readOnly: {
+        true: "!text-default !bg-surface-disabled hover:bg-surface-disabled pointer-events-none",
       },
     },
     defaultVariants: {
@@ -70,6 +73,7 @@ const Button = React.forwardRef(function (
     iconEnd: IconEnd,
     type = "button",
     disabled = false,
+    readOnly = false,
     intent,
     size,
     iconEndClassName,
@@ -85,7 +89,9 @@ const Button = React.forwardRef(function (
       ref={ref}
       type={type}
       disabled={disabled}
-      className={cn(buttonVariants({ intent, size, disabled, className }))}
+      className={cn(
+        buttonVariants({ intent, size, disabled, readOnly, className })
+      )}
       {...props}
     >
       {IconStart && (

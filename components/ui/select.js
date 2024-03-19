@@ -21,6 +21,9 @@ const selectTriggerVariants = cva(
         // used inside forms
         form: "relative hover:bg-secondary active:border-hover active:bg-secondary bg-background focus:outline-none data-[placeholder]:text-default-tertiary text-default text-16 border-border border hover:border-hover",
       },
+      readOnly: {
+        true: "text-default hover:text-default bg-surface-disabled hover:bg-surface-disabled pointer-events-none",
+      },
       size: {
         1: "px-3 h-9",
         2: "px-4 h-11",
@@ -34,10 +37,15 @@ const selectTriggerVariants = cva(
 );
 
 const SelectTrigger = React.forwardRef(
-  ({ className, iconClassName, children, intent, size, ...props }, ref) => (
+  (
+    { className, iconClassName, children, intent, size, readOnly, ...props },
+    ref
+  ) => (
     <SelectPrimitive.Trigger
       ref={ref}
-      className={cn(selectTriggerVariants({ intent, size, className }))}
+      className={cn(
+        selectTriggerVariants({ intent, size, readOnly, className })
+      )}
       {...props}
     >
       {children}

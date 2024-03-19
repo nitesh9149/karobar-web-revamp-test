@@ -125,6 +125,7 @@ const PaymentForm = ({
                       {field.value && <AmountIndicator value={field.value} />}
                     </div>
                     <PartiesSelect
+                      readOnly={readOnlyMode}
                       value={field.value}
                       onChange={(value) => field.onChange(value)}
                     />

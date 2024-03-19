@@ -27,7 +27,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
-import { Dialog, DialogClose } from "../ui/dialog";
+import { Dialog } from "../ui/dialog";
 import {
   PaymentDialogContent,
   PaymentForm,
@@ -36,7 +36,6 @@ import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
-  AlertDialogContent,
   AlertDialogContentBasic,
   AlertDialogFooter,
 } from "../ui/alert-dialog";
@@ -53,6 +52,9 @@ export const DeletedPayments = () => {
   const openRestoreDialog = () => {
     setShowPaymentDialog(false);
     setShowRestoreDialog(true);
+  };
+  const handleRowClick = () => {
+    setShowPaymentDialog(true);
   };
   return (
     <>
@@ -90,7 +92,7 @@ export const DeletedPayments = () => {
         </TableHeader>
         <TableBody>
           {new Array(5).fill().map((_, idx) => (
-            <TableRow key={idx} onClick={() => setShowPaymentDialog(true)}>
+            <TableRow onClick={handleRowClick} key={idx}>
               <TableCell>Party {idx + 1}</TableCell>
               <TableCell>Rs. {formatNumber(7000)}</TableCell>
               {/* change based on payment type */}
@@ -107,7 +109,7 @@ export const DeletedPayments = () => {
                   />
                 </Tooltip>
               </TableCell>
-              <TableCell>
+              <TableCell onClick={(e) => e.stopPropagation()}>
                 <TableActionWrapper>
                   <TableRestoreAction
                     title="Restore Bill?"
