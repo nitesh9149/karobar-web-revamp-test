@@ -18,17 +18,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import React from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import {
-  CallIcon,
-  CaretRight,
-  CategoryIcon,
-  HeapSnapshotIcon,
-  InfoIcon,
-  LocationIcon,
-  MailIcon,
-  MapIcon,
-  SearchIcon,
-} from "../icons";
+import { CaretRight } from "../icons";
 import { AuthorizedSignature } from "./my-account/authorized-signature";
 import { Button } from "../ui/button";
 import { BodyMd } from "../ui/typography";
@@ -111,18 +101,41 @@ export const BusinessProfileForm = () => {
       >
         <SectionTitle title="Basic Information" />
         <div className="border-t border-soft -mx-6 p-6 space-y-6">
-          <div className="grid grid-cols-[1fr_110px] gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_110px] gap-8">
+            <div className="lg:order-last">
+              <FormField
+                control={form.control}
+                name="businessLogo"
+                render={({ field: { value, onChange, ...rest } }) => (
+                  <FormItem>
+                    <FormControl>
+                      <ImageUpload
+                        placeholder="Upload Logo"
+                        placeholderSource="/img/logo-placeholder.png"
+                        value={value}
+                        onChange={(e) => {
+                          if (!e.target.files.length > 0) return;
+                          onChange(e.target.files[0]);
+                        }}
+                        type="file"
+                        accept="image/*"
+                        {...rest}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+            </div>
             <div className="space-y-6">
               <FormField
                 control={form.control}
                 name="businessName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Basic Name</FormLabel>
+                    <FormLabel>Business Name</FormLabel>
                     <FormControl>
                       <InputwithIcons
                         aria-required
-                        startIcon={<SearchIcon />}
                         placeholder="Enter your Business Name"
                         {...field}
                       />
@@ -139,7 +152,6 @@ export const BusinessProfileForm = () => {
                     <FormLabel>Business Contact Number</FormLabel>
                     <FormControl>
                       <InputwithIcons
-                        startIcon={<CallIcon />}
                         placeholder="Enter your Business Contact Number"
                         {...field}
                       />
@@ -149,28 +161,6 @@ export const BusinessProfileForm = () => {
                 )}
               />
             </div>
-            <FormField
-              control={form.control}
-              name="businessLogo"
-              render={({ field: { value, onChange, ...rest } }) => (
-                <FormItem>
-                  <FormControl>
-                    <ImageUpload
-                      placeholder="Upload Logo"
-                      placeholderSource="/img/logo-placeholder.png"
-                      value={value}
-                      onChange={(e) => {
-                        if (!e.target.files.length > 0) return;
-                        onChange(e.target.files[0]);
-                      }}
-                      type="file"
-                      accept="image/*"
-                      {...rest}
-                    />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
           </div>
           <FormField
             control={form.control}
@@ -180,7 +170,6 @@ export const BusinessProfileForm = () => {
                 <FormLabel>Business Email</FormLabel>
                 <FormControl>
                   <InputwithIcons
-                    startIcon={<MailIcon />}
                     placeholder="Enter your Business Email"
                     {...field}
                   />
@@ -201,7 +190,6 @@ export const BusinessProfileForm = () => {
                     value={field.value}
                     onChange={(value) => field.onChange(value)}
                     placeholder="Select Category"
-                    icon={<LocationIcon />}
                   />
                   <FormMessage />
                 </FormItem>
@@ -215,7 +203,6 @@ export const BusinessProfileForm = () => {
                   <FormLabel>Business Type</FormLabel>
                   <SelectInput
                     options={businessTypes}
-                    icon={<InfoIcon />}
                     value={field.value}
                     onChange={(value) => field.onChange(value)}
                     placeholder="Select Business Type"
@@ -240,7 +227,6 @@ export const BusinessProfileForm = () => {
                     value={field.value}
                     onChange={(value) => field.onChange(value)}
                     placeholder="Select Province"
-                    icon={<LocationIcon />}
                   />
                   <FormMessage />
                 </FormItem>
@@ -258,7 +244,6 @@ export const BusinessProfileForm = () => {
                       value={field.value}
                       onChange={(value) => field.onChange(value)}
                       placeholder="Select District"
-                      icon={<CategoryIcon />}
                     />
                   </FormControl>
                   <FormMessage />
@@ -272,7 +257,6 @@ export const BusinessProfileForm = () => {
                 <FormItem>
                   <FormLabel>Municipality</FormLabel>
                   <SelectInput
-                    icon={<LocationIcon />}
                     value={field.value}
                     onChange={(value) => field.onChange(value)}
                     options={provinces}
@@ -290,7 +274,6 @@ export const BusinessProfileForm = () => {
                   <FormLabel>Street Address</FormLabel>
                   <FormControl>
                     <InputwithIcons
-                      startIcon={<MapIcon />}
                       placeholder="Enter the name of the Street"
                       {...field}
                     />
@@ -321,8 +304,7 @@ export const BusinessProfileForm = () => {
                         onChange({ number: "", type: data })
                       }
                       options={panTypes}
-                      startIcon={<HeapSnapshotIcon />}
-                      className="pl-10 pr-20"
+                      className="pr-20"
                       {...rest}
                       placeholder={
                         value.type === "vat"
