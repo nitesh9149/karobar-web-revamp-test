@@ -1,3 +1,4 @@
+import { SearchInput } from "@/components/ui/input";
 import { Page } from "@/components/ui/page";
 import {
   Select,

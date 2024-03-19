@@ -19,16 +19,40 @@ import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
 import Image from "next/image";
 import { Select, SelectTrigger } from "../ui/select";
 import { SelectValue } from "@radix-ui/react-select";
+import { useRouter } from "next/navigation";
+import { AUTH_STATUS, useAuth } from "@/context/auth";
+import { authAxios } from "@/lib/axios";
 
 export function AccountSetup() {
+  const router = useRouter();
+  const { auth, setAuth } = useAuth();
+
   const form = useForm({
     resolver: zodResolver(accountSetupSchema),
     defaultValues: { name: "", businessName: "" },
   });
 
-  function onSubmit(values) {
-    console.log({ values });
+  async function onSubmit(values) {
+    const { name, businessName } = values;
+    authAxios.defaults.headers[
+      "Authorization"
+    ] = `Token ${auth?.userInfo?.token}`;
+    try {
+      await authAxios.post("/business/", {
+        name: businessName,
+        business_type: "retailer",
+        category: "agriculture",
+        meta: {
+          full_name: name,
+        },
+      });
+      setAuth({ userInfo: { name }, status: AUTH_STATUS.SUCCESS });
+      router.push("/");
+    } catch (error) {
+      console.log({ error });
+    }
   }
+
   return (
     <div className="shadow-3 bg-background p-6 md:p-12 rounded-5  max-w-[550px] w-full">
       <div className="mb-16">
@@ -103,9 +127,13 @@ export function AccountSetup() {
                 )}
               />
             </div>
-
             <div className="text-right mt-16">
-              <Button type="submit" size="2">
+              <Button
+                size="2"
+                type="submit"
+                loading={form.formState.isLoading}
+                disabled={form.formState.isLoading}
+              >
                 Create an Account
               </Button>
             </div>

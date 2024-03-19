@@ -1,26 +1,28 @@
-// "use client";
-// import { useAuth } from "@/context/auth";
-// import { useRouter } from "next/navigation";
-// import { useEffect } from "react";
+"use client";
+import { useAuth } from "@/context/auth";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 function ProtectedRoute({ children }) {
-  // const router = useRouter();
-  // const { auth } = useAuth();
+  const router = useRouter();
+  const { isAuthenticated, auth } = useAuth();
+  const authenticated = isAuthenticated();
 
-  // useEffect(() => {
-  //   if (!auth) {
-  //     router.push("/login");
-  //   }
-  // }, [auth, router]);
+  useEffect(() => {
+    if (!authenticated && auth.status !== "pending") {
+      router.push("/login");
+    }
+  }, [auth.status, authenticated, router]);
 
-  return children;
-  // return auth ? (
-  //   children
-  // ) : (
-  //   <div className="h-full grid place-content-center">
-  //     <h1 className="text-32 text-primary">loading....</h1>
-  //   </div>
-  // );
+  return authenticated ? (
+    children
+  ) : (
+    <div className="h-full grid place-content-center">
+      <h1 className="animate-spin text-32 text-primary">
+        here goes the actual loader
+      </h1>
+    </div>
+  );
 }
 
 export { ProtectedRoute };

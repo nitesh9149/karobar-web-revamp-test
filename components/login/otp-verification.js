@@ -1,5 +1,4 @@
 "use client";
-
 import React from "react";
 import { BodyLg, BodySm, HeadingXl } from "../ui/typography";
 import { Controller, useForm } from "react-hook-form";
@@ -8,10 +7,37 @@ import { useOtpCount } from "@/hooks/use-otp-count";
 import { Button } from "../ui/button";
 import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
 import Image from "next/image";
+import { useRouter, useSearchParams } from "next/navigation";
+import { axios } from "@/lib/axios";
+import { useAuth } from "@/context/auth";
 
 export function OtpVerification() {
+  const router = useRouter();
+  const { setAuth } = useAuth();
   const form = useForm({ defaultValues: { otpValue: "" } });
-  function onSubmit(values) {}
+  const params = useSearchParams();
+
+  const phoneNumber = params.get("phoneNumber");
+
+  async function onSubmit(values) {
+    const { otpValue } = values;
+    if (!otpValue) {
+      return alert("Otp is empty");
+    } else if (otpValue.length !== 6) {
+      return alert("Otp value should be equal to 6");
+    }
+
+    try {
+      const { data } = await axios.post("/oauth/otp-login/", {
+        otp: otpValue,
+        phone_number: phoneNumber,
+      });
+      setAuth({ userInfo: data });
+      router.push(`/login/otp-verification/account-setup`);
+    } catch (error) {
+      console.log({ error });
+    }
+  }
 
   return (
     <div className="shadow-3 bg-background p-6 md:p-12 rounded-5 max-w-[550px] w-full">
@@ -37,7 +63,7 @@ export function OtpVerification() {
         <div className="space-y-2">
           <HeadingXl>OTP Verification</HeadingXl>
           <BodyLg as="p" className="font-normal text-default-secondary">
-            We’ve sent you a 6-digit code at +977 98********78
+            We’ve sent you a 6-digit code at {phoneNumber}
           </BodyLg>
         </div>
         <div className="mt-8 max-w-[324px]">
@@ -62,7 +88,12 @@ export function OtpVerification() {
           <Button size="2" iconStart={ChevronRight} intent="ghost">
             Back
           </Button>
-          <Button type="submit" size="2">
+          <Button
+            size="2"
+            type="submit"
+            loading={form.formState.isSubmitting}
+            disabled={form.formState.isSubmitting}
+          >
             Verify Code
           </Button>
         </div>

@@ -13,16 +13,32 @@ import { useForm } from "react-hook-form";
 import { InputwithIcons } from "../ui/input";
 import { Button } from "../ui/button";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { axios } from "@/lib/axios";
 
 export function LoginForm() {
+  const router = useRouter();
   const form = useForm({
     defaultValues: {
-      phoneNumber: "",
+      phoneNumber: "9842566096",
     },
   });
 
-  function onSubmit(values) {
-    console.log({ values });
+  async function onSubmit(values) {
+    const { phoneNumber } = values;
+
+    try {
+      await axios.post("/oauth/otp-request/", {
+        country: "np",
+        phone_number: phoneNumber,
+      });
+
+      const searchParams = new URLSearchParams();
+      searchParams.set("phoneNumber", phoneNumber);
+      router.push(`/login/otp-verification/?${searchParams.toString()}`);
+    } catch (error) {
+      alert("Something went wrong");
+    }
   }
 
   return (
@@ -47,7 +63,12 @@ export function LoginForm() {
             </FormItem>
           )}
         />
-        <Button type="submit" className="mt-5 w-full">
+        <Button
+          loading={form.formState.isSubmitting}
+          disabled={form.formState.isSubmitting}
+          type="submit"
+          className="mt-5 w-full"
+        >
           Continue
         </Button>
       </form>

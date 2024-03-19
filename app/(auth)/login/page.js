@@ -10,13 +10,12 @@ import { BodyLg, Heading2xl } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 
-export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Login",
 };
 
 export default function AuthIndexPage() {
-  const showLoginForm = Math.random() > 0.5;
+  const showLoginForm = true;
   return (
     <div
       className={cn(
@@ -56,6 +55,7 @@ export default function AuthIndexPage() {
                   <LanguageSelect />
                 </div>
               </div>
+
               <div className="space-y-8">
                 <div className="space-y-3">
                   <Heading2xl>Let’s Get Started</Heading2xl>
@@ -100,6 +100,7 @@ export default function AuthIndexPage() {
               </div>
             </div>
           </div>
+
           <div className="lg:flex items-center justify-center  hidden bg-tertiary rounded-5 p-12">
             <h1>Mock Up with Slider</h1>
           </div>
