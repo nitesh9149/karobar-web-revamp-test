@@ -16,11 +16,11 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { axios } from "@/lib/axios";
 
-export function LoginForm() {
+export function LoginByPhoneNumberForm() {
   const router = useRouter();
   const form = useForm({
     defaultValues: {
-      phoneNumber: "9842566096",
+      phoneNumber: "",
     },
   });
 

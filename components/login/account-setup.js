@@ -26,10 +26,11 @@ import { authAxios } from "@/lib/axios";
 export function AccountSetup() {
   const router = useRouter();
   const { auth, setAuth } = useAuth();
+  const { userInfo } = auth;
 
   const form = useForm({
     resolver: zodResolver(accountSetupSchema),
-    defaultValues: { name: "", businessName: "" },
+    defaultValues: { name: userInfo?.name || "", businessName: "" },
   });
 
   async function onSubmit(values) {
@@ -38,15 +39,20 @@ export function AccountSetup() {
       "Authorization"
     ] = `Token ${auth?.userInfo?.token}`;
     try {
-      await authAxios.post("/business/", {
+      const business = await authAxios.post("/business/", {
         name: businessName,
         business_type: "retailer",
-        category: "agriculture",
+        category: "7ZN7xpCwEbTqATvW7X5DqS",
         meta: {
           full_name: name,
         },
       });
-      setAuth({ userInfo: { name }, status: AUTH_STATUS.SUCCESS });
+
+      setAuth({
+        userInfo: { name, businesses: [...auth.userInfo.businesses, business] },
+        status: AUTH_STATUS.SUCCESS,
+      });
+
       router.push("/");
     } catch (error) {
       console.log({ error });

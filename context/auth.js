@@ -10,7 +10,7 @@ const authContext = createContext(null);
 
 function AuthProvider({ children }) {
   const [auth, setAuth] = useState({
-    userInfo: null,
+    userInfo: {},
     // initially the state will be pending
     // so that we can show the loading state for the user's
     // after data retrieval we should decide where it should be idle or success
@@ -20,12 +20,17 @@ function AuthProvider({ children }) {
   });
 
   function setAuthInfo({ userInfo, ...otherPayload }) {
-    setAuth({ ...auth, userInfo, ...otherPayload });
-    localStorage.setItem("userInfo", JSON.stringify(userInfo));
+    const updatedUserInfo = { ...auth.userInfo, ...userInfo };
+    setAuth({
+      ...auth,
+      userInfo: updatedUserInfo,
+      ...otherPayload,
+    });
+    localStorage.setItem("userInfo", JSON.stringify(updatedUserInfo));
   }
 
   function isAuthenticated() {
-    return Boolean(auth?.userInfo?.name);
+    return Boolean(auth?.userInfo?.businesses?.length);
   }
 
   useEffect(() => {
@@ -33,7 +38,9 @@ function AuthProvider({ children }) {
     const userInfo = json ? JSON.parse(json) : null;
     setAuth({
       userInfo,
-      status: userInfo ? AUTH_STATUS.SUCCESS : AUTH_STATUS.IDLE,
+      status: !!userInfo?.businesses?.length
+        ? AUTH_STATUS.SUCCESS
+        : AUTH_STATUS.IDLE,
     });
   }, []);
 

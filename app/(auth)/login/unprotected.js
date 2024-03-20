@@ -21,7 +21,7 @@ function Unprotected({ children }) {
   return (auth.status === AUTH_STATUS.PENDING && !authenticated) ||
     (authenticated && auth.status === AUTH_STATUS.SUCCESS) ? (
     <div className="flex items-center justify-center h-full">
-      <h1 className="text-32 animate-spin text-primary">loading...</h1>
+      <h1 className="text-32 animate-spin text-error">loading...</h1>
     </div>
   ) : (
     children

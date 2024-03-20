@@ -1,4 +1,4 @@
-import { SearchInput } from "@/components/ui/input";
+"use client";
 import { Page } from "@/components/ui/page";
 import {
   Select,
@@ -10,6 +10,7 @@ import {
   SelectItemWithItemText,
   SelectJustifyBetween,
 } from "@/components/ui/select";
+import { useAuth } from "@/context/auth";
 
 const genderOptions = [
   {
@@ -36,6 +37,7 @@ const genderOptionsWithSymbol = [
 ];
 
 export default function DashboardPage() {
+  const { auth } = useAuth();
   return (
     <Page className="flex flex-col gap-3">
       <Select>
@@ -82,6 +84,7 @@ export default function DashboardPage() {
           ))}
         </SelectContent>
       </Select>
+      <p>{JSON.stringify(auth.userInfo.businesses)}</p>
     </Page>
   );
 }
