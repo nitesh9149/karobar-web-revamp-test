@@ -1,42 +1,72 @@
 "use client";
 import Image from "next/image";
-import React, { useRef } from "react";
+import React, { useEffect } from "react";
 import { IconButton } from "./ui/icon-button";
-import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
+import { useDropzone } from "react-dropzone";
 
 export const MultiImageUpload = ({
   value,
   onChange,
+  onRemove,
   readOnly = false,
   imageCount = 5,
   className = "",
 }) => {
-  const inputRef = useRef();
-  const handleUpload = (e) => {
-    if (value.length > imageCount || !e.target?.files[0]) return;
-    const newImg = e.target.files[0];
-    const key = crypto.randomUUID();
-    const url = URL.createObjectURL(newImg);
-    const duplicateArr = [...value, { key, url, file: newImg }];
-    onChange(duplicateArr);
-  };
+  const { getRootProps, getInputProps } = useDropzone({
+    accept: "image/*",
+    maxSize: 1024 * 1024 * 5,
+    maxFiles: imageCount,
+    onDrop: (acceptedFiles) => {
+      const remainingSlots = imageCount - value.length;
+      // Take only the allowed number of files from the dropped files
+      const filesToUpload = acceptedFiles.slice(0, remainingSlots);
+      const files = filesToUpload.map((file) =>
+        Object.assign(file, {
+          key: `${file.name}-${Date.now()}`,
+          preview: URL.createObjectURL(file),
+        })
+      );
+      onChange(files);
+    },
+  });
+
+  //run only when component unmounts
+  useEffect(() => {
+    // Make sure to revoke the data uris to avoid memory leaks, will run on unmount
+    return () => value.forEach((file) => URL.revokeObjectURL(file.preview));
+  }, []);
 
   const handleDelete = (key) => {
     let duplicateImages = [...value];
-    let filteredImages = duplicateImages.filter((item) => item.key !== key);
-    onChange(filteredImages);
+    let filteredImages = duplicateImages.filter((file) => file.key !== key);
+    onRemove(filteredImages);
   };
 
   return (
-    <div className={cn("w-full justify-start flex gap-2.5", className)}>
+    <div
+      {...getRootProps()}
+      className={cn(
+        "w-full justify-start flex gap-2.5 outline-none rounded-4 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-focus focus-visible:ring-offset-soft",
+        className
+      )}
+    >
+      <input {...getInputProps()} />
       {!!value?.length &&
-        value.map((item, i) => (
+        value.map((file, i) => (
           <figure
-            key={item.key}
+            key={file.key}
             className="relative size-20 overflow-hidden rounded-3 border border-border"
           >
-            <Image fill src={item.url} alt="img" className="object-cover" />
+            <Image
+              fill
+              src={file.preview}
+              alt={file.name}
+              onLoad={() => {
+                URL.revokeObjectURL(file.preview);
+              }}
+              className="object-cover"
+            />
             {!readOnly && (
               <IconButton
                 label="delete image"
@@ -44,7 +74,10 @@ export const MultiImageUpload = ({
                 size="1"
                 intent="ghost"
                 className="absolute w-3.5 h-3.5 top-1 right-1 rounded-full bg-"
-                onClick={() => handleDelete(item.key)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleDelete(file.key);
+                }}
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -70,14 +103,7 @@ export const MultiImageUpload = ({
           </figure>
         ))}
       {value?.length < imageCount && !readOnly && (
-        <Button
-          onKeyPress={(e) => {
-            e.preventDefault();
-            if (e.key === "Enter") {
-              inputRef.current.click();
-            }
-          }}
-          onClick={() => inputRef.current.click()}
+        <div
           aria-label="Upload Expense Images"
           className="size-20 bg-transparent active:bg-transparent hover:bg-transparent relative rounded-3 border border-border flex items-center justify-center !cursor-pointer"
         >
@@ -95,15 +121,7 @@ export const MultiImageUpload = ({
               ></path>
             </svg>
           </span>
-          <input
-            type="file"
-            aria-hidden
-            ref={inputRef}
-            tabIndex="-1"
-            className="opacity-0 absolute h-full w-full -z-10"
-            onChange={handleUpload}
-          />
-        </Button>
+        </div>
       )}
     </div>
   );

@@ -1,3 +1,4 @@
+import { ImageUploadDropzone } from "@/components/image-upload-dropzone";
 import { Page } from "@/components/ui/page";
 import {
   Select,
@@ -37,6 +38,7 @@ const genderOptionsWithSymbol = [
 export default function DashboardPage() {
   return (
     <Page className="flex flex-col gap-3">
+      <ImageUploadDropzone />
       <Select>
         <SelectTrigger>
           <SelectValue placeholder="Gender" />

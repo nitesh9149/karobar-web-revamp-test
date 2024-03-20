@@ -350,9 +350,9 @@ export const BusinessProfileForm = () => {
                     <AuthorizedSignature
                       placeholder="Upload Logo"
                       value={value}
-                      onChange={(e) => {
-                        if (!e.target.files.length > 0) return;
-                        onChange(e.target.files[0]);
+                      onChange={(file) => {
+                        if (!file) return;
+                        onChange(file);
                       }}
                       onRemove={() => {
                         onChange("");

@@ -128,7 +128,10 @@ export const MyAccountForm = () => {
           <Button iconStart={LogoutIcon} intent="plain" className="text-error">
             Logout
           </Button>
-          <Button type="submit">Save Account</Button>
+          {/* handle disabled state */}
+          <Button type="submit" className="px-3" disabled>
+            Update Account
+          </Button>
         </div>
       </form>
     </Form>

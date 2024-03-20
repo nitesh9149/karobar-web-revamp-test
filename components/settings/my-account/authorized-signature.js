@@ -5,16 +5,22 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { HeadingSm } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
+import { useDropzone } from "react-dropzone";
 
-export const AuthorizedSignature = ({
-  placeholder,
-  value,
-  onRemove,
-  ...props
-}) => {
-  const inputRef = useRef(null);
-  const buttonRef = useRef(null);
+export const AuthorizedSignature = ({ onChange, value, onRemove }) => {
   const [signaturePreview, setSignaturePreview] = useState("");
+
+  const { getRootProps, getInputProps } = useDropzone({
+    accept: "image/*",
+    multiple: false,
+    maxSize: 1024 * 1024 * 5,
+    maxFiles: 1,
+    onDrop: (acceptedFiles) => {
+      console.log("acc", acceptedFiles);
+      onChange(acceptedFiles[0]);
+    },
+  });
+
   useEffect(() => {
     if (!value) {
       setSignaturePreview("");
@@ -31,29 +37,20 @@ export const AuthorizedSignature = ({
   const handleRemoveImage = (e) => {
     e.stopPropagation();
     onRemove("");
-    //return focus to button
-    buttonRef.current.focus();
   };
 
   return (
-    <Button
-      ref={buttonRef}
-      onClick={() => inputRef.current?.click()}
-      intent="plain"
-      aria-label="upload signature"
+    <div
+      {...getRootProps({
+        role: "button",
+        "aria-label": "Upload Signature",
+      })}
       className={cn(
-        "relative rounded-5 py-0 border border-dashed border-border bg-background w-full sm:w-[390px] aspect-[2.6]",
+        "relative rounded-5 py-0 border border-dashed border-border bg-background w-full sm:w-[390px] aspect-[2.6] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-focus focus-visible:ring-offset-soft outline-none",
         signaturePreview && "aspect-[1.89]"
       )}
     >
-      <input
-        ref={inputRef}
-        {...props}
-        tabIndex="-1"
-        aria-hidden
-        className="w-full h-full absolute opacity-0 -z-50"
-        type="file"
-      />
+      <input {...getInputProps()} />
       {!signaturePreview ? (
         <div className="w-full h-full flex flex-col items-center justify-center gap-3">
           <span aria-hidden>
@@ -72,6 +69,7 @@ export const AuthorizedSignature = ({
               label="remove signature"
               size="2"
               onClick={handleRemoveImage}
+              onKeyPress={handleRemoveImage}
             >
               <TrashIcon />
             </IconButton>
@@ -82,7 +80,7 @@ export const AuthorizedSignature = ({
               aria-description="Re-Upload Your Signature"
               onClick={(e) => {
                 e.stopPropagation();
-                inputRef.current?.click();
+                // inputRef.current?.click();
               }}
             >
               <AutoRenewIcon />
@@ -98,6 +96,6 @@ export const AuthorizedSignature = ({
           </figure>
         </div>
       )}
-    </Button>
+    </div>
   );
 };
