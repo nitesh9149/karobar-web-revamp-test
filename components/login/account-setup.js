@@ -16,16 +16,16 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
 import Image from "next/image";
-import { Select, SelectTrigger } from "../ui/select";
-import { SelectValue } from "@radix-ui/react-select";
 import { useRouter } from "next/navigation";
 import { AUTH_STATUS, useAuth } from "@/context/auth";
 import { authAxios } from "@/lib/axios";
 import { useToast } from "@/hooks/use-toast";
+import { BusinessCategorySelect } from "./business-category-select";
 
 const accountSetupSchema = z.object({
   name: z.string().min(1, "Please enter name"),
   businessName: z.string().min(1, "Please enter business name"),
+  businessCategory: z.string().min(1, "Please choose business category"),
 });
 
 function AccountSetup() {
@@ -36,16 +36,20 @@ function AccountSetup() {
 
   const form = useForm({
     resolver: zodResolver(accountSetupSchema),
-    defaultValues: { name: userInfo?.name || "", businessName: "" },
+    defaultValues: {
+      name: userInfo?.name || "",
+      businessName: "",
+      businessCategory: "",
+    },
   });
 
   async function onSubmit(values) {
-    const { name, businessName } = values;
+    const { name, businessName, businessCategory } = values;
     try {
       const { data } = await authAxios.post("/business/", {
         name: businessName,
-        business_type: "retailer",
-        category: "7ZN7xpCwEbTqATvW7X5DqS",
+        category: businessCategory,
+        business_type: businessTypes[0].value,
         meta: {
           full_name: name,
         },
@@ -54,12 +58,10 @@ function AccountSetup() {
         userInfo: { name, businesses: [...userInfo.businesses, data] },
         status: AUTH_STATUS.SUCCESS,
       });
-
       toast({
-        title: "Account Setup Successfull",
+        title: "Account Setup Successfully",
       });
-
-      // router.push("/");
+      router.push("/");
     } catch (error) {
       toast({
         title: "Something went wrong",
@@ -124,21 +126,15 @@ function AccountSetup() {
 
               <FormField
                 name="businessCategory"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Business Category</FormLabel>
-                    <Select>
-                      <FormControl>
-                        <SelectTrigger intent="form" size="2">
-                          <SelectValue
-                            placeholder="Select Category"
-                            {...field}
-                          />
-                        </SelectTrigger>
-                      </FormControl>
-                    </Select>
-                  </FormItem>
-                )}
+                render={({ field }) => {
+                  return (
+                    <FormItem>
+                      <FormLabel>Business Category</FormLabel>
+                      <BusinessCategorySelect {...field} />
+                      <FormMessage />
+                    </FormItem>
+                  );
+                }}
               />
             </div>
             <div className="text-right mt-16">
@@ -157,5 +153,26 @@ function AccountSetup() {
     </div>
   );
 }
+
+const businessTypes = [
+  {
+    label: "Retailer",
+    value: "retailer",
+  },
+
+  {
+    label: "WholeSaler",
+    value: "wholesaler",
+  },
+
+  {
+    label: "Distributor",
+    value: "distributor",
+  },
+  {
+    label: "Manufacturer",
+    value: "manufacturer",
+  },
+];
 
 export { AccountSetup };
