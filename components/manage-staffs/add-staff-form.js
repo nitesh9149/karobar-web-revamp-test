@@ -41,7 +41,12 @@ const AddStaffDialogContent = ({ title, leadingNode, children }) => {
   );
 };
 
-const AddStaffForm = ({ onManagePermissions, staffDetails, ...props }) => {
+const AddStaffForm = ({
+  onManagePermissions,
+  staffDetails,
+  mode = "edit",
+  ...props
+}) => {
   const form = useForm({
     resolver: zodResolver(AddStaffSchema),
     defaultValues: {
@@ -92,7 +97,7 @@ const AddStaffForm = ({ onManagePermissions, staffDetails, ...props }) => {
                               ? "primaryAccentBordered"
                               : "outline"
                           }
-                          className="flex justify-between items-center p-4"
+                          className="flex justify-between items-center p-4 "
                           key={value}
                           value={value}
                         >
@@ -161,7 +166,7 @@ const AddStaffForm = ({ onManagePermissions, staffDetails, ...props }) => {
               <Button intent="outline">Cancel</Button>
             </DialogClose>
             <Button intent="primary" type="submit">
-              Add Staff
+              {mode === "add" ? "Add" : "Update"} Staff
             </Button>
           </DialogFooterBordered>
         </form>

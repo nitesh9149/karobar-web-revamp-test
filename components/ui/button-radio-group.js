@@ -32,7 +32,7 @@ ButtonRadioItem.displayName = RadioGroup.Item.displayName;
 
 const ButtonRadioIndicator = () => {
   return (
-    <RadioGroup.Indicator className="flex items-center justify-center w-full h-full relative after:content-[''] after:block after:w-2 after:h-2 after:rounded-[50%] after:bg-fill-primary" />
+    <RadioGroup.Indicator className="flex items-center justify-center w-full h-full relative after:content-[''] after:block after:w-2 after:h-2 after:rounded-full after:bg-fill-primary" />
   );
 };
 

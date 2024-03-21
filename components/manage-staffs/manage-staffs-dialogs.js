@@ -63,8 +63,11 @@ export const ManageStaffsDialogs = ({ mode = "edit", staffDetails = {} }) => {
             <TooltipContent title="Edit Staff" />
           </Tooltip>
         )}
-        <AddStaffDialogContent title="Add New Staff">
+        <AddStaffDialogContent
+          title={mode === "add" ? "Add New Staff" : "Edit Staff Details"}
+        >
           <AddStaffForm
+            mode={mode}
             staffDetails={staffDetails}
             onManagePermissions={openViewPermissionsDialog}
           />
