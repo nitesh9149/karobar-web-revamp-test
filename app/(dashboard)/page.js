@@ -1,4 +1,5 @@
 "use client";
+import { Button } from "@/components/ui/button";
 import { Page } from "@/components/ui/page";
 import {
   Select,
@@ -37,7 +38,7 @@ const genderOptionsWithSymbol = [
 ];
 
 export default function DashboardPage() {
-  const { auth } = useAuth();
+  const { handleLogout } = useAuth();
   return (
     <Page className="flex flex-col gap-3">
       <Select>
@@ -84,7 +85,10 @@ export default function DashboardPage() {
           ))}
         </SelectContent>
       </Select>
-      <p>{JSON.stringify(auth.userInfo.businesses)}</p>
+
+      <Button intent="danger" onClick={handleLogout}>
+        Logout
+      </Button>
     </Page>
   );
 }

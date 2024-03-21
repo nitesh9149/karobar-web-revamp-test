@@ -1,4 +1,5 @@
 "use client";
+
 import React from "react";
 import { BodyLg, BodySm, HeadingXl } from "../ui/typography";
 import { Controller, useForm } from "react-hook-form";
@@ -7,24 +8,32 @@ import { useOtpCount } from "@/hooks/use-otp-count";
 import { Button } from "../ui/button";
 import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
 import Image from "next/image";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { axios } from "@/lib/axios";
 import { useAuth } from "@/context/auth";
+import { useToast } from "@/hooks/use-toast";
 
-export function OtpVerification() {
+export function OtpVerification({ phoneNumber, afterSubmit, stepBack }) {
   const router = useRouter();
+  const { toast } = useToast();
   const { setAuth } = useAuth();
   const form = useForm({ defaultValues: { otpValue: "" } });
-  const params = useSearchParams();
-
-  const phoneNumber = params.get("phoneNumber");
 
   async function onSubmit(values) {
     const { otpValue } = values;
-    if (!otpValue) {
-      return alert("Otp is empty");
-    } else if (otpValue.length !== 6) {
-      return alert("Otp value should be equal to 6");
+
+    const message = !otpValue
+      ? "Otp is Empty"
+      : otpValue.length !== 6
+      ? "Otp value should be equal to 6"
+      : null;
+
+    if (message) {
+      toast({
+        intent: "destructiveOutline",
+        title: message,
+      });
+      return;
     }
 
     try {
@@ -33,14 +42,31 @@ export function OtpVerification() {
         phone_number: phoneNumber,
       });
       setAuth({ userInfo: data });
-      router.push(`/login/otp-verification/account-setup`);
+      const hasBusinessess = !!data.businesses.length;
+      if (hasBusinessess) {
+        router.push("/");
+      } else {
+        afterSubmit();
+      }
+
+      toast({
+        title: "Verified Successfully",
+      });
     } catch (error) {
-      console.log({ error });
+      const message =
+        error?.response?.data?.otp?.[0] ||
+        error?.response?.data?.detail ||
+        "Something Went Wrong";
+
+      toast({
+        intent: "destructiveOutline",
+        title: message,
+      });
     }
   }
 
   return (
-    <div className="shadow-3 bg-background p-6 md:p-12 rounded-5 max-w-[550px] w-full">
+    <div className="md:p-12 mx-auto  md:absolute md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2  md:shadow-3 bg-background rounded-5 max-w-[550px] w-full">
       <div className="mb-16">
         <LightAndClassicModeImage>
           <Image
@@ -85,7 +111,12 @@ export function OtpVerification() {
           <ResendOtpVerficationCode />
         </div>
         <div className="mt-16 flex items-center justify-between">
-          <Button size="2" iconStart={ChevronRight} intent="ghost">
+          <Button
+            size="2"
+            intent="ghost"
+            onClick={stepBack}
+            iconStart={ChevronRight}
+          >
             Back
           </Button>
           <Button

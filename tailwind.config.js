@@ -300,7 +300,10 @@ module.exports = {
         blue: "var(--blue-alpha-6)",
         cyan: "var(--cyan-alpha-6)",
         disabled: "var(--neutral-alpha-2)",
-        error: "var(--error-alpha-6)",
+        error: {
+          DEFAULT: "var(--error-alpha-6)",
+          solid: "var(--error-9)",
+        },
         hover: "var(--neutral-alpha-6)",
         info: "var(--info-alpha-6)",
         inverse: {
@@ -309,10 +312,15 @@ module.exports = {
           hover: "var(--neutral-alpha-11)",
         },
         orange: "var(--orange-alpha-6)",
-        primary: "var(--primary-alpha-6)",
-        "primary-solid": "var(--primary-9)",
+        primary: {
+          DEFAULT: "var(--primary-alpha-6)",
+          solid: "var(--primary-9)",
+        },
         secondary: "var(--secondary-alpha-6)",
-        success: "var(--success-alpha-6)",
+        success: {
+          DEFAULT: "var(--success-alpha-6)",
+          solid: "var(--success-9)",
+        },
         warning: "var(--warning-alpha-6)",
         border: "var(--neutral-alpha-5)",
         soft: "var(--neutral-alpha-3)",

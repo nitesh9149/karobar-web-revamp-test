@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import {
   Form,
@@ -13,11 +11,11 @@ import { useForm } from "react-hook-form";
 import { InputwithIcons } from "../ui/input";
 import { Button } from "../ui/button";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { axios } from "@/lib/axios";
+import { useToast } from "@/hooks/use-toast";
 
-export function LoginByPhoneNumberForm() {
-  const router = useRouter();
+export function LoginByPhoneNumberForm({ afterSubmit }) {
+  const { toast } = useToast();
   const form = useForm({
     defaultValues: {
       phoneNumber: "",
@@ -26,18 +24,21 @@ export function LoginByPhoneNumberForm() {
 
   async function onSubmit(values) {
     const { phoneNumber } = values;
-
     try {
-      await axios.post("/oauth/otp-request/", {
+      const { data } = await axios.post("/oauth/otp-request/", {
         country: "np",
         phone_number: phoneNumber,
       });
 
-      const searchParams = new URLSearchParams();
-      searchParams.set("phoneNumber", phoneNumber);
-      router.push(`/login/otp-verification/?${searchParams.toString()}`);
+      afterSubmit(phoneNumber);
+      toast({
+        title: data?.detail,
+      });
     } catch (error) {
-      alert("Something went wrong");
+      toast({
+        intent: "destructiveOutline",
+        title: error?.response?.data?.detail || "Something Went Wrong",
+      });
     }
   }
 

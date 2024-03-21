@@ -2,6 +2,7 @@
 import { useAuth } from "@/context/auth";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { UserLoading } from "./user-loading";
 
 function ProtectedRoute({ children }) {
   const router = useRouter();
@@ -14,15 +15,7 @@ function ProtectedRoute({ children }) {
     }
   }, [auth.status, authenticated, router]);
 
-  return authenticated ? (
-    children
-  ) : (
-    <div className="h-full grid place-content-center">
-      <h1 className="animate-spin text-32 text-primary">
-        here goes the actual loader
-      </h1>
-    </div>
-  );
+  return authenticated ? children : <UserLoading />;
 }
 
 export { ProtectedRoute };

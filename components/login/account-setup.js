@@ -1,5 +1,4 @@
 "use client";
-
 import React from "react";
 import { BodyLg, HeadingXl } from "../ui/typography";
 import {
@@ -22,9 +21,16 @@ import { SelectValue } from "@radix-ui/react-select";
 import { useRouter } from "next/navigation";
 import { AUTH_STATUS, useAuth } from "@/context/auth";
 import { authAxios } from "@/lib/axios";
+import { useToast } from "@/hooks/use-toast";
 
-export function AccountSetup() {
+const accountSetupSchema = z.object({
+  name: z.string().min(1, "Please enter name"),
+  businessName: z.string().min(1, "Please enter business name"),
+});
+
+function AccountSetup() {
   const router = useRouter();
+  const { toast } = useToast();
   const { auth, setAuth } = useAuth();
   const { userInfo } = auth;
 
@@ -35,11 +41,8 @@ export function AccountSetup() {
 
   async function onSubmit(values) {
     const { name, businessName } = values;
-    authAxios.defaults.headers[
-      "Authorization"
-    ] = `Token ${auth?.userInfo?.token}`;
     try {
-      const business = await authAxios.post("/business/", {
+      const { data } = await authAxios.post("/business/", {
         name: businessName,
         business_type: "retailer",
         category: "7ZN7xpCwEbTqATvW7X5DqS",
@@ -47,20 +50,25 @@ export function AccountSetup() {
           full_name: name,
         },
       });
-
       setAuth({
-        userInfo: { name, businesses: [...auth.userInfo.businesses, business] },
+        userInfo: { name, businesses: [...userInfo.businesses, data] },
         status: AUTH_STATUS.SUCCESS,
       });
 
-      router.push("/");
+      toast({
+        title: "Account Setup Successfull",
+      });
+
+      // router.push("/");
     } catch (error) {
-      console.log({ error });
+      toast({
+        title: "Something went wrong",
+      });
     }
   }
 
   return (
-    <div className="shadow-3 bg-background p-6 md:p-12 rounded-5  max-w-[550px] w-full">
+    <div className="md:p-12 mx-auto md:shadow-3 bg-background rounded-5  max-w-[550px] w-full">
       <div className="mb-16">
         <LightAndClassicModeImage>
           <Image
@@ -150,7 +158,4 @@ export function AccountSetup() {
   );
 }
 
-const accountSetupSchema = z.object({
-  name: z.string().min(1, "Please enter name"),
-  businessName: z.string().min(1, "Please enter business name"),
-});
+export { AccountSetup };

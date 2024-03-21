@@ -6,11 +6,16 @@ const AUTH_STATUS = {
   SUCCESS: "success",
 };
 
+let initialState = {
+  userInfo: {},
+  status: AUTH_STATUS.IDLE,
+};
+
 const authContext = createContext(null);
 
 function AuthProvider({ children }) {
   const [auth, setAuth] = useState({
-    userInfo: {},
+    ...initialState,
     // initially the state will be pending
     // so that we can show the loading state for the user's
     // after data retrieval we should decide where it should be idle or success
@@ -21,6 +26,7 @@ function AuthProvider({ children }) {
 
   function setAuthInfo({ userInfo, ...otherPayload }) {
     const updatedUserInfo = { ...auth.userInfo, ...userInfo };
+    console.log(updatedUserInfo);
     setAuth({
       ...auth,
       userInfo: updatedUserInfo,
@@ -29,8 +35,19 @@ function AuthProvider({ children }) {
     localStorage.setItem("userInfo", JSON.stringify(updatedUserInfo));
   }
 
+  // This will only  be used to change the step for the onboarding flow
+  function isSemiAuthenticated() {
+    return Boolean(auth?.userInfo?.idx && !auth?.userInfo?.businesses?.length);
+  }
+
+  // This will be used for any other authentication related cases
   function isAuthenticated() {
-    return Boolean(auth?.userInfo?.businesses?.length);
+    return Boolean(auth?.userInfo?.idx && auth?.userInfo?.businesses?.length);
+  }
+
+  function handleLogout() {
+    setAuth(initialState);
+    localStorage.removeItem("userInfo");
   }
 
   useEffect(() => {
@@ -46,7 +63,13 @@ function AuthProvider({ children }) {
 
   return (
     <authContext.Provider
-      value={{ auth, setAuth: setAuthInfo, isAuthenticated }}
+      value={{
+        auth,
+        setAuth: setAuthInfo,
+        isAuthenticated,
+        isSemiAuthenticated,
+        handleLogout,
+      }}
     >
       {children}
     </authContext.Provider>

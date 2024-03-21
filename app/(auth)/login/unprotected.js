@@ -1,4 +1,6 @@
 "use client";
+
+import { UserLoading } from "@/components/user-loading";
 import { AUTH_STATUS, useAuth } from "@/context/auth";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -20,9 +22,7 @@ function Unprotected({ children }) {
   // when the user authentication fail's and is in idle state then it should show the children (Actual UI!)
   return (auth.status === AUTH_STATUS.PENDING && !authenticated) ||
     (authenticated && auth.status === AUTH_STATUS.SUCCESS) ? (
-    <div className="flex items-center justify-center h-full">
-      <h1 className="text-32 animate-spin text-error">loading...</h1>
-    </div>
+    <UserLoading />
   ) : (
     children
   );
