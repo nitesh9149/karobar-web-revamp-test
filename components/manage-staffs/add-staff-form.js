@@ -1,0 +1,188 @@
+"use client";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { zodResolver } from "@hookform/resolvers/zod";
+import React from "react";
+import { z } from "zod";
+import { Button } from "@/components/ui/button";
+import {
+  DialogClose,
+  DialogContentBordered,
+  DialogContentBorderedScrollableArea,
+  DialogFooterBordered,
+} from "../ui/dialog";
+import { BodyMd } from "../ui/typography";
+import { Label } from "../ui/label";
+import {
+  ButtonRadioGroup,
+  ButtonRadioIndicator,
+  ButtonRadioItem,
+} from "../ui/button-radio-group";
+import { useForm } from "react-hook-form";
+import { cn } from "@/lib/utils";
+import { RadioIndicator } from "@radix-ui/react-radio-group";
+
+const AddStaffDialogContent = ({ title, leadingNode, children }) => {
+  return (
+    <DialogContentBordered
+      className="max-w-[500px]"
+      title={title}
+      leadingNode={leadingNode}
+    >
+      {children}
+    </DialogContentBordered>
+  );
+};
+
+const AddStaffForm = ({ onManagePermissions, staffDetails, ...props }) => {
+  const form = useForm({
+    resolver: zodResolver(AddStaffSchema),
+    defaultValues: {
+      staffName: staffDetails?.staffName || "",
+      role: staffDetails?.role || roleTypes[0].value,
+    },
+  });
+
+  function onSubmit(values) {
+    console.log("values", values);
+  }
+
+  return (
+    <>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
+          <DialogContentBorderedScrollableArea>
+            <div className="space-y-6">
+              <FormField
+                control={form.control}
+                name="staffName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Staff Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="eg. Ram Karki" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="role"
+                render={({ field }) => (
+                  <FormItem>
+                    <Label id="roleDesc">Select Role</Label>
+                    <ButtonRadioGroup
+                      value={field.value}
+                      aria-labelledby="roleDesc"
+                      onValueChange={field.onChange}
+                      className="grid grid-cols-2 gap-3"
+                    >
+                      {roleTypes.map(({ label, value }) => (
+                        <ButtonRadioItem
+                          intent={
+                            field.value === value
+                              ? "primaryAccentBordered"
+                              : "outline"
+                          }
+                          className="flex justify-between items-center p-4"
+                          key={value}
+                          value={value}
+                        >
+                          <h3 className="text-16 font-normal">{label}</h3>
+                          <span
+                            className={cn(
+                              "size-4 rounded-full border-2 border-hover outline-none",
+                              field.value === value && "border-primary"
+                            )}
+                          >
+                            <ButtonRadioIndicator />
+                          </span>
+                        </ButtonRadioItem>
+                      ))}
+                    </ButtonRadioGroup>
+                  </FormItem>
+                )}
+              />
+
+              <div className="p-4 bg-surface-info flex gap-3 rounded-4">
+                <span aria-hidden className="text-icon-active">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <mask
+                      id="mask0_6339_22486"
+                      style={{ maskType: "alpha" }}
+                      width="24"
+                      height="24"
+                      x="0"
+                      y="0"
+                      maskUnits="userSpaceOnUse"
+                    >
+                      <path fill="currentColor" d="M0 0H24V24H0z"></path>
+                    </mask>
+                    <g mask="url(#mask0_6339_22486)">
+                      <path
+                        fill="#3E63DD"
+                        d="M12 17c.283 0 .52-.096.713-.288A.968.968 0 0013 16v-4a.968.968 0 00-.287-.713A.968.968 0 0012 11a.968.968 0 00-.713.287A.968.968 0 0011 12v4c0 .283.096.52.287.712.192.192.43.288.713.288zm0-8c.283 0 .52-.096.713-.287A.967.967 0 0013 8a.967.967 0 00-.287-.713A.968.968 0 0012 7a.968.968 0 00-.713.287A.967.967 0 0011 8c0 .283.096.52.287.713.192.191.43.287.713.287zm0 13a9.738 9.738 0 01-3.9-.788 10.099 10.099 0 01-3.175-2.137c-.9-.9-1.612-1.958-2.137-3.175A9.738 9.738 0 012 12c0-1.383.263-2.683.788-3.9a10.099 10.099 0 012.137-3.175c.9-.9 1.958-1.612 3.175-2.137A9.738 9.738 0 0112 2c1.383 0 2.683.263 3.9.788a10.098 10.098 0 013.175 2.137c.9.9 1.613 1.958 2.137 3.175A9.738 9.738 0 0122 12a9.738 9.738 0 01-.788 3.9 10.098 10.098 0 01-2.137 3.175c-.9.9-1.958 1.613-3.175 2.137A9.738 9.738 0 0112 22z"
+                      ></path>
+                    </g>
+                  </svg>
+                </span>
+                <div className="flex flex-col items-start justify-start gap-1 rounded-4">
+                  <BodyMd weight="500" id="managePermissionsDesc">
+                    You can view or modify the staff permission access.
+                  </BodyMd>
+                  <Button
+                    onClick={onManagePermissions}
+                    aria-describedby="managePermissionsDesc"
+                    intent="plain"
+                    className="text-info-active py-0"
+                  >
+                    Manage Permissions
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </DialogContentBorderedScrollableArea>
+          <DialogFooterBordered>
+            <DialogClose asChild>
+              <Button intent="outline">Cancel</Button>
+            </DialogClose>
+            <Button intent="primary" type="submit">
+              Add Staff
+            </Button>
+          </DialogFooterBordered>
+        </form>
+      </Form>
+    </>
+  );
+};
+const roleTypes = [
+  { label: "Partner", value: "partner" },
+  { label: "Manager", value: "manager" },
+  { label: "Accountant", value: "accountant" },
+  { label: "Sales Person", value: "salesPerson" },
+  { label: "Stock Manager", value: "stockManager" },
+  { label: "Entry Person", value: "entryPerson" },
+];
+
+const AddStaffSchema = z.object({
+  staffName: z
+    .string({ required_error: "Staff Name is required" })
+    .min(3, { message: "Staff Name must be atleast 3 characters long" }),
+  role: z.string().optional(),
+});
+
+export { AddStaffDialogContent, AddStaffForm };

@@ -6,8 +6,6 @@ import { Calendar } from "./calendar";
 import {
   Select,
   SelectContent,
-  SelectItem,
-  SelectItemText,
   SelectItemWithItemText,
   SelectTrigger,
   SelectValue,
@@ -40,9 +38,11 @@ const Input = React.forwardRef(
           "flex items-center h-11 w-full  rounded-4 border border-border px-3 py-2 text-16 placeholder:text-16 placeholder:text-default-tertiary text-default disabled:cursor-not-allowed disabled:bg-fill-primary-disabled disabled:placeholder:text-disabled disabled:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-soft focus-visible:ring-offset-2",
           size == "slim" && "py-1 h-9  placeholder:text-14 text-14",
           error && "bg-surface-error border-error",
-          readOnly && "bg-surface-disabled text-secondary pointer-events-none",
           !error &&
             "hover:border-hover hover:bg-secondary active:border-hover active:bg-secondary bg-background ",
+          readOnly &&
+            "bg-surface-disabled hover:bg-surface-disabled text-default pointer-events-none",
+
           className
         )}
         ref={ref}
@@ -209,16 +209,14 @@ const InputwithDropdown = React.forwardRef(function InputwithDropdown(
   );
 });
 
-const ImageUpload = React.forwardRef(function ImageUpload(
-  {
-    className,
-    value,
-    placeholder = "Choose File",
-    placeholderSource = "/img/avatar.png",
-    ...props
-  },
-  ref
-) {
+const ImageUpload = ({
+  className,
+  value,
+  placeholder = "Choose File",
+  placeholderSource = "/img/avatar.png",
+  ...props
+}) => {
+  const imageRef = React.useRef(null);
   const [imgPreview, setImgPreview] = React.useState("");
   React.useEffect(() => {
     if (!value) {
@@ -245,21 +243,26 @@ const ImageUpload = React.forwardRef(function ImageUpload(
           className="object-cover"
         />
       </figure>
-      <div className="w-full relative bg-background border border-soft h-9 flex items-center justify-center self-stretch rounded-4 overflow-hidden">
-        <input
-          ref={ref}
-          className="w-full h-full absolute opacity-0"
-          type="file"
-          aria-label={placeholder}
-          {...props}
-        />
-        <button className="w-full h-full rounded-4 outline-none text-14 font-medium text-default">
-          {placeholder}
-        </button>
-      </div>
+      <input
+        ref={imageRef}
+        aria-hidden
+        className="w-full h-full absolute opacity-0 -z-50"
+        type="file"
+        aria-label={placeholder}
+        tabIndex="-1"
+        {...props}
+      />
+      <Button
+        onClick={() => imageRef.current.click()}
+        intent="outline"
+        className="px-2"
+        size="2"
+      >
+        {placeholder}
+      </Button>
     </div>
   );
-});
+};
 
 const SelectInput = React.forwardRef(function SelectInput(
   {
@@ -307,7 +310,7 @@ const SelectInput = React.forwardRef(function SelectInput(
 });
 
 const DatePicker = React.forwardRef(function DatePicker(
-  { placeholder = "Pick a date", date, setDate },
+  { placeholder = "Pick a date", readOnly, date, setDate },
   ref
 ) {
   return (
@@ -317,6 +320,7 @@ const DatePicker = React.forwardRef(function DatePicker(
           <Button
             iconEnd={CalendarIcon}
             intent="outline"
+            readOnly={readOnly}
             size="2"
             ref={ref}
             className={cn(
@@ -328,7 +332,6 @@ const DatePicker = React.forwardRef(function DatePicker(
           </Button>
         </PopoverTrigger>
       </FormControl>
-
       <PopoverContent className="w-auto p-0" sideOffset="1">
         <Calendar
           mode="single"
