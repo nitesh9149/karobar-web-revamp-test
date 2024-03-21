@@ -1,3 +1,5 @@
+"use client";
+import { Button } from "@/components/ui/button";
 import { Page } from "@/components/ui/page";
 import {
   Select,
@@ -9,6 +11,7 @@ import {
   SelectItemWithItemText,
   SelectJustifyBetween,
 } from "@/components/ui/select";
+import { useAuth } from "@/context/auth";
 
 const genderOptions = [
   {
@@ -35,6 +38,7 @@ const genderOptionsWithSymbol = [
 ];
 
 export default function DashboardPage() {
+  const { handleLogout } = useAuth();
   return (
     <Page className="flex flex-col gap-3">
       <Select>
@@ -81,6 +85,10 @@ export default function DashboardPage() {
           ))}
         </SelectContent>
       </Select>
+
+      <Button intent="danger" onClick={handleLogout}>
+        Logout
+      </Button>
     </Page>
   );
 }

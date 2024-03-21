@@ -8,13 +8,65 @@ import { useOtpCount } from "@/hooks/use-otp-count";
 import { Button } from "../ui/button";
 import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { axios } from "@/lib/axios";
+import { useAuth } from "@/context/auth";
+import { useToast } from "@/hooks/use-toast";
 
-export function OtpVerification() {
+export function OtpVerification({ phoneNumber, afterSubmit, stepBack }) {
+  const router = useRouter();
+  const { toast } = useToast();
+  const { setAuth } = useAuth();
   const form = useForm({ defaultValues: { otpValue: "" } });
-  function onSubmit(values) {}
+
+  async function onSubmit(values) {
+    const { otpValue } = values;
+
+    const message = !otpValue
+      ? "Otp is Empty"
+      : otpValue.length !== 6
+      ? "Otp value should be equal to 6"
+      : null;
+
+    if (message) {
+      toast({
+        intent: "destructiveOutline",
+        title: message,
+      });
+      return;
+    }
+
+    try {
+      const { data } = await axios.post("/oauth/otp-login/", {
+        otp: otpValue,
+        phone_number: phoneNumber,
+      });
+      setAuth({ userInfo: data });
+      const hasBusinessess = !!data.businesses.length;
+      if (hasBusinessess) {
+        router.push("/");
+      } else {
+        afterSubmit();
+      }
+
+      toast({
+        title: "Verified Successfully",
+      });
+    } catch (error) {
+      const message =
+        error?.response?.data?.otp?.[0] ||
+        error?.response?.data?.detail ||
+        "Something Went Wrong";
+
+      toast({
+        intent: "destructiveOutline",
+        title: message,
+      });
+    }
+  }
 
   return (
-    <div className="shadow-3 bg-background p-6 md:p-12 rounded-5 max-w-[550px] w-full">
+    <div className="md:p-12 mx-auto  md:absolute md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2  md:shadow-3 bg-background rounded-5 max-w-[550px] w-full">
       <div className="mb-16">
         <LightAndClassicModeImage>
           <Image
@@ -37,7 +89,7 @@ export function OtpVerification() {
         <div className="space-y-2">
           <HeadingXl>OTP Verification</HeadingXl>
           <BodyLg as="p" className="font-normal text-default-secondary">
-            We’ve sent you a 6-digit code at +977 98********78
+            We’ve sent you a 6-digit code at {phoneNumber}
           </BodyLg>
         </div>
         <div className="mt-8 max-w-[324px]">
@@ -59,10 +111,20 @@ export function OtpVerification() {
           <ResendOtpVerficationCode />
         </div>
         <div className="mt-16 flex items-center justify-between">
-          <Button size="2" iconStart={ChevronRight} intent="ghost">
+          <Button
+            size="2"
+            intent="ghost"
+            onClick={stepBack}
+            iconStart={ChevronRight}
+          >
             Back
           </Button>
-          <Button type="submit" size="2">
+          <Button
+            size="2"
+            type="submit"
+            loading={form.formState.isSubmitting}
+            disabled={form.formState.isSubmitting}
+          >
             Verify Code
           </Button>
         </div>

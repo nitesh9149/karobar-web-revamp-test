@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import {
   Form,
@@ -13,16 +11,35 @@ import { useForm } from "react-hook-form";
 import { InputwithIcons } from "../ui/input";
 import { Button } from "../ui/button";
 import Image from "next/image";
+import { axios } from "@/lib/axios";
+import { useToast } from "@/hooks/use-toast";
 
-export function LoginForm() {
+export function LoginByPhoneNumberForm({ afterSubmit }) {
+  const { toast } = useToast();
   const form = useForm({
     defaultValues: {
       phoneNumber: "",
     },
   });
 
-  function onSubmit(values) {
-    console.log({ values });
+  async function onSubmit(values) {
+    const { phoneNumber } = values;
+    try {
+      const { data } = await axios.post("/oauth/otp-request/", {
+        country: "np",
+        phone_number: phoneNumber,
+      });
+
+      afterSubmit(phoneNumber);
+      toast({
+        title: data?.detail,
+      });
+    } catch (error) {
+      toast({
+        intent: "destructiveOutline",
+        title: error?.response?.data?.detail || "Something Went Wrong",
+      });
+    }
   }
 
   return (
@@ -47,7 +64,12 @@ export function LoginForm() {
             </FormItem>
           )}
         />
-        <Button type="submit" className="mt-5 w-full">
+        <Button
+          loading={form.formState.isSubmitting}
+          disabled={form.formState.isSubmitting}
+          type="submit"
+          className="mt-5 w-full"
+        >
           Continue
         </Button>
       </form>

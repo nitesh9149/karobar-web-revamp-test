@@ -1,5 +1,4 @@
 "use client";
-
 import React from "react";
 import { BodyLg, HeadingXl } from "../ui/typography";
 import {
@@ -17,20 +16,61 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
 import Image from "next/image";
-import { Select, SelectTrigger } from "../ui/select";
-import { SelectValue } from "@radix-ui/react-select";
+import { useRouter } from "next/navigation";
+import { AUTH_STATUS, useAuth } from "@/context/auth";
+import { authAxios } from "@/lib/axios";
+import { useToast } from "@/hooks/use-toast";
+import { BusinessCategorySelect } from "./business-category-select";
 
-export function AccountSetup() {
+const accountSetupSchema = z.object({
+  name: z.string().min(1, "Please enter name"),
+  businessName: z.string().min(1, "Please enter business name"),
+  businessCategory: z.string().min(1, "Please choose business category"),
+});
+
+function AccountSetup() {
+  const router = useRouter();
+  const { toast } = useToast();
+  const { auth, setAuth } = useAuth();
+  const { userInfo } = auth;
+
   const form = useForm({
     resolver: zodResolver(accountSetupSchema),
-    defaultValues: { name: "", businessName: "" },
+    defaultValues: {
+      name: userInfo?.name || "",
+      businessName: "",
+      businessCategory: "",
+    },
   });
 
-  function onSubmit(values) {
-    console.log({ values });
+  async function onSubmit(values) {
+    const { name, businessName, businessCategory } = values;
+    try {
+      const { data } = await authAxios.post("/business/", {
+        name: businessName,
+        category: businessCategory,
+        business_type: businessTypes[0].value,
+        meta: {
+          full_name: name,
+        },
+      });
+      setAuth({
+        userInfo: { name, businesses: [...userInfo.businesses, data] },
+        status: AUTH_STATUS.SUCCESS,
+      });
+      toast({
+        title: "Account Setup Successfully",
+      });
+      router.push("/");
+    } catch (error) {
+      toast({
+        title: "Something went wrong",
+      });
+    }
   }
+
   return (
-    <div className="shadow-3 bg-background p-6 md:p-12 rounded-5  max-w-[550px] w-full">
+    <div className="md:p-12 mx-auto md:shadow-3 bg-background rounded-5  max-w-[550px] w-full">
       <div className="mb-16">
         <LightAndClassicModeImage>
           <Image
@@ -86,26 +126,24 @@ export function AccountSetup() {
 
               <FormField
                 name="businessCategory"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Business Category</FormLabel>
-                    <Select>
-                      <FormControl>
-                        <SelectTrigger intent="form" size="2">
-                          <SelectValue
-                            placeholder="Select Category"
-                            {...field}
-                          />
-                        </SelectTrigger>
-                      </FormControl>
-                    </Select>
-                  </FormItem>
-                )}
+                render={({ field }) => {
+                  return (
+                    <FormItem>
+                      <FormLabel>Business Category</FormLabel>
+                      <BusinessCategorySelect {...field} />
+                      <FormMessage />
+                    </FormItem>
+                  );
+                }}
               />
             </div>
-
             <div className="text-right mt-16">
-              <Button type="submit" size="2">
+              <Button
+                size="2"
+                type="submit"
+                loading={form.formState.isLoading}
+                disabled={form.formState.isLoading}
+              >
                 Create an Account
               </Button>
             </div>
@@ -116,7 +154,25 @@ export function AccountSetup() {
   );
 }
 
-const accountSetupSchema = z.object({
-  name: z.string().min(1, "Please enter name"),
-  businessName: z.string().min(1, "Please enter business name"),
-});
+const businessTypes = [
+  {
+    label: "Retailer",
+    value: "retailer",
+  },
+
+  {
+    label: "WholeSaler",
+    value: "wholesaler",
+  },
+
+  {
+    label: "Distributor",
+    value: "distributor",
+  },
+  {
+    label: "Manufacturer",
+    value: "manufacturer",
+  },
+];
+
+export { AccountSetup };
