@@ -8,15 +8,11 @@ import { useOtpCount } from "@/hooks/use-otp-count";
 import { Button } from "../ui/button";
 import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { axios } from "@/lib/axios";
-import { useAuth } from "@/context/auth";
 import { useToast } from "@/hooks/use-toast";
+import { signIn } from "next-auth/react";
 
-export function OtpVerification({ phoneNumber, afterSubmit, stepBack }) {
-  const router = useRouter();
+export function OtpVerification({ phoneNumber, stepBack }) {
   const { toast } = useToast();
-  const { setAuth } = useAuth();
   const form = useForm({ defaultValues: { otpValue: "" } });
 
   async function onSubmit(values) {
@@ -37,18 +33,11 @@ export function OtpVerification({ phoneNumber, afterSubmit, stepBack }) {
     }
 
     try {
-      const { data } = await axios.post("/oauth/otp-login/", {
+      await signIn("credentials", {
         otp: otpValue,
         phone_number: phoneNumber,
+        via: "credentials",
       });
-      setAuth({ userInfo: data });
-      const hasBusinessess = !!data.businesses.length;
-      if (hasBusinessess) {
-        router.push("/");
-      } else {
-        afterSubmit();
-      }
-
       toast({
         title: "Verified Successfully",
       });

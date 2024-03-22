@@ -1,4 +1,5 @@
 "use client";
+
 import { Button } from "@/components/ui/button";
 import { Page } from "@/components/ui/page";
 import {
@@ -11,7 +12,9 @@ import {
   SelectItemWithItemText,
   SelectJustifyBetween,
 } from "@/components/ui/select";
-import { useAuth } from "@/context/auth";
+import { signOut, useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 const genderOptions = [
   {
@@ -38,7 +41,14 @@ const genderOptionsWithSymbol = [
 ];
 
 export default function DashboardPage() {
-  const { handleLogout } = useAuth();
+  const router = useRouter();
+  const { data: session } = useSession();
+
+  useEffect(() => {
+    if (!session) {
+      router.push("/login");
+    }
+  }, [router, session]);
   return (
     <Page className="flex flex-col gap-3">
       <Select>
@@ -85,10 +95,10 @@ export default function DashboardPage() {
           ))}
         </SelectContent>
       </Select>
-
-      <Button intent="danger" onClick={handleLogout}>
+      <Button intent="danger" onClick={() => signOut()}>
         Logout
       </Button>
+      {JSON.stringify(session)}
     </Page>
   );
 }
