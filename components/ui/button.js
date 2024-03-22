@@ -2,9 +2,10 @@ import React from "react";
 import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import VisuallyHidden from "./visually-hidden";
 
 const buttonVariants = cva(
-  "inline-flex group relative rounded-4 outline-none gap-x-2 focus-visible:ring-2  focus-visible:ring-offset-2 focus-visible:ring-focus  focus-visible:ring-offset-soft  items-center justify-center disabled:cursor-not-allowed",
+  "inline-flex group relative rounded-4 outline-none gap-x-2 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-focus  focus-visible:ring-offset-soft  items-center justify-center disabled:cursor-not-allowed",
   {
     variants: {
       intent: {
@@ -68,6 +69,7 @@ const Button = React.forwardRef(function (
     iconEnd: IconEnd,
     type = "button",
     disabled = false,
+    loading = false,
     intent,
     size,
     iconEndClassName,
@@ -87,14 +89,42 @@ const Button = React.forwardRef(function (
       {...props}
     >
       {IconStart && (
-        <span className={cn(iconClassName)} aria-hidden>
+        <span className={cn(iconClassName, loading && "opacity-0")} aria-hidden>
           <IconStart />
         </span>
       )}
-      {children}
+
+      {loading && (
+        <span className="animate-spin absolute">
+          <svg
+            aria-hidden
+            focusable={false}
+            xmlns="http://www.w3.org/2000/svg"
+            width="19"
+            height="19"
+            fill="none"
+            viewBox="0 0 19 19"
+          >
+            <path
+              fill="#65636D"
+              fillRule="evenodd"
+              d="M8.698.96a1.25 1.25 0 01-.83 1.561 6.75 6.75 0 108.457 8.335 1.25 1.25 0 012.4.696 9.249 9.249 0 01-17.783-.056A9.25 9.25 0 017.137.13a1.25 1.25 0 011.561.83z"
+              clipRule="evenodd"
+            ></path>
+          </svg>
+        </span>
+      )}
+      <span className={cn(loading && "opacity-0")}>{children}</span>
 
       {IconEnd && (
-        <span aria-hidden className={cn(iconClassName, iconEndClassName)}>
+        <span
+          aria-hidden
+          className={cn(
+            iconClassName,
+            iconEndClassName,
+            loading && "opacity-0"
+          )}
+        >
           <IconEnd />
         </span>
       )}
