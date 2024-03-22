@@ -14,7 +14,7 @@ import Image from "next/image";
 import { axios } from "@/lib/axios";
 import { useToast } from "@/hooks/use-toast";
 
-export function LoginByPhoneNumberForm({ afterSubmit }) {
+function LoginByPhoneNumberForm({ afterSubmit }) {
   const { toast } = useToast();
   const form = useForm({
     defaultValues: {
@@ -24,12 +24,12 @@ export function LoginByPhoneNumberForm({ afterSubmit }) {
 
   async function onSubmit(values) {
     const { phoneNumber } = values;
+
     try {
       const { data } = await axios.post("/oauth/otp-request/", {
         country: "np",
         phone_number: phoneNumber,
       });
-
       afterSubmit(phoneNumber);
       toast({
         title: data?.detail,
@@ -76,6 +76,8 @@ export function LoginByPhoneNumberForm({ afterSubmit }) {
     </Form>
   );
 }
+
+export { LoginByPhoneNumberForm };
 
 function PhoneCodeWithFlag() {
   return (

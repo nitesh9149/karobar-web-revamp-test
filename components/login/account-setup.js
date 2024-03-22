@@ -17,10 +17,10 @@ import { z } from "zod";
 import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { AUTH_STATUS, useAuth } from "@/context/auth";
 import { authAxios } from "@/lib/axios";
 import { useToast } from "@/hooks/use-toast";
 import { BusinessCategorySelect } from "./business-category-select";
+import { useSession } from "next-auth/react";
 
 const accountSetupSchema = z.object({
   name: z.string().min(1, "Please enter name"),
@@ -31,13 +31,12 @@ const accountSetupSchema = z.object({
 function AccountSetup() {
   const router = useRouter();
   const { toast } = useToast();
-  const { auth, setAuth } = useAuth();
-  const { userInfo } = auth;
+  const { data: session, update } = useSession();
 
   const form = useForm({
     resolver: zodResolver(accountSetupSchema),
     defaultValues: {
-      name: userInfo?.name || "",
+      name: session?.name || "",
       businessName: "",
       businessCategory: "",
     },
@@ -46,7 +45,7 @@ function AccountSetup() {
   async function onSubmit(values) {
     const { name, businessName, businessCategory } = values;
     try {
-      const { data } = await authAxios.post("/business/", {
+      const response = await authAxios.post("/business/", {
         name: businessName,
         category: businessCategory,
         business_type: businessTypes[0].value,
@@ -54,15 +53,19 @@ function AccountSetup() {
           full_name: name,
         },
       });
-      setAuth({
-        userInfo: { name, businesses: [...userInfo.businesses, data] },
-        status: AUTH_STATUS.SUCCESS,
+
+      await update({
+        ...session,
+        businesses: [...session?.businesses, response.data],
       });
+
       toast({
         title: "Account Setup Successfully",
       });
+
       router.push("/");
     } catch (error) {
+      console.log({ error });
       toast({
         title: "Something went wrong",
       });
@@ -141,8 +144,8 @@ function AccountSetup() {
               <Button
                 size="2"
                 type="submit"
-                loading={form.formState.isLoading}
-                disabled={form.formState.isLoading}
+                loading={form.formState.isSubmitting}
+                disabled={form.formState.isSubmitting}
               >
                 Create an Account
               </Button>
