@@ -1,5 +1,4 @@
 "use client";
-
 import React from "react";
 import { BodyLg, BodySm, HeadingXl } from "../ui/typography";
 import { Controller, useForm } from "react-hook-form";
@@ -10,8 +9,10 @@ import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { signIn } from "next-auth/react";
+import { useRouter } from "next/navigation";
 
 export function OtpVerification({ phoneNumber, stepBack }) {
+  const router = useRouter();
   const { toast } = useToast();
   const form = useForm({ defaultValues: { otpValue: "" } });
 
@@ -33,14 +34,26 @@ export function OtpVerification({ phoneNumber, stepBack }) {
     }
 
     try {
-      await signIn("credentials", {
+      const result = await signIn("credentials", {
         otp: otpValue,
         phone_number: phoneNumber,
         via: "credentials",
+        redirect: false,
       });
+
+      if (!result.ok) {
+        toast({
+          intent: "destructiveOutline",
+          title: result.error,
+        });
+        return;
+      }
+
       toast({
         title: "Verified Successfully",
       });
+
+      router.push("/");
     } catch (error) {
       const message =
         error?.response?.data?.otp?.[0] ||

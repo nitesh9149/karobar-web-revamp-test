@@ -66,6 +66,7 @@ function OnboardingFlow() {
               </div>
               <div className="space-y-8">
                 <LoginByPhoneNumberForm
+                  phoneNumber={phoneNumber}
                   afterSubmit={(phoneNumber) => {
                     setStep(1);
                     setPhoneNumber(phoneNumber);
