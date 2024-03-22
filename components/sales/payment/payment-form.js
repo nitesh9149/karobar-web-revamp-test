@@ -199,7 +199,8 @@ const PaymentForm = ({
                     <MultiImageUpload
                       readOnly={readOnlyMode}
                       value={value}
-                      onChange={(value) => onChange(value)}
+                      onChange={(files) => onChange([...value, ...files])}
+                      onRemove={(files) => onChange(files)}
                     />
                   </FormItem>
                 )}

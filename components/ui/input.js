@@ -12,11 +12,12 @@ import {
 } from "./select";
 import { FormControl } from "./form";
 import Image from "next/image";
-import { Button } from "./button";
+import { Button, buttonVariants } from "./button";
 import { formatDate } from "date-fns";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import VisuallyHidden from "./visually-hidden";
 import { Slot, Slottable } from "@radix-ui/react-slot";
+import { useDropzone } from "react-dropzone";
 
 const Input = React.forwardRef(
   (
@@ -212,54 +213,60 @@ const InputwithDropdown = React.forwardRef(function InputwithDropdown(
 const ImageUpload = ({
   className,
   value,
+  onChange,
   placeholder = "Choose File",
   placeholderSource = "/img/avatar.png",
-  ...props
 }) => {
-  const imageRef = React.useRef(null);
-  const [imgPreview, setImgPreview] = React.useState("");
-  React.useEffect(() => {
-    if (!value) {
-      setImgPreview("");
-      return;
-    }
+  const onDrop = React.useCallback(
+    (acceptedFiles) => {
+      const file = acceptedFiles[0];
+      const uploadedFile = Object.assign(file, {
+        key: `${file.name}-${Date.now()}`,
+        preview: URL.createObjectURL(file),
+      });
+      onChange(uploadedFile);
+    },
+    [onChange]
+  );
 
-    const objectUrl = URL.createObjectURL(value);
-    setImgPreview(objectUrl);
-
-    // free memory when ever this component is unmounted
-    return () => URL.revokeObjectURL(objectUrl);
-  }, [value]);
+  const { getRootProps, getInputProps } = useDropzone({
+    accept: {
+      "image/*": [".jpeg", ".jpg", ".png"],
+    },
+    multiple: false,
+    maxSize: 1024 * 1024 * 5,
+    maxFiles: 1,
+    onDrop,
+  });
 
   return (
     <div
-      className={cn("w-[110px] flex flex-col items-center gap-3", className)}
+      {...getRootProps()}
+      className={cn(
+        "w-[110px] flex flex-col items-center gap-3 rounded-4 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-focus focus-visible:ring-offset-soft outline-none",
+        className
+      )}
     >
+      <input {...getInputProps()} />
       <figure className="relative w-full aspect-square rounded-4 overflow-hidden">
         <Image
-          src={imgPreview || placeholderSource}
-          alt="image preview"
+          src={value?.preview || placeholderSource}
+          alt={`preview of ${value?.name}`}
           fill
+          onLoad={() => {
+            URL.revokeObjectURL(value?.preview);
+          }}
           className="object-cover"
         />
       </figure>
-      <input
-        ref={imageRef}
-        aria-hidden
-        className="w-full h-full absolute opacity-0 -z-50"
-        type="file"
-        aria-label={placeholder}
-        tabIndex="-1"
-        {...props}
-      />
-      <Button
-        onClick={() => imageRef.current.click()}
-        intent="outline"
-        className="px-2"
-        size="2"
+      <span
+        className={cn(
+          buttonVariants({ intent: "outline", size: "2" }),
+          "cursor-pointer"
+        )}
       >
         {placeholder}
-      </Button>
+      </span>
     </div>
   );
 };

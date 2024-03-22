@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import React, { useEffect } from "react";
+import React, { useCallback, useEffect } from "react";
 import { IconButton } from "./ui/icon-button";
 import { cn } from "@/lib/utils";
 import { useDropzone } from "react-dropzone";
@@ -13,11 +13,8 @@ export const MultiImageUpload = ({
   imageCount = 5,
   className = "",
 }) => {
-  const { getRootProps, getInputProps } = useDropzone({
-    accept: "image/*",
-    maxSize: 1024 * 1024 * 5,
-    maxFiles: imageCount,
-    onDrop: (acceptedFiles) => {
+  const onDrop = useCallback(
+    (acceptedFiles) => {
       const remainingSlots = imageCount - value.length;
       // Take only the allowed number of files from the dropped files
       const filesToUpload = acceptedFiles.slice(0, remainingSlots);
@@ -29,9 +26,17 @@ export const MultiImageUpload = ({
       );
       onChange(files);
     },
+    [value, onChange, imageCount]
+  );
+
+  const { getRootProps, getInputProps, rootRef } = useDropzone({
+    accept: {
+      "image/*": [".jpeg", ".jpg", ".png"],
+    },
+    maxSize: 1024 * 1024 * 5,
+    onDrop,
   });
 
-  //run only when component unmounts
   useEffect(() => {
     // Make sure to revoke the data uris to avoid memory leaks, will run on unmount
     return () => value.forEach((file) => URL.revokeObjectURL(file.preview));
@@ -41,6 +46,7 @@ export const MultiImageUpload = ({
     let duplicateImages = [...value];
     let filteredImages = duplicateImages.filter((file) => file.key !== key);
     onRemove(filteredImages);
+    rootRef.current?.focus();
   };
 
   return (

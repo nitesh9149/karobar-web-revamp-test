@@ -113,9 +113,8 @@ export const BusinessProfileForm = () => {
                         placeholder="Upload Logo"
                         placeholderSource="/img/logo-placeholder.png"
                         value={value}
-                        onChange={(e) => {
-                          if (!e.target.files.length > 0) return;
-                          onChange(e.target.files[0]);
+                        onChange={(file) => {
+                          onChange(file);
                         }}
                         type="file"
                         accept="image/*"

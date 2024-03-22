@@ -57,9 +57,8 @@ export const AddPartyForm = ({
                       <FormControl>
                         <ImageUpload
                           value={value}
-                          onChange={(e) => {
-                            if (!e.target?.files?.length > 0) return;
-                            onChange(e.target.files[0]);
+                          onChange={(file) => {
+                            onChange(file);
                           }}
                           type="file"
                           accept="image/*"

@@ -55,7 +55,7 @@ export const SocialAccounts = ({ phoneNumber = "" }) => {
         Link Account
       </BodyMd>
       <div className="[&>*:last-child]:border-none">
-        {socialItems.map(({ icon, type }, idx) => {
+        {socialItems.map(({ icon, type }) => {
           const isConnected = connectedAccount.type === type;
           return (
             <SocialItem

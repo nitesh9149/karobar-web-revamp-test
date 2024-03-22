@@ -547,7 +547,8 @@ export const AddItemForm = ({
                   <Label>Add Images</Label>
                   <MultiImageUpload
                     value={field.value}
-                    onChange={(value) => field.onChange(value)}
+                    onChange={(files) => onChange([...value, ...files])}
+                    onRemove={(files) => onChange(files)}
                   />
                 </FormItem>
               )}
