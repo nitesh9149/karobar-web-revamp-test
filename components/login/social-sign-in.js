@@ -1,7 +1,6 @@
 "use client";
 import AppleLogin from "react-apple-login";
 import { Button } from "../ui/button";
-import { useRouter } from "next/navigation";
 import { useGoogleLogin } from "@react-oauth/google";
 import FacebookLogin from "@greatsumini/react-facebook-login";
 import { OS_TYPES, useOsMatch } from "@/hooks/use-os";
@@ -32,7 +31,10 @@ function LoginViaGoogle() {
   const login = useGoogleLogin({
     onSuccess: async (credentialResponse) => {
       try {
-        await signIn("credentials", { ...credentialResponse, via: "google" });
+        await signIn("credentials", {
+          ...credentialResponse,
+          via: "google",
+        });
       } catch (error) {
         console.log({ error });
       }

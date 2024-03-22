@@ -36,7 +36,7 @@ function AccountSetup() {
   const form = useForm({
     resolver: zodResolver(accountSetupSchema),
     defaultValues: {
-      name: session?.name || "",
+      name: session?.user?.name || "",
       businessName: "",
       businessCategory: "",
     },
@@ -56,7 +56,11 @@ function AccountSetup() {
 
       await update({
         ...session,
-        businesses: [...session?.businesses, response.data],
+        user: {
+          ...session.user,
+          name: name,
+          businesses: [...session?.user?.businesses, response.data],
+        },
       });
 
       toast({

@@ -14,11 +14,11 @@ import Image from "next/image";
 import { axios } from "@/lib/axios";
 import { useToast } from "@/hooks/use-toast";
 
-function LoginByPhoneNumberForm({ afterSubmit }) {
+function LoginByPhoneNumberForm({ phoneNumber, afterSubmit }) {
   const { toast } = useToast();
   const form = useForm({
     defaultValues: {
-      phoneNumber: "",
+      phoneNumber: phoneNumber || "",
     },
   });
 
