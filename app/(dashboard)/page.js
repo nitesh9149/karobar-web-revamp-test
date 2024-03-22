@@ -2,7 +2,6 @@ import { Page } from "@/components/ui/page";
 import { LogoutButton } from "@/components/logout-btn";
 import { getCurrentUser } from "@/lib/session";
 import { Suspense } from "react";
-import { sleep } from "@/lib/utils";
 
 export default function DashboardPage() {
   return (
