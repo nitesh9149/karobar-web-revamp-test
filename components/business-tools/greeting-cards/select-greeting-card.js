@@ -252,5 +252,5 @@ const frameOptions = [
     ),
   },
 ];
-
+SelectGreetingCard.displayName = "SelectGreetingCard";
 export { SelectGreetingCard };

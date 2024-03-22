@@ -128,4 +128,5 @@ const GreetingCard = React.forwardRef(
     );
   }
 );
+GreetingCard.displayName = "GreetingCard";
 export { GreetingCard };
