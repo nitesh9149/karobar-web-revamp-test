@@ -11,7 +11,7 @@ export function LogoutButton() {
       <Button intent="danger" onClick={() => signOut()}>
         Logout
       </Button>
-      <p>{JSON.stringify(session.data.user)}</p>
+      <p>{JSON.stringify(session?.data?.user)}</p>
     </Fragment>
   );
 }

@@ -17,6 +17,5 @@ export default function DashboardPage() {
 
 async function UserInfo() {
   const user = await getCurrentUser();
-  console.log("userInfo", { user });
-  return <p>{JSON.stringify(user)}</p>;
+  return <p>{user ? JSON.stringify(user) : "Nothing to show"}</p>;
 }
