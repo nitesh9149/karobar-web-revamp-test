@@ -262,7 +262,7 @@ const ImageUpload = ({
       <span
         className={cn(
           buttonVariants({ intent: "outline", size: "2" }),
-          "cursor-pointer"
+          "cursor-pointer w-full px-0"
         )}
       >
         {placeholder}

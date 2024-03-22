@@ -18,6 +18,7 @@ import {
   AlertDialogCancel,
   AlertDialogContentBasic,
   AlertDialogFooter,
+  AlertDialogTrigger,
 } from "../../ui/alert-dialog";
 import { IconButton } from "@/components/ui/icon-button";
 import { cn } from "@/lib/utils";
@@ -30,10 +31,6 @@ export const SocialAccounts = ({ phoneNumber = "" }) => {
   const [isUnlinkDialogOpen, setUnlinkDialogOpen] = useState(false);
   const [isPhoneDialogOpen, setPhoneDialogOpen] = useState(false);
   const [isOtpDialogOpen, setOtpDialogOpen] = useState(false);
-
-  const openUnlinkDailog = () => {
-    setUnlinkDialogOpen(true);
-  };
 
   const openPhoneDialog = () => {
     setUnlinkDialogOpen(false);
@@ -65,14 +62,24 @@ export const SocialAccounts = ({ phoneNumber = "" }) => {
               account={isConnected ? connectedAccount.id : ""}
             >
               {isConnected ? (
-                <Button
-                  intent="plainError"
-                  iconStart={UnlinkIcon}
-                  onClick={openUnlinkDailog}
-                  aria-description={`Unlink your ${type} Account From Karobar`}
+                <AlertDialog
+                  open={isUnlinkDialogOpen}
+                  onOpenChange={setUnlinkDialogOpen}
                 >
-                  UnLink
-                </Button>
+                  <AlertDialogTrigger asChild>
+                    <Button
+                      intent="plainError"
+                      iconStart={UnlinkIcon}
+                      aria-description={`Unlink your ${type} Account From Karobar`}
+                    >
+                      UnLink
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AddNumberDialogContent
+                    openPhoneDialog={openPhoneDialog}
+                    phoneNumber={phoneNumber}
+                  />
+                </AlertDialog>
               ) : (
                 <Button
                   intent="plain"
@@ -122,13 +129,6 @@ export const SocialAccounts = ({ phoneNumber = "" }) => {
           <OtpContainer toggleOtpDialog={closeOtpDialog} />
         </DialogContentBasic>
       </Dialog>
-
-      <AlertDialog open={isUnlinkDialogOpen} onOpenChange={setUnlinkDialogOpen}>
-        <AddNumberDialogContent
-          openPhoneDialog={openPhoneDialog}
-          phoneNumber={phoneNumber}
-        />
-      </AlertDialog>
     </div>
   );
 };
