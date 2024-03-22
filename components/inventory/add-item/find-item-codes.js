@@ -7,7 +7,12 @@ import {
   CommandInput,
   CommandItem,
 } from "@/components/ui/command";
-import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { useToggle } from "@/hooks/use-toggle";
 import React from "react";
 
@@ -15,15 +20,16 @@ export const FindItemCodes = ({ onChange, type = "HSN" }) => {
   const [isDialogOpen, toggleDialog] = useToggle();
   return (
     <>
-      <Button
-        intent="plain"
-        className="p-0 text-primary-hover self-start"
-        size="5"
-        onClick={toggleDialog}
-      >
-        Find {type} Code
-      </Button>
       <Sheet open={isDialogOpen} onOpenChange={toggleDialog}>
+        <SheetTrigger asChild>
+          <Button
+            intent="plain"
+            className="p-0 text-primary-hover self-start"
+            size="5"
+          >
+            Find {type} Code
+          </Button>
+        </SheetTrigger>
         <SheetContent className="p-0 w-full md:w-[400px]" side="right">
           <SheetTitle className="px-6 pt-6">{type}</SheetTitle>
           <Command className="px-6">
