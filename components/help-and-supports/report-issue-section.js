@@ -9,7 +9,7 @@ function ReportIssueSection() {
       <div className="w-full">
         <HeadingLg className="pb-3">Report an Issue?</HeadingLg>
         <BodyMd weight={"400"} className="text-default-secondary pb-5">
-          We're here to help!<br /> Just let us know what you need.
+          We&apos;re here to help!<br /> Just let us know what you need.
         </BodyMd>
         <div className="flex flex-wrap gap-3">
           <ContactSupportDialog>
