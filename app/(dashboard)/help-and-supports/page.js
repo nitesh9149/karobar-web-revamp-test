@@ -20,6 +20,8 @@ import { EmptyResultState } from "@/components/empty-result-state";
 import { NeedAssistanceSection } from "@/components/need-assistance-section";
 import { ContactInformationSection } from "@/components/contact-information-section";
 import { FollowUsSection } from "@/components/follow-us-section";
+import { ReportIssueSection } from "@/components/help-and-supports/report-issue-section";
+import { FeedbackSection } from "@/components/help-and-supports/feedback-section";
 
 export default function HelpAndSupportsPage() {
   const [searchValue, setSearchValue] = useState("");
@@ -117,9 +119,12 @@ export default function HelpAndSupportsPage() {
             ))}
           </div>
         )}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <ReportIssueSection />
+          <FeedbackSection />
+        </div>
 
-        <NeedAssistanceSection />
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <ContactInformationSection />
           <FollowUsSection />
         </div>
