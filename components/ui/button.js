@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Children } from "react";
 import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
@@ -87,7 +87,8 @@ const Button = React.forwardRef(function (
   // If it is an element then we forward all the essential props to the children
 
   const modifiedChildren =
-    typeof children === "string" ? (
+    typeof children === "string" ||
+    Children.toArray(children).every((child) => typeof child === "string") ? (
       <span className={cn((disabledAndLoading || loading) && "opacity-0")}>
         {children}
       </span>
