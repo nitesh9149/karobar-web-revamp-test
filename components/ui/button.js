@@ -2,7 +2,7 @@ import React from "react";
 import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
-import VisuallyHidden from "./visually-hidden";
+import { Slot } from "@radix-ui/react-slot";
 
 const buttonVariants = cva(
   "inline-flex group relative rounded-4 outline-none gap-x-2 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-focus  focus-visible:ring-offset-soft  items-center justify-center disabled:cursor-not-allowed",
@@ -74,27 +74,50 @@ const Button = React.forwardRef(function (
     size,
     iconEndClassName,
     className,
+    disabledAndLoading = false,
     children,
     ...props
   },
   ref
 ) {
   const iconClassName = iconsClasses[intent];
+
+  // If type of children is text then, we know that It is a text node
+  // For text node, we wrap it with span and provide the appropriate class
+  // If it is an element then we forward all the essential props to the children
+
+  const modifiedChildren =
+    typeof children === "string" ? (
+      <span className={cn((disabledAndLoading || loading) && "opacity-0")}>
+        {children}
+      </span>
+    ) : (
+      <Slot className={cn((disabledAndLoading || loading) && "opacity-0")}>
+        {children}
+      </Slot>
+    );
+
   return (
     <Comp
       ref={ref}
       type={type}
-      disabled={disabled}
+      disabled={disabledAndLoading || disabled}
       className={cn(buttonVariants({ intent, size, disabled, className }))}
       {...props}
     >
       {IconStart && (
-        <span className={cn(iconClassName, loading && "opacity-0")} aria-hidden>
+        <span
+          className={cn(
+            iconClassName,
+            (disabledAndLoading || loading) && "opacity-0"
+          )}
+          aria-hidden
+        >
           <IconStart />
         </span>
       )}
 
-      {loading && (
+      {(disabledAndLoading || loading) && (
         <span className="animate-spin absolute">
           <svg
             aria-hidden
@@ -114,7 +137,8 @@ const Button = React.forwardRef(function (
           </svg>
         </span>
       )}
-      <span className={cn(loading && "opacity-0")}>{children}</span>
+
+      {modifiedChildren}
 
       {IconEnd && (
         <span
@@ -122,7 +146,7 @@ const Button = React.forwardRef(function (
           className={cn(
             iconClassName,
             iconEndClassName,
-            loading && "opacity-0"
+            (disabledAndLoading || loading) && "opacity-0"
           )}
         >
           <IconEnd />

@@ -12,7 +12,6 @@ const authConfig = {
 
   callbacks: {
     async jwt({ trigger, user, token, session }) {
-      console.log("inside jwt", { trigger, user, token, session });
       if (user) {
         token.idx = user.idx;
         token.name = user.name;
@@ -26,7 +25,6 @@ const authConfig = {
     },
 
     async session({ session, token }) {
-      console.log("inside session", { session, token });
       if (token) {
         session.user.idx = token.idx;
         session.user.token = token.token;
@@ -74,7 +72,6 @@ const authConfig = {
 
           return data;
         } catch (error) {
-          console.log(error?.response?.data);
           throw new Error(
             error?.response?.data?.otp?.[0] ||
               error?.response?.data?.detail ||

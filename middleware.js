@@ -5,7 +5,6 @@ import { NextResponse } from "next/server";
 export default withAuth(
   async function middleware(req) {
     const token = await getToken({ req });
-    console.log({ token });
 
     const isSemiAuthenticated = Boolean(
       token?.idx && !token?.businesses?.length

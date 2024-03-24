@@ -5,6 +5,9 @@ import { useGoogleLogin } from "@react-oauth/google";
 import FacebookLogin from "@greatsumini/react-facebook-login";
 import { OS_TYPES, useOsMatch } from "@/hooks/use-os";
 import { signIn } from "next-auth/react";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
+import { useRouter } from "next/navigation";
 
 function LoginViaApple() {
   const isMacOs = useOsMatch({ os: OS_TYPES.MAC });
@@ -28,14 +31,22 @@ function LoginViaApple() {
 }
 
 function LoginViaGoogle() {
+  const router = useRouter();
+  const [loading, setLoading] = useState();
+
   const login = useGoogleLogin({
     onSuccess: async (credentialResponse) => {
       try {
+        setLoading(true);
         await signIn("credentials", {
           ...credentialResponse,
           via: "google",
+          redirect: false,
         });
+        setLoading(false);
+        router.push("/");
       } catch (error) {
+        setLoading(false);
         console.log({ error });
       }
     },
@@ -50,6 +61,7 @@ function LoginViaGoogle() {
       intent="neutralAccent"
       iconStart={GoogleIcon}
       onClick={() => login()}
+      disabledAndLoading={loading}
     >
       Continue with Google
     </Button>

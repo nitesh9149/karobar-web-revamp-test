@@ -93,6 +93,7 @@ export function AddPartyBtnGroup() {
           />
         </DialogContentBordered>
       </Dialog>
+
       <Dialog
         open={isCustomFieldModalOpen}
         onOpenChange={
@@ -119,6 +120,7 @@ export function AddPartyBtnGroup() {
           />
         </CustomFieldDialogContent>
       </Dialog>
+
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <IconButton
