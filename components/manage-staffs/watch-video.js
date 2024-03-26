@@ -3,34 +3,37 @@ import React, { useState } from "react";
 import { Button } from "../ui/button";
 import { PlayIcon } from "../icons";
 import Image from "next/image";
-import { BodySm, HeadingMd } from "../ui/typography";
 import { cn } from "@/lib/utils";
+import {
+  Callout,
+  CalloutActionWrapper,
+  CalloutDescription,
+  CalloutTitle,
+} from "../ui/callout";
 
 export const WatchVideo = ({ className }) => {
   const [showSection, setShowSection] = useState(true);
   if (!showSection) return null;
   return (
-    <div
+    <Callout
       className={cn(
-        "p-6 flex flex-col-reverse lg:flex-row gap-4 lg:gap-0 items-center justify-between rounded-4 bg-background border border-soft",
+        "p-6 flex flex-col-reverse lg:flex-row gap-4 lg:gap-0 items-center justify-between border-border",
         className
       )}
     >
       <div className="space-y-3">
         <div className="space-y-1">
-          <HeadingMd>Multi Users</HeadingMd>
-          <BodySm id="sectionDesc" className="max-w-[654px]">
+          <CalloutTitle>Multi Users</CalloutTitle>
+          <CalloutDescription id="sectionDesc" className="max-w-[654px]">
             Easily add your staff and managers to your business with multi-user
             access. Customize their permissions effortlessly as needed.
-          </BodySm>
+          </CalloutDescription>
         </div>
-        <div className="flex gap-4 items-center">
-          <Button
-            aria-describedby="sectionDesc"
-            iconStart={PlayIcon}
-            intent="outline"
-            size="2"
-          >
+        <CalloutActionWrapper>
+          <Button aria-describedby="sectionDesc" intent="outline" size="2">
+            <span aria-hidden className="text-icon-primary">
+              <PlayIcon />
+            </span>
             Watch Video
           </Button>
           <Button
@@ -42,11 +45,11 @@ export const WatchVideo = ({ className }) => {
           >
             Close
           </Button>
-        </div>
+        </CalloutActionWrapper>
       </div>
       <figure className="relative w-[96.8px] aspect-square overflow-hidden">
         <Image src="/img/manage-staffs-info.png" alt="frame image" fill />
       </figure>
-    </div>
+    </Callout>
   );
 };

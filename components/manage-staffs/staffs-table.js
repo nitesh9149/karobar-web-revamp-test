@@ -23,14 +23,11 @@ import {
   AlertDialogTrigger,
 } from "../ui/alert-dialog";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
-import { AddStaffDialogContent, AddStaffForm } from "./add-staff-form";
 import { ManageStaffsDialogs } from "./manage-staffs-dialogs";
-
-const FALLBACK_TEXT = "--";
+import { TABLE_FALLBACK_TEXT } from "@/lib/constants";
 
 export const StaffsTable = () => {
   const [sendInviteDialog, setShowSendInviteDialog] = useState(false);
-  const [showEditDialog, setShowEditDialog] = useState(false);
   return (
     <>
       <Table>
@@ -66,7 +63,11 @@ export const StaffsTable = () => {
                 </div>
               </TableCell>
               <TableCell>
-                {idx === 2 ? FALLBACK_TEXT : <DateTooltip date={Date.now()} />}
+                {idx === 2 ? (
+                  TABLE_FALLBACK_TEXT
+                ) : (
+                  <DateTooltip date={Date.now()} />
+                )}
               </TableCell>
               <TableCell>
                 {idx === 0 ? (

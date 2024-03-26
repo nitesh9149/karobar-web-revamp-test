@@ -11,7 +11,7 @@ export const metadata = {
 const ManageStaffsPage = () => {
   return (
     <Page>
-      <PageHeader title="Manage Saff (02)">
+      <PageHeader title="Manage Staffs (02)">
         <PageActions>
           <ManageStaffsDialogs mode="add" />
         </PageActions>
