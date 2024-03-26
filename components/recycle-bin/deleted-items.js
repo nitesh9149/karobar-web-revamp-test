@@ -9,7 +9,7 @@ import {
 } from "../ui/table";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { formatDate } from "@/lib/utils";
-import { ComponentHeader } from "./component-header";
+import { HeaderSection } from "./header-section";
 import { DeleteAllDialog } from "./delete-all-dialog";
 import Avatar from "../avatar";
 import { BodySm } from "../ui/typography";
@@ -22,9 +22,9 @@ import {
 export const DeletedItems = () => {
   return (
     <>
-      <ComponentHeader title="Items">
+      <HeaderSection title="Items">
         <DeleteAllDialog />
-      </ComponentHeader>
+      </HeaderSection>
       <Table>
         <TableHeader>
           <TableRow>

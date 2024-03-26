@@ -13,7 +13,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { formatDate, formatNumber } from "@/lib/utils";
 import { Badge } from "../ui/badge";
-import { ComponentHeader } from "./component-header";
+import { HeaderSection } from "./header-section";
 import { DeleteAllDialog } from "./delete-all-dialog";
 import {
   TableActionWrapper,
@@ -58,7 +58,7 @@ export const DeletedPayments = () => {
   };
   return (
     <>
-      <ComponentHeader title="Payments">
+      <HeaderSection title="Payments">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button intent="outline" size="2" iconStart={FilterIcon}>
@@ -79,7 +79,7 @@ export const DeletedPayments = () => {
           </DropdownMenuContent>
         </DropdownMenu>
         <DeleteAllDialog />
-      </ComponentHeader>
+      </HeaderSection>
       <Table>
         <TableHeader>
           <TableRow>

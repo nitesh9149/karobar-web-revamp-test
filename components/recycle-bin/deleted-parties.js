@@ -21,7 +21,7 @@ import {
   AlertDialogTrigger,
 } from "../ui/alert-dialog";
 import { Badge } from "../ui/badge";
-import { ComponentHeader } from "./component-header";
+import { HeaderSection } from "./header-section";
 import { DeleteAllDialog } from "./delete-all-dialog";
 import {
   TableActionWrapper,
@@ -32,9 +32,9 @@ import {
 export const DeletedParties = () => {
   return (
     <>
-      <ComponentHeader title="Parties">
+      <HeaderSection title="Parties">
         <DeleteAllDialog />
-      </ComponentHeader>
+      </HeaderSection>
       <Table>
         <TableHeader>
           <TableRow>

@@ -11,7 +11,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { formatDate, formatNumber } from "@/lib/utils";
 import { Badge } from "../ui/badge";
-import { ComponentHeader } from "./component-header";
+import { HeaderSection } from "./header-section";
 import { DeleteAllDialog } from "./delete-all-dialog";
 import {
   TableActionWrapper,
@@ -32,7 +32,7 @@ export const DeletedSales = () => {
   const [selectedFilter, setSelectedFilter] = useState(salesTypes[0].value);
   return (
     <>
-      <ComponentHeader title="Sales">
+      <HeaderSection title="Sales">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button intent="outline" size="2" iconStart={FilterIcon}>
@@ -53,7 +53,7 @@ export const DeletedSales = () => {
           </DropdownMenuContent>
         </DropdownMenu>
         <DeleteAllDialog />
-      </ComponentHeader>
+      </HeaderSection>
       <Table>
         <TableHeader>
           <TableRow>

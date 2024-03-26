@@ -35,7 +35,7 @@ export function ItemCard({ type = "parties", text, icon }) {
 
 export function ItemsList({ children }) {
   return (
-    <ul className="min-h-0 overflow-y-auto scrollbar-thin flex-1">
+    <ul className="mr-1 min-h-0 overflow-y-scroll scrollbar-thin flex-1">
       {children}
     </ul>
   );
