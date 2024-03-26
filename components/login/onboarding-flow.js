@@ -85,9 +85,9 @@ function OnboardingFlow() {
                       <LoginViaGoogle />
                     </GoogleOAuthProvider>
                   </li>
-                  <li>
+                  {/* <li>
                     <LoginViaFacebook />
-                  </li>
+                  </li> */}
                   <li>
                     <LoginViaApple />
                   </li>
