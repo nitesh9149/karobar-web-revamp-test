@@ -5,7 +5,14 @@ import Image from "next/image";
 import React from "react";
 
 const BusinessPhotoUpload = React.forwardRef(function ImageUpload(
-  { className, value, onChange, removeFile, placeholder = "Choose File", ...props },
+  {
+    className,
+    value,
+    onChange,
+    removeFile,
+    placeholder = "Choose File",
+    ...props
+  },
   ref
 ) {
   const [imgPreview, setImgPreview] = React.useState("");
@@ -58,7 +65,7 @@ const BusinessPhotoUpload = React.forwardRef(function ImageUpload(
             type="button"
             onClick={onChooseFile}
             aria-label="business photo upload"
-            className="material-symbols-outlined flex items-center text-icon-icon justify-center cursor-pointer text-32 bg-tertiary w-[100px] h-[100px] rounded-4 outline-none focus-visible:ring-2  focus-visible:ring-offset-2 focus-visible:ring-focus  focus-visible:ring-offset-soft"
+            className="material-symbols-outlined filled-icon flex items-center text-icon-icon justify-center cursor-pointer text-32 bg-tertiary w-[100px] h-[100px] rounded-4 outline-none focus-visible:ring-2  focus-visible:ring-offset-2 focus-visible:ring-focus  focus-visible:ring-offset-soft"
           >
             add_a_photo
           </button>

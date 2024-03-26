@@ -1,23 +1,8 @@
-import { createContext, useContext, useState } from "react";
-
-const AuthContext = createContext(null);
+"use client";
+import { SessionProvider } from "next-auth/react";
 
 function AuthProvider({ children }) {
-  const [auth, setAuth] = useState(null);
-
-  return (
-    <AuthContext.Provider value={{ auth, setAuth }}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <SessionProvider>{children}</SessionProvider>;
 }
 
-function useAuth() {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error("useAuth can only be used within <AuthProvider/>");
-  }
-  return context;
-}
-
-export { AuthProvider, useAuth };
+export { AuthProvider };

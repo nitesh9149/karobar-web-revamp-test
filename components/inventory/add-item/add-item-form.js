@@ -132,6 +132,7 @@ export const AddItemForm = ({
               </FormItem>
             )}
           />
+
           <FormField
             control={form.control}
             name="itemType"
@@ -173,6 +174,7 @@ export const AddItemForm = ({
             )}
           />
         </div>
+
         <Tabs
           value={currentTab}
           onValueChange={setCurrentTab}
@@ -555,6 +557,7 @@ export const AddItemForm = ({
             />
           </TabsContent>
         </Tabs>
+
         <div className="border border-border"></div>
         <div className="flex justify-end gap-2">
           <Button type="submit" intent="outline" size="2">

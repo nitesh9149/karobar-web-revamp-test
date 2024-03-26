@@ -1,7 +1,7 @@
 import React from "react";
-import { ScanQrCode } from "./login/scan-qr-code";
-import { Button } from "./ui/button";
-import { Dialog, DialogContentBase, DialogTrigger } from "./ui/dialog";
+import { ScanQrCode } from "./scan-qr-code";
+import { Button } from "../ui/button";
+import { Dialog, DialogContentBase, DialogTrigger } from "../ui/dialog";
 
 export function LoginViaQrCode() {
   return (

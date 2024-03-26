@@ -18,6 +18,7 @@ import React from "react";
 
 export const FindItemCodes = ({ onChange, type = "HSN" }) => {
   const [isDialogOpen, toggleDialog] = useToggle();
+
   return (
     <>
       <Sheet open={isDialogOpen} onOpenChange={toggleDialog}>
