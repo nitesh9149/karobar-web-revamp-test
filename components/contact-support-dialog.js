@@ -4,6 +4,7 @@ import {
   DialogClose,
   DialogContent,
   DialogFooter,
+  DialogFooterBordered,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -11,7 +12,7 @@ import {
 import {
   Select,
   SelectContent,
-  SelectItem,
+  SelectItemWithItemText,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -19,7 +20,7 @@ import { Button, ButtonLink } from "./ui/button";
 import { BodySm } from "./ui/typography";
 import { Textarea } from "./ui/text-area";
 import CustomUpload from "./custom-upload";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { EmptyResultState } from "./empty-result-state";
 import { Form } from "./ui/form";
 
@@ -50,9 +51,11 @@ function ContactSupportDialog({ children }) {
         <Form>
           <form onSubmit={handleSubmit(onSubmit)}>
             <DialogHeader>
-              <DialogTitle>Contact Support</DialogTitle>
               {!formSubmitted && (
-                <hr className="border-soft w-screen ml-[-24px] my-1"></hr>
+                <Fragment>
+                  <DialogTitle>Contact Support</DialogTitle>
+                  <hr className="border-soft w-screen ml-[-24px] my-1"></hr>
+                </Fragment>
               )}
               {!formSubmitted ? (
                 <div>
@@ -70,11 +73,11 @@ function ContactSupportDialog({ children }) {
                       >
                         <SelectValue placeholder="Select a subject" />
                       </SelectTrigger>
-                      <SelectContent className="w-[var(--radix-select-trigger-width)]">
+                      <SelectContent sameAsTriggerWidth>
                         {selectList.map(({ id, title }) => (
-                          <SelectItem key={id} value={title}>
+                          <SelectItemWithItemText key={id} value={title}>
                             {title}
-                          </SelectItem>
+                          </SelectItemWithItemText>
                         ))}
                       </SelectContent>
                     </Select>
@@ -85,6 +88,7 @@ function ContactSupportDialog({ children }) {
                     </BodySm>
                     <Textarea
                       {...register("message")}
+                      rows="5"
                       className="bg-transparent resize-none"
                       placeholder="Write down about your issues or feedback... "
                     ></Textarea>
@@ -102,14 +106,14 @@ function ContactSupportDialog({ children }) {
               )}
             </DialogHeader>
             {!formSubmitted ? (
-              <DialogFooter>
+              <DialogFooterBordered>
                 <DialogClose asChild>
                   <Button intent="outline">Cancel</Button>
                 </DialogClose>
                 <Button type="submit" intent="primary">
                   Submit
                 </Button>
-              </DialogFooter>
+              </DialogFooterBordered>
             ) : (
               <DialogFooter className="justify-center sm:justify-center md:justify-center">
                 <DialogClose asChild>

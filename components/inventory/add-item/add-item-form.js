@@ -30,7 +30,7 @@ import { BarcodeIcon, PlusIcon } from "@/components/icons";
 import {
   Select,
   SelectContent,
-  SelectItem,
+  SelectItemWithItemText,
   SelectSeparator,
   SelectTrigger,
   SelectValue,
@@ -39,12 +39,14 @@ import { StockDetailsSection } from "./stock-details-section";
 import { FindItemCodes } from "./find-item-codes";
 import { cn } from "@/lib/utils";
 import { MeasuringUnitSection } from "./measuring-unit-section";
+import { useState } from "react";
 
 export const AddItemForm = ({
   openCategoryDialog,
   toggleOpeningStockDialog,
 }) => {
   const itemWiseTax = false;
+  const [currentTab, setCurrentTab] = useState("pricing");
   const form = useForm({
     resolver: zodResolver(addInventoryFormSchema),
     defaultValues: {
@@ -109,11 +111,11 @@ export const AddItemForm = ({
                       <SelectValue placeholder="Select Category" />
                     </SelectTrigger>
                   </FormControl>
-                  <SelectContent className="p-0">
+                  <SelectContent sameAsTriggerWidth>
                     {itemCategories.map(({ label, value }) => (
-                      <SelectItem key={value} value={value}>
+                      <SelectItemWithItemText key={value} value={value}>
                         {label}
-                      </SelectItem>
+                      </SelectItemWithItemText>
                     ))}
                     <SelectSeparator />
                     <Button
@@ -130,6 +132,7 @@ export const AddItemForm = ({
               </FormItem>
             )}
           />
+
           <FormField
             control={form.control}
             name="itemType"
@@ -141,26 +144,42 @@ export const AddItemForm = ({
                   aria-labelledby="itemTypeDesc"
                   onValueChange={field.onChange}
                 >
-                  {itemTypes.map(({ label, value }) => (
-                    <ButtonRadioItem
-                      intent={
-                        field.value === value
-                          ? "primaryAccentBordered"
-                          : "neutralAccent"
-                      }
-                      size="2"
-                      key={value}
-                      value={value}
-                    >
-                      {label}
-                    </ButtonRadioItem>
-                  ))}
+                  <ButtonRadioItem
+                    intent={
+                      field.value === "product"
+                        ? "primaryAccentBordered"
+                        : "neutralAccent"
+                    }
+                    size="2"
+                    value="product"
+                  >
+                    Product
+                  </ButtonRadioItem>
+                  <ButtonRadioItem
+                    intent={
+                      field.value === "service"
+                        ? "primaryAccentBordered"
+                        : "neutralAccent"
+                    }
+                    size="2"
+                    value="service"
+                    onClick={() => {
+                      currentTab === "stock" ? setCurrentTab("pricing") : null;
+                    }}
+                  >
+                    Service
+                  </ButtonRadioItem>
                 </ButtonRadioGroup>
               </FormItem>
             )}
           />
         </div>
-        <Tabs defaultValue="pricing" className="w-full">
+
+        <Tabs
+          value={currentTab}
+          onValueChange={setCurrentTab}
+          className="w-full"
+        >
           <TabsList aria-label="Pricing tab" className="my-5">
             <TabsTrigger value="pricing">Pricing Info</TabsTrigger>
             {watchItemType === "product" && (
@@ -537,6 +556,7 @@ export const AddItemForm = ({
             />
           </TabsContent>
         </Tabs>
+
         <div className="border border-border"></div>
         <div className="flex justify-end gap-2">
           <Button type="submit" intent="outline" size="2">

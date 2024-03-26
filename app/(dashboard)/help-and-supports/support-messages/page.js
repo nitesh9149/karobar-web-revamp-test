@@ -4,7 +4,7 @@ import { HeadingLg } from "@/components/ui/typography";
 import {
   Select,
   SelectContent,
-  SelectItem,
+  SelectItemWithItemText,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -16,7 +16,9 @@ import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
 
 export default function SupportMessages() {
-  const [selectedMessageType, setSelectedMessageType] = useState("all");
+  const [selectedMessageType, setSelectedMessageType] = useState(
+    messageFilter[0].value
+  );
 
   const searchResult =
     selectedMessageType == "all"
@@ -37,13 +39,19 @@ export default function SupportMessages() {
               onValueChange={setSelectedMessageType}
             >
               <SelectTrigger intent="outline" className="w-full sm:w-[180px]">
-                <SelectValue placeholder="All Messages" />
+                <SelectValue placeholder="All Messages">
+                  {
+                    messageFilter.find(
+                      (option) => option.value === selectedMessageType
+                    )?.title
+                  }
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {messageFilter.map((item) => (
-                  <SelectItem key={item.id} value={item.value}>
+                  <SelectItemWithItemText key={item.id} value={item.value}>
                     {item.title}
-                  </SelectItem>
+                  </SelectItemWithItemText>
                 ))}
               </SelectContent>
             </Select>

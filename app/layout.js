@@ -1,25 +1,32 @@
-"use client";
-
-import { ThemeProvider } from "@/components/theme-provider";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { ToastProvider } from "@/components/ui/toast";
+import NextTopLoader from "nextjs-toploader";
 import { GeistSans } from "geist/font/sans";
 import { Toaster } from "@/components/toaster";
-
 import "@/styles/globals.css";
 import "@/styles/icons.css";
+import Providers from "@/components/providers";
+
+export const metadata = {
+  title: {
+    template: "%s | Karobar",
+    default: "Karobar",
+  },
+};
 
 export default function RootLayout({ children }) {
   return (
-    <html className="h-full" lang="en">
+    <html
+      className="h-full scrollbar-track-track scrollbar-thumb-thumb"
+      lang="en"
+    >
       <body
-        className={`${GeistSans.className} overflow-hidden  font-normal text-text text-base h-full bg-background`}
+        className={`${GeistSans.className} overflow-hidden  font-normal h-full bg-background`}
       >
-        <ThemeProvider>
-          <TooltipProvider delayDuration={200}>
-            <ToastProvider>{children}</ToastProvider>
-          </TooltipProvider>
-        </ThemeProvider>
+        <NextTopLoader
+          color="var(--primary-9)"
+          shadow={false}
+          showSpinner={false}
+        />
+        <Providers>{children}</Providers>
         <Toaster />
       </body>
     </html>

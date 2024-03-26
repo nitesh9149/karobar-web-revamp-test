@@ -1,17 +1,22 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import Link from "next/link";
 
-const Card = React.forwardRef(({ className, ...props }, ref) => (
-  <div
-    ref={ref}
-    className={cn(
-      "w-full p-4 gap-3 flex flex-col md:flex-row items-start md:items-center bg-background rounded-4 border border-soft",
-      className
-    )}
-    {...props}
-  />
-));
+const Card = React.forwardRef(({ className, href, ...props }, ref) => {
+  const Comp = href ? Link : "div";
+  return (
+    <Comp
+      ref={ref}
+      className={cn(
+        "w-full p-4 gap-3 flex flex-col md:flex-row items-start md:items-center bg-background rounded-4 border border-soft",
+        className
+      )}
+      href={href}
+      {...props}
+    />
+  );
+});
 Card.displayName = "Card";
 
 const CardWrapper = React.forwardRef(({ className, ...props }, ref) => (

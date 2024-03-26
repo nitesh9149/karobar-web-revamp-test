@@ -25,14 +25,14 @@ import { Button } from "../ui/button";
 import {
   Select,
   SelectContent,
-  SelectItem,
+  SelectItemWithItemText,
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
 import { cn } from "@/lib/utils";
-import { PartiesList } from "./parties-list";
 
 function BrowseParties() {
+  const [search, setSearch] = useState("");
   const [partType, setPartType] = useState(null);
   const [selectedPaymentType, setSelectedPaymentType] = useState(undefined);
   const [selectedSortBy, setSelectedSortBy] = useState(sortByOptions[0].value);
@@ -50,7 +50,12 @@ function BrowseParties() {
         </div>
         <div className="flex flex-col gap-y-3">
           <div className="flex items-center gap-2 mt-6">
-            <SearchInput size="slim" placeholder="Search parties..." />
+            <SearchInput
+              size="slim"
+              value={search}
+              onValueChange={setSearch}
+              placeholder="Search parties..."
+            />
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -86,37 +91,9 @@ function BrowseParties() {
                     !isSelected && "text-default-secondary"
                   )}
                   onClick={() => handlePartyType(value)}
+                  iconEnd={isSelected ? PartyTypeSelectedIcon : null}
                 >
                   {label}
-                  {partType === value && (
-                    <span aria-hidden>
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="16"
-                        height="16"
-                        fill="none"
-                        viewBox="0 0 16 16"
-                      >
-                        <mask
-                          id="mask0_2094_33761"
-                          style={{ maskType: "alpha" }}
-                          width="16"
-                          height="16"
-                          x="0"
-                          y="0"
-                          maskUnits="userSpaceOnUse"
-                        >
-                          <path fill="#D9D9D9" d="M0 0H16V16H0z"></path>
-                        </mask>
-                        <g mask="url(#mask0_2094_33761)">
-                          <path
-                            fill="#fff"
-                            d="M8 8.933l-1.933 1.934a.632.632 0 01-.467.183.632.632 0 01-.467-.183.632.632 0 01-.183-.467c0-.189.061-.345.183-.467L7.067 8 5.133 6.083a.632.632 0 01-.183-.466c0-.19.061-.345.183-.467a.632.632 0 01.467-.183c.189 0 .344.06.467.183L8 7.083 9.917 5.15a.632.632 0 01.466-.183c.19 0 .345.06.467.183.133.133.2.292.2.475a.596.596 0 01-.2.458L8.917 8l1.933 1.933a.632.632 0 01.183.467.632.632 0 01-.183.467.65.65 0 01-.475.2.596.596 0 01-.458-.2L8 8.933z"
-                          ></path>
-                        </g>
-                      </svg>
-                    </span>
-                  )}
                 </Button>
               );
             })}
@@ -129,20 +106,20 @@ function BrowseParties() {
               </SelectTrigger>
               <SelectContent>
                 {paymentOptions.map(({ label, value }) => (
-                  <SelectItem key={value} value={value}>
+                  <SelectItemWithItemText key={value} value={value}>
                     {label}
-                  </SelectItem>
+                  </SelectItemWithItemText>
                 ))}
               </SelectContent>
             </Select>
           </div>
         </div>
       </div>
-      <PartiesList>
+      <ul className="mr-1 min-h-0 overflow-y-scroll scrollbar-thin flex-1">
         {[...Array(20).keys()].map((id) => (
           <PartiesCard key={id + 1} id={id + 1} />
         ))}
-      </PartiesList>
+      </ul>
     </>
   );
 }
@@ -222,3 +199,33 @@ const partTypes = [
 ];
 
 export { BrowseParties };
+
+function PartyTypeSelectedIcon() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="16"
+      height="16"
+      fill="none"
+      viewBox="0 0 16 16"
+    >
+      <mask
+        id="mask0_2094_33761"
+        style={{ maskType: "alpha" }}
+        width="16"
+        height="16"
+        x="0"
+        y="0"
+        maskUnits="userSpaceOnUse"
+      >
+        <path fill="#D9D9D9" d="M0 0H16V16H0z"></path>
+      </mask>
+      <g mask="url(#mask0_2094_33761)">
+        <path
+          fill="#fff"
+          d="M8 8.933l-1.933 1.934a.632.632 0 01-.467.183.632.632 0 01-.467-.183.632.632 0 01-.183-.467c0-.189.061-.345.183-.467L7.067 8 5.133 6.083a.632.632 0 01-.183-.466c0-.19.061-.345.183-.467a.632.632 0 01.467-.183c.189 0 .344.06.467.183L8 7.083 9.917 5.15a.632.632 0 01.466-.183c.19 0 .345.06.467.183.133.133.2.292.2.475a.596.596 0 01-.2.458L8.917 8l1.933 1.933a.632.632 0 01.183.467.632.632 0 01-.183.467.65.65 0 01-.475.2.596.596 0 01-.458-.2L8 8.933z"
+        ></path>
+      </g>
+    </svg>
+  );
+}

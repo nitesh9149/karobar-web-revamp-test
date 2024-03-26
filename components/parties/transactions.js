@@ -1,3 +1,4 @@
+"use client";
 import React, { Fragment, useState } from "react";
 import { HeadingLg } from "../ui/typography";
 import { PlusIcon, UnfoldIcon } from "../icons";
@@ -22,8 +23,10 @@ import {
   TableRow,
 } from "../ui/table";
 import { Badge } from "../ui/badge";
-import { formatDate, formatNumber } from "@/lib/utils";
+import { formatNumber } from "@/lib/utils";
 import { ExpandableSearch } from "../expandable-search";
+import DateTooltip from "../date-tooltip";
+import RemarkHoverCard from "../remark-hover-card";
 
 const SORT_BY_KEY = "Sort By";
 const FILTER_BY_KEY = "Filter By";
@@ -57,7 +60,7 @@ export function Transactions() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
-              {sortByOptions.map(({ label, options }) => (
+              {sortByOptions.map(({ label, options }, index) => (
                 <Fragment key={label}>
                   <DropdownMenuLabel>{label}</DropdownMenuLabel>
                   <DropdownMenuRadioGroup
@@ -70,7 +73,9 @@ export function Transactions() {
                       </DropdownMenuRadioItem>
                     ))}
                   </DropdownMenuRadioGroup>
-                  <DropdownMenuSeparator />
+                  {index !== sortByOptions.length - 1 && (
+                    <DropdownMenuSeparator />
+                  )}
                 </Fragment>
               ))}
             </DropdownMenuContent>
@@ -78,11 +83,8 @@ export function Transactions() {
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button size="2">
-                <span aria-hidden>
-                  <PlusIcon />
-                </span>
-                <span>Add Transaction</span>
+              <Button iconStart={PlusIcon} size="2">
+                Add Transaction
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -113,7 +115,9 @@ export function Transactions() {
             {new Array(20).fill().map((_, idx) => (
               <TableRow key={idx}>
                 <TableCell>Payment In #1</TableCell>
-                <TableCell>{formatDate(new Date())}</TableCell>
+                <TableCell>
+                  <DateTooltip date={Date.now()} />
+                </TableCell>
                 <TableCell>Rs. {formatNumber(50000)}</TableCell>
                 <TableCell>
                   <Badge
@@ -127,9 +131,7 @@ export function Transactions() {
                   <p className="text-primary">Rs. {formatNumber(40000)}</p>
                 </TableCell>
                 <TableCell>
-                  <p className="max-w-32 truncate">
-                    Lorem, ipsum dolor sit amet consectetur adipisicing elit.
-                  </p>
+                  <RemarkHoverCard remark="Lorem ipsum dolor sit amet consectetur adipisicing elit. Animi labore molestias voluptates, repudiandae suscipit dolore necessitatibus laborum optio mollitia sed rerum, maiores quos placeat quod! Corrupti repellat debitis quis consequatur!" />
                 </TableCell>
               </TableRow>
             ))}
@@ -162,7 +164,7 @@ const addTransactionOptions = [
             y="0"
             maskUnits="userSpaceOnUse"
           >
-            <path fill="#D9D9D9" d="M0 0H16V16H0z"></path>
+            <path fill="currentColor" d="M0 0H16V16H0z"></path>
           </mask>
           <g mask="url(#mask0_2159_25699)">
             <path
@@ -195,7 +197,7 @@ const addTransactionOptions = [
             y="0"
             maskUnits="userSpaceOnUse"
           >
-            <path fill="#D9D9D9" d="M0 0H16V16H0z"></path>
+            <path fill="currentColor" d="M0 0H16V16H0z"></path>
           </mask>
           <g mask="url(#mask0_2159_25708)">
             <path
@@ -220,16 +222,16 @@ const addTransactionOptions = [
           fill="none"
           viewBox="0 0 16 16"
         >
-          <path fill="#65636D" d="M11.84 1.87v5.12-5.12z"></path>
+          <path fill="currentColor" d="M11.84 1.87v5.12-5.12z"></path>
           <path
-            stroke="#65636D"
+            stroke="currentColor"
             strokeLinecap="round"
             strokeLinejoin="round"
             strokeWidth="1.5"
             d="M11.84 1.87v5.12M13.889 4.941L11.84 6.99 9.792 4.941"
           ></path>
           <path
-            stroke="#65636D"
+            stroke="currentColor"
             strokeLinecap="round"
             strokeLinejoin="round"
             strokeWidth="1.5"
@@ -261,7 +263,7 @@ const addTransactionOptions = [
         >
           <path fill="#65636D" d="M11.84 6.99V1.87v5.12z"></path>
           <path
-            stroke="#65636D"
+            stroke="currentColor"
             strokeLinecap="round"
             strokeLinejoin="round"
             strokeWidth="1.5"
@@ -291,7 +293,7 @@ const addTransactionOptions = [
           viewBox="0 0 12 14"
         >
           <path
-            fill="#65636D"
+            fill="currentColor"
             fillRule="evenodd"
             d="M7.217 13.817c.377 0 .694-.128.95-.384L11.1 10.5H9.217l-2 2-5.884-5.9V1.833H6.1L8.76 4.5h1.896L7.066.9A1.384 1.384 0 006.1.5H1.333C.967.5.653.63.392.892A1.284 1.284 0 000 1.833V6.6c0 .189.036.367.108.533.073.167.17.311.292.434l5.867 5.866c.255.256.572.384.95.384zM3.708 4.208A.964.964 0 013 4.5a.964.964 0 01-.708-.292A.964.964 0 012 3.5c0-.278.097-.514.292-.708A.964.964 0 013 2.5c.278 0 .514.097.708.292.195.194.292.43.292.708a.964.964 0 01-.292.708z"
             clipRule="evenodd"
@@ -313,12 +315,12 @@ const addTransactionOptions = [
           viewBox="0 0 16 16"
         >
           <path
-            fill="#65636D"
+            fill="currentColor"
             fillRule="evenodd"
             d="M3.983 14.313c.234.236.516.354.847.354.33 0 .614-.117.85-.35.235-.234.353-.516.353-.847 0-.33-.116-.614-.35-.85a1.147 1.147 0 00-.846-.353c-.331 0-.615.116-.85.35a1.147 1.147 0 00-.354.846c0 .331.117.614.35.85zm6.733 0c.234.236.516.354.847.354.331 0 .614-.117.85-.35.236-.234.354-.516.354-.847 0-.33-.117-.614-.35-.85a1.147 1.147 0 00-.847-.353c-.33 0-.614.116-.85.35a1.147 1.147 0 00-.354.846c0 .331.117.614.35.85zM1.534 2.333h.8l2.467 5.4L3.733 9.7c-.189.344-.174.683.045 1.017.218.333.537.5.955.5h7.534a.487.487 0 00.5-.498.488.488 0 00-.144-.358.482.482 0 00-.356-.144H4.583l.934-1.734h5.05c.232 0 .445-.064.64-.191.195-.128.354-.298.476-.509L14 3.45a.459.459 0 00-.008-.483.469.469 0 00-.43-.234.481.481 0 00-.429.25L10.6 7.4H5.8L3.1 1.617a.456.456 0 00-.18-.21.504.504 0 00-.27-.074H1.533a.488.488 0 00-.5.497c0 .143.048.262.144.359a.482.482 0 00.356.144zM5.5 4.01v-.026a.603.603 0 000 .026z"
             clipRule="evenodd"
           ></path>
-          <path fill="#65636D" d="M10 4H6h4z"></path>
+          <path fill="currentColor" d="M10 4H6h4z"></path>
           <path
             stroke="currentcolor"
             strokeLinecap="round"

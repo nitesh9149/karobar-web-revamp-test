@@ -8,14 +8,15 @@ import { cva } from "class-variance-authority";
 const Select = SelectPrimitive.Root;
 const SelectGroup = SelectPrimitive.Group;
 const SelectValue = SelectPrimitive.Value;
+const SelectItemText = SelectPrimitive.ItemText;
 
 const selectTriggerVariants = cva(
-  "group text-default-secondary flex items-center ring-offset-2 ring-offset-soft justify-between outline-none focus-visible:ring-2 focus-visible:ring-focus transition py-2 rounded-4 text-14 disabled:cursor-not-allowed disabled:text-disabled disabled:bg-surface-disabled",
+  "group data-[placeholder]:text-default-secondary text-default flex items-center ring-offset-2 ring-offset-soft justify-between outline-none focus-visible:ring-2 focus-visible:ring-focus transition py-2 rounded-4 text-14 disabled:cursor-not-allowed disabled:text-disabled disabled:bg-surface-disabled",
   {
     variants: {
       intent: {
         outline: "border-border border hover:border-hover",
-        fill: "bg-surface-hover",
+        fill: "bg-surface hover:bg-surface-hover",
         ghost: "bg-transparent text-default",
         // used inside forms
         form: "relative hover:bg-secondary active:border-hover active:bg-secondary bg-background focus:outline-none data-[placeholder]:text-default-tertiary text-default text-16 border-border border hover:border-hover",
@@ -33,108 +34,66 @@ const selectTriggerVariants = cva(
 );
 
 const SelectTrigger = React.forwardRef(
-  (
-    {
-      className,
-      hideIcon = false,
-      icon,
-      iconClassName,
-      children,
-      intent,
-      size,
-      ...props
-    },
-    ref
-  ) => (
-    <SelectPrimitive.Trigger
-      ref={ref}
-      className={cn(selectTriggerVariants({ intent, size, className }))}
-      {...props}
-    >
-      {children}
-      {!hideIcon &&
-        (icon ?? (
-          <SelectPrimitive.Icon className="text-icon-icon hover:text-icon-hover ml-3 group-disabled:text-icon-disabled">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="16"
-              height="16"
-              viewBox="0 0 16 16"
-              fill="none"
-            >
-              <path
-                fillRule="evenodd"
-                clipRule="evenodd"
-                d="M3.3442 6.56859C3.54566 6.3537 3.88317 6.34282 4.09805 6.54427L7.99995 10.2023L11.9018 6.54427C12.1168 6.34282 12.4542 6.3537 12.6557 6.56859C12.8571 6.78348 12.8462 7.121 12.6314 7.32245L8.36472 11.3225C8.15957 11.5148 7.84034 11.5148 7.63518 11.3225L3.36852 7.32245C3.15363 7.121 3.14275 6.78348 3.3442 6.56859Z"
-                fill="currentcolor"
-              />
-            </svg>
-          </SelectPrimitive.Icon>
-        ))}
-    </SelectPrimitive.Trigger>
-  )
+  ({ className, iconClassName, children, intent, size, ...props }, ref) => {
+    return (
+      <SelectPrimitive.Trigger
+        ref={ref}
+        className={cn(selectTriggerVariants({ intent, size, className }))}
+        {...props}
+      >
+        {children}
+        <SelectPrimitive.Icon className="text-icon-icon hover:text-icon-hover ml-3 group-disabled:text-icon-disabled">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+          >
+            <path
+              fillRule="evenodd"
+              clipRule="evenodd"
+              d="M3.3442 6.56859C3.54566 6.3537 3.88317 6.34282 4.09805 6.54427L7.99995 10.2023L11.9018 6.54427C12.1168 6.34282 12.4542 6.3537 12.6557 6.56859C12.8571 6.78348 12.8462 7.121 12.6314 7.32245L8.36472 11.3225C8.15957 11.5148 7.84034 11.5148 7.63518 11.3225L3.36852 7.32245C3.15363 7.121 3.14275 6.78348 3.3442 6.56859Z"
+              fill="currentcolor"
+            />
+          </svg>
+        </SelectPrimitive.Icon>
+      </SelectPrimitive.Trigger>
+    );
+  }
 );
+
 SelectTrigger.displayName = SelectPrimitive.Trigger.displayName;
-
-const SelectScrollUpButton = React.forwardRef(
-  ({ className, ...props }, ref) => (
-    <SelectPrimitive.ScrollUpButton
-      ref={ref}
-      className={cn(
-        "flex cursor-default items-center justify-center py-1",
-        className
-      )}
-      {...props}
-    >
-      chevronup
-    </SelectPrimitive.ScrollUpButton>
-  )
-);
-SelectScrollUpButton.displayName = SelectPrimitive.ScrollUpButton.displayName;
-
-const SelectScrollDownButton = React.forwardRef(
-  ({ className, ...props }, ref) => (
-    <SelectPrimitive.ScrollDownButton
-      ref={ref}
-      className={cn(
-        "flex cursor-default items-center justify-center py-1",
-        className
-      )}
-      {...props}
-    >
-      chevron down
-    </SelectPrimitive.ScrollDownButton>
-  )
-);
-
-SelectScrollDownButton.displayName =
-  SelectPrimitive.ScrollDownButton.displayName;
 
 const SelectContent = React.forwardRef(
   (
-    { className, children, align = "end", position = "popper", ...props },
+    {
+      className,
+      sameAsTriggerWidth,
+      children,
+      align = "end",
+      position = "popper",
+      ...props
+    },
     ref
   ) => (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
         ref={ref}
         className={cn(
-          "relative z-50 p-2 overflow-hidden rounded-4 border bg-background border-border text-default shadow-5 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+          "relative z-50 p-2 max-h-96 overflow-hidden  rounded-4 border bg-background border-border text-default shadow-5 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
           position === "popper" &&
             "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
-          className
+          className,
+          sameAsTriggerWidth
+            ? "w-[var(--radix-select-trigger-width)]"
+            : "min-w-[12rem]"
         )}
-        position={position}
         align={align}
+        position={position}
         {...props}
       >
-        <SelectPrimitive.Viewport
-          className={cn(
-            "p-1",
-            position === "popper" &&
-              "h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)]"
-          )}
-        >
+        <SelectPrimitive.Viewport className={cn("p-1")}>
           {children}
         </SelectPrimitive.Viewport>
       </SelectPrimitive.Content>
@@ -168,48 +127,50 @@ const SelectItem = React.forwardRef(
       )}
       {...props}
     >
-      {!hideIcon && (
-        <span className="text-icon-primary absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
-          <SelectPrimitive.ItemIndicator>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="16"
-              height="16"
-              fill="none"
-              viewBox="0 0 16 16"
-              className={"w-4 h-4"}
-            >
-              <mask
-                id="mask0_2046_785"
-                style={{ maskType: "alpha" }}
-                width="16"
-                height="16"
-                x="0"
-                y="0"
-                maskUnits="userSpaceOnUse"
-              >
-                <path fill="#D9D9D9" d="M0 0H16V16H0z"></path>
-              </mask>
-              <g mask="url(#mask0_2046_785)">
-                <path
-                  fill="#3AB98D"
-                  d="M6.367 10.1l5.65-5.65a.65.65 0 01.475-.2c.183 0 .341.067.475.2.133.133.2.292.2.475a.649.649 0 01-.2.475l-6.134 6.133a.64.64 0 01-.466.2.64.64 0 01-.467-.2L3.033 8.667a.62.62 0 01-.191-.475.68.68 0 01.208-.475.649.649 0 01.475-.2c.183 0 .342.066.475.2L6.367 10.1z"
-                ></path>
-              </g>
-            </svg>
-          </SelectPrimitive.ItemIndicator>
-        </span>
-      )}
-
-      <span className="grow">
-        <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
-      </span>
+      <SelectPrimitive.ItemIndicator className="text-icon-primary absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          fill="none"
+          viewBox="0 0 16 16"
+          className="w-4 h-4"
+        >
+          <mask
+            id="mask0_2046_785"
+            style={{ maskType: "alpha" }}
+            width="16"
+            height="16"
+            x="0"
+            y="0"
+            maskUnits="userSpaceOnUse"
+          >
+            <path fill="#D9D9D9" d="M0 0H16V16H0z"></path>
+          </mask>
+          <g mask="url(#mask0_2046_785)">
+            <path
+              fill="currentColor"
+              d="M6.367 10.1l5.65-5.65a.65.65 0 01.475-.2c.183 0 .341.067.475.2.133.133.2.292.2.475a.649.649 0 01-.2.475l-6.134 6.133a.64.64 0 01-.466.2.64.64 0 01-.467-.2L3.033 8.667a.62.62 0 01-.191-.475.68.68 0 01.208-.475.649.649 0 01.475-.2c.183 0 .342.066.475.2L6.367 10.1z"
+            ></path>
+          </g>
+        </svg>
+      </SelectPrimitive.ItemIndicator>
+      {children}
     </SelectPrimitive.Item>
   )
 );
 
 SelectItem.displayName = SelectPrimitive.Item.displayName;
 
+const SelectItemWithItemText = React.forwardRef(
+  ({ className, children, ...props }, ref) => (
+    <SelectItem ref={ref} className={className} {...props}>
+      <SelectItemText>{children}</SelectItemText>
+    </SelectItem>
+  )
+);
+
+SelectItemWithItemText.displayName = "SelectItemWithItemText";
 const SelectSeparator = React.forwardRef(({ className, ...props }, ref) => (
   <SelectPrimitive.Separator
     ref={ref}
@@ -220,6 +181,15 @@ const SelectSeparator = React.forwardRef(({ className, ...props }, ref) => (
 
 SelectSeparator.displayName = SelectPrimitive.Separator.displayName;
 
+function SelectJustifyBetween({ as: Tag = "div", className, ...props }) {
+  return (
+    <Tag
+      className={cn("w-full flex items-center justify-between", className)}
+      {...props}
+    />
+  );
+}
+
 export {
   Select,
   SelectGroup,
@@ -229,7 +199,8 @@ export {
   SelectLabel,
   SelectItem,
   SelectSeparator,
-  SelectScrollUpButton,
-  SelectScrollDownButton,
+  SelectItemText,
+  SelectItemWithItemText,
   selectTriggerVariants,
+  SelectJustifyBetween,
 };

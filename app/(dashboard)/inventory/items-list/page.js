@@ -30,7 +30,7 @@ function EmptyState() {
     <section className="h-full grid place-items-center">
       <Empty className="max-w-[400px]">
         <EmptyHeader>
-          <EmptyTitle>Let’s add your First Item</EmptyTitle>
+          <EmptyTitle>Let&apos;s add your First Item</EmptyTitle>
           <EmptyDescription>
             Click on the add new item button and start managing your items.
           </EmptyDescription>

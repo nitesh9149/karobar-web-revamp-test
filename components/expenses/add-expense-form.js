@@ -15,21 +15,20 @@ import { Button } from "@/components/ui/button";
 import {
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
-  DialogFooter,
   DialogFooterBordered,
 } from "@/components/ui/dialog";
 import {
   Select,
   SelectContent,
-  SelectItem,
+  SelectItemWithItemText,
   SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
 import { PlusIcon } from "@/components/icons";
 import { MultiImageUpload } from "../multi-image-upload";
-import { cn, findLabelByValue } from "@/lib/utils";
 import { AddExpenseItem } from "./add-expense-item";
+import { PaymentSelect } from "../payment-select";
 
 const ExpenseDialogContent = ({ title, children }) => {
   return (
@@ -124,11 +123,11 @@ const ExpenseForm = ({ openPrefixDialog, openCategoryDialog, ...props }) => {
                           <SelectValue placeholder="Select Category" />
                         </SelectTrigger>
                       </FormControl>
-                      <SelectContent className="p-0">
+                      <SelectContent sameAsTriggerWidth>
                         {expenseCategories.map(({ label, value }) => (
-                          <SelectItem key={value} value={value}>
+                          <SelectItemWithItemText key={value} value={value}>
                             {label}
-                          </SelectItem>
+                          </SelectItemWithItemText>
                         ))}
                         <SelectSeparator />
                         <Button
@@ -174,51 +173,11 @@ const ExpenseForm = ({ openPrefixDialog, openCategoryDialog, ...props }) => {
                   name="paymentMethod"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Payment Methodss</FormLabel>
-                      <Select
+                      <FormLabel>Payment Methods</FormLabel>
+                      <PaymentSelect
                         value={field.value}
-                        onValueChange={field.onChange}
-                      >
-                        <FormControl>
-                          <SelectTrigger intent="form" size="2">
-                            <SelectValue placeholder="Select Method">
-                              {findLabelByValue(paymentMethods, field.value)}
-                            </SelectValue>
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent className="px-0">
-                          {paymentMethods.map(
-                            ({ label, value, amount, type }) => (
-                              <SelectItem
-                                key={value}
-                                value={value}
-                                className="justify-between"
-                              >
-                                <div className="flex justify-between items-center">
-                                  <span>{label}</span>
-                                  <span
-                                    className={cn(
-                                      "text-primary",
-                                      type === "debit" && "text-error"
-                                    )}
-                                  >
-                                    {amount}
-                                  </span>
-                                </div>
-                              </SelectItem>
-                            )
-                          )}
-                          <SelectSeparator />
-                          <Button
-                            iconStart={PlusIcon}
-                            intent="ghost"
-                            size="2"
-                            className="text-14"
-                          >
-                            Add New Account
-                          </Button>
-                        </SelectContent>
-                      </Select>
+                        onChange={(value) => field.onChange(value)}
+                      />
                       <FormMessage />
                     </FormItem>
                   )}
@@ -284,12 +243,6 @@ const expenseSchema = z.object({
   remarks: z.string().optional(),
   expenseImages: z.array().optional(),
 });
-
-export const paymentMethods = [
-  { label: "Cash", value: "cash", amount: "Rs. 120,000", type: "debit" },
-  { label: "Wallet", value: "wallet", amount: "Rs. 1530", type: "credit" },
-  { label: "Bank", value: "bank", amount: "Rs. 150", type: "debit" },
-];
 
 const expenseCategories = [
   {

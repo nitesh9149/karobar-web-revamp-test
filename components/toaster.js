@@ -1,4 +1,5 @@
 "use client";
+
 import {
   Toast,
   ToastDescription,
@@ -13,7 +14,7 @@ export function Toaster() {
   const { toasts } = useToast();
 
   return (
-    <ToastProvider>
+    <ToastProvider duration={1000}>
       {toasts.map(function ({ id, title, description, action, ...props }) {
         return (
           <Toast key={id} {...props}>

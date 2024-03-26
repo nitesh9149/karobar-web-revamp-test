@@ -1,5 +1,20 @@
 import { Page } from "@/components/ui/page";
+import { LogoutButton } from "@/components/logout-btn";
+import { getCurrentUser } from "@/lib/session";
+import { Suspense } from "react";
 
 export default function DashboardPage() {
-  return <Page className="flex flex-col gap-3"></Page>;
+  return (
+    <Page className="flex flex-col gap-3">
+      <Suspense fallback="loading...">
+        <UserInfo />
+      </Suspense>
+      <LogoutButton />
+    </Page>
+  );
+}
+
+async function UserInfo() {
+  const user = await getCurrentUser();
+  return <p>{user ? JSON.stringify(user) : "Nothing to show"}</p>;
 }

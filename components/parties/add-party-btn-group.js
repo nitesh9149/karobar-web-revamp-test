@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { ChevronDown, ImportIcon, PlusIcon } from "../icons";
+import { ChevronDown, ChevronLeft, ImportIcon, PlusIcon } from "../icons";
 import { IconButton } from "../ui/icon-button";
 import {
   DropdownMenu,
@@ -14,7 +14,7 @@ import { Button } from "../ui/button";
 import { useForm } from "react-hook-form";
 import { Dialog, DialogContentBordered } from "../ui/dialog";
 import { AddPartyForm } from "./add-party-form";
-import { CustomFIeldDialogContent, CustomFieldForm } from "./custom-field-form";
+import { CustomFieldDialogContent, CustomFieldForm } from "./custom-field-form";
 
 export function AddPartyBtnGroup() {
   const [isCustomFieldModalOpen, setCustomFieldModalOpen] = useState(false);
@@ -93,21 +93,34 @@ export function AddPartyBtnGroup() {
           />
         </DialogContentBordered>
       </Dialog>
+
       <Dialog
         open={isCustomFieldModalOpen}
         onOpenChange={
           isCustomFieldModalOpen ? closeCustomFieldModal : openCustomFieldModal
         }
       >
-        <CustomFIeldDialogContent title="Add Custom Field">
+        <CustomFieldDialogContent
+          title="Add Custom Field"
+          leadingNode={
+            <IconButton
+              intent="ghost"
+              label="Back to Add Parties"
+              onClick={closeCustomFieldModal}
+            >
+              <ChevronLeft />
+            </IconButton>
+          }
+        >
           <CustomFieldForm
             openCustomFieldModal={openCustomFieldModal}
             closeCustomFieldModal={closeCustomFieldModal}
             checkDuplicateField={checkDuplicateField}
             addAdditionalFields={addAdditionalFields}
           />
-        </CustomFIeldDialogContent>
+        </CustomFieldDialogContent>
       </Dialog>
+
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <IconButton

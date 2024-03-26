@@ -1,15 +1,10 @@
-"use client";
-
 import React from "react";
-import { TrashIcon } from "@/components/icons";
+import { EditIcon, TrashIcon } from "@/components/icons";
 import {
   AlertDialog,
   AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
+  AlertDialogContentBasic,
   AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
@@ -17,7 +12,16 @@ import { IconButton } from "@/components/ui/icon-button";
 import { BodyMd, HeadingLg } from "@/components/ui/typography";
 import { ExpenseTable } from "@/components/expenses/expense-table";
 import { AddExpenseDialog } from "@/components/expenses/add-expense-dialog";
-import { AddCategoryDialog } from "@/components/expenses/add-category-dialog";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import {
+  AddCategoryForm,
+  CategoryDialogContent,
+} from "@/components/add-category-form";
 
 export default function ExpenseDetailPage({ params: { id } }) {
   return (
@@ -30,7 +34,21 @@ export default function ExpenseDetailPage({ params: { id } }) {
           </div>
           <div className="flex items-start gap-2">
             <DeleteCategoryModal />
-            <AddCategoryDialog mode="Edit" />
+            <Dialog>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <DialogTrigger asChild>
+                    <IconButton intent="neutralOutline" size="2">
+                      <EditIcon />
+                    </IconButton>
+                  </DialogTrigger>
+                </TooltipTrigger>
+                <TooltipContent title="Edit Category" />
+              </Tooltip>
+              <CategoryDialogContent title="Edit Category">
+                <AddCategoryForm />
+              </CategoryDialogContent>
+            </Dialog>
             <AddExpenseDialog />
           </div>
         </div>
@@ -43,25 +61,26 @@ export default function ExpenseDetailPage({ params: { id } }) {
 function DeleteCategoryModal() {
   return (
     <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <IconButton
-          size="2"
-          intent="neutralOutline"
-          label="Delete Expense Category"
-          className="text-icon-error hover:text-icon-error"
-        >
-          <TrashIcon />
-        </IconButton>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Cannot Delete This Category</AlertDialogTitle>
-          <AlertDialogDescription>
-            You can&apos;t delete this category because there are expenses
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <AlertDialogTrigger asChild>
+            <IconButton
+              size="2"
+              intent="neutralOutline"
+              className="text-icon-error hover:text-icon-error"
+            >
+              <TrashIcon />
+            </IconButton>
+          </AlertDialogTrigger>
+        </TooltipTrigger>
+        <TooltipContent title="Delete Category" />
+      </Tooltip>
+      <AlertDialogContentBasic
+        title="Cannot Delete This Category"
+        description="You can't delete this category because there are expenses
             linked to it. Please remove or settle the expenses before deleting
-            the category.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
+            the category."
+      >
         <AlertDialogFooter>
           <AlertDialogCancel asChild>
             <Button size="2" intent="outline">
@@ -69,7 +88,7 @@ function DeleteCategoryModal() {
             </Button>
           </AlertDialogCancel>
         </AlertDialogFooter>
-      </AlertDialogContent>
+      </AlertDialogContentBasic>
     </AlertDialog>
   );
 }

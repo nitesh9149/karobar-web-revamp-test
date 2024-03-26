@@ -8,26 +8,17 @@
   --overlay: rgba(22, 22, 25, 0.6);
   --overlay-light: rgba(33, 31, 38, 0.1);
 
-  --shadow-1: inset 0 0 0 1px rgba(0 0 46 / 0.11),
-    inset 0 1.5px 2px 0 rgba(0 0 0 / 0.13);
+  --shadow-1: 0px 1.5px 2px 0px rgba(0, 0, 0, 0.13) inset;
   --shadow-2: 0px 1px 4px 0px rgba(0, 0, 61, 0.05),
     0px 2px 1px -1px rgba(0, 0, 61, 0.05), 0px 1px 3px 0px rgba(0, 0, 0, 0.05);
-  --shadow-3: 0 0 0 1px rgba(0 0 61 / 0.05), 0 2px 3px -2px rgba(0 0 61 / 0.05),
-    0 3px 12px -4px rgba(0 0 0 / 0.05), 0 4px 16px -8px rgba(0 0 0 / 0.08);
-  --shadow-4: 0 0 0 1px rgba(0 0 61 / 0.05), 0 8px 40px 0 rgba(0 0 61 / 0.05),
-    0 12px 32px -16px rgba(0 0 0 / 0.05);
-  --shadow-5: 0 0 0 1px rgba(0 0 61 / 0.05), 0 12px 60px 0 rgba(1 1 45 / 0.05),
-    0 12px 32px -16px rgba(0 0 0 / 0.13);
-  --shadow-6: 0 0 0 1px rgba(0 0 61 / 0.05), 0 16px 64px 0 rgba(1 6 45 / 0.17),
-    0 16px 36px -20px rgba(1 6 45 / 0.17);
-  --shadow-button: inset 0 0 0 1px rgba(0 0 0 / 0.11),
-    inset 0 1px 0 1px rgba(255 255 255 / 0.46),
-    inset 0 6px 4px -4px rgba(255 255 255 / 0.31),
-    inset 0 -1px 0.5px 1px rgba(0 0 0 / 0.27);
-  --shadow-button-active: inset 0 1px 0 1px rgba(0 0 0 / 0.08),
-    inset 0 6px 4px -4px rgba(0 0 0 / 0.27),
-    inset 0 -1px 0 1px rgba(255 255 255 / 0.07),
-    inset 0 -6px 4px -4px rgba(255 255 255 / 0.17);
+  --shadow-3: 0px 2px 3px -2px rgba(0, 0, 61, 0.05),
+    0px 3px 12px -4px rgba(0, 0, 0, 0.05), 0px 4px 16px -8px rgba(0, 0, 0, 0.08);
+  --shadow-4: 0px 8px 40px 0px rgba(0, 0, 61, 0.05),
+    0px 12px 32px -16px rgba(0, 0, 0, 0.05);
+  --shadow-5: 0px 12px 60px 0px rgba(1, 1, 45, 0.05),
+    0px 12px 32px -16px rgba(0, 0, 0, 0.13);
+  --shadow-6: 0px 16px 64px 0px rgba(1, 6, 45, 0.17),
+    0px 16px 36px -20px rgba(1, 6, 45, 0.17);
 
   --radius-1: 2px;
   --radius-2: 4px;
@@ -327,8 +318,6 @@
     var(--white) 39.12%,
     rgba(12, 19, 25, 0) 100%
   );
-
-  --scrollbar-size: 12px;
   --track: var(--neutral-alpha-3);
   --thumb: var(--neutral-7);
 }
@@ -359,6 +348,17 @@ html[data-theme="dark"] {
     inset 0 5px 3px -3px rgba(0 0 0 / 0.27),
     inset 0 -1px 0 0 rgba(255 255 255 / 0.07),
     inset 0 -5px 3px -3px rgba(255 255 255 / 0.17);
+  --shadow-1: 0px 1.5px 2px 0px rgba(0, 0, 0, 0.13) inset;
+  --shadow-2: 0px 2px 1px -1px rgba(0, 0, 0, 0.45),
+    0px 1px 1px 0px rgba(0, 0, 0, 0.45), 0px 1px 3px 0px rgba(0, 0, 0, 0.45);
+  --shadow-3: 0px 2px 3px -2px rgba(0, 0, 0, 0.11),
+    0px 3px 8px -2px rgba(0, 0, 0, 0.27), 0px 4px 12px -4px rgba(0, 0, 0, 0.45);
+  --shadow-4: 0px 8px 40px 0px rgba(0, 0, 0, 0.17),
+    0px 12px 32px -16px rgba(0, 0, 0, 0.27);
+  --shadow-5: 0px 12px 60px 0px rgba(0, 0, 0, 0.27),
+    0px 12px 32px -16px rgba(0, 0, 0, 0.5);
+  --shadow-6: 0px 16px 64px 0px rgba(0, 0, 0, 0.61),
+    0px 16px 36px -20px rgba(0, 0, 0, 0.88);
 
   --blue-1: #0f1720;
   --blue-2: #0f1b2d;
@@ -643,21 +643,33 @@ html[data-theme="classic"] {
   --sidebar-active-text: var(--white);
 }
 
+@layer base {
+  button,
+  a {
+    @apply outline-none  focus-visible:ring-offset-soft focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2;
+  }
+}
+
 @layer components {
   .overlay {
     @apply fixed  inset-0 z-20 bg-overlay-overlay data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0;
   }
 }
 
-[data-theme="dark"] [data-hide-on-theme="dark-and-classic"],
-[data-theme="classic"] [data-hide-on-theme="dark-and-classic"],
-[data-theme="light"] [data-hide-on-theme="light"] {
+html[data-theme="dark"] [data-hide-on-theme="dark-classic"],
+html[data-theme="classic"] [data-hide-on-theme="dark-classic"],
+html[data-theme="dark"] [data-hide-on-theme="dark"],
+html[data-theme="light"] [data-hide-on-theme="light"],
+html[data-theme="light"] [data-hide-on-theme="light-classic"],
+html[data-theme="classic"] [data-hide-on-theme="light-classic"] {
   display: none;
 }
 
-/* scrollbar styles */
-.scrollbar-thin {
-  --scrollbar-size: 4px;
+/* This fixes the fadeout animation issue */
+/* https://github.com/rstacruz/nprogress/issues/56 */
+#nprogress {
+  position: relative;
+  z-index: 9999999;
 }
 
 .video-play-dialog button {
@@ -672,40 +684,4 @@ html[data-theme="classic"] {
   background-color: var(--overlay);
   top: -3rem;
   right: 0;
-}
-
-.scrollbar-none {
-  --scrollbar-size: 0px;
-}
-
-.scrollbar-medium {
-  --scrollbar-size: 8px;
-}
-
-.scrollbar-on-hover::-webkit-scrollbar-track,
-.scrollbar-on-hover::-webkit-scrollbar-thumb {
-  background-color: transparent;
-}
-
-.scrollbar-on-hover:hover::-webkit-scrollbar-track {
-  background-color: var(--track);
-}
-
-.scrollbar-on-hover:hover::-webkit-scrollbar-thumb {
-  background-color: var(--thumb);
-}
-
-::-webkit-scrollbar {
-  width: var(--scrollbar-size);
-  height: var(--scrollbar-size);
-}
-
-::-webkit-scrollbar-track {
-  border-radius: 100vw;
-  background-color: var(--track);
-}
-
-::-webkit-scrollbar-thumb {
-  border-radius: 100vw;
-  background-color: var(--thumb);
 }
