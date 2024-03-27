@@ -1,0 +1,18 @@
+import { authAxios } from "@/lib/axios";
+
+async function getBusinessList() {
+  const response = await authAxios.get("/business/");
+  return response.data?.results;
+}
+
+async function getBusinessCategories() {
+  const response = await authAxios.get("/business/categories/");
+  return response?.data;
+}
+
+async function createBusiness(payload) {
+  const response = await authAxios.post("/business/", payload);
+  return response;
+}
+
+export { getBusinessCategories, getBusinessList, createBusiness };

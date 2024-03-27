@@ -65,10 +65,9 @@ function LoginByPhoneNumberForm({ phoneNumber, afterSubmit }) {
           )}
         />
         <Button
-          loading={form.formState.isSubmitting}
-          disabled={form.formState.isSubmitting}
           type="submit"
           className="mt-5 w-full"
+          disabledAndLoading={form.formState.isSubmitting}
         >
           Continue
         </Button>

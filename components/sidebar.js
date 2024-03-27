@@ -1,6 +1,5 @@
-import { useEffect } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { SIDEBAR_WIDTH } from "./mobile-desktop-sidebar";
+import { useCallback, useEffect, useState } from "react";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { DoubleChevronLeftIcon, MenuIcon } from "./icons";
 import VisuallyHidden from "./ui/visually-hidden";
 import Link from "next/link";
@@ -8,8 +7,11 @@ import { DarkAndClassicModeImage, LightModeImage } from "./image-mode";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { settingHrefs } from "./settings/setting-sidebar";
-import AccountSwitch from "./account-switch";
+import { BusinessAcountSwitch } from "./business-account-switch";
+import { usePathname } from "next/navigation";
+import { useKeyPress } from "@/hooks/use-key-press";
 
+const SIDEBAR_WIDTH = 260;
 const SETTINGS_LABEL = "Settings";
 
 function SidebarLogo({ isSidebarOpen }) {
@@ -38,70 +40,117 @@ function SidebarLogo({ isSidebarOpen }) {
 
 function Sidebar({
   closeSidebar,
-  updateActiveHref,
-  activeHref,
+  businesses,
   isOpen,
-  isLargeScreen,
   handleToggleSidebar,
   text,
   className = "",
 }) {
+  const pathname = usePathname();
+  const [activeHref, setActiveHref] = useState(() => pathname);
+
+  const handleKeyPress = useCallback(
+    (event) => {
+      // since \ is used for escaping special character's in javascript
+      // we have to use use two \\ for javascript compiler to treat it as a \ character
+      if (event.ctrlKey && event.key == "\\") {
+        handleToggleSidebar();
+      }
+    },
+    [handleToggleSidebar]
+  );
+
+  function updateActiveHref(href, expandable) {
+    // if the prev snaphshot for activeHref is same as currently provided
+    // then set it to null
+    // it allows to toggle the list
+    // only allow to toggle if it is done by the element which is expandable
+    setActiveHref((prevHref) => {
+      if (expandable) return prevHref === href ? null : href;
+      return href;
+    });
+  }
+
+  useKeyPress("keydown", handleKeyPress);
+
   return (
-    <motion.aside
-      initial={false}
-      animate={{ x: isOpen ? "0%" : "-100%" }}
-      style={{ width: SIDEBAR_WIDTH }}
-      className={cn(
-        "fixed z-20 inset-y-0 overflow-y-scroll scrollbar-none left-0 bg-sidebar-neutral-2 border-r border-border ",
-        className
-      )}
+    <MotionConfig
+      transition={{
+        duration: 0.4,
+        type: "tween",
+        ease: [0.77, 0, 0.175, 1],
+      }}
     >
-      {text}
-      {/* Focus Lock should also be diabled when the sidebar is outside the viewport */}
-      <div className="flex flex-col">
-        <div className="flex items-center justify-between h-16 px-6 py-5">
-          <SidebarLogo isSidebarOpen={isOpen} />
-          <button
-            tabIndex={isOpen ? 0 : -1}
-            onClick={handleToggleSidebar}
-            className="relative group text-sidebar-neutral-12"
-          >
-            <MenuIcon className=" transition-opacity group-hover:opacity-0" />
-            <DoubleChevronLeftIcon className="transition-opacity text-icon-active absolute inset-0 group-hover:opacity-100 opacity-0 " />
-            <VisuallyHidden>Close Menu</VisuallyHidden>
-          </button>{" "}
+      {/* it helps to have that grow and shrink effect for main content */}
+      <motion.div
+        className="hidden md:block flex-shrink-0"
+        initial={false}
+        animate={{ width: isOpen ? SIDEBAR_WIDTH : 0 }}
+      />
+
+      {isOpen && (
+        <div
+          onClick={closeSidebar}
+          className="md:z-20 z-50 md:hidden block  fixed inset-0 bg-overlay-overlay"
+        />
+      )}
+
+      <motion.aside
+        initial={false}
+        animate={{ x: isOpen ? "0%" : "-100%" }}
+        style={{ width: SIDEBAR_WIDTH }}
+        className={cn(
+          "fixed md:z-20 z-50 inset-y-0 overflow-y-scroll scrollbar-none left-0 bg-sidebar-neutral-2 border-r border-border ",
+          className
+        )}
+      >
+        {text}
+
+        <div className="flex flex-col">
+          <div className="flex items-center justify-between h-16 px-6 py-5">
+            <SidebarLogo isSidebarOpen={isOpen} />
+            <button
+              tabIndex={isOpen ? 0 : -1}
+              onClick={handleToggleSidebar}
+              className="relative group text-sidebar-neutral-12"
+            >
+              <MenuIcon className=" transition-opacity group-hover:opacity-0" />
+              <DoubleChevronLeftIcon className="transition-opacity text-icon-active absolute inset-0 group-hover:opacity-100 opacity-0 " />
+              <VisuallyHidden>Close Menu</VisuallyHidden>
+            </button>{" "}
+          </div>
+          <div className="px-3 pt-4 flex items-center justify-center">
+            <BusinessAcountSwitch initialData={businesses} />
+          </div>
+          <div className="px-3 py-4">
+            <ul className="flex-grow space-y-4">
+              {sideBarOptions.map(({ title, categories }) => (
+                <ul key={title}>
+                  <li className="flex gap-2.5 flex-col">
+                    <h2 className="px-4 py-2 text-sm text-sidebar-neutral-10">
+                      {title}
+                    </h2>
+                    <ul className="space-y-1.5">
+                      {categories.map((option) => (
+                        <SideBarItem
+                          key={option.title}
+                          isSidebarOpen={isOpen}
+                          activeHref={activeHref}
+                          closeSidebar={closeSidebar}
+                          updateActiveHref={updateActiveHref}
+                          level={1}
+                          {...option}
+                        />
+                      ))}
+                    </ul>
+                  </li>
+                </ul>
+              ))}
+            </ul>
+          </div>
         </div>
-        <div className="px-3 pt-4 flex items-center justify-center">
-          <AccountSwitch />
-        </div>
-        <div className="px-3 py-4">
-          <ul className="flex-grow space-y-4">
-            {sideBarOptions.map(({ title, categories }) => (
-              <ul key={title}>
-                <li className="flex gap-2.5 flex-col">
-                  <h2 className="px-4 py-2 text-sm text-sidebar-neutral-10">
-                    {title}
-                  </h2>
-                  <ul className="space-y-1.5">
-                    {categories.map((option) => (
-                      <SideBarItem
-                        key={option.title}
-                        isSidebarOpen={isOpen}
-                        activeHref={activeHref}
-                        closeSidebar={closeSidebar}
-                        updateActiveHref={updateActiveHref}
-                        level={1}
-                        {...option}
-                      />
-                    ))}
-                  </ul>
-                </li>
-              </ul>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </motion.aside>
+      </motion.aside>
+    </MotionConfig>
   );
 }
 

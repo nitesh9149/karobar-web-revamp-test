@@ -8,7 +8,7 @@ import {
   SelectValue,
 } from "./ui/select";
 import { PlusIcon, UnfoldIcon } from "./icons";
-import { BodySm, BodyXs } from "./ui/typography";
+import { BodySm } from "./ui/typography";
 import Image from "next/image";
 import { Button } from "./ui/button";
 import {
@@ -21,23 +21,47 @@ import {
 import { Form, FormField, FormItem, FormLabel, FormMessage } from "./ui/form";
 import { useForm } from "react-hook-form";
 import { InputwithIcons, SelectInput } from "./ui/input";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import Avatar from "./avatar";
+import { businessTypes } from "@/data";
+import { useToast } from "@/hooks/use-toast";
+import { useBusiness } from "@/context/business";
+import {
+  createBusiness,
+  getBusinessCategories,
+  getBusinessList,
+} from "@/services/business";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
 
-export default function AccountSwitch() {
+function BusinessAcountSwitch({ initialData }) {
+  const { setBusiness } = useBusiness();
   const [accountSwitchOpen, setAccountSwitchOpen] = useState(false);
   const [openDialog, setOpenDialog] = useState(false);
-  const [selectedAccount, setSelectedAccount] = useState(
-    accounts[0].accountName
-  );
 
-  const account = accounts.find(
-    (account) => selectedAccount === account.accountName
+  const { data: businesses } = useQuery({
+    queryKey: ["business", "list"],
+    queryFn: getBusinessList,
+    initialData,
+    staleTime: Infinity,
+  });
+
+  const [selectedAccount, setSelectedAccount] = useState(
+    businesses?.[0]?.idx ?? undefined
   );
+  const account = businesses.find((acc) => selectedAccount === acc?.idx);
   return (
     <>
       <Select
         open={accountSwitchOpen}
         value={selectedAccount}
-        onValueChange={setSelectedAccount}
+        onValueChange={(businessIdx) => {
+          const business = businesses.find(
+            (business) => business.idx === businessIdx
+          );
+          setBusiness(business);
+          setSelectedAccount(businessIdx);
+        }}
         onOpenChange={setAccountSwitchOpen}
       >
         <SelectTrigger
@@ -48,41 +72,58 @@ export default function AccountSwitch() {
           <SelectValue>
             {account ? (
               <div className="flex items-center gap-2">
-                <figure className="overflow-hidden relative bg-secondary w-10 h-10 rounded-full">
-                  <Image
-                    fill
-                    src={account.avatar}
-                    alt={account.accountName}
-                    className="object-cover"
-                  />
-                </figure>
-                <BodySm as="h3" className="text-primary font-semibold">
-                  {account.accountName}
+                <div className="overflow-hidden relative  w-10 h-10 rounded-full">
+                  {account.avatar ? (
+                    <figure className="bg-secondary w-full h-full">
+                      <Image
+                        fill
+                        src={account.avatar}
+                        alt={account.name}
+                        className="object-cover"
+                      />
+                    </figure>
+                  ) : (
+                    <Avatar
+                      fallback={account.name.slice(0, 1)}
+                      className="w-full h-full"
+                    />
+                  )}
+                </div>
+                <BodySm
+                  as="h3"
+                  className="truncate max-w-[130px] text-primary font-semibold"
+                >
+                  {account.name}
                 </BodySm>
               </div>
             ) : null}
           </SelectValue>
         </SelectTrigger>
-        <SelectContent>
-          {accounts.map(({ accountName, role, avatar }) => (
-            <SelectItem
-              key={accountName}
-              hideIcon
-              className="px-2"
-              value={accountName}
-            >
+        <SelectContent sameAsTriggerWidth>
+          {businesses?.map(({ idx, name, avatar }) => (
+            <SelectItem key={idx} hideIcon className="px-2" value={idx}>
               <div className="flex items-center gap-2">
-                <figure className="overflow-hidden relative bg-secondary w-10 h-10 rounded-full">
-                  <Image
-                    fill
-                    src={avatar}
-                    alt={accountName}
-                    className="object-cover"
-                  />
-                </figure>
+                <div className="relative w-10 h-10 rounded-full overflow-hidden">
+                  {avatar ? (
+                    <figure className="bg-secondary w-full h-full">
+                      <Image
+                        fill
+                        src={avatar}
+                        alt={name}
+                        className="object-cover"
+                      />
+                    </figure>
+                  ) : (
+                    <Avatar
+                      fallback={name.slice(0, 1)}
+                      className="h-full w-full"
+                    />
+                  )}
+                </div>
+
                 <div>
-                  <BodySm as="h3">{accountName}</BodySm>
-                  <BodyXs>{role}</BodyXs>
+                  <BodySm as="h3">{name}</BodySm>
+                  {/* <BodyXs>{role}</BodyXs> */}
                 </div>
               </div>
             </SelectItem>
@@ -105,15 +146,25 @@ export default function AccountSwitch() {
       </Select>
       <Dialog open={openDialog} onOpenChange={setOpenDialog}>
         <DialogContentBordered title="Add New Business">
-          <AddBusinessForm />
+          <AddBusinessForm onSuccessFulCreate={() => setOpenDialog(false)} />
         </DialogContentBordered>
       </Dialog>
     </>
   );
 }
 
-function AddBusinessForm({ className }) {
+const addBusinessSchema = z.object({
+  businessName: z.string().min(1, "Please enter a business Name"),
+  businessCategory: z.string().min(1, "Please choose a business category"),
+  businessType: z.string().min(1, "Please choose a business type"),
+});
+
+function AddBusinessForm({ className, onSuccessFulCreate }) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
   const form = useForm({
+    resolver: zodResolver(addBusinessSchema),
     defaultValues: {
       businessName: "",
       businessCategory: "",
@@ -121,8 +172,33 @@ function AddBusinessForm({ className }) {
     },
   });
 
-  function onSubmit(values) {
-    console.log({ values });
+  const { data: businessCategories } = useQuery({
+    queryKey: ["business", "categories", "list"],
+    queryFn: getBusinessCategories,
+  });
+
+  const { mutate, isPending, isIdle, isSuccess } = useMutation({
+    mutationFn: createBusiness,
+    onSuccess() {
+      queryClient.invalidateQueries({
+        queryKey: ["business", "list"],
+      });
+
+      form.reset();
+      toast({ title: "Business Created Successfully" });
+      onSuccessFulCreate();
+    },
+    onError(error) {
+      console.log("error is inside onError", error);
+    },
+  });
+
+  async function onSubmit(values) {
+    mutate({
+      name: values.businessName,
+      category: values.businessCategory,
+      business_type: values.businessType,
+    });
   }
 
   return (
@@ -160,12 +236,16 @@ function AddBusinessForm({ className }) {
                 )}
               />
               <FormField
-                name="businessName"
+                name="businessCategory"
                 control={form.control}
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Business Category</FormLabel>
                     <SelectInput
+                      options={businessCategories?.map(({ idx, title }) => ({
+                        value: idx,
+                        label: title,
+                      }))}
                       placeholder="Choose Business Category"
                       icon={
                         <svg
@@ -194,6 +274,7 @@ function AddBusinessForm({ className }) {
                   <FormItem>
                     <FormLabel>Business Type</FormLabel>
                     <SelectInput
+                      options={businessTypes}
                       icon={
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
@@ -222,7 +303,9 @@ function AddBusinessForm({ className }) {
             <DialogClose asChild>
               <Button intent="outline">Cancel</Button>
             </DialogClose>
-            <Button>Add New Business</Button>
+            <Button type="submit" disabledAndLoading={isPending}>
+              Add New Business
+            </Button>
           </DialogFooterBordered>
         </form>
       </Form>
@@ -230,18 +313,4 @@ function AddBusinessForm({ className }) {
   );
 }
 
-const accounts = [
-  {
-    accountName: "Hamro Pasal",
-    role: "Admin",
-    avatar:
-      "https://images.unsplash.com/photo-1503614472-8c93d56e92ce?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxleHBsb3JlLWZlZWR8MXx8fGVufDB8fHx8fA%3D%3D",
-  },
-
-  {
-    accountName: "Hardware Company",
-    role: "Staff",
-    avatar:
-      "https://images.unsplash.com/photo-1461301214746-1e109215d6d3?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxleHBsb3JlLWZlZWR8NXx8fGVufDB8fHx8fA%3D%3D",
-  },
-];
+export { BusinessAcountSwitch };
