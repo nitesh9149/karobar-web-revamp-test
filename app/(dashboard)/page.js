@@ -1,20 +1,21 @@
+"use client";
+import { Button } from "@/components/ui/button";
 import { Page } from "@/components/ui/page";
-import { LogoutButton } from "@/components/logout-btn";
-import { getCurrentUser } from "@/lib/session";
-import { Suspense } from "react";
+import { useBusiness } from "@/context/business";
+import { signOut } from "next-auth/react";
 
 export default function DashboardPage() {
+  const { business } = useBusiness();
   return (
-    <Page className="flex flex-col gap-3">
-      <Suspense fallback="loading...">
-        <UserInfo />
-      </Suspense>
-      <LogoutButton />
+    <Page>
+      <div className="flex flex-col space-y-4">
+        <Button onClick={() => signOut()} intent="danger">
+          Logout
+        </Button>
+        <p>
+          <span>{business?.idx}</span> <span>{business?.name}</span>
+        </p>
+      </div>
     </Page>
   );
-}
-
-async function UserInfo() {
-  const user = await getCurrentUser();
-  return <p>{user ? JSON.stringify(user) : "Nothing to show"}</p>;
 }

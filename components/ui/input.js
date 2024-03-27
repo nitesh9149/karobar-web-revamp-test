@@ -8,8 +8,6 @@ import { Calendar } from "./calendar";
 import {
   Select,
   SelectContent,
-  SelectItem,
-  SelectItemText,
   SelectItemWithItemText,
   SelectTrigger,
   SelectValue,
