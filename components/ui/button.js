@@ -109,7 +109,14 @@ const Button = React.forwardRef(function (
       ref={ref}
       type={type}
       disabled={disabledAndLoading || disabled}
-      className={cn(buttonVariants({ intent, size, disabled, className }))}
+      className={cn(
+        buttonVariants({
+          intent,
+          size,
+          disabled: disabledAndLoading || disabled,
+          className,
+        })
+      )}
       {...props}
     >
       {IconStart && (

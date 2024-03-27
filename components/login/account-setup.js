@@ -22,6 +22,7 @@ import { authAxios } from "@/lib/axios";
 import { useToast } from "@/hooks/use-toast";
 import { BusinessCategorySelect } from "./business-category-select";
 import { useSession } from "next-auth/react";
+import { businessTypes } from "@/data";
 
 const accountSetupSchema = z.object({
   name: z.string().min(1, "Please enter name"),
@@ -161,26 +162,5 @@ function AccountSetup() {
     </div>
   );
 }
-
-const businessTypes = [
-  {
-    label: "Retailer",
-    value: "retailer",
-  },
-
-  {
-    label: "WholeSaler",
-    value: "wholesaler",
-  },
-
-  {
-    label: "Distributor",
-    value: "distributor",
-  },
-  {
-    label: "Manufacturer",
-    value: "manufacturer",
-  },
-];
 
 export { AccountSetup };

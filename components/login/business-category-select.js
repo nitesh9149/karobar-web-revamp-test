@@ -1,11 +1,5 @@
 import React, { forwardRef } from "react";
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "../ui/form";
+import { FormControl } from "../ui/form";
 import {
   Select,
   SelectContent,
@@ -14,16 +8,13 @@ import {
   SelectValue,
 } from "../ui/select";
 import { useQuery } from "@tanstack/react-query";
-import { authAxios } from "@/lib/axios";
+import { getBusinessCategories } from "@/services/business";
 
 const BusinessCategorySelect = forwardRef(({ value, onChange }, ref) => {
   const { data } = useQuery({
     queryKey: ["business-categories"],
     staleTime: Infinity,
-    queryFn: async function () {
-      const response = await authAxios.get("/business/categories/");
-      return response.data;
-    },
+    queryFn: getBusinessCategories,
   });
 
   return (

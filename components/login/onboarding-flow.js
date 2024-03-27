@@ -10,12 +10,12 @@ import { cn } from "@/lib/utils";
 import Image from "next/image";
 import {
   LoginViaApple,
-  LoginViaFacebook,
   LoginViaGoogle,
 } from "@/components/login/social-sign-in";
 import { LoginViaQrCode } from "@/components/login/login-via-qr-code";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { OtpVerification } from "@/components/login/otp-verification";
+import { LoginSlider } from "./login-slider";
 
 function OnboardingFlow() {
   const [step, setStep] = useState(0);
@@ -99,8 +99,12 @@ function OnboardingFlow() {
             </div>
           </div>
         </div>
-        <div className="md:flex items-center justify-center  hidden bg-tertiary rounded-5 p-12">
-          <h1>Mock Up with Slider</h1>
+        {/* <div className="md:flex items-center justify-center  hidden bg-tertiary rounded-5 p-12">
+          <LoginSlider />
+        </div> */}
+
+        <div className="md:flex items-center justify-center hidden bg-tertiary rounded-5 p-12">
+          <LoginSlider />
         </div>
       </section>
     </div>
