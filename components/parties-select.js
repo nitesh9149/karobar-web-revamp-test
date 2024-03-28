@@ -7,11 +7,11 @@ import {
   SelectJustifyBetween,
   SelectTrigger,
   SelectValue,
-} from "../ui/select";
-import { FormControl } from "../ui/form";
+} from "./ui/select";
+import { FormControl } from "./ui/form";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
-import { BodySm } from "../ui/typography";
+import { BodySm } from "./ui/typography";
 
 export const PartiesSelect = React.forwardRef(function PartiesSelect(
   { value, onChange, placeholder = "Select a Party", ...props },
@@ -19,11 +19,9 @@ export const PartiesSelect = React.forwardRef(function PartiesSelect(
 ) {
   return (
     <Select ref={ref} value={value} onValueChange={onChange}>
-      <FormControl>
-        <SelectTrigger intent="form" size="2" {...props}>
-          <SelectValue placeholder={placeholder} />
-        </SelectTrigger>
-      </FormControl>
+      <SelectTrigger intent="form" size="2" {...props}>
+        <SelectValue placeholder={placeholder} />
+      </SelectTrigger>
       <SelectContent sameAsTriggerWidth>
         {parties.map(({ value, label, amount, type }) => (
           <SelectItem key={value} value={value}>

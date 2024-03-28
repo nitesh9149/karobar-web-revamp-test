@@ -5,19 +5,24 @@ import Link from "next/link";
 import { PageActions, PageHeader } from "../ui/page";
 import { SearchInput } from "../ui/input";
 import { PageNotSelectedState } from "../page-not-selected-state";
+import { Button } from "../ui/button";
+import { CaretRight, ChevronLeft, ChevronRight } from "../icons";
 
-const filterCards = (reportCards, searchValue) => {
-  console.log("reports", reportCards, searchValue);
-  const results = [];
-  reportCards?.forEach((report) => {
-    report?.cards.forEach((card) => {
-      if (card.value.toLowerCase().includes(searchValue.toLowerCase())) {
-        results.push(report);
-      }
-    });
-  });
-  return results;
-};
+function filterCards(reportCards, searchValue) {
+  if (searchValue === "") return reportCards;
+  return reportCards
+    .filter((report) =>
+      report?.cards?.some((card) =>
+        card.value.toLowerCase().includes(searchValue.toLowerCase())
+      )
+    )
+    .map((report) => ({
+      ...report,
+      cards: report?.cards.filter((card) =>
+        card.value.toLowerCase().includes(searchValue.toLowerCase())
+      ),
+    }));
+}
 
 export const ReportsSection = () => {
   const [searchValue, setSearchValue] = useState("");
@@ -30,42 +35,55 @@ export const ReportsSection = () => {
         <PageActions>
           <SearchInput
             value={searchValue}
-            onChange={(e) => setSearchValue(e.target.value)}
+            onValueChange={(value) => setSearchValue(value)}
             size="slim"
             placeholder="Search reports..."
             className="sm:max-w-[270px]"
           />
         </PageActions>
       </section>
-      <section className="hidden space-y-8 h-full">
-        {filteredCards.map((item) => {
-          return (
-            <div key={item.title}>
-              <HeadingSm className="text-default-secondary pb-3">
-                {item.title}
-              </HeadingSm>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                {item.cards.map((card) => {
-                  return (
-                    <Link
-                      key={card.value}
-                      href="/"
-                      className="space-y-2 bg-background p-4 rounded-5 border border-soft"
-                    >
-                      <BodyMd weight="500">{card.label}</BodyMd>
-                      <BodySm>{card.description}</BodySm>
-                    </Link>
-                  );
-                })}
+      {filteredCards?.length > 0 ? (
+        <section className="space-y-8 h-full">
+          {filteredCards.map((item) => {
+            return (
+              <div key={item.title}>
+                <HeadingSm className="text-default-secondary pb-4">
+                  {item.title}
+                </HeadingSm>
+                <div className="grid md:grid-cols-4 gap-6">
+                  {item?.cards?.length > 0 &&
+                    item.cards.map((card) => {
+                      return (
+                        <Link
+                          key={card.value}
+                          href={card.href || "/"}
+                          className="group space-y-2 bg-background hover:bg-secondary p-4 rounded-5 border border-soft"
+                        >
+                          <div className="flex justify-between gap-2 items-center">
+                            <BodyMd weight="500">{card.label}</BodyMd>
+                            <Button
+                              intent="plain"
+                              className="py-0 opacity-0 group-hover:opacity-100"
+                              iconEnd={ChevronRight}
+                            >
+                              View Report
+                            </Button>
+                          </div>
+                          <BodySm>{card.description}</BodySm>
+                        </Link>
+                      );
+                    })}
+                </div>
               </div>
-            </div>
-          );
-        })}
-      </section>
-      <PageNotSelectedState
-        title="No Report Found!"
-        description="Please search different report name."
-      />
+            );
+          })}
+        </section>
+      ) : (
+        <PageNotSelectedState
+          title="No Report Found!"
+          description="Please search different report name."
+        />
+      )}
     </>
   );
 };
@@ -77,12 +95,38 @@ const reportCards = [
       {
         label: "Sales",
         value: "sales",
+        href: "/sales-report",
         description: "Sales trends, top products & customers",
       },
       {
         label: "Purchase",
         value: "purchase",
+        href: "/sales-report",
         description: "Sales trends, top products & customers",
+      },
+      {
+        label: "Sales Return",
+        value: "salesReturn",
+        href: "/sales-report",
+        description: "View all sales return record",
+      },
+      {
+        label: "Purchase Return",
+        value: "purchaseReturn",
+        href: "/sales-report",
+        description: "View all purchase return record",
+      },
+      {
+        label: "Day Book",
+        value: "dayBook",
+        href: "/day-book",
+        description: "View all of your daily transactions",
+      },
+      {
+        label: "All Transactions",
+        value: "allTransactions",
+        href: "/all-transactions",
+        description: "View all party transactions in a given time",
       },
     ],
   },
@@ -92,12 +136,115 @@ const reportCards = [
       {
         label: "Party Statement",
         value: "partyStatement",
-        description: "Sales trends, top products & customers",
+        href: "/party-statement",
+        description: "Check the transactions of certain party",
       },
       {
         label: "All Party Report",
         value: "allPartyReport",
-        description: "Sales trends, top products & customers",
+        href: "/all-party-report",
+        description: "Receivable/payable dues of every party",
+      },
+    ],
+  },
+  {
+    title: "Inventory Report",
+    cards: [
+      {
+        label: "Stock Summary Report",
+        value: "stockSummaryReport",
+        href: "/stock-summary-report",
+        description: "Check stock quantity and value of each item",
+      },
+      {
+        label: "Item Detail Report",
+        value: "itemDetailReport",
+        href: "/item-detail-report",
+        description: "Check stock, transaction of individual item.",
+      },
+      {
+        label: "Item Rate List Report",
+        value: "itemRateListReport",
+        href: "/item-report",
+        description:
+          "Shows all the item rates like, sales, purchase, MRP price etc...",
+      },
+      {
+        label: "Low Stock Summary Report",
+        value: "lowStockSummaryReport",
+        href: "/low-stock-summary",
+        description: "Shows all quantity of items whose quantity is low",
+      },
+      {
+        label: "Stock Quantity Report",
+        value: "stockQuantityReport",
+        href: "/stock-quantity-report",
+        description: "Shows opening and closing quantity for each",
+      },
+    ],
+  },
+
+  {
+    title: "Income Expense Report",
+    cards: [
+      {
+        label: "Expense Transaction",
+        value: "expenseTransaction",
+        href: "/expense-transaction",
+        description: "Check all the expense made by business in a given time",
+      },
+      {
+        label: "Expense Category",
+        value: "expenseCategory",
+        href: "/expense-category",
+        description: "Check the categorized expense report in a given date",
+      },
+      {
+        label: "Income Transaction",
+        value: "incomeTransaction",
+        href: "/income-transaction",
+        description: "Check all the income made by business in a given time",
+      },
+      {
+        label: "Income Category",
+        value: "incomeCategory",
+        href: "/income-category",
+        description: "Check the categorized income report in a given date",
+      },
+    ],
+  },
+  {
+    title: "Business Status",
+    cards: [
+      {
+        label: "Cash In Hand Statement",
+        value: "cashInHandStatement",
+        href: "/cash-in-hand-statement",
+        description: "Check all transaction made with cash",
+      },
+      {
+        label: "Bank Statement",
+        value: "bankStatement",
+        href: "/bank-statement",
+        description: "Check all the transaction made with bank",
+      },
+      {
+        label: "Discount Report",
+        value: "discountReport",
+        href: "/discount-report",
+        description: "Check the total discounted amount made by each ",
+      },
+      {
+        label: "VAT Sales",
+        value: "vatSales",
+        href: "/vat-sales",
+        description: "Check report of all Tax applicable sales.",
+      },
+      {
+        label: "VAT Purchase",
+        value: "vatPurchase",
+        href: "/vat-purchase",
+        description: "Check report of all Tax applicable purchase.",
       },
     ],
   },
