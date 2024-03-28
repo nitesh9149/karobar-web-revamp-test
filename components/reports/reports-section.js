@@ -6,7 +6,8 @@ import { PageActions, PageHeader } from "../ui/page";
 import { SearchInput } from "../ui/input";
 import { PageNotSelectedState } from "../page-not-selected-state";
 import { Button } from "../ui/button";
-import { CaretRight, ChevronLeft, ChevronRight } from "../icons";
+import { ChevronRight } from "../icons";
+import { ReportNavigationSection } from "./report-navigation-section";
 
 function filterCards(reportCards, searchValue) {
   if (searchValue === "") return reportCards;
@@ -26,11 +27,11 @@ function filterCards(reportCards, searchValue) {
 
 export const ReportsSection = () => {
   const [searchValue, setSearchValue] = useState("");
+  const [activeButton, setActiveButton] = useState(buttonsList[0].value);
   const filteredCards = filterCards(reportCards, searchValue);
-
   return (
     <>
-      <section className="pb-6 flex items-center">
+      <section className="flex items-center pb-6">
         <PageHeader title="Browse Various Reports" />
         <PageActions>
           <SearchInput
@@ -42,32 +43,40 @@ export const ReportsSection = () => {
           />
         </PageActions>
       </section>
-      {filteredCards?.length > 0 ? (
-        <section className="space-y-8 h-full">
-          {filteredCards.map((item) => {
+      <section className="space-y-8 h-full">
+        {!searchValue && (
+          <ReportNavigationSection
+            buttonsList={buttonsList}
+            active={activeButton}
+            onActiveChange={(value) => setActiveButton(value)}
+          />
+        )}
+        {filteredCards?.length > 0 ? (
+          filteredCards.map((item) => {
             return (
               <div key={item.title}>
                 <HeadingSm className="text-default-secondary pb-4">
                   {item.title}
                 </HeadingSm>
-                <div className="grid md:grid-cols-4 gap-6">
+                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
                   {item?.cards?.length > 0 &&
                     item.cards.map((card) => {
                       return (
                         <Link
                           key={card.value}
-                          href={card.href || "/"}
+                          href={`/reports/${card.href}`}
                           className="group space-y-2 bg-background hover:bg-secondary p-4 rounded-5 border border-soft"
                         >
                           <div className="flex justify-between gap-2 items-center">
                             <BodyMd weight="500">{card.label}</BodyMd>
-                            <Button
+                            {/* need to discuss */}
+                            {/* <Button
                               intent="plain"
-                              className="py-0 opacity-0 group-hover:opacity-100"
+                              className="py-0 opacity-0 group-hover:opacity-100 hidden md:block"
                               iconEnd={ChevronRight}
                             >
                               View Report
-                            </Button>
+                            </Button> */}
                           </div>
                           <BodySm>{card.description}</BodySm>
                         </Link>
@@ -76,17 +85,26 @@ export const ReportsSection = () => {
                 </div>
               </div>
             );
-          })}
-        </section>
-      ) : (
-        <PageNotSelectedState
-          title="No Report Found!"
-          description="Please search different report name."
-        />
-      )}
+          })
+        ) : (
+          <PageNotSelectedState
+            title="No Report Found!"
+            description="Please search different report name."
+          />
+        )}
+      </section>
     </>
   );
 };
+
+const buttonsList = [
+  { label: "All Reports", value: "all" },
+  { label: "Transactions", value: "transactions" },
+  { label: "Parties", value: "parties" },
+  { label: "Inventory", value: "inventory" },
+  { label: "Income Expense Reports", value: "incomeExpenseReports" },
+  { label: "Business Status", value: "businessStatus" },
+];
 
 const reportCards = [
   {
