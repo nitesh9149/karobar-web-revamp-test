@@ -1,12 +1,13 @@
 "use client";
 import AppleLogin from "react-apple-login";
 import { Button } from "../ui/button";
-import { AUTH_STATUS, useAuth } from "@/context/auth";
-import { useRouter } from "next/navigation";
 import { useGoogleLogin } from "@react-oauth/google";
-import { axios } from "@/lib/axios";
 import FacebookLogin from "@greatsumini/react-facebook-login";
 import { OS_TYPES, useOsMatch } from "@/hooks/use-os";
+import { signIn } from "next-auth/react";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
+import { useRouter } from "next/navigation";
 
 function LoginViaApple() {
   const isMacOs = useOsMatch({ os: OS_TYPES.MAC });
@@ -28,28 +29,24 @@ function LoginViaApple() {
     />
   ) : null;
 }
+
 function LoginViaGoogle() {
-  const { setAuth } = useAuth();
   const router = useRouter();
+  const [loading, setLoading] = useState();
 
   const login = useGoogleLogin({
     onSuccess: async (credentialResponse) => {
       try {
-        const { data } = await axios.post("/oauth/google/", {
-          access_token: credentialResponse.access_token,
+        setLoading(true);
+        await signIn("credentials", {
+          ...credentialResponse,
+          via: "google",
+          redirect: false,
         });
-
-        const hasBusinesses = !!data.businesses.length;
-        setAuth({
-          userInfo: data,
-          status: hasBusinesses ? AUTH_STATUS.SUCCESS : AUTH_STATUS.IDLE,
-        });
-        if (hasBusinesses) {
-          router.push("/");
-          return;
-        }
-        router.push("/login/otp-verification/account-setup");
+        setLoading(false);
+        router.push("/");
       } catch (error) {
+        setLoading(false);
         console.log({ error });
       }
     },
@@ -64,33 +61,23 @@ function LoginViaGoogle() {
       intent="neutralAccent"
       iconStart={GoogleIcon}
       onClick={() => login()}
+      disabledAndLoading={loading}
     >
       Continue with Google
     </Button>
   );
 }
+
 function LoginViaFacebook() {
-  const router = useRouter();
-  const { setAuth } = useAuth();
   return (
     <FacebookLogin
       appId={process.env.NEXT_PUBLIC_FACEBOOK_CLIENT_ID}
       onSuccess={async (credentialResponse) => {
         try {
-          const { data } = await axios.post("/oauth/facebook/", {
-            access_token: credentialResponse.accessToken,
+          await signIn("credentials", {
+            ...credentialResponse,
+            via: "facebook",
           });
-
-          const hasBusinesses = !!data.businesses.length;
-          setAuth({
-            userInfo: data,
-            status: hasBusinesses ? AUTH_STATUS.SUCCESS : AUTH_STATUS.IDLE,
-          });
-          if (hasBusinesses) {
-            router.push("/");
-            return;
-          }
-          router.push("/login/otp-verification/account-setup");
         } catch (error) {
           console.log({ error });
         }

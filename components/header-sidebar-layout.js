@@ -1,16 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { MobileAndDesktopSidebar } from "./mobile-desktop-sidebar";
 import { Header } from "./header";
 import { SIDEBAR_KEY } from "@/lib/constants";
+import { Sidebar } from "./sidebar";
 
 /*
 This component was only made for sharing state between sidebar and header
 */
-export default function HeaderSidebarLayout({ children }) {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
+export function HeaderSidebarLayout({ children, businesses }) {
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   /*
   this state updater function should be memoized
   otherwise, the keypress event will  be added
@@ -30,8 +30,9 @@ export default function HeaderSidebarLayout({ children }) {
 
   return (
     <>
-      <MobileAndDesktopSidebar
+      <Sidebar
         isOpen={isSidebarOpen}
+        businesses={businesses}
         closeSidebar={closeSidebar}
         handleToggleSidebar={handleToggleSidebar}
       />

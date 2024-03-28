@@ -1,5 +1,4 @@
 "use client";
-
 import React from "react";
 import { BodyLg, BodySm, HeadingXl } from "../ui/typography";
 import { Controller, useForm } from "react-hook-form";
@@ -8,15 +7,13 @@ import { useOtpCount } from "@/hooks/use-otp-count";
 import { Button } from "../ui/button";
 import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { axios } from "@/lib/axios";
-import { useAuth } from "@/context/auth";
 import { useToast } from "@/hooks/use-toast";
+import { signIn } from "next-auth/react";
+import { useRouter } from "next/navigation";
 
-export function OtpVerification({ phoneNumber, afterSubmit, stepBack }) {
+export function OtpVerification({ phoneNumber, stepBack }) {
   const router = useRouter();
   const { toast } = useToast();
-  const { setAuth } = useAuth();
   const form = useForm({ defaultValues: { otpValue: "" } });
 
   async function onSubmit(values) {
@@ -37,21 +34,26 @@ export function OtpVerification({ phoneNumber, afterSubmit, stepBack }) {
     }
 
     try {
-      const { data } = await axios.post("/oauth/otp-login/", {
+      const result = await signIn("credentials", {
         otp: otpValue,
         phone_number: phoneNumber,
+        via: "credentials",
+        redirect: false,
       });
-      setAuth({ userInfo: data });
-      const hasBusinessess = !!data.businesses.length;
-      if (hasBusinessess) {
-        router.push("/");
-      } else {
-        afterSubmit();
+
+      if (!result.ok) {
+        toast({
+          intent: "destructiveOutline",
+          title: result.error,
+        });
+        return;
       }
 
       toast({
         title: "Verified Successfully",
       });
+
+      router.push("/");
     } catch (error) {
       const message =
         error?.response?.data?.otp?.[0] ||
