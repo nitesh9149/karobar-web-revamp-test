@@ -7,13 +7,13 @@ import { SendFeedbackDialog } from "./send-feedback-dialog";
 function FeedbackCard() {
   return (
     <Card className="bg-secondary">
-      <CardBody>
+      <CardBody className="w-full">
         <HeadingLg className="pb-3">Callback or Feedback?</HeadingLg>
         <BodyMd weight={"400"} className="text-default-secondary pb-5">
           Would you like us to give you a callback, or do you have some feedback
           for us? Let us know below!
         </BodyMd>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-3 w-full">
           <SendFeedbackDialog>
             <Button size="2" className="w-full sm:w-auto">
               <span>Give Feedback</span>

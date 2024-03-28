@@ -7,13 +7,13 @@ import { Card, CardBody } from "../ui/card";
 function ReportIssueCard() {
   return (
     <Card className="bg-secondary">
-      <CardBody>
+      <CardBody className="w-full">
         <HeadingLg className="pb-3">Report an Issue?</HeadingLg>
         <BodyMd weight={"400"} className="text-default-secondary pb-5">
           We&apos;re here to help!
           <br /> Just let us know what you need.
         </BodyMd>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-3 w-full">
           <ContactSupportDialog>
             <Button size="2" className="w-full sm:w-auto">
               <span>Contact Support</span>
