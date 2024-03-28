@@ -13,6 +13,7 @@ import React from "react";
 
 export const FindItemCodes = ({ onChange, type = "HSN" }) => {
   const [isDialogOpen, toggleDialog] = useToggle();
+
   return (
     <>
       <Button
@@ -21,7 +22,7 @@ export const FindItemCodes = ({ onChange, type = "HSN" }) => {
         size="5"
         onClick={toggleDialog}
       >
-        Find {type} Code
+        {`Find ${type} Code`}
       </Button>
       <Sheet open={isDialogOpen} onOpenChange={toggleDialog}>
         <SheetContent className="p-0 w-full md:w-[400px]" side="right">

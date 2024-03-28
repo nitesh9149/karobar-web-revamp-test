@@ -1,4 +1,5 @@
 "use client";
+
 import { DialogTitle, DialogCross } from "../ui/dialog";
 import React, { Fragment, useEffect, useState } from "react";
 import QRCode from "react-qr-code";

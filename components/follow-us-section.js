@@ -15,8 +15,8 @@ function FollowUsSection() {
               size="2"
               target="_blank"
               href={link}
+              iconStart={() => icon}
             >
-              {icon}
               <span>{label}</span>
             </ButtonLink>
           </li>
