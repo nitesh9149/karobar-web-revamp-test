@@ -5,10 +5,7 @@ import { DeletedItems } from "@/components/recycle-bin/deleted-items";
 import { DeletedPurchases } from "@/components/recycle-bin/deleted-purchases";
 import { DeletedPayments } from "@/components/recycle-bin/deleted-payments";
 import { DeletedOthers } from "@/components/recycle-bin/deleted-others";
-import {
-  DeletedIncomExpense,
-  DeletedIncomeExpense,
-} from "@/components/recycle-bin/deleted-income-expense";
+import { DeletedIncomeExpense } from "@/components/recycle-bin/deleted-income-expense";
 
 export default function RecycleTypePage({ params: { type } }) {
   let Comp;

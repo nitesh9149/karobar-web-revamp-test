@@ -2,12 +2,12 @@
 import React, { useState } from "react";
 import { Button } from "../ui/button";
 import Image from "next/image";
-import { WatchVideoButton } from "../watch-video-button";
 import {
   Callout,
   CalloutActionWrapper,
   CalloutDescription,
 } from "../ui/callout";
+import { PlayIcon } from "../icons";
 
 export const WatchVideo = () => {
   const [showSection, setShowSection] = useState(true);
@@ -24,7 +24,14 @@ export const WatchVideo = () => {
         </figure>
       </div>
       <CalloutActionWrapper>
-        <WatchVideoButton />
+        <Button
+          iconStart={PlayIcon}
+          iconStartClassName="text-icon-primary group-hover:text-icon-primary"
+          intent="outline"
+          size="2"
+        >
+          Watch Video
+        </Button>
         <Button
           onClick={() => setShowSection(false)}
           intent="plain"
