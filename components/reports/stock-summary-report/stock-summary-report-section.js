@@ -16,15 +16,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { DateRangeFilter } from "@/components/date-range-filter";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { NotFoundSection } from "../not-found-section";
-import { dueTypes } from "../static-data";
+import { stockCategories } from "../static-data";
 
 const StockSummaryReportSection = () => {
   const [search, setSearch] = useState("");
-  const [categoryType, setCategoryType] = useState(dueTypes[0].value);
+  const [categoryType, setCategoryType] = useState(stockCategories[0].value);
   return (
     <div className="h-full pb-6">
       <div className="space-y-4">
@@ -40,17 +39,16 @@ const StockSummaryReportSection = () => {
           </div>
           <Select value={categoryType} onValueChange={setCategoryType}>
             <SelectTrigger intent="outline">
-              <SelectValue placeholder="All Type" />
+              <SelectValue placeholder="All Categories" />
             </SelectTrigger>
             <SelectContent>
-              {dueTypes.map(({ label, value }) => (
+              {stockCategories.map(({ label, value }) => (
                 <SelectItemWithItemText key={value} value={value}>
                   {label}
                 </SelectItemWithItemText>
               ))}
             </SelectContent>
           </Select>
-          <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
         </div>
         <ReportCardWrapper>
           <ReportCard amount="10000" description="Total Stock Value" />
@@ -75,7 +73,7 @@ const StockSummaryReportSection = () => {
             </TableBody>
           </Table>
         ) : (
-          <NotFoundSection title="No Transaction Found" />
+          <NotFoundSection title="No Item Found" />
         )}
       </div>
     </div>

@@ -9,7 +9,11 @@ const ReportCard = ({ amount, type = "cash", description, message }) => {
   return (
     <div className="p-4 grow bg-secondary rounded-2 space-y-2 max-w-[250px]">
       <HeadingSm>
-        {type === "cash" ? `Rs. ${amount}` : `${amount} Entries`}
+        {type === "cash"
+          ? `Rs. ${amount}`
+          : type === "stock"
+          ? `${amount} pcs`
+          : `${amount} Entries`}
       </HeadingSm>
       <div className="flex items-center gap-1.5">
         <BodySm>{description}</BodySm>

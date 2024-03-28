@@ -63,6 +63,17 @@ const expenseCategories = [
   { label: "Others", value: "others" },
 ];
 
+const stockCategories = [
+  { label: "All Category", value: "all" },
+  { label: "Others", value: "other" },
+];
+
+const stockItems = [
+  { label: "Ice Cream", value: "icecream" },
+  { label: "Sesame Oil", value: "sesame" },
+  { label: "White Pepper", value: "whitePepper" },
+];
+
 export {
   transactionTypes,
   invoiceTypes,
@@ -71,4 +82,6 @@ export {
   dueTypes,
   expenseCategories,
   bankTypes,
+  stockCategories,
+  stockItems,
 };
