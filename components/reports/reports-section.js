@@ -5,12 +5,16 @@ import Link from "next/link";
 import { PageActions, PageHeader } from "../ui/page";
 import { SearchInput } from "../ui/input";
 import { PageNotSelectedState } from "../page-not-selected-state";
-import { Button } from "../ui/button";
-import { ChevronRight } from "../icons";
 import { ReportNavigationSection } from "./report-navigation-section";
 
-function filterCards(reportCards, searchValue) {
-  if (searchValue === "") return reportCards;
+function filterCards(reportCards, searchValue, activeButton) {
+  if (searchValue === "") {
+    if (activeButton === "all") {
+      return reportCards;
+    } else {
+      return reportCards.filter((card) => card.value === activeButton);
+    }
+  }
   return reportCards
     .filter((report) =>
       report?.cards?.some((card) =>
@@ -28,7 +32,14 @@ function filterCards(reportCards, searchValue) {
 export const ReportsSection = () => {
   const [searchValue, setSearchValue] = useState("");
   const [activeButton, setActiveButton] = useState(buttonsList[0].value);
-  const filteredCards = filterCards(reportCards, searchValue);
+  const filteredCards = filterCards(reportCards, searchValue, activeButton);
+  const handleNavigationClick = (value) => {
+    setActiveButton(value);
+  };
+  const handleSearch = (value) => {
+    setSearchValue(value);
+    setActiveButton("all");
+  };
   return (
     <>
       <section className="flex items-center pb-6">
@@ -36,7 +47,7 @@ export const ReportsSection = () => {
         <PageActions>
           <SearchInput
             value={searchValue}
-            onValueChange={(value) => setSearchValue(value)}
+            onValueChange={handleSearch}
             size="slim"
             placeholder="Search reports..."
             className="sm:max-w-[270px]"
@@ -48,7 +59,7 @@ export const ReportsSection = () => {
           <ReportNavigationSection
             buttonsList={buttonsList}
             active={activeButton}
-            onActiveChange={(value) => setActiveButton(value)}
+            onActiveChange={handleNavigationClick}
           />
         )}
         {filteredCards?.length > 0 ? (
@@ -102,13 +113,14 @@ const buttonsList = [
   { label: "Transactions", value: "transactions" },
   { label: "Parties", value: "parties" },
   { label: "Inventory", value: "inventory" },
-  { label: "Income Expense Reports", value: "incomeExpenseReports" },
+  { label: "Income Expense Reports", value: "incomeExpense" },
   { label: "Business Status", value: "businessStatus" },
 ];
 
 const reportCards = [
   {
     title: "Transaction Report",
+    value: "transactions",
     cards: [
       {
         label: "Sales",
@@ -150,6 +162,7 @@ const reportCards = [
   },
   {
     title: "Party Report",
+    value: "parties",
     cards: [
       {
         label: "Party Statement",
@@ -167,6 +180,7 @@ const reportCards = [
   },
   {
     title: "Inventory Report",
+    value: "inventory",
     cards: [
       {
         label: "Stock Summary Report",
@@ -204,6 +218,7 @@ const reportCards = [
 
   {
     title: "Income Expense Report",
+    value: "incomeExpense",
     cards: [
       {
         label: "Expense Transaction",
@@ -233,6 +248,7 @@ const reportCards = [
   },
   {
     title: "Business Status",
+    value: "businessStatus",
     cards: [
       {
         label: "Cash In Hand Statement",
