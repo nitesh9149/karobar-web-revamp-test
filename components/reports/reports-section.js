@@ -8,6 +8,7 @@ import { PageNotSelectedState } from "../page-not-selected-state";
 import { ReportNavigationSection } from "./report-navigation-section";
 
 function filterCards(reportCards, searchValue, activeButton) {
+  const searchTerm = searchValue.toLowerCase().split(" ").join("");
   if (searchValue === "") {
     if (activeButton === "all") {
       return reportCards;
@@ -18,13 +19,13 @@ function filterCards(reportCards, searchValue, activeButton) {
   return reportCards
     .filter((report) =>
       report?.cards?.some((card) =>
-        card.value.toLowerCase().includes(searchValue.toLowerCase())
+        card.value.toLowerCase().includes(searchTerm)
       )
     )
     .map((report) => ({
       ...report,
       cards: report?.cards.filter((card) =>
-        card.value.toLowerCase().includes(searchValue.toLowerCase())
+        card.value.toLowerCase().includes(searchTerm)
       ),
     }));
 }
@@ -42,7 +43,7 @@ export const ReportsSection = () => {
   };
   return (
     <>
-      <section className="flex items-center pb-6">
+      <section className="flex flex-col sm:flex-row gap-y-2 items-start sm:items-center pb-6">
         <PageHeader title="Browse Various Reports" />
         <PageActions>
           <SearchInput
@@ -50,7 +51,7 @@ export const ReportsSection = () => {
             onValueChange={handleSearch}
             size="slim"
             placeholder="Search reports..."
-            className="sm:max-w-[270px]"
+            className="w-full sm:max-w-[270px]"
           />
         </PageActions>
       </section>

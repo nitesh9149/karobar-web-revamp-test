@@ -23,7 +23,7 @@ function PageActions({ className, ...otherProps }) {
   return (
     <div
       className={cn(
-        "md:ml-auto flex flex-col sm:flex-row items-start sm:items-center gap-2",
+        "sm:ml-auto flex flex-col sm:flex-row items-start sm:items-center gap-2",
         className
       )}
       {...otherProps}

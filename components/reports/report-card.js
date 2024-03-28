@@ -34,7 +34,10 @@ const ReportCard = ({ amount, type = "cash", description, message }) => {
 
 const ReportCardWrapper = ({ children, className, ...props }) => {
   return (
-    <div className={cn("flex items-center gap-4", className)} {...props}>
+    <div
+      className={cn("flex flex-wrap items-center gap-4", className)}
+      {...props}
+    >
       {children}
     </div>
   );
