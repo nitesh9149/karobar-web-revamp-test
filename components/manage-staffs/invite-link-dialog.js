@@ -2,25 +2,11 @@ import React from "react";
 import { BodySm, HeadingMd } from "../ui/typography";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
-import { DialogClose, DialogContentBasic } from "../ui/dialog";
+import { DialogClose, DialogContent, DialogContentBasic } from "../ui/dialog";
 import { writeToClipboard } from "@/lib/utils";
 
-const InviteLinkDialogContent = ({
-  title,
-  description,
-  leadingNode,
-  children,
-}) => {
-  return (
-    <DialogContentBasic
-      className="max-w-[500px]"
-      title={title}
-      description={description}
-      leadingNode={leadingNode}
-    >
-      {children}
-    </DialogContentBasic>
-  );
+const InviteLinkDialogContent = ({ children }) => {
+  return <DialogContent className="max-w-[500px]">{children}</DialogContent>;
 };
 const InviteLink = ({
   user = "Dipesh",

@@ -24,16 +24,18 @@ export const WatchVideo = ({ className }) => {
       <div className="space-y-3">
         <div className="space-y-1">
           <CalloutTitle>Multi Users</CalloutTitle>
-          <CalloutDescription id="sectionDesc" className="max-w-[654px]">
+          <CalloutDescription className="max-w-[654px]">
             Easily add your staff and managers to your business with multi-user
             access. Customize their permissions effortlessly as needed.
           </CalloutDescription>
         </div>
         <CalloutActionWrapper>
-          <Button aria-describedby="sectionDesc" intent="outline" size="2">
-            <span aria-hidden className="text-icon-primary">
-              <PlayIcon />
-            </span>
+          <Button
+            iconStart={PlayIcon}
+            iconStartClassName="text-icon-primary group-hover:text-icon-primary"
+            intent="outline"
+            size="2"
+          >
             Watch Video
           </Button>
           <Button
