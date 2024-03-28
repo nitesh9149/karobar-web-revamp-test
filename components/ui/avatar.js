@@ -32,7 +32,7 @@ const Avatar = React.forwardRef(
   ({ className, variant, size, ...props }, ref) => (
     <AvatarPrimitive.Root
       ref={ref}
-      className={avatarVariants({ className, variant, size })}
+      className={cn(avatarVariants({ className, variant, size }))}
       {...props}
     />
   )

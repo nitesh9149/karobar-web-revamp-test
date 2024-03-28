@@ -1,86 +1,21 @@
+"use client";
+import { Button } from "@/components/ui/button";
 import { Page } from "@/components/ui/page";
-import {
-  Select,
-  SelectValue,
-  SelectTrigger,
-  SelectContent,
-  SelectItem,
-  SelectItemText,
-  SelectItemWithItemText,
-  SelectJustifyBetween,
-} from "@/components/ui/select";
-
-const genderOptions = [
-  {
-    label: "Male",
-    value: "male",
-  },
-  {
-    label: "Female",
-    value: "female",
-  },
-];
-
-const genderOptionsWithSymbol = [
-  {
-    label: "Male",
-    value: "male",
-    symbol: "M",
-  },
-  {
-    label: "Female",
-    value: "female",
-    symbol: "F",
-  },
-];
+import { useBusiness } from "@/context/business";
+import { signOut } from "next-auth/react";
 
 export default function DashboardPage() {
+  const { business } = useBusiness();
   return (
-    <Page className="flex flex-col gap-3">
-      <Select>
-        <SelectTrigger>
-          <SelectValue placeholder="Gender" />
-        </SelectTrigger>
-        <SelectContent sameAsTriggerWidth>
-          {genderOptions.map(({ label, value }) => (
-            <SelectItemWithItemText value={value} key={value}>
-              {label}
-            </SelectItemWithItemText>
-          ))}
-        </SelectContent>
-      </Select>
-
-      <Select>
-        <SelectTrigger>
-          <SelectValue placeholder="Gender" />
-        </SelectTrigger>
-        <SelectContent sameAsTriggerWidth>
-          {genderOptionsWithSymbol.map(({ label, value, symbol }) => (
-            <SelectItem value={value} key={value}>
-              <SelectJustifyBetween>
-                <SelectItemText>{label}</SelectItemText>
-                <span>({symbol})</span>
-              </SelectJustifyBetween>
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-
-      <Select>
-        <SelectTrigger>
-          <SelectValue placeholder="Gender" />
-        </SelectTrigger>
-        <SelectContent sameAsTriggerWidth>
-          {genderOptionsWithSymbol.map(({ label, value, symbol }) => (
-            <SelectItem value={value} key={value}>
-              <SelectItemText>
-                <span>{label}</span>
-                <span className="ml-0.5">({symbol})</span>
-              </SelectItemText>
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+    <Page>
+      <div className="flex flex-col space-y-4">
+        <Button onClick={() => signOut()} intent="danger">
+          Logout
+        </Button>
+        <p>
+          <span>{business?.idx}</span> <span>{business?.name}</span>
+        </p>
+      </div>
     </Page>
   );
 }
