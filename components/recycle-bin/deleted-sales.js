@@ -70,7 +70,7 @@ export const DeletedSales = () => {
               <TableCell>Party {idx + 1}</TableCell>
               {/* change based on sales type */}
               <TableCell>
-                <Badge intent={idx % 3 !== 2 ? "primarySoft" : "blueSoft"}>
+                <Badge intent={idx % 3 !== 2 ? "primarySoft" : "infoSoft"}>
                   {idx % 3 === 0
                     ? "Sales Return #1"
                     : idx % 3 === 1

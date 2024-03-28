@@ -43,9 +43,6 @@ const badgeVariants = cva(
         orangeOutline: "border border-orange text-orange-active",
         orangeSurface:
           "border text-orange-active border-orange bg-surface-orange",
-        //text-blue-hover not found
-        blueSoft: "bg-surface-blue text-blue-hover",
-
         errorSoft: "bg-surface-error text-error-active ",
       },
       size: {

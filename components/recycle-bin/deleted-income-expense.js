@@ -72,7 +72,7 @@ export const DeletedIncomeExpense = () => {
               <TableCell>Category {idx + 1}</TableCell>
               {/* change based on income/expense */}
               <TableCell>
-                <Badge intent={idx % 2 === 0 ? "blueSoft" : "errorSoft"}>
+                <Badge intent={idx % 2 === 0 ? "infoSoft" : "errorSoft"}>
                   {idx % 2 === 0 ? "Income #1" : "Expense #1"}
                 </Badge>
               </TableCell>
