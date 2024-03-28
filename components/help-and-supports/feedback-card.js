@@ -1,12 +1,13 @@
 import { Button } from "../ui/button";
+import { Card, CardBody } from "../ui/card";
 import { BodyMd, HeadingLg } from "../ui/typography";
 import { RequestCallbackDialog } from "./request-callback-dialog";
 import { SendFeedbackDialog } from "./send-feedback-dialog";
 
-function FeedbackSection() {
+function FeedbackCard() {
   return (
-    <div className="flex items-center justify-center sm:justify-between md:justify-between lg:justify-between flex-wrap gap-4 p-6 mb-4 border border-soft rounded-5 bg-secondary">
-      <div>
+    <Card className="bg-secondary">
+      <CardBody>
         <HeadingLg className="pb-3">Callback or Feedback?</HeadingLg>
         <BodyMd weight={"400"} className="text-default-secondary pb-5">
           Would you like us to give you a callback, or do you have some feedback
@@ -25,9 +26,9 @@ function FeedbackSection() {
             </Button>
           </RequestCallbackDialog>
         </div>
-      </div>
-    </div>
+      </CardBody>
+    </Card>
   );
 }
 
-export { FeedbackSection };
+export { FeedbackCard };

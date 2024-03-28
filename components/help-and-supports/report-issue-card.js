@@ -2,14 +2,16 @@ import { Button, ButtonLink } from "../ui/button";
 import { BodyMd, HeadingLg } from "../ui/typography";
 import { ChevronRight } from "../icons";
 import { ContactSupportDialog } from "../contact-support-dialog";
+import { Card, CardBody } from "../ui/card";
 
-function ReportIssueSection() {
+function ReportIssueCard() {
   return (
-    <div className="flex items-center justify-center sm:justify-between md:justify-between lg:justify-between flex-wrap gap-4 p-6 mb-4 border border-soft rounded-5 bg-secondary">
-      <div className="w-full">
+    <Card className="bg-secondary">
+      <CardBody>
         <HeadingLg className="pb-3">Report an Issue?</HeadingLg>
         <BodyMd weight={"400"} className="text-default-secondary pb-5">
-          We&apos;re here to help!<br /> Just let us know what you need.
+          We&apos;re here to help!
+          <br /> Just let us know what you need.
         </BodyMd>
         <div className="flex flex-wrap gap-3">
           <ContactSupportDialog>
@@ -28,9 +30,9 @@ function ReportIssueSection() {
             <span>View All Support Messages</span>
           </ButtonLink>
         </div>
-      </div>
-    </div>
+      </CardBody>
+    </Card>
   );
 }
 
-export { ReportIssueSection };
+export { ReportIssueCard };

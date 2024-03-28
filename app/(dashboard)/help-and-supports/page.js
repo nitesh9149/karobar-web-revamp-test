@@ -17,11 +17,10 @@ import { SearchInput } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { EmptyResultState } from "@/components/empty-result-state";
-import { NeedAssistanceSection } from "@/components/need-assistance-section";
 import { ContactInformationSection } from "@/components/contact-information-section";
 import { FollowUsSection } from "@/components/follow-us-section";
-import { ReportIssueSection } from "@/components/help-and-supports/report-issue-section";
-import { FeedbackSection } from "@/components/help-and-supports/feedback-section";
+import { ReportIssueCard } from "@/components/help-and-supports/report-issue-card";
+import { FeedbackCard } from "@/components/help-and-supports/feedback-card";
 
 export default function HelpAndSupportsPage() {
   const [searchValue, setSearchValue] = useState("");
@@ -109,9 +108,9 @@ export default function HelpAndSupportsPage() {
             ))}
           </div>
         )}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <ReportIssueSection />
-          <FeedbackSection />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+          <ReportIssueCard />
+          <FeedbackCard />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
