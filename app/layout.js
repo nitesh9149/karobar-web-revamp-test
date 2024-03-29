@@ -22,6 +22,7 @@ export default function RootLayout({ children }) {
         className={`${GeistSans.className} overflow-hidden  font-normal h-full bg-background`}
       >
         <ProgressBar />
+
         <Providers>{children}</Providers>
         <Toaster />
       </body>
