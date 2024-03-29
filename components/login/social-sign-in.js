@@ -6,8 +6,7 @@ import FacebookLogin from "@greatsumini/react-facebook-login";
 import { OS_TYPES, useOsMatch } from "@/hooks/use-os";
 import { signIn } from "next-auth/react";
 import { useState } from "react";
-import { useToast } from "@/hooks/use-toast";
-import { useRouter } from "next/navigation";
+import { useRouter } from "next-nprogress-bar";
 
 function LoginViaApple() {
   const isMacOs = useOsMatch({ os: OS_TYPES.MAC });

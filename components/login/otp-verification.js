@@ -9,7 +9,7 @@ import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "next-nprogress-bar";
 
 export function OtpVerification({ phoneNumber, stepBack }) {
   const router = useRouter();

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Page } from "@/components/ui/page";
 import { BodyLg, Heading2Xl } from "@/components/ui/typography";
 import { useBusiness } from "@/context/business";
+import { signOut } from "next-auth/react";
 
 export default function DashboardPage() {
   const { business } = useBusiness();
