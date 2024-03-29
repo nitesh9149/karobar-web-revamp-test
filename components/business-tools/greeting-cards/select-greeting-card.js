@@ -235,7 +235,7 @@ const frameOptions = [
               >
                 call
               </span>
-              <p className="text-black text-[3px]">Phone Number</p>
+              <p className="text-[3px]">Phone Number</p>
             </div>
             <div className="flex justify-center items-center gap-[1px]">
               <span
@@ -244,7 +244,7 @@ const frameOptions = [
               >
                 location_on
               </span>
-              <p className="text-black text-[3px]">Address</p>
+              <p className="text-[3px]">Address</p>
             </div>
           </div>
         </div>
