@@ -17,12 +17,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { authAxios } from "@/lib/axios";
 import { useToast } from "@/hooks/use-toast";
 import { BusinessCategorySelect } from "./business-category-select";
 import { useSession } from "next-auth/react";
 import { businessTypes } from "@/data";
+import { useRouter } from "next-nprogress-bar";
 
 const accountSetupSchema = z.object({
   name: z.string().min(1, "Please enter name"),
