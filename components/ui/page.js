@@ -22,7 +22,10 @@ function PageHeader({ back = false, title, subtitle, children }) {
 function PageActions({ className, ...otherProps }) {
   return (
     <div
-      className={cn("ml-auto flex items-center gap-x-2", className)}
+      className={cn(
+        "sm:ml-auto flex flex-col sm:flex-row items-start sm:items-center gap-2",
+        className
+      )}
       {...otherProps}
     />
   );

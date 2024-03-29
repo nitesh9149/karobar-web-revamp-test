@@ -19,7 +19,7 @@ import {
   DialogFooterBordered,
 } from "@/components/ui/dialog";
 import { MultiImageUpload } from "../../multi-image-upload";
-import { PartiesSelect, parties } from "../parties-select";
+import { PartiesSelect, parties } from "../../parties-select";
 import { cn } from "@/lib/utils";
 import { BodySm } from "@/components/ui/typography";
 import { PaymentSelect } from "@/components/payment-select";
@@ -124,11 +124,12 @@ const PaymentForm = ({
                       <FormLabel>Party Name</FormLabel>
                       {field.value && <AmountIndicator value={field.value} />}
                     </div>
-                    <PartiesSelect
-                      readOnly={readOnlyMode}
-                      value={field.value}
-                      onChange={(value) => field.onChange(value)}
-                    />
+                    <FormControl>
+                      <PartiesSelect
+                        value={field.value}
+                        onChange={(value) => field.onChange(value)}
+                      />
+                    </FormControl>
                   </FormItem>
                 )}
               />
