@@ -2,7 +2,7 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { IconButton } from "../ui/icon-button";
 import { Button } from "../ui/button";
-import { cn } from "@/lib/utils";
+import { cn, scrollTo } from "@/lib/utils";
 import { useRef } from "react";
 
 export const ReportNavigationSection = ({

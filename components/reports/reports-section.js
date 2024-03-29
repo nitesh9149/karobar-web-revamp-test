@@ -150,11 +150,11 @@ const reportCards = [
       {
         label: "Day Book",
         value: "dayBook",
-        href: "/day-book",
+        href: "/day-book-report",
         description: "View all of your daily transactions",
       },
       {
-        label: "All Transactions",
+        label: "All Transactions-report",
         value: "allTransactions",
         href: "/all-transactions",
         description: "View all party transactions in a given time",

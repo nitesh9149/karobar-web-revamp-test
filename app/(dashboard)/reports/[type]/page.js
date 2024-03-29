@@ -78,7 +78,7 @@ const ReportTypePage = ({ params: { type } }) => {
       break;
   }
   return (
-    <Page>
+    <Page className="h-full">
       <Comp />
     </Page>
   );
