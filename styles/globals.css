@@ -5,6 +5,7 @@
 :root {
   --black: #161619;
   --white: #ffffff;
+
   --overlay: rgba(22, 22, 25, 0.6);
   --overlay-light: rgba(33, 31, 38, 0.1);
 
