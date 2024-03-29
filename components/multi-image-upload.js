@@ -1,80 +1,115 @@
 "use client";
 import Image from "next/image";
-import React, { useRef } from "react";
+import React, { useCallback, useEffect } from "react";
 import { IconButton } from "./ui/icon-button";
-import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
+import { useDropzone } from "react-dropzone";
 
 export const MultiImageUpload = ({
   value,
   onChange,
+  onRemove,
+  readOnly = false,
   imageCount = 5,
   className = "",
 }) => {
-  const inputRef = useRef();
-  const handleUpload = (e) => {
-    if (value.length > imageCount || !e.target?.files[0]) return;
-    const newImg = e.target.files[0];
-    const key = crypto.randomUUID();
-    const url = URL.createObjectURL(newImg);
-    const duplicateArr = [...value, { key, url, file: newImg }];
-    onChange(duplicateArr);
-  };
+  const onDrop = useCallback(
+    (acceptedFiles) => {
+      const remainingSlots = imageCount - value.length;
+      // Take only the allowed number of files from the dropped files
+      const filesToUpload = acceptedFiles.slice(0, remainingSlots);
+      const files = filesToUpload.map((file) =>
+        Object.assign(file, {
+          key: `${file.name}-${Date.now()}`,
+          preview: URL.createObjectURL(file),
+        })
+      );
+      onChange(files);
+    },
+    [value, onChange, imageCount]
+  );
+
+  const { getRootProps, getInputProps, rootRef } = useDropzone({
+    accept: {
+      "image/*": [".jpeg", ".jpg", ".png"],
+    },
+    maxSize: 1024 * 1024 * 5,
+    onDrop,
+  });
+
+  useEffect(() => {
+    // Make sure to revoke the data uris to avoid memory leaks, will run on unmount
+    return () => value.forEach((file) => URL.revokeObjectURL(file.preview));
+  }, []);
 
   const handleDelete = (key) => {
     let duplicateImages = [...value];
-    let filteredImages = duplicateImages.filter((item) => item.key !== key);
-    onChange(filteredImages);
+    let filteredImages = duplicateImages.filter((file) => file.key !== key);
+    onRemove(filteredImages);
+    rootRef.current?.focus();
   };
 
   return (
-    <div className={cn("w-full justify-start flex gap-2.5", className)}>
+    <div
+      {...getRootProps()}
+      className={cn(
+        "w-full justify-start flex gap-2.5 outline-none rounded-4 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-focus focus-visible:ring-offset-soft",
+        className
+      )}
+    >
+      <input {...getInputProps()} />
       {!!value?.length &&
-        value.map((item, i) => (
+        value.map((file, i) => (
           <figure
-            key={item.key}
+            key={file.key}
             className="relative size-20 overflow-hidden rounded-3 border border-border"
           >
-            <Image fill src={item.url} alt="img" className="object-cover" />
-            <IconButton
-              label="delete image"
-              aria-description={`delete expense image on position ${i + 1}`}
-              size="1"
-              intent="ghost"
-              className="absolute w-3.5 h-3.5 top-1 right-1 rounded-full bg-"
-              onClick={() => handleDelete(item.key)}
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="15"
-                height="15"
-                fill="none"
-                viewBox="0 0 15 15"
+            <Image
+              fill
+              src={file.preview}
+              alt={file.name}
+              onLoad={() => {
+                URL.revokeObjectURL(file.preview);
+              }}
+              className="object-cover"
+            />
+            {!readOnly && (
+              <IconButton
+                label="delete image"
+                aria-description={`delete expense image on position ${i + 1}`}
+                size="1"
+                intent="ghost"
+                className="absolute w-3.5 h-3.5 top-1 right-1 rounded-full bg-"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleDelete(file.key);
+                }}
               >
-                <rect
-                  width="14.629"
-                  height="14.553"
-                  x="0.371"
-                  fill="#EAEBF0"
-                  rx="7.276"
-                ></rect>
-                <path
-                  fill="#151B28"
-                  d="M9.61 5.35a.45.45 0 010 .641L8.327 7.274 9.603 8.55a.452.452 0 01-.322.774.446.446 0 01-.32-.131L7.683 7.917 6.401 9.2a.45.45 0 01-.641 0 .456.456 0 01-.132-.319c0-.119.049-.235.134-.32l1.283-1.283-1.276-1.276a.446.446 0 01-.13-.321.45.45 0 01.452-.453.446.446 0 01.32.13l1.277 1.277L8.97 5.352a.457.457 0 01.32-.134c.122 0 .235.047.32.132z"
-                ></path>
-              </svg>
-            </IconButton>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="15"
+                  height="15"
+                  fill="none"
+                  viewBox="0 0 15 15"
+                >
+                  <rect
+                    width="14.629"
+                    height="14.553"
+                    x="0.371"
+                    fill="#EAEBF0"
+                    rx="7.276"
+                  ></rect>
+                  <path
+                    fill="#151B28"
+                    d="M9.61 5.35a.45.45 0 010 .641L8.327 7.274 9.603 8.55a.452.452 0 01-.322.774.446.446 0 01-.32-.131L7.683 7.917 6.401 9.2a.45.45 0 01-.641 0 .456.456 0 01-.132-.319c0-.119.049-.235.134-.32l1.283-1.283-1.276-1.276a.446.446 0 01-.13-.321.45.45 0 01.452-.453.446.446 0 01.32.13l1.277 1.277L8.97 5.352a.457.457 0 01.32-.134c.122 0 .235.047.32.132z"
+                  ></path>
+                </svg>
+              </IconButton>
+            )}
           </figure>
         ))}
-      {value?.length < imageCount && (
-        <Button
-          onKeyPress={(e) => {
-            e.preventDefault();
-            if (e.key === "Enter") {
-              inputRef.current.click();
-            }
-          }}
-          onClick={() => inputRef.current.click()}
+      {value?.length < imageCount && !readOnly && (
+        <div
           aria-label="Upload Expense Images"
           className="size-20 bg-transparent active:bg-transparent hover:bg-transparent relative rounded-3 border border-border flex items-center justify-center !cursor-pointer"
         >
@@ -92,15 +127,7 @@ export const MultiImageUpload = ({
               ></path>
             </svg>
           </span>
-          <input
-            type="file"
-            aria-hidden
-            ref={inputRef}
-            tabIndex="-1"
-            className="opacity-0 absolute h-full w-full -z-10"
-            onChange={handleUpload}
-          />
-        </Button>
+        </div>
       )}
     </div>
   );

@@ -16,7 +16,7 @@ const buttonVariants = cva(
         primaryAccent:
           "bg-surface-primary text-primary hover:bg-surface-primary-hover active:bg-surface-primary-active",
         primaryAccentBordered:
-          "bg-surface-primary text-primary hover:bg-surface-primary-hover active:bg-surface-primary-active border border-primary",
+          "bg-surface-primary text-primary hover:bg-surface-primary-hover active:bg-surface-primary-active border border-primary-solid",
         secondaryAccentBordered:
           "bg-surface-secondary text-secondary-hover hover:bg-surface-secondary-hover active:bg-surface-secondary-active border border-secondary",
         outline: "text-default border border-border",
@@ -25,7 +25,6 @@ const buttonVariants = cva(
         link: "text-primary hover:underline",
         plain: "text-primary !px-0",
         plainError: "text-error !px-0",
-        ghost: "bg-transparent hover:bg-surface-hover",
         danger: "bg-fill-error text-white",
         ghost: "text-default hover:bg-surface active:bg-surface-hover",
         danger:
@@ -73,6 +72,7 @@ const Button = React.forwardRef(function (
     intent,
     size,
     iconEndClassName,
+    iconStartClassName,
     className,
     disabledAndLoading = false,
     children,
@@ -117,6 +117,7 @@ const Button = React.forwardRef(function (
         <span
           className={cn(
             iconClassName,
+            iconStartClassName,
             (disabledAndLoading || loading) && "opacity-0"
           )}
           aria-hidden

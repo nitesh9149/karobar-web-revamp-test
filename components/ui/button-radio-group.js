@@ -30,4 +30,12 @@ const ButtonRadioItem = React.forwardRef(
 
 ButtonRadioItem.displayName = RadioGroup.Item.displayName;
 
-export { ButtonRadioGroup, ButtonRadioItem };
+const ButtonRadioIndicator = () => {
+  return (
+    <RadioGroup.Indicator className="flex items-center justify-center w-full h-full relative after:content-[''] after:block after:w-2 after:h-2 after:rounded-full after:bg-fill-primary" />
+  );
+};
+
+ButtonRadioIndicator.displayName = RadioGroup.Indicator.displayName;
+
+export { ButtonRadioGroup, ButtonRadioItem, ButtonRadioIndicator };

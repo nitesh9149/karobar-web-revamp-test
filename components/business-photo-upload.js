@@ -1,4 +1,4 @@
-import { AutoRenewIcon, TrashIcon } from "@/components/icons";
+import { AutoRenewIcon, TrashIcon, TrashIconRed } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
@@ -86,7 +86,7 @@ const BusinessPhotoUpload = React.forwardRef(function ImageUpload(
             onClick={removeImage}
             className="border-soft text-error"
             size="2"
-            iconStart={TrashIcon}
+            iconStart={TrashIconRed}
             intent="outline"
           >
             Delete

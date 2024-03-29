@@ -208,7 +208,8 @@ const ExpenseForm = ({ openPrefixDialog, openCategoryDialog, ...props }) => {
                   <FormItem>
                     <MultiImageUpload
                       value={value}
-                      onChange={(value) => onChange(value)}
+                      onChange={(files) => onChange([...value, ...files])}
+                      onRemove={(files) => onChange(files)}
                     />
                   </FormItem>
                 )}
