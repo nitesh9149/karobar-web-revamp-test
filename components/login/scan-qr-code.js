@@ -1,19 +1,71 @@
 "use client";
-
 import { DialogTitle, DialogCross } from "../ui/dialog";
 import React, { Fragment, useEffect, useState } from "react";
 import QRCode from "react-qr-code";
-import { cn, sleep } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 export function ScanQrCode() {
-  const randomUUID = "www.facebook.com";
-  const [available, setAvailable] = useState(false);
+  const [id, setId] = useState(null);
 
-  useEffect(() => {
-    sleep(5000).then(() => {
-      setAvailable(true);
-    });
-  }, []);
+  // useEffect(() => {
+  //   const ws = new WebSocket(process.env.NEXT_PUBLIC_SOCKET_URL);
+
+  //   ws.addEventListener("open", (...args) => {
+  //     console.log("open", args);
+
+  //     ws.send(
+  //       JSON.stringify({
+  //         type: "get_uuid",
+  //       })
+  //     );
+  //   });
+
+  //   ws.addEventListener("error", (...args) => {
+  //     console.log("There was an error on socket's", args);
+  //   });
+
+  //   ws.addEventListener("close", (...args) => {
+  //     console.log("The connection has been closed successfully", args);
+  //   });
+
+  //   ws.addEventListener("message", function (event) {
+  //     const data = JSON.parse(event.data);
+  //     console.log("inside uuid generate", { data });
+  //     if (data.type === "received_uuid") {
+  //       setId(data.uuid);
+  //     }
+  //   });
+
+  //   return () => {
+  //     // close's the connection
+  //     ws.close();
+  //   };
+  // }, []);
+
+  // useEffect(() => {
+  //   if (id) {
+  //     const ws = new WebSocket(
+  //       `wss://revamp-beta.karobarapp.com/ws/qr-verify/${id}/`
+  //     );
+
+  //     ws.addEventListener("message", (event) => {
+  //       const data = JSON.parse(event.data);
+  //       console.log("inside message", { data });
+  //     });
+
+  //     ws.addEventListener("open", (event) => {
+  //       console.log("Connection opened successfully", event);
+  //     });
+
+  //     ws.addEventListener("error", (event) => {
+  //       console.log("There was an error encountered", event);
+  //     });
+
+  //     return () => {
+  //       ws.close();
+  //     };
+  //   }
+  // }, [id]);
 
   return (
     <Fragment>
@@ -25,13 +77,13 @@ export function ScanQrCode() {
       </div>
       <div className="space-y-8 pt-4">
         <StepsToLoginWithQrCode />
-        {available ? (
+        {id ? (
           <QRCode
             style={{
               width: "200px",
               height: "200px",
             }}
-            value={randomUUID}
+            value={id}
           />
         ) : (
           <div className="animate-pulse bg-surface-disabled w-[200px] aspect-square"></div>
