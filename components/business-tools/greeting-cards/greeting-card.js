@@ -1,4 +1,4 @@
-import { BodyLg, BodySm } from "@/components/ui/typography";
+import { BodyMd, HeadingXl } from "@/components/ui/typography";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
 const GreetingCard = React.forwardRef(
@@ -19,7 +19,7 @@ const GreetingCard = React.forwardRef(
     return (
       <figure
         ref={ref}
-        className="relative w-[70vw] lg:w-[38vw] xl:w-[400px] 2xl:w-[500px] shrink-0 aspect-[23/25] overflow-hidden rounded-4"
+        className="relative w-[80vw] md:w-[60vw] lg:w-[38vw] xl:w-[400px] 2xl:w-[500px] shrink-0 aspect-[23/25] overflow-hidden rounded-4"
       >
         <div className="absolute w-full top-0 flex justify-between items-start z-10 py-3 px-3">
           {imgPreview ? (
@@ -45,26 +45,28 @@ const GreetingCard = React.forwardRef(
         <img className="object-cover w-full h-full" src={image} />
         {frameNumber == 2 && (
           <div className="absolute bottom-0 w-full text-center">
-            <BodyLg className="text-[#f20b06] pb-4" weight="500">
+            <HeadingXl className="text-[#f20b06] pb-5 max-[600px]:text-20 max-[600px]:pb-4">
               {formValues?.businessName}
-            </BodyLg>
+            </HeadingXl>
             <div
-              className="flex justify-between items-center text-white py-2 px-2 sm:px-6"
+              className="flex justify-between items-center text-white py-[8px] sm:py-[11px] px-2 sm:px-[33px]"
               style={{ backgroundColor: "#f20b06" }}
             >
               <div className="flex justify-center items-center gap-x-1">
-                <span className="material-symbols-outlined text-14">call</span>
-                <BodySm className="text-white">
+                <span className="material-symbols-outlined text-14 sm:text-16">
+                  call
+                </span>
+                <BodyMd className="text-white max-[600px]:text-14">
                   {formValues?.contactNumber}
-                </BodySm>
+                </BodyMd>
               </div>
               <div className="flex justify-center items-center gap-x-1">
-                <span className="material-symbols-outlined text-14">
+                <span className="material-symbols-outlined text-14 sm:text-16">
                   location_on
                 </span>
-                <BodySm className="text-white">
+                <BodyMd className="text-white max-[600px]:text-14">
                   {formValues?.businessAddress}
-                </BodySm>
+                </BodyMd>
               </div>
             </div>
           </div>
@@ -72,16 +74,16 @@ const GreetingCard = React.forwardRef(
         {frameNumber == 3 && (
           <div className="absolute bottom-0 w-full">
             <div
-              className="text-white py-3 px-2 sm:px-6"
+              className="text-white py-[10px] sm:py-[14px] px-3 sm:px-[33px]"
               style={{ backgroundColor: "#f20b06" }}
             >
-              <BodyLg className="text-white pb-2" weight="500">
+              <HeadingXl className="text-white pb-2 max-[600px]:text-20">
                 {formValues?.businessName}
-              </BodyLg>
+              </HeadingXl>
               <div className="flex items-center gap-x-1">
-                <BodySm className="text-white">
+                <BodyMd className="text-white max-[600px]:text-14">
                   {formValues?.businessAddress}
-                </BodySm>
+                </BodyMd>
 
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -92,34 +94,34 @@ const GreetingCard = React.forwardRef(
                 >
                   <path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3" />
                 </svg>
-                <BodySm className="text-white">
+                <BodyMd className="text-white max-[600px]:text-14">
                   {formValues?.contactNumber}
-                </BodySm>
+                </BodyMd>
               </div>
             </div>
           </div>
         )}
         {frameNumber == 4 && (
           <div className="absolute bottom-0 w-full text-center">
-            <BodyLg className="text-[#f20b06] pb-4" weight="500">
+            <HeadingXl className="text-[#f20b06] pb-5 max-[600px]:text-20 max-[600px]:pb-4">
               {formValues?.businessName}
-            </BodyLg>
-            <div className="flex justify-between items-center text-white py-2 px-2 sm:px-6">
+            </HeadingXl>
+            <div className="flex justify-between items-center text-white py-[8px] sm:py-[11px] px-2 sm:px-[33px]">
               <div className="flex justify-center items-center gap-x-1">
-                <span className="material-symbols-outlined text-[#f20b06] text-14">
+                <span className="material-symbols-outlined text-[#f20b06] text-14 sm:text-16">
                   call
                 </span>
-                <BodySm className="text-black">
+                <BodyMd className="text-black max-[600px]:text-14">
                   {formValues?.contactNumber}
-                </BodySm>
+                </BodyMd>
               </div>
               <div className="flex justify-center items-center gap-x-1">
-                <span className="material-symbols-outlined text-[#f20b06] text-14">
+                <span className="material-symbols-outlined text-[#f20b06] text-14 sm:text-16">
                   location_on
                 </span>
-                <BodySm className="text-black">
+                <BodyMd className="text-black max-[600px]:text-14">
                   {formValues?.businessAddress}
-                </BodySm>
+                </BodyMd>
               </div>
             </div>
           </div>

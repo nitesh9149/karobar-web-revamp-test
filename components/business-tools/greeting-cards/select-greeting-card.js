@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { Switch } from "@/components/ui/switch";
 import { toPng } from "html-to-image";
+import VisuallyHidden from "@/components/ui/visually-hidden";
 
 const SelectGreetingCard = React.forwardRef(({ formValues }, ref) => {
   const [selectedFrame, setSelectedFrame] = useState(1);
@@ -63,7 +64,7 @@ const SelectGreetingCard = React.forwardRef(({ formValues }, ref) => {
         </div>
       </header>
       <MotionConfig transition={{ duration: 0.7, ease: [0.32, 0.72, 0, 1] }}>
-        <div className="relative w-[calc(70vw+3px)] lg:w-[calc(38vw+3px)] xl:w-[403px] 2xl:w-[503px] overflow-hidden mb-6 mx-auto">
+        <div className="relative w-[calc(80vw+3px)] md:w-[calc(60vw+3px)] lg:w-[calc(38vw+3px)] xl:w-[403px] 2xl:w-[503px] overflow-hidden mb-6 mx-auto">
           <motion.div
             animate={{ x: `-${index * 100}%` }}
             className="flex gap-x-1"
@@ -101,26 +102,23 @@ const SelectGreetingCard = React.forwardRef(({ formValues }, ref) => {
           </IconButton>
         </div>
       </div>
-      <div className="flex gap-2 sm:gap-3 overflow-x-auto p-1 mb-8">
+      <div className="flex gap-2 sm:gap-3 overflow-x-auto p-1 mb-8 scrollbar-thin">
         {frameOptions.map(({ id, frame }) => (
-          <div
+          <button
             className={cn(
               "rounded-4 outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-focus focus-visible:ring-offset-soft",
               selectedFrame == id
                 ? "rounded-4 outline-none ring-2 ring-offset-2 ring-focus ring-offset-soft"
                 : ""
             )}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") setSelectedFrame(id);
-            }}
-            tabIndex={0}
             onClick={() => {
               setSelectedFrame(id);
             }}
             key={id}
           >
             {frame}
-          </div>
+            <VisuallyHidden>Select Frame</VisuallyHidden>
+          </button>
         ))}
       </div>
       <div className="w-full bg-white flex items-center justify-between p-4 rounded-4">
@@ -139,50 +137,52 @@ const frameOptions = [
   {
     id: 1,
     frame: (
-      <div className="w-[73px] h-[80px] border border-soft rounded-4 bg-white flex flex-col items-center justify-center cursor-pointer">
+      <div className="w-[63px] sm:w-[73px] aspect-[73/80] border border-soft rounded-4 bg-white flex flex-col items-center justify-center cursor-pointer">
         <span
-          className="material-symbols-outlined"
+          className="material-symbols-outlined text-icon-icon"
           style={{ fontSize: "14px" }}
         >
           block
         </span>
-        <BodyXs className="font-medium">None</BodyXs>
+        <BodyXs className="text-default font-medium">None</BodyXs>
       </div>
     ),
   },
   {
     id: 2,
     frame: (
-      <div className="w-[73px] h-[80px] relative border border-soft rounded-4 bg-white overflow-hidden cursor-pointer">
+      <div className="w-[63px] sm:w-[73px] aspect-[73/80] relative border border-soft rounded-4 bg-white overflow-hidden cursor-pointer">
         <span
-          className="material-symbols-outlined ml-1 mt-1"
+          className="absolute left-0 material-symbols-outlined ml-1 mt-1 text-icon-icon"
           style={{ fontSize: "14px" }}
         >
           store
         </span>
         <div className="absolute bottom-0 w-full text-center">
-          <p className="text-[#f20b06] text-[5px]">Business Name</p>
+          <p className="text-[#f20b06] text-[4px] pb-0.5 font-medium">
+            Business Name
+          </p>
           <div
-            className="flex justify-between items-center px-1 text-white py-0.5"
+            className="flex justify-between items-center px-1 text-white py-[1px]"
             style={{ backgroundColor: "#f20b06" }}
           >
-            <div className="flex justify-center items-center">
+            <div className="flex justify-center items-center gap-[1px]">
               <span
-                className="material-symbols-outlined mb-[1px]"
-                style={{ fontSize: "4px" }}
+                className="material-symbols-outlined"
+                style={{ fontSize: "3px" }}
               >
                 call
               </span>
-              <p className="text-white text-[4px]">Phone Number</p>
+              <p className="text-white text-[3px]">Phone Number</p>
             </div>
-            <div className="flex justify-center items-center">
+            <div className="flex justify-center items-center gap-[1px]">
               <span
-                className="material-symbols-outlined mb-[1px]"
-                style={{ fontSize: "4px" }}
+                className="material-symbols-outlined"
+                style={{ fontSize: "3px" }}
               >
                 location_on
               </span>
-              <p className="text-white text-[4px]">Address</p>
+              <p className="text-white text-[3px]">Address</p>
             </div>
           </div>
         </div>
@@ -192,23 +192,23 @@ const frameOptions = [
   {
     id: 3,
     frame: (
-      <div className="w-[73px] h-[80px] relative border border-soft rounded-4 bg-white overflow-hidden cursor-pointer">
+      <div className="w-[63px] sm:w-[73px] aspect-[73/80] relative border border-soft rounded-4 bg-white overflow-hidden cursor-pointer">
         <span
-          className="material-symbols-outlined ml-1 mt-1"
+          className="absolute left-0 material-symbols-outlined ml-1 mt-1 text-icon-icon"
           style={{ fontSize: "14px" }}
         >
           store
         </span>
-        <div className="absolute bottom-0 w-full">
+        <div className="absolute bottom-0 w-full text-left">
           <div
             className="px-1 text-white py-0.5"
             style={{ backgroundColor: "#f20b06" }}
           >
-            <p className="text-white text-[5px] pb-0.5">Business Name</p>
+            <p className="text-white text-[4px] font-medium">Business Name</p>
             <div className="flex items-center gap-x-[1px]">
-              <p className="text-white text-[4px]">Phone Number</p>
-              <span className="text-[4px] -mt-0.5">.</span>
-              <p className="text-white text-[4px]">Address</p>
+              <p className="text-white text-[3px] opacity-90">Address</p>
+              <span className="text-[3px] -mt-0.5">.</span>
+              <p className="text-white text-[3px] opacity-90">Phone Number</p>
             </div>
           </div>
         </div>
@@ -218,33 +218,33 @@ const frameOptions = [
   {
     id: 4,
     frame: (
-      <div className="w-[73px] h-[80px] relative border border-soft rounded-4 bg-white overflow-hidden cursor-pointer">
+      <div className="w-[63px] sm:w-[73px] aspect-[73/80] relative border border-soft rounded-4 bg-white overflow-hidden cursor-pointer">
         <span
-          className="material-symbols-outlined ml-1 mt-1"
+          className="absolute left-0 material-symbols-outlined ml-1 mt-1 text-icon-icon"
           style={{ fontSize: "14px" }}
         >
           store
         </span>
         <div className="absolute bottom-0 w-full text-center">
-          <p className="text-[#f20b06] text-[5px]">Business Name</p>
+          <p className="text-[#f20b06] text-[4px] font-medium">Business Name</p>
           <div className="flex justify-between items-center px-1 py-0.5">
-            <div className="flex justify-center items-center">
+            <div className="flex justify-center items-center gap-[1px]">
               <span
-                className="material-symbols-outlined filled-icon mb-[1px] text-[#f20b06]"
-                style={{ fontSize: "4px" }}
+                className="material-symbols-outlined filled-icon text-[#f20b06]"
+                style={{ fontSize: "3px" }}
               >
                 call
               </span>
-              <p className="text-black text-[4px]">Phone Number</p>
+              <p className="text-black text-[3px]">Phone Number</p>
             </div>
-            <div className="flex justify-center items-center">
+            <div className="flex justify-center items-center gap-[1px]">
               <span
-                className="material-symbols-outlined filled-icon mb-[1px] text-[#f20b06]"
-                style={{ fontSize: "4px" }}
+                className="material-symbols-outlined filled-icon text-[#f20b06]"
+                style={{ fontSize: "3px" }}
               >
                 location_on
               </span>
-              <p className="text-black text-[4px]">Address</p>
+              <p className="text-black text-[3px]">Address</p>
             </div>
           </div>
         </div>
