@@ -43,6 +43,7 @@ const badgeVariants = cva(
         orangeOutline: "border border-orange text-orange-active",
         orangeSurface:
           "border text-orange-active border-orange bg-surface-orange",
+        errorSoft: "bg-surface-error text-error-active ",
       },
       size: {
         1: "rounded-2 text-12 gap-x-1",

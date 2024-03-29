@@ -14,7 +14,13 @@ import Image from "next/image";
 import { BodySm } from "./ui/typography";
 
 export const PartiesSelect = React.forwardRef(function PartiesSelect(
-  { value, onChange, placeholder = "Select a Party", ...props },
+  {
+    value,
+    onChange,
+    readOnly = false,
+    placeholder = "Select a Party",
+    ...props
+  },
   ref
 ) {
   return (

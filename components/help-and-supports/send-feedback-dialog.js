@@ -1,0 +1,35 @@
+import Image from "next/image";
+import {
+  Dialog,
+  DialogContent,
+  DialogTrigger,
+} from "../ui/dialog";
+import { BodyMd, HeadingLg } from "../ui/typography";
+import { FeedbackForm } from "./feedback-form";
+
+
+function SendFeedbackDialog({ children }) {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContent className="max-w-[500px] max-h-[calc(100vh-40px)] overflow-y-auto scrollbar-thin">
+        <div className="flex flex-col justify-center items-center text-center pb-4">
+          <Image
+            alt="Send us Feedback"
+            width={226}
+            height={226}
+            src="/img/feedback.png"
+          />
+          <HeadingLg className="pb-1.5">Send us your feedback</HeadingLg>
+          <BodyMd className="text-default-secondary">
+            Your suggestions will help us improve our app even more, please
+            provide us your feedback.
+          </BodyMd>
+        </div>
+        <FeedbackForm />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export { SendFeedbackDialog };
