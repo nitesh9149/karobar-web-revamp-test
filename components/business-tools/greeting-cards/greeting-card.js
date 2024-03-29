@@ -19,7 +19,7 @@ const GreetingCard = React.forwardRef(
     return (
       <figure
         ref={ref}
-        className="relative w-[80vw] md:w-[60vw] lg:w-[38vw] xl:w-[400px] 2xl:w-[500px] shrink-0 aspect-[23/25] overflow-hidden rounded-4"
+        className="relative w-full sm:w-[500px] shrink-0 aspect-[23/25] overflow-hidden rounded-4"
       >
         <div className="absolute w-full top-0 flex justify-between items-start z-10 py-3 px-3">
           {imgPreview ? (

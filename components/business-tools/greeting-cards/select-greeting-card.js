@@ -39,7 +39,7 @@ const SelectGreetingCard = React.forwardRef(({ formValues }, ref) => {
     },
   ];
   return (
-    <div className="w-full border border-soft bg-secondary rounded-6 p-3 sm:p-7">
+    <div className="w-full sm:w-[555px] border border-soft bg-secondary rounded-6 p-3 sm:p-7">
       <header className="flex justify-between items-center pb-5">
         <HeadingLg>Select Card</HeadingLg>
         <div className="flex">
@@ -64,7 +64,7 @@ const SelectGreetingCard = React.forwardRef(({ formValues }, ref) => {
         </div>
       </header>
       <MotionConfig transition={{ duration: 0.7, ease: [0.32, 0.72, 0, 1] }}>
-        <div className="relative w-[calc(80vw+3px)] md:w-[calc(60vw+3px)] lg:w-[calc(38vw+3px)] xl:w-[403px] 2xl:w-[503px] overflow-hidden mb-6 mx-auto">
+        <div className="relative w-full sm:w-[500px] overflow-hidden mb-6 mx-auto">
           <motion.div
             animate={{ x: `-${index * 100}%` }}
             className="flex gap-x-1"
@@ -121,7 +121,7 @@ const SelectGreetingCard = React.forwardRef(({ formValues }, ref) => {
           </button>
         ))}
       </div>
-      <div className="w-full bg-white flex items-center justify-between p-4 rounded-4">
+      <div className="w-full bg-background flex items-center justify-between p-4 rounded-4">
         <BodyMd className="font-medium">Hide Karobar Branding</BodyMd>
         <Switch
           aria-label="Hide or display karobar logo"
@@ -137,10 +137,10 @@ const frameOptions = [
   {
     id: 1,
     frame: (
-      <div className="w-[63px] sm:w-[73px] aspect-[73/80] border border-soft rounded-4 bg-white flex flex-col items-center justify-center cursor-pointer">
+      <div className="w-[63px] sm:w-[73px] aspect-[73/80] border border-soft rounded-4 bg-background flex flex-col items-center justify-center cursor-pointer">
         <span
           className="material-symbols-outlined text-icon-icon"
-          style={{ fontSize: "14px" }}
+          style={{ fontSize: "18px" }}
         >
           block
         </span>
@@ -151,7 +151,7 @@ const frameOptions = [
   {
     id: 2,
     frame: (
-      <div className="w-[63px] sm:w-[73px] aspect-[73/80] relative border border-soft rounded-4 bg-white overflow-hidden cursor-pointer">
+      <div className="w-[63px] sm:w-[73px] aspect-[73/80] relative border border-soft rounded-4 bg-background overflow-hidden cursor-pointer">
         <span
           className="absolute left-0 material-symbols-outlined ml-1 mt-1 text-icon-icon"
           style={{ fontSize: "14px" }}
@@ -192,7 +192,7 @@ const frameOptions = [
   {
     id: 3,
     frame: (
-      <div className="w-[63px] sm:w-[73px] aspect-[73/80] relative border border-soft rounded-4 bg-white overflow-hidden cursor-pointer">
+      <div className="w-[63px] sm:w-[73px] aspect-[73/80] relative border border-soft rounded-4 bg-background overflow-hidden cursor-pointer">
         <span
           className="absolute left-0 material-symbols-outlined ml-1 mt-1 text-icon-icon"
           style={{ fontSize: "14px" }}
@@ -218,7 +218,7 @@ const frameOptions = [
   {
     id: 4,
     frame: (
-      <div className="w-[63px] sm:w-[73px] aspect-[73/80] relative border border-soft rounded-4 bg-white overflow-hidden cursor-pointer">
+      <div className="w-[63px] sm:w-[73px] aspect-[73/80] relative border border-soft rounded-4 bg-background overflow-hidden cursor-pointer">
         <span
           className="absolute left-0 material-symbols-outlined ml-1 mt-1 text-icon-icon"
           style={{ fontSize: "14px" }}

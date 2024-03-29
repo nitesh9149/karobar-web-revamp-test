@@ -19,7 +19,8 @@ function GreetingCardsPage() {
         <PageHeader title="Browse Greeting Cards" />
         <PageActions className="w-full sm:w-fit ml-0 sm:ml-auto">
           <SearchInput
-            onChange={(e) => setSearchValue(e.target.value)}
+            value={searchValue}
+            onValueChange={setSearchValue}
             size="slim"
             placeholder="Search greeting cards"
           />

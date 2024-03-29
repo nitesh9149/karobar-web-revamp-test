@@ -49,8 +49,8 @@ function GreetingCardDetailpage() {
           </Button>
         </PageActions>
       </header>
-      <div className="pt-6 grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div>
+      <div className="2xl:w-fit 2xl:mx-auto pt-6 flex justify-between flex-wrap gap-8">
+        <div className="w-full md:w-auto">
           <HeadingMd className="pb-6">Your Details</HeadingMd>
           <GreetingForm
             formValues={formValues}

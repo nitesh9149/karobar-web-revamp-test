@@ -9,7 +9,7 @@ function GreetingForm({ handleValueChange, formValues, removeFile }) {
   let { businessImage } = formValues;
   return (
     <form>
-      <div className="w-full flex flex-col gap-y-6">
+      <div className="w-full md:w-[400px] flex flex-col gap-y-6">
         <div className="flex flex-col gap-1">
           <Label htmlFor="businessName">Business Name</Label>
           <InputwithIcons
