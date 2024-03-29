@@ -1,3 +1,4 @@
+import { BusinessPhotoUpload } from "@/components/business-photo-upload";
 import {
   CallIcon,
   LocationIcon,
@@ -6,14 +7,13 @@ import {
   StoreIcon,
 } from "@/components/icons";
 import { InputwithIcons } from "@/components/ui/input";
-import { BusinessPhotoUpload } from "./business-photo-upload";
 import { Label } from "@/components/ui/label";
 
 function BusinessForm({ handleValueChange, formValues, removeFile }) {
   let { businessImage } = formValues;
   return (
     <form>
-      <div className="w-full md:max-w-[400px] flex flex-col gap-y-6">
+      <div className="w-full md:max-w-[400px] 2xl:w-[400px] flex flex-col gap-y-6">
         <div className="flex flex-col gap-1">
           <Label htmlFor="yourName">Your Name</Label>
           <InputwithIcons

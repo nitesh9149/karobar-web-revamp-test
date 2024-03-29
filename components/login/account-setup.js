@@ -17,20 +17,69 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
 import Image from "next/image";
-import { Select, SelectTrigger } from "../ui/select";
-import { SelectValue } from "@radix-ui/react-select";
+import { useRouter } from "next/navigation";
+import { authAxios } from "@/lib/axios";
+import { useToast } from "@/hooks/use-toast";
+import { BusinessCategorySelect } from "./business-category-select";
+import { useSession } from "next-auth/react";
+import { businessTypes } from "@/data";
 
-export function AccountSetup() {
+const accountSetupSchema = z.object({
+  name: z.string().min(1, "Please enter name"),
+  businessName: z.string().min(1, "Please enter business name"),
+  businessCategory: z.string().min(1, "Please choose business category"),
+});
+
+function AccountSetup() {
+  const router = useRouter();
+  const { toast } = useToast();
+  const { data: session, update } = useSession();
+
   const form = useForm({
     resolver: zodResolver(accountSetupSchema),
-    defaultValues: { name: "", businessName: "" },
+    defaultValues: {
+      name: session?.user?.name || "",
+      businessName: "",
+      businessCategory: "",
+    },
   });
 
-  function onSubmit(values) {
-    console.log({ values });
+  async function onSubmit(values) {
+    const { name, businessName, businessCategory } = values;
+    try {
+      const response = await authAxios.post("/business/", {
+        name: businessName,
+        category: businessCategory,
+        business_type: businessTypes[0].value,
+        meta: {
+          full_name: name,
+        },
+      });
+
+      await update({
+        ...session,
+        user: {
+          ...session.user,
+          name: name,
+          businesses: [...session?.user?.businesses, response.data],
+        },
+      });
+
+      toast({
+        title: "Account Setup Successfully",
+      });
+
+      router.push("/");
+    } catch (error) {
+      console.log({ error });
+      toast({
+        title: "Something went wrong",
+      });
+    }
   }
+
   return (
-    <div className="shadow-3 bg-background p-6 md:p-12 rounded-5  max-w-[550px] w-full">
+    <div className="md:p-12 mx-auto md:shadow-3 bg-background rounded-5  max-w-[550px] w-full">
       <div className="mb-16">
         <LightAndClassicModeImage>
           <Image
@@ -86,26 +135,24 @@ export function AccountSetup() {
 
               <FormField
                 name="businessCategory"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Business Category</FormLabel>
-                    <Select>
-                      <FormControl>
-                        <SelectTrigger intent="form" size="2">
-                          <SelectValue
-                            placeholder="Select Category"
-                            {...field}
-                          />
-                        </SelectTrigger>
-                      </FormControl>
-                    </Select>
-                  </FormItem>
-                )}
+                render={({ field }) => {
+                  return (
+                    <FormItem>
+                      <FormLabel>Business Category</FormLabel>
+                      <BusinessCategorySelect {...field} />
+                      <FormMessage />
+                    </FormItem>
+                  );
+                }}
               />
             </div>
-
             <div className="text-right mt-16">
-              <Button type="submit" size="2">
+              <Button
+                size="2"
+                type="submit"
+                loading={form.formState.isSubmitting}
+                disabled={form.formState.isSubmitting}
+              >
                 Create an Account
               </Button>
             </div>
@@ -116,7 +163,4 @@ export function AccountSetup() {
   );
 }
 
-const accountSetupSchema = z.object({
-  name: z.string().min(1, "Please enter name"),
-  businessName: z.string().min(1, "Please enter business name"),
-});
+export { AccountSetup };

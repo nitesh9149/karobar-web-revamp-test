@@ -1,10 +1,11 @@
-import React from "react";
+import React, { Children } from "react";
 import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import { Slot } from "@radix-ui/react-slot";
 
 const buttonVariants = cva(
-  "inline-flex group transition duration-200 relative rounded-4  outline-none gap-x-2 focus-visible:ring-2  focus-visible:ring-offset-2 focus-visible:ring-focus  focus-visible:ring-offset-soft  items-center justify-center disabled:cursor-not-allowed",
+  "inline-flex group relative rounded-4 outline-none gap-x-2 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-focus  focus-visible:ring-offset-soft  items-center justify-center disabled:cursor-not-allowed",
   {
     variants: {
       intent: {
@@ -15,7 +16,7 @@ const buttonVariants = cva(
         primaryAccent:
           "bg-surface-primary text-primary hover:bg-surface-primary-hover active:bg-surface-primary-active",
         primaryAccentBordered:
-          "bg-surface-primary text-primary hover:bg-surface-primary-hover active:bg-surface-primary-active border border-primary",
+          "bg-surface-primary text-primary hover:bg-surface-primary-hover active:bg-surface-primary-active border border-primary-solid",
         secondaryAccentBordered:
           "bg-surface-secondary text-secondary-hover hover:bg-surface-secondary-hover active:bg-surface-secondary-active border border-secondary",
         outline: "text-default border border-border",
@@ -24,7 +25,6 @@ const buttonVariants = cva(
         link: "text-primary hover:underline",
         plain: "text-primary !px-0",
         plainError: "text-error !px-0",
-        ghost: "bg-transparent hover:bg-surface-hover",
         danger: "bg-fill-error text-white",
         ghost: "text-default hover:bg-surface active:bg-surface-hover",
         danger:
@@ -69,33 +69,96 @@ const Button = React.forwardRef(function (
     iconEnd: IconEnd,
     type = "button",
     disabled = false,
+    loading = false,
     intent,
     size,
     iconEndClassName,
+    iconStartClassName,
     className,
+    disabledAndLoading = false,
     children,
     ...props
   },
   ref
 ) {
   const iconClassName = iconsClasses[intent];
+
+  // If type of children is text then, we know that It is a text node
+  // For text node, we wrap it with span and provide the appropriate class
+  // If it is an element then we forward all the essential props to the children
+
+  const modifiedChildren =
+    typeof children === "string" ||
+    Children.toArray(children).every((child) => typeof child === "string") ? (
+      <span className={cn((disabledAndLoading || loading) && "opacity-0")}>
+        {children}
+      </span>
+    ) : (
+      <Slot className={cn((disabledAndLoading || loading) && "opacity-0")}>
+        {children}
+      </Slot>
+    );
+
   return (
     <Comp
       ref={ref}
       type={type}
-      disabled={disabled}
-      className={cn(buttonVariants({ intent, size, disabled, className }))}
+      disabled={disabledAndLoading || disabled}
+      className={cn(
+        buttonVariants({
+          intent,
+          size,
+          disabled: disabledAndLoading || disabled,
+          className,
+        })
+      )}
       {...props}
     >
       {IconStart && (
-        <span className={cn(iconClassName)} aria-hidden>
+        <span
+          className={cn(
+            iconClassName,
+            iconStartClassName,
+            (disabledAndLoading || loading) && "opacity-0"
+          )}
+          aria-hidden
+        >
           <IconStart />
         </span>
       )}
-      {children}
+
+      {(disabledAndLoading || loading) && (
+        <span className="animate-spin absolute">
+          <svg
+            aria-hidden
+            focusable={false}
+            xmlns="http://www.w3.org/2000/svg"
+            width="19"
+            height="19"
+            fill="none"
+            viewBox="0 0 19 19"
+          >
+            <path
+              fill="#65636D"
+              fillRule="evenodd"
+              d="M8.698.96a1.25 1.25 0 01-.83 1.561 6.75 6.75 0 108.457 8.335 1.25 1.25 0 012.4.696 9.249 9.249 0 01-17.783-.056A9.25 9.25 0 017.137.13a1.25 1.25 0 011.561.83z"
+              clipRule="evenodd"
+            ></path>
+          </svg>
+        </span>
+      )}
+
+      {modifiedChildren}
 
       {IconEnd && (
-        <span aria-hidden className={cn(iconClassName, iconEndClassName)}>
+        <span
+          aria-hidden
+          className={cn(
+            iconClassName,
+            iconEndClassName,
+            (disabledAndLoading || loading) && "opacity-0"
+          )}
+        >
           <IconEnd />
         </span>
       )}

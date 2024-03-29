@@ -11,7 +11,7 @@ const SelectValue = SelectPrimitive.Value;
 const SelectItemText = SelectPrimitive.ItemText;
 
 const selectTriggerVariants = cva(
-  "group text-default-secondary flex items-center ring-offset-2 ring-offset-soft justify-between outline-none focus-visible:ring-2 focus-visible:ring-focus transition py-2 rounded-4 text-14 disabled:cursor-not-allowed disabled:text-disabled disabled:bg-surface-disabled",
+  "group data-[placeholder]:text-default-secondary text-default flex items-center ring-offset-2 ring-offset-soft justify-between outline-none focus-visible:ring-2 focus-visible:ring-focus transition py-2 rounded-4 text-14 disabled:cursor-not-allowed disabled:text-disabled disabled:bg-surface-disabled",
   {
     variants: {
       intent: {
@@ -20,6 +20,9 @@ const selectTriggerVariants = cva(
         ghost: "bg-transparent text-default",
         // used inside forms
         form: "relative hover:bg-secondary active:border-hover active:bg-secondary bg-background focus:outline-none data-[placeholder]:text-default-tertiary text-default text-16 border-border border hover:border-hover",
+      },
+      readOnly: {
+        true: "text-default hover:text-default bg-surface-disabled hover:bg-surface-disabled pointer-events-none",
       },
       size: {
         1: "px-3 h-9",
@@ -34,10 +37,15 @@ const selectTriggerVariants = cva(
 );
 
 const SelectTrigger = React.forwardRef(
-  ({ className, iconClassName, children, intent, size, ...props }, ref) => (
+  (
+    { className, iconClassName, children, intent, size, readOnly, ...props },
+    ref
+  ) => (
     <SelectPrimitive.Trigger
       ref={ref}
-      className={cn(selectTriggerVariants({ intent, size, className }))}
+      className={cn(
+        selectTriggerVariants({ intent, size, readOnly, className })
+      )}
       {...props}
     >
       {children}
@@ -115,11 +123,12 @@ const SelectLabel = React.forwardRef(({ className, ...props }, ref) => (
 SelectLabel.displayName = SelectPrimitive.Label.displayName;
 
 const SelectItem = React.forwardRef(
-  ({ className, children, ...props }, ref) => (
+  ({ className, children, hideIcon = false, ...props }, ref) => (
     <SelectPrimitive.Item
       ref={ref}
       className={cn(
-        "relative text-14 flex w-full rounded-3 select-none items-center pl-8 pr-1.5 py-2 text-default outline-none data-[state=checked]:font-medium   data-[disabled]:cursor-not-allowed data-[highlighted]:bg-tertiary",
+        "relative text-14 flex w-full rounded-3 select-none items-center  pr-1.5 py-2 text-default outline-none data-[state=checked]:font-medium   data-[disabled]:cursor-not-allowed data-[highlighted]:bg-tertiary",
+        hideIcon ? "pl-1.5" : "pl-8",
         className
       )}
       {...props}

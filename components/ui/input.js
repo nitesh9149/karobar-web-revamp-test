@@ -1,3 +1,5 @@
+"use client";
+
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { CalendarIcon, CrossIcon, SearchIcon, ChevronDown } from "../icons";
@@ -6,19 +8,18 @@ import { Calendar } from "./calendar";
 import {
   Select,
   SelectContent,
-  SelectItem,
-  SelectItemText,
   SelectItemWithItemText,
   SelectTrigger,
   SelectValue,
 } from "./select";
 import { FormControl } from "./form";
 import Image from "next/image";
-import { Button } from "./button";
+import { Button, buttonVariants } from "./button";
 import { formatDate } from "date-fns";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import VisuallyHidden from "./visually-hidden";
 import { Slot, Slottable } from "@radix-ui/react-slot";
+import { useDropzone } from "react-dropzone";
 
 const Input = React.forwardRef(
   (
@@ -40,9 +41,11 @@ const Input = React.forwardRef(
           "flex items-center h-11 w-full  rounded-4 border border-border px-3 py-2 text-16 placeholder:text-16 placeholder:text-default-tertiary text-default disabled:cursor-not-allowed disabled:bg-fill-primary-disabled disabled:placeholder:text-disabled disabled:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-soft focus-visible:ring-offset-2",
           size == "slim" && "py-1 h-9  placeholder:text-14 text-14",
           error && "bg-surface-error border-error",
-          readOnly && "bg-surface-disabled text-secondary pointer-events-none",
           !error &&
             "hover:border-hover hover:bg-secondary active:border-hover active:bg-secondary bg-background ",
+          readOnly &&
+            "bg-surface-disabled hover:bg-surface-disabled text-default pointer-events-none",
+
           className
         )}
         ref={ref}
@@ -209,57 +212,66 @@ const InputwithDropdown = React.forwardRef(function InputwithDropdown(
   );
 });
 
-const ImageUpload = React.forwardRef(function ImageUpload(
-  {
-    className,
-    value,
-    placeholder = "Choose File",
-    placeholderSource = "/img/avatar.png",
-    ...props
-  },
-  ref
-) {
-  const [imgPreview, setImgPreview] = React.useState("");
-  React.useEffect(() => {
-    if (!value) {
-      setImgPreview("");
-      return;
-    }
+const ImageUpload = ({
+  className,
+  value,
+  onChange,
+  placeholder = "Choose File",
+  placeholderSource = "/img/avatar.png",
+}) => {
+  const onDrop = React.useCallback(
+    (acceptedFiles) => {
+      const file = acceptedFiles[0];
+      const uploadedFile = Object.assign(file, {
+        key: `${file.name}-${Date.now()}`,
+        preview: URL.createObjectURL(file),
+      });
+      onChange(uploadedFile);
+    },
+    [onChange]
+  );
 
-    const objectUrl = URL.createObjectURL(value);
-    setImgPreview(objectUrl);
-
-    // free memory when ever this component is unmounted
-    return () => URL.revokeObjectURL(objectUrl);
-  }, [value]);
+  const { getRootProps, getInputProps } = useDropzone({
+    accept: {
+      "image/*": [".jpeg", ".jpg", ".png"],
+    },
+    multiple: false,
+    maxSize: 1024 * 1024 * 5,
+    maxFiles: 1,
+    onDrop,
+  });
 
   return (
     <div
-      className={cn("w-[110px] flex flex-col items-center gap-3", className)}
+      {...getRootProps()}
+      className={cn(
+        "w-[110px] flex flex-col items-center gap-3 rounded-4 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-focus focus-visible:ring-offset-soft outline-none",
+        className
+      )}
     >
+      <input {...getInputProps()} />
       <figure className="relative w-full aspect-square rounded-4 overflow-hidden">
         <Image
-          src={imgPreview || placeholderSource}
-          alt="image preview"
+          src={value?.preview || placeholderSource}
+          alt={`preview of ${value?.name}`}
           fill
+          onLoad={() => {
+            URL.revokeObjectURL(value?.preview);
+          }}
           className="object-cover"
         />
       </figure>
-      <div className="w-full relative bg-background border border-soft h-9 flex items-center justify-center self-stretch rounded-4 overflow-hidden">
-        <input
-          ref={ref}
-          className="w-full h-full absolute opacity-0"
-          type="file"
-          aria-label={placeholder}
-          {...props}
-        />
-        <button className="w-full h-full rounded-4 outline-none text-14 font-medium text-default">
-          {placeholder}
-        </button>
-      </div>
+      <span
+        className={cn(
+          buttonVariants({ intent: "outline", size: "2" }),
+          "cursor-pointer w-full px-0"
+        )}
+      >
+        {placeholder}
+      </span>
     </div>
   );
-});
+};
 
 const SelectInput = React.forwardRef(function SelectInput(
   {
@@ -307,7 +319,7 @@ const SelectInput = React.forwardRef(function SelectInput(
 });
 
 const DatePicker = React.forwardRef(function DatePicker(
-  { placeholder = "Pick a date", date, setDate },
+  { placeholder = "Pick a date", readOnly, date, setDate },
   ref
 ) {
   return (
@@ -317,6 +329,7 @@ const DatePicker = React.forwardRef(function DatePicker(
           <Button
             iconEnd={CalendarIcon}
             intent="outline"
+            readOnly={readOnly}
             size="2"
             ref={ref}
             className={cn(
@@ -328,7 +341,6 @@ const DatePicker = React.forwardRef(function DatePicker(
           </Button>
         </PopoverTrigger>
       </FormControl>
-
       <PopoverContent className="w-auto p-0" sideOffset="1">
         <Calendar
           mode="single"

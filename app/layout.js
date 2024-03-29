@@ -1,14 +1,16 @@
-"use client";
-
-import { ThemeProvider } from "@/components/theme-provider";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { ToastProvider } from "@/components/ui/toast";
+import NextTopLoader from "nextjs-toploader";
 import { GeistSans } from "geist/font/sans";
 import { Toaster } from "@/components/toaster";
-
 import "@/styles/globals.css";
 import "@/styles/icons.css";
-import NextTopLoader from "nextjs-toploader";
+import Providers from "@/components/providers";
+
+export const metadata = {
+  title: {
+    template: "%s | Karobar",
+    default: "Karobar",
+  },
+};
 
 export default function RootLayout({ children }) {
   return (
@@ -24,11 +26,7 @@ export default function RootLayout({ children }) {
           shadow={false}
           showSpinner={false}
         />
-        <ThemeProvider>
-          <TooltipProvider delayDuration={200}>
-            <ToastProvider>{children}</ToastProvider>
-          </TooltipProvider>
-        </ThemeProvider>
+        <Providers>{children}</Providers>
         <Toaster />
       </body>
     </html>

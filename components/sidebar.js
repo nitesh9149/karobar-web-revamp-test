@@ -1,18 +1,17 @@
-import { useEffect } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { SIDEBAR_WIDTH } from "./mobile-desktop-sidebar";
+import { useCallback, useEffect, useState } from "react";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { DoubleChevronLeftIcon, MenuIcon } from "./icons";
 import VisuallyHidden from "./ui/visually-hidden";
 import Link from "next/link";
-import {
-  DarkAndClassicModeImage,
-  DarkModeImage,
-  LightModeImage,
-} from "./image-mode";
+import { DarkAndClassicModeImage, LightModeImage } from "./image-mode";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { settingHrefs } from "./settings/setting-sidebar";
+import { BusinessAcountSwitch } from "./business-account-switch";
+import { usePathname } from "next/navigation";
+import { useKeyPress } from "@/hooks/use-key-press";
 
+const SIDEBAR_WIDTH = 260;
 const SETTINGS_LABEL = "Settings";
 
 function SidebarLogo({ isSidebarOpen }) {
@@ -41,67 +40,117 @@ function SidebarLogo({ isSidebarOpen }) {
 
 function Sidebar({
   closeSidebar,
-  updateActiveHref,
-  activeHref,
+  businesses,
   isOpen,
-  isLargeScreen,
   handleToggleSidebar,
   text,
   className = "",
 }) {
+  const pathname = usePathname();
+  const [activeHref, setActiveHref] = useState(() => pathname);
+
+  const handleKeyPress = useCallback(
+    (event) => {
+      // since \ is used for escaping special character's in javascript
+      // we have to use use two \\ for javascript compiler to treat it as a \ character
+      if (event.ctrlKey && event.key == "\\") {
+        handleToggleSidebar();
+      }
+    },
+    [handleToggleSidebar]
+  );
+
+  function updateActiveHref(href, expandable) {
+    // if the prev snaphshot for activeHref is same as currently provided
+    // then set it to null
+    // it allows to toggle the list
+    // only allow to toggle if it is done by the element which is expandable
+    setActiveHref((prevHref) => {
+      if (expandable) return prevHref === href ? null : href;
+      return href;
+    });
+  }
+
+  useKeyPress("keydown", handleKeyPress);
+
   return (
-    <motion.aside
-      initial={false}
-      animate={{ x: isOpen ? "0%" : "-100%" }}
-      style={{ width: SIDEBAR_WIDTH }}
-      className={cn(
-        "fixed z-20 inset-y-0 overflow-y-scroll scrollbar-none left-0 bg-sidebar-neutral-2 border-r border-border ",
-        className
-      )}
+    <MotionConfig
+      transition={{
+        duration: 0.4,
+        type: "tween",
+        ease: [0.77, 0, 0.175, 1],
+      }}
     >
-      {text}
-      {/* Focus Lock should also be diabled when the sidebar is outside the viewport */}
-      <div className="flex flex-col">
-        <div className="flex items-center justify-between h-16 px-6 py-5">
-          <SidebarLogo isSidebarOpen={isOpen} />
-          <button
-            tabIndex={isOpen ? 0 : -1}
-            onClick={handleToggleSidebar}
-            className="relative group text-sidebar-neutral-12"
-          >
-            <MenuIcon className=" transition-opacity group-hover:opacity-0" />
-            <DoubleChevronLeftIcon className="transition-opacity text-icon-active absolute inset-0 group-hover:opacity-100 opacity-0 " />
-            <VisuallyHidden>Close Menu</VisuallyHidden>
-          </button>{" "}
+      {/* it helps to have that grow and shrink effect for main content */}
+      <motion.div
+        className="hidden md:block flex-shrink-0"
+        initial={false}
+        animate={{ width: isOpen ? SIDEBAR_WIDTH : 0 }}
+      />
+
+      {isOpen && (
+        <div
+          onClick={closeSidebar}
+          className="md:z-20 z-50 md:hidden block  fixed inset-0 bg-overlay-overlay"
+        />
+      )}
+
+      <motion.aside
+        initial={false}
+        animate={{ x: isOpen ? "0%" : "-100%" }}
+        style={{ width: SIDEBAR_WIDTH }}
+        className={cn(
+          "fixed md:z-20 z-50 inset-y-0 overflow-y-scroll scrollbar-none left-0 bg-sidebar-neutral-2 border-r border-border ",
+          className
+        )}
+      >
+        {text}
+
+        <div className="flex flex-col">
+          <div className="flex items-center justify-between h-16 px-6 py-5">
+            <SidebarLogo isSidebarOpen={isOpen} />
+            <button
+              tabIndex={isOpen ? 0 : -1}
+              onClick={handleToggleSidebar}
+              className="relative group text-sidebar-neutral-12"
+            >
+              <MenuIcon className=" transition-opacity group-hover:opacity-0" />
+              <DoubleChevronLeftIcon className="transition-opacity text-icon-active absolute inset-0 group-hover:opacity-100 opacity-0 " />
+              <VisuallyHidden>Close Menu</VisuallyHidden>
+            </button>{" "}
+          </div>
+          <div className="px-3 pt-4 flex items-center justify-center">
+            <BusinessAcountSwitch initialData={businesses} />
+          </div>
+          <div className="px-3 py-4">
+            <ul className="flex-grow space-y-4">
+              {sideBarOptions.map(({ title, categories }) => (
+                <ul key={title}>
+                  <li className="flex gap-2.5 flex-col">
+                    <h2 className="px-4 py-2 text-sm text-sidebar-neutral-10">
+                      {title}
+                    </h2>
+                    <ul className="space-y-1.5">
+                      {categories.map((option) => (
+                        <SideBarItem
+                          key={option.title}
+                          isSidebarOpen={isOpen}
+                          activeHref={activeHref}
+                          closeSidebar={closeSidebar}
+                          updateActiveHref={updateActiveHref}
+                          level={1}
+                          {...option}
+                        />
+                      ))}
+                    </ul>
+                  </li>
+                </ul>
+              ))}
+            </ul>
+          </div>
         </div>
-        <div className="px-3 py-4">
-          <ul className="flex-grow space-y-4">
-            {sideBarOptions.map(({ title, categories }) => (
-              <ul key={title}>
-                <li className="flex gap-2.5 flex-col">
-                  <h2 className="px-4 py-2 text-sm text-sidebar-neutral-10">
-                    {title}
-                  </h2>
-                  <ul className="space-y-1.5">
-                    {categories.map((option) => (
-                      <SideBarItem
-                        key={option.title}
-                        isSidebarOpen={isOpen}
-                        activeHref={activeHref}
-                        closeSidebar={closeSidebar}
-                        updateActiveHref={updateActiveHref}
-                        level={1}
-                        {...option}
-                      />
-                    ))}
-                  </ul>
-                </li>
-              </ul>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </motion.aside>
+      </motion.aside>
+    </MotionConfig>
   );
 }
 
@@ -654,6 +703,98 @@ const sideBarOptions = [
     title: "Management",
     categories: [
       {
+        title: "Manage Staffs",
+        href: "/manage-staffs",
+        Icon({ useFill }) {
+          return (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              fill="none"
+              viewBox="0 0 18 18"
+            >
+              <mask
+                id="mask0_6478_2120"
+                style={{ maskType: "alpha" }}
+                width="18"
+                height="18"
+                x="0"
+                y="0"
+                maskUnits="userSpaceOnUse"
+              >
+                <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
+              </mask>
+              <g mask="url(#mask0_6478_2120)">
+                <path
+                  fill={useFill ? "#fff" : "currentColor"}
+                  d="M.75 12.9c0-.425.11-.816.328-1.172.219-.356.51-.628.872-.816a11.138 11.138 0 012.362-.871 10.32 10.32 0 014.875 0c.8.193 1.588.484 2.363.871.362.188.653.46.872.816.219.356.328.747.328 1.172v.6c0 .412-.147.766-.44 1.06-.294.293-.648.44-1.06.44h-9c-.413 0-.766-.147-1.06-.44a1.445 1.445 0 01-.44-1.06v-.6zM13.838 15c.137-.225.24-.466.309-.722.069-.256.103-.516.103-.778v-.75c0-.55-.153-1.078-.46-1.584-.306-.507-.74-.941-1.302-1.303a9.38 9.38 0 013.375 1.05c.45.25.793.528 1.03.834.238.306.357.64.357 1.003v.75c0 .412-.147.766-.44 1.06-.294.293-.647.44-1.06.44h-1.912zM6.75 9a2.889 2.889 0 01-2.119-.881A2.889 2.889 0 013.75 6c0-.825.294-1.531.881-2.119A2.889 2.889 0 016.75 3c.825 0 1.531.294 2.119.881.587.588.881 1.294.881 2.119 0 .825-.294 1.531-.881 2.119A2.889 2.889 0 016.75 9zm7.5-3c0 .825-.294 1.531-.881 2.119A2.889 2.889 0 0111.25 9c-.137 0-.313-.016-.525-.047a4.589 4.589 0 01-.525-.103c.338-.4.597-.844.778-1.331.181-.488.272-.994.272-1.519 0-.525-.09-1.031-.272-1.519A4.459 4.459 0 0010.2 3.15a2.28 2.28 0 01.525-.122c.175-.019.35-.028.525-.028.825 0 1.531.294 2.119.881.587.588.881 1.294.881 2.119z"
+                ></path>
+              </g>
+            </svg>
+          );
+        },
+      },
+      {
+        title: "Reports",
+        href: "/reports",
+        Icon({ useFill }) {
+          return useFill ? (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              fill="none"
+              viewBox="0 0 18 18"
+            >
+              <mask
+                id="mask0_6568_20030"
+                style={{ maskType: "alpha" }}
+                width="18"
+                height="18"
+                x="0"
+                y="0"
+                maskUnits="userSpaceOnUse"
+              >
+                <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
+              </mask>
+              <g mask="url(#mask0_6568_20030)">
+                <path
+                  fill="#fff"
+                  d="M6 9a.726.726 0 00-.534.216.726.726 0 00-.216.534V12c0 .213.072.39.216.534A.726.726 0 006 12.75c.213 0 .39-.072.534-.216A.726.726 0 006.75 12V9.75a.726.726 0 00-.216-.534A.726.726 0 006 9zm6-3.75a.726.726 0 00-.534.216.726.726 0 00-.216.534v6c0 .213.072.39.216.534a.726.726 0 00.534.216c.213 0 .39-.072.534-.216A.726.726 0 0012.75 12V6a.726.726 0 00-.216-.534A.726.726 0 0012 5.25zM9 10.5a.726.726 0 00-.534.216.726.726 0 00-.216.534V12c0 .213.072.39.216.534A.726.726 0 009 12.75c.213 0 .39-.072.534-.216A.726.726 0 009.75 12v-.75a.726.726 0 00-.216-.534A.726.726 0 009 10.5zm-5.25 5.25c-.413 0-.766-.147-1.06-.44a1.445 1.445 0 01-.44-1.06V3.75c0-.413.147-.766.44-1.06.294-.293.647-.44 1.06-.44h10.5c.412 0 .766.147 1.06.44.293.294.44.647.44 1.06v10.5c0 .412-.147.766-.44 1.06-.294.293-.648.44-1.06.44H3.75zM9 9c.213 0 .39-.072.534-.216a.726.726 0 00.216-.534.726.726 0 00-.216-.534A.726.726 0 009 7.5a.726.726 0 00-.534.216.726.726 0 00-.216.534c0 .213.072.39.216.534A.726.726 0 009 9z"
+                ></path>
+              </g>
+            </svg>
+          ) : (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              fill="none"
+              viewBox="0 0 18 18"
+            >
+              <mask
+                id="mask0_6568_20030"
+                style={{ maskType: "alpha" }}
+                width="18"
+                height="18"
+                x="0"
+                y="0"
+                maskUnits="userSpaceOnUse"
+              >
+                <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
+              </mask>
+              <g mask="url(#mask0_6568_20030)">
+                <path
+                  fill="currentColor"
+                  d="M6 9a.726.726 0 00-.534.216.726.726 0 00-.216.534V12c0 .213.072.39.216.534A.726.726 0 006 12.75c.213 0 .39-.072.534-.216A.726.726 0 006.75 12V9.75a.726.726 0 00-.216-.534A.726.726 0 006 9zm6-3.75a.726.726 0 00-.534.216.726.726 0 00-.216.534v6c0 .213.072.39.216.534a.726.726 0 00.534.216c.213 0 .39-.072.534-.216A.726.726 0 0012.75 12V6a.726.726 0 00-.216-.534A.726.726 0 0012 5.25zM9 10.5a.726.726 0 00-.534.216.726.726 0 00-.216.534V12c0 .213.072.39.216.534A.726.726 0 009 12.75c.213 0 .39-.072.534-.216A.726.726 0 009.75 12v-.75a.726.726 0 00-.216-.534A.726.726 0 009 10.5zm-5.25 5.25c-.413 0-.766-.147-1.06-.44a1.445 1.445 0 01-.44-1.06V3.75c0-.413.147-.766.44-1.06.294-.293.647-.44 1.06-.44h10.5c.412 0 .766.147 1.06.44.293.294.44.647.44 1.06v10.5c0 .412-.147.766-.44 1.06-.294.293-.648.44-1.06.44H3.75zM9 9c.213 0 .39-.072.534-.216a.726.726 0 00.216-.534.726.726 0 00-.216-.534A.726.726 0 009 7.5a.726.726 0 00-.534.216.726.726 0 00-.216.534c0 .213.072.39.216.534A.726.726 0 009 9z"
+                ></path>
+              </g>
+            </svg>
+          );
+        },
+      },
+      {
         title: "Import Data",
         Icon({ useFill }) {
           return useFill ? (
@@ -746,7 +887,7 @@ const sideBarOptions = [
                 </mask>
                 <g mask="url(#mask0_2725_71098)">
                   <path
-                    fill="#fff"
+                    fill="currentColor"
                     d="M13.387 14.963l-3.318-3.32 1.575-1.574 3.319 3.318c.212.213.318.476.318.788 0 .313-.106.575-.319.787a1.07 1.07 0 01-.787.32 1.07 1.07 0 01-.788-.32zm-10.35 0a1.07 1.07 0 01-.318-.788c0-.313.106-.575.319-.788L7.425 9 6.15 7.725a.711.711 0 01-.525.206.711.711 0 01-.525-.206l-.431-.431V8.98c0 .175-.075.294-.225.357-.15.062-.288.03-.413-.094L1.988 7.2c-.125-.125-.157-.263-.094-.413.062-.15.181-.224.356-.224h1.688l-.413-.413a.72.72 0 01-.225-.525c0-.2.075-.375.225-.525l2.138-2.137c.25-.25.518-.432.806-.544a2.4 2.4 0 01.881-.169c.25 0 .484.038.703.112.219.075.435.188.647.338.1.063.153.15.16.262a.38.38 0 01-.122.3L7.313 4.688l.412.413a.711.711 0 01.206.525.711.711 0 01-.206.525L9 7.425l1.688-1.688a3.118 3.118 0 01-.122-.43c-.032-.15-.047-.3-.047-.45 0-.738.253-1.36.76-1.866.505-.507 1.127-.76 1.865-.76.1 0 .194.003.281.01.087.006.175.022.262.046a.316.316 0 01.216.235.302.302 0 01-.084.31L12.6 4.05a.36.36 0 000 .525l.825.825a.36.36 0 00.525 0l1.219-1.219a.32.32 0 01.31-.093c.118.024.196.1.234.224.025.088.04.175.046.263.007.087.01.181.01.281 0 .738-.253 1.36-.76 1.866-.506.506-1.128.76-1.865.76-.15 0-.3-.013-.45-.038a1.722 1.722 0 01-.432-.131l-7.65 7.65a1.07 1.07 0 01-.787.318 1.07 1.07 0 01-.787-.319z"
                   ></path>
                 </g>
@@ -761,7 +902,7 @@ const sideBarOptions = [
               viewBox="0 0 15 14"
             >
               <path
-                fill="#65636D"
+                fill="currentColor"
                 d="M12.387 12.963L9.07 9.643l1.575-1.574 3.319 3.318c.212.213.318.476.318.788 0 .313-.106.575-.319.787a1.07 1.07 0 01-.787.32 1.07 1.07 0 01-.788-.32zm-10.35 0a1.07 1.07 0 01-.318-.788c0-.313.106-.575.319-.788L6.425 7 5.15 5.725a.711.711 0 01-.525.206.711.711 0 01-.525-.206l-.431-.431V6.98c0 .175-.075.294-.225.357-.15.062-.288.03-.413-.094L.988 5.2C.863 5.075.83 4.937.894 4.787c.062-.15.181-.224.356-.224h1.688l-.413-.413a.72.72 0 01-.225-.525c0-.2.075-.375.225-.525L4.663.963c.25-.25.518-.432.806-.544A2.4 2.4 0 016.35.25c.25 0 .484.038.703.113.219.075.435.187.647.337.1.063.153.15.16.263a.38.38 0 01-.122.3L6.313 2.688l.412.412a.711.711 0 01.206.525.711.711 0 01-.206.525L8 5.425l1.688-1.688a3.126 3.126 0 01-.122-.43c-.032-.15-.047-.3-.047-.45 0-.738.253-1.36.76-1.866.505-.507 1.127-.76 1.865-.76.1 0 .194.003.281.01.087.006.175.022.262.047a.316.316 0 01.216.234.302.302 0 01-.084.31L11.6 2.05a.36.36 0 000 .525l.825.825a.36.36 0 00.525 0l1.219-1.219a.32.32 0 01.31-.094c.118.025.196.1.234.225.025.088.04.175.046.263.007.087.01.181.01.281 0 .738-.253 1.36-.76 1.866-.506.506-1.128.76-1.865.76-.15 0-.3-.013-.45-.038a1.722 1.722 0 01-.432-.131l-7.65 7.65a1.07 1.07 0 01-.787.318 1.07 1.07 0 01-.787-.319z"
               ></path>
             </svg>
@@ -772,7 +913,70 @@ const sideBarOptions = [
             title: "Business Cards",
             href: "/business-tools/business-cards",
           },
+          {
+            title: "Greeting Cards",
+            href: "/business-tools/greeting-cards",
+          },
         ],
+      },
+      {
+        title: "Manage Accounts",
+        href: "/manage-account",
+        Icon({ useFill }) {
+          return useFill ? (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              fill="none"
+              viewBox="0 0 18 18"
+            >
+              <mask
+                id="mask0_6263_9693"
+                style={{ maskType: "alpha" }}
+                width="18"
+                height="18"
+                x="0"
+                y="0"
+                maskUnits="userSpaceOnUse"
+              >
+                <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
+              </mask>
+              <g mask="url(#mask0_6263_9693)">
+                <path
+                  fill="currentColor"
+                  d="M3.75 12V8.25c0-.213.072-.39.216-.534A.726.726 0 014.5 7.5c.213 0 .39.072.534.216a.726.726 0 01.216.534V12c0 .213-.072.39-.216.534a.726.726 0 01-.534.216.726.726 0 01-.534-.216A.726.726 0 013.75 12zm4.5 0V8.25c0-.213.072-.39.216-.534A.726.726 0 019 7.5c.213 0 .39.072.534.216a.726.726 0 01.216.534V12c0 .213-.072.39-.216.534A.726.726 0 019 12.75a.726.726 0 01-.534-.216A.726.726 0 018.25 12zm-6 3.75a.726.726 0 01-.534-.216A.726.726 0 011.5 15c0-.213.072-.39.216-.534a.726.726 0 01.534-.216h13.5c.213 0 .39.072.534.216A.726.726 0 0116.5 15c0 .213-.072.39-.216.534a.726.726 0 01-.534.216H2.25zM12.75 12V8.25c0-.213.072-.39.216-.534A.726.726 0 0113.5 7.5c.213 0 .39.072.534.216a.726.726 0 01.216.534V12c0 .213-.072.39-.216.534a.726.726 0 01-.534.216.726.726 0 01-.534-.216.726.726 0 01-.216-.534zm3-6H2.175a.65.65 0 01-.478-.197.651.651 0 01-.197-.478v-.413c0-.137.034-.256.103-.356.069-.1.16-.181.272-.244l6.45-3.225c.213-.1.438-.15.675-.15.238 0 .463.05.675.15l6.412 3.207c.138.062.241.156.31.281a.806.806 0 01.103.394v.281c0 .213-.072.39-.216.534A.726.726 0 0115.75 6z"
+                ></path>
+              </g>
+            </svg>
+          ) : (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              fill="none"
+              viewBox="0 0 18 18"
+            >
+              <mask
+                id="mask0_6263_5593"
+                style={{ maskType: "alpha" }}
+                width="18"
+                height="18"
+                x="0"
+                y="0"
+                maskUnits="userSpaceOnUse"
+              >
+                <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
+              </mask>
+              <g mask="url(#mask0_6263_5593)">
+                <path
+                  fill="currentColor"
+                  d="M3.75 12V8.25c0-.213.072-.39.216-.534A.726.726 0 014.5 7.5c.213 0 .39.072.534.216a.726.726 0 01.216.534V12c0 .213-.072.39-.216.534a.726.726 0 01-.534.216.726.726 0 01-.534-.216A.726.726 0 013.75 12zm4.5 0V8.25c0-.213.072-.39.216-.534A.726.726 0 019 7.5c.213 0 .39.072.534.216a.726.726 0 01.216.534V12c0 .213-.072.39-.216.534A.726.726 0 019 12.75a.726.726 0 01-.534-.216A.726.726 0 018.25 12zm-6 3.75a.726.726 0 01-.534-.216A.726.726 0 011.5 15c0-.213.072-.39.216-.534a.726.726 0 01.534-.216h13.5c.213 0 .39.072.534.216A.726.726 0 0116.5 15c0 .213-.072.39-.216.534a.726.726 0 01-.534.216H2.25zM12.75 12V8.25c0-.213.072-.39.216-.534A.726.726 0 0113.5 7.5c.213 0 .39.072.534.216a.726.726 0 01.216.534V12c0 .213-.072.39-.216.534a.726.726 0 01-.534.216.726.726 0 01-.534-.216.726.726 0 01-.216-.534zm3-6H2.175a.65.65 0 01-.478-.197.651.651 0 01-.197-.478v-.413c0-.137.034-.256.103-.356.069-.1.16-.181.272-.244l6.45-3.225c.213-.1.438-.15.675-.15.238 0 .463.05.675.15l6.412 3.207c.138.062.241.156.31.281a.806.806 0 01.103.394v.281c0 .213-.072.39-.216.534A.726.726 0 0115.75 6zM4.838 4.5h8.325L9 2.437 4.838 4.5z"
+                ></path>
+              </g>
+            </svg>
+          );
+        },
       },
     ],
   },
@@ -936,6 +1140,64 @@ const sideBarOptions = [
             </svg>
           ),
         href: "/change-log",
+      },
+      {
+        title: "Recycle Bin",
+        Icon: ({ useFill }) =>
+          useFill ? (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              fill="none"
+              viewBox="0 0 18 18"
+            >
+              <mask
+                id="mask0_6175_10543"
+                style={{ maskType: "alpha" }}
+                width="18"
+                height="18"
+                x="0"
+                y="0"
+                maskUnits="userSpaceOnUse"
+              >
+                <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
+              </mask>
+              <g mask="url(#mask0_6175_10543)">
+                <path
+                  fill="#fff"
+                  d="M8.294 15.374H5.48c-.379 0-.7-.13-.962-.393a1.309 1.309 0 01-.393-.962v-9.52H3.89a.517.517 0 01-.388-.161.555.555 0 01-.155-.401c0-.155.054-.287.161-.397a.538.538 0 01.401-.166H6.75a.64.64 0 01.194-.47.64.64 0 01.47-.193h3.173a.64.64 0 01.47.194.64.64 0 01.194.47h2.84c.16 0 .294.053.402.161a.545.545 0 01.161.401c0 .16-.054.293-.161.4a.545.545 0 01-.401.162h-.216v3.204a4.158 4.158 0 00-.556-.106c-.211-.026-.4-.04-.57-.04V4.5h-7.5v9.52c0 .057.025.11.073.158a.22.22 0 00.158.072h2.302c.055.2.129.396.22.59.092.194.189.373.29.535zM7.558 6a.544.544 0 00-.4.162.545.545 0 00-.162.4v5.626c0 .16.054.293.161.4a.544.544 0 00.401.162c0-.657.094-1.203.281-1.637l.282-.652V6.563a.544.544 0 00-.162-.4.545.545 0 00-.401-.163zM9.88 8.422c.16-.103.34-.207.542-.311.201-.104.396-.182.583-.235V6.562a.544.544 0 00-.162-.4.545.545 0 00-.4-.163.543.543 0 00-.401.162.544.544 0 00-.162.4v1.861zm2.869 8.02c-1.022 0-1.893-.36-2.612-1.08a3.563 3.563 0 01-1.079-2.614c0-1.022.36-1.893 1.08-2.612a3.56 3.56 0 012.613-1.079c.505 0 .983.098 1.433.293.45.195.841.459 1.174.792.333.332.597.724.792 1.174.195.45.293.927.293 1.433 0 1.023-.36 1.895-1.08 2.614-.721.72-1.592 1.079-2.614 1.079zm.333-3.825v-1.743a.318.318 0 00-.1-.232.318.318 0 00-.464 0 .318.318 0 00-.1.232v1.728a.675.675 0 00.203.486l1.133 1.133c.066.065.142.099.23.101a.314.314 0 00.238-.101.324.324 0 00.105-.234.324.324 0 00-.105-.234l-1.14-1.136z"
+                ></path>
+              </g>
+            </svg>
+          ) : (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              fill="none"
+              viewBox="0 0 18 18"
+            >
+              <mask
+                id="mask0_6175_10543"
+                style={{ maskType: "alpha" }}
+                width="18"
+                height="18"
+                x="0"
+                y="0"
+                maskUnits="userSpaceOnUse"
+              >
+                <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
+              </mask>
+              <g mask="url(#mask0_6175_10543)">
+                <path
+                  fill="currentColor"
+                  d="M8.294 15.374H5.48c-.379 0-.7-.13-.962-.393a1.309 1.309 0 01-.393-.962v-9.52H3.89a.517.517 0 01-.388-.161.555.555 0 01-.155-.401c0-.155.054-.287.161-.397a.538.538 0 01.401-.166H6.75a.64.64 0 01.194-.47.64.64 0 01.47-.193h3.173a.64.64 0 01.47.194.64.64 0 01.194.47h2.84c.16 0 .294.053.402.161a.545.545 0 01.161.401c0 .16-.054.293-.161.4a.545.545 0 01-.401.162h-.216v3.204a4.158 4.158 0 00-.556-.106c-.211-.026-.4-.04-.57-.04V4.5h-7.5v9.52c0 .057.025.11.073.158a.22.22 0 00.158.072h2.302c.055.2.129.396.22.59.092.194.189.373.29.535zM7.558 6a.544.544 0 00-.4.162.545.545 0 00-.162.4v5.626c0 .16.054.293.161.4a.544.544 0 00.401.162c0-.657.094-1.203.281-1.637l.282-.652V6.563a.544.544 0 00-.162-.4.545.545 0 00-.401-.163zM9.88 8.422c.16-.103.34-.207.542-.311.201-.104.396-.182.583-.235V6.562a.544.544 0 00-.162-.4.545.545 0 00-.4-.163.543.543 0 00-.401.162.544.544 0 00-.162.4v1.861zm2.869 8.02c-1.022 0-1.893-.36-2.612-1.08a3.563 3.563 0 01-1.079-2.614c0-1.022.36-1.893 1.08-2.612a3.56 3.56 0 012.613-1.079c.505 0 .983.098 1.433.293.45.195.841.459 1.174.792.333.332.597.724.792 1.174.195.45.293.927.293 1.433 0 1.023-.36 1.895-1.08 2.614-.721.72-1.592 1.079-2.614 1.079zm.333-3.825v-1.743a.318.318 0 00-.1-.232.318.318 0 00-.464 0 .318.318 0 00-.1.232v1.728a.675.675 0 00.203.486l1.133 1.133c.066.065.142.099.23.101a.314.314 0 00.238-.101.324.324 0 00.105-.234.324.324 0 00-.105-.234l-1.14-1.136z"
+                ></path>
+              </g>
+            </svg>
+          ),
+        href: "/recycle-bin",
       },
       {
         title: SETTINGS_LABEL,

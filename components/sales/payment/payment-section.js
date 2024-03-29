@@ -1,18 +1,9 @@
 "use client";
-import {
-  EditIcon,
-  PdfIcon,
-  PlusIcon,
-  TrashIcon,
-  UnfoldIcon,
-  VerticalDotsIcon,
-} from "@/components/icons";
+import { PdfIcon, PlusIcon, UnfoldIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuIcon,
-  DropdownMenuItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,

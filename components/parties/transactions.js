@@ -1,5 +1,4 @@
 "use client";
-
 import React, { Fragment, useState } from "react";
 import { HeadingLg } from "../ui/typography";
 import { PlusIcon, UnfoldIcon } from "../icons";
@@ -24,13 +23,8 @@ import {
   TableRow,
 } from "../ui/table";
 import { Badge } from "../ui/badge";
-import { formatDate, formatNumber } from "@/lib/utils";
+import { formatNumber } from "@/lib/utils";
 import { ExpandableSearch } from "../expandable-search";
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "../ui/hover-card";
 import DateTooltip from "../date-tooltip";
 import RemarkHoverCard from "../remark-hover-card";
 
@@ -89,11 +83,8 @@ export function Transactions() {
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button size="2">
-                <span aria-hidden>
-                  <PlusIcon />
-                </span>
-                <span>Add Transaction</span>
+              <Button iconStart={PlusIcon} size="2">
+                Add Transaction
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">

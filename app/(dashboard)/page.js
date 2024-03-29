@@ -1,8 +1,13 @@
+"use client";
+
+import { PersonalCallOutCardSlider } from "@/components/personal-call-out-card-slider";
+import { Button } from "@/components/ui/button";
 import { Page } from "@/components/ui/page";
 import { BodyLg, Heading2Xl } from "@/components/ui/typography";
-import { PersonalCallOutCardSlider } from "@/components/dashboard/personal-call-out-card-slider";
+import { useBusiness } from "@/context/business";
 
 export default function DashboardPage() {
+  const { business } = useBusiness();
   return (
     <Page>
       <div className="mb-8 space-y-3">
@@ -13,6 +18,14 @@ export default function DashboardPage() {
         </BodyLg>
       </div>
       <PersonalCallOutCardSlider />
+      <div className="mt-4 flex flex-col space-y-4">
+        <Button onClick={() => signOut()} intent="danger">
+          Logout
+        </Button>
+        <p>
+          <span>{business?.idx}</span> <span>{business?.name}</span>
+        </p>
+      </div>
     </Page>
   );
 }

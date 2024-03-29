@@ -1,11 +1,10 @@
 "use client";
-
 import React from "react";
 import { PdfIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { BodyMd, HeadingLg, HeadingXl } from "@/components/ui/typography";
-import { TransactionTable } from "@/components/dashboard/manage-account/transaction-table";
-import { AccountActions } from "@/components/dashboard/manage-account/account-actions";
+import { TransactionTable } from "@/components/manage-account/transaction-table";
+import { AccountActions } from "@/components/manage-account/account-actions";
 
 export default function AccountTypePage({ params: { type } }) {
   return (

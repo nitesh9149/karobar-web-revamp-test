@@ -34,7 +34,8 @@ function NeedAssistanceSection() {
         alt="Help and supports illustration"
         width={120}
         height={120}
-        src="/img/help-support.png"
+        unoptimized={true}
+        src="/img/help-support-hd.png"
       />
     </div>
   );
