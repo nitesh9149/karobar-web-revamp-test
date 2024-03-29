@@ -84,7 +84,13 @@ const AlertDialogContentBase = React.forwardRef(
 
 AlertDialogContentBase.displayName = "AlertDialogContentBase";
 
-function AlertDialogContentBasic({ title, children, description, ...props }) {
+function AlertDialogContentBasic({
+  title,
+  children,
+  description,
+  note,
+  ...props
+}) {
   return (
     <AlertDialogContentBase {...props}>
       {title && (
@@ -115,6 +121,9 @@ function AlertDialogContentBasic({ title, children, description, ...props }) {
         <AlertDialogDescription className="mt-2">
           {description}
         </AlertDialogDescription>
+      )}
+      {note && (
+        <AlertDialogDescription className="mt-2">{note}</AlertDialogDescription>
       )}
       {children}
     </AlertDialogContentBase>

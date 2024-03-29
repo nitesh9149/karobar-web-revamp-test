@@ -544,12 +544,13 @@ export const AddItemForm = ({
             <FormField
               control={form.control}
               name="itemImages"
-              render={({ field }) => (
+              render={({ field: { value, onChange } }) => (
                 <FormItem>
                   <Label>Add Images</Label>
                   <MultiImageUpload
-                    value={field.value}
-                    onChange={(value) => field.onChange(value)}
+                    value={value}
+                    onChange={(files) => onChange([...value, ...files])}
+                    onRemove={(files) => onChange(files)}
                   />
                 </FormItem>
               )}

@@ -17,22 +17,20 @@ import {
   AlertDialog,
   AlertDialogCancel,
   AlertDialogContentBasic,
-  AlertDialogDescription,
   AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
+  AlertDialogTrigger,
 } from "../../ui/alert-dialog";
-import { Card, CardBody } from "@/components/ui/card";
 import { IconButton } from "@/components/ui/icon-button";
+import { cn } from "@/lib/utils";
 
-export const SocialAccounts = ({ phoneNumber = "", account = "google" }) => {
+export const SocialAccounts = ({ phoneNumber = "" }) => {
+  const connectedAccount = {
+    type: "google",
+    id: "abc@gmail.com",
+  };
   const [isUnlinkDialogOpen, setUnlinkDialogOpen] = useState(false);
   const [isPhoneDialogOpen, setPhoneDialogOpen] = useState(false);
   const [isOtpDialogOpen, setOtpDialogOpen] = useState(false);
-
-  const openUnlinkDailog = () => {
-    setUnlinkDialogOpen(true);
-  };
 
   const openPhoneDialog = () => {
     setUnlinkDialogOpen(false);
@@ -49,16 +47,53 @@ export const SocialAccounts = ({ phoneNumber = "", account = "google" }) => {
   };
 
   return (
-    <div className="w-full space-y-4">
-      <BodyMd weight="600">Link Account</BodyMd>
-      <SocialItem
-        name="Google"
-        account="abc@gmail.com"
-        icon={GoogleIcon}
-        openUnlinkDailog={openUnlinkDailog}
-      />
-      <SocialItem name="Facebook" account="" icon={FacebookIcon} />
-      <SocialItem name="Apple" account="" icon={AppleIcon} />
+    <div className="w-full border border-soft rounded-4 bg-background overflow-hidden">
+      <BodyMd weight="600" className="border-b border-soft py-4 px-6">
+        Link Account
+      </BodyMd>
+      <div className="[&>*:last-child]:border-none">
+        {socialItems.map(({ icon, type }) => {
+          const isConnected = connectedAccount.type === type;
+          return (
+            <SocialItem
+              key={type}
+              type={type}
+              icon={icon}
+              account={isConnected ? connectedAccount.id : ""}
+            >
+              {isConnected ? (
+                <AlertDialog
+                  open={isUnlinkDialogOpen}
+                  onOpenChange={setUnlinkDialogOpen}
+                >
+                  <AlertDialogTrigger asChild>
+                    <Button
+                      intent="plainError"
+                      iconStart={UnlinkIcon}
+                      aria-description={`Unlink your ${type} Account From Karobar`}
+                    >
+                      UnLink
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AddNumberDialogContent
+                    openPhoneDialog={openPhoneDialog}
+                    phoneNumber={phoneNumber}
+                  />
+                </AlertDialog>
+              ) : (
+                <Button
+                  intent="plain"
+                  iconStart={LinkIcon}
+                  aria-description={`Link your ${type} Account with Karobar`}
+                >
+                  Connect
+                </Button>
+              )}
+            </SocialItem>
+          );
+        })}
+      </div>
+
       {/* add phone number dialog */}
       <Dialog open={isPhoneDialogOpen} onOpenChange={setPhoneDialogOpen}>
         <DialogContentBasic
@@ -69,6 +104,7 @@ export const SocialAccounts = ({ phoneNumber = "", account = "google" }) => {
           <AddPhoneNumberForm openOtpDialog={openOtpDialog} />
         </DialogContentBasic>
       </Dialog>
+
       {/* otp dialog */}
       <Dialog open={isOtpDialogOpen} onOpenChange={setOtpDialogOpen}>
         <DialogContentBasic
@@ -93,47 +129,29 @@ export const SocialAccounts = ({ phoneNumber = "", account = "google" }) => {
           <OtpContainer toggleOtpDialog={closeOtpDialog} />
         </DialogContentBasic>
       </Dialog>
-      <AlertDialog open={isUnlinkDialogOpen} onOpenChange={setUnlinkDialogOpen}>
-        <AddNumberDialogContent
-          openPhoneDialog={openPhoneDialog}
-          phoneNumber={phoneNumber}
-        />
-      </AlertDialog>
     </div>
   );
 };
 
-const SocialItem = ({ name, account, icon: Icon, openUnlinkDailog }) => {
+const SocialItem = ({ type, account, icon: Icon, children, className }) => {
   return (
-    <Card className="flex-row items-center">
+    <div
+      className={cn(
+        "flex p-4 gap-3 items-center border-b border-soft justify-between px-6 rounded-none bg-background",
+        className
+      )}
+    >
       <span aria-hidden className="p-1.5">
         <Icon />
       </span>
-      <CardBody className="flex flex-col justify-center items-start gap-1 self-stretch">
+      <div className="flex grow flex-col justify-center items-start gap-1 self-stretch">
         <BodyMd weight="500" className>
-          {name}
+          {type}
         </BodyMd>
-        <BodySm className="text-12 font-medium">
-          {account ? account : "Not Connected"}
-        </BodySm>
-      </CardBody>
-      <Button
-        intent={account ? "plainError" : "plain"}
-        aria-description={
-          account
-            ? `Unlink your ${name} Account From Karobar`
-            : `Link your ${name} Account with Karobar`
-        }
-        iconStart={account ? UnlinkIcon : LinkIcon}
-        onClick={() => {
-          if (account) {
-            openUnlinkDailog();
-          }
-        }}
-      >
-        {account ? "Unlink" : "Connect"}
-      </Button>
-    </Card>
+        <BodySm>{account ? account : "Not Connected"}</BodySm>
+      </div>
+      {children}
+    </div>
   );
 };
 
@@ -176,3 +194,9 @@ const AddNumberDialogContent = ({ openPhoneDialog, phoneNumber }) => {
     </AlertDialogContentBasic>
   );
 };
+
+const socialItems = [
+  { type: "google", icon: GoogleIcon },
+  { type: "facebook", icon: FacebookIcon },
+  { type: "apple", icon: AppleIcon },
+];

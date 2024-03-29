@@ -33,12 +33,14 @@ const CalloutDescription = React.forwardRef(({ className, ...props }, ref) => (
 CalloutDescription.displayName = "CalloutDescription";
 
 const CalloutActionWrapper = React.forwardRef(
-  ({ className, ...props }, ref) => (
+  ({ className, children, ...props }, ref) => (
     <p
       ref={ref}
       className={cn("flex items-center gap-4", className)}
       {...props}
-    />
+    >
+      {children}
+    </p>
   )
 );
 CalloutActionWrapper.displayName = "CalloutActionWrapper";

@@ -24,15 +24,25 @@ import { cn } from "@/lib/utils";
 import { BodySm } from "@/components/ui/typography";
 import { PaymentSelect } from "@/components/payment-select";
 
-const PaymentDialogContent = ({ title, children }) => {
+const PaymentDialogContent = ({ title, children, trailingNode }) => {
   return (
-    <DialogContentBordered className="max-w-[550px]" title={title}>
+    <DialogContentBordered
+      className="max-w-[550px]"
+      title={title}
+      trailingNode={trailingNode}
+    >
       {children}
     </DialogContentBordered>
   );
 };
 
-const PaymentForm = ({ openPrefixDialog, type, ...props }) => {
+const PaymentForm = ({
+  openPrefixDialog,
+  type,
+  readOnlyMode = false,
+  readOnlyFooter,
+  ...props
+}) => {
   const form = useForm({
     resolver: zodResolver(paymentSchema),
     defaultValues: {
@@ -65,20 +75,26 @@ const PaymentForm = ({ openPrefixDialog, type, ...props }) => {
                     <FormItem className="flex-col-reverse">
                       <FormMessage />
                       <FormControl>
-                        <InputwithIcons startIcon={prefix} {...field} />
+                        <InputwithIcons
+                          readOnly={readOnlyMode}
+                          startIcon={prefix}
+                          {...field}
+                        />
                       </FormControl>
                       <div className="flex items-center justify-between">
                         <FormLabel>Receipt No.</FormLabel>
-                        <Button
-                          intent="plain"
-                          className="py-0 h-auto"
-                          size="2"
-                          onClick={() => {
-                            openPrefixDialog();
-                          }}
-                        >
-                          Add Prefix
-                        </Button>
+                        {!readOnlyMode && (
+                          <Button
+                            intent="plain"
+                            className="py-0 h-auto"
+                            size="2"
+                            onClick={() => {
+                              openPrefixDialog();
+                            }}
+                          >
+                            Add Prefix
+                          </Button>
+                        )}
                       </div>
                     </FormItem>
                   )}
@@ -89,7 +105,11 @@ const PaymentForm = ({ openPrefixDialog, type, ...props }) => {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Date</FormLabel>
-                      <DatePicker date={field.value} setDate={field.onChange} />
+                      <DatePicker
+                        readOnly={readOnlyMode}
+                        date={field.value}
+                        setDate={field.onChange}
+                      />
                       <FormMessage />
                     </FormItem>
                   )}
@@ -105,6 +125,7 @@ const PaymentForm = ({ openPrefixDialog, type, ...props }) => {
                       {field.value && <AmountIndicator value={field.value} />}
                     </div>
                     <PartiesSelect
+                      readOnly={readOnlyMode}
                       value={field.value}
                       onChange={(value) => field.onChange(value)}
                     />
@@ -125,6 +146,7 @@ const PaymentForm = ({ openPrefixDialog, type, ...props }) => {
                         <InputwithIcons
                           startIcon="Rs."
                           type="number"
+                          readOnly={readOnlyMode}
                           value={field.value}
                           onChange={field.onChange}
                           {...field}
@@ -142,6 +164,7 @@ const PaymentForm = ({ openPrefixDialog, type, ...props }) => {
                       <FormLabel>Payment Method</FormLabel>
                       <PaymentSelect
                         value={field.value}
+                        readOnly={readOnlyMode}
                         onChange={(value) => field.onChange(value)}
                       />
                       <FormMessage />
@@ -160,6 +183,7 @@ const PaymentForm = ({ openPrefixDialog, type, ...props }) => {
                       <Input
                         placeholder="Enter remarks here..."
                         value={field.value}
+                        readOnly={readOnlyMode}
                         onChange={field.onChange}
                         {...field}
                       />
@@ -170,11 +194,13 @@ const PaymentForm = ({ openPrefixDialog, type, ...props }) => {
               <FormField
                 control={form.control}
                 name="images"
-                render={({ field: { value, onChange, ...rest } }) => (
+                render={({ field: { value, onChange } }) => (
                   <FormItem>
                     <MultiImageUpload
+                      readOnly={readOnlyMode}
                       value={value}
-                      onChange={(value) => onChange(value)}
+                      onChange={(files) => onChange([...value, ...files])}
+                      onRemove={(files) => onChange(files)}
                     />
                   </FormItem>
                 )}
@@ -182,10 +208,16 @@ const PaymentForm = ({ openPrefixDialog, type, ...props }) => {
             </div>
           </DialogContentBorderedScrollableArea>
           <DialogFooterBordered>
-            <Button intent="outline">Save & New</Button>
-            <Button intent="primary" type="submit">
-              Save {type}
-            </Button>
+            {readOnlyMode ? (
+              readOnlyFooter
+            ) : (
+              <>
+                <Button intent="outline">Save & New</Button>
+                <Button intent="primary" type="submit">
+                  Save {type}
+                </Button>
+              </>
+            )}
           </DialogFooterBordered>
         </form>
       </Form>
