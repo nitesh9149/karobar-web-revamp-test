@@ -72,6 +72,7 @@ const Button = React.forwardRef(function (
     intent,
     size,
     iconEndClassName,
+    iconStartClassName,
     className,
     disabledAndLoading = false,
     children,
@@ -116,6 +117,7 @@ const Button = React.forwardRef(function (
         <span
           className={cn(
             iconClassName,
+            iconStartClassName,
             (disabledAndLoading || loading) && "opacity-0"
           )}
           aria-hidden

@@ -14,13 +14,19 @@ import Image from "next/image";
 import { BodySm } from "../ui/typography";
 
 export const PartiesSelect = React.forwardRef(function PartiesSelect(
-  { value, onChange, placeholder = "Select a Party", ...props },
+  {
+    value,
+    onChange,
+    readOnly = false,
+    placeholder = "Select a Party",
+    ...props
+  },
   ref
 ) {
   return (
     <Select ref={ref} value={value} onValueChange={onChange}>
       <FormControl>
-        <SelectTrigger intent="form" size="2" {...props}>
+        <SelectTrigger readOnly={readOnly} intent="form" size="2" {...props}>
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
       </FormControl>
