@@ -136,10 +136,11 @@ export const GeneralSettingsSection = () => {
               asChild
             >
               <Button
-                intent="plain"
+                intent="outline"
+                size="2"
                 role="combobox"
                 iconEnd={ChevronDown}
-                className="justify-between text-default font-normal text-14 h-11 py-0 px-3 bg-background"
+                className="justify-between border-none text-default font-normal text-14 h-11 px-3 bg-background"
               >
                 {currencyType || "Select Currency"}
               </Button>
