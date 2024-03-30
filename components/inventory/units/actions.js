@@ -27,24 +27,12 @@ import {
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { PageActions } from "@/components/ui/page";
+import { useMediaQueryCallback } from "@/lib/use-media-callback";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-// this hooks call's the callback function when the specified media query matches
-function useMediaQueryCallback(mq, callback) {
-  useEffect(() => {
-    const media = window.matchMedia(mq);
-    function observeMediaQueryChange() {
-      if (media.matches) {
-        callback();
-      }
-    }
-    media.addEventListener("change", observeMediaQueryChange);
-    return () => media.removeEventListener("change", observeMediaQueryChange);
-  }, [callback, mq]);
-}
 export function UnitsPageAction() {
   const [mobileActionOpen, setMobileActionOpen] = useState(false);
   const [addUnitModalOpen, setAddUnitModalOpen] = useState(false);
