@@ -3,7 +3,7 @@ import {
   PersonalCallOutCardCtaButton,
   SliderItem,
 } from "./personal-call-out-card-slider";
-import { BodyMd, HeadingLg } from "./ui/typography";
+import { BodyMd, HeadingLg } from "../ui/typography";
 
 function AddPhoneNumberCalloutCard() {
   return (

@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { IconButton } from "@/components/ui/icon-button";
 import { PageActions } from "@/components/ui/page";
-import { useMediaQueryCallback } from "@/lib/use-media-callback";
+import { useMediaQueryCallback } from "@/hooks/use-media";
 import { useCallback, useState } from "react";
 
 function QuotationsPageAction() {

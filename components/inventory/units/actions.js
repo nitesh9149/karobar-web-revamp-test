@@ -27,7 +27,7 @@ import {
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { PageActions } from "@/components/ui/page";
-import { useMediaQueryCallback } from "@/lib/use-media-callback";
+import { useMediaQueryCallback } from "@/hooks/use-media";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";

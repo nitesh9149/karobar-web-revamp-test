@@ -16,7 +16,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useMediaQueryCallback } from "@/lib/use-media-callback";
+import { useMediaQueryCallback } from "@/hooks/use-media";
 import { useCallback, useState } from "react";
 
 function SalesReturnPageAction() {

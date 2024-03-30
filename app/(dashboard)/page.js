@@ -1,6 +1,6 @@
 "use client";
 
-import { PersonalCallOutCardSlider } from "@/components/personal-call-out-card-slider";
+import { PersonalCallOutCardSlider } from "@/components/dashboard/personal-call-out-card-slider";
 import { Button } from "@/components/ui/button";
 import { Page } from "@/components/ui/page";
 import { BodyLg, Heading2Xl } from "@/components/ui/typography";

@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ProfileSetUpCalloutCard } from "./profile-setup-callout-card";
 import { AddPhoneNumberCalloutCard } from "./add-phone-number-callout-card";
-import VisuallyHidden from "./ui/visually-hidden";
-import { Button } from "./ui/button";
+import VisuallyHidden from "../ui/visually-hidden";
+import { Button } from "../ui/button";
 import { cn } from "@/lib/utils";
 
 function PersonalCallOutCardSlider() {
