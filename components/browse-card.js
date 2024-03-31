@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 
 export function BrowseCard({ as: Comp = Link, active, ...props }) {
   return (

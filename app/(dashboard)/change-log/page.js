@@ -6,7 +6,7 @@ import {
   HeadingMd,
   HeadingXl,
 } from "@/components/ui/typography";
-import { getYoutubeIdFromEmbedLink } from "@/lib/utils";
+import { getYoutubeIdFromEmbedLink } from "@/utils";
 
 export default function ChangeLog() {
   return (

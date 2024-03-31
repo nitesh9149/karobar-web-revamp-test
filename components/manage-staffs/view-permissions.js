@@ -7,7 +7,7 @@ import {
 import { BodyMd, HeadingSm } from "../ui/typography";
 import { EditIcon } from "../icons";
 import { Button } from "../ui/button";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 
 const ViewPermissionsDialogContent = ({ title, leadingNode, children }) => {
   return (

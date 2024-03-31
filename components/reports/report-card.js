@@ -1,6 +1,6 @@
 import React from "react";
 import { BodySm, HeadingSm } from "../ui/typography";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { IconButton } from "../ui/icon-button";
 import { InfoIcon } from "../icons";

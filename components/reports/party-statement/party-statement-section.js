@@ -25,7 +25,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { formatDate } from "@/lib/utils";
+import { formatDate } from "@/utils";
 import { PartiesSelect } from "@/components/parties-select";
 
 const PartyStatementSection = () => {

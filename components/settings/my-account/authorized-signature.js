@@ -3,7 +3,7 @@ import { AutoRenewIcon, SignatureIcon, TrashIcon } from "../../icons";
 import { IconButton } from "../../ui/icon-button";
 import Image from "next/image";
 import { HeadingSm } from "@/components/ui/typography";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 import { useDropzone } from "react-dropzone";
 import { useCallback } from "react";
 

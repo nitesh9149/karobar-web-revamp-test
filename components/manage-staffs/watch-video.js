@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { Button } from "../ui/button";
 import { PlayIcon } from "../icons";
 import Image from "next/image";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 import {
   Callout,
   CalloutActionWrapper,

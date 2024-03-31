@@ -13,7 +13,7 @@ import { FormControl } from "./ui/form";
 import { BodySm } from "./ui/typography";
 import { Button } from "./ui/button";
 import { PlusIcon } from "./icons";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 
 export const PaymentSelect = ({ value, onChange, readOnly = false }) => {
   return (

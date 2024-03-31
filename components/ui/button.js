@@ -1,6 +1,6 @@
 import React, { Children } from "react";
 import { cva } from "class-variance-authority";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 import Link from "next/link";
 import { Slot } from "@radix-ui/react-slot";
 

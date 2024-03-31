@@ -10,7 +10,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { BodyXs } from "@/components/ui/typography";
-import { TABLE_FALLBACK_TEXT } from "@/lib/constants";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import {
   Tooltip,
   TooltipContent,

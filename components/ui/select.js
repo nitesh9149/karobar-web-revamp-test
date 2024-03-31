@@ -2,7 +2,7 @@
 import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
 
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 import { cva } from "class-variance-authority";
 
 const Select = SelectPrimitive.Root;

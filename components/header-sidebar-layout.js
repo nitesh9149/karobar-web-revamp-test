@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Header } from "./header";
-import { SIDEBAR_KEY } from "@/lib/constants";
+import { SIDEBAR_KEY } from "@/data/constants";
 import { Sidebar } from "./sidebar";
 
 /*

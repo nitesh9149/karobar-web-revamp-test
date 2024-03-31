@@ -55,7 +55,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { BodySm, BodyXs, HeadingSm } from "@/components/ui/typography";
-import { formatDate, formatNumber } from "@/lib/utils";
+import { formatDate, formatNumber } from "@/utils";
 import React, { useState } from "react";
 
 export function TransactionTable() {

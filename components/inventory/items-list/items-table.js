@@ -10,7 +10,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { BodySm } from "@/components/ui/typography";
-import { TABLE_FALLBACK_TEXT } from "@/lib/constants";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { StockActions } from "./stock-actions";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {

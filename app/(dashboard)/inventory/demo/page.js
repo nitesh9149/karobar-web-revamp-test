@@ -13,7 +13,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { SearchInput } from "@/components/ui/input";
 import { Select, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BodyMd, BodySm, HeadingLg } from "@/components/ui/typography";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 import Image from "next/image";
 
 export default function DemoPage() {

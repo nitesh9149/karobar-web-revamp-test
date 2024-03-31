@@ -26,7 +26,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { formatDate } from "@/lib/utils";
+import { formatDate } from "@/utils";
 
 const AllTransactionsReportSection = () => {
   const [search, setSearch] = useState("");

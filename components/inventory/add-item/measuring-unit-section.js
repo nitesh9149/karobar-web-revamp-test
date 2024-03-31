@@ -5,7 +5,7 @@ import {
 import { CaretRight } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 
 export const MeasuringUnitSection = ({ value, onChange, type }) => {
   //check for default unit after api integration

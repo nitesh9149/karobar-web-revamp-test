@@ -1,6 +1,6 @@
 "use client";
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 import { useState, useRef, useEffect } from "react";
 
 export const Otp = ({

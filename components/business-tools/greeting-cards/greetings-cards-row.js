@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
-import { scrollTo } from "@/lib/utils";
+import { scrollTo } from "@/utils";
 import { motion, useScroll } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";

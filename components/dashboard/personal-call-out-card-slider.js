@@ -5,7 +5,7 @@ import { ProfileSetUpCalloutCard } from "./profile-setup-callout-card";
 import { AddPhoneNumberCalloutCard } from "./add-phone-number-callout-card";
 import VisuallyHidden from "../ui/visually-hidden";
 import { Button } from "../ui/button";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 
 function PersonalCallOutCardSlider() {
   const containerRef = useRef();

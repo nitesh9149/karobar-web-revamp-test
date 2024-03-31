@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 import { HeadingSm, BodySm } from "../ui/typography";
 
 function ImportStep({ className, title, description, children }) {

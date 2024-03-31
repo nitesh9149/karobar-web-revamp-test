@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { cn, getFirstLetterOfEveryWord } from "@/lib/utils";
+import { cn, getFirstLetterOfEveryWord } from "@/utils";
 import React, { useEffect, useState } from "react";
 import { Heading2Xl } from "@/components/ui/typography";
 

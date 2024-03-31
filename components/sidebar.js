@@ -5,7 +5,7 @@ import VisuallyHidden from "./ui/visually-hidden";
 import Link from "next/link";
 import { DarkAndClassicModeImage, LightModeImage } from "./image-mode";
 import Image from "next/image";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 import { settingHrefs } from "./settings/setting-sidebar";
 import { BusinessAcountSwitch } from "./business-account-switch";
 import { usePathname } from "next/navigation";

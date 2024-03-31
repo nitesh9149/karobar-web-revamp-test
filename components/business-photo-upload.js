@@ -1,6 +1,6 @@
 import { AutoRenewIcon, TrashIcon, TrashIconRed } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 import Image from "next/image";
 import React from "react";
 

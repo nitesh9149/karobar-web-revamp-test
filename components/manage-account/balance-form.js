@@ -28,7 +28,7 @@ import {
   DialogFooterBordered,
 } from "@/components/ui/dialog";
 import { MinusIcon, PlusIcon } from "@/components/icons";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 
 const BalanceDialogContent = ({ title, children }) => {
   return (

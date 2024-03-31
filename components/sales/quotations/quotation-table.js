@@ -9,7 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { TABLE_FALLBACK_TEXT } from "@/lib/constants";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import {
   Tooltip,
   TooltipContent,

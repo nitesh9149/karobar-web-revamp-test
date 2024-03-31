@@ -5,7 +5,7 @@ import onboarding2 from "../../public/lottie-files/onboarding-2.json";
 import onboarding3 from "../../public/lottie-files/onboarding-3.json";
 import onboarding4 from "../../public/lottie-files/onboarding-4.json";
 
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 import { BodyMd, HeadingLg } from "../ui/typography";
 
 const onboardings = [

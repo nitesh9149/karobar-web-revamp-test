@@ -24,7 +24,7 @@ import {
 } from "../ui/alert-dialog";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { ManageStaffsDialogs } from "./manage-staffs-dialogs";
-import { TABLE_FALLBACK_TEXT } from "@/lib/constants";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 
 export const StaffsTable = () => {
   const [sendInviteDialog, setShowSendInviteDialog] = useState(false);

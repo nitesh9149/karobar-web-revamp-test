@@ -12,7 +12,7 @@ import {
 } from "../ui/dialog";
 import { ImportIcon, InfoCircledIcon } from "../icons";
 import { Button, ButtonLink } from "../ui/button";
-import { capitalize, sleep } from "@/lib/utils";
+import { capitalize, sleep } from "@/utils";
 
 export const PARTIES = "parties";
 export const ITEMS = "items";

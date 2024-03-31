@@ -21,8 +21,8 @@ import { authAxios } from "@/lib/axios";
 import { useToast } from "@/hooks/use-toast";
 import { BusinessCategorySelect } from "./business-category-select";
 import { useSession } from "next-auth/react";
-import { businessTypes } from "@/data";
 import { useRouter } from "next-nprogress-bar";
+import { businessTypes } from "@/data/business";
 
 const accountSetupSchema = z.object({
   name: z.string().min(1, "Please enter name"),

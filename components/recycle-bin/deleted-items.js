@@ -8,7 +8,7 @@ import {
   TableRow,
 } from "../ui/table";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
-import { formatDate } from "@/lib/utils";
+import { formatDate } from "@/utils";
 import { HeaderSection } from "./header-section";
 import { DeleteAllDialog } from "./delete-all-dialog";
 import Avatar from "../avatar";

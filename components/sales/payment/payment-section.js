@@ -43,7 +43,7 @@ import {
 import { useToggle } from "@/hooks/use-toggle";
 import { PaymentDialogs } from "./payment-dialogs";
 import { DateRangeFilter } from "@/components/date-range-filter";
-import { formatDate } from "@/lib/utils";
+import { formatDate } from "@/utils";
 import { PaymentActions } from "./payment-actions";
 import { paymentMethods } from "@/components/payment-select";
 

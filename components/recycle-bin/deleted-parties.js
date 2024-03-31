@@ -11,7 +11,7 @@ import {
 } from "../ui/table";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { IconButton } from "../ui/icon-button";
-import { formatDate, formatNumber } from "@/lib/utils";
+import { formatDate, formatNumber } from "@/utils";
 import {
   AlertDialog,
   AlertDialogAction,

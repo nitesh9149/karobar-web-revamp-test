@@ -26,7 +26,7 @@ import {
   ButtonRadioItem,
 } from "../ui/button-radio-group";
 import { useForm } from "react-hook-form";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 import { RadioIndicator } from "@radix-ui/react-radio-group";
 
 const AddStaffDialogContent = ({ title, leadingNode, children }) => {

@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { BodyMd, BodySm } from "@/components/ui/typography";
-import { cn, findLabelByValue } from "@/lib/utils";
+import { cn, findLabelByValue } from "@/utils";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import { SelectValue } from "@radix-ui/react-select";

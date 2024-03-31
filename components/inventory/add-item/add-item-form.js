@@ -37,7 +37,7 @@ import {
 } from "@/components/ui/select";
 import { StockDetailsSection } from "./stock-details-section";
 import { FindItemCodes } from "./find-item-codes";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 import { MeasuringUnitSection } from "./measuring-unit-section";
 import { useState } from "react";
 

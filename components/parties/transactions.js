@@ -23,7 +23,7 @@ import {
   TableRow,
 } from "../ui/table";
 import { Badge } from "../ui/badge";
-import { formatNumber } from "@/lib/utils";
+import { formatNumber } from "@/utils";
 import { ExpandableSearch } from "../expandable-search";
 import DateTooltip from "../date-tooltip";
 import RemarkHoverCard from "../remark-hover-card";

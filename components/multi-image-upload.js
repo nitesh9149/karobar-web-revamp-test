@@ -2,7 +2,7 @@
 import Image from "next/image";
 import React, { useCallback, useEffect } from "react";
 import { IconButton } from "./ui/icon-button";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 import { useDropzone } from "react-dropzone";
 
 export const MultiImageUpload = ({

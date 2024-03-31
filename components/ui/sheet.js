@@ -3,7 +3,7 @@
 import * as React from "react";
 import * as SheetPrimitive from "@radix-ui/react-dialog";
 
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 import { cva } from "class-variance-authority";
 import VisuallyHidden from "./visually-hidden";
 

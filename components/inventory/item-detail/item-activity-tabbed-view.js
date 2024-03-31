@@ -31,7 +31,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { BodyXs, HeadingLg } from "@/components/ui/typography";
-import { cn, formatDate } from "@/lib/utils";
+import { cn, formatDate } from "@/utils";
 import Image from "next/image";
 import { useState } from "react";
 

@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { GoBackButton } from "../ui/go-back-button";
 import { HeadingLg } from "../ui/typography";
 import Link from "next/link";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 

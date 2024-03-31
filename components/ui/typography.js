@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 
 function Heading2xl({ size = "2xl", as: Tag = "h2", className, ...props }) {
   return (

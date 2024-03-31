@@ -22,7 +22,7 @@ import {
   DialogTrigger,
 } from "../ui/dialog";
 import { Input } from "../ui/input";
-import { writeToClipboard } from "@/lib/utils";
+import { writeToClipboard } from "@/utils";
 import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
 
 function SendReminderDropdown() {

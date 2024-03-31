@@ -4,7 +4,7 @@ import { MotionConfig, motion } from "framer-motion";
 import { BodyMd, BodyXs, HeadingLg } from "@/components/ui/typography";
 import { IconButton } from "@/components/ui/icon-button";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 import { Switch } from "@/components/ui/switch";
 import { toPng } from "html-to-image";
 import VisuallyHidden from "@/components/ui/visually-hidden";

@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 import { useSelectedLayoutSegment } from "next/navigation";
 import { BodyMd } from "@/components/ui/typography";
 import { BrowseCard } from "@/components/browse-card";

@@ -9,7 +9,7 @@ import {
   TableRow,
 } from "../ui/table";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
-import { formatDate, formatNumber } from "@/lib/utils";
+import { formatDate, formatNumber } from "@/utils";
 import { Badge } from "../ui/badge";
 import { HeaderSection } from "./header-section";
 import { DeleteAllDialog } from "./delete-all-dialog";

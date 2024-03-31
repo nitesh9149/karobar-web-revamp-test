@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Button } from "../ui/button";
 import { DownloadIcon } from "../icons";
-import { sleep } from "@/lib/utils";
+import { sleep } from "@/utils";
 
 function DownloadSampleButton({ sample, ...props }) {
   const [downloading, setDownloading] = useState(false);

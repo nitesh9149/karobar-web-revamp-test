@@ -28,7 +28,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { formatDate } from "@/lib/utils";
+import { formatDate } from "@/utils";
 import Avatar from "@/components/avatar";
 
 const ItemDetailReportSection = () => {

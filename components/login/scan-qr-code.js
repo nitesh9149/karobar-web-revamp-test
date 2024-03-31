@@ -2,7 +2,7 @@
 import { DialogTitle, DialogCross } from "../ui/dialog";
 import React, { Fragment, useEffect, useState } from "react";
 import QRCode from "react-qr-code";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 
 export function ScanQrCode() {
   const [id, setId] = useState(null);

@@ -3,7 +3,7 @@
 import { cva } from "class-variance-authority";
 import React from "react";
 import VisuallyHidden from "./visually-hidden";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 import { Slot } from "@radix-ui/react-slot";
 import Link from "next/link";
 

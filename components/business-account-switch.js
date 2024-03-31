@@ -23,7 +23,6 @@ import { useForm } from "react-hook-form";
 import { InputwithIcons, SelectInput } from "./ui/input";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Avatar from "./avatar";
-import { businessTypes } from "@/data";
 import { useToast } from "@/hooks/use-toast";
 import { useBusiness } from "@/context/business";
 import {
@@ -33,6 +32,7 @@ import {
 } from "@/services/business";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { businessTypes } from "@/data/business";
 
 function BusinessAcountSwitch({ initialData }) {
   const { setBusiness } = useBusiness();

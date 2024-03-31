@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 import { BodyMd, BodySm } from "../ui/typography";
 
 const SocialCard = ({ className, children }) => {

@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/select";
 import { BodyMd, BodySm, HeadingLg } from "@/components/ui/typography";
 import { AddItemBtnGroup } from "./add-item-btn-group";
-import { cn, findLabelByValue } from "@/lib/utils";
+import { cn, findLabelByValue } from "@/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from "next/link";
 import { useParams } from "next/navigation";

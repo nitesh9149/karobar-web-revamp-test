@@ -6,7 +6,7 @@ import {
 } from "@/components/image-mode";
 import { LoginByPhoneNumberForm } from "@/components/login/login-by-phone-number";
 import { BodyLg, Heading2xl } from "@/components/ui/typography";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 import Image from "next/image";
 import {
   LoginViaApple,

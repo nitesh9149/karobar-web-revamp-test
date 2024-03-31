@@ -6,7 +6,7 @@ import {
   BusinessCardStandard,
   BusinessCardStandardSmall,
 } from "./business-card-standard";
-import { cn, scrollTo } from "@/lib/utils";
+import { cn, scrollTo } from "@/utils";
 import { motion, MotionConfig, useScroll } from "framer-motion";
 import React, { Fragment, useEffect, useRef, useState } from "react";
 import {

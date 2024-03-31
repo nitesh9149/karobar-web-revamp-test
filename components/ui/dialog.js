@@ -2,7 +2,7 @@
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import VisuallyHidden from "./visually-hidden";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 import { Slot } from "@radix-ui/react-slot";
 
 const Dialog = DialogPrimitive.Root;

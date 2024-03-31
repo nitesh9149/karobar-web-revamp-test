@@ -1,7 +1,7 @@
 import * as XLSX from "xlsx";
 import { useCallback } from "react";
 import { useDropzone } from "react-dropzone";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 import { BodyMd, BodySm } from "../ui/typography";
 import { Button } from "../ui/button";
 

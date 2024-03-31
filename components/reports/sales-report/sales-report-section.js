@@ -31,7 +31,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { DateRangeFilter } from "@/components/date-range-filter";
-import { formatDate } from "@/lib/utils";
+import { formatDate } from "@/utils";
 import { Badge } from "@/components/ui/badge";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportSectionHeaders } from "../report-section-headers";

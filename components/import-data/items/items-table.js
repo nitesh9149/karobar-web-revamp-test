@@ -12,7 +12,7 @@ import { columns } from "@/app/(dashboard)/import-data/items/page";
 import { IconButton } from "@/components/ui/icon-button";
 import { ImportItemDetailModal } from "./import-item-detail-modal";
 import { TrashIcon } from "@/components/icons";
-import { TABLE_FALLBACK_TEXT } from "@/lib/constants";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 
 function ItemsTable({ data, deleteRow }) {
   return (

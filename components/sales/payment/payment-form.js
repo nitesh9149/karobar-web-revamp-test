@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/dialog";
 import { MultiImageUpload } from "../../multi-image-upload";
 import { PartiesSelect, parties } from "../../parties-select";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 import { BodySm } from "@/components/ui/typography";
 import { PaymentSelect } from "@/components/payment-select";
 

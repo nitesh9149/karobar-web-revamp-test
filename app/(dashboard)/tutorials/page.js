@@ -4,7 +4,7 @@ import { TutorialVideoCard } from "@/components/tutorials/tutorial-video-card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { SearchInput } from "@/components/ui/input";
-import { cn, getYoutubeIdFromEmbedLink, scrollTo } from "@/lib/utils";
+import { cn, getYoutubeIdFromEmbedLink, scrollTo } from "@/utils";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { BodyLg, HeadingLg, HeadingMd } from "@/components/ui/typography";
 import { Fragment, useRef, useState } from "react";

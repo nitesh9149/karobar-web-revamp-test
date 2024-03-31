@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from "./ui/select";
 import { FormControl } from "./ui/form";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 import Image from "next/image";
 import { BodySm } from "./ui/typography";
 

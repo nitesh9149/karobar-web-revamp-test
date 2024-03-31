@@ -21,7 +21,7 @@ import {
   AlertDialogTrigger,
 } from "../../ui/alert-dialog";
 import { IconButton } from "@/components/ui/icon-button";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 
 export const SocialAccounts = ({ phoneNumber = "" }) => {
   const connectedAccount = {

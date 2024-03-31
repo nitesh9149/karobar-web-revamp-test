@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 import Link from "next/link";
 
 const Card = React.forwardRef(({ className, href, ...props }, ref) => {

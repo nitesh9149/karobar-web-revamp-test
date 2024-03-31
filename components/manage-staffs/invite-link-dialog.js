@@ -3,7 +3,7 @@ import { BodySm, HeadingMd } from "../ui/typography";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { DialogClose, DialogContent, DialogContentBasic } from "../ui/dialog";
-import { writeToClipboard } from "@/lib/utils";
+import { writeToClipboard } from "@/utils";
 
 const InviteLinkDialogContent = ({ children }) => {
   return <DialogContent className="max-w-[500px]">{children}</DialogContent>;

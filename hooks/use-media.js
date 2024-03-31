@@ -1,4 +1,4 @@
-import { isBrowser } from "@/lib/utils";
+import { isBrowser } from "@/utils";
 import { useEffect, useState } from "react";
 
 const getInitialState = (query, defaultState) => {

@@ -1,6 +1,6 @@
 import React from "react";
 import { BodyMd, BodySm } from "../ui/typography";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
 

@@ -20,7 +20,7 @@ import {
   TableHeader,
   TableRow,
 } from "../ui/table";
-import { cn, formatNumber } from "@/lib/utils";
+import { cn, formatNumber } from "@/utils";
 import VisuallyHidden from "../ui/visually-hidden";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { AddExpenseDialog } from "./add-expense-dialog";
