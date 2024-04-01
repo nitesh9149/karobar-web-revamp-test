@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import { ScanQrCode } from "./scan-qr-code";
 import { Button } from "../ui/button";

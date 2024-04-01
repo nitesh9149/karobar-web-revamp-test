@@ -85,9 +85,6 @@ function OnboardingFlow() {
                       <LoginViaGoogle />
                     </GoogleOAuthProvider>
                   </li>
-                  {/* <li>
-                    <LoginViaFacebook />
-                  </li> */}
                   <li>
                     <LoginViaApple />
                   </li>
@@ -99,10 +96,6 @@ function OnboardingFlow() {
             </div>
           </div>
         </div>
-        {/* <div className="md:flex items-center justify-center  hidden bg-tertiary rounded-5 p-12">
-          <LoginSlider />
-        </div> */}
-
         <div className="md:flex items-center justify-center hidden bg-tertiary rounded-5 p-12">
           <LoginSlider />
         </div>
