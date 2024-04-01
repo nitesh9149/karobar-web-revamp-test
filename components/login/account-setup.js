@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { BodyLg, HeadingXl } from "../ui/typography";
 import {
   Form,
@@ -34,6 +34,7 @@ function AccountSetup() {
   const router = useRouter();
   const { toast } = useToast();
   const { data: session, update } = useSession();
+  const [isSuccess, setIsSuccess] = useState(false);
 
   const form = useForm({
     resolver: zodResolver(accountSetupSchema),
@@ -69,13 +70,30 @@ function AccountSetup() {
         title: "Account Setup Successfully",
       });
 
+      setIsSuccess(true);
       router.push("/");
     } catch (error) {
       console.log({ error });
       toast({
-        title: "Something went wrong",
+        intent: "destructiveOutline",
+        title: error.message || "Something went wrong",
       });
     }
+  }
+
+  // The form object may change on every render, so we are getting the setValue
+  const { setValue } = form;
+
+  // initially session is undefined, so after getting the username from the session, we are populating it in our form
+  // TODO: Search for better alternative's
+  useEffect(() => {
+    if (session?.user?.name) {
+      setValue("name", session.user.name);
+    }
+  }, [session?.user?.name, setValue]);
+
+  if (isSuccess) {
+    return <p>Redirecting...</p>;
   }
 
   return (

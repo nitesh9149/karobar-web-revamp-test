@@ -1,7 +1,7 @@
 "use client";
-import React from "react";
+
+import React, { useEffect, useState } from "react";
 import { BodyLg, BodySm, HeadingXl } from "../ui/typography";
-import { Controller, useForm } from "react-hook-form";
 import { Otp } from "../settings/otp";
 import { useOtpCount } from "@/hooks/use-otp-count";
 import { Button } from "../ui/button";
@@ -11,16 +11,21 @@ import { useToast } from "@/hooks/use-toast";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next-nprogress-bar";
 
+let initialOtp = new Array(6).fill("");
+
 export function OtpVerification({ phoneNumber, stepBack }) {
   const router = useRouter();
   const { toast } = useToast();
-  const form = useForm({ defaultValues: { otpValue: "" } });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [otp, setOtp] = useState(initialOtp);
+  const otpValue = otp.join("");
+  const [isSuccess, setIsSuccess] = useState(false);
 
-  async function onSubmit(values) {
-    const { otpValue } = values;
+  function onSubmit(event) {
+    event.preventDefault();
 
     const message = !otpValue
-      ? "Otp is Empty"
+      ? "Please enter otp code."
       : otpValue.length !== 6
       ? "Otp value should be equal to 6"
       : null;
@@ -32,39 +37,53 @@ export function OtpVerification({ phoneNumber, stepBack }) {
       });
       return;
     }
+  }
 
-    try {
-      const result = await signIn("credentials", {
-        otp: otpValue,
-        phone_number: phoneNumber,
-        via: "credentials",
-        redirect: false,
-      });
+  useEffect(() => {
+    // If we don't have enough otp, then return early
+    if (otpValue.length !== 6) return;
 
-      if (!result.ok) {
+    (async function () {
+      try {
+        setIsSubmitting(true);
+        const result = await signIn("credentials", {
+          otp: otpValue,
+          phone_number: phoneNumber,
+          via: "credentials",
+          redirect: false,
+        });
+
+        if (!result.ok) {
+          throw new Error(result.error);
+        }
+
+        toast({
+          title: "Verified Successfully",
+        });
+
+        router.push("/");
+        setOtp(initialOtp);
+        setIsSuccess(true);
+        setIsSubmitting(false);
+      } catch (error) {
+        setOtp(initialOtp);
+        setIsSubmitting(false);
+        const message =
+          error?.response?.data?.otp?.[0] ||
+          error?.response?.data?.detail ||
+          error?.message ||
+          "Something Went Wrong";
+
         toast({
           intent: "destructiveOutline",
-          title: result.error,
+          title: message,
         });
-        return;
       }
+    })();
+  }, [otpValue, phoneNumber, router, toast]);
 
-      toast({
-        title: "Verified Successfully",
-      });
-
-      router.push("/");
-    } catch (error) {
-      const message =
-        error?.response?.data?.otp?.[0] ||
-        error?.response?.data?.detail ||
-        "Something Went Wrong";
-
-      toast({
-        intent: "destructiveOutline",
-        title: message,
-      });
-    }
+  if (isSuccess) {
+    return <p className="fixed bottom-0">redirecting....</p>;
   }
 
   return (
@@ -87,7 +106,7 @@ export function OtpVerification({ phoneNumber, stepBack }) {
           />
         </DarkModeImage>
       </div>
-      <form onSubmit={form.handleSubmit(onSubmit)}>
+      <form onSubmit={onSubmit}>
         <div className="space-y-2">
           <HeadingXl>OTP Verification</HeadingXl>
           <BodyLg as="p" className="font-normal text-default-secondary">
@@ -97,17 +116,11 @@ export function OtpVerification({ phoneNumber, stepBack }) {
         <div className="mt-8 max-w-[324px]">
           <div className="space-y-1">
             <h4 className="text-default font-medium text-14">Enter Code</h4>
-            <Controller
-              name="otpValue"
-              control={form.control}
-              render={({ field: { onChange } }) => (
-                <Otp
-                  length={6}
-                  onChange={onChange}
-                  inputClassName="size-11"
-                  className="justify-start gap-3"
-                />
-              )}
+            <Otp
+              value={otp}
+              onChange={setOtp}
+              inputClassName="size-11"
+              className="justify-start gap-3"
             />
           </div>
           <ResendOtpVerficationCode />
@@ -121,12 +134,7 @@ export function OtpVerification({ phoneNumber, stepBack }) {
           >
             Back
           </Button>
-          <Button
-            size="2"
-            type="submit"
-            loading={form.formState.isSubmitting}
-            disabled={form.formState.isSubmitting}
-          >
+          <Button size="2" type="submit" disabledAndLoading={isSubmitting}>
             Verify Code
           </Button>
         </div>

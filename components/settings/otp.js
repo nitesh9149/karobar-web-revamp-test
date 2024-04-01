@@ -4,14 +4,14 @@ import { cn } from "@/utils";
 import { useState, useRef, useEffect } from "react";
 
 export const Otp = ({
-  length = 4,
   inputType = "number",
-  onChange,
+  value: otp,
+  onChange: setOtp,
   className,
   inputClassName,
   ...props
 }) => {
-  const [otp, setOtp] = useState([...Array(length).fill("")]);
+  let length = otp.length || 4;
   const [activeOtpIndex, setActiveOtpIndex] = useState(0);
   const inputRefs = useRef([]);
 
@@ -26,7 +26,6 @@ export const Otp = ({
     const newOtp = [...otp];
     newOtp[index] = value;
     setOtp(newOtp);
-    onChange(newOtp.join(""));
     focusInput(activeOtpIndex + 1);
   };
 
@@ -36,7 +35,6 @@ export const Otp = ({
       let duplicateOtp = [...otp];
       duplicateOtp[index] = "";
       setOtp(duplicateOtp);
-      onChange(duplicateOtp.join(""));
       focusInput(activeOtpIndex - 1);
     }
     // React does not trigger onChange when the same value is entered
@@ -71,7 +69,6 @@ export const Otp = ({
     }
     focusInput(nextActiveInput);
     setOtp(duplicateOtp);
-    onChange(duplicateOtp.join(""));
   };
 
   const focusInput = (index) => {
@@ -89,9 +86,12 @@ export const Otp = ({
     e.target.select();
   };
 
+  const otpValue = otp.join("");
   useEffect(() => {
-    inputRefs.current[0]?.focus();
-  }, []);
+    if (otpValue == "") {
+      inputRefs.current[0]?.focus();
+    }
+  }, [otpValue]);
 
   return (
     <div

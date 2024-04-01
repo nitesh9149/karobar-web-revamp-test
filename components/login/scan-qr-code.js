@@ -1,71 +1,111 @@
 "use client";
+
 import { DialogTitle, DialogCross } from "../ui/dialog";
 import React, { Fragment, useEffect, useState } from "react";
 import QRCode from "react-qr-code";
 import { cn } from "@/utils";
+import { signIn } from "next-auth/react";
+import { useRouter } from "next-nprogress-bar";
 
 export function ScanQrCode() {
   const [id, setId] = useState(null);
+  const router = useRouter();
+  // using browser api's for initializing state is safe in this case, because
+  // this component is only rendered in the browser
+  const [online, setOnline] = useState(() => window.navigator.onLine);
 
-  // useEffect(() => {
-  //   const ws = new WebSocket(process.env.NEXT_PUBLIC_SOCKET_URL);
+  useEffect(() => {
+    const ws = new WebSocket(
+      process.env.NEXT_PUBLIC_SOCKET_BASE_URL + "/qr-login/"
+    );
 
-  //   ws.addEventListener("open", (...args) => {
-  //     console.log("open", args);
+    ws.addEventListener("open", (...args) => {
+      console.log("open", args);
 
-  //     ws.send(
-  //       JSON.stringify({
-  //         type: "get_uuid",
-  //       })
-  //     );
-  //   });
+      ws.send(
+        JSON.stringify({
+          type: "get_uuid",
+        })
+      );
+    });
 
-  //   ws.addEventListener("error", (...args) => {
-  //     console.log("There was an error on socket's", args);
-  //   });
+    ws.addEventListener("error", (...args) => {
+      console.log("There was an error on socket's", args);
+    });
 
-  //   ws.addEventListener("close", (...args) => {
-  //     console.log("The connection has been closed successfully", args);
-  //   });
+    ws.addEventListener("close", (...args) => {
+      console.log("The connection has been closed successfully", args);
+    });
 
-  //   ws.addEventListener("message", function (event) {
-  //     const data = JSON.parse(event.data);
-  //     console.log("inside uuid generate", { data });
-  //     if (data.type === "received_uuid") {
-  //       setId(data.uuid);
-  //     }
-  //   });
+    ws.addEventListener("message", function (event) {
+      const data = JSON.parse(event.data);
+      console.log("inside uuid generate", { data });
+      if (data.type === "received_uuid") {
+        setId(data.uuid);
+      }
+    });
 
-  //   return () => {
-  //     // close's the connection
-  //     ws.close();
-  //   };
-  // }, []);
+    return () => {
+      console.log("clean up for socket1");
+      // close's the connection
+      ws.close();
+    };
+  }, [online]);
 
-  // useEffect(() => {
-  //   if (id) {
-  //     const ws = new WebSocket(
-  //       `wss://revamp-beta.karobarapp.com/ws/qr-verify/${id}/`
-  //     );
+  useEffect(() => {
+    if (id) {
+      const ws = new WebSocket(
+        `${process.env.NEXT_PUBLIC_SOCKET_BASE_URL}/qr-verify/${id}/`
+      );
 
-  //     ws.addEventListener("message", (event) => {
-  //       const data = JSON.parse(event.data);
-  //       console.log("inside message", { data });
-  //     });
+      ws.addEventListener("message", async (event) => {
+        const data = JSON.parse(event.data);
+        if (data.type === "login_verified") {
+          await signIn("credentials", {
+            via: "qr",
+            token: data.token,
+            redirect: false,
+          });
+          router.push("/");
+          console.log("inside response send from mobile", { data });
+        }
+      });
 
-  //     ws.addEventListener("open", (event) => {
-  //       console.log("Connection opened successfully", event);
-  //     });
+      ws.addEventListener("open", (event) => {
+        console.log("Connection opened successfully", event);
+      });
 
-  //     ws.addEventListener("error", (event) => {
-  //       console.log("There was an error encountered", event);
-  //     });
+      ws.addEventListener("close", () => {
+        console.log(
+          "Connection has been closed successfully inside Effect with [id]"
+        );
+      });
 
-  //     return () => {
-  //       ws.close();
-  //     };
-  //   }
-  // }, [id]);
+      ws.addEventListener("error", (event) => {
+        console.log("There was an error encountered", event);
+      });
+
+      return () => {
+        console.log("clean up for socket2");
+        ws.close();
+      };
+    }
+  }, [id, router]);
+
+  useEffect(() => {
+    const onlineHandler = () => setOnline(true);
+    const offlineHandler = () => setOnline(false);
+
+    window.addEventListener("offline", offlineHandler);
+    window.addEventListener("online", onlineHandler);
+
+    return () => {
+      window.removeEventListener("offline", offlineHandler);
+      window.removeEventListener("online", onlineHandler);
+    };
+  }, []);
+
+  console.log({ online });
 
   return (
     <Fragment>
@@ -78,15 +118,19 @@ export function ScanQrCode() {
       <div className="space-y-8 pt-4">
         <StepsToLoginWithQrCode />
         {id ? (
-          <QRCode
-            style={{
-              width: "200px",
-              height: "200px",
-            }}
-            value={id}
-          />
+          <div className="inline-block border-2 border-white">
+            <QRCode
+              style={{
+                width: "200px",
+                height: "200px",
+              }}
+              value={id}
+            />
+          </div>
         ) : (
-          <div className="animate-pulse bg-surface-disabled w-[200px] aspect-square"></div>
+          <div className="border-2 inline-block border-transparent">
+            <div className="animate-pulse bg-surface-disabled w-[200px] aspect-square"></div>
+          </div>
         )}
       </div>
     </Fragment>
