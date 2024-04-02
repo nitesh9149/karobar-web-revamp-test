@@ -2,6 +2,7 @@ import { GeistSans } from "geist/font/sans";
 import { Toaster } from "@/components/toaster";
 import { ProgressBar } from "@/components/progress-bar";
 import { GlobalProviders } from "@/context/global";
+import { getServerSession } from "@/lib/session";
 
 import "@/styles/globals.css";
 import "@/styles/icons.css";
@@ -13,7 +14,7 @@ export const metadata = {
   },
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
   return (
     <html
       className="h-full scrollbar-track-track scrollbar-thumb-thumb"

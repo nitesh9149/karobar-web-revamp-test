@@ -5,7 +5,6 @@ import { Button } from "../../ui/button";
 import {
   AppleIcon,
   ChevronLeft,
-  FacebookIcon,
   GoogleIcon,
   LinkIcon,
   UnlinkIcon,
@@ -22,12 +21,19 @@ import {
 } from "../../ui/alert-dialog";
 import { IconButton } from "@/components/ui/icon-button";
 import { cn } from "@/utils";
+import { useSession } from "next-auth/react";
+import { unlinkSocialAccount } from "@/services/user";
+import { toast, useToast } from "@/hooks/use-toast";
+import { GoogleOAuthProvider, useGoogleLogin } from "@react-oauth/google";
+import { authAxios } from "@/lib/axios";
+import { OS_TYPES, useOsMatch } from "@/hooks/use-os";
 
 export const SocialAccounts = ({ phoneNumber = "" }) => {
-  const connectedAccount = {
-    type: "google",
-    id: "abc@gmail.com",
-  };
+  const { toast } = useToast();
+  const [isUnlinking, setIsUnlinking] = useState(false);
+  const { data: session, update } = useSession();
+  const availableSocialLinkOptions = useSocialLinkOptions();
+
   const [isUnlinkDialogOpen, setUnlinkDialogOpen] = useState(false);
   const [isPhoneDialogOpen, setPhoneDialogOpen] = useState(false);
   const [isOtpDialogOpen, setOtpDialogOpen] = useState(false);
@@ -46,22 +52,60 @@ export const SocialAccounts = ({ phoneNumber = "" }) => {
     setOtpDialogOpen(false);
   };
 
+  async function handleUnLink(provider) {
+    try {
+      setIsUnlinking(true);
+      const updatedSocialAccounts = session.user.socialAccounts.filter(
+        (socialAccount) => socialAccount.provider !== provider
+      );
+
+      await unlinkSocialAccount({ provider });
+      await update({
+        ...session,
+        user: { ...session.user, socialAccounts: updatedSocialAccounts },
+      });
+
+      setIsUnlinking(false);
+      toast({
+        title: "Unlinked Successfully",
+      });
+    } catch (error) {
+      setIsUnlinking(false);
+      console.log({ error });
+      toast({
+        intent: "destructiveOutline",
+        title: error?.message || "Something went wrong",
+      });
+    }
+  }
+
+  const connectedAccounts = session?.user?.socialAccounts ?? [];
+
   return (
     <div className="w-full border border-soft rounded-4 bg-background overflow-hidden">
       <BodyMd weight="600" className="border-b border-soft py-4 px-6">
         Link Account
       </BodyMd>
       <div className="[&>*:last-child]:border-none">
-        {socialItems.map(({ icon, type }) => {
-          const isConnected = connectedAccount.type === type;
+        {availableSocialLinkOptions.map(({ icon, type }) => {
+          const account = connectedAccounts.find(
+            (account) => account.provider === type
+          );
           return (
-            <SocialItem
-              key={type}
-              type={type}
-              icon={icon}
-              account={isConnected ? connectedAccount.id : ""}
-            >
-              {isConnected ? (
+            <SocialItem key={type} type={type} icon={icon} account={account}>
+              {account && session?.user?.phoneNumber ? (
+                <Button
+                  onClick={() => handleUnLink(account.provider)}
+                  intent="plainError"
+                  iconStart={UnlinkIcon}
+                  className={
+                    isUnlinking ? "opacity-20 pointer-events-none" : ""
+                  }
+                  aria-description={`Unlink your ${type} Account From Karobar`}
+                >
+                  UnLink
+                </Button>
+              ) : account ? (
                 <AlertDialog
                   open={isUnlinkDialogOpen}
                   onOpenChange={setUnlinkDialogOpen}
@@ -80,15 +124,15 @@ export const SocialAccounts = ({ phoneNumber = "" }) => {
                     phoneNumber={phoneNumber}
                   />
                 </AlertDialog>
-              ) : (
-                <Button
-                  intent="plain"
-                  iconStart={LinkIcon}
-                  aria-description={`Link your ${type} Account with Karobar`}
+              ) : type === "google" ? (
+                <GoogleOAuthProvider
+                  clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID}
                 >
-                  Connect
-                </Button>
-              )}
+                  <GoogleConnectBtn />
+                </GoogleOAuthProvider>
+              ) : type === "apple" ? (
+                <AppleConnectBtn />
+              ) : null}
             </SocialItem>
           );
         })}
@@ -148,7 +192,7 @@ const SocialItem = ({ type, account, icon: Icon, children, className }) => {
         <BodyMd weight="500" className>
           {type}
         </BodyMd>
-        <BodySm>{account ? account : "Not Connected"}</BodySm>
+        <BodySm>{account ? account.email : "Not Connected"}</BodySm>
       </div>
       {children}
     </div>
@@ -195,8 +239,68 @@ const AddNumberDialogContent = ({ openPhoneDialog, phoneNumber }) => {
   );
 };
 
-const socialItems = [
-  { type: "google", icon: GoogleIcon },
-  { type: "facebook", icon: FacebookIcon },
-  { type: "apple", icon: AppleIcon },
-];
+function GoogleConnectBtn() {
+  const { session, update } = useSession();
+  const [loading, setLoading] = useState(false);
+
+  const connectGoogle = useGoogleLogin({
+    onSuccess: async (credentials) => {
+      try {
+        setLoading(true);
+        const { data } = await authAxios.post(
+          process.env.NEXT_PUBLIC_API_URL + "/oauth/google/",
+          {
+            access_token: credentials.access_token,
+          }
+        );
+        await update({
+          ...session,
+          user: {
+            ...user,
+            socialAccounts: user.socialAccounts.concat(data.social_accounts[0]),
+          },
+        });
+        setLoading(false);
+      } catch (error) {
+        setLoading(false);
+        const message = error?.response?.data?.detail || "Something went wrong";
+        toast({
+          intent: "destructiveOutline",
+          title: message,
+        });
+      }
+    },
+  });
+
+  return (
+    <Button
+      intent="plain"
+      iconStart={LinkIcon}
+      className="!bg-transparent"
+      disabledAndLoading={loading}
+      onClick={() => connectGoogle()}
+    >
+      Connect
+    </Button>
+  );
+}
+
+function AppleConnectBtn() {
+  return (
+    <Button intent="plain" iconStart={LinkIcon}>
+      Connect
+    </Button>
+  );
+}
+
+function useSocialLinkOptions() {
+  const isMacOS = useOsMatch({ initialValue: false, os: OS_TYPES.MAC });
+  const socialLinkOptions = [
+    { type: "google", icon: GoogleIcon },
+    { type: "apple", icon: AppleIcon },
+  ];
+
+  return isMacOS
+    ? socialLinkOptions
+    : socialLinkOptions.filter(({ type }) => type !== "apple");
+}

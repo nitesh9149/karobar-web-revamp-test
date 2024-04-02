@@ -43,7 +43,9 @@ function LoginViaGoogle() {
           redirect: false,
         });
         setLoading(false);
+        console.log("push is going to trigger");
         router.push("/");
+        console.log("after push trigger");
       } catch (error) {
         setLoading(false);
         console.log({ error });

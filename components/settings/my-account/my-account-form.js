@@ -15,6 +15,10 @@ import { CallIcon, LogoutIcon, MailIcon, PersonIcon } from "../../icons";
 import { z } from "zod";
 import { Button } from "../../ui/button";
 import { BodyMd } from "@/components/ui/typography";
+import { signOut, useSession } from "next-auth/react";
+import { updateUserInfo } from "@/services/user";
+import { useToast } from "@/hooks/use-toast";
+import { useRouter } from "next-nprogress-bar";
 
 const myAccountSchema = z.object({
   photo: z.any(),
@@ -23,19 +27,63 @@ const myAccountSchema = z.object({
   email: z.string().email({ message: "Please enter valid Email" }),
 });
 
-export const MyAccountForm = () => {
+const MyAccountForm = () => {
+  const router = useRouter();
+
+  const { toast } = useToast();
+  const { data: session, update } = useSession();
+  console.log({ session });
+  const allowUpdatePhoneNumber = !session?.user?.phoneNumber;
+
   const form = useForm({
     resolver: zodResolver(myAccountSchema),
     defaultValues: {
-      photo: "",
-      fullName: "",
-      email: "",
-      phoneNumber: "",
+      photo: session?.user?.photo || "",
+      fullName: session?.user?.name || "",
+      email: session?.user?.email || "",
+      phoneNumber: session?.user?.phoneNumber || "",
     },
   });
 
-  function onSubmit(values) {
-    console.log("values", values);
+  async function onSubmit(values) {
+    try {
+      const { photo, fullName, email, phoneNumber } = values;
+
+      const formData = new FormData();
+      typeof photo !== "string" && formData.append("photo", photo);
+      formData.append("email", email);
+      allowUpdatePhoneNumber && formData.append("phone_number", phoneNumber);
+      formData.append("full_name", fullName);
+
+      const response = await updateUserInfo(formData);
+
+      await update({
+        ...session,
+        user: {
+          ...session.user,
+          name: response.name,
+          email: response.email,
+          ...(response.photo ? { photo: response.photo } : {}),
+          phoneNumber: phoneNumber,
+        },
+      });
+
+      toast({
+        title: "User Info Updated Successfully!!",
+      });
+    } catch (error) {
+      const message =
+        error?.response?.data?.non_field_errors?.[0] ??
+        error?.response?.data?.field_errors?.[0] ??
+        error?.response?.data?.message ??
+        error.message ??
+        "Update fail";
+
+      toast({
+        intent: "destructiveOutline",
+        title: message,
+      });
+    }
   }
 
   return (
@@ -95,6 +143,7 @@ export const MyAccountForm = () => {
                   <FormLabel>Your Phone Number</FormLabel>
                   <FormControl>
                     <InputwithIcons
+                      readOnly={!allowUpdatePhoneNumber}
                       startIcon={<CallIcon />}
                       placeholder="Enter your Phone Number"
                       {...field}
@@ -124,11 +173,22 @@ export const MyAccountForm = () => {
           </div>
         </div>
         <div className="w-full flex items-center justify-between py-4 border-t border-soft px-6">
-          <Button iconStart={LogoutIcon} intent="plain" className="text-error">
+          <Button
+            iconStart={LogoutIcon}
+            intent="plain"
+            className="text-error"
+            onClick={async () => {
+              await signOut({ redirect: false });
+              router.push("/login");
+            }}
+          >
             Logout
           </Button>
-          {/* handle disabled state */}
-          <Button type="submit" className="px-3" disabled>
+          <Button
+            type="submit"
+            disabledAndLoading={form.formState.isSubmitting}
+            className="px-3"
+          >
             Update Account
           </Button>
         </div>
@@ -136,3 +196,5 @@ export const MyAccountForm = () => {
     </Form>
   );
 };
+
+export { MyAccountForm };

@@ -10,7 +10,7 @@ This component was only made for sharing state between sidebar and header
 */
 
 export function HeaderSidebarLayout({ children, businesses }) {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   /*
   this state updater function should be memoized
   otherwise, the keypress event will  be added
