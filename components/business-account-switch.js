@@ -46,10 +46,8 @@ function BusinessAcountSwitch({ initialData }) {
     staleTime: Infinity,
   });
 
-  const [selectedAccount, setSelectedAccount] = useState(
-    businesses?.[0]?.idx ?? undefined
-  );
-  const account = businesses.find((acc) => selectedAccount === acc?.idx);
+  const [selectedAccount, setSelectedAccount] = useState(businesses[0].idx);
+  const account = businesses.find((acc) => selectedAccount === acc.idx);
   return (
     <>
       <Select

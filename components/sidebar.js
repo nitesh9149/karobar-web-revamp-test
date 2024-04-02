@@ -91,7 +91,7 @@ function Sidebar({
       {isOpen && (
         <div
           onClick={closeSidebar}
-          className="md:z-20 z-50 md:hidden block  fixed inset-0 bg-overlay-overlay"
+          className="z-20 md:hidden block  fixed inset-0 bg-overlay-overlay"
         />
       )}
 
@@ -100,7 +100,7 @@ function Sidebar({
         animate={{ x: isOpen ? "0%" : "-100%" }}
         style={{ width: SIDEBAR_WIDTH }}
         className={cn(
-          "fixed md:z-20 z-50 inset-y-0 overflow-y-scroll scrollbar-none left-0 bg-sidebar-neutral-2 border-r border-border ",
+          "fixed z-20 inset-y-0 overflow-y-scroll scrollbar-none left-0 bg-sidebar-neutral-2 border-r border-border ",
           className
         )}
       >

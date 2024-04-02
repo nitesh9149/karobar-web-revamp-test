@@ -32,7 +32,6 @@ const MyAccountForm = () => {
 
   const { toast } = useToast();
   const { data: session, update } = useSession();
-  console.log({ session });
   const allowUpdatePhoneNumber = !session?.user?.phoneNumber;
 
   const form = useForm({
