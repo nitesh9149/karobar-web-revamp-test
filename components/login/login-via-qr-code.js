@@ -1,28 +1,41 @@
 "use client";
 
-import React from "react";
+import React, { Fragment, useCallback, useState } from "react";
 import { ScanQrCode } from "./scan-qr-code";
 import { Button } from "../ui/button";
 import { Dialog, DialogContentBase, DialogTrigger } from "../ui/dialog";
+import { Redirect } from "../redirect";
 
 export function LoginViaQrCode() {
+  const [success, setSuccess] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [id, setId] = useState(null);
+
+  const afterSuccess = useCallback(() => {
+    setOpen(false);
+    setSuccess(true);
+  }, []);
+
   return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button
-          style={{
-            backgroundColor: "var(--neutral-12)",
-          }}
-          iconStart={ScanQrCodeIcon}
-          className="text-inverse hover:opacity-95 active:opacity-100"
-        >
-          Login by Scanning QR Code
-        </Button>
-      </DialogTrigger>
-      <DialogContentBase className="max-w-[500px]">
-        <ScanQrCode />
-      </DialogContentBase>
-    </Dialog>
+    <Fragment>
+      {!open && success && <Redirect />}
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          <Button
+            style={{
+              backgroundColor: "var(--neutral-12)",
+            }}
+            iconStart={ScanQrCodeIcon}
+            className="text-inverse hover:opacity-95 active:opacity-100"
+          >
+            Login by Scanning QR Code
+          </Button>
+        </DialogTrigger>
+        <DialogContentBase className="max-w-[500px]">
+          <ScanQrCode id={id} updateId={setId} afterSuccess={afterSuccess} />
+        </DialogContentBase>
+      </Dialog>
+    </Fragment>
   );
 }
 

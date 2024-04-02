@@ -19,6 +19,14 @@ import { signOut, useSession } from "next-auth/react";
 import { updateUserInfo } from "@/services/user";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next-nprogress-bar";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContentBasic,
+  AlertDialogFooter,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 const myAccountSchema = z.object({
   photo: z.any(),
@@ -171,18 +179,46 @@ const MyAccountForm = () => {
             />
           </div>
         </div>
+
         <div className="w-full flex items-center justify-between py-4 border-t border-soft px-6">
-          <Button
-            iconStart={LogoutIcon}
-            intent="plain"
-            className="text-error"
-            onClick={async () => {
-              await signOut({ redirect: false });
-              router.push("/login");
-            }}
-          >
-            Logout
-          </Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button
+                iconStart={LogoutIcon}
+                intent="plain"
+                className="text-error"
+              >
+                Logout
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContentBasic
+              title="Logout?"
+              description="Are you sure you want to logout?"
+            >
+              <AlertDialogFooter>
+                <AlertDialogCancel asChild>
+                  <Button size="2" intent="outline">
+                    Cancel
+                  </Button>
+                </AlertDialogCancel>
+                <AlertDialogAction asChild>
+                  <Button
+                    onClick={async () => {
+                      await signOut({
+                        redirect: false,
+                      });
+                      router.push("/");
+                    }}
+                    size="2"
+                    intent="danger"
+                  >
+                    Logout
+                  </Button>
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContentBasic>
+          </AlertDialog>
+
           <Button
             type="submit"
             disabledAndLoading={form.formState.isSubmitting}

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { BodyLg, HeadingXl } from "../ui/typography";
 import {
   Form,
@@ -23,6 +23,7 @@ import { BusinessCategorySelect } from "./business-category-select";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next-nprogress-bar";
 import { businessTypes } from "@/data/business";
+import { Redirect } from "../redirect";
 
 const accountSetupSchema = z.object({
   name: z.string().min(1, "Please enter name"),
@@ -81,103 +82,91 @@ function AccountSetup() {
     }
   }
 
-  // The form object may change on every render, so we are getting the setValue
-  const { setValue } = form;
-
-  // initially session is undefined, so after getting the username from the session, we are populating it in our form
-  // TODO: Search for better alternative's
-  useEffect(() => {
-    if (session?.user?.name) {
-      setValue("name", session.user.name);
-    }
-  }, [session?.user?.name, setValue]);
-
-  if (isSuccess) {
-    return <p>Redirecting...</p>;
-  }
-
   return (
-    <div className="md:p-12 mx-auto md:shadow-3 bg-background rounded-5  max-w-[550px] w-full">
-      <div className="mb-16">
-        <LightAndClassicModeImage>
-          <Image
-            alt="Logo for karobar"
-            width={132}
-            height={24}
-            src="/img/karobar-dark.png"
-          />
-        </LightAndClassicModeImage>
-        <DarkModeImage>
-          <Image
-            alt="Logo for karobar"
-            width={132}
-            height={24}
-            src={"/img/karobar-light.png"}
-          />
-        </DarkModeImage>
-      </div>
-      <div>
-        <HeadingXl>Get Started in 3 Steps</HeadingXl>
-        <BodyLg as="p" className="font-normal text-default-secondary">
-          Let’s create your account to get started.
-        </BodyLg>
+    <>
+      {isSuccess && <Redirect />}
+      <div className="md:p-12 mx-auto md:shadow-3 bg-background rounded-5  max-w-[550px] w-full">
+        <div className="mb-16">
+          <LightAndClassicModeImage>
+            <Image
+              alt="Logo for karobar"
+              width={132}
+              height={24}
+              src="/img/karobar-dark.png"
+            />
+          </LightAndClassicModeImage>
+          <DarkModeImage>
+            <Image
+              alt="Logo for karobar"
+              width={132}
+              height={24}
+              src={"/img/karobar-light.png"}
+            />
+          </DarkModeImage>
+        </div>
+        <div>
+          <HeadingXl>Get Started in 3 Steps</HeadingXl>
+          <BodyLg as="p" className="font-normal text-default-secondary">
+            Let’s create your account to get started.
+          </BodyLg>
 
-        <Form {...form}>
-          <form className="mt-8" onSubmit={form.handleSubmit(onSubmit)}>
-            <div className="space-y-6">
-              <FormField
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Your Name</FormLabel>
-                    <FormControl>
-                      <Input placeholder="eg. Ram Karki" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                name="businessName"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Your Business Name</FormLabel>
-                    <FormControl>
-                      <Input placeholder="eg. Hamro Pasal" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                name="businessCategory"
-                render={({ field }) => {
-                  return (
+          <Form {...form}>
+            <form className="mt-8" onSubmit={form.handleSubmit(onSubmit)}>
+              <div className="space-y-6">
+                <FormField
+                  name="name"
+                  render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Business Category</FormLabel>
-                      <BusinessCategorySelect {...field} />
+                      <FormLabel>Your Name</FormLabel>
+                      <FormControl>
+                        <Input placeholder="eg. Ram Karki" {...field} />
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
-                  );
-                }}
-              />
-            </div>
-            <div className="text-right mt-16">
-              <Button
-                size="2"
-                type="submit"
-                loading={form.formState.isSubmitting}
-                disabled={form.formState.isSubmitting}
-              >
-                Create an Account
-              </Button>
-            </div>
-          </form>
-        </Form>
+                  )}
+                />
+
+                <FormField
+                  name="businessName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Your Business Name</FormLabel>
+                      <FormControl>
+                        <Input placeholder="eg. Hamro Pasal" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  name="businessCategory"
+                  render={({ field }) => {
+                    return (
+                      <FormItem>
+                        <FormLabel>Business Category</FormLabel>
+                        <BusinessCategorySelect {...field} />
+                        <FormMessage />
+                      </FormItem>
+                    );
+                  }}
+                />
+              </div>
+              <div className="text-right mt-16">
+                <Button
+                  size="2"
+                  type="submit"
+                  loading={form.formState.isSubmitting}
+                  disabled={form.formState.isSubmitting}
+                >
+                  Create an Account
+                </Button>
+              </div>
+            </form>
+          </Form>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 

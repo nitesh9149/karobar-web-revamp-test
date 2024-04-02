@@ -8,30 +8,9 @@ import { signIn } from "next-auth/react";
 import { useState } from "react";
 import { useRouter } from "next-nprogress-bar";
 
-function LoginViaApple() {
-  const isMacOs = useOsMatch({ os: OS_TYPES.MAC });
-  return isMacOs ? (
-    <AppleLogin
-      clientId={process.env.NEXT_PUBLIC_APPLE_CLIENT_ID}
-      redirectURI="http://localhost:3000/"
-      render={({ onClick }) => {
-        return (
-          <Button
-            onClick={onClick}
-            iconStart={AppleIcon}
-            intent="neutralAccent"
-          >
-            Continue with Apple
-          </Button>
-        );
-      }}
-    />
-  ) : null;
-}
-
 function LoginViaGoogle() {
   const router = useRouter();
-  const [loading, setLoading] = useState();
+  const [loading, setLoading] = useState(false);
 
   const login = useGoogleLogin({
     onSuccess: async (credentialResponse) => {
@@ -43,9 +22,7 @@ function LoginViaGoogle() {
           redirect: false,
         });
         setLoading(false);
-        console.log("push is going to trigger");
         router.push("/");
-        console.log("after push trigger");
       } catch (error) {
         setLoading(false);
         console.log({ error });
@@ -67,6 +44,28 @@ function LoginViaGoogle() {
       Continue with Google
     </Button>
   );
+}
+
+function LoginViaApple() {
+  const isMacOs = useOsMatch({ os: OS_TYPES.MAC });
+
+  return isMacOs ? (
+    <AppleLogin
+      clientId={process.env.NEXT_PUBLIC_APPLE_CLIENT_ID}
+      redirectURI="http://localhost:3000/"
+      render={({ onClick }) => {
+        return (
+          <Button
+            onClick={onClick}
+            iconStart={AppleIcon}
+            intent="neutralAccent"
+          >
+            Continue with Apple
+          </Button>
+        );
+      }}
+    />
+  ) : null;
 }
 
 function LoginViaFacebook() {

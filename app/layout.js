@@ -2,7 +2,6 @@ import { GeistSans } from "geist/font/sans";
 import { Toaster } from "@/components/toaster";
 import { ProgressBar } from "@/components/progress-bar";
 import { GlobalProviders } from "@/context/global";
-import { getServerSession } from "@/lib/session";
 
 import "@/styles/globals.css";
 import "@/styles/icons.css";

@@ -15,6 +15,7 @@ import { OtpContainer } from "./otp-container";
 import {
   AlertDialog,
   AlertDialogCancel,
+  AlertDialogContent,
   AlertDialogContentBasic,
   AlertDialogFooter,
   AlertDialogTrigger,
@@ -94,28 +95,42 @@ export const SocialAccounts = ({ phoneNumber = "" }) => {
           return (
             <SocialItem key={type} type={type} icon={icon} account={account}>
               {account && session?.user?.phoneNumber ? (
-                <Button
-                  onClick={() => handleUnLink(account.provider)}
-                  intent="plainError"
-                  iconStart={UnlinkIcon}
-                  className={
-                    isUnlinking ? "opacity-20 pointer-events-none" : ""
-                  }
-                  aria-description={`Unlink your ${type} Account From Karobar`}
-                >
-                  UnLink
-                </Button>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button intent="plainError" iconStart={UnlinkIcon}>
+                      UnLink
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContentBasic
+                    title="Unlink Your Account"
+                    description={`Are you sure you want to unlink your ${type} account from karobar`}
+                  >
+                    <AlertDialogFooter>
+                      <Button
+                        intent="outline"
+                        className="text-error"
+                        size="2"
+                        onClick={() => {
+                          handleUnLink(account.provider);
+                        }}
+                      >
+                        Unlink Account
+                      </Button>
+                      <AlertDialogCancel asChild>
+                        <Button intent="danger" size="2">
+                          Cancel
+                        </Button>
+                      </AlertDialogCancel>
+                    </AlertDialogFooter>
+                  </AlertDialogContentBasic>
+                </AlertDialog>
               ) : account ? (
                 <AlertDialog
                   open={isUnlinkDialogOpen}
                   onOpenChange={setUnlinkDialogOpen}
                 >
                   <AlertDialogTrigger asChild>
-                    <Button
-                      intent="plainError"
-                      iconStart={UnlinkIcon}
-                      aria-description={`Unlink your ${type} Account From Karobar`}
-                    >
+                    <Button intent="plainError" iconStart={UnlinkIcon}>
                       UnLink
                     </Button>
                   </AlertDialogTrigger>
@@ -125,11 +140,7 @@ export const SocialAccounts = ({ phoneNumber = "" }) => {
                   />
                 </AlertDialog>
               ) : type === "google" ? (
-                <GoogleOAuthProvider
-                  clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID}
-                >
-                  <GoogleConnectBtn />
-                </GoogleOAuthProvider>
+                <GoogleConnectBtn />
               ) : type === "apple" ? (
                 <AppleConnectBtn />
               ) : null}
@@ -139,6 +150,7 @@ export const SocialAccounts = ({ phoneNumber = "" }) => {
       </div>
 
       {/* add phone number dialog */}
+
       <Dialog open={isPhoneDialogOpen} onOpenChange={setPhoneDialogOpen}>
         <DialogContentBasic
           title="Add Phone Number"

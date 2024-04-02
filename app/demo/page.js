@@ -1,14 +1,9 @@
 "use client";
-import React, { useEffect, useState } from "react";
 
 export default function DemoIndexPage() {
-  const [defaultValue, setDefaultValue] = useState("ola");
-
-  useEffect(() => {
-    setTimeout(() => {
-      setDefaultValue(Math.random());
-    }, 5000);
-  }, []);
-
-  return <input defaultValue={defaultValue} />;
+  return (
+    <div className="bg-fill-active h-full text-white">
+      <input type="text" className="Enter a search" />
+    </div>
+  );
 }

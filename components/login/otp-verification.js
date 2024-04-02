@@ -10,6 +10,7 @@ import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next-nprogress-bar";
+import { Redirect } from "../redirect";
 
 let initialOtp = new Array(6).fill("");
 
@@ -82,64 +83,63 @@ export function OtpVerification({ phoneNumber, stepBack }) {
     })();
   }, [otpValue, phoneNumber, router, toast]);
 
-  if (isSuccess) {
-    return <p className="fixed bottom-0">redirecting....</p>;
-  }
-
   return (
-    <div className="md:p-12 mx-auto  md:absolute md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2  md:shadow-3 bg-background rounded-5 max-w-[550px] w-full">
-      <div className="mb-16">
-        <LightAndClassicModeImage>
-          <Image
-            alt="Logo for karobar"
-            width={132}
-            height={24}
-            src="/img/karobar-dark.png"
-          />
-        </LightAndClassicModeImage>
-        <DarkModeImage>
-          <Image
-            alt="Logo for karobar"
-            width={132}
-            height={24}
-            src={"/img/karobar-light.png"}
-          />
-        </DarkModeImage>
-      </div>
-      <form onSubmit={onSubmit}>
-        <div className="space-y-2">
-          <HeadingXl>OTP Verification</HeadingXl>
-          <BodyLg as="p" className="font-normal text-default-secondary">
-            We’ve sent you a 6-digit code at {phoneNumber}
-          </BodyLg>
-        </div>
-        <div className="mt-8 max-w-[324px]">
-          <div className="space-y-1">
-            <h4 className="text-default font-medium text-14">Enter Code</h4>
-            <Otp
-              value={otp}
-              onChange={setOtp}
-              inputClassName="size-11"
-              className="justify-start gap-3"
+    <>
+      {isSuccess && <Redirect />}
+      <div className="md:p-12 mx-auto  md:absolute md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2  md:shadow-3 bg-background rounded-5 max-w-[550px] w-full">
+        <div className="mb-16">
+          <LightAndClassicModeImage>
+            <Image
+              alt="Logo for karobar"
+              width={132}
+              height={24}
+              src="/img/karobar-dark.png"
             />
+          </LightAndClassicModeImage>
+          <DarkModeImage>
+            <Image
+              alt="Logo for karobar"
+              width={132}
+              height={24}
+              src={"/img/karobar-light.png"}
+            />
+          </DarkModeImage>
+        </div>
+        <form onSubmit={onSubmit}>
+          <div className="space-y-2">
+            <HeadingXl>OTP Verification</HeadingXl>
+            <BodyLg as="p" className="font-normal text-default-secondary">
+              We’ve sent you a 6-digit code at {phoneNumber}
+            </BodyLg>
           </div>
-          <ResendOtpVerficationCode />
-        </div>
-        <div className="mt-16 flex items-center justify-between">
-          <Button
-            size="2"
-            intent="ghost"
-            onClick={stepBack}
-            iconStart={ChevronRight}
-          >
-            Back
-          </Button>
-          <Button size="2" type="submit" disabledAndLoading={isSubmitting}>
-            Verify Code
-          </Button>
-        </div>
-      </form>
-    </div>
+          <div className="mt-8 max-w-[324px]">
+            <div className="space-y-1">
+              <h4 className="text-default font-medium text-14">Enter Code</h4>
+              <Otp
+                value={otp}
+                onChange={setOtp}
+                inputClassName="size-11"
+                className="justify-start gap-3"
+              />
+            </div>
+            <ResendOtpVerficationCode />
+          </div>
+          <div className="mt-16 flex items-center justify-between">
+            <Button
+              size="2"
+              intent="ghost"
+              onClick={stepBack}
+              iconStart={ChevronRight}
+            >
+              Back
+            </Button>
+            <Button size="2" type="submit" disabledAndLoading={isSubmitting}>
+              Verify Code
+            </Button>
+          </div>
+        </form>
+      </div>
+    </>
   );
 }
 

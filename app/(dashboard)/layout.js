@@ -15,13 +15,14 @@ export const metadata = {
 export default async function DashboardLayout({ children }) {
   const cookieStore = cookies();
   const sidebarInitialValue = parseBoolean(cookieStore.get(SIDEBAR_KEY)?.value);
+
   const sessionPromise = getServerSession();
   const businessesPromise = getBusinessList();
   const [session, businesses] = await Promise.all([
     sessionPromise,
     businessesPromise,
   ]);
-  console.log({ session, businesses });
+
   return (
     <AuthProvider session={session}>
       <BusinessProvider businesses={businesses}>
