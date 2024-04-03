@@ -8,11 +8,11 @@ import {
 } from "@/components/ui/table";
 import { Tooltip, TooltipTrigger } from "@radix-ui/react-tooltip";
 import { TooltipContent } from "@/components/ui/tooltip";
-import { columns } from "@/app/(dashboard)/import-data/items/page";
 import { IconButton } from "@/components/ui/icon-button";
 import { ImportItemDetailModal } from "./import-item-detail-modal";
 import { TrashIcon } from "@/components/icons";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { columns } from "@/app/(authenticated)/(dashboard)/import-data/items/page";
 
 function ItemsTable({ data, deleteRow }) {
   return (

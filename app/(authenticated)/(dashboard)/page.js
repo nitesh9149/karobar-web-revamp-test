@@ -1,17 +1,14 @@
 "use client";
 
-import { PersonalCallOutCardSlider } from "@/components/dashboard/personal-call-out-card-slider";
-import { Button } from "@/components/ui/button";
 import { Page } from "@/components/ui/page";
 import { BodyLg, Heading2Xl } from "@/components/ui/typography";
 import { useBusiness } from "@/context/business";
-import { authAxios } from "@/lib/axios";
-import { signOut, useSession } from "next-auth/react";
-import { useEffect } from "react";
+import { useSession } from "next-auth/react";
 
 export default function DashboardPage() {
   const { data: session } = useSession();
   const { business } = useBusiness();
+  console.log({ session });
 
   return (
     <Page>

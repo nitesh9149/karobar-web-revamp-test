@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import { BodyMd, BodySm } from "../../ui/typography";
 import { Button } from "../../ui/button";
 import {
@@ -15,7 +15,6 @@ import { OtpContainer } from "./otp-container";
 import {
   AlertDialog,
   AlertDialogCancel,
-  AlertDialogContent,
   AlertDialogContentBasic,
   AlertDialogFooter,
   AlertDialogTrigger,
@@ -25,33 +24,30 @@ import { cn } from "@/utils";
 import { useSession } from "next-auth/react";
 import { unlinkSocialAccount } from "@/services/user";
 import { toast, useToast } from "@/hooks/use-toast";
-import { GoogleOAuthProvider, useGoogleLogin } from "@react-oauth/google";
-import { authAxios } from "@/lib/axios";
+import { useGoogleLogin } from "@react-oauth/google";
 import { OS_TYPES, useOsMatch } from "@/hooks/use-os";
+import { authFetch } from "@/lib/fetch";
 
-export const SocialAccounts = ({ phoneNumber = "" }) => {
+export const SocialAccounts = () => {
   const { toast } = useToast();
+
   const [isUnlinking, setIsUnlinking] = useState(false);
   const { data: session, update } = useSession();
   const availableSocialLinkOptions = useSocialLinkOptions();
+  const [phoneNumber, setPhoneNumber] = useState("");
 
   const [isUnlinkDialogOpen, setUnlinkDialogOpen] = useState(false);
   const [isPhoneDialogOpen, setPhoneDialogOpen] = useState(false);
   const [isOtpDialogOpen, setOtpDialogOpen] = useState(false);
-
-  const openPhoneDialog = () => {
-    setUnlinkDialogOpen(false);
-    setPhoneDialogOpen(true);
-  };
 
   const openOtpDialog = () => {
     setPhoneDialogOpen(false);
     setOtpDialogOpen(true);
   };
 
-  const closeOtpDialog = () => {
+  const closeOtpDialog = useCallback(() => {
     setOtpDialogOpen(false);
-  };
+  }, []);
 
   async function handleUnLink(provider) {
     try {
@@ -92,6 +88,7 @@ export const SocialAccounts = ({ phoneNumber = "" }) => {
           const account = connectedAccounts.find(
             (account) => account.provider === type
           );
+
           return (
             <SocialItem key={type} type={type} icon={icon} account={account}>
               {account && session?.user?.phoneNumber ? (
@@ -110,9 +107,8 @@ export const SocialAccounts = ({ phoneNumber = "" }) => {
                         intent="outline"
                         className="text-error"
                         size="2"
-                        onClick={() => {
-                          handleUnLink(account.provider);
-                        }}
+                        disabledAndLoading={isUnlinking}
+                        onClick={() => handleUnLink(account.provider)}
                       >
                         Unlink Account
                       </Button>
@@ -124,7 +120,7 @@ export const SocialAccounts = ({ phoneNumber = "" }) => {
                     </AlertDialogFooter>
                   </AlertDialogContentBasic>
                 </AlertDialog>
-              ) : account ? (
+              ) : account && !session?.user?.phoneNumber ? (
                 <AlertDialog
                   open={isUnlinkDialogOpen}
                   onOpenChange={setUnlinkDialogOpen}
@@ -134,10 +130,26 @@ export const SocialAccounts = ({ phoneNumber = "" }) => {
                       UnLink
                     </Button>
                   </AlertDialogTrigger>
-                  <AddNumberDialogContent
-                    openPhoneDialog={openPhoneDialog}
-                    phoneNumber={phoneNumber}
-                  />
+                  <AlertDialogContentBasic
+                    className="max-w-[420px]"
+                    title="Unable to Unlink Account"
+                    description="To ensure the security of your data, you must add at least one backup account or provide a phone number before unlinking your account from Karobar."
+                  >
+                    <AlertDialogFooter className="gap-4 p-0">
+                      <AlertDialogCancel asChild>
+                        <Button size="2" intent="outline">
+                          Okay, Got It
+                        </Button>
+                      </AlertDialogCancel>
+                      <Button
+                        size="2"
+                        intent="primary"
+                        onClick={() => setPhoneDialogOpen(true)}
+                      >
+                        Add Phone Number
+                      </Button>
+                    </AlertDialogFooter>
+                  </AlertDialogContentBasic>
                 </AlertDialog>
               ) : type === "google" ? (
                 <GoogleConnectBtn />
@@ -148,25 +160,25 @@ export const SocialAccounts = ({ phoneNumber = "" }) => {
           );
         })}
       </div>
-
       {/* add phone number dialog */}
-
       <Dialog open={isPhoneDialogOpen} onOpenChange={setPhoneDialogOpen}>
         <DialogContentBasic
           title="Add Phone Number"
           description="You must need to verify phone number to connect with karobar account."
           className="max-w-[500px]"
         >
-          <AddPhoneNumberForm openOtpDialog={openOtpDialog} />
+          <AddPhoneNumberForm
+            updatePhoneNumber={setPhoneNumber}
+            openOtpDialog={openOtpDialog}
+          />
         </DialogContentBasic>
       </Dialog>
-
       {/* otp dialog */}
       <Dialog open={isOtpDialogOpen} onOpenChange={setOtpDialogOpen}>
         <DialogContentBasic
           showClose={false}
           title="Verify OTP"
-          description="An OTP code has been sent to +977 9803237322"
+          description={`An OTP code has been sent to ${phoneNumber}`}
           leadingNode={
             <IconButton
               intent="ghost"
@@ -182,7 +194,10 @@ export const SocialAccounts = ({ phoneNumber = "" }) => {
           }
           className="p-6 w-4/5 lg:max-w-md overflow-y-auto"
         >
-          <OtpContainer toggleOtpDialog={closeOtpDialog} />
+          <OtpContainer
+            phoneNumber={phoneNumber}
+            toggleOtpDialog={closeOtpDialog}
+          />
         </DialogContentBasic>
       </Dialog>
     </div>
@@ -211,71 +226,39 @@ const SocialItem = ({ type, account, icon: Icon, children, className }) => {
   );
 };
 
-const AddNumberDialogContent = ({ openPhoneDialog, phoneNumber }) => {
-  return (
-    <AlertDialogContentBasic
-      className="max-w-[420px]"
-      title={phoneNumber ? "Unlink your Account" : "Unable to Unlink Account"}
-      description={
-        phoneNumber
-          ? "Are you sure you want to unlink your google account from Karobar?"
-          : "To ensure the security of your data, you must add at least one backup account or provide a phone number before unlinking your account from Karobar."
-      }
-    >
-      <AlertDialogFooter className="gap-4 p-0">
-        {phoneNumber ? (
-          <>
-            <Button size="2" intent="outline">
-              Unlink Account
-            </Button>
-            <AlertDialogCancel asChild>
-              <Button size="2" intent="danger">
-                Cancel
-              </Button>
-            </AlertDialogCancel>
-          </>
-        ) : (
-          <>
-            <AlertDialogCancel asChild>
-              <Button size="2" intent="outline">
-                Okay, Got It
-              </Button>
-            </AlertDialogCancel>
-            <Button size="2" intent="primary" onClick={openPhoneDialog}>
-              Add Phone Number
-            </Button>
-          </>
-        )}
-      </AlertDialogFooter>
-    </AlertDialogContentBasic>
-  );
-};
-
 function GoogleConnectBtn() {
-  const { session, update } = useSession();
+  const { data: session, update } = useSession();
   const [loading, setLoading] = useState(false);
 
   const connectGoogle = useGoogleLogin({
     onSuccess: async (credentials) => {
       try {
         setLoading(true);
-        const { data } = await authAxios.post(
-          process.env.NEXT_PUBLIC_API_URL + "/oauth/google/",
-          {
+        const data = await authFetch("/oauth/google/", {
+          data: {
             access_token: credentials.access_token,
-          }
-        );
+          },
+        });
+
+        console.log({ data, session });
         await update({
           ...session,
           user: {
-            ...user,
-            socialAccounts: user.socialAccounts.concat(data.social_accounts[0]),
+            ...session.user,
+            socialAccounts: session.user.socialAccounts.concat(
+              data.social_accounts[0]
+            ),
           },
         });
+
         setLoading(false);
+        toast({
+          title: "Account Linked Successfully",
+        });
       } catch (error) {
+        console.log({ error });
         setLoading(false);
-        const message = error?.response?.data?.detail || "Something went wrong";
+        const message = error?.detail || "Something went wrong";
         toast({
           intent: "destructiveOutline",
           title: message,

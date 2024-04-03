@@ -17,13 +17,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
 import Image from "next/image";
-import { authAxios } from "@/lib/axios";
 import { useToast } from "@/hooks/use-toast";
 import { BusinessCategorySelect } from "./business-category-select";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next-nprogress-bar";
 import { businessTypes } from "@/data/business";
 import { Redirect } from "../redirect";
+import { authFetch } from "@/lib/fetch";
 
 const accountSetupSchema = z.object({
   name: z.string().min(1, "Please enter name"),
@@ -48,13 +48,16 @@ function AccountSetup() {
 
   async function onSubmit(values) {
     const { name, businessName, businessCategory } = values;
+
     try {
-      const response = await authAxios.post("/business/", {
-        name: businessName,
-        category: businessCategory,
-        business_type: businessTypes[0].value,
-        meta: {
-          full_name: name,
+      const response = await authFetch("/business/", {
+        data: {
+          name: businessName,
+          category: businessCategory,
+          business_type: businessTypes[0].value,
+          meta: {
+            full_name: name,
+          },
         },
       });
 

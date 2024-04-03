@@ -175,7 +175,7 @@ function AddBusinessForm({ className, onSuccessFulCreate }) {
     queryFn: getBusinessCategories,
   });
 
-  const { mutate, isPending, isIdle, isSuccess } = useMutation({
+  const { mutate, isPending } = useMutation({
     mutationFn: createBusiness,
     onSuccess() {
       queryClient.invalidateQueries({
@@ -296,7 +296,6 @@ function AddBusinessForm({ className, onSuccessFulCreate }) {
               />
             </div>
           </DialogContentBorderedScrollableArea>
-
           <DialogFooterBordered>
             <DialogClose asChild>
               <Button intent="outline">Cancel</Button>

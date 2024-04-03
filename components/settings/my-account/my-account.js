@@ -1,4 +1,5 @@
 "use client";
+
 import React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -21,12 +22,16 @@ import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next-nprogress-bar";
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContentBasic,
   AlertDialogFooter,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+
+function MyAccount() {
+  const { data: session } = useSession();
+  return <MyAccountForm key={session?.user?.phoneNumber} />;
+}
 
 const myAccountSchema = z.object({
   photo: z.any(),
@@ -40,7 +45,8 @@ const MyAccountForm = () => {
 
   const { toast } = useToast();
   const { data: session, update } = useSession();
-  const allowUpdatePhoneNumber = !session?.user?.phoneNumber;
+  const allowPhoneNumberChange = !session?.user?.phoneNumber;
+  console.log({ allowPhoneNumberChange, session });
 
   const form = useForm({
     resolver: zodResolver(myAccountSchema),
@@ -59,7 +65,7 @@ const MyAccountForm = () => {
       const formData = new FormData();
       typeof photo !== "string" && formData.append("photo", photo);
       formData.append("email", email);
-      allowUpdatePhoneNumber && formData.append("phone_number", phoneNumber);
+      allowPhoneNumberChange && formData.append("phone_number", phoneNumber);
       formData.append("full_name", fullName);
 
       const response = await updateUserInfo(formData);
@@ -80,11 +86,14 @@ const MyAccountForm = () => {
       });
     } catch (error) {
       const message =
+        error?.response?.data?.phone_number?.[0] ??
         error?.response?.data?.non_field_errors?.[0] ??
         error?.response?.data?.field_errors?.[0] ??
         error?.response?.data?.message ??
         error.message ??
         "Update fail";
+
+      console.log({ message });
 
       toast({
         intent: "destructiveOutline",
@@ -150,7 +159,7 @@ const MyAccountForm = () => {
                   <FormLabel>Your Phone Number</FormLabel>
                   <FormControl>
                     <InputwithIcons
-                      readOnly={!allowUpdatePhoneNumber}
+                      readOnly={!allowPhoneNumberChange}
                       startIcon={<CallIcon />}
                       placeholder="Enter your Phone Number"
                       {...field}
@@ -201,20 +210,18 @@ const MyAccountForm = () => {
                     Cancel
                   </Button>
                 </AlertDialogCancel>
-                <AlertDialogAction asChild>
-                  <Button
-                    onClick={async () => {
-                      await signOut({
-                        redirect: false,
-                      });
-                      router.push("/");
-                    }}
-                    size="2"
-                    intent="danger"
-                  >
-                    Logout
-                  </Button>
-                </AlertDialogAction>
+                <Button
+                  onClick={async () => {
+                    await signOut({
+                      redirect: false,
+                    });
+                    router.push("/");
+                  }}
+                  size="2"
+                  intent="danger"
+                >
+                  Logout
+                </Button>
               </AlertDialogFooter>
             </AlertDialogContentBasic>
           </AlertDialog>
@@ -232,4 +239,4 @@ const MyAccountForm = () => {
   );
 };
 
-export { MyAccountForm };
+export { MyAccount };

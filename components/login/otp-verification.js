@@ -1,5 +1,4 @@
 "use client";
-
 import React, { useEffect, useState } from "react";
 import { BodyLg, BodySm, HeadingXl } from "../ui/typography";
 import { Otp } from "../settings/otp";
@@ -11,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next-nprogress-bar";
 import { Redirect } from "../redirect";
+import { sendOtpRequest } from "@/services/user";
 
 let initialOtp = new Array(6).fill("");
 
@@ -36,7 +36,6 @@ export function OtpVerification({ phoneNumber, stepBack }) {
         intent: "destructiveOutline",
         title: message,
       });
-      return;
     }
   }
 
@@ -122,7 +121,7 @@ export function OtpVerification({ phoneNumber, stepBack }) {
                 className="justify-start gap-3"
               />
             </div>
-            <ResendOtpVerficationCode />
+            <ResendOtpVerficationCode phoneNumber={phoneNumber} />
           </div>
           <div className="mt-16 flex items-center justify-between">
             <Button
@@ -143,14 +142,41 @@ export function OtpVerification({ phoneNumber, stepBack }) {
   );
 }
 
-function ResendOtpVerficationCode() {
+function ResendOtpVerficationCode({ phoneNumber }) {
+  const { toast } = useToast();
+  const [isSending, setIsSending] = useState(false);
   const [otpCount, resetOtpCount] = useOtpCount(30);
+
+  async function handleResend() {
+    setIsSending(true);
+    try {
+      const data = await sendOtpRequest({ phone_number: phoneNumber });
+      setIsSending(false);
+      resetOtpCount();
+      toast({
+        title: data.detail || "Otp Sent Successfully!!",
+      });
+    } catch (error) {
+      setIsSending(false);
+      console.log({ error });
+      toast({
+        intent: "destructiveOutline",
+        title: "Something Went Wrong!!",
+      });
+    }
+  }
+
   return (
     <div className="mt-3">
       {otpCount > 0 ? (
         <BodySm>Resend Code in {otpCount}s</BodySm>
       ) : (
-        <Button className="text-14" onClick={resetOtpCount} intent="plain">
+        <Button
+          disabled={isSending}
+          className="text-14 px-0 py-0"
+          onClick={handleResend}
+          intent="plain"
+        >
           Resend Code
         </Button>
       )}

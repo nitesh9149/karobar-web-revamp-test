@@ -1,13 +1,23 @@
-import { authAxios } from "@/lib/axios";
+import { authFetch, customFetch } from "@/lib/fetch";
 
 async function updateUserInfo(payload) {
-  const response = await authAxios.patch("/user/update/", payload);
-  return response.data;
+  const response = await authFetch("/user/update/", {
+    method: "PATCH",
+    data: payload,
+  });
+  console.log({ response });
+  return response;
 }
 
 async function unlinkSocialAccount(payload) {
-  const response = await authAxios.post("/oauth/social-unlink/", payload);
-  return response.data;
+  return await authFetch("/oauth/social-unlink/", { data: payload });
 }
 
-export { updateUserInfo, unlinkSocialAccount };
+async function sendOtpRequest(payload) {
+  const response = await customFetch("/oauth/otp-request/", {
+    data: { ...payload, country: "np" },
+  });
+  return response;
+}
+
+export { updateUserInfo, unlinkSocialAccount, sendOtpRequest };

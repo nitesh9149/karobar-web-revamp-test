@@ -11,8 +11,8 @@ import { useForm } from "react-hook-form";
 import { InputwithIcons } from "../ui/input";
 import { Button } from "../ui/button";
 import Image from "next/image";
-import { axios } from "@/lib/axios";
 import { useToast } from "@/hooks/use-toast";
+import { sendOtpRequest } from "@/services/user";
 
 function LoginByPhoneNumberForm({ phoneNumber, afterSubmit }) {
   const { toast } = useToast();
@@ -26,10 +26,7 @@ function LoginByPhoneNumberForm({ phoneNumber, afterSubmit }) {
     const { phoneNumber } = values;
 
     try {
-      const { data } = await axios.post("/oauth/otp-request/", {
-        country: "np",
-        phone_number: phoneNumber,
-      });
+      const data = await sendOtpRequest({ phone_number: phoneNumber });
       afterSubmit(phoneNumber);
       toast({
         title: data?.detail,
