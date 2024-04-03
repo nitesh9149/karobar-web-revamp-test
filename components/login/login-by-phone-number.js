@@ -34,7 +34,7 @@ function LoginByPhoneNumberForm({ phoneNumber, afterSubmit }) {
     } catch (error) {
       toast({
         intent: "destructiveOutline",
-        title: error?.response?.data?.detail || "Something Went Wrong",
+        title: error?.detail || "Something Went Wrong",
       });
     }
   }

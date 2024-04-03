@@ -7,30 +7,39 @@ import { OS_TYPES, useOsMatch } from "@/hooks/use-os";
 import { signIn } from "next-auth/react";
 import { useState } from "react";
 import { useRouter } from "next-nprogress-bar";
+import { useToast } from "@/hooks/use-toast";
 
 function LoginViaGoogle() {
   const router = useRouter();
+  const { toast } = useToast({});
+
   const [loading, setLoading] = useState(false);
 
   const login = useGoogleLogin({
     onSuccess: async (credentialResponse) => {
       try {
         setLoading(true);
-        await signIn("credentials", {
+        const result = await signIn("credentials", {
           ...credentialResponse,
           via: "google",
           redirect: false,
         });
+
+        if (!result.ok) {
+          throw new Error(result.error);
+        }
+
         setLoading(false);
         router.push("/");
       } catch (error) {
         setLoading(false);
+
+        toast({
+          intent: "destructiveOutline",
+          title: error.message || "Something went wrong!!",
+        });
         console.log({ error });
       }
-    },
-
-    onError: (error) => {
-      console.log({ error });
     },
   });
 
