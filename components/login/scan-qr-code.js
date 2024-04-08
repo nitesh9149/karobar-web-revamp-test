@@ -60,11 +60,12 @@ export function ScanQrCode({ id, afterSuccess, updateId }) {
       ws.addEventListener("message", async (event) => {
         const data = JSON.parse(event.data);
         if (data.type === "login_verified") {
-          await signIn("credentials", {
+          const result = await signIn("credentials", {
             via: "qr",
             token: data.token,
             redirect: false,
           });
+          console.log({ result });
           afterSuccess();
           router.push("/");
           console.log("inside response send from mobile", { data });

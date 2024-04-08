@@ -13,6 +13,7 @@ let otpInitialValue = new Array(6).fill("");
 
 export const OtpContainer = ({ toggleOtpDialog, phoneNumber }) => {
   const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
   const { data: session, update } = useSession();
   const [otp, setOtp] = useState(otpInitialValue);
   const otpValue = otp.join("");
@@ -20,6 +21,7 @@ export const OtpContainer = ({ toggleOtpDialog, phoneNumber }) => {
   useEffect(() => {
     if (otpValue.length !== 6) return;
     (async function () {
+      setLoading(true);
       try {
         const data = await authFetch("/oauth/otp-login/", {
           data: {
@@ -37,14 +39,16 @@ export const OtpContainer = ({ toggleOtpDialog, phoneNumber }) => {
           title: data?.detail,
         });
 
+        setLoading(false);
         toggleOtpDialog();
         setOtp(otpInitialValue);
       } catch (error) {
+        setLoading(false);
         console.log({ error });
         setOtp(otpInitialValue);
         toast({
           intent: "destructiveOutline",
-          title: error?.response?.data?.otp?.[0] ?? "Something went wrong",
+          title: error?.otp?.[0] ?? "Something went wrong",
         });
       }
     })();
@@ -61,7 +65,7 @@ export const OtpContainer = ({ toggleOtpDialog, phoneNumber }) => {
           <DialogClose asChild>
             <Button intent="outline">Cancel</Button>
           </DialogClose>
-          <Button>Verify OTP</Button>
+          <Button disabledAndLoading={loading}>Verify OTP</Button>
         </DialogFooter>
       </div>
     </>

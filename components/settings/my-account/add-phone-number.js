@@ -56,8 +56,7 @@ export const AddPhoneNumberForm = ({
     } catch (error) {
       toast({
         intent: "destructiveOutline",
-        title:
-          error?.response?.data?.phone_number?.[0] ?? "Something went wrong!!",
+        title: error?.phone_number?.[0] ?? "Something went wrong!!",
       });
       console.log({ error });
     }
@@ -107,7 +106,7 @@ export const AddPhoneNumberForm = ({
           </DialogClose>
           <Button
             type="submit"
-            aria-description="An OTP Will Be Sent To The Provided Phone Number"
+            disabledAndLoading={form.formState.isSubmitting}
           >
             Verify Number
           </Button>

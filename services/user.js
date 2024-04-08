@@ -5,11 +5,11 @@ async function updateUserInfo(payload) {
     method: "PATCH",
     data: payload,
   });
-  console.log({ response });
   return response;
 }
 
 async function unlinkSocialAccount(payload) {
+  console.log({ payload });
   return await authFetch("/oauth/social-unlink/", { data: payload });
 }
 

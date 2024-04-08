@@ -2,7 +2,7 @@ import { BodyLg } from "./ui/typography";
 
 export function Redirect() {
   return (
-    <div className="fixed inset-0 z-10 pointer-events-none bg-overlay-overlay  flex items-center justify-center">
+    <div className="fixed inset-0 z-10  bg-overlay-overlay  flex items-center justify-center">
       <div className="max-w-[320px] shadow-5  rounded-5 border border-border w-full bg-secondary p-6">
         <div className="flex gap-3 items-center">
           <span className="animate-spin">

@@ -42,11 +42,9 @@ const myAccountSchema = z.object({
 
 const MyAccountForm = () => {
   const router = useRouter();
-
   const { toast } = useToast();
   const { data: session, update } = useSession();
   const allowPhoneNumberChange = !session?.user?.phoneNumber;
-  console.log({ allowPhoneNumberChange, session });
 
   const form = useForm({
     resolver: zodResolver(myAccountSchema),
@@ -65,6 +63,7 @@ const MyAccountForm = () => {
       const formData = new FormData();
       typeof photo !== "string" && formData.append("photo", photo);
       formData.append("email", email);
+      formData.append("country", "np");
       allowPhoneNumberChange && formData.append("phone_number", phoneNumber);
       formData.append("full_name", fullName);
 
@@ -86,14 +85,12 @@ const MyAccountForm = () => {
       });
     } catch (error) {
       const message =
-        error?.response?.data?.phone_number?.[0] ??
-        error?.response?.data?.non_field_errors?.[0] ??
-        error?.response?.data?.field_errors?.[0] ??
-        error?.response?.data?.message ??
+        error?.phone_number?.[0] ??
+        error?.non_field_errors?.[0] ??
+        error?.field_errors?.[0] ??
+        error?.message ??
         error.message ??
         "Update fail";
-
-      console.log({ message });
 
       toast({
         intent: "destructiveOutline",

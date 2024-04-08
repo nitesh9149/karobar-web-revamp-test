@@ -2,13 +2,11 @@
 
 import { Page } from "@/components/ui/page";
 import { BodyLg, Heading2Xl } from "@/components/ui/typography";
-import { useBusiness } from "@/context/business";
 import { useSession } from "next-auth/react";
+import { PersonalCallOutCardSlider } from "@/components/dashboard/personal-call-out-card-slider";
 
 export default function DashboardPage() {
   const { data: session } = useSession();
-  const { business } = useBusiness();
-  console.log({ session });
 
   return (
     <Page>
@@ -19,12 +17,7 @@ export default function DashboardPage() {
           fresh tips and insights here.
         </BodyLg>
       </div>
-      {/* <PersonalCallOutCardSlider /> */}
-      <div className="mt-4 flex flex-col space-y-4">
-        <p>
-          <span>{business?.idx}</span> <span>{business?.name}</span>
-        </p>
-      </div>
+      <PersonalCallOutCardSlider />
     </Page>
   );
 }

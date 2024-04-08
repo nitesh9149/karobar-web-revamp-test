@@ -1,14 +1,16 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { forwardRef, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ProfileSetUpCalloutCard } from "./profile-setup-callout-card";
 import { AddPhoneNumberCalloutCard } from "./add-phone-number-callout-card";
 import VisuallyHidden from "../ui/visually-hidden";
 import { Button } from "../ui/button";
 import { cn } from "@/utils";
+import { useSession } from "next-auth/react";
 
 function PersonalCallOutCardSlider() {
   const containerRef = useRef();
+  const { data: session } = useSession();
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
@@ -23,6 +25,8 @@ function PersonalCallOutCardSlider() {
     });
   }, [activeIndex]);
 
+  const phoneNumber = session?.user?.phoneNumber;
+
   return (
     <div className="space-y-3">
       <div className="overflow-hidden rounded-6">
@@ -36,12 +40,12 @@ function PersonalCallOutCardSlider() {
           animate={{ x: `${-activeIndex * 100}%` }}
         >
           <ProfileSetUpCalloutCard />
-          <AddPhoneNumberCalloutCard />
+          {!phoneNumber && <AddPhoneNumberCalloutCard />}
         </motion.div>
       </div>
 
       <div className="flex gap-x-2">
-        {[...Array(2).keys()].map((id, index) => {
+        {[...Array(phoneNumber ? 1 : 2).keys()].map((id, index) => {
           const isActive = index === activeIndex;
           return (
             <button
@@ -73,18 +77,23 @@ function SliderItem({ className, ...props }) {
   );
 }
 
-function PersonalCallOutCardCtaButton({ className, ...props }) {
-  return (
-    <Button
-      intent="none"
-      className={cn(
-        "border border-[#ffffff26] hover:border-[#ffffff33] bg-transparent hover:bg-[#ffffff1a] text-primary-on-bg-fill",
-        className
-      )}
-      size="2"
-      {...props}
-    />
-  );
-}
+const PersonalCallOutCardCtaButton = forwardRef(
+  ({ className, ...props }, ref) => {
+    return (
+      <Button
+        ref={ref}
+        intent="none"
+        className={cn(
+          "border border-[#ffffff26] hover:border-[#ffffff33] bg-transparent hover:bg-[#ffffff1a] text-primary-on-bg-fill",
+          className
+        )}
+        size="2"
+        {...props}
+      />
+    );
+  }
+);
+
+PersonalCallOutCardCtaButton.displayName = "PersonalCallOutCardCtaButton";
 
 export { PersonalCallOutCardSlider, SliderItem, PersonalCallOutCardCtaButton };
