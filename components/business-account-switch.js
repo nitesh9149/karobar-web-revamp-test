@@ -10,7 +10,7 @@ import {
 import { PlusIcon, UnfoldIcon } from "./icons";
 import { BodySm } from "./ui/typography";
 import Image from "next/image";
-import { Button } from "./ui/button";
+import { Button, ButtonWithLoader } from "./ui/button";
 import {
   Dialog,
   DialogClose,
@@ -303,9 +303,9 @@ function AddBusinessForm({ className, onSuccessFulCreate }) {
             <DialogClose asChild>
               <Button intent="outline">Cancel</Button>
             </DialogClose>
-            <Button type="submit" disabledAndLoading={isPending}>
+            <ButtonWithLoader type="submit" disabledAndLoading={isPending}>
               Add New Business
-            </Button>
+            </ButtonWithLoader>
           </DialogFooterBordered>
         </form>
       </Form>
