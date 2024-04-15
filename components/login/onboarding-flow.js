@@ -1,4 +1,5 @@
 "use client";
+
 import { useState } from "react";
 import {
   DarkModeImage,
@@ -13,17 +14,12 @@ import {
   LoginViaGoogle,
 } from "@/components/login/social-sign-in";
 import { LoginViaQrCode } from "@/components/login/login-via-qr-code";
-import { GoogleOAuthProvider } from "@react-oauth/google";
 import { OtpVerification } from "@/components/login/otp-verification";
 import { LoginSlider } from "./login-slider";
 
 function OnboardingFlow() {
   const [step, setStep] = useState(0);
   const [phoneNumber, setPhoneNumber] = useState("");
-
-  function stepBackToFirstStep() {
-    setStep(0);
-  }
 
   return step === 0 ? (
     <div className="w-full max-w-7xl mx-auto">
@@ -77,13 +73,9 @@ function OnboardingFlow() {
                     or
                   </span>
                 </div>
-                <ul className="[&>li>button]:w-full  space-y-4">
+                <ul className="[&>li>button]:w-full space-y-4">
                   <li>
-                    <GoogleOAuthProvider
-                      clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID}
-                    >
-                      <LoginViaGoogle />
-                    </GoogleOAuthProvider>
+                    <LoginViaGoogle />
                   </li>
                   <li>
                     <LoginViaApple />
@@ -102,7 +94,7 @@ function OnboardingFlow() {
       </section>
     </div>
   ) : step === 1 ? (
-    <OtpVerification phoneNumber={phoneNumber} stepBack={stepBackToFirstStep} />
+    <OtpVerification phoneNumber={phoneNumber} stepBack={() => setStep(0)} />
   ) : null;
 }
 

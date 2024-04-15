@@ -1,18 +1,16 @@
-import { authAxios } from "@/lib/axios";
+import { authFetch } from "@/lib/fetch";
 
 async function getBusinessList() {
-  const response = await authAxios.get("/business/");
-  return response.data?.results;
+  const response = await authFetch("/business/");
+  return response.results;
 }
 
 async function getBusinessCategories() {
-  const response = await authAxios.get("/business/categories/");
-  return response?.data;
+  return await authFetch("/business/categories/");
 }
 
 async function createBusiness(payload) {
-  const response = await authAxios.post("/business/", payload);
-  return response;
+  return await authFetch("/business/", { data: payload });
 }
 
 export { getBusinessCategories, getBusinessList, createBusiness };

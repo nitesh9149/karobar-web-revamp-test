@@ -1,15 +1,63 @@
 "use client";
 import AppleLogin from "react-apple-login";
-import { Button } from "../ui/button";
+import { Button, ButtonWithLoader } from "../ui/button";
 import { useGoogleLogin } from "@react-oauth/google";
 import FacebookLogin from "@greatsumini/react-facebook-login";
 import { OS_TYPES, useOsMatch } from "@/hooks/use-os";
 import { signIn } from "next-auth/react";
 import { useState } from "react";
 import { useRouter } from "next-nprogress-bar";
+import { useToast } from "@/hooks/use-toast";
+
+function LoginViaGoogle() {
+  const router = useRouter();
+  const { toast } = useToast({});
+
+  const [loading, setLoading] = useState(false);
+
+  const login = useGoogleLogin({
+    onSuccess: async (credentialResponse) => {
+      try {
+        setLoading(true);
+        const result = await signIn("credentials", {
+          ...credentialResponse,
+          via: "google",
+          redirect: false,
+        });
+
+        if (!result.ok) {
+          throw new Error(result.error);
+        }
+
+        setLoading(false);
+        router.push("/");
+      } catch (error) {
+        setLoading(false);
+
+        toast({
+          intent: "destructiveOutline",
+          title: error.message || "Something went wrong!!",
+        });
+        console.log({ error });
+      }
+    },
+  });
+
+  return (
+    <ButtonWithLoader
+      intent="neutralAccent"
+      iconStart={GoogleIcon}
+      onClick={() => login()}
+      disabledAndLoading={loading}
+    >
+      Continue with Google
+    </ButtonWithLoader>
+  );
+}
 
 function LoginViaApple() {
   const isMacOs = useOsMatch({ os: OS_TYPES.MAC });
+
   return isMacOs ? (
     <AppleLogin
       clientId={process.env.NEXT_PUBLIC_APPLE_CLIENT_ID}
@@ -27,44 +75,6 @@ function LoginViaApple() {
       }}
     />
   ) : null;
-}
-
-function LoginViaGoogle() {
-  const router = useRouter();
-  const [loading, setLoading] = useState();
-
-  const login = useGoogleLogin({
-    onSuccess: async (credentialResponse) => {
-      try {
-        setLoading(true);
-        await signIn("credentials", {
-          ...credentialResponse,
-          via: "google",
-          redirect: false,
-        });
-        setLoading(false);
-        router.push("/");
-      } catch (error) {
-        setLoading(false);
-        console.log({ error });
-      }
-    },
-
-    onError: (error) => {
-      console.log({ error });
-    },
-  });
-
-  return (
-    <Button
-      intent="neutralAccent"
-      iconStart={GoogleIcon}
-      onClick={() => login()}
-      disabledAndLoading={loading}
-    >
-      Continue with Google
-    </Button>
-  );
 }
 
 function LoginViaFacebook() {

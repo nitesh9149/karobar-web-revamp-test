@@ -10,7 +10,7 @@ import {
 import { PlusIcon, UnfoldIcon } from "./icons";
 import { BodySm } from "./ui/typography";
 import Image from "next/image";
-import { Button } from "./ui/button";
+import { Button, ButtonWithLoader } from "./ui/button";
 import {
   Dialog,
   DialogClose,
@@ -46,10 +46,8 @@ function BusinessAcountSwitch({ initialData }) {
     staleTime: Infinity,
   });
 
-  const [selectedAccount, setSelectedAccount] = useState(
-    businesses?.[0]?.idx ?? undefined
-  );
-  const account = businesses.find((acc) => selectedAccount === acc?.idx);
+  const [selectedAccount, setSelectedAccount] = useState(businesses[0].idx);
+  const account = businesses.find((acc) => selectedAccount === acc.idx);
   return (
     <>
       <Select
@@ -177,7 +175,7 @@ function AddBusinessForm({ className, onSuccessFulCreate }) {
     queryFn: getBusinessCategories,
   });
 
-  const { mutate, isPending, isIdle, isSuccess } = useMutation({
+  const { mutate, isPending } = useMutation({
     mutationFn: createBusiness,
     onSuccess() {
       queryClient.invalidateQueries({
@@ -298,14 +296,13 @@ function AddBusinessForm({ className, onSuccessFulCreate }) {
               />
             </div>
           </DialogContentBorderedScrollableArea>
-
           <DialogFooterBordered>
             <DialogClose asChild>
               <Button intent="outline">Cancel</Button>
             </DialogClose>
-            <Button type="submit" disabledAndLoading={isPending}>
+            <ButtonWithLoader type="submit" disabledAndLoading={isPending}>
               Add New Business
-            </Button>
+            </ButtonWithLoader>
           </DialogFooterBordered>
         </form>
       </Form>

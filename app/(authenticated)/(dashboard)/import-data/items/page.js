@@ -1,12 +1,12 @@
 "use client";
-import React, { Fragment, useCallback, useState } from "react";
-import { Page, PageActions, PageHeader } from "@/components/ui/page";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { TabsContent } from "@radix-ui/react-tabs";
-import { ImportItemsSteps } from "@/components/import-data/items/import-items-steps";
+
 import { CsvDropzone } from "@/components/import-data/csv-dropzone";
-import { ITEMS, ImportButton } from "@/components/import-data/import-btn";
+import { ImportButton, ITEMS } from "@/components/import-data/import-btn";
+import { ImportItemsSteps } from "@/components/import-data/items/import-items-steps";
 import { ItemsTable } from "@/components/import-data/items/items-table";
+import { Page, PageActions, PageHeader } from "@/components/ui/page";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Fragment, useCallback, useState } from "react";
 
 const tabOptions = [
   {
@@ -137,7 +137,7 @@ export default function ImportItemsPage() {
         </Fragment>
       ) : (
         <Fragment>
-          <PageHeader back title="Import Items in 3 Steps"></PageHeader>
+          <PageHeader back title="Import Items in 3 Steps" />
           <div className="mt-6 grid md:grid-cols-2 gap-8">
             <ImportItemsSteps />
             <CsvDropzone populate={populate} />

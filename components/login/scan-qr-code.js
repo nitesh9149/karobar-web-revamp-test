@@ -1,56 +1,55 @@
 "use client";
 
 import { DialogTitle, DialogCross } from "../ui/dialog";
-import React, { Fragment, useEffect, useState } from "react";
+import React, { Fragment, useEffect } from "react";
 import QRCode from "react-qr-code";
 import { cn } from "@/utils";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next-nprogress-bar";
 
-export function ScanQrCode() {
-  const [id, setId] = useState(null);
+export function ScanQrCode({ id, afterSuccess, updateId }) {
   const router = useRouter();
-  // using browser api's for initializing state is safe in this case, because
-  // this component is only rendered in the browser
-  const [online, setOnline] = useState(() => window.navigator.onLine);
 
   useEffect(() => {
-    const ws = new WebSocket(
-      process.env.NEXT_PUBLIC_SOCKET_BASE_URL + "/qr-login/"
-    );
-
-    ws.addEventListener("open", (...args) => {
-      console.log("open", args);
-
-      ws.send(
-        JSON.stringify({
-          type: "get_uuid",
-        })
+    let ws;
+    if (!id) {
+      ws = new WebSocket(
+        process.env.NEXT_PUBLIC_SOCKET_BASE_URL + "/qr-login/"
       );
-    });
 
-    ws.addEventListener("error", (...args) => {
-      console.log("There was an error on socket's", args);
-    });
+      ws.addEventListener("open", (...args) => {
+        console.log("open", args);
 
-    ws.addEventListener("close", (...args) => {
-      console.log("The connection has been closed successfully", args);
-    });
+        ws.send(
+          JSON.stringify({
+            type: "get_uuid",
+          })
+        );
+      });
 
-    ws.addEventListener("message", function (event) {
-      const data = JSON.parse(event.data);
-      console.log("inside uuid generate", { data });
-      if (data.type === "received_uuid") {
-        setId(data.uuid);
-      }
-    });
+      ws.addEventListener("error", (...args) => {
+        console.log("There was an error on socket's", args);
+      });
+
+      ws.addEventListener("close", (...args) => {
+        console.log("The connection has been closed successfully", args);
+      });
+
+      ws.addEventListener("message", function (event) {
+        const data = JSON.parse(event.data);
+        console.log("inside uuid generate", { data });
+        if (data.type === "received_uuid") {
+          updateId(data.uuid);
+        }
+      });
+    }
 
     return () => {
       console.log("clean up for socket1");
       // close's the connection
-      ws.close();
+      ws && ws.close();
     };
-  }, [online]);
+  }, [id, updateId]);
 
   useEffect(() => {
     if (id) {
@@ -61,11 +60,13 @@ export function ScanQrCode() {
       ws.addEventListener("message", async (event) => {
         const data = JSON.parse(event.data);
         if (data.type === "login_verified") {
-          await signIn("credentials", {
+          const result = await signIn("credentials", {
             via: "qr",
             token: data.token,
             redirect: false,
           });
+          console.log({ result });
+          afterSuccess();
           router.push("/");
           console.log("inside response send from mobile", { data });
         }
@@ -90,22 +91,7 @@ export function ScanQrCode() {
         ws.close();
       };
     }
-  }, [id, router]);
-
-  useEffect(() => {
-    const onlineHandler = () => setOnline(true);
-    const offlineHandler = () => setOnline(false);
-
-    window.addEventListener("offline", offlineHandler);
-    window.addEventListener("online", onlineHandler);
-
-    return () => {
-      window.removeEventListener("offline", offlineHandler);
-      window.removeEventListener("online", onlineHandler);
-    };
-  }, []);
-
-  console.log({ online });
+  }, [afterSuccess, id, router]);
 
   return (
     <Fragment>
