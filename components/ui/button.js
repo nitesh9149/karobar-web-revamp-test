@@ -61,114 +61,131 @@ const iconsClasses = {
   none: "",
 };
 
-const Button = React.forwardRef(function (
-  {
-    as: Comp = "button",
-    iconStart: IconStart,
-    iconEnd: IconEnd,
-    type = "button",
-    disabled = false,
-    loading = false,
-    intent,
-    size,
-    iconEndClassName,
-    iconStartClassName,
-    className,
-    disabledAndLoading = false,
-    children,
-    ...props
-  },
-  ref
-) {
-  const iconClassName = iconsClasses[intent];
-
-  // If type of children is text then, we know that It is a text node
-  // For text node, we wrap it with span and provide the appropriate class
-  // If it is an element then we forward all the essential props to the children
-
-  const modifiedChildren =
-    typeof children === "string" ||
-    Children.toArray(children).every((child) => typeof child === "string") ? (
-      <span className={cn((disabledAndLoading || loading) && "opacity-0")}>
+const Button = React.forwardRef(
+  (
+    {
+      as: Comp = "button",
+      iconStart: IconStart,
+      iconEnd: IconEnd,
+      type = "button",
+      disabled = false,
+      intent,
+      size,
+      iconEndClassName,
+      iconStartClassName,
+      className,
+      children,
+      ...props
+    },
+    ref
+  ) => {
+    const iconClassName = iconsClasses[intent];
+    return (
+      <Comp
+        ref={ref}
+        type={type}
+        disabled={disabled}
+        className={cn(
+          buttonVariants({
+            intent,
+            size,
+            disabled,
+            className,
+          })
+        )}
+        {...props}
+      >
+        {IconStart && (
+          <span className={cn(iconClassName, iconStartClassName)} aria-hidden>
+            <IconStart />
+          </span>
+        )}
         {children}
-      </span>
-    ) : (
-      <Slot className={cn((disabledAndLoading || loading) && "opacity-0")}>
-        {children}
-      </Slot>
+        {IconEnd && (
+          <span aria-hidden className={cn(iconClassName, iconEndClassName)}>
+            <IconEnd />
+          </span>
+        )}
+      </Comp>
     );
-
-  return (
-    <Comp
-      ref={ref}
-      type={type}
-      disabled={disabledAndLoading || disabled}
-      className={cn(
-        buttonVariants({
-          intent,
-          size,
-          disabled: disabledAndLoading || disabled,
-          className,
-        })
-      )}
-      {...props}
-    >
-      {IconStart && (
-        <span
-          className={cn(
-            iconClassName,
-            iconStartClassName,
-            (disabledAndLoading || loading) && "opacity-0"
-          )}
-          aria-hidden
-        >
-          <IconStart />
-        </span>
-      )}
-
-      {(disabledAndLoading || loading) && (
-        <span className="animate-spin absolute">
-          <svg
-            aria-hidden
-            focusable={false}
-            xmlns="http://www.w3.org/2000/svg"
-            width="19"
-            height="19"
-            fill="none"
-            viewBox="0 0 19 19"
-          >
-            <path
-              fill="#65636D"
-              fillRule="evenodd"
-              d="M8.698.96a1.25 1.25 0 01-.83 1.561 6.75 6.75 0 108.457 8.335 1.25 1.25 0 012.4.696 9.249 9.249 0 01-17.783-.056A9.25 9.25 0 017.137.13a1.25 1.25 0 011.561.83z"
-              clipRule="evenodd"
-            ></path>
-          </svg>
-        </span>
-      )}
-
-      {modifiedChildren}
-
-      {IconEnd && (
-        <span
-          aria-hidden
-          className={cn(
-            iconClassName,
-            iconEndClassName,
-            (disabledAndLoading || loading) && "opacity-0"
-          )}
-        >
-          <IconEnd />
-        </span>
-      )}
-    </Comp>
-  );
-});
+  }
+);
 
 Button.displayName = "Button";
 
-function ButtonLink({ href, ...props }) {
-  return <Button as={Link} href={href} {...props} />;
-}
+const ButtonWithLoader = React.forwardRef(
+  (
+    {
+      disabled,
+      disabledAndLoading = false,
+      iconStartClassName,
+      iconEndClassName,
+      children,
+      ...props
+    },
+    ref
+  ) => {
+    // If type of children is text then, we know that It is a text node
+    // For text node, we wrap it with span and provide the appropriate class
+    // If it is an element then we forward all the essential props to the children
+    const modifiedChildren =
+      typeof children === "string" ||
+      Children.toArray(children).every((child) => typeof child === "string") ? (
+        <span className={cn(disabledAndLoading && "opacity-0")}>
+          {children}
+        </span>
+      ) : (
+        <Slot className={cn(disabledAndLoading && "opacity-0")}>
+          {children}
+        </Slot>
+      );
 
-export { Button, ButtonLink, buttonVariants };
+    return (
+      <Button
+        ref={ref}
+        disabled={disabledAndLoading || disabled}
+        iconStartClassName={cn(
+          iconStartClassName,
+          disabledAndLoading && "opacity-0"
+        )}
+        iconEndClassName={cn(
+          iconEndClassName,
+          disabledAndLoading && "opacity-0"
+        )}
+        {...props}
+      >
+        {disabledAndLoading && (
+          <span className="animate-spin absolute">
+            <svg
+              aria-hidden
+              focusable={false}
+              xmlns="http://www.w3.org/2000/svg"
+              width="19"
+              height="19"
+              fill="none"
+              viewBox="0 0 19 19"
+            >
+              <path
+                fill="#65636D"
+                fillRule="evenodd"
+                d="M8.698.96a1.25 1.25 0 01-.83 1.561 6.75 6.75 0 108.457 8.335 1.25 1.25 0 012.4.696 9.249 9.249 0 01-17.783-.056A9.25 9.25 0 017.137.13a1.25 1.25 0 011.561.83z"
+                clipRule="evenodd"
+              ></path>
+            </svg>
+          </span>
+        )}
+        {modifiedChildren}
+      </Button>
+    );
+  }
+);
+
+ButtonWithLoader.displayName = "ButtonWithLoader";
+
+const ButtonLink = React.forwardRef(({ href, ...props }, ref) => {
+  return <Button ref={ref} as={Link} href={href} {...props} />;
+});
+
+ButtonLink.displayName = "ButtonLink";
+
+export { Button, ButtonLink, buttonVariants, ButtonWithLoader };

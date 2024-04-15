@@ -1,6 +1,6 @@
 "use client";
 import AppleLogin from "react-apple-login";
-import { Button } from "../ui/button";
+import { Button, ButtonWithLoader } from "../ui/button";
 import { useGoogleLogin } from "@react-oauth/google";
 import FacebookLogin from "@greatsumini/react-facebook-login";
 import { OS_TYPES, useOsMatch } from "@/hooks/use-os";
@@ -44,14 +44,14 @@ function LoginViaGoogle() {
   });
 
   return (
-    <Button
+    <ButtonWithLoader
       intent="neutralAccent"
       iconStart={GoogleIcon}
       onClick={() => login()}
       disabledAndLoading={loading}
     >
       Continue with Google
-    </Button>
+    </ButtonWithLoader>
   );
 }
 
