@@ -22,15 +22,17 @@ import { Popover, PopoverContent, PopoverTrigger } from "../../ui/popover";
 import { Button } from "../../ui/button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { cn } from "@/utils";
-import {
-  DialogClose,
-  DialogContentBorderedScrollableArea,
-  DialogFooter,
-  DialogFooterBordered,
-} from "@/components/ui/dialog";
+import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 import Image from "next/image";
+import { updateUserInfo } from "@/services/user";
+import { useToast } from "@/hooks/use-toast";
 
-export const AddPhoneNumberForm = ({ openOtpDialog, ...props }) => {
+export const AddPhoneNumberForm = ({
+  updatePhoneNumber,
+  openOtpDialog,
+  ...props
+}) => {
+  const { toast } = useToast();
   const form = useForm({
     resolver: zodResolver(phoneNumberSchema),
     defaultValues: {
@@ -39,9 +41,25 @@ export const AddPhoneNumberForm = ({ openOtpDialog, ...props }) => {
     },
   });
 
-  function onSubmit(values) {
-    console.log("values", values);
-    openOtpDialog();
+  async function onSubmit(values) {
+    try {
+      const data = await updateUserInfo({
+        phone_number: values.phoneNumber,
+        country: "np",
+      });
+
+      openOtpDialog();
+      updatePhoneNumber(values.phoneNumber);
+      toast({
+        title: data?.detail || "Otp Sent Successfully!!",
+      });
+    } catch (error) {
+      toast({
+        intent: "destructiveOutline",
+        title: error?.phone_number?.[0] ?? "Something went wrong!!",
+      });
+      console.log({ error });
+    }
   }
   return (
     <Form {...form}>
@@ -88,7 +106,7 @@ export const AddPhoneNumberForm = ({ openOtpDialog, ...props }) => {
           </DialogClose>
           <Button
             type="submit"
-            aria-description="An OTP Will Be Sent To The Provided Phone Number"
+            disabledAndLoading={form.formState.isSubmitting}
           >
             Verify Number
           </Button>

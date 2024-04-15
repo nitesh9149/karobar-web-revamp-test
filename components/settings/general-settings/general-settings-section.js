@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { BodyMd, BodySm } from "@/components/ui/typography";
-import { cn, findLabelByValue } from "@/utils";
+import { cn } from "@/utils";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import { SelectValue } from "@radix-ui/react-select";
@@ -39,14 +39,14 @@ import {
   CommandInput,
   CommandItem,
 } from "@/components/ui/command";
-import { ChangePinSection } from "./pin-dialog";
 import { useTheme } from "next-themes";
 import {
   ButtonRadioGroup,
   ButtonRadioItem,
 } from "@/components/ui/button-radio-group";
 import { IconButton } from "@/components/ui/icon-button";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContentBase } from "@/components/ui/dialog";
+import { ChangePinSection } from "./pin-dialog";
 
 export const GeneralSettingsSection = () => {
   const [showPinDialog, setShowPinDialog] = useState(false);
@@ -320,9 +320,9 @@ export const GeneralSettingsSection = () => {
         )}
       </CardWrapper>
       <Dialog open={isPinDialogOpen} onOpenChange={setPinDialogOpen}>
-        <DialogContent className="max-w-[400px]">
+        <DialogContentBase className="max-w-[400px]">
           <ChangePinSection closeDialog={closePinDialog} />
-        </DialogContent>
+        </DialogContentBase>
       </Dialog>
     </div>
   );

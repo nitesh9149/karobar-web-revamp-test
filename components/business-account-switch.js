@@ -46,10 +46,8 @@ function BusinessAcountSwitch({ initialData }) {
     staleTime: Infinity,
   });
 
-  const [selectedAccount, setSelectedAccount] = useState(
-    businesses?.[0]?.idx ?? undefined
-  );
-  const account = businesses.find((acc) => selectedAccount === acc?.idx);
+  const [selectedAccount, setSelectedAccount] = useState(businesses[0].idx);
+  const account = businesses.find((acc) => selectedAccount === acc.idx);
   return (
     <>
       <Select
@@ -177,7 +175,7 @@ function AddBusinessForm({ className, onSuccessFulCreate }) {
     queryFn: getBusinessCategories,
   });
 
-  const { mutate, isPending, isIdle, isSuccess } = useMutation({
+  const { mutate, isPending } = useMutation({
     mutationFn: createBusiness,
     onSuccess() {
       queryClient.invalidateQueries({
@@ -298,7 +296,6 @@ function AddBusinessForm({ className, onSuccessFulCreate }) {
               />
             </div>
           </DialogContentBorderedScrollableArea>
-
           <DialogFooterBordered>
             <DialogClose asChild>
               <Button intent="outline">Cancel</Button>

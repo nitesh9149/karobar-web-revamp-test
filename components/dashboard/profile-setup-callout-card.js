@@ -2,24 +2,49 @@ import {
   PersonalCallOutCardCtaButton,
   SliderItem,
 } from "./personal-call-out-card-slider";
-import { BodyMd, HeadingLg } from "../ui/typography";
+import { BodyMd, HeadingLg, HeadingXl } from "../ui/typography";
+import {
+  Dialog,
+  DialogContentBase,
+  DialogFooter,
+  DialogTrigger,
+} from "../ui/dialog";
+import { Button } from "../ui/button";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "../ui/form";
+import { useForm } from "react-hook-form";
+import {
+  Select,
+  SelectContent,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
+import { Input } from "../ui/input";
+import { useState } from "react";
+import {
+  ButtonRadioGroup,
+  ButtonRadioIndicator,
+  ButtonRadioItem,
+} from "../ui/button-radio-group";
+import { businessTypes } from "@/data/business";
+import { sleep } from "@/utils";
+import { useToast } from "@/hooks/use-toast";
+import { motion } from "framer-motion";
 
 function ProfileSetUpCalloutCard() {
+  const [open, setOpen] = useState(false);
   return (
     <SliderItem
       style={{
         background: "linear-gradient(180deg, #26A579 0%, #129165 100%)",
       }}
     >
-      <div className="transition-all flex items-center justify-center self-center w-[90px] h-[90px] flex-shrink-0 rounded-full">
-        <div className="flex items-center justify-center w-[90%] bg-[#26A579]  aspect-square rounded-inherit">
-          <BodyMd as="p" className="text-primary-on-bg-fill">
-            <span>30</span>
-            <span>%</span>
-          </BodyMd>
-        </div>
-      </div>
-
       <div className="space-y-3">
         <div className="space-y-1.5">
           <HeadingLg className="text-primary-on-bg-fill">
@@ -30,11 +55,226 @@ function ProfileSetUpCalloutCard() {
             profile.
           </BodyMd>
         </div>
-        <PersonalCallOutCardCtaButton>
-          Complete Profile
-        </PersonalCallOutCardCtaButton>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild>
+            <PersonalCallOutCardCtaButton>
+              Complete Profile
+            </PersonalCallOutCardCtaButton>
+          </DialogTrigger>
+          <DialogContentBase className="px-12 pt-8 pb-0">
+            <MultiStepBusinessForm afterSubmit={() => setOpen(false)} />
+          </DialogContentBase>
+        </Dialog>
       </div>
     </SliderItem>
+  );
+}
+
+function MultiStepBusinessForm({ afterSubmit }) {
+  const { toast } = useToast();
+  const [step, setStep] = useState(0);
+  const form = useForm({
+    defaultValues: {
+      businessType: "",
+      province: "",
+      district: "",
+      municipality: "",
+      streetAddress: "",
+    },
+  });
+
+  async function onSubmit(values) {
+    try {
+      console.log("is this called");
+      await sleep(5000);
+      afterSubmit();
+
+      toast({
+        title: "Business Info Updated Successfully",
+      });
+
+      console.log({ values });
+    } catch (error) {}
+  }
+
+  return (
+    <div>
+      <div className="grid grid-cols-2 items-center gap-2">
+        <StepProgressBar currentStep={step} step={0} />
+        <StepProgressBar currentStep={step} step={1} />
+      </div>
+
+      <Form {...form}>
+        <form className="pt-12" onSubmit={form.handleSubmit(onSubmit)}>
+          <div className="pb-8">
+            {step === 0 ? (
+              <div>
+                <div className="space-y-2">
+                  <HeadingXl>What’s your Business Type?</HeadingXl>
+                  <BodyMd>
+                    Choose the type that best describes your business.
+                  </BodyMd>
+                </div>
+                <FormField
+                  name="businessType"
+                  control={form.control}
+                  render={({ field: { value, onChange } }) => (
+                    <ButtonRadioGroup
+                      className="pt-8 grid grid-cols-2 gap-4"
+                      aria-label="Business Type"
+                      value={value}
+                      onValueChange={onChange}
+                    >
+                      {businessTypes.map(({ label, value }) => (
+                        <ButtonRadioItem
+                          intent="outline"
+                          className="justify-start gap-x-3"
+                          key={value}
+                          value={value}
+                        >
+                          <span className="size-4 rounded-full border border-hover">
+                            <ButtonRadioIndicator />
+                          </span>
+                          {label}
+                        </ButtonRadioItem>
+                      ))}
+                    </ButtonRadioGroup>
+                  )}
+                />
+              </div>
+            ) : step === 1 ? (
+              <div>
+                <div className="space-y-2">
+                  <HeadingXl>Where is your Business Located?</HeadingXl>
+                  <BodyMd>Enter your business address below.</BodyMd>
+                </div>
+                <div className="pt-6 space-y-6">
+                  <FormField
+                    name="province"
+                    control={form.control}
+                    render={({ field: { value, onChange } }) => (
+                      <FormItem>
+                        <FormLabel>Province</FormLabel>
+                        <Select value={value} onValueChange={onChange}>
+                          <FormControl>
+                            <SelectTrigger
+                              size="2"
+                              intent="form"
+                              className="w-full"
+                            >
+                              <SelectValue placeholder="Select Province" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent sameAsTriggerWidth></SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    name="district"
+                    control={form.control}
+                    render={({ field: { value, onChange } }) => (
+                      <FormItem>
+                        <FormLabel>District</FormLabel>
+                        <Select value={value} onValueChange={onChange}>
+                          <FormControl>
+                            <SelectTrigger
+                              size="2"
+                              intent="form"
+                              className="w-full"
+                            >
+                              <SelectValue placeholder="Select District" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent sameAsTriggerWidth></SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    name="municipality"
+                    control={form.control}
+                    render={({ field: { value, onChange } }) => (
+                      <FormItem>
+                        <FormLabel>Municipality</FormLabel>
+                        <Select value={value} onValueChange={onChange}>
+                          <FormControl>
+                            <SelectTrigger
+                              size="2"
+                              intent="form"
+                              className="w-full"
+                            >
+                              <SelectValue placeholder="Select Municipality" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent sameAsTriggerWidth></SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    name="streetAddress"
+                    control={form.control}
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Street Address</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="Enter street address"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </div>
+            ) : null}
+          </div>
+          <DialogFooter className="-mx-12 px-12 bg-tertiary py-4 justify-center">
+            {step === 0 && (
+              <Button
+                size="3"
+                type="button"
+                intent="primary"
+                onClick={() => setStep(1)}
+              >
+                Next Step
+              </Button>
+            )}
+            {step === 1 && (
+              <Button
+                disabledAndLoading={form.formState.isSubmitting}
+                type="submit"
+                intent="primary"
+                size="3"
+              >
+                Complete Profile
+              </Button>
+            )}
+          </DialogFooter>
+        </form>
+      </Form>
+    </div>
+  );
+}
+
+function StepProgressBar({ currentStep, step }) {
+  const progress = step < currentStep ? 100 : 0;
+  return (
+    <div className="overflow-hidden rounded-4 bg-surface h-2.5 relative">
+      <motion.div
+        animate={{ width: `${progress}%` }}
+        className="absolute inset-y-0 left-0 bg-fill-primary"
+      />
+    </div>
   );
 }
 

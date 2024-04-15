@@ -1,11 +1,15 @@
-import React from "react";
+import { useRef, useState } from "react";
+import { PhoneNumberVerificationDialog } from "../phone-number-verification-dialog";
+import { BodyMd, HeadingLg } from "../ui/typography";
 import {
   PersonalCallOutCardCtaButton,
   SliderItem,
 } from "./personal-call-out-card-slider";
-import { BodyMd, HeadingLg } from "../ui/typography";
 
 function AddPhoneNumberCalloutCard() {
+  const triggerRef = useRef();
+  const [isPhoneDialogOpen, setPhoneDialogOpen] = useState(false);
+
   return (
     <SliderItem
       style={{
@@ -44,7 +48,19 @@ function AddPhoneNumberCalloutCard() {
             You can also login with it after you add the phone number.
           </BodyMd>
         </div>
-        <PersonalCallOutCardCtaButton>Click Here</PersonalCallOutCardCtaButton>
+
+        <PersonalCallOutCardCtaButton
+          ref={triggerRef}
+          onClick={() => setPhoneDialogOpen(true)}
+        >
+          Click Here
+        </PersonalCallOutCardCtaButton>
+
+        <PhoneNumberVerificationDialog
+          triggerRef={triggerRef}
+          isPhoneDialogOpen={isPhoneDialogOpen}
+          setPhoneDialogOpen={setPhoneDialogOpen}
+        />
       </div>
     </SliderItem>
   );

@@ -4,6 +4,11 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: "https",
+        hostname: "media.revamp-beta.karobarapp.com",
+        pathname: "/photo/**",
+      },
+      {
+        protocol: "https",
         hostname: "karobarproduction.s3.amazonaws.com",
         pathname: "/**",
       },

@@ -13,7 +13,7 @@ export const metadata = {
   },
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
   return (
     <html
       className="h-full scrollbar-track-track scrollbar-thumb-thumb"

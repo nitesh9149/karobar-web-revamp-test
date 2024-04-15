@@ -252,7 +252,11 @@ const ImageUpload = ({
       <input {...getInputProps()} />
       <figure className="relative w-full aspect-square rounded-4 overflow-hidden">
         <Image
-          src={value?.preview || placeholderSource}
+          src={
+            typeof value === "string" && value !== ""
+              ? value
+              : value?.preview || placeholderSource
+          }
           alt={`preview of ${value?.name}`}
           fill
           onLoad={() => {
