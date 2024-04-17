@@ -56,9 +56,6 @@ export function OtpVerification({ phoneNumber, stepBack }) {
         });
         setUser(snakeToCamelCase(data));
         Cookies.set(TOKEN_KEY, data.token);
-        toast({
-          title: "Verified Successfully",
-        });
         router.push("/");
         setOtp(initialOtp);
         setIsSuccess(true);

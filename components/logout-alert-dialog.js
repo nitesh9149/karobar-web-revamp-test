@@ -18,16 +18,10 @@ function LogoutAlertDialog({ children, onOpenChange }) {
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
 
-  /*
-  Setting user to null isn't required, we have compose component's 
-  in such a way that, when ever user get's redirected to the login page
-  the user state will be destroyed
-*/
-
   async function handleLogout() {
     try {
       setIsLoading(true);
-      await sleep(2000);
+      await sleep(1000);
       setIsLoading(false);
       setIsSuccess(true);
       Cookies.remove(TOKEN_KEY);

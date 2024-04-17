@@ -14,6 +14,7 @@ export async function middleware(req) {
     },
   });
   const user = await response.json();
+  console.log({ user });
 
   const isSemiAuthenticated = Boolean(user?.idx && !user?.businesses?.length);
   const isAuthenticated = Boolean(user?.idx && user?.businesses?.length);

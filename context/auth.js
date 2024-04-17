@@ -1,5 +1,7 @@
 "use client";
+import { TOKEN_KEY } from "@/data/constants";
 import { authAxios } from "@/lib/axios";
+import Cookies from "js-cookie";
 import { createContext, useContext, useEffect, useState } from "react";
 
 const AuthContext = createContext(null);
@@ -9,17 +11,20 @@ function AuthProvider({ children }) {
   const [isUserLoading, setIsUserLoading] = useState(true);
 
   useEffect(() => {
-    setIsUserLoading(true);
-    authAxios
-      .get("/user/")
-      .then(({ data }) => {
-        setIsUserLoading(false);
-        setUser(snakeToCamelCase(data));
-      })
-      .catch((error) => {
-        setIsUserLoading(false);
-        console.log({ error });
-      });
+    const token = Cookies.get(TOKEN_KEY);
+    if (token) {
+      setIsUserLoading(true);
+      authAxios
+        .get("/user/")
+        .then(({ data }) => {
+          setIsUserLoading(false);
+          setUser(snakeToCamelCase(data));
+        })
+        .catch((error) => {
+          setIsUserLoading(false);
+          console.log({ error });
+        });
+    }
   }, []);
 
   return (
