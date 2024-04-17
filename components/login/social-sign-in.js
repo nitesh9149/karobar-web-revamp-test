@@ -1,6 +1,6 @@
 "use client";
 import AppleLogin from "react-apple-login";
-import { Button } from "../ui/button";
+import { Button, ButtonWithLoader } from "../ui/button";
 import { useGoogleLogin } from "@react-oauth/google";
 import FacebookLogin from "@greatsumini/react-facebook-login";
 import { OS_TYPES, useOsMatch } from "@/hooks/use-os";
@@ -28,7 +28,6 @@ function LoginViaGoogle() {
           access_token: credentials.access_token,
         });
         const userInfo = snakeToCamelCase(data);
-        console.log({ userInfo });
         setUser(userInfo);
         Cookies.set(TOKEN_KEY, data.token);
         setLoading(false);
@@ -48,14 +47,14 @@ function LoginViaGoogle() {
   return (
     <Fragment>
       {success && <RedirectLoader />}
-      <Button
+      <ButtonWithLoader
         intent="neutralAccent"
         iconStart={GoogleIcon}
         onClick={() => login()}
         disabledAndLoading={loading}
       >
         Continue with Google
-      </Button>
+      </ButtonWithLoader>
     </Fragment>
   );
 }
@@ -89,10 +88,6 @@ function LoginViaFacebook() {
       onSuccess={async (credentialResponse) => {
         try {
           console.log({ credentialResponse });
-          // await signIn("credentials", {
-          //   ...credentialResponse,
-          //   via: "facebook",
-          // });
         } catch (error) {
           console.log({ error });
         }

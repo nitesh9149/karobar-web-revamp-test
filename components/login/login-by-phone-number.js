@@ -9,7 +9,7 @@ import {
 } from "../ui/form";
 import { useForm } from "react-hook-form";
 import { InputwithIcons } from "../ui/input";
-import { Button } from "../ui/button";
+import { Button, ButtonWithLoader } from "../ui/button";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { sendOtpRequest } from "@/services/user";
@@ -62,13 +62,14 @@ function LoginByPhoneNumberForm({ phoneNumber, afterSubmit }) {
             </FormItem>
           )}
         />
-        <Button
+
+        <ButtonWithLoader
           type="submit"
           className="mt-5 w-full"
           disabledAndLoading={form.formState.isSubmitting}
         >
           Continue
-        </Button>
+        </ButtonWithLoader>
       </form>
     </Form>
   );
