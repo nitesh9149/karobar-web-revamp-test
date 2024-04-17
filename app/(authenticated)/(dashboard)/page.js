@@ -42,7 +42,7 @@ import { cn } from "@/utils";
 import { DropdownMenu } from "@radix-ui/react-dropdown-menu";
 import { Slot } from "@radix-ui/react-slot";
 import { useSession } from "next-auth/react";
-import { useState } from "react";
+import Image from "next/image";
 
 const stats = [
   {
@@ -222,9 +222,9 @@ export default function DashboardPage() {
 
   return (
     <Page>
-      <div className="gap-x-3 flex items-center">
+      <div className="gap-3 flex md:flex-row flex-col md:items-center">
         <HeadingXl>Welcome {session?.user?.name?.split(" ")[0]}!</HeadingXl>
-        <PageActions>
+        <PageActions className="flex-row sm:ml-0 md:ml-auto">
           <Tooltip>
             <TooltipTrigger asChild>
               <IconButton onClick={toggleShowAmount} intent="neutralOutline">
@@ -285,9 +285,9 @@ export default function DashboardPage() {
           </li>
         ))}
       </ul>
-      <div className="mt-6 grid md:grid-cols-[0.65fr_0.35fr] gap-6">
+      <div className="mt-6 grid  grid-cols-1  md:grid-cols-[1.6fr_1fr] gap-6">
         {/* left side of the grid */}
-        <div className="space-y-6">
+        <div className="space-y-6 ">
           <div className="h-96 px-4 border border-soft rounded-5">
             <div className="py-5 flex items-center justify-between">
               <HeadingMd>Sales Insights</HeadingMd>
@@ -306,7 +306,7 @@ export default function DashboardPage() {
                 View all transactions
               </Button>
             </DashboardHeader>
-            <Table className="rounded-none border-0">
+            <Table className="rounded-none border-0 rounded-br-5 rounded-bl-5 ">
               <TableHeader>
                 <TableRow>
                   <TableHead>Date</TableHead>
@@ -345,8 +345,8 @@ export default function DashboardPage() {
             </DashboardHeader>
             <DashboardContent>
               <ul className="grid grid-cols-2">
-                {balanceOptions.map(({ label, value, Icon, className }) => (
-                  <li key={label} className="flex items-center gap-x-3 py-6">
+                {balanceOptions.map(({ id, label, value, Icon, className }) => (
+                  <li key={id} className="flex items-center gap-x-3 py-6">
                     {/* here goes the icon */}
                     <div
                       className={cn(
@@ -651,6 +651,7 @@ const addMoreOptions = [
 
 const balanceOptions = [
   {
+    id: 1,
     label: "Cash",
     value: "5,000",
     className: "bg-surface-primary",
@@ -672,6 +673,7 @@ const balanceOptions = [
     },
   },
   {
+    id: 2,
     label: "Bank",
     value: "4,000",
     className: "bg-surface-info",
@@ -692,6 +694,7 @@ const balanceOptions = [
   },
 
   {
+    id: 3,
     label: "Wallet",
     value: "4,000",
     Icon: () => (
@@ -710,6 +713,7 @@ const balanceOptions = [
     ),
   },
   {
+    id: 4,
     label: "Wallet",
     value: "4,000",
     Icon: () => (
@@ -943,5 +947,14 @@ function DashboardContent(props) {
 }
 
 function DashboardBanner() {
-  return <div className="h-[150px] bg-surface rounded-5 shadow-2" />;
+  return (
+    <div className="relative h-[150px] overflow-hidden bg-surface rounded-5 shadow-2">
+      <Image
+        fill
+        alt="Banner"
+        className="object-cover"
+        src="https://images.unsplash.com/photo-1622611404296-6d9bca423567?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+      />
+    </div>
+  );
 }
