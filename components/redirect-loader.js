@@ -1,5 +1,5 @@
-import { createPortal } from "react-dom";
 import { BodyLg } from "./ui/typography";
+import { createPortal } from "react-dom";
 
 export function RedirectLoader({ children = "Redirecting to Dashboard" }) {
   return createPortal(

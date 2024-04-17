@@ -24,6 +24,7 @@ function UserProfileDropdown() {
   } = useDialogWithDropdown();
   const { user } = useAuth();
   const router = useRouter();
+  if (!user?.name) return null;
   return (
     <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
       <DropdownMenuTrigger className="group h-10 flex items-center gap-x-2 hover:bg-surface-hover p-2 rounded-4">

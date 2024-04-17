@@ -5,6 +5,7 @@ import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { DoubleChevronLeftIcon, MenuIcon } from "./icons";
 import VisuallyHidden from "./ui/visually-hidden";
 import { KeyboardShortCutsPopover } from "./keyboard-shortcuts-popover";
+import { UserProfileDropdown } from "./user-profile-dropdown";
 
 export function Header({ handleToggleSidebar, isOpen }) {
   return (
@@ -34,6 +35,7 @@ export function Header({ handleToggleSidebar, isOpen }) {
         <div className="flex gap-x-3 ml-auto items-center">
           <KeyboardShortCutsPopover />
           <ThemeSwitchButton />
+          <UserProfileDropdown />
         </div>
       </header>
     </MotionConfig>

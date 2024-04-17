@@ -19,11 +19,11 @@ import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { BusinessCategorySelect } from "./business-category-select";
-import { useSession } from "next-auth/react";
 import { useRouter } from "next-nprogress-bar";
 import { businessTypes } from "@/data/business";
-import { Redirect } from "../redirect";
-import { authFetch } from "@/lib/fetch";
+import { RedirectLoader } from "../redirect-loader";
+import { useAuth } from "@/context/auth";
+import { authAxios } from "@/lib/axios";
 
 const accountSetupSchema = z.object({
   name: z.string().min(1, "Please enter name"),
@@ -34,13 +34,13 @@ const accountSetupSchema = z.object({
 function AccountSetup() {
   const router = useRouter();
   const { toast } = useToast();
-  const { data: session, update } = useSession();
+  const { user, setUser } = useAuth();
   const [isSuccess, setIsSuccess] = useState(false);
 
   const form = useForm({
     resolver: zodResolver(accountSetupSchema),
     defaultValues: {
-      name: session?.user?.name || "",
+      name: user.name || "",
       businessName: "",
       businessCategory: "",
     },
@@ -50,24 +50,18 @@ function AccountSetup() {
     const { name, businessName, businessCategory } = values;
 
     try {
-      const response = await authFetch("/business/", {
-        data: {
-          name: businessName,
-          category: businessCategory,
-          business_type: businessTypes[0].value,
-          meta: {
-            full_name: name,
-          },
+      const { data } = await authAxios.post("/business/", {
+        name: businessName,
+        category: businessCategory,
+        business_type: businessTypes[0].value,
+        meta: {
+          full_name: name,
         },
       });
-
-      await update({
-        ...session,
-        user: {
-          ...session.user,
-          name: name,
-          businesses: [...session?.user?.businesses, response.data],
-        },
+      setUser({
+        ...user,
+        name: name,
+        businesses: [...user.businesses, data],
       });
 
       toast({
@@ -87,7 +81,7 @@ function AccountSetup() {
 
   return (
     <>
-      {isSuccess && <Redirect />}
+      {isSuccess && <RedirectLoader />}
       <div className="md:p-12 mx-auto md:shadow-3 bg-background rounded-5  max-w-[550px] w-full">
         <div className="mb-16">
           <LightAndClassicModeImage>

@@ -26,15 +26,16 @@ function LoginByPhoneNumberForm({ phoneNumber, afterSubmit }) {
     const { phoneNumber } = values;
 
     try {
-      const data = await sendOtpRequest({ phone_number: phoneNumber });
+      const { data } = await sendOtpRequest({ phone_number: phoneNumber });
       afterSubmit(phoneNumber);
+
       toast({
         title: data?.detail,
       });
     } catch (error) {
       toast({
         intent: "destructiveOutline",
-        title: error?.detail || "Something Went Wrong",
+        title: error?.response?.data.detail || "Something Went Wrong",
       });
     }
   }

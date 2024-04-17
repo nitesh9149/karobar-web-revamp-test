@@ -9,6 +9,9 @@ import {
   AlertDialogTrigger,
 } from "./ui/alert-dialog";
 import { Button } from "./ui/button";
+import { sleep } from "@/utils";
+import Cookies from "js-cookie";
+import { TOKEN_KEY } from "@/data/constants";
 
 function LogoutAlertDialog({ children, onOpenChange }) {
   const router = useRouter();
@@ -24,13 +27,10 @@ function LogoutAlertDialog({ children, onOpenChange }) {
   async function handleLogout() {
     try {
       setIsLoading(true);
-      const response = await fetch("http://localhost:3000/api/auth/logout", {
-        method: "POST",
-      });
-      const json = await response.json();
-      console.log({ json });
+      await sleep(2000);
       setIsLoading(false);
       setIsSuccess(true);
+      Cookies.remove(TOKEN_KEY);
       router.push("/");
     } catch (error) {
       console.log({ error });

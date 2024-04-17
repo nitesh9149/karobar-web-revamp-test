@@ -1,20 +1,28 @@
-import { AuthProvider } from "@/context/auth";
+"use client";
+
+import { useAuth } from "@/context/auth";
 import { BusinessProvider } from "@/context/business";
-import { getServerSession } from "@/lib/session";
-import { getBusinessList } from "@/services/business";
+import { useEffect, useRef } from "react";
 
-export default async function AuthenticatedLayout({ children }) {
-  const sessionPromise = getServerSession();
-  const businessesPromise = getBusinessList();
+export default function AuthenticatedLayout({ children }) {
+  const onlyResetUseronUnmountCleanup = useRef(false);
+  const { user, isUserLoading, setUser } = useAuth();
 
-  const [session, businesses] = await Promise.all([
-    sessionPromise,
-    businessesPromise,
-  ]);
+  useEffect(() => {
+    return () => {
+      if (onlyResetUseronUnmountCleanup.current) {
+        setUser(null);
+      }
+      onlyResetUseronUnmountCleanup.current = true;
+    };
+  }, [setUser]);
 
-  return (
-    <AuthProvider session={session}>
-      <BusinessProvider businesses={businesses}>{children}</BusinessProvider>
-    </AuthProvider>
-  );
+  if (!user && isUserLoading)
+    return (
+      <div className="fixed inset-0 flex items-center justify-center">
+        <div className="text-36">loading...</div>
+      </div>
+    );
+
+  return <BusinessProvider>{children}</BusinessProvider>;
 }

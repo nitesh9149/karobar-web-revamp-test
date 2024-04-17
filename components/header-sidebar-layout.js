@@ -9,11 +9,7 @@ import { Sidebar } from "./sidebar";
 This component was only made for sharing state between sidebar and header
 */
 
-export function HeaderSidebarLayout({
-  children,
-  businesses,
-  sidebarInitialValue,
-}) {
+export function HeaderSidebarLayout({ children, sidebarInitialValue }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(!!sidebarInitialValue);
 
   /*
@@ -37,7 +33,6 @@ export function HeaderSidebarLayout({
     <>
       <Sidebar
         isOpen={isSidebarOpen}
-        businesses={businesses}
         closeSidebar={closeSidebar}
         handleToggleSidebar={handleToggleSidebar}
       />
