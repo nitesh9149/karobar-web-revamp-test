@@ -1,11 +1,14 @@
 "use client";
 
 import React, { createContext, useContext, useState } from "react";
+import { useAuth } from "./auth";
 
 const BusinessContext = createContext(null);
 
-function BusinessProvider({ children, businesses }) {
-  const [business, setBusiness] = useState(businesses[0] ?? null);
+function BusinessProvider({ children }) {
+  const { user } = useAuth();
+  const [business, setBusiness] = useState(user?.businesses?.[0] ?? null);
+
   return (
     <BusinessContext.Provider value={{ business, setBusiness }}>
       {children}

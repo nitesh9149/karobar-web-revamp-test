@@ -6,15 +6,15 @@ import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 import { Otp } from "../otp";
 import { useOtpCount } from "@/hooks/use-otp-count";
 import { useToast } from "@/hooks/use-toast";
-import { useSession } from "next-auth/react";
-import { authFetch } from "@/lib/fetch";
+import { useAuth } from "@/context/auth";
+import { authAxios } from "@/lib/axios";
 
 let otpInitialValue = new Array(6).fill("");
 
 export const OtpContainer = ({ toggleOtpDialog, phoneNumber }) => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
-  const { data: session, update } = useSession();
+  const { user, setUser } = useAuth();
   const [otp, setOtp] = useState(otpInitialValue);
   const otpValue = otp.join("");
 
@@ -23,16 +23,14 @@ export const OtpContainer = ({ toggleOtpDialog, phoneNumber }) => {
     (async function () {
       setLoading(true);
       try {
-        const data = await authFetch("/oauth/otp-login/", {
-          data: {
-            phone_number: phoneNumber,
-            otp: otpValue,
-          },
+        const { data } = await authAxios.post("/oauth/otp-login/", {
+          phone_number: phoneNumber,
+          otp: otpValue,
         });
 
-        await update({
-          ...session,
-          user: { ...session.user, phoneNumber: phoneNumber },
+        setUser({
+          ...user,
+          phoneNumber: phoneNumber,
         });
 
         toast({
@@ -48,11 +46,11 @@ export const OtpContainer = ({ toggleOtpDialog, phoneNumber }) => {
         setOtp(otpInitialValue);
         toast({
           intent: "destructiveOutline",
-          title: error?.otp?.[0] ?? "Something went wrong",
+          title: error?.response?.data?.otp?.[0] ?? "Something went wrong",
         });
       }
     })();
-  }, [otpValue, phoneNumber, session, toast, toggleOtpDialog, update]);
+  }, [otpValue, phoneNumber, setUser, toast, toggleOtpDialog, user]);
 
   return (
     <>

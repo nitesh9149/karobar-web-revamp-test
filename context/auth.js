@@ -1,12 +1,59 @@
 "use client";
-import { SessionProvider } from "next-auth/react";
+import { authAxios } from "@/lib/axios";
+import { createContext, useContext, useEffect, useState } from "react";
 
-function AuthProvider({ children, session }) {
+const AuthContext = createContext(null);
+
+function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [isUserLoading, setIsUserLoading] = useState(true);
+
+  useEffect(() => {
+    setIsUserLoading(true);
+    authAxios
+      .get("/user/")
+      .then(({ data }) => {
+        setIsUserLoading(false);
+        setUser(snakeToCamelCase(data));
+      })
+      .catch((error) => {
+        setIsUserLoading(false);
+        console.log({ error });
+      });
+  }, []);
+
   return (
-    <SessionProvider session={session} refetchOnWindowFocus={false}>
+    <AuthContext.Provider value={{ isUserLoading, user, setUser }}>
       {children}
-    </SessionProvider>
+    </AuthContext.Provider>
   );
 }
 
-export { AuthProvider };
+function useAuth() {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error("useAuth can only be used within <AuthProvider/>");
+  }
+  return context;
+}
+
+export { AuthProvider, useAuth };
+
+// copied from chatgpt
+export function snakeToCamelCase(obj) {
+  if (typeof obj !== "object" || obj === null || Array.isArray(obj)) {
+    return obj;
+  }
+
+  const camelCaseObj = {};
+  for (const key in obj) {
+    if (Object.prototype.hasOwnProperty.call(obj, key)) {
+      const camelCaseKey = key.replace(/_([a-z])/g, (_, letter) =>
+        letter.toUpperCase()
+      );
+      camelCaseObj[camelCaseKey] = snakeToCamelCase(obj[key]);
+    }
+  }
+
+  return camelCaseObj;
+}

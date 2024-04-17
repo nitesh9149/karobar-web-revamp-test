@@ -26,12 +26,14 @@ import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 import Image from "next/image";
 import { updateUserInfo } from "@/services/user";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/context/auth";
 
 export const AddPhoneNumberForm = ({
   updatePhoneNumber,
   openOtpDialog,
   ...props
 }) => {
+  const { user } = useAuth();
   const { toast } = useToast();
   const form = useForm({
     resolver: zodResolver(phoneNumberSchema),
@@ -43,7 +45,7 @@ export const AddPhoneNumberForm = ({
 
   async function onSubmit(values) {
     try {
-      const data = await updateUserInfo({
+      const { data } = await updateUserInfo({
         phone_number: values.phoneNumber,
         country: "np",
       });
@@ -56,7 +58,8 @@ export const AddPhoneNumberForm = ({
     } catch (error) {
       toast({
         intent: "destructiveOutline",
-        title: error?.phone_number?.[0] ?? "Something went wrong!!",
+        title:
+          error?.response?.data?.phone_number?.[0] ?? "Something went wrong!!",
       });
       console.log({ error });
     }
