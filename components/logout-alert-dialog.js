@@ -1,5 +1,5 @@
 import { useRouter } from "next-nprogress-bar";
-import { Fragment, useState } from "react";
+import { Fragment } from "react";
 import { RedirectLoader } from "./redirect-loader";
 import {
   AlertDialog,
@@ -9,33 +9,33 @@ import {
   AlertDialogTrigger,
 } from "./ui/alert-dialog";
 import { Button } from "./ui/button";
-import { sleep } from "@/utils";
 import Cookies from "js-cookie";
 import { TOKEN_KEY } from "@/data/constants";
+import { useToast } from "@/hooks/use-toast";
+import { useMutation } from "@tanstack/react-query";
+import { handleLogout } from "@/services/user";
 
 function LogoutAlertDialog({ children, onOpenChange }) {
   const router = useRouter();
-  const [isLoading, setIsLoading] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
 
-  async function handleLogout() {
-    try {
-      setIsLoading(true);
-      await sleep(1000);
-      setIsLoading(false);
-      setIsSuccess(true);
+  const {
+    mutate: logout,
+    isSuccess,
+    isPending,
+  } = useMutation({
+    mutationFn: handleLogout,
+    onSuccess: () => {
       Cookies.remove(TOKEN_KEY);
-      router.push("/");
-    } catch (error) {
+      router.push("/login");
+    },
+    onError: (error) => {
       console.log({ error });
-      setIsSuccess(false);
-      setIsLoading(false);
-    }
-  }
+    },
+  });
 
   return (
     <Fragment>
-      {(isLoading || isSuccess) && (
+      {(isPending || isSuccess) && (
         <RedirectLoader>Logging out. Please Wait...</RedirectLoader>
       )}
 
@@ -46,7 +46,7 @@ function LogoutAlertDialog({ children, onOpenChange }) {
       >
         <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
         <AlertDialogContentBasic
-          hidden={isLoading || isSuccess}
+          hidden={isPending || isSuccess}
           title="Logout?"
           description="Are you sure you want to logout?"
         >
@@ -56,7 +56,7 @@ function LogoutAlertDialog({ children, onOpenChange }) {
                 Cancel
               </Button>
             </AlertDialogCancel>
-            <Button onClick={handleLogout} size="2" intent="danger">
+            <Button onClick={() => logout()} size="2" intent="danger">
               Logout
             </Button>
           </AlertDialogFooter>
