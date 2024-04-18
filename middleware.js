@@ -5,7 +5,9 @@ import { TOKEN_KEY } from "./data/constants";
 export async function middleware(req) {
   const token = cookies().get(TOKEN_KEY)?.value;
 
-  if (!token) return NextResponse.redirect(new URL("/login", req.url));
+  if (!req.nextUrl.pathname.startsWith("/login") && !token) {
+    return NextResponse.redirect(new URL("/login", req.url));
+  }
 
   // TODO: Find better alternative's, making an api call
   // to the server for every route change can lead to bad performance
