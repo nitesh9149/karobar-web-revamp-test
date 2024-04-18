@@ -1,5 +1,10 @@
 import { authAxios } from "@/lib/axios";
 
+async function handleLogout() {
+  const response = await authAxios.post("/oauth/sessions/logout/");
+  return response.data;
+}
+
 async function updateUserInfo(payload) {
   return await authAxios.patch("/user/update/", payload);
 }
@@ -15,4 +20,4 @@ async function sendOtpRequest(payload) {
   });
 }
 
-export { updateUserInfo, unlinkSocialAccount, sendOtpRequest };
+export { updateUserInfo, unlinkSocialAccount, sendOtpRequest, handleLogout };
