@@ -664,7 +664,7 @@ export function CycleIcon() {
   );
 }
 
-export function ChevronDown() {
+export function ChevronDown({ className }) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -672,6 +672,7 @@ export function ChevronDown() {
       height="16"
       fill="none"
       viewBox="0 0 16 16"
+      className={cn(className)}
     >
       <mask
         id="mask0_2094_8485"

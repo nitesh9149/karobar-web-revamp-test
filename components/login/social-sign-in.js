@@ -4,54 +4,58 @@ import { Button, ButtonWithLoader } from "../ui/button";
 import { useGoogleLogin } from "@react-oauth/google";
 import FacebookLogin from "@greatsumini/react-facebook-login";
 import { OS_TYPES, useOsMatch } from "@/hooks/use-os";
-import { signIn } from "next-auth/react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useRouter } from "next-nprogress-bar";
 import { useToast } from "@/hooks/use-toast";
+import { RedirectLoader } from "../redirect-loader";
+import { axios } from "@/lib/axios";
+import { TOKEN_KEY } from "@/data/constants";
+import Cookies from "js-cookie";
+import { snakeToCamelCase, useAuth } from "@/context/auth";
 
 function LoginViaGoogle() {
   const router = useRouter();
   const { toast } = useToast({});
-
+  const { setUser } = useAuth();
+  const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const login = useGoogleLogin({
-    onSuccess: async (credentialResponse) => {
+    onSuccess: async (credentials) => {
       try {
         setLoading(true);
-        const result = await signIn("credentials", {
-          ...credentialResponse,
-          via: "google",
-          redirect: false,
+        const { data } = await axios.post("/oauth/google/", {
+          access_token: credentials.access_token,
         });
-
-        if (!result.ok) {
-          throw new Error(result.error);
-        }
-
+        const userInfo = snakeToCamelCase(data);
+        setUser(userInfo);
+        Cookies.set(TOKEN_KEY, data.token);
         setLoading(false);
+        setSuccess(true);
         router.push("/");
       } catch (error) {
+        alert(JSON.stringify(error));
         setLoading(false);
-
         toast({
           intent: "destructiveOutline",
           title: error.message || "Something went wrong!!",
         });
-        console.log({ error });
       }
     },
   });
 
   return (
-    <ButtonWithLoader
-      intent="neutralAccent"
-      iconStart={GoogleIcon}
-      onClick={() => login()}
-      disabledAndLoading={loading}
-    >
-      Continue with Google
-    </ButtonWithLoader>
+    <Fragment>
+      {success && <RedirectLoader />}
+      <ButtonWithLoader
+        intent="neutralAccent"
+        iconStart={GoogleIcon}
+        onClick={() => login()}
+        disabledAndLoading={loading}
+      >
+        Continue with Google
+      </ButtonWithLoader>
+    </Fragment>
   );
 }
 
@@ -83,10 +87,7 @@ function LoginViaFacebook() {
       appId={process.env.NEXT_PUBLIC_FACEBOOK_CLIENT_ID}
       onSuccess={async (credentialResponse) => {
         try {
-          await signIn("credentials", {
-            ...credentialResponse,
-            via: "facebook",
-          });
+          console.log({ credentialResponse });
         } catch (error) {
           console.log({ error });
         }

@@ -11,19 +11,18 @@ import {
   AlertDialogTrigger,
 } from "../../ui/alert-dialog";
 import { cn } from "@/utils";
-import { useSession } from "next-auth/react";
 import { unlinkSocialAccount } from "@/services/user";
 import { toast, useToast } from "@/hooks/use-toast";
 import { useGoogleLogin } from "@react-oauth/google";
 import { OS_TYPES, useOsMatch } from "@/hooks/use-os";
-import { authFetch } from "@/lib/fetch";
 import { PhoneNumberVerificationDialog } from "@/components/phone-number-verification-dialog";
+import { useAuth } from "@/context/auth";
+import { authAxios } from "@/lib/axios";
 
 export const SocialAccounts = () => {
-  const { data: session } = useSession();
-
+  const { user } = useAuth();
   const availableSocialLinkOptions = useSocialLinkOptions();
-  const connectedAccounts = session?.user?.socialAccounts || [];
+  const connectedAccounts = user?.socialAccounts || [];
 
   return (
     <div className="w-full border border-soft rounded-4 bg-background overflow-hidden">
@@ -47,12 +46,12 @@ export const SocialAccounts = () => {
 };
 
 function SocialAccountStatus({ type, account }) {
-  const { data: session } = useSession();
+  const { user } = useAuth();
   return (
     <Fragment>
-      {account && session?.user?.phoneNumber ? (
+      {account && user.phoneNumber ? (
         <UnlinkSocialAccountAlertDialog type={type} />
-      ) : account && !session?.user?.phoneNumber ? (
+      ) : account && !user.phoneNumber ? (
         <UnableToUnLinkSocialAccountAlertDialog />
       ) : type === "google" ? (
         <GoogleConnectBtn />
@@ -112,21 +111,25 @@ function UnableToUnLinkSocialAccountAlertDialog() {
 
 function UnlinkSocialAccountAlertDialog({ type }) {
   const { toast } = useToast();
-  const { data: session, update } = useSession();
+  const { user, setUser } = useAuth();
   const [isUnlinking, setIsUnlinking] = useState(false);
 
   async function handleUnLink() {
     try {
       setIsUnlinking(true);
-      const updatedSocialAccounts = session.user.socialAccounts.filter(
+      const updatedSocialAccounts = user.socialAccounts.filter(
         (socialAccount) => socialAccount.provider !== type
       );
 
-      await unlinkSocialAccount({ provider: type });
-      await update({
-        ...session,
-        user: { ...session.user, socialAccounts: updatedSocialAccounts },
+      await unlinkSocialAccount({
+        provider: type,
       });
+
+      setUser({
+        ...user,
+        socialAccounts: updatedSocialAccounts,
+      });
+
       setIsUnlinking(false);
       toast({
         title: "Unlinked Successfully",
@@ -196,30 +199,21 @@ const SocialItem = ({ type, account, icon: Icon, children, className }) => {
 };
 
 function GoogleConnectBtn() {
-  const { data: session, update } = useSession();
+  const { user, setUser } = useAuth();
   const [loading, setLoading] = useState(false);
 
   const connectGoogle = useGoogleLogin({
     onSuccess: async (credentials) => {
       try {
         setLoading(true);
-        const data = await authFetch("/oauth/google/", {
-          data: {
-            access_token: credentials.access_token,
-          },
+        const { data } = await authAxios.post("/oauth/google/", {
+          access_token: credentials.access_token,
         });
 
-        console.log({ data, session });
-        await update({
-          ...session,
-          user: {
-            ...session.user,
-            socialAccounts: session.user.socialAccounts.concat(
-              data.social_accounts[0]
-            ),
-          },
+        setUser({
+          ...user,
+          socialAccounts: user.socialAccounts.concat(data.social_accounts[0]),
         });
-
         setLoading(false);
         toast({
           title: "Account Linked Successfully",

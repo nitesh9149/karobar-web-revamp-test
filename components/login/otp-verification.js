@@ -7,16 +7,20 @@ import { Button } from "../ui/button";
 import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
-import { signIn } from "next-auth/react";
 import { useRouter } from "next-nprogress-bar";
-import { Redirect } from "../redirect";
 import { sendOtpRequest } from "@/services/user";
+import { authAxios } from "@/lib/axios";
+import { RedirectLoader } from "../redirect-loader";
+import Cookies from "js-cookie";
+import { TOKEN_KEY } from "@/data/constants";
+import { snakeToCamelCase, useAuth } from "@/context/auth";
 
 let initialOtp = new Array(6).fill("");
 
 export function OtpVerification({ phoneNumber, stepBack }) {
   const router = useRouter();
   const { toast } = useToast();
+  const { setUser } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [otp, setOtp] = useState(initialOtp);
   const otpValue = otp.join("");
@@ -46,45 +50,34 @@ export function OtpVerification({ phoneNumber, stepBack }) {
     (async function () {
       try {
         setIsSubmitting(true);
-        const result = await signIn("credentials", {
+        const { data } = await authAxios.post("/oauth/otp-login/", {
           otp: otpValue,
           phone_number: phoneNumber,
-          via: "credentials",
-          redirect: false,
         });
-
-        if (!result.ok) {
-          throw new Error(result.error);
-        }
-
-        toast({
-          title: "Verified Successfully",
-        });
-
+        setUser(snakeToCamelCase(data));
+        Cookies.set(TOKEN_KEY, data.token);
         router.push("/");
         setOtp(initialOtp);
         setIsSuccess(true);
         setIsSubmitting(false);
       } catch (error) {
+        console.log({ error });
         setOtp(initialOtp);
         setIsSubmitting(false);
-        const message =
-          error?.response?.data?.otp?.[0] ||
-          error?.response?.data?.detail ||
-          error?.message ||
-          "Something Went Wrong";
-
         toast({
           intent: "destructiveOutline",
-          title: message,
+          title:
+            error?.response?.data?.otp?.[0] ||
+            error?.message ||
+            "Something Went Wrong",
         });
       }
     })();
-  }, [otpValue, phoneNumber, router, toast]);
+  }, [otpValue, phoneNumber, router, setUser, toast]);
 
   return (
     <>
-      {isSuccess && <Redirect />}
+      {isSuccess && <RedirectLoader />}
       <div className="md:p-12 mx-auto  md:absolute md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2  md:shadow-3 bg-background rounded-5 max-w-[550px] w-full">
         <div className="mb-16">
           <LightAndClassicModeImage>
