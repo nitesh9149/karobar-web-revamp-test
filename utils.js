@@ -91,3 +91,8 @@ export function getFirstLetterOfEveryWord(inputString) {
   // Join the first letters back into a single string
   return firstLetters.join("");
 }
+export function copyText(text) {
+  if (text) {
+    navigator.clipboard.writeText(`${text}`);
+  }
+}
