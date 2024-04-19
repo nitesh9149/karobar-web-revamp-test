@@ -2010,7 +2010,6 @@ function NotificationIcon() {
     </svg>
   );
 }
-export { NotificationIcon };
 
 function ScheduleIcon() {
   return (
@@ -2028,4 +2027,4 @@ function ScheduleIcon() {
     </svg>
   );
 }
-export { ScheduleIcon };
+export { ScheduleIcon, NotificationIcon };
