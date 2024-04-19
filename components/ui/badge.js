@@ -24,7 +24,7 @@ const badgeVariants = cva(
         neutralSurface: "bg-surface border border-border text-default",
 
         cyanSolid: "bg-fill-cyan text-primary-on-bg-fill",
-        cyanSoft: "text-cyan-active bg-surface-cyan",
+        cyanSoft: "text-cyan-hover bg-surface-cyan",
         cyanOutline: "border border-cyan text-cyan-active",
         cyanSurface: "text-cyan-active bg-surface-cyan border border-cyan ",
 
@@ -34,7 +34,7 @@ const badgeVariants = cva(
         errorSurface: "border text-error-active border-error bg-surface-error",
 
         infoSolid: "bg-fill-info text-primary-on-bg-fill",
-        infoSoft: "text-info-active bg-surface-info ",
+        infoSoft: "text-info bg-surface-info ",
         infoOutline: "border border-info text-info-active",
         infoSurface: "border text-info-active border-info bg-surface-info",
 

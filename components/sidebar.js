@@ -917,6 +917,10 @@ const sideBarOptions = [
             title: "Greeting Cards",
             href: "/business-tools/greeting-cards",
           },
+          {
+            title: "Reminders",
+            href: "/business-tools/reminders",
+          },
         ],
       },
       {
