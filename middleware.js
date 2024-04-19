@@ -1,57 +1,57 @@
-import { withAuth } from "next-auth/middleware";
-import { getToken } from "next-auth/jwt";
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { TOKEN_KEY } from "./data/constants";
 
-export default withAuth(
-  async function middleware(req) {
-    const token = await getToken({ req });
+export async function middleware(req) {
+  const token = cookies().get(TOKEN_KEY)?.value;
 
-    const isSemiAuthenticated = Boolean(
-      token?.idx && !token?.businesses?.length
-    );
-    const isAuthenticated = Boolean(token?.idx && token?.businesses?.length);
+  console.log("nextPathname", req.nextUrl.pathname);
 
-    const isAccountSetupPage =
-      req.nextUrl.pathname.startsWith("/account-setup");
-    const isAuthPage = req.nextUrl.pathname.startsWith("/login");
+  if (!req.nextUrl.pathname.startsWith("/login") && !token) {
+    return NextResponse.redirect(new URL("/login", req.url));
+  }
 
-    if (isSemiAuthenticated) {
-      if (!isAccountSetupPage) {
-        return NextResponse.redirect(new URL("/account-setup", req.url));
-      }
-      return null;
-    } else {
-      if (isAccountSetupPage) {
-        return NextResponse.redirect(new URL("/login", req.url));
-      }
+  // TODO: Find better alternative's, making an api call
+  // to the server for every route change can lead to bad performance
+  // We also need to consider that middleware run's on edge runtime
+  const response = await fetch(process.env.NEXT_PUBLIC_API_URL + "/user/", {
+    headers: {
+      Authorization: `Token ${token}`,
+    },
+  });
+
+  const user = await response.json();
+
+  const isSemiAuthenticated = Boolean(user?.idx && !user?.businesses?.length);
+  const isAuthenticated = Boolean(user?.idx && user?.businesses?.length);
+
+  const isAccountSetupPage = req.nextUrl.pathname.startsWith("/account-setup");
+  const isAuthPage = req.nextUrl.pathname.startsWith("/login");
+
+  if (isSemiAuthenticated) {
+    if (!isAccountSetupPage) {
+      return NextResponse.redirect(new URL("/account-setup", req.url));
     }
-
-    if (isAuthPage) {
-      if (isAuthenticated) {
-        return NextResponse.redirect(new URL("/", req.url));
-      }
-      return null;
-    }
-
-    if (!isAuthenticated) {
+    return null;
+  } else {
+    if (isAccountSetupPage) {
       return NextResponse.redirect(new URL("/login", req.url));
     }
-
-    return null;
-  },
-
-  {
-    callbacks: {
-      async authorized() {
-        // https://github.com/shadcn-ui/taxonomy/blob/main/middleware.ts
-        // This is a work-around for handling redirect on auth pages.
-        // We return true here so that the middleware function above
-        // is always called.
-        return true;
-      },
-    },
   }
-);
+
+  if (isAuthPage) {
+    if (isAuthenticated) {
+      return NextResponse.redirect(new URL("/", req.url));
+    }
+    return null;
+  }
+
+  if (!isAuthenticated) {
+    console.log("this is being called");
+    return NextResponse.redirect(new URL("/login", req.url));
+  }
+  return null;
+}
 
 export const config = {
   // this make sure that middleware is only run for pages

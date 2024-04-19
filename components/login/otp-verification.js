@@ -1,22 +1,28 @@
 "use client";
+
 import React, { useEffect, useState } from "react";
 import { BodyLg, BodySm, HeadingXl } from "../ui/typography";
 import { Otp } from "../settings/otp";
 import { useOtpCount } from "@/hooks/use-otp-count";
-import { Button } from "../ui/button";
+import { Button, ButtonWithLoader } from "../ui/button";
 import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
-import { signIn } from "next-auth/react";
 import { useRouter } from "next-nprogress-bar";
-import { Redirect } from "../redirect";
 import { sendOtpRequest } from "@/services/user";
+import { authAxios } from "@/lib/axios";
+import { RedirectLoader } from "../redirect-loader";
+import Cookies from "js-cookie";
+import { TOKEN_KEY } from "@/data/constants";
+import { snakeToCamelCase, useAuth } from "@/context/auth";
+import { useMutation } from "@tanstack/react-query";
 
 let initialOtp = new Array(6).fill("");
 
 export function OtpVerification({ phoneNumber, stepBack }) {
   const router = useRouter();
   const { toast } = useToast();
+  const { setUser } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [otp, setOtp] = useState(initialOtp);
   const otpValue = otp.join("");
@@ -46,45 +52,34 @@ export function OtpVerification({ phoneNumber, stepBack }) {
     (async function () {
       try {
         setIsSubmitting(true);
-        const result = await signIn("credentials", {
+        const { data } = await authAxios.post("/oauth/otp-login/", {
           otp: otpValue,
           phone_number: phoneNumber,
-          via: "credentials",
-          redirect: false,
         });
-
-        if (!result.ok) {
-          throw new Error(result.error);
-        }
-
-        toast({
-          title: "Verified Successfully",
-        });
-
+        setUser(snakeToCamelCase(data));
+        Cookies.set(TOKEN_KEY, data.token);
         router.push("/");
         setOtp(initialOtp);
         setIsSuccess(true);
         setIsSubmitting(false);
       } catch (error) {
+        console.log({ error });
         setOtp(initialOtp);
         setIsSubmitting(false);
-        const message =
-          error?.response?.data?.otp?.[0] ||
-          error?.response?.data?.detail ||
-          error?.message ||
-          "Something Went Wrong";
-
         toast({
           intent: "destructiveOutline",
-          title: message,
+          title:
+            error?.response?.data?.otp?.[0] ||
+            error?.message ||
+            "Something Went Wrong",
         });
       }
     })();
-  }, [otpValue, phoneNumber, router, toast]);
+  }, [otpValue, phoneNumber, router, setUser, toast]);
 
   return (
     <>
-      {isSuccess && <Redirect />}
+      {isSuccess && <RedirectLoader />}
       <div className="md:p-12 mx-auto  md:absolute md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2  md:shadow-3 bg-background rounded-5 max-w-[550px] w-full">
         <div className="mb-16">
           <LightAndClassicModeImage>
@@ -132,9 +127,13 @@ export function OtpVerification({ phoneNumber, stepBack }) {
             >
               Back
             </Button>
-            <Button size="2" type="submit" disabledAndLoading={isSubmitting}>
+            <ButtonWithLoader
+              size="2"
+              type="submit"
+              disabledAndLoading={isSubmitting}
+            >
               Verify Code
-            </Button>
+            </ButtonWithLoader>
           </div>
         </form>
       </div>
@@ -144,26 +143,27 @@ export function OtpVerification({ phoneNumber, stepBack }) {
 
 function ResendOtpVerficationCode({ phoneNumber }) {
   const { toast } = useToast();
-  const [isSending, setIsSending] = useState(false);
   const [otpCount, resetOtpCount] = useOtpCount(30);
 
-  async function handleResend() {
-    setIsSending(true);
-    try {
-      const data = await sendOtpRequest({ phone_number: phoneNumber });
-      setIsSending(false);
+  const { mutate: resendOtpFn, isPending } = useMutation({
+    mutationFn: sendOtpRequest,
+    onSuccess(data) {
       resetOtpCount();
-      toast({
-        title: data.detail || "Otp Sent Successfully!!",
-      });
-    } catch (error) {
-      setIsSending(false);
+      toast({ title: data.detail || "Otp Sent Successfully!!" });
+    },
+    onError(error) {
       console.log({ error });
       toast({
         intent: "destructiveOutline",
         title: "Something Went Wrong!!",
       });
-    }
+    },
+  });
+
+  function handleResend() {
+    resendOtpFn({
+      phone_number: phoneNumber,
+    });
   }
 
   return (
@@ -171,14 +171,14 @@ function ResendOtpVerficationCode({ phoneNumber }) {
       {otpCount > 0 ? (
         <BodySm>Resend Code in {otpCount}s</BodySm>
       ) : (
-        <Button
-          disabled={isSending}
+        <ButtonWithLoader
+          disabled={isPending}
           className="text-14 px-0 py-0"
           onClick={handleResend}
           intent="plain"
         >
           Resend Code
-        </Button>
+        </ButtonWithLoader>
       )}
     </div>
   );

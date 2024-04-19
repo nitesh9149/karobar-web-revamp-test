@@ -37,11 +37,11 @@ import {
   HeadingMd,
   HeadingXl,
 } from "@/components/ui/typography";
+import { useAuth } from "@/context/auth";
 import { useToggle } from "@/hooks/use-toggle";
 import { cn } from "@/utils";
 import { DropdownMenu } from "@radix-ui/react-dropdown-menu";
 import { Slot } from "@radix-ui/react-slot";
-import { useSession } from "next-auth/react";
 import Image from "next/image";
 
 const stats = [
@@ -217,13 +217,13 @@ const stats = [
 ];
 
 export default function DashboardPage() {
-  const { data: session } = useSession();
+  const { user } = useAuth();
   const [showAmount, toggleShowAmount] = useToggle(true);
 
   return (
     <Page>
       <div className="gap-3 flex md:flex-row flex-col md:items-center">
-        <HeadingXl>Welcome {session?.user?.name?.split(" ")[0]}!</HeadingXl>
+        <HeadingXl>Welcome {user?.name?.split(" ")[0]}!</HeadingXl>
         <PageActions className="flex-row sm:ml-0 md:ml-auto">
           <Tooltip>
             <TooltipTrigger asChild>

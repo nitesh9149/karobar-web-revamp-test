@@ -33,21 +33,25 @@ import {
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { businessTypes } from "@/data/business";
+import { useAuth } from "@/context/auth";
 
-function BusinessAcountSwitch({ initialData }) {
+function BusinessAcountSwitch() {
+  const { user } = useAuth();
   const { setBusiness } = useBusiness();
   const [accountSwitchOpen, setAccountSwitchOpen] = useState(false);
   const [openDialog, setOpenDialog] = useState(false);
 
-  const { data: businesses } = useQuery({
+  const businessesQuery = useQuery({
     queryKey: ["business", "list"],
     queryFn: getBusinessList,
-    initialData,
     staleTime: Infinity,
   });
 
+  const businesses = businessesQuery.data ?? user.businesses;
+
   const [selectedAccount, setSelectedAccount] = useState(businesses[0].idx);
   const account = businesses.find((acc) => selectedAccount === acc.idx);
+
   return (
     <>
       <Select
@@ -126,6 +130,7 @@ function BusinessAcountSwitch({ initialData }) {
               </div>
             </SelectItem>
           ))}
+
           <SelectSeparator />
           <div className="flex items-center justify-center">
             <Button

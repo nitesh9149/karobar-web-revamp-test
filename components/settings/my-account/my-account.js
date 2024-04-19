@@ -14,24 +14,13 @@ import {
 import { ImageUpload, InputwithIcons } from "../../ui/input";
 import { CallIcon, LogoutIcon, MailIcon, PersonIcon } from "../../icons";
 import { z } from "zod";
-import { Button } from "../../ui/button";
+import { Button, ButtonWithLoader } from "../../ui/button";
 import { BodyMd } from "@/components/ui/typography";
-import { signOut, useSession } from "next-auth/react";
 import { updateUserInfo } from "@/services/user";
 import { useToast } from "@/hooks/use-toast";
-import { useRouter } from "next-nprogress-bar";
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContentBasic,
-  AlertDialogFooter,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-
-function MyAccount() {
-  const { data: session } = useSession();
-  return <MyAccountForm key={session?.user?.phoneNumber} />;
-}
+import { useAuth } from "@/context/auth";
+import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
+import { useMutation } from "@tanstack/react-query";
 
 const myAccountSchema = z.object({
   photo: z.any(),
@@ -40,63 +29,67 @@ const myAccountSchema = z.object({
   email: z.string().email({ message: "Please enter valid Email" }),
 });
 
+const MyAccount = () => {
+  const { user } = useAuth();
+  return <MyAccountForm key={user.phoneNumber} />;
+};
+
 const MyAccountForm = () => {
-  const router = useRouter();
   const { toast } = useToast();
-  const { data: session, update } = useSession();
-  const allowPhoneNumberChange = !session?.user?.phoneNumber;
+  const { user, setUser } = useAuth();
+  const allowPhoneNumberChange = !user.phoneNumber;
 
-  const form = useForm({
-    resolver: zodResolver(myAccountSchema),
-    defaultValues: {
-      photo: session?.user?.photo || "",
-      fullName: session?.user?.name || "",
-      email: session?.user?.email || "",
-      phoneNumber: session?.user?.phoneNumber || "",
-    },
-  });
-
-  async function onSubmit(values) {
-    try {
-      const { photo, fullName, email, phoneNumber } = values;
-
-      const formData = new FormData();
-      typeof photo !== "string" && formData.append("photo", photo);
-      formData.append("email", email);
-      formData.append("country", "np");
-      allowPhoneNumberChange && formData.append("phone_number", phoneNumber);
-      formData.append("full_name", fullName);
-
-      const response = await updateUserInfo(formData);
-
-      await update({
-        ...session,
-        user: {
-          ...session.user,
-          name: response.name,
-          email: response.email,
-          ...(response.photo ? { photo: response.photo } : {}),
-          phoneNumber: phoneNumber,
-        },
+  const { mutate: updateUser, isPending } = useMutation({
+    mutationFn: updateUserInfo,
+    onSuccess: (data) => {
+      setUser({
+        ...user,
+        name: data.name,
+        email: data.email,
+        ...(data.photo ? { photo: data.photo } : {}),
+        phoneNumber: phoneNumber,
       });
 
       toast({
         title: "User Info Updated Successfully!!",
       });
-    } catch (error) {
+    },
+    onError(error) {
       const message =
-        error?.phone_number?.[0] ??
-        error?.non_field_errors?.[0] ??
-        error?.field_errors?.[0] ??
-        error?.message ??
+        error?.response?.data?.phone_number?.[0] ??
+        error?.response?.data?.non_field_errors?.[0] ??
+        error?.response?.data?.field_errors?.[0] ??
         error.message ??
-        "Update fail";
+        "Something went wrong";
 
       toast({
         intent: "destructiveOutline",
         title: message,
       });
-    }
+    },
+  });
+
+  const form = useForm({
+    resolver: zodResolver(myAccountSchema),
+    defaultValues: {
+      photo: user.photo || "",
+      fullName: user.name || "",
+      email: user.email || "",
+      phoneNumber: user.phoneNumber || "",
+    },
+  });
+
+  function onSubmit(values) {
+    const { photo, fullName, email, phoneNumber } = values;
+
+    const formData = new FormData();
+    typeof photo !== "string" && formData.append("photo", photo);
+    formData.append("email", email);
+    formData.append("country", "np");
+    allowPhoneNumberChange && formData.append("phone_number", phoneNumber);
+    formData.append("full_name", fullName);
+
+    updateUser(formData);
   }
 
   return (
@@ -187,49 +180,23 @@ const MyAccountForm = () => {
         </div>
 
         <div className="w-full flex items-center justify-between py-4 border-t border-soft px-6">
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button
-                iconStart={LogoutIcon}
-                intent="plain"
-                className="text-error"
-              >
-                Logout
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContentBasic
-              title="Logout?"
-              description="Are you sure you want to logout?"
+          <LogoutAlertDialog>
+            <Button
+              iconStart={LogoutIcon}
+              intent="plain"
+              className="text-error"
             >
-              <AlertDialogFooter>
-                <AlertDialogCancel asChild>
-                  <Button size="2" intent="outline">
-                    Cancel
-                  </Button>
-                </AlertDialogCancel>
-                <Button
-                  onClick={async () => {
-                    await signOut({
-                      redirect: false,
-                    });
-                    router.push("/");
-                  }}
-                  size="2"
-                  intent="danger"
-                >
-                  Logout
-                </Button>
-              </AlertDialogFooter>
-            </AlertDialogContentBasic>
-          </AlertDialog>
+              Logout
+            </Button>
+          </LogoutAlertDialog>
 
-          <Button
+          <ButtonWithLoader
             type="submit"
-            disabledAndLoading={form.formState.isSubmitting}
+            disabledAndLoading={isPending}
             className="px-3"
           >
             Update Account
-          </Button>
+          </ButtonWithLoader>
         </div>
       </form>
     </Form>
