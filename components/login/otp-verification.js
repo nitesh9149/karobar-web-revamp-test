@@ -1,9 +1,10 @@
 "use client";
+
 import React, { useEffect, useState } from "react";
 import { BodyLg, BodySm, HeadingXl } from "../ui/typography";
 import { Otp } from "../settings/otp";
 import { useOtpCount } from "@/hooks/use-otp-count";
-import { Button } from "../ui/button";
+import { Button, ButtonWithLoader } from "../ui/button";
 import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
@@ -14,6 +15,7 @@ import { RedirectLoader } from "../redirect-loader";
 import Cookies from "js-cookie";
 import { TOKEN_KEY } from "@/data/constants";
 import { snakeToCamelCase, useAuth } from "@/context/auth";
+import { useMutation } from "@tanstack/react-query";
 
 let initialOtp = new Array(6).fill("");
 
@@ -125,9 +127,13 @@ export function OtpVerification({ phoneNumber, stepBack }) {
             >
               Back
             </Button>
-            <Button size="2" type="submit" disabledAndLoading={isSubmitting}>
+            <ButtonWithLoader
+              size="2"
+              type="submit"
+              disabledAndLoading={isSubmitting}
+            >
               Verify Code
-            </Button>
+            </ButtonWithLoader>
           </div>
         </form>
       </div>
@@ -137,26 +143,27 @@ export function OtpVerification({ phoneNumber, stepBack }) {
 
 function ResendOtpVerficationCode({ phoneNumber }) {
   const { toast } = useToast();
-  const [isSending, setIsSending] = useState(false);
   const [otpCount, resetOtpCount] = useOtpCount(30);
 
-  async function handleResend() {
-    setIsSending(true);
-    try {
-      const data = await sendOtpRequest({ phone_number: phoneNumber });
-      setIsSending(false);
+  const { mutate: resendOtpFn, isPending } = useMutation({
+    mutationFn: sendOtpRequest,
+    onSuccess(data) {
       resetOtpCount();
-      toast({
-        title: data.detail || "Otp Sent Successfully!!",
-      });
-    } catch (error) {
-      setIsSending(false);
+      toast({ title: data.detail || "Otp Sent Successfully!!" });
+    },
+    onError(error) {
       console.log({ error });
       toast({
         intent: "destructiveOutline",
         title: "Something Went Wrong!!",
       });
-    }
+    },
+  });
+
+  function handleResend() {
+    resendOtpFn({
+      phone_number: phoneNumber,
+    });
   }
 
   return (
@@ -164,14 +171,14 @@ function ResendOtpVerficationCode({ phoneNumber }) {
       {otpCount > 0 ? (
         <BodySm>Resend Code in {otpCount}s</BodySm>
       ) : (
-        <Button
-          disabled={isSending}
+        <ButtonWithLoader
+          disabled={isPending}
           className="text-14 px-0 py-0"
           onClick={handleResend}
           intent="plain"
         >
           Resend Code
-        </Button>
+        </ButtonWithLoader>
       )}
     </div>
   );

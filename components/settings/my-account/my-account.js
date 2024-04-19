@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Fragment, useState } from "react";
+import React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import {
@@ -14,12 +14,13 @@ import {
 import { ImageUpload, InputwithIcons } from "../../ui/input";
 import { CallIcon, LogoutIcon, MailIcon, PersonIcon } from "../../icons";
 import { z } from "zod";
-import { Button } from "../../ui/button";
+import { Button, ButtonWithLoader } from "../../ui/button";
 import { BodyMd } from "@/components/ui/typography";
 import { updateUserInfo } from "@/services/user";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/context/auth";
 import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
+import { useMutation } from "@tanstack/react-query";
 
 const myAccountSchema = z.object({
   photo: z.any(),
@@ -38,28 +39,9 @@ const MyAccountForm = () => {
   const { user, setUser } = useAuth();
   const allowPhoneNumberChange = !user.phoneNumber;
 
-  const form = useForm({
-    resolver: zodResolver(myAccountSchema),
-    defaultValues: {
-      photo: user.photo || "",
-      fullName: user.name || "",
-      email: user.email || "",
-      phoneNumber: user.phoneNumber || "",
-    },
-  });
-
-  async function onSubmit(values) {
-    try {
-      const { photo, fullName, email, phoneNumber } = values;
-
-      const formData = new FormData();
-      typeof photo !== "string" && formData.append("photo", photo);
-      formData.append("email", email);
-      formData.append("country", "np");
-      allowPhoneNumberChange && formData.append("phone_number", phoneNumber);
-      formData.append("full_name", fullName);
-      const { data } = await updateUserInfo(formData);
-      console.log({ data });
+  const { mutate: updateUser, isPending } = useMutation({
+    mutationFn: updateUserInfo,
+    onSuccess: (data) => {
       setUser({
         ...user,
         name: data.name,
@@ -71,7 +53,8 @@ const MyAccountForm = () => {
       toast({
         title: "User Info Updated Successfully!!",
       });
-    } catch (error) {
+    },
+    onError(error) {
       const message =
         error?.response?.data?.phone_number?.[0] ??
         error?.response?.data?.non_field_errors?.[0] ??
@@ -83,7 +66,30 @@ const MyAccountForm = () => {
         intent: "destructiveOutline",
         title: message,
       });
-    }
+    },
+  });
+
+  const form = useForm({
+    resolver: zodResolver(myAccountSchema),
+    defaultValues: {
+      photo: user.photo || "",
+      fullName: user.name || "",
+      email: user.email || "",
+      phoneNumber: user.phoneNumber || "",
+    },
+  });
+
+  function onSubmit(values) {
+    const { photo, fullName, email, phoneNumber } = values;
+
+    const formData = new FormData();
+    typeof photo !== "string" && formData.append("photo", photo);
+    formData.append("email", email);
+    formData.append("country", "np");
+    allowPhoneNumberChange && formData.append("phone_number", phoneNumber);
+    formData.append("full_name", fullName);
+
+    updateUser(formData);
   }
 
   return (
@@ -184,13 +190,13 @@ const MyAccountForm = () => {
             </Button>
           </LogoutAlertDialog>
 
-          <Button
+          <ButtonWithLoader
             type="submit"
-            disabledAndLoading={form.formState.isSubmitting}
+            disabledAndLoading={isPending}
             className="px-3"
           >
             Update Account
-          </Button>
+          </ButtonWithLoader>
         </div>
       </form>
     </Form>

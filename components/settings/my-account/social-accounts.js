@@ -1,7 +1,7 @@
 "use client";
 import React, { Fragment, useRef, useState } from "react";
 import { BodyMd, BodySm } from "../../ui/typography";
-import { Button } from "../../ui/button";
+import { Button, ButtonWithLoader } from "../../ui/button";
 import { AppleIcon, GoogleIcon, LinkIcon, UnlinkIcon } from "../../icons";
 import {
   AlertDialog,
@@ -156,7 +156,7 @@ function UnlinkSocialAccountAlertDialog({ type }) {
         description={`Are you sure you want to unlink your ${type} account from karobar`}
       >
         <AlertDialogFooter>
-          <Button
+          <ButtonWithLoader
             intent="outline"
             className="text-error"
             size="2"
@@ -164,7 +164,7 @@ function UnlinkSocialAccountAlertDialog({ type }) {
             onClick={() => handleUnLink()}
           >
             Unlink Account
-          </Button>
+          </ButtonWithLoader>
           <AlertDialogCancel asChild>
             <Button intent="danger" size="2">
               Cancel
@@ -231,7 +231,7 @@ function GoogleConnectBtn() {
   });
 
   return (
-    <Button
+    <ButtonWithLoader
       intent="plain"
       iconStart={LinkIcon}
       className="!bg-transparent"
@@ -239,7 +239,7 @@ function GoogleConnectBtn() {
       onClick={() => connectGoogle()}
     >
       Connect
-    </Button>
+    </ButtonWithLoader>
   );
 }
 

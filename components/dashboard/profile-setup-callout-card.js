@@ -9,7 +9,7 @@ import {
   DialogFooter,
   DialogTrigger,
 } from "../ui/dialog";
-import { Button } from "../ui/button";
+import { Button, ButtonWithLoader } from "../ui/button";
 import {
   Form,
   FormControl,
@@ -250,14 +250,14 @@ function MultiStepBusinessForm({ afterSubmit }) {
               </Button>
             )}
             {step === 1 && (
-              <Button
+              <ButtonWithLoader
                 disabledAndLoading={form.formState.isSubmitting}
                 type="submit"
                 intent="primary"
                 size="3"
               >
                 Complete Profile
-              </Button>
+              </ButtonWithLoader>
             )}
           </DialogFooter>
         </form>
