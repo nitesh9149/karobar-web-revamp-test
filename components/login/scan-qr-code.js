@@ -94,7 +94,7 @@ export function ScanQrCode({ id, afterSuccess, updateId }) {
         ws.close();
       };
     }
-  }, [afterSuccess, id, router]);
+  }, [afterSuccess, id, router, setUser]);
 
   return (
     <Fragment>

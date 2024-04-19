@@ -5,6 +5,8 @@ import { TOKEN_KEY } from "./data/constants";
 export async function middleware(req) {
   const token = cookies().get(TOKEN_KEY)?.value;
 
+  console.log("nextPathname", req.nextUrl.pathname);
+
   if (!req.nextUrl.pathname.startsWith("/login") && !token) {
     return NextResponse.redirect(new URL("/login", req.url));
   }
@@ -19,11 +21,9 @@ export async function middleware(req) {
   });
 
   const user = await response.json();
-  console.log({ user });
 
   const isSemiAuthenticated = Boolean(user?.idx && !user?.businesses?.length);
   const isAuthenticated = Boolean(user?.idx && user?.businesses?.length);
-  console.log({ isSemiAuthenticated, isAuthenticated });
 
   const isAccountSetupPage = req.nextUrl.pathname.startsWith("/account-setup");
   const isAuthPage = req.nextUrl.pathname.startsWith("/login");

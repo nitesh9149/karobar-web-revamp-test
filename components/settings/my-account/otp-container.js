@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Button } from "../../ui/button";
+import { Button, ButtonWithLoader } from "../../ui/button";
 import { BodyMd } from "../../ui/typography";
 import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 import { Otp } from "../otp";
@@ -63,7 +63,9 @@ export const OtpContainer = ({ toggleOtpDialog, phoneNumber }) => {
           <DialogClose asChild>
             <Button intent="outline">Cancel</Button>
           </DialogClose>
-          <Button disabledAndLoading={loading}>Verify OTP</Button>
+          <ButtonWithLoader disabledAndLoading={loading}>
+            Verify OTP
+          </ButtonWithLoader>
         </DialogFooter>
       </div>
     </>

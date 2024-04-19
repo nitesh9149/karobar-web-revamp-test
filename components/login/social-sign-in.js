@@ -4,7 +4,7 @@ import { Button, ButtonWithLoader } from "../ui/button";
 import { useGoogleLogin } from "@react-oauth/google";
 import FacebookLogin from "@greatsumini/react-facebook-login";
 import { OS_TYPES, useOsMatch } from "@/hooks/use-os";
-import { Fragment, useState } from "react";
+import { Fragment } from "react";
 import { useRouter } from "next-nprogress-bar";
 import { useToast } from "@/hooks/use-toast";
 import { RedirectLoader } from "../redirect-loader";
@@ -12,46 +12,57 @@ import { axios } from "@/lib/axios";
 import { TOKEN_KEY } from "@/data/constants";
 import Cookies from "js-cookie";
 import { snakeToCamelCase, useAuth } from "@/context/auth";
+import { useMutation } from "@tanstack/react-query";
 
 function LoginViaGoogle() {
   const router = useRouter();
-  const { toast } = useToast({});
+  const { toast } = useToast();
   const { setUser } = useAuth();
-  const [success, setSuccess] = useState(false);
-  const [loading, setLoading] = useState(false);
+
+  const {
+    mutate: loginViaGoogle,
+    isSuccess,
+    isPending,
+  } = useMutation({
+    mutationFn: async (credentials) => {
+      const response = await axios.post("/oauth/google/", {
+        access_token: credentials.access_token,
+      });
+      return response.data;
+    },
+    onSuccess: (data) => {
+      console.log({ data });
+      if (!data) return;
+      const userInfo = snakeToCamelCase(data);
+      setUser(userInfo);
+      Cookies.set(TOKEN_KEY, data.token);
+      router.push("/");
+    },
+
+    onError(error) {
+      console.log({ error });
+      toast({
+        intent: "destructiveOutline",
+        title:
+          error?.response?.data?.detail ??
+          error.message ??
+          "Something went wrong!!",
+      });
+    },
+  });
 
   const login = useGoogleLogin({
-    onSuccess: async (credentials) => {
-      try {
-        setLoading(true);
-        const { data } = await axios.post("/oauth/google/", {
-          access_token: credentials.access_token,
-        });
-        const userInfo = snakeToCamelCase(data);
-        setUser(userInfo);
-        Cookies.set(TOKEN_KEY, data.token);
-        setLoading(false);
-        setSuccess(true);
-        router.push("/");
-      } catch (error) {
-        alert(JSON.stringify(error));
-        setLoading(false);
-        toast({
-          intent: "destructiveOutline",
-          title: error.message || "Something went wrong!!",
-        });
-      }
-    },
+    onSuccess: loginViaGoogle,
   });
 
   return (
     <Fragment>
-      {success && <RedirectLoader />}
+      {isSuccess && <RedirectLoader />}
       <ButtonWithLoader
         intent="neutralAccent"
         iconStart={GoogleIcon}
         onClick={() => login()}
-        disabledAndLoading={loading}
+        disabledAndLoading={isPending}
       >
         Continue with Google
       </ButtonWithLoader>

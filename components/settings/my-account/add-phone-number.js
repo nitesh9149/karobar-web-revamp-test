@@ -19,7 +19,7 @@ import {
   CommandItem,
 } from "../../ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "../../ui/popover";
-import { Button } from "../../ui/button";
+import { Button, ButtonWithLoader } from "../../ui/button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { cn } from "@/utils";
 import { DialogClose, DialogFooter } from "@/components/ui/dialog";
@@ -107,12 +107,12 @@ export const AddPhoneNumberForm = ({
           <DialogClose asChild>
             <Button intent="outline">Cancel</Button>
           </DialogClose>
-          <Button
+          <ButtonWithLoader
             type="submit"
             disabledAndLoading={form.formState.isSubmitting}
           >
             Verify Number
-          </Button>
+          </ButtonWithLoader>
         </DialogFooter>
       </form>
     </Form>

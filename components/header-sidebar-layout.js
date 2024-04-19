@@ -1,16 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { Header } from "./header";
-import { SIDEBAR_KEY } from "@/data/constants";
 import { Sidebar } from "./sidebar";
 
 /*
 This component was only made for sharing state between sidebar and header
 */
 
-export function HeaderSidebarLayout({ children, sidebarInitialValue }) {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(!!sidebarInitialValue);
+export function HeaderSidebarLayout({ children }) {
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   /*
   this state updater function should be memoized
@@ -24,10 +23,6 @@ export function HeaderSidebarLayout({ children, sidebarInitialValue }) {
   const closeSidebar = useCallback(() => {
     setIsSidebarOpen(false);
   }, []);
-
-  useEffect(() => {
-    document.cookie = `${SIDEBAR_KEY}=${isSidebarOpen}`;
-  }, [isSidebarOpen]);
 
   return (
     <>

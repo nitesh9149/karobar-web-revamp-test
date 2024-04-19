@@ -55,17 +55,14 @@ function AccountSetup() {
         category: businessCategory,
         business_type: businessTypes[0].value,
         meta: {
-          full_name: name,
+          user_full_name: name,
         },
       });
+
       setUser({
         ...user,
         name: name,
         businesses: [...user.businesses, data],
-      });
-
-      toast({
-        title: "Account Setup Successfully",
       });
 
       setIsSuccess(true);
