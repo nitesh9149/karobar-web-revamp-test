@@ -12,6 +12,16 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { sleep } from "@/utils";
+
+export async function generateMetadata({ params }) {
+  // read route params
+  const id = params.id;
+  await sleep(5000);
+  return {
+    title: `Parties ${id}`,
+  };
+}
 
 export default function PartyDetailPage({ params: { id } }) {
   return (

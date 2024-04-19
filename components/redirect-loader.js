@@ -1,8 +1,9 @@
 import { BodyLg } from "./ui/typography";
+import { createPortal } from "react-dom";
 
-export function Redirect() {
-  return (
-    <div className="fixed inset-0 z-10  bg-overlay-overlay  flex items-center justify-center">
+export function RedirectLoader({ children = "Redirecting to Dashboard" }) {
+  return createPortal(
+    <div className="fixed inset-0 z-50  bg-overlay-overlay  flex items-center justify-center">
       <div className="max-w-[320px] shadow-5  rounded-5 border border-border w-full bg-secondary p-6">
         <div className="flex gap-3 items-center">
           <span className="animate-spin">
@@ -23,9 +24,10 @@ export function Redirect() {
               ></path>
             </svg>
           </span>
-          <BodyLg className="font-normal">Redirecting to Dashboard</BodyLg>
+          <BodyLg className="font-normal">{children}</BodyLg>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

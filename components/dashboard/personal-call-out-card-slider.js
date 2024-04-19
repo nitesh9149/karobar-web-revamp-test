@@ -1,4 +1,5 @@
 "use client";
+
 import { forwardRef, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ProfileSetUpCalloutCard } from "./profile-setup-callout-card";
@@ -6,16 +7,15 @@ import { AddPhoneNumberCalloutCard } from "./add-phone-number-callout-card";
 import VisuallyHidden from "../ui/visually-hidden";
 import { Button } from "../ui/button";
 import { cn } from "@/utils";
-import { useSession } from "next-auth/react";
+import { useAuth } from "@/context/auth";
 
 function PersonalCallOutCardSlider() {
   const containerRef = useRef();
-  const { data: session } = useSession();
+  const { user } = useAuth();
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
     const sliderItemNodes = containerRef.current.childNodes;
-
     sliderItemNodes.forEach((sliderItemNode) => {
       const interactiveElements = sliderItemNode.querySelectorAll("button, a");
       const tabIndex = sliderItemNodes[activeIndex] !== sliderItemNode ? -1 : 0;
@@ -25,8 +25,7 @@ function PersonalCallOutCardSlider() {
     });
   }, [activeIndex]);
 
-  const phoneNumber = session?.user?.phoneNumber;
-
+  const phoneNumber = user.phoneNumber;
   return (
     <div className="space-y-3">
       <div className="overflow-hidden rounded-6">

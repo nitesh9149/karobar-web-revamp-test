@@ -1,13 +1,16 @@
 "use client";
-
 import { DialogTitle, DialogCross } from "../ui/dialog";
 import React, { Fragment, useEffect } from "react";
 import QRCode from "react-qr-code";
 import { cn } from "@/utils";
-import { signIn } from "next-auth/react";
 import { useRouter } from "next-nprogress-bar";
+import { axios } from "@/lib/axios";
+import Cookies from "js-cookie";
+import { TOKEN_KEY } from "@/data/constants";
+import { snakeToCamelCase, useAuth } from "@/context/auth";
 
 export function ScanQrCode({ id, afterSuccess, updateId }) {
+  const { setUser } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
@@ -58,14 +61,14 @@ export function ScanQrCode({ id, afterSuccess, updateId }) {
       );
 
       ws.addEventListener("message", async (event) => {
-        const data = JSON.parse(event.data);
-        if (data.type === "login_verified") {
-          const result = await signIn("credentials", {
-            via: "qr",
-            token: data.token,
-            redirect: false,
+        const { type, token } = JSON.parse(event.data);
+
+        if (type === "login_verified") {
+          const { data } = await axios.get("/user/", {
+            headers: { Authorization: `Token ${token}` },
           });
-          console.log({ result });
+          setUser(snakeToCamelCase(data));
+          Cookies.set(TOKEN_KEY, data.token);
           afterSuccess();
           router.push("/");
           console.log("inside response send from mobile", { data });
@@ -91,7 +94,7 @@ export function ScanQrCode({ id, afterSuccess, updateId }) {
         ws.close();
       };
     }
-  }, [afterSuccess, id, router]);
+  }, [afterSuccess, id, router, setUser]);
 
   return (
     <Fragment>
