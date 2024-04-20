@@ -291,9 +291,14 @@ export default function DashboardPage() {
           <div className="h-96 px-4 border border-soft rounded-5">
             <div className="py-5 flex items-center justify-between">
               <HeadingMd>Sales Insights</HeadingMd>
-              <Button intent="outline" size="2" iconEnd={OpenInNewIcon}>
+              <ButtonLink
+                href="/sales-insights"
+                intent="outline"
+                size="2"
+                iconEnd={OpenInNewIcon}
+              >
                 View Full Stats
-              </Button>
+              </ButtonLink>
             </div>
             <div></div>
             {/* here goes the actual graph */}
@@ -929,20 +934,23 @@ function OpenInNewIcon() {
   );
 }
 
-function DashboardCard({ className, ...props }) {
+export function DashboardCard({ className, ...props }) {
   return (
     <div className={cn("border-soft border rounded-5", className)} {...props} />
   );
 }
 
-function DashboardHeader({ asChild = false, ...props }) {
+export function DashboardHeader({ asChild = false, className, ...props }) {
   const Comp = asChild ? Slot : "div";
   return (
-    <Comp className="px-4 py-5 flex items-center justify-between" {...props} />
+    <Comp
+      className={cn("px-4 py-5 flex items-center justify-between", className)}
+      {...props}
+    />
   );
 }
 
-function DashboardContent(props) {
+export function DashboardContent(props) {
   return <div className="px-4" {...props} />;
 }
 
