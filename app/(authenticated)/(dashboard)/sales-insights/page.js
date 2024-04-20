@@ -20,6 +20,7 @@ import { InsightsCalloutCard } from "@/components/insights-callout-card";
 import VisuallyHidden from "@/components/ui/visually-hidden";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
+import { LineChart } from "@/components/line-chart";
 
 const filterOptions = [
   { label: "Daily", value: "daily" },
@@ -97,7 +98,9 @@ export default function SaleInsightsPage() {
               <BodySm as="span">This Month</BodySm>
             </p>
           </DashboardHeader>
-          <DashboardContent className="h-[150px]"></DashboardContent>
+          <DashboardContent>
+            <LineChart height="80" />
+          </DashboardContent>
         </DashboardCard>
 
         <div className="grid grid-cols-2 gap-6">
@@ -320,7 +323,7 @@ const salesBreakDownOfTheMonth = [
   },
 ];
 
-function ArrowUpwardIcon() {
+export function ArrowUpwardIcon() {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"

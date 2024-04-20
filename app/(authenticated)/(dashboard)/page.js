@@ -8,6 +8,7 @@ import {
   EyeIcon,
   PlusIcon,
 } from "@/components/icons";
+import { LineChart } from "@/components/line-chart";
 import { Button, ButtonLink } from "@/components/ui/button";
 import {
   DropdownMenuContent,
@@ -288,8 +289,8 @@ export default function DashboardPage() {
       <div className="mt-6 grid  grid-cols-1  md:grid-cols-[1.6fr_1fr] gap-6">
         {/* left side of the grid */}
         <div className="space-y-6 ">
-          <div className="h-96 px-4 border border-soft rounded-5">
-            <div className="py-5 flex items-center justify-between">
+          <DashboardCard>
+            <DashboardHeader>
               <HeadingMd>Sales Insights</HeadingMd>
               <ButtonLink
                 href="/sales-insights"
@@ -299,10 +300,11 @@ export default function DashboardPage() {
               >
                 View Full Stats
               </ButtonLink>
-            </div>
-            <div></div>
-            {/* here goes the actual graph */}
-          </div>
+            </DashboardHeader>
+            <DashboardContent>
+              <LineChart />
+            </DashboardContent>
+          </DashboardCard>
 
           <DashboardCard>
             <DashboardHeader>

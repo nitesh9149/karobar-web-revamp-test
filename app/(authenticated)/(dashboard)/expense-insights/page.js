@@ -8,12 +8,19 @@ import {
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
 import React, { useState } from "react";
 import { DashboardCard, DashboardContent, DashboardHeader } from "../page";
-import { BodyMd, BodySm, HeadingMd } from "@/components/ui/typography";
+import {
+  BodyMd,
+  BodySm,
+  HeadingMd,
+  HeadingXl,
+} from "@/components/ui/typography";
 import { cn } from "@/utils";
 import { Button } from "@/components/ui/button";
 import VisuallyHidden from "@/components/ui/visually-hidden";
 import { motion } from "framer-motion";
 import { InsightsCalloutCard } from "@/components/insights-callout-card";
+import { ArrowUpwardIcon } from "../sales-insights/page";
+import { LineChart } from "@/components/line-chart";
 
 const filterOptions = [
   { label: "Daily", value: "daily" },
@@ -59,126 +66,153 @@ export default function ExpenseInsights() {
           </ButtonRadioGroup>
         </PageActions>
       </PageHeader>
-      <div className="mt-6 grid grid-cols-2 gap-6">
-        <div className="space-y-6">
-          {!!expenseInsightCallouts.length && (
-            <div className="space-y-3">
-              <div className="border border-soft rounded-5 overflow-hidden">
-                <motion.ul
-                  transition={{
-                    duration: 0.7,
-                    ease: [0.32, 0.72, 0, 1],
-                  }}
-                  animate={{ x: `${-index * 100}%` }}
-                  className="flex"
-                >
-                  {expenseInsightCallouts.map(
-                    ({ id, title, description }, idx) => (
-                      <InsightsCalloutCard
-                        key={id}
-                        title={title}
-                        description={description}
-                        onClose={() => {
-                          let newExpenseInsightCallOuts =
-                            expenseInsightCallouts.filter(
-                              (obj) => obj.id !== id
+      <div className="mt-6 space-y-6">
+        <DashboardCard>
+          <DashboardHeader className="items-start">
+            <div className="flex flex-col gap-y-2">
+              <BodySm>Total Expenses (Falgun)</BodySm>
+              <HeadingXl>Rs. 25,000</HeadingXl>
+            </div>
+            <p className="flex gap-x-1 items-center">
+              <BodySm
+                as="span"
+                className="flex items-center gap-0.5 font-medium text-success"
+              >
+                <ArrowUpwardIcon />
+                20%
+              </BodySm>
+              <BodySm as="span">This Month</BodySm>
+            </p>
+          </DashboardHeader>
+          <DashboardContent>
+            <LineChart height="80" />
+          </DashboardContent>
+        </DashboardCard>
+        <div className="grid grid-cols-2 gap-6">
+          <div className="space-y-6">
+            {!!expenseInsightCallouts.length && (
+              <div className="space-y-3">
+                <div className="border border-soft rounded-5 overflow-hidden">
+                  <motion.ul
+                    transition={{
+                      duration: 0.7,
+                      ease: [0.32, 0.72, 0, 1],
+                    }}
+                    animate={{ x: `${-index * 100}%` }}
+                    className="flex"
+                  >
+                    {expenseInsightCallouts.map(
+                      ({ id, title, description }, idx) => (
+                        <InsightsCalloutCard
+                          key={id}
+                          title={title}
+                          description={description}
+                          onClose={() => {
+                            let newExpenseInsightCallOuts =
+                              expenseInsightCallouts.filter(
+                                (obj) => obj.id !== id
+                              );
+
+                            setIndex(
+                              idx >= newExpenseInsightCallOuts.length - 1
+                                ? 0
+                                : idx + 1
                             );
 
-                          setIndex(
-                            idx >= newExpenseInsightCallOuts.length - 1
-                              ? 0
-                              : idx + 1
-                          );
-
-                          setExpenseInsightCallouts(newExpenseInsightCallOuts);
-                        }}
-                      >
-                        <Button intent="plain" className="p-0 mt-4">
-                          View Report
-                        </Button>
-                      </InsightsCalloutCard>
-                    )
-                  )}
-                </motion.ul>
-              </div>
-
-              <div className="flex gap-x-2">
-                {expenseInsightCallouts.map(({ id }, idx) => {
-                  const isActive = idx === index;
-                  return (
-                    <button
-                      key={id}
-                      onClick={() => setIndex(idx)}
-                      className={cn(
-                        "transition-all duration-200 w-2 h-2 rounded-full bg-surface",
-                        isActive && "bg-fill-primary-hover w-6"
-                      )}
-                    >
-                      <VisuallyHidden>Activate {id + 1} Slider</VisuallyHidden>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          <DashboardCard>
-            <DashboardHeader>
-              <HeadingMd>Categories Breakdown of the Month</HeadingMd>
-            </DashboardHeader>
-            <DashboardContent>
-              <ul>
-                {[...Array(5).keys()].map((id) => (
-                  <li key={id} className="py-4 flex">
-                    <div div className="flex-grow flex flex-col gap-y-1">
-                      <BodyMd className="font-medium">
-                        Legal and other professional fees
-                      </BodyMd>
-                      <BodySm>200 pcs sold</BodySm>
-                    </div>
-                    <BodyMd as="p" className="font-semibold">
-                      Rs. 70,000
-                    </BodyMd>
-                  </li>
-                ))}
-              </ul>
-            </DashboardContent>
-          </DashboardCard>
-        </div>
-
-        <div className="space-y-6">
-          <DashboardCard>
-            <DashboardHeader>
-              <HeadingMd>Sales Breakdown of the Month</HeadingMd>
-            </DashboardHeader>
-            <DashboardContent>
-              <ul>
-                {expenseBreakDownOfTheMonth.map(
-                  ({ title, transactions, className, Icon }) => (
-                    <li key={title} className="py-4 flex">
-                      <div className="flex gap-x-3 flex-grow">
-                        <div
-                          className={cn(
-                            "flex items-center justify-center w-12 h-12 rounded-full bg-surface",
-                            className
-                          )}
+                            setExpenseInsightCallouts(
+                              newExpenseInsightCallOuts
+                            );
+                          }}
                         >
-                          {Icon && <Icon />}
-                        </div>
-                        <div>
-                          <BodyMd className="font-medium">{title}</BodyMd>
-                          <BodySm>{transactions} transactions</BodySm>
-                        </div>
+                          <Button intent="plain" className="p-0 mt-4">
+                            View Report
+                          </Button>
+                        </InsightsCalloutCard>
+                      )
+                    )}
+                  </motion.ul>
+                </div>
+
+                <div className="flex gap-x-2">
+                  {expenseInsightCallouts.map(({ id }, idx) => {
+                    const isActive = idx === index;
+                    return (
+                      <button
+                        key={id}
+                        onClick={() => setIndex(idx)}
+                        className={cn(
+                          "transition-all duration-200 w-2 h-2 rounded-full bg-surface",
+                          isActive && "bg-fill-primary-hover w-6"
+                        )}
+                      >
+                        <VisuallyHidden>
+                          Activate {id + 1} Slider
+                        </VisuallyHidden>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <DashboardCard>
+              <DashboardHeader>
+                <HeadingMd>Categories Breakdown of the Month</HeadingMd>
+              </DashboardHeader>
+              <DashboardContent>
+                <ul>
+                  {[...Array(5).keys()].map((id) => (
+                    <li key={id} className="py-4 flex">
+                      <div div className="flex-grow flex flex-col gap-y-1">
+                        <BodyMd className="font-medium">
+                          Legal and other professional fees
+                        </BodyMd>
+                        <BodySm>200 pcs sold</BodySm>
                       </div>
                       <BodyMd as="p" className="font-semibold">
-                        Rs. 45,000
+                        Rs. 70,000
                       </BodyMd>
                     </li>
-                  )
-                )}
-              </ul>
-            </DashboardContent>
-          </DashboardCard>
+                  ))}
+                </ul>
+              </DashboardContent>
+            </DashboardCard>
+          </div>
+
+          <div className="space-y-6">
+            <DashboardCard>
+              <DashboardHeader>
+                <HeadingMd>Sales Breakdown of the Month</HeadingMd>
+              </DashboardHeader>
+              <DashboardContent>
+                <ul>
+                  {expenseBreakDownOfTheMonth.map(
+                    ({ title, transactions, className, Icon }) => (
+                      <li key={title} className="py-4 flex">
+                        <div className="flex gap-x-3 flex-grow">
+                          <div
+                            className={cn(
+                              "flex items-center justify-center w-12 h-12 rounded-full bg-surface",
+                              className
+                            )}
+                          >
+                            {Icon && <Icon />}
+                          </div>
+                          <div>
+                            <BodyMd className="font-medium">{title}</BodyMd>
+                            <BodySm>{transactions} transactions</BodySm>
+                          </div>
+                        </div>
+                        <BodyMd as="p" className="font-semibold">
+                          Rs. 45,000
+                        </BodyMd>
+                      </li>
+                    )
+                  )}
+                </ul>
+              </DashboardContent>
+            </DashboardCard>
+          </div>
         </div>
       </div>
     </Page>
