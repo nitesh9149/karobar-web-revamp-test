@@ -12,6 +12,7 @@ const Callout = React.forwardRef(({ className, ...props }, ref) => (
     {...props}
   />
 ));
+
 Callout.displayName = "Callout";
 
 const CalloutTitle = React.forwardRef(({ className, ...props }, ref) => (
@@ -21,6 +22,7 @@ const CalloutTitle = React.forwardRef(({ className, ...props }, ref) => (
     {...props}
   />
 ));
+
 CalloutTitle.displayName = "CalloutTitle";
 
 const CalloutDescription = React.forwardRef(({ className, ...props }, ref) => (
@@ -30,6 +32,7 @@ const CalloutDescription = React.forwardRef(({ className, ...props }, ref) => (
     {...props}
   />
 ));
+
 CalloutDescription.displayName = "CalloutDescription";
 
 const CalloutActionWrapper = React.forwardRef(
@@ -43,6 +46,7 @@ const CalloutActionWrapper = React.forwardRef(
     </p>
   )
 );
+
 CalloutActionWrapper.displayName = "CalloutActionWrapper";
 
 export { Callout, CalloutTitle, CalloutDescription, CalloutActionWrapper };
