@@ -9,7 +9,7 @@ import {
 } from "../ui/form";
 import { useForm } from "react-hook-form";
 import { InputwithIcons } from "../ui/input";
-import { Button, ButtonWithLoader } from "../ui/button";
+import { ButtonWithLoader } from "../ui/button";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { sendOtpRequest } from "@/services/user";

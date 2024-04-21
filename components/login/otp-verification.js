@@ -8,7 +8,6 @@ import { Button, ButtonWithLoader } from "../ui/button";
 import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
-import { useRouter } from "next-nprogress-bar";
 import { sendOtpRequest } from "@/services/user";
 import { authAxios } from "@/lib/axios";
 import { RedirectLoader } from "../redirect-loader";
@@ -16,6 +15,7 @@ import Cookies from "js-cookie";
 import { TOKEN_KEY } from "@/data/constants";
 import { snakeToCamelCase, useAuth } from "@/context/auth";
 import { useMutation } from "@tanstack/react-query";
+import { useRouter } from "next/router";
 
 let initialOtp = new Array(6).fill("");
 

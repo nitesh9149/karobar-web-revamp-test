@@ -51,7 +51,6 @@ function BusinessAcountSwitch() {
 
   const [selectedAccount, setSelectedAccount] = useState(businesses[0].idx);
   const account = businesses.find((acc) => selectedAccount === acc.idx);
-
   return (
     <>
       <Select

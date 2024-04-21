@@ -1,10 +1,11 @@
 import React from "react";
-import { useSelectedLayoutSegment } from "next/navigation";
 import { BodyMd, BodySm } from "@/components/ui/typography";
 import { BrowseCard } from "@/components/browse-card";
+import { useRouter } from "next/router";
+
 export function CategoryCard({ id }) {
-  const segment = useSelectedLayoutSegment();
-  const active = +segment === id;
+  const { query } = useRouter();
+  const active = +query.id === id;
   return (
     <li className="flex flex-col">
       <BrowseCard active={active} href={`/inventory/categories/${id}`}>
@@ -18,7 +19,7 @@ export function CategoryCard({ id }) {
 }
 export function CategoryList({ children }) {
   return (
-    <ul className="mr-1 min-h-0 overflow-y-scroll scrollbar-medium flex-1">
+    <ul className="mr-1 min-h-0 overflow-y-scroll scrollbar-thin flex-1">
       {children}
     </ul>
   );

@@ -1,0 +1,23 @@
+import React from "react";
+import { BrowseAccounts } from "@/components/manage-account/browse-accounts";
+
+function ManageAccountLayout({ children }) {
+  return (
+    <div className="h-full flex">
+      <div className="min-h-0 flex flex-col bg-background border-r border-border min-w-0 basis-[420px] flex-shrink-0">
+        <BrowseAccounts />
+      </div>
+      <div className="overflow-y-auto scrollbar-thin min-w-0 min-h-0 flex-1">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function ManageAccountLayoutWrapper(component) {
+  component.getLayout = (page) => (
+    <ManageAccountLayout>{page}</ManageAccountLayout>
+  );
+}
+
+export { ManageAccountLayoutWrapper };

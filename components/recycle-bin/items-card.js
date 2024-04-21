@@ -1,13 +1,13 @@
 "use client";
 import React from "react";
 import { cn } from "@/utils";
-import { useSelectedLayoutSegment } from "next/navigation";
 import { BodyMd, BodySm } from "@/components/ui/typography";
 import { BrowseCard } from "@/components/browse-card";
+import { useRouter } from "next/router";
 
 export function ItemCard({ type = "parties", text, icon }) {
-  const segment = useSelectedLayoutSegment();
-  const active = segment === type;
+  const router = useRouter();
+  const active = router.query.type === type;
   return (
     <li className="flex flex-col">
       <BrowseCard active={active} href={`/recycle-bin/${type}`}>

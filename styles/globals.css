@@ -644,6 +644,10 @@ html[data-theme="classic"] {
   --sidebar-active-text: var(--white);
 }
 
+#__next {
+  @apply h-full;
+}
+
 @layer base {
   button,
   a {
