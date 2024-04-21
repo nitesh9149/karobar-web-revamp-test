@@ -20,6 +20,7 @@ import { ContactInformationSection } from "@/components/contact-information-sect
 import { FollowUsSection } from "@/components/follow-us-section";
 import { ReportIssueCard } from "@/components/help-and-supports/report-issue-card";
 import { FeedbackCard } from "@/components/help-and-supports/feedback-card";
+import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 
 export default function HelpAndSupportsPage() {
   const [searchValue, setSearchValue] = useState("");
@@ -120,6 +121,8 @@ export default function HelpAndSupportsPage() {
     </section>
   );
 }
+
+DashboardLayoutWrapper(HelpAndSupportsPage);
 
 const accordionList = [
   {

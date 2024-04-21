@@ -4,7 +4,7 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty-state";
-import { CategoriesLayoutWrapper } from "@/layouts/inventory-categories";
+import { CategoriesLayoutWrapper } from "@/layouts/inventory-categories.js";
 import Image from "next/image";
 
 export default function CategoryListPage() {

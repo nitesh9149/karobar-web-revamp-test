@@ -4,6 +4,7 @@ import { DownloadIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
 import { HeadingMd } from "@/components/ui/typography";
+import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useRef, useState } from "react";
 
 function GreetingCardDetailpage() {
@@ -65,4 +66,6 @@ function GreetingCardDetailpage() {
     </Page>
   );
 }
+
+DashboardLayoutWrapper(GreetingCardDetailpage);
 export default GreetingCardDetailpage;

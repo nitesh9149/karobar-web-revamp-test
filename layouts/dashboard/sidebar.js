@@ -11,8 +11,8 @@ import {
   DarkAndClassicModeImage,
   LightModeImage,
 } from "@/components/image-mode";
-import { settingHrefs } from "@/components/settings/setting-sidebar";
 import { BusinessAcountSwitch } from "@/components/business-account-switch";
+import { settingHrefs } from "../settings/sidebar";
 
 const SIDEBAR_WIDTH = 260;
 const SETTINGS_LABEL = "Settings";
@@ -122,7 +122,7 @@ function Sidebar({
             </button>{" "}
           </div>
           <div className="px-3 pt-4 flex items-center justify-center">
-            <BusinessAcountSwitch />
+            {/* <BusinessAcountSwitch /> */}
           </div>
           <div className="px-3 py-4">
             <ul className="flex-grow space-y-4">

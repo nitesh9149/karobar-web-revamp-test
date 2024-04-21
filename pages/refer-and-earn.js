@@ -22,6 +22,7 @@ import { useRef } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FriendsJoinedTable } from "@/components/refer-and-earn/friends-joined-table";
 import { PlanPurchasedTable } from "@/components/refer-and-earn/plan-purchased-table";
+import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 
 export default function ReferAndEarnPage() {
   const inputRef = useRef("");
@@ -186,6 +187,9 @@ export default function ReferAndEarnPage() {
     </Page>
   );
 }
+
+DashboardLayoutWrapper(ReferAndEarnPage);
+
 const howItWorksList = [
   {
     id: 1,

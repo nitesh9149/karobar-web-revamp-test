@@ -1,6 +1,7 @@
 import { BusinessForm } from "@/components/business-tools/business-cards/business-form";
 import { SelectBusinessCard } from "@/components/business-tools/business-cards/select-business-card";
 import { Page, PageHeader } from "@/components/ui/page";
+import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useState } from "react";
 
 function BusinessCardsPage() {
@@ -45,4 +46,6 @@ function BusinessCardsPage() {
     </Page>
   );
 }
+
+DashboardLayoutWrapper(BusinessCardsPage);
 export default BusinessCardsPage;

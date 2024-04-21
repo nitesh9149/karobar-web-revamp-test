@@ -2,6 +2,7 @@ import { PurchaseReturnPageAction } from "@/components/purchase/purchase-return/
 import { Filter } from "@/components/purchase/purchase-return/filter";
 import { PurchaseReturnTable } from "@/components/purchase/purchase-return/purchase-return-table";
 import { Page, PageHeader } from "@/components/ui/page";
+import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 
 export default function PurchaseReturnListPage() {
   return (
@@ -14,3 +15,5 @@ export default function PurchaseReturnListPage() {
     </Page>
   );
 }
+
+DashboardLayoutWrapper(PurchaseReturnListPage);

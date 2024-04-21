@@ -4,6 +4,7 @@ import { RemindersTable } from "@/components/business-tools/reminders/reminders-
 import { EmptyResultState } from "@/components/empty-result-state";
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 
 export default function RemindersPage() {
   return (
@@ -39,3 +40,5 @@ export default function RemindersPage() {
     </Page>
   );
 }
+
+DashboardLayoutWrapper(RemindersPage);

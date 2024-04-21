@@ -6,6 +6,7 @@ import { PartiesTable } from "@/components/import-data/parties/parties-table";
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
 import { CsvDropzone } from "@/components/import-data/csv-dropzone";
 import { PARTIES, ImportButton } from "@/components/import-data/import-btn";
+import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 
 const receivablePayableOptions = ["To Receive", "To Give"];
 const types = ["Customer", "Supplier"];
@@ -186,3 +187,5 @@ export default function ImportPartiesPage() {
     </Page>
   );
 }
+
+DashboardLayoutWrapper(ImportPartiesPage);

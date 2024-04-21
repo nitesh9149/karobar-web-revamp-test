@@ -9,7 +9,6 @@ const AuthContext = createContext(null);
 function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isUserLoading, setIsUserLoading] = useState(true);
-  console.log({ user, isUserLoading });
 
   useEffect(() => {
     const token = Cookies.get(TOKEN_KEY);
@@ -27,12 +26,6 @@ function AuthProvider({ children }) {
         });
     }
   }, []);
-
-  if (!user && !isUserLoading) {
-    return <p>loading...</p>;
-  }
-
-  if (!user) return <p>noice</p>;
 
   return (
     <AuthContext.Provider value={{ isUserLoading, user, setUser }}>

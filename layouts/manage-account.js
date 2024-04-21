@@ -1,5 +1,6 @@
 import React from "react";
 import { BrowseAccounts } from "@/components/manage-account/browse-accounts";
+import { DashboardLayout } from "./dashboard";
 
 function ManageAccountLayout({ children }) {
   return (
@@ -16,7 +17,9 @@ function ManageAccountLayout({ children }) {
 
 function ManageAccountLayoutWrapper(component) {
   component.getLayout = (page) => (
-    <ManageAccountLayout>{page}</ManageAccountLayout>
+    <DashboardLayout>
+      <ManageAccountLayout>{page}</ManageAccountLayout>
+    </DashboardLayout>
   );
 }
 

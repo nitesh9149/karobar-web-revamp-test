@@ -1,5 +1,6 @@
 import { ReportsSection } from "@/components/reports/reports-section";
 import { Page } from "@/components/ui/page";
+import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import React from "react";
 
 const ReportsPage = () => {
@@ -10,4 +11,5 @@ const ReportsPage = () => {
   );
 };
 
+DashboardLayoutWrapper(ReportsPage);
 export default ReportsPage;

@@ -15,6 +15,7 @@ import { StockQuantityReportSection } from "@/components/reports/stock-quantity-
 import { StockSummaryReportSection } from "@/components/reports/stock-summary-report/stock-summary-report-section";
 import { VATSalesReportSection } from "@/components/reports/vat-sales-report/vat-sales-report-section";
 import { Page } from "@/components/ui/page";
+import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useRouter } from "next/router";
 
 const ReportTypePage = () => {
@@ -87,4 +88,5 @@ const ReportTypePage = () => {
   );
 };
 
+DashboardLayoutWrapper(ReportTypePage);
 export default ReportTypePage;

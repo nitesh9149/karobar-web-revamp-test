@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/accordion";
 import { GoBackButton } from "@/components/ui/go-back-button";
 import { PlayIcon } from "@/components/icons";
+import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 
 export default function HelpAndSupportsDetailPage() {
   const accordionList = [
@@ -92,3 +93,5 @@ export default function HelpAndSupportsDetailPage() {
     </section>
   );
 }
+
+DashboardLayoutWrapper(HelpAndSupportsDetailPage);

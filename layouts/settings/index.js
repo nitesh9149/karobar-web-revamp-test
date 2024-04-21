@@ -1,9 +1,10 @@
-import { SettingSidebar } from "@/components/settings/setting-sidebar";
+import { DashboardLayout } from "../dashboard";
+import { Sidebar } from "./sidebar";
 
 function SettingsLayout({ children }) {
   return (
     <div className="h-full flex bg-surface">
-      <SettingSidebar />
+      <Sidebar />
       <div className="min-h-0 min-w-0 bg-secondary scrollbar-thin overflow-y-auto flex-1">
         {children}
       </div>
@@ -12,7 +13,11 @@ function SettingsLayout({ children }) {
 }
 
 function SettingsLayoutWrapper(component) {
-  component.getLayout = (page) => <SettingsLayout>{page}</SettingsLayout>;
+  component.getLayout = (page) => (
+    <DashboardLayout>
+      <SettingsLayout>{page}</SettingsLayout>
+    </DashboardLayout>
+  );
 }
 
 export { SettingsLayoutWrapper };

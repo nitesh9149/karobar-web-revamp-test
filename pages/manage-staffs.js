@@ -2,6 +2,7 @@ import { ManageStaffsDialogs } from "@/components/manage-staffs/manage-staffs-di
 import { StaffsTable } from "@/components/manage-staffs/staffs-table";
 import { WatchVideo } from "@/components/manage-staffs/watch-video";
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
+import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import React from "react";
 
 const ManageStaffsPage = () => {
@@ -20,4 +21,5 @@ const ManageStaffsPage = () => {
   );
 };
 
+DashboardLayoutWrapper(ManageStaffsPage);
 export default ManageStaffsPage;

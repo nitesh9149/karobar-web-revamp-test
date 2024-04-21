@@ -1,16 +1,14 @@
-"use client";
-
-import { usePathname } from "next/navigation";
-import { GoBackButton } from "../ui/go-back-button";
-import { HeadingLg } from "../ui/typography";
 import Link from "next/link";
 import { cn } from "@/utils";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { HeadingLg } from "@/components/ui/typography";
+import { GoBackButton } from "@/components/ui/go-back-button";
+import { usePathname } from "next/navigation";
 
 const SIDEBAR_WIDTH = 260;
 
-function SettingSidebar() {
+function Sidebar() {
   const pathname = usePathname();
   const [activeHref, setActiveHref] = useState(pathname);
 
@@ -432,4 +430,4 @@ function collectHref(settingLinks) {
 
 collectHref(settingLinks);
 
-export { SettingSidebar, settingHrefs };
+export { Sidebar, settingHrefs };

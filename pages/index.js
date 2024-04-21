@@ -40,6 +40,7 @@ import {
 } from "@/components/ui/typography";
 import { useAuth } from "@/context/auth";
 import { useToggle } from "@/hooks/use-toggle";
+import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { cn } from "@/utils";
 import { DropdownMenu } from "@radix-ui/react-dropdown-menu";
 import { Slot } from "@radix-ui/react-slot";
@@ -280,6 +281,8 @@ export default function DashboardPage() {
     </Page>
   );
 }
+
+DashboardLayoutWrapper(DashboardPage);
 
 const stats = [
   {

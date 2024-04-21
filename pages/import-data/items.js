@@ -4,6 +4,7 @@ import { ImportItemsSteps } from "@/components/import-data/items/import-items-st
 import { ItemsTable } from "@/components/import-data/items/items-table";
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { Fragment, useCallback, useState } from "react";
 
 const tabOptions = [
@@ -145,3 +146,5 @@ export default function ImportItemsPage() {
     </Page>
   );
 }
+
+DashboardLayoutWrapper(ImportItemsPage);

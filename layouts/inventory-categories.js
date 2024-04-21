@@ -1,4 +1,5 @@
 import { BrowseCategories } from "@/components/inventory/categories/browse-categories";
+import { DashboardLayout } from "./dashboard";
 
 function CategoriesLayout({ children }) {
   return (
@@ -14,7 +15,11 @@ function CategoriesLayout({ children }) {
 }
 
 function CategoriesLayoutWrapper(component) {
-  component.getLayout = (page) => <CategoriesLayout>{page}</CategoriesLayout>;
+  component.getLayout = (page) => (
+    <DashboardLayout>
+      <CategoriesLayout>{page}</CategoriesLayout>
+    </DashboardLayout>
+  );
 }
 
 export { CategoriesLayoutWrapper };

@@ -5,7 +5,6 @@ import { useGoogleLogin } from "@react-oauth/google";
 import FacebookLogin from "@greatsumini/react-facebook-login";
 import { OS_TYPES, useOsMatch } from "@/hooks/use-os";
 import { Fragment } from "react";
-import { useRouter } from "next-nprogress-bar";
 import { useToast } from "@/hooks/use-toast";
 import { RedirectLoader } from "../redirect-loader";
 import { axios } from "@/lib/axios";
@@ -13,6 +12,7 @@ import { TOKEN_KEY } from "@/data/constants";
 import Cookies from "js-cookie";
 import { snakeToCamelCase, useAuth } from "@/context/auth";
 import { useMutation } from "@tanstack/react-query";
+import { useRouter } from "next/router";
 
 function LoginViaGoogle() {
   const router = useRouter();

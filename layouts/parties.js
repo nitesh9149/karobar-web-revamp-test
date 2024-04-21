@@ -1,5 +1,6 @@
 import React from "react";
 import { BrowseParties } from "@/components/parties/browser-parties";
+import { DashboardLayout } from "./dashboard";
 
 function PartiesLayout({ children }) {
   return (
@@ -15,7 +16,11 @@ function PartiesLayout({ children }) {
 }
 
 function PartiesLayoutWrapper(component) {
-  component.getLayout = (page) => <PartiesLayout>{page}</PartiesLayout>;
+  component.getLayout = (page) => (
+    <DashboardLayout>
+      <PartiesLayout>{page}</PartiesLayout>
+    </DashboardLayout>
+  );
 }
 
 export { PartiesLayoutWrapper };

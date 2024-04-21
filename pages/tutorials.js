@@ -13,6 +13,7 @@ import { FollowUsSection } from "@/components/follow-us-section";
 import { IconButton } from "@/components/ui/icon-button";
 import { ChevronDown } from "@/components/icons";
 import { IFrameWithFallback } from "@/components/iframe";
+import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 
 export default function Tutorials() {
   const [isActive, SetIsActive] = useState("all-videos");
@@ -259,6 +260,7 @@ export default function Tutorials() {
     </section>
   );
 }
+DashboardLayoutWrapper(Tutorials);
 
 let videosList = [
   {

@@ -6,6 +6,7 @@ import {
   HeadingXl,
 } from "@/components/ui/typography";
 import { getYoutubeIdFromEmbedLink } from "@/utils";
+import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 
 export default function ChangeLog() {
   return (
@@ -52,6 +53,8 @@ export default function ChangeLog() {
     </section>
   );
 }
+
+DashboardLayoutWrapper(ChangeLog);
 
 const changeLogList = [
   {

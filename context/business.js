@@ -8,7 +8,6 @@ const BusinessContext = createContext(null);
 function BusinessProvider({ children }) {
   const { user } = useAuth();
   const [business, setBusiness] = useState(user?.businesses?.[0] ?? null);
-
   return (
     <BusinessContext.Provider value={{ business, setBusiness }}>
       {children}

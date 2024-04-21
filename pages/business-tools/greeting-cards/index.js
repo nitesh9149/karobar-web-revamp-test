@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/empty-state";
 import { SearchInput } from "@/components/ui/input";
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
+import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import Image from "next/image";
 import { useState } from "react";
 
@@ -200,4 +201,6 @@ const greetingCardsCollection = [
     ],
   },
 ];
+
+DashboardLayoutWrapper(GreetingCardsPage);
 export default GreetingCardsPage;

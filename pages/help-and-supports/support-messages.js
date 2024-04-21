@@ -13,6 +13,7 @@ import { ContactSupportDialog } from "@/components/contact-support-dialog";
 import { SupportMessageCard } from "@/components/help-and-supports/support-message-card";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
+import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 
 export default function SupportMessages() {
   const [selectedMessageType, setSelectedMessageType] = useState(
@@ -106,6 +107,9 @@ export default function SupportMessages() {
     </section>
   );
 }
+
+DashboardLayoutWrapper(SupportMessages);
+
 const messageFilter = [
   { id: 1, title: "All Messages", value: "all" },
   { id: 2, title: "Solved", value: "solved" },
