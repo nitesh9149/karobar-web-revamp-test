@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useState } from "react";
 import { BodyLg, HeadingXl } from "../ui/typography";
 import {
@@ -19,11 +17,11 @@ import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { BusinessCategorySelect } from "./business-category-select";
-import { useRouter } from "next-nprogress-bar";
 import { businessTypes } from "@/data/business";
 import { RedirectLoader } from "../redirect-loader";
 import { useAuth } from "@/context/auth";
 import { authAxios } from "@/lib/axios";
+import { useRouter } from "next/router";
 
 const accountSetupSchema = z.object({
   name: z.string().min(1, "Please enter name"),

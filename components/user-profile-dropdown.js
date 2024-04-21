@@ -13,7 +13,7 @@ import { BodyMd } from "./ui/typography";
 import { ChevronDown, LogoutIcon, PersonIcon } from "./icons";
 import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
 import { LogoutAlertDialog } from "./logout-alert-dialog";
-import { useRouter } from "next-nprogress-bar";
+import { useRouter } from "next/router";
 
 function UserProfileDropdown() {
   const {

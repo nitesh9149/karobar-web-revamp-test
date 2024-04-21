@@ -1,9 +1,9 @@
 "use client";
 import React from "react";
 import { cn } from "@/utils";
-import { useSelectedLayoutSegment } from "next/navigation";
 import { BodyMd } from "@/components/ui/typography";
 import { BrowseCard } from "@/components/browse-card";
+import { useRouter } from "next/router";
 
 export function AccountCard({
   type,
@@ -12,8 +12,8 @@ export function AccountCard({
   balanceType = "debit",
   icon,
 }) {
-  const segment = useSelectedLayoutSegment();
-  const active = segment === type;
+  const router = useRouter();
+  const active = router.query.type === type;
   return (
     <li className="flex flex-col">
       <BrowseCard active={active} href={`/manage-account/${type}`}>

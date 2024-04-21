@@ -2,11 +2,11 @@ import React from "react";
 import { BodyMd, BodySm } from "../ui/typography";
 import { cn } from "@/utils";
 import Link from "next/link";
-import { useSelectedLayoutSegment } from "next/navigation";
+import { useRouter } from "next/router";
 
 export function ExpenseCard({ id }) {
-  const segment = useSelectedLayoutSegment();
-  const active = +segment === id;
+  const router = useRouter();
+  const active = +router.query.id === id;
   return (
     <li className="flex flex-col">
       <Link

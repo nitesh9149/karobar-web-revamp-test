@@ -1,6 +1,4 @@
-"use client";
-
-import { useRouter } from "next-nprogress-bar";
+import { useRouter } from "next/router";
 import { IconButton } from "./icon-button";
 
 function GoBackButton() {

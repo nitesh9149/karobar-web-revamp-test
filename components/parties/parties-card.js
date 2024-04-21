@@ -1,12 +1,13 @@
 import React from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { BodyMd, BodySm } from "../ui/typography";
-import { useSelectedLayoutSegment } from "next/navigation";
 import { BrowseCard } from "../browse-card";
+import { useRouter } from "next/router";
 
 export function PartiesCard({ id }) {
-  const segment = useSelectedLayoutSegment();
-  const active = +segment === id;
+  const { query } = useRouter();
+  const active = +query.id === id;
+
   return (
     <li className="flex flex-col">
       <BrowseCard active={active} href={`/parties/${id}`}>

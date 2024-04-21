@@ -14,16 +14,17 @@ function PersonalCallOutCardSlider() {
   const { user } = useAuth();
   const [activeIndex, setActiveIndex] = useState(0);
 
-  useEffect(() => {
-    const sliderItemNodes = containerRef.current.childNodes;
-    sliderItemNodes.forEach((sliderItemNode) => {
-      const interactiveElements = sliderItemNode.querySelectorAll("button, a");
-      const tabIndex = sliderItemNodes[activeIndex] !== sliderItemNode ? -1 : 0;
-      interactiveElements.forEach((interactiveElement) => {
-        interactiveElement.setAttribute("tabIndex", tabIndex);
-      });
-    });
-  }, [activeIndex]);
+  return null;
+  // useEffect(() => {
+  //   const sliderItemNodes = containerRef.current.childNodes;
+  //   sliderItemNodes.forEach((sliderItemNode) => {
+  //     const interactiveElements = sliderItemNode.querySelectorAll("button, a");
+  //     const tabIndex = sliderItemNodes[activeIndex] !== sliderItemNode ? -1 : 0;
+  //     interactiveElements.forEach((interactiveElement) => {
+  //       interactiveElement.setAttribute("tabIndex", tabIndex);
+  //     });
+  //   });
+  // }, [activeIndex]);
 
   const phoneNumber = user.phoneNumber;
   return (

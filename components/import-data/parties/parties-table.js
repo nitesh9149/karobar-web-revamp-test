@@ -10,7 +10,7 @@ import { TrashIcon } from "../../icons";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../../ui/tooltip";
 import { IconButton } from "../../ui/icon-button";
 import { ImportPartyDetailModal } from "./import-party-detail-modal";
-import { columns } from "@/app/(authenticated)/(dashboard)/import-data/parties/page";
+import { columns } from "@/pages/import-data/parties";
 
 function PartiesTable({ data, deleteRow }) {
   return (

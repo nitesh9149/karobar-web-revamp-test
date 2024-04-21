@@ -1,4 +1,3 @@
-import { useRouter } from "next-nprogress-bar";
 import { Fragment } from "react";
 import { RedirectLoader } from "./redirect-loader";
 import {
@@ -11,9 +10,9 @@ import {
 import { Button } from "./ui/button";
 import Cookies from "js-cookie";
 import { TOKEN_KEY } from "@/data/constants";
-import { useToast } from "@/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
 import { handleLogout } from "@/services/user";
+import { useRouter } from "next/router";
 
 function LogoutAlertDialog({ children, onOpenChange }) {
   const router = useRouter();

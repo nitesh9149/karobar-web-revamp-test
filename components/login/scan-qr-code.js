@@ -3,11 +3,11 @@ import { DialogTitle, DialogCross } from "../ui/dialog";
 import React, { Fragment, useEffect } from "react";
 import QRCode from "react-qr-code";
 import { cn } from "@/utils";
-import { useRouter } from "next-nprogress-bar";
 import { axios } from "@/lib/axios";
 import Cookies from "js-cookie";
 import { TOKEN_KEY } from "@/data/constants";
 import { snakeToCamelCase, useAuth } from "@/context/auth";
+import { useRouter } from "next/router";
 
 export function ScanQrCode({ id, afterSuccess, updateId }) {
   const { setUser } = useAuth();
