@@ -1,3 +1,4 @@
+"use client";
 import { Button } from "../ui/button";
 import { Card, CardBody } from "../ui/card";
 import { BodyMd, HeadingLg } from "../ui/typography";

@@ -1,96 +1,79 @@
-import React from "react";
 import { HeadingLg, BodyMd, HeadingMd } from "@/components/ui/typography";
-import { Button } from "@/components/ui/button";
+import { WatchVideoDialog } from "@/components/watch-video-dialog";
+import { getYoutubeIdFromEmbedLink } from "@/utils";
 import {
   Accordion,
   AccordionItem,
   AccordionTrigger,
   AccordionContent,
 } from "@/components/ui/accordion";
+import { axios } from "@/lib/axios";
 import { GoBackButton } from "@/components/ui/go-back-button";
-import { PlayIcon } from "@/components/icons";
+import { useQuery } from "@tanstack/react-query";
+import Head from "next/head";
+import { useRouter } from "next/router";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 
 export default function HelpAndSupportsDetailPage() {
-  const accordionList = [
-    {
-      id: 1,
-      title: "What is Karobar app?",
-      desc: "Karobar app is a Nepali business app from where one can manage their business accounting & inventory easily from their mobile app.",
-      video: "video_link",
+  const router = useRouter();
+  const slug = router.query.slug;
+  const { data } = useQuery({
+    queryKey: ["faq-categories-detail", slug],
+    queryFn: async function () {
+      const response = await axios.get(
+        "/support/faq-categories/" +
+          slug +
+          "/?country=np&platform=web&language=english"
+      );
+      return response.data;
     },
-    {
-      id: 2,
-      title: "What is Mero Karobar's refund policy?",
-      desc: "Karobar app is a Nepali business app from where one can manage their business accounting & inventory easily from their mobile app. Karobar app is a Nepali business app from where one can manage their business accounting & inventory easily from their mobile app.",
-      video: "video_link",
-    },
-    {
-      id: 3,
-      title: "What is Mero Karobar's refund policy?",
-      desc: "Karobar app is a Nepali business app from where one can manage their business accounting & inventory easily from their mobile app.",
-      video: "",
-    },
-    {
-      id: 4,
-      title: "How do I cancel my subscription?",
-      desc: "Karobar app is a Nepali business app from where one can manage their business accounting & inventory easily from their mobile app. Karobar app is a Nepali business app from where one can manage their business accounting & inventory easily from their mobile app.",
-      video: "",
-    },
-    {
-      id: 5,
-      title: "Can I cancel my subscription at any time?",
-      desc: "Karobar app is a Nepali business app from where one can manage their business accounting & inventory easily from their mobile app.",
-      video: "video_link",
-    },
-    {
-      id: 6,
-      title: "What is Mero Karobar's subscription model?",
-      desc: "Karobar app is a Nepali business app from where one can manage their business accounting & inventory easily from their mobile app.",
-      video: "",
-    },
-  ];
+  });
   return (
-    <section className="px-6">
-      <div className="max-w-[900px] mx-auto">
-        <header className="flex py-7 gap-2 items-center">
-          <GoBackButton />
-          <HeadingLg>General Questions</HeadingLg>
-        </header>
-        <section>
-          <Accordion
-            type="single"
-            defaultValue={`item-${accordionList[0].id}`}
-            collapsible
-          >
-            {accordionList.map(({ title, desc, id, video }) => (
-              <AccordionItem key={id} value={`item-${id}`}>
-                <AccordionTrigger>
-                  <HeadingMd className="py-4">{title}</HeadingMd>
-                </AccordionTrigger>
-                <AccordionContent>
-                  <BodyMd
-                    className="text-default-secondary pb-4"
-                    weight={"400"}
-                  >
-                    {desc}
-                  </BodyMd>
-                  {video && (
-                    <Button
-                      iconStart={PlayIcon}
-                      className="!px-0 !py-0"
-                      intent="link"
-                    >
-                      Watch Video
-                    </Button>
-                  )}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-        </section>
-      </div>
-    </section>
+    <>
+      <Head>
+        <title>{data?.title || "No Faqs Found"}</title>
+      </Head>
+      <section className="px-6">
+        <div className="max-w-[900px] mx-auto">
+          <header className="flex py-7 gap-2 items-center">
+            <GoBackButton />
+            <HeadingLg>{data?.title || "Go Back"}</HeadingLg>
+          </header>
+          <section>
+            {data?.faqs?.length ? (
+              <Accordion
+                type="single"
+                defaultValue={`item-${data?.faqs[0].idx}`}
+                collapsible
+              >
+                {data?.faqs.map(({ question, answer, idx, link }) => (
+                  <AccordionItem key={idx} value={`item-${idx}`}>
+                    <AccordionTrigger>
+                      <HeadingMd className="py-4">{question}</HeadingMd>
+                    </AccordionTrigger>
+                    <AccordionContent>
+                      <BodyMd className="text-default-secondary" weight={"400"}>
+                        {answer}
+                      </BodyMd>
+                      {link && (
+                        <WatchVideoDialog
+                          className="mt-4"
+                          videoLabel="Watch Video"
+                          linkEmbed={getYoutubeIdFromEmbedLink(link)}
+                          title={question}
+                        />
+                      )}
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            ) : (
+              <div className="ml-4">No Faqs Found</div>
+            )}
+          </section>
+        </div>
+      </section>
+    </>
   );
 }
 

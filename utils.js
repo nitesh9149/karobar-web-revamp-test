@@ -91,6 +91,16 @@ export function getFirstLetterOfEveryWord(inputString) {
   // Join the first letters back into a single string
   return firstLetters.join("");
 }
+export function getFormattedDate(dateString) {
+  let date = new Date(dateString);
+  if (!(date instanceof Date)) {
+    throw new Error('Invalid "date" argument. You must pass a date instance');
+  }
+  const year = date.getFullYear();
+  const month = date.toLocaleString("default", { month: "long" });
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year} ${month} ${day}`;
+}
 export function copyText(text) {
   if (text) {
     navigator.clipboard.writeText(`${text}`);

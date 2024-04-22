@@ -14,26 +14,56 @@ import { DialogFooter } from "../ui/dialog";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useToast } from "@/hooks/use-toast";
+import { authAxios } from "@/lib/axios";
+import { useMutation } from "@tanstack/react-query";
 
-export const FeedbackForm = () => {
+export const FeedbackForm = ({ submitSuccess }) => {
   const [viewImageUpload, setViewImageUpload] = useState(false);
   const form = useForm({
     resolver: zodResolver(callbackSchema),
     defaultValues: {
-      phoneNumber: "",
+      feedback: "",
       images: [],
     },
   });
-  function onSubmit(values) {
-    console.log("val", values);
-    setViewImageUpload(false);
+  const { toast } = useToast();
+  const mutation = useMutation({
+    mutationFn: async (formData) => {
+      let res = await authAxios.post("/support/feedbacks/", formData, {
+        "Content-type": "multipart/form-data",
+      });
+      return res.data;
+    },
+    onSuccess: () => {
+      submitSuccess();
+      toast({
+        intent: "successOutline",
+        title: "Feedback Submitted!",
+      });
+    },
+    onError: (error) => {
+      toast({
+        intent: "destructiveOutline",
+        title: error?.response?.data?.detail || "Something Went Wrong",
+      });
+    },
+  });
+  async function onSubmit(data) {
+    let formData = new FormData();
+    formData.append("feedback", data.feedback);
+    for (let i = 0; i < data.images.length; i++) {
+      let file = data.images[i];
+      formData.append("images", file);
+    }
+    mutation.mutate(formData);
   }
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)}>
         <FormField
           control={form.control}
-          name="phoneNumber"
+          name="feedback"
           render={({ field }) => (
             <FormItem>
               <FormLabel>Your Feedback</FormLabel>
@@ -66,11 +96,12 @@ export const FeedbackForm = () => {
             <FormField
               control={form.control}
               name="images"
-              render={({ field: { value, onChange, ...rest } }) => (
+              render={({ field: { value, onChange } }) => (
                 <FormItem>
                   <MultiImageUpload
                     value={value}
-                    onChange={(value) => onChange(value)}
+                    onChange={(files) => onChange([...value, ...files])}
+                    onRemove={(files) => onChange(files)}
                     imageCount={3}
                   />
                 </FormItem>
@@ -89,6 +120,6 @@ export const FeedbackForm = () => {
   );
 };
 const callbackSchema = z.object({
-  phoneNumber: z.string().min(1, { message: "Your feedback is required" }),
+  feedback: z.string().min(1, { message: "Your feedback is required" }),
   images: z.array(z.any()).optional(),
 });

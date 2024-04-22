@@ -2,12 +2,10 @@ import * as React from "react";
 import Image from "next/image";
 import { Badge } from "../ui/badge";
 import { BodyLg, BodyMd, BodySm, BodyXs } from "../ui/typography";
+import { getFormattedDate } from "@/utils";
 
 const SupportMessageDialog = React.forwardRef(
-  (
-    { id, title, status, statusValue, desc, date, time, images, ...props },
-    ref
-  ) => {
+  ({ id, title, status, statusValue, desc, date, images, ...props }, ref) => {
     return (
       <div
         {...props}
@@ -17,7 +15,7 @@ const SupportMessageDialog = React.forwardRef(
         <div className="flex items-center justify-between pb-1">
           <BodySm className="text-primary">#{id}</BodySm>
           <Badge intent={status === "pending" ? "orangeSoft" : "primarySoft"}>
-            <span className="text-12 material-symbols-outlined filled-icon">
+            <span className="!text-12 material-symbols-outlined filled-icon">
               {status === "pending" ? "update" : "check_circle"}
             </span>{" "}
             {statusValue}
@@ -32,9 +30,9 @@ const SupportMessageDialog = React.forwardRef(
             {images.map((image) => (
               <Image
                 alt="support message images"
-                key={image}
+                key={image?.image}
                 className="rounded-2 w-8 h-8 object-contain"
-                src={image}
+                src={image?.image}
                 width={32}
                 height={32}
               />
@@ -43,13 +41,21 @@ const SupportMessageDialog = React.forwardRef(
         )}
         <ul className="flex items-center gap-1">
           <li>
-            <BodyXs className="text-default-tertiary">{date}</BodyXs>
+            <BodyXs className="text-default-tertiary">
+              {getFormattedDate(date)}
+            </BodyXs>
           </li>
           <li>
             <span className="block w-1 h-1 rounded-full bg-surface-active"></span>
           </li>
           <li>
-            <BodyXs className="text-default-tertiary">{time}</BodyXs>
+            <BodyXs className="text-default-tertiary">
+              {new Date(date).toLocaleString("en-US", {
+                hour: "numeric",
+                minute: "numeric",
+                hour12: true,
+              })}
+            </BodyXs>
           </li>
         </ul>
       </div>

@@ -1,0 +1,212 @@
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import {
+  DialogClose,
+  DialogFooter,
+  DialogFooterBordered,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItemWithItemText,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "./ui/form";
+import { Button, ButtonLink, ButtonWithLoader } from "./ui/button";
+import { Textarea } from "./ui/text-area";
+import { Fragment } from "react";
+import { EmptyResultState } from "./empty-result-state";
+import { MultiImageUpload } from "./multi-image-upload";
+import { authAxios } from "@/lib/axios";
+import { useToast } from "@/hooks/use-toast";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+export const ContactSupportForm = () => {
+  const form = useForm({
+    resolver: zodResolver(callbackSchema),
+    defaultValues: {
+      subject: "",
+      message: "",
+      images: [],
+    },
+  });
+  const queryClient = useQueryClient();
+  const selectList = [
+    { title: "Inquiry About App", value: "app_inquiry" },
+    { title: "Report Problem", value: "problem" },
+    { title: "Provide Feedback", value: "feedback" },
+    { title: "New Feature Request", value: "feature_request" },
+    { title: "Others", value: "others" },
+  ];
+  const { toast } = useToast();
+  const mutation = useMutation({
+    mutationFn: async (formData) => {
+      let res = await authAxios.post("/support/tickets/", formData, {
+        "Content-type": "multipart/form-data",
+      });
+      return res.data;
+    },
+    onSuccess: () => {
+      toast({
+        intent: "successOutline",
+        title: "Message Sent!",
+      });
+      queryClient.invalidateQueries({ queryKey: ["tickets"] });
+    },
+    onError: (error) => {
+      toast({
+        intent: "destructiveOutline",
+        title: error?.response?.data?.detail || error?.response?.data?.image || "Something Went Wrong",
+      });
+    },
+  });
+  async function onSubmit(data) {
+    let formData = new FormData();
+    formData.append("subject", data.subject);
+    formData.append("message", data.message);
+    for (let i = 0; i < data.images.length; i++) {
+      let file = data.images[i];
+      formData.append("images", file);
+    }
+    mutation.mutate(formData);
+  }
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)}>
+        <DialogHeader>
+          {!mutation.isSuccess && (
+            <Fragment>
+              <DialogTitle>Contact Support</DialogTitle>
+              <hr className="border-soft w-screen ml-[-24px] my-1"></hr>
+            </Fragment>
+          )}
+          {!mutation.isSuccess ? (
+            <Fragment>
+              <div className="pb-6">
+                <FormField
+                  control={form.control}
+                  name="subject"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Subject</FormLabel>
+                      <Select
+                        value={field.value}
+                        onValueChange={field.onChange}
+                      >
+                        <FormControl>
+                          <SelectTrigger
+                            intent="outline"
+                            className="text-16 w-full h-[44px]"
+                          >
+                            <SelectValue placeholder="Select a subject" />
+                          </SelectTrigger>
+                        </FormControl>
+
+                        <SelectContent sameAsTriggerWidth>
+                          {selectList.map(({ title, value }) => (
+                            <SelectItemWithItemText key={value} value={value}>
+                              {title}
+                            </SelectItemWithItemText>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <div className="pb-6">
+                <FormField
+                  control={form.control}
+                  name="message"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Message</FormLabel>
+                      <FormControl>
+                        <Textarea
+                          placeholder="Write down about your issues or feedback..."
+                          rows="5"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <div>
+                <FormField
+                  control={form.control}
+                  name="images"
+                  render={({ field: { value, onChange } }) => (
+                    <FormItem>
+                      <MultiImageUpload
+                        value={value}
+                        onChange={(files) => onChange([...value, ...files])}
+                        onRemove={(files) => onChange(files)}
+                        imageCount={3}
+                      />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </Fragment>
+          ) : (
+            <div>
+              <EmptyResultState
+                imageSrc="/img/submission.png"
+                title="Thank you for submission!"
+                description="Ticket ID 32321 has been successfully assigned. We'll get back to you soon."
+              ></EmptyResultState>
+            </div>
+          )}
+        </DialogHeader>
+        {!mutation.isSuccess ? (
+          <DialogFooterBordered>
+            <DialogClose asChild>
+              <Button intent="outline">Cancel</Button>
+            </DialogClose>
+            <ButtonWithLoader
+              type="submit"
+              intent="primary"
+              disabledAndLoading={mutation.isPending}
+            >
+              Submit
+            </ButtonWithLoader>
+          </DialogFooterBordered>
+        ) : (
+          <DialogFooter className="justify-center sm:justify-center md:justify-center">
+            <DialogClose asChild>
+              <ButtonLink
+                intent="primary"
+                size="2"
+                href="/help-and-supports/support-messages"
+              >
+                <span>View Support Messages</span>
+              </ButtonLink>
+            </DialogClose>
+
+            <ButtonLink intent="outline" size="2" href="/">
+              <span>Back to Dashboard</span>
+            </ButtonLink>
+          </DialogFooter>
+        )}
+      </form>
+    </Form>
+  );
+};
+const callbackSchema = z.object({
+  subject: z.string().min(1, { message: "Subject is required" }),
+  message: z.string().min(1, { message: "Message is required" }),
+  images: z.array(z.any()).optional(),
+});

@@ -8,11 +8,10 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { BodyLg, HeadingLg, HeadingMd } from "@/components/ui/typography";
 import { Fragment, useRef, useState } from "react";
 import { NeedAssistanceSection } from "@/components/need-assistance-section";
-import { ContactInformationSection } from "@/components/contact-information-section";
-import { FollowUsSection } from "@/components/follow-us-section";
 import { IconButton } from "@/components/ui/icon-button";
 import { ChevronDown } from "@/components/icons";
 import { IFrameWithFallback } from "@/components/iframe";
+import { ContactFollowGroupSection } from "@/components/contact-follow-group-section";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 
 export default function Tutorials() {
@@ -253,8 +252,7 @@ export default function Tutorials() {
         )}
         <NeedAssistanceSection />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <ContactInformationSection />
-          <FollowUsSection />
+          <ContactFollowGroupSection />
         </div>
       </div>
     </section>
