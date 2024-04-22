@@ -2,6 +2,7 @@ import { SalesInvoicesPageAction } from "@/components/sales/sales-invoices/actio
 import { Filter } from "@/components/sales/sales-invoices/filter";
 import { SalesTable } from "@/components/sales/sales-invoices/sales-table";
 import { Page, PageHeader } from "@/components/ui/page";
+import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import React from "react";
 
 export default function SalesListPage() {
@@ -15,3 +16,5 @@ export default function SalesListPage() {
     </Page>
   );
 }
+
+DashboardLayoutWrapper(SalesListPage);

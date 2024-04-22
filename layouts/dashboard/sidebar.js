@@ -122,7 +122,7 @@ function Sidebar({
             </button>{" "}
           </div>
           <div className="px-3 pt-4 flex items-center justify-center">
-            {/* <BusinessAcountSwitch /> */}
+            <BusinessAcountSwitch />
           </div>
           <div className="px-3 py-4">
             <ul className="flex-grow space-y-4">

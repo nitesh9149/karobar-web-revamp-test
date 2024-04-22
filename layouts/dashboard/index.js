@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { Sidebar } from "./sidebar";
 import { Header } from "./header";
 import { BusinessProvider } from "@/context/business";
-import { useAuth } from "@/context/auth";
+import { ShowFallbackUntilUserStateIsPopulated } from "@/components/fallback-until-user-loads";
 
 function DashboardLayout({ children }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -42,19 +42,6 @@ function DashboardLayout({ children }) {
       </BusinessProvider>
     </ShowFallbackUntilUserStateIsPopulated>
   );
-}
-
-function ShowFallbackUntilUserStateIsPopulated({ children }) {
-  const { user, isUserLoading } = useAuth();
-  if (!user && isUserLoading) {
-    return (
-      <div className="z-50 fixed inset-0 flex items-center justify-center">
-        <p className="text-36 text-primary">Loading...</p>
-      </div>
-    );
-  }
-
-  return children;
 }
 
 function DashboardLayoutWrapper(component) {

@@ -20,7 +20,7 @@ export const WatchVideo = () => {
           Restore with a simple click when necessary.
         </CalloutDescription>
         <figure className="relative w-[96.8px] aspect-square overflow-hidden">
-          <Image src="/img/frame.png" alt="frame image" fill />
+          <Image src="/img/Frame.png" alt="frame image" fill />
         </figure>
       </div>
       <CalloutActionWrapper>

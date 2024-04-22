@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -47,7 +45,7 @@ const MyAccountForm = () => {
         name: data.name,
         email: data.email,
         ...(data.photo ? { photo: data.photo } : {}),
-        phoneNumber: phoneNumber,
+        phoneNumber: data.phone_number,
       });
 
       toast({

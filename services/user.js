@@ -6,7 +6,8 @@ async function handleLogout() {
 }
 
 async function updateUserInfo(payload) {
-  return await authAxios.patch("/user/update/", payload);
+  const response = await authAxios.patch("/user/update/", payload);
+  return response.data;
 }
 
 async function unlinkSocialAccount(payload) {
