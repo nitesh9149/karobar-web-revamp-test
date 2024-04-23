@@ -4,7 +4,6 @@ import { TOKEN_KEY } from "./data/constants";
 
 export async function middleware(req) {
   const token = cookies().get(TOKEN_KEY)?.value;
-  console.log("nextPathname", req.nextUrl.pathname);
   if (!req.nextUrl.pathname.startsWith("/login") && !token) {
     return NextResponse.redirect(new URL("/login", req.url));
   }

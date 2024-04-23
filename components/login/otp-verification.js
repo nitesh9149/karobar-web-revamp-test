@@ -8,29 +8,47 @@ import { Button, ButtonWithLoader } from "../ui/button";
 import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
-import { sendOtpRequest } from "@/services/user";
-import { authAxios } from "@/lib/axios";
 import { RedirectLoader } from "../redirect-loader";
-import Cookies from "js-cookie";
-import { TOKEN_KEY } from "@/data/constants";
-import { snakeToCamelCase, useAuth } from "@/context/auth";
+import { useAuth } from "@/context/auth";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/router";
+import { otpLogin, sendOtpRequest } from "@/services/auth";
 
 let initialOtp = new Array(6).fill("");
 
 export function OtpVerification({ phoneNumber, stepBack }) {
   const router = useRouter();
   const { toast } = useToast();
-  const { setUser } = useAuth();
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { setUserInfo } = useAuth();
   const [otp, setOtp] = useState(initialOtp);
   const otpValue = otp.join("");
-  const [isSuccess, setIsSuccess] = useState(false);
+
+  const {
+    mutate: otpLoginFn,
+    isSuccess,
+    isPending,
+  } = useMutation({
+    mutationFn: otpLogin,
+    onSuccess: (data) => {
+      setUserInfo(data);
+      router.push("/");
+      setOtp(initialOtp);
+    },
+    onError(error) {
+      console.log({ error });
+      setOtp(initialOtp);
+      toast({
+        intent: "destructiveOutline",
+        title:
+          error?.response?.data?.otp?.[0] ||
+          error?.message ||
+          "Something Went Wrong",
+      });
+    },
+  });
 
   function onSubmit(event) {
     event.preventDefault();
-
     const message = !otpValue
       ? "Please enter otp code."
       : otpValue.length !== 6
@@ -48,34 +66,11 @@ export function OtpVerification({ phoneNumber, stepBack }) {
   useEffect(() => {
     // If we don't have enough otp, then return early
     if (otpValue.length !== 6) return;
-
-    (async function () {
-      try {
-        setIsSubmitting(true);
-        const { data } = await authAxios.post("/oauth/otp-login/", {
-          otp: otpValue,
-          phone_number: phoneNumber,
-        });
-        setUser(snakeToCamelCase(data));
-        Cookies.set(TOKEN_KEY, data.token);
-        router.push("/");
-        setOtp(initialOtp);
-        setIsSuccess(true);
-        setIsSubmitting(false);
-      } catch (error) {
-        console.log({ error });
-        setOtp(initialOtp);
-        setIsSubmitting(false);
-        toast({
-          intent: "destructiveOutline",
-          title:
-            error?.response?.data?.otp?.[0] ||
-            error?.message ||
-            "Something Went Wrong",
-        });
-      }
-    })();
-  }, [otpValue, phoneNumber, router, setUser, toast]);
+    otpLoginFn({
+      otp: otpValue,
+      phone_number: phoneNumber,
+    });
+  }, [otpLoginFn, otpValue, phoneNumber]);
 
   return (
     <>
@@ -130,7 +125,7 @@ export function OtpVerification({ phoneNumber, stepBack }) {
             <ButtonWithLoader
               size="2"
               type="submit"
-              disabledAndLoading={isSubmitting}
+              disabledAndLoading={isPending}
             >
               Verify Code
             </ButtonWithLoader>

@@ -1,4 +1,5 @@
 "use client";
+
 import AppleLogin from "react-apple-login";
 import { Button, ButtonWithLoader } from "../ui/button";
 import { useGoogleLogin } from "@react-oauth/google";
@@ -7,35 +8,24 @@ import { OS_TYPES, useOsMatch } from "@/hooks/use-os";
 import { Fragment } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { RedirectLoader } from "../redirect-loader";
-import { axios } from "@/lib/axios";
-import { TOKEN_KEY } from "@/data/constants";
-import Cookies from "js-cookie";
-import { snakeToCamelCase, useAuth } from "@/context/auth";
+import { useAuth } from "@/context/auth";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/router";
+import { googleLogin } from "@/services/auth";
 
 function LoginViaGoogle() {
   const router = useRouter();
   const { toast } = useToast();
-  const { setUser } = useAuth();
+  const { setUserInfo } = useAuth();
 
   const {
     mutate: loginViaGoogle,
     isSuccess,
     isPending,
   } = useMutation({
-    mutationFn: async (credentials) => {
-      const response = await axios.post("/oauth/google/", {
-        access_token: credentials.access_token,
-      });
-      return response.data;
-    },
+    mutationFn: googleLogin,
     onSuccess: (data) => {
-      console.log({ data });
-      if (!data) return;
-      const userInfo = snakeToCamelCase(data);
-      setUser(userInfo);
-      Cookies.set(TOKEN_KEY, data.token);
+      setUserInfo(data);
       router.push("/");
     },
 
@@ -52,7 +42,11 @@ function LoginViaGoogle() {
   });
 
   const login = useGoogleLogin({
-    onSuccess: loginViaGoogle,
+    onSuccess: (credentials) => {
+      loginViaGoogle({
+        access_token: credentials.access_token,
+      });
+    },
   });
 
   return (

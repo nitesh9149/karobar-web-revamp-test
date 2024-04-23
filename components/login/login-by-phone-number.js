@@ -12,13 +12,13 @@ import { InputwithIcons } from "../ui/input";
 import { ButtonWithLoader } from "../ui/button";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
-import { sendOtpRequest } from "@/services/user";
+import { sendOtpRequest } from "@/services/auth";
 
-function LoginByPhoneNumberForm({ phoneNumber, afterSubmit }) {
+function LoginByPhoneNumberForm({ afterSubmit }) {
   const { toast } = useToast();
   const form = useForm({
     defaultValues: {
-      phoneNumber: phoneNumber || "",
+      phoneNumber: "",
     },
   });
 
@@ -26,13 +26,13 @@ function LoginByPhoneNumberForm({ phoneNumber, afterSubmit }) {
     const { phoneNumber } = values;
 
     try {
-      const { data } = await sendOtpRequest({ phone_number: phoneNumber });
+      const data = await sendOtpRequest({ phone_number: phoneNumber });
       afterSubmit(phoneNumber);
-
       toast({
         title: data?.detail,
       });
     } catch (error) {
+      console.log({ error });
       toast({
         intent: "destructiveOutline",
         title: error?.response?.data.detail || "Something Went Wrong",
