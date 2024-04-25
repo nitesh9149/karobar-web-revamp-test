@@ -6,7 +6,7 @@ import {
   FormLabel,
   FormMessage,
 } from "../ui/form";
-import { Button } from "../ui/button";
+import { Button, ButtonWithLoader } from "../ui/button";
 import { Fragment, useState } from "react";
 import { Textarea } from "../ui/text-area";
 import { MultiImageUpload } from "../multi-image-upload";
@@ -54,7 +54,8 @@ export const FeedbackForm = ({ submitSuccess }) => {
     formData.append("feedback", data.feedback);
     for (let i = 0; i < data.images.length; i++) {
       let file = data.images[i];
-      formData.append("images", file);
+      let imageNumber = i + 1;
+      formData.append("image" + imageNumber, file);
     }
     mutation.mutate(formData);
   }
@@ -111,9 +112,14 @@ export const FeedbackForm = ({ submitSuccess }) => {
         )}
 
         <DialogFooter className="justify-center sm:justify-center md:justify-center">
-          <Button type="submit" className="w-full" intent="primary">
+          <ButtonWithLoader
+            disabledAndLoading={mutation.isPending}
+            type="submit"
+            className="w-full"
+            intent="primary"
+          >
             Send Feedback
-          </Button>
+          </ButtonWithLoader>
         </DialogFooter>
       </form>
     </Form>

@@ -87,14 +87,14 @@ function SupportMessageCard({
             <div className="flex pb-3 gap-x-2 pt-4">
               {images.map((image, index) => (
                 <Image
-                  key={image?.image}
+                  key={image}
                   onClick={() => {
                     setIndex(index);
                     openImageDialog();
                   }}
                   alt="support message images"
                   className="rounded-2 w-12 h-12 cursor-pointer object-contain"
-                  src={image?.image}
+                  src={image}
                   width={48}
                   height={48}
                 />
@@ -156,7 +156,7 @@ function SupportMessageCard({
           <Image
             alt="support message images"
             className="w-full sm:w-[500px] h-[500px] bg-secondary object-contain"
-            src={images[index]?.image}
+            src={images[index]}
             width={500}
             height={500}
           />

@@ -66,7 +66,10 @@ export const ContactSupportForm = () => {
     onError: (error) => {
       toast({
         intent: "destructiveOutline",
-        title: error?.response?.data?.detail || error?.response?.data?.image || "Something Went Wrong",
+        title:
+          error?.response?.data?.detail ||
+          error?.response?.data?.image ||
+          "Something Went Wrong",
       });
     },
   });
@@ -76,7 +79,8 @@ export const ContactSupportForm = () => {
     formData.append("message", data.message);
     for (let i = 0; i < data.images.length; i++) {
       let file = data.images[i];
-      formData.append("images", file);
+      let imageNumber = i + 1;
+      formData.append("image" + imageNumber, file);
     }
     mutation.mutate(formData);
   }

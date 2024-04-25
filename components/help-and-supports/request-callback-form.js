@@ -1,6 +1,6 @@
 import { Fragment, useState } from "react";
 import Image from "next/image";
-import { Button } from "../ui/button";
+import { Button, ButtonWithLoader } from "../ui/button";
 import { DialogClose, DialogFooter } from "../ui/dialog";
 import { BodyMd, HeadingLg } from "../ui/typography";
 import { Input } from "../ui/input";
@@ -100,9 +100,9 @@ export const RequestCallbackForm = () => {
                 </Button>
               </DialogClose>
             ) : (
-              <Button type="submit" className="w-full" intent="primary">
+              <ButtonWithLoader disabledAndLoading={mutation.isPending} type="submit" className="w-full" intent="primary">
                 <span>Request a Callback</span>
-              </Button>
+              </ButtonWithLoader>
             )}
           </DialogFooter>
         </form>

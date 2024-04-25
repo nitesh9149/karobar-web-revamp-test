@@ -30,9 +30,9 @@ const SupportMessageDialog = React.forwardRef(
             {images.map((image) => (
               <Image
                 alt="support message images"
-                key={image?.image}
+                key={image}
                 className="rounded-2 w-8 h-8 object-contain"
-                src={image?.image}
+                src={image}
                 width={32}
                 height={32}
               />

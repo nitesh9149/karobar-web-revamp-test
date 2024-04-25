@@ -15,37 +15,40 @@ import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { authAxios } from "@/lib/axios";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import Head from "next/head";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PaginationSection } from "@/components/pagination-section";
 
 export default function SupportMessages() {
-  const [page, setPage] = useState(1);
+  const [currentPage, setCurrentPage] = useState(1);
   const [selectedMessageType, setSelectedMessageType] = useState(
     messageFilter[0].value
   );
   const { data, isLoading, isPlaceholderData } = useQuery({
-    queryKey: ["tickets", page, selectedMessageType],
+    queryKey: ["tickets", currentPage, selectedMessageType],
     placeholderData: keepPreviousData,
     queryFn: async function () {
       let filterType = selectedMessageType == "all" ? "" : selectedMessageType;
       const response = await authAxios.get(
-        "/support/tickets/?page=" + page + "&status=" + filterType
+        "/support/tickets/?page=" +
+          currentPage +
+          "&status=" +
+          filterType +
+          "&page_size=10"
       );
-      let pages = [];
-      let nrOfPages = Math.ceil(response.data?.count / 10);
-      for (let page = 1; page <= nrOfPages; page++) {
-        pages.push({ pageNo: page });
-      }
-      response.data.pages = pages;
+      response.data.results?.forEach((element) => {
+        element.images = [];
+        if (element.image1) {
+          element.images.push(element.image1);
+        }
+        if (element.image2) {
+          element.images.push(element.image2);
+        }
+        if (element.image3) {
+          element.images.push(element.image3);
+        }
+      });
       return response.data;
     },
   });
@@ -61,7 +64,8 @@ export default function SupportMessages() {
             <div className="flex gap-2 items-center">
               <GoBackButton />
               <HeadingLg>
-                Support Messages {searchResult && `(${searchResult?.length})`}
+                Support Messages{" "}
+                {searchResult?.length > 0 && `(${searchResult?.length})`}
               </HeadingLg>
             </div>
             <div className="flex gap-2 flex-wrap w-full sm:w-fit">
@@ -69,7 +73,7 @@ export default function SupportMessages() {
                 value={selectedMessageType}
                 onValueChange={(value) => {
                   setSelectedMessageType(value);
-                  setPage(1);
+                  setCurrentPage(1);
                 }}
               >
                 <SelectTrigger intent="outline" className="w-full sm:w-[180px]">
@@ -146,50 +150,29 @@ export default function SupportMessages() {
               />
             </div>
           )}
-          <div className="flex justify-between items-center mt-4">
-            {!isLoading && (
-              <BodySm className="text-default">
-                Showing {page * 10 - 9} to{" "}
-                {!isPlaceholderData && (
-                  <span>{(page - 1) * 10 + searchResult?.length} </span>
-                )}
-                of {data?.count} results
-              </BodySm>
-            )}
-            <Pagination>
-              <PaginationContent>
-                <PaginationItem>
-                  <PaginationPrevious
-                    onClick={() => setPage((old) => Math.max(old - 1, 0))}
-                    disabled={page === 1}
-                  />
-                </PaginationItem>
-                {data?.pages.map(({ pageNo }) => (
-                  <PaginationItem key={pageNo}>
-                    <PaginationLink
-                      isActive={pageNo == page}
-                      onClick={() => {
-                        setPage(pageNo);
-                      }}
-                    >
-                      <span>{pageNo}</span>
-                    </PaginationLink>
-                  </PaginationItem>
-                ))}
-
-                <PaginationItem>
-                  <PaginationNext
-                    onClick={() => {
-                      if (!isPlaceholderData && data.next) {
-                        setPage((old) => old + 1);
-                      }
-                    }}
-                    disabled={isPlaceholderData || !data?.next}
-                  />
-                </PaginationItem>
-              </PaginationContent>
-            </Pagination>
-          </div>
+          {searchResult?.length > 0 && (
+            <div className="flex justify-between items-center mt-4">
+              {!isLoading && (
+                <BodySm className="text-default">
+                  Showing {currentPage * 10 - 9} to{" "}
+                  {!isPlaceholderData && (
+                    <span>
+                      {(currentPage - 1) * 10 + searchResult?.length}{" "}
+                    </span>
+                  )}
+                  of {data?.count} results
+                </BodySm>
+              )}
+              <PaginationSection
+                pageSize={10}
+                pagesCount={data?.count}
+                nextPage={data?.next}
+                currentPage={currentPage}
+                setCurrentPage={setCurrentPage}
+                isPlaceholderData={isPlaceholderData}
+              />
+            </div>
+          )}
         </div>
       </section>
     </>

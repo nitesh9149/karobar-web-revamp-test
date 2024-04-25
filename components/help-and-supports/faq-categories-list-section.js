@@ -154,7 +154,7 @@ function FaqCategoriesListSection() {
                 <Link key={idx} href={`/help-and-supports/${idx}`}>
                   <div className="border border-soft p-6 rounded-5 hover:bg-secondary hover:border-hover h-full">
                     <Image
-                      className="w-[36px] h-[36px] rounded-full"
+                      className="w-[36px] h-[36px] rounded-full object-contain"
                       width={36}
                       height={36}
                       src={icon ? icon : "/img/logo-placeholder.png"}
