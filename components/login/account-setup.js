@@ -26,6 +26,8 @@ import { profileTypes } from "../profile-type-radio-group";
 import { useMutation } from "@tanstack/react-query";
 import { createBusiness } from "@/services/business";
 import { ArrowLeftIcon } from "../icons";
+import Cookies from "js-cookie";
+import { BUSINESS_IDX } from "@/data/constants";
 
 function AccountSetup({ profileType, stepBack }) {
   let accountSetupSchema;
@@ -67,7 +69,6 @@ function AccountSetup({ profileType, stepBack }) {
   });
 
   async function onSubmit(values) {
-    console.log({ values });
     const { name, businessName, businessCategory, country } = values;
     let payload;
 
@@ -95,11 +96,14 @@ function AccountSetup({ profileType, stepBack }) {
 
     accountSetupFn(payload, {
       onSuccess(data) {
+        const businesses = [...user.businesses, data];
+        console.log({ businesses, data });
         setUserInfo({
           ...user,
           name: name,
-          businesses: [...user.businesses, data],
+          businesses,
         });
+        Cookies.set(BUSINESS_IDX, businesses[0].idx);
         router.push("/");
       },
       onError(error) {
@@ -117,7 +121,7 @@ function AccountSetup({ profileType, stepBack }) {
 
   return (
     <>
-      {isSuccess && <RedirectLoader />}
+      {isSuccess && <RedirectLoader>Setting up your Account...</RedirectLoader>}
       <div className="md:p-12 mx-auto md:shadow-3 bg-background rounded-5  max-w-[550px] w-full">
         <div className="mb-16">
           <LightAndClassicModeImage>

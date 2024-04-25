@@ -2,6 +2,7 @@
 
 import { TOKEN_KEY } from "@/data/constants";
 import { authAxios } from "@/lib/axios";
+import { snakeToCamelCase } from "@/utils";
 import Cookies from "js-cookie";
 import {
   createContext,
@@ -55,25 +56,6 @@ function useAuth() {
     throw new Error("useAuth can only be used within <AuthProvider/>");
   }
   return context;
-}
-
-// copied from chatgpt
-function snakeToCamelCase(obj) {
-  if (typeof obj !== "object" || obj === null || Array.isArray(obj)) {
-    return obj;
-  }
-
-  const camelCaseObj = {};
-  for (const key in obj) {
-    if (Object.prototype.hasOwnProperty.call(obj, key)) {
-      const camelCaseKey = key.replace(/_([a-z])/g, (_, letter) =>
-        letter.toUpperCase()
-      );
-      camelCaseObj[camelCaseKey] = snakeToCamelCase(obj[key]);
-    }
-  }
-
-  return camelCaseObj;
 }
 
 export { AuthProvider, useAuth };

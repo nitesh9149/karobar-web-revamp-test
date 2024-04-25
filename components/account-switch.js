@@ -22,15 +22,9 @@ import {
 } from "./ui/form";
 import { useForm } from "react-hook-form";
 import { Input, InputwithIcons, SelectInput } from "./ui/input";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Avatar from "./avatar";
 import { useToast } from "@/hooks/use-toast";
 import { useBusiness } from "@/context/business";
-import {
-  createBusiness,
-  getBusinessCategories,
-  getBusinessList,
-} from "@/services/business";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { businessTypes } from "@/data/business";
@@ -39,45 +33,15 @@ import {
   ProfileTypeRadioGroup,
   profileTypes,
 } from "./profile-type-radio-group";
-
-function useCreateBusiness({ onSuccess, onError, ...options } = {}) {
-  const { toast } = useToast();
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: createBusiness,
-    onSuccess(data) {
-      queryClient.invalidateQueries({
-        queryKey: ["business", "list"],
-      });
-      toast({ title: "Business Created Successfully" });
-      onSuccess?.(data);
-    },
-    onError(error) {
-      onError?.(error);
-      console.log("error is inside onError", error);
-    },
-    ...options,
-  });
-}
-
-function useBusinessCategories() {
-  return useQuery({
-    queryKey: ["business", "categories", "list"],
-    queryFn: getBusinessCategories,
-  });
-}
-
-function useBusinessList() {
-  return useQuery({
-    queryKey: ["business", "list"],
-    queryFn: getBusinessList,
-    staleTime: Infinity,
-  });
-}
+import {
+  useCreateBusiness,
+  useBusinessCategories,
+  useBusinessList,
+} from "@/query-mutations/business";
 
 function AccountSwitch() {
   const { user } = useAuth();
-  const { setBusiness } = useBusiness();
+  const { setBusinessInfo } = useBusiness();
   const [accountSwitchOpen, setAccountSwitchOpen] = useState(false);
   const [openProfileTypeDialog, setOpenProfileTypeDialog] = useState(false);
   const businessesQuery = useBusinessList();
@@ -94,7 +58,7 @@ function AccountSwitch() {
           const business = businesses.find(
             (business) => business.idx === businessIdx
           );
-          setBusiness(business);
+          setBusinessInfo(business);
           setSelectedAccount(businessIdx);
         }}
         onOpenChange={setAccountSwitchOpen}

@@ -1,5 +1,3 @@
-"use client";
-
 import { DialogTitle, DialogCross } from "../ui/dialog";
 import React, { Fragment, useEffect } from "react";
 import QRCode from "react-qr-code";
@@ -9,8 +7,8 @@ import { useAuth } from "@/context/auth";
 import { useRouter } from "next/router";
 
 export function ScanQrCode({ id, afterSuccess, updateId }) {
-  const { setUserInfo } = useAuth();
   const router = useRouter();
+  const { setUserInfo } = useAuth();
 
   useEffect(() => {
     let ws;
@@ -92,7 +90,7 @@ export function ScanQrCode({ id, afterSuccess, updateId }) {
         ws.close();
       };
     }
-  }, [afterSuccess, id, router, setUser]);
+  }, [afterSuccess, id, router, setUserInfo]);
 
   return (
     <Fragment>

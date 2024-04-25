@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useEffect, useState } from "react";
 import { BodyLg, BodySm, HeadingXl } from "../ui/typography";
 import { Otp } from "../settings/otp";
@@ -21,6 +19,7 @@ export function OtpVerification({ phoneNumber, stepBack }) {
   const { toast } = useToast();
   const { setUserInfo } = useAuth();
   const [otp, setOtp] = useState(initialOtp);
+  const [showRedirectLoader, setShowRedirectLoader] = useState(false);
   const otpValue = otp.join("");
 
   const {
@@ -30,10 +29,18 @@ export function OtpVerification({ phoneNumber, stepBack }) {
   } = useMutation({
     mutationFn: otpLogin,
     onSuccess: (data) => {
+      if (data?.businesses?.length) {
+        router.push("/");
+        setShowRedirectLoader(true);
+      } else {
+        router.push("/account-setup");
+        toast({ title: data.detail || "Otp verified Successfully" });
+      }
+      console.log({ data });
       setUserInfo(data);
-      router.push("/");
       setOtp(initialOtp);
     },
+
     onError(error) {
       console.log({ error });
       setOtp(initialOtp);
@@ -74,7 +81,7 @@ export function OtpVerification({ phoneNumber, stepBack }) {
 
   return (
     <>
-      {isSuccess && <RedirectLoader />}
+      {isSuccess && showRedirectLoader && <RedirectLoader />}
       <div className="md:p-12 mx-auto  md:absolute md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2  md:shadow-3 bg-background rounded-5 max-w-[550px] w-full">
         <div className="mb-16">
           <LightAndClassicModeImage>
