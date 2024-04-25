@@ -14,7 +14,7 @@ let otpInitialValue = new Array(6).fill("");
 export const OtpContainer = ({ toggleOtpDialog, phoneNumber }) => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
-  const { user, setUser } = useAuth();
+  const { user, setUserInfo } = useAuth();
   const [otp, setOtp] = useState(otpInitialValue);
   const otpValue = otp.join("");
 
@@ -28,7 +28,7 @@ export const OtpContainer = ({ toggleOtpDialog, phoneNumber }) => {
           otp: otpValue,
         });
 
-        setUser({
+        setUserInfo({
           ...user,
           phoneNumber: phoneNumber,
         });
@@ -50,7 +50,7 @@ export const OtpContainer = ({ toggleOtpDialog, phoneNumber }) => {
         });
       }
     })();
-  }, [otpValue, phoneNumber, setUser, toast, toggleOtpDialog, user]);
+  }, [otpValue, phoneNumber, setUserInfo, toast, toggleOtpDialog, user]);
 
   return (
     <>

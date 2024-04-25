@@ -19,47 +19,47 @@ const customTwMerge = extendTailwindMerge({
   },
 });
 
-export function cn(...input) {
+function cn(...input) {
   return customTwMerge(clsx(input));
 }
 
-export function parseBoolean(string) {
+function parseBoolean(string) {
   return string === "true" ? true : string === "false" ? false : null;
 }
 
-export function sleep(delay = 1000) {
+function sleep(delay = 1000) {
   return new Promise((resolve) => setTimeout(resolve, delay));
 }
 
-export function formatNumber(number) {
+function formatNumber(number) {
   return new Intl.NumberFormat().format(number);
 }
 
-export function formatDate(date, format = "yyyy MMM dd") {
+function formatDate(date, format = "yyyy MMM dd") {
   return fd(date, format);
 }
 
-export async function writeToClipboard(text) {
+async function writeToClipboard(text) {
   navigator.clipboard.writeText(text);
 }
 
-export function getYoutubeIdFromEmbedLink(url) {
+function getYoutubeIdFromEmbedLink(url) {
   const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
   const match = url.match(regExp);
   return match && match[2].length === 11 ? match[2] : null;
 }
 
-export function capitalize(word) {
+function capitalize(word) {
   return word[0].toUpperCase() + word.substring(1);
 }
 
-export function findLabelByValue(options, value) {
+function findLabelByValue(options, value) {
   return options.find((option) => option.value === value)?.label;
 }
 
-export const isBrowser = typeof window !== "undefined";
+const isBrowser = typeof window !== "undefined";
 
-export function scrollTo(position, scrollRef, scrollAmount) {
+function scrollTo(position, scrollRef, scrollAmount) {
   const element = scrollRef.current;
   const scrollLeft = element.scrollLeft;
   const direction = position == "left" ? -1 : 1;
@@ -70,7 +70,7 @@ export function scrollTo(position, scrollRef, scrollAmount) {
   });
 }
 
-export function getFirstLetterOfEveryWord(inputString) {
+function getFirstLetterOfEveryWord(inputString) {
   if (!inputString || inputString.length === 0) {
     return "";
   }
@@ -91,8 +91,44 @@ export function getFirstLetterOfEveryWord(inputString) {
   // Join the first letters back into a single string
   return firstLetters.join("");
 }
-export function copyText(text) {
+
+function copyText(text) {
   if (text) {
     navigator.clipboard.writeText(`${text}`);
   }
 }
+
+function snakeToCamelCase(obj) {
+  if (typeof obj !== "object" || obj === null || Array.isArray(obj)) {
+    return obj;
+  }
+
+  const camelCaseObj = {};
+  for (const key in obj) {
+    if (Object.prototype.hasOwnProperty.call(obj, key)) {
+      const camelCaseKey = key.replace(/_([a-z])/g, (_, letter) =>
+        letter.toUpperCase()
+      );
+      camelCaseObj[camelCaseKey] = snakeToCamelCase(obj[key]);
+    }
+  }
+
+  return camelCaseObj;
+}
+
+export {
+  cn,
+  sleep,
+  parseBoolean,
+  formatNumber,
+  formatDate,
+  writeToClipboard,
+  getYoutubeIdFromEmbedLink,
+  capitalize,
+  findLabelByValue,
+  isBrowser,
+  scrollTo,
+  getFirstLetterOfEveryWord,
+  copyText,
+  snakeToCamelCase,
+};

@@ -11,6 +11,7 @@ const buttonVariants = cva(
       intent: {
         primary:
           "bg-fill-primary hover:bg-fill-primary-hover active:bg-fill-primary-active text-primary-on-bg-fill",
+        blue: "bg-fill-blue hover:bg-fill-blue-hover active:bg-fill-blue-active text-primary-on-bg-fill",
         secondary:
           "bg-fill-secondary text-secondary-on-bg-fill  hover:bg-fill-secondary-hover active:bg-fill-secondary-active",
         primaryAccent:

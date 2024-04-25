@@ -9,12 +9,13 @@ import {
 } from "./ui/alert-dialog";
 import { Button } from "./ui/button";
 import Cookies from "js-cookie";
-import { TOKEN_KEY } from "@/data/constants";
-import { useMutation } from "@tanstack/react-query";
+import { BUSINESS_IDX, TOKEN_KEY } from "@/data/constants";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { handleLogout } from "@/services/user";
 import { useRouter } from "next/router";
 
 function LogoutAlertDialog({ children, onOpenChange }) {
+  const queryClient = useQueryClient();
   const router = useRouter();
 
   const {
@@ -24,6 +25,8 @@ function LogoutAlertDialog({ children, onOpenChange }) {
   } = useMutation({
     mutationFn: handleLogout,
     onSuccess: () => {
+      queryClient.clear();
+      Cookies.remove(BUSINESS_IDX);
       Cookies.remove(TOKEN_KEY);
       router.push("/login");
     },

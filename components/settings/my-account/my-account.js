@@ -34,13 +34,13 @@ const MyAccount = () => {
 
 const MyAccountForm = () => {
   const { toast } = useToast();
-  const { user, setUser } = useAuth();
+  const { user, setUserInfo } = useAuth();
   const allowPhoneNumberChange = !user.phoneNumber;
 
   const { mutate: updateUser, isPending } = useMutation({
     mutationFn: updateUserInfo,
     onSuccess: (data) => {
-      setUser({
+      setUserInfo({
         ...user,
         name: data.name,
         email: data.email,

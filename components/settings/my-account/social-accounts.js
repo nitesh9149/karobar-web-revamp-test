@@ -111,7 +111,7 @@ function UnableToUnLinkSocialAccountAlertDialog() {
 
 function UnlinkSocialAccountAlertDialog({ type }) {
   const { toast } = useToast();
-  const { user, setUser } = useAuth();
+  const { user, setUserInfo } = useAuth();
   const [isUnlinking, setIsUnlinking] = useState(false);
 
   async function handleUnLink() {
@@ -125,7 +125,7 @@ function UnlinkSocialAccountAlertDialog({ type }) {
         provider: type,
       });
 
-      setUser({
+      setUserInfo({
         ...user,
         socialAccounts: updatedSocialAccounts,
       });
@@ -199,7 +199,7 @@ const SocialItem = ({ type, account, icon: Icon, children, className }) => {
 };
 
 function GoogleConnectBtn() {
-  const { user, setUser } = useAuth();
+  const { user, setUserInfo } = useAuth();
   const [loading, setLoading] = useState(false);
 
   const connectGoogle = useGoogleLogin({
@@ -210,7 +210,7 @@ function GoogleConnectBtn() {
           access_token: credentials.access_token,
         });
 
-        setUser({
+        setUserInfo({
           ...user,
           socialAccounts: user.socialAccounts.concat(data.social_accounts[0]),
         });
