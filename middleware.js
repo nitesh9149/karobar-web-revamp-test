@@ -50,11 +50,12 @@ export async function middleware(req) {
   }
 
   // permission based redirect's
-
   const businessProfileType = (
     businessIdx
-      ? user.businesses.find((business) => business.idx === businessIdx)
-      : user.businesses[0]
+      ? user.businesses.find(
+          (business) => business.business.idx === businessIdx
+        )
+      : user.businesses[0]?.business
   ).profile_type;
 
   if (businessProfileType === profileTypes[1].type) {

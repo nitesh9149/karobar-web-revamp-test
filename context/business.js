@@ -1,6 +1,10 @@
-"use client";
-
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import { useAuth } from "./auth";
 import Cookies from "js-cookie";
 import { BUSINESS_IDX } from "@/data/constants";
@@ -10,14 +14,13 @@ const BusinessContext = createContext(null);
 
 function BusinessProvider({ children }) {
   const { user } = useAuth();
-  console.log({ user });
 
   const [business, setBusiness] = useState(() => {
     const businessIdx = Cookies.get(BUSINESS_IDX);
     const businesses = user.businesses;
     console.log("inside business state", businesses);
     if (!businessIdx) return businesses[0];
-    return businesses.find((business) => business.idx === businessIdx);
+    return businesses.find((business) => business.business.idx === businessIdx);
   });
 
   function setBusinessInfo(data) {

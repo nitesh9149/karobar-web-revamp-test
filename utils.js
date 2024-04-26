@@ -98,9 +98,14 @@ function copyText(text) {
   }
 }
 
+// copied from chatgpt
 function snakeToCamelCase(obj) {
-  if (typeof obj !== "object" || obj === null || Array.isArray(obj)) {
+  if (typeof obj !== "object" || obj === null) {
     return obj;
+  }
+
+  if (Array.isArray(obj)) {
+    return obj.map((element) => snakeToCamelCase(element));
   }
 
   const camelCaseObj = {};

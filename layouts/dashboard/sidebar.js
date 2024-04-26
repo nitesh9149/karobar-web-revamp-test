@@ -52,7 +52,6 @@ function Sidebar({
 }) {
   const pathname = usePathname();
   const { business } = useBusiness();
-  console.log({ business });
   const [activeHref, setActiveHref] = useState(() => pathname);
 
   const handleKeyPress = useCallback(
@@ -131,34 +130,36 @@ function Sidebar({
 
           <div className="px-3 py-4">
             <ul className="flex-grow space-y-4">
-              {getSidebarOptions(business.profileType).map((option) => {
-                if (!option) return null;
-                const { title, categories } = option;
-                return (
-                  <ul key={title}>
-                    <li className="flex gap-2.5 flex-col">
-                      <h2 className="px-4 py-2 text-sm text-sidebar-neutral-10">
-                        {title}
-                      </h2>
-                      <ul className="space-y-1.5">
-                        {categories.map((option) =>
-                          option ? (
-                            <SideBarItem
-                              key={option.title}
-                              isSidebarOpen={isOpen}
-                              activeHref={activeHref}
-                              closeSidebar={closeSidebar}
-                              updateActiveHref={updateActiveHref}
-                              level={1}
-                              {...option}
-                            />
-                          ) : null
-                        )}
-                      </ul>
-                    </li>
-                  </ul>
-                );
-              })}
+              {getSidebarOptions(business.business.profileType).map(
+                (option) => {
+                  if (!option) return null;
+                  const { title, categories } = option;
+                  return (
+                    <ul key={title}>
+                      <li className="flex gap-2.5 flex-col">
+                        <h2 className="px-4 py-2 text-sm text-sidebar-neutral-10">
+                          {title}
+                        </h2>
+                        <ul className="space-y-1.5">
+                          {categories.map((option) =>
+                            option ? (
+                              <SideBarItem
+                                key={option.title}
+                                isSidebarOpen={isOpen}
+                                activeHref={activeHref}
+                                closeSidebar={closeSidebar}
+                                updateActiveHref={updateActiveHref}
+                                level={1}
+                                {...option}
+                              />
+                            ) : null
+                          )}
+                        </ul>
+                      </li>
+                    </ul>
+                  );
+                }
+              )}
             </ul>
           </div>
         </div>

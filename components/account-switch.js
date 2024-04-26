@@ -36,18 +36,22 @@ import {
 import {
   useCreateBusiness,
   useBusinessCategories,
-  useBusinessList,
 } from "@/query-mutations/business";
 
 function AccountSwitch() {
   const { user } = useAuth();
+  console.log({ user });
   const { setBusinessInfo } = useBusiness();
   const [accountSwitchOpen, setAccountSwitchOpen] = useState(false);
   const [openProfileTypeDialog, setOpenProfileTypeDialog] = useState(false);
-  const businessesQuery = useBusinessList();
-  const businesses = businessesQuery.data ?? user.businesses;
-  const [selectedAccount, setSelectedAccount] = useState(businesses[0].idx);
-  const account = businesses.find((acc) => selectedAccount === acc.idx);
+  const businesses = user.businesses;
+  const [selectedAccount, setSelectedAccount] = useState(
+    businesses[0].business?.idx
+  );
+
+  const account = businesses.find(
+    (business) => selectedAccount === business?.business?.idx
+  );
 
   return (
     <>
@@ -56,8 +60,9 @@ function AccountSwitch() {
         value={selectedAccount}
         onValueChange={(businessIdx) => {
           const business = businesses.find(
-            (business) => business.idx === businessIdx
+            (business) => business.business.idx === businessIdx
           );
+
           setBusinessInfo(business);
           setSelectedAccount(businessIdx);
         }}
@@ -72,18 +77,18 @@ function AccountSwitch() {
             {account ? (
               <div className="flex items-center gap-2">
                 <div className="overflow-hidden relative  w-10 h-10 rounded-full">
-                  {account.avatar ? (
+                  {account.business.photo ? (
                     <figure className="bg-secondary w-full h-full">
                       <Image
                         fill
-                        src={account.avatar}
-                        alt={account.name}
+                        src={account.business.photo}
+                        alt={account.business.name}
                         className="object-cover"
                       />
                     </figure>
                   ) : (
                     <Avatar
-                      fallback={account.name.slice(0, 1)}
+                      fallback={account.business.name.slice(0, 1)}
                       className="w-full h-full"
                     />
                   )}
@@ -92,41 +97,42 @@ function AccountSwitch() {
                   as="h3"
                   className="truncate max-w-[130px] text-primary font-semibold"
                 >
-                  {account.name}
+                  {account.business.name}
                 </BodySm>
               </div>
             ) : null}
           </SelectValue>
         </SelectTrigger>
         <SelectContent sameAsTriggerWidth>
-          {businesses?.map(({ idx, name, avatar, profile_type }) => (
-            <SelectItem key={idx} hideIcon className="px-2" value={idx}>
-              <div className="flex items-center gap-2">
-                <div className="relative w-10 h-10 rounded-full overflow-hidden">
-                  {avatar ? (
-                    <figure className="bg-secondary w-full h-full">
-                      <Image
-                        fill
-                        src={avatar}
-                        alt={name}
-                        className="object-cover"
+          {businesses?.map(
+            ({ business: { idx, name, photo, profileType } }) => (
+              <SelectItem key={idx} hideIcon className="px-2" value={idx}>
+                <div className="flex items-center gap-2">
+                  <div className="relative w-10 h-10 rounded-full overflow-hidden">
+                    {photo ? (
+                      <figure className="bg-secondary w-full h-full">
+                        <Image
+                          fill
+                          src={photo}
+                          alt={name}
+                          className="object-cover"
+                        />
+                      </figure>
+                    ) : (
+                      <Avatar
+                        fallback={name.slice(0, 1)}
+                        className="h-full w-full"
                       />
-                    </figure>
-                  ) : (
-                    <Avatar
-                      fallback={name.slice(0, 1)}
-                      className="h-full w-full"
-                    />
-                  )}
+                    )}
+                  </div>
+                  <div>
+                    <BodySm as="h3">{name}</BodySm>
+                    <BodyXs className="capitalize">{profileType}</BodyXs>
+                  </div>
                 </div>
-
-                <div>
-                  <BodySm as="h3">{name}</BodySm>
-                  <BodyXs className="capitalize">{profile_type}</BodyXs>
-                </div>
-              </div>
-            </SelectItem>
-          ))}
+              </SelectItem>
+            )
+          )}
 
           <SelectSeparator />
           <div className="flex items-center justify-center">

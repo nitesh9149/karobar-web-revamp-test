@@ -96,14 +96,16 @@ function AccountSetup({ profileType, stepBack }) {
 
     accountSetupFn(payload, {
       onSuccess(data) {
-        const businesses = [...user.businesses, data];
-        console.log({ businesses, data });
+        const businesses = [
+          ...user.businesses,
+          { role: "admin", business: data, permissions: [] },
+        ];
         setUserInfo({
           ...user,
-          name: name,
+          fullName: name,
           businesses,
         });
-        Cookies.set(BUSINESS_IDX, businesses[0].idx);
+        Cookies.set(BUSINESS_IDX, businesses[0].business.idx);
         router.push("/");
       },
       onError(error) {

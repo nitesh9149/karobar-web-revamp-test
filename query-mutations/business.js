@@ -1,3 +1,4 @@
+import { useAuth } from "@/context/auth";
 import { useToast } from "@/hooks/use-toast";
 import {
   createBusiness,
@@ -24,13 +25,17 @@ function useBusinessList() {
 
 // mutations
 function useCreateBusiness({ onSuccess, onError, ...options } = {}) {
+  const { user, setUserInfo } = useAuth();
   const { toast } = useToast();
-  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: createBusiness,
     onSuccess(data) {
-      queryClient.invalidateQueries({
-        queryKey: ["business", "list"],
+      setUserInfo({
+        ...user,
+        businesses: [
+          ...user.businesses,
+          { role: "admin", business: data, permissions: [] },
+        ],
       });
       toast({ title: "Business Created Successfully" });
       onSuccess?.(data);
