@@ -30,10 +30,10 @@ function BusinessProvider({ children }) {
   }
 
   useEffect(() => {
-    if (business?.idx) {
-      Cookies.set(BUSINESS_IDX, business.idx);
+    if (business?.business?.idx) {
+      Cookies.set(BUSINESS_IDX, business.business.idx);
     }
-  }, [business?.idx]);
+  }, [business?.business?.idx]);
 
   return (
     <BusinessContext.Provider value={{ business, setBusinessInfo }}>
