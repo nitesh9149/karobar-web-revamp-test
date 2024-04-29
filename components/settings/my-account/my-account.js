@@ -22,13 +22,14 @@ import { useMutation } from "@tanstack/react-query";
 
 const myAccountSchema = z.object({
   photo: z.any(),
-  fullName: z.string().optional(),
-  phoneNumber: z.string().optional(),
+  fullName: z.string().min(1, { message: "Please enter your full Name" }),
+  phoneNumber: z.string().min(1, { message: "Please enter your message" }),
   email: z.string().email({ message: "Please enter valid Email" }),
 });
 
 const MyAccount = () => {
   const { user } = useAuth();
+  console.log({ user });
   return <MyAccountForm key={user.phoneNumber} />;
 };
 
@@ -71,7 +72,7 @@ const MyAccountForm = () => {
     resolver: zodResolver(myAccountSchema),
     defaultValues: {
       photo: user.photo || "",
-      fullName: user.name || "",
+      fullName: user.fullName || "",
       email: user.email || "",
       phoneNumber: user.phoneNumber || "",
     },
@@ -190,8 +191,8 @@ const MyAccountForm = () => {
 
           <ButtonWithLoader
             type="submit"
-            disabledAndLoading={isPending}
             className="px-3"
+            disabledAndLoading={isPending}
           >
             Update Account
           </ButtonWithLoader>

@@ -22,20 +22,20 @@ import { CaretRight } from "../icons";
 import { AuthorizedSignature } from "./my-account/authorized-signature";
 import { Button } from "../ui/button";
 import { BodyMd } from "../ui/typography";
+import { useBusiness } from "@/context/business";
+import { BusinessCategorySelect } from "../login/business-category-select";
+import {
+  Select,
+  SelectContent,
+  SelectItemWithItemText,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
+import { businessTypes } from "@/data/business";
 
 const provinces = [
   { label: "Koshi", value: "koshi" },
   { label: "Bagmati", value: "bagmati" },
-];
-
-const businessTypes = [
-  { label: "Service", value: "service" },
-  { label: "Business", value: "business" },
-];
-
-const businessCategories = [
-  { label: "Information Technology", value: "informationTechnology" },
-  { label: "Finance", value: "finance" },
 ];
 
 const panTypes = [
@@ -67,11 +67,15 @@ const businessProfileSchema = z.object({
 });
 
 export const BusinessProfileForm = () => {
+  const {
+    business: { business },
+  } = useBusiness();
+
   const form = useForm({
     resolver: zodResolver(businessProfileSchema),
     defaultValues: {
       businessLogo: "",
-      businessName: "",
+      businessName: business.name || "",
       businessEmail: "",
       businessType: "",
       businessContact: "",
@@ -183,11 +187,9 @@ export const BusinessProfileForm = () => {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Business Category</FormLabel>
-                  <SelectInput
-                    options={businessCategories}
+                  <BusinessCategorySelect
                     value={field.value}
-                    onChange={(value) => field.onChange(value)}
-                    placeholder="Select Category"
+                    onChange={field.onChange}
                   />
                   <FormMessage />
                 </FormItem>
@@ -199,12 +201,20 @@ export const BusinessProfileForm = () => {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Business Type</FormLabel>
-                  <SelectInput
-                    options={businessTypes}
-                    value={field.value}
-                    onChange={(value) => field.onChange(value)}
-                    placeholder="Select Business Type"
-                  />
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <FormControl>
+                      <SelectTrigger intent="form" size="2">
+                        <SelectValue placeholder="Select Category" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent sameAsTriggerWidth>
+                      {businessTypes?.map(({ label, value }) => (
+                        <SelectItemWithItemText key={value} value={value}>
+                          {label}
+                        </SelectItemWithItemText>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
@@ -372,6 +382,30 @@ export const BusinessProfileForm = () => {
     </Form>
   );
 };
+
+function ProvinceSelect({ value, onChange }) {
+  const { data } = useQuery({
+    queryKey: ["business-categories"],
+    staleTime: Infinity,
+    queryFn: getBusinessCategories,
+  });
+  return (
+    <Select value={value} onValueChange={onChange}>
+      <FormControl>
+        <SelectTrigger ref={ref} intent="form" size="2">
+          <SelectValue placeholder="Select Category" />
+        </SelectTrigger>
+      </FormControl>
+      <SelectContent sameAsTriggerWidth>
+        {data?.map(({ title, idx }) => (
+          <SelectItemWithItemText key={idx} value={idx}>
+            {title}
+          </SelectItemWithItemText>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
 
 const SectionTitle = ({ title }) => {
   return (
