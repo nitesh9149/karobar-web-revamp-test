@@ -6,7 +6,7 @@ async function handleLogout() {
 }
 
 async function updateUserInfo(payload) {
-  const response = await authAxios.patch("/user/update/", payload);
+  const response = await authAxios.patch("/user/", payload);
   return response.data;
 }
 
