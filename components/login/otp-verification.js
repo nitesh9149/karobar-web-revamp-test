@@ -11,6 +11,8 @@ import { useAuth } from "@/context/auth";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/router";
 import { otpLogin, sendOtpRequest } from "@/services/auth";
+import { REGION } from "@/config/region";
+import { useSelectedCountry } from "@/context/country";
 
 let initialOtp = new Array(6).fill("");
 
@@ -21,6 +23,8 @@ export function OtpVerification({ phoneNumber, stepBack }) {
   const [otp, setOtp] = useState(initialOtp);
   const [showRedirectLoader, setShowRedirectLoader] = useState(false);
   const otpValue = otp.join("");
+
+  const { country } = useSelectedCountry();
 
   const {
     mutate: otpLoginFn,
@@ -89,7 +93,7 @@ export function OtpVerification({ phoneNumber, stepBack }) {
               alt="Logo for karobar"
               width={132}
               height={24}
-              src="/img/karobar-dark.png"
+              src={REGION.logo.light}
             />
           </LightAndClassicModeImage>
           <DarkModeImage>
@@ -97,7 +101,7 @@ export function OtpVerification({ phoneNumber, stepBack }) {
               alt="Logo for karobar"
               width={132}
               height={24}
-              src={"/img/karobar-light.png"}
+              src={REGION.logo.dark}
             />
           </DarkModeImage>
         </div>
@@ -105,7 +109,8 @@ export function OtpVerification({ phoneNumber, stepBack }) {
           <div className="space-y-2">
             <HeadingXl>OTP Verification</HeadingXl>
             <BodyLg as="p" className="font-normal text-default-secondary">
-              We’ve sent you a 6-digit code at {phoneNumber}
+              We’ve sent you a 6-digit code at{" "}
+              {`${country.dialCode} ${phoneNumber}`}
             </BodyLg>
           </div>
           <div className="mt-8 max-w-[324px]">
@@ -145,6 +150,7 @@ export function OtpVerification({ phoneNumber, stepBack }) {
 
 function ResendOtpVerficationCode({ phoneNumber }) {
   const { toast } = useToast();
+  const { country } = useSelectedCountry();
   const [otpCount, resetOtpCount] = useOtpCount(30);
 
   const { mutate: resendOtpFn, isPending } = useMutation({
@@ -164,6 +170,7 @@ function ResendOtpVerficationCode({ phoneNumber }) {
 
   function handleResend() {
     resendOtpFn({
+      country: country.code,
       phone_number: phoneNumber,
     });
   }

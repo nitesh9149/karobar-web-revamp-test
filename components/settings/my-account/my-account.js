@@ -19,6 +19,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/context/auth";
 import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
 import { useMutation } from "@tanstack/react-query";
+import { useSelectedCountry } from "@/context/country";
 
 const myAccountSchema = z.object({
   photo: z.any(),
@@ -35,6 +36,7 @@ const MyAccount = () => {
 const MyAccountForm = () => {
   const { toast } = useToast();
   const { user, setUserInfo } = useAuth();
+  const { country } = useSelectedCountry();
   const allowPhoneNumberChange = !user.phoneNumber;
 
   const { mutate: updateUser, isPending } = useMutation({
@@ -83,7 +85,7 @@ const MyAccountForm = () => {
     const formData = new FormData();
     typeof photo !== "string" && formData.append("photo", photo);
     formData.append("email", email);
-    formData.append("country", "np");
+    formData.append("country", country.code);
     allowPhoneNumberChange && formData.append("phone_number", phoneNumber);
     formData.append("full_name", fullName);
 

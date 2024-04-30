@@ -1,90 +1,76 @@
-import { z } from "zod";
-import { ButtonWithLoader } from "@/components/ui/button";
+import { CheckIcon, ChevronDown } from "@/components/icons";
+import { Button } from "@/components/ui/button";
 import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Page } from "@/components/ui/page";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+} from "@/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { cn } from "@/utils";
+import React, { useState } from "react";
 
 export default function Demo() {
-  let profileType = "lastName";
-
-  let schema;
-
-  if (profileType == "firstName") {
-    schema = z.object({
-      firstName: z.string().min(1, { message: "Please enter your first Name" }),
-      // lastName: z.string().min(1, { message: "Please enter your last Name" }),
-    });
-  } else {
-    schema = z.object({
-      // firstName: z.string().min(1, { message: "Please enter your first Name" }),
-      lastName: z.string().min(1, { message: "Please enter your last Name" }),
-    });
-  }
-
-  const form = useForm({
-    resolver: zodResolver(schema),
-    defaultValues: {
-      firstName: "",
-      lastName: "",
-    },
-  });
-
-  function onSubmit(values) {
-    console.log({ values });
-  }
+  const [currencyType, setCurrencyType] = useState(currencyTypes[0].value);
+  const [currencyPopoverOpen, setCurrencyPopoverOpen] = useState(false);
 
   return (
-    <Page>
-      <div className="space-y-6">
-        <div className="p-6">
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)}>
-              <div className="space-y-6">
-                <FormField
-                  control={form.control}
-                  name="firstName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>First Name</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Enter your first Name" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
+    <Popover open={currencyPopoverOpen} onOpenChange={setCurrencyPopoverOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          intent="outline"
+          size="2"
+          role="combobox"
+          iconEnd={ChevronDown}
+          className="justify-between border-none text-default font-normal text-14 h-11 px-3 bg-background"
+        >
+          {currencyType}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-[310px] p-0">
+        <Command>
+          <CommandInput placeholder="Search Country" autoComplete="off" />
+          <CommandEmpty>Currency not found.</CommandEmpty>
+          <CommandGroup>
+            {currencyTypes.map(({ label, value, prefix }) => (
+              <CommandItem
+                key={value}
+                value={label}
+                onSelect={() => {
+                  setCurrencyType(value);
+                  setCurrencyPopoverOpen(false);
+                }}
+              >
+                <span
+                  aria-hidden
+                  className={cn(
+                    "mr-2",
+                    value === currencyType ? "opacity-100" : "opacity-0"
                   )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="lastName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Last Name</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Enter your last Name" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <ButtonWithLoader type="submit">Submit</ButtonWithLoader>
-              </div>
-            </form>
-          </Form>
-        </div>
-      </div>
-    </Page>
+                >
+                  <CheckIcon />
+                </span>
+                <span className="pr-2 font-bold text-default text-20">
+                  {prefix}
+                </span>
+                {label}
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        </Command>
+      </PopoverContent>
+    </Popover>
   );
 }
 
-// DashboardLayoutWrapper(Demo);
+const currencyTypes = [
+  { label: "Nepalese Rupee (Rs)", value: "Rs", prefix: "रु" },
+  { label: "Bangladeshi Taka (BDT)", value: "Bdt", prefix: "৳" },
+  { label: "United States Dollar (USD)", value: "Usd", prefix: "$" },
+  { label: "European Dollar (EURO)", value: "Euro", prefix: "€" },
+];

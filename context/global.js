@@ -6,6 +6,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { AuthProvider } from "./auth";
+import { CountryProvider } from "./country";
+import { LanguageProvider } from "./language";
 
 const queryClient = new QueryClient();
 
@@ -18,7 +20,11 @@ export function GlobalProviders({ children }) {
             <GoogleOAuthProvider
               clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID}
             >
-              <AuthProvider>{children}</AuthProvider>
+              <CountryProvider>
+                <LanguageProvider>
+                  <AuthProvider>{children}</AuthProvider>
+                </LanguageProvider>
+              </CountryProvider>
             </GoogleOAuthProvider>
           </ToastProvider>
         </TooltipProvider>

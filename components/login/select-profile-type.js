@@ -4,6 +4,7 @@ import { BodyLg, BodyMd, HeadingXl } from "../ui/typography";
 import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
 import { useToast } from "@/hooks/use-toast";
 import { ProfileTypeRadioGroup } from "../profile-type-radio-group";
+import { REGION } from "@/config/region";
 
 function SelectProfileType({ profileType, setProfileType, afterSubmit }) {
   const { toast } = useToast();
@@ -27,7 +28,7 @@ function SelectProfileType({ profileType, setProfileType, afterSubmit }) {
             alt="Logo for karobar"
             width={132}
             height={24}
-            src="/img/karobar-dark.png"
+            src={REGION.logo.light}
           />
         </LightAndClassicModeImage>
         <DarkModeImage>
@@ -35,7 +36,7 @@ function SelectProfileType({ profileType, setProfileType, afterSubmit }) {
             alt="Logo for karobar"
             width={132}
             height={24}
-            src={"/img/karobar-light.png"}
+            src={REGION.logo.dark}
           />
         </DarkModeImage>
       </div>

@@ -15,6 +15,7 @@ import { AccountSwitch } from "@/components/account-switch";
 import { settingHrefs } from "../settings/sidebar";
 import { useBusiness } from "@/context/business";
 import { profileTypes } from "@/components/profile-type-radio-group";
+import { REGION } from "@/config/region";
 
 const SIDEBAR_WIDTH = 260;
 const SETTINGS_LABEL = "Settings";
@@ -27,7 +28,7 @@ function SidebarLogo({ isSidebarOpen }) {
           alt="Logo for karobar"
           width={132}
           height={24}
-          src={"/img/karobar-dark.png"}
+          src={REGION.logo.light}
         />
       </LightModeImage>
 
@@ -36,7 +37,7 @@ function SidebarLogo({ isSidebarOpen }) {
           alt="Logo for karobar"
           width={132}
           height={24}
-          src="/img/karobar-light.png"
+          src={REGION.logo.dark}
         />
       </DarkAndClassicModeImage>
     </Link>

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Form,
   FormControl,
@@ -13,9 +13,22 @@ import { ButtonWithLoader } from "../ui/button";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { sendOtpRequest } from "@/services/auth";
+import { REGION } from "@/config/region";
+import { Popover, PopoverContent } from "../ui/popover";
+import { PopoverTrigger } from "@radix-ui/react-popover";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+} from "../ui/command";
+import { useSelectedCountry } from "@/context/country";
 
 function LoginByPhoneNumberForm({ afterSubmit }) {
   const { toast } = useToast();
+  const { country } = useSelectedCountry();
+
   const form = useForm({
     defaultValues: {
       phoneNumber: "",
@@ -26,7 +39,10 @@ function LoginByPhoneNumberForm({ afterSubmit }) {
     const { phoneNumber } = values;
 
     try {
-      const data = await sendOtpRequest({ phone_number: phoneNumber });
+      const data = await sendOtpRequest({
+        phone_number: phoneNumber,
+        country: country.code,
+      });
       afterSubmit(phoneNumber);
       toast({
         title: data?.detail,
@@ -46,15 +62,28 @@ function LoginByPhoneNumberForm({ afterSubmit }) {
         <FormField
           name="phoneNumber"
           control={form.control}
-          rules={{ required: "Please enter a phone number" }}
+          rules={{
+            required: "Please enter a phone number",
+            validate: (value) =>
+              country.phoneNumberValidationRegex.test(value) ||
+              "Invalid PhoneNumber format",
+            minLength: {
+              value: country.phoneNumberLength,
+              message: `Please provide exactly ${country.phoneNumberLength} digits`,
+            },
+            maxLength: {
+              value: country.phoneNumberLength,
+              message: `Please provide exactly ${country.phoneNumberLength} digits`,
+            },
+          }}
           render={({ field }) => (
             <FormItem>
               <FormLabel>Phone Number</FormLabel>
               <FormControl>
                 <InputwithIcons
-                  startIcon={<PhoneCodeWithFlag />}
+                  startIcon={<DialCodeWithCountry />}
                   className="pl-[87px]"
-                  placeholder="Enter phone number"
+                  placeholder={country.phoneNumberHintText}
                   {...field}
                 />
               </FormControl>
@@ -75,20 +104,67 @@ function LoginByPhoneNumberForm({ afterSubmit }) {
   );
 }
 
-export { LoginByPhoneNumberForm };
+function DialCodeWithCountry() {
+  const { country, setCountry } = useSelectedCountry();
+  const [countryPopoverOpen, setCountryPopoverOpen] = useState(false);
 
-function PhoneCodeWithFlag() {
   return (
-    <div className="flex items-center gap-x-2 text-default text-16 font-normal">
-      <figure className="relative w-4 h-4">
-        <Image
-          alt="Nepal Flag"
-          className="object-cover"
-          fill
-          src={"/img/flags/flag-nepal.png"}
-        />
-      </figure>
-      +977
-    </div>
+    <Popover
+      open={countryPopoverOpen}
+      onOpenChange={(open) => {
+        // Only show popover for more than one countries
+        if (REGION.countries.length > 1) {
+          setCountryPopoverOpen(open);
+        }
+      }}
+    >
+      <PopoverTrigger className="flex items-center gap-x-2 text-default text-16 font-normal">
+        <figure className="relative w-4 h-4 flex items-center">
+          <Image
+            fill
+            className="object-contain"
+            alt={`${country.name} Flag`}
+            src={country.flag}
+          />
+        </figure>
+        <span>{country.dialCode}</span>
+      </PopoverTrigger>
+      <PopoverContent
+        sideOffset={20}
+        alignOffset={-20}
+        align="start"
+        className="w-[310px] p-0"
+      >
+        <Command>
+          <CommandInput align="end" placeholder="Search Country" />
+          <CommandEmpty>Country not found.</CommandEmpty>
+          <CommandGroup>
+            {REGION.countries.map((country) => (
+              <CommandItem
+                key={country.name}
+                className="flex items-center gap-x-3"
+                value={country}
+                onSelect={() => {
+                  setCountry(country);
+                  setCountryPopoverOpen(false);
+                }}
+              >
+                <figure className="relative w-4 h-4 flex items-center">
+                  <Image
+                    fill
+                    className="object-contain"
+                    alt={`${country.name} Flag`}
+                    src={country.flag}
+                  />
+                </figure>
+                {country.name}
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        </Command>
+      </PopoverContent>
+    </Popover>
   );
 }
+
+export { LoginByPhoneNumberForm };

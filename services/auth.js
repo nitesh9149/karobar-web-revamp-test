@@ -11,10 +11,7 @@ async function otpLogin(payload) {
 }
 
 async function sendOtpRequest(payload) {
-  const response = await axios.post("/oauth/otp-request/", {
-    ...payload,
-    country: "np",
-  });
+  const response = await axios.post("/oauth/otp-request/", payload);
   return response.data;
 }
 
