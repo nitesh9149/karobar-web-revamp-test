@@ -1,4 +1,3 @@
-"use client";
 import {
   Form,
   FormControl,
@@ -9,7 +8,6 @@ import {
   FormSeparator,
 } from "@/components/ui/form";
 import {
-  SelectInput,
   ImageUpload,
   InputwithIcons,
   InputwithDropdown,
@@ -20,7 +18,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { CaretRight } from "../icons";
 import { AuthorizedSignature } from "./my-account/authorized-signature";
-import { Button } from "../ui/button";
+import { Button, ButtonWithLoader } from "../ui/button";
 import { BodyMd } from "../ui/typography";
 import { useBusiness } from "@/context/business";
 import { BusinessCategorySelect } from "../login/business-category-select";
@@ -32,11 +30,14 @@ import {
   SelectValue,
 } from "../ui/select";
 import { businessTypes } from "@/data/business";
-
-const provinces = [
-  { label: "Koshi", value: "koshi" },
-  { label: "Bagmati", value: "bagmati" },
-];
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useSelectedCountry } from "@/context/country";
+import {
+  getDistricts,
+  getMunicipalities,
+  getProvinces,
+} from "@/services/country";
+import { updateBusinessInfo } from "@/services/business";
 
 const panTypes = [
   { label: "Pan", value: "pan" },
@@ -47,10 +48,13 @@ const businessProfileSchema = z.object({
   businessLogo: z.any(),
   businessName: z
     .string({ required_error: "Business Name is required" })
-    .min(3, { message: "Business Name must be atlest 3 characters" }),
+    .min(3, { message: "Business Name must be at least 3 characters" }),
+
   businessEmail: z
-    .string({ required_error: "Business Email is Required" })
-    .email("Please enter valid email address"),
+    .string()
+    .email("Please enter valid email address")
+    .optional()
+    .or(z.literal("")),
   businessType: z.string().optional(),
   businessContact: z.string().optional(),
   businessCategory: z.string().optional(),
@@ -66,10 +70,26 @@ const businessProfileSchema = z.object({
   authorizedSignature: z.any().optional(),
 });
 
+function useUpdateBusinessInfo() {
+  return useMutation({
+    mutationFn: updateBusinessInfo,
+    onSuccess(data) {
+      console.log({ data });
+    },
+    onError(error) {
+      console.log({ error });
+    },
+  });
+}
+
 export const BusinessProfileForm = () => {
   const {
     business: { business },
   } = useBusiness();
+
+  const { mutate: updateBusinessFn, isPending } = useUpdateBusinessInfo();
+
+  console.log({ business });
 
   const form = useForm({
     resolver: zodResolver(businessProfileSchema),
@@ -95,8 +115,30 @@ export const BusinessProfileForm = () => {
   });
 
   function onSubmit(values) {
-    console.log(values);
+    const {
+      businessLogo,
+      businessName,
+      businessEmail,
+      businessCategory,
+      businessType,
+      authorizedSignature,
+    } = values;
+
+    const formData = new FormData();
+    formData.append("name", businessName);
+    businessEmail && formData.append("email", businessEmail);
+    formData.append("category", businessCategory);
+    formData.append("business_type", businessType);
+    typeof businessLogo !== "string" && formData.append("photo", businessLogo);
+    typeof authorizedSignature !== "string" &&
+      formData.append("signature", authorizedSignature);
+    formData.append("idx", business.idx);
+
+    updateBusinessFn(formData);
   }
+
+  const [province, district] = form.watch(["province", "district"]);
+
   return (
     <Form {...form}>
       <form
@@ -230,11 +272,9 @@ export const BusinessProfileForm = () => {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Province</FormLabel>
-                  <SelectInput
-                    options={provinces}
+                  <ProvinceSelect
                     value={field.value}
-                    onChange={(value) => field.onChange(value)}
-                    placeholder="Select Province"
+                    onChange={field.onChange}
                   />
                   <FormMessage />
                 </FormItem>
@@ -246,14 +286,11 @@ export const BusinessProfileForm = () => {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>District</FormLabel>
-                  <FormControl>
-                    <SelectInput
-                      options={provinces}
-                      value={field.value}
-                      onChange={(value) => field.onChange(value)}
-                      placeholder="Select District"
-                    />
-                  </FormControl>
+                  <DistrictSelect
+                    province={province}
+                    value={field.value}
+                    onChange={field.onChange}
+                  />
                   <FormMessage />
                 </FormItem>
               )}
@@ -264,11 +301,10 @@ export const BusinessProfileForm = () => {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Municipality</FormLabel>
-                  <SelectInput
+                  <MunicipalitySelect
+                    district={district}
                     value={field.value}
-                    onChange={(value) => field.onChange(value)}
-                    options={provinces}
-                    placeholder="Select Municipality"
+                    onChange={field.onChange}
                   />
                   <FormMessage />
                 </FormItem>
@@ -376,36 +412,108 @@ export const BusinessProfileForm = () => {
           </div>
         </div>
         <div className="flex items-center justify-end -mx-6 px-6 py-4 border-t border-soft">
-          <Button type="submit">Save Details</Button>
+          <ButtonWithLoader disabledAndLoading={isPending} type="submit">
+            Save Details
+          </ButtonWithLoader>
         </div>
       </form>
     </Form>
   );
 };
 
-function ProvinceSelect({ value, onChange }) {
+const ProvinceSelect = React.forwardRef(({ value, onChange }, ref) => {
+  const { country } = useSelectedCountry();
+
   const { data } = useQuery({
-    queryKey: ["business-categories"],
+    queryKey: ["province", "list", country.code],
     staleTime: Infinity,
-    queryFn: getBusinessCategories,
+    queryFn: getProvinces({ country: country.code }),
   });
+
   return (
     <Select value={value} onValueChange={onChange}>
       <FormControl>
         <SelectTrigger ref={ref} intent="form" size="2">
-          <SelectValue placeholder="Select Category" />
+          <SelectValue placeholder="Select Province" />
         </SelectTrigger>
       </FormControl>
       <SelectContent sameAsTriggerWidth>
-        {data?.map(({ title, idx }) => (
+        {data?.map(({ idx, english_name }) => (
           <SelectItemWithItemText key={idx} value={idx}>
-            {title}
+            {english_name}
           </SelectItemWithItemText>
         ))}
       </SelectContent>
     </Select>
   );
-}
+});
+
+ProvinceSelect.displayName = "ProvinceSelect";
+
+const DistrictSelect = React.forwardRef(
+  ({ province, value, onChange }, ref) => {
+    const { country } = useSelectedCountry();
+
+    const { data } = useQuery({
+      queryKey: ["district", "list", province, country.code],
+      staleTime: Infinity,
+      queryFn: getDistricts({
+        country: country.code,
+        province,
+      }),
+      enabled: !!province,
+    });
+
+    return (
+      <Select disabled={!province} value={value} onValueChange={onChange}>
+        <FormControl>
+          <SelectTrigger ref={ref} intent="form" size="2">
+            <SelectValue placeholder="Select District" />
+          </SelectTrigger>
+        </FormControl>
+        <SelectContent sameAsTriggerWidth>
+          {data?.map(({ idx, english_name }) => (
+            <SelectItemWithItemText key={idx} value={idx}>
+              {english_name}
+            </SelectItemWithItemText>
+          ))}
+        </SelectContent>
+      </Select>
+    );
+  }
+);
+
+DistrictSelect.displayName = "DistrictSelect";
+
+const MunicipalitySelect = React.forwardRef(
+  ({ district, value, onChange }, ref) => {
+    const { data } = useQuery({
+      queryKey: ["municipality", "list", district],
+      staleTime: Infinity,
+      queryFn: getMunicipalities({ district }),
+      enabled: !!district,
+    });
+
+    return (
+      <Select disabled={!district} value={value} onValueChange={onChange}>
+        <FormControl>
+          <SelectTrigger ref={ref} intent="form" size="2">
+            <SelectValue placeholder="Select Municipality" />
+          </SelectTrigger>
+        </FormControl>
+        <SelectContent sameAsTriggerWidth>
+          {data?.map(({ idx, english_name }) => (
+            <SelectItemWithItemText key={idx} value={idx}>
+              {english_name}
+            </SelectItemWithItemText>
+          ))}
+        </SelectContent>
+      </Select>
+    );
+  }
+);
+
+MunicipalitySelect.displayName = "MunicipalitySelect";
 
 const SectionTitle = ({ title }) => {
   return (
@@ -414,3 +522,5 @@ const SectionTitle = ({ title }) => {
     </div>
   );
 };
+
+const provinces = [];
