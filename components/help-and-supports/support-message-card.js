@@ -12,10 +12,9 @@ import { WhatsappIcon } from "../icons";
 import { Fragment, useCallback, useState } from "react";
 import Image from "next/image";
 import { useKeyPress } from "@/hooks/use-key-press";
-import { getFormattedDate } from "@/utils";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import Link from "next/link";
-import { IconButton } from "../ui/icon-button";
+import { formatDate } from "@/utils";
 
 function SupportMessageCard({
   id,
@@ -117,20 +116,13 @@ function SupportMessageCard({
             </li>
             <li className="flex p-4 border-b border-b-soft">
               <div className="w-[120px]">Issued Date:</div>
-              <div>
-                {getFormattedDate(date)}{" "}
-                {new Date(date).toLocaleString("en-US", {
-                  hour: "numeric",
-                  minute: "numeric",
-                  hour12: true,
-                })}
-              </div>
+              <div>{formatDate(new Date(date), "yyyy MMM dd h:mm a")}</div>
             </li>
             <li className="flex p-4 border-b border-b-soft">
               <div className="w-[120px]">Solved Date:</div>
               <div>
                 {status == "solved"
-                  ? getFormattedDate(solvedDate)
+                  ? formatDate(new Date(solvedDate), "yyyy MMM dd h:mm a")
                   : TABLE_FALLBACK_TEXT}
               </div>
             </li>

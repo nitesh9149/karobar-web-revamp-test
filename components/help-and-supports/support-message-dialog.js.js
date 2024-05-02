@@ -2,7 +2,7 @@ import * as React from "react";
 import Image from "next/image";
 import { Badge } from "../ui/badge";
 import { BodyLg, BodyMd, BodySm, BodyXs } from "../ui/typography";
-import { getFormattedDate } from "@/utils";
+import { formatDate } from "@/utils";
 
 const SupportMessageDialog = React.forwardRef(
   ({ id, title, status, statusValue, desc, date, images, ...props }, ref) => {
@@ -42,7 +42,7 @@ const SupportMessageDialog = React.forwardRef(
         <ul className="flex items-center gap-1">
           <li>
             <BodyXs className="text-default-tertiary">
-              {getFormattedDate(date)}
+              {formatDate(new Date(date))}
             </BodyXs>
           </li>
           <li>

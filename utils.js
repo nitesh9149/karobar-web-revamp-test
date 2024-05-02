@@ -91,22 +91,7 @@ function getFirstLetterOfEveryWord(inputString) {
   // Join the first letters back into a single string
   return firstLetters.join("");
 }
-<<<<<<< HEAD
-export function getFormattedDate(dateString) {
-  let date = new Date(dateString);
-  if (!(date instanceof Date)) {
-    throw new Error('Invalid "date" argument. You must pass a date instance');
-  }
-  const year = date.getFullYear();
-  const month = date.toLocaleString("default", { month: "long" });
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year} ${month} ${day}`;
-}
-export function copyText(text) {
-=======
-
 function copyText(text) {
->>>>>>> a9b297798c8d0d7bd06beb788a1fc16e87e1b472
   if (text) {
     navigator.clipboard.writeText(`${text}`);
   }
@@ -149,5 +134,5 @@ export {
   scrollTo,
   getFirstLetterOfEveryWord,
   copyText,
-  snakeToCamelCase,
+  snakeToCamelCase
 };
