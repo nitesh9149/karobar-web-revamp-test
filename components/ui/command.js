@@ -52,7 +52,10 @@ CommandInput.displayName = CommandPrimitive.Input.displayName;
 const CommandList = React.forwardRef(({ className, ...props }, ref) => (
   <CommandPrimitive.List
     ref={ref}
-    className={cn("max-h-[300px] overflow-y-auto overflow-x-hidden", className)}
+    className={cn(
+      "-mx-3  max-h-[300px]  px-3 scrollbar-thin overflow-y-auto overflow-x-hidden",
+      className
+    )}
     {...props}
   />
 ));
@@ -95,7 +98,7 @@ const CommandItem = React.forwardRef(({ className, ...props }, ref) => (
   <CommandPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex cursor-default select-none items-center rounded-2 px-2 py-1.5 text-14 text-default outline-none aria-selected:bg-tertiary aria-selected:text-default data-[disabled]:pointer-events-none data-[disabled]:text-disabled",
+      "relative flex cursor-default select-none items-center rounded-2 px-1.5 py-2.5 text-14 text-default outline-none aria-selected:bg-tertiary aria-selected:text-default data-[disabled]:pointer-events-none data-[disabled]:text-disabled",
       className
     )}
     {...props}

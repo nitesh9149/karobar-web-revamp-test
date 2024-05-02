@@ -5,7 +5,6 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-  FormSeparator,
 } from "@/components/ui/form";
 import {
   ImageUpload,
@@ -13,14 +12,12 @@ import {
   InputwithDropdown,
 } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React from "react";
+import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { CaretRight } from "../icons";
-import { AuthorizedSignature } from "./my-account/authorized-signature";
 import { Button, ButtonWithLoader } from "../ui/button";
 import { BodyMd } from "../ui/typography";
-import { useBusiness } from "@/context/business";
 import { BusinessCategorySelect } from "../login/business-category-select";
 import {
   Select,
@@ -28,21 +25,26 @@ import {
   SelectItemWithItemText,
   SelectTrigger,
   SelectValue,
+  selectTriggerVariants,
 } from "../ui/select";
 import { businessTypes } from "@/data/business";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useSelectedCountry } from "@/context/country";
 import {
   getDistricts,
   getMunicipalities,
   getProvinces,
 } from "@/services/country";
-import { updateBusinessInfo } from "@/services/business";
-
-const panTypes = [
-  { label: "Pan", value: "pan" },
-  { label: "Vat", value: "vat" },
-];
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import {
+  Command,
+  CommandEmpty,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "../ui/command";
+import { cn } from "@/utils";
+import { useUpdateBusinessInfo } from "@/query-mutations/business";
 
 const businessProfileSchema = z.object({
   businessLogo: z.any(),
@@ -67,50 +69,29 @@ const businessProfileSchema = z.object({
     number: z.coerce.number(),
     type: z.string(),
   }),
-  authorizedSignature: z.any().optional(),
 });
 
-function useUpdateBusinessInfo() {
-  return useMutation({
-    mutationFn: updateBusinessInfo,
-    onSuccess(data) {
-      console.log({ data });
-    },
-    onError(error) {
-      console.log({ error });
-    },
-  });
-}
-
-export const BusinessProfileForm = () => {
-  const {
-    business: { business },
-  } = useBusiness();
-
+export const BusinessProfileForm = ({ businessDetail }) => {
   const { mutate: updateBusinessFn, isPending } = useUpdateBusinessInfo();
-
-  console.log({ business });
 
   const form = useForm({
     resolver: zodResolver(businessProfileSchema),
     defaultValues: {
-      businessLogo: "",
-      businessName: business.name || "",
-      businessEmail: "",
-      businessType: "",
-      businessContact: "",
-      businessCategory: "",
-      province: "",
-      municipality: "",
-      district: "",
-      street: "",
+      businessLogo: businessDetail?.photo || "",
+      businessName: businessDetail.name || "",
+      businessEmail: businessDetail.email || "",
+      businessType: businessDetail.business_type || "",
+      businessContact: businessDetail.phone_number || "",
+      businessCategory: businessDetail.category || "",
+      province: businessDetail.province || "",
+      municipality: businessDetail.municipality || "",
+      district: businessDetail.district || "",
+      street: businessDetail.address || "",
       registrationNumber: {
-        number: "",
-        type: "vat",
+        number: businessDetail?.meta?.registration_detail?.number || "",
+        type: businessDetail?.meta?.registration_detail?.type || "vat",
       },
-      panType: "",
       bankAccounts: "",
-      authorizedSignature: "",
     },
   });
 
@@ -118,22 +99,46 @@ export const BusinessProfileForm = () => {
     const {
       businessLogo,
       businessName,
+      businessContact,
       businessEmail,
       businessCategory,
       businessType,
-      authorizedSignature,
+      province,
+      district,
+      registrationNumber,
+      street,
+      municipality,
     } = values;
 
+    console.log({ values });
     const formData = new FormData();
+
     formData.append("name", businessName);
+    businessContact && formData.append("phone_number", businessContact);
     businessEmail && formData.append("email", businessEmail);
     formData.append("category", businessCategory);
     formData.append("business_type", businessType);
-    typeof businessLogo !== "string" && formData.append("photo", businessLogo);
-    typeof authorizedSignature !== "string" &&
-      formData.append("signature", authorizedSignature);
-    formData.append("idx", business.idx);
+    businessLogo &&
+      typeof businessLogo !== "string" &&
+      formData.append("photo", businessLogo);
+    formData.append("idx", businessDetail.idx);
+    // location
+    formData.append("province", province);
+    formData.append("district", district);
+    formData.append("municipality", municipality);
+    formData.append("address", street);
 
+    if (registrationNumber.type && registrationNumber.number) {
+      formData.append(
+        "meta",
+        JSON.stringify({
+          registration_detail: {
+            number: registrationNumber.number,
+            type: registrationNumber.type,
+          },
+        })
+      );
+    }
     updateBusinessFn(formData);
   }
 
@@ -353,7 +358,7 @@ export const BusinessProfileForm = () => {
                       placeholder={
                         value.type === "vat"
                           ? "Please enter VAT"
-                          : "Please enter PAN Number"
+                          : "Please enter PAN"
                       }
                     />
                   </FormControl>
@@ -377,35 +382,6 @@ export const BusinessProfileForm = () => {
                     </Button>
                   </FormControl>
                   <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-        </div>
-        <FormSeparator />
-        <div className="border-t border-soft pt-2 -mx-6 px-6 pb-6">
-          <SectionTitle title="Authorized Signature" />
-          <div className="w-full">
-            <FormField
-              control={form.control}
-              name="authorizedSignature"
-              render={({ field: { value, onChange } }) => (
-                <FormItem>
-                  <FormControl>
-                    <AuthorizedSignature
-                      placeholder="Upload Logo"
-                      value={value}
-                      onChange={(file) => {
-                        if (!file) return;
-                        onChange(file);
-                      }}
-                      onRemove={() => {
-                        onChange("");
-                      }}
-                      type="file"
-                      accept="image/*"
-                    />
-                  </FormControl>
                 </FormItem>
               )}
             />
@@ -523,4 +499,7 @@ const SectionTitle = ({ title }) => {
   );
 };
 
-const provinces = [];
+const panTypes = [
+  { label: "Pan", value: "pan" },
+  { label: "Vat", value: "vat" },
+];
