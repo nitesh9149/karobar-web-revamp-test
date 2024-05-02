@@ -19,28 +19,31 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/context/auth";
 import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
 import { useMutation } from "@tanstack/react-query";
+import { useSelectedCountry } from "@/context/country";
 
 const myAccountSchema = z.object({
   photo: z.any(),
-  fullName: z.string().optional(),
-  phoneNumber: z.string().optional(),
+  fullName: z.string().min(1, { message: "Please enter your full Name" }),
+  phoneNumber: z.string().min(1, { message: "Please enter your message" }),
   email: z.string().email({ message: "Please enter valid Email" }),
 });
 
 const MyAccount = () => {
   const { user } = useAuth();
+  console.log({ user });
   return <MyAccountForm key={user.phoneNumber} />;
 };
 
 const MyAccountForm = () => {
   const { toast } = useToast();
-  const { user, setUser } = useAuth();
+  const { user, setUserInfo } = useAuth();
+  const { country } = useSelectedCountry();
   const allowPhoneNumberChange = !user.phoneNumber;
 
   const { mutate: updateUser, isPending } = useMutation({
     mutationFn: updateUserInfo,
     onSuccess: (data) => {
-      setUser({
+      setUserInfo({
         ...user,
         name: data.name,
         email: data.email,
@@ -71,7 +74,7 @@ const MyAccountForm = () => {
     resolver: zodResolver(myAccountSchema),
     defaultValues: {
       photo: user.photo || "",
-      fullName: user.name || "",
+      fullName: user.fullName || "",
       email: user.email || "",
       phoneNumber: user.phoneNumber || "",
     },
@@ -83,7 +86,7 @@ const MyAccountForm = () => {
     const formData = new FormData();
     typeof photo !== "string" && formData.append("photo", photo);
     formData.append("email", email);
-    formData.append("country", "np");
+    formData.append("country", country.code);
     allowPhoneNumberChange && formData.append("phone_number", phoneNumber);
     formData.append("full_name", fullName);
 
@@ -190,8 +193,8 @@ const MyAccountForm = () => {
 
           <ButtonWithLoader
             type="submit"
-            disabledAndLoading={isPending}
             className="px-3"
+            disabledAndLoading={isPending}
           >
             Update Account
           </ButtonWithLoader>

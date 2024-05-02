@@ -24,7 +24,6 @@ function UserProfileDropdown() {
   } = useDialogWithDropdown();
   const { user } = useAuth();
   const router = useRouter();
-  if (!user?.name) return null;
   return (
     <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
       <DropdownMenuTrigger className="group h-10 flex items-center gap-x-2 hover:bg-surface-hover p-2 rounded-4">
@@ -32,10 +31,10 @@ function UserProfileDropdown() {
           size="2"
           className="w-8 h-8"
           src={user.photo}
-          fallback={user.name.slice(0, 1)}
+          fallback={user.fullName.slice(0, 1)}
         />
         <BodyMd className="font-medium" as="span">
-          {user.name}
+          {user.fullName}
         </BodyMd>
         <ChevronDown className="text-icon-icon group-hover:text-icon-hover" />
       </DropdownMenuTrigger>

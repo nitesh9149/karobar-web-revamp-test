@@ -83,9 +83,13 @@ const DialogContentBase = React.forwardRef(({ className, ...props }, ref) => (
 
 DialogContentBase.displayName = "DialogContentBase";
 
-const DialogFooter = ({ className, ...props }) => (
+const DialogFooter = ({ stretch = false, className, ...props }) => (
   <div
-    className={cn("flex pt-4 flex-row justify-end gap-2", className)}
+    className={cn(
+      "flex pt-4 flex-row justify-end gap-2",
+      stretch && "-mx-6 px-6",
+      className
+    )}
     {...props}
   />
 );
@@ -98,6 +102,7 @@ function DialogContentBasic({
   leadingNode,
   children,
   description,
+  hideCross = false,
   ...props
 }) {
   return (
@@ -106,7 +111,7 @@ function DialogContentBasic({
         <div className="flex gap-x-3 items-start">
           {leadingNode}
           <DialogTitle>{title}</DialogTitle>
-          {!leadingNode && <DialogCross />}
+          {hideCross ? null : !leadingNode && <DialogCross />}
         </div>
       )}
       {description && (

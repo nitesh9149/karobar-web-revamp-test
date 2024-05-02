@@ -6,7 +6,7 @@ async function handleLogout() {
 }
 
 async function updateUserInfo(payload) {
-  const response = await authAxios.patch("/user/update/", payload);
+  const response = await authAxios.patch("/user/", payload);
   return response.data;
 }
 
@@ -14,11 +14,4 @@ async function unlinkSocialAccount(payload) {
   return await authAxios.post("/oauth/social-unlink/", payload);
 }
 
-async function sendOtpRequest(payload) {
-  return await authAxios.post("/oauth/otp-request/", {
-    ...payload,
-    country: "np",
-  });
-}
-
-export { updateUserInfo, unlinkSocialAccount, sendOtpRequest, handleLogout };
+export { updateUserInfo, unlinkSocialAccount, handleLogout };

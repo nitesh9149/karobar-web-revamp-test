@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { BodyLg, HeadingXl } from "../ui/typography";
 import {
   Form,
@@ -9,7 +9,7 @@ import {
   FormMessage,
 } from "../ui/form";
 import { Input } from "../ui/input";
-import { Button } from "../ui/button";
+import { Button, ButtonWithLoader } from "../ui/button";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -20,63 +20,111 @@ import { BusinessCategorySelect } from "./business-category-select";
 import { businessTypes } from "@/data/business";
 import { RedirectLoader } from "../redirect-loader";
 import { useAuth } from "@/context/auth";
-import { authAxios } from "@/lib/axios";
 import { useRouter } from "next/router";
+import { CountrySelect } from "./country-select";
+import { profileTypes } from "../profile-type-radio-group";
+import { useMutation } from "@tanstack/react-query";
+import { createBusiness } from "@/services/business";
+import { ArrowLeftIcon } from "../icons";
+import Cookies from "js-cookie";
+import { BUSINESS_IDX } from "@/data/constants";
+import { REGION } from "@/config/region";
 
-const accountSetupSchema = z.object({
-  name: z.string().min(1, "Please enter name"),
-  businessName: z.string().min(1, "Please enter business name"),
-  businessCategory: z.string().min(1, "Please choose business category"),
-});
+function AccountSetup({ profileType, stepBack }) {
+  let accountSetupSchema;
 
-function AccountSetup() {
+  if (profileType === profileTypes[0].type) {
+    accountSetupSchema = z.object({
+      name: z.string().min(1, "Please enter name"),
+      businessName: z.string().min(1, "Please enter business name"),
+      businessCategory: z.string().min(1, "Please choose business category"),
+      country: z.string().min(1, "Please choose country"),
+    });
+  } else if (profileType === profileTypes[1].type) {
+    accountSetupSchema = z.object({
+      name: z.string().min(1, "Please enter name"),
+      country: z.string().min(1, "Please choose country"),
+    });
+  }
+
   const router = useRouter();
   const { toast } = useToast();
-  const { user, setUser } = useAuth();
-  const [isSuccess, setIsSuccess] = useState(false);
+  const { user, setUserInfo } = useAuth();
+
+  const {
+    mutate: accountSetupFn,
+    isSuccess,
+    isPending,
+  } = useMutation({
+    mutationFn: createBusiness,
+  });
 
   const form = useForm({
     resolver: zodResolver(accountSetupSchema),
     defaultValues: {
-      name: user.name || "",
+      name: user?.name || "",
       businessName: "",
       businessCategory: "",
+      country: "",
     },
   });
 
   async function onSubmit(values) {
-    const { name, businessName, businessCategory } = values;
+    const { name, businessName, businessCategory, country } = values;
+    let payload;
 
-    try {
-      const { data } = await authAxios.post("/business/", {
+    if (profileType === profileTypes[0].type) {
+      payload = {
         name: businessName,
         category: businessCategory,
+        profile_type: profileTypes[0].type,
         business_type: businessTypes[0].value,
+        country,
         meta: {
           user_full_name: name,
         },
-      });
-
-      setUser({
-        ...user,
-        name: name,
-        businesses: [...user.businesses, data],
-      });
-
-      setIsSuccess(true);
-      router.push("/");
-    } catch (error) {
-      console.log({ error });
-      toast({
-        intent: "destructiveOutline",
-        title: error.message || "Something went wrong",
-      });
+      };
+    } else if (profileType === profileTypes[1].type) {
+      payload = {
+        country,
+        name,
+        profile_type: profileTypes[1].type,
+        meta: {
+          user_full_name: name,
+        },
+      };
     }
+
+    accountSetupFn(payload, {
+      onSuccess(data) {
+        const businesses = [
+          ...user.businesses,
+          { role: "admin", business: data, permissions: [] },
+        ];
+        setUserInfo({
+          ...user,
+          fullName: name,
+          businesses,
+        });
+        Cookies.set(BUSINESS_IDX, businesses[0].business.idx);
+        router.push("/");
+      },
+      onError(error) {
+        console.log({ error });
+        toast({
+          intent: "destructiveOutline",
+          title:
+            error?.response?.data?.name?.[0] ??
+            error.message ??
+            "Something went wrong",
+        });
+      },
+    });
   }
 
   return (
     <>
-      {isSuccess && <RedirectLoader />}
+      {isSuccess && <RedirectLoader>Setting up your Account...</RedirectLoader>}
       <div className="md:p-12 mx-auto md:shadow-3 bg-background rounded-5  max-w-[550px] w-full">
         <div className="mb-16">
           <LightAndClassicModeImage>
@@ -84,7 +132,7 @@ function AccountSetup() {
               alt="Logo for karobar"
               width={132}
               height={24}
-              src="/img/karobar-dark.png"
+              src={REGION.logo.dark}
             />
           </LightAndClassicModeImage>
           <DarkModeImage>
@@ -92,12 +140,13 @@ function AccountSetup() {
               alt="Logo for karobar"
               width={132}
               height={24}
-              src={"/img/karobar-light.png"}
+              src={REGION.logo.light}
             />
           </DarkModeImage>
         </div>
+
         <div>
-          <HeadingXl>Get Started in 3 Steps</HeadingXl>
+          <HeadingXl>Create an Account</HeadingXl>
           <BodyLg as="p" className="font-normal text-default-secondary">
             Let’s create your account to get started.
           </BodyLg>
@@ -118,41 +167,65 @@ function AccountSetup() {
                   )}
                 />
 
-                <FormField
-                  name="businessName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Your Business Name</FormLabel>
-                      <FormControl>
-                        <Input placeholder="eg. Hamro Pasal" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                {profileType === profileTypes[0].type && (
+                  <FormField
+                    name="businessName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Your Business Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="eg. Hamro Pasal" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
+
+                {profileType === profileTypes[0].type && (
+                  <FormField
+                    name="businessCategory"
+                    render={({ field }) => {
+                      return (
+                        <FormItem>
+                          <FormLabel>Business Category</FormLabel>
+                          <BusinessCategorySelect {...field} />
+                          <FormMessage />
+                        </FormItem>
+                      );
+                    }}
+                  />
+                )}
 
                 <FormField
-                  name="businessCategory"
+                  name="country"
                   render={({ field }) => {
                     return (
                       <FormItem>
-                        <FormLabel>Business Category</FormLabel>
-                        <BusinessCategorySelect {...field} />
+                        <FormLabel>Select Country</FormLabel>
+                        <CountrySelect {...field} />
                         <FormMessage />
                       </FormItem>
                     );
                   }}
                 />
               </div>
-              <div className="text-right mt-16">
+              <div className="flex items-center justify-between mt-16">
                 <Button
                   size="2"
+                  onClick={stepBack}
+                  intent="neutralAccent"
+                  iconStart={ArrowLeftIcon}
+                >
+                  Back
+                </Button>
+                <ButtonWithLoader
+                  size="2"
                   type="submit"
-                  loading={form.formState.isSubmitting}
-                  disabled={form.formState.isSubmitting}
+                  disabledAndLoading={isPending}
                 >
                   Create an Account
-                </Button>
+                </ButtonWithLoader>
               </div>
             </form>
           </Form>

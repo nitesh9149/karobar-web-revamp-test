@@ -6,12 +6,26 @@ async function getBusinessList() {
 }
 
 async function getBusinessCategories() {
-  const response = await authAxios("/business/categories/");
+  const response = await authAxios.get("/business/categories/");
   return response.data;
 }
 
-async function createBusiness() {
-  return await authAxios("/business/", payload);
+async function createBusiness(payload) {
+  const response = await authAxios.post("/business/", payload);
+  return response.data;
 }
 
-export { getBusinessCategories, getBusinessList, createBusiness };
+async function updateBusinessInfo(formData) {
+  const response = await authAxios.patch(
+    `/business/${formData.get("idx")}/`,
+    formData
+  );
+  return response.data;
+}
+
+export {
+  getBusinessCategories,
+  getBusinessList,
+  createBusiness,
+  updateBusinessInfo,
+};

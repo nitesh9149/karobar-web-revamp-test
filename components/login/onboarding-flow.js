@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import {
   DarkModeImage,
   LightAndClassicModeImage,
@@ -16,6 +16,8 @@ import {
 import { LoginViaQrCode } from "@/components/login/login-via-qr-code";
 import { OtpVerification } from "@/components/login/otp-verification";
 import { LoginSlider } from "./login-slider";
+import { LanguageSelect } from "../language-select";
+import { REGION } from "@/config/region";
 
 function OnboardingFlow() {
   const [step, setStep] = useState(0);
@@ -38,7 +40,7 @@ function OnboardingFlow() {
                       alt="Logo for karobar"
                       width={132}
                       height={24}
-                      src="/img/karobar-dark.png"
+                      src={REGION.logo.light}
                     />
                   </LightAndClassicModeImage>
                   <DarkModeImage>
@@ -46,10 +48,11 @@ function OnboardingFlow() {
                       alt="Logo for karobar"
                       width={132}
                       height={24}
-                      src={"/img/karobar-light.png"}
+                      src={REGION.logo.dark}
                     />
                   </DarkModeImage>
                 </div>
+                <LanguageSelect />
               </div>
             </div>
 
@@ -61,18 +64,19 @@ function OnboardingFlow() {
                 </BodyLg>
               </div>
               <div className="space-y-8">
-                <LoginByPhoneNumberForm
-                  phoneNumber={phoneNumber}
-                  afterSubmit={(phoneNumber) => {
-                    setStep(1);
-                    setPhoneNumber(phoneNumber);
-                  }}
-                />
-                <div className="after:top-1/2 after:-translate-y-1/2 text-center relative after:contents-[''] after:absolute after:inset-x-0 after:border after:border-soft ">
-                  <span className="px-2 bg-background font-medium text-16 text-default  relative z-10">
-                    or
-                  </span>
-                </div>
+                <Fragment>
+                  <LoginByPhoneNumberForm
+                    afterSubmit={(phoneNumber) => {
+                      setStep(1);
+                      setPhoneNumber(phoneNumber);
+                    }}
+                  />
+                  <div className="after:top-1/2 after:-translate-y-1/2 text-center relative after:contents-[''] after:absolute after:inset-x-0 after:border after:border-soft ">
+                    <span className="px-2 bg-background font-medium text-16 text-default  relative z-10">
+                      or
+                    </span>
+                  </div>
+                </Fragment>
                 <ul className="[&>li>button]:w-full space-y-4">
                   <li>
                     <LoginViaGoogle />

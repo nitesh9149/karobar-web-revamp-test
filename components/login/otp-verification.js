@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useEffect, useState } from "react";
 import { BodyLg, BodySm, HeadingXl } from "../ui/typography";
 import { Otp } from "../settings/otp";
@@ -8,29 +6,60 @@ import { Button, ButtonWithLoader } from "../ui/button";
 import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
-import { sendOtpRequest } from "@/services/user";
-import { authAxios } from "@/lib/axios";
 import { RedirectLoader } from "../redirect-loader";
-import Cookies from "js-cookie";
-import { TOKEN_KEY } from "@/data/constants";
-import { snakeToCamelCase, useAuth } from "@/context/auth";
+import { useAuth } from "@/context/auth";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/router";
+import { otpLogin, sendOtpRequest } from "@/services/auth";
+import { REGION } from "@/config/region";
+import { useSelectedCountry } from "@/context/country";
 
 let initialOtp = new Array(6).fill("");
 
 export function OtpVerification({ phoneNumber, stepBack }) {
   const router = useRouter();
   const { toast } = useToast();
-  const { setUser } = useAuth();
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { setUserInfo } = useAuth();
   const [otp, setOtp] = useState(initialOtp);
+  const [showRedirectLoader, setShowRedirectLoader] = useState(false);
   const otpValue = otp.join("");
-  const [isSuccess, setIsSuccess] = useState(false);
+
+  const { country } = useSelectedCountry();
+
+  const {
+    mutate: otpLoginFn,
+    isSuccess,
+    isPending,
+  } = useMutation({
+    mutationFn: otpLogin,
+    onSuccess: (data) => {
+      if (data?.businesses?.length) {
+        router.push("/");
+        setShowRedirectLoader(true);
+      } else {
+        router.push("/account-setup");
+        toast({ title: data.detail || "Otp verified Successfully" });
+      }
+      console.log({ data });
+      setUserInfo(data);
+      setOtp(initialOtp);
+    },
+
+    onError(error) {
+      console.log({ error });
+      setOtp(initialOtp);
+      toast({
+        intent: "destructiveOutline",
+        title:
+          error?.response?.data?.otp?.[0] ||
+          error?.message ||
+          "Something Went Wrong",
+      });
+    },
+  });
 
   function onSubmit(event) {
     event.preventDefault();
-
     const message = !otpValue
       ? "Please enter otp code."
       : otpValue.length !== 6
@@ -48,38 +77,15 @@ export function OtpVerification({ phoneNumber, stepBack }) {
   useEffect(() => {
     // If we don't have enough otp, then return early
     if (otpValue.length !== 6) return;
-
-    (async function () {
-      try {
-        setIsSubmitting(true);
-        const { data } = await authAxios.post("/oauth/otp-login/", {
-          otp: otpValue,
-          phone_number: phoneNumber,
-        });
-        setUser(snakeToCamelCase(data));
-        Cookies.set(TOKEN_KEY, data.token);
-        router.push("/");
-        setOtp(initialOtp);
-        setIsSuccess(true);
-        setIsSubmitting(false);
-      } catch (error) {
-        console.log({ error });
-        setOtp(initialOtp);
-        setIsSubmitting(false);
-        toast({
-          intent: "destructiveOutline",
-          title:
-            error?.response?.data?.otp?.[0] ||
-            error?.message ||
-            "Something Went Wrong",
-        });
-      }
-    })();
-  }, [otpValue, phoneNumber, router, setUser, toast]);
+    otpLoginFn({
+      otp: otpValue,
+      phone_number: phoneNumber,
+    });
+  }, [otpLoginFn, otpValue, phoneNumber]);
 
   return (
     <>
-      {isSuccess && <RedirectLoader />}
+      {isSuccess && showRedirectLoader && <RedirectLoader />}
       <div className="md:p-12 mx-auto  md:absolute md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2  md:shadow-3 bg-background rounded-5 max-w-[550px] w-full">
         <div className="mb-16">
           <LightAndClassicModeImage>
@@ -87,7 +93,7 @@ export function OtpVerification({ phoneNumber, stepBack }) {
               alt="Logo for karobar"
               width={132}
               height={24}
-              src="/img/karobar-dark.png"
+              src={REGION.logo.light}
             />
           </LightAndClassicModeImage>
           <DarkModeImage>
@@ -95,7 +101,7 @@ export function OtpVerification({ phoneNumber, stepBack }) {
               alt="Logo for karobar"
               width={132}
               height={24}
-              src={"/img/karobar-light.png"}
+              src={REGION.logo.dark}
             />
           </DarkModeImage>
         </div>
@@ -103,7 +109,8 @@ export function OtpVerification({ phoneNumber, stepBack }) {
           <div className="space-y-2">
             <HeadingXl>OTP Verification</HeadingXl>
             <BodyLg as="p" className="font-normal text-default-secondary">
-              We’ve sent you a 6-digit code at {phoneNumber}
+              We’ve sent you a 6-digit code at{" "}
+              {`${country.dialCode} ${phoneNumber}`}
             </BodyLg>
           </div>
           <div className="mt-8 max-w-[324px]">
@@ -130,7 +137,7 @@ export function OtpVerification({ phoneNumber, stepBack }) {
             <ButtonWithLoader
               size="2"
               type="submit"
-              disabledAndLoading={isSubmitting}
+              disabledAndLoading={isPending}
             >
               Verify Code
             </ButtonWithLoader>
@@ -143,6 +150,7 @@ export function OtpVerification({ phoneNumber, stepBack }) {
 
 function ResendOtpVerficationCode({ phoneNumber }) {
   const { toast } = useToast();
+  const { country } = useSelectedCountry();
   const [otpCount, resetOtpCount] = useOtpCount(30);
 
   const { mutate: resendOtpFn, isPending } = useMutation({
@@ -162,6 +170,7 @@ function ResendOtpVerficationCode({ phoneNumber }) {
 
   function handleResend() {
     resendOtpFn({
+      country: country.code,
       phone_number: phoneNumber,
     });
   }

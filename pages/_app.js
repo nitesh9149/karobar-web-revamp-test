@@ -1,22 +1,34 @@
-import { GeistSans } from "geist/font/sans";
 import { Toaster } from "@/components/toaster";
 import { GlobalProviders } from "@/context/global";
 
 import "../styles/globals.css";
 import "../styles/icons.css";
+import { GeistSans } from "geist/font/sans";
 import { useEffect } from "react";
 
 export default function MyApp({ Component, pageProps }) {
-  const getLayout = Component.getLayout ?? ((page) => page);
+  /*
+    We also need to support font family for component rendered using portal,
+    So on client side we use useEffect to add className on bady tag. 
+    Which make's sure that every element rendered within portal inherit's the right font family
 
+    If you want to learn more about why are we doing this. 
+    Follow this link: https://github.com/vercel/next.js/issues/44840
+  */
   useEffect(() => {
     document.body.classList.add(GeistSans.className);
   }, []);
 
+  const getLayout = Component.getLayout ?? ((page) => page);
+
   return (
-    <GlobalProviders>
-      {getLayout(<Component {...pageProps} />)}
-      <Toaster />
-    </GlobalProviders>
+    // Since these page's are SSG. We need to make sure that the fontFamily on static html page
+    // and after the react runs sideEffect are same and doesn't cause any flicker issue
+    <div className={`h-full ${GeistSans.className}`}>
+      <GlobalProviders>
+        {getLayout(<Component {...pageProps} />)}
+        <Toaster />
+      </GlobalProviders>
+    </div>
   );
 }

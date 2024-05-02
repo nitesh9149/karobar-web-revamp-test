@@ -1,14 +1,30 @@
 "use client";
+
 import { TOKEN_KEY } from "@/data/constants";
 import { authAxios } from "@/lib/axios";
+import { snakeToCamelCase } from "@/utils";
 import Cookies from "js-cookie";
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 
 const AuthContext = createContext(null);
 
 function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isUserLoading, setIsUserLoading] = useState(true);
+
+  const setUserInfo = useCallback((data) => {
+    const formattedData = snakeToCamelCase(data);
+    setUser(formattedData);
+    if (formattedData.token) {
+      Cookies.set(TOKEN_KEY, data.token);
+    }
+  }, []);
 
   useEffect(() => {
     const token = Cookies.get(TOKEN_KEY);
@@ -28,7 +44,7 @@ function AuthProvider({ children }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ isUserLoading, user, setUser }}>
+    <AuthContext.Provider value={{ isUserLoading, user, setUserInfo }}>
       {children}
     </AuthContext.Provider>
   );
@@ -43,22 +59,3 @@ function useAuth() {
 }
 
 export { AuthProvider, useAuth };
-
-// copied from chatgpt
-export function snakeToCamelCase(obj) {
-  if (typeof obj !== "object" || obj === null || Array.isArray(obj)) {
-    return obj;
-  }
-
-  const camelCaseObj = {};
-  for (const key in obj) {
-    if (Object.prototype.hasOwnProperty.call(obj, key)) {
-      const camelCaseKey = key.replace(/_([a-z])/g, (_, letter) =>
-        letter.toUpperCase()
-      );
-      camelCaseObj[camelCaseKey] = snakeToCamelCase(obj[key]);
-    }
-  }
-
-  return camelCaseObj;
-}
