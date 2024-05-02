@@ -139,7 +139,10 @@ function UnlinkSocialAccountAlertDialog({ type }) {
       console.log({ error });
       toast({
         intent: "destructiveOutline",
-        title: error?.message || "Something went wrong",
+        title:
+          error?.response?.data?.detail ||
+          error?.response?.data?.message ||
+          "Something went wrong",
       });
     }
   }
@@ -221,7 +224,7 @@ function GoogleConnectBtn() {
       } catch (error) {
         console.log({ error });
         setLoading(false);
-        const message = error?.detail || "Something went wrong";
+        const message = error?.response?.data?.detail || "Something went wrong";
         toast({
           intent: "destructiveOutline",
           title: message,

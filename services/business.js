@@ -15,4 +15,17 @@ async function createBusiness(payload) {
   return response.data;
 }
 
-export { getBusinessCategories, getBusinessList, createBusiness };
+async function updateBusinessInfo(formData) {
+  const response = await authAxios.patch(
+    `/business/${formData.get("idx")}/`,
+    formData
+  );
+  return response.data;
+}
+
+export {
+  getBusinessCategories,
+  getBusinessList,
+  createBusiness,
+  updateBusinessInfo,
+};

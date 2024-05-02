@@ -1,6 +1,5 @@
-import React, { useState } from "react";
+import React, { Fragment, useState } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
-import { IconButton, iconButtonVariants } from "./ui/icon-button";
 import {
   Select,
   SelectContent,
@@ -9,35 +8,33 @@ import {
   SelectValue,
 } from "./ui/select";
 import Image from "next/image";
+import { REGION } from "@/config/region";
 
-export default function LanguageSelect() {
-  const [selectedLanguage, setSelectedLanguage] = useState("nepali");
-
-  const language = languageOptions.find(
-    (language) => language.value === selectedLanguage
+export function LanguageSelect() {
+  const [selectedLanguage, setSelectedLanguage] = useState(
+    REGION.defaultLanguage
   );
 
   return (
     <Select value={selectedLanguage} onValueChange={setSelectedLanguage}>
       <Tooltip>
         <TooltipTrigger asChild>
-          <SelectTrigger
-            hideIcon
-            className={iconButtonVariants({
-              class: "bg-transparent",
-              intent: "neutralSoft",
-            })}
-          >
+          <SelectTrigger>
             <SelectValue>
-              {language && (
-                <figure className="w-4 h-4 relative">
-                  <Image
-                    fill
-                    alt={language.label}
-                    src={language.flag}
-                    className="object-contain"
-                  />
-                </figure>
+              {selectedLanguage && (
+                <div className="flex gap-x-2 items-center">
+                  {selectedLanguage.flag && (
+                    <figure className="w-4 h-4 relative">
+                      <Image
+                        fill
+                        alt={`${selectedLanguage.name} Flag`}
+                        src={selectedLanguage.flag}
+                        className="object-contain"
+                      />
+                    </figure>
+                  )}
+                  <span>{selectedLanguage.name}</span>
+                </div>
               )}
             </SelectValue>
           </SelectTrigger>
@@ -46,13 +43,19 @@ export default function LanguageSelect() {
       </Tooltip>
 
       <SelectContent>
-        {languageOptions.map(({ label, value, flag }) => (
-          <SelectItem hideIcon key={value} value={value} className="px-2">
+        {REGION.languages.map((language) => (
+          <SelectItem key={language.name} value={language} className="px-2">
             <div className="flex gap-2 overflow-hidden items-center">
-              <figure className="relative w-5 h-5">
-                <Image fill alt={label} src={flag} />
-              </figure>
-              <p>{label}</p>
+              {language.flag && (
+                <figure className="relative w-4 h-4">
+                  <Image
+                    fill
+                    alt={`${language.name} Flag`}
+                    src={language.flag}
+                  />
+                </figure>
+              )}
+              <p>{language.name}</p>
             </div>
           </SelectItem>
         ))}
@@ -60,29 +63,3 @@ export default function LanguageSelect() {
     </Select>
   );
 }
-
-const languageOptions = [
-  {
-    label: "English",
-    value: "english",
-    flag: "/img/flags/flag-us.png",
-  },
-
-  {
-    label: "Nepali",
-    value: "nepali",
-    flag: "/img/flags/flag-nepal.png",
-  },
-
-  {
-    label: "Bangla",
-    value: "bangla",
-    flag: "/img/flags/flag-bangladesh.png",
-  },
-
-  {
-    label: "Hindi",
-    value: "hindi",
-    flag: "/img/flags/flag-india.png",
-  },
-];

@@ -28,6 +28,7 @@ import { createBusiness } from "@/services/business";
 import { ArrowLeftIcon } from "../icons";
 import Cookies from "js-cookie";
 import { BUSINESS_IDX } from "@/data/constants";
+import { REGION } from "@/config/region";
 
 function AccountSetup({ profileType, stepBack }) {
   let accountSetupSchema;
@@ -131,7 +132,7 @@ function AccountSetup({ profileType, stepBack }) {
               alt="Logo for karobar"
               width={132}
               height={24}
-              src="/img/karobar-dark.png"
+              src={REGION.logo.dark}
             />
           </LightAndClassicModeImage>
           <DarkModeImage>
@@ -139,7 +140,7 @@ function AccountSetup({ profileType, stepBack }) {
               alt="Logo for karobar"
               width={132}
               height={24}
-              src={"/img/karobar-light.png"}
+              src={REGION.logo.light}
             />
           </DarkModeImage>
         </div>

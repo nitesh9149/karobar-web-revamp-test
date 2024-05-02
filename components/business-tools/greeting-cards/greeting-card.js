@@ -1,4 +1,5 @@
 import { BodyMd, HeadingXl } from "@/components/ui/typography";
+import { REGION } from "@/config/region";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
 const GreetingCard = React.forwardRef(
@@ -38,7 +39,7 @@ const GreetingCard = React.forwardRef(
               width={130}
               height={33}
               className="object-contain"
-              src="/img/karobar-dark.png"
+              src={REGION.logo.dark}
             />
           )}
         </div>
