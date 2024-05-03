@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "NEXT_PUBLIC_REGION=nepal next dev",
+    "dev": "next dev",
     "dev:secure": "next dev --experimental-https",
-    "build": "NEXT_PUBLIC_REGION=nepal next build",
+    "build": "next build",
     "start": "next start",
     "lint": "next lint"
   },
@@ -31,6 +31,7 @@
     "@radix-ui/react-tooltip": "^1.0.7",
     "@react-oauth/google": "^0.12.1",
     "@tanstack/react-query": "^5.28.4",
+    "@uidotdev/usehooks": "^2.4.1",
     "@tanstack/react-query-devtools": "^5.32.1",
     "axios": "^1.6.8",
     "chart.js": "^4.4.2",
