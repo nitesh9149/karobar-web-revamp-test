@@ -1,0 +1,64 @@
+import { useBusinessCategories } from "@/query-mutations/business";
+import { ButtonAsInput } from "./ui/button";
+import {
+  Command,
+  CommandEmpty,
+  CommandInput,
+  CommandItem,
+  CommandItemIndicator,
+  CommandList,
+} from "./ui/command";
+import { FormControl } from "./ui/form";
+import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
+import { forwardRef, useState } from "react";
+
+const BusinessCategoryComboBox = forwardRef(function BusinessCategoryComboBox(
+  { value, onChange, startIcon },
+  ref
+) {
+  const { data } = useBusinessCategories();
+  const [open, setOpen] = useState(false);
+  const displayValue = data?.find((category) => category.idx === value)?.title;
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <FormControl>
+          <ButtonAsInput
+            ref={ref}
+            startIcon={startIcon}
+            displayValue={displayValue}
+          >
+            {displayValue ?? "Select Business Category"}
+          </ButtonAsInput>
+        </FormControl>
+      </PopoverTrigger>
+      <PopoverContent
+        portal={false}
+        sameAsTriggerWidth
+        className="border border-border p-0"
+      >
+        <Command>
+          <CommandInput placeholder="Search Business Category" />
+          <CommandEmpty>No business category found.</CommandEmpty>
+          <CommandList>
+            {data?.map((category) => (
+              <CommandItem
+                key={category.idx}
+                value={category.title}
+                onSelect={() => {
+                  onChange(category.idx === category ? "" : category.idx);
+                  setOpen(false);
+                }}
+              >
+                <CommandItemIndicator isSelected={category.idx === value} />
+                {category.title}
+              </CommandItem>
+            ))}
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  );
+});
+
+export { BusinessCategoryComboBox };

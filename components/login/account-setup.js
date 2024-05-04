@@ -16,7 +16,6 @@ import { z } from "zod";
 import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
-import { BusinessCategorySelect } from "./business-category-select";
 import { businessTypes } from "@/data/business";
 import { RedirectLoader } from "../redirect-loader";
 import { useAuth } from "@/context/auth";
@@ -29,6 +28,7 @@ import { ArrowLeftIcon } from "../icons";
 import Cookies from "js-cookie";
 import { BUSINESS_IDX } from "@/data/constants";
 import { REGION } from "@/config/region";
+import { BusinessCategoryComboBox } from "../business-category-combobox";
 
 function AccountSetup({ profileType, stepBack }) {
   let accountSetupSchema;
@@ -132,7 +132,7 @@ function AccountSetup({ profileType, stepBack }) {
               alt="Logo for karobar"
               width={132}
               height={24}
-              src={REGION.logo.dark}
+              src={REGION.logo.light}
             />
           </LightAndClassicModeImage>
           <DarkModeImage>
@@ -140,7 +140,7 @@ function AccountSetup({ profileType, stepBack }) {
               alt="Logo for karobar"
               width={132}
               height={24}
-              src={REGION.logo.light}
+              src={REGION.logo.dark}
             />
           </DarkModeImage>
         </div>
@@ -189,8 +189,7 @@ function AccountSetup({ profileType, stepBack }) {
                       return (
                         <FormItem>
                           <FormLabel>Business Category</FormLabel>
-                          <BusinessCategorySelect {...field} />
-                          <FormMessage />
+                          <BusinessCategoryComboBox {...field} />
                         </FormItem>
                       );
                     }}

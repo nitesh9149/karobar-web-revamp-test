@@ -5,7 +5,7 @@ import { Command as CommandPrimitive } from "cmdk";
 
 import { cn } from "@/utils";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { SearchIcon } from "../icons";
+import { CheckIcon, SearchIcon } from "../icons";
 
 const Command = React.forwardRef(({ className, ...props }, ref) => (
   <CommandPrimitive
@@ -17,6 +17,7 @@ const Command = React.forwardRef(({ className, ...props }, ref) => (
     {...props}
   />
 ));
+
 Command.displayName = CommandPrimitive.displayName;
 
 const CommandDialog = ({ children, ...props }) => {
@@ -53,7 +54,7 @@ const CommandList = React.forwardRef(({ className, ...props }, ref) => (
   <CommandPrimitive.List
     ref={ref}
     className={cn(
-      "-mx-3  max-h-[300px]  px-3 scrollbar-thin overflow-y-auto overflow-x-hidden",
+      "-mx-3  max-h-[200px] px-3 scrollbar-thin overflow-y-auto overflow-x-hidden",
       className
     )}
     {...props}
@@ -65,7 +66,7 @@ CommandList.displayName = CommandPrimitive.List.displayName;
 const CommandEmpty = React.forwardRef((props, ref) => (
   <CommandPrimitive.Empty
     ref={ref}
-    className="py-6 text-center text-14"
+    className="py-3 text-center text-14"
     {...props}
   />
 ));
@@ -76,7 +77,7 @@ const CommandGroup = React.forwardRef(({ className, ...props }, ref) => (
   <CommandPrimitive.Group
     ref={ref}
     className={cn(
-      "overflow-hidden p-1 text-default [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-default-tertiary",
+      "overflow-hidden p-1 text-default [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-14 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-default-tertiary",
       className
     )}
     {...props}
@@ -98,7 +99,7 @@ const CommandItem = React.forwardRef(({ className, ...props }, ref) => (
   <CommandPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex cursor-default select-none items-center rounded-2 px-1.5 py-2.5 text-14 text-default outline-none aria-selected:bg-tertiary aria-selected:text-default data-[disabled]:pointer-events-none data-[disabled]:text-disabled",
+      "relative flex cursor-default select-none items-center rounded-2 px-1.5 py-2.5 text-14 text-default outline-none aria-selected:bg-tertiary aria-selected:text-default aria-disabled:pointer-events-none aria-disabled:text-disabled",
       className
     )}
     {...props}
@@ -117,6 +118,27 @@ const CommandShortcut = ({ className, ...props }) => {
 };
 CommandShortcut.displayName = "CommandShortcut";
 
+const CommandItemIndicator = React.forwardRef(
+  ({ isSelected = false, className, ...props }, ref) => {
+    return (
+      <span
+        ref={ref}
+        aria-hidden
+        className={cn(
+          "mr-2",
+          isSelected ? "opacity-100" : "opacity-0",
+          className
+        )}
+        {...props}
+      >
+        <CheckIcon />
+      </span>
+    );
+  }
+);
+
+CommandItemIndicator.displayName = "CommandItemIndicator";
+
 export {
   Command,
   CommandDialog,
@@ -127,4 +149,5 @@ export {
   CommandItem,
   CommandShortcut,
   CommandSeparator,
+  CommandItemIndicator,
 };
