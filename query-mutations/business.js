@@ -59,12 +59,10 @@ function useCreateBusiness({ onSuccess, onError, ...options } = {}) {
   return useMutation({
     mutationFn: createBusiness,
     onSuccess(data) {
+      console.log({ data });
       setUserInfo({
         ...user,
-        businesses: [
-          ...user.businesses,
-          { role: "admin", business: data, permissions: [] },
-        ],
+        businesses: data.businesses,
       });
       toast({ title: "Business Created Successfully" });
       onSuccess?.(data);

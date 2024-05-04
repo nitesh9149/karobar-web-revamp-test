@@ -8,7 +8,7 @@ import { NextSeo } from "next-seo";
 
 export default function AccountSetupPage() {
   const [step, setStep] = useState(0);
-  const [profileType, setProfileType] = useState(null);
+  const [profileType, setProfileType] = useState(profileTypes[0].type);
 
   return (
     <ShowFallbackUntilUserStateIsPopulated>
