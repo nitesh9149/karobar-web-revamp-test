@@ -30,7 +30,6 @@ const myAccountSchema = z.object({
 
 const MyAccount = () => {
   const { user } = useAuth();
-  console.log({ user });
   return <MyAccountForm key={user.phoneNumber} />;
 };
 
@@ -43,9 +42,10 @@ const MyAccountForm = () => {
   const { mutate: updateUser, isPending } = useMutation({
     mutationFn: updateUserInfo,
     onSuccess: (data) => {
+      console.log("inside updateUserInfo onSuccess callback fn", data);
       setUserInfo({
         ...user,
-        name: data.name,
+        fullName: data.full_name,
         email: data.email,
         ...(data.photo ? { photo: data.photo } : {}),
         phoneNumber: data.phone_number,
@@ -57,6 +57,7 @@ const MyAccountForm = () => {
     },
     onError(error) {
       const message =
+        error?.response?.data?.email?.[0] ??
         error?.response?.data?.phone_number?.[0] ??
         error?.response?.data?.non_field_errors?.[0] ??
         error?.response?.data?.field_errors?.[0] ??

@@ -97,10 +97,8 @@ function AccountSetup({ profileType, stepBack }) {
 
     accountSetupFn(payload, {
       onSuccess(data) {
-        const businesses = [
-          ...user.businesses,
-          { role: "admin", business: data, permissions: [] },
-        ];
+        console.log("inside accountSetupFn", data);
+        const businesses = data.businesses;
         setUserInfo({
           ...user,
           fullName: name,

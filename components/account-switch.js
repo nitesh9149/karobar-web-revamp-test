@@ -102,7 +102,7 @@ function AccountSwitch() {
           </SelectValue>
         </SelectTrigger>
         <SelectContent sameAsTriggerWidth>
-          <div className="max-h-60 overflow-y-auto scrollbar-thin">
+          <div className="-mx-2 px-2 max-h-60 overflow-y-auto scrollbar-thin">
             {businesses?.map(
               ({ business: { idx, name, photo, profileType } }) => (
                 <SelectItem key={idx} hideIcon className="px-2" value={idx}>
@@ -197,7 +197,7 @@ function CreateAccountFlow({
         <DialogContentBasic
           title="Create New Profile"
           description="Select profile which you want to create"
-          className="pb-0 max-w-[600px]"
+          className="pb-0 max-w-[550px]"
         >
           <form onSubmit={handleFormSubmit}>
             <div className="py-8">
@@ -220,7 +220,7 @@ function CreateAccountFlow({
       >
         <DialogContentBasic
           hideCross
-          className="pb-0 px-12 max-w-[600px]"
+          className="pb-0 px-12 max-w-[550px]"
           title="Add Your Business Details"
           description="Let’s fill up your business information."
         >
@@ -247,7 +247,7 @@ function CreateAccountFlow({
       >
         <DialogContentBasic
           hideCross
-          className="pb-0 px-12 max-w-[600px]"
+          className="pb-0 px-12 max-w-[550px]"
           title="Add Your Personal Details"
           description="Let’s fill up your personal information."
         >
