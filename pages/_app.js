@@ -4,7 +4,8 @@ import { GlobalProviders } from "@/context/global";
 import "../styles/globals.css";
 import "../styles/icons.css";
 import { GeistSans } from "geist/font/sans";
-import { useEffect } from "react";
+import { Fragment, useEffect } from "react";
+import { NextSeo } from "next-seo";
 
 export default function MyApp({ Component, pageProps }) {
   /*
@@ -24,11 +25,14 @@ export default function MyApp({ Component, pageProps }) {
   return (
     // Since these page's are SSG. We need to make sure that the fontFamily on static html page
     // and after the react runs sideEffect are same and doesn't cause any flicker issue
-    <div className={`h-full ${GeistSans.className}`}>
-      <GlobalProviders>
-        {getLayout(<Component {...pageProps} />)}
-        <Toaster />
-      </GlobalProviders>
-    </div>
+    <Fragment>
+      <NextSeo defaultTitle="Karobar" titleTemplate="%s | Karobar" />
+      <div className={`h-full ${GeistSans.className}`}>
+        <GlobalProviders>
+          {getLayout(<Component {...pageProps} />)}
+          <Toaster />
+        </GlobalProviders>
+      </div>
+    </Fragment>
   );
 }
