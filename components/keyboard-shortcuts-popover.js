@@ -53,6 +53,7 @@ export function KeyboardShortCutsPopover() {
         sideOffset="3"
         alignOffset={-40}
         //TODO: find solution without using the important;
+        occupyAvailableHeight
         className="w-fit data-[state=closed]:!fade-out-100 data-[state=open]:!fade-in-100 data-[side=bottom]:!slide-in-from-top-0 data-[side=bottom]:!slide-in-from-right  data-[state=closed]:!slide-out-to-right data-[state=closed]:!zoom-out-100 data-[state=open]:!zoom-in-100 sm:w-[400px] bg-background overflow-y-auto scrollbar-none"
       >
         <header className="flex justify-between border-b-[1px] border-border pb-4 mb-4">

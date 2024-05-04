@@ -1,17 +1,29 @@
 import { useAuth } from "@/context/auth";
+import { useBusiness } from "@/context/business";
 import { useToast } from "@/hooks/use-toast";
 import {
   createBusiness,
   getBusinessCategories,
+  getBusinessDetail,
   getBusinessList,
+  updateBusinessInfo,
 } from "@/services/business";
-import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
+
 // query
 
 function useBusinessCategories() {
   return useQuery({
     queryKey: ["business", "categories", "list"],
     queryFn: getBusinessCategories,
+  });
+}
+
+function useBusinessDetail() {
+  const { business } = useBusiness();
+  return useQuery({
+    queryKey: ["business", "detail", business.business.idx],
+    queryFn: getBusinessDetail(business.business.idx),
   });
 }
 
@@ -24,6 +36,23 @@ function useBusinessList() {
 }
 
 // mutations
+
+function useUpdateBusinessInfo() {
+  const { toast } = useToast();
+  return useMutation({
+    mutationFn: updateBusinessInfo,
+    onSuccess(data) {
+      console.log({ data });
+      toast({
+        title: "Business Info Updated Successfully",
+      });
+    },
+    onError(error) {
+      console.log({ error });
+    },
+  });
+}
+
 function useCreateBusiness({ onSuccess, onError, ...options } = {}) {
   const { user, setUserInfo } = useAuth();
   const { toast } = useToast();
@@ -48,4 +77,10 @@ function useCreateBusiness({ onSuccess, onError, ...options } = {}) {
   });
 }
 
-export { useCreateBusiness, useBusinessCategories, useBusinessList };
+export {
+  useCreateBusiness,
+  useBusinessCategories,
+  useBusinessList,
+  useBusinessDetail,
+  useUpdateBusinessInfo,
+};
