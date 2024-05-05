@@ -30,7 +30,6 @@ const myAccountSchema = z.object({
 
 const MyAccount = () => {
   const { user } = useAuth();
-  console.log({ user });
   return <MyAccountForm key={user.phoneNumber} />;
 };
 
@@ -43,9 +42,10 @@ const MyAccountForm = () => {
   const { mutate: updateUser, isPending } = useMutation({
     mutationFn: updateUserInfo,
     onSuccess: (data) => {
+      console.log("inside updateUserInfo onSuccess callback fn", data);
       setUserInfo({
         ...user,
-        name: data.name,
+        fullName: data.full_name,
         email: data.email,
         ...(data.photo ? { photo: data.photo } : {}),
         phoneNumber: data.phone_number,
@@ -55,18 +55,33 @@ const MyAccountForm = () => {
         title: "User Info Updated Successfully!!",
       });
     },
-    onError(error) {
-      const message =
-        error?.response?.data?.phone_number?.[0] ??
-        error?.response?.data?.non_field_errors?.[0] ??
-        error?.response?.data?.field_errors?.[0] ??
-        error.message ??
-        "Something went wrong";
+    onError({ response }) {
+      const errorObj = response?.data;
 
-      toast({
-        intent: "destructiveOutline",
-        title: message,
-      });
+      const backendToFrontEndMap = {
+        email: "email",
+        phone_number: "phoneNumber",
+      };
+
+      for (let key of Object.keys(errorObj)) {
+        form.setError(backendToFrontEndMap[key], {
+          type: "custom",
+          message: errorObj[key][0],
+        });
+      }
+
+      // We can do this in top level of function body.
+      // These field's will only be populated when there is
+      // no error for a particular field
+      const message =
+        errorObj?.non_field_errors?.[0] ?? errorObj?.field_errors?.[0];
+
+      if (message) {
+        toast({
+          intent: "destructiveOutline",
+          title: message || "Something went wrong",
+        });
+      }
     },
   });
 
@@ -89,7 +104,6 @@ const MyAccountForm = () => {
     formData.append("country", country.code);
     allowPhoneNumberChange && formData.append("phone_number", phoneNumber);
     formData.append("full_name", fullName);
-
     updateUser(formData);
   }
 
@@ -142,6 +156,7 @@ const MyAccountForm = () => {
                 </FormItem>
               )}
             />
+
             <FormField
               control={form.control}
               name="phoneNumber"
@@ -160,6 +175,7 @@ const MyAccountForm = () => {
                 </FormItem>
               )}
             />
+
             <FormField
               control={form.control}
               name="email"

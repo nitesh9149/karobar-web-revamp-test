@@ -16,7 +16,7 @@ function ProfileTypeRadioGroup({ value, onValueChange }) {
         <ButtonRadioItem
           key={id}
           value={type}
-          className="px-6 py-8 rounded-5 justify-start gap-x-4"
+          className="p-4 rounded-5 justify-start gap-x-4"
           intent={type === value ? "primaryAccentBordered" : "outline"}
         >
           <div className="flex flex-grow items-center gap-x-3">

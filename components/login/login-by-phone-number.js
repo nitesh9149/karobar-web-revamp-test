@@ -19,9 +19,10 @@ import { PopoverTrigger } from "@radix-ui/react-popover";
 import {
   Command,
   CommandEmpty,
-  CommandGroup,
   CommandInput,
   CommandItem,
+  CommandItemIndicator,
+  CommandList,
 } from "../ui/command";
 import { useSelectedCountry } from "@/context/country";
 
@@ -64,9 +65,9 @@ function LoginByPhoneNumberForm({ afterSubmit }) {
           control={form.control}
           rules={{
             required: "Please enter a phone number",
-            validate: (value) =>
-              country.phoneNumberValidationRegex.test(value) ||
-              "Invalid PhoneNumber format",
+            // validate: (value) =>
+            //   country.phoneNumberValidationRegex.test(value) ||
+            //   "Invalid PhoneNumber format",
             minLength: {
               value: country.phoneNumberLength,
               message: `Please provide exactly ${country.phoneNumberLength} digits`,
@@ -79,9 +80,15 @@ function LoginByPhoneNumberForm({ afterSubmit }) {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Phone Number</FormLabel>
+
               <FormControl>
                 <InputwithIcons
                   startIcon={<DialCodeWithCountry />}
+                  startIconClassName={
+                    REGION.countries.length > 1
+                      ? "pointer-events-auto"
+                      : "pointer-events-none"
+                  }
                   className="pl-[87px]"
                   placeholder={country.phoneNumberHintText}
                   {...field}
@@ -129,38 +136,42 @@ function DialCodeWithCountry() {
         </figure>
         <span>{country.dialCode}</span>
       </PopoverTrigger>
+
       <PopoverContent
         sideOffset={20}
         alignOffset={-20}
         align="start"
-        className="w-[310px] p-0"
+        className="w-[310px] border border-border p-0"
       >
         <Command>
           <CommandInput align="end" placeholder="Search Country" />
           <CommandEmpty>Country not found.</CommandEmpty>
-          <CommandGroup>
-            {REGION.countries.map((country) => (
-              <CommandItem
-                key={country.name}
-                className="flex items-center gap-x-3"
-                value={country}
-                onSelect={() => {
-                  setCountry(country);
-                  setCountryPopoverOpen(false);
-                }}
-              >
-                <figure className="relative w-4 h-4 flex items-center">
-                  <Image
-                    fill
-                    className="object-contain"
-                    alt={`${country.name} Flag`}
-                    src={country.flag}
-                  />
-                </figure>
-                {country.name}
-              </CommandItem>
-            ))}
-          </CommandGroup>
+          <CommandList>
+            {REGION.countries.map((c) => {
+              return (
+                <CommandItem
+                  key={c.name}
+                  className="flex items-center gap-x-3"
+                  value={c}
+                  onSelect={() => {
+                    setCountry(c);
+                    setCountryPopoverOpen(false);
+                  }}
+                >
+                  <CommandItemIndicator isSelected={c.name === country.name} />
+                  <figure className="relative w-4 h-4 flex items-center">
+                    <Image
+                      fill
+                      className="object-contain"
+                      alt={`${c.name} Flag`}
+                      src={c.flag}
+                    />
+                  </figure>
+                  {c.name}
+                </CommandItem>
+              );
+            })}
+          </CommandList>
         </Command>
       </PopoverContent>
     </Popover>

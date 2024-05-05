@@ -1,9 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
-import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
-import { cn } from "@/utils";
-import { usePathname } from "next/navigation";
 import { useKeyPress } from "@/hooks/use-key-press";
 import { DoubleChevronLeftIcon, MenuIcon } from "@/components/icons";
 import VisuallyHidden from "@/components/ui/visually-hidden";
@@ -12,10 +8,14 @@ import {
   LightModeImage,
 } from "@/components/image-mode";
 import { AccountSwitch } from "@/components/account-switch";
-import { settingHrefs } from "../settings/sidebar";
-import { useBusiness } from "@/context/business";
+import { collectHref, getSettingLinks } from "../settings/sidebar";
+import { useBusiness as useSelectedBusiness } from "@/context/business";
 import { profileTypes } from "@/components/profile-type-radio-group";
 import { REGION } from "@/config/region";
+import { useRouter } from "next/router";
+import { cn } from "@/utils";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 
 const SIDEBAR_WIDTH = 260;
 const SETTINGS_LABEL = "Settings";
@@ -51,9 +51,14 @@ function Sidebar({
   text,
   className = "",
 }) {
-  const pathname = usePathname();
-  const { business } = useBusiness();
-  const [activeHref, setActiveHref] = useState(() => pathname);
+  const router = useRouter();
+  const { business } = useSelectedBusiness();
+  const [activeHref, setActiveHref] = useState(() => router.pathname);
+
+  const settingHrefs = useMemo(
+    () => collectHref(getSettingLinks(business.business)),
+    [business.business]
+  );
 
   const handleKeyPress = useCallback(
     (event) => {
@@ -147,6 +152,7 @@ function Sidebar({
                               <SideBarItem
                                 key={option.title}
                                 isSidebarOpen={isOpen}
+                                settingHrefs={settingHrefs}
                                 activeHref={activeHref}
                                 closeSidebar={closeSidebar}
                                 updateActiveHref={updateActiveHref}
@@ -173,6 +179,7 @@ function SideBarItem({
   title,
   Icon,
   href,
+  settingHrefs,
   categories,
   isSidebarOpen,
   level,
@@ -196,7 +203,7 @@ function SideBarItem({
     if (title === SETTINGS_LABEL && settingHrefs.includes(activeHref)) {
       closeSidebar();
     }
-  }, [activeHref, closeSidebar, title]);
+  }, [activeHref, closeSidebar, settingHrefs, title]);
 
   return (
     <li className="flex flex-col text-16">
