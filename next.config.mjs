@@ -7,7 +7,7 @@ const nextConfig = {
       {
         protocol: "https",
         hostname: "media.revamp-beta.karobarapp.com",
-        pathname: "/photo/**",
+        pathname: "/**",
       },
       {
         protocol: "https",

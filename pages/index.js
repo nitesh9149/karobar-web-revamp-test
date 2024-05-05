@@ -286,10 +286,11 @@ export default function DashboardPage() {
   const { user } = useAuth();
   return (
     <Page>
-      <HeadingXl>{user.name}</HeadingXl>
+      <HeadingXl>{user.fullName}</HeadingXl>
     </Page>
   );
 }
+
 DashboardLayoutWrapper(DashboardPage);
 
 const stats = [

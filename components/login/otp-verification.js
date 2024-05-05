@@ -13,6 +13,7 @@ import { useRouter } from "next/router";
 import { otpLogin, sendOtpRequest } from "@/services/auth";
 import { REGION } from "@/config/region";
 import { useSelectedCountry } from "@/context/country";
+import { NextSeo } from "next-seo";
 
 let initialOtp = new Array(6).fill("");
 
@@ -85,6 +86,7 @@ export function OtpVerification({ phoneNumber, stepBack }) {
 
   return (
     <>
+      <NextSeo title="Otp Verification" />
       {isSuccess && showRedirectLoader && <RedirectLoader />}
       <div className="md:p-12 mx-auto  md:absolute md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2  md:shadow-3 bg-background rounded-5 max-w-[550px] w-full">
         <div className="mb-16">

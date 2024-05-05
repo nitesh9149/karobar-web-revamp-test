@@ -20,6 +20,26 @@ import * as SelectPrimitive from "@radix-ui/react-select";
 import VisuallyHidden from "./visually-hidden";
 import { Slot, Slottable } from "@radix-ui/react-slot";
 import { useDropzone } from "react-dropzone";
+import { cva } from "class-variance-authority";
+
+const inputVariants = cva(
+  "flex items-center h-11 w-full  rounded-4 border border-border px-3 py-2 text-16 placeholder:text-16 placeholder:text-default-tertiary text-default disabled:cursor-not-allowed disabled:bg-fill-primary-disabled disabled:placeholder:text-disabled disabled:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-soft focus-visible:ring-offset-2",
+  {
+    variants: {
+      size: {
+        slim: "py-1 h-9  placeholder:text-14 text-14",
+      },
+      error: {
+        true: "bg-surface-error border-error",
+        false:
+          "hover:border-hover hover:bg-secondary active:border-hover active:bg-secondary bg-background ",
+      },
+      readOnly: {
+        true: "bg-surface-disabled hover:bg-surface-disabled text-default pointer-events-none",
+      },
+    },
+  }
+);
 
 const Input = React.forwardRef(
   (
@@ -38,15 +58,12 @@ const Input = React.forwardRef(
         readOnly={readOnly}
         type={type}
         className={cn(
-          "flex items-center h-11 w-full  rounded-4 border border-border px-3 py-2 text-16 placeholder:text-16 placeholder:text-default-tertiary text-default disabled:cursor-not-allowed disabled:bg-fill-primary-disabled disabled:placeholder:text-disabled disabled:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-soft focus-visible:ring-offset-2",
-          size == "slim" && "py-1 h-9  placeholder:text-14 text-14",
-          error && "bg-surface-error border-error",
-          !error &&
-            "hover:border-hover hover:bg-secondary active:border-hover active:bg-secondary bg-background ",
-          readOnly &&
-            "bg-surface-disabled hover:bg-surface-disabled text-default pointer-events-none",
-
-          className
+          inputVariants({
+            error: !!error,
+            readOnly,
+            size,
+            className,
+          })
         )}
         ref={ref}
         {...props}
@@ -99,127 +116,137 @@ const SearchInput = React.forwardRef(function SearchInput(
   );
 });
 
-const InputwithIcons = React.forwardRef(function InputWithIcons(
-  {
-    className,
-    startIcon,
-    endIcon,
-    startIconClassName,
-    placeholder = "",
-    error,
-    ...props
-  },
-  ref
-) {
-  return (
-    <div className="relative w-full">
-      {startIcon && (
-        <span
-          aria-hidden
-          className={cn(
-            "text-16 py-2 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 ps-3 flex items-center",
-            error && "text-icon-error",
-            startIconClassName
-          )}
-        >
-          {startIcon}
-        </span>
-      )}
-      <Input
-        ref={ref}
-        className={cn(
-          "w-full",
-          startIcon && "pl-10",
-          endIcon && "pr-10",
-          className
+const InputwithIcons = React.forwardRef(
+  (
+    {
+      className,
+      startIcon,
+      endIcon,
+      startIconClassName,
+      endIconClassName,
+      placeholder = "",
+      error,
+      ...props
+    },
+    ref
+  ) => {
+    return (
+      <div className="relative w-full">
+        {startIcon && (
+          <span
+            aria-hidden
+            className={cn(
+              "text-16 py-2 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 ps-3 flex items-center",
+              error && "text-icon-error",
+              startIconClassName
+            )}
+          >
+            {startIcon}
+          </span>
         )}
-        error={error}
-        placeholder={placeholder}
-        {...props}
-      />
-      {endIcon && (
-        <span
-          aria-hidden
-          className={cn(
-            "text-16 py-2 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 end-0 pe-3 flex items-center",
-            error && "text-icon-error"
-          )}
-        >
-          {endIcon}
-        </span>
-      )}
-    </div>
-  );
-});
-
-const InputwithDropdown = React.forwardRef(function InputwithDropdown(
-  {
-    className,
-    startIcon,
-    value,
-    onChange,
-    selectValue,
-    onSelectChange,
-    options,
-    selectClassName,
-    placeholder = "",
-    error,
-    ...props
-  },
-  ref
-) {
-  return (
-    <div className="relative w-full">
-      {startIcon && (
-        <span
-          aria-hidden
-          className={cn(
-            "text-16 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 ps-3 flex items-center",
-            error && "text-icon-error"
-          )}
-        >
-          {startIcon}
-        </span>
-      )}
-      <FormControl>
         <Input
           ref={ref}
-          className={cn("w-full pr-10", startIcon && "pl-10", className)}
+          className={cn(
+            "w-full",
+            startIcon && "pl-10",
+            endIcon && "pr-10",
+            className
+          )}
           error={error}
-          value={value}
-          onChange={onChange}
           placeholder={placeholder}
           {...props}
         />
-      </FormControl>
-      <Select
-        onValueChange={onSelectChange}
-        value={selectValue}
-        className="relative"
-      >
-        <SelectPrimitive.Trigger
-          className={cn(
-            "absolute inset-y-1 end-1 bg-surface flex items-center justify-start gap-1 px-3 py-2 border border-border hover:bg-secondary text-default text-14 rounded-3 outline-none ring-offset-2 ring-offset-soft focus-visible:ring-2 focus-visible:ring-focus",
-            selectClassName
-          )}
-        >
-          <SelectValue />
-          <SelectPrimitive.Icon>
-            <ChevronDown />
-          </SelectPrimitive.Icon>
-        </SelectPrimitive.Trigger>
+        {endIcon && (
+          <span
+            aria-hidden
+            className={cn(
+              "text-16 py-2 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 end-0 pe-3 flex items-center",
+              error && "text-icon-error",
+              endIconClassName
+            )}
+          >
+            {endIcon}
+          </span>
+        )}
+      </div>
+    );
+  }
+);
 
-        <SelectContent align="end">
-          {options?.map(({ label, value }) => (
-            <SelectItemWithItemText key={value} value={value}>
-              {label}
-            </SelectItemWithItemText>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
-  );
-});
+InputwithIcons.displayName = "InputwithIcons";
+
+const InputwithDropdown = React.forwardRef(
+  (
+    {
+      className,
+      startIcon,
+      value,
+      onChange,
+      selectValue,
+      onSelectChange,
+      options,
+      selectClassName,
+      placeholder = "",
+      error,
+      ...props
+    },
+    ref
+  ) => {
+    return (
+      <div className="relative w-full">
+        {startIcon && (
+          <span
+            aria-hidden
+            className={cn(
+              "text-16 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 ps-3 flex items-center",
+              error && "text-icon-error"
+            )}
+          >
+            {startIcon}
+          </span>
+        )}
+        <FormControl>
+          <Input
+            ref={ref}
+            className={cn("w-full pr-10", startIcon && "pl-10", className)}
+            error={error}
+            value={value}
+            onChange={onChange}
+            placeholder={placeholder}
+            {...props}
+          />
+        </FormControl>
+        <Select
+          onValueChange={onSelectChange}
+          value={selectValue}
+          className="relative"
+        >
+          <SelectPrimitive.Trigger
+            className={cn(
+              "absolute inset-y-1 end-1 bg-surface flex items-center justify-start gap-1 px-3 py-2 border border-border hover:bg-secondary text-default text-14 rounded-3 outline-none ring-offset-2 ring-offset-soft focus-visible:ring-2 focus-visible:ring-focus",
+              selectClassName
+            )}
+          >
+            <SelectValue />
+            <SelectPrimitive.Icon>
+              <ChevronDown />
+            </SelectPrimitive.Icon>
+          </SelectPrimitive.Trigger>
+
+          <SelectContent align="end">
+            {options?.map(({ label, value }) => (
+              <SelectItemWithItemText key={value} value={value}>
+                {label}
+              </SelectItemWithItemText>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+    );
+  }
+);
+
+InputwithDropdown.displayName = "InputwithDropdown";
 
 const ImageUpload = ({
   className,
@@ -286,92 +313,98 @@ const ImageUpload = ({
   );
 };
 
-const SelectInput = React.forwardRef(function SelectInput(
-  {
-    className,
-    icon,
-    placeholder = "Select Value",
-    options = [],
-    value,
-    onChange,
-    ...props
-  },
-  ref
-) {
-  return (
-    <Select ref={ref} onValueChange={onChange} value={value}>
-      <FormControl>
-        <SelectTrigger
-          intent="form"
-          size="2"
-          className={cn(icon && "pl-10", className)}
-          {...props}
-        >
-          {icon && (
-            <span
-              aria-hidden
-              className={cn(
-                "text-icon-icon hover:text-icon-hover absolute inset-y-0 left-0 pl-3 flex items-center"
-              )}
-            >
-              {icon}
-            </span>
-          )}
-          <SelectValue placeholder={placeholder} />
-        </SelectTrigger>
-      </FormControl>
-      <SelectContent sameAsTriggerWidth>
-        {options?.map(({ label, value }) => (
-          <SelectItemWithItemText key={value} value={value}>
-            {label}
-          </SelectItemWithItemText>
-        ))}
-      </SelectContent>
-    </Select>
-  );
-});
-
-const DatePicker = React.forwardRef(function DatePicker(
-  { placeholder = "Pick a date", readOnly, date, setDate },
-  ref
-) {
-  return (
-    <Popover>
-      <FormControl>
-        <PopoverTrigger asChild>
-          <Button
-            iconEnd={CalendarIcon}
-            intent="outline"
-            readOnly={readOnly}
+const SelectInput = React.forwardRef(
+  (
+    {
+      className,
+      icon,
+      placeholder = "Select Value",
+      options = [],
+      value,
+      onChange,
+      ...props
+    },
+    ref
+  ) => {
+    return (
+      <Select ref={ref} onValueChange={onChange} value={value}>
+        <FormControl>
+          <SelectTrigger
+            intent="form"
             size="2"
             ref={ref}
-            className={cn(
-              "justify-between bg-background hover:bg-secondary font-normal h-11 text-16",
-              !date && "text-default-tertiary"
-            )}
+            className={cn(icon && "pl-10", className)}
+            {...props}
           >
-            {(date && formatDate(date, "yyyy-MM-dd")) || placeholder}
-          </Button>
-        </PopoverTrigger>
-      </FormControl>
-      <PopoverContent className="w-auto p-0" sideOffset="1">
-        <Calendar
-          mode="single"
-          selected={date}
-          onSelect={setDate}
-          initialFocus
-        />
-      </PopoverContent>
-    </Popover>
-  );
-});
+            {icon && (
+              <span
+                aria-hidden
+                className={cn(
+                  "text-icon-icon hover:text-icon-hover absolute inset-y-0 left-0 pl-3 flex items-center"
+                )}
+              >
+                {icon}
+              </span>
+            )}
+            <SelectValue placeholder={placeholder} />
+          </SelectTrigger>
+        </FormControl>
+        <SelectContent sameAsTriggerWidth>
+          {options?.map(({ label, value }) => (
+            <SelectItemWithItemText key={value} value={value}>
+              {label}
+            </SelectItemWithItemText>
+          ))}
+        </SelectContent>
+      </Select>
+    );
+  }
+);
 
-function InputWithSelect({ children, ...props }) {
+SelectInput.displayName = "SelectInput";
+
+const DatePicker = React.forwardRef(
+  ({ placeholder = "Pick a date", readOnly, date, setDate }, ref) => {
+    return (
+      <Popover>
+        <FormControl>
+          <PopoverTrigger asChild>
+            <Button
+              iconEnd={CalendarIcon}
+              intent="outline"
+              readOnly={readOnly}
+              size="2"
+              ref={ref}
+              className={cn(
+                "justify-between bg-background hover:bg-secondary font-normal h-11 text-16",
+                !date && "text-default-tertiary"
+              )}
+            >
+              {(date && formatDate(date, "yyyy-MM-dd")) || placeholder}
+            </Button>
+          </PopoverTrigger>
+        </FormControl>
+        <PopoverContent className="w-auto p-0" sideOffset="1">
+          <Calendar
+            mode="single"
+            selected={date}
+            onSelect={setDate}
+            initialFocus
+          />
+        </PopoverContent>
+      </Popover>
+    );
+  }
+);
+
+DatePicker.displayName = "DatePicker";
+
+const InputWithSelect = React.forwardRef(({ children, ...props }, ref) => {
   return (
     <Slot>
       <div className="relative">
         <Slottable>
-          <Input {...props} />
+          <Input ref={ref} {...props} />
         </Slottable>
         <div className="flex p-1 pl-0 items-center justify-center absolute right-0 top-0 inset-y-0">
           {children}
@@ -379,7 +412,9 @@ function InputWithSelect({ children, ...props }) {
       </div>
     </Slot>
   );
-}
+});
+
+InputWithSelect.displayName = "InputWithSelect";
 
 export {
   Input,
@@ -391,4 +426,5 @@ export {
   InputwithDropdown,
   InputWithSelect,
   TransparentInput,
+  inputVariants,
 };

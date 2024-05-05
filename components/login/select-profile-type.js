@@ -11,12 +11,6 @@ function SelectProfileType({ profileType, setProfileType, afterSubmit }) {
 
   function handleFormSubmit(event) {
     event.preventDefault();
-    if (!profileType) {
-      return toast({
-        intent: "destructiveOutline",
-        title: "Please Choose a Profile Type",
-      });
-    }
     afterSubmit();
   }
 
@@ -81,7 +75,7 @@ function SelectProfileType({ profileType, setProfileType, afterSubmit }) {
               </g>
             </svg>
           </span>
-          <BodyMd>
+          <BodyMd className="text-14">
             You can also create & manage multiple profiles from the homepage
             later.
           </BodyMd>

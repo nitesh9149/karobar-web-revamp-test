@@ -3,6 +3,7 @@ import { cva } from "class-variance-authority";
 import { cn } from "@/utils";
 import Link from "next/link";
 import { Slot } from "@radix-ui/react-slot";
+import { inputVariants } from "./input";
 
 const buttonVariants = cva(
   "inline-flex group relative rounded-4 outline-none gap-x-2 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-focus  focus-visible:ring-offset-soft  items-center justify-center disabled:cursor-not-allowed",
@@ -189,4 +190,72 @@ const ButtonLink = React.forwardRef(({ href, ...props }, ref) => {
 
 ButtonLink.displayName = "ButtonLink";
 
-export { Button, ButtonLink, buttonVariants, ButtonWithLoader };
+const ButtonAsInput = React.forwardRef(
+  (
+    {
+      startIcon,
+      displayValue,
+      error = false,
+      readOnly = false,
+      children,
+      size,
+      className,
+      ...props
+    },
+    ref
+  ) => {
+    return (
+      <button
+        ref={ref}
+        {...props}
+        className={cn(
+          inputVariants({
+            error: !!error,
+            readOnly,
+            size,
+            className: cn("relative pr-10", startIcon && "pl-10", className),
+          })
+        )}
+      >
+        {startIcon && (
+          <span
+            aria-hidden
+            className={cn(
+              "text-icon-icon hover:text-icon-hover absolute inset-y-0 left-0 pl-3 flex items-center"
+            )}
+          >
+            {startIcon}
+          </span>
+        )}
+
+        <span className={cn(!displayValue && "text-default-tertiary")}>
+          {children}
+        </span>
+
+        <span
+          aria-hidden
+          className="absolute inset-y-0 right-0 pr-3 flex items-center justify-center  text-icon-icon hover:text-icon-hover ml-3 group-disabled:text-icon-disabled"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+          >
+            <path
+              fillRule="evenodd"
+              clipRule="evenodd"
+              d="M3.3442 6.56859C3.54566 6.3537 3.88317 6.34282 4.09805 6.54427L7.99995 10.2023L11.9018 6.54427C12.1168 6.34282 12.4542 6.3537 12.6557 6.56859C12.8571 6.78348 12.8462 7.121 12.6314 7.32245L8.36472 11.3225C8.15957 11.5148 7.84034 11.5148 7.63518 11.3225L3.36852 7.32245C3.15363 7.121 3.14275 6.78348 3.3442 6.56859Z"
+              fill="currentcolor"
+            />
+          </svg>
+        </span>
+      </button>
+    );
+  }
+);
+
+ButtonAsInput.displayName = "ButtonAsInput";
+
+export { Button, ButtonLink, buttonVariants, ButtonWithLoader, ButtonAsInput };

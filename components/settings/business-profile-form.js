@@ -5,7 +5,6 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-  FormSeparator,
 } from "@/components/ui/form";
 import {
   ImageUpload,
@@ -13,15 +12,12 @@ import {
   InputwithDropdown,
 } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React from "react";
+import React, { forwardRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { CaretRight } from "../icons";
-import { AuthorizedSignature } from "./my-account/authorized-signature";
-import { Button, ButtonWithLoader } from "../ui/button";
+import { Button, ButtonAsInput, ButtonWithLoader } from "../ui/button";
 import { BodyMd } from "../ui/typography";
-import { useBusiness } from "@/context/business";
-import { BusinessCategorySelect } from "../login/business-category-select";
 import {
   Select,
   SelectContent,
@@ -30,19 +26,24 @@ import {
   SelectValue,
 } from "../ui/select";
 import { businessTypes } from "@/data/business";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useSelectedCountry } from "@/context/country";
 import {
   getDistricts,
   getMunicipalities,
   getProvinces,
 } from "@/services/country";
-import { updateBusinessInfo } from "@/services/business";
-
-const panTypes = [
-  { label: "Pan", value: "pan" },
-  { label: "Vat", value: "vat" },
-];
+import { useUpdateBusinessInfo } from "@/query-mutations/business";
+import { BusinessCategoryComboBox } from "../business-category-combobox";
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import {
+  Command,
+  CommandEmpty,
+  CommandInput,
+  CommandItem,
+  CommandItemIndicator,
+  CommandList,
+} from "../ui/command";
 
 const businessProfileSchema = z.object({
   businessLogo: z.any(),
@@ -67,50 +68,29 @@ const businessProfileSchema = z.object({
     number: z.coerce.number(),
     type: z.string(),
   }),
-  authorizedSignature: z.any().optional(),
 });
 
-function useUpdateBusinessInfo() {
-  return useMutation({
-    mutationFn: updateBusinessInfo,
-    onSuccess(data) {
-      console.log({ data });
-    },
-    onError(error) {
-      console.log({ error });
-    },
-  });
-}
-
-export const BusinessProfileForm = () => {
-  const {
-    business: { business },
-  } = useBusiness();
-
+export const BusinessProfileForm = ({ businessDetail }) => {
   const { mutate: updateBusinessFn, isPending } = useUpdateBusinessInfo();
-
-  console.log({ business });
 
   const form = useForm({
     resolver: zodResolver(businessProfileSchema),
     defaultValues: {
-      businessLogo: "",
-      businessName: business.name || "",
-      businessEmail: "",
-      businessType: "",
-      businessContact: "",
-      businessCategory: "",
-      province: "",
-      municipality: "",
-      district: "",
-      street: "",
+      businessLogo: businessDetail?.photo || "",
+      businessName: businessDetail.name || "",
+      businessEmail: businessDetail.email || "",
+      businessType: businessDetail.business_type || "",
+      businessContact: businessDetail.phone_number || "",
+      businessCategory: businessDetail.category || "",
+      province: businessDetail.province || "",
+      municipality: businessDetail.municipality || "",
+      district: businessDetail.district || "",
+      street: businessDetail.address || "",
       registrationNumber: {
-        number: "",
-        type: "vat",
+        number: businessDetail?.meta?.registration_detail?.number || "",
+        type: businessDetail?.meta?.registration_detail?.type || "vat",
       },
-      panType: "",
       bankAccounts: "",
-      authorizedSignature: "",
     },
   });
 
@@ -118,22 +98,46 @@ export const BusinessProfileForm = () => {
     const {
       businessLogo,
       businessName,
+      businessContact,
       businessEmail,
       businessCategory,
       businessType,
-      authorizedSignature,
+      province,
+      district,
+      registrationNumber,
+      street,
+      municipality,
     } = values;
 
+    console.log({ values });
     const formData = new FormData();
+
     formData.append("name", businessName);
+    businessContact && formData.append("phone_number", businessContact);
     businessEmail && formData.append("email", businessEmail);
     formData.append("category", businessCategory);
     formData.append("business_type", businessType);
-    typeof businessLogo !== "string" && formData.append("photo", businessLogo);
-    typeof authorizedSignature !== "string" &&
-      formData.append("signature", authorizedSignature);
-    formData.append("idx", business.idx);
+    businessLogo &&
+      typeof businessLogo !== "string" &&
+      formData.append("photo", businessLogo);
+    formData.append("idx", businessDetail.idx);
+    // location
+    formData.append("province", province);
+    formData.append("district", district);
+    formData.append("municipality", municipality);
+    formData.append("address", street);
 
+    if (registrationNumber.type && registrationNumber.number) {
+      formData.append(
+        "meta",
+        JSON.stringify({
+          registration_detail: {
+            number: registrationNumber.number,
+            type: registrationNumber.type,
+          },
+        })
+      );
+    }
     updateBusinessFn(formData);
   }
 
@@ -229,10 +233,7 @@ export const BusinessProfileForm = () => {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Business Category</FormLabel>
-                  <BusinessCategorySelect
-                    value={field.value}
-                    onChange={field.onChange}
-                  />
+                  <BusinessCategoryComboBox {...field} />
                   <FormMessage />
                 </FormItem>
               )}
@@ -272,9 +273,13 @@ export const BusinessProfileForm = () => {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Province</FormLabel>
-                  <ProvinceSelect
-                    value={field.value}
-                    onChange={field.onChange}
+                  <ProvinceComboBox
+                    {...field}
+                    onChange={(idx) => {
+                      field.onChange(idx);
+                      form.setValue("district", "");
+                      form.setValue("municipality", "");
+                    }}
                   />
                   <FormMessage />
                 </FormItem>
@@ -286,30 +291,31 @@ export const BusinessProfileForm = () => {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>District</FormLabel>
-                  <DistrictSelect
+                  <DistrictComboBox
                     province={province}
-                    value={field.value}
-                    onChange={field.onChange}
+                    {...field}
+                    onChange={(idx) => {
+                      field.onChange(idx);
+                      form.setValue("municipality", "");
+                    }}
                   />
                   <FormMessage />
                 </FormItem>
               )}
             />
+
             <FormField
               control={form.control}
               name="municipality"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Municipality</FormLabel>
-                  <MunicipalitySelect
-                    district={district}
-                    value={field.value}
-                    onChange={field.onChange}
-                  />
+                  <MunicipalityComboBox district={district} {...field} />
                   <FormMessage />
                 </FormItem>
               )}
             />
+
             <FormField
               control={form.control}
               name="street"
@@ -353,7 +359,7 @@ export const BusinessProfileForm = () => {
                       placeholder={
                         value.type === "vat"
                           ? "Please enter VAT"
-                          : "Please enter PAN Number"
+                          : "Please enter PAN"
                       }
                     />
                   </FormControl>
@@ -382,35 +388,6 @@ export const BusinessProfileForm = () => {
             />
           </div>
         </div>
-        <FormSeparator />
-        <div className="border-t border-soft pt-2 -mx-6 px-6 pb-6">
-          <SectionTitle title="Authorized Signature" />
-          <div className="w-full">
-            <FormField
-              control={form.control}
-              name="authorizedSignature"
-              render={({ field: { value, onChange } }) => (
-                <FormItem>
-                  <FormControl>
-                    <AuthorizedSignature
-                      placeholder="Upload Logo"
-                      value={value}
-                      onChange={(file) => {
-                        if (!file) return;
-                        onChange(file);
-                      }}
-                      onRemove={() => {
-                        onChange("");
-                      }}
-                      type="file"
-                      accept="image/*"
-                    />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
-          </div>
-        </div>
         <div className="flex items-center justify-end -mx-6 px-6 py-4 border-t border-soft">
           <ButtonWithLoader disabledAndLoading={isPending} type="submit">
             Save Details
@@ -421,100 +398,6 @@ export const BusinessProfileForm = () => {
   );
 };
 
-const ProvinceSelect = React.forwardRef(({ value, onChange }, ref) => {
-  const { country } = useSelectedCountry();
-
-  const { data } = useQuery({
-    queryKey: ["province", "list", country.code],
-    staleTime: Infinity,
-    queryFn: getProvinces({ country: country.code }),
-  });
-
-  return (
-    <Select value={value} onValueChange={onChange}>
-      <FormControl>
-        <SelectTrigger ref={ref} intent="form" size="2">
-          <SelectValue placeholder="Select Province" />
-        </SelectTrigger>
-      </FormControl>
-      <SelectContent sameAsTriggerWidth>
-        {data?.map(({ idx, english_name }) => (
-          <SelectItemWithItemText key={idx} value={idx}>
-            {english_name}
-          </SelectItemWithItemText>
-        ))}
-      </SelectContent>
-    </Select>
-  );
-});
-
-ProvinceSelect.displayName = "ProvinceSelect";
-
-const DistrictSelect = React.forwardRef(
-  ({ province, value, onChange }, ref) => {
-    const { country } = useSelectedCountry();
-
-    const { data } = useQuery({
-      queryKey: ["district", "list", province, country.code],
-      staleTime: Infinity,
-      queryFn: getDistricts({
-        country: country.code,
-        province,
-      }),
-      enabled: !!province,
-    });
-
-    return (
-      <Select disabled={!province} value={value} onValueChange={onChange}>
-        <FormControl>
-          <SelectTrigger ref={ref} intent="form" size="2">
-            <SelectValue placeholder="Select District" />
-          </SelectTrigger>
-        </FormControl>
-        <SelectContent sameAsTriggerWidth>
-          {data?.map(({ idx, english_name }) => (
-            <SelectItemWithItemText key={idx} value={idx}>
-              {english_name}
-            </SelectItemWithItemText>
-          ))}
-        </SelectContent>
-      </Select>
-    );
-  }
-);
-
-DistrictSelect.displayName = "DistrictSelect";
-
-const MunicipalitySelect = React.forwardRef(
-  ({ district, value, onChange }, ref) => {
-    const { data } = useQuery({
-      queryKey: ["municipality", "list", district],
-      staleTime: Infinity,
-      queryFn: getMunicipalities({ district }),
-      enabled: !!district,
-    });
-
-    return (
-      <Select disabled={!district} value={value} onValueChange={onChange}>
-        <FormControl>
-          <SelectTrigger ref={ref} intent="form" size="2">
-            <SelectValue placeholder="Select Municipality" />
-          </SelectTrigger>
-        </FormControl>
-        <SelectContent sameAsTriggerWidth>
-          {data?.map(({ idx, english_name }) => (
-            <SelectItemWithItemText key={idx} value={idx}>
-              {english_name}
-            </SelectItemWithItemText>
-          ))}
-        </SelectContent>
-      </Select>
-    );
-  }
-);
-
-MunicipalitySelect.displayName = "MunicipalitySelect";
-
 const SectionTitle = ({ title }) => {
   return (
     <div className="py-4">
@@ -523,4 +406,194 @@ const SectionTitle = ({ title }) => {
   );
 };
 
-const provinces = [];
+const panTypes = [
+  { label: "Pan", value: "pan" },
+  { label: "Vat", value: "vat" },
+];
+
+// ComboBox
+const ProvinceComboBox = forwardRef(function ({ value, onChange }, ref) {
+  const { country } = useSelectedCountry();
+  const [open, setOpen] = useState(false);
+
+  const { data } = useQuery({
+    queryKey: ["province", "list", country.code],
+    staleTime: Infinity,
+    queryFn: getProvinces({ country: country.code }),
+  });
+
+  const displayValue = data?.find(
+    (province) => province.idx === value
+  )?.english_name;
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <FormControl>
+          <ButtonAsInput ref={ref} displayValue={displayValue}>
+            {displayValue ?? "Select Province"}
+          </ButtonAsInput>
+        </FormControl>
+      </PopoverTrigger>
+      <PopoverContent
+        portal={false}
+        sameAsTriggerWidth
+        className="border border-border p-0"
+      >
+        <Command>
+          <CommandInput placeholder="Search Province" />
+          <CommandEmpty>No province found.</CommandEmpty>
+          <CommandList>
+            {data?.map((province) => {
+              const isSelected = province.idx === value;
+              return (
+                <CommandItem
+                  key={province.idx}
+                  value={province.english_name}
+                  onSelect={() => {
+                    onChange(isSelected ? "" : province.idx);
+                    setOpen(false);
+                  }}
+                >
+                  <CommandItemIndicator isSelected={isSelected} />
+                  {province.english_name}
+                </CommandItem>
+              );
+            })}
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  );
+});
+
+ProvinceComboBox.displayName = "ProvinceComboBox";
+
+const DistrictComboBox = forwardRef(function (
+  { province, value, onChange },
+  ref
+) {
+  const { country } = useSelectedCountry();
+  const [open, setOpen] = useState(false);
+
+  const { data } = useQuery({
+    queryKey: ["district", "list", province, country.code],
+    staleTime: Infinity,
+    queryFn: getDistricts({
+      country: country.code,
+      province,
+    }),
+    enabled: !!province,
+  });
+
+  const displayValue = data?.find(
+    (district) => district.idx === value
+  )?.english_name;
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <FormControl>
+          <ButtonAsInput
+            ref={ref}
+            readOnly={!province}
+            displayValue={displayValue}
+          >
+            {displayValue ?? "Select District"}
+          </ButtonAsInput>
+        </FormControl>
+      </PopoverTrigger>
+      <PopoverContent
+        portal={false}
+        sameAsTriggerWidth
+        className="border border-border p-0"
+      >
+        <Command>
+          <CommandInput placeholder="Search District" />
+          <CommandEmpty>No district found.</CommandEmpty>
+          <CommandList>
+            {data?.map((district) => {
+              const isSelectedDistrict = value === district.idx;
+              return (
+                <CommandItem
+                  key={district.idx}
+                  value={district.english_name}
+                  onSelect={() => {
+                    onChange(isSelectedDistrict ? "" : district.idx);
+                    setOpen(false);
+                  }}
+                >
+                  <CommandItemIndicator isSelected={isSelectedDistrict} />
+                  {district.english_name}
+                </CommandItem>
+              );
+            })}
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  );
+});
+
+DistrictComboBox.displayName = "DistrictComboBox";
+
+const MunicipalityComboBox = forwardRef(function (
+  { district, value, onChange },
+  ref
+) {
+  const [open, setOpen] = useState(false);
+  const { data } = useQuery({
+    queryKey: ["municipality", "list", district],
+    staleTime: Infinity,
+    queryFn: getMunicipalities({ district }),
+    enabled: !!district,
+  });
+
+  const displayValue = data?.find(
+    (municipality) => municipality.idx === value
+  )?.english_name;
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <FormControl>
+          <ButtonAsInput
+            readOnly={!district}
+            ref={ref}
+            displayValue={displayValue}
+          >
+            {displayValue ?? "Select Municipality"}
+          </ButtonAsInput>
+        </FormControl>
+      </PopoverTrigger>
+      <PopoverContent
+        portal={false}
+        sameAsTriggerWidth
+        className="border border-border p-0"
+      >
+        <Command>
+          <CommandInput placeholder="Search District" />
+          <CommandEmpty>No municipality found.</CommandEmpty>
+          <CommandList>
+            {data?.map((municipality) => {
+              const isSelectedMunicipality = municipality.idx === value;
+              return (
+                <CommandItem
+                  key={municipality.idx}
+                  value={municipality.english_name}
+                  onSelect={() => {
+                    setOpen(false);
+                    onChange(isSelectedMunicipality ? "" : municipality.idx);
+                  }}
+                >
+                  <CommandItemIndicator isSelected={isSelectedMunicipality} />
+                  {municipality.english_name}
+                </CommandItem>
+              );
+            })}
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  );
+});
+
+MunicipalityComboBox.displayName = "MunicipalityComboBox";

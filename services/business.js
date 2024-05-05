@@ -10,6 +10,13 @@ async function getBusinessCategories() {
   return response.data;
 }
 
+function getBusinessDetail(idx) {
+  return async () => {
+    const response = await authAxios.get(`/business/${idx}/`);
+    return response.data;
+  };
+}
+
 async function createBusiness(payload) {
   const response = await authAxios.post("/business/", payload);
   return response.data;
@@ -28,4 +35,5 @@ export {
   getBusinessList,
   createBusiness,
   updateBusinessInfo,
+  getBusinessDetail,
 };
