@@ -3,6 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import {
   DialogClose,
+  DialogCross,
   DialogFooter,
   DialogFooterBordered,
   DialogHeader,
@@ -24,7 +25,7 @@ import {
   FormMessage,
 } from "./ui/form";
 import { Button, ButtonLink, ButtonWithLoader } from "./ui/button";
-import { Textarea } from "./ui/text-area";
+import { Textarea, TextareaWithinForm } from "./ui/text-area";
 import { Fragment } from "react";
 import { EmptyResultState } from "./empty-result-state";
 import { MultiImageUpload } from "./multi-image-upload";
@@ -51,12 +52,10 @@ export const ContactSupportForm = () => {
   const { toast } = useToast();
   const mutation = useMutation({
     mutationFn: async (formData) => {
-      let res = await authAxios.post("/support/tickets/", formData, {
-        "Content-type": "multipart/form-data",
-      });
+      let res = await authAxios.post("/support/tickets/", formData);
       return res.data;
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       toast({
         intent: "successOutline",
         title: "Message Sent!",
@@ -90,7 +89,10 @@ export const ContactSupportForm = () => {
         <DialogHeader>
           {!mutation.isSuccess && (
             <Fragment>
-              <DialogTitle>Contact Support</DialogTitle>
+              <div className="flex">
+                <DialogTitle>Contact Support</DialogTitle>
+                <DialogCross className="block" />
+              </div>
               <hr className="border-soft w-screen ml-[-24px] my-1"></hr>
             </Fragment>
           )}
@@ -137,7 +139,7 @@ export const ContactSupportForm = () => {
                     <FormItem>
                       <FormLabel>Message</FormLabel>
                       <FormControl>
-                        <Textarea
+                        <TextareaWithinForm
                           placeholder="Write down about your issues or feedback..."
                           rows="5"
                           {...field}
@@ -170,7 +172,11 @@ export const ContactSupportForm = () => {
               <EmptyResultState
                 imageSrc="/img/submission.png"
                 title="Thank you for submission!"
-                description="Ticket ID 32321 has been successfully assigned. We'll get back to you soon."
+                description={
+                  "Ticket ID " +
+                  mutation?.data.idx +
+                  " has been successfully assigned. We'll get back to you soon."
+                }
               ></EmptyResultState>
             </div>
           )}

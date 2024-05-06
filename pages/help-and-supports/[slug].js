@@ -13,11 +13,15 @@ import { useQuery } from "@tanstack/react-query";
 import Head from "next/head";
 import { useRouter } from "next/router";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import Error from "next/error";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty-state";
+import Image from "next/image";
 
 export default function HelpAndSupportsDetailPage() {
   const router = useRouter();
   const slug = router.query.slug;
-  const { data } = useQuery({
+  const { data, isError, isLoading } = useQuery({
     queryKey: ["faq-categories-detail", slug],
     queryFn: async function () {
       const response = await axios.get(
@@ -28,47 +32,79 @@ export default function HelpAndSupportsDetailPage() {
       return response.data;
     },
   });
+  if (isError) {
+    return <Error statusCode={404} />;
+  }
   return (
     <>
       <Head>
-        <title>{data?.title || "No Faqs Found"}</title>
+        <title>{data?.title}</title>
       </Head>
       <section className="px-6">
         <div className="max-w-[900px] mx-auto">
-          <header className="flex py-7 gap-2 items-center">
-            <GoBackButton />
-            <HeadingLg>{data?.title || "Go Back"}</HeadingLg>
-          </header>
+          {!isLoading && (
+            <header className="flex py-7 gap-2 items-center">
+              <GoBackButton />
+              <HeadingLg>{data?.title}</HeadingLg>
+            </header>
+          )}
           <section>
-            {data?.faqs?.length ? (
-              <Accordion
-                type="single"
-                defaultValue={`item-${data?.faqs[0].idx}`}
-                collapsible
-              >
-                {data?.faqs.map(({ question, answer, idx, link }) => (
-                  <AccordionItem key={idx} value={`item-${idx}`}>
-                    <AccordionTrigger>
-                      <HeadingMd className="py-4">{question}</HeadingMd>
-                    </AccordionTrigger>
-                    <AccordionContent>
-                      <BodyMd className="text-default-secondary" weight={"400"}>
-                        {answer}
-                      </BodyMd>
-                      {link && (
-                        <WatchVideoDialog
-                          className="mt-4"
-                          videoLabel="Watch Video"
-                          linkEmbed={getYoutubeIdFromEmbedLink(link)}
-                          title={question}
-                        />
-                      )}
-                    </AccordionContent>
-                  </AccordionItem>
-                ))}
-              </Accordion>
+            {!isLoading ? (
+              <>
+                {data?.faqs?.length ? (
+                  <Accordion
+                    type="single"
+                    defaultValue={data?.faqs[0].idx}
+                    collapsible
+                  >
+                    {data?.faqs.map(({ question, answer, idx, link }) => (
+                      <AccordionItem key={idx} value={idx}>
+                        <AccordionTrigger>
+                          <HeadingMd className="py-4">{question}</HeadingMd>
+                        </AccordionTrigger>
+                        <AccordionContent>
+                          <BodyMd
+                            className="text-default-secondary"
+                            weight={"400"}
+                          >
+                            {answer}
+                          </BodyMd>
+                          {link && (
+                            <WatchVideoDialog
+                              className="mt-4"
+                              videoLabel="Watch Video"
+                              linkEmbed={getYoutubeIdFromEmbedLink(link)}
+                              title={question}
+                            />
+                          )}
+                        </AccordionContent>
+                      </AccordionItem>
+                    ))}
+                  </Accordion>
+                ) : (
+                  <FaqsEmpty />
+                )}
+              </>
             ) : (
-              <div className="ml-4">No Faqs Found</div>
+              <div className="ml-4 mt-7">
+                <ul className="flex flex-col gap-3">
+                  <li>
+                    <Skeleton className="h-[40px] w-[20%] rounded-5" />
+                  </li>
+                  <li>
+                    <Skeleton className="h-[40px] w-[80%] rounded-5" />
+                  </li>
+                  <li>
+                    <Skeleton className="h-[40px] w-[80%] rounded-5" />
+                  </li>
+                  <li>
+                    <Skeleton className="h-[40px] w-[80%] rounded-5" />
+                  </li>
+                  <li>
+                    <Skeleton className="h-[40px] w-[80%] rounded-5" />
+                  </li>
+                </ul>
+              </div>
             )}
           </section>
         </div>
@@ -76,5 +112,21 @@ export default function HelpAndSupportsDetailPage() {
     </>
   );
 }
-
+function FaqsEmpty() {
+  return (
+    <Empty className="max-w-[356px]">
+      <figure className="w-full max-w-[226px] aspect-square  mx-auto relative">
+        <Image
+          fill
+          className="object-cover"
+          src="/img/empty-list.webp"
+          alt="Image for Empty List"
+        />
+      </figure>
+      <EmptyHeader>
+        <EmptyTitle>No Faqs Found</EmptyTitle>
+      </EmptyHeader>
+    </Empty>
+  );
+}
 DashboardLayoutWrapper(HelpAndSupportsDetailPage);

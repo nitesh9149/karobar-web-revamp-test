@@ -46,7 +46,8 @@ export default function Tutorials() {
           <div className="w-full sm:w-[270px]">
             <SearchInput
               size="slim"
-              onChange={(e) => setSearchValue(e.target.value)}
+              value={searchValue}
+              onValueChange={setSearchValue}
               placeholder="Search videos"
             />
           </div>

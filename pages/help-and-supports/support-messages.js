@@ -19,13 +19,14 @@ import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import Head from "next/head";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PaginationSection } from "@/components/pagination-section";
+import { LoadingIndicator } from "@/components/ui/loading-indicator";
 
 export default function SupportMessages() {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedMessageType, setSelectedMessageType] = useState(
     messageFilter[0].value
   );
-  const { data, isLoading, isPlaceholderData } = useQuery({
+  const { data, isLoading, isPlaceholderData, isRefetching } = useQuery({
     queryKey: ["tickets", currentPage, selectedMessageType],
     placeholderData: keepPreviousData,
     queryFn: async function () {
@@ -175,6 +176,7 @@ export default function SupportMessages() {
           )}
         </div>
       </section>
+      <LoadingIndicator loading={isRefetching} />
     </>
   );
 }

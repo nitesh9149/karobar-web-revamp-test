@@ -8,7 +8,7 @@ import {
 } from "../ui/form";
 import { Button, ButtonWithLoader } from "../ui/button";
 import { Fragment, useState } from "react";
-import { Textarea } from "../ui/text-area";
+import { Textarea, TextareaWithinForm } from "../ui/text-area";
 import { MultiImageUpload } from "../multi-image-upload";
 import { DialogFooter } from "../ui/dialog";
 import { useForm } from "react-hook-form";
@@ -30,9 +30,7 @@ export const FeedbackForm = ({ submitSuccess }) => {
   const { toast } = useToast();
   const mutation = useMutation({
     mutationFn: async (formData) => {
-      let res = await authAxios.post("/support/feedbacks/", formData, {
-        "Content-type": "multipart/form-data",
-      });
+      let res = await authAxios.post("/support/feedbacks/", formData);
       return res.data;
     },
     onSuccess: () => {
@@ -69,7 +67,7 @@ export const FeedbackForm = ({ submitSuccess }) => {
             <FormItem>
               <FormLabel>Your Feedback</FormLabel>
               <FormControl>
-                <Textarea
+                <TextareaWithinForm
                   placeholder="Write your feedback..."
                   rows="3"
                   {...field}

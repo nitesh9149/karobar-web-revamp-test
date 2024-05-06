@@ -3,7 +3,7 @@ import Image from "next/image";
 import { Button, ButtonWithLoader } from "../ui/button";
 import { DialogClose, DialogFooter } from "../ui/dialog";
 import { BodyMd, HeadingLg } from "../ui/typography";
-import { Input } from "../ui/input";
+import { Input, InputWithinForm } from "../ui/input";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -81,7 +81,7 @@ export const RequestCallbackForm = () => {
                 <FormItem>
                   <FormLabel>Your Phone Number</FormLabel>
                   <FormControl>
-                    <Input
+                    <InputWithinForm
                       type="number"
                       placeholder="Enter your phone number"
                       {...field}
@@ -100,7 +100,12 @@ export const RequestCallbackForm = () => {
                 </Button>
               </DialogClose>
             ) : (
-              <ButtonWithLoader disabledAndLoading={mutation.isPending} type="submit" className="w-full" intent="primary">
+              <ButtonWithLoader
+                disabledAndLoading={mutation.isPending}
+                type="submit"
+                className="w-full"
+                intent="primary"
+              >
                 <span>Request a Callback</span>
               </ButtonWithLoader>
             )}

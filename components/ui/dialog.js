@@ -101,6 +101,7 @@ function DialogContentBasic({
   title,
   leadingNode,
   children,
+  className,
   description,
   hideCross = false,
   ...props
@@ -108,7 +109,7 @@ function DialogContentBasic({
   return (
     <DialogContentBase {...props}>
       {title && (
-        <div className="flex gap-x-3 items-start">
+        <div className={cn("flex gap-x-3", className)}>
           {leadingNode}
           <DialogTitle>{title}</DialogTitle>
           {hideCross ? null : !leadingNode && <DialogCross />}

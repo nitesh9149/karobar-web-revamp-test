@@ -55,11 +55,8 @@ function FaqCategoriesListSection() {
       return prevData.nextCursor;
     },
   });
-  let faqsPages = [];
-  faqs.data?.pages.forEach((element) => {
-    faqsPages.push(element.results);
-  });
-  const faqsSearchList = faqsPages.flat();
+  const faqsSearchList =
+    faqs?.data?.pages.flatMap((page) => page.results) || [];
   const { data, isLoading } = useQuery({
     queryKey: ["faq-categories"],
     queryFn: async function () {
@@ -79,7 +76,9 @@ function FaqCategoriesListSection() {
         </BodyMd>
         <div className="max-w-[350px] mx-auto">
           <SearchInput
-            onChange={(e) => setSearchValue(e.target.value)}
+            isLoading={faqs?.isFetching}
+            value={searchValue}
+            onValueChange={setSearchValue}
             placeholder="Search help topic"
             size="slim"
           />
@@ -94,7 +93,7 @@ function FaqCategoriesListSection() {
               </BodyLg>
               <Accordion type="multiple">
                 {faqsSearchList.map(({ question, answer, idx, link }) => (
-                  <AccordionItem key={idx} value={`item-${idx}`}>
+                  <AccordionItem key={idx} value={idx}>
                     <AccordionTrigger>
                       <HeadingMd className="py-4">{question}</HeadingMd>
                     </AccordionTrigger>

@@ -22,4 +22,16 @@ const Textarea = React.forwardRef(
 );
 Textarea.displayName = "Textarea";
 
-export { Textarea };
+const TextareaWithinForm = React.forwardRef(({ className, ...props }, ref) => {
+  return (
+    <Textarea
+      ref={ref}
+      className={cn("bg-transparent", className)}
+      {...props}
+    />
+  );
+});
+
+TextareaWithinForm.displayName = "TextareaWithinForm";
+
+export { Textarea, TextareaWithinForm };

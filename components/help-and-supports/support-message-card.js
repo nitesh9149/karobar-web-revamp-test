@@ -80,7 +80,7 @@ function SupportMessageCard({
         <DialogContentBasic
           title={`${title} - #${id}`}
           description={desc}
-          className="max-w-[500px]"
+          className="max-w-[500px] items-start"
         >
           {images.length > 0 && (
             <div className="flex pb-3 gap-x-2 pt-4">
@@ -132,7 +132,7 @@ function SupportMessageCard({
             </li>
           </ul>
           <DialogFooter>
-            <Link href="https://wa.me/9761812176">
+            <Link href="https://wa.me/9761812176" target="_blank">
               <Button iconStart={WhatsappIcon} intent="outline">
                 Chat with Us
               </Button>
