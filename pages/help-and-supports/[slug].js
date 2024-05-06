@@ -10,13 +10,13 @@ import {
 import { axios } from "@/lib/axios";
 import { GoBackButton } from "@/components/ui/go-back-button";
 import { useQuery } from "@tanstack/react-query";
-import Head from "next/head";
 import { useRouter } from "next/router";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import Error from "next/error";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty-state";
 import Image from "next/image";
+import { NextSeo } from "next-seo";
 
 export default function HelpAndSupportsDetailPage() {
   const router = useRouter();
@@ -37,9 +37,7 @@ export default function HelpAndSupportsDetailPage() {
   }
   return (
     <>
-      <Head>
-        <title>{data?.title}</title>
-      </Head>
+      <NextSeo title={data?.title} />
       <section className="px-6">
         <div className="max-w-[900px] mx-auto">
           {!isLoading && (

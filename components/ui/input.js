@@ -106,13 +106,7 @@ const SearchInput = React.forwardRef(function SearchInput(
   return (
     <div className="relative flex-grow flex items-stretch">
       <div className="text-icon-icon pointer-events-none absolute inset-y-0 pl-3 left-0 flex items-center">
-        {isLoading ? (
-          <span className="material-symbols-outlined animate-spin !text-16">
-            progress_activity
-          </span>
-        ) : (
-          <SearchIcon />
-        )}
+        <SearchIcon />
       </div>
       <Input
         ref={ref}

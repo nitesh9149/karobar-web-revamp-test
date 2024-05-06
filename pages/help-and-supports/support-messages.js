@@ -16,10 +16,10 @@ import { PlusIcon } from "@/components/icons";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { authAxios } from "@/lib/axios";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import Head from "next/head";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PaginationSection } from "@/components/pagination-section";
 import { LoadingIndicator } from "@/components/ui/loading-indicator";
+import { NextSeo } from "next-seo";
 
 export default function SupportMessages() {
   const [currentPage, setCurrentPage] = useState(1);
@@ -56,9 +56,7 @@ export default function SupportMessages() {
   const searchResult = data?.results;
   return (
     <>
-      <Head>
-        <title>Support Messages</title>
-      </Head>
+      <NextSeo title="Support Messages" />
       <section className="px-6 pb-6">
         <div className="max-w-[900px] mx-auto">
           <header className="flex gap-4 py-8 items-center justify-between flex-wrap">

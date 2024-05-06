@@ -27,6 +27,7 @@ import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { EmptyResultState } from "@/components/empty-result-state";
 import { Skeleton } from "../ui/skeleton";
+import { LoadingIndicator } from "../ui/loading-indicator";
 function FaqCategoriesListSection() {
   const [searchValue, setSearchValue] = useState("");
   const debouncedSearchValue = useDebounce(searchValue, 200);
@@ -76,7 +77,6 @@ function FaqCategoriesListSection() {
         </BodyMd>
         <div className="max-w-[350px] mx-auto">
           <SearchInput
-            isLoading={faqs?.isFetching}
             value={searchValue}
             onValueChange={setSearchValue}
             placeholder="Search help topic"
@@ -88,7 +88,7 @@ function FaqCategoriesListSection() {
         <div className="mb-10">
           {faqsSearchList.length ? (
             <Fragment>
-              <BodyLg className="pb-4" weight={"500"}>
+              <BodyLg className="pb-4 font-medium">
                 {faqsSearchList.length + " Results"}
               </BodyLg>
               <Accordion type="multiple">
@@ -126,17 +126,11 @@ function FaqCategoriesListSection() {
               )}
             </Fragment>
           ) : (
-            <>
-              {faqs.isLoading ? (
-                <div>Fetching data...</div>
-              ) : (
-                <EmptyResultState
-                  imageSrc="/img/no-result.png"
-                  title="No Result were Found"
-                  description=" Please try searching another keywords"
-                />
-              )}
-            </>
+            <EmptyResultState
+              imageSrc="/img/no-result.png"
+              title="No Result were Found"
+              description=" Please try searching another keywords"
+            />
           )}
         </div>
       ) : (
@@ -173,6 +167,7 @@ function FaqCategoriesListSection() {
           )}
         </div>
       )}
+      <LoadingIndicator loading={faqs?.isRefetching} />
     </>
   );
 }
