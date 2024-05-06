@@ -91,7 +91,6 @@ function getFirstLetterOfEveryWord(inputString) {
   // Join the first letters back into a single string
   return firstLetters.join("");
 }
-
 function copyText(text) {
   if (text) {
     navigator.clipboard.writeText(`${text}`);
@@ -135,5 +134,5 @@ export {
   scrollTo,
   getFirstLetterOfEveryWord,
   copyText,
-  snakeToCamelCase,
+  snakeToCamelCase
 };

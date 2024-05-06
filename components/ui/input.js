@@ -92,7 +92,14 @@ const TransparentInput = React.forwardRef(({ className, ...props }, ref) => {
 TransparentInput.displayName = "TransparentInput";
 
 const SearchInput = React.forwardRef(function SearchInput(
-  { value, onValueChange, className, placeholder = "Search", ...props },
+  {
+    value,
+    onValueChange,
+    className,
+    isLoading = false,
+    placeholder = "Search",
+    ...props
+  },
   ref
 ) {
   const handleInputChange = (event) => onValueChange(event.target.value);

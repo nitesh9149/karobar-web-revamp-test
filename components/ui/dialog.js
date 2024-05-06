@@ -101,6 +101,7 @@ function DialogContentBasic({
   title,
   leadingNode,
   children,
+  className,
   description,
   hideCross = false,
   ...props
@@ -108,7 +109,7 @@ function DialogContentBasic({
   return (
     <DialogContentBase {...props}>
       {title && (
-        <div className="flex gap-x-3 items-center">
+        <div className={cn("flex gap-x-3", className)}>
           {leadingNode}
           <DialogTitle>{title}</DialogTitle>
           {hideCross ? null : !leadingNode && <DialogCross />}
@@ -174,7 +175,7 @@ function DialogFooterBordered({ className, ...props }) {
   );
 }
 
-function DialogCross() {
+function DialogCross({ className }) {
   return (
     <DialogPrimitive.Close className="ml-auto flex items-center justify-center rounded-sm opacity-80  transition-opacity hover:opacity-100 outline-none focus-visible:ring-2 focus:ring-focus focus:ring-offset-2 focus:ring-offset-soft rounded-1 disabled:pointer-events-none">
       <svg
@@ -184,7 +185,7 @@ function DialogCross() {
         viewBox="0 0 24 24"
         strokeWidth={1.5}
         stroke="currentColor"
-        className="w-6 h-6 text-icon-icon"
+        className={cn("w-6 h-6 text-icon-icon", className)}
       >
         <path
           strokeLinecap="round"
