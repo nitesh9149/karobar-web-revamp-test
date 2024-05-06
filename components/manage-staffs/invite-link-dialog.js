@@ -4,17 +4,21 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { DialogClose, DialogContent, DialogContentBasic } from "../ui/dialog";
 import { writeToClipboard } from "@/utils";
+import { useToast } from "@/hooks/use-toast";
 
 const InviteLinkDialogContent = ({ children }) => {
   return <DialogContent className="max-w-[500px]">{children}</DialogContent>;
 };
 const InviteLink = ({
   user = "Dipesh",
-  link = " https://karobar.link/kfNhAJ",
+  link = "https://karobar.link/kfNhAJ",
 }) => {
+  const { toast } = useToast();
   async function handleCopy(text) {
-    console.log("text");
     await writeToClipboard(text);
+    toast({
+      title: "Link copied to clipboard!",
+    });
   }
 
   return (

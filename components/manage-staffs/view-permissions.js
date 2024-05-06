@@ -21,31 +21,39 @@ const ViewPermissionsDialogContent = ({ title, leadingNode, children }) => {
   );
 };
 
-const ViewPermissions = ({ onOpenEditDialog, ...props }) => {
+const ViewPermissions = ({
+  rolePermissionsList,
+  permissionsList,
+  onOpenEditDialog,
+  ...props
+}) => {
+  // console.log("role permission", rolePermissionsList);
+  // console.log("all permission", permissionsList);
   return (
     <div {...props}>
       <DialogContentBorderedScrollableArea>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[1px] bg-surface-disabled overflow-hidden">
-          {new Array(6).fill().map((_, i) => (
-            <div key={i} className="bg-secondary py-6 px-8">
-              <HeadingSm className="py-">Parties</HeadingSm>
+          {permissionsList?.map(({ idx, title, permissions }) => (
+            <div key={idx} className="bg-secondary py-6 px-8">
+              <HeadingSm className="py-">{title}</HeadingSm>
               <ul>
-                {permissions.map(({ label, value, permission }) => (
+                {permissions.map(({ idx, title, code }) => (
                   <li
-                    key={value}
+                    key={idx}
                     className={cn(
                       "flex items-center gap-3 text-default-tertiary py-2",
-                      permission && "text-default"
+                      code && "text-default"
                     )}
                   >
                     <span
                       aria-hidden
                       className={cn(
                         "text-icon-primary",
-                        !permission && "text-icon-disabled"
+                        !rolePermissionsList.includes(code) &&
+                          "text-icon-disabled"
                       )}
                     >
-                      {permission ? (
+                      {rolePermissionsList.includes(code) ? (
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
                           width="24"
@@ -101,9 +109,12 @@ const ViewPermissions = ({ onOpenEditDialog, ...props }) => {
                     </span>
                     <BodyMd
                       weight="400"
-                      className={cn(!permission && "text-default-secondary")}
+                      className={cn(
+                        !rolePermissionsList.includes(code) &&
+                          "text-default-secondary"
+                      )}
                     >
-                      {label}
+                      {title}
                     </BodyMd>
                   </li>
                 ))}
@@ -124,12 +135,5 @@ const ViewPermissions = ({ onOpenEditDialog, ...props }) => {
     </div>
   );
 };
-
-const permissions = [
-  { label: "Add", value: "add", permission: true },
-  { label: "View", value: "view", permission: true },
-  { label: "Edit", value: "edit", permission: false },
-  { label: "Delete", value: "delete", permission: true },
-];
 
 export { ViewPermissionsDialogContent, ViewPermissions };

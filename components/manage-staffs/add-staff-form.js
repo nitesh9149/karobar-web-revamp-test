@@ -8,10 +8,8 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { zodResolver } from "@hookform/resolvers/zod";
 import React from "react";
-import { z } from "zod";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   DialogClose,
   DialogContentBordered,
@@ -25,9 +23,14 @@ import {
   ButtonRadioIndicator,
   ButtonRadioItem,
 } from "../ui/button-radio-group";
-import { useForm } from "react-hook-form";
+
 import { cn } from "@/utils";
-import { RadioIndicator } from "@radix-ui/react-radio-group";
+import {
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { authAxios } from "@/lib/axios";
+import { useToast } from "@/hooks/use-toast";
 
 const AddStaffDialogContent = ({ title, leadingNode, children }) => {
   return (
@@ -42,23 +45,51 @@ const AddStaffDialogContent = ({ title, leadingNode, children }) => {
 };
 
 const AddStaffForm = ({
+  staffIdx,
+  form,
+  rolePermissionsList,
+  roleTypes,
   onManagePermissions,
-  staffDetails,
   mode = "edit",
+  onSuccessfullCreate,
   ...props
 }) => {
-  const form = useForm({
-    resolver: zodResolver(AddStaffSchema),
-    defaultValues: {
-      staffName: staffDetails?.staffName || "",
-      role: staffDetails?.role || roleTypes[0].value,
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const { mutate, isPending } = useMutation({
+    mutationFn: async (data) => {
+      let res = null;
+      mode == "add"
+        ? (res = await authAxios.post("/staffs/", data))
+        : (res = await authAxios.patch("/staffs/" + staffIdx + "/", data));
+
+      return res.data;
+    },
+    onSuccess() {
+      queryClient.invalidateQueries({ queryKey: ["staffs"] });
+      toast({
+        intent: "successOutline",
+        title:
+          mode == "add"
+            ? "Staff Added Successfullly!"
+            : "Staff Updated Successfullly!",
+      });
+      if (mode == "add") {
+        form.reset();
+      }
+      onSuccessfullCreate();
+    },
+    onError(error) {
+      toast({
+        intent: "destructiveOutline",
+        title: error?.response?.data?.detail || "Something Went Wrong",
+      });
     },
   });
-
-  function onSubmit(values) {
-    console.log("values", values);
+  function onSubmit(data) {
+    data.permissions = rolePermissionsList;
+    mutate(data);
   }
-
   return (
     <>
       <Form {...form}>
@@ -67,7 +98,7 @@ const AddStaffForm = ({
             <div className="space-y-6">
               <FormField
                 control={form.control}
-                name="staffName"
+                name="name"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Staff Name</FormLabel>
@@ -153,7 +184,7 @@ const AddStaffForm = ({
                     onClick={onManagePermissions}
                     aria-describedby="managePermissionsDesc"
                     intent="plain"
-                    className="text-info-active py-0"
+                    className="text-info-active p-0"
                   >
                     Manage Permissions
                   </Button>
@@ -165,29 +196,18 @@ const AddStaffForm = ({
             <DialogClose asChild>
               <Button intent="outline">Cancel</Button>
             </DialogClose>
-            <Button intent="primary" type="submit">
+            <ButtonWithLoader
+              disabledAndLoading={isPending}
+              intent="primary"
+              type="submit"
+            >
               {mode === "add" ? "Add" : "Update"} Staff
-            </Button>
+            </ButtonWithLoader>
           </DialogFooterBordered>
         </form>
       </Form>
     </>
   );
 };
-const roleTypes = [
-  { label: "Partner", value: "partner" },
-  { label: "Manager", value: "manager" },
-  { label: "Accountant", value: "accountant" },
-  { label: "Sales Person", value: "salesPerson" },
-  { label: "Stock Manager", value: "stockManager" },
-  { label: "Entry Person", value: "entryPerson" },
-];
-
-const AddStaffSchema = z.object({
-  staffName: z
-    .string({ required_error: "Staff Name is required" })
-    .min(3, { message: "Staff Name must be atleast 3 characters long" }),
-  role: z.string().optional(),
-});
 
 export { AddStaffDialogContent, AddStaffForm };
