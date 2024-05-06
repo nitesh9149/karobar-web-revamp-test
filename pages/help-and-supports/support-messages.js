@@ -1,5 +1,5 @@
 import { GoBackButton } from "@/components/ui/go-back-button";
-import { HeadingLg } from "@/components/ui/typography";
+import { BodySm, HeadingLg } from "@/components/ui/typography";
 import {
   Select,
   SelectContent,
@@ -13,98 +13,169 @@ import { ContactSupportDialog } from "@/components/contact-support-dialog";
 import { SupportMessageCard } from "@/components/help-and-supports/support-message-card";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
+import { authAxios } from "@/lib/axios";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import { Skeleton } from "@/components/ui/skeleton";
+import { PaginationSection } from "@/components/pagination-section";
+import { LoadingIndicator } from "@/components/ui/loading-indicator";
+import { NextSeo } from "next-seo";
 
 export default function SupportMessages() {
+  const [currentPage, setCurrentPage] = useState(1);
   const [selectedMessageType, setSelectedMessageType] = useState(
     messageFilter[0].value
   );
-
-  const searchResult =
-    selectedMessageType == "all"
-      ? messages
-      : messages.filter((value) => value.status === selectedMessageType);
-
+  const { data, isLoading, isPlaceholderData, isRefetching } = useQuery({
+    queryKey: ["tickets", currentPage, selectedMessageType],
+    placeholderData: keepPreviousData,
+    queryFn: async function () {
+      let filterType = selectedMessageType == "all" ? "" : selectedMessageType;
+      const response = await authAxios.get(
+        "/support/tickets/?page=" +
+          currentPage +
+          "&status=" +
+          filterType +
+          "&page_size=10"
+      );
+      response.data.results?.forEach((element) => {
+        element.images = [];
+        if (element.image1) {
+          element.images.push(element.image1);
+        }
+        if (element.image2) {
+          element.images.push(element.image2);
+        }
+        if (element.image3) {
+          element.images.push(element.image3);
+        }
+      });
+      return response.data;
+    },
+  });
+  const searchResult = data?.results;
   return (
-    <section className="px-6 pb-6">
-      <div className="max-w-[900px] mx-auto">
-        <header className="flex gap-4 py-8 items-center justify-between flex-wrap">
-          <div className="flex gap-2 items-center">
-            <GoBackButton />
-            <HeadingLg>Support Messages ({messages.length})</HeadingLg>
-          </div>
-          <div className="flex gap-2 flex-wrap w-full sm:w-fit">
-            <Select
-              value={selectedMessageType}
-              onValueChange={setSelectedMessageType}
-            >
-              <SelectTrigger intent="outline" className="w-full sm:w-[180px]">
-                <SelectValue placeholder="All Messages">
-                  {
-                    messageFilter.find(
-                      (option) => option.value === selectedMessageType
-                    )?.title
-                  }
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {messageFilter.map((item) => (
-                  <SelectItemWithItemText key={item.id} value={item.value}>
-                    {item.title}
-                  </SelectItemWithItemText>
-                ))}
-              </SelectContent>
-            </Select>
-            <ContactSupportDialog>
-              <Button
-                size="2"
-                iconStart={PlusIcon}
-                className="w-full sm:w-auto"
+    <>
+      <NextSeo title="Support Messages" />
+      <section className="px-6 pb-6">
+        <div className="max-w-[900px] mx-auto">
+          <header className="flex gap-4 py-8 items-center justify-between flex-wrap">
+            <div className="flex gap-2 items-center">
+              <GoBackButton />
+              <HeadingLg>
+                Support Messages{" "}
+                {searchResult?.length > 0 && `(${searchResult?.length})`}
+              </HeadingLg>
+            </div>
+            <div className="flex gap-2 flex-wrap w-full sm:w-fit">
+              <Select
+                value={selectedMessageType}
+                onValueChange={(value) => {
+                  setSelectedMessageType(value);
+                  setCurrentPage(1);
+                }}
               >
-                <span>Contact Support</span>
-              </Button>
-            </ContactSupportDialog>
-          </div>
-        </header>
+                <SelectTrigger intent="outline" className="w-full sm:w-[180px]">
+                  <SelectValue placeholder="All Messages">
+                    {
+                      messageFilter.find(
+                        (option) => option.value === selectedMessageType
+                      )?.title
+                    }
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {messageFilter.map((item) => (
+                    <SelectItemWithItemText key={item.id} value={item.value}>
+                      {item.title}
+                    </SelectItemWithItemText>
+                  ))}
+                </SelectContent>
+              </Select>
+              <ContactSupportDialog>
+                <Button
+                  size="2"
+                  iconStart={PlusIcon}
+                  className="w-full sm:w-auto"
+                >
+                  <span>Contact Support</span>
+                </Button>
+              </ContactSupportDialog>
+            </div>
+          </header>
 
-        {searchResult.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-6">
-            {searchResult.map(
-              ({
-                id,
-                title,
-                status,
-                statusValue,
-                desc,
-                date,
-                time,
-                images,
-              }) => (
-                <SupportMessageCard
-                  key={id}
-                  id={id}
-                  title={title}
-                  status={status}
-                  statusValue={statusValue}
-                  desc={desc}
-                  date={date}
-                  time={time}
-                  images={images}
-                />
-              )
-            )}
-          </div>
-        ) : (
-          <div className="py-10">
-            <EmptyResultState
-              imageSrc="/img/no-result.png"
-              title="No Support Messages found!"
-              description="There is no message in support. Let us know if you are facing problem by clicking contact support and our tech team will get on it."
-            />
-          </div>
-        )}
-      </div>
-    </section>
+          {searchResult?.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-6">
+              {searchResult?.map(
+                ({
+                  idx,
+                  subject_title,
+                  status,
+                  status_title,
+                  message,
+                  created_on,
+                  modified_on,
+                  images,
+                  remarks,
+                }) => (
+                  <SupportMessageCard
+                    key={idx}
+                    id={idx}
+                    title={subject_title}
+                    status={status}
+                    statusValue={status_title}
+                    desc={message}
+                    date={created_on}
+                    solvedDate={modified_on}
+                    remarks={remarks}
+                    images={images}
+                  />
+                )
+              )}
+            </div>
+          ) : isLoading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-6">
+              <Skeleton className="w-[438] h-[217px] rounded-5" />
+              <Skeleton className="w-[438] h-[217px] rounded-5" />
+              <Skeleton className="w-[438] h-[217px] rounded-5" />
+              <Skeleton className="w-[438] h-[217px] rounded-5" />
+            </div>
+          ) : (
+            <div className="py-10">
+              <EmptyResultState
+                imageSrc="/img/no-result.png"
+                title="No Support Messages found!"
+                description="There is no message in support. Let us know if you are facing problem by clicking contact support and our tech team will get on it."
+              />
+            </div>
+          )}
+          {searchResult?.length > 0 && (
+            <div className="flex justify-between items-center mt-4">
+              {!isLoading && (
+                <BodySm className="text-default">
+                  Showing {currentPage * 10 - 9} to{" "}
+                  {!isPlaceholderData && (
+                    <span>
+                      {(currentPage - 1) * 10 + searchResult?.length}{" "}
+                    </span>
+                  )}
+                  of {data?.count} results
+                </BodySm>
+              )}
+              <PaginationSection
+                pageSize={10}
+                pagesCount={data?.count}
+                nextPage={data?.next}
+                currentPage={currentPage}
+                setCurrentPage={setCurrentPage}
+                isPlaceholderData={isPlaceholderData}
+              />
+            </div>
+          )}
+        </div>
+      </section>
+      <LoadingIndicator loading={isRefetching} />
+    </>
   );
 }
 
@@ -114,51 +185,4 @@ const messageFilter = [
   { id: 1, title: "All Messages", value: "all" },
   { id: 2, title: "Solved", value: "solved" },
   { id: 3, title: "Pending", value: "pending" },
-  { id: 4, title: "Empty", value: "empty" },
-];
-const messages = [
-  {
-    id: "43232",
-    title: "Inquiry",
-    status: "pending",
-    statusValue: "Pending",
-    desc: "How multiple user feature works? And also why my app is not working on internet?",
-    date: "2023 Sep 25",
-    time: "02:51 PM",
-    images: [],
-  },
-  {
-    id: "43233",
-    title: "Inquiry",
-    status: "solved",
-    statusValue: "Solved",
-    desc: "How multiple user feature works? And also why my app is not working on internet?",
-    date: "2023 Sep 25",
-    time: "02:51 PM",
-    images: [],
-  },
-  {
-    id: "43234",
-    title: "Inquiry",
-    status: "solved",
-    statusValue: "Solved",
-    desc: "How multiple user feature works? And also why my app is not working on internet?",
-    date: "2023 Sep 25",
-    time: "02:51 PM",
-    images: [],
-  },
-  {
-    id: "43235",
-    title: "Inquiry",
-    status: "solved",
-    statusValue: "Solved",
-    desc: "How multiple user feature works? And also why my app is not working on internet?",
-    date: "2023 Sep 25",
-    time: "02:51 PM",
-    images: [
-      "https://karobarproduction.s3.amazonaws.com/media/9807036300/Sajilo%20Bazzar/sample_6_hGugQKl.jpg",
-      "https://karobarproduction.s3.amazonaws.com/media/9807036300/Sajilo%20Bazzar/Website_program-headers_s_software.png",
-      "https://karobarproduction.s3.amazonaws.com/media/9807036300/Sajilo%20Bazzar/0305.png",
-    ],
-  },
 ];
