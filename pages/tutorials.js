@@ -1,9 +1,8 @@
 import { NeedAssistanceSection } from "@/components/need-assistance-section";
-import { ContactInformationSection } from "@/components/contact-information-section";
-import { FollowUsSection } from "@/components/follow-us-section";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { BrowseTutorialsList } from "@/components/tutorials/browse-tutorials-list";
 import Head from "next/head";
+import { ContactFollowGroupSection } from "@/components/contact-follow-group-section";
 
 export default function Tutorials() {
   return (
@@ -16,8 +15,7 @@ export default function Tutorials() {
           <BrowseTutorialsList />
           <NeedAssistanceSection />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <ContactInformationSection />
-            <FollowUsSection />
+          <ContactFollowGroupSection />
           </div>
         </div>
       </section>
