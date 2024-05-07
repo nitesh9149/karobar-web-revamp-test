@@ -3,12 +3,8 @@ import { Page, PageHeader } from "@/components/ui/page";
 import { GeneralSettingsSection } from "@/components/settings/general-settings/general-settings-section";
 import { SettingsLayoutWrapper } from "@/layouts/settings";
 import { NextSeo } from "next-seo";
-import { useRouter } from "next/router";
 
 const GeneralSettingsPage = () => {
-  const router = useRouter();
-  console.log({ router });
-
   return (
     <Fragment>
       <NextSeo title="General Setting's" />

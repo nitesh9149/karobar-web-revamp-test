@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { cn } from "@/utils";
 import { CalendarIcon, CrossIcon, SearchIcon, ChevronDown } from "../icons";
@@ -30,11 +28,13 @@ const inputVariants = cva(
         normal: "text-16 h-11 px-3 py-2",
         slim: "py-1 h-9 text-14",
       },
+      // TODO: find better alternative which doesnt use important
       error: {
         true: "!bg-surface-error !border-error",
       },
+
       readOnly: {
-        true: "bg-surface-disabled hover:bg-surface-disabled text-default pointer-events-none",
+        true: "!bg-surface-disabled hover:!bg-surface-disabled !text-default pointer-events-none",
       },
       intent: {
         default: "bg-background",

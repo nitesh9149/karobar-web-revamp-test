@@ -43,6 +43,7 @@ const MyAccountForm = () => {
     mutationFn: updateUserInfo,
     onSuccess: (data) => {
       console.log("inside updateUserInfo onSuccess callback fn", data);
+
       setUserInfo({
         ...user,
         fullName: data.full_name,
@@ -55,10 +56,12 @@ const MyAccountForm = () => {
         title: "User Info Updated Successfully!!",
       });
     },
+
     onError({ response }) {
-      const errorObj = response?.data;
+      const errorObj = response?.data?.detail;
 
       const backendToFrontEndMap = {
+        name: "fullName",
         email: "email",
         phone_number: "phoneNumber",
       };
