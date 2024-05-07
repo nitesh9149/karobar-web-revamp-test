@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { cn } from "@/utils";
 import { CalendarIcon, CrossIcon, SearchIcon, ChevronDown } from "../icons";
@@ -23,20 +21,29 @@ import { useDropzone } from "react-dropzone";
 import { cva } from "class-variance-authority";
 
 const inputVariants = cva(
-  "flex items-center h-11 w-full  rounded-4 border border-border px-3 py-2 text-16 placeholder:text-16 placeholder:text-default-tertiary text-default disabled:cursor-not-allowed disabled:bg-fill-primary-disabled disabled:placeholder:text-disabled disabled:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-soft focus-visible:ring-offset-2",
+  "flex items-center hover:border-hover hover:bg-secondary active:border-hover active:bg-secondary w-full rounded-4 border border-border   placeholder:text-default-tertiary text-default disabled:cursor-not-allowed disabled:bg-fill-primary-disabled disabled:placeholder:text-disabled disabled:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-soft focus-visible:ring-offset-2",
   {
     variants: {
       size: {
-        slim: "py-1 h-9  placeholder:text-14 text-14",
+        normal: "text-16 h-11 px-3 py-2",
+        slim: "py-1 h-9 text-14",
       },
+      // TODO: find better alternative which doesnt use important
       error: {
-        true: "bg-surface-error border-error",
-        false:
-          "hover:border-hover hover:bg-secondary active:border-hover active:bg-secondary bg-background ",
+        true: "!bg-surface-error !border-error",
       },
+
       readOnly: {
-        true: "bg-surface-disabled hover:bg-surface-disabled text-default pointer-events-none",
+        true: "!bg-surface-disabled hover:!bg-surface-disabled !text-default pointer-events-none",
       },
+      intent: {
+        default: "bg-background",
+        transparent: "bg-transparent",
+      },
+    },
+    defaultVariants: {
+      size: "normal",
+      intent: "default",
     },
   }
 );
@@ -44,6 +51,7 @@ const inputVariants = cva(
 const Input = React.forwardRef(
   (
     {
+      intent,
       className,
       type = "text",
       size,
@@ -61,6 +69,7 @@ const Input = React.forwardRef(
           inputVariants({
             error: !!error,
             readOnly,
+            intent,
             size,
             className,
           })

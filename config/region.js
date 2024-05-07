@@ -1,3 +1,16 @@
+const currencies = {
+  npr: {
+    code: "Rs",
+    symbol: "रु",
+    label: "Nepalese Rupee",
+  },
+  bdt: {
+    code: "Tk",
+    symbol: "৳",
+    label: "Bangladeshi Taka",
+  },
+};
+
 const languages = {
   nepali: {
     name: "नेपाली",
@@ -12,6 +25,7 @@ const languages = {
     languageCode: "en",
     countryCode: "NP",
   },
+
   bangla: {
     name: "বাংলা",
     flag: "/img/flags/flag-bangladesh.png",
@@ -20,7 +34,7 @@ const languages = {
   },
 };
 
-const countries = {
+export const countries = {
   nepal: {
     name: "Nepal",
     dialCode: "+977",
@@ -50,10 +64,15 @@ const REGIONS = {
       light: "/region/nepal/karobar-light.png",
       dark: "/region/nepal/karobar-dark.png",
     },
-    countries: [countries.nepal, countries.bangladesh],
+
     defaultCountry: countries.nepal,
-    languages: [languages.english, languages.nepali],
+    countries: [countries.nepal, countries.bangladesh],
+
+    defaultCurrency: currencies.npr,
+    currencies: [currencies.npr, currencies.bdt],
+
     defaultLanguage: languages.english,
+    languages: [languages.english, languages.nepali, languages.bangla],
   },
 };
 

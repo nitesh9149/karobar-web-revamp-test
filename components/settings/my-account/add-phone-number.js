@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
 import {
   Form,
   FormControl,
@@ -10,35 +9,35 @@ import {
   FormMessage,
 } from "../../ui/form";
 import { Input } from "../../ui/input";
-import { CheckIcon, UnfoldIcon } from "../../icons";
+import { UnfoldIcon } from "../../icons";
 import {
   Command,
   CommandEmpty,
-  CommandGroup,
   CommandInput,
   CommandItem,
+  CommandItemIndicator,
+  CommandList,
 } from "../../ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "../../ui/popover";
 import { Button, ButtonWithLoader } from "../../ui/button";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { cn } from "@/utils";
 import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 import Image from "next/image";
 import { updateUserInfo } from "@/services/user";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/context/auth";
+import { useSelectedCountry } from "@/context/country";
+import { REGION } from "@/config/region";
 
 export const AddPhoneNumberForm = ({
   updatePhoneNumber,
   openOtpDialog,
   ...props
 }) => {
-  const { user } = useAuth();
   const { toast } = useToast();
+  const { country } = useSelectedCountry();
+
   const form = useForm({
-    resolver: zodResolver(phoneNumberSchema),
     defaultValues: {
-      countryCode: "+977",
+      dialCode: country.dialCode,
       phoneNumber: "",
     },
   });
@@ -47,35 +46,39 @@ export const AddPhoneNumberForm = ({
     try {
       const { data } = await updateUserInfo({
         phone_number: values.phoneNumber,
-        country: "np",
+        country: country.code,
       });
-
       openOtpDialog();
       updatePhoneNumber(values.phoneNumber);
-      toast({
-        title: data?.detail || "Otp Sent Successfully!!",
-      });
+      toast({ title: data?.detail || "Otp Sent Successfully!!" });
     } catch (error) {
+      console.log({ error });
       toast({
         intent: "destructiveOutline",
         title:
           error?.response?.data?.phone_number?.[0] ?? "Something went wrong!!",
       });
-      console.log({ error });
     }
   }
+
+  const dialCode = form.watch("dialCode");
+
+  const countryByDialCode = REGION.countries.find(
+    (country) => country.dialCode === dialCode
+  );
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
         <div className="flex items-start gap-3 pt-6">
           <FormField
             control={form.control}
-            name="countryCode"
+            name="dialCode"
+            rules={{ require: "Country Code is Required" }}
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Country Code</FormLabel>
-                <PhoneNumberSelect
-                  options={codes}
+                <PhoneNumberComboBox
                   value={field.value}
                   onChange={(value) => field.onChange(value)}
                 />
@@ -87,13 +90,28 @@ export const AddPhoneNumberForm = ({
             <FormField
               control={form.control}
               name="phoneNumber"
+              rules={{
+                required: "Please enter a phone number",
+                validate: (value) =>
+                  countryByDialCode.phoneNumberValidationRegex.test(value) ||
+                  "Invalid PhoneNumber format",
+                minLength: {
+                  value: countryByDialCode.phoneNumberLength,
+                  message: `Please provide exactly ${countryByDialCode.phoneNumberLength} digits`,
+                },
+                maxLength: {
+                  value: countryByDialCode.phoneNumberLength,
+                  message: `Please provide exactly ${countryByDialCode.phoneNumberLength} digits`,
+                },
+              }}
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Add Phone Number</FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="Enter your number"
                       type="number"
+                      intent="transparent"
+                      placeholder="Enter your number"
                       {...field}
                     />
                   </FormControl>
@@ -119,7 +137,7 @@ export const AddPhoneNumberForm = ({
   );
 };
 
-const PhoneNumberSelect = ({ options, value: currentCode, onChange }) => {
+const PhoneNumberComboBox = ({ value: currentCode, onChange }) => {
   const [isPopoverOpen, setPopoverOpen] = useState(false);
   return (
     <Popover open={isPopoverOpen} onOpenChange={setPopoverOpen}>
@@ -129,12 +147,10 @@ const PhoneNumberSelect = ({ options, value: currentCode, onChange }) => {
             intent="outline"
             role="combobox"
             iconEnd={UnfoldIcon}
-            className="w-[150px] justify-between font-normal h-11 py-0 bg-background hover:bg-secondary focus-visible:ring-2 focus-visible:ring-offset-soft focus-visible:ring-offset-2"
+            className="w-[150px] justify-between font-normal h-11 py-0"
           >
-            {currentCode
-              ? options.find(({ value }) => value === currentCode)?.value ||
-                "Select Country Code"
-              : "Select Country Code"}
+            {REGION.countries.find(({ dialCode }) => dialCode === currentCode)
+              ?.dialCode ?? "Select Country Code"}
           </Button>
         </FormControl>
       </PopoverTrigger>
@@ -142,52 +158,26 @@ const PhoneNumberSelect = ({ options, value: currentCode, onChange }) => {
         <Command>
           <CommandInput placeholder="Search country name" autoComplete="off" />
           <CommandEmpty>Country not found.</CommandEmpty>
-          <CommandGroup>
-            {options.map(({ label, value, src }) => (
+          <CommandList>
+            {REGION.countries.map(({ name, dialCode, flag }) => (
               <CommandItem
-                key={value}
-                value={label}
+                key={dialCode}
+                value={dialCode}
                 onSelect={() => {
-                  onChange(value);
+                  onChange(dialCode);
                   setPopoverOpen(false);
                 }}
               >
-                <span
-                  className={cn(
-                    "mr-2",
-                    currentCode === value ? "opacity-100" : "opacity-0"
-                  )}
-                >
-                  <CheckIcon />
-                </span>
+                <CommandItemIndicator isSelected={currentCode === dialCode} />
                 <figure className="relative size-4 overflow-hidden mr-2">
-                  <Image src={src} alt={`${src} flag`} fill />
+                  <Image src={flag} alt={`${name} Flag`} fill />
                 </figure>
-                {`${label} (${value})`}
+                {`${name} (${dialCode})`}
               </CommandItem>
             ))}
-          </CommandGroup>
+          </CommandList>
         </Command>
       </PopoverContent>
     </Popover>
   );
 };
-
-const phoneNumberSchema = z.object({
-  countryCode: z.string({ required_error: "Country Code is required" }),
-  phoneNumber: z
-    .string({ required_error: "Phone Number is required" })
-    .min(10, "Number must be 10 digits")
-    .max(10, "Number must be 10 digits"),
-});
-
-const codes = [
-  { label: "Nepal", value: "+977", src: "/img/flags/flag-nepal.png" },
-  { label: "Bangladesh", value: "+911", src: "/img/flags/flag-bangladesh.png" },
-  { label: "India", value: "+42", src: "/img/flags/flag-india.png" },
-  {
-    label: "United States of America",
-    value: "+91",
-    src: "/img/flags/flag-us.png",
-  },
-];

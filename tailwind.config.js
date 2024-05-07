@@ -155,6 +155,11 @@ module.exports = {
     },
     extend: {
       keyframes: {
+        "caret-blink": {
+          "0%,70%,100%": { opacity: "1" },
+          "20%,50%": { opacity: "0" },
+        },
+
         "accordion-down": {
           from: { height: 0 },
           to: { height: "var(--radix-accordion-content-height)" },
@@ -174,6 +179,7 @@ module.exports = {
         },
       },
       animation: {
+        "caret-blink": "caret-blink 1.25s ease-out infinite",
         "accordion-down": "accordion-down 300ms cubic-bezier(0.87, 0, 0.13, 1)",
         "accordion-up": "accordion-up 300ms cubic-bezier(0.87, 0, 0.13, 1)",
         pulse: "pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite",

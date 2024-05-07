@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { BodyLg, BodySm, HeadingXl } from "../ui/typography";
-import { Otp } from "../settings/otp";
 import { useOtpCount } from "@/hooks/use-otp-count";
 import { Button, ButtonWithLoader } from "../ui/button";
 import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
@@ -14,17 +13,17 @@ import { otpLogin, sendOtpRequest } from "@/services/auth";
 import { REGION } from "@/config/region";
 import { useSelectedCountry } from "@/context/country";
 import { NextSeo } from "next-seo";
+import { Label } from "../ui/label";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "../ui/input-otp";
 
-let initialOtp = new Array(6).fill("");
+const maxOtpLength = 6;
 
 export function OtpVerification({ phoneNumber, stepBack }) {
   const router = useRouter();
   const { toast } = useToast();
   const { setUserInfo } = useAuth();
-  const [otp, setOtp] = useState(initialOtp);
+  const [otp, setOtp] = useState("");
   const [showRedirectLoader, setShowRedirectLoader] = useState(false);
-  const otpValue = otp.join("");
-
   const { country } = useSelectedCountry();
 
   const {
@@ -41,14 +40,13 @@ export function OtpVerification({ phoneNumber, stepBack }) {
         router.push("/account-setup");
         toast({ title: data.detail || "Otp verified Successfully" });
       }
-      console.log({ data });
       setUserInfo(data);
-      setOtp(initialOtp);
+      setOtp("");
     },
 
     onError(error) {
       console.log({ error });
-      setOtp(initialOtp);
+      setOtp("");
       toast({
         intent: "destructiveOutline",
         title:
@@ -63,7 +61,7 @@ export function OtpVerification({ phoneNumber, stepBack }) {
     event.preventDefault();
     const message = !otpValue
       ? "Please enter otp code."
-      : otpValue.length !== 6
+      : otp.length !== 6
       ? "Otp value should be equal to 6"
       : null;
 
@@ -77,12 +75,12 @@ export function OtpVerification({ phoneNumber, stepBack }) {
 
   useEffect(() => {
     // If we don't have enough otp, then return early
-    if (otpValue.length !== 6) return;
+    if (otp.length !== 6) return;
     otpLoginFn({
-      otp: otpValue,
+      otp,
       phone_number: phoneNumber,
     });
-  }, [otpLoginFn, otpValue, phoneNumber]);
+  }, [otp, otpLoginFn, phoneNumber]);
 
   return (
     <>
@@ -107,6 +105,7 @@ export function OtpVerification({ phoneNumber, stepBack }) {
             />
           </DarkModeImage>
         </div>
+
         <form onSubmit={onSubmit}>
           <div className="space-y-2">
             <HeadingXl>OTP Verification</HeadingXl>
@@ -117,16 +116,24 @@ export function OtpVerification({ phoneNumber, stepBack }) {
           </div>
           <div className="mt-8 max-w-[324px]">
             <div className="space-y-1">
-              <h4 className="text-default font-medium text-14">Enter Code</h4>
-              <Otp
+              <Label htmlFor="otp-verification">Enter Code</Label>
+              <InputOTP
+                autoFocus
+                id="otp-verification"
+                maxLength={maxOtpLength}
                 value={otp}
                 onChange={setOtp}
-                inputClassName="size-11"
-                className="justify-start gap-3"
-              />
+              >
+                <InputOTPGroup>
+                  {[...Array(maxOtpLength).keys()].map((idx) => (
+                    <InputOTPSlot className="size-11" key={idx} index={idx} />
+                  ))}
+                </InputOTPGroup>
+              </InputOTP>
             </div>
             <ResendOtpVerficationCode phoneNumber={phoneNumber} />
           </div>
+
           <div className="mt-16 flex items-center justify-between">
             <Button
               size="2"
