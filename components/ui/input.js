@@ -140,6 +140,7 @@ const InputwithIcons = React.forwardRef(
       endIcon,
       startIconClassName,
       endIconClassName,
+      intent,
       placeholder = "",
       error,
       ...props
@@ -162,6 +163,7 @@ const InputwithIcons = React.forwardRef(
         )}
         <Input
           ref={ref}
+          intent={intent}
           className={cn(
             "w-full",
             startIcon && "pl-10",
@@ -346,7 +348,7 @@ const SelectInput = React.forwardRef(
       <Select ref={ref} onValueChange={onChange} value={value}>
         <FormControl>
           <SelectTrigger
-            intent="form"
+            intent="outline"
             size="2"
             ref={ref}
             className={cn(icon && "pl-10", className)}
@@ -392,7 +394,7 @@ const DatePicker = React.forwardRef(
               size="2"
               ref={ref}
               className={cn(
-                "justify-between bg-background hover:bg-secondary font-normal h-11 text-16",
+                "justify-between font-normal h-11 text-16",
                 !date && "text-default-tertiary"
               )}
             >

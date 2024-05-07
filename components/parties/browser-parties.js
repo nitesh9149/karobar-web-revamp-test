@@ -30,6 +30,15 @@ import {
   SelectValue,
 } from "../ui/select";
 import { cn } from "@/utils";
+import { useQuery } from "@tanstack/react-query";
+import { getPartiesList } from "@/services/parties";
+
+function usePartiesList() {
+  return useQuery({
+    queryKey: ["party", "list"],
+    queryFn: getPartiesList,
+  });
+}
 
 function BrowseParties() {
   const [search, setSearch] = useState("");
@@ -40,6 +49,9 @@ function BrowseParties() {
   function handlePartyType(value) {
     setPartType((prevType) => (prevType === value ? null : value));
   }
+
+  const { data } = usePartiesList();
+  console.log({ data });
 
   return (
     <>

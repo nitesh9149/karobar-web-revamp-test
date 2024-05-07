@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useState } from "react";
 import { ChevronDown, ChevronLeft, ImportIcon, PlusIcon } from "../icons";
 import { IconButton } from "../ui/icon-button";

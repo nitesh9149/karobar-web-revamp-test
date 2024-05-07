@@ -1,5 +1,3 @@
-"use client";
-
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -18,13 +16,14 @@ import {
 } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState } from "react";
-import { ChevronLeft, CrossIcon, PlusIcon } from "@/components/icons";
+import { CrossIcon, PlusIcon } from "@/components/icons";
 import { Label } from "../ui/label";
 import { ButtonRadioGroup, ButtonRadioItem } from "../ui/button-radio-group";
 import {
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
 } from "../ui/dialog";
+import { usePartyCategories } from "@/query-mutations/parties";
 
 export const AddPartyForm = ({
   openCustomFieldModal,
@@ -39,7 +38,15 @@ export const AddPartyForm = ({
   const [isPartyCategoryDisabled, setPartyCategoryDisabled] = useState(false);
 
   function onSubmit(values) {
-    console.log(values);
+    const { fullName, phoneNumber, partyType, openingBalance } = values;
+    const formData = new FormData();
+
+    formData.append("name", fullName);
+    phoneNumber && formData.append("phone_number", phoneNumber);
+    formData.append("party_type", partyType);
+    formData.append("opening_balance", openingBalance);
+
+    console.log({ fullName, phoneNumber });
   }
 
   return (
@@ -84,6 +91,7 @@ export const AddPartyForm = ({
                       <FormLabel>Full Name</FormLabel>
                       <FormControl>
                         <Input
+                          intent="transparent"
                           placeholder="Enter the name of party"
                           {...field}
                         />
@@ -111,6 +119,7 @@ export const AddPartyForm = ({
                       <FormLabel>Phone Number</FormLabel>
                       <FormControl>
                         <Input
+                          intent="transparent"
                           placeholder="Enter party phone no."
                           type="number"
                           {...field}
@@ -127,11 +136,9 @@ export const AddPartyForm = ({
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Party Category</FormLabel>
-                        <SelectInput
-                          placeholder="Select Party Category"
-                          options={partyCategories}
+                        <PartyCategorySelect
                           value={field.value}
-                          onChange={(value) => field.onChange(value)}
+                          onChange={field.onChange}
                         />
                         <FormMessage />
                       </FormItem>
@@ -192,6 +199,7 @@ export const AddPartyForm = ({
                           <FormLabel>Opening Balance</FormLabel>
                           <FormControl>
                             <InputwithIcons
+                              intent="transparent"
                               startIcon={
                                 <span className="text-16 text-default">
                                   Rs.
@@ -264,6 +272,7 @@ export const AddPartyForm = ({
                         <FormLabel>Party&apos;s Address</FormLabel>
                         <FormControl>
                           <Input
+                            intent="transparent"
                             placeholder="Enter party's address"
                             {...field}
                           />
@@ -285,7 +294,11 @@ export const AddPartyForm = ({
                       <FormItem>
                         <FormLabel>Party&apos;s Email</FormLabel>
                         <FormControl>
-                          <Input placeholder="Enter party's email" {...field} />
+                          <Input
+                            intent="transparent"
+                            placeholder="Enter party's email"
+                            {...field}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -312,6 +325,7 @@ export const AddPartyForm = ({
                                   />
                                 ) : (
                                   <Input
+                                    intent="transparent"
                                     placeholder={`Enter ${fieldName}`}
                                     type={fieldType}
                                     {...field}
@@ -357,6 +371,18 @@ export const AddPartyForm = ({
     </Form>
   );
 };
+
+function PartyCategorySelect({ value, onChange }) {
+  const { data } = usePartyCategories();
+  return (
+    <SelectInput
+      placeholder="Select Party Category"
+      options={partyCategories}
+      value={value}
+      onChange={(value) => onChange(value)}
+    />
+  );
+}
 
 const partyTypes = [
   { label: "Customer", value: "customer" },

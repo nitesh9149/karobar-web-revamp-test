@@ -1,4 +1,3 @@
-"use client";
 import {
   Form,
   FormControl,
@@ -81,7 +80,11 @@ const CustomFieldForm = ({
                   <FormItem>
                     <FormLabel>Field Name</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter custom field name" {...field} />
+                      <Input
+                        intent="transparent"
+                        placeholder="Enter custom field name"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
