@@ -23,6 +23,9 @@ import { PartiesSelect, parties } from "../../parties-select";
 import { cn } from "@/utils";
 import { BodySm } from "@/components/ui/typography";
 import { PaymentSelect } from "@/components/payment-select";
+import { useMutation } from "@tanstack/react-query";
+import { postPayment } from "@/services/payments";
+import { useToast } from "@/hooks/use-toast";
 
 const PaymentDialogContent = ({ title, children, trailingNode }) => {
   return (
@@ -41,24 +44,81 @@ const PaymentForm = ({
   type,
   readOnlyMode = false,
   readOnlyFooter,
+  closeDialog,
   ...props
 }) => {
+  const { toast } = useToast();
   const form = useForm({
     resolver: zodResolver(paymentSchema),
     defaultValues: {
       receiptNumber: "",
       date: new Date(),
-      partyNames: "",
-      receivedAmount: "",
+      party: { name: "", amount: "" },
+      totalAmount: "",
       paymentMethod: "",
-      remarks: "",
+      note: "",
       images: [],
     },
   });
 
+  const { mutate, isSuccess, isPending } = useMutation({
+    mutationFn: postPayment,
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["payment", "list", type],
+      });
+      toast({
+        title: "Payment Added Successfully",
+      });
+      form.reset();
+      closeDialog();
+    },
+    onError({ response }) {
+      console.log({ error });
+      const errorObj = response?.data;
+
+      const backendToFrontEndMap = {
+        number: "receiptNumber",
+        date: "date",
+        party: "party",
+        total_amount: "totalAmount",
+        from_account: "paymentMethod",
+        note: "note",
+      };
+
+      for (let key of Object.keys(errorObj)) {
+        form.setError(backendToFrontEndMap[key], {
+          type: "custom",
+          message: errorObj[key][0],
+        });
+      }
+
+      const message =
+        errorObj?.non_field_errors?.[0] ?? errorObj?.field_errors?.[0];
+
+      if (message) {
+        toast({
+          intent: "destructiveOutline",
+          title: message || "Something went wrong",
+        });
+      }
+    },
+  });
+
   function onSubmit(values) {
-    console.log("vals", values);
+    const { receiptNumber, party, date, totalAmount, paymentMethod, note } =
+      values;
+    const formData = new FormData();
+    formData.append("number", receiptNumber);
+    formData.append("date", "2024-04-12T01:52:31.597Z");
+    formData.append("party", party?.idx);
+    formData.append("total_amount", totalAmount);
+    formData.append("from_account", paymentMethod);
+    formData.append("note", note);
+    formData.append("type", "payment-in");
+    mutate(formData);
   }
+
   let prefix = "1";
 
   return (
@@ -117,17 +177,21 @@ const PaymentForm = ({
               </div>
               <FormField
                 control={form.control}
-                name="partyName"
+                name="party"
                 render={({ field }) => (
                   <FormItem>
                     <div className="flex items-center justify-between">
                       <FormLabel>Party Name</FormLabel>
-                      {field.value && <AmountIndicator value={field.value} />}
+                      {field.value && (
+                        <AmountIndicator value={field.value.amount} />
+                      )}
                     </div>
                     <FormControl>
                       <PartiesSelect
                         value={field.value}
-                        onChange={(value) => field.onChange(value)}
+                        onChange={(idx, amount) =>
+                          field.onChange({ idx, amount })
+                        }
                       />
                     </FormControl>
                   </FormItem>
@@ -137,7 +201,7 @@ const PaymentForm = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <FormField
                   control={form.control}
-                  name="receivedAmount"
+                  name="totalAmount"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
@@ -176,7 +240,7 @@ const PaymentForm = ({
               <div className="w-full border border-soft" />
               <FormField
                 control={form.control}
-                name="remarks"
+                name="note"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Remarks</FormLabel>
@@ -227,15 +291,11 @@ const PaymentForm = ({
 };
 
 const AmountIndicator = ({ value }) => {
-  let currentParty = parties.find((party) => party.value === value);
   return (
     <BodySm
-      className={cn(
-        "text-primary font-medium",
-        currentParty?.type === "debit" && "text-error"
-      )}
+      className={cn("text-primary font-medium", value < 0 && "text-error")}
     >
-      Rs. <span>{currentParty?.amount}</span>
+      Rs. <span>{Math.abs(value)}</span>
     </BodySm>
   );
 };
@@ -243,10 +303,15 @@ const AmountIndicator = ({ value }) => {
 const paymentSchema = z.object({
   receiptNumber: z.string().min(1, { message: "Receipt Number is required" }),
   date: z.coerce.date().optional(),
-  partyName: z.string().optional(),
-  receivedAmount: z.coerce.number().optional(),
+  party: z
+    .object({
+      idx: z.string(),
+      amount: z.coerce.number(),
+    })
+    .optional(),
+  totalAmount: z.coerce.number().optional(),
   paymentMethod: z.string().optional(),
-  remarks: z.string().optional(),
+  note: z.string().optional(),
   images: z.array(z.any()).optional(),
 });
 

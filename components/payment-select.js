@@ -5,17 +5,24 @@ import {
   SelectItem,
   SelectItemText,
   SelectJustifyBetween,
-  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from "./ui/select";
 import { FormControl } from "./ui/form";
 import { BodySm } from "./ui/typography";
-import { Button } from "./ui/button";
-import { PlusIcon } from "./icons";
 import { cn } from "@/utils";
+import { useQuery } from "@tanstack/react-query";
+import { getBusinessAccounts } from "@/services/business";
 
 export const PaymentSelect = ({ value, onChange, readOnly = false }) => {
+  const { data: paymentMethods } = useQuery({
+    queryKey: ["business", "accounts"],
+    staleTime: Infinity,
+    queryFn: getBusinessAccounts,
+  });
+
+  console.log({ paymentMethods });
+
   return (
     <>
       <Select value={value} onValueChange={onChange}>
@@ -25,38 +32,25 @@ export const PaymentSelect = ({ value, onChange, readOnly = false }) => {
           </SelectTrigger>
         </FormControl>
         <SelectContent sameAsTriggerWidth>
-          {paymentMethods.map(({ label, value, amount, type }) => (
-            <SelectItem key={value} value={value}>
+          {paymentMethods?.results?.map(({ idx, account_name, net_amount }) => (
+            <SelectItem key={idx} value={idx}>
               <SelectJustifyBetween>
-                <SelectItemText>{label}</SelectItemText>
+                <span className="max-w-[90px] truncate">
+                  <SelectItemText>{account_name}</SelectItemText>
+                </span>
                 <BodySm
                   className={cn(
-                    "text-primary-hover",
-                    type === "debit" && "text-secondary-hover"
+                    "text-primary-hover ml-auto",
+                    net_amount < 0 && "text-secondary-hover"
                   )}
                 >
-                  {amount}
+                  Rs. {Math.abs(net_amount)}
                 </BodySm>
               </SelectJustifyBetween>
             </SelectItem>
           ))}
-          <SelectSeparator />
-          <Button
-            iconStart={PlusIcon}
-            intent="ghost"
-            size="2"
-            className="text-14"
-          >
-            Add New Account
-          </Button>
         </SelectContent>
       </Select>
     </>
   );
 };
-
-export const paymentMethods = [
-  { label: "Cash", value: "cash", amount: "Rs. 120,000", type: "debit" },
-  { label: "Wallet", value: "wallet", amount: "Rs. 1530", type: "credit" },
-  { label: "Bank", value: "bank", amount: "Rs. 150", type: "debit" },
-];

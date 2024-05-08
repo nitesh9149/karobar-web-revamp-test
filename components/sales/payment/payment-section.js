@@ -18,8 +18,6 @@ import { SearchInput } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
-  SelectItem,
-  SelectItemText,
   SelectItemWithItemText,
   SelectTrigger,
   SelectValue,
@@ -45,7 +43,9 @@ import { PaymentDialogs } from "./payment-dialogs";
 import { DateRangeFilter } from "@/components/date-range-filter";
 import { formatDate } from "@/utils";
 import { PaymentActions } from "./payment-actions";
-import { paymentMethods } from "@/components/payment-select";
+import { useQuery } from "@tanstack/react-query";
+import { getBusinessAccounts } from "@/services/business";
+import { getPaymentList } from "@/services/transactions";
 
 export const PaymentSection = ({ type = "Payment In" }) => {
   const [search, setSearch] = useState("");
@@ -56,131 +56,151 @@ export const PaymentSection = ({ type = "Payment In" }) => {
   });
   const [selectedPaymentMode, setSelectedPaymentMode] = useState(undefined);
   const [showPaymentDialog, togglePaymentDialog] = useToggle();
+
+  const { data: paymentMethods } = useQuery({
+    queryKey: ["business", "accounts"],
+    staleTime: Infinity,
+    queryFn: getBusinessAccounts,
+  });
+
+  const { data: paymentsData } = useQuery({
+    queryKey: ["payment", "list", type, search],
+    staleTime: Infinity,
+    queryFn: () =>
+      getPaymentList({
+        type: "payment-in",
+        search,
+      }),
+  });
+
   return (
     <div className="h-full pb-6">
-      {paymentInData.length > 0 ? (
-        <>
-          <div className="flex flex-col sm:flex-row justify-start sm:justify-between items=start sm:items-center pb-6 gap-y-2">
-            <HeadingLg>{type} (12)</HeadingLg>
-            <Button size="2" iconStart={PlusIcon} onClick={togglePaymentDialog}>
-              Add {type}
-            </Button>
+      <div className="flex flex-col sm:flex-row justify-start sm:justify-between items=start sm:items-center pb-6 gap-y-2">
+        <HeadingLg>{type} (12)</HeadingLg>
+        <Button size="2" iconStart={PlusIcon} onClick={togglePaymentDialog}>
+          Add {type}
+        </Button>
+      </div>
+      <div className="space-y-4">
+        <div className="flex flex-wrap gap-3">
+          <div className="w-full sm:max-w-80">
+            <SearchInput
+              value={search}
+              onValueChange={(value) => setSearch(value)}
+              size="slim"
+              placeholder={`Search ${type.toLowerCase()} ...`}
+            />
           </div>
-          <div className="space-y-4">
-            <div className="flex flex-wrap gap-3">
-              <div className="w-full sm:max-w-80">
-                <SearchInput
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  size="slim"
-                  placeholder={`Search ${type.toLowerCase()} ...`}
-                />
-              </div>
-              <Select
-                value={selectedPaymentMode}
-                onValueChange={setSelectedPaymentMode}
-              >
-                <SelectTrigger
-                  aria-description="Filter List Based on Payment Mode"
+          <Select
+            value={selectedPaymentMode}
+            onValueChange={setSelectedPaymentMode}
+          >
+            <SelectTrigger
+              aria-description="Filter List Based on Payment Mode"
+              intent="outline"
+              className="h-9 bg-background text-default-secondary text-14 font-normal"
+            >
+              <SelectValue placeholder="Payment Mode" />
+            </SelectTrigger>
+            <SelectContent className="p-1">
+              {paymentMethods?.results?.map(({ idx, account_name }) => (
+                <SelectItemWithItemText key={idx} value={idx}>
+                  {account_name}
+                </SelectItemWithItemText>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
+
+          <div className="md:ml-auto">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  aria-description="Sort List Based on Given Options"
+                  size="2"
                   intent="outline"
-                  className="h-9 bg-background text-default-secondary text-14 font-normal"
+                  iconStart={UnfoldIcon}
                 >
-                  <SelectValue placeholder="Payment Mode" />
-                </SelectTrigger>
-                <SelectContent className="p-1">
-                  {paymentMethods.map(({ label, value }) => (
-                    <SelectItemWithItemText key={value} value={value}>
+                  Sort By
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuRadioGroup
+                  value={sortBy}
+                  onValueChange={setSortBy}
+                >
+                  {sortByOptions.map(({ label, value }) => (
+                    <DropdownMenuRadioItem key={value} value={value}>
                       {label}
-                    </SelectItemWithItemText>
+                    </DropdownMenuRadioItem>
                   ))}
-                </SelectContent>
-              </Select>
-
-              <DateRangeFilter
-                selected={selectedDate}
-                onSelect={setSelectedDate}
-              />
-
-              <div className="md:ml-auto">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      aria-description="Sort List Based on Given Options"
-                      size="2"
-                      intent="outline"
-                      iconStart={UnfoldIcon}
-                    >
-                      Sort By
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuRadioGroup
-                      value={sortBy}
-                      onValueChange={setSortBy}
-                    >
-                      {sortByOptions.map(({ label, value }) => (
-                        <DropdownMenuRadioItem key={value} value={value}>
-                          {label}
-                        </DropdownMenuRadioItem>
-                      ))}
-                    </DropdownMenuRadioGroup>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            </div>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Receipt No.</TableHead>
-                  <TableHead>Party Name</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Payment Mode</TableHead>
-                  <TableHead>Amount</TableHead>
-                  <TableHead>Action</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {paymentInData.map(
-                  ({ receiptNumber, partyName, paymentMode, amount }) => (
-                    <TableRow key={receiptNumber}>
-                      <TableCell>{receiptNumber}</TableCell>
-                      <TableCell>{partyName}</TableCell>
-                      <TableCell>
-                        <Tooltip>
-                          <TooltipTrigger>
-                            {formatDate(new Date())}
-                          </TooltipTrigger>
-                          <TooltipContent
-                            title={formatDate(new Date(), "dd MMM yyyy h:mm a")}
-                          />
-                        </Tooltip>
-                      </TableCell>
-                      <TableCell>{paymentMode}</TableCell>
-                      <TableCell>{amount}</TableCell>
-                      <TableCell className="flex gap-2">
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <IconButton intent="ghost">
-                              <PdfIcon />
-                            </IconButton>
-                          </TooltipTrigger>
-                          <TooltipContent title="Preview Receipt" />
-                        </Tooltip>
-                        <PaymentActions />
-                      </TableCell>
-                    </TableRow>
-                  )
-                )}
-              </TableBody>
-            </Table>
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
-        </>
-      ) : (
-        <PaymentInEmptySection
-          togglePaymentDialog={togglePaymentDialog}
-          type={type}
-        />
-      )}
+        </div>
+        {paymentsData?.results?.length > 0 ? (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Receipt No.</TableHead>
+                <TableHead>Party Name</TableHead>
+                <TableHead>Date</TableHead>
+                <TableHead>Payment Mode</TableHead>
+                <TableHead>Amount</TableHead>
+                <TableHead>Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {paymentsData.results.map(
+                ({
+                  number,
+                  idx,
+                  party_name,
+                  date,
+                  total_amount,
+                  from_account_name,
+                }) => (
+                  <TableRow key={idx}>
+                    <TableCell>{number}</TableCell>
+                    <TableCell>{party_name}</TableCell>
+                    <TableCell>
+                      <Tooltip>
+                        <TooltipTrigger>{formatDate(date)}</TooltipTrigger>
+                        <TooltipContent
+                          title={formatDate(date, "dd MMM yyyy h:mm a")}
+                        />
+                      </Tooltip>
+                    </TableCell>
+                    <TableCell>{from_account_name}</TableCell>
+                    <TableCell>{total_amount}</TableCell>
+                    <TableCell className="flex gap-2">
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <IconButton
+                            href="/sales/preview-invoice"
+                            intent="ghost"
+                          >
+                            <PdfIcon />
+                          </IconButton>
+                        </TooltipTrigger>
+                        <TooltipContent title="Preview Receipt" />
+                      </Tooltip>
+                      <PaymentActions />
+                    </TableCell>
+                  </TableRow>
+                )
+              )}
+            </TableBody>
+          </Table>
+        ) : (
+          <PaymentInEmptySection
+            togglePaymentDialog={togglePaymentDialog}
+            type={type}
+          />
+        )}
+      </div>
       <PaymentDialogs
         showPaymentDialog={showPaymentDialog}
         type={type}
