@@ -15,10 +15,10 @@ import { AddPartyForm } from "./add-party-form";
 import { CustomFieldDialogContent, CustomFieldForm } from "./custom-field-form";
 
 export function AddPartyBtnGroup() {
-  const [isCustomFieldModalOpen, setCustomFieldModalOpen] = useState(false);
-  const [isAddPartyModalOpen, setAddPartyModalOpen] = useState(false);
   const [currentTab, setCurrentTab] = useState("credit");
   const [additionalFields, setAdditionalFields] = useState([]);
+  const [isAddPartyModalOpen, setAddPartyModalOpen] = useState(false);
+  const [isCustomFieldModalOpen, setCustomFieldModalOpen] = useState(false);
 
   const openCustomFieldModal = () => {
     setAddPartyModalOpen(false);
@@ -68,6 +68,8 @@ export function AddPartyBtnGroup() {
     },
   });
 
+  const onSuccessfullPartyCreate = () => setAddPartyModalOpen(false);
+
   return (
     <div className="flex">
       <Button
@@ -85,6 +87,7 @@ export function AddPartyBtnGroup() {
             form={form}
             openCustomFieldModal={openCustomFieldModal}
             additionalFields={additionalFields}
+            onSuccessfullPartyCreate={onSuccessfullPartyCreate}
             removeAdditionalField={removeAdditionalField}
             currentTab={currentTab}
             changeTab={changeTab}

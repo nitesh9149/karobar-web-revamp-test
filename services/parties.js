@@ -1,8 +1,26 @@
 import { authAxios } from "@/lib/axios";
 
-async function getPartiesList() {
-  const response = await authAxios.get("/parties/");
-  return response.data;
+function getPartiesList(params) {
+  return async () => {
+    const response = await authAxios.get("/parties/", { params });
+    return response.data;
+  };
+}
+
+function getPartyTransactions(idx, params) {
+  return async () => {
+    const response = await authAxios.get(`/parties/${idx}/transactions/`, {
+      params,
+    });
+    return response.data;
+  };
+}
+
+function getPartyDetail(idx) {
+  return async () => {
+    const response = await authAxios.get(`/parties/${idx}/`);
+    return response.data;
+  };
 }
 
 async function getPartyCategories() {
@@ -10,4 +28,35 @@ async function getPartyCategories() {
   return response.data;
 }
 
-export { getPartiesList, getPartyCategories };
+async function changeShareCode(idx) {
+  const response = await authAxios.get(`/parties/${idx}/change-share-code/`);
+  return response.data;
+}
+
+function updateParty(idx) {
+  return async (formData) => {
+    const response = await authAxios.patch(`/parties/${idx}/`, formData);
+    return response.data;
+  };
+}
+
+async function createParty(formData) {
+  const response = await authAxios.post("/parties/", formData);
+  return response.data;
+}
+
+async function deleteParty(idx) {
+  const response = await authAxios.delete(`/parties/${idx}/`);
+  return response.data;
+}
+
+export {
+  getPartiesList,
+  getPartyDetail,
+  getPartyTransactions,
+  getPartyCategories,
+  createParty,
+  updateParty,
+  changeShareCode,
+  deleteParty,
+};

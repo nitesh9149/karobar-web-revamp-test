@@ -134,5 +134,5 @@ export {
   scrollTo,
   getFirstLetterOfEveryWord,
   copyText,
-  snakeToCamelCase
+  snakeToCamelCase,
 };

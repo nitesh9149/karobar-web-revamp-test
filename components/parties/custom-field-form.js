@@ -8,17 +8,20 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React, { useState } from "react";
+import React from "react";
 import { z } from "zod";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useForm } from "react-hook-form";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { ButtonRadioGroup, ButtonRadioItem } from "../ui/button-radio-group";
 import {
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
 } from "../ui/dialog";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { authAxios } from "@/lib/axios";
+import { useBusiness } from "@/context/business";
 
 const CustomFieldDialogContent = ({ title, leadingNode, children }) => {
   return (
@@ -32,13 +35,9 @@ const CustomFieldDialogContent = ({ title, leadingNode, children }) => {
   );
 };
 
-const CustomFieldForm = ({
-  closeCustomFieldModal,
-  checkDuplicateField,
-  addAdditionalFields,
-  ...props
-}) => {
-  const [error, setError] = useState("");
+const CustomFieldForm = ({ closeCustomFieldModal, ...props }) => {
+  const { mutate: createCustomFieldsFn, isPending } =
+    useCreatePartyCustomFields();
   const form = useForm({
     resolver: zodResolver(customFieldSchema),
     defaultValues: {
@@ -49,16 +48,18 @@ const CustomFieldForm = ({
   });
 
   function onSubmit(values) {
-    setError("");
-    const isError = checkDuplicateField(values);
-    if (isError) {
-      return setError("Field already exists");
-    }
-    const fieldName = camelize(values.fieldName);
-    const fieldLabel = values.fieldName;
-    let data = { ...values, fieldName, fieldLabel };
-    addAdditionalFields(data);
-    form.reset(values);
+    createCustomFieldsFn({
+      meta: {
+        custom_fields: [
+          {
+            idx: crypto.randomUUID(),
+            field_name: values.fieldName,
+            field_type: values.fieldType,
+            show_in_print: values.showInPrint,
+          },
+        ],
+      },
+    });
     closeCustomFieldModal();
   }
 
@@ -68,11 +69,6 @@ const CustomFieldForm = ({
         <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
           <DialogContentBorderedScrollableArea>
             <div className="space-y-6">
-              {error.length > 0 && (
-                <div className="bg-surface-error p-3 rounded-4 text-12 text-error">
-                  <p>{error}</p>
-                </div>
-              )}
               <FormField
                 control={form.control}
                 name="fieldName"
@@ -143,28 +139,21 @@ const CustomFieldForm = ({
             <Button intent="outline" onClick={closeCustomFieldModal}>
               Cancel
             </Button>
-            <Button intent="primary" type="submit">
+            <ButtonWithLoader disabledAndLoading={isPending} type="submit">
               Save
-            </Button>
+            </ButtonWithLoader>
           </DialogFooterBordered>
         </form>
       </Form>
     </>
   );
 };
+
 const fieldTypes = [
   { label: "Text", value: "text" },
   { label: "Number", value: "number" },
   { label: "Date", value: "date" },
 ];
-
-const camelize = (str) => {
-  return str.replace(/(?:^\w|[A-Z]|\b\w|\s+)/g, function (match, index) {
-    if (+match === 0) return "";
-    // or if (/\s+/.test(match)) for white spaces
-    return index === 0 ? match.toLowerCase() : match.toUpperCase();
-  });
-};
 
 const customFieldSchema = z.object({
   fieldName: z
@@ -175,3 +164,28 @@ const customFieldSchema = z.object({
 });
 
 export { CustomFieldDialogContent, CustomFieldForm };
+
+function useCreatePartyCustomFields() {
+  const queryClient = useQueryClient();
+  const {
+    business: { business },
+  } = useBusiness();
+  return useMutation({
+    mutationFn: async (payload) => {
+      const response = await authAxios.patch(
+        `/business/${business.idx}/party-settings/`,
+        payload
+      );
+      return response.data;
+    },
+    onError(error) {
+      console.log({ error });
+    },
+    onSuccess(data) {
+      queryClient.invalidateQueries({
+        queryKey: ["party", "custom-fields", business.idx],
+      });
+      console.log({ data });
+    },
+  });
+}

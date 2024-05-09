@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -15,7 +15,6 @@ import {
   InputwithIcons,
 } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useState } from "react";
 import { CrossIcon, PlusIcon } from "@/components/icons";
 import { Label } from "../ui/label";
 import { ButtonRadioGroup, ButtonRadioItem } from "../ui/button-radio-group";
@@ -23,30 +22,95 @@ import {
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
 } from "../ui/dialog";
-import { usePartyCategories } from "@/query-mutations/parties";
+import { useCreateParty, usePartyCategories } from "@/query-mutations/parties";
+import { useState } from "react";
+import { format } from "date-fns";
+import { usePartyCustomFields } from "../settings/parties/custom-field-items";
+
+const TO_GIVE = "toGive";
+const TO_RECIEVE = "toRecieve";
+
+const paymentTypes = [
+  { label: "To Give", value: TO_GIVE },
+  { label: "To Receive", value: TO_RECIEVE },
+];
 
 export const AddPartyForm = ({
   openCustomFieldModal,
   additionalFields,
   removeAdditionalField,
+  onSuccessfullPartyCreate,
   currentTab,
   changeTab,
   form,
   ...props
 }) => {
-  const [isImageInputDisabled, setImageInputDisabled] = useState(false);
-  const [isPartyCategoryDisabled, setPartyCategoryDisabled] = useState(false);
+  const { data } = usePartyCustomFields();
+  const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
+  const { mutate: createPartyFn, isPending } = useCreateParty({
+    onSuccess: () => {
+      if (saveAndAddNewMode) {
+        form.reset();
+        setSaveAndAddNewMode(false);
+      } else {
+        onSuccessfullPartyCreate();
+      }
+    },
+
+    onError: (error) => {
+      const errorObj = error?.response?.data?.detail;
+      const backEndFrontendMap = { name: "fullName" };
+
+      for (let key of Object.keys(errorObj)) {
+        form.setError(backEndFrontendMap[key], {
+          type: "custom",
+          message: errorObj[key][0],
+        });
+      }
+    },
+  });
+
+  const customFields = data?.custom_fields;
 
   function onSubmit(values) {
-    const { fullName, phoneNumber, partyType, openingBalance } = values;
+    const {
+      fullName,
+      phoneNumber,
+      partyType,
+      openingBalance,
+      partyEmail,
+      partyAddress,
+      paymentType,
+      asOfDate,
+    } = values;
+
+    const addValueOnCustomFields = customFields.map((customField) => ({
+      ...customField,
+      field_value: values[customField.field_name],
+    }));
+
     const formData = new FormData();
+
+    const debitOrCredit =
+      paymentType === TO_GIVE ? "-" : paymentType === TO_RECIEVE ? "+" : null;
 
     formData.append("name", fullName);
     phoneNumber && formData.append("phone_number", phoneNumber);
     formData.append("party_type", partyType);
-    formData.append("opening_balance", openingBalance);
+    formData.append("opening_balance", debitOrCredit + openingBalance);
+    asOfDate &&
+      formData.append("opening_date", format(new Date(asOfDate), "yy-MM-dd"));
+    formData.append("share_link", true);
+    formData.append(
+      "meta",
+      JSON.stringify({
+        ...(partyEmail ? { email: partyEmail } : {}),
+        ...(partyAddress ? { address: partyAddress } : {}),
+        custom_fields: addValueOnCustomFields,
+      })
+    );
 
-    console.log({ fullName, phoneNumber });
+    createPartyFn(formData);
   }
 
   return (
@@ -55,26 +119,25 @@ export const AddPartyForm = ({
         <DialogContentBorderedScrollableArea>
           <div className="space-y-6">
             <div className="flex flex-col md:flex-row items-center md:items-start self-stretch gap-7">
-              {!isImageInputDisabled && (
-                <FormField
-                  control={form.control}
-                  name="userImage"
-                  render={({ field: { value, onChange } }) => (
-                    <FormItem>
-                      <FormControl>
-                        <ImageUpload
-                          value={value}
-                          onChange={(file) => {
-                            onChange(file);
-                          }}
-                          type="file"
-                          accept="image/*"
-                        />
-                      </FormControl>
-                    </FormItem>
-                  )}
-                />
-              )}
+              <FormField
+                control={form.control}
+                name="userImage"
+                render={({ field: { value, onChange } }) => (
+                  <FormItem>
+                    <FormControl>
+                      <ImageUpload
+                        value={value}
+                        onChange={(file) => {
+                          onChange(file);
+                        }}
+                        type="file"
+                        accept="image/*"
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+
               <div className="w-full grid lg:grid-cols-2 gap-6">
                 <FormField
                   control={form.control}
@@ -129,8 +192,8 @@ export const AddPartyForm = ({
                     </FormItem>
                   )}
                 />
-                {!isPartyCategoryDisabled && (
-                  <FormField
+
+                {/* <FormField
                     control={form.control}
                     name="partyCategory"
                     render={({ field }) => (
@@ -143,8 +206,8 @@ export const AddPartyForm = ({
                         <FormMessage />
                       </FormItem>
                     )}
-                  />
-                )}
+                  /> */}
+
                 <FormField
                   control={form.control}
                   name="partyType"
@@ -191,9 +254,11 @@ export const AddPartyForm = ({
                   <div className="flex flex-col gap-3">
                     <FormField
                       control={form.control}
-                      rules={{ valueAsNumber: true }}
                       defaultValue=""
                       name="openingBalance"
+                      rules={{
+                        valueAsNumber: true,
+                      }}
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Opening Balance</FormLabel>
@@ -304,49 +369,49 @@ export const AddPartyForm = ({
                       </FormItem>
                     )}
                   />
-                  {additionalFields.map(
-                    ({ fieldName, fieldType, fieldLabel }) => {
-                      return (
-                        <FormField
-                          key={fieldName}
-                          control={form.control}
-                          name={`${fieldName}`}
-                          defaultValue={fieldType === "number" ? 0 : ""}
-                          render={({ field }) => (
-                            <FormItem className="relative group">
-                              <FormLabel className="capitalize pr-4">
-                                {fieldLabel}
-                              </FormLabel>
-                              <FormControl>
-                                {fieldType === "date" ? (
-                                  <DatePicker
-                                    date={field.value}
-                                    setDate={field.onChange}
-                                  />
-                                ) : (
-                                  <Input
-                                    intent="transparent"
-                                    placeholder={`Enter ${fieldName}`}
-                                    type={fieldType}
-                                    {...field}
-                                  />
-                                )}
-                              </FormControl>
-                              <FormMessage />
-                              <span
-                                onClick={() => removeAdditionalField(fieldName)}
-                                aria-hidden="true"
-                                aria-label="Close Icon"
-                                className="absolute top-0 hidden group-hover:block text-icon-icon hover:text-icon-hover right-0 cursor-pointer"
-                              >
-                                <CrossIcon />
-                              </span>
-                            </FormItem>
-                          )}
-                        />
-                      );
-                    }
-                  )}
+
+                  {customFields?.map(({ idx, field_name, field_type }) => {
+                    return (
+                      <FormField
+                        key={idx}
+                        control={form.control}
+                        name={`${field_name}`}
+                        defaultValue={field_type === "number" ? 0 : ""}
+                        render={({ field }) => (
+                          <FormItem className="relative group">
+                            <FormLabel className="capitalize pr-4">
+                              {field_name}
+                            </FormLabel>
+                            <FormControl>
+                              {field_type === "date" ? (
+                                <DatePicker
+                                  date={field.value}
+                                  setDate={field.onChange}
+                                />
+                              ) : (
+                                <Input
+                                  intent="transparent"
+                                  placeholder={`Enter ${field_name}`}
+                                  type={field_type}
+                                  {...field}
+                                />
+                              )}
+                            </FormControl>
+                            <FormMessage />
+
+                            {/* <span
+                              onClick={() => removeAdditionalField(fieldName)}
+                              aria-hidden="true"
+                              aria-label="Close Icon"
+                              className="absolute top-0 hidden group-hover:block text-icon-icon hover:text-icon-hover right-0 cursor-pointer"
+                            >
+                              <CrossIcon />
+                            </span> */}
+                          </FormItem>
+                        )}
+                      />
+                    );
+                  })}
                 </div>
                 <Button
                   onClick={() => {
@@ -362,10 +427,21 @@ export const AddPartyForm = ({
           </div>
         </DialogContentBorderedScrollableArea>
         <DialogFooterBordered>
-          <Button intent="outline">Save & New</Button>
-          <Button intent="primary" type="submit">
+          <ButtonWithLoader
+            intent="outline"
+            type="submit"
+            onClick={() => setSaveAndAddNewMode(true)}
+            disabledAndLoading={saveAndAddNewMode && isPending}
+          >
+            Save & New
+          </ButtonWithLoader>
+          <ButtonWithLoader
+            type="submit"
+            onClick={() => setSaveAndAddNewMode(false)}
+            disabledAndLoading={!saveAndAddNewMode && isPending}
+          >
             Save Party
-          </Button>
+          </ButtonWithLoader>
         </DialogFooterBordered>
       </form>
     </Form>
@@ -387,11 +463,6 @@ function PartyCategorySelect({ value, onChange }) {
 const partyTypes = [
   { label: "Customer", value: "customer" },
   { label: "Supplier", value: "supplier" },
-];
-
-const paymentTypes = [
-  { label: "To Give", value: "toGive" },
-  { label: "To Receive", value: "toReceive" },
 ];
 
 const partyCategories = [

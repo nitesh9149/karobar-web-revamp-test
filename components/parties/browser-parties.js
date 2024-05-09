@@ -1,4 +1,3 @@
-"use client";
 import { useState } from "react";
 import Image from "next/image";
 import { AddPartyBtnGroup } from "./add-party-btn-group";
@@ -30,34 +29,35 @@ import {
   SelectValue,
 } from "../ui/select";
 import { cn } from "@/utils";
-import { useQuery } from "@tanstack/react-query";
-import { getPartiesList } from "@/services/parties";
-
-function usePartiesList() {
-  return useQuery({
-    queryKey: ["party", "list"],
-    queryFn: getPartiesList,
-  });
-}
+import { usePartiesList } from "@/query-mutations/parties";
 
 function BrowseParties() {
   const [search, setSearch] = useState("");
   const [partType, setPartType] = useState(null);
-  const [selectedPaymentType, setSelectedPaymentType] = useState(undefined);
+  const [selectedPaymentType, setSelectedPaymentType] = useState(
+    paymentOptions[0].value
+  );
   const [selectedSortBy, setSelectedSortBy] = useState(sortByOptions[0].value);
 
   function handlePartyType(value) {
     setPartType((prevType) => (prevType === value ? null : value));
   }
 
-  const { data } = usePartiesList();
-  console.log({ data });
+  const { data: parties, isLoading } = usePartiesList({
+    params: {
+      search,
+      party_type: partType,
+      custom_ordering: selectedSortBy,
+      amount_type:
+        selectedPaymentType === "allPayment" ? "" : selectedPaymentType,
+    },
+  });
 
   return (
     <>
       <div className="px-6 pb-6 pt-7">
         <div className="flex items-center justify-between">
-          <HeadingLg>Parties (42)</HeadingLg>
+          <HeadingLg>Parties ({parties?.count ?? 0})</HeadingLg>
           <AddPartyBtnGroup />
         </div>
         <div className="flex flex-col gap-y-3">
@@ -109,6 +109,7 @@ function BrowseParties() {
                 </Button>
               );
             })}
+
             <Select
               value={selectedPaymentType}
               onValueChange={setSelectedPaymentType}
@@ -127,10 +128,23 @@ function BrowseParties() {
           </div>
         </div>
       </div>
-      <ul className="mr-1 min-h-0 overflow-y-scroll scrollbar-thin flex-1">
-        {[...Array(20).keys()].map((id) => (
-          <PartiesCard key={id + 1} id={id + 1} />
-        ))}
+      <ul className="mr-1 min-h-0 overflow-y-auto scrollbar-thin flex-1">
+        {isLoading ? (
+          <p>loading...</p>
+        ) : parties?.results?.length ? (
+          parties.results.map((party) => (
+            <PartiesCard
+              key={party.idx}
+              idx={party.idx}
+              name={party.name}
+              image={party.image}
+              balance={party.balance}
+              phoneNumber={party.phone_number}
+            />
+          ))
+        ) : (
+          <NoPartiesEmptyView />
+        )}
       </ul>
     </>
   );
@@ -160,38 +174,38 @@ function NoPartiesEmptyView() {
 const sortByOptions = [
   {
     label: "Latest",
-    value: "latest",
+    value: "",
   },
   {
     label: "Amount: High to Low",
-    value: "amountHightToLow",
+    value: "-amount",
   },
   {
     label: "Amount: Low to High",
-    value: "amountLowToHigh",
+    value: "amount",
   },
   {
     label: "Name: A to Z",
-    value: "nameAToZ",
+    value: "name",
   },
   {
     label: "Name: Z to A",
-    value: "nameZToA",
+    value: "-name",
   },
 ];
 
 const paymentOptions = [
   {
     label: "All Payment",
-    value: "all_payment",
+    value: "allPayment",
   },
   {
     label: "To Recieve",
-    value: "to_recieve",
+    value: "receivable",
   },
   {
     label: "To Give",
-    value: "to_give",
+    value: "payable",
   },
   {
     label: "Settled",
@@ -209,8 +223,6 @@ const partTypes = [
     value: "supplier",
   },
 ];
-
-export { BrowseParties };
 
 function PartyTypeSelectedIcon() {
   return (
@@ -241,3 +253,5 @@ function PartyTypeSelectedIcon() {
     </svg>
   );
 }
+
+export { BrowseParties };

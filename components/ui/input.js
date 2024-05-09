@@ -83,14 +83,6 @@ const Input = React.forwardRef(
 
 Input.displayName = "Input";
 
-const TransparentInput = React.forwardRef(({ className, ...props }, ref) => {
-  return (
-    <Input ref={ref} className={cn("bg-transparent", className)} {...props} />
-  );
-});
-
-TransparentInput.displayName = "TransparentInput";
-
 const SearchInput = React.forwardRef(function SearchInput(
   {
     value,
@@ -103,6 +95,7 @@ const SearchInput = React.forwardRef(function SearchInput(
   ref
 ) {
   const handleInputChange = (event) => onValueChange(event.target.value);
+
   return (
     <div className="relative flex-grow flex items-stretch">
       <div className="text-icon-icon pointer-events-none absolute inset-y-0 pl-3 left-0 flex items-center">
@@ -434,14 +427,6 @@ const InputWithSelect = React.forwardRef(({ children, ...props }, ref) => {
 
 InputWithSelect.displayName = "InputWithSelect";
 
-const InputWithinForm = React.forwardRef(({ className, ...props }, ref) => {
-  return (
-    <Input className={cn("bg-transparent", className)} ref={ref} {...props} />
-  );
-});
-
-InputWithinForm.displayName = "InputWithinForm";
-
 export {
   Input,
   SearchInput,
@@ -451,7 +436,5 @@ export {
   SelectInput,
   InputwithDropdown,
   InputWithSelect,
-  TransparentInput,
   inputVariants,
-  InputWithinForm,
 };

@@ -1,4 +1,3 @@
-"use client";
 import {
   CalendarIcon,
   NoCustomFieldIcon,
@@ -7,7 +6,6 @@ import {
   TrashIcon,
 } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
-import { Switch } from "@/components/ui/switch";
 import React, { useState } from "react";
 import { Card, CardBody } from "@/components/ui/card";
 import { BodyMd, BodySm, HeadingLg } from "@/components/ui/typography";
@@ -23,31 +21,58 @@ import {
   AlertDialogFooter,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { GoBackButton } from "@/components/ui/go-back-button";
 import { CustomFieldsOpenDialog } from "./custom-fields-dialog";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { authAxios } from "@/lib/axios";
+import { useBusiness } from "@/context/business";
+
+export function usePartyCustomFields() {
+  const {
+    business: { business },
+  } = useBusiness();
+  return useQuery({
+    queryKey: ["party", "custom-fields", business.idx],
+    queryFn: async () => {
+      const response = await authAxios.get(
+        `/business/${business.idx}/party-settings/`
+      );
+      return response.data;
+    },
+  });
+}
+
+function useDeletePartyCustomField() {
+  const queryClient = useQueryClient();
+  const {
+    business: { business },
+  } = useBusiness();
+  return useMutation({
+    mutationFn: async (payload) => {
+      console.log({ payload });
+      const response = await authAxios.post(
+        `/business/${business.idx}/delete-party-settings-custom-field/`,
+        payload
+      );
+      return response.data;
+    },
+    onSuccess: (data) => {
+      console.log("inside useDeletePartyCustomField", { data });
+      queryClient.invalidateQueries({
+        queryKey: ["party", "custom-fields", business.idx],
+      });
+    },
+    onError: (error) => {
+      console.log("inside useDeletePartyCustomField", { error });
+    },
+  });
+}
 
 export const CustomFieldItems = () => {
-  const [customFields, setCustomFields] = useState([]);
-
-  const removeAdditionalField = (fieldName) => {
-    const updatedFields = customFields.filter(
-      (field) => field.fieldName !== fieldName
-    );
-    setCustomFields(updatedFields);
-  };
-
-  const checkDuplicateField = (data) => {
-    return customFields.some(
-      (field) =>
-        field.fieldName.toLowerCase().replace(/\s/g, "") ===
-        data.fieldName.toLowerCase().replace(/\s/g, "")
-    );
-  };
-  const addAdditionalFields = (data) => {
-    setCustomFields([...customFields, data]);
-  };
-
+  const { data, isLoading } = usePartyCustomFields();
+  if (isLoading) return <p>loading...</p>;
+  const customFields = data?.custom_fields;
   return (
     <div className="w-full">
       <div className="flex flex-col items-start md:items-center md:flex-row justify-between mb-6 gap-y-4">
@@ -55,19 +80,17 @@ export const CustomFieldItems = () => {
           <GoBackButton />
           <HeadingLg>Manage Custom Fields</HeadingLg>
         </div>
-        <CustomFieldsOpenDialog
-          additionalFields={customFields}
-          checkDuplicateField={checkDuplicateField}
-          addAdditionalFields={addAdditionalFields}
-        />
+        <CustomFieldsOpenDialog additionalFields={customFields} />
       </div>
-      {customFields?.length > 0 ? (
+      {customFields?.length ? (
         <div className="flex flex-col gap-4">
           {customFields.map((field) => (
             <CustomFieldItem
-              key={field.fieldName}
-              field={field}
-              removeAdditionalField={removeAdditionalField}
+              key={field.idx}
+              idx={field.idx}
+              fieldName={field.field_name}
+              fieldType={field.field_type}
+              showInPrint={field.show_in_print}
             />
           ))}
         </div>
@@ -95,9 +118,9 @@ const IconTypes = {
   number: PinFillIcon,
 };
 
-const CustomFieldItem = ({ field, removeAdditionalField }) => {
-  const [showField, setShowField] = useState(field.showField || false);
-  const Icon = IconTypes[field.fieldType];
+const CustomFieldItem = ({ idx, fieldName, fieldType }) => {
+  // const [showField, setShowField] = useState(false);
+  const Icon = IconTypes[fieldType];
   return (
     <Card className="flex-row">
       <span
@@ -108,31 +131,31 @@ const CustomFieldItem = ({ field, removeAdditionalField }) => {
       </span>
       <CardBody>
         <BodyMd weight="500" className="capitalize">
-          {field.fieldLabel}
+          {fieldName}
         </BodyMd>
-        <BodySm className="text-12 font-medium capitalize">
-          {field.fieldType}
-        </BodySm>
+        <BodySm className="text-12 font-medium capitalize">{fieldType}</BodySm>
       </CardBody>
       <span className="flex gap-4 items-center">
-        <Switch
-          aria-label={`Show/Hide ${field.fieldName} field`}
+        {/* <Switch
+          aria-label={`Show/Hide ${fieldName} field`}
           checked={showField}
           onCheckedChange={setShowField}
-        />
-        <DeleteFieldDialog
-          field={field}
-          removeAdditionalField={removeAdditionalField}
-        />
+        /> */}
+        <DeleteFieldDialog idx={idx} />
       </span>
     </Card>
   );
 };
 
-const DeleteFieldDialog = ({ field, removeAdditionalField }) => {
-  const [isDeleteFieldOpen, setDeleteFieldOpen] = useState(false);
+const DeleteFieldDialog = ({ idx }) => {
+  const [isDeleteFieldDialogOpen, setIsDeleteFieldDialogOpen] = useState(false);
+  const { mutate: deleteCustomField, isPending } = useDeletePartyCustomField();
+
   return (
-    <AlertDialog open={isDeleteFieldOpen} onOpenChange={setDeleteFieldOpen}>
+    <AlertDialog
+      open={isDeleteFieldDialogOpen}
+      onOpenChange={setIsDeleteFieldDialogOpen}
+    >
       <AlertDialogTrigger asChild>
         <IconButton
           label="delete field"
@@ -149,17 +172,26 @@ const DeleteFieldDialog = ({ field, removeAdditionalField }) => {
           stored in this fields will be lost."
       >
         <AlertDialogFooter>
-          <Button
+          <ButtonWithLoader
             size="2"
             className="text-error"
             intent="outline"
+            disabledAndLoading={isPending}
             onClick={() => {
-              removeAdditionalField(field.fieldName);
-              setDeleteFieldOpen(false);
+              deleteCustomField(
+                {
+                  custom_field_idx: idx,
+                },
+                {
+                  onSuccess: () => {
+                    setIsDeleteFieldDialogOpen(false);
+                  },
+                }
+              );
             }}
           >
             Yes, Delete
-          </Button>
+          </ButtonWithLoader>
           <AlertDialogCancel asChild>
             <Button intent="danger" size="2">
               No Keep

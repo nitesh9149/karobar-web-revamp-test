@@ -1,4 +1,3 @@
-"use client";
 import React, { Fragment, useState } from "react";
 import { HeadingLg } from "../ui/typography";
 import { PlusIcon, UnfoldIcon } from "../icons";
@@ -27,11 +26,18 @@ import { formatNumber } from "@/utils";
 import { ExpandableSearch } from "../expandable-search";
 import DateTooltip from "../date-tooltip";
 import RemarkHoverCard from "../remark-hover-card";
+import { usePartyTransactions } from "@/query-mutations/parties";
+import { useRouter } from "next/router";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 
 const SORT_BY_KEY = "Sort By";
 const FILTER_BY_KEY = "Filter By";
 
 export function Transactions() {
+  const router = useRouter();
+  const partyId = router.query.id;
+
+  const [search, setSearch] = useState("");
   const [selectedSortBy, setSelectedSortBy] = useState(null);
   const [selectedFilterBy, setSelectedFilterBy] = useState(null);
 
@@ -46,13 +52,21 @@ export function Transactions() {
     },
   };
 
+  const { data: transactions, isLoading } = usePartyTransactions(partyId, {
+    search,
+  });
+
+  if (isLoading) {
+    return <p>loading...</p>;
+  }
+
   return (
     <div className="pt-7">
       <div className="space-y-6">
         <div className="flex gap-3">
-          <HeadingLg>Transactions (13)</HeadingLg>
+          <HeadingLg>Transactions ({transactions.count ?? 0})</HeadingLg>
           <div className="flex-grow" />
-          <ExpandableSearch />
+          <ExpandableSearch value={search} onChange={setSearch} />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button iconStart={UnfoldIcon} size="2" intent="outline">
@@ -112,31 +126,38 @@ export function Transactions() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {new Array(20).fill().map((_, idx) => (
-              <TableRow key={idx}>
-                <TableCell>Payment In #1</TableCell>
-                <TableCell>
-                  <DateTooltip date={Date.now()} />
-                </TableCell>
-                <TableCell>Rs. {formatNumber(50000)}</TableCell>
-                <TableCell>
-                  <Badge
-                    intent={idx % 2 ? "primarySoft" : "secondarySoft"}
-                    size="2"
-                  >
-                    {idx % 2 ? "PAID" : "UNPAID"}
-                  </Badge>
-                </TableCell>
-                <TableCell>
-                  <p className="text-primary">Rs. {formatNumber(40000)}</p>
-                </TableCell>
-                <TableCell>
-                  <RemarkHoverCard remark="Lorem ipsum dolor sit amet consectetur adipisicing elit. Animi labore molestias voluptates, repudiandae suscipit dolore necessitatibus laborum optio mollitia sed rerum, maiores quos placeat quod! Corrupti repellat debitis quis consequatur!" />
-                </TableCell>
-              </TableRow>
-            ))}
+            {transactions?.results?.map(
+              ({ balance_amount, total_amount, type, idx, date, note }) => (
+                <TableRow key={idx}>
+                  <TableCell>{type}</TableCell>
+                  <TableCell>
+                    <DateTooltip date={new Date(date)} />
+                  </TableCell>
+                  <TableCell>Rs. {total_amount}</TableCell>
+                  <TableCell>
+                    <Badge
+                      intent={idx % 2 ? "primarySoft" : "secondarySoft"}
+                      size="2"
+                    >
+                      {idx % 2 ? "PAID" : "UNPAID"}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <p className="text-primary">Rs. {balance_amount}</p>
+                  </TableCell>
+                  <TableCell>
+                    {note ? (
+                      <RemarkHoverCard remark={note} />
+                    ) : (
+                      TABLE_FALLBACK_TEXT
+                    )}
+                  </TableCell>
+                </TableRow>
+              )
+            )}
           </TableBody>
         </Table>
+        {JSON.stringify(transactions?.results)}
       </div>
     </div>
   );

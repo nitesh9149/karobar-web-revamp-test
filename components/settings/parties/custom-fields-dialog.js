@@ -1,4 +1,4 @@
-"use client";
+import React, { useState } from "react";
 import { PlusIcon } from "@/components/icons";
 import {
   CustomFieldDialogContent,
@@ -6,16 +6,14 @@ import {
 } from "@/components/parties/custom-field-form";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
-import React, { useState } from "react";
 
-export const CustomFieldsOpenDialog = ({
-  checkDuplicateField,
-  addAdditionalFields,
-}) => {
+export const CustomFieldsOpenDialog = () => {
   const [isCustomFieldDialogOpen, setCustomFieldDialogOpen] = useState(false);
+
   const closeCustomFieldDialog = () => {
     setCustomFieldDialogOpen(false);
   };
+
   return (
     <>
       <Dialog
@@ -23,16 +21,12 @@ export const CustomFieldsOpenDialog = ({
         onOpenChange={setCustomFieldDialogOpen}
       >
         <DialogTrigger asChild>
-          <Button iconStart={PlusIcon} size="2">
+          <Button className="md:w-auto w-full" iconStart={PlusIcon} size="2">
             Add Custom Field
           </Button>
         </DialogTrigger>
         <CustomFieldDialogContent title="Add Custom Field">
-          <CustomFieldForm
-            closeCustomFieldModal={closeCustomFieldDialog}
-            checkDuplicateField={checkDuplicateField}
-            addAdditionalFields={addAdditionalFields}
-          />
+          <CustomFieldForm closeCustomFieldModal={closeCustomFieldDialog} />
         </CustomFieldDialogContent>
       </Dialog>
     </>
