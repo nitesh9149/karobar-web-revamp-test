@@ -9,23 +9,29 @@ import {
 } from "@/components/ui/form";
 import { DatePicker, Input, InputwithIcons } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React from "react";
+import React, { useState } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
+  Dialog,
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import { MultiImageUpload } from "../../multi-image-upload";
 import { PartiesSelect, parties } from "../../parties-select";
 import { cn } from "@/utils";
 import { BodySm } from "@/components/ui/typography";
 import { PaymentSelect } from "@/components/payment-select";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { postPayment } from "@/services/payments";
 import { useToast } from "@/hooks/use-toast";
+import { format } from "date-fns";
+import { PrefixDialogContent, PrefixForm } from "./prefix-form";
+import { IconButton } from "@/components/ui/icon-button";
+import { ChevronLeft } from "@/components/icons";
 
 const PaymentDialogContent = ({ title, children, trailingNode }) => {
   return (
@@ -42,21 +48,26 @@ const PaymentDialogContent = ({ title, children, trailingNode }) => {
 const PaymentForm = ({
   openPrefixDialog,
   type,
+  mode,
+  paymentDetails,
   readOnlyMode = false,
   readOnlyFooter,
   closeDialog,
+  prefix = "",
   ...props
 }) => {
   const { toast } = useToast();
+  const queryClient = useQueryClient();
+
   const form = useForm({
     resolver: zodResolver(paymentSchema),
     defaultValues: {
       receiptNumber: "",
-      date: new Date(),
-      party: { name: "", amount: "" },
-      totalAmount: "",
-      paymentMethod: "",
-      note: "",
+      date: paymentDetails?.date || new Date(),
+      party: { idx: paymentDetails?.party || "", amount: "" },
+      totalAmount: paymentDetails?.total_amount || "",
+      paymentMethod: paymentDetails?.from_account || "",
+      note: paymentDetails?.note || "",
       images: [],
     },
   });
@@ -64,6 +75,7 @@ const PaymentForm = ({
   const { mutate, isSuccess, isPending } = useMutation({
     mutationFn: postPayment,
     onSuccess: () => {
+      console.log("success");
       queryClient.invalidateQueries({
         queryKey: ["payment", "list", type],
       });
@@ -74,9 +86,7 @@ const PaymentForm = ({
       closeDialog();
     },
     onError({ response }) {
-      console.log({ error });
-      const errorObj = response?.data;
-
+      const errorObj = response?.data?.detail;
       const backendToFrontEndMap = {
         number: "receiptNumber",
         date: "date",
@@ -87,6 +97,7 @@ const PaymentForm = ({
       };
 
       for (let key of Object.keys(errorObj)) {
+        console.log({ key });
         form.setError(backendToFrontEndMap[key], {
           type: "custom",
           message: errorObj[key][0],
@@ -106,25 +117,38 @@ const PaymentForm = ({
   });
 
   function onSubmit(values) {
-    const { receiptNumber, party, date, totalAmount, paymentMethod, note } =
-      values;
+    const {
+      receiptNumber,
+      party,
+      date,
+      totalAmount,
+      paymentMethod,
+      note,
+      images,
+    } = values;
     const formData = new FormData();
     formData.append("number", receiptNumber);
-    formData.append("date", "2024-04-12T01:52:31.597Z");
+    formData.append("date", format(new Date(date), "yyyy-MM-dd"));
     formData.append("party", party?.idx);
     formData.append("total_amount", totalAmount);
     formData.append("from_account", paymentMethod);
     formData.append("note", note);
     formData.append("type", "payment-in");
+    images.forEach((image, index) => {
+      formData.append(`image_${index + 1}`, image);
+    });
     mutate(formData);
   }
 
-  let prefix = "1";
-
+  const [isPrefixOpen, setPrefixOpen] = useState(false);
   return (
     <>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
+        <form
+          onSubmit={form.handleSubmit(onSubmit)}
+          {...props}
+          className={isPrefixOpen && "opacity-0"}
+        >
           <DialogContentBorderedScrollableArea>
             <div className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -137,23 +161,47 @@ const PaymentForm = ({
                       <FormControl>
                         <InputwithIcons
                           readOnly={readOnlyMode}
-                          startIcon={prefix}
+                          startIcon={prefix ?? ""}
                           {...field}
                         />
                       </FormControl>
                       <div className="flex items-center justify-between">
                         <FormLabel>Receipt No.</FormLabel>
                         {!readOnlyMode && (
-                          <Button
-                            intent="plain"
-                            className="py-0 h-auto"
-                            size="2"
-                            onClick={() => {
-                              openPrefixDialog();
-                            }}
-                          >
-                            Add Prefix
-                          </Button>
+                          <Dialog>
+                            <DialogTrigger asChild>
+                              <Button
+                                intent="plain"
+                                className="py-0 h-auto"
+                                size="2"
+                                onClick={() => {
+                                  setPrefixOpen(true);
+                                }}
+                              >
+                                Add Prefix
+                              </Button>
+                            </DialogTrigger>
+                            <PrefixDialogContent
+                              title="Add Prefix"
+                              leadingNode={
+                                <IconButton
+                                  intent="ghost"
+                                  label="Back to Payment In"
+                                  onClick={() => setPrefixOpen(false)}
+                                >
+                                  <ChevronLeft />
+                                </IconButton>
+                              }
+                            >
+                              <PrefixForm
+                                prefix={prefix}
+                                onClose={() => setPrefixOpen(fasle)}
+                                handlePrefixChange={(value) =>
+                                  console.log("prefix", prefix)
+                                }
+                              />
+                            </PrefixDialogContent>
+                          </Dialog>
                         )}
                       </div>
                     </FormItem>
@@ -186,14 +234,14 @@ const PaymentForm = ({
                         <AmountIndicator value={field.value.amount} />
                       )}
                     </div>
-                    <FormControl>
-                      <PartiesSelect
-                        value={field.value}
-                        onChange={(idx, amount) =>
-                          field.onChange({ idx, amount })
-                        }
-                      />
-                    </FormControl>
+                    <PartiesSelect
+                      value={field.value}
+                      onChange={(idx, amount) =>
+                        field.onChange({ idx, amount })
+                      }
+                      {...props}
+                    />
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -262,6 +310,7 @@ const PaymentForm = ({
                 render={({ field: { value, onChange } }) => (
                   <FormItem>
                     <MultiImageUpload
+                      imageCount={3}
                       readOnly={readOnlyMode}
                       value={value}
                       onChange={(files) => onChange([...value, ...files])}
@@ -277,10 +326,14 @@ const PaymentForm = ({
               readOnlyFooter
             ) : (
               <>
-                <Button intent="outline">Save & New</Button>
-                <Button intent="primary" type="submit">
+                <ButtonWithLoader intent="outline">Save & New</ButtonWithLoader>
+                <ButtonWithLoader
+                  disabledAndLoading={isPending}
+                  intent="primary"
+                  type="submit"
+                >
                   Save {type}
-                </Button>
+                </ButtonWithLoader>
               </>
             )}
           </DialogFooterBordered>
@@ -305,12 +358,12 @@ const paymentSchema = z.object({
   date: z.coerce.date().optional(),
   party: z
     .object({
-      idx: z.string(),
-      amount: z.coerce.number(),
+      idx: z.string().min(1, { message: "Party is required" }),
+      amount: z.coerce.number().optional(),
     })
     .optional(),
-  totalAmount: z.coerce.number().optional(),
-  paymentMethod: z.string().optional(),
+  totalAmount: z.coerce.number().min(1, { message: "Amount is Required" }),
+  paymentMethod: z.string().min(1, { message: "Payment Method is required" }),
   note: z.string().optional(),
   images: z.array(z.any()).optional(),
 });

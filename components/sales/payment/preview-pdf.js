@@ -42,9 +42,9 @@ const Ellipsis = () => {
   );
 };
 
-const PreviewPdf = ({ type = "Payment In" }) => {
+const PreviewPdf = React.forwardRef(({ type = "Payment In" }, ref) => {
   return (
-    <div className="w-full space-y-11 bg-[#FFF] p-12">
+    <div ref={ref} className="w-full aspect-[1.41] space-y-11 bg-[#FFF] p-12">
       <div className="flex justify-between items-center">
         <div className="flex gap-3 items-center">
           <Avatar fallback="HP" className="size-20" />
@@ -120,6 +120,8 @@ const PreviewPdf = ({ type = "Payment In" }) => {
       </div>
     </div>
   );
-};
+});
+
+PreviewPdf.displayName = "PreviewPdf";
 
 export { PreviewPdf };

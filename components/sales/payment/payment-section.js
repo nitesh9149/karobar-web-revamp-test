@@ -42,10 +42,10 @@ import { useToggle } from "@/hooks/use-toggle";
 import { PaymentDialogs } from "./payment-dialogs";
 import { DateRangeFilter } from "@/components/date-range-filter";
 import { formatDate } from "@/utils";
-import { PaymentActions } from "./payment-actions";
 import { useQuery } from "@tanstack/react-query";
 import { getBusinessAccounts } from "@/services/business";
 import { getPaymentList } from "@/services/transactions";
+import { PaymentActions } from "./payment-actions";
 
 export const PaymentSection = ({ type = "Payment In" }) => {
   const [search, setSearch] = useState("");
@@ -55,21 +55,22 @@ export const PaymentSection = ({ type = "Payment In" }) => {
     range: undefined,
   });
   const [selectedPaymentMode, setSelectedPaymentMode] = useState(undefined);
-  const [showPaymentDialog, togglePaymentDialog] = useToggle();
-
   const { data: paymentMethods } = useQuery({
     queryKey: ["business", "accounts"],
     staleTime: Infinity,
     queryFn: getBusinessAccounts,
   });
+  const [showPaymentDialog, togglePaymentDialog] = useToggle();
 
-  const { data: paymentsData } = useQuery({
-    queryKey: ["payment", "list", type, search],
+  const { data: paymentsData, isLoading } = useQuery({
+    queryKey: ["payment", "list", type, search, sortBy, selectedPaymentMode],
     staleTime: Infinity,
     queryFn: () =>
       getPaymentList({
         type: "payment-in",
         search,
+        ordering: sortBy,
+        from_account: selectedPaymentMode,
       }),
   });
 
@@ -140,7 +141,11 @@ export const PaymentSection = ({ type = "Payment In" }) => {
             </DropdownMenu>
           </div>
         </div>
-        {paymentsData?.results?.length > 0 ? (
+        {isLoading ? (
+          <div className="w-full pt-8 flex items-center justify-center">
+            loading...
+          </div>
+        ) : paymentsData?.results?.length > 0 ? (
           <Table>
             <TableHeader>
               <TableRow>
@@ -153,45 +158,38 @@ export const PaymentSection = ({ type = "Payment In" }) => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {paymentsData.results.map(
-                ({
-                  number,
-                  idx,
-                  party_name,
-                  date,
-                  total_amount,
-                  from_account_name,
-                }) => (
-                  <TableRow key={idx}>
-                    <TableCell>{number}</TableCell>
-                    <TableCell>{party_name}</TableCell>
-                    <TableCell>
-                      <Tooltip>
-                        <TooltipTrigger>{formatDate(date)}</TooltipTrigger>
-                        <TooltipContent
-                          title={formatDate(date, "dd MMM yyyy h:mm a")}
-                        />
-                      </Tooltip>
-                    </TableCell>
-                    <TableCell>{from_account_name}</TableCell>
-                    <TableCell>{total_amount}</TableCell>
-                    <TableCell className="flex gap-2">
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <IconButton
-                            href="/sales/preview-invoice"
-                            intent="ghost"
-                          >
-                            <PdfIcon />
-                          </IconButton>
-                        </TooltipTrigger>
-                        <TooltipContent title="Preview Receipt" />
-                      </Tooltip>
-                      <PaymentActions />
-                    </TableCell>
-                  </TableRow>
-                )
-              )}
+              {paymentsData.results.map((payment) => (
+                <TableRow key={payment.idx}>
+                  <TableCell>{payment.number}</TableCell>
+                  <TableCell>{payment.party_name}</TableCell>
+                  <TableCell>
+                    <Tooltip>
+                      <TooltipTrigger>
+                        {formatDate(payment.date)}
+                      </TooltipTrigger>
+                      <TooltipContent
+                        title={formatDate(payment.date, "dd MMM yyyy h:mm a")}
+                      />
+                    </Tooltip>
+                  </TableCell>
+                  <TableCell>{payment.from_account_name}</TableCell>
+                  <TableCell>{payment.total_amount}</TableCell>
+                  <TableCell className="flex gap-2">
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <IconButton
+                          href="/sales/preview-invoice"
+                          intent="ghost"
+                        >
+                          <PdfIcon />
+                        </IconButton>
+                      </TooltipTrigger>
+                      <TooltipContent title="Preview Receipt" />
+                    </Tooltip>
+                    <PaymentActions paymentDetails={payment} />
+                  </TableCell>
+                </TableRow>
+              ))}
             </TableBody>
           </Table>
         ) : (
@@ -356,10 +354,8 @@ const PaymentInEmptySection = ({ togglePaymentDialog, type }) => {
 };
 
 const sortByOptions = [
-  { label: "Latest", value: "latest" },
-  { label: "Oldest", value: "oldest" },
-  { label: "Amount: Low to High", value: "lowest" },
-  { label: "Amount: High to Low", value: "highest" },
+  { label: "Total Amount", value: "total_amount" },
+  { label: "Date", value: "date" },
 ];
 
 const paymentInData = [

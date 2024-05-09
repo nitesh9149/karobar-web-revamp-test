@@ -13,4 +13,14 @@ async function getPaymentList(params) {
   return response.data;
 }
 
-export { getPaymentList };
+async function getSerialNumbers() {
+  const businessId = Cookies.get(BUSINESS_IDX);
+  const response = await authAxios.get("/transactions/last-serial-numbers/", {
+    headers: {
+      "X-Business-Idx": businessId,
+    },
+  });
+  return response.data;
+}
+
+export { getPaymentList, getSerialNumbers };

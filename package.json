@@ -56,6 +56,8 @@
     "react-dropzone": "^14.2.3",
     "react-hook-form": "^7.50.0",
     "react-qr-code": "^2.0.12",
+    "react-to-pdf": "^1.0.1",
+    "react-to-print": "^2.15.1",
     "tailwind-merge": "^2.2.0",
     "tailwind-scrollbar": "^3.1.0",
     "tailwindcss-animate": "^1.0.7",

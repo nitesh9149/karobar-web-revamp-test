@@ -26,7 +26,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
 
-export const PaymentActions = ({ type = "Payment In" }) => {
+export const PaymentActions = ({ type = "Payment In", paymentDetails }) => {
   const [showPaymentDialog, togglePaymentDialog] = useToggle();
   const {
     dropdownOpen,
@@ -97,6 +97,8 @@ export const PaymentActions = ({ type = "Payment In" }) => {
       <PaymentDialogs
         showPaymentDialog={showPaymentDialog}
         type={type}
+        paymentDetails={paymentDetails}
+        mode="Edit"
         handleDialogItemOpenChange={handleDialogItemOpenChange}
         togglePaymentDialog={() => {
           togglePaymentDialog();

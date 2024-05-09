@@ -15,6 +15,7 @@ async function getPaymentList(payload) {
 }
 
 async function postPayment(formData) {
+  console.log("mutation called");
   const response = await authAxios.post("/payments/", formData, {
     headers: {
       "X-Business-Idx": businessId,
