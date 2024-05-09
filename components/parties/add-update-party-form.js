@@ -15,17 +15,22 @@ import {
   InputwithIcons,
 } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { CrossIcon, PlusIcon } from "@/components/icons";
+import { PlusIcon } from "@/components/icons";
 import { Label } from "../ui/label";
 import { ButtonRadioGroup, ButtonRadioItem } from "../ui/button-radio-group";
 import {
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
 } from "../ui/dialog";
-import { useCreateParty, usePartyCategories } from "@/query-mutations/parties";
-import { useState } from "react";
+import {
+  useCreateParty,
+  usePartyCategories,
+  useUpdateParty,
+} from "@/query-mutations/parties";
+import { Fragment, useState } from "react";
 import { format } from "date-fns";
 import { usePartyCustomFields } from "../settings/parties/custom-field-items";
+import { useRouter } from "next/router";
 
 const TO_GIVE = "toGive";
 const TO_RECIEVE = "toRecieve";
@@ -35,19 +40,39 @@ const paymentTypes = [
   { label: "To Receive", value: TO_RECIEVE },
 ];
 
-export const AddPartyForm = ({
+export const AddEditPartyForm = ({
+  mode,
   openCustomFieldModal,
-  additionalFields,
-  removeAdditionalField,
   onSuccessfullPartyCreate,
-  currentTab,
-  changeTab,
   form,
   ...props
 }) => {
-  const { data } = usePartyCustomFields();
+  const router = useRouter();
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
-  const { mutate: createPartyFn, isPending } = useCreateParty({
+
+  const partyId = router.query.id;
+  const { data } = usePartyCustomFields();
+
+  const onErrorCallback = (error) => {
+    const errorObj = error?.response?.data?.detail;
+    const backEndFrontendMap = { name: "fullName" };
+
+    for (let key of Object.keys(errorObj)) {
+      form.setError(backEndFrontendMap[key], {
+        type: "custom",
+        message: errorObj[key][0],
+      });
+    }
+  };
+
+  const updatePartyMutation = useUpdateParty(partyId, {
+    onSuccess: () => {
+      onSuccessfullPartyCreate();
+    },
+    onError: onErrorCallback,
+  });
+
+  const createPartyMutation = useCreateParty({
     onSuccess: () => {
       if (saveAndAddNewMode) {
         form.reset();
@@ -56,18 +81,7 @@ export const AddPartyForm = ({
         onSuccessfullPartyCreate();
       }
     },
-
-    onError: (error) => {
-      const errorObj = error?.response?.data?.detail;
-      const backEndFrontendMap = { name: "fullName" };
-
-      for (let key of Object.keys(errorObj)) {
-        form.setError(backEndFrontendMap[key], {
-          type: "custom",
-          message: errorObj[key][0],
-        });
-      }
-    },
+    onError: onErrorCallback,
   });
 
   const customFields = data?.custom_fields;
@@ -110,7 +124,11 @@ export const AddPartyForm = ({
       })
     );
 
-    createPartyFn(formData);
+    if (mode === "edit") {
+      updatePartyMutation.mutate(formData);
+    } else {
+      createPartyMutation.mutate(formData);
+    }
   }
 
   return (
@@ -240,11 +258,7 @@ export const AddPartyForm = ({
                 />
               </div>
             </div>
-            <Tabs
-              value={currentTab}
-              onValueChange={changeTab}
-              className="w-full"
-            >
+            <Tabs defaultValue="credit" className="w-full">
               <TabsList aria-label="Info tabs" className="my-6">
                 <TabsTrigger value="credit">Credit Info</TabsTrigger>
                 <TabsTrigger value="additional">Additional Info</TabsTrigger>
@@ -427,21 +441,41 @@ export const AddPartyForm = ({
           </div>
         </DialogContentBorderedScrollableArea>
         <DialogFooterBordered>
-          <ButtonWithLoader
-            intent="outline"
-            type="submit"
-            onClick={() => setSaveAndAddNewMode(true)}
-            disabledAndLoading={saveAndAddNewMode && isPending}
-          >
-            Save & New
-          </ButtonWithLoader>
-          <ButtonWithLoader
-            type="submit"
-            onClick={() => setSaveAndAddNewMode(false)}
-            disabledAndLoading={!saveAndAddNewMode && isPending}
-          >
-            Save Party
-          </ButtonWithLoader>
+          {mode === "edit" ? (
+            <Fragment>
+              <Button intent="outline" type="submit" onClick={() => {}}>
+                Cancel
+              </Button>
+              <ButtonWithLoader
+                type="submit"
+                disabledAndLoading={updatePartyMutation.isPending}
+              >
+                Update Details
+              </ButtonWithLoader>
+            </Fragment>
+          ) : (
+            <Fragment>
+              <ButtonWithLoader
+                intent="outline"
+                type="submit"
+                onClick={() => setSaveAndAddNewMode(true)}
+                disabledAndLoading={
+                  saveAndAddNewMode && createPartyMutation.isPending
+                }
+              >
+                Save & New
+              </ButtonWithLoader>
+              <ButtonWithLoader
+                type="submit"
+                onClick={() => setSaveAndAddNewMode(false)}
+                disabledAndLoading={
+                  !saveAndAddNewMode && createPartyMutation.isPending
+                }
+              >
+                Save Party
+              </ButtonWithLoader>
+            </Fragment>
+          )}
         </DialogFooterBordered>
       </form>
     </Form>

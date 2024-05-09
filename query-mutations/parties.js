@@ -24,10 +24,11 @@ function usePartiesList({ params }) {
   });
 }
 
-function usePartyDetail(idx) {
+function usePartyDetail(idx, options) {
   return useQuery({
     queryKey: ["party", "detail", idx],
     queryFn: getPartyDetail(idx),
+    ...options,
   });
 }
 
@@ -91,12 +92,12 @@ function useCreateParty({ onSuccess, onError }) {
   });
 }
 
-function useUpdateParty(partyId) {
+function useUpdateParty(partyId, { onSuccess, onError }) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: updateParty(partyId),
     onSuccess(data) {
-      queryClient.invalidateQueries({ queryKey: ["party", "detail", partyId] });
+      queryClient.invalidateQueries({ queryKey: ["party"] });
       onSuccess?.(data);
     },
     onError(errorResponse) {
