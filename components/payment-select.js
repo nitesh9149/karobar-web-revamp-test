@@ -21,7 +21,6 @@ const PaymentSelect = React.forwardRef(
       staleTime: Infinity,
       queryFn: getBusinessAccounts,
     });
-    console.log({ props });
 
     return (
       <>

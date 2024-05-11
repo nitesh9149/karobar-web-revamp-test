@@ -9,24 +9,35 @@ import { GoBackButton } from "../ui/go-back-button";
 import { useReactToPrint } from "react-to-print";
 import { usePDF } from "react-to-pdf";
 
-const PreviewInvoice = () => {
+const PreviewInvoice = ({ isLoading, paymentDetails }) => {
   const { toPDF, targetRef } = usePDF({ filename: "page.pdf" });
   const handlePrint = useReactToPrint({
     content: () => targetRef.current,
   });
+
+  const type =
+    paymentDetails?.type === "payment-in" ? "Payment In" : "Payment Out";
 
   return (
     <>
       <div className="flex justify-between items-center px-4 md:px-6 py-6 bg-white">
         <div className="flex gap-1 items-center">
           <GoBackButton />
-          <HeadingLg>Payment In #12</HeadingLg>
+          <HeadingLg>
+            {type} #{paymentDetails?.idx}
+          </HeadingLg>
         </div>
         <div className="flex items-center gap-3">
-          <Button size="2" iconStart={DownloadIcon} onClick={() => toPDF()}>
+          <Button
+            disabled={isLoading}
+            size="2"
+            iconStart={DownloadIcon}
+            onClick={() => toPDF()}
+          >
             Downlod PDF
           </Button>
           <Button
+            disabled={isLoading}
             onClick={handlePrint}
             size="2"
             intent="outline"
@@ -44,9 +55,17 @@ const PreviewInvoice = () => {
         </div>
       </div>
       <div className="bg-secondary py-8 px-4 md:px-6">
-        <div className="w-full flex justify-center p-4 rounded-3">
-          <PreviewPdf ref={targetRef} />
-        </div>
+        {isLoading ? (
+          <div className="w-[1140px] my-12 aspect-[0.707] mx-auto bg-surface animate-pulse rounded-3"></div>
+        ) : (
+          <div className="w-full flex justify-center p-4 rounded-3">
+            <PreviewPdf
+              ref={targetRef}
+              type={type}
+              paymentDetails={paymentDetails}
+            />
+          </div>
+        )}
       </div>
     </>
   );

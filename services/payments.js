@@ -14,9 +14,8 @@ async function getPaymentList(payload) {
   return response.data;
 }
 
-async function postPayment(formData) {
-  console.log("mutation called");
-  const response = await authAxios.post("/payments/", formData, {
+async function getPaymentDetail(id) {
+  const response = await authAxios.get(`/transactions/${id}/`, {
     headers: {
       "X-Business-Idx": businessId,
     },
@@ -24,4 +23,38 @@ async function postPayment(formData) {
   return response.data;
 }
 
-export { getPaymentList, postPayment };
+async function postPayment(formData) {
+  console.log("post");
+  const response = await authAxios.post(`/payments/`, formData, {
+    headers: {
+      "X-Business-Idx": businessId,
+    },
+  });
+  return response.data;
+}
+
+async function updatePayment({ id, formData }) {
+  const response = await authAxios.patch(`/payments/${id}/`, formData, {
+    headers: {
+      "X-Business-Idx": businessId,
+    },
+  });
+  return response.data;
+}
+
+async function deletePayment(id) {
+  const response = await authAxios.delete(`/payments/${id}/`, {
+    headers: {
+      "X-Business-Idx": businessId,
+    },
+  });
+  return response.data;
+}
+
+export {
+  getPaymentList,
+  getPaymentDetail,
+  postPayment,
+  updatePayment,
+  deletePayment,
+};

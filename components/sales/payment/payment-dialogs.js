@@ -20,19 +20,28 @@ export const PaymentDialogs = ({
   const [prefix, setPrefix] = useState({ prefix: "", serial: "" });
 
   const { data: serialNumber } = useQuery({
-    queryKey: ["serial", "numbers"],
+    queryKey: ["serial", "numbers", type],
     staleTime: Infinity,
     queryFn: getSerialNumbers,
   });
 
-  const paymentSerialNumber = serialNumber?.meta["payment-in"].split("/");
-
   useEffect(() => {
-    setPrefix({
-      prefix: paymentSerialNumber?.[0],
-      serial: paymentSerialNumber?.[1],
-    });
-  }, [paymentSerialNumber]);
+    const paymentSerialNumber =
+      serialNumber?.meta[
+        type === "Payment In" ? "payment-in" : "payment-out"
+      ]?.split("/");
+    if (paymentSerialNumber?.length === 1) {
+      setPrefix({
+        prefix: "",
+        serial: parseInt(paymentSerialNumber?.[0]) + 1,
+      });
+    } else {
+      setPrefix({
+        prefix: paymentSerialNumber?.[0],
+        serial: parseInt(paymentSerialNumber?.[1]) + 1,
+      });
+    }
+  }, [serialNumber, type]);
 
   const openPrefixDialog = () => {
     togglePaymentDialog();
@@ -47,6 +56,7 @@ export const PaymentDialogs = ({
 
   const handlePrefixChange = (char, num) => {
     setPrefix({ prefix: char, serial: num });
+    setShowPrefixDialog(false);
   };
 
   return (
@@ -54,7 +64,7 @@ export const PaymentDialogs = ({
       <Dialog open={showPaymentDialog} onOpenChange={togglePaymentDialog}>
         <PaymentDialogContent title={`${mode} ${type}`}>
           <PaymentForm
-            prefix={prefix.prefix ?? "" + prefix.serial ?? ""}
+            prefix={prefix}
             openPrefixDialog={openPrefixDialog}
             type={type}
             mode={mode}
@@ -65,7 +75,7 @@ export const PaymentDialogs = ({
       </Dialog>
       <Dialog open={showPrefixDialog} onOpenChange={onPrefixClose}>
         <PrefixDialogContent
-          title="Add Prefix"
+          title={prefix.prefix ? "Change Receipt Number" : "Receipt Number"}
           leadingNode={
             <IconButton
               intent="ghost"

@@ -1,6 +1,6 @@
 "use client";
 import { useToggle } from "@/hooks/use-toggle";
-import React from "react";
+import React, { useState } from "react";
 import { PaymentDialogs } from "./payment-dialogs";
 import {
   DropdownMenu,
@@ -23,17 +23,47 @@ import {
   AlertDialogFooter,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { deletePayment } from "@/services/payments";
 
 export const PaymentActions = ({ type = "Payment In", paymentDetails }) => {
   const [showPaymentDialog, togglePaymentDialog] = useToggle();
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const {
     dropdownOpen,
     dialogOpen,
     setDropdownOpen,
     handleDialogItemOpenChange,
   } = useDialogWithDropdown();
+
+  const queryClient = useQueryClient();
+
+  const { mutate, isPending } = useMutation({
+    mutationFn: deletePayment,
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["payment", "list", type],
+      });
+      toast({
+        title: "Payment Deleted Successfully",
+      });
+      setShowDeleteDialog(false);
+    },
+    onError({ response }) {
+      const message =
+        errorObj?.non_field_errors?.[0] ?? errorObj?.field_errors?.[0];
+
+      if (message) {
+        toast({
+          intent: "destructiveOutline",
+          title: message || "Something went wrong",
+        });
+      }
+    },
+  });
+
   return (
     <div>
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
@@ -60,7 +90,13 @@ export const PaymentActions = ({ type = "Payment In", paymentDetails }) => {
             </DropdownMenuIcon>
             Edit {type}
           </DropdownMenuItem>
-          <AlertDialog onOpenChange={handleDialogItemOpenChange}>
+          <AlertDialog
+            open={showDeleteDialog}
+            onOpenChange={() => {
+              setShowDeleteDialog(!showDeleteDialog);
+              handleDialogItemOpenChange(!showDeleteDialog);
+            }}
+          >
             <AlertDialogTrigger asChild>
               <DropdownMenuItem
                 intent="error"
@@ -81,9 +117,14 @@ export const PaymentActions = ({ type = "Payment In", paymentDetails }) => {
           cannot be recovered once it has been deleted."
             >
               <AlertDialogFooter>
-                <Button intent="outline" size="2">
+                <ButtonWithLoader
+                  disabledAndLoading={isPending}
+                  intent="outline"
+                  size="2"
+                  onClick={() => mutate(paymentDetails.idx)}
+                >
                   Yes, Delete
-                </Button>
+                </ButtonWithLoader>
                 <AlertDialogCancel asChild>
                   <Button intent="danger" size="2">
                     Cancel

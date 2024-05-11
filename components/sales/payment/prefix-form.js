@@ -33,18 +33,25 @@ const PrefixDialogContent = ({ title, leadingNode, children }) => {
   );
 };
 
-const PrefixForm = ({ mode = "Add", prefix, handlePrefixChange, ...props }) => {
+const PrefixForm = ({
+  mode = "Add",
+  prefix,
+  handlePrefixChange,
+  onClose,
+  ...props
+}) => {
   const form = useForm({
     resolver: zodResolver(prefixSchema),
     defaultValues: {
-      prefix: prefix.prefix || "",
-      startingSerialNumber: prefix.serial || "",
+      prefix: prefix?.prefix || "",
+      startingSerialNumber: prefix?.serial || "",
     },
   });
 
   function onSubmit(values) {
     const { prefix, startingSerialNumber } = values;
     handlePrefixChange(prefix, startingSerialNumber);
+    onClose();
   }
 
   return (
@@ -84,6 +91,10 @@ const PrefixForm = ({ mode = "Add", prefix, handlePrefixChange, ...props }) => {
               intent="plainError"
               iconStart={TrashIcon}
               className="hover:bg-transparent"
+              onClick={() => {
+                handlePrefixChange("", prefix.serial);
+                onClose();
+              }}
             >
               Remove Prefix
             </Button>
@@ -98,7 +109,7 @@ const PrefixForm = ({ mode = "Add", prefix, handlePrefixChange, ...props }) => {
 };
 
 const prefixSchema = z.object({
-  prefix: z.string().min(1, { message: "Prefix is Required" }),
+  prefix: z.string().optional(),
   startingSerialNumber: z.coerce
     .number()
     .min(1, { message: "Serial No is Required" }),

@@ -67,7 +67,7 @@ export const MultiImageUpload = ({
             <Image
               fill
               src={file.preview}
-              alt={file.name}
+              alt={file?.name || "payment-image"}
               onLoad={() => {
                 URL.revokeObjectURL(file.preview);
               }}

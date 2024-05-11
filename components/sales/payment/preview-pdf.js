@@ -6,6 +6,8 @@ import {
   HeadingMd,
   HeadingXl,
 } from "@/components/ui/typography";
+import { useBusiness } from "@/context/business";
+import { format } from "date-fns";
 import React from "react";
 
 const info = {
@@ -42,15 +44,26 @@ const Ellipsis = () => {
   );
 };
 
-const PreviewPdf = React.forwardRef(({ type = "Payment In" }, ref) => {
+const PreviewPdf = React.forwardRef(({ type, paymentDetails }, ref) => {
+  const { business } = useBusiness();
+  console.log({ paymentDetails });
   return (
-    <div ref={ref} className="w-full aspect-[1.41] space-y-11 bg-[#FFF] p-12">
+    <div
+      ref={ref}
+      className="w-[1140px] aspect-[0.707] space-y-11 bg-[#FFF] p-12"
+    >
       <div className="flex justify-between items-center">
         <div className="flex gap-3 items-center">
-          <Avatar fallback="HP" className="size-20" />
+          {business?.business?.photo && (
+            <Avatar
+              src={business.business.photo}
+              fallback="HP"
+              className="size-20"
+            />
+          )}
           <div className="space-y-2">
             <HeadingLg className="font-semibold text-[#211F26]">
-              {info.name}
+              {business?.business?.name}
             </HeadingLg>
             <div className="flex gap-2 items-center">
               <BodyMd weight="400" className="text-[#65636D]">
@@ -89,14 +102,24 @@ const PreviewPdf = React.forwardRef(({ type = "Payment In" }, ref) => {
       <Heading2Xl className="text-center">{type}</Heading2Xl>
       <div className="flex items-center justify-between">
         <div className="space-y-3">
-          <InfoText title="Paid From" value="Ram Karki" />
+          <InfoText title="Paid From" value={paymentDetails?.party_name} />
           <InfoText title="Phone No" value="9812345678" />
           <InfoText title="Address" value="Kathmandu, Nepal" />
         </div>
         <div className="space-y-3">
           <InfoText title="Voucher No" value="Ram Karki" />
-          <InfoText title="Date" value="9812345678" />
-          <InfoText title="Payment Mode" value="Kathmandu, Nepal" />
+          <InfoText
+            title="Date"
+            value={
+              paymentDetails?.date
+                ? format(paymentDetails.date, "yyyy/MM/dd")
+                : ""
+            }
+          />
+          <InfoText
+            title="Payment Mode"
+            value={paymentDetails?.from_account_name}
+          />
         </div>
       </div>
       <div className="w-full h-[6px] bg-[#3AB98D]" />
@@ -111,7 +134,9 @@ const PreviewPdf = React.forwardRef(({ type = "Payment In" }, ref) => {
           <HeadingXl className="text-[#211F26] leading-8">
             Total Amount
           </HeadingXl>
-          <HeadingXl className="text-[#211F26] leading-8">Rs. 300</HeadingXl>
+          <HeadingXl className="text-[#211F26] leading-8">
+            Rs. {paymentDetails?.total_amount}
+          </HeadingXl>
         </div>
       </div>
       <div className="flex flex-col justify-center items-end py-6 space-y-2">

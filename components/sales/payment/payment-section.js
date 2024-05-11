@@ -46,6 +46,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getBusinessAccounts } from "@/services/business";
 import { getPaymentList } from "@/services/transactions";
 import { PaymentActions } from "./payment-actions";
+import { format } from "date-fns";
 
 export const PaymentSection = ({ type = "Payment In" }) => {
   const [search, setSearch] = useState("");
@@ -54,7 +55,7 @@ export const PaymentSection = ({ type = "Payment In" }) => {
     from: undefined,
     range: undefined,
   });
-  const [selectedPaymentMode, setSelectedPaymentMode] = useState(undefined);
+  const [selectedPaymentMode, setSelectedPaymentMode] = useState("");
   const { data: paymentMethods } = useQuery({
     queryKey: ["business", "accounts"],
     staleTime: Infinity,
@@ -62,22 +63,43 @@ export const PaymentSection = ({ type = "Payment In" }) => {
   });
   const [showPaymentDialog, togglePaymentDialog] = useToggle();
 
-  const { data: paymentsData, isLoading } = useQuery({
-    queryKey: ["payment", "list", type, search, sortBy, selectedPaymentMode],
+  const {
+    data: paymentsData,
+    isLoading: paymentsLoading,
+    isFetching,
+  } = useQuery({
+    queryKey: [
+      "payment",
+      "list",
+      type,
+      search,
+      sortBy,
+      selectedPaymentMode,
+      // selectedDate,
+    ],
     staleTime: Infinity,
     queryFn: () =>
       getPaymentList({
-        type: "payment-in",
+        type: type === "Payment In" ? "payment-in" : "payment-out",
         search,
         ordering: sortBy,
-        from_account: selectedPaymentMode,
+        from_account:
+          selectedPaymentMode === "all" ? null : selectedPaymentMode,
+        start_date: selectedDate?.from
+          ? format(new Date(selectedDate.from), "yyyy-MM-dd")
+          : "",
+        end_date: selectedDate?.range
+          ? format(new Date(selectedDate.range), "yyyy-MM-dd")
+          : "",
       }),
   });
 
   return (
     <div className="h-full pb-6">
       <div className="flex flex-col sm:flex-row justify-start sm:justify-between items=start sm:items-center pb-6 gap-y-2">
-        <HeadingLg>{type} (12)</HeadingLg>
+        <HeadingLg>
+          {type} ({paymentsData?.count ?? 0})
+        </HeadingLg>
         <Button size="2" iconStart={PlusIcon} onClick={togglePaymentDialog}>
           Add {type}
         </Button>
@@ -101,9 +123,12 @@ export const PaymentSection = ({ type = "Payment In" }) => {
               intent="outline"
               className="h-9 bg-background text-default-secondary text-14 font-normal"
             >
-              <SelectValue placeholder="Payment Mode" />
+              <SelectValue placeholder="Payent Methods" />
             </SelectTrigger>
             <SelectContent className="p-1">
+              <SelectItemWithItemText value="all">
+                All Payments
+              </SelectItemWithItemText>
               {paymentMethods?.results?.map(({ idx, account_name }) => (
                 <SelectItemWithItemText key={idx} value={idx}>
                   {account_name}
@@ -141,11 +166,7 @@ export const PaymentSection = ({ type = "Payment In" }) => {
             </DropdownMenu>
           </div>
         </div>
-        {isLoading ? (
-          <div className="w-full pt-8 flex items-center justify-center">
-            loading...
-          </div>
-        ) : paymentsData?.results?.length > 0 ? (
+        {isFetching || paymentsData?.results?.length > 0 ? (
           <Table>
             <TableHeader>
               <TableRow>
@@ -158,9 +179,9 @@ export const PaymentSection = ({ type = "Payment In" }) => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {paymentsData.results.map((payment) => (
+              {paymentsData?.results?.map((payment) => (
                 <TableRow key={payment.idx}>
-                  <TableCell>{payment.number}</TableCell>
+                  <TableCell>{payment.number.replace("/", "")}</TableCell>
                   <TableCell>{payment.party_name}</TableCell>
                   <TableCell>
                     <Tooltip>
@@ -178,7 +199,7 @@ export const PaymentSection = ({ type = "Payment In" }) => {
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <IconButton
-                          href="/sales/preview-invoice"
+                          href={`/sales/preview-invoice?paymentId=${payment.idx}`}
                           intent="ghost"
                         >
                           <PdfIcon />
@@ -186,7 +207,7 @@ export const PaymentSection = ({ type = "Payment In" }) => {
                       </TooltipTrigger>
                       <TooltipContent title="Preview Receipt" />
                     </Tooltip>
-                    <PaymentActions paymentDetails={payment} />
+                    <PaymentActions type={type} paymentDetails={payment} />
                   </TableCell>
                 </TableRow>
               ))}
@@ -210,7 +231,7 @@ export const PaymentSection = ({ type = "Payment In" }) => {
 
 const PaymentInEmptySection = ({ togglePaymentDialog, type }) => {
   return (
-    <Empty className="w-full h-full flex flex-col items-center justify-center gap-6">
+    <Empty className="w-full pt-12 flex flex-col items-center justify-center gap-6">
       <span aria-hidden>
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -354,8 +375,10 @@ const PaymentInEmptySection = ({ togglePaymentDialog, type }) => {
 };
 
 const sortByOptions = [
-  { label: "Total Amount", value: "total_amount" },
-  { label: "Date", value: "date" },
+  { label: "Latest", value: "-date" },
+  { label: "Oldest", value: "date" },
+  { label: "Amount (Low - High)", value: "total_amount" },
+  { label: "Amount (High - Low)", value: "-total_amount" },
 ];
 
 const paymentInData = [
