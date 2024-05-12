@@ -50,10 +50,10 @@ import { format } from "date-fns";
 
 export const PaymentSection = ({ type = "Payment In" }) => {
   const [search, setSearch] = useState("");
-  const [sortBy, setSortBy] = useState("");
+  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
-    range: undefined,
+    to: undefined,
   });
   const [selectedPaymentMode, setSelectedPaymentMode] = useState("");
   const { data: paymentMethods } = useQuery({
@@ -63,11 +63,7 @@ export const PaymentSection = ({ type = "Payment In" }) => {
   });
   const [showPaymentDialog, togglePaymentDialog] = useToggle();
 
-  const {
-    data: paymentsData,
-    isLoading: paymentsLoading,
-    isFetching,
-  } = useQuery({
+  const { data: paymentsData } = useQuery({
     queryKey: [
       "payment",
       "list",
@@ -75,9 +71,10 @@ export const PaymentSection = ({ type = "Payment In" }) => {
       search,
       sortBy,
       selectedPaymentMode,
-      // selectedDate,
+      selectedDate,
     ],
     staleTime: Infinity,
+    placeholderData: (prev) => prev,
     queryFn: () =>
       getPaymentList({
         type: type === "Payment In" ? "payment-in" : "payment-out",
@@ -88,11 +85,13 @@ export const PaymentSection = ({ type = "Payment In" }) => {
         start_date: selectedDate?.from
           ? format(new Date(selectedDate.from), "yyyy-MM-dd")
           : "",
-        end_date: selectedDate?.range
-          ? format(new Date(selectedDate.range), "yyyy-MM-dd")
+        end_date: selectedDate?.to
+          ? format(new Date(selectedDate.to), "yyyy-MM-dd")
           : "",
       }),
   });
+
+  console.log("selectedDate", selectedDate);
 
   return (
     <div className="h-full pb-6">
@@ -127,7 +126,7 @@ export const PaymentSection = ({ type = "Payment In" }) => {
             </SelectTrigger>
             <SelectContent className="p-1">
               <SelectItemWithItemText value="all">
-                All Payments
+                All Payment Modes
               </SelectItemWithItemText>
               {paymentMethods?.results?.map(({ idx, account_name }) => (
                 <SelectItemWithItemText key={idx} value={idx}>
@@ -166,7 +165,7 @@ export const PaymentSection = ({ type = "Payment In" }) => {
             </DropdownMenu>
           </div>
         </div>
-        {isFetching || paymentsData?.results?.length > 0 ? (
+        {paymentsData?.results?.length > 0 ? (
           <Table>
             <TableHeader>
               <TableRow>
@@ -377,8 +376,8 @@ const PaymentInEmptySection = ({ togglePaymentDialog, type }) => {
 const sortByOptions = [
   { label: "Latest", value: "-date" },
   { label: "Oldest", value: "date" },
-  { label: "Amount (Low - High)", value: "total_amount" },
-  { label: "Amount (High - Low)", value: "-total_amount" },
+  { label: "Amount: Low - High", value: "total_amount" },
+  { label: "Amount: High - Low", value: "-total_amount" },
 ];
 
 const paymentInData = [

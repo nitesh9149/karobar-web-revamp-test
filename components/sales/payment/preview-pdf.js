@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/typography";
 import { useBusiness } from "@/context/business";
 import { format } from "date-fns";
+import Image from "next/image";
 import React from "react";
 
 const info = {
@@ -140,7 +141,15 @@ const PreviewPdf = React.forwardRef(({ type, paymentDetails }, ref) => {
         </div>
       </div>
       <div className="flex flex-col justify-center items-end py-6 space-y-2">
-        <Avatar className="size-[84px]"></Avatar>
+        <figure className="w-[450px] h-[84px] relative overflow-hidden">
+          {paymentDetails?.authorizedSignature && (
+            <Image
+              alt="authorized signature"
+              fill
+              src={paymentDetails.authorizedSignature}
+            />
+          )}
+        </figure>
         <HeadingMd className="text-[#211F26]">Authorized Signature</HeadingMd>
       </div>
     </div>

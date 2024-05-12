@@ -8,6 +8,7 @@ import { HeadingLg } from "../ui/typography";
 import { GoBackButton } from "../ui/go-back-button";
 import { useReactToPrint } from "react-to-print";
 import { usePDF } from "react-to-pdf";
+import { PaymentActions } from "./payment/payment-actions";
 
 const PreviewInvoice = ({ isLoading, paymentDetails }) => {
   const { toPDF, targetRef } = usePDF({ filename: "page.pdf" });
@@ -45,13 +46,18 @@ const PreviewInvoice = ({ isLoading, paymentDetails }) => {
           >
             Print PDF
           </Button>
-          <DropdownMenu>
+          {/* <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <IconButton label="print options" intent="neutralOutline">
                 <VerticalDotsIcon />
               </IconButton>
             </DropdownMenuTrigger>
-          </DropdownMenu>
+          </DropdownMenu> */}
+          <PaymentActions
+            type={type}
+            isPdfActions={true}
+            paymentDetails={paymentDetails}
+          />
         </div>
       </div>
       <div className="bg-secondary py-8 px-4 md:px-6">

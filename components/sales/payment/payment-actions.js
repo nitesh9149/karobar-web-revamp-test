@@ -7,9 +7,17 @@ import {
   DropdownMenuContent,
   DropdownMenuIcon,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { EditIcon, TrashIcon, VerticalDotsIcon } from "@/components/icons";
+import {
+  DuplicateIcon,
+  EditIcon,
+  ShareIcon,
+  TrashIcon,
+  VerticalDotsIcon,
+} from "@/components/icons";
 import {
   Tooltip,
   TooltipContent,
@@ -28,7 +36,11 @@ import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { deletePayment } from "@/services/payments";
 
-export const PaymentActions = ({ type = "Payment In", paymentDetails }) => {
+export const PaymentActions = ({
+  type = "Payment In",
+  paymentDetails,
+  isPdfActions = false,
+}) => {
   const [showPaymentDialog, togglePaymentDialog] = useToggle();
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const {
@@ -70,7 +82,10 @@ export const PaymentActions = ({ type = "Payment In", paymentDetails }) => {
         <Tooltip>
           <TooltipTrigger asChild>
             <DropdownMenuTrigger asChild>
-              <IconButton intent="ghost">
+              <IconButton
+                label="payment actions"
+                intent={isPdfActions ? "neutralOutline" : "ghost"}
+              >
                 <VerticalDotsIcon />
               </IconButton>
             </DropdownMenuTrigger>
@@ -78,6 +93,24 @@ export const PaymentActions = ({ type = "Payment In", paymentDetails }) => {
           <TooltipContent title="Options" />
         </Tooltip>
         <DropdownMenuContent align="end" hidden={dialogOpen}>
+          {isPdfActions && (
+            <>
+              <DropdownMenuItem>
+                <DropdownMenuIcon>
+                  <ShareIcon />
+                </DropdownMenuIcon>
+                Share
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <DropdownMenuIcon>
+                  <DuplicateIcon />
+                </DropdownMenuIcon>
+                Duplicate
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel>Actions</DropdownMenuLabel>
+            </>
+          )}
           <DropdownMenuItem
             onSelect={(e) => {
               e.preventDefault();

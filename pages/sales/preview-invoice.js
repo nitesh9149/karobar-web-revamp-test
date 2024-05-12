@@ -16,7 +16,7 @@ const PreviewInvoicePage = () => {
   });
 
   return (
-    <div className="min-h-full pb-4 md:pb-4">
+    <div>
       <PreviewInvoice isLoading={isLoading} paymentDetails={paymentDetails} />
     </div>
   );

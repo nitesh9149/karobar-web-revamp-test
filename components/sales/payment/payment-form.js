@@ -192,16 +192,12 @@ const PaymentForm = ({
                             {prefix?.serial}
                           </ButtonAsInput>
                         ) : (
-                          <Input
-                            readOnly={readOnlyMode}
-                            // startIcon={prefix ?? ""}
-                            {...field}
-                          />
+                          <Input readOnly={readOnlyMode} {...field} />
                         )}
                       </FormControl>
                       <div className="flex items-center justify-between">
                         <FormLabel>Receipt No.</FormLabel>
-                        {!readOnlyMode && !prefix.prefix && (
+                        {!readOnlyMode && mode === "Add" && !prefix.prefix && (
                           <Button
                             intent="plain"
                             className="py-0 h-auto"
