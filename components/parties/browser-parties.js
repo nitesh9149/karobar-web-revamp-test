@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import Image from "next/image";
 import { AddPartyBtnGroup } from "./add-party-btn-group";
 import {
@@ -7,7 +7,7 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "../ui/empty-state";
-import { PartiesCard } from "./parties-card";
+import { PartiesCard, PartiesCardSkeleton, PartiesList } from "./parties-list";
 import { HeadingLg } from "../ui/typography";
 import { SearchInput } from "../ui/input";
 import {
@@ -29,43 +29,46 @@ import {
   SelectValue,
 } from "../ui/select";
 import { cn } from "@/utils";
+import { useDebounce } from "@uidotdev/usehooks";
 import { usePartiesList } from "@/query-mutations/parties";
 
 function BrowseParties() {
-  const [search, setSearch] = useState("");
-  const [partType, setPartType] = useState(null);
-  const [selectedPaymentType, setSelectedPaymentType] = useState(
-    paymentOptions[0].value
-  );
-  const [selectedSortBy, setSelectedSortBy] = useState(sortByOptions[0].value);
+  const [query, setQuery] = useState("");
+  const [partyType, setPartyType] = useState(null);
+  const [paymentType, setPaymentType] = useState(paymentOptions[0].value);
+  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
+  const debouncedQuery = useDebounce(query, 300);
+
+  const { data, hasNextPage, isLoading, fetchNextPage, isFetchingNextPage } =
+    usePartiesList({
+      params: {
+        search: debouncedQuery,
+        party_type: partyType,
+        custom_ordering: sortBy,
+        amount_type: paymentType === "allPayment" ? "" : paymentType,
+      },
+    });
 
   function handlePartyType(value) {
-    setPartType((prevType) => (prevType === value ? null : value));
+    setPartyType((prevType) => (prevType === value ? null : value));
   }
 
-  const { data: parties, isLoading } = usePartiesList({
-    params: {
-      search,
-      party_type: partType,
-      custom_ordering: selectedSortBy,
-      amount_type:
-        selectedPaymentType === "allPayment" ? "" : selectedPaymentType,
-    },
-  });
+  const partiesCount = data?.pages?.[0]?.count ?? 0;
+  const parties = data?.pages.flatMap((page) => page.results);
 
   return (
     <>
       <div className="px-6 pb-6 pt-7">
         <div className="flex items-center justify-between">
-          <HeadingLg>Parties ({parties?.count ?? 0})</HeadingLg>
+          <HeadingLg>Parties ({partiesCount})</HeadingLg>
           <AddPartyBtnGroup />
         </div>
         <div className="flex flex-col gap-y-3">
           <div className="flex items-center gap-2 mt-6">
             <SearchInput
               size="slim"
-              value={search}
-              onValueChange={setSearch}
+              value={query}
+              onValueChange={setQuery}
               placeholder="Search parties..."
             />
 
@@ -78,8 +81,8 @@ function BrowseParties() {
               <DropdownMenuContent>
                 <DropdownMenuLabel>Sort By</DropdownMenuLabel>
                 <DropdownMenuRadioGroup
-                  value={selectedSortBy}
-                  onValueChange={setSelectedSortBy}
+                  value={sortBy}
+                  onValueChange={setSortBy}
                 >
                   {sortByOptions.map(({ label, value }) => (
                     <DropdownMenuRadioItem key={value} value={value}>
@@ -91,8 +94,8 @@ function BrowseParties() {
             </DropdownMenu>
           </div>
           <div className="flex gap-2">
-            {partTypes.map(({ label, value }) => {
-              const isSelected = partType === value;
+            {partyTypes.map(({ label, value }) => {
+              const isSelected = partyType === value;
               return (
                 <Button
                   key={value}
@@ -110,11 +113,8 @@ function BrowseParties() {
               );
             })}
 
-            <Select
-              value={selectedPaymentType}
-              onValueChange={setSelectedPaymentType}
-            >
-              <SelectTrigger>
+            <Select value={paymentType} onValueChange={setPaymentType}>
+              <SelectTrigger className="text-default-secondary">
                 <SelectValue placeholder="Payment" />
               </SelectTrigger>
               <SelectContent>
@@ -128,24 +128,34 @@ function BrowseParties() {
           </div>
         </div>
       </div>
-      <ul className="mr-1 min-h-0 overflow-y-auto scrollbar-thin flex-1">
+
+      <PartiesList
+        fetchNextPage={fetchNextPage}
+        hasNextPage={hasNextPage}
+        className="mr-1 min-h-0 overflow-y-auto scrollbar-thin flex-1"
+      >
         {isLoading ? (
-          <p>loading...</p>
-        ) : parties?.results?.length ? (
-          parties.results.map((party) => (
-            <PartiesCard
-              key={party.idx}
-              idx={party.idx}
-              name={party.name}
-              image={party.image}
-              balance={party.balance}
-              phoneNumber={party.phone_number}
-            />
-          ))
+          <PartiesCardSkeleton />
+        ) : parties?.length ? (
+          <>
+            <Fragment>
+              {parties.map((party) => (
+                <PartiesCard
+                  key={party.idx}
+                  idx={party.idx}
+                  name={party.name}
+                  image={party.image}
+                  balance={party.balance}
+                  phoneNumber={party.phone_number}
+                />
+              ))}
+              {isFetchingNextPage && <PartiesCardSkeleton />}
+            </Fragment>
+          </>
         ) : (
           <NoPartiesEmptyView />
         )}
-      </ul>
+      </PartiesList>
     </>
   );
 }
@@ -213,7 +223,7 @@ const paymentOptions = [
   },
 ];
 
-const partTypes = [
+const partyTypes = [
   {
     label: "Customer",
     value: "customer",

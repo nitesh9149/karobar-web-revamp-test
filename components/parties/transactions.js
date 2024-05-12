@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from "react";
+import React, { useState } from "react";
 import { HeadingLg } from "../ui/typography";
 import { PlusIcon, UnfoldIcon } from "../icons";
 import {
@@ -20,148 +20,234 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "../ui/table";
 import { Badge } from "../ui/badge";
-import { formatNumber } from "@/utils";
 import { ExpandableSearch } from "../expandable-search";
 import DateTooltip from "../date-tooltip";
 import RemarkHoverCard from "../remark-hover-card";
-import { usePartyTransactions } from "@/query-mutations/parties";
 import { useRouter } from "next/router";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { useTransactions } from "@/query-mutations/transaction";
+import { stripSignFromNumber } from "@/utils";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { Empty, EmptyDescription, EmptyTitle } from "../ui/empty-state";
+import Image from "next/image";
+import { useDebounce } from "@uidotdev/usehooks";
 
-const SORT_BY_KEY = "Sort By";
-const FILTER_BY_KEY = "Filter By";
+const ALL_TRANSACTIONS = "all_transactions";
 
 export function Transactions() {
   const router = useRouter();
   const partyId = router.query.id;
 
-  const [search, setSearch] = useState("");
-  const [selectedSortBy, setSelectedSortBy] = useState(null);
-  const [selectedFilterBy, setSelectedFilterBy] = useState(null);
+  const [query, setQuery] = useState("");
+  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
+  const [filterBy, setFilterBy] = useState(ALL_TRANSACTIONS);
 
-  const accessRespectiveDropdownState = {
-    [SORT_BY_KEY]: {
-      state: selectedSortBy,
-      updater: setSelectedSortBy,
-    },
-    [FILTER_BY_KEY]: {
-      state: selectedFilterBy,
-      updater: setSelectedFilterBy,
-    },
-  };
+  // custom hooks
+  const debouncedQuery = useDebounce(query, 300);
+  const currencyFormatter = useCurrencyPositionFormatter();
 
-  const { data: transactions, isLoading } = usePartyTransactions(partyId, {
-    search,
+  const {
+    data: transactions,
+    isLoading,
+    isError,
+    error,
+  } = useTransactions({
+    search: debouncedQuery,
+    party: partyId,
+    ordering: sortBy,
+    type: filterBy === ALL_TRANSACTIONS ? null : filterBy,
   });
-
-  if (isLoading) {
-    return <p>loading...</p>;
-  }
 
   return (
     <div className="pt-7">
       <div className="space-y-6">
         <div className="flex gap-3">
-          <HeadingLg>Transactions ({transactions.count ?? 0})</HeadingLg>
+          <HeadingLg>Transactions ({transactions?.count ?? 0})</HeadingLg>
           <div className="flex-grow" />
-          <ExpandableSearch value={search} onChange={setSearch} />
+          <ExpandableSearch value={query} onChange={setQuery} />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button iconStart={UnfoldIcon} size="2" intent="outline">
                 Sort
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent>
-              {sortByOptions.map(({ label, options }, index) => (
-                <Fragment key={label}>
-                  <DropdownMenuLabel>{label}</DropdownMenuLabel>
-                  <DropdownMenuRadioGroup
-                    value={accessRespectiveDropdownState[label].state}
-                    onValueChange={accessRespectiveDropdownState[label].updater}
-                  >
-                    {options.map(({ label, value }) => (
-                      <DropdownMenuRadioItem key={value} value={value}>
-                        {label}
-                      </DropdownMenuRadioItem>
-                    ))}
-                  </DropdownMenuRadioGroup>
-                  {index !== sortByOptions.length - 1 && (
-                    <DropdownMenuSeparator />
-                  )}
-                </Fragment>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
 
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button iconStart={PlusIcon} size="2">
-                Add Transaction
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {addTransactionOptions.map(({ label, value, Icon }) => (
-                <DropdownMenuItem key={value}>
-                  <DropdownMenuIcon>
-                    <Icon />
-                  </DropdownMenuIcon>
-                  {label}
-                </DropdownMenuItem>
-              ))}
+            <DropdownMenuContent>
+              <DropdownMenuLabel>Sort By</DropdownMenuLabel>
+              <DropdownMenuRadioGroup value={sortBy} onValueChange={setSortBy}>
+                {sortByOptions.map(({ label, value }) => (
+                  <DropdownMenuRadioItem key={value} value={value}>
+                    {label}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+
+              <DropdownMenuSeparator />
+
+              <DropdownMenuLabel>Filter By</DropdownMenuLabel>
+              <DropdownMenuRadioGroup
+                value={filterBy}
+                onValueChange={setFilterBy}
+              >
+                {filterByOptions.map(({ label, value }) => (
+                  <DropdownMenuRadioItem key={value} value={value}>
+                    {label}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
             </DropdownMenuContent>
           </DropdownMenu>
+          <AddTransactionDropdownMenu />
         </div>
 
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Type</TableHead>
-              <TableHead>Date</TableHead>
-              <TableHead>Total</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Balance</TableHead>
-              <TableHead>Remarks</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {transactions?.results?.map(
-              ({ balance_amount, total_amount, type, idx, date, note }) => (
-                <TableRow key={idx}>
-                  <TableCell>{type}</TableCell>
-                  <TableCell>
-                    <DateTooltip date={new Date(date)} />
-                  </TableCell>
-                  <TableCell>Rs. {total_amount}</TableCell>
-                  <TableCell>
-                    <Badge
-                      intent={idx % 2 ? "primarySoft" : "secondarySoft"}
-                      size="2"
-                    >
-                      {idx % 2 ? "PAID" : "UNPAID"}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <p className="text-primary">Rs. {balance_amount}</p>
-                  </TableCell>
-                  <TableCell>
-                    {note ? (
-                      <RemarkHoverCard remark={note} />
-                    ) : (
-                      TABLE_FALLBACK_TEXT
-                    )}
-                  </TableCell>
-                </TableRow>
-              )
-            )}
-          </TableBody>
-        </Table>
-        {JSON.stringify(transactions?.results)}
+        {isError ? (
+          <p className="text-error-hover">{error.message}</p>
+        ) : !isLoading && !transactions?.results?.length ? (
+          <Empty className="flex items-center flex-col max-w-[400px]">
+            <figure className="relative mt-4 mb-3.5 w-[226px] h-[226px]">
+              <Image
+                fill
+                className="w-full h-full object-cover"
+                alt="Transaction's Not found"
+                src="/img/transaction-not-found.png"
+              />
+            </figure>
+            <EmptyTitle>No Transactions Found</EmptyTitle>
+            <EmptyDescription>
+              Try searching for other keywords
+            </EmptyDescription>
+          </Empty>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Type</TableHead>
+                <TableHead>Date</TableHead>
+                <TableHead>Total</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Balance</TableHead>
+                <TableHead>Remarks</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {isLoading ? (
+                <TableSkeleton cell={6} />
+              ) : (
+                transactions?.results?.map(
+                  ({
+                    balance_amount,
+                    total_amount,
+                    idx,
+                    date,
+                    note,
+                    type_name,
+                  }) => (
+                    <TableRow key={idx}>
+                      <TableCell>{type_name}</TableCell>
+                      <TableCell>
+                        <DateTooltip date={new Date(date)} />
+                      </TableCell>
+                      <TableCell>
+                        {currencyFormatter(stripSignFromNumber(total_amount))}
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          intent={idx % 2 ? "primarySoft" : "secondarySoft"}
+                          size="2"
+                        >
+                          {idx % 2 ? "PAID" : "UNPAID"}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <p className="text-primary">
+                          {currencyFormatter(
+                            stripSignFromNumber(balance_amount)
+                          )}
+                        </p>
+                      </TableCell>
+                      <TableCell>
+                        {note ? (
+                          <RemarkHoverCard remark={note} />
+                        ) : (
+                          TABLE_FALLBACK_TEXT
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  )
+                )
+              )}
+            </TableBody>
+          </Table>
+        )}
       </div>
     </div>
   );
 }
+
+function AddTransactionDropdownMenu() {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button iconStart={PlusIcon} size="2">
+          Add Transaction
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {addTransactionOptions.map(({ label, value, Icon }) => (
+          <DropdownMenuItem key={value}>
+            <DropdownMenuIcon>
+              <Icon />
+            </DropdownMenuIcon>
+            {label}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+const sortByOptions = [
+  {
+    label: "Latest",
+    value: "-date",
+  },
+  {
+    label: "Oldest",
+    value: "date",
+  },
+  {
+    label: "Amount: Low to High",
+    value: "total_amount",
+  },
+  {
+    label: "Amount: Hight to Low",
+    value: "-total_amount",
+  },
+];
+
+const filterByOptions = [
+  { label: "All Transactions", value: ALL_TRANSACTIONS },
+  { label: "Opening Balance", value: "party-opening-balance" },
+  { label: "Account Opening Balance", value: "account-opening-balance" },
+  { label: "Opening Stock", value: "opening" },
+  { label: "Add Cash", value: "add-cash" },
+  { label: "Reduce Cash", value: "reduce-cash" },
+  { label: "Add Bank Money", value: "add-money" },
+  { label: "Reduce Bank Money", value: "reduce-money" },
+  { label: "Transfer Balance", value: "transfer-balance" },
+  { label: "Payment In", value: "payment-in" },
+  { label: "Payment Out", value: "payment-out" },
+  { label: "Income", value: "income" },
+  { label: "Expense", value: "expense" },
+  { label: "Sale Invoice", value: "sale" },
+  { label: "Sales Return", value: "sale-return" },
+  { label: "Quotation", value: "estimate" },
+  { label: "Purchase", value: "purchase" },
+  { label: "Purchase Return", value: "purchase-return" },
+];
 
 const addTransactionOptions = [
   {
@@ -386,68 +472,5 @@ const addTransactionOptions = [
         </svg>
       );
     },
-  },
-];
-
-const sortByOptions = [
-  {
-    label: SORT_BY_KEY,
-    options: [
-      {
-        label: "Latest",
-        value: "latest",
-      },
-      {
-        label: "Oldest",
-        value: "oldest",
-      },
-      {
-        label: "Amount: Low to High",
-        value: "low_to_high",
-      },
-      {
-        label: "Amount: Hight to Low",
-        value: "high_to_low",
-      },
-    ],
-  },
-
-  {
-    label: FILTER_BY_KEY,
-    options: [
-      {
-        label: "All Transactions",
-        value: "all_transactions",
-      },
-      {
-        label: "Sales",
-        value: "sales",
-      },
-      {
-        label: "Purchase",
-        value: "purchase",
-      },
-      {
-        label: "Payment In",
-        value: "payment_in",
-      },
-
-      {
-        label: "Payment Out",
-        value: "payment_out",
-      },
-      {
-        label: "Sales Return",
-        value: "sales_return",
-      },
-      {
-        label: "Purchase Return",
-        value: "purchase_return",
-      },
-      {
-        label: "Quotation",
-        value: "quotation",
-      },
-    ],
   },
 ];

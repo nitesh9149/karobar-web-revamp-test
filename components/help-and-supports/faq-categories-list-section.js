@@ -28,6 +28,7 @@ import Image from "next/image";
 import { EmptyResultState } from "@/components/empty-result-state";
 import { Skeleton } from "../ui/skeleton";
 import { LoadingIndicator } from "../ui/loading-indicator";
+
 function FaqCategoriesListSection() {
   const [searchValue, setSearchValue] = useState("");
   const debouncedSearchValue = useDebounce(searchValue, 200);

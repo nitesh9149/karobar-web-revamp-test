@@ -21,16 +21,15 @@ import {
   DialogTrigger,
 } from "../ui/dialog";
 import { Input } from "../ui/input";
-import { writeToClipboard } from "@/utils";
+import { sleep, writeToClipboard } from "@/utils";
 import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { authAxios } from "@/lib/axios";
 import { useRouter } from "next/router";
 import {
   useChangeShareCode,
   usePartyDetail,
   useUpdateParty,
 } from "@/query-mutations/parties";
+import { useToast } from "@/hooks/use-toast";
 
 function SendReminderDropdown() {
   const {
@@ -88,6 +87,9 @@ function SendReminderDropdown() {
 function ShareTransactionLinkDialog() {
   const router = useRouter();
   const partyId = router.query.id;
+
+  const { toast } = useToast();
+  const [copied, setCopied] = useState(false);
   const { data: partyDetail } = usePartyDetail(partyId);
   const [shareCode, setShareCode] = useState(partyDetail.share_code);
   const updatePartyMutation = useUpdateParty(partyId);
@@ -100,6 +102,13 @@ function ShareTransactionLinkDialog() {
 
   async function handleCopy(text) {
     await writeToClipboard(text);
+    setCopied(true);
+    toast({
+      title: "Transaction link Copied Successfully",
+    });
+    setTimeout(() => {
+      setCopied(false);
+    }, 1000);
   }
 
   function handleChangeTransactionLink() {
@@ -130,7 +139,10 @@ function ShareTransactionLinkDialog() {
             intent="transparent"
             value={shareableLink}
           />
-          <Button onClick={() => handleCopy(shareableLink)}>Copy</Button>
+
+          <Button disabled={copied} onClick={() => handleCopy(shareableLink)}>
+            {copied ? "Copied" : "Copy"}
+          </Button>
         </div>
       )}
 

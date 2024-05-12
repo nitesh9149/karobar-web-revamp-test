@@ -15,13 +15,17 @@ import { useRouter } from "next/router";
 import { Fragment } from "react";
 import { NextSeo } from "next-seo";
 import { usePartyDetail } from "@/query-mutations/parties";
-import { getFirstLetterOfEveryWord } from "@/utils";
+import { getFirstLetterOfEveryWord, stripSignFromNumber } from "@/utils";
 import { ManagePartyDropdownMenu } from "@/components/parties/manage-party-dropdown";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function PartyDetailPage() {
   const router = useRouter();
   const partyId = router.query.id;
+
   const { data: partyDetail, isLoading } = usePartyDetail(partyId);
+  const currencyFormatter = useCurrencyPositionFormatter();
 
   const balanceType =
     partyDetail?.balance === 0
@@ -42,7 +46,16 @@ export default function PartyDetailPage() {
       <NextSeo title={`${partyDetail?.name ?? ""} Party`} />
       <section className="p-6 bg-background">
         {isLoading ? (
-          <p>loading...</p>
+          <div className="border-b border-border pb-6">
+            <div className="flex gap-x-3">
+              <Skeleton className="w-16 h-16 rounded-4" />
+              <div className="space-y-1.5 flex-grow ">
+                <Skeleton className="h-3 rounded-4 w-2/3" />
+                <Skeleton className="h-2.5 rounded-4 w-1/2" />
+                <Skeleton className="h-2.5 rounded-4 w-1/2" />
+              </div>
+            </div>
+          </div>
         ) : (
           <div className="border-b border-border pb-6">
             <div className="flex justify-between">
@@ -69,7 +82,7 @@ export default function PartyDetailPage() {
                     : "settled"}
                 </BodyMd>
                 <HeadingLg as="h4" className={balanceClassName}>
-                  Rs. {partyDetail.balance}
+                  {currencyFormatter(stripSignFromNumber(partyDetail.balance))}
                 </HeadingLg>
               </div>
             </div>
@@ -77,7 +90,7 @@ export default function PartyDetailPage() {
             <div className="mt-4 flex gap-2.5">
               <ManagePartyDropdownMenu settled={balanceType === "settled"} />
               <Button iconStart={GiftIcon} intent="outline" size="2">
-                Invite Nisha
+                Invite {partyDetail.name}
               </Button>
               <Tooltip>
                 <TooltipTrigger asChild>

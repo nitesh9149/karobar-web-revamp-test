@@ -9,7 +9,6 @@ import {
 import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContentBasic,
   AlertDialogFooter,
@@ -21,6 +20,7 @@ import { useDeleteParty } from "@/query-mutations/parties";
 import { useRouter } from "next/router";
 import { Fragment, useState } from "react";
 import { AddEditPartyFlowWithCustomField } from "./add-update-party-with-custom-field";
+import { useToast } from "@/hooks/use-toast";
 
 function ManagePartyDropdownMenu({ settled }) {
   const {
@@ -29,18 +29,11 @@ function ManagePartyDropdownMenu({ settled }) {
     handleDialogItemOpenChange,
     setDropdownOpen,
   } = useDialogWithDropdown();
+
   const [editPartyDialogOpen, setEditPartyDialogOpen] = useState(false);
+  const [deletePartyDialogOpen, setDeletePartyDialogOpen] = useState(false);
 
-  const router = useRouter();
-  const partyId = router.query.id;
   const onDropdownSelect = (e) => e.preventDefault();
-
-  const { isPending, mutate: deletePartyFn } = useDeleteParty(partyId, {
-    onSuccess(data) {
-      console.log({ data });
-      router.push("/parties");
-    },
-  });
 
   return (
     <Fragment>
@@ -62,7 +55,13 @@ function ManagePartyDropdownMenu({ settled }) {
             </DropdownMenuIcon>
             Edit Party
           </DropdownMenuItem>
-          <AlertDialog onOpenChange={handleDialogItemOpenChange}>
+          <AlertDialog
+            open={deletePartyDialogOpen}
+            onOpenChange={(open) => {
+              setDeletePartyDialogOpen(open);
+              handleDialogItemOpenChange(open);
+            }}
+          >
             <AlertDialogTrigger asChild>
               <DropdownMenuItem onSelect={onDropdownSelect} intent="error">
                 <DropdownMenuIcon>
@@ -71,36 +70,10 @@ function ManagePartyDropdownMenu({ settled }) {
                 Delete Party
               </DropdownMenuItem>
             </AlertDialogTrigger>
-
-            <AlertDialogContentBasic
-              title={settled ? "Delete Party?" : "Cannot Delete This Party"}
-              description={
-                settled
-                  ? "Are you sure you want to delete this party?"
-                  : "You can't delete this party because there are transactions linked to it. Please remove or settle the transactions before deleting the party."
-              }
-            >
-              <AlertDialogFooter>
-                <AlertDialogCancel asChild>
-                  <Button size="2" intent="outline">
-                    {settled ? "No, Keep" : "Okay, Got It"}
-                  </Button>
-                </AlertDialogCancel>
-
-                {settled && (
-                  <AlertDialogAction asChild>
-                    <ButtonWithLoader
-                      size="2"
-                      intent="danger"
-                      disabledAndLoading={isPending}
-                      onClick={() => deletePartyFn(partyId)}
-                    >
-                      Yes, Delete
-                    </ButtonWithLoader>
-                  </AlertDialogAction>
-                )}
-              </AlertDialogFooter>
-            </AlertDialogContentBasic>
+            <DeletePartyAlertDialog
+              settled={settled}
+              afterSuccess={() => setDeletePartyDialogOpen(false)}
+            />
           </AlertDialog>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -111,6 +84,53 @@ function ManagePartyDropdownMenu({ settled }) {
         setPartyModelOpen={setEditPartyDialogOpen}
       />
     </Fragment>
+  );
+}
+
+function DeletePartyAlertDialog({ settled, afterSuccess }) {
+  const { toast } = useToast();
+  const router = useRouter();
+  const partyId = router.query.id;
+
+  const { isPending, mutate: deletePartyFn } = useDeleteParty({
+    onSuccess(data) {
+      toast({
+        title: data.detail,
+      });
+      afterSuccess();
+      // we want to restrict user from going to the delete party
+      // So replace the current history
+      router.replace("/parties");
+    },
+  });
+  return (
+    <AlertDialogContentBasic
+      title={settled ? "Delete Party?" : "Cannot Delete This Party"}
+      description={
+        settled
+          ? "Are you sure you want to delete this party?"
+          : "You can't delete this party because there are transactions linked to it. Please remove or settle the transactions before deleting the party."
+      }
+    >
+      <AlertDialogFooter>
+        <AlertDialogCancel asChild>
+          <Button size="2" intent="outline">
+            {settled ? "No, Keep" : "Okay, Got It"}
+          </Button>
+        </AlertDialogCancel>
+
+        {settled && (
+          <ButtonWithLoader
+            size="2"
+            intent="danger"
+            disabledAndLoading={isPending}
+            onClick={() => deletePartyFn(partyId)}
+          >
+            Yes, Delete
+          </ButtonWithLoader>
+        )}
+      </AlertDialogFooter>
+    </AlertDialogContentBasic>
   );
 }
 

@@ -1,5 +1,4 @@
-"use client";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   DialogClose,
   DialogContentBordered,
@@ -15,6 +14,11 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { useToast } from "@/hooks/use-toast";
+import {
+  useCreatePartyCategory,
+  useUpdatePartyCategory,
+} from "@/query-mutations/parties";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React from "react";
 import { useForm } from "react-hook-form";
@@ -32,7 +36,32 @@ const CategoryDialogContent = ({ title, leadingNode, children }) => {
   );
 };
 
-const AddCategoryForm = ({ mode, category, ...props }) => {
+const AddCategoryForm = ({ afterSuccess, mode, category, ...props }) => {
+  const { toast } = useToast();
+
+  const onError = (error) => {
+    console.log({ error });
+    form.setError("name", {
+      message: error?.response?.data?.detail?.name?.[0],
+      type: "custom",
+    });
+  };
+
+  const onSuccess = (data) => {
+    afterSuccess();
+    toast({ title: "Party Category Added Successfully" });
+  };
+
+  const createPartyCategoryMutation = useCreatePartyCategory({
+    onSuccess,
+    onError,
+  });
+
+  const editPartyCategoryMutation = useUpdatePartyCategory({
+    onSuccess,
+    onError,
+  });
+
   const form = useForm({
     resolver: zodResolver(categorySchema),
     defaultValues: {
@@ -41,8 +70,16 @@ const AddCategoryForm = ({ mode, category, ...props }) => {
   });
 
   function onSubmit(values) {
-    console.log(values);
+    const payload = { name: values.name };
+
+    if (mode === "edit") {
+      payload.idx = category;
+    }
+    mutationFn(payload);
   }
+
+  const mutationFn =
+    mode === "edit" ? editPartyCategoryMutation : createPartyCategoryMutation;
 
   return (
     <Form {...form}>
@@ -55,7 +92,11 @@ const AddCategoryForm = ({ mode, category, ...props }) => {
               <FormItem>
                 <FormLabel>Category Name</FormLabel>
                 <FormControl>
-                  <Input placeholder="Enter category Name" {...field} />
+                  <Input
+                    intent="transparent"
+                    placeholder="Enter category Name"
+                    {...field}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -66,7 +107,12 @@ const AddCategoryForm = ({ mode, category, ...props }) => {
           <DialogClose asChild>
             <Button intent="outline">Cancel</Button>
           </DialogClose>
-          <Button type="submit">{mode === "edit" ? "Update" : "Save"}</Button>
+          <ButtonWithLoader
+            type="submit"
+            disabledAndLoading={mutationFn.isPending}
+          >
+            {mode === "edit" ? "Update" : "Save"}
+          </ButtonWithLoader>
         </DialogFooterBordered>
       </form>
     </Form>

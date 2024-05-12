@@ -1,5 +1,4 @@
-"use client";
-import React from "react";
+import React, { useState } from "react";
 import { GoBackButton } from "../../ui/go-back-button";
 import { HeadingLg } from "../../ui/typography";
 import { Button } from "../../ui/button";
@@ -35,6 +34,7 @@ import {
   AddCategoryForm,
   CategoryDialogContent,
 } from "@/components/add-category-form";
+import { usePartyCategories } from "@/query-mutations/parties";
 
 const parties = [
   { id: 1, name: "Category1", total: 10 },
@@ -45,6 +45,9 @@ const parties = [
 ];
 
 export const PartiesCategories = () => {
+  const { data, isLoading } = usePartyCategories();
+  console.log({ data, isLoading });
+
   return (
     <div className="w-full">
       <div className="flex flex-col items-start md:items-center md:flex-row justify-between mb-6 gap-y-4">
@@ -128,30 +131,36 @@ const DeleteCategoryDialog = ({ category }) => {
 };
 
 const AddCategoryDialog = () => {
+  const [open, setOpen] = useState(false);
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button size="2" iconStart={PlusIcon}>
           Add New Category
         </Button>
       </DialogTrigger>
       <CategoryDialogContent title="Create Party Category">
-        <AddCategoryForm />
+        <AddCategoryForm afterSuccess={() => setOpen(false)} />
       </CategoryDialogContent>
     </Dialog>
   );
 };
 
 const EditCategoryDialog = ({ category }) => {
+  const [open, setOpen] = useState(false);
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <IconButton intent="ghost" label="Edit Category">
           <EditIcon />
         </IconButton>
       </DialogTrigger>
       <CategoryDialogContent title="Create Party Category">
-        <AddCategoryForm mode="edit" category={category} />
+        <AddCategoryForm
+          mode="edit"
+          category={category}
+          afterSuccess={() => setOpen(true)}
+        />
       </CategoryDialogContent>
     </Dialog>
   );

@@ -1,16 +1,9 @@
 import { authAxios } from "@/lib/axios";
 
 function getPartiesList(params) {
-  return async () => {
-    const response = await authAxios.get("/parties/", { params });
-    return response.data;
-  };
-}
-
-function getPartyTransactions(idx, params) {
-  return async () => {
-    const response = await authAxios.get(`/parties/${idx}/transactions/`, {
-      params,
+  return async ({ pageParam }) => {
+    const response = await authAxios.get("/parties/", {
+      params: { page: pageParam, ...params },
     });
     return response.data;
   };
@@ -30,6 +23,16 @@ async function getPartyCategories() {
 
 async function changeShareCode(idx) {
   const response = await authAxios.get(`/parties/${idx}/change-share-code/`);
+  return response.data;
+}
+
+async function createPartyCategory(payload) {
+  const response = await authAxios.post("/party-categories/", payload);
+  return response.data;
+}
+
+async function updatePartyCategory({ idx, ...payload }) {
+  const response = await authAxios.patch(`/party-categories/${idx}/`, payload);
   return response.data;
 }
 
@@ -53,10 +56,11 @@ async function deleteParty(idx) {
 export {
   getPartiesList,
   getPartyDetail,
-  getPartyTransactions,
   getPartyCategories,
   createParty,
   updateParty,
+  createPartyCategory,
+  updatePartyCategory,
   changeShareCode,
   deleteParty,
 };

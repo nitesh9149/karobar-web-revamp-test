@@ -2,24 +2,31 @@ import { useBusiness } from "@/context/business";
 import {
   changeShareCode,
   createParty,
+  createPartyCategory,
   deleteParty,
   getPartiesList,
   getPartyCategories,
   getPartyDetail,
-  getPartyTransactions,
   updateParty,
+  updatePartyCategory,
 } from "@/services/parties";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/router";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
-// queries
-
-function usePartiesList({ params }) {
+function usePartiesList({ params } = {}) {
   const {
     business: { business },
   } = useBusiness();
-  return useQuery({
+  return useInfiniteQuery({
+    initialPageParam: 1,
     queryKey: ["party", "list", business.idx, params],
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
     queryFn: getPartiesList(params),
   });
 }
@@ -39,23 +46,44 @@ function usePartyCategories() {
   });
 }
 
-function usePartyTransactions(partyIdx, params) {
-  const {
-    business: { business },
-  } = useBusiness();
-  return useQuery({
-    queryKey: ["party-transactions", "list", partyIdx, business.idx, params],
-    queryFn: getPartyTransactions(partyIdx, params),
+// mutations
+function useCreatePartyCategory({ onSuccess, onError }) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: createPartyCategory,
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["party-category", "list"] });
+      onSuccess?.(data);
+    },
+
+    onError: (error) => {
+      onError?.(error);
+    },
   });
 }
 
-// mutations
+function useUpdatePartyCategory({ onSuccess, onError }) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: updatePartyCategory,
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["party-category", "list"] });
+      onSuccess?.(data);
+    },
+
+    onError: (error) => {
+      onError?.(error);
+    },
+  });
+}
+
 function useDeleteParty({ onSuccess }) {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: deleteParty,
     onSuccess: (data) => {
-      console.log({ data });
-      onSuccess(data);
+      queryClient.invalidateQueries({ queryKey: ["party", "list"] });
+      onSuccess?.(data);
     },
   });
 }
@@ -92,7 +120,7 @@ function useCreateParty({ onSuccess, onError }) {
   });
 }
 
-function useUpdateParty(partyId, { onSuccess, onError }) {
+function useUpdateParty(partyId, { onSuccess, onError } = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: updateParty(partyId),
@@ -110,8 +138,9 @@ function useUpdateParty(partyId, { onSuccess, onError }) {
 export {
   usePartyDetail,
   usePartiesList,
-  usePartyTransactions,
   usePartyCategories,
+  useCreatePartyCategory,
+  useUpdatePartyCategory,
   useCreateParty,
   useUpdateParty,
   useChangeShareCode,

@@ -56,6 +56,8 @@ export const ManagePartiesSections = () => {
             <CardSeparator />
             <div className="w-full flex justify-between items-center">
               <ButtonLink
+                className="p-0"
+                size="2"
                 href="/settings/feature-settings/parties/categories"
                 intent="plain"
               >
