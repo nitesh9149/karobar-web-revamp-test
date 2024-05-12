@@ -1,16 +1,14 @@
-import React, { useRef } from "react";
+import React from "react";
 import { PreviewPdf } from "./payment/preview-pdf";
 import { Button } from "../ui/button";
-import { DownloadIcon, PrintIcon, VerticalDotsIcon } from "../icons";
-import { DropdownMenu, DropdownMenuTrigger } from "../ui/dropdown-menu";
-import { IconButton } from "../ui/icon-button";
+import { DownloadIcon, PrintIcon } from "../icons";
 import { HeadingLg } from "../ui/typography";
 import { GoBackButton } from "../ui/go-back-button";
 import { useReactToPrint } from "react-to-print";
 import { usePDF } from "react-to-pdf";
 import { PaymentActions } from "./payment/payment-actions";
 
-const PreviewInvoice = ({ isLoading, paymentDetails }) => {
+const PreviewInvoice = ({ isLoading, businessDetail, paymentDetails }) => {
   const { toPDF, targetRef } = usePDF({ filename: "page.pdf" });
   const handlePrint = useReactToPrint({
     content: () => targetRef.current,
@@ -21,7 +19,7 @@ const PreviewInvoice = ({ isLoading, paymentDetails }) => {
 
   return (
     <>
-      <div className="flex justify-between items-center px-4 md:px-6 py-6 bg-white">
+      <div className="flex flex-col md:flex-row gap-y-4 items-start justify-between md:items-center px-4 md:px-6 py-6 bg-white">
         <div className="flex gap-1 items-center">
           <GoBackButton />
           <HeadingLg>
@@ -46,13 +44,6 @@ const PreviewInvoice = ({ isLoading, paymentDetails }) => {
           >
             Print PDF
           </Button>
-          {/* <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <IconButton label="print options" intent="neutralOutline">
-                <VerticalDotsIcon />
-              </IconButton>
-            </DropdownMenuTrigger>
-          </DropdownMenu> */}
           <PaymentActions
             type={type}
             isPdfActions={true}
@@ -68,6 +59,7 @@ const PreviewInvoice = ({ isLoading, paymentDetails }) => {
             <PreviewPdf
               ref={targetRef}
               type={type}
+              businessDetail={businessDetail}
               paymentDetails={paymentDetails}
             />
           </div>

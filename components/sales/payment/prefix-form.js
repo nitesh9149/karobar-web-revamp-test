@@ -90,7 +90,7 @@ const PrefixForm = ({
             <Button
               intent="plainError"
               iconStart={TrashIcon}
-              className="hover:bg-transparent"
+              className="hover:bg-transparent px-0"
               onClick={() => {
                 handlePrefixChange("", prefix.serial);
                 onClose();

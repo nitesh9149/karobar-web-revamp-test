@@ -1,3 +1,4 @@
+import { useBusiness } from "@/context/business";
 import { BUSINESS_IDX } from "@/data/constants";
 import { authAxios } from "@/lib/axios";
 import Cookies from "js-cookie";
@@ -5,6 +6,11 @@ import Cookies from "js-cookie";
 async function getBusinessList() {
   const response = await authAxios.get("/business/");
   return response.data.results;
+}
+
+async function getBusinessDetail(id) {
+  const response = await authAxios.get(`/business/${id}/`);
+  return response.data;
 }
 
 async function getBusinessCategories() {
@@ -21,13 +27,6 @@ async function getBusinessAccounts() {
   });
   console.log({ response });
   return response.data;
-}
-
-function getBusinessDetail(idx) {
-  return async () => {
-    const response = await authAxios.get(`/business/${idx}/`);
-    return response.data;
-  };
 }
 
 async function createBusiness(payload) {

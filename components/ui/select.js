@@ -24,6 +24,9 @@ const selectTriggerVariants = cva(
       readOnly: {
         true: "text-default hover:text-default bg-surface-disabled hover:bg-surface-disabled pointer-events-none",
       },
+      error: {
+        true: "bg-surface-error hover:bg-surface-error border-error hover:border-error",
+      },
       size: {
         1: "px-3 h-9",
         2: "px-4 h-11",
@@ -38,16 +41,32 @@ const selectTriggerVariants = cva(
 
 const SelectTrigger = React.forwardRef(
   (
-    { className, iconClassName, children, intent, size, readOnly, ...props },
+    {
+      className,
+      iconClassName,
+      children,
+      intent,
+      size,
+      readOnly,
+      error,
+      ...props
+    },
     ref
   ) => (
     <SelectPrimitive.Trigger
       ref={ref}
       className={cn(
-        selectTriggerVariants({ intent, size, readOnly, className })
+        selectTriggerVariants({
+          intent,
+          size,
+          error: !!error,
+          readOnly,
+          className,
+        })
       )}
       {...props}
     >
+      {console.log("error-select", error)}
       {children}
       <SelectPrimitive.Icon className="text-icon-icon hover:text-icon-hover ml-3 group-disabled:text-icon-disabled">
         <svg

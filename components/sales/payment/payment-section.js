@@ -47,6 +47,7 @@ import { getBusinessAccounts } from "@/services/business";
 import { getPaymentList } from "@/services/transactions";
 import { PaymentActions } from "./payment-actions";
 import { format } from "date-fns";
+import { TransactionNotFoundSection } from "../transaction-not-found";
 
 export const PaymentSection = ({ type = "Payment In" }) => {
   const [search, setSearch] = useState("");
@@ -55,7 +56,7 @@ export const PaymentSection = ({ type = "Payment In" }) => {
     from: undefined,
     to: undefined,
   });
-  const [selectedPaymentMode, setSelectedPaymentMode] = useState("");
+  const [selectedPaymentMode, setSelectedPaymentMode] = useState("all");
   const { data: paymentMethods } = useQuery({
     queryKey: ["business", "accounts"],
     staleTime: Infinity,
@@ -91,7 +92,13 @@ export const PaymentSection = ({ type = "Payment In" }) => {
       }),
   });
 
-  console.log("selectedDate", selectedDate);
+  // if (!paymentsData?.count > 0)
+  //   return (
+  //     <PaymentEmptySection
+  //       type={type}
+  //       togglePaymentDialog={togglePaymentDialog}
+  //     />
+  //   );
 
   return (
     <div className="h-full pb-6">
@@ -213,10 +220,7 @@ export const PaymentSection = ({ type = "Payment In" }) => {
             </TableBody>
           </Table>
         ) : (
-          <PaymentInEmptySection
-            togglePaymentDialog={togglePaymentDialog}
-            type={type}
-          />
+          <TransactionNotFoundSection />
         )}
       </div>
       <PaymentDialogs
@@ -228,9 +232,9 @@ export const PaymentSection = ({ type = "Payment In" }) => {
   );
 };
 
-const PaymentInEmptySection = ({ togglePaymentDialog, type }) => {
+const PaymentEmptySection = ({ togglePaymentDialog, type }) => {
   return (
-    <Empty className="w-full pt-12 flex flex-col items-center justify-center gap-6">
+    <Empty className="w-full pt-[88px] flex flex-col items-center justify-center gap-6">
       <span aria-hidden>
         <svg
           xmlns="http://www.w3.org/2000/svg"

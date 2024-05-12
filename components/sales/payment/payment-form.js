@@ -159,7 +159,15 @@ const PaymentForm = ({
       type === "Payment In" ? "payment-in" : "payment-out"
     );
     images.forEach((image, index) => {
-      image.type && formData.append(`image_${index + 1}`, image);
+      if (mode === "Add") {
+        formData.append(`image_${index + 1}`, image);
+      } else {
+        let key = `image_${index + 1}`;
+        if (paymentDetails[key] && !images[index]) {
+          return formData.append(`image_${index + 1}`, "");
+        }
+        formData.append(`image_${index + 1}`, image);
+      }
     });
     if (mode === "Add") {
       mutate(formData);
@@ -345,7 +353,7 @@ const paymentSchema = z.object({
   date: z.coerce.date().optional(),
   party: z.string().min(1, { message: "Party is required" }),
   totalAmount: z.coerce.number().min(1, { message: "Amount is Required" }),
-  paymentMethod: z.string().min(1, { message: "Payment Method is required" }),
+  paymentMethod: z.string().min(1, { message: "Method is required" }),
   note: z.string().optional(),
   images: z.array(z.any()).optional(),
 });

@@ -49,6 +49,8 @@ export const MultiImageUpload = ({
     rootRef.current?.focus();
   };
 
+  console.log({ value });
+
   return (
     <div
       {...getRootProps()}
