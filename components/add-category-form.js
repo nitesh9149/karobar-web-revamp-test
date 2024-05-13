@@ -36,7 +36,7 @@ const CategoryDialogContent = ({ title, leadingNode, children }) => {
   );
 };
 
-const AddCategoryForm = ({ afterSuccess, mode, category, ...props }) => {
+const AddCategoryForm = ({ afterSuccess, mode, idx, name, ...props }) => {
   const { toast } = useToast();
 
   const onError = (error) => {
@@ -49,7 +49,11 @@ const AddCategoryForm = ({ afterSuccess, mode, category, ...props }) => {
 
   const onSuccess = (data) => {
     afterSuccess();
-    toast({ title: "Party Category Added Successfully" });
+    toast({
+      title: `Party Category ${
+        mode === "edit" ? "Updated" : "Added"
+      } Successfully`,
+    });
   };
 
   const createPartyCategoryMutation = useCreatePartyCategory({
@@ -65,7 +69,7 @@ const AddCategoryForm = ({ afterSuccess, mode, category, ...props }) => {
   const form = useForm({
     resolver: zodResolver(categorySchema),
     defaultValues: {
-      name: category?.name || "",
+      name: name || "",
     },
   });
 
@@ -73,12 +77,12 @@ const AddCategoryForm = ({ afterSuccess, mode, category, ...props }) => {
     const payload = { name: values.name };
 
     if (mode === "edit") {
-      payload.idx = category;
+      payload.idx = idx;
     }
-    mutationFn(payload);
+    mutation.mutate(payload);
   }
 
-  const mutationFn =
+  const mutation =
     mode === "edit" ? editPartyCategoryMutation : createPartyCategoryMutation;
 
   return (
@@ -109,7 +113,7 @@ const AddCategoryForm = ({ afterSuccess, mode, category, ...props }) => {
           </DialogClose>
           <ButtonWithLoader
             type="submit"
-            disabledAndLoading={mutationFn.isPending}
+            disabledAndLoading={mutation.isPending}
           >
             {mode === "edit" ? "Update" : "Save"}
           </ButtonWithLoader>

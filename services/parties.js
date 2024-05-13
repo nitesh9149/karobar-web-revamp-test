@@ -48,6 +48,11 @@ async function createParty(formData) {
   return response.data;
 }
 
+async function deletePartyCategory(idx) {
+  const response = await authAxios.delete(`/party-categories/${idx}/`);
+  return response.data;
+}
+
 async function deleteParty(idx) {
   const response = await authAxios.delete(`/parties/${idx}/`);
   return response.data;
@@ -63,4 +68,5 @@ export {
   updatePartyCategory,
   changeShareCode,
   deleteParty,
+  deletePartyCategory,
 };

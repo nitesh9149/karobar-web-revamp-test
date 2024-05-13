@@ -1,7 +1,7 @@
+import React from "react";
 import { ManagePartiesSections } from "@/components/settings/parties/manage-parties-sections";
 import { Page, PageHeader } from "@/components/ui/page";
 import { SettingsLayoutWrapper } from "@/layouts/settings";
-import React from "react";
 
 const PartiesFeaturesPage = () => {
   return (

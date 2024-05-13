@@ -1,4 +1,3 @@
-"use client";
 import React, { useState } from "react";
 import { BodyMd, BodySm } from "../../ui/typography";
 import { CaretRight } from "../../icons";
@@ -12,10 +11,12 @@ import {
 } from "@/components/ui/card";
 import { IconButton, iconButtonVariants } from "@/components/ui/icon-button";
 import Link from "next/link";
+import { useBusiness } from "@/context/business";
 
 export const ManagePartiesSections = () => {
+  const { business } = useBusiness();
+  console.log({ business });
   const [isPartiesChecked, setPartiesChecked] = useState(false);
-  const [isPartyImageChecked, setPartyImageChecked] = useState(false);
   return (
     <div className="space-y-4 w-full lg:max-w-[620px]">
       <Card
@@ -87,8 +88,6 @@ export const ManagePartiesSections = () => {
         <Switch
           aria-labelledby="partyImageLabel"
           aria-describedby="partyImageDesc"
-          checked={isPartyImageChecked}
-          onCheckedChange={setPartyImageChecked}
         />
       </Card>
     </div>

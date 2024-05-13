@@ -4,6 +4,7 @@ import {
   createParty,
   createPartyCategory,
   deleteParty,
+  deletePartyCategory,
   getPartiesList,
   getPartyCategories,
   getPartyDetail,
@@ -77,6 +78,17 @@ function useUpdatePartyCategory({ onSuccess, onError }) {
   });
 }
 
+function useDeletePartyCategory({ onSuccess }) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deletePartyCategory,
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["party-category", "list"] });
+      onSuccess?.(data);
+    },
+  });
+}
+
 function useDeleteParty({ onSuccess }) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -145,4 +157,5 @@ export {
   useUpdateParty,
   useChangeShareCode,
   useDeleteParty,
+  useDeletePartyCategory,
 };
