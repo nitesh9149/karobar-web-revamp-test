@@ -35,7 +35,7 @@ import { useToast } from "@/hooks/use-toast";
 const AddStaffDialogContent = ({ title, leadingNode, children }) => {
   return (
     <DialogContentBordered
-      className="max-w-[500px]"
+      className="max-w-[600px]"
       title={title}
       leadingNode={leadingNode}
     >
@@ -103,7 +103,7 @@ const AddStaffForm = ({
                   <FormItem>
                     <FormLabel>Staff Name</FormLabel>
                     <FormControl>
-                      <Input placeholder="eg. Ram Karki" {...field} />
+                      <Input intent="transparent" placeholder="eg. Ram Karki" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

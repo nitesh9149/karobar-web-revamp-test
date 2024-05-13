@@ -6,10 +6,9 @@ import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import Head from "next/head";
 import { useQuery } from "@tanstack/react-query";
 import { authAxios } from "@/lib/axios";
-import { LoadingIndicator } from "@/components/ui/loading-indicator";
 
 const ManageStaffsPage = () => {
-  const { data, isLoading, isRefetching } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ["staffs"],
     queryFn: async function () {
       const response = await authAxios.get("/staffs/");
@@ -31,12 +30,11 @@ const ManageStaffsPage = () => {
             <ManageStaffsDialogs mode="add" />
           </PageActions>
         </PageHeader>
-        <div className="pt-10 pb-4">
+        <div className="pt-10">
           <WatchVideo />
         </div>
         <StaffsTable staffsList={data?.results} isLoading={isLoading} />
       </Page>
-      <LoadingIndicator loading={isRefetching} />
     </>
   );
 };

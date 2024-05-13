@@ -10,7 +10,7 @@ import {
 } from "../ui/table";
 import DateTooltip from "../date-tooltip";
 import { Badge } from "../ui/badge";
-import { Dialog } from "../ui/dialog";
+import { Dialog, DialogTrigger } from "../ui/dialog";
 import { InviteLink, InviteLinkDialogContent } from "./invite-link-dialog";
 import { Button, ButtonWithLoader } from "../ui/button";
 import { IconButton } from "../ui/icon-button";
@@ -31,12 +31,6 @@ import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "../ui/skeleton";
 
 export const StaffsTable = ({ staffsList, isLoading }) => {
-  const [sendInviteDialog, setShowSendInviteDialog] = useState(false);
-  const [inviteLink, setInviteLink] = useState({});
-  function handleInviteLinkDialog(name, invitation_code) {
-    setShowSendInviteDialog(true);
-    setInviteLink({ name: name, link: invitation_code });
-  }
   return (
     <>
       <Table>
@@ -58,6 +52,7 @@ export const StaffsTable = ({ staffsList, isLoading }) => {
                 role,
                 role_title,
                 status,
+                status_title,
                 joined_on,
                 invitation_code,
               }) => (
@@ -75,19 +70,22 @@ export const StaffsTable = ({ staffsList, isLoading }) => {
                             : "errorSoft"
                         }
                       >
-                        {status.charAt(0).toUpperCase() + status.slice(1)}
+                        {status_title}
                       </Badge>
                       {status == "pending" && (
-                        <Button
-                          size="2"
-                          className="p-0"
-                          intent="plain"
-                          onClick={() =>
-                            handleInviteLinkDialog(name, invitation_code)
-                          }
-                        >
-                          Send Invite Link
-                        </Button>
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <Button size="2" className="p-0" intent="plain">
+                              Send Invite Link
+                            </Button>
+                          </DialogTrigger>
+                          <InviteLinkDialogContent>
+                            <InviteLink
+                              user={name}
+                              link={`https://karobar.link/${invitation_code}`}
+                            />
+                          </InviteLinkDialogContent>
+                        </Dialog>
                       )}
                     </div>
                   </TableCell>
@@ -111,7 +109,7 @@ export const StaffsTable = ({ staffsList, isLoading }) => {
                         <RemoveStaffDialog
                           idx={idx}
                           name={name}
-                          role_title={role_title}
+                          roleTitle={role_title}
                         />
                       </div>
                     )}
@@ -145,19 +143,11 @@ export const StaffsTable = ({ staffsList, isLoading }) => {
           </TableBody>
         )}
       </Table>
-      <Dialog open={sendInviteDialog} onOpenChange={setShowSendInviteDialog}>
-        <InviteLinkDialogContent>
-          <InviteLink
-            user={inviteLink.name}
-            link={`https://karobar.link/${inviteLink.link}`}
-          />
-        </InviteLinkDialogContent>
-      </Dialog>
     </>
   );
 };
 
-const RemoveStaffDialog = ({ idx, name, role_title }) => {
+const RemoveStaffDialog = ({ idx, name, roleTitle }) => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const { mutate, isPending } = useMutation({
@@ -200,7 +190,7 @@ const RemoveStaffDialog = ({ idx, name, role_title }) => {
       <AlertDialogContentBasic
         className="lg:max-w-md"
         title="Remove Staff?"
-        description={`Are you sure you want to remove ${name} from ${role_title} role?`}
+        description={`Are you sure you want to remove ${name} from ${roleTitle} role?`}
       >
         <AlertDialogFooter>
           <AlertDialogCancel asChild>
