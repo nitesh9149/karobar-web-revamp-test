@@ -32,7 +32,6 @@ import { useTransactions } from "@/query-mutations/transaction";
 import { stripSignFromNumber } from "@/utils";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { Empty, EmptyDescription, EmptyTitle } from "../ui/empty-state";
-import Image from "next/image";
 import { useDebounce } from "@uidotdev/usehooks";
 
 const ALL_TRANSACTIONS = "all_transactions";
@@ -107,14 +106,7 @@ export function Transactions() {
           <p className="text-error-hover">{error.message}</p>
         ) : !isLoading && !transactions?.results?.length ? (
           <Empty className="flex items-center flex-col max-w-[400px]">
-            <figure className="relative mt-4 mb-3.5 w-[226px] h-[226px]">
-              <Image
-                fill
-                className="w-full h-full object-cover"
-                alt="Transaction's Not found"
-                src="/img/transaction-not-found.png"
-              />
-            </figure>
+            <figure className="relative mt-4 mb-3.5 w-[226px] h-[226px]"></figure>
             <EmptyTitle>No Transactions Found</EmptyTitle>
             <EmptyDescription>
               Try searching for other keywords

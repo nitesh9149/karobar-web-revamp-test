@@ -12,6 +12,7 @@ import {
   updatePartyCategory,
 } from "@/services/parties";
 import {
+  keepPreviousData,
   useInfiniteQuery,
   useMutation,
   useQuery,
@@ -28,6 +29,7 @@ function usePartiesList({ params } = {}) {
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
+    placeholderData: keepPreviousData,
     queryFn: getPartiesList(params),
   });
 }
@@ -35,6 +37,7 @@ function usePartiesList({ params } = {}) {
 function usePartyDetail(idx, options) {
   return useQuery({
     queryKey: ["party", "detail", idx],
+    placeholderData: keepPreviousData,
     queryFn: getPartyDetail(idx),
     ...options,
   });

@@ -1,6 +1,6 @@
 import { useBusiness } from "@/context/business";
 import { getTransactions } from "@/services/transaction";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 // queries
 function useTransactions(params) {
@@ -10,6 +10,7 @@ function useTransactions(params) {
   return useQuery({
     queryKey: ["transactions", "list", business.idx, params],
     queryFn: getTransactions(params),
+    placeholderData: keepPreviousData,
   });
 }
 
