@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import {
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
-  DialogFooter,
   DialogFooterBordered,
 } from "@/components/ui/dialog";
 import {
@@ -33,24 +32,22 @@ const PrefixDialogContent = ({ title, leadingNode, children }) => {
   );
 };
 
-const PrefixForm = ({
-  mode = "Add",
-  prefix,
-  handlePrefixChange,
-  onClose,
-  ...props
-}) => {
+const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
+  const prefixAndSerial = value?.split("/");
   const form = useForm({
     resolver: zodResolver(prefixSchema),
     defaultValues: {
-      prefix: prefix?.prefix || "",
-      startingSerialNumber: prefix?.serial || "",
+      prefix: prefixAndSerial?.length > 1 ? prefixAndSerial[0] : "" || "",
+      startingSerialNumber:
+        prefixAndSerial?.length < 2
+          ? prefixAndSerial[0]
+          : prefixAndSerial[1] || "",
     },
   });
 
   function onSubmit(values) {
     const { prefix, startingSerialNumber } = values;
-    handlePrefixChange(prefix, startingSerialNumber);
+    onChange(`${prefix}/${startingSerialNumber}`);
     onClose();
   }
 
@@ -92,7 +89,11 @@ const PrefixForm = ({
               iconStart={TrashIcon}
               className="hover:bg-transparent px-0"
               onClick={() => {
-                handlePrefixChange("", prefix.serial);
+                onChange(
+                  prefixAndSerial?.length > 1
+                    ? prefixAndSerial[1]
+                    : prefixAndSerial?.[0] || ""
+                );
                 onClose();
               }}
             >

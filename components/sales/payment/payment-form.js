@@ -18,10 +18,12 @@ import {
   ButtonWithLoader,
 } from "@/components/ui/button";
 import {
+  Dialog,
   DialogClose,
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import { MultiImageUpload } from "../../multi-image-upload";
 import { PartiesSelect } from "../../parties-select";
@@ -30,14 +32,18 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { postPayment, updatePayment } from "@/services/payments";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
-import { ChevronRight } from "@/components/icons";
+import { ChevronLeft, ChevronRight } from "@/components/icons";
+import { PrefixDialogContent, PrefixForm } from "./prefix-form";
+import { IconButton } from "@/components/ui/icon-button";
+import { useBusiness } from "@/context/business";
 
-const PaymentDialogContent = ({ title, children, trailingNode }) => {
+const PaymentDialogContent = ({ title, children, trailingNode, ...props }) => {
   return (
     <DialogContentBordered
       className="max-w-[550px]"
       title={title}
       trailingNode={trailingNode}
+      {...props}
     >
       {children}
     </DialogContentBordered>
@@ -45,23 +51,27 @@ const PaymentDialogContent = ({ title, children, trailingNode }) => {
 };
 
 const PaymentForm = ({
-  openPrefixDialog,
   type,
   mode,
   paymentDetails,
   readOnlyMode = false,
   readOnlyFooter,
   closeDialog,
-  prefix = "",
+  showPrefixDialog,
+  togglePrefixDialog,
+  serialNumber,
   ...props
 }) => {
   const { toast } = useToast();
+  const {
+    business: { business },
+  } = useBusiness();
   const queryClient = useQueryClient();
   const [isSaveAndNewMode, setSaveAndNewMode] = useState(false);
   const form = useForm({
     resolver: zodResolver(paymentSchema),
     defaultValues: {
-      receiptNumber: prefix?.serial || "",
+      receiptNumber: serialNumber || "",
       date: paymentDetails?.date || new Date(),
       party: paymentDetails?.party || "",
       totalAmount: paymentDetails?.total_amount || "",
@@ -88,13 +98,18 @@ const PaymentForm = ({
     mutationFn: mode === "Add" ? postPayment : updatePayment,
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["payment", "list", type],
+        queryKey: ["transactions", "list", business.idx],
       });
       queryClient.invalidateQueries({
-        queryKey: ["serial", "numbers", type],
+        queryKey: ["serial", "numbers", business.idx],
       });
+      if (paymentDetails?.idx) {
+        queryClient.invalidateQueries({
+          queryKey: ["transactions", "detail", paymentDetails.idx],
+        });
+      }
       toast({
-        title: "Payment Added Successfully",
+        title: `Payment ${mode === "Add" ? "Added" : "Updated"} Successfully`,
       });
       if (isSaveAndNewMode) {
         form.reset();
@@ -115,7 +130,6 @@ const PaymentForm = ({
       };
 
       for (let key of Object.keys(errorObj)) {
-        console.log({ key });
         form.setError(backendToFrontEndMap[key], {
           type: "custom",
           message: errorObj[key][0],
@@ -145,10 +159,7 @@ const PaymentForm = ({
       images,
     } = values;
     const formData = new FormData();
-    formData.append(
-      "number",
-      prefix?.prefix ? `${prefix.prefix}/${prefix?.serial}` : receiptNumber
-    );
+    formData.append("number", receiptNumber);
     formData.append("date", format(new Date(date), "yyyy-MM-dd"));
     formData.append("party", party);
     formData.append("total_amount", totalAmount);
@@ -158,16 +169,15 @@ const PaymentForm = ({
       "type",
       type === "Payment In" ? "payment-in" : "payment-out"
     );
-    images.forEach((image, index) => {
-      if (mode === "Add") {
-        formData.append(`image_${index + 1}`, image);
-      } else {
-        let key = `image_${index + 1}`;
-        if (paymentDetails[key] && !images[index]) {
-          return formData.append(`image_${index + 1}`, "");
-        }
-        formData.append(`image_${index + 1}`, image);
-      }
+    // for (let i = 0; i < 3; i++) {
+    //   if (images?.[i]?.type) {
+    //     formData.append(`image_${i + 1}`, images[i]);
+    //   } else if (!images?.[i]) {
+    //     formData.append(`image_${i + 1}`, null);
+    //   }
+    // }
+    images.forEach((image, i) => {
+      image?.type && formData.append(`image_${i + 1}`, image);
     });
     if (mode === "Add") {
       mutate(formData);
@@ -190,31 +200,86 @@ const PaymentForm = ({
                     <FormItem className="flex-col-reverse">
                       <FormMessage />
                       <FormControl>
-                        {mode !== "Add" || prefix.prefix ? (
-                          <ButtonAsInput
-                            iconEnd={ChevronRight}
-                            readOnly={mode !== "Add"}
-                            onClick={openPrefixDialog}
+                        {mode !== "Add" ||
+                        field.value?.split("/")?.length > 1 ? (
+                          <Dialog
+                            open={showPrefixDialog}
+                            onOpenChange={togglePrefixDialog}
                           >
-                            {prefix?.prefix}
-                            {prefix?.serial}
-                          </ButtonAsInput>
+                            <DialogTrigger asChild>
+                              <ButtonAsInput
+                                iconEnd={<ChevronRight />}
+                                readOnly={mode !== "Add"}
+                                type="button"
+                              >
+                                {field.value?.replace("/", "")}
+                              </ButtonAsInput>
+                            </DialogTrigger>
+                            <PrefixDialogContent
+                              title={"Change Receipt Number"}
+                              leadingNode={
+                                <IconButton
+                                  intent="ghost"
+                                  label={`Back to ${type}`}
+                                  onClick={togglePrefixDialog}
+                                >
+                                  <ChevronLeft />
+                                </IconButton>
+                              }
+                            >
+                              <PrefixForm
+                                value={field.value}
+                                onClose={togglePrefixDialog}
+                                onChange={(value) => field.onChange(value)}
+                              />
+                            </PrefixDialogContent>
+                          </Dialog>
                         ) : (
                           <Input readOnly={readOnlyMode} {...field} />
                         )}
                       </FormControl>
                       <div className="flex items-center justify-between">
                         <FormLabel>Receipt No.</FormLabel>
-                        {!readOnlyMode && mode === "Add" && !prefix.prefix && (
-                          <Button
-                            intent="plain"
-                            className="py-0 h-auto"
-                            size="2"
-                            onClick={openPrefixDialog}
-                          >
-                            Add Prefix
-                          </Button>
-                        )}
+                        {!readOnlyMode &&
+                          mode === "Add" &&
+                          field?.value?.split("/")?.length < 2 && (
+                            <Dialog
+                              open={showPrefixDialog}
+                              onOpenChange={togglePrefixDialog}
+                            >
+                              <DialogTrigger asChild>
+                                <Button
+                                  intent="plain"
+                                  className="py-0 h-auto"
+                                  size="2"
+                                >
+                                  Add Prefix
+                                </Button>
+                              </DialogTrigger>
+                              <PrefixDialogContent
+                                title={
+                                  field.value?.split("/")?.length > 1
+                                    ? "Change Receipt Number"
+                                    : "Receipt Number"
+                                }
+                                leadingNode={
+                                  <IconButton
+                                    intent="ghost"
+                                    label={`Back to ${type}`}
+                                    onClick={togglePrefixDialog}
+                                  >
+                                    <ChevronLeft />
+                                  </IconButton>
+                                }
+                              >
+                                <PrefixForm
+                                  value={field.value}
+                                  onClose={togglePrefixDialog}
+                                  onChange={(value) => field.onChange(value)}
+                                />
+                              </PrefixDialogContent>
+                            </Dialog>
+                          )}
                       </div>
                     </FormItem>
                   )}
@@ -311,7 +376,6 @@ const PaymentForm = ({
                 )}
               />
             </div>
-            {console.log({ isSaveAndNewMode })}
           </DialogContentBorderedScrollableArea>
           <DialogFooterBordered>
             {readOnlyMode ? (
@@ -349,7 +413,7 @@ const PaymentForm = ({
 };
 
 const paymentSchema = z.object({
-  receiptNumber: z.coerce.number().optional(),
+  receiptNumber: z.string().optional(),
   date: z.coerce.date().optional(),
   party: z.string().min(1, { message: "Party is required" }),
   totalAmount: z.coerce.number().min(1, { message: "Amount is Required" }),

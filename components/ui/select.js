@@ -66,7 +66,6 @@ const SelectTrigger = React.forwardRef(
       )}
       {...props}
     >
-      {console.log("error-select", error)}
       {children}
       <SelectPrimitive.Icon className="text-icon-icon hover:text-icon-hover ml-3 group-disabled:text-icon-disabled">
         <svg

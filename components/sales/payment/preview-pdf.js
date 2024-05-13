@@ -112,11 +112,20 @@ const PreviewPdf = React.forwardRef(
           </div>
         </div>
         <Heading2Xl className="text-center">{type}</Heading2Xl>
-        <div className="flex items-center justify-between">
+        <div className="flex items-start justify-between">
           <div className="space-y-3">
-            <InfoText title="Paid From" value={paymentDetails?.party_name} />
-            <InfoText title="Phone No" value="9812345678" />
-            <InfoText title="Address" value="Kathmandu, Nepal" />
+            <InfoText
+              title="Paid From"
+              value={paymentDetails?.party_details?.name}
+            />
+            <InfoText
+              title="Phone No"
+              value={paymentDetails?.party_details?.phone_number}
+            />
+            <InfoText
+              title="Address"
+              value={paymentDetails?.party_details?.address}
+            />
           </div>
           <div className="space-y-3">
             <InfoText

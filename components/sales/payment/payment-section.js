@@ -1,5 +1,5 @@
 "use client";
-import { PdfIcon, PlusIcon, UnfoldIcon } from "@/components/icons";
+import { PlusIcon, UnfoldIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -23,31 +23,16 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import React, { useState } from "react";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { IconButton } from "@/components/ui/icon-button";
 import { HeadingLg } from "@/components/ui/typography";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { useToggle } from "@/hooks/use-toggle";
 import { PaymentDialogs } from "./payment-dialogs";
 import { DateRangeFilter } from "@/components/date-range-filter";
-import { formatDate } from "@/utils";
 import { useQuery } from "@tanstack/react-query";
 import { getBusinessAccounts } from "@/services/business";
-import { getPaymentList } from "@/services/transactions";
-import { PaymentActions } from "./payment-actions";
 import { format } from "date-fns";
 import { TransactionNotFoundSection } from "../transaction-not-found";
+import { useTransactions } from "@/query-mutations/transactions";
+import { PaymentTable } from "./payment-table";
 
 export const PaymentSection = ({ type = "Payment In" }) => {
   const [search, setSearch] = useState("");
@@ -64,171 +49,133 @@ export const PaymentSection = ({ type = "Payment In" }) => {
   });
   const [showPaymentDialog, togglePaymentDialog] = useToggle();
 
-  const { data: paymentsData } = useQuery({
-    queryKey: [
-      "payment",
-      "list",
-      type,
+  const { data, hasNextPage, isLoading, fetchNextPage, isFetchingNextPage } =
+    useTransactions({
+      type: type === "Payment In" ? "payment-in" : "payment-out",
       search,
-      sortBy,
-      selectedPaymentMode,
-      selectedDate,
-    ],
-    staleTime: Infinity,
-    placeholderData: (prev) => prev,
-    queryFn: () =>
-      getPaymentList({
-        type: type === "Payment In" ? "payment-in" : "payment-out",
-        search,
-        ordering: sortBy,
-        from_account:
-          selectedPaymentMode === "all" ? null : selectedPaymentMode,
-        start_date: selectedDate?.from
-          ? format(new Date(selectedDate.from), "yyyy-MM-dd")
-          : "",
-        end_date: selectedDate?.to
-          ? format(new Date(selectedDate.to), "yyyy-MM-dd")
-          : "",
-      }),
-  });
+      ordering: sortBy,
+      from_account: selectedPaymentMode === "all" ? null : selectedPaymentMode,
+      start_date: selectedDate?.from
+        ? format(new Date(selectedDate.from), "yyyy-MM-dd")
+        : "",
+      end_date: selectedDate?.to
+        ? format(new Date(selectedDate.to), "yyyy-MM-dd")
+        : "",
+    });
 
-  // if (!paymentsData?.count > 0)
-  //   return (
-  //     <PaymentEmptySection
-  //       type={type}
-  //       togglePaymentDialog={togglePaymentDialog}
-  //     />
-  //   );
+  const paymentsCount = data?.pages?.[0]?.count ?? 0;
+  const paymentsData = data?.pages.flatMap((page) => page.results);
+  const isInitialFetch =
+    data &&
+    !search &&
+    sortBy === sortByOptions[0].value &&
+    selectedPaymentMode === "all" &&
+    !selectedDate.from &&
+    !selectedDate.to;
 
   return (
-    <div className="h-full pb-6">
-      <div className="flex flex-col sm:flex-row justify-start sm:justify-between items=start sm:items-center pb-6 gap-y-2">
-        <HeadingLg>
-          {type} ({paymentsData?.count ?? 0})
-        </HeadingLg>
-        <Button size="2" iconStart={PlusIcon} onClick={togglePaymentDialog}>
-          Add {type}
-        </Button>
-      </div>
-      <div className="space-y-4">
-        <div className="flex flex-wrap gap-3">
-          <div className="w-full sm:max-w-80">
-            <SearchInput
-              value={search}
-              onValueChange={(value) => setSearch(value)}
-              size="slim"
-              placeholder={`Search ${type.toLowerCase()} ...`}
-            />
+    <>
+      {isInitialFetch && paymentsCount === 0 ? (
+        <PaymentEmptySection
+          type={type}
+          togglePaymentDialog={togglePaymentDialog}
+        />
+      ) : (
+        <div className="h-full pb-6">
+          <div className="flex flex-col sm:flex-row justify-start sm:justify-between items=start sm:items-center pb-6 gap-y-2">
+            <HeadingLg>
+              {type} ({paymentsCount})
+            </HeadingLg>
+            <Button size="2" iconStart={PlusIcon} onClick={togglePaymentDialog}>
+              Add {type}
+            </Button>
           </div>
-          <Select
-            value={selectedPaymentMode}
-            onValueChange={setSelectedPaymentMode}
-          >
-            <SelectTrigger
-              aria-description="Filter List Based on Payment Mode"
-              intent="outline"
-              className="h-9 bg-background text-default-secondary text-14 font-normal"
-            >
-              <SelectValue placeholder="Payent Methods" />
-            </SelectTrigger>
-            <SelectContent className="p-1">
-              <SelectItemWithItemText value="all">
-                All Payment Modes
-              </SelectItemWithItemText>
-              {paymentMethods?.results?.map(({ idx, account_name }) => (
-                <SelectItemWithItemText key={idx} value={idx}>
-                  {account_name}
-                </SelectItemWithItemText>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
-
-          <div className="md:ml-auto">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  aria-description="Sort List Based on Given Options"
-                  size="2"
+          <div className="space-y-4">
+            <div className="flex flex-wrap gap-3">
+              <div className="w-full sm:max-w-80">
+                <SearchInput
+                  value={search}
+                  onValueChange={(value) => setSearch(value)}
+                  size="slim"
+                  placeholder={`Search ${type.toLowerCase()} ...`}
+                />
+              </div>
+              <Select
+                value={selectedPaymentMode}
+                onValueChange={setSelectedPaymentMode}
+              >
+                <SelectTrigger
+                  aria-description="Filter List Based on Payment Mode"
                   intent="outline"
-                  iconStart={UnfoldIcon}
+                  className="h-9 bg-background text-default-secondary text-14 font-normal"
                 >
-                  Sort By
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuRadioGroup
-                  value={sortBy}
-                  onValueChange={setSortBy}
-                >
-                  {sortByOptions.map(({ label, value }) => (
-                    <DropdownMenuRadioItem key={value} value={value}>
-                      {label}
-                    </DropdownMenuRadioItem>
+                  <SelectValue placeholder="Payent Methods" />
+                </SelectTrigger>
+                <SelectContent className="p-1">
+                  <SelectItemWithItemText value="all">
+                    All Payment Modes
+                  </SelectItemWithItemText>
+                  {paymentMethods?.results?.map(({ idx, account_name }) => (
+                    <SelectItemWithItemText key={idx} value={idx}>
+                      {account_name}
+                    </SelectItemWithItemText>
                   ))}
-                </DropdownMenuRadioGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                </SelectContent>
+              </Select>
+
+              <DateRangeFilter
+                selected={selectedDate}
+                onSelect={setSelectedDate}
+              />
+
+              <div className="md:ml-auto">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      aria-description="Sort List Based on Given Options"
+                      size="2"
+                      intent="outline"
+                      iconStart={UnfoldIcon}
+                    >
+                      Sort By
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuRadioGroup
+                      value={sortBy}
+                      onValueChange={setSortBy}
+                    >
+                      {sortByOptions.map(({ label, value }) => (
+                        <DropdownMenuRadioItem key={value} value={value}>
+                          {label}
+                        </DropdownMenuRadioItem>
+                      ))}
+                    </DropdownMenuRadioGroup>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            </div>
+            {!isLoading && paymentsCount === 0 ? (
+              <TransactionNotFoundSection />
+            ) : (
+              <PaymentTable
+                type={type}
+                isLoading={isLoading}
+                paymentsData={paymentsData}
+                hasNextPage={hasNextPage}
+                isFetchingNextPage={isFetchingNextPage}
+                fetchNextPage={fetchNextPage}
+              />
+            )}
           </div>
         </div>
-        {paymentsData?.results?.length > 0 ? (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Receipt No.</TableHead>
-                <TableHead>Party Name</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Payment Mode</TableHead>
-                <TableHead>Amount</TableHead>
-                <TableHead>Action</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {paymentsData?.results?.map((payment) => (
-                <TableRow key={payment.idx}>
-                  <TableCell>{payment.number.replace("/", "")}</TableCell>
-                  <TableCell>{payment.party_name}</TableCell>
-                  <TableCell>
-                    <Tooltip>
-                      <TooltipTrigger>
-                        {formatDate(payment.date)}
-                      </TooltipTrigger>
-                      <TooltipContent
-                        title={formatDate(payment.date, "dd MMM yyyy h:mm a")}
-                      />
-                    </Tooltip>
-                  </TableCell>
-                  <TableCell>{payment.from_account_name}</TableCell>
-                  <TableCell>{payment.total_amount}</TableCell>
-                  <TableCell className="flex gap-2">
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <IconButton
-                          href={`/sales/preview-invoice?paymentId=${payment.idx}`}
-                          intent="ghost"
-                        >
-                          <PdfIcon />
-                        </IconButton>
-                      </TooltipTrigger>
-                      <TooltipContent title="Preview Receipt" />
-                    </Tooltip>
-                    <PaymentActions type={type} paymentDetails={payment} />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        ) : (
-          <TransactionNotFoundSection />
-        )}
-      </div>
+      )}
       <PaymentDialogs
         showPaymentDialog={showPaymentDialog}
         type={type}
         togglePaymentDialog={togglePaymentDialog}
       />
-    </div>
+    </>
   );
 };
 
@@ -368,7 +315,11 @@ const PaymentEmptySection = ({ togglePaymentDialog, type }) => {
           Click on the Add {type} button and start managing your transactions.
         </EmptyDescription>
         <EmptyFooter>
-          <Button size="2" iconStart={PlusIcon} onClick={togglePaymentDialog}>
+          <Button
+            size="2"
+            iconStart={PlusIcon}
+            onClick={() => togglePaymentDialog()}
+          >
             Add {type}
           </Button>
         </EmptyFooter>

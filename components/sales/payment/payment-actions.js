@@ -35,6 +35,8 @@ import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { deletePayment } from "@/services/payments";
+import { useToast } from "@/hooks/use-toast";
+import { useRouter } from "next/router";
 
 export const PaymentActions = ({
   type = "Payment In",
@@ -51,19 +53,21 @@ export const PaymentActions = ({
   } = useDialogWithDropdown();
 
   const queryClient = useQueryClient();
-
+  const { toast } = useToast();
+  const router = useRouter();
   const { mutate, isPending } = useMutation({
     mutationFn: deletePayment,
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["payment", "list", type],
       });
+      isPdfActions && router.push("/sales/payment-in");
       toast({
         title: "Payment Deleted Successfully",
       });
       setShowDeleteDialog(false);
     },
-    onError({ response }) {
+    onError() {
       const message =
         errorObj?.non_field_errors?.[0] ?? errorObj?.field_errors?.[0];
 

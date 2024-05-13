@@ -1,12 +1,26 @@
 "use client";
 import { Dialog } from "@/components/ui/dialog";
 import { PaymentDialogContent, PaymentForm } from "./payment-form";
-import { PrefixDialogContent, PrefixForm } from "./prefix-form";
-import { IconButton } from "@/components/ui/icon-button";
-import { ChevronLeft } from "@/components/icons";
-import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { getSerialNumbers } from "@/services/transactions";
+import { useToggle } from "@/hooks/use-toggle";
+import { useSerialNumbers } from "@/query-mutations/transactions";
+
+function incrementSerialNumber(inputString) {
+  if (!inputString) return "";
+  const splitNumbers = inputString.split("/");
+
+  // If there is only one part, meaning no "/", just increment the number
+  if (splitNumbers.length === 1) {
+    const number = parseInt(splitNumbers[0]);
+    return (number + 1).toString();
+  }
+
+  // If there is a "/", increment the number after the "/"
+  const number = parseInt(splitNumbers[1]);
+  splitNumbers[1] = (number + 1).toString();
+
+  // Join the parts back together with "/"
+  return splitNumbers.join("/");
+}
 
 export const PaymentDialogs = ({
   mode = "Add",
@@ -14,84 +28,32 @@ export const PaymentDialogs = ({
   paymentDetails,
   showPaymentDialog,
   togglePaymentDialog,
-  handleDialogItemOpenChange,
 }) => {
-  const [showPrefixDialog, setShowPrefixDialog] = useState(false);
-  const [prefix, setPrefix] = useState({ prefix: "", serial: "" });
-
-  const { data: serialNumber } = useQuery({
-    queryKey: ["serial", "numbers", type],
-    staleTime: Infinity,
-    queryFn: getSerialNumbers,
-  });
-
-  useEffect(() => {
-    const paymentSerialNumber =
-      serialNumber?.meta[
-        type === "Payment In" ? "payment-in" : "payment-out"
-      ]?.split("/");
-    if (paymentSerialNumber?.length === 1) {
-      setPrefix({
-        prefix: "",
-        serial: parseInt(paymentSerialNumber?.[0]) + 1,
-      });
-    } else {
-      setPrefix({
-        prefix: paymentSerialNumber?.[0],
-        serial: parseInt(paymentSerialNumber?.[1]) + 1,
-      });
-    }
-  }, [serialNumber, type]);
-
-  const openPrefixDialog = () => {
-    togglePaymentDialog();
-    setShowPrefixDialog(true);
-    handleDialogItemOpenChange && handleDialogItemOpenChange(!showPrefixDialog);
-  };
-
-  const onPrefixClose = () => {
-    setShowPrefixDialog(false);
-    togglePaymentDialog();
-  };
-
-  const handlePrefixChange = (char, num) => {
-    setPrefix({ prefix: char, serial: num });
-    setShowPrefixDialog(false);
-  };
+  const [showPrefixDialog, togglePrefixDialog] = useToggle(false);
+  const { data: prevSerialNumber } = useSerialNumbers();
+  const serialNumber = incrementSerialNumber(
+    prevSerialNumber?.[type === "Payment In" ? "payment-in" : "payment-out"]
+  );
 
   return (
     <>
       <Dialog open={showPaymentDialog} onOpenChange={togglePaymentDialog}>
-        <PaymentDialogContent title={`${mode} ${type}`}>
+        <PaymentDialogContent
+          title={`${mode} ${type}`}
+          hidden={showPrefixDialog}
+        >
           <PaymentForm
-            prefix={prefix}
-            openPrefixDialog={openPrefixDialog}
+            serialNumber={
+              mode === "Add" ? serialNumber : paymentDetails?.number
+            }
             type={type}
             mode={mode}
-            paymentDetails={paymentDetails}
-            closeDialog={() => togglePaymentDialog()}
+            showPrefixDialog={showPrefixDialog}
+            togglePrefixDialog={togglePrefixDialog}
+            paymentDetails={mode === "Add" ? null : paymentDetails}
+            closeDialog={togglePaymentDialog}
           />
         </PaymentDialogContent>
-      </Dialog>
-      <Dialog open={showPrefixDialog} onOpenChange={onPrefixClose}>
-        <PrefixDialogContent
-          title={prefix.prefix ? "Change Receipt Number" : "Receipt Number"}
-          leadingNode={
-            <IconButton
-              intent="ghost"
-              label="Back to Payment In"
-              onClick={onPrefixClose}
-            >
-              <ChevronLeft />
-            </IconButton>
-          }
-        >
-          <PrefixForm
-            prefix={prefix}
-            onClose={onPrefixClose}
-            handlePrefixChange={handlePrefixChange}
-          />
-        </PrefixDialogContent>
       </Dialog>
     </>
   );
