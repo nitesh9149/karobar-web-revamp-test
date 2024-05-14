@@ -1,5 +1,5 @@
 "use client";
-import React, {useState } from "react";
+import React, { useState } from "react";
 import { Dialog, DialogTrigger } from "../ui/dialog";
 import { ChevronLeft, EditIcon, PlusIcon } from "../icons";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
@@ -21,6 +21,7 @@ import { useQuery } from "@tanstack/react-query";
 import { authAxios } from "@/lib/axios";
 import { rolePermissions } from "@/data/roles-permissions";
 import { STAFF_ROLES } from "@/data/constants";
+import { InviteLink, InviteLinkDialogContent } from "./invite-link-dialog";
 export const ManageStaffsDialogs = ({ staffDetails = null, mode = "edit" }) => {
   let getRolePermissions = localStorage.getItem(STAFF_ROLES)
     ? JSON.parse(localStorage.getItem(STAFF_ROLES))
@@ -30,7 +31,8 @@ export const ManageStaffsDialogs = ({ staffDetails = null, mode = "edit" }) => {
     useState(false);
   const [showEditPermissionsDialog, setShowEditPermissionsDialog] =
     useState(false);
-
+  const [showInviteLinkDialog, setShowInviteLinkDialog] = useState(false);
+  const [invitationContent, setInvitationContent] = useState("");
   const openViewPermissionsDialog = () => {
     setShowAddStaffDialog(false);
     setShowViewPermissionsDialog(true);
@@ -101,8 +103,10 @@ export const ManageStaffsDialogs = ({ staffDetails = null, mode = "edit" }) => {
             rolePermissionsList={getRolePermissions[selectedRole.value]}
             roleTypes={roleTypes}
             mode={mode}
-            onSuccessfullCreate={() => {
+            onSuccessfullCreate={(invitationContent) => {
               setShowAddStaffDialog(false);
+              setInvitationContent(invitationContent);
+              setShowInviteLinkDialog(true);
             }}
             onManagePermissions={openViewPermissionsDialog}
           />
@@ -154,6 +158,17 @@ export const ManageStaffsDialogs = ({ staffDetails = null, mode = "edit" }) => {
             savePermission={saveEditPermissionsDialog}
           />
         </EditPermissionsDialogContent>
+      </Dialog>
+      <Dialog
+        open={showInviteLinkDialog}
+        onOpenChange={setShowInviteLinkDialog}
+      >
+        <InviteLinkDialogContent>
+          <InviteLink
+            user={invitationContent.name}
+            link={`https://karobar.link/${invitationContent.invitationCode}`}
+          />
+        </InviteLinkDialogContent>
       </Dialog>
     </>
   );

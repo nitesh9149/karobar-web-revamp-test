@@ -25,10 +25,7 @@ import {
 } from "../ui/button-radio-group";
 
 import { cn } from "@/utils";
-import {
-  useMutation,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { authAxios } from "@/lib/axios";
 import { useToast } from "@/hooks/use-toast";
 
@@ -65,7 +62,7 @@ const AddStaffForm = ({
 
       return res.data;
     },
-    onSuccess() {
+    onSuccess(data) {
       queryClient.invalidateQueries({ queryKey: ["staffs"] });
       toast({
         intent: "successOutline",
@@ -77,7 +74,10 @@ const AddStaffForm = ({
       if (mode == "add") {
         form.reset();
       }
-      onSuccessfullCreate();
+      onSuccessfullCreate({
+        invitationCode: data.invitation_code,
+        name: data.name,
+      });
     },
     onError(error) {
       toast({
@@ -103,7 +103,11 @@ const AddStaffForm = ({
                   <FormItem>
                     <FormLabel>Staff Name</FormLabel>
                     <FormControl>
-                      <Input intent="transparent" placeholder="eg. Ram Karki" {...field} />
+                      <Input
+                        intent="transparent"
+                        placeholder="eg. Ram Karki"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
