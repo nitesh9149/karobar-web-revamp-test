@@ -10,10 +10,6 @@ import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 export const CustomFieldsOpenDialog = () => {
   const [isCustomFieldDialogOpen, setCustomFieldDialogOpen] = useState(false);
 
-  const closeCustomFieldDialog = () => {
-    setCustomFieldDialogOpen(false);
-  };
-
   return (
     <>
       <Dialog
@@ -26,7 +22,9 @@ export const CustomFieldsOpenDialog = () => {
           </Button>
         </DialogTrigger>
         <CustomFieldDialogContent title="Add Custom Field">
-          <CustomFieldForm closeCustomFieldModal={closeCustomFieldDialog} />
+          <CustomFieldForm
+            afterSuccess={() => setCustomFieldDialogOpen(false)}
+          />
         </CustomFieldDialogContent>
       </Dialog>
     </>

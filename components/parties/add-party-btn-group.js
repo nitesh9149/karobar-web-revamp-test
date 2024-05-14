@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { ChevronDown, ImportIcon, PlusIcon } from "../icons";
 import { IconButton } from "../ui/icon-button";
 import {
@@ -9,26 +9,20 @@ import {
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 import { Button } from "../ui/button";
-import { AddEditPartyFlowWithCustomField } from "./add-update-party-with-custom-field";
+import { AddEditPartyWithCustomField } from "./add-edit-party-with-custom-field";
 
 export function AddPartyBtnGroup() {
-  const [isAddPartyModalOpen, setAddPartyModalOpen] = useState(false);
-
   return (
     <div className="flex">
-      <Button
-        size="2"
-        onClick={() => setAddPartyModalOpen(true)}
-        className="rounded-tr-none rounded-br-none"
-        iconStart={PlusIcon}
-      >
-        Add Party
-      </Button>
-
-      <AddEditPartyFlowWithCustomField
-        isPartyModalOpen={isAddPartyModalOpen}
-        setPartyModelOpen={setAddPartyModalOpen}
-      />
+      <AddEditPartyWithCustomField>
+        <Button
+          size="2"
+          iconStart={PlusIcon}
+          className="rounded-tr-none rounded-br-none"
+        >
+          Add Party
+        </Button>
+      </AddEditPartyWithCustomField>
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>

@@ -126,7 +126,7 @@ export function Transactions() {
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                <TableSkeleton cell={6} />
+                <TableSkeleton col={6} />
               ) : (
                 transactions?.results?.map(
                   ({

@@ -19,8 +19,8 @@ import { EditIcon, ManagePartyIcon, TrashIcon } from "../icons";
 import { useDeleteParty } from "@/query-mutations/parties";
 import { useRouter } from "next/router";
 import { Fragment, useState } from "react";
-import { AddEditPartyFlowWithCustomField } from "./add-update-party-with-custom-field";
 import { useToast } from "@/hooks/use-toast";
+import { AddEditPartyWithCustomField } from "./add-edit-party-with-custom-field";
 
 function ManagePartyDropdownMenu({ settled }) {
   const {
@@ -30,11 +30,8 @@ function ManagePartyDropdownMenu({ settled }) {
     setDropdownOpen,
   } = useDialogWithDropdown();
 
-  const [editPartyDialogOpen, setEditPartyDialogOpen] = useState(false);
   const [deletePartyDialogOpen, setDeletePartyDialogOpen] = useState(false);
-
   const onDropdownSelect = (e) => e.preventDefault();
-
   return (
     <Fragment>
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
@@ -45,16 +42,19 @@ function ManagePartyDropdownMenu({ settled }) {
         </DropdownMenuTrigger>
         <DropdownMenuContent hidden={dialogOpen}>
           <DropdownMenuLabel>Manage Party</DropdownMenuLabel>
-          <DropdownMenuItem
-            onSelect={() => {
-              setEditPartyDialogOpen(true);
-            }}
+
+          <AddEditPartyWithCustomField
+            mode="edit"
+            onOpenChange={handleDialogItemOpenChange}
           >
-            <DropdownMenuIcon>
-              <EditIcon />
-            </DropdownMenuIcon>
-            Edit Party
-          </DropdownMenuItem>
+            <DropdownMenuItem onSelect={onDropdownSelect}>
+              <DropdownMenuIcon>
+                <EditIcon />
+              </DropdownMenuIcon>
+              Edit Party
+            </DropdownMenuItem>
+          </AddEditPartyWithCustomField>
+
           <AlertDialog
             open={deletePartyDialogOpen}
             onOpenChange={(open) => {
@@ -77,12 +77,6 @@ function ManagePartyDropdownMenu({ settled }) {
           </AlertDialog>
         </DropdownMenuContent>
       </DropdownMenu>
-
-      <AddEditPartyFlowWithCustomField
-        mode="edit"
-        isPartyModalOpen={editPartyDialogOpen}
-        setPartyModelOpen={setEditPartyDialogOpen}
-      />
     </Fragment>
   );
 }

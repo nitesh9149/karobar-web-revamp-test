@@ -24,54 +24,22 @@ import {
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { GoBackButton } from "@/components/ui/go-back-button";
 import { CustomFieldsOpenDialog } from "./custom-fields-dialog";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { authAxios } from "@/lib/axios";
-import { useBusiness } from "@/context/business";
-
-export function usePartyCustomFields() {
-  const {
-    business: { business },
-  } = useBusiness();
-  return useQuery({
-    queryKey: ["party", "custom-fields", business.idx],
-    queryFn: async () => {
-      const response = await authAxios.get(
-        `/business/${business.idx}/party-settings/`
-      );
-      return response.data;
-    },
-  });
-}
-
-function useDeletePartyCustomField() {
-  const queryClient = useQueryClient();
-  const {
-    business: { business },
-  } = useBusiness();
-  return useMutation({
-    mutationFn: async (payload) => {
-      console.log({ payload });
-      const response = await authAxios.post(
-        `/business/${business.idx}/delete-party-settings-custom-field/`,
-        payload
-      );
-      return response.data;
-    },
-    onSuccess: (data) => {
-      console.log("inside useDeletePartyCustomField", { data });
-      queryClient.invalidateQueries({
-        queryKey: ["party", "custom-fields", business.idx],
-      });
-    },
-    onError: (error) => {
-      console.log("inside useDeletePartyCustomField", { error });
-    },
-  });
-}
+import {
+  useDeletePartySettingsCustomField,
+  usePartySettings,
+  useUpdatePartySettings,
+} from "@/query-mutations/parties";
+import { Switch } from "@/components/ui/switch";
+import { debounce } from "lodash";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 export const CustomFieldItems = () => {
-  const { data, isLoading } = usePartyCustomFields();
-  if (isLoading) return <p>loading...</p>;
+  const { data, isLoading } = usePartySettings();
   const customFields = data?.custom_fields;
   return (
     <div className="w-full">
@@ -82,17 +50,23 @@ export const CustomFieldItems = () => {
         </div>
         <CustomFieldsOpenDialog additionalFields={customFields} />
       </div>
-      {customFields?.length ? (
+
+      {isLoading || customFields?.length ? (
         <div className="flex flex-col gap-4">
-          {customFields.map((field) => (
-            <CustomFieldItem
-              key={field.idx}
-              idx={field.idx}
-              fieldName={field.field_name}
-              fieldType={field.field_type}
-              showInPrint={field.show_in_print}
-            />
-          ))}
+          {!customFields?.length
+            ? [...Array(4).keys()].map((id) => (
+                <Skeleton className="h-20 rounded-4" key={id} />
+              ))
+            : customFields.map((field) => (
+                <CustomFieldItem
+                  key={field.idx}
+                  idx={field.idx}
+                  showField={field.show_field}
+                  fieldName={field.field_name}
+                  fieldType={field.field_type}
+                  showInPrint={field.show_in_print}
+                />
+              ))}
         </div>
       ) : (
         <Empty className="px-4 pt-10 pb-16 flex flex-col items-center justify-center">
@@ -118,9 +92,32 @@ const IconTypes = {
   number: PinFillIcon,
 };
 
-const CustomFieldItem = ({ idx, fieldName, fieldType }) => {
-  // const [showField, setShowField] = useState(false);
+const CustomFieldItem = ({
+  showField,
+  idx,
+  fieldName,
+  fieldType,
+  showInPrint,
+}) => {
   const Icon = IconTypes[fieldType];
+  const { mutate } = useUpdatePartySettings();
+
+  function handleShowFieldChange(checked) {
+    mutate({
+      meta: {
+        custom_fields: [
+          {
+            idx: idx,
+            field_name: fieldName,
+            field_type: fieldType,
+            show_in_print: showInPrint,
+            show_field: checked,
+          },
+        ],
+      },
+    });
+  }
+
   return (
     <Card className="flex-row">
       <span
@@ -136,11 +133,12 @@ const CustomFieldItem = ({ idx, fieldName, fieldType }) => {
         <BodySm className="text-12 font-medium capitalize">{fieldType}</BodySm>
       </CardBody>
       <span className="flex gap-4 items-center">
-        {/* <Switch
+        <Switch
+          key={showField}
+          defaultChecked={showField}
+          onCheckedChange={debounce(handleShowFieldChange, 300)}
           aria-label={`Show/Hide ${fieldName} field`}
-          checked={showField}
-          onCheckedChange={setShowField}
-        /> */}
+        />
         <DeleteFieldDialog idx={idx} />
       </span>
     </Card>
@@ -149,23 +147,34 @@ const CustomFieldItem = ({ idx, fieldName, fieldType }) => {
 
 const DeleteFieldDialog = ({ idx }) => {
   const [isDeleteFieldDialogOpen, setIsDeleteFieldDialogOpen] = useState(false);
-  const { mutate: deleteCustomField, isPending } = useDeletePartyCustomField();
+  const { mutate: deleteCustomFieldFn, isPending } =
+    useDeletePartySettingsCustomField({
+      onSuccess: () => {
+        setIsDeleteFieldDialogOpen(false);
+      },
+    });
 
   return (
     <AlertDialog
       open={isDeleteFieldDialogOpen}
       onOpenChange={setIsDeleteFieldDialogOpen}
     >
-      <AlertDialogTrigger asChild>
-        <IconButton
-          label="delete field"
-          intent="ghost"
-          size="2"
-          className="text-icon-error hover:text-icon-error "
-        >
-          <TrashIcon />
-        </IconButton>
-      </AlertDialogTrigger>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <AlertDialogTrigger asChild>
+            <IconButton
+              label="delete field"
+              intent="ghost"
+              size="2"
+              className="text-icon-error hover:text-icon-error "
+            >
+              <TrashIcon />
+            </IconButton>
+          </AlertDialogTrigger>
+        </TooltipTrigger>
+        <TooltipContent title="Delete Custom Field" />
+      </Tooltip>
+
       <AlertDialogContentBasic
         title="Delete Custom Field"
         description="Are you sure you want to delete this party field? All information
@@ -178,16 +187,9 @@ const DeleteFieldDialog = ({ idx }) => {
             intent="outline"
             disabledAndLoading={isPending}
             onClick={() => {
-              deleteCustomField(
-                {
-                  custom_field_idx: idx,
-                },
-                {
-                  onSuccess: () => {
-                    setIsDeleteFieldDialogOpen(false);
-                  },
-                }
-              );
+              deleteCustomFieldFn({
+                custom_field_idx: idx,
+              });
             }}
           >
             Yes, Delete

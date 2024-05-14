@@ -1,15 +1,19 @@
 import { useBusiness } from "@/context/business";
+import { useToast } from "@/hooks/use-toast";
 import {
   changeShareCode,
   createParty,
   createPartyCategory,
   deleteParty,
   deletePartyCategory,
+  deletePartySettingCustomField,
   getPartiesList,
   getPartyCategories,
   getPartyDetail,
+  getPartySettings,
   updateParty,
   updatePartyCategory,
+  updatePartySettings,
 } from "@/services/parties";
 import {
   keepPreviousData,
@@ -47,6 +51,17 @@ function usePartyCategories() {
   return useQuery({
     queryKey: ["party-category", "list"],
     queryFn: getPartyCategories,
+  });
+}
+
+export function usePartySettings(options) {
+  const {
+    business: { business },
+  } = useBusiness();
+  return useQuery({
+    queryKey: ["party-settings", business.idx],
+    queryFn: getPartySettings(business.idx),
+    ...options,
   });
 }
 
@@ -103,6 +118,31 @@ function useDeleteParty({ onSuccess }) {
   });
 }
 
+function useDeletePartySettingsCustomField({ onSuccess }) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const {
+    business: { business },
+  } = useBusiness();
+
+  return useMutation({
+    mutationFn: deletePartySettingCustomField(business.idx),
+    onSuccess: (data) => {
+      console.log("inside useDeletePartyCustomField", { data });
+      queryClient.invalidateQueries({
+        queryKey: ["party-settings", business.idx],
+      });
+      onSuccess?.(data);
+      toast({
+        title: "Party Category deleted Successfully",
+      });
+    },
+    onError: (error) => {
+      console.log("inside useDeletePartyCustomField", { error });
+    },
+  });
+}
+
 function useChangeShareCode(partyIdx, { onSuccess }) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -150,15 +190,37 @@ function useUpdateParty(partyId, { onSuccess, onError } = {}) {
   });
 }
 
+function useUpdatePartySettings({ onSuccess, onError } = {}) {
+  const queryClient = useQueryClient();
+  const {
+    business: { business },
+  } = useBusiness();
+  return useMutation({
+    mutationFn: updatePartySettings(business.idx),
+    onSuccess(data) {
+      queryClient.invalidateQueries({
+        queryKey: ["party-settings", business.idx],
+      });
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      console.log(errorResponse);
+      onError?.(errorResponse);
+    },
+  });
+}
+
 export {
   usePartyDetail,
   usePartiesList,
   usePartyCategories,
   useCreatePartyCategory,
   useUpdatePartyCategory,
+  useUpdatePartySettings,
   useCreateParty,
   useUpdateParty,
   useChangeShareCode,
   useDeleteParty,
   useDeletePartyCategory,
+  useDeletePartySettingsCustomField,
 };

@@ -15,13 +15,12 @@ import { useForm } from "react-hook-form";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { ButtonRadioGroup, ButtonRadioItem } from "../ui/button-radio-group";
 import {
+  DialogClose,
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
 } from "../ui/dialog";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { authAxios } from "@/lib/axios";
-import { useBusiness } from "@/context/business";
+import { useUpdatePartySettings } from "@/query-mutations/parties";
 
 const CustomFieldDialogContent = ({ title, leadingNode, children }) => {
   return (
@@ -35,9 +34,9 @@ const CustomFieldDialogContent = ({ title, leadingNode, children }) => {
   );
 };
 
-const CustomFieldForm = ({ closeCustomFieldModal, ...props }) => {
-  const { mutate: createCustomFieldsFn, isPending } =
-    useCreatePartyCustomFields();
+const CustomFieldForm = ({ afterSuccess, ...props }) => {
+  const { mutate: createCustomFieldsFn, isPending } = useUpdatePartySettings();
+
   const form = useForm({
     resolver: zodResolver(customFieldSchema),
     defaultValues: {
@@ -56,11 +55,12 @@ const CustomFieldForm = ({ closeCustomFieldModal, ...props }) => {
             field_name: values.fieldName,
             field_type: values.fieldType,
             show_in_print: values.showInPrint,
+            show_field: true,
           },
         ],
       },
     });
-    closeCustomFieldModal();
+    afterSuccess();
   }
 
   return (
@@ -136,9 +136,9 @@ const CustomFieldForm = ({ closeCustomFieldModal, ...props }) => {
             </div>
           </DialogContentBorderedScrollableArea>
           <DialogFooterBordered>
-            <Button intent="outline" onClick={closeCustomFieldModal}>
-              Cancel
-            </Button>
+            <DialogClose asChild>
+              <Button intent="outline">Cancel</Button>
+            </DialogClose>
             <ButtonWithLoader disabledAndLoading={isPending} type="submit">
               Save
             </ButtonWithLoader>
@@ -164,28 +164,3 @@ const customFieldSchema = z.object({
 });
 
 export { CustomFieldDialogContent, CustomFieldForm };
-
-function useCreatePartyCustomFields() {
-  const queryClient = useQueryClient();
-  const {
-    business: { business },
-  } = useBusiness();
-  return useMutation({
-    mutationFn: async (payload) => {
-      const response = await authAxios.patch(
-        `/business/${business.idx}/party-settings/`,
-        payload
-      );
-      return response.data;
-    },
-    onError(error) {
-      console.log({ error });
-    },
-    onSuccess(data) {
-      queryClient.invalidateQueries({
-        queryKey: ["party", "custom-fields", business.idx],
-      });
-      console.log({ data });
-    },
-  });
-}

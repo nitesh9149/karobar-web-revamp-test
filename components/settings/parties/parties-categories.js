@@ -39,10 +39,11 @@ import {
   useDeletePartyCategory,
   usePartyCategories,
 } from "@/query-mutations/parties";
-import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useToast } from "@/hooks/use-toast";
+import { useNumberFormatter } from "@/hooks/use-number-formatter";
 
 export const PartiesCategories = () => {
+  const numberFormatter = useNumberFormatter();
   const { data: partyCategories, isLoading } = usePartyCategories();
 
   return (
@@ -78,12 +79,12 @@ export const PartiesCategories = () => {
           </TableHeader>
           <TableBody>
             {isLoading ? (
-              <TableSkeleton cell={3} />
+              <TableSkeleton col={3} />
             ) : (
-              partyCategories.map(({ idx, name }) => (
+              partyCategories.map(({ total_parties, idx, name }) => (
                 <TableRow key={idx}>
                   <TableCell>{name}</TableCell>
-                  <TableCell>{TABLE_FALLBACK_TEXT}</TableCell>
+                  <TableCell>{numberFormatter(total_parties)}</TableCell>
                   <TableCell className="gap-3">
                     <EditCategoryDialog name={name} idx={idx} />
                     <DeleteCategoryDialog idx={idx} />
@@ -149,6 +150,7 @@ const DeleteCategoryDialog = ({ idx }) => {
 
 const AddCategoryDialog = () => {
   const [open, setOpen] = useState(false);
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
@@ -172,7 +174,7 @@ const EditCategoryDialog = ({ name, idx }) => {
           <EditIcon />
         </IconButton>
       </DialogTrigger>
-      <CategoryDialogContent title="Create Party Category">
+      <CategoryDialogContent title="Edit Party Category">
         <AddCategoryForm
           idx={idx}
           mode="edit"

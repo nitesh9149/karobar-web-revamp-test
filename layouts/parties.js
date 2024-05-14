@@ -1,7 +1,7 @@
 import React, { Fragment } from "react";
 import { BrowseParties } from "@/components/parties/browser-parties";
 import { DashboardLayout } from "./dashboard";
-import { usePartiesList } from "@/query-mutations/parties";
+import { usePartiesList, usePartySettings } from "@/query-mutations/parties";
 import {
   Empty,
   EmptyDescription,
@@ -14,9 +14,10 @@ import Image from "next/image";
 import { cn } from "@/utils";
 
 function PartiesLayout({ children }) {
-  const { data, isLoading } = usePartiesList();
-  const parties = data?.pages?.flatMap((page) => page.results);
-  const noParties = !isLoading && !parties.length;
+  const partyListQuery = usePartiesList();
+  const parties = partyListQuery?.data?.pages?.flatMap((page) => page.results);
+  const noParties = !partyListQuery?.isLoading && !parties.length;
+  usePartySettings({ notifyOnChangeProps: [] });
   return (
     <div
       className={cn("h-full flex", noParties && "items-center justify-center")}

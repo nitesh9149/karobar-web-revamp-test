@@ -62,6 +62,7 @@ export default function PartyDetailPage() {
               <div className="flex gap-x-3">
                 <Avatar
                   alt={`Profile Picture for ${partyDetail.name}`}
+                  src={partyDetail.image}
                   fallback={getFirstLetterOfEveryWord(partyDetail.name)}
                 />
                 <div className="space-y-1.5">
