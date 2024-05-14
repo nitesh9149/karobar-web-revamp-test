@@ -37,6 +37,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { deletePayment } from "@/services/payments";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/router";
+import { useBusiness } from "@/context/business";
 
 export const PaymentActions = ({
   type = "Payment In",
@@ -54,12 +55,15 @@ export const PaymentActions = ({
 
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const {
+    business: { business },
+  } = useBusiness();
   const router = useRouter();
   const { mutate, isPending } = useMutation({
     mutationFn: deletePayment,
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["payment", "list", type],
+        queryKey: ["transactions", "list", business.idx],
       });
       isPdfActions && router.push("/sales/payment-in");
       toast({
