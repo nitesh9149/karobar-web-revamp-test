@@ -42,7 +42,7 @@ export default function GreetingCardDetailpage() {
   if (!cardDetail) {
     return <Error statusCode={404} />;
   }
-  const { data: businessesDetail } = useBusinessDetail();
+  const { data } = useBusinessDetail();
   let defaultValues = {
     businessName: "",
     businessAddress: "",
@@ -52,16 +52,16 @@ export default function GreetingCardDetailpage() {
   };
   const [formValues, setFormValues] = useState(defaultValues);
   useEffect(() => {
-    if (businessesDetail) {
+    if (data) {
       setFormValues({
-        businessName: businessesDetail?.name,
-        businessAddress: businessesDetail?.address,
-        contactNumber: businessesDetail?.phone_number,
-        businessImage: businessesDetail?.photo,
+        businessName: data?.name,
+        businessAddress: data?.address,
+        contactNumber: data?.phone_number,
+        businessImage: data?.photo,
         message: cardDetail?.cards[cardDetail?.cardIndex].caption,
       });
     }
-  }, [businessesDetail]);
+  }, [data]);
   const selectGreetingCardRef = useRef();
   function handleValueChange(e) {
     if (e.target.type == "file") {
