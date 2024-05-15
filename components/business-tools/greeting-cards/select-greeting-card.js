@@ -1,4 +1,4 @@
-import React, { useImperativeHandle, useRef, useState } from "react";
+import React, { useEffect, useImperativeHandle, useRef, useState } from "react";
 import { GreetingCard } from "./greeting-card";
 import { MotionConfig, motion } from "framer-motion";
 import { BodyMd, BodyXs, HeadingLg } from "@/components/ui/typography";
@@ -9,10 +9,13 @@ import { Switch } from "@/components/ui/switch";
 import { toPng } from "html-to-image";
 import VisuallyHidden from "@/components/ui/visually-hidden";
 
-const SelectGreetingCard = React.forwardRef(({ formValues }, ref) => {
+const SelectGreetingCard = React.forwardRef(({ formValues, cardData }, ref) => {
   const [selectedFrame, setSelectedFrame] = useState(1);
   const [toggleKarobarLogoHide, setToggleKarobarLogoHide] = useState(false);
   let [index, setIndex] = useState(0);
+  useEffect(() => {
+    setSelectedFrame(index + 1);
+  }, [index]);
   const contentEl = useRef([]);
   useImperativeHandle(ref, () => ({
     downloadCard: () => {
@@ -26,16 +29,131 @@ const SelectGreetingCard = React.forwardRef(({ formValues }, ref) => {
         .catch((err) => {});
     },
   }));
-  let cards = [
+  const frameOptions = [
     {
       id: 1,
-      image:
-        "https://images.unsplash.com/photo-1612774103836-6f1c15e7d3da?q=80&w=3174&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      frame: (
+        <div className="w-[63px] sm:w-[73px] aspect-[73/80] border border-soft rounded-4 bg-background flex flex-col items-center justify-center cursor-pointer">
+          <span
+            className="material-symbols-outlined text-icon-icon"
+            style={{ fontSize: "18px" }}
+          >
+            block
+          </span>
+          <BodyXs className="text-default font-medium">None</BodyXs>
+        </div>
+      ),
     },
     {
       id: 2,
-      image:
-        "https://images.unsplash.com/photo-1534504700761-50a76b48a245?q=80&w=3270&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      frame: (
+        <div className="w-[63px] sm:w-[73px] aspect-[73/80] relative border border-soft rounded-4 bg-background overflow-hidden cursor-pointer">
+          <span
+            className="absolute left-0 material-symbols-outlined ml-1 mt-1 text-icon-icon"
+            style={{ fontSize: "14px" }}
+          >
+            store
+          </span>
+          <div className="absolute bottom-0 w-full text-center">
+            <p
+              style={{ color: cardData?.color }}
+              className="text-[4px] pb-0.5 font-medium"
+            >
+              Business Name
+            </p>
+            <div
+              className="flex justify-between items-center px-1 text-white py-[1px]"
+              style={{ backgroundColor: cardData?.color }}
+            >
+              <div className="flex justify-center items-center gap-[1px]">
+                <span
+                  className="material-symbols-outlined"
+                  style={{ fontSize: "3px" }}
+                >
+                  call
+                </span>
+                <p className="text-white text-[3px]">Phone Number</p>
+              </div>
+              <div className="flex justify-center items-center gap-[1px]">
+                <span
+                  className="material-symbols-outlined"
+                  style={{ fontSize: "3px" }}
+                >
+                  location_on
+                </span>
+                <p className="text-white text-[3px]">Address</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: 3,
+      frame: (
+        <div className="w-[63px] sm:w-[73px] aspect-[73/80] relative border border-soft rounded-4 bg-background overflow-hidden cursor-pointer">
+          <span
+            className="absolute left-0 material-symbols-outlined ml-1 mt-1 text-icon-icon"
+            style={{ fontSize: "14px" }}
+          >
+            store
+          </span>
+          <div className="absolute bottom-0 w-full text-left">
+            <div
+              className="px-1 text-white py-0.5"
+              style={{ backgroundColor: cardData?.color }}
+            >
+              <p className="text-white text-[4px] font-medium">Business Name</p>
+              <div className="flex items-center gap-x-[1px]">
+                <p className="text-white text-[3px] opacity-90">Address</p>
+                <span className="text-[3px] -mt-0.5">.</span>
+                <p className="text-white text-[3px] opacity-90">Phone Number</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: 4,
+      frame: (
+        <div className="w-[63px] sm:w-[73px] aspect-[73/80] relative border border-soft rounded-4 bg-background overflow-hidden cursor-pointer">
+          <span
+            className="absolute left-0 material-symbols-outlined ml-1 mt-1 text-icon-icon"
+            style={{ fontSize: "14px" }}
+          >
+            store
+          </span>
+          <div className="absolute bottom-0 w-full text-center">
+            <p
+              className="text-[4px] font-medium"
+              color={{ color: cardData?.color }}
+            >
+              Business Name
+            </p>
+            <div className="flex justify-between items-center px-1 py-0.5">
+              <div className="flex justify-center items-center gap-[1px]">
+                <span
+                  className="material-symbols-outlined filled-icon"
+                  style={{ fontSize: "3px", color: cardData?.color }}
+                >
+                  call
+                </span>
+                <p className="text-[3px]">Phone Number</p>
+              </div>
+              <div className="flex justify-center items-center gap-[1px]">
+                <span
+                  className="material-symbols-outlined filled-icon"
+                  style={{ fontSize: "3px", color: cardData?.color }}
+                >
+                  location_on
+                </span>
+                <p className="text-[3px]">Address</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      ),
     },
   ];
   return (
@@ -44,7 +162,9 @@ const SelectGreetingCard = React.forwardRef(({ formValues }, ref) => {
         <HeadingLg>Select Card</HeadingLg>
         <div className="flex">
           <IconButton
-            onClick={() => setIndex(index - 1)}
+            onClick={() => {
+              setIndex(index - 1);
+            }}
             disabled={index === 0}
             intent="neutralSoft"
             label="Business card icon for left slide"
@@ -53,8 +173,10 @@ const SelectGreetingCard = React.forwardRef(({ formValues }, ref) => {
             <ChevronLeft />
           </IconButton>
           <IconButton
-            onClick={() => setIndex(index + 1)}
-            disabled={!(index + 1 < 2)}
+            onClick={() => {
+              setIndex(index + 1);
+            }}
+            disabled={!(index + 1 < frameOptions.length)}
             intent="neutralSoft"
             label="Business card icon for right slide"
             className="rounded-tl-none rounded-bl-none"
@@ -64,19 +186,20 @@ const SelectGreetingCard = React.forwardRef(({ formValues }, ref) => {
         </div>
       </header>
       <MotionConfig transition={{ duration: 0.7, ease: [0.32, 0.72, 0, 1] }}>
-        <div className="relative w-full sm:w-[500px] overflow-hidden mb-6 mx-auto">
+        <div className="relative w-full sm:w-[504px] overflow-hidden mb-6 mx-auto">
           <motion.div
             animate={{ x: `-${index * 100}%` }}
             className="flex gap-x-1"
           >
-            {cards.map(({ image, id }) => (
+            {frameOptions.map(({ id }, index) => (
               <GreetingCard
                 key={id}
-                ref={(node) => (contentEl.current[id - 1] = node)}
-                frameNumber={selectedFrame}
+                ref={(node) => (contentEl.current[index] = node)}
+                frameNumber={id}
                 hideKarobarLogo={toggleKarobarLogoHide}
                 formValues={formValues}
-                image={image}
+                image={cardData?.image}
+                color={cardData?.color}
               />
             ))}
           </motion.div>
@@ -113,6 +236,7 @@ const SelectGreetingCard = React.forwardRef(({ formValues }, ref) => {
             )}
             onClick={() => {
               setSelectedFrame(id);
+              setIndex(id - 1);
             }}
             key={id}
           >
@@ -133,124 +257,5 @@ const SelectGreetingCard = React.forwardRef(({ formValues }, ref) => {
   );
 });
 
-const frameOptions = [
-  {
-    id: 1,
-    frame: (
-      <div className="w-[63px] sm:w-[73px] aspect-[73/80] border border-soft rounded-4 bg-background flex flex-col items-center justify-center cursor-pointer">
-        <span
-          className="material-symbols-outlined text-icon-icon"
-          style={{ fontSize: "18px" }}
-        >
-          block
-        </span>
-        <BodyXs className="text-default font-medium">None</BodyXs>
-      </div>
-    ),
-  },
-  {
-    id: 2,
-    frame: (
-      <div className="w-[63px] sm:w-[73px] aspect-[73/80] relative border border-soft rounded-4 bg-background overflow-hidden cursor-pointer">
-        <span
-          className="absolute left-0 material-symbols-outlined ml-1 mt-1 text-icon-icon"
-          style={{ fontSize: "14px" }}
-        >
-          store
-        </span>
-        <div className="absolute bottom-0 w-full text-center">
-          <p className="text-[#f20b06] text-[4px] pb-0.5 font-medium">
-            Business Name
-          </p>
-          <div
-            className="flex justify-between items-center px-1 text-white py-[1px]"
-            style={{ backgroundColor: "#f20b06" }}
-          >
-            <div className="flex justify-center items-center gap-[1px]">
-              <span
-                className="material-symbols-outlined"
-                style={{ fontSize: "3px" }}
-              >
-                call
-              </span>
-              <p className="text-white text-[3px]">Phone Number</p>
-            </div>
-            <div className="flex justify-center items-center gap-[1px]">
-              <span
-                className="material-symbols-outlined"
-                style={{ fontSize: "3px" }}
-              >
-                location_on
-              </span>
-              <p className="text-white text-[3px]">Address</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    ),
-  },
-  {
-    id: 3,
-    frame: (
-      <div className="w-[63px] sm:w-[73px] aspect-[73/80] relative border border-soft rounded-4 bg-background overflow-hidden cursor-pointer">
-        <span
-          className="absolute left-0 material-symbols-outlined ml-1 mt-1 text-icon-icon"
-          style={{ fontSize: "14px" }}
-        >
-          store
-        </span>
-        <div className="absolute bottom-0 w-full text-left">
-          <div
-            className="px-1 text-white py-0.5"
-            style={{ backgroundColor: "#f20b06" }}
-          >
-            <p className="text-white text-[4px] font-medium">Business Name</p>
-            <div className="flex items-center gap-x-[1px]">
-              <p className="text-white text-[3px] opacity-90">Address</p>
-              <span className="text-[3px] -mt-0.5">.</span>
-              <p className="text-white text-[3px] opacity-90">Phone Number</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    ),
-  },
-  {
-    id: 4,
-    frame: (
-      <div className="w-[63px] sm:w-[73px] aspect-[73/80] relative border border-soft rounded-4 bg-background overflow-hidden cursor-pointer">
-        <span
-          className="absolute left-0 material-symbols-outlined ml-1 mt-1 text-icon-icon"
-          style={{ fontSize: "14px" }}
-        >
-          store
-        </span>
-        <div className="absolute bottom-0 w-full text-center">
-          <p className="text-[#f20b06] text-[4px] font-medium">Business Name</p>
-          <div className="flex justify-between items-center px-1 py-0.5">
-            <div className="flex justify-center items-center gap-[1px]">
-              <span
-                className="material-symbols-outlined filled-icon text-[#f20b06]"
-                style={{ fontSize: "3px" }}
-              >
-                call
-              </span>
-              <p className="text-[3px]">Phone Number</p>
-            </div>
-            <div className="flex justify-center items-center gap-[1px]">
-              <span
-                className="material-symbols-outlined filled-icon text-[#f20b06]"
-                style={{ fontSize: "3px" }}
-              >
-                location_on
-              </span>
-              <p className="text-[3px]">Address</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    ),
-  },
-];
 SelectGreetingCard.displayName = "SelectGreetingCard";
 export { SelectGreetingCard };

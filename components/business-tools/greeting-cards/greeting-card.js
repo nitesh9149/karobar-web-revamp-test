@@ -3,10 +3,13 @@ import { REGION } from "@/config/region";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
 const GreetingCard = React.forwardRef(
-  ({ frameNumber, hideKarobarLogo, image, formValues }, ref) => {
+  ({ frameNumber, hideKarobarLogo, image, formValues, color }, ref) => {
     const [imgPreview, setImgPreview] = useState("");
     useEffect(() => {
-      if (!formValues?.businessImage) {
+      if (typeof formValues?.businessImage == "string") {
+        setImgPreview(formValues?.businessImage);
+        return;
+      } else if (!formValues?.businessImage) {
         setImgPreview("");
         return;
       }
@@ -46,19 +49,22 @@ const GreetingCard = React.forwardRef(
         <img className="object-cover w-full h-full" src={image} />
         {frameNumber == 2 && (
           <div className="absolute bottom-0 w-full text-center">
-            <HeadingXl className="text-[#f20b06] pb-5 max-[600px]:text-20 max-[600px]:pb-4">
+            <HeadingXl
+              style={{ color: color }}
+              className="pb-5 max-[600px]:text-20 max-[600px]:pb-4"
+            >
               {formValues?.businessName}
             </HeadingXl>
             <div
               className="flex justify-between items-center text-white py-[8px] sm:py-[11px] px-2 sm:px-[33px]"
-              style={{ backgroundColor: "#f20b06" }}
+              style={{ backgroundColor: color }}
             >
               <div className="flex justify-center items-center gap-x-1">
                 <span className="material-symbols-outlined text-14 sm:text-16">
                   call
                 </span>
                 <BodyMd className="text-white max-[600px]:text-14">
-                  {formValues?.contactNumber}
+                  {formValues?.contactNumber || 'N/A'}
                 </BodyMd>
               </div>
               <div className="flex justify-center items-center gap-x-1">
@@ -66,7 +72,7 @@ const GreetingCard = React.forwardRef(
                   location_on
                 </span>
                 <BodyMd className="text-white max-[600px]:text-14">
-                  {formValues?.businessAddress}
+                  {formValues?.businessAddress || 'N/A'}
                 </BodyMd>
               </div>
             </div>
@@ -76,14 +82,14 @@ const GreetingCard = React.forwardRef(
           <div className="absolute bottom-0 w-full">
             <div
               className="text-white py-[10px] sm:py-[14px] px-3 sm:px-[33px]"
-              style={{ backgroundColor: "#f20b06" }}
+              style={{ backgroundColor: color }}
             >
               <HeadingXl className="text-white pb-2 max-[600px]:text-20">
                 {formValues?.businessName}
               </HeadingXl>
               <div className="flex items-center gap-x-1">
                 <BodyMd className="text-white max-[600px]:text-14">
-                  {formValues?.businessAddress}
+                  {formValues?.businessAddress || 'N/A'}
                 </BodyMd>
 
                 <svg
@@ -96,7 +102,7 @@ const GreetingCard = React.forwardRef(
                   <path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3" />
                 </svg>
                 <BodyMd className="text-white max-[600px]:text-14">
-                  {formValues?.contactNumber}
+                  {formValues?.contactNumber || 'N/A'}
                 </BodyMd>
               </div>
             </div>
@@ -104,24 +110,33 @@ const GreetingCard = React.forwardRef(
         )}
         {frameNumber == 4 && (
           <div className="absolute bottom-0 w-full text-center">
-            <HeadingXl className="text-[#f20b06] pb-5 max-[600px]:text-20 max-[600px]:pb-4">
+            <HeadingXl
+              style={{ color: color }}
+              className="pb-5 max-[600px]:text-20 max-[600px]:pb-4"
+            >
               {formValues?.businessName}
             </HeadingXl>
             <div className="flex justify-between items-center text-white py-[8px] sm:py-[11px] px-2 sm:px-[33px]">
               <div className="flex justify-center items-center gap-x-1">
-                <span className="material-symbols-outlined text-[#f20b06] text-14 sm:text-16">
+                <span
+                  style={{ color: color }}
+                  className="material-symbols-outlined text-14 sm:text-16"
+                >
                   call
                 </span>
                 <BodyMd className="text-black max-[600px]:text-14">
-                  {formValues?.contactNumber}
+                  {formValues?.contactNumber || 'N/A'}
                 </BodyMd>
               </div>
               <div className="flex justify-center items-center gap-x-1">
-                <span className="material-symbols-outlined text-[#f20b06] text-14 sm:text-16">
+                <span
+                  style={{ color: color }}
+                  className="material-symbols-outlined text-14 sm:text-16"
+                >
                   location_on
                 </span>
                 <BodyMd className="text-black max-[600px]:text-14">
-                  {formValues?.businessAddress}
+                  {formValues?.businessAddress || 'N/A'}
                 </BodyMd>
               </div>
             </div>

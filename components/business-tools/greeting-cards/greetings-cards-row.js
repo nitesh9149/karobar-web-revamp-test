@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 
 const { HeadingMd } = require("@/components/ui/typography");
 
-function GreetingCardsRow({ title, cards }) {
+function GreetingCardsRow({ title, cards, categoryIdx }) {
   const [prevBtnDisabled, setPrevBtnDisabled] = useState(true);
   const [nextBtnDisabled, setNextBtnDisabled] = useState(false);
   const scrollRef = useRef(null);
@@ -63,18 +63,13 @@ function GreetingCardsRow({ title, cards }) {
         ref={scrollRef}
         className="flex gap-x-6 overflow-x-auto scrollbar-none -mr-6 pr-6"
       >
-        {cards.map(({ id, image }) => (
+        {cards.map(({ idx, image, caption }) => (
           <figure
-            key={id}
+            key={idx}
             className="relative w-[230px] shrink-0 aspect-[23/25] overflow-hidden rounded-4 border border-soft"
           >
-            <Link href={`/business-tools/greeting-cards/slug`}>
-              <Image
-                alt="Greetings Card Image"
-                fill
-                className="object-cover"
-                src={image}
-              />
+            <Link href={`/business-tools/greeting-cards/` + categoryIdx + "/?card=" + idx}>
+              <Image alt={caption} fill className="object-cover" src={image} />
             </Link>
           </figure>
         ))}
