@@ -17,15 +17,11 @@ import {
 import { Button } from "../ui/button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useQuery } from "@tanstack/react-query";
-import { authAxios } from "@/lib/axios";
 import { rolePermissions } from "@/data/roles-permissions";
 import { STAFF_ROLES } from "@/data/constants";
 import { InviteLink, InviteLinkDialogContent } from "./invite-link-dialog";
+import { usePermissions } from "@/query-mutations/manage-staffs";
 export const ManageStaffsDialogs = ({ staffDetails = null, mode = "edit" }) => {
-  let getRolePermissions = localStorage.getItem(STAFF_ROLES)
-    ? JSON.parse(localStorage.getItem(STAFF_ROLES))
-    : rolePermissions;
   const [showAddStaffDialog, setShowAddStaffDialog] = useState(false);
   const [showViewPermissionsDialog, setShowViewPermissionsDialog] =
     useState(false);
@@ -33,6 +29,9 @@ export const ManageStaffsDialogs = ({ staffDetails = null, mode = "edit" }) => {
     useState(false);
   const [showInviteLinkDialog, setShowInviteLinkDialog] = useState(false);
   const [invitationContent, setInvitationContent] = useState("");
+  let getRolePermissions = localStorage.getItem(STAFF_ROLES)
+    ? JSON.parse(localStorage.getItem(STAFF_ROLES))
+    : rolePermissions;
   const openViewPermissionsDialog = () => {
     setShowAddStaffDialog(false);
     setShowViewPermissionsDialog(true);
@@ -66,13 +65,7 @@ export const ManageStaffsDialogs = ({ staffDetails = null, mode = "edit" }) => {
   let selectedRole = roleTypes.find(
     (element) => element.value == form.watch().role
   );
-  const permissions = useQuery({
-    queryKey: ["permissions"],
-    queryFn: async function () {
-      const response = await authAxios.get("/permissions/");
-      return response.data;
-    },
-  });
+  const permissions = usePermissions();
   return (
     <>
       <Dialog open={showAddStaffDialog} onOpenChange={setShowAddStaffDialog}>
@@ -105,8 +98,10 @@ export const ManageStaffsDialogs = ({ staffDetails = null, mode = "edit" }) => {
             mode={mode}
             onSuccessfullCreate={(invitationContent) => {
               setShowAddStaffDialog(false);
-              setInvitationContent(invitationContent);
-              setShowInviteLinkDialog(true);
+              if (invitationContent) {
+                setInvitationContent(invitationContent);
+                setShowInviteLinkDialog(true);
+              }
             }}
             onManagePermissions={openViewPermissionsDialog}
           />

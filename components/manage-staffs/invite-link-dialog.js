@@ -2,12 +2,16 @@ import React from "react";
 import { BodySm, HeadingMd } from "../ui/typography";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
-import { DialogClose, DialogContent, DialogContentBasic } from "../ui/dialog";
+import { DialogClose, DialogContentBasic } from "../ui/dialog";
 import { writeToClipboard } from "@/utils";
 import { useToast } from "@/hooks/use-toast";
 
 const InviteLinkDialogContent = ({ children }) => {
-  return <DialogContent className="max-w-[500px]">{children}</DialogContent>;
+  return (
+    <DialogContentBasic className="max-w-[500px]">
+      {children}
+    </DialogContentBasic>
+  );
 };
 const InviteLink = ({
   user = "Dipesh",

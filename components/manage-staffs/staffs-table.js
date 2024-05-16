@@ -25,10 +25,9 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { ManageStaffsDialogs } from "./manage-staffs-dialogs";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { authAxios } from "@/lib/axios";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "../ui/skeleton";
+import { useDeleteStaff } from "@/query-mutations/manage-staffs";
 
 export const StaffsTable = ({ staffsList, isLoading }) => {
   return (
@@ -148,23 +147,12 @@ export const StaffsTable = ({ staffsList, isLoading }) => {
 };
 
 const RemoveStaffDialog = ({ idx, name, roleTitle }) => {
-  const queryClient = useQueryClient();
   const { toast } = useToast();
-  const { mutate, isPending } = useMutation({
-    mutationFn: async (idx) => {
-      await authAxios.delete("/staffs/" + idx + "/");
-    },
+  const { isPending, mutate } = useDeleteStaff({
     onSuccess() {
-      queryClient.invalidateQueries({ queryKey: ["staffs"] });
       toast({
         intent: "successOutline",
         title: "Staff Deleted Successfullly!",
-      });
-    },
-    onError(error) {
-      toast({
-        intent: "destructiveOutline",
-        title: error?.response?.data?.detail || "Something Went Wrong",
       });
     },
   });
@@ -203,9 +191,11 @@ const RemoveStaffDialog = ({ idx, name, roleTitle }) => {
               Yes, Delete
             </ButtonWithLoader>
           </AlertDialogCancel>
-          <Button intent="danger" size="2">
-            Cancel
-          </Button>
+          <AlertDialogCancel asChild>
+            <Button intent="danger" size="2">
+              Cancel
+            </Button>
+          </AlertDialogCancel>
         </AlertDialogFooter>
       </AlertDialogContentBasic>
     </AlertDialog>

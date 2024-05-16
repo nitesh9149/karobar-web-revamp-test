@@ -25,9 +25,11 @@ import {
 } from "../ui/button-radio-group";
 
 import { cn } from "@/utils";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { authAxios } from "@/lib/axios";
 import { useToast } from "@/hooks/use-toast";
+import {
+  useCreateStaff,
+  useUpdateStaff,
+} from "@/query-mutations/manage-staffs";
 
 const AddStaffDialogContent = ({ title, leadingNode, children }) => {
   return (
@@ -52,43 +54,48 @@ const AddStaffForm = ({
   ...props
 }) => {
   const { toast } = useToast();
-  const queryClient = useQueryClient();
-  const { mutate, isPending } = useMutation({
-    mutationFn: async (data) => {
-      let res = null;
-      mode == "add"
-        ? (res = await authAxios.post("/staffs/", data))
-        : (res = await authAxios.patch("/staffs/" + staffIdx + "/", data));
+  const onError = (error) => {
+    toast({
+      intent: "destructiveOutline",
+      title: error?.response?.data?.detail || "Something Went Wrong",
+    });
+  };
 
-      return res.data;
-    },
-    onSuccess(data) {
-      queryClient.invalidateQueries({ queryKey: ["staffs"] });
-      toast({
-        intent: "successOutline",
-        title:
-          mode == "add"
-            ? "Staff Added Successfullly!"
-            : "Staff Updated Successfullly!",
-      });
-      if (mode == "add") {
-        form.reset();
-      }
-      onSuccessfullCreate({
-        invitationCode: data.invitation_code,
-        name: data.name,
-      });
-    },
-    onError(error) {
-      toast({
-        intent: "destructiveOutline",
-        title: error?.response?.data?.detail || "Something Went Wrong",
-      });
-    },
+  const onSuccess = (data) => {
+    toast({
+      intent: "successOutline",
+      title:
+        mode == "add"
+          ? "Staff Added Successfullly!"
+          : "Staff Updated Successfullly!",
+    });
+    if (mode == "add") {
+      form.reset();
+    }
+    onSuccessfullCreate(
+      mode == "add"
+        ? {
+            invitationCode: data.invitation_code,
+            name: data.name,
+          }
+        : null
+    );
+  };
+  const createStaffMutation = useCreateStaff({
+    onSuccess,
+    onError,
   });
+  const editStaffMutation = useUpdateStaff({
+    onSuccess,
+    onError,
+  });
+  const mutation = mode === "edit" ? editStaffMutation : createStaffMutation;
   function onSubmit(data) {
     data.permissions = rolePermissionsList;
-    mutate(data);
+    if (mode === "edit") {
+      data.idx = staffIdx;
+    }
+    mutation.mutate(data);
   }
   return (
     <>
@@ -201,7 +208,9 @@ const AddStaffForm = ({
               <Button intent="outline">Cancel</Button>
             </DialogClose>
             <ButtonWithLoader
-              disabledAndLoading={isPending}
+              disabledAndLoading={
+                createStaffMutation?.isPending || editStaffMutation?.isPending
+              }
               intent="primary"
               type="submit"
             >

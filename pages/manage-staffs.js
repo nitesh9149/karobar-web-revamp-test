@@ -4,17 +4,10 @@ import { WatchVideo } from "@/components/manage-staffs/watch-video";
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import Head from "next/head";
-import { useQuery } from "@tanstack/react-query";
-import { authAxios } from "@/lib/axios";
+import { useStaffs } from "@/query-mutations/manage-staffs";
 
 const ManageStaffsPage = () => {
-  const { data, isLoading } = useQuery({
-    queryKey: ["staffs"],
-    queryFn: async function () {
-      const response = await authAxios.get("/staffs/");
-      return response.data;
-    },
-  });
+  const { data, isLoading } = useStaffs();
   return (
     <>
       <Page>
