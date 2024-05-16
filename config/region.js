@@ -1,17 +1,39 @@
+import {
+  calendarTypes,
+  currencyPositions,
+  dateFormats,
+  decimalPlaces,
+  numberFormats,
+} from "@/context/preference";
+
+const currencies = {
+  npr: {
+    code: "Rs",
+    symbol: "रु",
+    label: "Nepalese Rupee",
+  },
+  bdt: {
+    code: "Tk",
+    symbol: "৳",
+    label: "Bangladeshi Taka",
+  },
+};
+
 const languages = {
   nepali: {
     name: "नेपाली",
     flag: "/img/flags/flag-nepal.png",
     languageCode: "ne",
-    countryCode: "US",
+    countryCode: "NP",
   },
 
   english: {
     name: "English",
     flag: "/img/flags/flag-us.png",
     languageCode: "en",
-    countryCode: "NP",
+    countryCode: "US",
   },
+
   bangla: {
     name: "বাংলা",
     flag: "/img/flags/flag-bangladesh.png",
@@ -20,7 +42,7 @@ const languages = {
   },
 };
 
-const countries = {
+export const countries = {
   nepal: {
     name: "Nepal",
     dialCode: "+977",
@@ -28,7 +50,7 @@ const countries = {
     flag: "/img/flags/flag-nepal.png",
     phoneNumberHintText: "9XXXXXXXXX",
     phoneNumberLength: 10,
-    phoneNumberValidationRegex: /^9\d{9}$/,
+    phoneNumberValidationRegex: /^9[6-9]\d{8}$/,
     hasPhoneLogin: true,
   },
 
@@ -36,10 +58,10 @@ const countries = {
     name: "Bangladesh",
     code: "bd",
     flag: "/img/flags/flag-bangladesh.png",
-    dialCode: "+880",
+    dialCode: "+88",
     phoneNumberLength: 11,
     phoneNumberHintText: "0XXXXXXXXXX",
-    phoneNumberValidationRegex: /^1[1-9]\d{8}$/,
+    phoneNumberValidationRegex: /^0\d{10}$/,
     hasPhoneLogin: true,
   },
 };
@@ -50,10 +72,20 @@ const REGIONS = {
       light: "/region/nepal/karobar-light.png",
       dark: "/region/nepal/karobar-dark.png",
     },
-    countries: [countries.nepal, countries.bangladesh],
+
     defaultCountry: countries.nepal,
-    languages: [languages.english, languages.nepali],
+    countries: [countries.nepal, countries.bangladesh],
+    defaultCurrency: currencies.npr,
+    currencies: [currencies.npr, currencies.bdt],
     defaultLanguage: languages.english,
+    languages: [languages.english, languages.nepali, languages.bangla],
+
+    // default preferences
+    dateFormat: dateFormats.yyyymmdd,
+    currencyPosition: currencyPositions.start,
+    calendarType: calendarTypes.ad,
+    numberFormat: numberFormats.indian,
+    decimalPlace: decimalPlaces[0],
   },
 };
 

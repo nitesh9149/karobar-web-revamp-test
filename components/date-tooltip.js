@@ -1,13 +1,13 @@
 import React from "react";
-import { format } from "date-fns";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
+import { useDateFormatter } from "@/hooks/use-date-formatter";
 
 export default function DateTooltip({ date }) {
-  const convertedDate = new Date(date);
+  const dateFormatter = useDateFormatter();
   return (
     <Tooltip>
-      <TooltipTrigger>{format(convertedDate, "yyyy MMM dd")}</TooltipTrigger>
-      <TooltipContent title={format(convertedDate, "dd MMM yyyy h:mm a")} />
+      <TooltipTrigger>{dateFormatter(date)}</TooltipTrigger>
+      <TooltipContent title={dateFormatter(date)} />
     </Tooltip>
   );
 }

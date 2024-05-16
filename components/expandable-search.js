@@ -5,10 +5,9 @@ import { SearchInput } from "./ui/input";
 import { IconButton } from "./ui/icon-button";
 
 const ExpandableSearch = React.forwardRef(function (
-  { className, placeholder = "Search", ...props },
+  { className, value, onChange, placeholder = "Search", ...props },
   ref
 ) {
-  const [search, setSearch] = React.useState("");
   const [showSearchInput, setShowSearchInput] = React.useState(false);
 
   return (
@@ -18,8 +17,8 @@ const ExpandableSearch = React.forwardRef(function (
           <SearchInput
             ref={ref}
             size="slim"
-            value={search}
-            onValueChange={setSearch}
+            value={value}
+            onValueChange={onChange}
             {...props}
           />
         </div>

@@ -1,8 +1,11 @@
 import { BodyLg } from "./ui/typography";
 import { createPortal } from "react-dom";
 
-export function RedirectLoader({ children = "Redirecting to Dashboard" }) {
-  return createPortal(
+export function RedirectLoader({
+  children = "Redirecting to Dashboard",
+  portal = true,
+}) {
+  const content = (
     <div className="fixed inset-0 z-50  bg-overlay-overlay  flex items-center justify-center">
       <div className="max-w-[320px] shadow-5  rounded-5 border border-border w-full bg-secondary p-6">
         <div className="flex gap-3 items-center">
@@ -27,7 +30,7 @@ export function RedirectLoader({ children = "Redirecting to Dashboard" }) {
           <BodyLg className="font-normal">{children}</BodyLg>
         </div>
       </div>
-    </div>,
-    document.body
+    </div>
   );
+  return portal ? createPortal(content, document.body) : content;
 }

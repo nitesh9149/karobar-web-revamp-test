@@ -1,10 +1,8 @@
 import {
   Dialog,
-  DialogContent,
-  DialogDescription,
+  DialogContentBasic,
+  DialogCross,
   DialogFooter,
-  DialogHeader,
-  DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { SupportMessageDialog } from "@/components/help-and-supports/support-message-dialog.js";
@@ -14,6 +12,9 @@ import { WhatsappIcon } from "../icons";
 import { Fragment, useCallback, useState } from "react";
 import Image from "next/image";
 import { useKeyPress } from "@/hooks/use-key-press";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import Link from "next/link";
+import { formatDate } from "@/utils";
 
 function SupportMessageCard({
   id,
@@ -22,7 +23,8 @@ function SupportMessageCard({
   statusValue,
   desc,
   date,
-  time,
+  solvedDate,
+  remarks,
   images,
 }) {
   const [isSupportMessageModalOpen, setSupportMessageModalOpen] =
@@ -72,19 +74,14 @@ function SupportMessageCard({
             statusValue={statusValue}
             desc={desc}
             date={date}
-            time={time}
             images={images}
           />
         </DialogTrigger>
-        <DialogContent className="max-w-[500px]">
-          <DialogHeader>
-            <DialogTitle>
-              {title} - #{id}
-            </DialogTitle>
-            <DialogDescription className="text-default text-18">
-              {desc}
-            </DialogDescription>
-          </DialogHeader>
+        <DialogContentBasic
+          title={`${title} - #${id}`}
+          description={desc}
+          className="max-w-[500px] items-start"
+        >
           {images.length > 0 && (
             <div className="flex pb-3 gap-x-2 pt-4">
               {images.map((image, index) => (
@@ -110,7 +107,7 @@ function SupportMessageCard({
                 <Badge
                   intent={status === "pending" ? "orangeSoft" : "primarySoft"}
                 >
-                  <span className="text-12 material-symbols-outlined filled-icon">
+                  <span className="!text-12 material-symbols-outlined filled-icon">
                     {status === "pending" ? "update" : "check_circle"}
                   </span>{" "}
                   {statusValue}
@@ -119,28 +116,35 @@ function SupportMessageCard({
             </li>
             <li className="flex p-4 border-b border-b-soft">
               <div className="w-[120px]">Issued Date:</div>
-              <div>
-                {date} {time}
-              </div>
+              <div>{formatDate(new Date(date), "yyyy MMM dd h:mm a")}</div>
             </li>
             <li className="flex p-4 border-b border-b-soft">
               <div className="w-[120px]">Solved Date:</div>
-              <div>--</div>
+              <div>
+                {status == "solved"
+                  ? formatDate(new Date(solvedDate), "yyyy MMM dd h:mm a")
+                  : TABLE_FALLBACK_TEXT}
+              </div>
             </li>
             <li className="flex p-4">
               <div className="w-[120px]">Remarks:</div>
-              <div>--</div>
+              <div>{remarks ? remarks : TABLE_FALLBACK_TEXT}</div>
             </li>
           </ul>
           <DialogFooter>
-            <Button intent="outline">
-              <WhatsappIcon /> Chat with Us
-            </Button>
+            <Link href="https://wa.me/9761812176" target="_blank">
+              <Button iconStart={WhatsappIcon} intent="outline">
+                Chat with Us
+              </Button>
+            </Link>
           </DialogFooter>
-        </DialogContent>
+        </DialogContentBasic>
       </Dialog>
       <Dialog open={isImageModalOpen} onOpenChange={closeImageDialog}>
-        <DialogContent className="image-preview-dialog border-none bg-secondary w-[96dvw] sm:w-fit shadow-0 px-0">
+        <DialogContentBasic className="image-preview-dialog border-none bg-secondary w-[96dvw] sm:w-fit shadow-0 px-0">
+          <div className="flex gap-x-3 items-center justify-end w-full absolute -top-8">
+            <DialogCross className="text-icon-primary-on-bg-fill" />
+          </div>
           <Image
             alt="support message images"
             className="w-full sm:w-[500px] h-[500px] bg-secondary object-contain"
@@ -148,7 +152,7 @@ function SupportMessageCard({
             width={500}
             height={500}
           />
-        </DialogContent>
+        </DialogContentBasic>
       </Dialog>
     </Fragment>
   );
