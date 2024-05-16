@@ -29,7 +29,6 @@ import RemarkHoverCard from "../remark-hover-card";
 import { useRouter } from "next/router";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useTransactions } from "@/query-mutations/transaction";
-import { stripSignFromNumber } from "@/utils";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { Empty, EmptyDescription, EmptyTitle } from "../ui/empty-state";
 import { useDebounce } from "@uidotdev/usehooks";
@@ -143,7 +142,7 @@ export function Transactions() {
                         <DateTooltip date={new Date(date)} />
                       </TableCell>
                       <TableCell>
-                        {currencyFormatter(stripSignFromNumber(total_amount))}
+                        {currencyFormatter(Math.abs(total_amount))}
                       </TableCell>
                       <TableCell>
                         <Badge
@@ -155,9 +154,7 @@ export function Transactions() {
                       </TableCell>
                       <TableCell>
                         <p className="text-primary">
-                          {currencyFormatter(
-                            stripSignFromNumber(balance_amount)
-                          )}
+                          {currencyFormatter(Math.abs(balance_amount))}
                         </p>
                       </TableCell>
                       <TableCell>

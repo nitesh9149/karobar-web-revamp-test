@@ -14,7 +14,6 @@ function getInitialPreferences() {
   // If user doesn't have custom preferences,
   // then we are going to fallback to default Preferences
   const preferences = JSON.parse(localStorage.getItem(PREFERENCES_KEY));
-  console.log({ preferences });
 
   if (preferences) {
     // we are storing language as an object in preferences, so we

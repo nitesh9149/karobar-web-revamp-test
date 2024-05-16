@@ -150,7 +150,6 @@ const DeleteCategoryDialog = ({ idx }) => {
 
 const AddCategoryDialog = () => {
   const [open, setOpen] = useState(false);
-
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>

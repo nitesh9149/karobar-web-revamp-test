@@ -1,4 +1,4 @@
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import { AddPartyBtnGroup } from "./add-party-btn-group";
 import {
@@ -39,13 +39,13 @@ import {
 
 function BrowseParties() {
   const [query, setQuery] = useState("");
-  const [paymentType, setPaymentType] = useState(paymentOptions[0].value);
+  const [partyType, setPartyType] = useState(undefined);
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
+  const [partyCategory, setPartyCategory] = useState(undefined);
+  const [paymentType, setPaymentType] = useState(paymentOptions[0].value);
   const debouncedQuery = useDebounce(query, 300);
 
-  const [partyType, setPartyType] = useState(undefined);
-  const [partyCategory, setPartyCategory] = useState(undefined);
-
+  // TODO: find if you can colocate it within parties list
   const { data, hasNextPage, isLoading, fetchNextPage, isFetchingNextPage } =
     usePartiesList({
       params: {
@@ -57,13 +57,11 @@ function BrowseParties() {
     });
 
   function handlePartyType(value) {
-    setPartyType((prevType) => (prevType === value ? null : value));
+    setPartyType((prevType) => (prevType === value ? undefined : value));
   }
 
   const partiesCount = data?.pages?.[0]?.count ?? 0;
   const parties = data?.pages.flatMap((page) => page.results);
-  const partySettingsQuery = usePartySettings();
-  const partyCategoryQuery = usePartyCategories();
 
   return (
     <>
@@ -104,42 +102,11 @@ function BrowseParties() {
           </div>
 
           <div className="flex gap-x-2">
-            {partySettingsQuery.isLoading ||
-            partySettingsQuery?.data?.party_category ? (
-              <Select value={partyType} onValueChange={setPartyType}>
-                <SelectTrigger className="text-default-secondary">
-                  <SelectValue placeholder="Type" />
-                </SelectTrigger>
-                <SelectContent>
-                  {partyTypes.map(({ label, value }) => (
-                    <SelectItemWithItemText key={value} value={value}>
-                      {label}
-                    </SelectItemWithItemText>
-                  ))}
-                </SelectContent>
-              </Select>
-            ) : (
-              <Fragment>
-                {partyTypes.map(({ label, value }) => {
-                  const isSelected = partyType === value;
-                  return (
-                    <Button
-                      key={value}
-                      intent={isSelected ? "primary" : "neutralAccent"}
-                      size="2"
-                      className={cn(
-                        "font-normal",
-                        !isSelected && "text-default-secondary"
-                      )}
-                      onClick={() => handlePartyType(value)}
-                      iconEnd={isSelected ? PartyTypeSelectedIcon : null}
-                    >
-                      {label}
-                    </Button>
-                  );
-                })}
-              </Fragment>
-            )}
+            <PartyTypeFilter
+              value={partyType}
+              onValueChange={handlePartyType}
+            />
+
             <Select value={paymentType} onValueChange={setPaymentType}>
               <SelectTrigger className="text-default-secondary">
                 <SelectValue placeholder="Payment" />
@@ -153,29 +120,10 @@ function BrowseParties() {
               </SelectContent>
             </Select>
 
-            {partySettingsQuery?.data?.party_category && (
-              <Select value={partyCategory} onValueChange={setPartyCategory}>
-                <SelectTrigger className="text-default-secondary">
-                  <SelectValue placeholder="Category" />
-                </SelectTrigger>
-                <SelectContent>
-                  {partyCategoryQuery?.data?.map(({ name, idx }) => (
-                    <SelectItemWithItemText key={idx} value={idx}>
-                      {name}
-                    </SelectItemWithItemText>
-                  ))}
-                  <SelectSeparator />
-                  <Button
-                    iconStart={ManageCategoryIcon}
-                    intent="outline"
-                    size="2"
-                    className="w-full border-transparent"
-                  >
-                    Manage Category
-                  </Button>
-                </SelectContent>
-              </Select>
-            )}
+            <PartyCategorySelect
+              value={partyCategory}
+              onValueChange={setPartyCategory}
+            />
           </div>
         </div>
       </div>
@@ -189,19 +137,17 @@ function BrowseParties() {
           <PartiesCardSkeleton />
         ) : parties?.length ? (
           <>
-            <Fragment>
-              {parties.map((party) => (
-                <PartiesCard
-                  key={party.idx}
-                  idx={party.idx}
-                  name={party.name}
-                  image={party.image}
-                  balance={party.balance}
-                  phoneNumber={party.phone_number}
-                />
-              ))}
-              {isFetchingNextPage && <PartiesCardSkeleton />}
-            </Fragment>
+            {parties.map((party) => (
+              <PartiesCard
+                key={party.idx}
+                idx={party.idx}
+                name={party.name}
+                image={party.image}
+                balance={party.balance}
+                phoneNumber={party.phone_number}
+              />
+            ))}
+            {isFetchingNextPage && <PartiesCardSkeleton />}
           </>
         ) : (
           <NoPartiesEmptyView />
@@ -209,6 +155,72 @@ function BrowseParties() {
       </PartiesList>
     </>
   );
+}
+
+function PartyTypeFilter({ value, onValueChange }) {
+  const partySettingsQuery = usePartySettings();
+  const showPartyTypeAsSelect =
+    partySettingsQuery.isLoading || partySettingsQuery?.data?.party_category;
+
+  return showPartyTypeAsSelect ? (
+    <Select value={value} onValueChange={onValueChange}>
+      <SelectTrigger className="text-default-secondary">
+        <SelectValue placeholder="Type" />
+      </SelectTrigger>
+      <SelectContent>
+        {partyTypes.map((partyType) => (
+          <SelectItemWithItemText key={partyType.value} value={partyType.value}>
+            {partyType.label}
+          </SelectItemWithItemText>
+        ))}
+      </SelectContent>
+    </Select>
+  ) : (
+    partyTypes.map((partyType) => {
+      const isSelected = partyType.value === value;
+      return (
+        <Button
+          key={partyType.value}
+          intent={isSelected ? "primary" : "neutralAccent"}
+          size="2"
+          className={cn("font-normal", !isSelected && "text-default-secondary")}
+          onClick={() => onValueChange(partyType.value)}
+          iconEnd={isSelected ? PartyTypeSelectedIcon : null}
+        >
+          {partyType.label}
+        </Button>
+      );
+    })
+  );
+}
+
+function PartyCategorySelect({ value, onValueChange }) {
+  const partySettingsQuery = usePartySettings();
+  const partyCategoryQuery = usePartyCategories();
+
+  return partySettingsQuery?.data?.party_category ? (
+    <Select value={value} onValueChange={onValueChange}>
+      <SelectTrigger className="text-default-secondary">
+        <SelectValue placeholder="Category" />
+      </SelectTrigger>
+      <SelectContent>
+        {partyCategoryQuery?.data?.map(({ name, idx }) => (
+          <SelectItemWithItemText key={idx} value={idx}>
+            {name}
+          </SelectItemWithItemText>
+        ))}
+        <SelectSeparator />
+        <Button
+          iconStart={ManageCategoryIcon}
+          intent="outline"
+          size="2"
+          className="w-full border-transparent"
+        >
+          Manage Category
+        </Button>
+      </SelectContent>
+    </Select>
+  ) : null;
 }
 
 function NoPartiesEmptyView() {

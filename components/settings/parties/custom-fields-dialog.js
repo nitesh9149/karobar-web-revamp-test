@@ -9,7 +9,6 @@ import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 
 export const CustomFieldsOpenDialog = () => {
   const [isCustomFieldDialogOpen, setCustomFieldDialogOpen] = useState(false);
-
   return (
     <>
       <Dialog

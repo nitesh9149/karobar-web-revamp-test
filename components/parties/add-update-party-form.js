@@ -30,6 +30,7 @@ import {
   DialogTrigger,
 } from "../ui/dialog";
 import {
+  useCreateOrUpdateParty,
   useCreateParty,
   usePartyCategories,
   usePartyDetail,
@@ -64,16 +65,17 @@ export const AddEditPartyForm = ({
   mode = "add",
   customFieldDialogOpen,
   setCustomFieldDialogOpen,
+  afterSuccess,
   ...props
 }) => {
   const router = useRouter();
   const partyId = router.query.id;
   const isEditMode = mode === "edit";
 
-  const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
-
   const partySettingQuery = usePartySettings();
   const partyDetailQuery = usePartyDetail(partyId, { enabled: isEditMode });
+
+  const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
 
   const partyDetail = isEditMode ? partyDetailQuery?.data : undefined;
   const partySpecificCustomFields = partyDetail?.meta?.custom_fields;
@@ -85,7 +87,7 @@ export const AddEditPartyForm = ({
       partyCategory: partyDetail?.category || null,
       phoneNumber: partyDetail?.phone_number || "",
       partyType: partyDetail?.party_type ?? "customer",
-      paymentType: +partyDetail?.opening_balance > 0 ? "toRecieve" : "toGive",
+      paymentType: +partyDetail?.opening_balance > 0 ? TO_RECIEVE : TO_GIVE,
       partyAddress: partyDetail?.meta?.address ?? "",
       partyEmail: partyDetail?.meta?.email ?? "",
       asOfDate: partyDetail?.opening_date
@@ -105,35 +107,26 @@ export const AddEditPartyForm = ({
     },
   });
 
-  const onErrorCallback = (error) => {
-    const errorObj = error?.response?.data?.detail;
-    const backEndFrontendMap = { name: "fullName" };
-
-    for (let key of Object.keys(errorObj)) {
-      form.setError(backEndFrontendMap[key], {
-        type: "custom",
-        message: errorObj[key][0],
-      });
-    }
-  };
-
-  const updatePartyMutation = useUpdateParty(partyId, {
-    onSuccess: () => {
-      onSuccessfullPartyCreate();
-    },
-    onError: onErrorCallback,
-  });
-
-  const createPartyMutation = useCreateParty({
+  const createOrUpdateMutation = useCreateOrUpdateParty({
+    mode,
     onSuccess: () => {
       if (saveAndAddNewMode) {
         form.reset();
         setSaveAndAddNewMode(false);
       } else {
-        onSuccessfullPartyCreate();
+        afterSuccess();
       }
     },
-    onError: onErrorCallback,
+    onError: (error) => {
+      const errorObj = error?.response?.data?.detail;
+      const backEndFrontendMap = { name: "fullName" };
+      for (let key of Object.keys(errorObj)) {
+        form.setError(backEndFrontendMap[key], {
+          type: "custom",
+          message: errorObj[key][0],
+        });
+      }
+    },
   });
 
   function onSubmit(values) {
@@ -176,6 +169,7 @@ export const AddEditPartyForm = ({
     asOfDate &&
       formData.append("opening_date", format(new Date(asOfDate), "yy-MM-dd"));
     formData.append("share_link", true);
+
     formData.append(
       "meta",
       JSON.stringify({
@@ -185,11 +179,7 @@ export const AddEditPartyForm = ({
       })
     );
 
-    if (isEditMode) {
-      updatePartyMutation.mutate(formData);
-    } else {
-      createPartyMutation.mutate(formData);
-    }
+    createOrUpdateMutation.mutate(formData);
   }
 
   const customFields = partySettingQuery?.data?.custom_fields;
@@ -528,7 +518,7 @@ export const AddEditPartyForm = ({
               <Button intent="outline">Cancel</Button>
               <ButtonWithLoader
                 type="submit"
-                disabledAndLoading={updatePartyMutation.isPending}
+                disabledAndLoading={createOrUpdateMutation.isPending}
               >
                 Update Details
               </ButtonWithLoader>
@@ -540,7 +530,7 @@ export const AddEditPartyForm = ({
                 type="submit"
                 onClick={() => setSaveAndAddNewMode(true)}
                 disabledAndLoading={
-                  saveAndAddNewMode && createPartyMutation.isPending
+                  saveAndAddNewMode && createOrUpdateMutation.isPending
                 }
               >
                 Save & New
@@ -549,7 +539,7 @@ export const AddEditPartyForm = ({
                 type="submit"
                 onClick={() => setSaveAndAddNewMode(false)}
                 disabledAndLoading={
-                  !saveAndAddNewMode && createPartyMutation.isPending
+                  !saveAndAddNewMode && createOrUpdateMutation.isPending
                 }
               >
                 Save Party

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { TransparentInput } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
 import {
   endOfMonth,
   endOfWeek,
@@ -186,7 +186,8 @@ function CalendarRangePopover({
           <div className="flex items-end gap-2">
             <Label className="flex flex-col gap-y-0">
               {/* From */}
-              <TransparentInput
+              <Input
+                intent="transparent"
                 size="slim"
                 className="max-w-[120px]"
                 value={fromValue}
@@ -215,7 +216,8 @@ function CalendarRangePopover({
 
             <Label className="flex flex-col gap-y-0">
               {/* Upto */}
-              <TransparentInput
+              <Input
+                intent="transparent"
                 size="slim"
                 value={toValue}
                 placeholder="YYYY-MM-DD"

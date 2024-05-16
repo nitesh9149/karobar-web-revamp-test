@@ -1,7 +1,7 @@
 import React, { Fragment } from "react";
 import { BrowseParties } from "@/components/parties/browser-parties";
 import { DashboardLayout } from "./dashboard";
-import { usePartiesList, usePartySettings } from "@/query-mutations/parties";
+import { usePartiesList } from "@/query-mutations/parties";
 import {
   Empty,
   EmptyDescription,
@@ -12,17 +12,20 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { ImportIcon, PlusIcon } from "@/components/icons";
 import Image from "next/image";
 import { cn } from "@/utils";
+import { AddEditPartyWithCustomField } from "@/components/parties/add-edit-party-with-custom-field";
 
 function PartiesLayout({ children }) {
   const partyListQuery = usePartiesList();
   const parties = partyListQuery?.data?.pages?.flatMap((page) => page.results);
-  const noParties = !partyListQuery?.isLoading && !parties.length;
-  usePartySettings({ notifyOnChangeProps: [] });
+  const noPartiesOnInitialFetch = !partyListQuery?.isLoading && !parties.length;
   return (
     <div
-      className={cn("h-full flex", noParties && "items-center justify-center")}
+      className={cn(
+        "h-full flex",
+        noPartiesOnInitialFetch && "items-center justify-center"
+      )}
     >
-      {noParties ? (
+      {noPartiesOnInitialFetch ? (
         <PartiesEmptyView />
       ) : (
         <Fragment>
@@ -55,9 +58,12 @@ function PartiesEmptyView() {
         them.
       </EmptyDescription>
       <EmptyFooter>
-        <Button size="2" iconStart={PlusIcon}>
-          Add New Party
-        </Button>
+        <AddEditPartyWithCustomField>
+          <Button size="2" iconStart={PlusIcon}>
+            Add New Party
+          </Button>
+        </AddEditPartyWithCustomField>
+
         <ButtonLink
           size="2"
           intent="outline"

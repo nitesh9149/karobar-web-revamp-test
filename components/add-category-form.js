@@ -15,10 +15,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import {
-  useCreatePartyCategory,
-  useUpdatePartyCategory,
-} from "@/query-mutations/parties";
+import { useCreateOrUpdatePartyCategory } from "@/query-mutations/parties";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React from "react";
 import { useForm } from "react-hook-form";
@@ -38,32 +35,25 @@ const CategoryDialogContent = ({ title, leadingNode, children }) => {
 
 const AddCategoryForm = ({ afterSuccess, mode, idx, name, ...props }) => {
   const { toast } = useToast();
+  const isEditMode = mode === "edit";
 
-  const onError = (error) => {
-    console.log({ error });
-    form.setError("name", {
-      message: error?.response?.data?.detail?.name?.[0],
-      type: "custom",
-    });
-  };
-
-  const onSuccess = (data) => {
-    afterSuccess();
-    toast({
-      title: `Party Category ${
-        mode === "edit" ? "Updated" : "Added"
-      } Successfully`,
-    });
-  };
-
-  const createPartyCategoryMutation = useCreatePartyCategory({
-    onSuccess,
-    onError,
-  });
-
-  const editPartyCategoryMutation = useUpdatePartyCategory({
-    onSuccess,
-    onError,
+  const createOrUpdatePartyCategoryMutation = useCreateOrUpdatePartyCategory({
+    mode,
+    onSuccess: (data) => {
+      afterSuccess();
+      toast({
+        title: `Party Category ${
+          isEditMode ? "Updated" : "Added"
+        } Successfully`,
+      });
+    },
+    onError: (error) => {
+      console.log({ error });
+      form.setError("name", {
+        message: error?.response?.data?.detail?.name?.[0],
+        type: "custom",
+      });
+    },
   });
 
   const form = useForm({
@@ -75,15 +65,11 @@ const AddCategoryForm = ({ afterSuccess, mode, idx, name, ...props }) => {
 
   function onSubmit(values) {
     const payload = { name: values.name };
-
-    if (mode === "edit") {
+    if (isEditMode) {
       payload.idx = idx;
     }
-    mutation.mutate(payload);
+    createOrUpdatePartyCategoryMutation.mutate(payload);
   }
-
-  const mutation =
-    mode === "edit" ? editPartyCategoryMutation : createPartyCategoryMutation;
 
   return (
     <Form {...form}>
@@ -113,9 +99,9 @@ const AddCategoryForm = ({ afterSuccess, mode, idx, name, ...props }) => {
           </DialogClose>
           <ButtonWithLoader
             type="submit"
-            disabledAndLoading={mutation.isPending}
+            disabledAndLoading={createOrUpdatePartyCategoryMutation.isPending}
           >
-            {mode === "edit" ? "Update" : "Save"}
+            {isEditMode ? "Update" : "Save"}
           </ButtonWithLoader>
         </DialogFooterBordered>
       </form>

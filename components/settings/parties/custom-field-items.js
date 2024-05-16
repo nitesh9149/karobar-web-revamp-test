@@ -48,7 +48,7 @@ export const CustomFieldItems = () => {
           <GoBackButton />
           <HeadingLg>Manage Custom Fields</HeadingLg>
         </div>
-        <CustomFieldsOpenDialog additionalFields={customFields} />
+        <CustomFieldsOpenDialog />
       </div>
 
       {isLoading || customFields?.length ? (
@@ -147,6 +147,7 @@ const CustomFieldItem = ({
 
 const DeleteFieldDialog = ({ idx }) => {
   const [isDeleteFieldDialogOpen, setIsDeleteFieldDialogOpen] = useState(false);
+
   const { mutate: deleteCustomFieldFn, isPending } =
     useDeletePartySettingsCustomField({
       onSuccess: () => {

@@ -120,13 +120,6 @@ function snakeToCamelCase(obj) {
   return camelCaseObj;
 }
 
-function stripSignFromNumber(balance) {
-  const balanceStr = String(balance);
-  return Number(
-    parseInt(balanceStr.startsWith("-") ? balanceStr.slice(1) : balanceStr)
-  );
-}
-
 export {
   cn,
   sleep,
@@ -141,6 +134,5 @@ export {
   scrollTo,
   getFirstLetterOfEveryWord,
   copyText,
-  stripSignFromNumber,
   snakeToCamelCase,
 };

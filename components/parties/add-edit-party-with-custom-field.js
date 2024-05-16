@@ -3,10 +3,13 @@ import { Dialog, DialogContentBordered, DialogTrigger } from "../ui/dialog";
 import { AddEditPartyForm } from "./add-update-party-form";
 
 function AddEditPartyWithCustomField({ mode = "add", onOpenChange, children }) {
+  const [addEditPartyDialogOpen, setAddEditPartyDialogOpen] = useState(false);
   const [customFieldDialogOpen, setCustomFieldDialogOpen] = useState(false);
   return (
     <Dialog
+      open={addEditPartyDialogOpen}
       onOpenChange={(open) => {
+        setAddEditPartyDialogOpen(open);
         onOpenChange?.(open);
       }}
     >
@@ -20,6 +23,9 @@ function AddEditPartyWithCustomField({ mode = "add", onOpenChange, children }) {
           mode={mode}
           customFieldDialogOpen={customFieldDialogOpen}
           setCustomFieldDialogOpen={setCustomFieldDialogOpen}
+          afterSuccess={() => {
+            setAddEditPartyDialogOpen(false);
+          }}
         />
       </DialogContentBordered>
     </Dialog>

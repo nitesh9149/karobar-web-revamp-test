@@ -21,13 +21,13 @@ import {
   DialogTrigger,
 } from "../ui/dialog";
 import { Input } from "../ui/input";
-import { sleep, writeToClipboard } from "@/utils";
+import { writeToClipboard } from "@/utils";
 import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
 import { useRouter } from "next/router";
 import {
   useChangeShareCode,
+  useCreateOrUpdateParty,
   usePartyDetail,
-  useUpdateParty,
 } from "@/query-mutations/parties";
 import { useToast } from "@/hooks/use-toast";
 
@@ -92,7 +92,7 @@ function ShareTransactionLinkDialog() {
   const [copied, setCopied] = useState(false);
   const { data: partyDetail } = usePartyDetail(partyId);
   const [shareCode, setShareCode] = useState(partyDetail.share_code);
-  const updatePartyMutation = useUpdateParty(partyId);
+  const updatePartyMutation = useCreateOrUpdateParty({ mode: "edit" });
 
   const changeShareCodeMutation = useChangeShareCode(partyId, {
     onSuccess: (data) => {

@@ -3,7 +3,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { BodyMd, BodySm } from "../ui/typography";
 import { BrowseCard } from "../browse-card";
 import { useRouter } from "next/router";
-import { cn, getFirstLetterOfEveryWord, stripSignFromNumber } from "@/utils";
+import { cn, getFirstLetterOfEveryWord } from "@/utils";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { Skeleton } from "../ui/skeleton";
 import { useInView } from "react-intersection-observer";
@@ -11,7 +11,7 @@ import { useInView } from "react-intersection-observer";
 function PartiesList({ children, hasNextPage, fetchNextPage }) {
   const containerRef = useRef();
   const { ref, inView } = useInView({
-    // rootMargin: "0px 0px 100px 0px",
+    rootMargin: "0px 0px 200px 0px",
     root: containerRef.current,
   });
 
@@ -65,7 +65,7 @@ function PartiesCard({ idx, name, image, balance, phoneNumber }) {
           </div>
           <div className="flex text-right flex-col gap-0.5">
             <BodyMd className={cn("font-medium", balanceClassName)}>
-              {currencyFormatter(stripSignFromNumber(balance))}
+              {currencyFormatter(Math.abs(balance))}
             </BodyMd>
             <BodySm>
               {balanceType === "settled"
