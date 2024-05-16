@@ -50,7 +50,7 @@ export const countries = {
     flag: "/img/flags/flag-nepal.png",
     phoneNumberHintText: "9XXXXXXXXX",
     phoneNumberLength: 10,
-    phoneNumberValidationRegex: /^9\d{9}$/,
+    phoneNumberValidationRegex: /^9[6-9]\d{8}$/,
     hasPhoneLogin: true,
   },
 
@@ -58,10 +58,10 @@ export const countries = {
     name: "Bangladesh",
     code: "bd",
     flag: "/img/flags/flag-bangladesh.png",
-    dialCode: "+880",
+    dialCode: "+88",
     phoneNumberLength: 11,
     phoneNumberHintText: "0XXXXXXXXXX",
-    phoneNumberValidationRegex: /^1[1-9]\d{8}$/,
+    phoneNumberValidationRegex: /^0\d{10}$/,
     hasPhoneLogin: true,
   },
 };
