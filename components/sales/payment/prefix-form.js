@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import {
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
-  DialogFooter,
   DialogFooterBordered,
 } from "@/components/ui/dialog";
 import {
@@ -33,18 +32,25 @@ const PrefixDialogContent = ({ title, leadingNode, children }) => {
   );
 };
 
-const PrefixForm = ({ mode = "Add", prefix, ...props }) => {
+const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
+  const prefixAndSerial = value?.split("/");
   const form = useForm({
     resolver: zodResolver(prefixSchema),
     defaultValues: {
-      prefix: prefix || "",
-      startingSerialNumber: "",
+      prefix: prefixAndSerial?.length > 1 ? prefixAndSerial[0] : "" || "",
+      startingSerialNumber:
+        prefixAndSerial?.length < 2
+          ? prefixAndSerial[0]
+          : prefixAndSerial[1] || "",
     },
   });
 
   function onSubmit(values) {
-    console.log(values);
+    const { prefix, startingSerialNumber } = values;
+    onChange(`${prefix}/${startingSerialNumber}`);
+    onClose();
   }
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
@@ -81,7 +87,15 @@ const PrefixForm = ({ mode = "Add", prefix, ...props }) => {
             <Button
               intent="plainError"
               iconStart={TrashIcon}
-              className="hover:bg-transparent"
+              className="hover:bg-transparent px-0"
+              onClick={() => {
+                onChange(
+                  prefixAndSerial?.length > 1
+                    ? prefixAndSerial[1]
+                    : prefixAndSerial?.[0] || ""
+                );
+                onClose();
+              }}
             >
               Remove Prefix
             </Button>
@@ -96,8 +110,10 @@ const PrefixForm = ({ mode = "Add", prefix, ...props }) => {
 };
 
 const prefixSchema = z.object({
-  prefix: z.string().min(1, { message: "Prefix is Required" }),
-  startingSerialNumber: z.string().min(1, { message: "Serial No is Required" }),
+  prefix: z.string().optional(),
+  startingSerialNumber: z.coerce
+    .number()
+    .min(1, { message: "Serial No is Required" }),
 });
 
 export { PrefixDialogContent, PrefixForm };

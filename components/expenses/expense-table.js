@@ -1,8 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import { HeadingSm } from "../ui/typography";
-import { CrossIcon, SearchIcon, TrashIcon, UnfoldIcon } from "../icons";
-import { Input } from "../ui/input";
+import { TrashIcon, UnfoldIcon } from "../icons";
 import { IconButton } from "../ui/icon-button";
 import {
   DropdownMenu,
@@ -11,7 +10,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuRadioGroup,
 } from "../ui/dropdown-menu";
-import { Button } from "../ui/button";
+import { Button, ButtonWithLoader } from "../ui/button";
 import {
   Table,
   TableBody,
@@ -20,8 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from "../ui/table";
-import { cn, formatNumber } from "@/utils";
-import VisuallyHidden from "../ui/visually-hidden";
+import { formatNumber } from "@/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { AddExpenseDialog } from "./add-expense-dialog";
 import {
@@ -33,76 +31,170 @@ import {
 } from "../ui/alert-dialog";
 import RemarkHoverCard from "../remark-hover-card";
 import DateTooltip from "../date-tooltip";
+import { Skeleton } from "../ui/skeleton";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { useDebounce } from "@uidotdev/usehooks";
+import { ExpandableSearch } from "../expandable-search";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "../ui/empty-state";
+import Image from "next/image";
+import { useToast } from "@/hooks/use-toast";
+import { useTransactions } from "@/query-mutations/transactions";
+import { useDeleteExpense } from "@/query-mutations/expense";
 
-export function ExpenseTable() {
-  const [selectedSortBy, setSelectedSortBy] = useState(null);
-
+export function ExpenseTable({ expenseCategoryId = null }) {
+  const [selectedSortBy, setSelectedSortBy] = useState("");
+  const [search, setSearch] = useState("");
+  const debouncedSearchValue = useDebounce(search, 200);
+  const { data, isLoading, isError, error } = useTransactions({
+    type: "expense",
+    category: expenseCategoryId,
+    ordering: selectedSortBy,
+    search: debouncedSearchValue,
+  });
+  const expenseList = data?.pages.flatMap((page) => page.results);
   return (
-    <div className="pt-7">
-      <div className="space-y-6">
-        <div className="flex gap-3 items-center">
-          <HeadingSm>All Expenses (10)</HeadingSm>
-          <div className="flex-grow" />
-          <ExpandableSearch />
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button iconStart={UnfoldIcon} size="2" intent="outline">
-                Sort
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuRadioGroup
-                value={selectedSortBy}
-                onValueChange={setSelectedSortBy}
-              >
-                {sortByOptions.map(({ label, value }) => (
-                  <DropdownMenuRadioItem key={value} value={value}>
-                    {label}
-                  </DropdownMenuRadioItem>
-                ))}
-              </DropdownMenuRadioGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
+    <>
+      <div className="pt-7">
+        <div className="space-y-6">
+          <div className="flex gap-3 items-center">
+            <HeadingSm>
+              All Expenses{" "}
+              {data?.pages[0]?.count ? `(${data?.pages[0]?.count})` : ""}
+            </HeadingSm>
+            <div className="flex-grow" />
+            <ExpandableSearch value={search} onChange={setSearch} />
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button iconStart={UnfoldIcon} size="2" intent="outline">
+                  Sort
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuRadioGroup
+                  value={selectedSortBy}
+                  onValueChange={setSelectedSortBy}
+                >
+                  {sortByOptions.map(({ label, value }) => (
+                    <DropdownMenuRadioItem key={value} value={value}>
+                      {label}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+          {expenseList?.length > 0 || isLoading ? (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Exp No</TableHead>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Payment Mode</TableHead>
+                  <TableHead>Total Amount</TableHead>
+                  <TableHead>Remarks</TableHead>
+                  <TableHead>Action</TableHead>
+                </TableRow>
+              </TableHeader>
+              {!isLoading ? (
+                <TableBody>
+                  {expenseList?.map((expense) => (
+                    <TableRow key={expense.idx}>
+                      <TableCell>{expense.number}</TableCell>
+                      <TableCell>
+                        <DateTooltip date={expense.date} />
+                      </TableCell>
+                      <TableCell>{expense.from_account_name}</TableCell>
+                      <TableCell>
+                        Rs. {formatNumber(Number(expense.total_amount))}
+                      </TableCell>
+                      <TableCell>
+                        <RemarkHoverCard
+                          remark={expense.note || TABLE_FALLBACK_TEXT}
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <AddExpenseDialog mode="Edit" expenseDetail={expense} />
+                        <DeleteExpenseItem expenseIdx={expense.idx} />
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              ) : (
+                <TableBody>
+                  <TableRow>
+                    <TableCell className="py-2" colSpan="6">
+                      <Skeleton className="h-[30px]" />
+                    </TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="py-2" colSpan="6">
+                      <Skeleton className="h-[30px]" />
+                    </TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="py-2" colSpan="6">
+                      <Skeleton className="h-[30px]" />
+                    </TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="py-2" colSpan="6">
+                      <Skeleton className="h-[30px]" />
+                    </TableCell>
+                  </TableRow>
+                </TableBody>
+              )}
+            </Table>
+          ) : (
+            <div className="h-full grid place-content-center pt-6">
+              <Empty>
+                <figure className="w-[226px] aspect-square  mx-auto relative">
+                  <Image
+                    fill
+                    className="object-cover"
+                    src="/img/no-result-variant.png"
+                    alt="Image for Empty List"
+                  />
+                </figure>
+                <EmptyHeader>
+                  <EmptyTitle>No Expense Found</EmptyTitle>
+                  <EmptyDescription>
+                    Add first Expense to this category from above
+                  </EmptyDescription>
+                </EmptyHeader>
+              </Empty>
+            </div>
+          )}
         </div>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Exp No</TableHead>
-              <TableHead>Date</TableHead>
-              <TableHead>Payment Mode</TableHead>
-              <TableHead>Total Amount</TableHead>
-              <TableHead>Remarks</TableHead>
-              <TableHead>Action</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {new Array(20).fill().map((_, idx) => (
-              <TableRow key={idx}>
-                <TableCell>1002</TableCell>
-                <TableCell>
-                  <DateTooltip date={Date.now()} />
-                </TableCell>
-                <TableCell>Cash</TableCell>
-                <TableCell>Rs. {formatNumber(7000)}</TableCell>
-                <TableCell>
-                  <RemarkHoverCard remark="Lorem, ipsum dolor sit amet consectetur adipisicing elit. Velit alias facilis tenetur laborum deleniti, quidem autem explicabo exercitationem nobis veniam tempora, beatae omnis id ipsum voluptatum accusamus libero illum voluptates!" />
-                </TableCell>
-                <TableCell>
-                  <AddExpenseDialog mode="Edit" />
-                  <DeleteExpenseItem />
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
       </div>
-    </div>
+    </>
   );
 }
 
-const DeleteExpenseItem = () => {
+const DeleteExpenseItem = ({ expenseIdx }) => {
+  const [showDeleteExpenseDialog, setShowDeleteExpenseDialog] = useState(false);
+  const { toast } = useToast();
+  const { isPending, mutate } = useDeleteExpense({
+    onSuccess() {
+      toast({
+        intent: "successOutline",
+        title: "Expense Deleted Successfullly!",
+      });
+      setShowDeleteExpenseDialog(false);
+    },
+  });
+  function deleteExpense() {
+    mutate(expenseIdx);
+  }
   return (
-    <AlertDialog>
+    <AlertDialog
+      open={showDeleteExpenseDialog}
+      onOpenChange={setShowDeleteExpenseDialog}
+    >
       <Tooltip>
         <TooltipTrigger asChild>
           <AlertDialogTrigger asChild>
@@ -129,78 +221,35 @@ const DeleteExpenseItem = () => {
               Cancel
             </Button>
           </AlertDialogCancel>
-          <Button intent="danger" size="2">
+          <ButtonWithLoader
+            disabledAndLoading={isPending}
+            onClick={deleteExpense}
+            intent="danger"
+            size="2"
+          >
             Yes Delete
-          </Button>
+          </ButtonWithLoader>
         </AlertDialogFooter>
       </AlertDialogContentBasic>
     </AlertDialog>
   );
 };
 
-const ExpandableSearch = React.forwardRef(function (
-  { className, placeholder = "Search", ...props },
-  ref
-) {
-  const [search, setSearch] = useState("");
-  const [showSearchInput, setShowSearchInput] = useState(false);
-  return (
-    <>
-      {showSearchInput ? (
-        <div className="relative flex items-stretch">
-          <div className="pointer-events-none absolute inset-y-0 pl-3 left-0 flex items-center">
-            <SearchIcon />
-          </div>
-
-          <Input
-            ref={ref}
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            className={cn("pl-10 h-auto pr-10", className)}
-            placeholder="Search records..."
-            {...props}
-          />
-          <button
-            onClick={(event) => {
-              event.stopPropagation();
-              setSearch("");
-            }}
-            className="absolute inset-y-0  pr-3 right-0 flex items-center"
-          >
-            <CrossIcon />
-            <VisuallyHidden>Clear Search</VisuallyHidden>
-          </button>
-        </div>
-      ) : (
-        <IconButton
-          label="Search"
-          intent="neutralOutline"
-          onClick={() => setShowSearchInput(!showSearchInput)}
-        >
-          <SearchIcon />
-        </IconButton>
-      )}
-    </>
-  );
-});
-
-ExpandableSearch.displayName = "ExpandableSearch";
-
 const sortByOptions = [
   {
     label: "Latest",
-    value: "latest",
+    value: "-created_on",
   },
   {
     label: "Oldest",
-    value: "oldest",
+    value: "created_on",
   },
   {
     label: "Amount: Low to High",
-    value: "low_to_high",
+    value: "total_amount",
   },
   {
     label: "Amount: Hight to Low",
-    value: "high_to_low",
+    value: "-total_amount",
   },
 ];

@@ -11,11 +11,14 @@ import {
 } from "./ui/select";
 import { FormControl } from "./ui/form";
 import { BodySm } from "./ui/typography";
-import { Button } from "./ui/button";
-import { PlusIcon } from "./icons";
-import { cn } from "@/utils";
+import { cn, formatNumber } from "@/utils";
 
-export const PaymentSelect = ({ value, onChange, readOnly = false }) => {
+export const PaymentSelect = ({
+  value,
+  onChange,
+  readOnly = false,
+  paymentMethods,
+}) => {
   return (
     <>
       <Select value={value} onValueChange={onChange}>
@@ -25,38 +28,23 @@ export const PaymentSelect = ({ value, onChange, readOnly = false }) => {
           </SelectTrigger>
         </FormControl>
         <SelectContent sameAsTriggerWidth>
-          {paymentMethods.map(({ label, value, amount, type }) => (
-            <SelectItem key={value} value={value}>
+          {paymentMethods?.map(({ idx, account_name, net_amount }) => (
+            <SelectItem key={idx} value={idx}>
               <SelectJustifyBetween>
-                <SelectItemText>{label}</SelectItemText>
+                <SelectItemText>{account_name}</SelectItemText>
                 <BodySm
                   className={cn(
                     "text-primary-hover",
-                    type === "debit" && "text-secondary-hover"
+                    net_amount < 0 && "text-secondary-hover"
                   )}
                 >
-                  {amount}
+                  {formatNumber(Math.abs(net_amount))}
                 </BodySm>
               </SelectJustifyBetween>
             </SelectItem>
           ))}
-          <SelectSeparator />
-          <Button
-            iconStart={PlusIcon}
-            intent="ghost"
-            size="2"
-            className="text-14"
-          >
-            Add New Account
-          </Button>
         </SelectContent>
       </Select>
     </>
   );
 };
-
-export const paymentMethods = [
-  { label: "Cash", value: "cash", amount: "Rs. 120,000", type: "debit" },
-  { label: "Wallet", value: "wallet", amount: "Rs. 1530", type: "credit" },
-  { label: "Bank", value: "bank", amount: "Rs. 150", type: "debit" },
-];

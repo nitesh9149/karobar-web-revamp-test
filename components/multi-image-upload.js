@@ -1,79 +1,119 @@
 "use client";
 import Image from "next/image";
-import React, { useCallback, useEffect } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { IconButton } from "./ui/icon-button";
-import { cn } from "@/utils";
 import { useDropzone } from "react-dropzone";
 
-export const MultiImageUpload = ({
-  value,
-  onChange,
-  onRemove,
-  readOnly = false,
-  imageCount = 5,
-  className = "",
-}) => {
+export const MultiImageUpload = ({ value, onChange, imageCount = 5 }) => {
+  const [deletionOrderIdx, setDeletionOrderIdx] = useState([]);
+
   const onDrop = useCallback(
     (acceptedFiles) => {
-      const remainingSlots = imageCount - value.length;
-      // Take only the allowed number of files from the dropped files
-      const filesToUpload = acceptedFiles.slice(0, remainingSlots);
-      const files = filesToUpload.map((file) =>
-        Object.assign(file, {
-          key: `${file.name}-${Date.now()}`,
-          preview: URL.createObjectURL(file),
-        })
-      );
-      onChange(files);
+      const filteredValues = value.filter(Boolean);
+      const remainingSlots = imageCount - filteredValues.length;
+
+      if (!remainingSlots) return;
+
+      const availableToUploadFiles = acceptedFiles.slice(0, remainingSlots);
+
+      const copyFileArr = [...value];
+      const copyDeletionOrderIdx = [...deletionOrderIdx];
+
+      copyFileArr.forEach((file, idx) => {
+        const firstDeletionOrderIdx = copyDeletionOrderIdx[0];
+        if (!(firstDeletionOrderIdx != null) && file) return file;
+
+        // when the code reaches this line,
+        // then we will know that there is no file in that particular idx
+        const firstFile = availableToUploadFiles[0];
+        if (!firstFile) return null;
+
+        const fileWithPreviewAndIdAttached = Object.assign(firstFile, {
+          id: crypto.randomUUID(),
+          preview: URL.createObjectURL(firstFile),
+        });
+
+        if (firstDeletionOrderIdx != null) {
+          copyFileArr[firstDeletionOrderIdx] = fileWithPreviewAndIdAttached;
+          copyDeletionOrderIdx.splice(0, 1);
+        } else {
+          copyFileArr[idx] = fileWithPreviewAndIdAttached;
+        }
+        // Now we need to remove the file that we have upload from the availableToUploadFilesArr
+        availableToUploadFiles.splice(0, 1);
+      });
+      setDeletionOrderIdx(copyDeletionOrderIdx);
+      onChange(copyFileArr);
     },
-    [value, onChange, imageCount]
+    [deletionOrderIdx, imageCount, onChange, value]
   );
 
-  const { getRootProps, getInputProps, rootRef } = useDropzone({
-    accept: {
-      "image/*": [".jpeg", ".jpg", ".png"],
-    },
-    maxSize: 1024 * 1024 * 5,
-    onDrop,
-  });
-
   useEffect(() => {
-    // Make sure to revoke the data uris to avoid memory leaks, will run on unmount
-    return () => value.forEach((file) => URL.revokeObjectURL(file.preview));
+    return () =>
+      value
+        .filter(Boolean)
+        .forEach((file) => URL.revokeObjectURL(file.preview));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleDelete = (key) => {
-    let duplicateImages = [...value];
-    let filteredImages = duplicateImages.filter((file) => file.key !== key);
-    onRemove(filteredImages);
+  function handleDelete(id) {
+    let imagesCopyArr = [...value];
+    let tobeDeletedImageIndex = imagesCopyArr.findIndex(
+      (file) => file?.id === id
+    );
+    URL.revokeObjectURL(imagesCopyArr[tobeDeletedImageIndex]?.preview);
+    imagesCopyArr[tobeDeletedImageIndex] = null;
+    onChange(imagesCopyArr);
     rootRef.current?.focus();
-  };
+  }
 
+  const { rootRef, getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
+  });
   return (
-    <div
-      {...getRootProps()}
-      className={cn(
-        "w-full justify-start flex gap-2.5 outline-none rounded-4 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-focus focus-visible:ring-offset-soft",
-        className
+    <div className="flex flex-row-reverse gap-2.5 items-center justify-end">
+      {value.filter(Boolean)?.length < imageCount && (
+        <div {...getRootProps()}>
+          <input {...getInputProps()} />
+          {isDragActive ? (
+            <p>Drop the files here ...</p>
+          ) : (
+            <div
+              aria-label="Upload Expense Images"
+              className="size-20 bg-transparent active:bg-transparent hover:bg-transparent relative rounded-3 border border-border flex items-center justify-center !cursor-pointer"
+            >
+              <span aria-hidden>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="32"
+                  height="32"
+                  fill="none"
+                  viewBox="0 0 32 32"
+                >
+                  <path
+                    fill="#65636D"
+                    d="M26.666 9.334a1.29 1.29 0 01-.95-.383 1.29 1.29 0 01-.383-.95V6.667H24a1.29 1.29 0 01-.95-.383 1.29 1.29 0 01-.384-.95c0-.378.128-.694.384-.95a1.29 1.29 0 01.95-.383h1.333V2.667c0-.377.128-.694.383-.95a1.29 1.29 0 01.95-.383c.378 0 .695.128.95.383.256.256.384.573.384.95v1.334h1.333c.378 0 .695.127.95.383.256.256.383.572.383.95s-.127.694-.383.95a1.29 1.29 0 01-.95.383H28v1.334c0 .377-.128.694-.384.95a1.29 1.29 0 01-.95.383zm-12 14c1.667 0 3.084-.583 4.25-1.75 1.167-1.167 1.75-2.583 1.75-4.25 0-1.667-.583-3.083-1.75-4.25-1.166-1.167-2.583-1.75-4.25-1.75-1.666 0-3.083.583-4.25 1.75-1.166 1.167-1.75 2.583-1.75 4.25 0 1.667.584 3.083 1.75 4.25 1.167 1.167 2.584 1.75 4.25 1.75zm0-2.667c-.933 0-1.722-.322-2.366-.966-.645-.645-.967-1.434-.967-2.367s.322-1.722.967-2.367c.644-.644 1.433-.966 2.366-.966.934 0 1.723.322 2.367.966.644.645.967 1.434.967 2.367s-.323 1.722-.967 2.367c-.644.644-1.433.966-2.367.966zM4 28.001a2.568 2.568 0 01-1.884-.784 2.568 2.568 0 01-.783-1.883v-16c0-.733.261-1.361.783-1.883A2.568 2.568 0 014 6.667h4.2l1.666-1.8c.245-.266.54-.477.884-.633a2.603 2.603 0 011.083-.233h6.833c.378 0 .695.127.95.383.256.256.384.572.384.95v2c0 .556.194 1.028.583 1.417.389.389.861.583 1.417.583h.666v.667c0 .555.195 1.027.584 1.416.389.39.86.584 1.416.584h2c.378 0 .695.127.95.383.256.255.384.572.384.95v12c0 .733-.261 1.361-.784 1.883a2.568 2.568 0 01-1.883.784H4z"
+                  ></path>
+                </svg>
+              </span>
+            </div>
+          )}
+        </div>
       )}
-    >
-      <input {...getInputProps()} />
-      {!!value?.length &&
-        value.map((file, i) => (
-          <figure
-            key={file.key}
-            className="relative size-20 overflow-hidden rounded-3 border border-border"
-          >
-            <Image
-              fill
-              src={file.preview}
-              alt={file.name}
-              onLoad={() => {
-                URL.revokeObjectURL(file.preview);
-              }}
-              className="object-cover"
-            />
-            {!readOnly && (
+
+      <div className="flex gap-x-2.5">
+        {value.map((obj, i) =>
+          obj ? (
+            <figure
+              key={obj.id}
+              className="w-20 overflow-hidden border border-border h-20 rounded-4 relative"
+            >
+              <Image
+                fill
+                className="w-full h-full object-cover"
+                src={obj.preview}
+                alt="demo"
+              />
               <IconButton
                 label="delete image"
                 aria-description={`delete expense image on position ${i + 1}`}
@@ -82,7 +122,8 @@ export const MultiImageUpload = ({
                 className="absolute w-3.5 h-3.5 top-1 right-1 rounded-full bg-"
                 onClick={(e) => {
                   e.stopPropagation();
-                  handleDelete(file.key);
+                  setDeletionOrderIdx((prev) => [...prev, i]);
+                  handleDelete(obj.id);
                 }}
               >
                 <svg
@@ -105,30 +146,10 @@ export const MultiImageUpload = ({
                   ></path>
                 </svg>
               </IconButton>
-            )}
-          </figure>
-        ))}
-      {value?.length < imageCount && !readOnly && (
-        <div
-          aria-label="Upload Expense Images"
-          className="size-20 bg-transparent active:bg-transparent hover:bg-transparent relative rounded-3 border border-border flex items-center justify-center !cursor-pointer"
-        >
-          <span aria-hidden>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="32"
-              height="32"
-              fill="none"
-              viewBox="0 0 32 32"
-            >
-              <path
-                fill="#65636D"
-                d="M26.666 9.334a1.29 1.29 0 01-.95-.383 1.29 1.29 0 01-.383-.95V6.667H24a1.29 1.29 0 01-.95-.383 1.29 1.29 0 01-.384-.95c0-.378.128-.694.384-.95a1.29 1.29 0 01.95-.383h1.333V2.667c0-.377.128-.694.383-.95a1.29 1.29 0 01.95-.383c.378 0 .695.128.95.383.256.256.384.573.384.95v1.334h1.333c.378 0 .695.127.95.383.256.256.383.572.383.95s-.127.694-.383.95a1.29 1.29 0 01-.95.383H28v1.334c0 .377-.128.694-.384.95a1.29 1.29 0 01-.95.383zm-12 14c1.667 0 3.084-.583 4.25-1.75 1.167-1.167 1.75-2.583 1.75-4.25 0-1.667-.583-3.083-1.75-4.25-1.166-1.167-2.583-1.75-4.25-1.75-1.666 0-3.083.583-4.25 1.75-1.166 1.167-1.75 2.583-1.75 4.25 0 1.667.584 3.083 1.75 4.25 1.167 1.167 2.584 1.75 4.25 1.75zm0-2.667c-.933 0-1.722-.322-2.366-.966-.645-.645-.967-1.434-.967-2.367s.322-1.722.967-2.367c.644-.644 1.433-.966 2.366-.966.934 0 1.723.322 2.367.966.644.645.967 1.434.967 2.367s-.323 1.722-.967 2.367c-.644.644-1.433.966-2.367.966zM4 28.001a2.568 2.568 0 01-1.884-.784 2.568 2.568 0 01-.783-1.883v-16c0-.733.261-1.361.783-1.883A2.568 2.568 0 014 6.667h4.2l1.666-1.8c.245-.266.54-.477.884-.633a2.603 2.603 0 011.083-.233h6.833c.378 0 .695.127.95.383.256.256.384.572.384.95v2c0 .556.194 1.028.583 1.417.389.389.861.583 1.417.583h.666v.667c0 .555.195 1.027.584 1.416.389.39.86.584 1.416.584h2c.378 0 .695.127.95.383.256.255.384.572.384.95v12c0 .733-.261 1.361-.784 1.883a2.568 2.568 0 01-1.883.784H4z"
-              ></path>
-            </svg>
-          </span>
-        </div>
-      )}
+            </figure>
+          ) : null
+        )}
+      </div>
     </div>
   );
 };

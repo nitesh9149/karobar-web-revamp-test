@@ -4,30 +4,39 @@ import React, { useState } from "react";
 import { ExpenseDialogContent, ExpenseForm } from "./add-expense-form";
 import { Button } from "../ui/button";
 import { ChevronLeft, EditIcon, PlusIcon } from "../icons";
-import { PrefixDialogContent, PrefixForm } from "../sales/payment/prefix-form";
 import { IconButton } from "../ui/icon-button";
-import { AddCategoryForm, CategoryDialogContent } from "../add-category-form";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
+import { useToggle } from "@/hooks/use-toggle";
+import { useSerialNumbers } from "@/query-mutations/transactions";
+import { AddCategoryForm, CategoryDialogContent } from "./add-expense-category-form";
 
-export const AddExpenseDialog = ({ mode = "Add" }) => {
+export const AddExpenseDialog = ({ mode = "Add", expenseDetail }) => {
   const [showExpenseDialog, setShowExpenseDialog] = useState(false);
-  const [showPrefixDialog, setShowPrefixDialog] = useState(false);
+  const [showPrefixDialog, togglePrefixDialog] = useToggle(false);
   const [showCategoryDialog, setShowCategoryDialog] = useState(false);
-  const openPrefixDialog = () => {
-    setShowExpenseDialog(false);
-    setShowPrefixDialog(true);
-  };
-
-  const onPrefixClose = () => {
-    setShowPrefixDialog(false);
-    setShowExpenseDialog(true);
-  };
 
   const openCategoryDialog = () => {
     setShowExpenseDialog(false);
     setShowCategoryDialog(true);
   };
+  function incrementSerialNumber(inputString) {
+    if (!inputString) return "";
+    const splitNumbers = inputString.split("/");
 
+    // If there is only one part, meaning no "/", just increment the number
+    if (splitNumbers.length === 1) {
+      const number = parseInt(splitNumbers[0]);
+      return (number + 1).toString();
+    }
+
+    // If there is a "/", increment the number after the "/"
+    const number = parseInt(splitNumbers[1]);
+    splitNumbers[1] = (number + 1).toString();
+    // Join the parts back together with "/"
+    return splitNumbers.join("/");
+  }
+  const { data: prevSerialNumber } = useSerialNumbers();
+  const serialNumber = incrementSerialNumber(prevSerialNumber?.["expense"]);
   return (
     <>
       <Dialog open={showExpenseDialog} onOpenChange={setShowExpenseDialog}>
@@ -47,28 +56,22 @@ export const AddExpenseDialog = ({ mode = "Add" }) => {
           </DialogTrigger>
           <TooltipContent title="Edit Item" />
         </Tooltip>
-        <ExpenseDialogContent title="Add Expense">
+        <ExpenseDialogContent
+          hidden={showPrefixDialog}
+          title={mode == "Add" ? "Add Expense" : "Edit Expense"}
+        >
           <ExpenseForm
-            openPrefixDialog={openPrefixDialog}
+            mode={mode}
+            serialNumber={mode === "Add" ? serialNumber : expenseDetail?.number}
+            expenseDetail={expenseDetail}
             openCategoryDialog={openCategoryDialog}
+            showPrefixDialog={showPrefixDialog}
+            togglePrefixDialog={togglePrefixDialog}
+            onSaveExpense={() => {
+              setShowExpenseDialog(false);
+            }}
           />
         </ExpenseDialogContent>
-      </Dialog>
-      <Dialog open={showPrefixDialog} onOpenChange={onPrefixClose}>
-        <PrefixDialogContent
-          title="Add Prefix"
-          leadingNode={
-            <IconButton
-              intent="ghost"
-              label="Back to Expenses"
-              onClick={onPrefixClose}
-            >
-              <ChevronLeft />
-            </IconButton>
-          }
-        >
-          <PrefixForm onClose={onPrefixClose} />
-        </PrefixDialogContent>
       </Dialog>
       <Dialog open={showCategoryDialog} onOpenChange={setShowCategoryDialog}>
         <CategoryDialogContent
@@ -87,7 +90,14 @@ export const AddExpenseDialog = ({ mode = "Add" }) => {
             </IconButton>
           }
         >
-          <AddCategoryForm />
+          <AddCategoryForm
+            mode="add"
+            category={{ type: "expense" }}
+            onCategoryCreate={() => {
+              setShowCategoryDialog(false);
+              setShowExpenseDialog(true);
+            }}
+          />
         </CategoryDialogContent>
       </Dialog>
     </>

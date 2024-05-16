@@ -15,7 +15,7 @@ const queryClient = new QueryClient();
 export function GlobalProviders({ children }) {
   return (
     <QueryClientProvider client={queryClient}>
-      <ReactQueryDevtools initialIsOpen={false} />
+      {/* <ReactQueryDevtools initialIsOpen={false} /> */}
       <ThemeProvider>
         <TooltipProvider delayDuration={200}>
           <ToastProvider>
