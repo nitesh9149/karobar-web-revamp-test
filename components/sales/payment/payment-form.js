@@ -28,31 +28,62 @@ import {
 import { MultiImageUpload } from "../../multi-image-upload";
 import { PartiesSelect } from "../../parties-select";
 import { PaymentSelect } from "@/components/payment-select";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { postPayment, updatePayment } from "@/services/payments";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 import { PrefixDialogContent, PrefixForm } from "./prefix-form";
 import { IconButton } from "@/components/ui/icon-button";
-import { useBusiness } from "@/context/business";
+import {
+  useCreatePayment,
+  useSerialNumbers,
+  useUpdatePayment,
+} from "@/query-mutations/transactions";
+import { Slot } from "@radix-ui/react-slot";
+import { useToggle } from "@/hooks/use-toggle";
+
+function incrementSerialNumber(prevSerialNumber, type) {
+  if (!prevSerialNumber) return "";
+  const serialNumber =
+    prevSerialNumber?.[
+      type === "Payment In" ? "payment-in" : "payment-out"
+    ]?.split("/");
+
+  // If there is only one part, meaning no "/", just increment the number
+  if (serialNumber.length === 1) {
+    const number = parseInt(serialNumber[0]);
+    return (number + 1).toString();
+  }
+
+  // If there is a "/", increment the number after the "/"
+  const number = parseInt(serialNumber[1]);
+  serialNumber[1] = (number + 1).toString();
+
+  // Join the parts back together with "/"
+  return serialNumber.join("/");
+}
 
 const PaymentDialogContent = ({ title, children, trailingNode, ...props }) => {
+  const [showPrefixDialog, togglePrefixDialog] = useToggle(false);
   return (
     <DialogContentBordered
       className="max-w-[550px]"
       title={title}
+      hidden={showPrefixDialog}
       trailingNode={trailingNode}
       {...props}
     >
-      {children}
+      <Slot
+        showPrefixDialog={showPrefixDialog}
+        togglePrefixDialog={togglePrefixDialog}
+      >
+        {children}
+      </Slot>
     </DialogContentBordered>
   );
 };
 
 const PaymentForm = ({
   type,
-  mode,
   paymentDetails,
   readOnlyMode = false,
   readOnlyFooter,
@@ -60,13 +91,10 @@ const PaymentForm = ({
   showPrefixDialog,
   togglePrefixDialog,
   serialNumber,
+  isEditMode,
   ...props
 }) => {
   const { toast } = useToast();
-  const {
-    business: { business },
-  } = useBusiness();
-  const queryClient = useQueryClient();
   const [isSaveAndNewMode, setSaveAndNewMode] = useState(false);
   const form = useForm({
     resolver: zodResolver(paymentSchema),
@@ -77,40 +105,56 @@ const PaymentForm = ({
       totalAmount: paymentDetails?.total_amount || "",
       paymentMethod: paymentDetails?.from_account || "",
       note: paymentDetails?.note || "",
-      images: (() => {
-        const imagesArray = [];
-        if (paymentDetails?.image_1) {
-          imagesArray.push({ key: "image_1", preview: paymentDetails.image_1 });
-        }
-        if (paymentDetails?.image_2) {
-          imagesArray.push({ key: "image_2", preview: paymentDetails.image_2 });
-        }
-        if (paymentDetails?.image_3) {
-          imagesArray.push({ key: "image_3", preview: paymentDetails.image_3 });
-        }
-
-        return imagesArray;
-      })(),
+      images: isEditMode
+        ? [
+            paymentDetails?.image_1,
+            paymentDetails?.image_2,
+            paymentDetails?.image_3,
+          ]
+        : [null, null, null],
     },
   });
 
-  const { mutate, isPending } = useMutation({
-    mutationFn: mode === "Add" ? postPayment : updatePayment,
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["transactions", "list", business.idx],
+  const onErrorCallback = ({ response }) => {
+    const errorObj = response?.data?.detail;
+    const backendToFrontEndMap = {
+      number: "receiptNumber",
+      date: "date",
+      party: "party",
+      total_amount: "totalAmount",
+      from_account: "paymentMethod",
+      note: "note",
+    };
+
+    for (let key of Object.keys(errorObj)) {
+      form.setError(backendToFrontEndMap[key], {
+        type: "custom",
+        message: errorObj[key][0],
       });
-      queryClient.invalidateQueries({
-        queryKey: ["serial", "numbers", business.idx],
-      });
-      if (paymentDetails?.idx) {
-        queryClient.invalidateQueries({
-          queryKey: ["transactions", "detail", paymentDetails.idx],
-        });
-      }
+    }
+
+    const message =
+      errorObj?.non_field_errors?.[0] ?? errorObj?.field_errors?.[0];
+
+    if (message) {
       toast({
-        title: `Payment ${mode === "Add" ? "Added" : "Updated"} Successfully`,
+        intent: "destructiveOutline",
+        title: message || "Something went wrong",
       });
+    }
+  };
+
+  const updatePaymentMutation = useUpdatePayment(paymentDetails?.idx, {
+    onSuccess: () => {
+      toast({ title: "Payment Updated Successfully" });
+      closeDialog();
+    },
+    onError: onErrorCallback,
+  });
+
+  const createPaymentMutation = useCreatePayment({
+    onSuccess: () => {
+      toast({ title: "Payment Added Successfully" });
       if (isSaveAndNewMode) {
         form.reset();
         setSaveAndNewMode(false);
@@ -118,34 +162,7 @@ const PaymentForm = ({
         closeDialog();
       }
     },
-    onError({ response }) {
-      const errorObj = response?.data?.detail;
-      const backendToFrontEndMap = {
-        number: "receiptNumber",
-        date: "date",
-        party: "party",
-        total_amount: "totalAmount",
-        from_account: "paymentMethod",
-        note: "note",
-      };
-
-      for (let key of Object.keys(errorObj)) {
-        form.setError(backendToFrontEndMap[key], {
-          type: "custom",
-          message: errorObj[key][0],
-        });
-      }
-
-      const message =
-        errorObj?.non_field_errors?.[0] ?? errorObj?.field_errors?.[0];
-
-      if (message) {
-        toast({
-          intent: "destructiveOutline",
-          title: message || "Something went wrong",
-        });
-      }
-    },
+    onError: onErrorCallback,
   });
 
   function onSubmit(values) {
@@ -159,7 +176,7 @@ const PaymentForm = ({
       images,
     } = values;
     const formData = new FormData();
-    formData.append("number", receiptNumber);
+    !isEditMode && formData.append("number", receiptNumber);
     formData.append("date", format(new Date(date), "yyyy-MM-dd"));
     formData.append("party", party);
     formData.append("total_amount", totalAmount);
@@ -169,20 +186,13 @@ const PaymentForm = ({
       "type",
       type === "Payment In" ? "payment-in" : "payment-out"
     );
-    // for (let i = 0; i < 3; i++) {
-    //   if (images?.[i]?.type) {
-    //     formData.append(`image_${i + 1}`, images[i]);
-    //   } else if (!images?.[i]) {
-    //     formData.append(`image_${i + 1}`, null);
-    //   }
-    // }
     images.forEach((image, i) => {
       image?.type && formData.append(`image_${i + 1}`, image);
     });
-    if (mode === "Add") {
-      mutate(formData);
+    if (isEditMode) {
+      updatePaymentMutation.mutate(formData);
     } else {
-      mutate({ id: paymentDetails.idx, formData });
+      createPaymentMutation.mutate(formData);
     }
   }
 
@@ -200,8 +210,7 @@ const PaymentForm = ({
                     <FormItem className="flex-col-reverse">
                       <FormMessage />
                       <FormControl>
-                        {mode !== "Add" ||
-                        field.value?.split("/")?.length > 1 ? (
+                        {isEditMode || field.value?.split("/")?.length > 1 ? (
                           <Dialog
                             open={showPrefixDialog}
                             onOpenChange={togglePrefixDialog}
@@ -209,7 +218,7 @@ const PaymentForm = ({
                             <DialogTrigger asChild>
                               <ButtonAsInput
                                 iconEnd={<ChevronRight />}
-                                readOnly={mode !== "Add"}
+                                readOnly={isEditMode}
                                 type="button"
                               >
                                 {field.value?.replace("/", "")}
@@ -235,13 +244,17 @@ const PaymentForm = ({
                             </PrefixDialogContent>
                           </Dialog>
                         ) : (
-                          <Input readOnly={readOnlyMode} {...field} />
+                          <Input
+                            readOnly={readOnlyMode}
+                            type="number"
+                            {...field}
+                          />
                         )}
                       </FormControl>
                       <div className="flex items-center justify-between">
                         <FormLabel>Receipt No.</FormLabel>
                         {!readOnlyMode &&
-                          mode === "Add" &&
+                          !isEditMode &&
                           field?.value?.split("/")?.length < 2 && (
                             <Dialog
                               open={showPrefixDialog}
@@ -369,8 +382,7 @@ const PaymentForm = ({
                       imageCount={3}
                       readOnly={readOnlyMode}
                       value={value}
-                      onChange={(files) => onChange([...value, ...files])}
-                      onRemove={(files) => onChange(files)}
+                      onChange={(files) => onChange(files)}
                     />
                   </FormItem>
                 )}
@@ -382,22 +394,27 @@ const PaymentForm = ({
               readOnlyFooter
             ) : (
               <>
-                {mode === "Add" ? (
+                {isEditMode ? (
+                  <DialogClose asChild>
+                    <Button intent="outline">Cancel</Button>
+                  </DialogClose>
+                ) : (
                   <ButtonWithLoader
                     onClick={() => setSaveAndNewMode(true)}
-                    disabledAndLoading={isSaveAndNewMode && isPending}
+                    disabledAndLoading={
+                      isSaveAndNewMode && createPaymentMutation.isPending
+                    }
                     type="submit"
                     intent="outline"
                   >
                     Save & New
                   </ButtonWithLoader>
-                ) : (
-                  <DialogClose asChild>
-                    <Button intent="outline">Cancel</Button>
-                  </DialogClose>
                 )}
                 <ButtonWithLoader
-                  disabledAndLoading={!isSaveAndNewMode && isPending}
+                  disabledAndLoading={
+                    (!isSaveAndNewMode && createPaymentMutation.isPending) ||
+                    updatePaymentMutation.isPending
+                  }
                   intent="primary"
                   type="submit"
                 >
@@ -422,4 +439,4 @@ const paymentSchema = z.object({
   images: z.array(z.any()).optional(),
 });
 
-export { PaymentDialogContent, PaymentForm };
+export { PaymentDialogContent, incrementSerialNumber, PaymentForm };

@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import React, { useCallback, useEffect } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { IconButton } from "./ui/icon-button";
 import { cn } from "@/utils";
 import { useDropzone } from "react-dropzone";
@@ -13,20 +13,46 @@ export const MultiImageUpload = ({
   imageCount = 5,
   className = "",
 }) => {
+  const [deletionOrderIdx, setDeletionOrderIdx] = useState([]);
+
   const onDrop = useCallback(
     (acceptedFiles) => {
-      const remainingSlots = imageCount - value.length;
-      // Take only the allowed number of files from the dropped files
-      const filesToUpload = acceptedFiles.slice(0, remainingSlots);
-      const files = filesToUpload.map((file) =>
-        Object.assign(file, {
-          key: `${file.name}-${Date.now()}`,
-          preview: URL.createObjectURL(file),
-        })
-      );
-      onChange(files);
+      const filteredValues = value.filter(Boolean);
+      const remainingSlots = imageCount - filteredValues.length;
+
+      if (!remainingSlots) return;
+      const availableToUploadFiles = acceptedFiles.slice(0, remainingSlots);
+
+      const copyFileArr = [...value];
+      const copyDeletionOrderIdx = [...deletionOrderIdx];
+
+      copyFileArr.forEach((file, idx) => {
+        const firstDeletionOrderIdx = copyDeletionOrderIdx[0];
+        if (!(firstDeletionOrderIdx != null) && file) return file;
+
+        // when the code reaches this line,
+        // then we will know that there is no file in that particular idx
+        const firstFile = availableToUploadFiles[0];
+        if (!firstFile) return null;
+
+        const fileWithPreviewAndIdAttached = Object.assign(firstFile, {
+          id: crypto.randomUUID(),
+          preview: URL.createObjectURL(firstFile),
+        });
+
+        if (firstDeletionOrderIdx != null) {
+          copyFileArr[firstDeletionOrderIdx] = fileWithPreviewAndIdAttached;
+          copyDeletionOrderIdx.splice(0, 1);
+        } else {
+          copyFileArr[idx] = fileWithPreviewAndIdAttached;
+        }
+        // Now we need to remove the file that we have upload from the availableToUploadFilesArr
+        availableToUploadFiles.splice(0, 1);
+      });
+      setDeletionOrderIdx(copyDeletionOrderIdx);
+      onChange(copyFileArr);
     },
-    [value, onChange, imageCount]
+    [deletionOrderIdx, imageCount, onChange, value]
   );
 
   const { getRootProps, getInputProps, rootRef } = useDropzone({
@@ -38,16 +64,25 @@ export const MultiImageUpload = ({
   });
 
   useEffect(() => {
-    // Make sure to revoke the data uris to avoid memory leaks, will run on unmount
-    return () => value.forEach((file) => URL.revokeObjectURL(file.preview));
+    return () =>
+      value
+        .filter(Boolean)
+        .forEach((file) => URL.revokeObjectURL(file.preview));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleDelete = (key) => {
-    let duplicateImages = [...value];
-    let filteredImages = duplicateImages.filter((file) => file.key !== key);
-    onRemove(filteredImages);
+  function handleDelete(id) {
+    let imagesCopyArr = [...value];
+    let tobeDeletedImageIndex = imagesCopyArr.findIndex(
+      (file) => file?.id === id
+    );
+    URL.revokeObjectURL(imagesCopyArr[tobeDeletedImageIndex]?.preview);
+    imagesCopyArr[tobeDeletedImageIndex] = null;
+    onChange(imagesCopyArr);
     rootRef.current?.focus();
-  };
+  }
+
+  console.log("value-im", value);
 
   return (
     <div
@@ -59,55 +94,58 @@ export const MultiImageUpload = ({
     >
       <input {...getInputProps()} />
       {!!value?.length &&
-        value.map((file, i) => (
-          <figure
-            key={file.key}
-            className="relative size-20 overflow-hidden rounded-3 border border-border"
-          >
-            <Image
-              fill
-              src={file.preview}
-              alt={file?.name || "payment-image"}
-              onLoad={() => {
-                URL.revokeObjectURL(file.preview);
-              }}
-              className="object-cover"
-            />
-            {!readOnly && (
-              <IconButton
-                label="delete image"
-                aria-description={`delete expense image on position ${i + 1}`}
-                size="1"
-                intent="ghost"
-                className="absolute w-3.5 h-3.5 top-1 right-1 rounded-full bg-"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleDelete(file.key);
+        value.map((file, i) =>
+          file ? (
+            <figure
+              key={file.key}
+              className="relative size-20 overflow-hidden rounded-3 border border-border"
+            >
+              <Image
+                fill
+                src={file.preview}
+                alt={file?.name || "payment-image"}
+                onLoad={() => {
+                  URL.revokeObjectURL(file.preview);
                 }}
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="15"
-                  height="15"
-                  fill="none"
-                  viewBox="0 0 15 15"
+                className="object-cover"
+              />
+              {!readOnly && (
+                <IconButton
+                  label="delete image"
+                  aria-description={`delete expense image on position ${i + 1}`}
+                  size="1"
+                  intent="ghost"
+                  className="absolute w-3.5 h-3.5 top-1 right-1 rounded-full bg-"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setDeletionOrderIdx((prev) => [...prev, i]);
+                    handleDelete(obj.id);
+                  }}
                 >
-                  <rect
-                    width="14.629"
-                    height="14.553"
-                    x="0.371"
-                    fill="#EAEBF0"
-                    rx="7.276"
-                  ></rect>
-                  <path
-                    fill="#151B28"
-                    d="M9.61 5.35a.45.45 0 010 .641L8.327 7.274 9.603 8.55a.452.452 0 01-.322.774.446.446 0 01-.32-.131L7.683 7.917 6.401 9.2a.45.45 0 01-.641 0 .456.456 0 01-.132-.319c0-.119.049-.235.134-.32l1.283-1.283-1.276-1.276a.446.446 0 01-.13-.321.45.45 0 01.452-.453.446.446 0 01.32.13l1.277 1.277L8.97 5.352a.457.457 0 01.32-.134c.122 0 .235.047.32.132z"
-                  ></path>
-                </svg>
-              </IconButton>
-            )}
-          </figure>
-        ))}
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="15"
+                    height="15"
+                    fill="none"
+                    viewBox="0 0 15 15"
+                  >
+                    <rect
+                      width="14.629"
+                      height="14.553"
+                      x="0.371"
+                      fill="#EAEBF0"
+                      rx="7.276"
+                    ></rect>
+                    <path
+                      fill="#151B28"
+                      d="M9.61 5.35a.45.45 0 010 .641L8.327 7.274 9.603 8.55a.452.452 0 01-.322.774.446.446 0 01-.32-.131L7.683 7.917 6.401 9.2a.45.45 0 01-.641 0 .456.456 0 01-.132-.319c0-.119.049-.235.134-.32l1.283-1.283-1.276-1.276a.446.446 0 01-.13-.321.45.45 0 01.452-.453.446.446 0 01.32.13l1.277 1.277L8.97 5.352a.457.457 0 01.32-.134c.122 0 .235.047.32.132z"
+                    ></path>
+                  </svg>
+                </IconButton>
+              )}
+            </figure>
+          ) : null
+        )}
       {value?.length < imageCount && !readOnly && (
         <div
           aria-label="Upload Expense Images"

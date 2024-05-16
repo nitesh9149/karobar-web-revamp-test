@@ -1,4 +1,5 @@
 import { useBusiness } from "@/context/business";
+import { postPayment, updatePayment } from "@/services/payments";
 import {
   getSerialNumbers,
   getTransactionDetail,
@@ -7,7 +8,9 @@ import {
 import {
   keepPreviousData,
   useInfiniteQuery,
+  useMutation,
   useQuery,
+  useQueryClient,
 } from "@tanstack/react-query";
 
 // queries
@@ -44,5 +47,54 @@ function useSerialNumbers() {
     queryFn: getSerialNumbers,
   });
 }
+function useCreatePayment({ onSuccess, onError }) {
+  const queryClient = useQueryClient();
+  const {
+    business: { business },
+  } = useBusiness();
+  return useMutation({
+    mutationFn: postPayment,
+    onSuccess(data) {
+      queryClient.invalidateQueries({
+        queryKey: ["transactions", "list", business.idx],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["serial", "numbers", business.idx],
+      });
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError(errorResponse);
+    },
+  });
+}
 
-export { useTransactions, useTransactionDetail, useSerialNumbers };
+function useUpdatePayment(paymentId, { onSuccess, onError } = {}) {
+  const queryClient = useQueryClient();
+  const {
+    business: { business },
+  } = useBusiness();
+  return useMutation({
+    mutationFn: updatePayment(paymentId),
+    onSuccess(data) {
+      queryClient.invalidateQueries({
+        queryKey: ["transactions", "list", business.idx],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["transactions", "detail", paymentId],
+      });
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError?.(errorResponse);
+    },
+  });
+}
+
+export {
+  useTransactions,
+  useTransactionDetail,
+  useSerialNumbers,
+  useCreatePayment,
+  useUpdatePayment,
+};

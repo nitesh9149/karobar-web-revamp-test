@@ -1,7 +1,4 @@
-import { useBusiness } from "@/context/business";
-import { BUSINESS_IDX } from "@/data/constants";
 import { authAxios } from "@/lib/axios";
-import Cookies from "js-cookie";
 
 async function getBusinessList() {
   const response = await authAxios.get("/business/");
@@ -19,13 +16,12 @@ async function getBusinessCategories() {
 }
 
 async function getBusinessAccounts() {
-  const businessId = Cookies.get(BUSINESS_IDX);
-  const response = await authAxios.get("/business-accounts/", {
-    headers: {
-      "X-Business-Idx": businessId,
-    },
-  });
-  console.log({ response });
+  const response = await authAxios.get("/business-accounts/");
+  return response.data;
+}
+
+async function getAllBusinessAccounts() {
+  const response = await authAxios.get("/business-accounts/search-accounts/");
   return response.data;
 }
 
@@ -49,4 +45,5 @@ export {
   createBusiness,
   updateBusinessInfo,
   getBusinessDetail,
+  getAllBusinessAccounts,
 };

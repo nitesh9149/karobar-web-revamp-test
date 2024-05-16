@@ -1,7 +1,5 @@
 "use client";
-import { useToggle } from "@/hooks/use-toggle";
 import React, { useState } from "react";
-import { PaymentDialogs } from "./payment-dialogs";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -38,13 +36,15 @@ import { deletePayment } from "@/services/payments";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/router";
 import { useBusiness } from "@/context/business";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import { PaymentDialogContent, PaymentForm } from "./payment-form";
 
 export const PaymentActions = ({
   type = "Payment In",
   paymentDetails,
   isPdfActions = false,
 }) => {
-  const [showPaymentDialog, togglePaymentDialog] = useToggle();
+  const [showPaymentDialog, setShowPaymentDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const {
     dropdownOpen,
@@ -119,18 +119,37 @@ export const PaymentActions = ({
               <DropdownMenuLabel>Actions</DropdownMenuLabel>
             </>
           )}
-          <DropdownMenuItem
-            onSelect={(e) => {
-              e.preventDefault();
-              togglePaymentDialog();
+          <Dialog
+            open={showPaymentDialog}
+            onOpenChange={() => {
+              setShowPaymentDialog(!showPaymentDialog);
               handleDialogItemOpenChange(!showPaymentDialog);
             }}
           >
-            <DropdownMenuIcon>
-              <EditIcon />
-            </DropdownMenuIcon>
-            Edit {type}
-          </DropdownMenuItem>
+            <DialogTrigger asChild>
+              <DropdownMenuItem
+                onSelect={(e) => {
+                  e.preventDefault();
+                }}
+              >
+                <>
+                  <DropdownMenuIcon>
+                    <EditIcon />
+                  </DropdownMenuIcon>
+                  Edit {type}
+                </>
+              </DropdownMenuItem>
+            </DialogTrigger>
+            <PaymentDialogContent title={`Edit ${type}`}>
+              <PaymentForm
+                type={type}
+                isEditMode={true}
+                serialNumber={paymentDetails?.number || ""}
+                paymentDetails={paymentDetails}
+                closeDialog={() => setShowPaymentDialog(false)}
+              />
+            </PaymentDialogContent>
+          </Dialog>
           <AlertDialog
             open={showDeleteDialog}
             onOpenChange={() => {
@@ -176,17 +195,6 @@ export const PaymentActions = ({
           </AlertDialog>
         </DropdownMenuContent>
       </DropdownMenu>
-      <PaymentDialogs
-        showPaymentDialog={showPaymentDialog}
-        type={type}
-        paymentDetails={paymentDetails}
-        mode="Edit"
-        handleDialogItemOpenChange={handleDialogItemOpenChange}
-        togglePaymentDialog={() => {
-          togglePaymentDialog();
-          handleDialogItemOpenChange(!showPaymentDialog);
-        }}
-      />
     </div>
   );
 };

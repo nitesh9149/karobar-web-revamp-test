@@ -3,6 +3,7 @@ import { useBusiness } from "@/context/business";
 import { useToast } from "@/hooks/use-toast";
 import {
   createBusiness,
+  getAllBusinessAccounts,
   getBusinessCategories,
   getBusinessDetail,
   getBusinessList,
@@ -31,6 +32,14 @@ function useBusinessList() {
   return useQuery({
     queryKey: ["business", "list"],
     queryFn: getBusinessList,
+    staleTime: Infinity,
+  });
+}
+
+function useAllBusinessAccounts() {
+  return useQuery({
+    queryKey: ["business", "accounts", "all"],
+    queryFn: getAllBusinessAccounts,
     staleTime: Infinity,
   });
 }
@@ -81,4 +90,5 @@ export {
   useBusinessList,
   useBusinessDetail,
   useUpdateBusinessInfo,
+  useAllBusinessAccounts,
 };

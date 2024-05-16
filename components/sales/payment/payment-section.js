@@ -25,16 +25,24 @@ import {
 import React, { useState } from "react";
 import { HeadingLg } from "@/components/ui/typography";
 import { useToggle } from "@/hooks/use-toggle";
-import { PaymentDialogs } from "./payment-dialogs";
 import { DateRangeFilter } from "@/components/date-range-filter";
 import { useQuery } from "@tanstack/react-query";
-import { getBusinessAccounts } from "@/services/business";
 import { format } from "date-fns";
 import { TransactionNotFoundSection } from "../transaction-not-found";
-import { useTransactions } from "@/query-mutations/transactions";
+import {
+  useSerialNumbers,
+  useTransactions,
+} from "@/query-mutations/transactions";
 import { PaymentTable } from "./payment-table";
+import { useAllBusinessAccounts } from "@/query-mutations/business";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import {
+  PaymentDialogContent,
+  PaymentForm,
+  incrementSerialNumber,
+} from "./payment-form";
 
-export const PaymentSection = ({ type = "Payment In" }) => {
+const PaymentSection = ({ type = "Payment In" }) => {
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [selectedDate, setSelectedDate] = useState({
@@ -42,11 +50,9 @@ export const PaymentSection = ({ type = "Payment In" }) => {
     to: undefined,
   });
   const [selectedPaymentMode, setSelectedPaymentMode] = useState("all");
-  const { data: paymentMethods } = useQuery({
-    queryKey: ["business", "accounts"],
-    staleTime: Infinity,
-    queryFn: getBusinessAccounts,
-  });
+  const { data: paymentMethods } = useAllBusinessAccounts();
+  const { data: prevSerialNumber } = useSerialNumbers();
+  const serialNumber = incrementSerialNumber(prevSerialNumber, type);
   const [showPaymentDialog, togglePaymentDialog] = useToggle();
 
   const { data, hasNextPage, isLoading, fetchNextPage, isFetchingNextPage } =
@@ -78,7 +84,9 @@ export const PaymentSection = ({ type = "Payment In" }) => {
       {isInitialFetch && paymentsCount === 0 ? (
         <PaymentEmptySection
           type={type}
+          showPaymentDialog={showPaymentDialog}
           togglePaymentDialog={togglePaymentDialog}
+          serialNumber={serialNumber}
         />
       ) : (
         <div className="h-full pb-6">
@@ -86,9 +94,20 @@ export const PaymentSection = ({ type = "Payment In" }) => {
             <HeadingLg>
               {type} ({paymentsCount})
             </HeadingLg>
-            <Button size="2" iconStart={PlusIcon} onClick={togglePaymentDialog}>
-              Add {type}
-            </Button>
+            <Dialog open={showPaymentDialog} onOpenChange={togglePaymentDialog}>
+              <DialogTrigger asChild>
+                <Button size="2" iconStart={PlusIcon}>
+                  Add {type}
+                </Button>
+              </DialogTrigger>
+              <PaymentDialogContent title={`Add ${type}`}>
+                <PaymentForm
+                  serialNumber={serialNumber}
+                  type={type}
+                  onClose={togglePaymentDialog}
+                />
+              </PaymentDialogContent>
+            </Dialog>
           </div>
           <div className="space-y-4">
             <div className="flex flex-wrap gap-3">
@@ -107,15 +126,15 @@ export const PaymentSection = ({ type = "Payment In" }) => {
                 <SelectTrigger
                   aria-description="Filter List Based on Payment Mode"
                   intent="outline"
-                  className="h-9 bg-background text-default-secondary text-14 font-normal"
+                  size="1"
                 >
-                  <SelectValue placeholder="Payent Methods" />
+                  <SelectValue placeholder="Payment Methods" />
                 </SelectTrigger>
                 <SelectContent className="p-1">
                   <SelectItemWithItemText value="all">
                     All Payment Modes
                   </SelectItemWithItemText>
-                  {paymentMethods?.results?.map(({ idx, account_name }) => (
+                  {paymentMethods?.map(({ idx, account_name }) => (
                     <SelectItemWithItemText key={idx} value={idx}>
                       {account_name}
                     </SelectItemWithItemText>
@@ -170,16 +189,16 @@ export const PaymentSection = ({ type = "Payment In" }) => {
           </div>
         </div>
       )}
-      <PaymentDialogs
-        showPaymentDialog={showPaymentDialog}
-        type={type}
-        togglePaymentDialog={togglePaymentDialog}
-      />
     </>
   );
 };
 
-const PaymentEmptySection = ({ togglePaymentDialog, type }) => {
+const PaymentEmptySection = ({
+  togglePaymentDialog,
+  showPaymentDialog,
+  serialNumber,
+  type,
+}) => {
   return (
     <Empty className="w-full pt-[88px] flex flex-col items-center justify-center gap-6">
       <span aria-hidden>
@@ -315,13 +334,20 @@ const PaymentEmptySection = ({ togglePaymentDialog, type }) => {
           Click on the Add {type} button and start managing your transactions.
         </EmptyDescription>
         <EmptyFooter>
-          <Button
-            size="2"
-            iconStart={PlusIcon}
-            onClick={() => togglePaymentDialog()}
-          >
-            Add {type}
-          </Button>
+          <Dialog open={showPaymentDialog} onOpenChange={togglePaymentDialog}>
+            <DialogTrigger asChild>
+              <Button size="2" iconStart={PlusIcon}>
+                Add {type}
+              </Button>
+            </DialogTrigger>
+            <PaymentDialogContent title={`Add ${type}`}>
+              <PaymentForm
+                serialNumber={serialNumber}
+                type={type}
+                onClose={togglePaymentDialog}
+              />
+            </PaymentDialogContent>
+          </Dialog>
         </EmptyFooter>
       </div>
     </Empty>
@@ -335,40 +361,4 @@ const sortByOptions = [
   { label: "Amount: High - Low", value: "-total_amount" },
 ];
 
-const paymentInData = [
-  {
-    receiptNumber: "283",
-    partyName: "Party ",
-    date: "2023 sep 25",
-    paymentMode: "Cash",
-    amount: "Rs.75000",
-  },
-  {
-    receiptNumber: "203",
-    partyName: "Party Name",
-    date: "2022 dec 25",
-    paymentMode: "Wallet",
-    amount: "Rs.7500",
-  },
-  {
-    receiptNumber: "231",
-    partyName: "Party 5",
-    date: "2023 sep 25",
-    paymentMode: "Cash",
-    amount: "Rs.35000",
-  },
-  {
-    receiptNumber: "230",
-    partyName: "Party 1",
-    date: "2021 oct 25",
-    paymentMode: "Bank",
-    amount: "Rs.5000",
-  },
-  {
-    receiptNumber: "123",
-    partyName: "Party 1",
-    date: "2023 sep 25",
-    paymentMode: "Cash",
-    amount: "Rs.25000",
-  },
-];
+export { PaymentSection };

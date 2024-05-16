@@ -32,16 +32,21 @@ const PrefixDialogContent = ({ title, leadingNode, children }) => {
   );
 };
 
+const getPrefixAndSerialNumber = (receiptNum) => {
+  const prefixAndSerial = receiptNum?.split("/");
+  const prefix = prefixAndSerial?.length > 1 ? prefixAndSerial[0] : "";
+  const serialNumber =
+    prefixAndSerial?.length < 2 ? prefixAndSerial[0] : prefixAndSerial[1] || "";
+  return [prefix, serialNumber];
+};
+
 const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
-  const prefixAndSerial = value?.split("/");
+  const [prefix, serialNumber] = getPrefixAndSerialNumber(value);
   const form = useForm({
     resolver: zodResolver(prefixSchema),
     defaultValues: {
-      prefix: prefixAndSerial?.length > 1 ? prefixAndSerial[0] : "" || "",
-      startingSerialNumber:
-        prefixAndSerial?.length < 2
-          ? prefixAndSerial[0]
-          : prefixAndSerial[1] || "",
+      prefix: prefix || "",
+      startingSerialNumber: serialNumber || "",
     },
   });
 
@@ -89,11 +94,7 @@ const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
               iconStart={TrashIcon}
               className="hover:bg-transparent px-0"
               onClick={() => {
-                onChange(
-                  prefixAndSerial?.length > 1
-                    ? prefixAndSerial[1]
-                    : prefixAndSerial?.[0] || ""
-                );
+                onChange(serialNumber || "");
                 onClose();
               }}
             >
