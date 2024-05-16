@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { HeadingLg } from "../ui/typography";
-import { PlusIcon, UnfoldIcon } from "../icons";
+import { NoResultsIcon, PlusIcon, UnfoldIcon } from "../icons";
 import {
   DropdownMenu,
   DropdownMenuIcon,
@@ -47,12 +47,7 @@ export function Transactions() {
   const debouncedQuery = useDebounce(query, 300);
   const currencyFormatter = useCurrencyPositionFormatter();
 
-  const {
-    data: transactions,
-    isLoading,
-    isError,
-    error,
-  } = useTransactions({
+  const { data: transactions, isLoading } = useTransactions({
     search: debouncedQuery,
     party: partyId,
     ordering: sortBy,
@@ -101,11 +96,11 @@ export function Transactions() {
           <AddTransactionDropdownMenu />
         </div>
 
-        {isError ? (
-          <p className="text-error-hover">{error.message}</p>
-        ) : !isLoading && !transactions?.results?.length ? (
+        {!isLoading && !transactions?.results?.length ? (
           <Empty className="flex items-center flex-col max-w-[400px]">
-            <figure className="relative mt-4 mb-3.5 w-[226px] h-[226px]"></figure>
+            <figure className="mb-2.5 mt-5">
+              <NoResultsIcon />
+            </figure>
             <EmptyTitle>No Transactions Found</EmptyTitle>
             <EmptyDescription>
               Try searching for other keywords
