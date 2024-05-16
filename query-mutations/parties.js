@@ -10,6 +10,7 @@ import {
   getPartiesList,
   getPartyCategories,
   getPartyDetail,
+  getPartySampleData,
   getPartySettings,
   updateParty,
   updatePartyCategory,
@@ -200,6 +201,18 @@ function useUpdatePartySettings({ onSuccess, onError } = {}) {
   });
 }
 
+function usePartySampleData(idx, options) {
+  const {
+    business: { business },
+  } = useBusiness();
+  return useQuery({
+    queryKey: ["party", "sample", business.idx, idx],
+    placeholderData: keepPreviousData,
+    queryFn: getPartySampleData,
+    ...options,
+  });
+}
+
 export {
   usePartyDetail,
   usePartiesList,
@@ -211,4 +224,5 @@ export {
   useDeleteParty,
   useDeletePartyCategory,
   useDeletePartySettingsCustomField,
+  usePartySampleData,
 };

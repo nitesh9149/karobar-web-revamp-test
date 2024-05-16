@@ -64,7 +64,7 @@ function PartiesTable({ data, deleteRow }) {
               );
             })}
             <TableCell>
-              <ImportPartyDetailModal />
+              <ImportPartyDetailModal partyData={row} />
               <IconButton
                 label="Delete"
                 onClick={() => deleteRow(row.id)}

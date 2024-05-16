@@ -87,6 +87,14 @@ function deletePartySettingCustomField(businessIdx) {
   };
 }
 
+//for import data
+function getPartySampleData() {
+  return async () => {
+    const response = await authAxios.get(`/party-bulk-create/`);
+    return response.data;
+  };
+}
+
 export {
   getPartiesList,
   getPartyDetail,
@@ -101,4 +109,5 @@ export {
   deleteParty,
   deletePartyCategory,
   deletePartySettingCustomField,
+  getPartySampleData,
 };

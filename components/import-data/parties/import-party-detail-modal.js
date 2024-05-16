@@ -1,4 +1,8 @@
 import { EditIcon } from "@/components/icons";
+import {
+  partyTypes,
+  paymentTypes,
+} from "@/components/parties/add-update-party-form";
 import { Button } from "@/components/ui/button";
 import {
   ButtonRadioGroup,
@@ -32,9 +36,6 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-const partyTypes = ["Customer", "Supplier"];
-const openingBalanceTypes = ["To Give", "To Recieve"];
-
 const schema = z.object({
   fullName: z.string().min(1, {
     message: "Full Name is required",
@@ -54,9 +55,9 @@ const schema = z.object({
   }),
 });
 
-function ImportPartyDetailModal() {
+function ImportPartyDetailModal({ partyData }) {
   const [open, setOpen] = useState(false);
-
+  console.log("par", partyData);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
@@ -69,22 +70,26 @@ function ImportPartyDetailModal() {
         </IconButton>
       </DialogTrigger>
       <DialogContentBordered className="max-w-2xl" title="Edit Party Details">
-        <ImportPartyDetailForm afterSubmit={() => setOpen(false)} />
+        <ImportPartyDetailForm
+          partyData={partyData}
+          afterSubmit={() => setOpen(false)}
+        />
       </DialogContentBordered>
     </Dialog>
   );
 }
 
-function ImportPartyDetailForm({ afterSubmit, className }) {
+function ImportPartyDetailForm({ afterSubmit, className, partyData }) {
+  console.log("pa", partyData);
   const form = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
-      fullName: "",
-      phoneNumber: "",
-      partyType: "",
-      partyAddress: "",
+      fullName: partyData?.name || "",
+      phoneNumber: partyData?.phoneNumber || "",
+      partyType: partyData || partyTypes[0].value,
+      partyAddress: partyData?.Address || "",
       openingBalance: "",
-      openingBalanceType: "",
+      openingBalanceType: paymentTypes[0].value,
     },
   });
 
@@ -135,28 +140,27 @@ function ImportPartyDetailForm({ afterSubmit, className }) {
             <FormField
               control={form.control}
               name="partyType"
-              render={({ field: { value, onChange, ...otherField } }) => (
+              render={({ field }) => (
                 <FormItem>
                   <FormLabel id="partyType">Party Type</FormLabel>
                   <FormControl>
                     <ButtonRadioGroup
                       aria-labelledby="partyType"
-                      value={value}
-                      onValueChange={onChange}
+                      value={field.value}
+                      onValueChange={field.onChange}
                     >
-                      {partyTypes.map((partyType) => (
+                      {partyTypes.map(({ label, value }) => (
                         <ButtonRadioItem
-                          key={partyType}
-                          value={partyType}
+                          key={value}
+                          value={value}
                           size="2"
                           intent={
-                            value === partyType
-                              ? "primaryAccent"
+                            field.value === value
+                              ? "primaryAccentBordered"
                               : "neutralAccent"
                           }
-                          {...otherField}
                         >
-                          {partyType}
+                          {label}
                         </ButtonRadioItem>
                       ))}
                     </ButtonRadioGroup>
@@ -199,7 +203,7 @@ function ImportPartyDetailForm({ afterSubmit, className }) {
             <FormField
               control={form.control}
               name="openingBalanceType"
-              render={({ field: { onChange, value } }) => (
+              render={({ field }) => (
                 <FormItem>
                   <FormLabel id="openingBalanceType">
                     Opening Balance Type
@@ -207,26 +211,25 @@ function ImportPartyDetailForm({ afterSubmit, className }) {
                   <FormControl>
                     <ButtonRadioGroup
                       aria-labelledby="openingBalanceType"
-                      value={value}
-                      onValueChange={onChange}
+                      value={field.value}
+                      onValueChange={field.onChange}
                     >
-                      {openingBalanceTypes.map((openingBalanceType) => (
+                      {paymentTypes.map(({ label, value }) => (
                         <ButtonRadioItem
                           size="2"
-                          key={openingBalanceType}
-                          value={openingBalanceType}
+                          key={value}
+                          value={value}
                           intent={
-                            value === openingBalanceType
+                            field.value === value
                               ? "primaryAccentBordered"
                               : "neutralAccent"
                           }
                         >
-                          {openingBalanceType}
+                          {label}
                         </ButtonRadioItem>
                       ))}
                     </ButtonRadioGroup>
                   </FormControl>
-
                   <FormMessage />
                 </FormItem>
               )}

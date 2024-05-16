@@ -56,7 +56,7 @@ import {
 const TO_GIVE = "toGive";
 const TO_RECIEVE = "toRecieve";
 
-const paymentTypes = [
+export const paymentTypes = [
   { label: "To Give", value: TO_GIVE },
   { label: "To Receive", value: TO_RECIEVE },
 ];
@@ -607,7 +607,7 @@ const PartyCategoryComboBox = forwardRef(({ value, onChange }, ref) => {
 
 PartyCategoryComboBox.displayName = "PartyCategoryComboBox";
 
-const partyTypes = [
+export const partyTypes = [
   { label: "Customer", value: "customer" },
   { label: "Supplier", value: "supplier" },
 ];
