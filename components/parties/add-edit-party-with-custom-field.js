@@ -10,6 +10,7 @@ function AddEditPartyWithCustomField({ mode = "add", onOpenChange, children }) {
       open={addEditPartyDialogOpen}
       onOpenChange={(open) => {
         setAddEditPartyDialogOpen(open);
+        console.log("is this okay to run??");
         onOpenChange?.(open);
       }}
     >
@@ -24,6 +25,8 @@ function AddEditPartyWithCustomField({ mode = "add", onOpenChange, children }) {
           customFieldDialogOpen={customFieldDialogOpen}
           setCustomFieldDialogOpen={setCustomFieldDialogOpen}
           afterSuccess={() => {
+            // For now call onOpenChange  on success
+            onOpenChange?.(false);
             setAddEditPartyDialogOpen(false);
           }}
         />

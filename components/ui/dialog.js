@@ -4,38 +4,7 @@ import VisuallyHidden from "./visually-hidden";
 import { cn } from "@/utils";
 import { Slot } from "@radix-ui/react-slot";
 
-const DialogContext = React.createContext();
-
-function useDialog() {
-  const context = React.useContext(DialogContext);
-  if (!context) {
-    throw new Error("useDialog can only be used within <Dialog/> ");
-  }
-  return context;
-}
-
-const Dialog = ({ open: controlledOpen, onOpenChange, children }) => {
-  const [open, setOpen] = React.useState(false);
-  const isControlled = controlledOpen !== undefined;
-
-  const value = isControlled ? controlledOpen : open;
-  const setValue = isControlled ? onOpenChange : setOpen;
-  return (
-    <DialogContext.Provider value={[value, setValue]}>
-      <DialogPrimitive.Root
-        open={value}
-        onOpenChange={(open) => {
-          if (!isControlled) {
-            setOpen(open);
-          }
-          onOpenChange?.(open);
-        }}
-      >
-        {children}
-      </DialogPrimitive.Root>
-    </DialogContext.Provider>
-  );
-};
+const Dialog = DialogPrimitive.Root;
 const DialogPortal = DialogPrimitive.Portal;
 const DialogTrigger = DialogPrimitive.Trigger;
 const DialogClose = DialogPrimitive.Close;
@@ -236,5 +205,4 @@ export {
   DialogCross,
   DialogContent,
   DialogContentBorderedScrollableArea,
-  useDialog,
 };

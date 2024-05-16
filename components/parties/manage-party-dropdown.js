@@ -32,11 +32,19 @@ function ManagePartyDropdownMenu({ settled }) {
 
   const [deletePartyDialogOpen, setDeletePartyDialogOpen] = useState(false);
   const onDropdownSelect = (e) => e.preventDefault();
+  console.log({ dialogOpen, dropdownOpen });
   return (
     <Fragment>
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
         <DropdownMenuTrigger asChild>
-          <Button iconStart={ManagePartyIcon} intent="outline" size="2">
+          <Button
+            onClick={() => {
+              console.log("is this clicked");
+            }}
+            iconStart={ManagePartyIcon}
+            intent="outline"
+            size="2"
+          >
             Manage Party
           </Button>
         </DropdownMenuTrigger>
