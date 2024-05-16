@@ -1,5 +1,3 @@
-"use client";
-
 import { AlertIcon, ChevronLeft, PinLockedIcon } from "@/components/icons";
 import {
   Dialog,
@@ -11,7 +9,13 @@ import { IconButton } from "@/components/ui/icon-button";
 import { BodyLg, BodyMd, BodySm } from "@/components/ui/typography";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Otp } from "../otp";
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "@/components/ui/input-otp";
+
+const maxOtpLength = 4;
 
 export const ChangePinSection = ({ closePinDialog }) => {
   const [pin, setPin] = useState("");
@@ -69,34 +73,35 @@ export const ChangePinSection = ({ closePinDialog }) => {
           <span aria-hidden>
             <PinLockedIcon />
           </span>
-          <BodyLg weight="600" id={step === 1 ? "createPin" : "confirmPin"}>
+          <BodyLg weight="600">
             {step === 1 ? "Create New Karobar Pin" : "Confirm Your Karobar Pin"}
           </BodyLg>
         </div>
+
         <div className="space-y-3">
-          <Otp
-            aria-describedby={
-              error ? "pinError" : step === 1 ? "createPin" : "confirmPin"
-            }
-            key={step}
-            lengh={4}
-            error={confirmPin.length === 4 && error}
-            inputType="password"
-            onChange={step === 1 ? onPinChange : onConfirmPinChange}
-            className="justify-center gap-3 font-extrabold"
-          />
+          <InputOTP
+            maxLength={maxOtpLength}
+            value={step === 1 ? pin : confirmPin}
+            onChange={step === 1 ? setPin : setConfirmPin}
+          >
+            <InputOTPGroup>
+              {[...Array(maxOtpLength).keys()].map((idx) => (
+                <InputOTPSlot key={idx} index={idx} />
+              ))}
+            </InputOTPGroup>
+          </InputOTP>
+
           {error && step === 2 && (
             <div className="flex gap-2 items-center">
               <span aria-hidden className="text-icon-error">
                 <AlertIcon />
               </span>
-              <span id="pinError" className="text-error text-14">
-                {error}
-              </span>
+              <span className="text-error text-14">{error}</span>
             </div>
           )}
         </div>
       </div>
+
       <DialogFooter className="sm:justify-center pb-0 pt-4">
         <DialogClose asChild>
           <Button
@@ -129,13 +134,7 @@ export const ChangePinSection = ({ closePinDialog }) => {
   );
 };
 
-export const DashboardDialog = ({
-  open,
-  onChange,
-  onPinChange,
-  error,
-  errorMessage,
-}) => {
+export const DashboardDialog = ({ open, onChange, errorMessage }) => {
   return (
     <Dialog open={open} onOpenChange={onChange}>
       <DialogContent className="max-w-md p-6">
@@ -150,15 +149,14 @@ export const DashboardDialog = ({
             </BodySm>
           </div>
           <div className="space-y-2">
-            <Otp
-              aria-describedby={error ? "dashboardPinError" : "dashboardPin"}
-              lengh={4}
-              error={error}
-              inputType="password"
-              onChange={onPinChange}
-              className="justify-center gap-3 font-extrabold text-primary"
-            />
-            {error && (
+            <InputOTP maxLength={maxOtpLength}>
+              <InputOTPGroup>
+                {[...Array(maxOtpLength).keys()].map((idx) => (
+                  <InputOTPSlot key={idx} index={idx} />
+                ))}
+              </InputOTPGroup>
+            </InputOTP>
+            {false && (
               <div className="flex gap-2 items-center">
                 <span aria-hidden className="text-icon-error">
                   <AlertIcon />

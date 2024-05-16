@@ -1,10 +1,4 @@
-"use client";
-import {
-  CaretRight,
-  CheckCircle,
-  CheckIcon,
-  ChevronDown,
-} from "@/components/icons";
+import { CaretRight, CheckCircle, ChevronDown } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -35,9 +29,10 @@ import {
 import {
   Command,
   CommandEmpty,
-  CommandGroup,
   CommandInput,
   CommandItem,
+  CommandItemIndicator,
+  CommandList,
 } from "@/components/ui/command";
 import { useTheme } from "next-themes";
 import {
@@ -47,26 +42,37 @@ import {
 import { IconButton } from "@/components/ui/icon-button";
 import { Dialog, DialogContentBase } from "@/components/ui/dialog";
 import { ChangePinSection } from "./pin-dialog";
+import {
+  calendarTypes,
+  currencyPositions,
+  dateFormats,
+  decimalPlaces,
+  numberFormats,
+  usePreferences,
+} from "@/context/preference";
+import { REGION } from "@/config/region";
 
 export const GeneralSettingsSection = () => {
   const [showPinDialog, setShowPinDialog] = useState(false);
-  const [language, setLanguage] = useState(languages[0].value);
-  const [currencyType, setCurrencyType] = useState(currencyTypes[0].value);
   const [currencyPopoverOpen, setCurrencyPopoverOpen] = useState(false);
-  const [currencyPosition, setCurrencyPosition] = useState(
-    currencyPositions[0].value
-  );
-  const [decimalPlaces, setDecimalPlaces] = useState(
-    decimalPlacesTypes[0].value
-  );
-  const [numberFormat, setNumberFormat] = useState(numberFormatTypes[0].value);
-  const [dateFormat, setDateFormat] = useState(dateFormatTypes[0].value);
-  const [calendarType, setCalendarType] = useState(calendarTypes[0].value);
   const [isPinDialogOpen, setPinDialogOpen] = useState(false);
 
   const closePinDialog = () => {
     setPinDialogOpen(false);
   };
+
+  const { preferences, setPreferences } = usePreferences();
+  const {
+    dateFormat,
+    language,
+    currency,
+    calendarType,
+    numberFormat,
+    currencyPosition,
+    decimalPlace,
+  } = preferences;
+
+  console.log({ currency });
 
   return (
     <div className="space-y-4 w-full lg:max-w-[620px]">
@@ -87,7 +93,12 @@ export const GeneralSettingsSection = () => {
             To adjust language, choose from four preset options
           </BodySm>
         </CardBody>
-        <Select onValueChange={setLanguage} value={language}>
+        <Select
+          value={language}
+          onValueChange={(selectedLanguage) => {
+            setPreferences({ language: selectedLanguage });
+          }}
+        >
           <SelectTrigger
             aria-label="Language"
             aria-describedby="languages"
@@ -96,21 +107,17 @@ export const GeneralSettingsSection = () => {
             <SelectValue />
           </SelectTrigger>
           <SelectContent className="min-w-60" align="end">
-            {languages?.map((language) => (
+            {REGION.languages?.map((language) => (
               <SelectItem
                 className="justify-between"
-                key={language.value}
-                value={language.value}
+                key={language.languageCode}
+                value={language}
               >
                 <div className="flex gap-2 items-center">
                   <figure className="relative size-4 overflow-hidden">
-                    <Image
-                      src={language.src}
-                      alt={`${language.value} language`}
-                      fill
-                    />
+                    <Image src={language.flag} alt={`${language.name}`} fill />
                   </figure>
-                  <SelectItemText>{language.label}</SelectItemText>
+                  <SelectItemText>{language.name}</SelectItemText>
                 </div>
               </SelectItem>
             ))}
@@ -142,7 +149,7 @@ export const GeneralSettingsSection = () => {
                 iconEnd={ChevronDown}
                 className="justify-between border-none text-default font-normal text-14 h-11 px-3 bg-background"
               >
-                {currencyType || "Select Currency"}
+                {currency?.code || "Select Currency"}
               </Button>
             </PopoverTrigger>
             <PopoverContent align="end" className="w-[310px] p-0">
@@ -152,32 +159,24 @@ export const GeneralSettingsSection = () => {
                   autoComplete="off"
                 />
                 <CommandEmpty>Currency not found.</CommandEmpty>
-                <CommandGroup>
-                  {currencyTypes.map(({ label, value, prefix }) => (
+                <CommandList>
+                  {REGION.currencies.map((curr) => (
                     <CommandItem
-                      key={value}
-                      value={label}
+                      key={curr.code}
+                      value={curr}
                       onSelect={() => {
-                        setCurrencyType(value);
+                        setPreferences({ currency: curr });
                         setCurrencyPopoverOpen(false);
                       }}
                     >
-                      <span
-                        aria-hidden
-                        className={cn(
-                          "mr-2",
-                          value === currencyType ? "opacity-100" : "opacity-0"
-                        )}
-                      >
-                        <CheckIcon />
-                      </span>
+                      <CommandItemIndicator isSelected={curr === currency} />
                       <span className="pr-2 font-bold text-default text-20">
-                        {prefix}
+                        {curr.symbol}
                       </span>
-                      {label}
+                      {curr.label}
                     </CommandItem>
                   ))}
-                </CommandGroup>
+                </CommandList>
               </Command>
             </PopoverContent>
           </Popover>
@@ -196,8 +195,14 @@ export const GeneralSettingsSection = () => {
             aria-label="Currency Position"
             aria-describedby="currencyPosition"
             value={currencyPosition}
-            onChange={(value) => setCurrencyPosition(value)}
-            options={currencyPositions}
+            onChange={(selectedCurrencyPosition) => {
+              setPreferences({ currencyPosition: selectedCurrencyPosition });
+            }}
+            options={Object.keys(currencyPositions).map((key) => ({
+              label: currencyPositions[key],
+              value: currencyPositions[key],
+              info: key === "start" ? "Rs 100" : "100 Rs",
+            }))}
           />
         </CardBodyWrapper>
       </CardWrapper>
@@ -214,23 +219,28 @@ export const GeneralSettingsSection = () => {
             aria-label="Calendar Type"
             aria-describedby="calendarType"
             value={calendarType}
-            onValueChange={setCalendarType}
+            onValueChange={(selectedCalendarType) => {
+              setPreferences({ calendarType: selectedCalendarType });
+            }}
           >
-            {calendarTypes.map(({ label, value }) => (
+            {Object.keys(calendarTypes).map((key) => (
               <ButtonRadioItem
-                key={value}
-                value={value}
-                intent={
-                  calendarType === value ? "primaryAccent" : "neutralAccent"
-                }
                 size="2"
+                key={key}
+                value={calendarTypes[key]}
+                intent={
+                  calendarType === calendarTypes[key]
+                    ? "primaryAccent"
+                    : "neutralAccent"
+                }
               >
-                {label}
+                {calendarTypes[key]}
               </ButtonRadioItem>
             ))}
           </ButtonRadioGroup>
         </CardBodyWrapper>
         <CardSeparator />
+
         <CardBodyWrapper>
           <CardBody>
             <BodySm className="font-medium text-default">Date Format</BodySm>
@@ -242,8 +252,13 @@ export const GeneralSettingsSection = () => {
             aria-label="Date Format"
             aria-describedby="dateFormat"
             value={dateFormat}
-            onChange={(value) => setDateFormat(value)}
-            options={dateFormatTypes}
+            onChange={(value) => {
+              setPreferences({ dateFormat: value });
+            }}
+            options={Object.keys(dateFormats).map((key) => ({
+              label: dateFormats[key],
+              value: dateFormats[key],
+            }))}
           />
         </CardBodyWrapper>
       </CardWrapper>
@@ -258,9 +273,15 @@ export const GeneralSettingsSection = () => {
         <SettingsSelect
           aria-label="Decimal Places"
           aria-describedby="decimalPlaces"
-          value={decimalPlaces}
-          onChange={(value) => setDecimalPlaces(value)}
-          options={decimalPlacesTypes}
+          value={decimalPlace}
+          onChange={(selectedDecimalPlace) => {
+            setPreferences({ decimalPlace: selectedDecimalPlace });
+          }}
+          options={Object.keys(decimalPlaces).map((key) => ({
+            label: key,
+            value: decimalPlaces[key],
+            info: decimalPlaces[key],
+          }))}
         />
       </Card>
       {/* Number Format Card */}
@@ -275,8 +296,13 @@ export const GeneralSettingsSection = () => {
           aria-label="Number Format"
           aria-describedby="numberFormat"
           value={numberFormat}
-          onChange={(value) => setNumberFormat(value)}
-          options={numberFormatTypes}
+          options={Object.keys(numberFormats).map((key) => ({
+            label: numberFormats[key],
+            value: numberFormats[key],
+          }))}
+          onChange={(selectedNumberFormat) => {
+            setPreferences({ numberFormat: selectedNumberFormat });
+          }}
         />
       </Card>
       {/* Lock Screen Card */}
@@ -399,7 +425,7 @@ const SettingsSelect = ({ value, onChange, options = [], ...props }) => {
           <SelectItem key={option.value} value={option.value}>
             <SelectJustifyBetween>
               <SelectItemText>{option.label}</SelectItemText>
-              <span>{option.info}</span>
+              {option.info && <span>{option.info}</span>}
             </SelectJustifyBetween>
           </SelectItem>
         ))}
@@ -407,49 +433,6 @@ const SettingsSelect = ({ value, onChange, options = [], ...props }) => {
     </Select>
   );
 };
-
-const currencyTypes = [
-  { label: "Nepalese Rupee (Rs)", value: "Rs", prefix: "रु" },
-  { label: "Bangladeshi Taka (BDT)", value: "Bdt", prefix: "৳" },
-  { label: "United States Dollar (USD)", value: "Usd", prefix: "$" },
-  { label: "European Dollar (EURO)", value: "Euro", prefix: "€" },
-];
-
-const dateFormatTypes = [
-  { label: "dd/mm/yyyy", value: "dd/mm/yyyy" },
-  { label: "mm/dd/yyyy", value: "mm/dd/yyyy" },
-  { label: "Mon dd yyyy", value: "Mon dd yyyy" },
-  { label: "yyyy/mm/dd", value: "yyyy/mm/dd" },
-];
-
-const languages = [
-  { label: "English", value: "english", src: "/img/flags/flag-us.png" },
-  { label: "Nepali", value: "nepali", src: "/img/flags/flag-nepal.png" },
-  { label: "Bangla", value: "bangla", src: "/img/flags/flag-bangladesh.png" },
-  { label: "Hindi", value: "hindi", src: "/img/flags/flag-india.png" },
-];
-
-const currencyPositions = [
-  { label: "Start", value: "start", info: "Rs 100" },
-  { label: "End", value: "end", info: "100 Rs" },
-];
-
-const decimalPlacesTypes = [
-  { label: "0", value: "0", info: "12" },
-  { label: "1", value: "1", info: "12.3" },
-  { label: "2", value: "2", info: "12.35" },
-  { label: "3", value: "3", info: "12.357" },
-];
-
-const calendarTypes = [
-  { label: "B.S.", value: "bs" },
-  { label: "A.D.", value: "ad" },
-];
-
-const numberFormatTypes = [
-  { label: "10,00,000", value: "10,00,000" },
-  { label: "1,000,000", value: "1,000,000" },
-];
 
 const themes = [
   { label: "Light Theme", value: "light", src: "/img/light-theme.png" },

@@ -45,7 +45,7 @@ async function writeToClipboard(text) {
 
 function getYoutubeIdFromEmbedLink(url) {
   const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-  const match = url.match(regExp);
+  const match = url?.match(regExp);
   return match && match[2].length === 11 ? match[2] : null;
 }
 
@@ -91,7 +91,6 @@ function getFirstLetterOfEveryWord(inputString) {
   // Join the first letters back into a single string
   return firstLetters.join("");
 }
-
 function copyText(text) {
   if (text) {
     navigator.clipboard.writeText(`${text}`);

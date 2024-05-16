@@ -1,4 +1,3 @@
-"use client";
 import {
   Form,
   FormControl,
@@ -9,17 +8,19 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React, { useState } from "react";
+import React from "react";
 import { z } from "zod";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useForm } from "react-hook-form";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { ButtonRadioGroup, ButtonRadioItem } from "../ui/button-radio-group";
 import {
+  DialogClose,
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
 } from "../ui/dialog";
+import { useUpdatePartySettings } from "@/query-mutations/parties";
 
 const CustomFieldDialogContent = ({ title, leadingNode, children }) => {
   return (
@@ -33,13 +34,9 @@ const CustomFieldDialogContent = ({ title, leadingNode, children }) => {
   );
 };
 
-const CustomFieldForm = ({
-  closeCustomFieldModal,
-  checkDuplicateField,
-  addAdditionalFields,
-  ...props
-}) => {
-  const [error, setError] = useState("");
+const CustomFieldForm = ({ afterSuccess, ...props }) => {
+  const { mutate: createCustomFieldsFn, isPending } = useUpdatePartySettings();
+
   const form = useForm({
     resolver: zodResolver(customFieldSchema),
     defaultValues: {
@@ -50,17 +47,20 @@ const CustomFieldForm = ({
   });
 
   function onSubmit(values) {
-    setError("");
-    const isError = checkDuplicateField(values);
-    if (isError) {
-      return setError("Field already exists");
-    }
-    const fieldName = camelize(values.fieldName);
-    const fieldLabel = values.fieldName;
-    let data = { ...values, fieldName, fieldLabel };
-    addAdditionalFields(data);
-    form.reset(values);
-    closeCustomFieldModal();
+    createCustomFieldsFn({
+      meta: {
+        custom_fields: [
+          {
+            idx: crypto.randomUUID(),
+            field_name: values.fieldName,
+            field_type: values.fieldType,
+            show_in_print: values.showInPrint,
+            show_field: true,
+          },
+        ],
+      },
+    });
+    afterSuccess();
   }
 
   return (
@@ -69,11 +69,6 @@ const CustomFieldForm = ({
         <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
           <DialogContentBorderedScrollableArea>
             <div className="space-y-6">
-              {error.length > 0 && (
-                <div className="bg-surface-error p-3 rounded-4 text-12 text-error">
-                  <p>{error}</p>
-                </div>
-              )}
               <FormField
                 control={form.control}
                 name="fieldName"
@@ -81,7 +76,11 @@ const CustomFieldForm = ({
                   <FormItem>
                     <FormLabel>Field Name</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter custom field name" {...field} />
+                      <Input
+                        intent="transparent"
+                        placeholder="Enter custom field name"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -137,31 +136,24 @@ const CustomFieldForm = ({
             </div>
           </DialogContentBorderedScrollableArea>
           <DialogFooterBordered>
-            <Button intent="outline" onClick={closeCustomFieldModal}>
-              Cancel
-            </Button>
-            <Button intent="primary" type="submit">
+            <DialogClose asChild>
+              <Button intent="outline">Cancel</Button>
+            </DialogClose>
+            <ButtonWithLoader disabledAndLoading={isPending} type="submit">
               Save
-            </Button>
+            </ButtonWithLoader>
           </DialogFooterBordered>
         </form>
       </Form>
     </>
   );
 };
+
 const fieldTypes = [
   { label: "Text", value: "text" },
   { label: "Number", value: "number" },
   { label: "Date", value: "date" },
 ];
-
-const camelize = (str) => {
-  return str.replace(/(?:^\w|[A-Z]|\b\w|\s+)/g, function (match, index) {
-    if (+match === 0) return "";
-    // or if (/\s+/.test(match)) for white spaces
-    return index === 0 ? match.toLowerCase() : match.toUpperCase();
-  });
-};
 
 const customFieldSchema = z.object({
   fieldName: z

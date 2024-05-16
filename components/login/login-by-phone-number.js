@@ -65,9 +65,9 @@ function LoginByPhoneNumberForm({ afterSubmit }) {
           control={form.control}
           rules={{
             required: "Please enter a phone number",
-            // validate: (value) =>
-            //   country.phoneNumberValidationRegex.test(value) ||
-            //   "Invalid PhoneNumber format",
+            validate: (value) =>
+              country.phoneNumberValidationRegex.test(value) ||
+              "Invalid PhoneNumber format",
             minLength: {
               value: country.phoneNumberLength,
               message: `Please provide exactly ${country.phoneNumberLength} digits`,

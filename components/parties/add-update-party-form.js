@@ -1,6 +1,8 @@
-"use client";
-
-import { Button } from "@/components/ui/button";
+import {
+  Button,
+  ButtonAsInput,
+  ButtonWithLoader,
+} from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -11,36 +13,176 @@ import {
 } from "@/components/ui/form";
 import {
   DatePicker,
-  SelectInput,
   ImageUpload,
   Input,
   InputwithIcons,
 } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useState } from "react";
-import { ChevronLeft, CrossIcon, PlusIcon } from "@/components/icons";
+import { ChevronLeft, PlusIcon } from "@/components/icons";
 import { Label } from "../ui/label";
 import { ButtonRadioGroup, ButtonRadioItem } from "../ui/button-radio-group";
 import {
+  Dialog,
+  DialogClose,
+  DialogContentBordered,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
+  DialogTrigger,
 } from "../ui/dialog";
+import {
+  useCreateOrUpdateParty,
+  useCreateParty,
+  usePartyCategories,
+  usePartyDetail,
+  usePartySettings,
+  useUpdateParty,
+} from "@/query-mutations/parties";
+import { Fragment, forwardRef, useState } from "react";
+import { format } from "date-fns";
+import { useRouter } from "next/router";
+import { useForm } from "react-hook-form";
+import { IconButton } from "../ui/icon-button";
+import { CustomFieldForm } from "./custom-field-form";
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import {
+  Command,
+  CommandEmpty,
+  CommandInput,
+  CommandItem,
+  CommandItemIndicator,
+  CommandList,
+} from "../ui/command";
 
-export const AddPartyForm = ({
-  openCustomFieldModal,
-  additionalFields,
-  removeAdditionalField,
-  currentTab,
-  changeTab,
-  form,
+const TO_GIVE = "toGive";
+const TO_RECIEVE = "toRecieve";
+
+const paymentTypes = [
+  { label: "To Give", value: TO_GIVE },
+  { label: "To Receive", value: TO_RECIEVE },
+];
+
+export const AddEditPartyForm = ({
+  mode = "add",
+  customFieldDialogOpen,
+  setCustomFieldDialogOpen,
+  afterSuccess,
   ...props
 }) => {
-  const [isImageInputDisabled, setImageInputDisabled] = useState(false);
-  const [isPartyCategoryDisabled, setPartyCategoryDisabled] = useState(false);
+  const router = useRouter();
+  const partyId = router.query.id;
+  const isEditMode = mode === "edit";
+
+  const partySettingQuery = usePartySettings();
+  const partyDetailQuery = usePartyDetail(partyId, { enabled: isEditMode });
+
+  const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
+
+  const partyDetail = isEditMode ? partyDetailQuery?.data : undefined;
+  const partySpecificCustomFields = partyDetail?.meta?.custom_fields;
+
+  const form = useForm({
+    defaultValues: {
+      fullName: partyDetail?.name || "",
+      userImage: partyDetail?.image || null,
+      partyCategory: partyDetail?.category || null,
+      phoneNumber: partyDetail?.phone_number || "",
+      partyType: partyDetail?.party_type ?? "customer",
+      paymentType: +partyDetail?.opening_balance > 0 ? TO_RECIEVE : TO_GIVE,
+      partyAddress: partyDetail?.meta?.address ?? "",
+      partyEmail: partyDetail?.meta?.email ?? "",
+      asOfDate: partyDetail?.opening_date
+        ? new Date(partyDetail?.opening_date)
+        : "",
+      openingBalance: partyDetail?.opening_balance
+        ? partyDetail.opening_balance < 0
+          ? +partyDetail.opening_balance.toString().slice(1)
+          : +partyDetail.opening_balance
+        : 0,
+      ...(isEditMode
+        ? partySpecificCustomFields?.reduce((acc, curr) => {
+            acc[curr.field_name] = curr.field_value;
+            return acc;
+          }, {})
+        : {}),
+    },
+  });
+
+  const createOrUpdateMutation = useCreateOrUpdateParty({
+    mode,
+    onSuccess: () => {
+      if (saveAndAddNewMode) {
+        form.reset();
+        setSaveAndAddNewMode(false);
+      } else {
+        afterSuccess();
+      }
+    },
+    onError: (error) => {
+      const errorObj = error?.response?.data?.detail;
+      const backEndFrontendMap = { name: "fullName" };
+      for (let key of Object.keys(errorObj)) {
+        form.setError(backEndFrontendMap[key], {
+          type: "custom",
+          message: errorObj[key][0],
+        });
+      }
+    },
+  });
 
   function onSubmit(values) {
-    console.log(values);
+    const {
+      fullName,
+      phoneNumber,
+      partyType,
+      openingBalance,
+      userImage,
+      partyEmail,
+      partyCategory,
+      partyAddress,
+      paymentType,
+      asOfDate,
+    } = values;
+
+    const addValueOnCustomFields = customFields.map((customField) => ({
+      ...customField,
+      field_value: values[customField.field_name],
+    }));
+
+    const formData = new FormData();
+
+    const debitOrCredit =
+      paymentType === TO_GIVE ? "-" : paymentType === TO_RECIEVE ? "+" : null;
+
+    ((isEditMode &&
+      (partySettingQuery?.data?.upload_party_image || partyDetail?.image)) ||
+      partySettingQuery?.data?.upload_party_image) &&
+      userImage &&
+      typeof userImage !== "string" &&
+      formData.append("image", userImage);
+
+    partySettingQuery?.data?.party_category &&
+      formData.append("category", partyCategory);
+    formData.append("name", fullName);
+    phoneNumber && formData.append("phone_number", phoneNumber);
+    formData.append("party_type", partyType);
+    formData.append("opening_balance", debitOrCredit + openingBalance);
+    asOfDate &&
+      formData.append("opening_date", format(new Date(asOfDate), "yy-MM-dd"));
+    formData.append("share_link", true);
+
+    formData.append(
+      "meta",
+      JSON.stringify({
+        ...(partyEmail ? { email: partyEmail } : {}),
+        ...(partyAddress ? { address: partyAddress } : {}),
+        custom_fields: addValueOnCustomFields,
+      })
+    );
+
+    createOrUpdateMutation.mutate(formData);
   }
+
+  const customFields = partySettingQuery?.data?.custom_fields;
 
   return (
     <Form {...form}>
@@ -48,7 +190,10 @@ export const AddPartyForm = ({
         <DialogContentBorderedScrollableArea>
           <div className="space-y-6">
             <div className="flex flex-col md:flex-row items-center md:items-start self-stretch gap-7">
-              {!isImageInputDisabled && (
+              {(isEditMode &&
+                (partySettingQuery?.data?.upload_party_image ||
+                  partyDetail?.image)) ||
+              partySettingQuery?.data?.upload_party_image ? (
                 <FormField
                   control={form.control}
                   name="userImage"
@@ -67,7 +212,8 @@ export const AddPartyForm = ({
                     </FormItem>
                   )}
                 />
-              )}
+              ) : null}
+
               <div className="w-full grid lg:grid-cols-2 gap-6">
                 <FormField
                   control={form.control}
@@ -84,6 +230,7 @@ export const AddPartyForm = ({
                       <FormLabel>Full Name</FormLabel>
                       <FormControl>
                         <Input
+                          intent="transparent"
                           placeholder="Enter the name of party"
                           {...field}
                         />
@@ -111,6 +258,7 @@ export const AddPartyForm = ({
                       <FormLabel>Phone Number</FormLabel>
                       <FormControl>
                         <Input
+                          intent="transparent"
                           placeholder="Enter party phone no."
                           type="number"
                           {...field}
@@ -120,24 +268,24 @@ export const AddPartyForm = ({
                     </FormItem>
                   )}
                 />
-                {!isPartyCategoryDisabled && (
+
+                {partySettingQuery?.data?.party_category && (
                   <FormField
                     control={form.control}
                     name="partyCategory"
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Party Category</FormLabel>
-                        <SelectInput
-                          placeholder="Select Party Category"
-                          options={partyCategories}
+                        <PartyCategoryComboBox
                           value={field.value}
-                          onChange={(value) => field.onChange(value)}
+                          onChange={field.onChange}
                         />
                         <FormMessage />
                       </FormItem>
                     )}
                   />
                 )}
+
                 <FormField
                   control={form.control}
                   name="partyType"
@@ -170,11 +318,7 @@ export const AddPartyForm = ({
                 />
               </div>
             </div>
-            <Tabs
-              value={currentTab}
-              onValueChange={changeTab}
-              className="w-full"
-            >
+            <Tabs defaultValue="credit" className="w-full">
               <TabsList aria-label="Info tabs" className="my-6">
                 <TabsTrigger value="credit">Credit Info</TabsTrigger>
                 <TabsTrigger value="additional">Additional Info</TabsTrigger>
@@ -184,14 +328,17 @@ export const AddPartyForm = ({
                   <div className="flex flex-col gap-3">
                     <FormField
                       control={form.control}
-                      rules={{ valueAsNumber: true }}
                       defaultValue=""
                       name="openingBalance"
+                      rules={{
+                        valueAsNumber: true,
+                      }}
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Opening Balance</FormLabel>
                           <FormControl>
                             <InputwithIcons
+                              intent="transparent"
                               startIcon={
                                 <span className="text-16 text-default">
                                   Rs.
@@ -264,6 +411,7 @@ export const AddPartyForm = ({
                         <FormLabel>Party&apos;s Address</FormLabel>
                         <FormControl>
                           <Input
+                            intent="transparent"
                             placeholder="Enter party's address"
                             {...field}
                           />
@@ -285,48 +433,46 @@ export const AddPartyForm = ({
                       <FormItem>
                         <FormLabel>Party&apos;s Email</FormLabel>
                         <FormControl>
-                          <Input placeholder="Enter party's email" {...field} />
+                          <Input
+                            intent="transparent"
+                            placeholder="Enter party's email"
+                            {...field}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
-                  {additionalFields.map(
-                    ({ fieldName, fieldType, fieldLabel }) => {
+
+                  {(isEditMode ? partySpecificCustomFields : customFields)?.map(
+                    ({ idx, field_name, field_type }) => {
                       return (
                         <FormField
-                          key={fieldName}
+                          key={idx}
                           control={form.control}
-                          name={`${fieldName}`}
-                          defaultValue={fieldType === "number" ? 0 : ""}
+                          name={`${field_name}`}
+                          defaultValue={field_type === "number" ? 0 : ""}
                           render={({ field }) => (
                             <FormItem className="relative group">
                               <FormLabel className="capitalize pr-4">
-                                {fieldLabel}
+                                {field_name}
                               </FormLabel>
                               <FormControl>
-                                {fieldType === "date" ? (
+                                {field_type === "date" ? (
                                   <DatePicker
                                     date={field.value}
                                     setDate={field.onChange}
                                   />
                                 ) : (
                                   <Input
-                                    placeholder={`Enter ${fieldName}`}
-                                    type={fieldType}
+                                    intent="transparent"
+                                    placeholder={`Enter ${field_name}`}
+                                    type={field_type}
                                     {...field}
                                   />
                                 )}
                               </FormControl>
                               <FormMessage />
-                              <span
-                                onClick={() => removeAdditionalField(fieldName)}
-                                aria-hidden="true"
-                                aria-label="Close Icon"
-                                className="absolute top-0 hidden group-hover:block text-icon-icon hover:text-icon-hover right-0 cursor-pointer"
-                              >
-                                <CrossIcon />
-                              </span>
                             </FormItem>
                           )}
                         />
@@ -334,41 +480,134 @@ export const AddPartyForm = ({
                     }
                   )}
                 </div>
-                <Button
-                  onClick={() => {
-                    openCustomFieldModal();
-                  }}
-                  iconStart={PlusIcon}
-                  intent="plain"
+                <Dialog
+                  open={customFieldDialogOpen}
+                  onOpenChange={setCustomFieldDialogOpen}
                 >
-                  Add Custom Field
-                </Button>
+                  <DialogTrigger asChild>
+                    <Button className="p-0" iconStart={PlusIcon} intent="plain">
+                      Add Custom Field
+                    </Button>
+                  </DialogTrigger>
+
+                  <DialogContentBordered
+                    title="Add Custom Field"
+                    className="max-w-[420px]"
+                    leadingNode={
+                      <DialogClose asChild>
+                        <IconButton intent="ghost" label="Back to Add Parties">
+                          <ChevronLeft />
+                        </IconButton>
+                      </DialogClose>
+                    }
+                  >
+                    <CustomFieldForm
+                      afterSuccess={() => {
+                        setCustomFieldDialogOpen(false);
+                      }}
+                    />
+                  </DialogContentBordered>
+                </Dialog>
               </TabsContent>
             </Tabs>
           </div>
         </DialogContentBorderedScrollableArea>
         <DialogFooterBordered>
-          <Button intent="outline">Save & New</Button>
-          <Button intent="primary" type="submit">
-            Save Party
-          </Button>
+          {mode === "edit" ? (
+            <Fragment>
+              <Button intent="outline">Cancel</Button>
+              <ButtonWithLoader
+                type="submit"
+                disabledAndLoading={createOrUpdateMutation.isPending}
+              >
+                Update Details
+              </ButtonWithLoader>
+            </Fragment>
+          ) : (
+            <Fragment>
+              <ButtonWithLoader
+                intent="outline"
+                type="submit"
+                onClick={() => setSaveAndAddNewMode(true)}
+                disabledAndLoading={
+                  saveAndAddNewMode && createOrUpdateMutation.isPending
+                }
+              >
+                Save & New
+              </ButtonWithLoader>
+              <ButtonWithLoader
+                type="submit"
+                onClick={() => setSaveAndAddNewMode(false)}
+                disabledAndLoading={
+                  !saveAndAddNewMode && createOrUpdateMutation.isPending
+                }
+              >
+                Save Party
+              </ButtonWithLoader>
+            </Fragment>
+          )}
         </DialogFooterBordered>
       </form>
     </Form>
   );
 };
 
+const PartyCategoryComboBox = forwardRef(({ value, onChange }, ref) => {
+  const [open, setOpen] = useState(false);
+  const partyCategoriesQuery = usePartyCategories();
+
+  const displayValue = partyCategoriesQuery?.data?.find(
+    (partyCategory) => partyCategory.idx === value
+  )?.name;
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <FormControl>
+          <ButtonAsInput
+            ref={ref}
+            displayValue={displayValue}
+            intent="transparent"
+          >
+            {displayValue ?? "Select Party Category"}
+          </ButtonAsInput>
+        </FormControl>
+      </PopoverTrigger>
+      <PopoverContent
+        portal={false}
+        sameAsTriggerWidth
+        className="border border-border p-0"
+      >
+        <Command>
+          <CommandInput placeholder="Search Party Category" />
+          <CommandEmpty>No Party Category Found</CommandEmpty>
+          <CommandList>
+            {partyCategoriesQuery?.data?.map((partyCategory) => {
+              const isSelected = partyCategory.idx === value;
+              return (
+                <CommandItem
+                  key={partyCategory.idx}
+                  value={partyCategory.name}
+                  onSelect={() => {
+                    setOpen(false);
+                    onChange(isSelected ? "" : partyCategory.idx);
+                  }}
+                >
+                  <CommandItemIndicator />
+                  {partyCategory.name}
+                </CommandItem>
+              );
+            })}
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  );
+});
+
+PartyCategoryComboBox.displayName = "PartyCategoryComboBox";
+
 const partyTypes = [
-  { label: "Customer", value: "customer" },
-  { label: "Supplier", value: "supplier" },
-];
-
-const paymentTypes = [
-  { label: "To Give", value: "toGive" },
-  { label: "To Receive", value: "toReceive" },
-];
-
-const partyCategories = [
   { label: "Customer", value: "customer" },
   { label: "Supplier", value: "supplier" },
 ];

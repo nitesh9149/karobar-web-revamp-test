@@ -1,6 +1,7 @@
 import * as React from "react";
 
 import { cn } from "@/utils";
+import { Skeleton } from "./skeleton";
 
 const Table = React.forwardRef(({ className, ...props }, ref) => (
   <div
@@ -87,6 +88,18 @@ const TableCaption = React.forwardRef(({ className, ...props }, ref) => (
 
 TableCaption.displayName = "TableCaption";
 
+function TableSkeleton({ col, row = 10 }) {
+  return [...Array(row).keys()].map((id) => (
+    <TableRow key={id}>
+      {[...Array(col).keys()].map((id) => (
+        <TableCell key={id}>
+          <Skeleton className="w-full h-3.5" />
+        </TableCell>
+      ))}
+    </TableRow>
+  ));
+}
+
 export {
   Table,
   TableHeader,
@@ -96,4 +109,5 @@ export {
   TableRow,
   TableCell,
   TableCaption,
+  TableSkeleton,
 };
