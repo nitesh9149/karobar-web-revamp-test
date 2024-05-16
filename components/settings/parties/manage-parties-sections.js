@@ -1,5 +1,4 @@
-"use client";
-import React, { useState } from "react";
+import React from "react";
 import { BodyMd, BodySm } from "../../ui/typography";
 import { CaretRight } from "../../icons";
 import { Switch } from "../../ui/switch";
@@ -10,12 +9,13 @@ import {
   CardSeparator,
   CardWrapper,
 } from "@/components/ui/card";
-import { IconButton, iconButtonVariants } from "@/components/ui/icon-button";
-import Link from "next/link";
+import { IconButton } from "@/components/ui/icon-button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useUpdatePartySettings } from "@/query-mutations/parties";
+import { debounce } from "lodash";
 
-export const ManagePartiesSections = () => {
-  const [isPartiesChecked, setPartiesChecked] = useState(false);
-  const [isPartyImageChecked, setPartyImageChecked] = useState(false);
+const ManagePartiesSections = ({ uploadPartyImage, partyCategory }) => {
+  const { mutate } = useUpdatePartySettings();
   return (
     <div className="space-y-4 w-full lg:max-w-[620px]">
       <Card
@@ -36,43 +36,9 @@ export const ManagePartiesSections = () => {
           <CaretRight />
         </IconButton>
       </Card>
-      <CardWrapper>
-        <div className="w-full flex items-center justify-between">
-          <CardBody>
-            <BodyMd weight="500">Party Category</BodyMd>
-            <BodySm id="partyCategory" className="text-12 font-medium">
-              Enable Party Category to effortlessly manage parties.
-            </BodySm>
-          </CardBody>
-          <Switch
-            aria-label="Party Category"
-            aria-describedby="partyCategory"
-            checked={isPartiesChecked}
-            onCheckedChange={setPartiesChecked}
-          />
-        </div>
-        {isPartiesChecked && (
-          <>
-            <CardSeparator />
-            <div className="w-full flex justify-between items-center">
-              <ButtonLink
-                href="/settings/feature-settings/parties/categories"
-                intent="plain"
-              >
-                Manage Parties
-              </ButtonLink>
-              <Link
-                href="/settings/feature-settings/parties/categories"
-                aria-label="Manage Parties"
-                aria-describedby="partyCategory"
-                className={iconButtonVariants({ intent: "ghost", size: 3 })}
-              >
-                <CaretRight />
-              </Link>
-            </div>
-          </>
-        )}
-      </CardWrapper>
+
+      <PartyCategoryCard partyCategory={partyCategory} />
+
       <Card className="flex-row items-center">
         <CardBody>
           <BodyMd id="partyImageLabel" weight="500" className="text-left">
@@ -83,12 +49,76 @@ export const ManagePartiesSections = () => {
           </BodySm>
         </CardBody>
         <Switch
+          key={uploadPartyImage}
+          defaultChecked={uploadPartyImage}
+          onCheckedChange={debounce((checked) => {
+            mutate({ meta: { upload_party_image: checked } });
+          }, 300)}
           aria-labelledby="partyImageLabel"
           aria-describedby="partyImageDesc"
-          checked={isPartyImageChecked}
-          onCheckedChange={setPartyImageChecked}
         />
       </Card>
     </div>
   );
 };
+
+function PartyCategoryCard({ partyCategory }) {
+  const { mutate } = useUpdatePartySettings();
+  return (
+    <CardWrapper>
+      <div className="w-full flex items-center justify-between">
+        <CardBody>
+          <BodyMd weight="500">Party Category</BodyMd>
+          <BodySm id="partyCategory" className="text-12 font-medium">
+            Enable Party Category to effortlessly manage parties.
+          </BodySm>
+        </CardBody>
+        <Switch
+          key={partyCategory}
+          aria-label="Party Category"
+          aria-describedby="partyCategory"
+          defaultChecked={partyCategory}
+          onCheckedChange={debounce((checked) => {
+            mutate({ meta: { party_category: checked } });
+          }, 300)}
+        />
+      </div>
+      {partyCategory && (
+        <>
+          <CardSeparator />
+          <div className="w-full flex justify-between items-center">
+            <ButtonLink
+              size="2"
+              intent="plain"
+              className="p-0"
+              href="/settings/feature-settings/parties/categories"
+            >
+              Manage Parties
+            </ButtonLink>
+            <IconButton
+              size="3"
+              intent="ghost"
+              aria-label="Manage Parties"
+              aria-describedby="partyCategory"
+              href="/settings/feature-settings/parties/categories"
+            >
+              <CaretRight />
+            </IconButton>
+          </div>
+        </>
+      )}
+    </CardWrapper>
+  );
+}
+
+function ManagePartiesSectionSkeleton() {
+  return (
+    <div className="space-y-4 w-full lg:max-w-[620px]">
+      <Skeleton className="rounded-4 h-16 w-full" />
+      <Skeleton className="rounded-4 h-16 w-full" />
+      <Skeleton className="rounded-4 h-16 w-full" />
+    </div>
+  );
+}
+
+export { ManagePartiesSections, ManagePartiesSectionSkeleton };

@@ -1,8 +1,7 @@
-"use client";
-import React from "react";
+import React, { useState } from "react";
 import { GoBackButton } from "../../ui/go-back-button";
 import { HeadingLg } from "../../ui/typography";
-import { Button } from "../../ui/button";
+import { Button, ButtonWithLoader } from "../../ui/button";
 import {
   Table,
   TableBody,
@@ -10,6 +9,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "../../ui/table";
 import { IconButton } from "../../ui/icon-button";
 import {
@@ -35,16 +35,17 @@ import {
   AddCategoryForm,
   CategoryDialogContent,
 } from "@/components/add-category-form";
-
-const parties = [
-  { id: 1, name: "Category1", total: 10 },
-  { id: 2, name: "Category2", total: 15 },
-  { id: 3, name: "Category3", total: 20 },
-  { id: 4, name: "Category4", total: 13 },
-  { id: 5, name: "Category5", total: 5 },
-];
+import {
+  useDeletePartyCategory,
+  usePartyCategories,
+} from "@/query-mutations/parties";
+import { useToast } from "@/hooks/use-toast";
+import { useNumberFormatter } from "@/hooks/use-number-formatter";
 
 export const PartiesCategories = () => {
+  const numberFormatter = useNumberFormatter();
+  const { data: partyCategories, isLoading } = usePartyCategories();
+
   return (
     <div className="w-full">
       <div className="flex flex-col items-start md:items-center md:flex-row justify-between mb-6 gap-y-4">
@@ -54,29 +55,7 @@ export const PartiesCategories = () => {
         </div>
         <AddCategoryDialog />
       </div>
-      {parties?.length > 0 ? (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Category Name</TableHead>
-              <TableHead>Total Parties</TableHead>
-              <TableHead>Action</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {parties.map(({ id, name, total }) => (
-              <TableRow key={id}>
-                <TableCell>{name}</TableCell>
-                <TableCell>{total}</TableCell>
-                <TableCell className="gap-3">
-                  <EditCategoryDialog category={{ id, name }} />
-                  <DeleteCategoryDialog category={{ id, name }} />
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      ) : (
+      {!isLoading && !partyCategories.length ? (
         <Empty className="px-4 pt-10 pb-16 flex flex-col items-center justify-center">
           <div className="px-10 py-9">
             <NoPartiesCreatedIcon />
@@ -89,14 +68,51 @@ export const PartiesCategories = () => {
             inventory.
           </EmptyDescription>
         </Empty>
+      ) : (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Category Name</TableHead>
+              <TableHead>Total Parties</TableHead>
+              <TableHead>Action</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {isLoading ? (
+              <TableSkeleton col={3} />
+            ) : (
+              partyCategories.map(({ total_parties, idx, name }) => (
+                <TableRow key={idx}>
+                  <TableCell>{name}</TableCell>
+                  <TableCell>{numberFormatter(total_parties)}</TableCell>
+                  <TableCell className="gap-3">
+                    <EditCategoryDialog name={name} idx={idx} />
+                    <DeleteCategoryDialog idx={idx} />
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
       )}
     </div>
   );
 };
 
-const DeleteCategoryDialog = ({ category }) => {
+const DeleteCategoryDialog = ({ idx }) => {
+  const { toast } = useToast();
+  const [open, setOpen] = useState(false);
+  const { mutate, isPending } = useDeletePartyCategory({
+    onSuccess: () => {
+      toast({
+        title: "Party Category deleted Successfully",
+      });
+      setOpen(false);
+    },
+  });
+
   return (
-    <AlertDialog>
+    <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
         <IconButton
           intent="neutralSoft"
@@ -118,9 +134,14 @@ const DeleteCategoryDialog = ({ category }) => {
               Cancel
             </Button>
           </AlertDialogCancel>
-          <Button intent="danger" size="2">
+          <ButtonWithLoader
+            size="2"
+            intent="danger"
+            onClick={() => mutate(idx)}
+            disabledAndLoading={isPending}
+          >
             Yes Delete
-          </Button>
+          </ButtonWithLoader>
         </AlertDialogFooter>
       </AlertDialogContentBasic>
     </AlertDialog>
@@ -128,30 +149,37 @@ const DeleteCategoryDialog = ({ category }) => {
 };
 
 const AddCategoryDialog = () => {
+  const [open, setOpen] = useState(false);
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="2" iconStart={PlusIcon}>
+        <Button className="md:w-auto w-full" size="2" iconStart={PlusIcon}>
           Add New Category
         </Button>
       </DialogTrigger>
       <CategoryDialogContent title="Create Party Category">
-        <AddCategoryForm />
+        <AddCategoryForm afterSuccess={() => setOpen(false)} />
       </CategoryDialogContent>
     </Dialog>
   );
 };
 
-const EditCategoryDialog = ({ category }) => {
+const EditCategoryDialog = ({ name, idx }) => {
+  const [open, setOpen] = useState(false);
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <IconButton intent="ghost" label="Edit Category">
           <EditIcon />
         </IconButton>
       </DialogTrigger>
-      <CategoryDialogContent title="Create Party Category">
-        <AddCategoryForm mode="edit" category={category} />
+      <CategoryDialogContent title="Edit Party Category">
+        <AddCategoryForm
+          idx={idx}
+          mode="edit"
+          name={name}
+          afterSuccess={() => setOpen(false)}
+        />
       </CategoryDialogContent>
     </Dialog>
   );

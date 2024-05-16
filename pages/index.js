@@ -1,5 +1,3 @@
-"use client";
-
 import { PersonalCallOutCardSlider } from "@/components/dashboard/personal-call-out-card-slider";
 import {
   CalendarIcon,
@@ -39,6 +37,8 @@ import {
   HeadingXl,
 } from "@/components/ui/typography";
 import { useAuth } from "@/context/auth";
+import { useSelectedCountry } from "@/context/country";
+import { usePreferences } from "@/context/preference";
 import { useToggle } from "@/hooks/use-toggle";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { cn } from "@/utils";
@@ -284,9 +284,13 @@ import Image from "next/image";
 
 export default function DashboardPage() {
   const { user } = useAuth();
+  const preferences = usePreferences();
+  const country = useSelectedCountry();
+  console.log({ preferences, country });
   return (
     <Page>
       <HeadingXl>{user.fullName}</HeadingXl>
+      <p>{JSON.stringify(country)}</p>
     </Page>
   );
 }

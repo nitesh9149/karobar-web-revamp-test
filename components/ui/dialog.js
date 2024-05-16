@@ -1,4 +1,3 @@
-"use client";
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import VisuallyHidden from "./visually-hidden";
@@ -10,16 +9,15 @@ const DialogPortal = DialogPrimitive.Portal;
 const DialogTrigger = DialogPrimitive.Trigger;
 const DialogClose = DialogPrimitive.Close;
 
-Dialog.displayName = DialogPrimitive.Root.displayName;
-
-const DialogOverlay = React.forwardRef(({ className, ...props }, ref) => (
-  <DialogPrimitive.Overlay
-    className={cn("overlay", className)}
-    {...props}
-    ref={ref}
-  />
-));
-
+const DialogOverlay = React.forwardRef(({ className, ...props }, ref) => {
+  return (
+    <DialogPrimitive.Overlay
+      className={cn("overlay", className)}
+      {...props}
+      ref={ref}
+    />
+  );
+});
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
 const DialogHeader = ({ className, ...props }) => (
@@ -45,10 +43,11 @@ const DialogDescription = React.forwardRef(({ className, ...props }, ref) => (
     {...props}
   />
 ));
-
 DialogDescription.displayName = DialogPrimitive.Description.displayName;
 
-const DialogContent = React.forwardRef(
+const DialogContent = () => null;
+
+const DialogContentBase = React.forwardRef(
   ({ hidden, className, ...props }, ref) => (
     <DialogPortal>
       <DialogOverlay hidden={hidden} />
@@ -64,22 +63,6 @@ const DialogContent = React.forwardRef(
     </DialogPortal>
   )
 );
-
-DialogContent.displayName = "DialogContent";
-
-const DialogContentBase = React.forwardRef(({ className, ...props }, ref) => (
-  <DialogPortal>
-    <DialogOverlay />
-    <DialogPrimitive.Content
-      ref={ref}
-      className={cn(
-        "fixed left-1/2  rounded-4 top-1/2 z-50  w-[90vw] max-w-lg -translate-x-1/2 -translate-y-1/2 border border-border bg-secondary shadow-5 p-6  duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg",
-        className
-      )}
-      {...props}
-    />
-  </DialogPortal>
-));
 
 DialogContentBase.displayName = "DialogContentBase";
 
@@ -138,27 +121,7 @@ function DialogContentBordered({
           {leadingNode}
           <DialogTitle>{title}</DialogTitle>
           {trailingNode}
-          {!leadingNode && (
-            <DialogPrimitive.Close className="ml-auto flex items-center justify-center rounded-sm opacity-70  transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-2 focus:ring-offset-soft rounded-1 disabled:pointer-events-none">
-              <span aria-hidden className="text-icon-icon">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  strokeWidth={1.5}
-                  stroke="currentColor"
-                  className="w-6 h-6"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M6 18 18 6M6 6l12 12"
-                  />
-                </svg>
-              </span>
-              <VisuallyHidden>Close</VisuallyHidden>
-            </DialogPrimitive.Close>
-          )}
+          {!leadingNode && <DialogCross />}
         </div>
       )}
       <Slot className="pt-4">{children}</Slot>
@@ -181,18 +144,33 @@ function DialogCross({ className }) {
       <svg
         aria-hidden
         xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="16"
         fill="none"
-        viewBox="0 0 24 24"
-        strokeWidth={1.5}
-        stroke="currentColor"
-        className={cn("w-6 h-6 text-icon-icon", className)}
+        viewBox="0 0 16 16"
+        className="text-icon-icon"
       >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M6 18 18 6M6 6l12 12"
-        />
+        <g>
+          <mask
+            id="mask0_8590_9071"
+            style={{ maskType: "alpha" }}
+            width="16"
+            height="16"
+            x="0"
+            y="0"
+            maskUnits="userSpaceOnUse"
+          >
+            <path fill="#D9D9D9" d="M0 0H16V16H0z"></path>
+          </mask>
+          <g mask="url(#mask0_8590_9071)">
+            <path
+              fill="currentColor"
+              d="M8 8.933L4.733 12.2a.632.632 0 01-.466.183.632.632 0 01-.467-.183.632.632 0 01-.183-.467c0-.189.06-.344.183-.466L7.067 8 3.8 4.733a.632.632 0 01-.183-.466c0-.19.06-.345.183-.467a.632.632 0 01.467-.183c.189 0 .344.06.466.183L8 7.067 11.267 3.8a.632.632 0 01.466-.183c.19 0 .345.06.467.183a.632.632 0 01.183.467.632.632 0 01-.183.466L8.933 8l3.267 3.267a.632.632 0 01.183.466.632.632 0 01-.183.467.632.632 0 01-.467.183.632.632 0 01-.466-.183L8 8.933z"
+            ></path>
+          </g>
+        </g>
       </svg>
+
       <VisuallyHidden>Close</VisuallyHidden>
     </DialogPrimitive.Close>
   );
