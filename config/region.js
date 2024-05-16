@@ -1,3 +1,11 @@
+import {
+  calendarTypes,
+  currencyPositions,
+  dateFormats,
+  decimalPlaces,
+  numberFormats,
+} from "@/context/preference";
+
 const currencies = {
   npr: {
     code: "Rs",
@@ -16,14 +24,14 @@ const languages = {
     name: "नेपाली",
     flag: "/img/flags/flag-nepal.png",
     languageCode: "ne",
-    countryCode: "US",
+    countryCode: "NP",
   },
 
   english: {
     name: "English",
     flag: "/img/flags/flag-us.png",
     languageCode: "en",
-    countryCode: "NP",
+    countryCode: "US",
   },
 
   bangla: {
@@ -67,12 +75,17 @@ const REGIONS = {
 
     defaultCountry: countries.nepal,
     countries: [countries.nepal, countries.bangladesh],
-
     defaultCurrency: currencies.npr,
     currencies: [currencies.npr, currencies.bdt],
-
     defaultLanguage: languages.english,
     languages: [languages.english, languages.nepali, languages.bangla],
+
+    // default preferences
+    dateFormat: dateFormats.yyyymmdd,
+    currencyPosition: currencyPositions.start,
+    calendarType: calendarTypes.ad,
+    numberFormat: numberFormats.indian,
+    decimalPlace: decimalPlaces[0],
   },
 };
 

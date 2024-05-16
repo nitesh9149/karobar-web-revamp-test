@@ -3,7 +3,7 @@ import Image from "next/image";
 import { Button, ButtonWithLoader } from "../ui/button";
 import { DialogClose, DialogFooter } from "../ui/dialog";
 import { BodyMd, HeadingLg } from "../ui/typography";
-import { Input, InputWithinForm } from "../ui/input";
+import { Input } from "../ui/input";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -81,8 +81,9 @@ export const RequestCallbackForm = () => {
                 <FormItem>
                   <FormLabel>Your Phone Number</FormLabel>
                   <FormControl>
-                    <InputWithinForm
+                    <Input
                       type="number"
+                      intent="transparent"
                       placeholder="Enter your phone number"
                       {...field}
                     />

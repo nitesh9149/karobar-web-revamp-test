@@ -1148,6 +1148,7 @@ export function TrashIcon() {
     </svg>
   );
 }
+
 export function TrashIconRed() {
   return (
     <svg

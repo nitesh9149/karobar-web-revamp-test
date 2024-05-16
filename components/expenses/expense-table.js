@@ -33,6 +33,7 @@ import {
 } from "../ui/alert-dialog";
 import RemarkHoverCard from "../remark-hover-card";
 import DateTooltip from "../date-tooltip";
+import { ExpandableSearch } from "../expandable-search";
 
 export function ExpenseTable() {
   const [selectedSortBy, setSelectedSortBy] = useState(null);
@@ -137,54 +138,6 @@ const DeleteExpenseItem = () => {
     </AlertDialog>
   );
 };
-
-const ExpandableSearch = React.forwardRef(function (
-  { className, placeholder = "Search", ...props },
-  ref
-) {
-  const [search, setSearch] = useState("");
-  const [showSearchInput, setShowSearchInput] = useState(false);
-  return (
-    <>
-      {showSearchInput ? (
-        <div className="relative flex items-stretch">
-          <div className="pointer-events-none absolute inset-y-0 pl-3 left-0 flex items-center">
-            <SearchIcon />
-          </div>
-
-          <Input
-            ref={ref}
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            className={cn("pl-10 h-auto pr-10", className)}
-            placeholder="Search records..."
-            {...props}
-          />
-          <button
-            onClick={(event) => {
-              event.stopPropagation();
-              setSearch("");
-            }}
-            className="absolute inset-y-0  pr-3 right-0 flex items-center"
-          >
-            <CrossIcon />
-            <VisuallyHidden>Clear Search</VisuallyHidden>
-          </button>
-        </div>
-      ) : (
-        <IconButton
-          label="Search"
-          intent="neutralOutline"
-          onClick={() => setShowSearchInput(!showSearchInput)}
-        >
-          <SearchIcon />
-        </IconButton>
-      )}
-    </>
-  );
-});
-
-ExpandableSearch.displayName = "ExpandableSearch";
 
 const sortByOptions = [
   {

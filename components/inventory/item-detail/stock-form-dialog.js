@@ -18,10 +18,10 @@ import {
 } from "@/components/ui/form";
 import { IconButton } from "@/components/ui/icon-button";
 import {
+  Input,
   InputWithSelect,
   InputwithIcons,
   SearchInput,
-  TransparentInput,
 } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -427,7 +427,8 @@ function SerialAddStock({ className }) {
                           <div className="flex gap-2">
                             <div className="flex-grow">
                               <FormControl>
-                                <TransparentInput
+                                <Input
+                                  intent="transparent"
                                   placeholder="Enter Serial number"
                                   {...field}
                                 />
