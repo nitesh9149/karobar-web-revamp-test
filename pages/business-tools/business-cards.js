@@ -1,15 +1,11 @@
 import { BusinessForm } from "@/components/business-tools/business-cards/business-form";
 import { SelectBusinessCard } from "@/components/business-tools/business-cards/select-business-card";
 import { Page, PageHeader } from "@/components/ui/page";
-import { useAuth } from "@/context/auth";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { useBusinessDetail } from "@/query-mutations/business";
 import Head from "next/head";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 function BusinessCardsPage() {
-  const { user } = useAuth();
-  const { data } = useBusinessDetail();
   let defaultValues = {
     yourName: "",
     businessName: "",
@@ -19,19 +15,6 @@ function BusinessCardsPage() {
     businessImage: "",
   };
   const [formValues, setFormValues] = useState(defaultValues);
-  useEffect(() => {
-    if (data) {
-      setFormValues({
-        yourName: user?.fullName,
-        businessName: data?.name,
-        businessAddress: data?.address,
-        contactNumber: data?.phone_number,
-        businessEmail: data?.email,
-        businessImage: data?.photo,
-      });
-    }
-  }, [data]);
-
   function handleValueChange(e) {
     if (e.target.type == "file") {
       setFormValues((v) => ({ ...v, [e.target.id]: e.target.files[0] }));
@@ -54,6 +37,7 @@ function BusinessCardsPage() {
         <div className="flex-grow 2xl:flex-grow-0">
           <BusinessForm
             formValues={formValues}
+            setFormValues={setFormValues}
             handleValueChange={handleValueChange}
             removeFile={removeFile}
           />

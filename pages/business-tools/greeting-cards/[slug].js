@@ -1,20 +1,28 @@
 import { Page } from "@/components/ui/page";
-import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { GreetingForm } from "@/components/business-tools/greeting-cards/greeting-form";
-import { SelectGreetingCard } from "@/components/business-tools/greeting-cards/select-greeting-card";
 import { DownloadIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { PageActions, PageHeader } from "@/components/ui/page";
-import { HeadingMd } from "@/components/ui/typography";
 import { authAxios } from "@/lib/axios";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import Error from "next/error";
-import { useBusinessDetail } from "@/query-mutations/business";
 import { NextSeo } from "next-seo";
+import { SelectGreetingCard } from "@/components/business-tools/greeting-cards/select-greeting-card";
+import { HeadingMd } from "@/components/ui/typography";
+import { useRef, useState } from "react";
+import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 
 export default function GreetingCardDetailpage() {
+  let defaultValues = {
+    businessName: "",
+    businessAddress: "",
+    contactNumber: "",
+    businessImage: "",
+    message: "",
+  };
+  const [formValues, setFormValues] = useState(defaultValues);
+  const selectGreetingCardRef = useRef();
   const router = useRouter();
   const slug = router.query.slug;
   const cardIdx = router.query.card;
@@ -42,27 +50,6 @@ export default function GreetingCardDetailpage() {
   if (!cardDetail) {
     return <Error statusCode={404} />;
   }
-  const { data } = useBusinessDetail();
-  let defaultValues = {
-    businessName: "",
-    businessAddress: "",
-    contactNumber: "",
-    businessImage: "",
-    message: "",
-  };
-  const [formValues, setFormValues] = useState(defaultValues);
-  useEffect(() => {
-    if (data) {
-      setFormValues({
-        businessName: data?.name,
-        businessAddress: data?.address,
-        contactNumber: data?.phone_number,
-        businessImage: data?.photo,
-        message: cardDetail?.cards[cardDetail?.cardIndex].caption,
-      });
-    }
-  }, [data]);
-  const selectGreetingCardRef = useRef();
   function handleValueChange(e) {
     if (e.target.type == "file") {
       setFormValues((v) => ({ ...v, [e.target.id]: e.target.files[0] }));
@@ -73,12 +60,12 @@ export default function GreetingCardDetailpage() {
   function removeFile() {
     setFormValues((v) => ({ ...v, ["businessImage"]: null }));
   }
+
   function downloadCard() {
     if (selectGreetingCardRef.current) {
       selectGreetingCardRef.current.downloadCard();
     }
   }
-
   return (
     <Page>
       <NextSeo title={cardDetail?.title} />
@@ -101,6 +88,8 @@ export default function GreetingCardDetailpage() {
           <HeadingMd className="pb-6">Your Details</HeadingMd>
           <GreetingForm
             formValues={formValues}
+            setFormValues={setFormValues}
+            cardData={cardDetail?.cards[cardDetail?.cardIndex]}
             handleValueChange={handleValueChange}
             removeFile={removeFile}
           />

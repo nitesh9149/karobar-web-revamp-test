@@ -4,8 +4,29 @@ import { CallIcon, LocationIcon, StoreIcon } from "@/components/icons";
 import { InputwithIcons } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/text-area";
+import { useBusinessDetail } from "@/query-mutations/business";
+import { useEffect } from "react";
 
-function GreetingForm({ handleValueChange, formValues, removeFile }) {
+function GreetingForm({
+  setFormValues,
+  cardData,
+  handleValueChange,
+  formValues,
+  removeFile,
+}) {
+  const { data: businessData } = useBusinessDetail();
+
+  useEffect(() => {
+    if (businessData) {
+      setFormValues({
+        businessName: businessData?.name,
+        businessAddress: businessData?.address,
+        contactNumber: businessData?.phone_number,
+        businessImage: businessData?.photo,
+        message: cardData.caption,
+      });
+    }
+  }, [businessData, cardData]);
   let { businessImage } = formValues;
   return (
     <form>

@@ -27,12 +27,7 @@ const GreetingCard = React.forwardRef(
       >
         <div className="absolute w-full top-0 flex justify-between items-start z-10 py-3 px-3">
           {imgPreview ? (
-            <Image
-              width={70}
-              height={70}
-              alt="Business Logo"
-              src={imgPreview}
-            />
+            <img width={70} height={70} alt="Business Logo" src={imgPreview} />
           ) : (
             <div className="w-[70px] h-[70px]"></div>
           )}
@@ -64,7 +59,7 @@ const GreetingCard = React.forwardRef(
                   call
                 </span>
                 <BodyMd className="text-white max-[600px]:text-14">
-                  {formValues?.contactNumber || 'N/A'}
+                  {formValues?.contactNumber || "N/A"}
                 </BodyMd>
               </div>
               <div className="flex justify-center items-center gap-x-1">
@@ -72,7 +67,7 @@ const GreetingCard = React.forwardRef(
                   location_on
                 </span>
                 <BodyMd className="text-white max-[600px]:text-14">
-                  {formValues?.businessAddress || 'N/A'}
+                  {formValues?.businessAddress || "N/A"}
                 </BodyMd>
               </div>
             </div>
@@ -89,7 +84,7 @@ const GreetingCard = React.forwardRef(
               </HeadingXl>
               <div className="flex items-center gap-x-1">
                 <BodyMd className="text-white max-[600px]:text-14">
-                  {formValues?.businessAddress || 'N/A'}
+                  {formValues?.businessAddress || "N/A"}
                 </BodyMd>
 
                 <svg
@@ -102,7 +97,7 @@ const GreetingCard = React.forwardRef(
                   <path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3" />
                 </svg>
                 <BodyMd className="text-white max-[600px]:text-14">
-                  {formValues?.contactNumber || 'N/A'}
+                  {formValues?.contactNumber || "N/A"}
                 </BodyMd>
               </div>
             </div>
@@ -125,7 +120,7 @@ const GreetingCard = React.forwardRef(
                   call
                 </span>
                 <BodyMd className="text-black max-[600px]:text-14">
-                  {formValues?.contactNumber || 'N/A'}
+                  {formValues?.contactNumber || "N/A"}
                 </BodyMd>
               </div>
               <div className="flex justify-center items-center gap-x-1">
@@ -136,7 +131,7 @@ const GreetingCard = React.forwardRef(
                   location_on
                 </span>
                 <BodyMd className="text-black max-[600px]:text-14">
-                  {formValues?.businessAddress || 'N/A'}
+                  {formValues?.businessAddress || "N/A"}
                 </BodyMd>
               </div>
             </div>
