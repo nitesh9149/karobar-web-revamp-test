@@ -7,6 +7,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "../ui/table";
 import DateTooltip from "../date-tooltip";
 import { Badge } from "../ui/badge";
@@ -26,7 +27,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { ManageStaffsDialogs } from "./manage-staffs-dialogs";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useToast } from "@/hooks/use-toast";
-import { Skeleton } from "../ui/skeleton";
 import { useDeleteStaff } from "@/query-mutations/manage-staffs";
 
 export const StaffsTable = ({ staffsList, isLoading }) => {
@@ -118,28 +118,7 @@ export const StaffsTable = ({ staffsList, isLoading }) => {
             )}
           </TableBody>
         ) : (
-          <TableBody>
-            <TableRow>
-              <TableCell className="py-2" colSpan="5">
-                <Skeleton className="h-[30px]" />
-              </TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell className="py-2" colSpan="5">
-                <Skeleton className="h-[30px]" />
-              </TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell className="py-2" colSpan="5">
-                <Skeleton className="h-[30px]" />
-              </TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell className="py-2" colSpan="5">
-                <Skeleton className="h-[30px]" />
-              </TableCell>
-            </TableRow>
-          </TableBody>
+          <TableSkeleton col={5} />
         )}
       </Table>
     </>

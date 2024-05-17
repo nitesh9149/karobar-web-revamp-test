@@ -16,12 +16,18 @@ import {
 } from "./edit-permissions-form";
 import { IconButton } from "../ui/icon-button";
 
-const ViewPermissionsDialogContent = ({ title, leadingNode, children }) => {
+const ViewPermissionsDialogContent = ({
+  title,
+  leadingNode,
+  children,
+  ...props
+}) => {
   return (
     <DialogContentBordered
       className="max-w-[1080px]"
       title={title}
       leadingNode={leadingNode}
+      {...props}
     >
       {children}
     </DialogContentBordered>
@@ -32,10 +38,10 @@ const ViewPermissions = ({
   selectedRole,
   rolePermissionsList,
   permissionsList,
+  showEditPermissionsDialog,
+  setShowEditPermissionsDialog,
   ...props
 }) => {
-  const [showEditPermissionsDialog, setShowEditPermissionsDialog] =
-    useState(false);
   return (
     <div {...props}>
       <DialogContentBorderedScrollableArea>
@@ -136,10 +142,7 @@ const ViewPermissions = ({
           onOpenChange={setShowEditPermissionsDialog}
         >
           <DialogTrigger asChild>
-            <Button
-              intent="outline"
-              iconStart={EditIcon}
-            >
+            <Button intent="outline" iconStart={EditIcon}>
               Edit Permission
             </Button>
           </DialogTrigger>
