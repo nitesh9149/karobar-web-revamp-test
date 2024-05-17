@@ -12,9 +12,11 @@ function updatePayment(idx) {
   };
 }
 
-async function deletePayment(id) {
-  const response = await authAxios.delete(`/payments/${id}/`);
-  return response.data;
+function deletePayment(id) {
+  return async () => {
+    const response = await authAxios.delete(`/payments/${id}/`);
+    return response.data;
+  };
 }
 
 export { postPayment, updatePayment, deletePayment };

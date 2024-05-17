@@ -31,13 +31,12 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { deletePayment } from "@/services/payments";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/router";
 import { useBusiness } from "@/context/business";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { PaymentDialogContent, PaymentForm } from "./payment-form";
+import { useDeletePayment } from "@/query-mutations/transactions";
 
 export const PaymentActions = ({
   type = "Payment In",
@@ -53,35 +52,30 @@ export const PaymentActions = ({
     handleDialogItemOpenChange,
   } = useDialogWithDropdown();
 
-  const queryClient = useQueryClient();
   const { toast } = useToast();
-  const {
-    business: { business },
-  } = useBusiness();
   const router = useRouter();
-  const { mutate, isPending } = useMutation({
-    mutationFn: deletePayment,
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["transactions", "list", business.idx],
+
+  const onErrorCallback = ({ response }) => {
+    const message =
+      response?.non_field_errors?.[0] ?? response?.field_errors?.[0];
+
+    if (message) {
+      toast({
+        intent: "destructiveOutline",
+        title: message || "Something went wrong",
       });
+    }
+  };
+
+  const deletePaymentMutation = useDeletePayment(paymentDetails.idx, {
+    onSuccess: () => {
       isPdfActions && router.push("/sales/payment-in");
       toast({
         title: "Payment Deleted Successfully",
       });
       setShowDeleteDialog(false);
     },
-    onError() {
-      const message =
-        errorObj?.non_field_errors?.[0] ?? errorObj?.field_errors?.[0];
-
-      if (message) {
-        toast({
-          intent: "destructiveOutline",
-          title: message || "Something went wrong",
-        });
-      }
-    },
+    onError: onErrorCallback,
   });
 
   return (
@@ -178,10 +172,10 @@ export const PaymentActions = ({
             >
               <AlertDialogFooter>
                 <ButtonWithLoader
-                  disabledAndLoading={isPending}
+                  disabledAndLoading={deletePaymentMutation.isPending}
                   intent="outline"
                   size="2"
-                  onClick={() => mutate(paymentDetails.idx)}
+                  onClick={() => deletePaymentMutation.mutate()}
                 >
                   Yes, Delete
                 </ButtonWithLoader>

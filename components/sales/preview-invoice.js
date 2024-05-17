@@ -4,9 +4,9 @@ import { Button } from "../ui/button";
 import { DownloadIcon, PrintIcon } from "../icons";
 import { HeadingLg } from "../ui/typography";
 import { GoBackButton } from "../ui/go-back-button";
-import { useReactToPrint } from "react-to-print";
 import { usePDF } from "react-to-pdf";
 import { PaymentActions } from "./payment/payment-actions";
+import { useReactToPrint } from "react-to-print";
 
 const PreviewInvoice = ({ isLoading, businessDetail, paymentDetails }) => {
   const { toPDF, targetRef } = usePDF({ filename: "page.pdf" });

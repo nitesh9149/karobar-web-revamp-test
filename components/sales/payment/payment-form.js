@@ -29,7 +29,7 @@ import { MultiImageUpload } from "../../multi-image-upload";
 import { PartiesSelect } from "../../parties-select";
 import { PaymentSelect } from "@/components/payment-select";
 import { useToast } from "@/hooks/use-toast";
-import { format } from "date-fns";
+import { format, formatISO } from "date-fns";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 import { PrefixDialogContent, PrefixForm } from "./prefix-form";
 import { IconButton } from "@/components/ui/icon-button";
@@ -82,6 +82,17 @@ const PaymentDialogContent = ({ title, children, trailingNode, ...props }) => {
   );
 };
 
+const getImageWithPreviews = (image_1, image_2, image_3) => {
+  const images = [image_1, image_2, image_3];
+  return images.map((image, i) => {
+    if (image) {
+      return { id: `image_${i}`, preview: image };
+    } else {
+      return null;
+    }
+  });
+};
+
 const PaymentForm = ({
   type,
   paymentDetails,
@@ -106,11 +117,11 @@ const PaymentForm = ({
       paymentMethod: paymentDetails?.from_account || "",
       note: paymentDetails?.note || "",
       images: isEditMode
-        ? [
+        ? getImageWithPreviews(
             paymentDetails?.image_1,
             paymentDetails?.image_2,
-            paymentDetails?.image_3,
-          ]
+            paymentDetails?.image_3
+          )
         : [null, null, null],
     },
   });
@@ -157,7 +168,7 @@ const PaymentForm = ({
       toast({ title: "Payment Added Successfully" });
       if (isSaveAndNewMode) {
         form.reset();
-        setSaveAndNewMode(false);
+        return setSaveAndNewMode(false);
       } else {
         closeDialog();
       }
@@ -175,9 +186,10 @@ const PaymentForm = ({
       note,
       images,
     } = values;
+    console.log("images", images);
     const formData = new FormData();
     !isEditMode && formData.append("number", receiptNumber);
-    formData.append("date", format(new Date(date), "yyyy-MM-dd"));
+    formData.append("date", formatISO(date));
     formData.append("party", party);
     formData.append("total_amount", totalAmount);
     formData.append("from_account", paymentMethod);
@@ -187,7 +199,9 @@ const PaymentForm = ({
       type === "Payment In" ? "payment-in" : "payment-out"
     );
     images.forEach((image, i) => {
-      image?.type && formData.append(`image_${i + 1}`, image);
+      if (image?.type) {
+        formData.append(`image_${i + 1}`, image);
+      }
     });
     if (isEditMode) {
       updatePaymentMutation.mutate(formData);
@@ -247,6 +261,7 @@ const PaymentForm = ({
                           <Input
                             readOnly={readOnlyMode}
                             type="number"
+                            placeholder="Enter receipt number"
                             {...field}
                           />
                         )}

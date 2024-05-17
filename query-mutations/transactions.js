@@ -1,5 +1,5 @@
 import { useBusiness } from "@/context/business";
-import { postPayment, updatePayment } from "@/services/payments";
+import { deletePayment, postPayment, updatePayment } from "@/services/payments";
 import {
   getSerialNumbers,
   getTransactionDetail,
@@ -91,10 +91,30 @@ function useUpdatePayment(paymentId, { onSuccess, onError } = {}) {
   });
 }
 
+function useDeletePayment(paymentId, { onSuccess, onError } = {}) {
+  const queryClient = useQueryClient();
+  const {
+    business: { business },
+  } = useBusiness();
+  return useMutation({
+    mutationFn: deletePayment(paymentId),
+    onSuccess(data) {
+      queryClient.invalidateQueries({
+        queryKey: ["transactions", "list", business.idx],
+      });
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError?.(errorResponse);
+    },
+  });
+}
+
 export {
   useTransactions,
   useTransactionDetail,
   useSerialNumbers,
   useCreatePayment,
   useUpdatePayment,
+  useDeletePayment,
 };

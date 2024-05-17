@@ -8,7 +8,6 @@ import { useDropzone } from "react-dropzone";
 export const MultiImageUpload = ({
   value,
   onChange,
-  onRemove,
   readOnly = false,
   imageCount = 5,
   className = "",
@@ -22,7 +21,6 @@ export const MultiImageUpload = ({
 
       if (!remainingSlots) return;
       const availableToUploadFiles = acceptedFiles.slice(0, remainingSlots);
-
       const copyFileArr = [...value];
       const copyDeletionOrderIdx = [...deletionOrderIdx];
 
@@ -119,7 +117,7 @@ export const MultiImageUpload = ({
                   onClick={(e) => {
                     e.stopPropagation();
                     setDeletionOrderIdx((prev) => [...prev, i]);
-                    handleDelete(obj.id);
+                    handleDelete(file.id);
                   }}
                 >
                   <svg
@@ -146,7 +144,7 @@ export const MultiImageUpload = ({
             </figure>
           ) : null
         )}
-      {value?.length < imageCount && !readOnly && (
+      {value.filter(Boolean)?.length < imageCount && !readOnly && (
         <div
           aria-label="Upload Expense Images"
           className="size-20 bg-transparent active:bg-transparent hover:bg-transparent relative rounded-3 border border-border flex items-center justify-center !cursor-pointer"

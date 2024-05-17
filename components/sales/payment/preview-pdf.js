@@ -6,17 +6,9 @@ import {
   HeadingMd,
   HeadingXl,
 } from "@/components/ui/typography";
-import { useBusiness } from "@/context/business";
 import { format } from "date-fns";
 import Image from "next/image";
 import React from "react";
-
-const info = {
-  name: "Hamro Pasal",
-  phone: "+977 9804023222",
-  email: "hamropasal@gmail.com",
-  address: "Kathmandu, Nepal",
-};
 
 const InfoText = ({ title, value }) => {
   if (!value) return null;
@@ -53,7 +45,7 @@ const PreviewPdf = React.forwardRef(
         ref={ref}
         className="w-[1140px] aspect-[0.707] space-y-11 bg-[#FFF] p-12"
       >
-        <div className="flex justify-between items-center">
+        <div className="flex justify-between items-start">
           <div className="flex gap-3 items-center">
             {businessDetail?.photo && (
               <Avatar
