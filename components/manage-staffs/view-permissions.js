@@ -1,13 +1,20 @@
-import React from "react";
+import React, { useState } from "react";
 import {
+  Dialog,
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
+  DialogTrigger,
 } from "../ui/dialog";
 import { BodyMd, HeadingSm } from "../ui/typography";
-import { EditIcon } from "../icons";
+import { ChevronLeft, EditIcon } from "../icons";
 import { Button } from "../ui/button";
 import { cn } from "@/utils";
+import {
+  EditPermissionsDialogContent,
+  EditPermissionsForm,
+} from "./edit-permissions-form";
+import { IconButton } from "../ui/icon-button";
 
 const ViewPermissionsDialogContent = ({ title, leadingNode, children }) => {
   return (
@@ -22,13 +29,13 @@ const ViewPermissionsDialogContent = ({ title, leadingNode, children }) => {
 };
 
 const ViewPermissions = ({
+  selectedRole,
   rolePermissionsList,
   permissionsList,
-  onOpenEditDialog,
   ...props
 }) => {
-  // console.log("role permission", rolePermissionsList);
-  // console.log("all permission", permissionsList);
+  const [showEditPermissionsDialog, setShowEditPermissionsDialog] =
+    useState(false);
   return (
     <div {...props}>
       <DialogContentBorderedScrollableArea>
@@ -124,13 +131,42 @@ const ViewPermissions = ({
         </div>
       </DialogContentBorderedScrollableArea>
       <DialogFooterBordered>
-        <Button
-          onClick={onOpenEditDialog}
-          intent="outline"
-          iconStart={EditIcon}
+        <Dialog
+          open={showEditPermissionsDialog}
+          onOpenChange={setShowEditPermissionsDialog}
         >
-          Edit Permission
-        </Button>
+          <DialogTrigger asChild>
+            <Button
+              intent="outline"
+              iconStart={EditIcon}
+            >
+              Edit Permission
+            </Button>
+          </DialogTrigger>
+          <EditPermissionsDialogContent
+            title={`${selectedRole.label}'s Permissions`}
+            leadingNode={
+              <IconButton
+                intent="ghost"
+                label="Back to Add Staff"
+                onClick={() => {
+                  setShowEditPermissionsDialog(false);
+                }}
+              >
+                <ChevronLeft />
+              </IconButton>
+            }
+          >
+            <EditPermissionsForm
+              role={selectedRole.value}
+              rolePermissionsList={rolePermissionsList}
+              permissionsList={permissionsList}
+              savePermission={() => {
+                setShowEditPermissionsDialog(false);
+              }}
+            />
+          </EditPermissionsDialogContent>
+        </Dialog>
       </DialogFooterBordered>
     </div>
   );

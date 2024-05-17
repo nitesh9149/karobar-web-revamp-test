@@ -8,13 +8,15 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import React from "react";
+import React, { useState } from "react";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
+  Dialog,
   DialogClose,
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
+  DialogTrigger,
 } from "../ui/dialog";
 import { BodyMd } from "../ui/typography";
 import { Label } from "../ui/label";
@@ -30,6 +32,12 @@ import {
   useCreateStaff,
   useUpdateStaff,
 } from "@/query-mutations/manage-staffs";
+import {
+  ViewPermissions,
+  ViewPermissionsDialogContent,
+} from "./view-permissions";
+import { IconButton } from "../ui/icon-button";
+import { ChevronLeft } from "../icons";
 
 const AddStaffDialogContent = ({ title, leadingNode, children }) => {
   return (
@@ -46,13 +54,17 @@ const AddStaffDialogContent = ({ title, leadingNode, children }) => {
 const AddStaffForm = ({
   staffIdx,
   form,
+  selectedRole,
   rolePermissionsList,
+  permissionsList,
   roleTypes,
   onManagePermissions,
   mode = "edit",
   onSuccessfullCreate,
   ...props
 }) => {
+  const [showViewPermissionsDialog, setShowViewPermissionsDialog] =
+    useState(false);
   const { toast } = useToast();
   const onError = (error) => {
     toast({
@@ -97,11 +109,14 @@ const AddStaffForm = ({
     }
     mutation.mutate(data);
   }
+  console.log("dialog", showViewPermissionsDialog);
   return (
     <>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
-          <DialogContentBorderedScrollableArea>
+          <DialogContentBorderedScrollableArea
+            hidden={showViewPermissionsDialog}
+          >
             <div className="space-y-6">
               <FormField
                 control={form.control}
@@ -191,14 +206,40 @@ const AddStaffForm = ({
                   <BodyMd weight="500" id="managePermissionsDesc">
                     You can view or modify the staff permission access.
                   </BodyMd>
-                  <Button
-                    onClick={onManagePermissions}
-                    aria-describedby="managePermissionsDesc"
-                    intent="plain"
-                    className="text-info-active p-0"
+                  <Dialog
+                    open={showViewPermissionsDialog}
+                    onOpenChange={setShowViewPermissionsDialog}
                   >
-                    Manage Permissions
-                  </Button>
+                    <DialogTrigger asChild>
+                      <Button
+                        aria-describedby="managePermissionsDesc"
+                        intent="plain"
+                        className="text-info-active p-0"
+                      >
+                        Manage Permissions
+                      </Button>
+                    </DialogTrigger>
+                    <ViewPermissionsDialogContent
+                      title={`${selectedRole.label}'s Permissions`}
+                      leadingNode={
+                        <IconButton
+                          onClick={() => {
+                            setShowViewPermissionsDialog(false);
+                          }}
+                          intent="ghost"
+                          label="Back to Add Staff"
+                        >
+                          <ChevronLeft />
+                        </IconButton>
+                      }
+                    >
+                      <ViewPermissions
+                        selectedRole={selectedRole}
+                        rolePermissionsList={rolePermissionsList}
+                        permissionsList={permissionsList}
+                      />
+                    </ViewPermissionsDialogContent>
+                  </Dialog>
                 </div>
               </div>
             </div>

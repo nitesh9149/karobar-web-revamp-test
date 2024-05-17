@@ -1,19 +1,11 @@
 "use client";
 import React, { useState } from "react";
 import { Dialog, DialogTrigger } from "../ui/dialog";
-import { ChevronLeft, EditIcon, PlusIcon } from "../icons";
+import { EditIcon, PlusIcon } from "../icons";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { IconButton } from "../ui/icon-button";
 import { AddStaffDialogContent, AddStaffForm } from "./add-staff-form";
 import { useForm } from "react-hook-form";
-import {
-  EditPermissionsDialogContent,
-  EditPermissionsForm,
-} from "./edit-permissions-form";
-import {
-  ViewPermissions,
-  ViewPermissionsDialogContent,
-} from "./view-permissions";
 import { Button } from "../ui/button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -23,38 +15,11 @@ import { InviteLink, InviteLinkDialogContent } from "./invite-link-dialog";
 import { usePermissions } from "@/query-mutations/manage-staffs";
 export const ManageStaffsDialogs = ({ staffDetails = null, mode = "edit" }) => {
   const [showAddStaffDialog, setShowAddStaffDialog] = useState(false);
-  const [showViewPermissionsDialog, setShowViewPermissionsDialog] =
-    useState(false);
-  const [showEditPermissionsDialog, setShowEditPermissionsDialog] =
-    useState(false);
   const [showInviteLinkDialog, setShowInviteLinkDialog] = useState(false);
   const [invitationContent, setInvitationContent] = useState("");
   let getRolePermissions = localStorage.getItem(STAFF_ROLES)
     ? JSON.parse(localStorage.getItem(STAFF_ROLES))
     : rolePermissions;
-  const openViewPermissionsDialog = () => {
-    setShowAddStaffDialog(false);
-    setShowViewPermissionsDialog(true);
-  };
-
-  const closeViewPermissionsDialog = () => {
-    setShowViewPermissionsDialog(false);
-    setShowAddStaffDialog(true);
-  };
-
-  const openEditPermissionsDialog = () => {
-    setShowViewPermissionsDialog(false);
-    setShowEditPermissionsDialog(true);
-  };
-
-  const closeEditPermissionsDialog = () => {
-    setShowEditPermissionsDialog(false);
-    setShowViewPermissionsDialog(true);
-  };
-  const saveEditPermissionsDialog = () => {
-    setShowEditPermissionsDialog(false);
-    setShowAddStaffDialog(true);
-  };
   const form = useForm({
     resolver: zodResolver(AddStaffSchema),
     defaultValues: {
@@ -93,7 +58,9 @@ export const ManageStaffsDialogs = ({ staffDetails = null, mode = "edit" }) => {
           <AddStaffForm
             staffIdx={staffDetails?.idx}
             form={form}
+            selectedRole={selectedRole}
             rolePermissionsList={getRolePermissions[selectedRole.value]}
+            permissionsList={permissions?.data}
             roleTypes={roleTypes}
             mode={mode}
             onSuccessfullCreate={(invitationContent) => {
@@ -103,56 +70,9 @@ export const ManageStaffsDialogs = ({ staffDetails = null, mode = "edit" }) => {
                 setShowInviteLinkDialog(true);
               }
             }}
-            onManagePermissions={openViewPermissionsDialog}
+            // onManagePermissions={openViewPermissionsDialog}
           />
         </AddStaffDialogContent>
-      </Dialog>
-      <Dialog
-        open={showViewPermissionsDialog}
-        onOpenChange={setShowViewPermissionsDialog}
-      >
-        <ViewPermissionsDialogContent
-          title={`${selectedRole.label}'s Permissions`}
-          leadingNode={
-            <IconButton
-              intent="ghost"
-              label="Back to Add Staff"
-              onClick={closeViewPermissionsDialog}
-            >
-              <ChevronLeft />
-            </IconButton>
-          }
-        >
-          <ViewPermissions
-            rolePermissionsList={getRolePermissions[selectedRole.value]}
-            permissionsList={permissions?.data}
-            onOpenEditDialog={openEditPermissionsDialog}
-          />
-        </ViewPermissionsDialogContent>
-      </Dialog>
-      <Dialog
-        open={showEditPermissionsDialog}
-        onOpenChange={setShowEditPermissionsDialog}
-      >
-        <EditPermissionsDialogContent
-          title={`${selectedRole.label}'s Permissions`}
-          leadingNode={
-            <IconButton
-              intent="ghost"
-              label="Back to Add Staff"
-              onClick={closeEditPermissionsDialog}
-            >
-              <ChevronLeft />
-            </IconButton>
-          }
-        >
-          <EditPermissionsForm
-            role={selectedRole.value}
-            rolePermissionsList={getRolePermissions[selectedRole.value]}
-            permissionsList={permissions?.data}
-            savePermission={saveEditPermissionsDialog}
-          />
-        </EditPermissionsDialogContent>
       </Dialog>
       <Dialog
         open={showInviteLinkDialog}
