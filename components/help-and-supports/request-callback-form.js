@@ -1,6 +1,6 @@
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import Image from "next/image";
-import { Button } from "../ui/button";
+import { Button, ButtonWithLoader } from "../ui/button";
 import { DialogClose, DialogFooter } from "../ui/dialog";
 import { BodyMd, HeadingLg } from "../ui/typography";
 import { Input } from "../ui/input";
@@ -15,6 +15,9 @@ import {
   FormLabel,
   FormMessage,
 } from "../ui/form";
+import { useToast } from "@/hooks/use-toast";
+import { authAxios } from "@/lib/axios";
+import { useMutation } from "@tanstack/react-query";
 
 export const RequestCallbackForm = () => {
   const form = useForm({
@@ -23,9 +26,30 @@ export const RequestCallbackForm = () => {
       phoneNumber: "",
     },
   });
-  let isFormSubmitted = form.formState.isSubmitted;
-  function onSubmit(values) {
-    console.log("val", values);
+  const { toast } = useToast();
+  const mutation = useMutation({
+    mutationFn: async ({ phoneNumber }) => {
+      let res = await authAxios.post("/support/callback-requests/", {
+        phone_number: phoneNumber,
+      });
+      return res.data;
+    },
+    onSuccess: () => {
+      toast({
+        intent: "successOutline",
+        title: "Request Submitted!",
+      });
+    },
+    onError: (error) => {
+      toast({
+        intent: "destructiveOutline",
+        title: error?.response?.data?.detail || "Something Went Wrong",
+      });
+    },
+  });
+
+  function onSubmit(data) {
+    mutation.mutate(data);
   }
   return (
     <Fragment>
@@ -37,19 +61,19 @@ export const RequestCallbackForm = () => {
           src="/img/callback.png"
         />
         <HeadingLg className="pb-1.5">
-          {isFormSubmitted
+          {mutation.isSuccess
             ? "Thank you for reaching out!"
             : "Need to talk in a call?"}
         </HeadingLg>
         <BodyMd className="text-default-secondary">
-          {isFormSubmitted
+          {mutation.isSuccess
             ? "Our team will get back to you promptly to address and resolve your concerns."
             : "You can request a callback and our team will call you back soon."}
         </BodyMd>
       </div>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
-          {!isFormSubmitted && (
+          {!mutation.isSuccess && (
             <FormField
               control={form.control}
               name="phoneNumber"
@@ -59,6 +83,7 @@ export const RequestCallbackForm = () => {
                   <FormControl>
                     <Input
                       type="number"
+                      intent="transparent"
                       placeholder="Enter your phone number"
                       {...field}
                     />
@@ -69,16 +94,21 @@ export const RequestCallbackForm = () => {
             />
           )}
           <DialogFooter className="justify-center sm:justify-center md:justify-center">
-            {isFormSubmitted ? (
+            {mutation.isSuccess ? (
               <DialogClose asChild>
                 <Button className="w-full" intent="outline">
                   <span>Close</span>
                 </Button>
               </DialogClose>
             ) : (
-              <Button type="submit" className="w-full" intent="primary">
+              <ButtonWithLoader
+                disabledAndLoading={mutation.isPending}
+                type="submit"
+                className="w-full"
+                intent="primary"
+              >
                 <span>Request a Callback</span>
-              </Button>
+              </ButtonWithLoader>
             )}
           </DialogFooter>
         </form>

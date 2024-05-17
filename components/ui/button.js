@@ -195,6 +195,7 @@ const ButtonAsInput = React.forwardRef(
     {
       startIcon,
       displayValue,
+      intent,
       error = false,
       readOnly = false,
       children,
@@ -214,6 +215,7 @@ const ButtonAsInput = React.forwardRef(
             error: !!error,
             readOnly,
             size,
+            intent,
             className: cn("relative pr-10", startIcon && "pl-10", className),
           })
         )}

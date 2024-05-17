@@ -10,6 +10,7 @@ import {
   ImageUpload,
   InputwithIcons,
   InputwithDropdown,
+  Input,
 } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { forwardRef, useState } from "react";
@@ -44,6 +45,7 @@ import {
   CommandItemIndicator,
   CommandList,
 } from "../ui/command";
+import { countries } from "@/config/region";
 
 const businessProfileSchema = z.object({
   businessLogo: z.any(),
@@ -71,7 +73,22 @@ const businessProfileSchema = z.object({
 });
 
 export const BusinessProfileForm = ({ businessDetail }) => {
-  const { mutate: updateBusinessFn, isPending } = useUpdateBusinessInfo();
+  const { country } = useSelectedCountry();
+  const { mutate: updateBusinessFn, isPending } = useUpdateBusinessInfo({
+    onError: ({ response }) => {
+      const backEndToFrontendMap = {
+        phone_number: "businessContact",
+      };
+
+      const errorObject = response?.data?.detail;
+      for (let key of Object.keys(errorObject)) {
+        form.setError(backEndToFrontendMap[key], {
+          type: "custom",
+          message: errorObject[key][0],
+        });
+      }
+    },
+  });
 
   const form = useForm({
     resolver: zodResolver(businessProfileSchema),
@@ -121,6 +138,7 @@ export const BusinessProfileForm = ({ businessDetail }) => {
       typeof businessLogo !== "string" &&
       formData.append("photo", businessLogo);
     formData.append("idx", businessDetail.idx);
+
     // location
     formData.append("province", province);
     formData.append("district", district);
@@ -138,6 +156,7 @@ export const BusinessProfileForm = ({ businessDetail }) => {
         })
       );
     }
+
     updateBusinessFn(formData);
   }
 
@@ -367,6 +386,7 @@ export const BusinessProfileForm = ({ businessDetail }) => {
                 </FormItem>
               )}
             />
+
             <FormField
               control={form.control}
               name="bankAccounts"

@@ -1,5 +1,4 @@
-"use client";
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -7,7 +6,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
-import { Button } from "../ui/button";
+import { Button, ButtonWithLoader } from "../ui/button";
 import {
   ReminderIcon,
   SMSIcon,
@@ -24,6 +23,13 @@ import {
 import { Input } from "../ui/input";
 import { writeToClipboard } from "@/utils";
 import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
+import { useRouter } from "next/router";
+import {
+  useChangeShareCode,
+  useCreateOrUpdateParty,
+  usePartyDetail,
+} from "@/query-mutations/parties";
+import { useToast } from "@/hooks/use-toast";
 
 function SendReminderDropdown() {
   const {
@@ -79,11 +85,45 @@ function SendReminderDropdown() {
 }
 
 function ShareTransactionLinkDialog() {
-  const [isLinkSharingEnabled, setIsLinkSharingEnabled] = useState(true);
+  const router = useRouter();
+  const partyId = router.query.id;
+
+  const { toast } = useToast();
+  const [copied, setCopied] = useState(false);
+  const { data: partyDetail } = usePartyDetail(partyId);
+  const [shareCode, setShareCode] = useState(partyDetail.share_code);
+  const updatePartyMutation = useCreateOrUpdateParty({ mode: "edit" });
+
+  const changeShareCodeMutation = useChangeShareCode(partyId, {
+    onSuccess: (data) => {
+      setShareCode(data?.share_code);
+    },
+  });
 
   async function handleCopy(text) {
     await writeToClipboard(text);
+    setCopied(true);
+    toast({
+      title: "Transaction link Copied Successfully",
+    });
+    setTimeout(() => {
+      setCopied(false);
+    }, 1000);
   }
+
+  function handleChangeTransactionLink() {
+    changeShareCodeMutation.mutate(partyId);
+  }
+
+  function toggleLinkSharing(shareLink) {
+    const formData = new FormData();
+    formData.append("share_link", shareLink);
+    updatePartyMutation.mutate(formData);
+  }
+
+  // values derived from state variable
+  const isLinkSharingEnabled = partyDetail.share_link;
+  const shareableLink = `https://karobar.link/${shareCode}`;
 
   return (
     <DialogContentBasic
@@ -94,37 +134,47 @@ function ShareTransactionLinkDialog() {
       {isLinkSharingEnabled && (
         <div className="flex gap-1.5 mt-4 mb-6">
           <Input
+            readOnly
             className="h-auto"
-            readonly
-            value="https://karobar.link/kfNhAJ"
+            intent="transparent"
+            value={shareableLink}
           />
-          <Button onClick={() => handleCopy("https://karobar.link/kfNhAJ")}>
-            Copy
+
+          <Button disabled={copied} onClick={() => handleCopy(shareableLink)}>
+            {copied ? "Copied" : "Copy"}
           </Button>
         </div>
       )}
+
       <DialogFooter>
         {isLinkSharingEnabled ? (
           <>
-            <Button
+            <ButtonWithLoader
               intent="outline"
               className="text-error flex-grow"
-              onClick={() => setIsLinkSharingEnabled(false)}
+              onClick={() => toggleLinkSharing(false)}
+              disabledAndLoading={updatePartyMutation.isPending}
             >
               Turn Off Link Sharing
-            </Button>
-            <Button intent="outline" className="flex-grow">
+            </ButtonWithLoader>
+            <ButtonWithLoader
+              intent="outline"
+              className="flex-grow"
+              onClick={handleChangeTransactionLink}
+              disabledAndLoading={changeShareCodeMutation.isPending}
+            >
               Change Transaction Link
-            </Button>
+            </ButtonWithLoader>
           </>
         ) : (
-          <Button
+          <ButtonWithLoader
             intent="outline"
             className="flex-grow text-primary"
-            onClick={() => setIsLinkSharingEnabled(true)}
+            onClick={() => toggleLinkSharing(true)}
+            disabledAndLoading={updatePartyMutation.isPending}
           >
             Enable Link Sharing
-          </Button>
+          </ButtonWithLoader>
         )}
       </DialogFooter>
     </DialogContentBasic>

@@ -46,7 +46,7 @@ function useAllBusinessAccounts() {
 
 // mutations
 
-function useUpdateBusinessInfo() {
+function useUpdateBusinessInfo({ onError }) {
   const { toast } = useToast();
   return useMutation({
     mutationFn: updateBusinessInfo,
@@ -58,6 +58,7 @@ function useUpdateBusinessInfo() {
     },
     onError(error) {
       console.log({ error });
+      onError(error);
     },
   });
 }

@@ -1,4 +1,3 @@
-"use client";
 import { useState } from "react";
 import Image from "next/image";
 import { AddPartyBtnGroup } from "./add-party-btn-group";
@@ -8,7 +7,7 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "../ui/empty-state";
-import { PartiesCard } from "./parties-card";
+import { PartiesCard, PartiesCardSkeleton, PartiesList } from "./parties-list";
 import { HeadingLg } from "../ui/typography";
 import { SearchInput } from "../ui/input";
 import {
@@ -20,40 +19,63 @@ import {
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 import { IconButton } from "../ui/icon-button";
-import { FilterIcon } from "../icons";
+import { FilterIcon, ManageCategoryIcon } from "../icons";
 import { Button } from "../ui/button";
 import {
   Select,
   SelectContent,
   SelectItemWithItemText,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
 import { cn } from "@/utils";
+import { useDebounce } from "@uidotdev/usehooks";
+import {
+  usePartiesList,
+  usePartyCategories,
+  usePartySettings,
+} from "@/query-mutations/parties";
 
 function BrowseParties() {
-  const [search, setSearch] = useState("");
-  const [partType, setPartType] = useState(null);
-  const [selectedPaymentType, setSelectedPaymentType] = useState(undefined);
-  const [selectedSortBy, setSelectedSortBy] = useState(sortByOptions[0].value);
+  const [query, setQuery] = useState("");
+  const [partyType, setPartyType] = useState(undefined);
+  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
+  const [partyCategory, setPartyCategory] = useState(undefined);
+  const [paymentType, setPaymentType] = useState(paymentOptions[0].value);
+  const debouncedQuery = useDebounce(query, 300);
+
+  // TODO: find if you can colocate it within parties list
+  const { data, hasNextPage, isLoading, fetchNextPage, isFetchingNextPage } =
+    usePartiesList({
+      params: {
+        search: debouncedQuery,
+        party_type: partyType,
+        custom_ordering: sortBy,
+        amount_type: paymentType === "allPayment" ? "" : paymentType,
+      },
+    });
 
   function handlePartyType(value) {
-    setPartType((prevType) => (prevType === value ? null : value));
+    setPartyType((prevType) => (prevType === value ? undefined : value));
   }
+
+  const partiesCount = data?.pages?.[0]?.count ?? 0;
+  const parties = data?.pages.flatMap((page) => page.results);
 
   return (
     <>
       <div className="px-6 pb-6 pt-7">
         <div className="flex items-center justify-between">
-          <HeadingLg>Parties (42)</HeadingLg>
+          <HeadingLg>Parties ({partiesCount})</HeadingLg>
           <AddPartyBtnGroup />
         </div>
         <div className="flex flex-col gap-y-3">
           <div className="flex items-center gap-2 mt-6">
             <SearchInput
               size="slim"
-              value={search}
-              onValueChange={setSearch}
+              value={query}
+              onValueChange={setQuery}
               placeholder="Search parties..."
             />
 
@@ -66,8 +88,8 @@ function BrowseParties() {
               <DropdownMenuContent>
                 <DropdownMenuLabel>Sort By</DropdownMenuLabel>
                 <DropdownMenuRadioGroup
-                  value={selectedSortBy}
-                  onValueChange={setSelectedSortBy}
+                  value={sortBy}
+                  onValueChange={setSortBy}
                 >
                   {sortByOptions.map(({ label, value }) => (
                     <DropdownMenuRadioItem key={value} value={value}>
@@ -78,30 +100,15 @@ function BrowseParties() {
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
-          <div className="flex gap-2">
-            {partTypes.map(({ label, value }) => {
-              const isSelected = partType === value;
-              return (
-                <Button
-                  key={value}
-                  intent={isSelected ? "primary" : "neutralAccent"}
-                  size="2"
-                  className={cn(
-                    "font-normal",
-                    !isSelected && "text-default-secondary"
-                  )}
-                  onClick={() => handlePartyType(value)}
-                  iconEnd={isSelected ? PartyTypeSelectedIcon : null}
-                >
-                  {label}
-                </Button>
-              );
-            })}
-            <Select
-              value={selectedPaymentType}
-              onValueChange={setSelectedPaymentType}
-            >
-              <SelectTrigger>
+
+          <div className="flex gap-x-2">
+            <PartyTypeFilter
+              value={partyType}
+              onValueChange={handlePartyType}
+            />
+
+            <Select value={paymentType} onValueChange={setPaymentType}>
+              <SelectTrigger className="text-default-secondary">
                 <SelectValue placeholder="Payment" />
               </SelectTrigger>
               <SelectContent>
@@ -112,16 +119,108 @@ function BrowseParties() {
                 ))}
               </SelectContent>
             </Select>
+
+            <PartyCategorySelect
+              value={partyCategory}
+              onValueChange={setPartyCategory}
+            />
           </div>
         </div>
       </div>
-      <ul className="mr-1 min-h-0 overflow-y-scroll scrollbar-thin flex-1">
-        {[...Array(20).keys()].map((id) => (
-          <PartiesCard key={id + 1} id={id + 1} />
-        ))}
-      </ul>
+
+      <PartiesList
+        fetchNextPage={fetchNextPage}
+        hasNextPage={hasNextPage}
+        className="mr-1 min-h-0 overflow-y-auto scrollbar-thin flex-1"
+      >
+        {isLoading ? (
+          <PartiesCardSkeleton />
+        ) : parties?.length ? (
+          <>
+            {parties.map((party) => (
+              <PartiesCard
+                key={party.idx}
+                idx={party.idx}
+                name={party.name}
+                image={party.image}
+                balance={party.balance}
+                phoneNumber={party.phone_number}
+              />
+            ))}
+            {isFetchingNextPage && <PartiesCardSkeleton />}
+          </>
+        ) : (
+          <NoPartiesEmptyView />
+        )}
+      </PartiesList>
     </>
   );
+}
+
+function PartyTypeFilter({ value, onValueChange }) {
+  const partySettingsQuery = usePartySettings();
+  const showPartyTypeAsSelect =
+    partySettingsQuery.isLoading || partySettingsQuery?.data?.party_category;
+
+  return showPartyTypeAsSelect ? (
+    <Select value={value} onValueChange={onValueChange}>
+      <SelectTrigger className="text-default-secondary">
+        <SelectValue placeholder="Type" />
+      </SelectTrigger>
+      <SelectContent>
+        {partyTypes.map((partyType) => (
+          <SelectItemWithItemText key={partyType.value} value={partyType.value}>
+            {partyType.label}
+          </SelectItemWithItemText>
+        ))}
+      </SelectContent>
+    </Select>
+  ) : (
+    partyTypes.map((partyType) => {
+      const isSelected = partyType.value === value;
+      return (
+        <Button
+          key={partyType.value}
+          intent={isSelected ? "primary" : "neutralAccent"}
+          size="2"
+          className={cn("font-normal", !isSelected && "text-default-secondary")}
+          onClick={() => onValueChange(partyType.value)}
+          iconEnd={isSelected ? PartyTypeSelectedIcon : null}
+        >
+          {partyType.label}
+        </Button>
+      );
+    })
+  );
+}
+
+function PartyCategorySelect({ value, onValueChange }) {
+  const partySettingsQuery = usePartySettings();
+  const partyCategoryQuery = usePartyCategories();
+
+  return partySettingsQuery?.data?.party_category ? (
+    <Select value={value} onValueChange={onValueChange}>
+      <SelectTrigger className="text-default-secondary">
+        <SelectValue placeholder="Category" />
+      </SelectTrigger>
+      <SelectContent>
+        {partyCategoryQuery?.data?.map(({ name, idx }) => (
+          <SelectItemWithItemText key={idx} value={idx}>
+            {name}
+          </SelectItemWithItemText>
+        ))}
+        <SelectSeparator />
+        <Button
+          iconStart={ManageCategoryIcon}
+          intent="outline"
+          size="2"
+          className="w-full border-transparent"
+        >
+          Manage Category
+        </Button>
+      </SelectContent>
+    </Select>
+  ) : null;
 }
 
 function NoPartiesEmptyView() {
@@ -148,38 +247,38 @@ function NoPartiesEmptyView() {
 const sortByOptions = [
   {
     label: "Latest",
-    value: "latest",
+    value: "",
   },
   {
     label: "Amount: High to Low",
-    value: "amountHightToLow",
+    value: "-amount",
   },
   {
     label: "Amount: Low to High",
-    value: "amountLowToHigh",
+    value: "amount",
   },
   {
     label: "Name: A to Z",
-    value: "nameAToZ",
+    value: "name",
   },
   {
     label: "Name: Z to A",
-    value: "nameZToA",
+    value: "-name",
   },
 ];
 
 const paymentOptions = [
   {
     label: "All Payment",
-    value: "all_payment",
+    value: "allPayment",
   },
   {
     label: "To Recieve",
-    value: "to_recieve",
+    value: "receivable",
   },
   {
     label: "To Give",
-    value: "to_give",
+    value: "payable",
   },
   {
     label: "Settled",
@@ -187,7 +286,7 @@ const paymentOptions = [
   },
 ];
 
-const partTypes = [
+const partyTypes = [
   {
     label: "Customer",
     value: "customer",
@@ -197,8 +296,6 @@ const partTypes = [
     value: "supplier",
   },
 ];
-
-export { BrowseParties };
 
 function PartyTypeSelectedIcon() {
   return (
@@ -229,3 +326,5 @@ function PartyTypeSelectedIcon() {
     </svg>
   );
 }
+
+export { BrowseParties };

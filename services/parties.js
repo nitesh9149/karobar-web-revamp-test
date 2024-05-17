@@ -1,15 +1,104 @@
-import { BUSINESS_IDX } from "@/data/constants";
 import { authAxios } from "@/lib/axios";
-import Cookies from "js-cookie";
 
-async function getPartiesList() {
-  const businessId = Cookies.get(BUSINESS_IDX);
-  const response = await authAxios.get("/parties/", {
-    headers: {
-      "X-Business-Idx": businessId,
-    },
-  });
+function getPartiesList(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get("/parties/", {
+      params: { page: pageParam, ...params },
+    });
+    return response.data;
+  };
+}
+
+function getPartyDetail(idx) {
+  return async () => {
+    const response = await authAxios.get(`/parties/${idx}/`);
+    return response.data;
+  };
+}
+
+function getPartySettings(businessIdx) {
+  return async function () {
+    const response = await authAxios.get(
+      `/business/${businessIdx}/party-settings/`
+    );
+    return response.data;
+  };
+}
+
+async function getPartyCategories() {
+  const response = await authAxios.get("/party-categories/");
   return response.data;
 }
 
-export { getPartiesList };
+async function changeShareCode(idx) {
+  const response = await authAxios.get(`/parties/${idx}/change-share-code/`);
+  return response.data;
+}
+
+async function createPartyCategory(payload) {
+  const response = await authAxios.post("/party-categories/", payload);
+  return response.data;
+}
+
+async function updatePartyCategory({ idx, ...payload }) {
+  const response = await authAxios.patch(`/party-categories/${idx}/`, payload);
+  return response.data;
+}
+
+function updateParty(idx) {
+  return async (formData) => {
+    const response = await authAxios.patch(`/parties/${idx}/`, formData);
+    return response.data;
+  };
+}
+
+function updatePartySettings(businessIdx) {
+  return async (payload) => {
+    const response = await authAxios.patch(
+      `/business/${businessIdx}/party-settings/`,
+      payload
+    );
+    return response.data;
+  };
+}
+
+async function createParty(formData) {
+  const response = await authAxios.post("/parties/", formData);
+  return response.data;
+}
+
+async function deletePartyCategory(idx) {
+  const response = await authAxios.delete(`/party-categories/${idx}/`);
+  return response.data;
+}
+
+async function deleteParty(idx) {
+  const response = await authAxios.delete(`/parties/${idx}/`);
+  return response.data;
+}
+
+function deletePartySettingCustomField(businessIdx) {
+  return async (payload) => {
+    const response = await authAxios.post(
+      `/business/${businessIdx}/delete-party-settings-custom-field/`,
+      payload
+    );
+    return response.data;
+  };
+}
+
+export {
+  getPartiesList,
+  getPartyDetail,
+  getPartyCategories,
+  getPartySettings,
+  createParty,
+  updateParty,
+  updatePartySettings,
+  createPartyCategory,
+  updatePartyCategory,
+  changeShareCode,
+  deleteParty,
+  deletePartyCategory,
+  deletePartySettingCustomField,
+};

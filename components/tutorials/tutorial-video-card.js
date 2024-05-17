@@ -4,12 +4,13 @@ import { Dialog, DialogContent, DialogTrigger } from "../ui/dialog";
 import { IFrameWithFallback } from "../iframe";
 
 function TutorialVideoCard({ thumbnail, title, linkEmbed }) {
+  let link = "https://www.youtube.com/embed/" + linkEmbed;
   return (
     <Dialog>
       <DialogTrigger asChild>
         <div className="border border-soft bg-secondary rounded-4 cursor-pointer overflow-hidden group ">
           <div className="w-full h-[246px] relative overflow-hidden">
-            <Image src={thumbnail} fill={true} alt={title} />
+            {thumbnail && <Image src={thumbnail} fill={true} alt={title} />}
             <div className="w-full h-full bg-overlay-light absolute top-0 z-10 flex justify-center items-center opacity-0 group-hover:opacity-100">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -42,7 +43,7 @@ function TutorialVideoCard({ thumbnail, title, linkEmbed }) {
         </div>
       </DialogTrigger>
       <DialogContent className="video-play-dialog max-w-[1080px] min-h-[604px] bg-transparent border-none shadow-0">
-        <IFrameWithFallback linkEmbed={linkEmbed} title={title} />
+        {linkEmbed && <IFrameWithFallback linkEmbed={link} title={title} />}
       </DialogContent>
     </Dialog>
   );

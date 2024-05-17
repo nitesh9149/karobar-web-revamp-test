@@ -1,3 +1,4 @@
+"use client"
 import { Button, ButtonLink } from "../ui/button";
 import { BodyMd, HeadingLg } from "../ui/typography";
 import { ChevronRight } from "../icons";

@@ -16,9 +16,21 @@ function getTransactionDetail(id) {
   };
 }
 
+function getTransactions(params) {
+  return async () => {
+    const response = await authAxios.get(`/transactions/`, { params });
+    return response.data;
+  };
+}
+
 async function getSerialNumbers() {
   const response = await authAxios.get("/transactions/last-serial-numbers/");
   return response.data.meta;
 }
 
-export { getTransactionList, getSerialNumbers, getTransactionDetail };
+export {
+  getTransactionList,
+  getTransactions,
+  getSerialNumbers,
+  getTransactionDetail,
+};

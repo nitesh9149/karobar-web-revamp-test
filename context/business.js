@@ -1,10 +1,4 @@
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
 import { useAuth } from "./auth";
 import Cookies from "js-cookie";
 import { BUSINESS_IDX } from "@/data/constants";

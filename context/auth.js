@@ -1,5 +1,3 @@
-"use client";
-
 import { TOKEN_KEY } from "@/data/constants";
 import { authAxios } from "@/lib/axios";
 import { snakeToCamelCase } from "@/utils";

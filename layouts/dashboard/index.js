@@ -7,13 +7,16 @@ import { SIDEBAR_KEY } from "@/data/constants";
 import { parseBoolean } from "@/utils";
 import { collectHref, getSettingLinks } from "../settings/sidebar";
 import { useRouter } from "next/router";
+import { PreferencesProvider } from "@/context/preference";
 
 function DashboardLayout({ children }) {
   return (
     <ShowFallbackUntilUserStateIsPopulated>
-      <BusinessProvider>
-        <HeaderAndSidebar>{children}</HeaderAndSidebar>
-      </BusinessProvider>
+      <PreferencesProvider>
+        <BusinessProvider>
+          <HeaderAndSidebar>{children}</HeaderAndSidebar>
+        </BusinessProvider>
+      </PreferencesProvider>
     </ShowFallbackUntilUserStateIsPopulated>
   );
 }

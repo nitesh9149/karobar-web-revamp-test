@@ -8,10 +8,7 @@ const HoverCard = HoverCardPrimitive.Root;
 const HoverCardTrigger = HoverCardPrimitive.Trigger;
 
 const HoverCardContent = React.forwardRef(
-  (
-    { className, children, align = "center", sideOffset = 4, ...props },
-    ref
-  ) => (
+  ({ className, children, align = "end", sideOffset = 4, ...props }, ref) => (
     <HoverCardPrimitive.Content
       ref={ref}
       align={align}

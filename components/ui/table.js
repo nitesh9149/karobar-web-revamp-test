@@ -88,10 +88,10 @@ const TableCaption = React.forwardRef(({ className, ...props }, ref) => (
 
 TableCaption.displayName = "TableCaption";
 
-function TableSkeleton({ cell, row = 10 }) {
+function TableSkeleton({ col, row = 10 }) {
   return [...Array(row).keys()].map((id) => (
     <TableRow key={id}>
-      {[...Array(cell).keys()].map((id) => (
+      {[...Array(col).keys()].map((id) => (
         <TableCell key={id}>
           <Skeleton className="w-full h-3.5" />
         </TableCell>
