@@ -11,8 +11,9 @@ import {
   DialogContentBasic,
 } from "../ui/dialog";
 import { ImportIcon, InfoCircledIcon } from "../icons";
-import { Button, ButtonLink } from "../ui/button";
+import { Button, ButtonLink, ButtonWithLoader } from "../ui/button";
 import { capitalize, sleep } from "@/utils";
+import { usePartyBulkCreate } from "@/query-mutations/parties";
 
 export const PARTIES = "parties";
 export const ITEMS = "items";
@@ -30,18 +31,14 @@ const successfulCompletionMessage = {
   },
 };
 
-function ImportButton({ noOfErrors, noOfImports, type }) {
+function ImportButton({ noOfErrors, noOfImports, type, data }) {
   const [openUploadParty, setOpenUploadParty] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [uploadConfirm, setUploadConfirm] = useState(false);
 
-  async function handleLoading() {
-    setLoading(true);
-    await sleep(1500);
-    setLoading(false);
-    setOpenUploadParty(false);
-    setShowSuccess(true);
-  }
+  const creatBulkPartyMutation = usePartyBulkCreate({
+    saveData: uploadConfirm,
+  });
 
   return (
     <>
@@ -74,7 +71,11 @@ function ImportButton({ noOfErrors, noOfImports, type }) {
 
       <Dialog open={openUploadParty} onOpenChange={setOpenUploadParty}>
         <DialogTrigger asChild>
-          <Button size="2" iconStart={ImportIcon}>
+          <Button
+            size="2"
+            iconStart={ImportIcon}
+            onClick={() => creatBulkPartyMutation.mutate(data)}
+          >
             Import Parties
           </Button>
         </DialogTrigger>
@@ -97,9 +98,16 @@ function ImportButton({ noOfErrors, noOfImports, type }) {
             <DialogClose asChild>
               <Button intent="outline">Correct Errors</Button>
             </DialogClose>
-            <Button disabled={loading} onClick={handleLoading} intent="primary">
+            <ButtonWithLoader
+              disabledAndLoading={creatBulkPartyMutation.isLoading}
+              onClick={() => {
+                setUploadConfirm(true);
+                creatBulkPartyMutation.mutate(data);
+              }}
+              intent="primary"
+            >
               Upload Anyway
-            </Button>
+            </ButtonWithLoader>
           </DialogFooter>
         </DialogContentBasic>
       </Dialog>

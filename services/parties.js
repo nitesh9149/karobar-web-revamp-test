@@ -88,9 +88,26 @@ function deletePartySettingCustomField(businessIdx) {
 }
 
 //for import data
-function getPartySampleData() {
-  return async () => {
-    const response = await authAxios.get(`/party-bulk-create/`);
+async function getPartySampleData() {
+  const response = await authAxios.get(`/party-bulk-create/`);
+  return response.data;
+}
+
+// function partyBulkCreate() {
+//   return async (payload) => {
+//     console.log("pay", payload);
+//     const response = await authAxios.post(`/party-bulk-create/`, payload);
+//     return response.data;
+//   };
+// }
+
+function partyBulkCreate(params) {
+  return async (payload) => {
+    const response = await authAxios.post(
+      `/party-bulk-create/`,
+      { params: { ...params } },
+      payload
+    );
     return response.data;
   };
 }
@@ -110,4 +127,5 @@ export {
   deletePartyCategory,
   deletePartySettingCustomField,
   getPartySampleData,
+  partyBulkCreate,
 };

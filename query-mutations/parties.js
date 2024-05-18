@@ -12,6 +12,7 @@ import {
   getPartyDetail,
   getPartySampleData,
   getPartySettings,
+  partyBulkCreate,
   updateParty,
   updatePartyCategory,
   updatePartySettings,
@@ -213,6 +214,25 @@ function usePartySampleData(idx, options) {
   });
 }
 
+function usePartyBulkCreate({ saveData = false, onSuccess, onError } = {}) {
+  const queryClient = useQueryClient();
+  const {
+    business: { business },
+  } = useBusiness();
+  return useMutation({
+    mutationFn: partyBulkCreate({ save_data: saveData }),
+    onSuccess(data) {
+      queryClient.invalidateQueries({
+        queryKey: ["party", "list", business.idx],
+      });
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError?.(errorResponse);
+    },
+  });
+}
+
 export {
   usePartyDetail,
   usePartiesList,
@@ -225,4 +245,5 @@ export {
   useDeletePartyCategory,
   useDeletePartySettingsCustomField,
   usePartySampleData,
+  usePartyBulkCreate,
 };

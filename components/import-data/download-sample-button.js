@@ -1,35 +1,41 @@
 import React, { useState } from "react";
-import { Button } from "../ui/button";
+import { ButtonWithLoader } from "../ui/button";
 import { DownloadIcon } from "../icons";
-import { sleep } from "@/utils";
+import { usePartySampleData } from "@/query-mutations/parties";
+import { utils, writeFile } from "xlsx";
 
 function DownloadSampleButton({ sample, ...props }) {
   const [downloading, setDownloading] = useState(false);
 
+  const { data: partySample } = usePartySampleData();
+
   if (!sample) throw new Error("sample must be passed");
 
-  async function handleDownloadSample() {
+  const handleDownload = () => {
     setDownloading(true);
-    await sleep(500);
-    const link = document.createElement("a");
-    link.href =
-      sample === "party"
-        ? "/img/import-sample.csv"
-        : sample === "item"
-        ? "/img/import-sample.csv"
-        : null;
-    link.download = `${sample}-sample.csv`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    // Define the header
+    const headers = [...partySample];
+
+    // Create a new workbook
+    const workbook = utils.book_new();
+
+    // Create a worksheet with the headers
+    const worksheetData = [headers];
+    const worksheet = utils.aoa_to_sheet(worksheetData);
+
+    // Append the worksheet to the workbook
+    utils.book_append_sheet(workbook, worksheet, "Sheet1");
+
+    // Generate Excel file and trigger download
+    writeFile(workbook, "sample.xlsx");
     setDownloading(false);
-  }
+  };
 
   return (
-    <Button
-      onClick={handleDownloadSample}
+    <ButtonWithLoader
+      onClick={handleDownload}
       size="2"
-      disabled={downloading}
+      disabledAndLoading={downloading}
       iconStart={DownloadIcon}
       intent="outline"
       {...props}

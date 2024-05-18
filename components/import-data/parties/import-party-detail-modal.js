@@ -37,7 +37,8 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 const schema = z.object({
-  fullName: z.string().min(1, {
+  // id: z.string().min(1, { message: "Id is required" }),
+  name: z.string().min(1, {
     message: "Full Name is required",
   }),
   phoneNumber: z.coerce.number().min(1, {
@@ -50,14 +51,13 @@ const schema = z.object({
   openingBalance: z.coerce.number().min(1, {
     message: "Opening Balance is required",
   }),
-  openingBalanceType: z.string().min(1, {
-    message: "Opening Balance Type is required",
-  }),
+  // openingBalanceType: z.string().min(1, {
+  //   message: "Opening Balance Type is required",
+  // }),
 });
 
-function ImportPartyDetailModal({ partyData }) {
+function ImportPartyDetailModal({ rowId, partyData, updateRow }) {
   const [open, setOpen] = useState(false);
-  console.log("par", partyData);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
@@ -72,6 +72,8 @@ function ImportPartyDetailModal({ partyData }) {
       <DialogContentBordered className="max-w-2xl" title="Edit Party Details">
         <ImportPartyDetailForm
           partyData={partyData}
+          updateRow={updateRow}
+          rowId={rowId}
           afterSubmit={() => setOpen(false)}
         />
       </DialogContentBordered>
@@ -79,22 +81,74 @@ function ImportPartyDetailModal({ partyData }) {
   );
 }
 
-function ImportPartyDetailForm({ afterSubmit, className, partyData }) {
-  console.log("pa", partyData);
+const columnNamesMap = {
+  id: "Local Id",
+  name: "Name",
+  phoneNumber: "Phone Number",
+  partyType: "Party Type",
+  openingBalance: "Opening Balance",
+  partyAddress: "Address",
+};
+
+const getInitialValues = (data) => {
+  const initialValues = {};
+
+  for (const key in data) {
+    if (data.hasOwnProperty(key)) {
+      const value = data[key];
+
+      if (
+        value &&
+        typeof value === "object" &&
+        "type" in value &&
+        value.type === "error"
+      ) {
+        initialValues[key] = value[key] !== undefined ? value[key] : "";
+      } else {
+        initialValues[key] = value !== undefined && value !== null ? value : "";
+      }
+    }
+  }
+
+  return initialValues;
+};
+
+function ImportPartyDetailForm({
+  afterSubmit,
+  className,
+  partyData,
+  rowId,
+  updateRow,
+}) {
+  // Get initial values from partyData
+  const initialValues = getInitialValues(partyData);
   const form = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
-      fullName: partyData?.name || "",
-      phoneNumber: partyData?.phoneNumber || "",
-      partyType: partyData || partyTypes[0].value,
-      partyAddress: partyData?.Address || "",
-      openingBalance: "",
-      openingBalanceType: paymentTypes[0].value,
+      // id: initialValues?.[columnNamesMap.id] || "",
+      name: initialValues?.[columnNamesMap.name] || "",
+      phoneNumber: initialValues?.[columnNamesMap.phoneNumber] || "",
+      partyType:
+        initialValues?.[columnNamesMap.partyType] || partyTypes[0].value,
+      partyAddress: initialValues?.[columnNamesMap.partyAddress] || "",
+      openingBalance: initialValues?.[columnNamesMap.openingBalance] || "",
+      // openingBalanceType: paymentTypes[0].value,
     },
   });
 
   async function onSubmit(values) {
-    await sleep(5000);
+    const { name, phoneNumber, partyType, partyAddress, openingBalance } =
+      values;
+    const modifiedValues = {
+      Name: name,
+      "Local Id": initialValues?.[columnNamesMap.id],
+      Name: name,
+      "Party Type": partyType,
+      "Phone Number": phoneNumber,
+      Address: partyAddress,
+      "Opening Balance": openingBalance,
+    };
+    updateRow(rowId, modifiedValues);
     afterSubmit();
   }
 
@@ -109,7 +163,7 @@ function ImportPartyDetailForm({ afterSubmit, className, partyData }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormField
               control={form.control}
-              name="fullName"
+              name="name"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Full Name</FormLabel>
@@ -200,7 +254,7 @@ function ImportPartyDetailForm({ afterSubmit, className, partyData }) {
                 </FormItem>
               )}
             />
-            <FormField
+            {/* <FormField
               control={form.control}
               name="openingBalanceType"
               render={({ field }) => (
@@ -233,7 +287,7 @@ function ImportPartyDetailForm({ afterSubmit, className, partyData }) {
                   <FormMessage />
                 </FormItem>
               )}
-            />
+            /> */}
           </div>
         </DialogContentBorderedScrollableArea>
 
