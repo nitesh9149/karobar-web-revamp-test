@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import {
   Dialog,
   DialogFooter,
-  DialogHeader,
   DialogTrigger,
   DialogClose,
   DialogContent,
@@ -12,8 +11,9 @@ import {
 } from "../ui/dialog";
 import { ImportIcon, InfoCircledIcon } from "../icons";
 import { Button, ButtonLink, ButtonWithLoader } from "../ui/button";
-import { capitalize, sleep } from "@/utils";
+import { capitalize } from "@/utils";
 import { usePartyBulkCreate } from "@/query-mutations/parties";
+import { useToast } from "@/hooks/use-toast";
 
 export const PARTIES = "parties";
 export const ITEMS = "items";
@@ -31,13 +31,33 @@ const successfulCompletionMessage = {
   },
 };
 
-function ImportButton({ noOfErrors, noOfImports, type, data }) {
+function ImportButton({ type, data }) {
   const [openUploadParty, setOpenUploadParty] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
-  const [uploadConfirm, setUploadConfirm] = useState(false);
+  const [successCount, setSuccessCount] = useState("");
+  const [errors, setErrors] = useState([]);
+  const [isUploadMode, setUploadMode] = useState(false);
+  const { toast } = useToast();
 
   const creatBulkPartyMutation = usePartyBulkCreate({
-    saveData: uploadConfirm,
+    saveData: isUploadMode,
+    onSuccess: (response) => {
+      if (response?.detail?.success) {
+        setSuccessCount(response.detail.success?.split(" ")?.[0]);
+      }
+      if (response?.detail?.errors) {
+        setErrors(response.detail.errors);
+      }
+      if (isUploadMode) {
+        toast({ title: "Parties Imported Successfully" });
+        setOpenUploadParty(false);
+        setShowSuccess(true);
+        setUploadMode(false);
+      }
+    },
+    onError: (err) => {
+      console.log("err", err);
+    },
   });
 
   return (
@@ -69,20 +89,27 @@ function ImportButton({ noOfErrors, noOfImports, type, data }) {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={openUploadParty} onOpenChange={setOpenUploadParty}>
+      <Dialog
+        open={openUploadParty && !creatBulkPartyMutation.isPending}
+        onOpenChange={setOpenUploadParty}
+      >
         <DialogTrigger asChild>
-          <Button
+          <ButtonWithLoader
             size="2"
+            disabledAndLoading={
+              creatBulkPartyMutation.isPending && !isUploadMode
+            }
             iconStart={ImportIcon}
             onClick={() => creatBulkPartyMutation.mutate(data)}
           >
             Import Parties
-          </Button>
+          </ButtonWithLoader>
         </DialogTrigger>
         <DialogContentBasic
           className="max-w-lg"
           title={`Confirm Import ${capitalize(type)}`}
-          description={`Are you sure you want to import ${noOfImports} ${capitalize(
+          description={`
+           Are you sure you want to import ${successCount ?? 0} ${capitalize(
             type
           )}?`}
         >
@@ -91,7 +118,7 @@ function ImportButton({ noOfErrors, noOfImports, type, data }) {
               <InfoCircledIcon />
             </span>
             <span className="text-error-active">
-              You have still {noOfErrors} error {type} data.
+              You have still {errors.length} error {type} data.
             </span>
           </div>
           <DialogFooter>
@@ -99,9 +126,11 @@ function ImportButton({ noOfErrors, noOfImports, type, data }) {
               <Button intent="outline">Correct Errors</Button>
             </DialogClose>
             <ButtonWithLoader
-              disabledAndLoading={creatBulkPartyMutation.isLoading}
+              disabledAndLoading={
+                creatBulkPartyMutation.isPending && isUploadMode
+              }
               onClick={() => {
-                setUploadConfirm(true);
+                setUploadMode(true);
                 creatBulkPartyMutation.mutate(data);
               }}
               intent="primary"

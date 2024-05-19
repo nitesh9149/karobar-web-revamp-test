@@ -7,18 +7,15 @@ import { Page, PageActions, PageHeader } from "@/components/ui/page";
 import { CsvDropzone } from "@/components/import-data/csv-dropzone";
 import { PARTIES, ImportButton } from "@/components/import-data/import-btn";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { usePartyBulkCreate } from "@/query-mutations/parties";
-import { parties } from "@/components/parties-select";
 
 const receivablePayableOptions = ["To Receive", "To Give"];
 const types = ["customer", "supplier"];
 export const columns = [
-  "Local Id",
   "Name",
   "Phone Number",
   "Party Type",
   "Opening Balance",
-  // "Recievable/Payable",
+  "Receivable/Payable",
   "Address",
 ];
 
@@ -38,14 +35,14 @@ const missingErrorMessage = {
   "Phone Number": "Party Phone Number is Missing",
   "Party Type": "Party Type is Missing",
   "Opening Balance": "Opening Balance is Missing",
-  "Recievable/Payable": "Recievable/Payable is Missing",
+  "Receivable/Payable": "Receivable/Payable is Missing",
 };
 
 const typeCastingErrorMessage = {
   "Phone Number": "Error on Party Phone Number",
   "Party Type": "Error on Party Type",
   "Opening Balance": "Error on Opening Balance",
-  "Recievable/Payable": "Error on Recievable/Payable",
+  "Receivable/Payable": "Error on Receivable/Payable",
 };
 
 const alreadyExistErrorMessage = {
@@ -55,7 +52,7 @@ const alreadyExistErrorMessage = {
 
 // Function to rename columns in the data
 const renameColumns = (data, columnMap) => {
-  return data.map((row) => {
+  return data.map((row, i) => {
     let newRow = {};
     for (let key in row) {
       if (columnMap.hasOwnProperty(key)) {
@@ -63,6 +60,15 @@ const renameColumns = (data, columnMap) => {
       } else {
         newRow[key] = row[key]; // Keep the original key if not in the map
       }
+      newRow.local_id = i + 1;
+      if (
+        newRow.hasOwnProperty("openingBalance") &&
+        row["Receivable/Payable"] === "To Receive"
+      ) {
+        newRow["openingBalance"] = -Math.abs(newRow["openingBalance"]);
+      }
+      // Remove Receivable/Payable column
+      delete newRow["Receivable/Payable"];
     }
     return newRow;
   });
@@ -79,7 +85,6 @@ export default function ImportPartiesPage() {
   };
 
   const partyColumnMap = {
-    "Local Id": "local_id",
     Name: "name",
     "Phone Number": "phone_number",
     "Party Type": "party_type",
@@ -91,8 +96,9 @@ export default function ImportPartiesPage() {
     let error = false;
     let modifiedRow = { ...row };
 
-    columns.forEach((column) => {
+    columns.forEach((column, i) => {
       const cell = modifiedRow[column];
+      modifiedRow["local_id"] = i + 1;
       if (column !== "Address" && !cell) {
         error = true;
         modifiedRow[column] = {
@@ -128,10 +134,10 @@ export default function ImportPartiesPage() {
             cache[column].push(cell);
           }
         }
-      } else if (column === "Party Type" || column === "Recievable/Payable") {
+      } else if (column === "Party Type" || column === "Receivable/Payable") {
         if (
           (column === "Party Type" && !types.includes(cell)) ||
-          (column === "Recievable/Payable" &&
+          (column === "Receivable/Payable" &&
             !receivablePayableOptions.includes(cell))
         ) {
           error = true;

@@ -93,21 +93,11 @@ async function getPartySampleData() {
   return response.data;
 }
 
-// function partyBulkCreate() {
-//   return async (payload) => {
-//     console.log("pay", payload);
-//     const response = await authAxios.post(`/party-bulk-create/`, payload);
-//     return response.data;
-//   };
-// }
-
 function partyBulkCreate(params) {
   return async (payload) => {
-    const response = await authAxios.post(
-      `/party-bulk-create/`,
-      { params: { ...params } },
-      payload
-    );
+    const response = await authAxios.post(`/party-bulk-create/`, payload, {
+      params,
+    });
     return response.data;
   };
 }

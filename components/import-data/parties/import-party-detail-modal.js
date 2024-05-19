@@ -51,9 +51,9 @@ const schema = z.object({
   openingBalance: z.coerce.number().min(1, {
     message: "Opening Balance is required",
   }),
-  // openingBalanceType: z.string().min(1, {
-  //   message: "Opening Balance Type is required",
-  // }),
+  openingBalanceType: z.string().min(1, {
+    message: "Opening Balance Type is required",
+  }),
 });
 
 function ImportPartyDetailModal({ rowId, partyData, updateRow }) {
@@ -82,12 +82,12 @@ function ImportPartyDetailModal({ rowId, partyData, updateRow }) {
 }
 
 const columnNamesMap = {
-  id: "Local Id",
   name: "Name",
   phoneNumber: "Phone Number",
   partyType: "Party Type",
   openingBalance: "Opening Balance",
   partyAddress: "Address",
+  balanceType: "Receivable/Payable",
 };
 
 const getInitialValues = (data) => {
@@ -132,21 +132,27 @@ function ImportPartyDetailForm({
         initialValues?.[columnNamesMap.partyType] || partyTypes[0].value,
       partyAddress: initialValues?.[columnNamesMap.partyAddress] || "",
       openingBalance: initialValues?.[columnNamesMap.openingBalance] || "",
-      // openingBalanceType: paymentTypes[0].value,
+      openingBalanceType: paymentTypes[0].value,
     },
   });
 
   async function onSubmit(values) {
-    const { name, phoneNumber, partyType, partyAddress, openingBalance } =
-      values;
+    const {
+      name,
+      phoneNumber,
+      partyType,
+      partyAddress,
+      openingBalance,
+      openingBalanceType,
+    } = values;
     const modifiedValues = {
       Name: name,
-      "Local Id": initialValues?.[columnNamesMap.id],
       Name: name,
       "Party Type": partyType,
       "Phone Number": phoneNumber,
       Address: partyAddress,
       "Opening Balance": openingBalance,
+      "Receivable/Payable": openingBalanceType,
     };
     updateRow(rowId, modifiedValues);
     afterSubmit();
@@ -254,7 +260,7 @@ function ImportPartyDetailForm({
                 </FormItem>
               )}
             />
-            {/* <FormField
+            <FormField
               control={form.control}
               name="openingBalanceType"
               render={({ field }) => (
@@ -287,7 +293,7 @@ function ImportPartyDetailForm({
                   <FormMessage />
                 </FormItem>
               )}
-            /> */}
+            />
           </div>
         </DialogContentBorderedScrollableArea>
 

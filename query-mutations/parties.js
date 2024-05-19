@@ -225,6 +225,7 @@ function usePartyBulkCreate({ saveData = false, onSuccess, onError } = {}) {
       queryClient.invalidateQueries({
         queryKey: ["party", "list", business.idx],
       });
+      console.log("success", data);
       onSuccess?.(data);
     },
     onError(errorResponse) {
