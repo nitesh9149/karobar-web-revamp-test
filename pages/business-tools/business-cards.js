@@ -2,16 +2,17 @@ import { BusinessForm } from "@/components/business-tools/business-cards/busines
 import { SelectBusinessCard } from "@/components/business-tools/business-cards/select-business-card";
 import { Page, PageHeader } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import { NextSeo } from "next-seo";
 import { useState } from "react";
 
 function BusinessCardsPage() {
   let defaultValues = {
-    yourName: "Ram Karki",
-    businessName: "Hamro Pasal",
-    businessAddress: "Itahari, Morang",
-    contactNumber: "+977 9812345678",
-    businessEmail: "contact@hamropasal.com",
-    businessImage: null,
+    yourName: "",
+    businessName: "",
+    businessAddress: "",
+    contactNumber: "",
+    businessEmail: "",
+    businessImage: "",
   };
   const [formValues, setFormValues] = useState(defaultValues);
   function handleValueChange(e) {
@@ -26,6 +27,7 @@ function BusinessCardsPage() {
   }
   return (
     <Page className="2xl:w-fit 2xl:mx-auto">
+      <NextSeo title="Generate Your Business Card" />
       <header className="pb-6">
         <PageHeader title="Generate Your Business Card"></PageHeader>
       </header>
@@ -33,6 +35,7 @@ function BusinessCardsPage() {
         <div className="flex-grow 2xl:flex-grow-0">
           <BusinessForm
             formValues={formValues}
+            setFormValues={setFormValues}
             handleValueChange={handleValueChange}
             removeFile={removeFile}
           />
