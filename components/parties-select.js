@@ -16,22 +16,20 @@ import {
   CommandEmpty,
   CommandInput,
   CommandItem,
-  CommandItemIndicator,
   CommandList,
 } from "./ui/command";
 import { useQuery } from "@tanstack/react-query";
-import { getPartiesList } from "@/services/parties";
+import { getPartiesSelectList } from "@/services/parties";
+import { usePartiesSelectList } from "@/query-mutations/parties";
 
 export const PartiesSelect = React.forwardRef(function PartiesSelect(
   { readOnly = false, form },
   ref
 ) {
   const [open, setOpen] = useState(false);
-  const { data } = useQuery({
-    queryKey: ["parties", "list"],
-    staleTime: Infinity,
-    queryFn: getPartiesList,
-  });
+  const { data } = usePartiesSelectList();
+
+  console.log("party-data", data);
 
   const partyId = form.watch("party");
   const selectedParty = data?.results?.find((party) => party.idx === partyId);
@@ -51,7 +49,11 @@ export const PartiesSelect = React.forwardRef(function PartiesSelect(
             </div>
             <PopoverTrigger asChild>
               <FormControl>
-                <ButtonAsInput ref={ref} displayValue={selectedParty?.name}>
+                <ButtonAsInput
+                  ref={ref}
+                  intent="transparent"
+                  displayValue={selectedParty?.name}
+                >
                   {selectedParty?.name ?? "Select Party"}
                 </ButtonAsInput>
               </FormControl>

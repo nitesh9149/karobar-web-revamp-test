@@ -2,7 +2,7 @@ import { cn } from "@/utils";
 import * as React from "react";
 
 const Textarea = React.forwardRef(
-  ({ className, error, readOnly, ...props }, ref) => {
+  ({ className, error, readOnly, intent = "background", ...props }, ref) => {
     return (
       <textarea
         readOnly={readOnly}
@@ -12,6 +12,7 @@ const Textarea = React.forwardRef(
           readOnly && "bg-surface-disabled text-secondary pointer-events-none",
           !error &&
             "hover:border-hover hover:bg-secondary active:border-hover active:bg-secondary bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-soft focus-visible:ring-offset-2 focus-visible:border-primary",
+          intent === "transparent" && "bg-transparent",
           className
         )}
         ref={ref}

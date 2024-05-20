@@ -54,7 +54,7 @@ const PaymentTable = ({
         </TableHeader>
         <TableBody>
           {isLoading ? (
-            <TableSkeleton cell={6} />
+            <TableSkeleton col={6} />
           ) : (
             paymentsData?.map((payment) => (
               <TableRow key={payment.idx}>

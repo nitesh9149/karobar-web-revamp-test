@@ -26,7 +26,6 @@ import React, { useState } from "react";
 import { HeadingLg } from "@/components/ui/typography";
 import { useToggle } from "@/hooks/use-toggle";
 import { DateRangeFilter } from "@/components/date-range-filter";
-import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { TransactionNotFoundSection } from "../transaction-not-found";
 import {

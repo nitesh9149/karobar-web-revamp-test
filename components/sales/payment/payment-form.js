@@ -47,7 +47,7 @@ function incrementSerialNumber(prevSerialNumber, type) {
     prevSerialNumber?.[
       type === "Payment In" ? "payment-in" : "payment-out"
     ]?.split("/");
-
+  if (!serialNumber) return "";
   // If there is only one part, meaning no "/", just increment the number
   if (serialNumber.length === 1) {
     const number = parseInt(serialNumber[0]);
@@ -231,6 +231,7 @@ const PaymentForm = ({
                           >
                             <DialogTrigger asChild>
                               <ButtonAsInput
+                                intent="transparent"
                                 iconEnd={<ChevronRight />}
                                 readOnly={isEditMode}
                                 type="button"
@@ -260,6 +261,7 @@ const PaymentForm = ({
                         ) : (
                           <Input
                             readOnly={readOnlyMode}
+                            intent="transparent"
                             type="number"
                             placeholder="Enter receipt number"
                             {...field}
@@ -342,6 +344,7 @@ const PaymentForm = ({
                       <FormControl>
                         <InputwithIcons
                           startIcon="Rs."
+                          intent="transparent"
                           type="number"
                           readOnly={readOnlyMode}
                           value={field.value}
@@ -380,6 +383,7 @@ const PaymentForm = ({
                       <Input
                         placeholder="Enter remarks here..."
                         value={field.value}
+                        intent="transparent"
                         readOnly={readOnlyMode}
                         onChange={field.onChange}
                         {...field}
