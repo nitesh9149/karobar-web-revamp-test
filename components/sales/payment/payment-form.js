@@ -29,17 +29,15 @@ import { MultiImageUpload } from "../../multi-image-upload";
 import { PartiesSelect } from "../../parties-select";
 import { PaymentSelect } from "@/components/payment-select";
 import { useToast } from "@/hooks/use-toast";
-import { format, formatISO } from "date-fns";
+import { formatISO } from "date-fns";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 import { PrefixDialogContent, PrefixForm } from "./prefix-form";
 import { IconButton } from "@/components/ui/icon-button";
 import {
-  useCreatePayment,
-  useSerialNumbers,
+  useCreateOrUpdatePayment,
   useUpdatePayment,
 } from "@/query-mutations/transactions";
 import { Slot } from "@radix-ui/react-slot";
-import { useToggle } from "@/hooks/use-toggle";
 
 function incrementSerialNumber(prevSerialNumber, type) {
   if (!prevSerialNumber) return "";
@@ -63,7 +61,7 @@ function incrementSerialNumber(prevSerialNumber, type) {
 }
 
 const PaymentDialogContent = ({ title, children, trailingNode, ...props }) => {
-  const [showPrefixDialog, togglePrefixDialog] = useToggle(false);
+  const [showPrefixDialog, setShowPrefixDialog] = useState(false);
   return (
     <DialogContentBordered
       className="max-w-[550px]"
@@ -74,7 +72,7 @@ const PaymentDialogContent = ({ title, children, trailingNode, ...props }) => {
     >
       <Slot
         showPrefixDialog={showPrefixDialog}
-        togglePrefixDialog={togglePrefixDialog}
+        setShowPrefixDialog={setShowPrefixDialog}
       >
         {children}
       </Slot>
@@ -82,9 +80,8 @@ const PaymentDialogContent = ({ title, children, trailingNode, ...props }) => {
   );
 };
 
-const getImageWithPreviews = (image_1, image_2, image_3) => {
-  const images = [image_1, image_2, image_3];
-  return images.map((image, i) => {
+const getImageWithPreviews = (...args) => {
+  return args.map((image, i) => {
     if (image) {
       return { id: `image_${i}`, preview: image };
     } else {
@@ -100,9 +97,9 @@ const PaymentForm = ({
   readOnlyFooter,
   closeDialog,
   showPrefixDialog,
-  togglePrefixDialog,
+  setShowPrefixDialog,
   serialNumber,
-  isEditMode,
+  isEditMode = false,
   ...props
 }) => {
   const { toast } = useToast();
@@ -126,54 +123,44 @@ const PaymentForm = ({
     },
   });
 
-  const onErrorCallback = ({ response }) => {
-    const errorObj = response?.data?.detail;
-    const backendToFrontEndMap = {
-      number: "receiptNumber",
-      date: "date",
-      party: "party",
-      total_amount: "totalAmount",
-      from_account: "paymentMethod",
-      note: "note",
-    };
-
-    for (let key of Object.keys(errorObj)) {
-      form.setError(backendToFrontEndMap[key], {
-        type: "custom",
-        message: errorObj[key][0],
-      });
-    }
-
-    const message =
-      errorObj?.non_field_errors?.[0] ?? errorObj?.field_errors?.[0];
-
-    if (message) {
+  const createOrUpdatePaymentMutation = useCreateOrUpdatePayment({
+    isEditMode,
+    paymentId: isEditMode ? paymentDetails?.idx : null,
+    onSuccess: () => {
       toast({
-        intent: "destructiveOutline",
-        title: message || "Something went wrong",
+        title: `Payment ${isEditMode ? "Updated" : "Added"} Successfully`,
       });
-    }
-  };
-
-  const updatePaymentMutation = useUpdatePayment(paymentDetails?.idx, {
-    onSuccess: () => {
-      toast({ title: "Payment Updated Successfully" });
-      closeDialog();
-    },
-    onError: onErrorCallback,
-  });
-
-  const createPaymentMutation = useCreatePayment({
-    onSuccess: () => {
-      toast({ title: "Payment Added Successfully" });
       if (isSaveAndNewMode) {
         form.reset();
         return setSaveAndNewMode(false);
-      } else {
-        closeDialog();
+      }
+      closeDialog();
+    },
+    onError: ({ response }) => {
+      const errorObj = response?.data?.detail;
+      const backendToFrontEndMap = {
+        number: "receiptNumber",
+        date: "date",
+        party: "party",
+        total_amount: "totalAmount",
+        from_account: "paymentMethod",
+        note: "note",
+      };
+      for (let key of Object.keys(errorObj)) {
+        form.setError(backendToFrontEndMap[key], {
+          type: "custom",
+          message: errorObj[key][0],
+        });
+      }
+      const message =
+        errorObj?.non_field_errors?.[0] ?? errorObj?.field_errors?.[0];
+      if (message) {
+        toast({
+          intent: "destructiveOutline",
+          title: message || "Something went wrong",
+        });
       }
     },
-    onError: onErrorCallback,
   });
 
   function onSubmit(values) {
@@ -186,7 +173,6 @@ const PaymentForm = ({
       note,
       images,
     } = values;
-    console.log("images", images);
     const formData = new FormData();
     !isEditMode && formData.append("number", receiptNumber);
     formData.append("date", formatISO(date));
@@ -204,9 +190,9 @@ const PaymentForm = ({
       }
     });
     if (isEditMode) {
-      updatePaymentMutation.mutate(formData);
+      createOrUpdatePaymentMutation.mutate(formData);
     } else {
-      createPaymentMutation.mutate(formData);
+      createOrUpdatePaymentMutation.mutate(formData);
     }
   }
 
@@ -225,39 +211,14 @@ const PaymentForm = ({
                       <FormMessage />
                       <FormControl>
                         {isEditMode || field.value?.split("/")?.length > 1 ? (
-                          <Dialog
-                            open={showPrefixDialog}
-                            onOpenChange={togglePrefixDialog}
-                          >
-                            <DialogTrigger asChild>
-                              <ButtonAsInput
-                                intent="transparent"
-                                iconEnd={<ChevronRight />}
-                                readOnly={isEditMode}
-                                type="button"
-                              >
-                                {field.value?.replace("/", "")}
-                              </ButtonAsInput>
-                            </DialogTrigger>
-                            <PrefixDialogContent
-                              title={"Change Receipt Number"}
-                              leadingNode={
-                                <IconButton
-                                  intent="ghost"
-                                  label={`Back to ${type}`}
-                                  onClick={togglePrefixDialog}
-                                >
-                                  <ChevronLeft />
-                                </IconButton>
-                              }
-                            >
-                              <PrefixForm
-                                value={field.value}
-                                onClose={togglePrefixDialog}
-                                onChange={(value) => field.onChange(value)}
-                              />
-                            </PrefixDialogContent>
-                          </Dialog>
+                          <PrefixDialog
+                            value={field.value}
+                            onChange={field.onChange}
+                            isEditMode={isEditMode}
+                            type={type}
+                            showPrefixDialog={showPrefixDialog}
+                            setShowPrefixDialog={setShowPrefixDialog}
+                          />
                         ) : (
                           <Input
                             readOnly={readOnlyMode}
@@ -273,42 +234,14 @@ const PaymentForm = ({
                         {!readOnlyMode &&
                           !isEditMode &&
                           field?.value?.split("/")?.length < 2 && (
-                            <Dialog
-                              open={showPrefixDialog}
-                              onOpenChange={togglePrefixDialog}
-                            >
-                              <DialogTrigger asChild>
-                                <Button
-                                  intent="plain"
-                                  className="py-0 h-auto"
-                                  size="2"
-                                >
-                                  Add Prefix
-                                </Button>
-                              </DialogTrigger>
-                              <PrefixDialogContent
-                                title={
-                                  field.value?.split("/")?.length > 1
-                                    ? "Change Receipt Number"
-                                    : "Receipt Number"
-                                }
-                                leadingNode={
-                                  <IconButton
-                                    intent="ghost"
-                                    label={`Back to ${type}`}
-                                    onClick={togglePrefixDialog}
-                                  >
-                                    <ChevronLeft />
-                                  </IconButton>
-                                }
-                              >
-                                <PrefixForm
-                                  value={field.value}
-                                  onClose={togglePrefixDialog}
-                                  onChange={(value) => field.onChange(value)}
-                                />
-                              </PrefixDialogContent>
-                            </Dialog>
+                            <PrefixDialog
+                              value={field.value}
+                              onChange={field.onChange}
+                              isEditMode={isEditMode}
+                              type={type}
+                              showPrefixDialog={showPrefixDialog}
+                              setShowPrefixDialog={setShowPrefixDialog}
+                            />
                           )}
                       </div>
                     </FormItem>
@@ -330,7 +263,7 @@ const PaymentForm = ({
                   )}
                 />
               </div>
-              <PartiesSelect readOnly={readOnlyMode} form={form} />
+              <PartiesSelect readOnly={readOnlyMode} control={form.control} />
               <div className="w-full border border-soft" />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <FormField
@@ -421,7 +354,8 @@ const PaymentForm = ({
                   <ButtonWithLoader
                     onClick={() => setSaveAndNewMode(true)}
                     disabledAndLoading={
-                      isSaveAndNewMode && createPaymentMutation.isPending
+                      isSaveAndNewMode &&
+                      createOrUpdatePaymentMutation.isPending
                     }
                     type="submit"
                     intent="outline"
@@ -431,8 +365,9 @@ const PaymentForm = ({
                 )}
                 <ButtonWithLoader
                   disabledAndLoading={
-                    (!isSaveAndNewMode && createPaymentMutation.isPending) ||
-                    updatePaymentMutation.isPending
+                    (!isSaveAndNewMode &&
+                      createOrUpdatePaymentMutation.isPending) ||
+                    createOrUpdatePaymentMutation.isPending
                   }
                   intent="primary"
                   type="submit"
@@ -457,5 +392,48 @@ const paymentSchema = z.object({
   note: z.string().optional(),
   images: z.array(z.any()).optional(),
 });
+
+const PrefixDialog = ({
+  value,
+  onChange,
+  showPrefixDialog,
+  setShowPrefixDialog,
+  isEditMode,
+  type,
+}) => {
+  const hasPrefix = value?.split("/")?.length > 1;
+  return (
+    <Dialog open={showPrefixDialog} onOpenChange={setShowPrefixDialog}>
+      <DialogTrigger asChild>
+        {hasPrefix ? (
+          <ButtonAsInput
+            intent="transparent"
+            iconEnd={<ChevronRight />}
+            readOnly={isEditMode}
+            type="button"
+          >
+            {value?.replace("/", "")}
+          </ButtonAsInput>
+        ) : (
+          <Button intent="plain" className="py-0 h-auto" size="2">
+            Add Prefix
+          </Button>
+        )}
+      </DialogTrigger>
+      <PrefixDialogContent
+        title={hasPrefix ? "Change Receipt Number" : "Receipt Number"}
+        leadingNode={
+          <DialogClose asChild>
+            <IconButton intent="ghost" label={`Back to ${type}`}>
+              <ChevronLeft />
+            </IconButton>
+          </DialogClose>
+        }
+      >
+        <PrefixForm value={value} onChange={(value) => onChange(value)} />
+      </PrefixDialogContent>
+    </Dialog>
+  );
+};
 
 export { PaymentDialogContent, incrementSerialNumber, PaymentForm };

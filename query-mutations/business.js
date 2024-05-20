@@ -1,5 +1,6 @@
 import { useAuth } from "@/context/auth";
 import { useBusiness } from "@/context/business";
+import { BUSINESS_IDX } from "@/data/constants";
 import { useToast } from "@/hooks/use-toast";
 import {
   createBusiness,
@@ -10,6 +11,7 @@ import {
   updateBusinessInfo,
 } from "@/services/business";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import Cookies from "js-cookie";
 
 // query
 
@@ -21,10 +23,12 @@ function useBusinessCategories() {
 }
 
 function useBusinessDetail() {
-  const { business } = useBusiness();
+  const {
+    business: { business },
+  } = useBusiness();
   return useQuery({
-    queryKey: ["business", "detail", business.business.idx],
-    queryFn: getBusinessDetail(business.business.idx),
+    queryKey: ["business", "detail", business.idx],
+    queryFn: getBusinessDetail(business.idx),
   });
 }
 

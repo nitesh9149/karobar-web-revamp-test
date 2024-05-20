@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { PreviewPdf } from "./payment/preview-pdf";
 import { Button } from "../ui/button";
 import { DownloadIcon, PrintIcon } from "../icons";
@@ -7,9 +7,29 @@ import { GoBackButton } from "../ui/go-back-button";
 import { usePDF } from "react-to-pdf";
 import { PaymentActions } from "./payment/payment-actions";
 import { useReactToPrint } from "react-to-print";
+import { useRouter } from "next/router";
+import { useTransactionDetail } from "@/query-mutations/transactions";
+import { useBusinessDetail } from "@/query-mutations/business";
 
-const PreviewInvoice = ({ isLoading, businessDetail, paymentDetails }) => {
-  const { toPDF, targetRef } = usePDF({ filename: "page.pdf" });
+const PreviewInvoice = () => {
+  const router = useRouter();
+  const { paymentId } = router.query;
+  const [isPDFLoading, setPDFLoading] = useState(false);
+  const { data: paymentDetails, isLoading } = useTransactionDetail(paymentId);
+
+  const { data: businessDetail, isBusinessDetailLoading } = useBusinessDetail();
+  const { toPDF, targetRef } = usePDF({
+    filename: `${paymentDetails?.party_details?.name || ""}-payments.pdf`,
+  });
+
+  const handlePDFDownload = () => {
+    setPDFLoading(true);
+    toPDF();
+    setPDFLoading(false);
+  };
+
+  console.log("business-detail", businessDetail);
+
   const handlePrint = useReactToPrint({
     content: () => targetRef.current,
   });
@@ -28,15 +48,15 @@ const PreviewInvoice = ({ isLoading, businessDetail, paymentDetails }) => {
         </div>
         <div className="flex items-center gap-3">
           <Button
-            disabled={isLoading}
+            disabled={isLoading || isBusinessDetailLoading || isPDFLoading}
             size="2"
             iconStart={DownloadIcon}
-            onClick={() => toPDF()}
+            onClick={handlePDFDownload}
           >
             Downlod PDF
           </Button>
           <Button
-            disabled={isLoading}
+            disabled={isLoading || isBusinessDetailLoading}
             onClick={handlePrint}
             size="2"
             intent="outline"
@@ -52,10 +72,10 @@ const PreviewInvoice = ({ isLoading, businessDetail, paymentDetails }) => {
         </div>
       </div>
       <div className="bg-secondary py-8 px-4 md:px-6">
-        {isLoading ? (
+        {isLoading || isBusinessDetailLoading ? (
           <div className="w-[1140px] my-12 aspect-[0.707] mx-auto bg-surface animate-pulse rounded-3"></div>
         ) : (
-          <div className="w-full flex justify-center p-4 rounded-3 overflow-hidden">
+          <div className="w-[1150px] mx-auto flex justify-center rounded-3 bg-[#fff] overflow-hidden">
             <PreviewPdf
               ref={targetRef}
               type={type}

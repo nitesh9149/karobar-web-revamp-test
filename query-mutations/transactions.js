@@ -47,46 +47,35 @@ function useSerialNumbers() {
     queryFn: getSerialNumbers,
   });
 }
-function useCreatePayment({ onSuccess, onError }) {
+function useCreateOrUpdatePayment({
+  paymentId,
+  isEditMode,
+  onSuccess,
+  onError,
+}) {
   const queryClient = useQueryClient();
   const {
     business: { business },
   } = useBusiness();
   return useMutation({
-    mutationFn: postPayment,
+    mutationFn: isEditMode ? updatePayment(paymentId) : postPayment,
     onSuccess(data) {
       queryClient.invalidateQueries({
         queryKey: ["transactions", "list", business.idx],
       });
-      queryClient.invalidateQueries({
-        queryKey: ["serial", "numbers", business.idx],
-      });
+      if (isEditMode) {
+        queryClient.invalidateQueries({
+          queryKey: ["transactions", "detail", paymentId],
+        });
+      } else {
+        queryClient.invalidateQueries({
+          queryKey: ["serial", "numbers", business.idx],
+        });
+      }
       onSuccess?.(data);
     },
     onError(errorResponse) {
       onError(errorResponse);
-    },
-  });
-}
-
-function useUpdatePayment(paymentId, { onSuccess, onError } = {}) {
-  const queryClient = useQueryClient();
-  const {
-    business: { business },
-  } = useBusiness();
-  return useMutation({
-    mutationFn: updatePayment(paymentId),
-    onSuccess(data) {
-      queryClient.invalidateQueries({
-        queryKey: ["transactions", "list", business.idx],
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["transactions", "detail", paymentId],
-      });
-      onSuccess?.(data);
-    },
-    onError(errorResponse) {
-      onError?.(errorResponse);
     },
   });
 }
@@ -114,7 +103,6 @@ export {
   useTransactions,
   useTransactionDetail,
   useSerialNumbers,
-  useCreatePayment,
-  useUpdatePayment,
+  useCreateOrUpdatePayment,
   useDeletePayment,
 };

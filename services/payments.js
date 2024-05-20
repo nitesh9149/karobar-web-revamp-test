@@ -5,9 +5,9 @@ async function postPayment(formData) {
   return response.data;
 }
 
-function updatePayment(idx) {
+function updatePayment(id) {
   return async (formData) => {
-    const response = await authAxios.patch(`/payments/${idx}/`, formData);
+    const response = await authAxios.patch(`/payments/${id}/`, formData);
     return response.data;
   };
 }

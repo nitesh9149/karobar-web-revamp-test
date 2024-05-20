@@ -18,93 +18,91 @@ import {
   CommandItem,
   CommandList,
 } from "./ui/command";
-import { useQuery } from "@tanstack/react-query";
-import { getPartiesSelectList } from "@/services/parties";
 import { usePartiesSelectList } from "@/query-mutations/parties";
 
 export const PartiesSelect = React.forwardRef(function PartiesSelect(
-  { readOnly = false, form },
+  { readOnly = false, control },
   ref
 ) {
   const [open, setOpen] = useState(false);
   const { data } = usePartiesSelectList();
 
-  console.log("party-data", data);
-
-  const partyId = form.watch("party");
-  const selectedParty = data?.results?.find((party) => party.idx === partyId);
-
   return (
     <Popover ref={ref} open={open} onOpenChange={setOpen}>
       <FormField
-        control={form.control}
+        control={control}
         name="party"
-        render={({ field }) => (
-          <FormItem>
-            <div className="flex items-center justify-between">
-              <FormLabel>Party Name</FormLabel>
-              {selectedParty && (
-                <AmountIndicator value={selectedParty?.balance} />
-              )}
-            </div>
-            <PopoverTrigger asChild>
-              <FormControl>
-                <ButtonAsInput
-                  ref={ref}
-                  intent="transparent"
-                  displayValue={selectedParty?.name}
-                >
-                  {selectedParty?.name ?? "Select Party"}
-                </ButtonAsInput>
-              </FormControl>
-            </PopoverTrigger>
-            <PopoverContent
-              sameAsTriggerWidth
-              className="border border-border p-0"
-            >
-              <Command>
-                <CommandInput placeholder="Search Parties" />
-                <CommandEmpty>No party found.</CommandEmpty>
-                <CommandList>
-                  {data?.results?.map((party) => {
-                    const isSelected = party.idx === field.value;
-                    return (
-                      <CommandItem
-                        key={party.idx}
-                        onSelect={() => {
-                          field.onChange(party.idx);
-                          setOpen(false);
-                        }}
-                      >
-                        {/* <CommandItemIndicator isSelected={isSelected} /> */}
-                        {/* {party.name} */}
-                        <div className="flex justify-start gap-2 items-center">
-                          <Image
-                            src="/img/avatar.png"
-                            alt={`avatar of ${party.name}`}
-                            width={24}
-                            height={24}
-                            className="rounded-3"
-                          />
-                          {party.name}
-                        </div>
-                        <BodySm
-                          className={cn(
-                            "text-primary-hover ml-auto",
-                            party.balance < 0 && "text-secondary-hover"
-                          )}
+        render={({ field }) => {
+          const selectedParty = data?.results?.find(
+            (party) => party.idx === field.value
+          );
+          return (
+            <FormItem>
+              <div className="flex items-center justify-between">
+                <FormLabel>Party Name</FormLabel>
+                {selectedParty && (
+                  <AmountIndicator value={selectedParty?.balance} />
+                )}
+              </div>
+              <PopoverTrigger asChild>
+                <FormControl>
+                  <ButtonAsInput
+                    ref={ref}
+                    intent="transparent"
+                    displayValue={selectedParty?.name}
+                  >
+                    {selectedParty?.name ?? "Select Party"}
+                  </ButtonAsInput>
+                </FormControl>
+              </PopoverTrigger>
+              <PopoverContent
+                sameAsTriggerWidth
+                className="border border-border p-0"
+              >
+                <Command>
+                  <CommandInput placeholder="Search Parties" />
+                  <CommandEmpty>No party found.</CommandEmpty>
+                  <CommandList>
+                    {data?.results?.map((party) => {
+                      const isSelected = party.idx === field.value;
+                      return (
+                        <CommandItem
+                          key={party.idx}
+                          onSelect={() => {
+                            field.onChange(party.idx);
+                            setOpen(false);
+                          }}
                         >
-                          Rs. {Math.abs(party.balance)}
-                        </BodySm>
-                      </CommandItem>
-                    );
-                  })}
-                </CommandList>
-              </Command>
-            </PopoverContent>
-            <FormMessage />
-          </FormItem>
-        )}
+                          {/* <CommandItemIndicator isSelected={isSelected} /> */}
+                          {/* {party.name} */}
+                          <div className="flex justify-start gap-2 items-center">
+                            <Image
+                              src="/img/avatar.png"
+                              alt={`avatar of ${party.name}`}
+                              width={24}
+                              height={24}
+                              className="rounded-3"
+                            />
+                            {party.name}
+                          </div>
+                          <BodySm
+                            className={cn(
+                              "text-primary-hover ml-auto",
+                              party.balance < 0 && "text-secondary-hover"
+                            )}
+                          >
+                            Rs. {Math.abs(party.balance)}
+                          </BodySm>
+                        </CommandItem>
+                      );
+                    })}
+                  </CommandList>
+                </Command>
+              </PopoverContent>
+              <FormMessage />
+            </FormItem>
+          );
+        }}
       />
     </Popover>
   );

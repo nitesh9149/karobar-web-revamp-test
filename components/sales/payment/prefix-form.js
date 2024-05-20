@@ -2,6 +2,7 @@
 import { TrashIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
+  DialogClose,
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
@@ -40,7 +41,7 @@ const getPrefixAndSerialNumber = (receiptNum) => {
   return [prefix, serialNumber];
 };
 
-const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
+const PrefixForm = ({ mode = "Add", value, onChange, ...props }) => {
   const [prefix, serialNumber] = getPrefixAndSerialNumber(value);
   const form = useForm({
     resolver: zodResolver(prefixSchema),
@@ -53,7 +54,6 @@ const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
   function onSubmit(values) {
     const { prefix, startingSerialNumber } = values;
     onChange(`${prefix}/${startingSerialNumber}`);
-    onClose();
   }
 
   return (
@@ -69,7 +69,11 @@ const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
                   <FormItem>
                     <FormLabel>Prefix</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter Prefix" {...field} />
+                      <Input
+                        intent="transparent"
+                        placeholder="Enter Prefix"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -82,28 +86,35 @@ const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
                   <FormItem>
                     <FormLabel>Starting Serial Number</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter Serial Number" {...field} />
+                      <Input
+                        intent="transparent"
+                        placeholder="Enter Serial Number"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
             </div>
-            <Button
-              intent="plainError"
-              iconStart={TrashIcon}
-              className="hover:bg-transparent px-0"
-              onClick={() => {
-                onChange(serialNumber || "");
-                onClose();
-              }}
-            >
-              Remove Prefix
-            </Button>
+            <DialogClose asChild>
+              <Button
+                intent="plainError"
+                iconStart={TrashIcon}
+                className="hover:bg-transparent px-0"
+                onClick={() => {
+                  onChange(serialNumber || "");
+                }}
+              >
+                Remove Prefix
+              </Button>
+            </DialogClose>
           </div>
         </DialogContentBorderedScrollableArea>
         <DialogFooterBordered>
-          <Button type="submit">{mode === "edit" ? "Update" : "Save"}</Button>
+          <DialogClose asChild>
+            <Button type="submit">{mode === "edit" ? "Update" : "Save"}</Button>
+          </DialogClose>
         </DialogFooterBordered>
       </form>
     </Form>

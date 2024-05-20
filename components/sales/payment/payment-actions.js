@@ -55,18 +55,6 @@ export const PaymentActions = ({
   const { toast } = useToast();
   const router = useRouter();
 
-  const onErrorCallback = ({ response }) => {
-    const message =
-      response?.non_field_errors?.[0] ?? response?.field_errors?.[0];
-
-    if (message) {
-      toast({
-        intent: "destructiveOutline",
-        title: message || "Something went wrong",
-      });
-    }
-  };
-
   const deletePaymentMutation = useDeletePayment(paymentDetails?.idx, {
     onSuccess: () => {
       isPdfActions && router.push("/sales/payment-in");
@@ -75,7 +63,17 @@ export const PaymentActions = ({
       });
       setShowDeleteDialog(false);
     },
-    onError: onErrorCallback,
+    onError: ({ response }) => {
+      const message =
+        response?.non_field_errors?.[0] ?? response?.field_errors?.[0];
+
+      if (message) {
+        toast({
+          intent: "destructiveOutline",
+          title: message || "Something went wrong",
+        });
+      }
+    },
   });
 
   return (

@@ -24,9 +24,7 @@ import {
 } from "@/components/ui/select";
 import React, { useState } from "react";
 import { HeadingLg } from "@/components/ui/typography";
-import { useToggle } from "@/hooks/use-toggle";
 import { DateRangeFilter } from "@/components/date-range-filter";
-import { format } from "date-fns";
 import { TransactionNotFoundSection } from "../transaction-not-found";
 import {
   useSerialNumbers,
@@ -40,6 +38,7 @@ import {
   PaymentForm,
   incrementSerialNumber,
 } from "./payment-form";
+import { formatBackendDate } from "@/utils";
 
 const PaymentSection = ({ type = "Payment In" }) => {
   const [search, setSearch] = useState("");
@@ -52,7 +51,7 @@ const PaymentSection = ({ type = "Payment In" }) => {
   const { data: paymentMethods } = useAllBusinessAccounts();
   const { data: prevSerialNumber } = useSerialNumbers();
   const serialNumber = incrementSerialNumber(prevSerialNumber, type);
-  const [showPaymentDialog, togglePaymentDialog] = useToggle();
+  const [showPaymentDialog, setShowPaymentDialog] = useState(false);
 
   const { data, hasNextPage, isLoading, fetchNextPage, isFetchingNextPage } =
     useTransactions({
@@ -60,12 +59,8 @@ const PaymentSection = ({ type = "Payment In" }) => {
       search,
       ordering: sortBy,
       from_account: selectedPaymentMode === "all" ? null : selectedPaymentMode,
-      start_date: selectedDate?.from
-        ? format(new Date(selectedDate.from), "yyyy-MM-dd")
-        : "",
-      end_date: selectedDate?.to
-        ? format(new Date(selectedDate.to), "yyyy-MM-dd")
-        : "",
+      start_date: formatBackendDate(selectedDate.from),
+      end_date: formatBackendDate(selectedDate.to),
     });
 
   const paymentsCount = data?.pages?.[0]?.count ?? 0;
@@ -84,7 +79,7 @@ const PaymentSection = ({ type = "Payment In" }) => {
         <PaymentEmptySection
           type={type}
           showPaymentDialog={showPaymentDialog}
-          togglePaymentDialog={togglePaymentDialog}
+          setShowPaymentDialog={setShowPaymentDialog}
           serialNumber={serialNumber}
         />
       ) : (
@@ -93,7 +88,10 @@ const PaymentSection = ({ type = "Payment In" }) => {
             <HeadingLg>
               {type} ({paymentsCount})
             </HeadingLg>
-            <Dialog open={showPaymentDialog} onOpenChange={togglePaymentDialog}>
+            <Dialog
+              open={showPaymentDialog}
+              onOpenChange={setShowPaymentDialog}
+            >
               <DialogTrigger asChild>
                 <Button size="2" iconStart={PlusIcon}>
                   Add {type}
@@ -103,7 +101,7 @@ const PaymentSection = ({ type = "Payment In" }) => {
                 <PaymentForm
                   serialNumber={serialNumber}
                   type={type}
-                  onClose={togglePaymentDialog}
+                  onClose={() => setShowPaymentDialog(false)}
                 />
               </PaymentDialogContent>
             </Dialog>
@@ -193,7 +191,7 @@ const PaymentSection = ({ type = "Payment In" }) => {
 };
 
 const PaymentEmptySection = ({
-  togglePaymentDialog,
+  setShowPaymentDialog,
   showPaymentDialog,
   serialNumber,
   type,
@@ -333,7 +331,7 @@ const PaymentEmptySection = ({
           Click on the Add {type} button and start managing your transactions.
         </EmptyDescription>
         <EmptyFooter>
-          <Dialog open={showPaymentDialog} onOpenChange={togglePaymentDialog}>
+          <Dialog open={showPaymentDialog} onOpenChange={setShowPaymentDialog}>
             <DialogTrigger asChild>
               <Button size="2" iconStart={PlusIcon}>
                 Add {type}
@@ -343,7 +341,7 @@ const PaymentEmptySection = ({
               <PaymentForm
                 serialNumber={serialNumber}
                 type={type}
-                onClose={togglePaymentDialog}
+                onClose={() => setShowPaymentDialog(false)}
               />
             </PaymentDialogContent>
           </Dialog>

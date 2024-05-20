@@ -80,8 +80,6 @@ export const MultiImageUpload = ({
     rootRef.current?.focus();
   }
 
-  console.log("value-im", value);
-
   return (
     <div
       {...getRootProps()}

@@ -14,12 +14,8 @@ const InfoText = ({ title, value }) => {
   if (!value) return null;
   return (
     <div className="flex items-center gap-4">
-      <BodyMd weight="400" className="text-[#65636D] w-[120px]">
-        {title}:
-      </BodyMd>
-      <BodyMd weight="500" className="text-[#211F26]">
-        {value}
-      </BodyMd>
+      <BodyMd className="text-[#65636D] w-[120px] font-normal">{title}:</BodyMd>
+      <BodyMd className="text-[#211F26] font-medium">{value}</BodyMd>
     </div>
   );
 };
@@ -43,14 +39,15 @@ const PreviewPdf = React.forwardRef(
     return (
       <div
         ref={ref}
-        className="w-[1140px] aspect-[0.707] space-y-11 bg-[#FFF] p-12"
+        className="w-[1150px] aspect-[0.907] space-y-11 bg-[#FFF] p-12"
       >
         <div className="flex justify-between items-start">
           <div className="flex gap-3 items-center">
             {businessDetail?.photo && (
               <Avatar
                 src={businessDetail.photo}
-                fallback="HP"
+                alt={businessDetail?.name}
+                fallback={businessDetail?.name}
                 className="size-20"
               />
             )}
@@ -60,7 +57,7 @@ const PreviewPdf = React.forwardRef(
               </HeadingLg>
               <div className="flex gap-2 items-center">
                 {businessDetail?.phone && (
-                  <BodyMd weight="400" className="text-[#65636D]">
+                  <BodyMd className="text-[#65636D] font-normal">
                     {businessDetail.phone || "phone"}
                   </BodyMd>
                 )}
@@ -70,7 +67,7 @@ const PreviewPdf = React.forwardRef(
                       <Ellipsis />
                     </span>
 
-                    <BodyMd weight="400" className="text-[#65636D]">
+                    <BodyMd className="text-[#65636D] font-normal">
                       {businessDetail.email}
                     </BodyMd>
                   </>
@@ -80,7 +77,7 @@ const PreviewPdf = React.forwardRef(
                     <span aria-hidden>
                       <Ellipsis />
                     </span>
-                    <BodyMd weight="400" className="text-[#65636D]">
+                    <BodyMd className="text-[#65636D] font-normal">
                       {businessDetail.address}
                     </BodyMd>
                   </>
@@ -96,7 +93,7 @@ const PreviewPdf = React.forwardRef(
               className="size-14"
             />
             <div className="space-y-[5px]">
-              <BodyMd weight="400" className="text-[#65636D]">
+              <BodyMd className="text-[#65636D] font-normal">
                 Generated From
               </BodyMd>
               <HeadingLg className="text-[#211F26]">Karobar App</HeadingLg>
@@ -142,7 +139,7 @@ const PreviewPdf = React.forwardRef(
         <div className="flex gap-8 items-center">
           <div className="grow space-y-2">
             <HeadingMd className="text-[#211F26]">Amount in Words</HeadingMd>
-            <BodyMd weight="400" className="text-[#211F26]">
+            <BodyMd className="text-[#211F26] font-normal">
               Twenty Three Thousand Seven Hundred and Fifty Rupees Only
             </BodyMd>
           </div>
