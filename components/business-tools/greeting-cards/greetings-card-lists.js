@@ -23,11 +23,8 @@ function GreetingCardLists() {
     },
   });
   const greetingCardsCollection = data?.results;
-  const allGreetingCardsCollectionArray = greetingCardsCollection?.map(
+  const allGreetingCards = greetingCardsCollection?.flatMap(
     (card) => card.cards
-  );
-  const allGreetingCards = allGreetingCardsCollectionArray?.flatMap(
-    (card) => card
   );
 
   return (
