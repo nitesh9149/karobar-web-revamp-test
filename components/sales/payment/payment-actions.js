@@ -67,7 +67,7 @@ export const PaymentActions = ({
     }
   };
 
-  const deletePaymentMutation = useDeletePayment(paymentDetails.idx, {
+  const deletePaymentMutation = useDeletePayment(paymentDetails?.idx, {
     onSuccess: () => {
       isPdfActions && router.push("/sales/payment-in");
       toast({

@@ -15,6 +15,8 @@ const PreviewInvoicePage = () => {
 
   const { data: paymentDetails, isLoading } = useTransactionDetail(paymentId);
 
+  console.log("payment-details", paymentDetails);
+
   const { data: businessDetail, isBusinessDetailLoading } = useQuery({
     queryKey: ["business", "detail", businessId],
     staleTime: Infinity,

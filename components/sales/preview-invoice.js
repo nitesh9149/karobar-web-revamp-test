@@ -19,7 +19,7 @@ const PreviewInvoice = ({ isLoading, businessDetail, paymentDetails }) => {
 
   return (
     <>
-      <div className="flex flex-col md:flex-row gap-y-4 items-start justify-between md:items-center px-4 md:px-6 py-6 bg-white">
+      <div className="flex flex-col md:flex-row gap-y-4 items-start justify-between md:items-center px-4 md:px-6 py-6 bg-background">
         <div className="flex gap-1 items-center">
           <GoBackButton />
           <HeadingLg>
@@ -55,7 +55,7 @@ const PreviewInvoice = ({ isLoading, businessDetail, paymentDetails }) => {
         {isLoading ? (
           <div className="w-[1140px] my-12 aspect-[0.707] mx-auto bg-surface animate-pulse rounded-3"></div>
         ) : (
-          <div className="w-full flex justify-center p-4 rounded-3">
+          <div className="w-full flex justify-center p-4 rounded-3 overflow-hidden">
             <PreviewPdf
               ref={targetRef}
               type={type}

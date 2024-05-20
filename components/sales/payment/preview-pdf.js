@@ -103,7 +103,7 @@ const PreviewPdf = React.forwardRef(
             </div>
           </div>
         </div>
-        <Heading2Xl className="text-center">{type}</Heading2Xl>
+        <Heading2Xl className="text-center text-[#211F26]">{type}</Heading2Xl>
         <div className="flex items-start justify-between">
           <div className="space-y-3">
             <InfoText
