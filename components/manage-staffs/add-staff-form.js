@@ -28,10 +28,7 @@ import {
 
 import { cn } from "@/utils";
 import { useToast } from "@/hooks/use-toast";
-import {
-  useCreateStaff,
-  useUpdateStaff,
-} from "@/query-mutations/manage-staffs";
+import { useCreateOrUpdateStaff } from "@/query-mutations/manage-staffs";
 import {
   ViewPermissions,
   ViewPermissionsDialogContent,
@@ -112,21 +109,16 @@ const AddStaffForm = ({
         : null
     );
   };
-  const createStaffMutation = useCreateStaff({
+  const createOrUpdateStaffMutation = useCreateOrUpdateStaff({mode,
     onSuccess,
     onError,
   });
-  const editStaffMutation = useUpdateStaff({
-    onSuccess,
-    onError,
-  });
-  const mutation = mode === "edit" ? editStaffMutation : createStaffMutation;
   function onSubmit(data) {
     data.permissions = rolePermissionsList;
     if (mode === "edit") {
       data.idx = staffDetails?.idx;
     }
-    mutation.mutate(data);
+    createOrUpdateStaffMutation.mutate(data);
   }
   return (
     <>
@@ -270,9 +262,7 @@ const AddStaffForm = ({
               <Button intent="outline">Cancel</Button>
             </DialogClose>
             <ButtonWithLoader
-              disabledAndLoading={
-                createStaffMutation?.isPending || editStaffMutation?.isPending
-              }
+              disabledAndLoading={createOrUpdateStaffMutation?.isPending}
               intent="primary"
               type="submit"
             >

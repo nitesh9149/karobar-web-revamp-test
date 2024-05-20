@@ -60,7 +60,7 @@ export const ManageStaffsDialogs = ({ staffDetails = null, mode = "edit" }) => {
       >
         <InviteLinkDialogContent>
           <InviteLink
-            user={invitationContent.name}
+            name={invitationContent.name}
             link={`https://karobar.link/${invitationContent.invitationCode}`}
           />
         </InviteLinkDialogContent>

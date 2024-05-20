@@ -13,10 +13,7 @@ const InviteLinkDialogContent = ({ children }) => {
     </DialogContentBasic>
   );
 };
-const InviteLink = ({
-  user = "Dipesh",
-  link = "https://karobar.link/kfNhAJ",
-}) => {
+const InviteLink = ({ name, link }) => {
   const { toast } = useToast();
   async function handleCopy(text) {
     await writeToClipboard(text);
@@ -188,7 +185,7 @@ const InviteLink = ({
         </span>
         <div className="flex flex-col gap-1">
           <HeadingMd className="text-center">
-            Send Invite Link to {user}
+            Send Invite Link to {name}
           </HeadingMd>
           <BodySm className="text-16 text-center">
             To complete adding new user, please send following joining link to

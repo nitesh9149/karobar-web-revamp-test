@@ -42,9 +42,10 @@ export const StaffsTable = ({ staffsList, isLoading }) => {
             <TableHead>Action</TableHead>
           </TableRow>
         </TableHeader>
-        {!isLoading ? (
-          <TableBody>
-            {staffsList.map(
+
+        <TableBody>
+          {!isLoading ? (
+            staffsList.map(
               ({
                 idx,
                 name,
@@ -80,7 +81,7 @@ export const StaffsTable = ({ staffsList, isLoading }) => {
                           </DialogTrigger>
                           <InviteLinkDialogContent>
                             <InviteLink
-                              user={name}
+                              name={name}
                               link={`https://karobar.link/${invitation_code}`}
                             />
                           </InviteLinkDialogContent>
@@ -115,11 +116,11 @@ export const StaffsTable = ({ staffsList, isLoading }) => {
                   </TableCell>
                 </TableRow>
               )
-            )}
-          </TableBody>
-        ) : (
-          <TableSkeleton col={5} />
-        )}
+            )
+          ) : (
+            <TableSkeleton col={5} />
+          )}
+        </TableBody>
       </Table>
     </>
   );

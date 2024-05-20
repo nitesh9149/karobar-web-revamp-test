@@ -27,10 +27,10 @@ function usePermissions() {
   });
 }
 
-function useCreateStaff({ onSuccess, onError }) {
+function useCreateOrUpdateStaff({ mode = "add", onSuccess, onError }) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: createStaff,
+    mutationFn: mode === "edit" ? updateStaff : createStaff,
     onSuccess(data) {
       queryClient.invalidateQueries({ queryKey: ["staffs"] });
       onSuccess?.(data);
@@ -41,20 +41,6 @@ function useCreateStaff({ onSuccess, onError }) {
   });
 }
 
-function useUpdateStaff({ onSuccess, onError }) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: updateStaff,
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["staffs"] });
-      onSuccess?.(data);
-    },
-
-    onError: (error) => {
-      onError?.(error);
-    },
-  });
-}
 function useDeleteStaff({ onSuccess }) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -66,10 +52,4 @@ function useDeleteStaff({ onSuccess }) {
   });
 }
 
-export {
-  useCreateStaff,
-  useUpdateStaff,
-  useStaffs,
-  usePermissions,
-  useDeleteStaff,
-};
+export { useCreateOrUpdateStaff, useStaffs, usePermissions, useDeleteStaff };

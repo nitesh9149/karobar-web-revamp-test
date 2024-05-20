@@ -3,17 +3,15 @@ import { StaffsTable } from "@/components/manage-staffs/staffs-table";
 import { WatchVideo } from "@/components/manage-staffs/watch-video";
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import Head from "next/head";
 import { useStaffs } from "@/query-mutations/manage-staffs";
+import { NextSeo } from "next-seo";
 
 const ManageStaffsPage = () => {
   const { data, isLoading } = useStaffs();
   return (
     <>
+      <NextSeo title="Manage Staffs" />
       <Page>
-        <Head>
-          <title>Manage Staffs</title>
-        </Head>
         <PageHeader
           title={`Manage Staffs ${
             data?.count > 0 ? "(" + data?.count + ")" : ""
