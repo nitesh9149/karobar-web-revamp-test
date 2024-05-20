@@ -6,9 +6,8 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty-state";
 import { SearchInput } from "@/components/ui/input";
-import { PageActions, PageHeader } from "@/components/ui/page";
-import { authAxios } from "@/lib/axios";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { PageHeader } from "@/components/ui/page";
+import { useGreetingCards } from "@/query-mutations/business-tools";
 import { useDebounce } from "@uidotdev/usehooks";
 import Image from "next/image";
 import { useState } from "react";
@@ -16,32 +15,35 @@ import { useState } from "react";
 function GreetingCardLists() {
   const [searchValue, setSearchValue] = useState("");
   const debouncedSearchValue = useDebounce(searchValue, 200);
-  const { data } = useQuery({
-    queryKey: ["greeting-card-categories", debouncedSearchValue],
-    placeholderData: keepPreviousData,
-    queryFn: async function () {
-      const response = await authAxios.get(
-        "/engagements/greeting-card-categories/?country=np&page_size=10000&search=" +
-          debouncedSearchValue
-      );
-      return response.data;
+  const { data } = useGreetingCards({
+    params: {
+      country: "np",
+      page_size: 10000,
+      search: debouncedSearchValue,
     },
   });
   const greetingCardsCollection = data?.results;
+  const allGreetingCardsCollectionArray = greetingCardsCollection?.map(
+    (card) => card.cards
+  );
+  const allGreetingCards = allGreetingCardsCollectionArray?.flatMap(
+    (card) => card
+  );
+
   return (
     <>
       <header className="flex flex-wrap items-center justify-between gap-3">
         <PageHeader title="Browse Greeting Cards" />
-        <PageActions className="w-full sm:w-fit ml-0 sm:ml-auto">
+        <div className="w-full sm:w-fit">
           <SearchInput
             value={searchValue}
             onValueChange={setSearchValue}
             size="slim"
             placeholder="Search greeting cards"
           />
-        </PageActions>
+        </div>
       </header>
-      {greetingCardsCollection?.length == 0 ? (
+      {allGreetingCards?.length == 0 ? (
         <div className="pt-[100px]">
           <EmptyState />
         </div>

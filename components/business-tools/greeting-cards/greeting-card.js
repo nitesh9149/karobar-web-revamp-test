@@ -37,7 +37,7 @@ const GreetingCard = React.forwardRef(
               width={130}
               height={33}
               className="object-contain"
-              src={REGION.logo.dark}
+              src={REGION.logo.light}
             />
           )}
         </div>

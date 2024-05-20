@@ -1,14 +1,13 @@
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
+import { HeadingMd } from "@/components/ui/typography";
 import { scrollTo } from "@/utils";
 import { motion, useScroll } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-const { HeadingMd } = require("@/components/ui/typography");
-
-function GreetingCardsRow({ title, cards, categoryIdx }) {
+function GreetingCardsRow({ title, cards }) {
   const [prevBtnDisabled, setPrevBtnDisabled] = useState(true);
   const [nextBtnDisabled, setNextBtnDisabled] = useState(false);
   const scrollRef = useRef(null);
@@ -64,14 +63,13 @@ function GreetingCardsRow({ title, cards, categoryIdx }) {
         className="flex gap-x-6 overflow-x-auto scrollbar-none -mr-6 pr-6"
       >
         {cards.map(({ idx, image, caption }) => (
-          <figure
+          <Link
             key={idx}
             className="relative w-[230px] shrink-0 aspect-[23/25] overflow-hidden rounded-4 border border-soft"
+            href={`/business-tools/greeting-cards/` + idx}
           >
-            <Link href={`/business-tools/greeting-cards/` + categoryIdx + "/?card=" + idx}>
-              <Image alt={caption} fill className="object-cover" src={image} />
-            </Link>
-          </figure>
+            <Image alt={caption} fill className="object-cover" src={image} />
+          </Link>
         ))}
       </div>
     </div>

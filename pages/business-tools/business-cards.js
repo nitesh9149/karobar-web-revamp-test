@@ -2,7 +2,7 @@ import { BusinessForm } from "@/components/business-tools/business-cards/busines
 import { SelectBusinessCard } from "@/components/business-tools/business-cards/select-business-card";
 import { Page, PageHeader } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import Head from "next/head";
+import { NextSeo } from "next-seo";
 import { useState } from "react";
 
 function BusinessCardsPage() {
@@ -27,9 +27,7 @@ function BusinessCardsPage() {
   }
   return (
     <Page className="2xl:w-fit 2xl:mx-auto">
-      <Head>
-        <title>Generate Your Business Card</title>
-      </Head>
+      <NextSeo title="Generate Your Business Card" />
       <header className="pb-6">
         <PageHeader title="Generate Your Business Card"></PageHeader>
       </header>

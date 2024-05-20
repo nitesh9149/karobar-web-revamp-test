@@ -1,10 +1,14 @@
 "use client";
 import { BusinessPhotoUpload } from "@/components/business-photo-upload";
 import { CallIcon, LocationIcon, StoreIcon } from "@/components/icons";
+import { IconButton } from "@/components/ui/icon-button";
 import { InputwithIcons } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/text-area";
+import VisuallyHidden from "@/components/ui/visually-hidden";
+import { useToast } from "@/hooks/use-toast";
 import { useBusinessDetail } from "@/query-mutations/business";
+import { writeToClipboard } from "@/utils";
 import { useEffect } from "react";
 
 function GreetingForm({
@@ -14,6 +18,7 @@ function GreetingForm({
   formValues,
   removeFile,
 }) {
+  const { toast } = useToast();
   const { data: businessData } = useBusinessDetail();
 
   useEffect(() => {
@@ -23,7 +28,7 @@ function GreetingForm({
         businessAddress: businessData?.address,
         contactNumber: businessData?.phone_number,
         businessImage: businessData?.photo,
-        message: cardData.caption,
+        message: cardData?.caption,
       });
     }
   }, [businessData, cardData]);
@@ -88,9 +93,20 @@ function GreetingForm({
               onChange={handleValueChange}
               rows="4"
             />
-            <span className="material-symbols-outlined absolute top-2 right-2 text-icon-icon cursor-pointer">
-              content_copy
-            </span>
+            <IconButton
+              size="2"
+              intent="ghost"
+              className="absolute p-0 top-2 right-2 text-icon-icon cursor-pointer hover:bg-transparent"
+              onClick={() => {
+                writeToClipboard(formValues?.message);
+                toast({
+                  title: "Message Copied!",
+                });
+              }}
+            >
+              <span className="material-symbols-outlined ">content_copy</span>
+              <VisuallyHidden>Copy Message</VisuallyHidden>
+            </IconButton>
           </div>
         </div>
       </div>

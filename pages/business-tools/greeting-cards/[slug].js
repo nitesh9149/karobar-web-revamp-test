@@ -3,8 +3,6 @@ import { GreetingForm } from "@/components/business-tools/greeting-cards/greetin
 import { DownloadIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { PageActions, PageHeader } from "@/components/ui/page";
-import { authAxios } from "@/lib/axios";
-import { useSuspenseQuery } from "@tanstack/react-query";
 import { useRouter } from "next/router";
 import Error from "next/error";
 import { NextSeo } from "next-seo";
@@ -12,6 +10,7 @@ import { SelectGreetingCard } from "@/components/business-tools/greeting-cards/s
 import { HeadingMd } from "@/components/ui/typography";
 import { useRef, useState } from "react";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import { useGreetingCardsDetail } from "@/query-mutations/business-tools";
 
 export default function GreetingCardDetailpage() {
   let defaultValues = {
@@ -25,29 +24,8 @@ export default function GreetingCardDetailpage() {
   const selectGreetingCardRef = useRef();
   const router = useRouter();
   const slug = router.query.slug;
-  const cardIdx = router.query.card;
-  const { data: cardDetail } = useSuspenseQuery({
-    queryKey: ["greeting-cards-detail", slug, cardIdx],
-    queryFn: async function () {
-      try {
-        const response = await authAxios.get(
-          "/engagements/greeting-card-categories/" + slug + "/?country=np"
-        );
-        let index = response.data?.cards.reverse().findIndex((el) => {
-          return el.idx == cardIdx;
-        });
-        if (index >= 0) {
-          response.data.cardIndex = index;
-          return response.data;
-        } else {
-          return null;
-        }
-      } catch (error) {
-        return null;
-      }
-    },
-  });
-  if (!cardDetail) {
+  const { data: cardDetail, isLoading, isError } = useGreetingCardsDetail(slug);
+  if (isError) {
     return <Error statusCode={404} />;
   }
   function handleValueChange(e) {
@@ -68,9 +46,9 @@ export default function GreetingCardDetailpage() {
   }
   return (
     <Page>
-      <NextSeo title={cardDetail?.title} />
+      <NextSeo title={cardDetail?.category_title} />
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <PageHeader back title={cardDetail?.title} />
+        {cardDetail?.category_title && <PageHeader back title={cardDetail?.category_title} />}
         <PageActions className="w-full sm:w-fit ml-0 sm:ml-auto">
           <Button
             onClick={(e) => {
@@ -89,15 +67,16 @@ export default function GreetingCardDetailpage() {
           <GreetingForm
             formValues={formValues}
             setFormValues={setFormValues}
-            cardData={cardDetail?.cards[cardDetail?.cardIndex]}
+            cardData={cardDetail}
             handleValueChange={handleValueChange}
             removeFile={removeFile}
           />
         </div>
         <SelectGreetingCard
+          isLoading={isLoading}
           formValues={formValues}
           ref={selectGreetingCardRef}
-          cardData={cardDetail?.cards[cardDetail?.cardIndex]}
+          cardData={cardDetail}
         />
       </div>
     </Page>
