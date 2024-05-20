@@ -1,51 +1,72 @@
-import React from "react";
+import React, { useState } from "react";
 import {
+  Dialog,
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
+  DialogTrigger,
 } from "../ui/dialog";
 import { BodyMd, HeadingSm } from "../ui/typography";
-import { EditIcon } from "../icons";
+import { ChevronLeft, EditIcon } from "../icons";
 import { Button } from "../ui/button";
 import { cn } from "@/utils";
+import {
+  EditPermissionsDialogContent,
+  EditPermissionsForm,
+} from "./edit-permissions-form";
+import { IconButton } from "../ui/icon-button";
 
-const ViewPermissionsDialogContent = ({ title, leadingNode, children }) => {
+const ViewPermissionsDialogContent = ({
+  title,
+  leadingNode,
+  children,
+  ...props
+}) => {
   return (
     <DialogContentBordered
       className="max-w-[1080px]"
       title={title}
       leadingNode={leadingNode}
+      {...props}
     >
       {children}
     </DialogContentBordered>
   );
 };
 
-const ViewPermissions = ({ onOpenEditDialog, ...props }) => {
+const ViewPermissions = ({
+  selectedRole,
+  rolePermissionsList,
+  permissionsList,
+  showEditPermissionsDialog,
+  setShowEditPermissionsDialog,
+  ...props
+}) => {
   return (
     <div {...props}>
       <DialogContentBorderedScrollableArea>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[1px] bg-surface-disabled overflow-hidden">
-          {new Array(6).fill().map((_, i) => (
-            <div key={i} className="bg-secondary py-6 px-8">
-              <HeadingSm className="py-">Parties</HeadingSm>
+          {permissionsList?.map(({ idx, title, permissions }) => (
+            <div key={idx} className="bg-secondary py-6 px-8">
+              <HeadingSm className="py-">{title}</HeadingSm>
               <ul>
-                {permissions.map(({ label, value, permission }) => (
+                {permissions.map(({ idx, title, code }) => (
                   <li
-                    key={value}
+                    key={idx}
                     className={cn(
                       "flex items-center gap-3 text-default-tertiary py-2",
-                      permission && "text-default"
+                      code && "text-default"
                     )}
                   >
                     <span
                       aria-hidden
                       className={cn(
                         "text-icon-primary",
-                        !permission && "text-icon-disabled"
+                        !rolePermissionsList.includes(code) &&
+                          "text-icon-disabled"
                       )}
                     >
-                      {permission ? (
+                      {rolePermissionsList.includes(code) ? (
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
                           width="24"
@@ -101,9 +122,12 @@ const ViewPermissions = ({ onOpenEditDialog, ...props }) => {
                     </span>
                     <BodyMd
                       weight="400"
-                      className={cn(!permission && "text-default-secondary")}
+                      className={cn(
+                        !rolePermissionsList.includes(code) &&
+                          "text-default-secondary"
+                      )}
                     >
-                      {label}
+                      {title}
                     </BodyMd>
                   </li>
                 ))}
@@ -113,23 +137,42 @@ const ViewPermissions = ({ onOpenEditDialog, ...props }) => {
         </div>
       </DialogContentBorderedScrollableArea>
       <DialogFooterBordered>
-        <Button
-          onClick={onOpenEditDialog}
-          intent="outline"
-          iconStart={EditIcon}
+        <Dialog
+          open={showEditPermissionsDialog}
+          onOpenChange={setShowEditPermissionsDialog}
         >
-          Edit Permission
-        </Button>
+          <DialogTrigger asChild>
+            <Button intent="outline" iconStart={EditIcon}>
+              Edit Permission
+            </Button>
+          </DialogTrigger>
+          <EditPermissionsDialogContent
+            title={`${selectedRole.label}'s Permissions`}
+            leadingNode={
+              <IconButton
+                intent="ghost"
+                label="Back to Add Staff"
+                onClick={() => {
+                  setShowEditPermissionsDialog(false);
+                }}
+              >
+                <ChevronLeft />
+              </IconButton>
+            }
+          >
+            <EditPermissionsForm
+              role={selectedRole.value}
+              rolePermissionsList={rolePermissionsList}
+              permissionsList={permissionsList}
+              savePermission={() => {
+                setShowEditPermissionsDialog(false);
+              }}
+            />
+          </EditPermissionsDialogContent>
+        </Dialog>
       </DialogFooterBordered>
     </div>
   );
 };
-
-const permissions = [
-  { label: "Add", value: "add", permission: true },
-  { label: "View", value: "view", permission: true },
-  { label: "Edit", value: "edit", permission: false },
-  { label: "Delete", value: "delete", permission: true },
-];
 
 export { ViewPermissionsDialogContent, ViewPermissions };

@@ -8,15 +8,15 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { zodResolver } from "@hookform/resolvers/zod";
-import React from "react";
-import { z } from "zod";
-import { Button } from "@/components/ui/button";
+import React, { useState } from "react";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
+  Dialog,
   DialogClose,
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
+  DialogTrigger,
 } from "../ui/dialog";
 import { BodyMd } from "../ui/typography";
 import { Label } from "../ui/label";
@@ -25,16 +25,30 @@ import {
   ButtonRadioIndicator,
   ButtonRadioItem,
 } from "../ui/button-radio-group";
-import { useForm } from "react-hook-form";
-import { cn } from "@/utils";
-import { RadioIndicator } from "@radix-ui/react-radio-group";
 
-const AddStaffDialogContent = ({ title, leadingNode, children }) => {
+import { cn } from "@/utils";
+import { useToast } from "@/hooks/use-toast";
+import { useCreateOrUpdateStaff } from "@/query-mutations/manage-staffs";
+import {
+  ViewPermissions,
+  ViewPermissionsDialogContent,
+} from "./view-permissions";
+import { IconButton } from "../ui/icon-button";
+import { ChevronLeft } from "../icons";
+import { usePermissions } from "@/query-mutations/manage-staffs";
+import { rolePermissions } from "@/data/roles-permissions";
+import { STAFF_ROLES } from "@/data/constants";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+
+const AddStaffDialogContent = ({ title, leadingNode, children, ...props }) => {
   return (
     <DialogContentBordered
-      className="max-w-[500px]"
+      className="max-w-[600px]"
       title={title}
       leadingNode={leadingNode}
+      {...props}
     >
       {children}
     </DialogContentBordered>
@@ -42,23 +56,68 @@ const AddStaffDialogContent = ({ title, leadingNode, children }) => {
 };
 
 const AddStaffForm = ({
-  onManagePermissions,
-  staffDetails,
   mode = "edit",
+  staffDetails,
+  onSuccessfullCreate,
+  showViewPermissionsDialog,
+  setShowViewPermissionsDialog,
   ...props
 }) => {
+  const { toast } = useToast();
+  const [showEditPermissionsDialog, setShowEditPermissionsDialog] =
+    useState(false);
+  let getRolePermissions = localStorage.getItem(STAFF_ROLES)
+    ? JSON.parse(localStorage.getItem(STAFF_ROLES))
+    : rolePermissions;
   const form = useForm({
     resolver: zodResolver(AddStaffSchema),
     defaultValues: {
-      staffName: staffDetails?.staffName || "",
+      name: staffDetails?.name || "",
       role: staffDetails?.role || roleTypes[0].value,
     },
   });
-
-  function onSubmit(values) {
-    console.log("values", values);
+  let selectedRole = roleTypes.find(
+    (element) => element.value == form.watch().role
+  );
+  let rolePermissionsList = getRolePermissions[selectedRole.value];
+  const permissions = usePermissions();
+  let permissionsList = permissions?.data;
+  const createOrUpdateStaffMutation = useCreateOrUpdateStaff({
+    mode,
+    onSuccess: (data) => {
+      toast({
+        intent: "successOutline",
+        title:
+          mode == "add"
+            ? "Staff Added Successfullly!"
+            : "Staff Updated Successfullly!",
+      });
+      if (mode == "add") {
+        form.reset();
+      }
+      onSuccessfullCreate(
+        mode == "add"
+          ? {
+              invitationCode: data.invitation_code,
+              name: data.name,
+            }
+          : null
+      );
+    },
+    onError: (error) => {
+      toast({
+        intent: "destructiveOutline",
+        title: error?.response?.data?.detail || "Something Went Wrong",
+      });
+    },
+  });
+  function onSubmit(data) {
+    data.permissions = rolePermissionsList;
+    if (mode === "edit") {
+      data.idx = staffDetails?.idx;
+    }
+    createOrUpdateStaffMutation.mutate(data);
   }
-
   return (
     <>
       <Form {...form}>
@@ -67,12 +126,16 @@ const AddStaffForm = ({
             <div className="space-y-6">
               <FormField
                 control={form.control}
-                name="staffName"
+                name="name"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Staff Name</FormLabel>
                     <FormControl>
-                      <Input placeholder="eg. Ram Karki" {...field} />
+                      <Input
+                        intent="transparent"
+                        placeholder="eg. Ram Karki"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -149,14 +212,45 @@ const AddStaffForm = ({
                   <BodyMd weight="500" id="managePermissionsDesc">
                     You can view or modify the staff permission access.
                   </BodyMd>
-                  <Button
-                    onClick={onManagePermissions}
-                    aria-describedby="managePermissionsDesc"
-                    intent="plain"
-                    className="text-info-active py-0"
+                  <Dialog
+                    open={showViewPermissionsDialog}
+                    onOpenChange={setShowViewPermissionsDialog}
                   >
-                    Manage Permissions
-                  </Button>
+                    <DialogTrigger asChild>
+                      <Button
+                        aria-describedby="managePermissionsDesc"
+                        intent="plain"
+                        className="text-info-active p-0"
+                      >
+                        Manage Permissions
+                      </Button>
+                    </DialogTrigger>
+                    <ViewPermissionsDialogContent
+                      title={`${selectedRole.label}'s Permissions`}
+                      hidden={showEditPermissionsDialog}
+                      leadingNode={
+                        <IconButton
+                          onClick={() => {
+                            setShowViewPermissionsDialog(false);
+                          }}
+                          intent="ghost"
+                          label="Back to Add Staff"
+                        >
+                          <ChevronLeft />
+                        </IconButton>
+                      }
+                    >
+                      <ViewPermissions
+                        selectedRole={selectedRole}
+                        rolePermissionsList={rolePermissionsList}
+                        permissionsList={permissionsList}
+                        showEditPermissionsDialog={showEditPermissionsDialog}
+                        setShowEditPermissionsDialog={
+                          setShowEditPermissionsDialog
+                        }
+                      />
+                    </ViewPermissionsDialogContent>
+                  </Dialog>
                 </div>
               </div>
             </div>
@@ -165,9 +259,13 @@ const AddStaffForm = ({
             <DialogClose asChild>
               <Button intent="outline">Cancel</Button>
             </DialogClose>
-            <Button intent="primary" type="submit">
+            <ButtonWithLoader
+              disabledAndLoading={createOrUpdateStaffMutation?.isPending}
+              intent="primary"
+              type="submit"
+            >
               {mode === "add" ? "Add" : "Update"} Staff
-            </Button>
+            </ButtonWithLoader>
           </DialogFooterBordered>
         </form>
       </Form>
@@ -175,19 +273,18 @@ const AddStaffForm = ({
   );
 };
 const roleTypes = [
-  { label: "Partner", value: "partner" },
+  { label: "Business Partner", value: "business_partner" },
   { label: "Manager", value: "manager" },
+  { label: "Inventory Manager", value: "inventory_manager" },
+  { label: "Entry Person", value: "entry_person" },
   { label: "Accountant", value: "accountant" },
-  { label: "Sales Person", value: "salesPerson" },
-  { label: "Stock Manager", value: "stockManager" },
-  { label: "Entry Person", value: "entryPerson" },
+  { label: "Sales Person", value: "sales_person" },
 ];
 
 const AddStaffSchema = z.object({
-  staffName: z
+  name: z
     .string({ required_error: "Staff Name is required" })
     .min(3, { message: "Staff Name must be atleast 3 characters long" }),
   role: z.string().optional(),
 });
-
 export { AddStaffDialogContent, AddStaffForm };
