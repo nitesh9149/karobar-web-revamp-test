@@ -82,36 +82,34 @@ const AddStaffForm = ({
   let rolePermissionsList = getRolePermissions[selectedRole.value];
   const permissions = usePermissions();
   let permissionsList = permissions?.data;
-  const onError = (error) => {
-    toast({
-      intent: "destructiveOutline",
-      title: error?.response?.data?.detail || "Something Went Wrong",
-    });
-  };
-
-  const onSuccess = (data) => {
-    toast({
-      intent: "successOutline",
-      title:
+  const createOrUpdateStaffMutation = useCreateOrUpdateStaff({
+    mode,
+    onSuccess: (data) => {
+      toast({
+        intent: "successOutline",
+        title:
+          mode == "add"
+            ? "Staff Added Successfullly!"
+            : "Staff Updated Successfullly!",
+      });
+      if (mode == "add") {
+        form.reset();
+      }
+      onSuccessfullCreate(
         mode == "add"
-          ? "Staff Added Successfullly!"
-          : "Staff Updated Successfullly!",
-    });
-    if (mode == "add") {
-      form.reset();
-    }
-    onSuccessfullCreate(
-      mode == "add"
-        ? {
-            invitationCode: data.invitation_code,
-            name: data.name,
-          }
-        : null
-    );
-  };
-  const createOrUpdateStaffMutation = useCreateOrUpdateStaff({mode,
-    onSuccess,
-    onError,
+          ? {
+              invitationCode: data.invitation_code,
+              name: data.name,
+            }
+          : null
+      );
+    },
+    onError: (error) => {
+      toast({
+        intent: "destructiveOutline",
+        title: error?.response?.data?.detail || "Something Went Wrong",
+      });
+    },
   });
   function onSubmit(data) {
     data.permissions = rolePermissionsList;
