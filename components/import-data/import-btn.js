@@ -4,10 +4,10 @@ import {
   DialogFooter,
   DialogTrigger,
   DialogClose,
-  DialogContent,
   DialogDescription,
   DialogTitle,
   DialogContentBasic,
+  DialogContentBase,
 } from "../ui/dialog";
 import { ImportIcon, InfoCircledIcon } from "../icons";
 import { Button, ButtonLink, ButtonWithLoader } from "../ui/button";
@@ -31,9 +31,9 @@ const successfulCompletionMessage = {
   },
 };
 
-function ImportButton({ type, data }) {
+function ImportButton({ type, data, handleErrors }) {
   const [openUploadParty, setOpenUploadParty] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(true);
   const [successCount, setSuccessCount] = useState("");
   const [errors, setErrors] = useState([]);
   const [isUploadMode, setUploadMode] = useState(false);
@@ -42,11 +42,15 @@ function ImportButton({ type, data }) {
   const creatBulkPartyMutation = usePartyBulkCreate({
     saveData: isUploadMode,
     onSuccess: (response) => {
-      if (response?.detail?.success) {
-        setSuccessCount(response.detail.success?.split(" ")?.[0]);
+      const responseSuccess = response?.detail?.success;
+      const responseErrors = response?.detail?.errors;
+
+      if (responseSuccess) {
+        setSuccessCount(responseSuccess?.split(" ")?.[0]);
       }
-      if (response?.detail?.errors) {
-        setErrors(response.detail.errors);
+      if (responseErrors) {
+        setErrors(responseErrors);
+        handleErrors(responseErrors);
       }
       if (isUploadMode) {
         toast({ title: "Parties Imported Successfully" });
@@ -63,7 +67,7 @@ function ImportButton({ type, data }) {
   return (
     <>
       <Dialog open={showSuccess} onOpenChange={setShowSuccess}>
-        <DialogContent className="text-center flex flex-col items-center max-w-md">
+        <DialogContentBase className="text-center flex flex-col items-center max-w-md">
           <figure className="mt-14 w-56 aspect-square"></figure>
           <DialogTitle className="mb-1.5 pr-0">
             {successfulCompletionMessage.title[type]}
@@ -86,7 +90,7 @@ function ImportButton({ type, data }) {
               Back to Dashboard
             </ButtonLink>
           </DialogFooter>
-        </DialogContent>
+        </DialogContentBase>
       </Dialog>
 
       <Dialog
@@ -130,6 +134,7 @@ function ImportButton({ type, data }) {
                 creatBulkPartyMutation.isPending && isUploadMode
               }
               onClick={() => {
+                return setShowSuccess(true);
                 setUploadMode(true);
                 creatBulkPartyMutation.mutate(data);
               }}
