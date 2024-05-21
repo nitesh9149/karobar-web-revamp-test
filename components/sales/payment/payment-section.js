@@ -101,7 +101,7 @@ const PaymentSection = ({ type = "Payment In" }) => {
                 <PaymentForm
                   serialNumber={serialNumber}
                   type={type}
-                  onClose={() => setShowPaymentDialog(false)}
+                  closeDialog={() => setShowPaymentDialog(false)}
                 />
               </PaymentDialogContent>
             </Dialog>
@@ -341,7 +341,7 @@ const PaymentEmptySection = ({
               <PaymentForm
                 serialNumber={serialNumber}
                 type={type}
-                onClose={() => setShowPaymentDialog(false)}
+                closeDialog={() => setShowPaymentDialog(false)}
               />
             </PaymentDialogContent>
           </Dialog>
