@@ -189,11 +189,7 @@ const PaymentForm = ({
         formData.append(`image_${i + 1}`, image);
       }
     });
-    if (isEditMode) {
-      createOrUpdatePaymentMutation.mutate(formData);
-    } else {
-      createOrUpdatePaymentMutation.mutate(formData);
-    }
+    createOrUpdatePaymentMutation.mutate(formData);
   }
 
   return (

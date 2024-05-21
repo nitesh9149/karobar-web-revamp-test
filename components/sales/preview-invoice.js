@@ -53,7 +53,7 @@ const PreviewInvoice = () => {
             iconStart={DownloadIcon}
             onClick={handlePDFDownload}
           >
-            Downlod PDF
+            Download PDF
           </Button>
           <Button
             disabled={isLoading || isBusinessDetailLoading}

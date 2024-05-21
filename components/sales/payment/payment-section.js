@@ -39,6 +39,7 @@ import {
   incrementSerialNumber,
 } from "./payment-form";
 import { formatBackendDate } from "@/utils";
+import { useDebounce } from "@uidotdev/usehooks";
 
 const PaymentSection = ({ type = "Payment In" }) => {
   const [search, setSearch] = useState("");
@@ -48,6 +49,7 @@ const PaymentSection = ({ type = "Payment In" }) => {
     to: undefined,
   });
   const [selectedPaymentMode, setSelectedPaymentMode] = useState("all");
+  const debouncedSearch = useDebounce(search, 300);
   const { data: paymentMethods } = useAllBusinessAccounts();
   const { data: prevSerialNumber } = useSerialNumbers();
   const serialNumber = incrementSerialNumber(prevSerialNumber, type);
@@ -56,7 +58,7 @@ const PaymentSection = ({ type = "Payment In" }) => {
   const { data, hasNextPage, isLoading, fetchNextPage, isFetchingNextPage } =
     useTransactions({
       type: type === "Payment In" ? "payment-in" : "payment-out",
-      search,
+      search: debouncedSearch,
       ordering: sortBy,
       from_account: selectedPaymentMode === "all" ? null : selectedPaymentMode,
       start_date: formatBackendDate(selectedDate.from),
