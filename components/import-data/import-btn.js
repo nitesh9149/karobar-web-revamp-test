@@ -33,7 +33,7 @@ const successfulCompletionMessage = {
 
 function ImportButton({ type, data, handleErrors }) {
   const [openUploadParty, setOpenUploadParty] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(true);
+  const [showSuccess, setShowSuccess] = useState(false);
   const [successCount, setSuccessCount] = useState("");
   const [errors, setErrors] = useState([]);
   const [isUploadMode, setUploadMode] = useState(false);

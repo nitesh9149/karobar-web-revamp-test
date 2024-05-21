@@ -1,8 +1,4 @@
 import { EditIcon } from "@/components/icons";
-import {
-  partyTypes,
-  paymentTypes,
-} from "@/components/parties/add-update-party-form";
 import { Button } from "@/components/ui/button";
 import {
   ButtonRadioGroup,
@@ -11,13 +7,9 @@ import {
 import {
   Dialog,
   DialogClose,
-  DialogContent,
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
-  DialogFooter,
   DialogFooterBordered,
-  DialogHeader,
-  DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
 import {
@@ -30,24 +22,22 @@ import {
 } from "@/components/ui/form";
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
-import { sleep } from "@/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 const schema = z.object({
-  // id: z.string().min(1, { message: "Id is required" }),
   name: z.string().min(1, {
     message: "Full Name is required",
   }),
-  phoneNumber: z.coerce.number().min(1, {
+  phoneNumber: z.coerce.number().min(10, {
     message: "Phone Number is required",
   }),
   partyType: z.string().min(1, {
     message: "Party Type is required",
   }),
-  partyAddress: z.string().min(1, { message: "Party Address is required" }),
+  // partyAddress: z.string().min(1, { message: "Party Address is required" }),
   openingBalance: z.coerce.number().min(1, {
     message: "Opening Balance is required",
   }),
@@ -82,9 +72,9 @@ function ImportPartyDetailModal({ rowId, partyData, updateRow }) {
 }
 
 const columnNamesMap = {
-  name: "Name",
+  name: "Party Name",
   phoneNumber: "Phone Number",
-  partyType: "Party Type",
+  partyType: "Customer/Supplier",
   openingBalance: "Opening Balance",
   partyAddress: "Address",
   balanceType: "Receivable/Payable",
@@ -146,9 +136,8 @@ function ImportPartyDetailForm({
       openingBalanceType,
     } = values;
     const modifiedValues = {
-      Name: name,
-      Name: name,
-      "Party Type": partyType,
+      "Party Name": name,
+      "Customer/Supplier": partyType,
       "Phone Number": phoneNumber,
       Address: partyAddress,
       "Opening Balance": openingBalance,
@@ -309,5 +298,14 @@ function ImportPartyDetailForm({
     </Form>
   );
 }
+
+const partyTypes = [
+  { label: "Customer", value: "Customer" },
+  { label: "Supplier", value: "Supplier" },
+];
+const paymentTypes = [
+  { label: "To Give", value: "Payable" },
+  { label: "To Receive", value: "Receivable" },
+];
 
 export { ImportPartyDetailModal };

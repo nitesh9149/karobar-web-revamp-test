@@ -8,12 +8,12 @@ import { CsvDropzone } from "@/components/import-data/csv-dropzone";
 import { PARTIES, ImportButton } from "@/components/import-data/import-btn";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 
-const receivablePayableOptions = ["To Receive", "To Give"];
-const types = ["customer", "supplier"];
+const receivablePayableOptions = ["Receivable", "Payable"];
+const types = ["Customer", "Supplier"];
 export const columns = [
-  "Name",
+  "Party Name",
   "Phone Number",
-  "Party Type",
+  "Customer/Supplier",
   "Opening Balance",
   "Receivable/Payable",
   "Address",
@@ -31,22 +31,21 @@ const tabOptions = [
 ];
 
 const missingErrorMessage = {
-  Name: "Party Name is Missing",
+  "Party Name": "Party Name is Missing",
   "Phone Number": "Party Phone Number is Missing",
-  "Party Type": "Party Type is Missing",
+  "Customer/Supplier": "Party Type is Missing",
   "Opening Balance": "Opening Balance is Missing",
-  "Receivable/Payable": "Receivable/Payable is Missing",
 };
 
 const typeCastingErrorMessage = {
   "Phone Number": "Error on Party Phone Number",
-  "Party Type": "Error on Party Type",
+  "Customer/Supplier": "Error on Party Type",
   "Opening Balance": "Error on Opening Balance",
   "Receivable/Payable": "Error on Receivable/Payable",
 };
 
 const alreadyExistErrorMessage = {
-  Name: "Parties with same name Already Exist",
+  "Party Name": "Parties with same name Already Exist",
   "Phone Number": "Parties with same number Already Exist",
 };
 
@@ -75,9 +74,9 @@ const renameColumns = (data, columnMap) => {
 };
 
 const partyColumnMap = {
-  Name: "name",
+  "Party Name": "name",
   "Phone Number": "phone_number",
-  "Party Type": "party_type",
+  "Customer/Supplier": "party_type",
   "Opening Balance": "opening_balance",
   Address: "address",
 };
@@ -89,96 +88,79 @@ export default function ImportPartiesPage() {
   const partiesWithError = [];
 
   const cache = {
-    Name: [],
+    "Party Name": [],
     "Phone Number": [],
   };
 
   data.forEach((row, i) => {
     let error = false;
     let modifiedRow = { ...row };
-    const errorEntry = errors.find(
-      (error) => parseInt(Object.keys(error)[0]) === i
-    );
-    if (errorEntry) {
-      const errorDetails = errorEntry[i];
-      for (const column in errorDetails) {
-        const columnKey = Object.keys(partyColumnMap).find(
-          (key) => partyColumnMap[key] === column
-        );
-        if (columnKey) {
-          row[columnKey] = {
-            type: "error",
-            title: "Error",
-            message: errorDetails[column].join(", "),
-            [columnKey]: row[columnKey],
-          };
-        }
-      }
-      columns.forEach((column, i) => {
-        const cell = modifiedRow[column];
-        if (column !== "Address" && !cell) {
+    columns.forEach((column, i) => {
+      const cell = modifiedRow[column];
+      if (column !== "Address" && !cell) {
+        error = true;
+        modifiedRow[column] = {
+          type: "error",
+          title: "Missing",
+          message: missingErrorMessage[column],
+          [column]: cell,
+        };
+      } else if (column === "Phone Number" || column === "Party Name") {
+        const alreadyExist = cache[column].includes(cell);
+        if (alreadyExist) {
           error = true;
           modifiedRow[column] = {
             type: "error",
-            title: "Missing",
-            message: missingErrorMessage[column],
+            title: cell,
+            message: alreadyExistErrorMessage[column],
             [column]: cell,
           };
-        } else if (column === "Phone Number" || column === "Name") {
-          const alreadyExist = cache[column].includes(cell);
-          if (alreadyExist) {
-            error = true;
-            modifiedRow[column] = {
-              type: "error",
-              title: cell,
-              message: alreadyExistErrorMessage[column],
-              [column]: cell,
-            };
-          } else {
-            if (column === "Phone Number") {
-              if (Number.isNaN(Number(cell))) {
-                error = true;
-                modifiedRow[column] = {
-                  type: "error",
-                  title: "Error",
-                  message: typeCastingErrorMessage[column],
-                  [column]: cell,
-                };
-              } else {
-                cache[column].push(cell);
-              }
+        } else {
+          if (column === "Phone Number") {
+            if (Number.isNaN(Number(cell))) {
+              error = true;
+              modifiedRow[column] = {
+                type: "error",
+                title: "Error",
+                message: typeCastingErrorMessage[column],
+                [column]: cell,
+              };
             } else {
               cache[column].push(cell);
             }
-          }
-        } else if (column === "Party Type" || column === "Receivable/Payable") {
-          if (
-            (column === "Party Type" && !types.includes(cell)) ||
-            (column === "Receivable/Payable" &&
-              !receivablePayableOptions.includes(cell))
-          ) {
-            error = true;
-            modifiedRow[column] = {
-              type: "error",
-              title: "Error",
-              message: typeCastingErrorMessage[column],
-              [column]: cell,
-            };
-          }
-        } else if (column === "Opening Balance") {
-          if (Number.isNaN(Number(cell))) {
-            error = true;
-            modifiedRow[column] = {
-              type: "error",
-              title: "Error",
-              message: typeCastingErrorMessage[column],
-              [column]: cell,
-            };
+          } else {
+            cache[column].push(cell);
           }
         }
-      });
-    }
-
+      } else if (
+        column === "Customer/Supplier" ||
+        column === "Receivable/Payable"
+      ) {
+        if (
+          (column === "Customer/Supplier" && !types.includes(cell)) ||
+          (column === "Receivable/Payable" &&
+            !receivablePayableOptions.includes(cell))
+        ) {
+          error = true;
+          modifiedRow[column] = {
+            type: "error",
+            title: "Error",
+            message: typeCastingErrorMessage[column],
+            [column]: cell,
+          };
+        }
+      } else if (column === "Opening Balance") {
+        if (Number.isNaN(Number(cell))) {
+          error = true;
+          modifiedRow[column] = {
+            type: "error",
+            title: "Error",
+            message: typeCastingErrorMessage[column],
+            [column]: cell,
+          };
+        }
+      }
+    });
     if (error) {
       partiesWithError.push(modifiedRow);
     } else {

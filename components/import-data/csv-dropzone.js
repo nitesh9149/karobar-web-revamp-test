@@ -14,7 +14,7 @@ const customDropzoneMessage = {
   "file-too-large": {
     title: "Import Limit Exceeded",
     description:
-      "It seems the number of parties in your file exceeds our maximum limit for a single import. Please reduce the entries to 500 or fewer and try again.",
+      " It seems like the number of entries in your file exceeds your maximum limit for a single import. Please upload 500 items for each upload & try again.",
   },
 };
 
