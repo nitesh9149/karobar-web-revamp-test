@@ -17,7 +17,10 @@ const BusinessPhotoUpload = React.forwardRef(function ImageUpload(
 ) {
   const [imgPreview, setImgPreview] = React.useState("");
   React.useEffect(() => {
-    if (!value) {
+    if (typeof value == "string") {
+      setImgPreview(value);
+      return;
+    } else if (!value) {
       setImgPreview("");
       return;
     }

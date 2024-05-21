@@ -6,7 +6,10 @@ import { Heading2Xl } from "@/components/ui/typography";
 const BusinessCardSimple = React.forwardRef(({ formValues, color }, ref) => {
   const [imgPreview, setImgPreview] = useState("");
   useEffect(() => {
-    if (!formValues?.businessImage) {
+    if (typeof formValues?.businessImage == "string") {
+      setImgPreview(formValues?.businessImage);
+      return;
+    } else if (!formValues?.businessImage) {
       setImgPreview("");
       return;
     }
@@ -178,7 +181,10 @@ const BusinessCardSimpleSmall = React.forwardRef(
   ({ formValues, color }, ref) => {
     const [imgPreview, setImgPreview] = useState("");
     useEffect(() => {
-      if (!formValues?.businessImage) {
+      if (typeof formValues?.businessImage == "string") {
+        setImgPreview(formValues?.businessImage);
+        return;
+      } else if (!formValues?.businessImage) {
         setImgPreview("");
         return;
       }

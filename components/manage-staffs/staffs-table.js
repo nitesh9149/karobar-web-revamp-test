@@ -7,14 +7,15 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "../ui/table";
 import DateTooltip from "../date-tooltip";
 import { Badge } from "../ui/badge";
 import { Dialog, DialogTrigger } from "../ui/dialog";
 import { InviteLink, InviteLinkDialogContent } from "./invite-link-dialog";
-import { Button } from "../ui/button";
+import { Button, ButtonWithLoader } from "../ui/button";
 import { IconButton } from "../ui/icon-button";
-import { EditIcon, LockIcon, TrashIcon } from "../icons";
+import { LockIcon, TrashIcon } from "../icons";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -25,9 +26,10 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { ManageStaffsDialogs } from "./manage-staffs-dialogs";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { useToast } from "@/hooks/use-toast";
+import { useDeleteStaff } from "@/query-mutations/manage-staffs";
 
-export const StaffsTable = () => {
-  const [sendInviteDialog, setShowSendInviteDialog] = useState(false);
+export const StaffsTable = ({ staffsList, isLoading }) => {
   return (
     <>
       <Table>
@@ -40,61 +42,103 @@ export const StaffsTable = () => {
             <TableHead>Action</TableHead>
           </TableRow>
         </TableHeader>
+
         <TableBody>
-          {new Array(3).fill().map((_, idx) => (
-            <TableRow key={idx}>
-              <TableCell>Arjun Pant</TableCell>
-              <TableCell>Admin</TableCell>
-              <TableCell>
-                <div className="flex flex-col items-start gap-1.5">
-                  <Badge intent={idx % 3 === 2 ? "orangeSoft" : "primarySoft"}>
-                    {idx % 3 === 2 ? "Pending" : "Active"}
-                  </Badge>
-                  {idx % 3 === 2 && (
-                    <Button
-                      size="2"
-                      className="py-0"
-                      intent="plain"
-                      onClick={() => setShowSendInviteDialog(true)}
-                    >
-                      Send Invite Link
-                    </Button>
-                  )}
-                </div>
-              </TableCell>
-              <TableCell>
-                {idx === 2 ? (
-                  TABLE_FALLBACK_TEXT
-                ) : (
-                  <DateTooltip date={Date.now()} />
-                )}
-              </TableCell>
-              <TableCell>
-                {idx === 0 ? (
-                  <IconButton label="No Permission" intent="ghost">
-                    <LockIcon />
-                  </IconButton>
-                ) : (
-                  <div className="flex gap-2 items-center">
-                    <ManageStaffsDialogs />
-                    <RemoveStaffDialog />
-                  </div>
-                )}
-              </TableCell>
-            </TableRow>
-          ))}
+          {!isLoading ? (
+            staffsList.map(
+              ({
+                idx,
+                name,
+                role,
+                role_title,
+                status,
+                status_title,
+                joined_on,
+                invitation_code,
+              }) => (
+                <TableRow key={idx}>
+                  <TableCell>{name}</TableCell>
+                  <TableCell>{role_title}</TableCell>
+                  <TableCell>
+                    <div className="flex flex-col items-start gap-1.5">
+                      <Badge
+                        intent={
+                          status == "accepted"
+                            ? "primarySoft"
+                            : status == "pending"
+                            ? "orangeSoft"
+                            : "errorSoft"
+                        }
+                      >
+                        {status_title}
+                      </Badge>
+                      {status == "pending" && (
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <Button size="2" className="p-0" intent="plain">
+                              Send Invite Link
+                            </Button>
+                          </DialogTrigger>
+                          <InviteLinkDialogContent>
+                            <InviteLink
+                              name={name}
+                              link={`https://karobar.link/${invitation_code}`}
+                            />
+                          </InviteLinkDialogContent>
+                        </Dialog>
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    {joined_on ? (
+                      <DateTooltip date={new Date(joined_on)} />
+                    ) : (
+                      TABLE_FALLBACK_TEXT
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    {role == "admin" ? (
+                      <IconButton label="No Permission" intent="ghost">
+                        <LockIcon />
+                      </IconButton>
+                    ) : (
+                      <div className="flex gap-2 items-center">
+                        <ManageStaffsDialogs
+                          staffDetails={{ idx: idx, name: name, role: role }}
+                        />
+                        <RemoveStaffDialog
+                          idx={idx}
+                          name={name}
+                          roleTitle={role_title}
+                        />
+                      </div>
+                    )}
+                  </TableCell>
+                </TableRow>
+              )
+            )
+          ) : (
+            <TableSkeleton col={5} />
+          )}
         </TableBody>
       </Table>
-      <Dialog open={sendInviteDialog} onOpenChange={setShowSendInviteDialog}>
-        <InviteLinkDialogContent>
-          <InviteLink />
-        </InviteLinkDialogContent>
-      </Dialog>
     </>
   );
 };
 
-const RemoveStaffDialog = () => {
+const RemoveStaffDialog = ({ idx, name, roleTitle }) => {
+  const { toast } = useToast();
+  const { isPending, mutate } = useDeleteStaff({
+    onSuccess() {
+      toast({
+        intent: "successOutline",
+        title: "Staff Deleted Successfullly!",
+      });
+    },
+  });
+  function removeStaff() {
+    mutate(idx);
+  }
   return (
     <AlertDialog>
       <Tooltip>
@@ -114,17 +158,24 @@ const RemoveStaffDialog = () => {
       <AlertDialogContentBasic
         className="lg:max-w-md"
         title="Remove Staff?"
-        description="Are you sure you want to remove Dinesh from Manager role? "
+        description={`Are you sure you want to remove ${name} from ${roleTitle} role?`}
       >
         <AlertDialogFooter>
           <AlertDialogCancel asChild>
-            <Button intent="outline" size="2">
+            <ButtonWithLoader
+              disabledAndLoading={isPending}
+              onClick={removeStaff}
+              intent="outline"
+              size="2"
+            >
               Yes, Delete
+            </ButtonWithLoader>
+          </AlertDialogCancel>
+          <AlertDialogCancel asChild>
+            <Button intent="danger" size="2">
+              Cancel
             </Button>
           </AlertDialogCancel>
-          <Button intent="danger" size="2">
-            Cancel
-          </Button>
         </AlertDialogFooter>
       </AlertDialogContentBasic>
     </AlertDialog>
