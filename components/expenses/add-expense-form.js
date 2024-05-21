@@ -105,6 +105,7 @@ const ExpenseForm = ({
       expenseImages: expenseDetailImages,
     },
   });
+  form.watch("expenseItems");
   useEffect(() => {
     if (expenseTransactionDetail?.details) {
       form.setValue(

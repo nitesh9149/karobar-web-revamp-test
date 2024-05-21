@@ -24,14 +24,15 @@ export const AddExpenseItem = ({ control, setValue, clearErrors }) => {
     (item) => Number(item.quantity) * Number(item.rate)
   );
   useEffect(() => {
-    if (control._formValues.expenseItems.length) {
+    if (subtotal.length) {
       setValue(
         "totalAmount",
         subtotal.reduce((a, b) => a + b, 0)
+        // { shouldValidate: true }
       );
-      clearErrors("totalAmount");
+      // clearErrors("totalAmount");
     }
-  }, [subtotal]);
+  }, [subtotal, setValue]);
 
   return (
     <div
