@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { BUSINESS_IDX, TOKEN_KEY } from "./data/constants";
-import { profileTypes } from "./components/profile-type-radio-group";
+import { PROFILE_TYPES } from "./components/profile-type-radio-group";
 
 export async function middleware(req) {
   const cookieStore = cookies();
@@ -37,16 +37,22 @@ export async function middleware(req) {
     return null;
   }
 
-  const businessProfileType = (
-    businessIdx
-      ? user.businesses.find((business) => {
-          console.log({ business });
-          return business.business.idx === businessIdx;
-        })
-      : user.businesses[0]
-  )?.business?.profile_type;
+  const isChooseAccountPage =
+    req.nextUrl.pathname.startsWith("/choose-account");
 
-  if (businessProfileType === profileTypes[1].type) {
+  if (!businessIdx && !isChooseAccountPage) {
+    return NextResponse.redirect(new URL("/choose-account", req.url));
+  }
+
+  if (businessIdx && isChooseAccountPage) {
+    return NextResponse.redirect(new URL("/", req.url));
+  }
+
+  const businessProfileType = user.businesses.find(
+    (business) => business.business.idx === businessIdx
+  );
+
+  if (businessProfileType === PROFILE_TYPES.BUSINESS) {
     const restrictedRoutes = [
       "/inventory/",
       "/sales/",

@@ -22,8 +22,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { businessTypes } from "@/data/business";
 import { useAuth } from "@/context/auth";
 import {
+  PROFILE_TYPES,
   ProfileTypeRadioGroup,
-  profileTypes,
 } from "./profile-type-radio-group";
 import { useCreateBusiness } from "@/query-mutations/business";
 import { BusinessCategoryComboBox } from "./business-category-combobox";
@@ -35,34 +35,26 @@ import {
   SelectTrigger,
   SelectValue,
 } from "./ui/select";
+import { getFirstLetterOfEveryWord } from "@/utils";
 
 function AccountSwitch() {
   const { user } = useAuth();
-  const { setBusinessInfo } = useBusiness();
+  const { business, setBusinessInfo } = useBusiness();
   const [accountSwitchOpen, setAccountSwitchOpen] = useState(false);
   const [openProfileTypeDialog, setOpenProfileTypeDialog] = useState(false);
 
   const businesses = user.businesses;
-  const [selectedAccount, setSelectedAccount] = useState(
-    businesses[0].business?.idx
-  );
-
-  const account = businesses.find(
-    (business) => selectedAccount === business?.business?.idx
-  );
-
   return (
     <>
       <Select
         open={accountSwitchOpen}
-        value={selectedAccount}
+        value={business}
         onValueChange={(businessIdx) => {
           const business = businesses.find(
             (business) => business.business.idx === businessIdx
           );
 
           setBusinessInfo(business);
-          setSelectedAccount(businessIdx);
         }}
         onOpenChange={setAccountSwitchOpen}
       >
@@ -72,21 +64,23 @@ function AccountSwitch() {
           className="w-[236px] h-[58px]"
         >
           <SelectValue>
-            {account ? (
+            {business ? (
               <div className="flex items-center gap-2">
                 <div className="overflow-hidden relative  w-10 h-10 rounded-full">
-                  {account.business.photo ? (
+                  {business.business.photo ? (
                     <figure className="bg-secondary w-full h-full">
                       <Image
                         fill
-                        src={account.business.photo}
-                        alt={account.business.name}
+                        src={business.business.photo}
+                        alt={business.business.name}
                         className="object-cover"
                       />
                     </figure>
                   ) : (
                     <Avatar
-                      fallback={account.business.name.slice(0, 1)}
+                      fallback={getFirstLetterOfEveryWord(
+                        business.business.name
+                      )}
                       className="w-full h-full"
                     />
                   )}
@@ -95,7 +89,7 @@ function AccountSwitch() {
                   as="h3"
                   className="truncate max-w-[130px] text-primary font-semibold"
                 >
-                  {account.business.name}
+                  {business.business.name}
                 </BodySm>
               </div>
             ) : null}
@@ -178,14 +172,8 @@ function CreateAccountFlow({
         title: "Please choose a profile type",
       });
     }
-
-    if (profileType === profileTypes[0].type) {
-      setOpenProfileTypeDialog(false);
-      setOpenBusinessAccountDialog(true);
-    } else if (profileType === profileTypes.at(-1).type) {
-      setOpenProfileTypeDialog(false);
-      setOpenPersonalAccountDialog(true);
-    }
+    setOpenProfileTypeDialog(false);
+    setOpenBusinessAccountDialog(true);
   }
 
   return (
@@ -276,7 +264,7 @@ function AddPersonalForm({ children, onSuccess }) {
   const { mutate, isPending } = useCreateBusiness({ onSuccess });
 
   function onSubmit(values) {
-    mutate({ name: values.name, profile_type: profileTypes[1].type });
+    mutate({ name: values.name, profile_type: PROFILE_TYPES.PERSONAL });
   }
 
   return (
@@ -329,7 +317,7 @@ function AddBusinessForm({ children, className, onSuccess }) {
     mutate({
       name: values.businessName,
       category: values.businessCategory,
-      profile_type: profileTypes[0].type,
+      profile_type: PROFILE_TYPES.BUSINESS,
       business_type: values.businessType,
     });
   }

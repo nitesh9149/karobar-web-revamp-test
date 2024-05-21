@@ -13,6 +13,7 @@ import { ImportIcon, PlusIcon } from "@/components/icons";
 import Image from "next/image";
 import { cn } from "@/utils";
 import { AddEditPartyWithCustomField } from "@/components/parties/add-edit-party-with-custom-field";
+import { ProtectedLayout } from "./protected";
 
 function PartiesLayout({ children }) {
   const partyListQuery = usePartiesList();
@@ -79,9 +80,11 @@ function PartiesEmptyView() {
 
 function PartiesLayoutWrapper(component) {
   component.getLayout = (page) => (
-    <DashboardLayout>
-      <PartiesLayout>{page}</PartiesLayout>
-    </DashboardLayout>
+    <ProtectedLayout>
+      <DashboardLayout>
+        <PartiesLayout>{page}</PartiesLayout>
+      </DashboardLayout>
+    </ProtectedLayout>
   );
 }
 
