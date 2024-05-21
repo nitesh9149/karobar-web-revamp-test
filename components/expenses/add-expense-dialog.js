@@ -7,36 +7,19 @@ import { ChevronLeft, EditIcon, PlusIcon } from "../icons";
 import { IconButton } from "../ui/icon-button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { useToggle } from "@/hooks/use-toggle";
-import { useSerialNumbers } from "@/query-mutations/transactions";
-import { AddCategoryForm, CategoryDialogContent } from "./add-expense-category-form";
+import {
+  AddCategoryForm,
+  CategoryDialogContent,
+} from "./add-expense-category-form";
 
 export const AddExpenseDialog = ({ mode = "Add", expenseDetail }) => {
   const [showExpenseDialog, setShowExpenseDialog] = useState(false);
   const [showPrefixDialog, togglePrefixDialog] = useToggle(false);
   const [showCategoryDialog, setShowCategoryDialog] = useState(false);
-
   const openCategoryDialog = () => {
     setShowExpenseDialog(false);
     setShowCategoryDialog(true);
   };
-  function incrementSerialNumber(inputString) {
-    if (!inputString) return "";
-    const splitNumbers = inputString.split("/");
-
-    // If there is only one part, meaning no "/", just increment the number
-    if (splitNumbers.length === 1) {
-      const number = parseInt(splitNumbers[0]);
-      return (number + 1).toString();
-    }
-
-    // If there is a "/", increment the number after the "/"
-    const number = parseInt(splitNumbers[1]);
-    splitNumbers[1] = (number + 1).toString();
-    // Join the parts back together with "/"
-    return splitNumbers.join("/");
-  }
-  const { data: prevSerialNumber } = useSerialNumbers();
-  const serialNumber = incrementSerialNumber(prevSerialNumber?.["expense"]);
   return (
     <>
       <Dialog open={showExpenseDialog} onOpenChange={setShowExpenseDialog}>
@@ -62,7 +45,6 @@ export const AddExpenseDialog = ({ mode = "Add", expenseDetail }) => {
         >
           <ExpenseForm
             mode={mode}
-            serialNumber={mode === "Add" ? serialNumber : expenseDetail?.number}
             expenseDetail={expenseDetail}
             openCategoryDialog={openCategoryDialog}
             showPrefixDialog={showPrefixDialog}
@@ -73,6 +55,7 @@ export const AddExpenseDialog = ({ mode = "Add", expenseDetail }) => {
           />
         </ExpenseDialogContent>
       </Dialog>
+      {/* this dialog will be inside select search expense category combo-box in future */}
       <Dialog open={showCategoryDialog} onOpenChange={setShowCategoryDialog}>
         <CategoryDialogContent
           title="Add Expense Category"

@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { HeadingSm } from "../ui/typography";
 import { TrashIcon, UnfoldIcon } from "../icons";
 import { IconButton } from "../ui/icon-button";
@@ -18,6 +18,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "../ui/table";
 import { formatNumber } from "@/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
@@ -31,7 +32,6 @@ import {
 } from "../ui/alert-dialog";
 import RemarkHoverCard from "../remark-hover-card";
 import DateTooltip from "../date-tooltip";
-import { Skeleton } from "../ui/skeleton";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useDebounce } from "@uidotdev/usehooks";
 import { ExpandableSearch } from "../expandable-search";
@@ -45,18 +45,33 @@ import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { useTransactions } from "@/query-mutations/transactions";
 import { useDeleteExpense } from "@/query-mutations/expense";
+import { useRouter } from "next/router";
+import { useInView } from "react-intersection-observer";
 
-export function ExpenseTable({ expenseCategoryId = null }) {
+export function ExpenseTransactions() {
   const [selectedSortBy, setSelectedSortBy] = useState("");
   const [search, setSearch] = useState("");
   const debouncedSearchValue = useDebounce(search, 200);
-  const { data, isLoading, isError, error } = useTransactions({
+  const router = useRouter();
+  const expenseCategoryId = router.query.id;
+  const { data, isLoading, hasNextPage, fetchNextPage } = useTransactions({
     type: "expense",
     category: expenseCategoryId,
     ordering: selectedSortBy,
     search: debouncedSearchValue,
+    page_size: 20,
   });
   const expenseList = data?.pages.flatMap((page) => page.results);
+  const containerRef = useRef();
+  const { ref, inView } = useInView({
+    rootMargin: "0px 0px 200px 0px",
+    root: containerRef.current,
+  });
+  // useEffect(() => {
+  //   if (hasNextPage && inView) {
+  //     fetchNextPage();
+  //   }
+  // }, [fetchNextPage, hasNextPage, inView]);
   return (
     <>
       <div className="pt-7">
@@ -89,8 +104,8 @@ export function ExpenseTable({ expenseCategoryId = null }) {
             </DropdownMenu>
           </div>
           {expenseList?.length > 0 || isLoading ? (
-            <Table>
-              <TableHeader>
+            <Table ref={containerRef}>
+              <TableHeader className="sticky top-0 z-10">
                 <TableRow>
                   <TableHead>Exp No</TableHead>
                   <TableHead>Date</TableHead>
@@ -100,9 +115,10 @@ export function ExpenseTable({ expenseCategoryId = null }) {
                   <TableHead>Action</TableHead>
                 </TableRow>
               </TableHeader>
-              {!isLoading ? (
-                <TableBody>
-                  {expenseList?.map((expense) => (
+
+              <TableBody>
+                {!isLoading ? (
+                  expenseList?.map((expense) => (
                     <TableRow key={expense.idx}>
                       <TableCell>{expense.number}</TableCell>
                       <TableCell>
@@ -122,32 +138,12 @@ export function ExpenseTable({ expenseCategoryId = null }) {
                         <DeleteExpenseItem expenseIdx={expense.idx} />
                       </TableCell>
                     </TableRow>
-                  ))}
-                </TableBody>
-              ) : (
-                <TableBody>
-                  <TableRow>
-                    <TableCell className="py-2" colSpan="6">
-                      <Skeleton className="h-[30px]" />
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell className="py-2" colSpan="6">
-                      <Skeleton className="h-[30px]" />
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell className="py-2" colSpan="6">
-                      <Skeleton className="h-[30px]" />
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell className="py-2" colSpan="6">
-                      <Skeleton className="h-[30px]" />
-                    </TableCell>
-                  </TableRow>
-                </TableBody>
-              )}
+                  ))
+                ) : (
+                  <TableSkeleton col={6} row={20} />
+                )}
+                <TableRow ref={ref} />
+              </TableBody>
             </Table>
           ) : (
             <div className="h-full grid place-content-center pt-6">

@@ -32,17 +32,24 @@ function useExpenseCategories({ params } = {}) {
   });
 }
 function useExpenseCategoriesDetail(idx) {
+  const {
+    business: { business },
+  } = useBusiness();
   return useQuery({
-    queryKey: ["expense-category-detail", idx],
+    queryKey: ["expense-category-detail", business.idx, idx],
     enabled: idx ? true : false,
     queryFn: getExpenseCategoriesDetail(idx),
   });
 }
 // mutations
-function useCreateExpenseCategory({ onSuccess, onError }) {
+function useCreateOrUpdateExpenseCategory({
+  mode = "add",
+  onSuccess,
+  onError,
+}) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: createExpenseCategory,
+    mutationFn: mode === "edit" ? updateExpenseCategory : createExpenseCategory,
     onSuccess: (data) => {
       queryClient.invalidateQueries({
         queryKey: ["expense-categories"],
@@ -59,25 +66,6 @@ function useCreateExpenseCategory({ onSuccess, onError }) {
   });
 }
 
-function useUpdateExpenseCategory({ onSuccess, onError }) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: updateExpenseCategory,
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({
-        queryKey: ["expense-categories"],
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["expense-category-detail"],
-      });
-      onSuccess?.(data);
-    },
-
-    onError: (error) => {
-      onError?.(error);
-    },
-  });
-}
 function useDeleteExpenseCategory({ onSuccess }) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -88,13 +76,16 @@ function useDeleteExpenseCategory({ onSuccess }) {
     },
   });
 }
-function useCreateExpense({ onSuccess, onError }) {
+function useCreateOrUpdateExpense(
+  expenseId,
+  { mode = "Add", onSuccess, onError }
+) {
   const queryClient = useQueryClient();
   const {
     business: { business },
   } = useBusiness();
   return useMutation({
-    mutationFn: createExpense,
+    mutationFn: mode === "Edit" ? updateExpense(expenseId) : createExpense,
     onSuccess(data) {
       queryClient.invalidateQueries({
         queryKey: ["transactions"],
@@ -118,36 +109,36 @@ function useCreateExpense({ onSuccess, onError }) {
     },
   });
 }
-function useUpdateExpense(expenseId, { onSuccess, onError } = {}) {
-  const queryClient = useQueryClient();
-  const {
-    business: { business },
-  } = useBusiness();
-  return useMutation({
-    mutationFn: updateExpense(expenseId),
-    onSuccess(data) {
-      queryClient.invalidateQueries({
-        queryKey: ["transactions"],
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["expense-categories"],
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["expense-category-detail"],
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["detail"],
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["serial", "numbers", business.idx],
-      });
-      onSuccess?.(data);
-    },
-    onError(errorResponse) {
-      onError?.(errorResponse);
-    },
-  });
-}
+// function useUpdateExpense(expenseId, { onSuccess, onError } = {}) {
+//   const queryClient = useQueryClient();
+//   const {
+//     business: { business },
+//   } = useBusiness();
+//   return useMutation({
+//     mutationFn: updateExpense(expenseId),
+//     onSuccess(data) {
+//       queryClient.invalidateQueries({
+//         queryKey: ["transactions"],
+//       });
+//       queryClient.invalidateQueries({
+//         queryKey: ["expense-categories"],
+//       });
+//       queryClient.invalidateQueries({
+//         queryKey: ["expense-category-detail"],
+//       });
+//       queryClient.invalidateQueries({
+//         queryKey: ["detail"],
+//       });
+//       queryClient.invalidateQueries({
+//         queryKey: ["serial", "numbers", business.idx],
+//       });
+//       onSuccess?.(data);
+//     },
+//     onError(errorResponse) {
+//       onError?.(errorResponse);
+//     },
+//   });
+// }
 function useDeleteExpense({ onSuccess }) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -165,10 +156,8 @@ function useDeleteExpense({ onSuccess }) {
 export {
   useExpenseCategories,
   useExpenseCategoriesDetail,
-  useCreateExpenseCategory,
-  useUpdateExpenseCategory,
+  useCreateOrUpdateExpenseCategory,
   useDeleteExpenseCategory,
-  useCreateExpense,
-  useUpdateExpense,
+  useCreateOrUpdateExpense,
   useDeleteExpense,
 };

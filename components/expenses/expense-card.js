@@ -1,29 +1,23 @@
 import React, { useEffect, useRef } from "react";
 import { BodyMd, BodySm } from "../ui/typography";
-import { cn, formatNumber } from "@/utils";
-import Link from "next/link";
+import { formatNumber } from "@/utils";
 import { useRouter } from "next/router";
 import { useInView } from "react-intersection-observer";
+import { BrowseCard } from "../browse-card";
 
 export function ExpenseCard({ idx, name, totalAmount }) {
   const router = useRouter();
   const active = router.query.id == idx;
   return (
     <li className="flex flex-col">
-      <Link
-        href={`/expenses/${idx}`}
-        className={cn(
-          "relative cursor-pointer border-l-2 border-transparent hover:border-primary py-4 px-6",
-          active
-            ? "bg-surface-primary hover:bg-surface-primary-hover border-primary"
-            : "bg-background hover:shadow-3 hover:z-10"
-        )}
-      >
+      <BrowseCard href={`/expenses/${idx}`} active={active}>
         <div className="flex flex-col gap-0.5 flex-grow">
-          <BodyMd weight={active ? "600" : "400"}>{name}</BodyMd>
+          <BodyMd className={active ? "font-semibold" : "font-normal"}>
+            {name}
+          </BodyMd>
           <BodySm>Rs. {formatNumber(totalAmount)}</BodySm>
         </div>
-      </Link>
+      </BrowseCard>
     </li>
   );
 }
@@ -31,6 +25,7 @@ export function ExpenseCard({ idx, name, totalAmount }) {
 const ExpenseList = ({ children, hasNextPage, fetchNextPage }) => {
   const containerRef = useRef();
   const { ref, inView } = useInView({
+    rootMargin: "0px 0px 200px 0px",
     root: containerRef.current,
   });
   useEffect(() => {

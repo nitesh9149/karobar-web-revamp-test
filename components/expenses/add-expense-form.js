@@ -34,8 +34,11 @@ import { useRouter } from "next/router";
 import { ExpenseCategoryComboBox } from "../expense-category-combobox";
 import { PrefixDialogContent, PrefixForm } from "../sales/payment/prefix-form";
 import { IconButton } from "../ui/icon-button";
-import { useTransactionDetail } from "@/query-mutations/transactions";
-import { useCreateExpense, useUpdateExpense } from "@/query-mutations/expense";
+import {
+  useSerialNumbers,
+  useTransactionDetail,
+} from "@/query-mutations/transactions";
+import { useCreateOrUpdateExpense } from "@/query-mutations/expense";
 
 const ExpenseDialogContent = ({ title, children, ...props }) => {
   return (
@@ -48,45 +51,47 @@ const ExpenseDialogContent = ({ title, children, ...props }) => {
 const ExpenseForm = ({
   mode,
   readOnlyMode = false,
-  expenseDetail = {},
+  expenseDetail = { image_1: null, image_2: null, image_3: null },
   showPrefixDialog,
   togglePrefixDialog,
   openCategoryDialog,
+  onCategoryDialogOpen,
   onSaveExpense,
-  serialNumber,
   ...props
 }) => {
   const router = useRouter();
-  const [submitType, setSubmitType] = useState("save");
+  const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
+  const [serialNumber, setSerialNumber] = useState();
   const { toast } = useToast();
   const { data: expenseTransactionDetail } = useTransactionDetail(
     expenseDetail?.idx
   );
-  let expenseDetailImages = [];
-  if (expenseDetail?.image_1) {
-    expenseDetailImages.push({
-      id: "image_1",
-      preview: expenseDetail.image_1,
-    });
-  } else {
-    expenseDetailImages.push(null);
+  function incrementSerialNumber(inputString) {
+    if (!inputString) return "";
+    const splitNumbers = inputString.split("/");
+
+    // If there is only one part, meaning no "/", just increment the number
+    if (splitNumbers.length === 1) {
+      const number = parseInt(splitNumbers[0]);
+      return (number + 1).toString();
+    }
+
+    // If there is a "/", increment the number after the "/"
+    const number = parseInt(splitNumbers[1]);
+    splitNumbers[1] = (number + 1).toString();
+    // Join the parts back together with "/"
+    return splitNumbers.join("/");
   }
-  if (expenseDetail?.image_2) {
-    expenseDetailImages.push({
-      id: "image_2",
-      preview: expenseDetail.image_2,
-    });
-  } else {
-    expenseDetailImages.push(null);
-  }
-  if (expenseDetail?.image_3) {
-    expenseDetailImages.push({
-      id: "image_3",
-      preview: expenseDetail.image_3,
-    });
-  } else {
-    expenseDetailImages.push(null);
-  }
+  const imagesFieldName = ["image_1", "image_2", "image_3"];
+  const expenseDetailImages = imagesFieldName.map((fieldName) =>
+    expenseDetail?.[fieldName]
+      ? {
+          id: fieldName,
+          preview: expenseDetail?.[fieldName],
+        }
+      : null
+  );
+  const { data: prevSerialNumber } = useSerialNumbers();
   const form = useForm({
     resolver: zodResolver(expenseSchema),
     defaultValues: {
@@ -107,40 +112,50 @@ const ExpenseForm = ({
         expenseTransactionDetail?.details?.meta.income_expense_title_breakdown
       );
     }
-  }, [expenseTransactionDetail]);
+    setSerialNumber(incrementSerialNumber(prevSerialNumber?.["expense"]));
+    mode === "Add"
+      ? form.setValue("number", serialNumber)
+      : form.setValue("number", expenseDetail?.number);
+  }, [
+    expenseTransactionDetail,
+    form,
+    prevSerialNumber,
+    serialNumber,
+    expenseDetail?.number,
+    mode,
+  ]);
 
-  const onSuccess = () => {
-    if (submitType == "save") {
-      onSaveExpense();
-    } else {
-      form.reset();
+  const createOrUpdateExpenseMutation = useCreateOrUpdateExpense(
+    expenseDetail?.idx,
+    {
+      mode,
+      onSuccess: (data) => {
+        if (saveAndAddNewMode) {
+          form.reset();
+          setSaveAndAddNewMode(false);
+          setSerialNumber(incrementSerialNumber(data.number));
+        } else {
+          onSaveExpense();
+        }
+        toast({
+          intent: "successOutline",
+          title:
+            mode == "Add"
+              ? "Expense Added successfully"
+              : "Expense Updated successfully",
+        });
+      },
+      onError: (error) => {
+        toast({
+          intent: "destructiveOutline",
+          title:
+            error?.response?.data?.detail?.number[0] ||
+            error?.response?.data?.detail ||
+            "Something Went Wrong",
+        });
+      },
     }
-    toast({
-      intent: "successOutline",
-      title:
-        mode == "Add"
-          ? "Expense Added successfully"
-          : "Expense Updated successfully",
-    });
-  };
-  const onError = (error) => {
-    toast({
-      intent: "destructiveOutline",
-      title:
-        error?.response?.data?.detail?.name[0] ||
-        error?.response?.data?.detail ||
-        "Something Went Wrong",
-    });
-  };
-
-  const createExpenseMutation = useCreateExpense({
-    onSuccess,
-    onError,
-  });
-  const updateExpenseMutation = useUpdateExpense(expenseDetail?.idx, {
-    onSuccess,
-    onError,
-  });
+  );
   const { data: businessAccounts } = useBusinessAccounts();
   function onSubmit(data) {
     let expenseItemsError = false;
@@ -187,11 +202,7 @@ const ExpenseForm = ({
         })
       );
     }
-    if (mode == "Edit") {
-      updateExpenseMutation.mutate(formData);
-    } else {
-      createExpenseMutation.mutate(formData);
-    }
+    createOrUpdateExpenseMutation.mutate(formData);
   }
   return (
     <>
@@ -215,6 +226,7 @@ const ExpenseForm = ({
                           >
                             <DialogTrigger asChild>
                               <ButtonAsInput
+                                intent="ghost"
                                 iconEnd={<ChevronRight />}
                                 readOnly={mode !== "Add"}
                                 type="button"
@@ -242,7 +254,11 @@ const ExpenseForm = ({
                             </PrefixDialogContent>
                           </Dialog>
                         ) : (
-                          <Input readOnly={readOnlyMode} {...field} />
+                          <Input
+                            intent="transparent"
+                            readOnly={readOnlyMode}
+                            {...field}
+                          />
                         )}
                       </FormControl>
                       <div className="flex items-center justify-between">
@@ -315,7 +331,10 @@ const ExpenseForm = ({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Expense Category</FormLabel>
-                    <ExpenseCategoryComboBox {...field} />
+                    <ExpenseCategoryComboBox
+                      onCategoryDialogOpen={onCategoryDialogOpen}
+                      {...field}
+                    />
                   </FormItem>
                 )}
               />
@@ -338,6 +357,7 @@ const ExpenseForm = ({
                           readOnly={
                             form.control._formValues.expenseItems.length > 0
                           }
+                          intent="transparent"
                           startIcon="Rs."
                           type="number"
                           value={field.value}
@@ -376,6 +396,7 @@ const ExpenseForm = ({
                     <FormControl>
                       <Input
                         placeholder="Enter remarks here..."
+                        intent="transparent"
                         value={field.value}
                         onChange={field.onChange}
                         {...field}
@@ -403,11 +424,10 @@ const ExpenseForm = ({
             {mode == "Add" && (
               <ButtonWithLoader
                 disabledAndLoading={
-                  submitType == "save-and-add" &&
-                  createExpenseMutation?.isPending
+                  saveAndAddNewMode && createOrUpdateExpenseMutation?.isPending
                 }
                 onClick={() => {
-                  setSubmitType("save-and-add");
+                  setSaveAndAddNewMode(true);
                 }}
                 type="submit"
                 intent="outline"
@@ -417,12 +437,10 @@ const ExpenseForm = ({
             )}
             <ButtonWithLoader
               disabledAndLoading={
-                submitType == "save" &&
-                (createExpenseMutation?.isPending ||
-                  updateExpenseMutation.isPending)
+                !saveAndAddNewMode && createOrUpdateExpenseMutation?.isPending
               }
               onClick={() => {
-                setSubmitType("save");
+                setSaveAndAddNewMode(false);
               }}
               intent="primary"
               type="submit"

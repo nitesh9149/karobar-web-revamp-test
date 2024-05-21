@@ -64,7 +64,7 @@ const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
                   <FormItem>
                     <FormLabel>Prefix</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter Prefix" {...field} />
+                      <Input intent="transparent" placeholder="Enter Prefix" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -77,7 +77,7 @@ const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
                   <FormItem>
                     <FormLabel>Starting Serial Number</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter Serial Number" {...field} />
+                      <Input intent="transparent" placeholder="Enter Serial Number" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

@@ -11,7 +11,6 @@ import { FormControl } from "./ui/form";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { forwardRef, useState } from "react";
 import {
-  getExpenseCategoriesAll,
   useExpenseCategories,
 } from "@/query-mutations/expense";
 
@@ -37,6 +36,7 @@ const ExpenseCategoryComboBox = forwardRef(function ExpenseCategoryComboBox(
         <FormControl>
           <ButtonAsInput
             ref={ref}
+            intent="transparent"
             startIcon={startIcon}
             displayValue={displayValue}
           >

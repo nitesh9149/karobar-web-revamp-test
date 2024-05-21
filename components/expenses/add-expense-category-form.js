@@ -16,10 +16,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import {
-  useCreateExpenseCategory,
-  useUpdateExpenseCategory,
-} from "@/query-mutations/expense";
+import { useCreateOrUpdateExpenseCategory } from "@/query-mutations/expense";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React from "react";
 import { useForm } from "react-hook-form";
@@ -60,30 +57,24 @@ const AddCategoryForm = ({ mode, category, onCategoryCreate, ...props }) => {
     });
   };
 
-  const createExpenseCategoryMutation = useCreateExpenseCategory({
-    onSuccess,
-    onError,
-  });
-  const editExpenseCategoryMutation = useUpdateExpenseCategory({
-    onSuccess,
-    onError,
-  });
+  const createOrUpdateExpenseCategoryMutation =
+    useCreateOrUpdateExpenseCategory({
+      mode,
+      onSuccess,
+      onError,
+    });
   const form = useForm({
     resolver: zodResolver(categorySchema),
     defaultValues: {
       name: category?.name || "",
     },
   });
-  const mutation =
-    mode === "edit"
-      ? editExpenseCategoryMutation
-      : createExpenseCategoryMutation;
   function onSubmit(data) {
     data.type = category.type;
     if (mode === "edit") {
       data.idx = category?.idx;
     }
-    mutation.mutate(data);
+    createOrUpdateExpenseCategoryMutation.mutate(data);
   }
 
   return (
@@ -97,7 +88,11 @@ const AddCategoryForm = ({ mode, category, onCategoryCreate, ...props }) => {
               <FormItem>
                 <FormLabel>Category Name</FormLabel>
                 <FormControl>
-                  <Input placeholder="Enter category Name" {...field} />
+                  <Input
+                    intent="transparent"
+                    placeholder="Enter category Name"
+                    {...field}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -110,8 +105,7 @@ const AddCategoryForm = ({ mode, category, onCategoryCreate, ...props }) => {
           </DialogClose>
           <ButtonWithLoader
             disabledAndLoading={
-              createExpenseCategoryMutation?.isPending ||
-              editExpenseCategoryMutation?.isPending
+              createOrUpdateExpenseCategoryMutation?.isPending
             }
             type="submit"
           >

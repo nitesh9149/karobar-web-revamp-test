@@ -5,12 +5,13 @@ import { Skeleton } from "./skeleton";
 
 const Table = React.forwardRef(({ className, ...props }, ref) => (
   <div
+    ref={ref}
     className={cn(
-      "border border-border rounded-4 relative w-full overflow-x-auto scrollbar-thin",
+      "border border-border rounded-4 relative w-full overflow-x-auto overflow-y-auto max-h-[40rem] scrollbar-thin",
       className
     )}
   >
-    <table ref={ref} className={cn("w-full")} {...props} />
+    <table className={cn("w-full")} {...props} />
   </div>
 ));
 

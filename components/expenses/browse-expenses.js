@@ -64,13 +64,18 @@ export function BrowseExpenses() {
         </div>
         <div className="mt-6">
           <SearchInput
+            value={searchValue}
             onValueChange={setSearchValue}
             size="slim"
             placeholder="Search category..."
           />
         </div>
       </div>
-      <ExpenseList fetchNextPage={fetchNextPage} hasNextPage={hasNextPage}>
+      <ExpenseList
+        fetchNextPage={fetchNextPage}
+        hasNextPage={hasNextPage}
+        className="mr-1 min-h-0 overflow-y-scroll scrollbar-thin flex-1"
+      >
         <>
           {!isLoading ? (
             filteredExpenseCategories?.map(({ idx, name, total_amount }) => (
@@ -82,23 +87,22 @@ export function BrowseExpenses() {
               />
             ))
           ) : (
-            <ul>
-              <li className="px-6 py-2">
-                <Skeleton className="h-[45px]" />
-              </li>
-              <li className="px-6 py-2">
-                <Skeleton className="h-[45px]" />
-              </li>
-              <li className="px-6 py-2">
-                <Skeleton className="h-[45px]" />
-              </li>
-              <li className="px-6 py-2">
-                <Skeleton className="h-[45px]" />
-              </li>
-            </ul>
+            <ExpenseCardSkeleton />
           )}
         </>
       </ExpenseList>
     </>
   );
+}
+function ExpenseCardSkeleton() {
+  return [...Array(10).keys()].map((id) => (
+    <div key={id} className="py-4 px-6">
+      <div className="flex gap-3">
+        <div className="flex flex-col flex-grow gap-2.5">
+          <Skeleton className="h-2.5 rounded-5 w-1/5" />
+          <Skeleton className="h-2.5 rounded-5 w-1/2" />
+        </div>
+      </div>
+    </div>
+  ));
 }

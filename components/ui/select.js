@@ -18,7 +18,7 @@ const selectTriggerVariants = cva(
         fill: "bg-surface hover:bg-surface-hover",
         ghost: "bg-transparent text-default",
         // used inside forms
-        form: "relative hover:bg-secondary active:border-hover active:bg-secondary bg-background focus:outline-none data-[placeholder]:text-default-tertiary text-default text-16 border-border border hover:border-hover",
+        form: "relative hover:bg-secondary active:border-hover active:bg-secondary bg-transparent focus:outline-none data-[placeholder]:text-default-tertiary text-default text-16 border-border border hover:border-hover",
       },
       readOnly: {
         true: "text-default hover:text-default bg-surface-disabled hover:bg-surface-disabled pointer-events-none",
