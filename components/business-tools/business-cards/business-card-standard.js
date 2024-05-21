@@ -8,7 +8,10 @@ const BusinessCardStandard = React.forwardRef(
   ({ formValues, color, colorDarkShade }, ref) => {
     const [imgPreview, setImgPreview] = useState("");
     useEffect(() => {
-      if (!formValues?.businessImage) {
+      if (typeof formValues?.businessImage == "string") {
+        setImgPreview(formValues?.businessImage);
+        return;
+      } else if (!formValues?.businessImage) {
         setImgPreview("");
         return;
       }
@@ -201,7 +204,10 @@ const BusinessCardStandardSmall = React.forwardRef(
   ({ formValues, color, colorDarkShade }, ref) => {
     const [imgPreview, setImgPreview] = useState("");
     useEffect(() => {
-      if (!formValues?.businessImage) {
+      if (typeof formValues?.businessImage == "string") {
+        setImgPreview(formValues?.businessImage);
+        return;
+      } else if (!formValues?.businessImage) {
         setImgPreview("");
         return;
       }

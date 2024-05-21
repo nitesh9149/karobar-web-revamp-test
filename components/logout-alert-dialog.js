@@ -28,6 +28,7 @@ function LogoutAlertDialog({ children, onOpenChange }) {
       queryClient.clear();
       Cookies.remove(BUSINESS_IDX);
       Cookies.remove(TOKEN_KEY);
+      localStorage.removeItem("isMultiusersVideo");
       router.push("/login");
     },
     onError: (error) => {
