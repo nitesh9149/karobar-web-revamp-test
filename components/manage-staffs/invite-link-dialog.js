@@ -2,19 +2,24 @@ import React from "react";
 import { BodySm, HeadingMd } from "../ui/typography";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
-import { DialogClose, DialogContent, DialogContentBasic } from "../ui/dialog";
+import { DialogClose, DialogContentBasic } from "../ui/dialog";
 import { writeToClipboard } from "@/utils";
+import { useToast } from "@/hooks/use-toast";
 
 const InviteLinkDialogContent = ({ children }) => {
-  return <DialogContent className="max-w-[500px]">{children}</DialogContent>;
+  return (
+    <DialogContentBasic className="max-w-[500px]">
+      {children}
+    </DialogContentBasic>
+  );
 };
-const InviteLink = ({
-  user = "Dipesh",
-  link = " https://karobar.link/kfNhAJ",
-}) => {
+const InviteLink = ({ name, link }) => {
+  const { toast } = useToast();
   async function handleCopy(text) {
-    console.log("text");
     await writeToClipboard(text);
+    toast({
+      title: "Link copied to clipboard!",
+    });
   }
 
   return (
@@ -180,7 +185,7 @@ const InviteLink = ({
         </span>
         <div className="flex flex-col gap-1">
           <HeadingMd className="text-center">
-            Send Invite Link to {user}
+            Send Invite Link to {name}
           </HeadingMd>
           <BodySm className="text-16 text-center">
             To complete adding new user, please send following joining link to
