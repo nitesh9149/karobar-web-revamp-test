@@ -41,7 +41,7 @@ const getPrefixAndSerialNumber = (receiptNum) => {
   return [prefix, serialNumber];
 };
 
-const PrefixForm = ({ mode = "Add", value, onChange, ...props }) => {
+const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
   const [prefix, serialNumber] = getPrefixAndSerialNumber(value);
   const form = useForm({
     resolver: zodResolver(prefixSchema),
@@ -54,11 +54,19 @@ const PrefixForm = ({ mode = "Add", value, onChange, ...props }) => {
   function onSubmit(values) {
     const { prefix, startingSerialNumber } = values;
     onChange(`${prefix}/${startingSerialNumber}`);
+    onClose();
   }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          form.handleSubmit(onSubmit)(e);
+        }}
+        {...props}
+      >
         <DialogContentBorderedScrollableArea>
           <div className="space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -87,6 +95,7 @@ const PrefixForm = ({ mode = "Add", value, onChange, ...props }) => {
                     <FormLabel>Starting Serial Number</FormLabel>
                     <FormControl>
                       <Input
+                        type="number"
                         intent="transparent"
                         placeholder="Enter Serial Number"
                         {...field}
@@ -112,9 +121,7 @@ const PrefixForm = ({ mode = "Add", value, onChange, ...props }) => {
           </div>
         </DialogContentBorderedScrollableArea>
         <DialogFooterBordered>
-          <DialogClose asChild>
-            <Button type="submit">{mode === "edit" ? "Update" : "Save"}</Button>
-          </DialogClose>
+          <Button type="submit">{mode === "edit" ? "Update" : "Save"}</Button>
         </DialogFooterBordered>
       </form>
     </Form>

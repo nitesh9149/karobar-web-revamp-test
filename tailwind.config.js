@@ -186,6 +186,12 @@ module.exports = {
       },
       backgroundColor: {
         inherit: "inherit",
+        pdf: {
+          background: "#fff",
+          fill: {
+            primary: "#3AB98D",
+          },
+        },
         overlay: {
           overlay: "var(--overlay)",
           light: "var(--overlay-light)",
@@ -333,6 +339,10 @@ module.exports = {
         soft: "var(--neutral-alpha-3)",
       },
       textColor: {
+        pdf: {
+          default: "#211F26",
+          secondary: "#65636D",
+        },
         icon: {
           active: "var(--neutral-12)",
           blue: "var(--blue-9)",

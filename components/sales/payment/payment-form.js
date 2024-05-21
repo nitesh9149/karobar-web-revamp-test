@@ -107,7 +107,7 @@ const PaymentForm = ({
   const form = useForm({
     resolver: zodResolver(paymentSchema),
     defaultValues: {
-      receiptNumber: serialNumber || "",
+      receiptNumber: isEditMode ? paymentDetails?.number : serialNumber || "",
       date: paymentDetails?.date || new Date(),
       party: paymentDetails?.party || "",
       totalAmount: paymentDetails?.total_amount || "",
@@ -426,7 +426,11 @@ const PrefixDialog = ({
           </DialogClose>
         }
       >
-        <PrefixForm value={value} onChange={(value) => onChange(value)} />
+        <PrefixForm
+          value={value}
+          onChange={(value) => onChange(value)}
+          onClose={() => setShowPrefixDialog(false)}
+        />
       </PrefixDialogContent>
     </Dialog>
   );

@@ -136,9 +136,11 @@ export const PaymentActions = ({
               <PaymentForm
                 type={type}
                 isEditMode={true}
-                serialNumber={paymentDetails?.number || ""}
                 paymentDetails={paymentDetails}
-                closeDialog={() => setShowPaymentDialog(false)}
+                closeDialog={() => {
+                  handleDialogItemOpenChange(false);
+                  setShowPaymentDialog(false);
+                }}
               />
             </PaymentDialogContent>
           </Dialog>

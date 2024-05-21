@@ -14,8 +14,10 @@ const InfoText = ({ title, value }) => {
   if (!value) return null;
   return (
     <div className="flex items-center gap-4">
-      <BodyMd className="text-[#65636D] w-[120px] font-normal">{title}:</BodyMd>
-      <BodyMd className="text-[#211F26] font-medium">{value}</BodyMd>
+      <BodyMd className="text-pdf-secondary w-[120px] font-normal">
+        {title}:
+      </BodyMd>
+      <BodyMd className="text-pdf-default font-medium">{value}</BodyMd>
     </div>
   );
 };
@@ -39,7 +41,7 @@ const PreviewPdf = React.forwardRef(
     return (
       <div
         ref={ref}
-        className="w-[1150px] aspect-[0.907] space-y-11 bg-[#FFF] p-12"
+        className="w-[1150px] aspect-[0.907] space-y-11 bg-pdf-background p-12"
       >
         <div className="flex justify-between items-start">
           <div className="flex gap-3 items-center">
@@ -52,12 +54,12 @@ const PreviewPdf = React.forwardRef(
               />
             )}
             <div className="space-y-2">
-              <HeadingLg className="font-semibold text-[#211F26]">
+              <HeadingLg className="font-semibold text-pdf-default">
                 {businessDetail?.name}
               </HeadingLg>
               <div className="flex gap-2 items-center">
                 {businessDetail?.phone && (
-                  <BodyMd className="text-[#65636D] font-normal">
+                  <BodyMd className="text-pdf-secondary font-normal">
                     {businessDetail.phone || "phone"}
                   </BodyMd>
                 )}
@@ -67,7 +69,7 @@ const PreviewPdf = React.forwardRef(
                       <Ellipsis />
                     </span>
 
-                    <BodyMd className="text-[#65636D] font-normal">
+                    <BodyMd className="text-pdf-secondary font-normal">
                       {businessDetail.email}
                     </BodyMd>
                   </>
@@ -77,7 +79,7 @@ const PreviewPdf = React.forwardRef(
                     <span aria-hidden>
                       <Ellipsis />
                     </span>
-                    <BodyMd className="text-[#65636D] font-normal">
+                    <BodyMd className="text-pdf-secondary font-normal">
                       {businessDetail.address}
                     </BodyMd>
                   </>
@@ -93,14 +95,14 @@ const PreviewPdf = React.forwardRef(
               className="size-14"
             />
             <div className="space-y-[5px]">
-              <BodyMd className="text-[#65636D] font-normal">
+              <BodyMd className="text-pdf-secondary font-normal">
                 Generated From
               </BodyMd>
-              <HeadingLg className="text-[#211F26]">Karobar App</HeadingLg>
+              <HeadingLg className="text-pdf-default">Karobar App</HeadingLg>
             </div>
           </div>
         </div>
-        <Heading2Xl className="text-center text-[#211F26]">{type}</Heading2Xl>
+        <Heading2Xl className="text-center text-pdf-default">{type}</Heading2Xl>
         <div className="flex items-start justify-between">
           <div className="space-y-3">
             <InfoText
@@ -135,19 +137,19 @@ const PreviewPdf = React.forwardRef(
             />
           </div>
         </div>
-        <div className="w-full h-[6px] bg-[#3AB98D]" />
+        <div className="w-full h-[6px] bg-pdf-fill-primary" />
         <div className="flex gap-8 items-center">
           <div className="grow space-y-2">
-            <HeadingMd className="text-[#211F26]">Amount in Words</HeadingMd>
-            <BodyMd className="text-[#211F26] font-normal">
+            <HeadingMd className="text-pdf-default">Amount in Words</HeadingMd>
+            <BodyMd className="text-pdf-default font-normal">
               Twenty Three Thousand Seven Hundred and Fifty Rupees Only
             </BodyMd>
           </div>
           <div className="w-[352px] flex justify-between items-center">
-            <HeadingXl className="text-[#211F26] leading-8">
+            <HeadingXl className="text-pdf-default leading-8">
               Total Amount
             </HeadingXl>
-            <HeadingXl className="text-[#211F26] leading-8">
+            <HeadingXl className="text-pdf-default leading-8">
               Rs. {paymentDetails?.total_amount}
             </HeadingXl>
           </div>
@@ -162,7 +164,9 @@ const PreviewPdf = React.forwardRef(
               />
             )}
           </figure>
-          <HeadingMd className="text-[#211F26]">Authorized Signature</HeadingMd>
+          <HeadingMd className="text-pdf-default">
+            Authorized Signature
+          </HeadingMd>
         </div>
       </div>
     );
