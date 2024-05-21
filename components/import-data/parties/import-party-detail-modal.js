@@ -37,7 +37,7 @@ const schema = z.object({
   partyType: z.string().min(1, {
     message: "Party Type is required",
   }),
-  // partyAddress: z.string().min(1, { message: "Party Address is required" }),
+  partyAddress: z.string().optional(),
   openingBalance: z.coerce.number().min(1, {
     message: "Opening Balance is required",
   }),

@@ -19,10 +19,6 @@ export const PARTIES = "parties";
 export const ITEMS = "items";
 
 const successfulCompletionMessage = {
-  title: {
-    [PARTIES]: "150 Parties Imported  🎉",
-    [ITEMS]: "150 Item Imported  🎉",
-  },
   description: {
     [PARTIES]:
       "Congratulations! Your parties have been successfully imported. You're now ready to manage your data efficiently.",
@@ -70,7 +66,9 @@ function ImportButton({ type, data, handleErrors }) {
         <DialogContentBase className="text-center flex flex-col items-center max-w-md">
           <figure className="mt-14 w-56 aspect-square"></figure>
           <DialogTitle className="mb-1.5 pr-0">
-            {successfulCompletionMessage.title[type]}
+            {`${successCount} ${
+              type === PARTIES ? "Parties" : "items"
+            } Imported  🎉`}
           </DialogTitle>
           <DialogDescription>
             {successfulCompletionMessage.description[type]}
@@ -134,7 +132,6 @@ function ImportButton({ type, data, handleErrors }) {
                 creatBulkPartyMutation.isPending && isUploadMode
               }
               onClick={() => {
-                return setShowSuccess(true);
                 setUploadMode(true);
                 creatBulkPartyMutation.mutate(data);
               }}

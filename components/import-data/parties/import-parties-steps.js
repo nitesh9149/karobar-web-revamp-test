@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ImportStep } from "../import-step";
 import { DownloadSampleButton } from "../download-sample-button";
+import { getYoutubeIdFromEmbedLink } from "@/utils";
 import { WatchVideoDialog } from "@/components/watch-video-dialog";
 
 function ImportPartiesSteps() {
@@ -16,7 +17,7 @@ function ImportPartiesSteps() {
               alt="Import Sample"
               fill
               className="object-cover"
-              src={"/img/import-sample-eg.png"}
+              src={"/img/sample-party-import.png"}
             />
           </figure>
           <div className="flex md:flex-row flex-col gap-3 mt-4">

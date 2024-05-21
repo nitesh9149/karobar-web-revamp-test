@@ -48,32 +48,24 @@ const alreadyExistErrorMessage = {
   "Party Name": "Parties with same name Already Exist",
   "Phone Number": "Parties with same number Already Exist",
 };
-
-// Function to rename columns in the data
+// Function to rename columns in the data before submitting
 const renameColumns = (data, columnMap) => {
-  return data.map((row, i) => {
-    let newRow = {};
-    for (let key in row) {
-      if (columnMap.hasOwnProperty(key)) {
-        newRow[columnMap[key]] = row[key];
-      } else {
-        newRow[key] = row[key]; // Keep the original key if not in the map
-      }
-      newRow.local_id = i;
-      if (
-        newRow.hasOwnProperty("openingBalance") &&
-        row["Receivable/Payable"] === "To Receive"
-      ) {
-        newRow["openingBalance"] = -Math.abs(newRow["openingBalance"]);
-      }
-      // Remove Receivable/Payable column
-      delete newRow["Receivable/Payable"];
+  const submitData = data.map((row, i) => {
+    const newRow = {};
+    for (const oldKey in row) {
+      const newKey = columnMap[oldKey] || oldKey;
+      newRow[newKey] = row[oldKey];
+    }
+    newRow.local_id = i;
+    if (newRow.party_type) {
+      newRow.party_type = newRow.party_type.toLowerCase();
     }
     return newRow;
   });
+  return submitData;
 };
 
-const partyColumnMap = {
+export const partyColumnMap = {
   "Party Name": "name",
   "Phone Number": "phone_number",
   "Customer/Supplier": "party_type",
@@ -95,9 +87,9 @@ export default function ImportPartiesPage() {
   data.forEach((row, i) => {
     let error = false;
     let modifiedRow = { ...row };
-    columns.forEach((column, i) => {
+    columns.forEach((column) => {
       const cell = modifiedRow[column];
-      if (column !== "Address" && !cell) {
+      if (column !== "Address" && column !== "Receivable/Payable" && !cell) {
         error = true;
         modifiedRow[column] = {
           type: "error",
@@ -139,6 +131,7 @@ export default function ImportPartiesPage() {
         if (
           (column === "Customer/Supplier" && !types.includes(cell)) ||
           (column === "Receivable/Payable" &&
+            cell &&
             !receivablePayableOptions.includes(cell))
         ) {
           error = true;
@@ -161,6 +154,26 @@ export default function ImportPartiesPage() {
         }
       }
     });
+    const errorEntry = errors.find(
+      (error) => parseInt(Object.keys(error)[0]) === i
+    );
+    if (errorEntry) {
+      const errorDetails = errorEntry[i];
+      for (const column in errorDetails) {
+        const columnKey = Object.keys(partyColumnMap).find(
+          (key) => partyColumnMap[key] === column
+        );
+        if (columnKey) {
+          error = true;
+          modifiedRow[columnKey] = {
+            type: "error",
+            title: "Error",
+            message: errorDetails[column].join(", "),
+            [columnKey]: modifiedRow[columnKey],
+          };
+        }
+      }
+    }
     if (error) {
       partiesWithError.push(modifiedRow);
     } else {
@@ -172,6 +185,10 @@ export default function ImportPartiesPage() {
     const modifiedData = [...data];
     const rowIndex = modifiedData.findIndex((row) => row.id === rowId);
     modifiedData[rowIndex] = { ...modifiedData[rowIndex], ...value };
+    const updatedErrors = errors.filter(
+      (error) => parseInt(Object.keys(error)[0]) !== rowIndex
+    );
+    setErrors(updatedErrors);
     setData(modifiedData);
   }
 
@@ -183,34 +200,6 @@ export default function ImportPartiesPage() {
   const populate = useCallback((data) => {
     setData(data);
   }, []);
-
-  // useEffect(() => {
-  //   if (errors.length > 0) {
-  //     const updatedData = data.map((row, rowIndex) => {
-  //       const errorEntry = errors.find(
-  //         (error) => parseInt(Object.keys(error)[0]) === rowIndex
-  //       );
-  //       if (errorEntry) {
-  //         const errorDetails = errorEntry[rowIndex];
-  //         for (const column in errorDetails) {
-  //           const columnKey = Object.keys(partyColumnMap).find(
-  //             (key) => partyColumnMap[key] === column
-  //           );
-  //           if (columnKey) {
-  //             row[columnKey] = {
-  //               type: "error",
-  //               title: "Error",
-  //               message: errorDetails[column].join(", "),
-  //               [columnKey]: row[columnKey],
-  //             };
-  //           }
-  //         }
-  //       }
-  //       return row;
-  //     });
-  //     setData(updatedData);
-  //   }
-  // }, [errors, data]);
 
   return (
     <Page>

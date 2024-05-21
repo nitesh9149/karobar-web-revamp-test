@@ -1,5 +1,5 @@
 import * as XLSX from "xlsx";
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { cn } from "@/utils";
 import { BodyMd, BodySm } from "../ui/typography";
@@ -18,7 +18,8 @@ const customDropzoneMessage = {
   },
 };
 
-function CsvDropzone({ populate }) {
+function CsvDropzone({ populate, maxRows = 500 }) {
+  const [error, setError] = useState(false);
   const onDrop = useCallback(
     (acceptedFiles) => {
       const file = acceptedFiles[0];
@@ -29,6 +30,9 @@ function CsvDropzone({ populate }) {
         const workbook = XLSX.read(data, { type: "binary" });
         const sheetName = workbook.SheetNames[0];
         const sheetData = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]);
+        if (sheetData > maxRows) {
+          return setError(true);
+        }
         const sheetDataWithId = sheetData.map((data, index) => ({
           ...data,
           id: index,
@@ -37,7 +41,7 @@ function CsvDropzone({ populate }) {
       };
       reader.readAsArrayBuffer(file);
     },
-    [populate]
+    [populate, maxRows]
   );
 
   const { getRootProps, getInputProps, fileRejections } = useDropzone({
@@ -49,7 +53,12 @@ function CsvDropzone({ populate }) {
     },
   });
 
-  const error = fileRejections?.[0]?.errors?.[0];
+  useEffect(() => {
+    if (fileRejections?.[0]?.errors?.[0]) {
+      setError(true);
+    }
+  }, [fileRejections]);
+
   return (
     <div className="h-full" {...getRootProps()}>
       <div
@@ -87,12 +96,12 @@ function CsvDropzone({ populate }) {
                 ></path>
               </g>
             </svg>
-
             <BodyMd className="mt-4" weight="600">
-              {customDropzoneMessage[error.code]?.title}
+              {console.log(customDropzoneMessage["file-too-large"]?.title)}
+              {customDropzoneMessage["file-too-large"]?.title}
             </BodyMd>
             <BodySm className="mt-1.5 mb-4">
-              {customDropzoneMessage[error.code]?.description}
+              {customDropzoneMessage["file-too-large"]?.description}
             </BodySm>
             <Button size="2" intent="outline">
               Upload again
