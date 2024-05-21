@@ -21,26 +21,24 @@ import { RedirectLoader } from "../redirect-loader";
 import { useAuth } from "@/context/auth";
 import { useRouter } from "next/router";
 import { CountrySelect } from "./country-select";
-import { profileTypes } from "../profile-type-radio-group";
+import { PROFILE_TYPES } from "../profile-type-radio-group";
 import { useMutation } from "@tanstack/react-query";
 import { createBusiness } from "@/services/business";
 import { ArrowLeftIcon } from "../icons";
-import Cookies from "js-cookie";
-import { BUSINESS_IDX } from "@/data/constants";
 import { REGION } from "@/config/region";
 import { BusinessCategoryComboBox } from "../business-category-combobox";
 
 function AccountSetup({ profileType, stepBack }) {
   let accountSetupSchema;
 
-  if (profileType === profileTypes[0].type) {
+  if (profileType === PROFILE_TYPES.BUSINESS) {
     accountSetupSchema = z.object({
       name: z.string().min(1, "Please enter name"),
       businessName: z.string().min(1, "Please enter business name"),
       businessCategory: z.string().min(1, "Please choose business category"),
       country: z.string().min(1, "Please choose country"),
     });
-  } else if (profileType === profileTypes[1].type) {
+  } else if (profileType === PROFILE_TYPES.PERSONAL) {
     accountSetupSchema = z.object({
       name: z.string().min(1, "Please enter name"),
       country: z.string().min(1, "Please choose country"),
@@ -73,22 +71,22 @@ function AccountSetup({ profileType, stepBack }) {
     const { name, businessName, businessCategory, country } = values;
     let payload;
 
-    if (profileType === profileTypes[0].type) {
+    if (profileType === PROFILE_TYPES.BUSINESS) {
       payload = {
         name: businessName,
         category: businessCategory,
-        profile_type: profileTypes[0].type,
+        profile_type: PROFILE_TYPES.BUSINESS,
         business_type: businessTypes[0].value,
         country,
         meta: {
           user_full_name: name,
         },
       };
-    } else if (profileType === profileTypes[1].type) {
+    } else if (profileType === PROFILE_TYPES.PERSONAL) {
       payload = {
         country,
         name,
-        profile_type: profileTypes[1].type,
+        profile_type: PROFILE_TYPES.PERSONAL,
         meta: {
           user_full_name: name,
         },
@@ -104,8 +102,7 @@ function AccountSetup({ profileType, stepBack }) {
           fullName: name,
           businesses,
         });
-        Cookies.set(BUSINESS_IDX, businesses[0].business.idx);
-        router.push("/");
+        router.push("/choose-profile");
       },
       onError(error) {
         console.log({ error });
@@ -165,7 +162,7 @@ function AccountSetup({ profileType, stepBack }) {
                   )}
                 />
 
-                {profileType === profileTypes[0].type && (
+                {profileType === PROFILE_TYPES.BUSINESS && (
                   <FormField
                     name="businessName"
                     render={({ field }) => (
@@ -180,7 +177,7 @@ function AccountSetup({ profileType, stepBack }) {
                   />
                 )}
 
-                {profileType === profileTypes[0].type && (
+                {profileType === PROFILE_TYPES.BUSINESS && (
                   <FormField
                     name="businessCategory"
                     render={({ field }) => {

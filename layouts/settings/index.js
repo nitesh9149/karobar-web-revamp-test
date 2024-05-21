@@ -1,4 +1,5 @@
 import { DashboardLayout } from "../dashboard";
+import { ProtectedLayout } from "../protected";
 import { Sidebar } from "./sidebar";
 
 function SettingsLayout({ children }) {
@@ -14,9 +15,11 @@ function SettingsLayout({ children }) {
 
 function SettingsLayoutWrapper(component) {
   component.getLayout = (page) => (
-    <DashboardLayout>
-      <SettingsLayout>{page}</SettingsLayout>
-    </DashboardLayout>
+    <ProtectedLayout>
+      <DashboardLayout>
+        <SettingsLayout>{page}</SettingsLayout>
+      </DashboardLayout>
+    </ProtectedLayout>
   );
 }
 

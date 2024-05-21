@@ -10,7 +10,7 @@ import {
 import { AccountSwitch } from "@/components/account-switch";
 import { collectHref, getSettingLinks } from "../settings/sidebar";
 import { useBusiness as useSelectedBusiness } from "@/context/business";
-import { profileTypes } from "@/components/profile-type-radio-group";
+import { PROFILE_TYPES } from "@/components/profile-type-radio-group";
 import { REGION } from "@/config/region";
 import { useRouter } from "next/router";
 import { cn } from "@/utils";
@@ -315,7 +315,7 @@ function SideBarItem({
 }
 
 const getSidebarOptions = (accountType) => {
-  const isPersonalAccount = accountType === profileTypes[1].type;
+  const isPersonalAccount = accountType === PROFILE_TYPES.PERSONAL;
   return [
     {
       title: isPersonalAccount ? "Personal" : "Business",

@@ -8,12 +8,12 @@ const BusinessContext = createContext(null);
 
 function BusinessProvider({ children }) {
   const { user } = useAuth();
+  const [count, setCount] = useState(0);
 
   const [business, setBusiness] = useState(() => {
     const businessIdx = Cookies.get(BUSINESS_IDX);
     const businesses = user.businesses;
-    console.log("inside business state", businesses);
-    if (!businessIdx) return businesses[0];
+    if (!businessIdx) return null;
     return businesses.find((business) => business.business.idx === businessIdx);
   });
 
@@ -29,8 +29,17 @@ function BusinessProvider({ children }) {
     }
   }, [business?.business?.idx]);
 
+  useEffect(() => {
+    console.log("business mounted");
+    return () => {
+      console.log("business unmounted");
+    };
+  }, []);
+
   return (
-    <BusinessContext.Provider value={{ business, setBusinessInfo }}>
+    <BusinessContext.Provider
+      value={{ count, setCount, business, setBusinessInfo }}
+    >
       {children}
     </BusinessContext.Provider>
   );
