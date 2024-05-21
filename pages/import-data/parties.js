@@ -60,6 +60,13 @@ const renameColumns = (data, columnMap) => {
     if (newRow.party_type) {
       newRow.party_type = newRow.party_type.toLowerCase();
     }
+    if (
+      newRow.opening_balance &&
+      newRow.balance_type &&
+      newRow.balance_type === "Payable"
+    ) {
+      newRow.opening_balance = 0 - newRow.opening_balance;
+    }
     return newRow;
   });
   return submitData;
@@ -71,6 +78,7 @@ export const partyColumnMap = {
   "Customer/Supplier": "party_type",
   "Opening Balance": "opening_balance",
   Address: "address",
+  "Receivable/Payable": "balance_type",
 };
 
 export default function ImportPartiesPage() {

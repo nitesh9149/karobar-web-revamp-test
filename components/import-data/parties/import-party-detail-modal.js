@@ -304,8 +304,8 @@ const partyTypes = [
   { label: "Supplier", value: "Supplier" },
 ];
 const paymentTypes = [
-  { label: "To Give", value: "Payable" },
   { label: "To Receive", value: "Receivable" },
+  { label: "To Give", value: "Payable" },
 ];
 
 export { ImportPartyDetailModal };
