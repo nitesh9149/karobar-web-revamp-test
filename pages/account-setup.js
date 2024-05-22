@@ -1,22 +1,22 @@
-import { useState } from "react";
-import { ShowFallbackUntilUserStateIsPopulated } from "@/components/fallback-until-user-loads";
+import { Fragment, useState } from "react";
 import { AccountSetup } from "@/components/login/account-setup";
 import { SelectProfileType } from "@/components/login/select-profile-type";
 import { cn } from "@/utils";
-import { profileTypes } from "@/components/profile-type-radio-group";
+import { PROFILE_TYPES } from "@/components/profile-type-radio-group";
 import { NextSeo } from "next-seo";
+import { ProtectedLayoutWrapper } from "@/layouts/protected";
 
-export default function AccountSetupPage() {
+function AccountSetupPage() {
   const [step, setStep] = useState(0);
-  const [profileType, setProfileType] = useState(profileTypes[0].type);
+  const [profileType, setProfileType] = useState(PROFILE_TYPES.BUSINESS);
 
   return (
-    <ShowFallbackUntilUserStateIsPopulated>
+    <Fragment>
       <NextSeo title="Account Setup" />
       <div
         className={cn(
           "2xl:flex items-center justify-center relative bg-background md:bg-secondary p-10  px-6 scrollbar-thin h-full overflow-y-auto ",
-          profileType === profileTypes[1].type && step === 1 && "md:flex"
+          profileType === PROFILE_TYPES.BUSINESS && step === 1 && "md:flex"
         )}
       >
         {step === 0 ? (
@@ -29,6 +29,9 @@ export default function AccountSetupPage() {
           <AccountSetup stepBack={() => setStep(0)} profileType={profileType} />
         ) : null}
       </div>
-    </ShowFallbackUntilUserStateIsPopulated>
+    </Fragment>
   );
 }
+
+ProtectedLayoutWrapper(AccountSetupPage);
+export default AccountSetupPage;

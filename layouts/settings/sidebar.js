@@ -6,7 +6,7 @@ import { HeadingLg } from "@/components/ui/typography";
 import { GoBackButton } from "@/components/ui/go-back-button";
 import { usePathname } from "next/navigation";
 import { useBusiness as useSelectedBusiness } from "@/context/business";
-import { profileTypes } from "@/components/profile-type-radio-group";
+import { PROFILE_TYPES } from "@/components/profile-type-radio-group";
 
 const SIDEBAR_WIDTH = 260;
 
@@ -295,7 +295,7 @@ const getSettingLinks = (business) => {
       title: "My Account",
       href: "/settings/my-account",
     },
-    profileType === profileTypes[0].type
+    profileType === PROFILE_TYPES.BUSINESS
       ? {
           Icon({ useFill }) {
             return useFill ? (
