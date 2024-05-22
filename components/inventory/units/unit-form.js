@@ -1,6 +1,6 @@
 "use client";
 import { PlusIcon, VerticalDotIcon } from "@/components/icons";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   Dialog,
   DialogClose,
@@ -28,10 +28,97 @@ import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { PageActions } from "@/components/ui/page";
 import { useMediaQueryCallback } from "@/hooks/use-media";
+import { useToast } from "@/hooks/use-toast";
+import { useCreateOrUpdateInventoryUnit } from "@/query-mutations/inventory-units";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+
+function UnitFormContent({ title = "Add New Unit", children }) {
+  return (
+    <DialogContentBordered title={title}>{children}</DialogContentBordered>
+  );
+}
+
+function UnitForm({ unitDetails, isEditMode, onClose, ...props }) {
+  const { toast } = useToast();
+  const form = useForm({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      name: unitDetails?.name || "",
+      short: unitDetails?.short || "",
+    },
+  });
+
+  const createOrUpdateUnitMutation = useCreateOrUpdateInventoryUnit({
+    isEditMode,
+    unitId: isEditMode ? unitDetails?.idx : null,
+    onSuccess: () => {
+      onClose();
+      toast({
+        title: `Unit ${isEditMode ? "Updated" : "Added"} Successfully`,
+      });
+    },
+    onError: (error) => {
+      form.setError("short", {
+        message: error?.response?.data?.detail?.name?.[0],
+        type: "custom",
+      });
+    },
+  });
+
+  function onSubmit(values) {
+    createOrUpdateUnitMutation.mutate(values);
+  }
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
+        <div className="flex flex-col gap-y-6">
+          <FormField
+            name="name"
+            control={form.control}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Unit Name</FormLabel>
+                <FormControl>
+                  <Input placeholder="eg. Kilogram" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            name="short"
+            control={form.control}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Short Unit Name</FormLabel>
+                <FormControl>
+                  <Input placeholder="eg. Kg" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+        <DialogFooterBordered>
+          <DialogClose asChild>
+            <Button intent="outline">Cancel</Button>
+          </DialogClose>
+          <ButtonWithLoader
+            disabledAndLoading={createOrUpdateUnitMutation.isPending}
+            type="submit"
+            className="capitalize"
+            intent="primary"
+          >
+            {isEditMode ? "Update" : "Add"} Unit
+          </ButtonWithLoader>
+        </DialogFooterBordered>
+      </form>
+    </Form>
+  );
+}
 
 export function UnitsPageAction() {
   const [mobileActionOpen, setMobileActionOpen] = useState(false);
@@ -44,8 +131,8 @@ export function UnitsPageAction() {
   const form = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
-      unitName: "",
-      shortUnitName: "",
+      name: "",
+      short: "",
     },
   });
   function onSubmit(values) {
@@ -92,7 +179,7 @@ export function UnitsPageAction() {
                 <form onSubmit={form.handleSubmit(onSubmit)}>
                   <div className="flex flex-col gap-y-6">
                     <FormField
-                      name="unitName"
+                      name="name"
                       control={form.control}
                       render={({ field }) => (
                         <FormItem>
@@ -105,7 +192,7 @@ export function UnitsPageAction() {
                       )}
                     />
                     <FormField
-                      name="shortUnitName"
+                      name="short"
                       control={form.control}
                       render={({ field }) => (
                         <FormItem>
@@ -140,10 +227,12 @@ export function UnitsPageAction() {
   );
 }
 const schema = z.object({
-  unitName: z.string().min(1, {
+  name: z.string().min(1, {
     message: "Please enter unit name",
   }),
-  shortUnitName: z.string().min(1, {
+  short: z.string().min(1, {
     message: "Please enter short unit name",
   }),
 });
+
+export { UnitForm, UnitFormContent };

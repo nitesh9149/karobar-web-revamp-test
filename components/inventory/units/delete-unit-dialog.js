@@ -7,32 +7,43 @@ import {
   AlertDialogFooter,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useToast } from "@/hooks/use-toast";
+import { useDeleteInventoryUnit } from "@/query-mutations/inventory-units";
+import { useState } from "react";
 
-function UnitActions() {
+function DeleteUnitDialog({ idx }) {
+  const { toast } = useToast();
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+
+  const deleteUnitMutation = useDeleteInventoryUnit(idx, {
+    onSuccess: () => {
+      toast({
+        title: "unit Deleted Successfully",
+      });
+      setShowDeleteDialog(false);
+    },
+    onError: ({ response }) => {
+      const message =
+        response?.non_field_errors?.[0] ?? response?.field_errors?.[0];
+
+      if (message) {
+        toast({
+          intent: "destructiveOutline",
+          title: message || "Something went wrong",
+        });
+      }
+    },
+  });
+
   return (
-    <div className="flex justify-end">
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <IconButton intent="ghost" label="Units Edit Button">
-            <EditIcon />
-          </IconButton>
-        </TooltipTrigger>
-        <TooltipContent title="Edit Unit" />
-      </Tooltip>
-      <DeleteUnitModal />
-    </div>
-  );
-}
-function DeleteUnitModal() {
-  return (
-    <AlertDialog>
+    <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
       <Tooltip>
         <TooltipTrigger asChild>
           <AlertDialogTrigger asChild>
@@ -58,12 +69,17 @@ function DeleteUnitModal() {
               No, Keep
             </Button>
           </AlertDialogCancel>
-          <Button size="2" intent="secondary">
+          <ButtonWithLoader
+            disabledAndLoading={deleteUnitMutation.isPending}
+            size="2"
+            intent="secondary"
+            onClick={() => deleteUnitMutation.mutate()}
+          >
             Yes, Delete
-          </Button>
+          </ButtonWithLoader>
         </AlertDialogFooter>
       </AlertDialogContentBasic>
     </AlertDialog>
   );
 }
-export { UnitActions };
+export { DeleteUnitDialog };
