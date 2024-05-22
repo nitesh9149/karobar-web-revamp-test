@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { IconButton } from "./ui/icon-button";
 import { cn } from "@/utils";
 import { useDropzone } from "react-dropzone";
+import { useToast } from "@/hooks/use-toast";
 
 export const MultiImageUpload = ({
   value,
@@ -12,10 +13,18 @@ export const MultiImageUpload = ({
   imageCount = 5,
   className = "",
 }) => {
+  const { toast } = useToast();
   const [deletionOrderIdx, setDeletionOrderIdx] = useState([]);
 
   const onDrop = useCallback(
-    (acceptedFiles) => {
+    (acceptedFiles, fileRejections) => {
+      fileRejections.forEach((rejection) => {
+        if (rejection.errors.some((e) => e.code === "file-too-large")) {
+          toast({
+            intent: "destructive",
+          });
+        }
+      });
       const filteredValues = value.filter(Boolean);
       const remainingSlots = imageCount - filteredValues.length;
 
@@ -57,7 +66,7 @@ export const MultiImageUpload = ({
     accept: {
       "image/*": [".jpeg", ".jpg", ".png"],
     },
-    maxSize: 1024 * 1024 * 5,
+    maxSize: 1024 * 1024 * 2,
     onDrop,
   });
 
@@ -93,7 +102,7 @@ export const MultiImageUpload = ({
         value.map((file, i) =>
           file ? (
             <figure
-              key={file.key}
+              key={file.id}
               className="relative size-20 overflow-hidden rounded-3 border border-border"
             >
               <Image

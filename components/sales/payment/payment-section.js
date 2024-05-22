@@ -69,7 +69,7 @@ const PaymentSection = ({ type = "Payment In" }) => {
   const paymentsData = data?.pages.flatMap((page) => page.results);
   const isInitialFetch =
     data &&
-    !search &&
+    !debouncedSearch &&
     sortBy === sortByOptions[0].value &&
     selectedPaymentMode === "all" &&
     !selectedDate.from &&

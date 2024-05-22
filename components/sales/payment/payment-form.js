@@ -233,7 +233,7 @@ const PaymentForm = ({
                             <PrefixDialog
                               value={field.value}
                               onChange={field.onChange}
-                              isEditMode={isEditMode}
+                              showAdd={true}
                               type={type}
                               showPrefixDialog={showPrefixDialog}
                               setShowPrefixDialog={setShowPrefixDialog}
@@ -394,14 +394,19 @@ const PrefixDialog = ({
   onChange,
   showPrefixDialog,
   setShowPrefixDialog,
-  isEditMode,
+  isEditMode = false,
   type,
+  showAdd = false,
 }) => {
   const hasPrefix = value?.split("/")?.length > 1;
   return (
     <Dialog open={showPrefixDialog} onOpenChange={setShowPrefixDialog}>
       <DialogTrigger asChild>
-        {hasPrefix ? (
+        {showAdd ? (
+          <Button intent="plain" className="py-0 h-auto" size="2">
+            Add Prefix
+          </Button>
+        ) : (
           <ButtonAsInput
             intent="transparent"
             iconEnd={<ChevronRight />}
@@ -410,10 +415,6 @@ const PrefixDialog = ({
           >
             {value?.replace("/", "")}
           </ButtonAsInput>
-        ) : (
-          <Button intent="plain" className="py-0 h-auto" size="2">
-            Add Prefix
-          </Button>
         )}
       </DialogTrigger>
       <PrefixDialogContent
