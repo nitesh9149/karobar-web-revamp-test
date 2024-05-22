@@ -37,6 +37,7 @@ import {
   HeadingXl,
 } from "@/components/ui/typography";
 import { useAuth } from "@/context/auth";
+import { useBusiness } from "@/context/business";
 import { useSelectedCountry } from "@/context/country";
 import { usePreferences } from "@/context/preference";
 import { useToggle } from "@/hooks/use-toggle";
@@ -285,10 +286,12 @@ import Image from "next/image";
 export default function DashboardPage() {
   const { user } = useAuth();
   const preferences = usePreferences();
+  const { count } = useBusiness();
   const country = useSelectedCountry();
   console.log({ preferences, country });
   return (
     <Page>
+      <p>The count is {count}</p>
       <HeadingXl>{user.fullName}</HeadingXl>
       <p>{JSON.stringify(country)}</p>
     </Page>

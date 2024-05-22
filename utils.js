@@ -74,6 +74,10 @@ function scrollTo(position, scrollRef, scrollAmount) {
   });
 }
 
+function getFirstLetter(input) {
+  return input.slice(0, 1);
+}
+
 function getFirstLetterOfEveryWord(inputString) {
   if (!inputString || inputString.length === 0) {
     return "";
@@ -136,6 +140,7 @@ export {
   findLabelByValue,
   isBrowser,
   scrollTo,
+  getFirstLetter,
   getFirstLetterOfEveryWord,
   copyText,
   snakeToCamelCase,

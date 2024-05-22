@@ -59,7 +59,7 @@ export const MultiImageUpload = ({
       setDeletionOrderIdx(copyDeletionOrderIdx);
       onChange(copyFileArr);
     },
-    [deletionOrderIdx, imageCount, onChange, value]
+    [deletionOrderIdx, toast, imageCount, onChange, value]
   );
 
   const { getRootProps, getInputProps, rootRef } = useDropzone({
@@ -71,10 +71,8 @@ export const MultiImageUpload = ({
   });
 
   useEffect(() => {
-    return () =>
-      value
-        .filter(Boolean)
-        .forEach((file) => URL.revokeObjectURL(file.preview));
+    // Make sure to revoke the data uris to avoid memory leaks, will run on unmount
+    return () => value.forEach((file) => URL.revokeObjectURL(file.preview));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

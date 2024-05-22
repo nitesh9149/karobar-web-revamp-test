@@ -1,5 +1,6 @@
 import { BrowseExpenses } from "@/components/expenses/browse-expenses";
 import { DashboardLayout } from "./dashboard";
+import { ProtectedLayout } from "./protected";
 
 function ExpensesLayout({ children }) {
   return (
@@ -16,9 +17,11 @@ function ExpensesLayout({ children }) {
 
 function ExpensesLayoutWrapper(component) {
   component.getLayout = (page) => (
-    <DashboardLayout>
-      <ExpensesLayout>{page}</ExpensesLayout>
-    </DashboardLayout>
+    <ProtectedLayout>
+      <DashboardLayout>
+        <ExpensesLayout>{page}</ExpensesLayout>
+      </DashboardLayout>
+    </ProtectedLayout>
   );
 }
 
