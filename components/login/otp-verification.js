@@ -15,6 +15,8 @@ import { useSelectedCountry } from "@/context/country";
 import { NextSeo } from "next-seo";
 import { Label } from "../ui/label";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "../ui/input-otp";
+import Cookies from "js-cookie";
+import { BUSINESS_IDX } from "@/data/constants";
 
 const maxOtpLength = 6;
 
@@ -34,7 +36,11 @@ export function OtpVerification({ phoneNumber, stepBack }) {
     mutationFn: otpLogin,
     onSuccess: (data) => {
       if (data?.businesses?.length) {
-        router.push("/");
+        if (Cookies.get(BUSINESS_IDX)) {
+          router.push("/");
+        } else {
+          router.push("/choose-account");
+        }
         setShowRedirectLoader(true);
       } else {
         router.push("/account-setup");
@@ -50,7 +56,7 @@ export function OtpVerification({ phoneNumber, stepBack }) {
       toast({
         intent: "destructiveOutline",
         title:
-          error?.response?.data?.otp?.[0] ||
+          error?.response?.data?.detail?.otp?.[0] ||
           error?.message ||
           "Something Went Wrong",
       });
@@ -85,7 +91,9 @@ export function OtpVerification({ phoneNumber, stepBack }) {
   return (
     <>
       <NextSeo title="Otp Verification" />
-      {isSuccess && showRedirectLoader && <RedirectLoader />}
+      {isSuccess && showRedirectLoader && (
+        <RedirectLoader>Redirecting to Choose Account...</RedirectLoader>
+      )}
       <div className="md:p-12 mx-auto  md:absolute md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2  md:shadow-3 bg-background rounded-5 max-w-[550px] w-full">
         <div className="mb-16">
           <LightAndClassicModeImage>

@@ -8,8 +8,30 @@ import {
 } from "@/components/icons";
 import { InputwithIcons } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useAuth } from "@/context/auth";
+import { useBusinessDetail } from "@/query-mutations/business";
+import { useEffect } from "react";
 
-function BusinessForm({ handleValueChange, formValues, removeFile }) {
+function BusinessForm({
+  handleValueChange,
+  formValues,
+  setFormValues,
+  removeFile,
+}) {
+  const { user } = useAuth();
+  const { data: businessData } = useBusinessDetail();
+  useEffect(() => {
+    if (businessData) {
+      setFormValues({
+        yourName: user.fullName,
+        businessName: businessData?.name,
+        businessAddress: businessData?.address,
+        contactNumber: businessData?.phone_number,
+        businessEmail: businessData?.email,
+        businessImage: businessData?.photo,
+      });
+    }
+  }, [businessData, user]);
   let { businessImage } = formValues;
   return (
     <form>
