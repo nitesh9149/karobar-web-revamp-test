@@ -43,7 +43,10 @@ function DeleteUnitDialog({ idx }) {
   });
 
   return (
-    <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+    <AlertDialog
+      open={showDeleteDialog && !deleteUnitMutation.isPending}
+      onOpenChange={setShowDeleteDialog}
+    >
       <Tooltip>
         <TooltipTrigger asChild>
           <AlertDialogTrigger asChild>
@@ -51,6 +54,7 @@ function DeleteUnitDialog({ idx }) {
               intent="ghost"
               className="text-icon-error hover:text-icon-error hover:bg-surface-error-hover"
               label="Units Edit Button"
+              onClick={() => deleteUnitMutation.mutate({ has_items: true })}
             >
               <TrashIcon />
             </IconButton>
@@ -73,7 +77,7 @@ function DeleteUnitDialog({ idx }) {
             disabledAndLoading={deleteUnitMutation.isPending}
             size="2"
             intent="secondary"
-            onClick={() => deleteUnitMutation.mutate()}
+            onClick={() => deleteUnitMutation.mutate({ has_items: false })}
           >
             Yes, Delete
           </ButtonWithLoader>
@@ -82,4 +86,22 @@ function DeleteUnitDialog({ idx }) {
     </AlertDialog>
   );
 }
+
+const UnableToDeleteContent = () => {
+  return (
+    <AlertDialogContentBasic
+      title="Delete Measuring Unit?"
+      description="Are you sure you want to delete this unit? This action cannot be undone."
+      className="max-w-[432px]"
+    >
+      <AlertDialogFooter>
+        <AlertDialogCancel asChild>
+          <Button size="2" intent="outline">
+            Got it
+          </Button>
+        </AlertDialogCancel>
+      </AlertDialogFooter>
+    </AlertDialogContentBasic>
+  );
+};
 export { DeleteUnitDialog };
