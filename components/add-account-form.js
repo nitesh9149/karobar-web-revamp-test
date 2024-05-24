@@ -6,11 +6,11 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Input, InputwithIcons, SelectInput } from "@/components/ui/input";
+import { Input, InputwithIcons } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   DialogClose,
   DialogContentBordered,
@@ -20,42 +20,102 @@ import {
 import {
   Select,
   SelectContent,
-  SelectItem,
-  SelectItemText,
+  SelectItemWithItemText,
   SelectTrigger,
   SelectValue,
 } from "./ui/select";
-import Image from "next/image";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useBusiness } from "@/context/business";
+import { authAxios } from "@/lib/axios";
+import { useAuth } from "@/context/auth";
+import { Slot } from "@radix-ui/react-slot";
+import { usePaymentAccountDetail } from "@/pages/manage-account/[id]";
 
-const AddAccountDialogContent = ({ title, children }) => {
+function useAddNewAccount({ onSuccess, onError }) {
+  const business = useBusiness();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (payload) => {
+      const response = await authAxios.post("/business-accounts/", payload);
+      return response.data;
+    },
+
+    onError(error) {
+      onError?.(error);
+    },
+    onSuccess(data) {
+      queryClient.invalidateQueries({
+        queryKey: ["payment-account", "list", business.business.idx],
+      });
+      onSuccess?.(data);
+    },
+  });
+}
+
+const AddAccountDialogContent = ({ mode = "add", children }) => {
+  const isEditMode = mode === "edit";
   return (
-    <DialogContentBordered className="max-w-[500px]" title={title}>
+    <DialogContentBordered
+      className="max-w-[500px]"
+      title={isEditMode ? "Edit Account" : "Add New Account"}
+    >
       {children}
     </DialogContentBordered>
   );
 };
 
-const AddAccountForm = ({ ...props }) => {
-  const form = useForm({
-    resolver: zodResolver(addAccountSchema),
-    defaultValues: {
-      accountType: accountTypes[0].value,
-      walletName: "",
-      walletId: "",
-      currentWalletBalance: "",
-      bankName: "",
-      accountHolderName: "",
-      accountNumber: "",
-      currentBankBalance: "",
+const AccountTypeEnum = z.enum(["wallet", "bank"]);
+
+const AddAccountForm = ({ detail, afterSuccess, ...props }) => {
+  console.log({ detail });
+  const { user } = useAuth();
+  const { mutate, isPending } = useAddNewAccount({
+    onSuccess() {
+      afterSuccess();
     },
   });
 
+  const form = useForm({
+    resolver: zodResolver(addAccountSchema),
+    defaultValues: {
+      accountType: AccountTypeEnum.extract([detail.accountType ?? "wallet"]),
+      walletName: detail?.account_name ?? "",
+      walletId: "",
+      walletBalance: detail?.net_amount ?? "",
+      bankName: detail?.account_name ?? "",
+      accountHolderName: detail?.account_holder ?? "",
+      accountNumber: "",
+      bankBalance: "",
+    },
+  });
+
+  console.log(form.formState.errors, { user });
+
   function onSubmit(values) {
-    console.log("val", values);
+    let payload = {};
+    const { accountType } = values;
+
+    if (accountType === AccountTypeEnum.Enum.wallet) {
+      payload = {
+        account_type: AccountTypeEnum.Enum.wallet,
+        account_name: values.walletName,
+        account_id: values.walletId,
+        opening_balance: values.walletBalance,
+        account_holder: user.fullName,
+      };
+    } else {
+      payload = {
+        account_type: AccountTypeEnum.Enum.bank,
+        account_name: values.bankName,
+        account_id: values.accountNumber,
+        account_holder: values.accountHolderName,
+        opening_balance: values.bankBalance,
+      };
+    }
+    mutate(payload);
   }
 
-  const watchAccountType = form.watch("accountType");
-
+  const accountType = form.watch("accountType");
   return (
     <>
       <Form {...form}>
@@ -68,19 +128,25 @@ const AddAccountForm = ({ ...props }) => {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Account Type</FormLabel>
-                    <FormControl>
-                      <SelectInput
-                        placeholder="Select Account Type"
-                        options={accountTypes}
-                        value={field.value}
-                        onChange={(value) => field.onChange(value)}
-                      />
-                    </FormControl>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <FormControl>
+                        <SelectTrigger size="2" intent="transparent">
+                          <SelectValue placeholder="Select Account Type" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent sameAsTriggerWidth>
+                        {accountTypes.map(({ label, value }) => (
+                          <SelectItemWithItemText key={value} value={value}>
+                            {label}
+                          </SelectItemWithItemText>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              {watchAccountType === "wallet" ? (
+              {accountType === "wallet" ? (
                 <>
                   <FormField
                     control={form.control}
@@ -89,7 +155,11 @@ const AddAccountForm = ({ ...props }) => {
                       <FormItem>
                         <FormLabel>Wallet Name</FormLabel>
                         <FormControl>
-                          <Input placeholder="eg. Khalti" {...field} />
+                          <Input
+                            intent="transparent"
+                            placeholder="eg. Khalti"
+                            {...field}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -104,6 +174,7 @@ const AddAccountForm = ({ ...props }) => {
                         <FormControl>
                           <Input
                             type="number"
+                            intent="transparent"
                             placeholder="Enter Wallet ID"
                             {...field}
                           />
@@ -114,13 +185,14 @@ const AddAccountForm = ({ ...props }) => {
                   />
                   <FormField
                     control={form.control}
-                    name="currentWalletBalance"
+                    name="walletBalance"
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Current Wallet Balance</FormLabel>
                         <FormControl>
                           <InputwithIcons
                             type="number"
+                            intent="transparent"
                             startIcon="Rs."
                             {...field}
                           />
@@ -138,44 +210,24 @@ const AddAccountForm = ({ ...props }) => {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Bank Name</FormLabel>
-                        <Select
-                          value={field.value}
-                          onValueChange={field.onChange}
-                        >
-                          <FormControl>
-                            <SelectTrigger intent="form" size="2">
-                              <SelectValue placeholder="eg. NIC asia" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent className="p-0">
-                            {bankTypes.map(({ label, value, logoSrc }) => (
-                              <SelectItem key={value} value={value}>
-                                <div className="flex items-center gap-2">
-                                  <figure className="size-6 relative overflow-hidden">
-                                    <Image
-                                      src={logoSrc}
-                                      alt={`logo of ${label}`}
-                                      fill
-                                    />
-                                  </figure>
-                                  <SelectItemText>{label}</SelectItemText>
-                                </div>
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                        <Input
+                          intent="transparent"
+                          placeholder="eg. NIC asia"
+                          {...field}
+                        />
                         <FormMessage />
                       </FormItem>
                     )}
                   />
                   <FormField
                     control={form.control}
-                    name="walletId"
+                    name="accountHolderName"
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Account Holder Name</FormLabel>
                         <FormControl>
                           <Input
+                            intent="transparent"
                             placeholder="Enter account holder name"
                             {...field}
                           />
@@ -192,6 +244,7 @@ const AddAccountForm = ({ ...props }) => {
                         <FormLabel>Account Number</FormLabel>
                         <FormControl>
                           <Input
+                            intent="transparent"
                             type="number"
                             placeholder="Enter account number"
                             {...field}
@@ -203,13 +256,14 @@ const AddAccountForm = ({ ...props }) => {
                   />
                   <FormField
                     control={form.control}
-                    name="currentBankBalance"
+                    name="bankBalance"
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Current Account Balance</FormLabel>
                         <FormControl>
                           <InputwithIcons
                             type="number"
+                            intent="transparent"
                             startIcon="Rs. "
                             {...field}
                           />
@@ -226,9 +280,13 @@ const AddAccountForm = ({ ...props }) => {
             <DialogClose asChild>
               <Button intent="outline">Cancel</Button>
             </DialogClose>
-            <Button intent="primary" type="submit">
+            <ButtonWithLoader
+              type="submit"
+              intent="primary"
+              disabledAndLoading={isPending}
+            >
               Add Account
-            </Button>
+            </ButtonWithLoader>
           </DialogFooterBordered>
         </form>
       </Form>
@@ -236,29 +294,28 @@ const AddAccountForm = ({ ...props }) => {
   );
 };
 
-const addAccountSchema = z.object({
-  accountType: z.string().optional(),
-  walletName: z.string().min(1, { message: "Wallet Name is required" }),
-  walletId: z.coerce.number().optional(),
-  currentWalletBalance: z.coerce.number().optional(),
-  bankName: z.string().optional(),
-  accountHolderName: z.string().min(1, { message: "Wallet Name is required" }),
-  accountNumber: z.coerce.number().optional(),
-  currentBankBalance: z.coerce.number().optional(),
-});
+const addAccountSchema = z.discriminatedUnion("accountType", [
+  z.object({
+    accountType: AccountTypeEnum.extract(["wallet"]),
+    walletName: z.string().min(1, { message: "Wallet Name is required" }),
+    walletId: z.string().min(1, { message: "Wallet Id is required" }),
+    walletBalance: z.coerce.number().optional(),
+    accountHolderName: z.string().optional(),
+  }),
+  z.object({
+    accountType: AccountTypeEnum.extract(["bank"]),
+    bankName: z.string().optional(),
+    accountHolderName: z
+      .string()
+      .min(1, { message: "Account holder Name is required" }),
+    accountNumber: z.coerce.number().optional(),
+    bankBalance: z.coerce.number().optional(),
+  }),
+]);
 
 const accountTypes = [
-  { label: "Wallet", value: "wallet" },
-  { label: "Bank Account", value: "bank" },
-];
-
-const bankTypes = [
-  { label: "NIC Asia", value: "nic", logoSrc: "/img/bank-logos/nic-asia.png" },
-  {
-    label: "Sunrise Bank",
-    value: "sunrise",
-    logoSrc: "/img/bank-logos/nic-asia.png",
-  },
+  { label: "Wallet", value: AccountTypeEnum.Enum.wallet },
+  { label: "Bank Account", value: AccountTypeEnum.Enum.bank },
 ];
 
 export { AddAccountDialogContent, AddAccountForm };

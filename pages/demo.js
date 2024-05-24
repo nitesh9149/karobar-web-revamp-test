@@ -6,11 +6,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 export default function DemoPage() {
-  const [data] = useState([...Array(100).keys()]);
-  const [id, setId] = useState(undefined);
   return (
     <Page>
       <button onClick={() => setId(undefined)}>reset</button>

@@ -6,17 +6,38 @@ import { TransactionTable } from "@/components/manage-account/transaction-table"
 import { AccountActions } from "@/components/manage-account/account-actions";
 import { useRouter } from "next/router";
 import { ManageAccountLayoutWrapper } from "@/layouts/manage-account";
+import { ACCOUNT_TYPE_ICON_OBJ } from "@/components/manage-account/account-card";
+import { useQuery } from "@tanstack/react-query";
+import { authAxios } from "@/lib/axios";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+
+export function usePaymentAccountDetail() {
+  const router = useRouter();
+  const accountId = router.query.id;
+  return useQuery({
+    queryKey: ["payment-account", "detail", accountId],
+    queryFn: async () => {
+      const response = await authAxios.get(`/business-accounts/${accountId}/`);
+      return response.data;
+    },
+  });
+}
 
 export default function AccountTypePage() {
-  const router = useRouter();
-  const type = router.query.type;
+  const currencyFormatter = useCurrencyPositionFormatter();
+  const { isLoading, data } = usePaymentAccountDetail();
+  if (isLoading) return <p>loading...</p>;
+  console.log({ data });
+
+  const type = data?.account_type;
+
   return (
     <section className="p-6 bg-background">
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span className="p-3 bg-secondary rounded-4">
-              {headings[type].icon}
+              {ACCOUNT_TYPE_ICON_OBJ[type]}
             </span>
             <HeadingLg as="h3">{headings[type].title}</HeadingLg>
           </div>
@@ -25,7 +46,9 @@ export default function AccountTypePage() {
         <div className="w-full flex items-center justify-between">
           <div className="space-y-1.5">
             <BodyMd className="text-default-secondary">Current Balance</BodyMd>
-            <HeadingXl className="text-primary-hover">Rs. 0</HeadingXl>
+            <HeadingXl className="text-primary-hover">
+              {currencyFormatter(data.net_amount)}
+            </HeadingXl>
           </div>
           <Button iconStart={PdfIcon} intent="plain">
             View Report

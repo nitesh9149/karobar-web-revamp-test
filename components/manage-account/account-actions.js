@@ -36,6 +36,7 @@ import {
   AddAccountForm,
 } from "@/components/add-account-form";
 import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
+import { usePaymentAccountDetail } from "@/pages/manage-account/[id]";
 
 export const AccountActions = ({ type }) => {
   const [isAddMoneyDialogOpen, setAddMoneyDialogOpen] = useState(false);
@@ -48,6 +49,8 @@ export const AccountActions = ({ type }) => {
   } = useDialogWithDropdown();
   const [isTransferMoneyDialogOpen, setTransferMoneyDialogOpen] =
     useState(false);
+
+  const paymentAccountDetailQuery = usePaymentAccountDetail();
   return (
     <div className="flex gap-2">
       {type !== "cash" && (
@@ -63,8 +66,8 @@ export const AccountActions = ({ type }) => {
               </TooltipTrigger>
               <TooltipContent title="Edit Account" />
             </Tooltip>
-            <AddAccountDialogContent title="Edit Account">
-              <AddAccountForm />
+            <AddAccountDialogContent>
+              <AddAccountForm detail={paymentAccountDetailQuery?.data} />
             </AddAccountDialogContent>
           </Dialog>
           <AlertDialog>
