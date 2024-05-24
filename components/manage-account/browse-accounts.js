@@ -1,9 +1,5 @@
 import { AccountCard, AccountList } from "./account-card";
 import { BodyMd, BodySm, HeadingLg } from "@/components/ui/typography";
-import {
-  AddAccountDialogContent,
-  AddAccountForm,
-} from "@/components/add-account-form";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
@@ -12,6 +8,10 @@ import { useBusiness } from "@/context/business";
 import { authAxios } from "@/lib/axios";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useState } from "react";
+import {
+  AddUpdateAccountDialogContent,
+  AddUpdateAccountForm,
+} from "../add-update-account-form";
 
 function useBusinessPaymentAccounts() {
   const business = useBusiness();
@@ -77,9 +77,9 @@ const AddAccountDialog = () => {
           Add Account
         </Button>
       </DialogTrigger>
-      <AddAccountDialogContent>
-        <AddAccountForm afterSuccess={() => setOpen(false)} />
-      </AddAccountDialogContent>
+      <AddUpdateAccountDialogContent>
+        <AddUpdateAccountForm afterSuccess={() => setOpen(false)} />
+      </AddUpdateAccountDialogContent>
     </Dialog>
   );
 };

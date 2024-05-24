@@ -78,7 +78,11 @@ function AccountCard({ id, type, title, balance }) {
 }
 
 function AccountList({ children }) {
-  return <ul className="min-h-0 flex-1">{children}</ul>;
+  return (
+    <ul className="mr-1 min-h-0 overflow-y-auto scrollbar-thin flex-1">
+      {children}
+    </ul>
+  );
 }
 
 export { AccountList, AccountCard, ACCOUNT_TYPE_ICON_OBJ };

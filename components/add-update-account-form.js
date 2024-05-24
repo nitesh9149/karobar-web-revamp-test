@@ -29,47 +29,77 @@ import { useBusiness } from "@/context/business";
 import { authAxios } from "@/lib/axios";
 import { useAuth } from "@/context/auth";
 import { Slot } from "@radix-ui/react-slot";
-import { usePaymentAccountDetail } from "@/pages/manage-account/[id]";
+import { useRouter } from "next/router";
+import { useState } from "react";
 
-function useAddNewAccount({ onSuccess, onError }) {
+function updatePaymentAccount(accountId) {
+  return async (payload) => {
+    const response = await authAxios.patch(
+      `/business-accounts/${accountId}/`,
+      payload
+    );
+    return response.data;
+  };
+}
+
+async function createPaymentAccount(payload) {
+  const response = await authAxios.post("/business-accounts/", payload);
+  return response.data;
+}
+
+function useAddOrUpdatePaymentAccount({ editMode, onSuccess, onError }) {
+  const accountId = useRouter().query.id;
   const business = useBusiness();
   const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (payload) => {
-      const response = await authAxios.post("/business-accounts/", payload);
-      return response.data;
-    },
 
+  return useMutation({
+    mutationFn: editMode
+      ? updatePaymentAccount(accountId)
+      : createPaymentAccount,
     onError(error) {
       onError?.(error);
     },
+
     onSuccess(data) {
       queryClient.invalidateQueries({
         queryKey: ["payment-account", "list", business.business.idx],
       });
+      editMode &&
+        queryClient.invalidateQueries({
+          queryKey: ["payment-account", "detail", accountId],
+        });
+
       onSuccess?.(data);
     },
   });
 }
 
-const AddAccountDialogContent = ({ mode = "add", children }) => {
-  const isEditMode = mode === "edit";
+const AddUpdateAccountDialogContent = ({ mode = "add", children }) => {
+  const editMode = mode === "edit";
   return (
     <DialogContentBordered
       className="max-w-[500px]"
-      title={isEditMode ? "Edit Account" : "Add New Account"}
+      title={editMode ? "Edit Account" : "Add New Account"}
     >
-      {children}
+      <Slot afterSuccess={() => setOpen(false)} editMode={editMode}>
+        {children}
+      </Slot>
     </DialogContentBordered>
   );
 };
 
 const AccountTypeEnum = z.enum(["wallet", "bank"]);
 
-const AddAccountForm = ({ detail, afterSuccess, ...props }) => {
-  console.log({ detail });
+const AddUpdateAccountForm = ({
+  editMode,
+  type,
+  detail,
+  afterSuccess,
+  ...props
+}) => {
   const { user } = useAuth();
-  const { mutate, isPending } = useAddNewAccount({
+  const { mutate, isPending } = useAddOrUpdatePaymentAccount({
+    editMode,
     onSuccess() {
       afterSuccess();
     },
@@ -78,18 +108,19 @@ const AddAccountForm = ({ detail, afterSuccess, ...props }) => {
   const form = useForm({
     resolver: zodResolver(addAccountSchema),
     defaultValues: {
-      accountType: AccountTypeEnum.extract([detail.accountType ?? "wallet"]),
+      accountType:
+        detail?.account_type === AccountTypeEnum.Enum.bank
+          ? AccountTypeEnum.Enum.bank
+          : AccountTypeEnum.Enum.wallet,
       walletName: detail?.account_name ?? "",
-      walletId: "",
-      walletBalance: detail?.net_amount ?? "",
+      walletId: detail?.account_id ?? "",
+      walletBalance: detail?.opening_balance ?? 0,
       bankName: detail?.account_name ?? "",
       accountHolderName: detail?.account_holder ?? "",
-      accountNumber: "",
-      bankBalance: "",
+      accountNumber: detail?.account_id ?? "",
+      bankBalance: detail?.opening_balance ?? 0,
     },
   });
-
-  console.log(form.formState.errors, { user });
 
   function onSubmit(values) {
     let payload = {};
@@ -285,7 +316,7 @@ const AddAccountForm = ({ detail, afterSuccess, ...props }) => {
               intent="primary"
               disabledAndLoading={isPending}
             >
-              Add Account
+              {editMode ? "Update" : "Add"} Account
             </ButtonWithLoader>
           </DialogFooterBordered>
         </form>
@@ -318,4 +349,4 @@ const accountTypes = [
   { label: "Bank Account", value: AccountTypeEnum.Enum.bank },
 ];
 
-export { AddAccountDialogContent, AddAccountForm };
+export { AddUpdateAccountDialogContent, AddUpdateAccountForm };

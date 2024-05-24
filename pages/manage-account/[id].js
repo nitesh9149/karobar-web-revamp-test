@@ -27,7 +27,6 @@ export default function AccountTypePage() {
   const currencyFormatter = useCurrencyPositionFormatter();
   const { isLoading, data } = usePaymentAccountDetail();
   if (isLoading) return <p>loading...</p>;
-  console.log({ data });
 
   const type = data?.account_type;
 
