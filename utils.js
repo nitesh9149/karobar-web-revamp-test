@@ -39,6 +39,10 @@ function formatDate(date, format = "yyyy MMM dd") {
   return fd(date, format);
 }
 
+function formatBackendDate(date) {
+  return date ? fd(new Date(date), "yyyy-MM-dd") : "";
+}
+
 async function writeToClipboard(text) {
   navigator.clipboard.writeText(text);
 }
@@ -140,4 +144,5 @@ export {
   getFirstLetterOfEveryWord,
   copyText,
   snakeToCamelCase,
+  formatBackendDate,
 };

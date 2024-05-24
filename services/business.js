@@ -5,16 +5,26 @@ async function getBusinessList() {
   return response.data.results;
 }
 
+function getBusinessDetail(id) {
+  return async () => {
+    const response = await authAxios.get(`/business/${id}/`);
+    return response.data;
+  };
+}
+
 async function getBusinessCategories() {
   const response = await authAxios.get("/business/categories/");
   return response.data;
 }
 
-function getBusinessDetail(idx) {
-  return async () => {
-    const response = await authAxios.get(`/business/${idx}/`);
-    return response.data;
-  };
+async function getBusinessAccounts() {
+  const response = await authAxios.get("/business-accounts/");
+  return response.data;
+}
+
+async function getAllBusinessAccounts() {
+  const response = await authAxios.get("/business-accounts/search-accounts/");
+  return response.data;
 }
 
 async function createBusiness(payload) {
@@ -32,8 +42,10 @@ async function updateBusinessInfo(formData) {
 
 export {
   getBusinessCategories,
+  getBusinessAccounts,
   getBusinessList,
   createBusiness,
   updateBusinessInfo,
   getBusinessDetail,
+  getAllBusinessAccounts,
 };

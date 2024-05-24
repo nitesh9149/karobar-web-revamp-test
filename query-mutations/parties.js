@@ -8,6 +8,7 @@ import {
   deletePartyCategory,
   deletePartySettingCustomField,
   getPartiesList,
+  getPartiesSelectList,
   getPartyCategories,
   getPartyDetail,
   getPartySampleData,
@@ -38,6 +39,17 @@ function usePartiesList({ params } = {}) {
     },
     placeholderData: keepPreviousData,
     queryFn: getPartiesList(params),
+  });
+}
+
+function usePartiesSelectList({ params } = {}) {
+  const {
+    business: { business },
+  } = useBusiness();
+  return useQuery({
+    queryKey: ["party", "list", business.idx, params],
+    placeholderData: keepPreviousData,
+    queryFn: getPartiesSelectList(params),
   });
 }
 
@@ -235,6 +247,7 @@ function usePartyBulkCreate({ saveData = false, onSuccess, onError } = {}) {
 
 export {
   usePartyDetail,
+  usePartiesSelectList,
   usePartiesList,
   usePartyCategories,
   useCreateOrUpdatePartyCategory,

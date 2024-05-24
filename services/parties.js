@@ -9,6 +9,15 @@ function getPartiesList(params) {
   };
 }
 
+function getPartiesSelectList(params) {
+  return async () => {
+    const response = await authAxios.get("/parties/", {
+      params,
+    });
+    return response.data;
+  };
+}
+
 function getPartyDetail(idx) {
   return async () => {
     const response = await authAxios.get(`/parties/${idx}/`);
@@ -104,6 +113,7 @@ function partyBulkCreate(params) {
 
 export {
   getPartiesList,
+  getPartiesSelectList,
   getPartyDetail,
   getPartyCategories,
   getPartySettings,
