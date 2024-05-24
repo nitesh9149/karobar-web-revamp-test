@@ -1,5 +1,5 @@
 "use client";
-import { EditIcon, TrashIcon } from "@/components/icons";
+import { TrashIcon } from "@/components/icons";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -21,9 +21,16 @@ import { useState } from "react";
 function DeleteUnitDialog({ idx }) {
   const { toast } = useToast();
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [canDelete, setCanDelete] = useState(false);
 
   const deleteUnitMutation = useDeleteInventoryUnit(idx, {
-    onSuccess: () => {
+    onSuccess: (response) => {
+      if (
+        response?.detail ===
+        "Are you sure want to delete item category? This action cannot be undone."
+      ) {
+        return setCanDelete(true);
+      }
       toast({
         title: "unit Deleted Successfully",
       });
@@ -62,46 +69,45 @@ function DeleteUnitDialog({ idx }) {
         </TooltipTrigger>
         <TooltipContent title="Delete Unit" />
       </Tooltip>
-      <AlertDialogContentBasic
-        title="Delete Measuring Unit?"
-        description="Are you sure you want to delete this unit? This action cannot be undone."
-        className="max-w-[432px]"
-      >
-        <AlertDialogFooter>
-          <AlertDialogCancel asChild>
-            <Button size="2" intent="outline">
-              No, Keep
-            </Button>
-          </AlertDialogCancel>
-          <ButtonWithLoader
-            disabledAndLoading={deleteUnitMutation.isPending}
-            size="2"
-            intent="secondary"
-            onClick={() => deleteUnitMutation.mutate({ has_items: false })}
-          >
-            Yes, Delete
-          </ButtonWithLoader>
-        </AlertDialogFooter>
-      </AlertDialogContentBasic>
+      {canDelete ? (
+        <AlertDialogContentBasic
+          title="Delete Measuring Unit?"
+          description="Are you sure you want to delete this unit? This action cannot be undone."
+          className="max-w-[420px]"
+        >
+          <AlertDialogFooter>
+            <AlertDialogCancel asChild>
+              <Button size="2" intent="outline">
+                No, Keep
+              </Button>
+            </AlertDialogCancel>
+            <ButtonWithLoader
+              disabledAndLoading={deleteUnitMutation.isPending}
+              size="2"
+              intent="secondary"
+              onClick={() => deleteUnitMutation.mutate({ has_items: false })}
+            >
+              Yes, Delete
+            </ButtonWithLoader>
+          </AlertDialogFooter>
+        </AlertDialogContentBasic>
+      ) : (
+        <AlertDialogContentBasic
+          title="Cannot Delete Measuring Unit"
+          description="This Unit cannot be deleted as it still contains items. Please remove all items from this unit before attempting to delete it."
+          className="max-w-[420px]"
+        >
+          <AlertDialogFooter>
+            <AlertDialogCancel asChild>
+              <Button size="2" intent="outline">
+                Okay, Got it
+              </Button>
+            </AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContentBasic>
+      )}
     </AlertDialog>
   );
 }
 
-const UnableToDeleteContent = () => {
-  return (
-    <AlertDialogContentBasic
-      title="Delete Measuring Unit?"
-      description="Are you sure you want to delete this unit? This action cannot be undone."
-      className="max-w-[432px]"
-    >
-      <AlertDialogFooter>
-        <AlertDialogCancel asChild>
-          <Button size="2" intent="outline">
-            Got it
-          </Button>
-        </AlertDialogCancel>
-      </AlertDialogFooter>
-    </AlertDialogContentBasic>
-  );
-};
 export { DeleteUnitDialog };

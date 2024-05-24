@@ -9,8 +9,8 @@ export const metadata = {
 
 export default function UnitsListPage() {
   return (
-    <Page>
-      <div className="max-w-[620px]">
+    <Page className="h-full">
+      <div className="max-w-[620px] h-full">
         <PageHeader title="All Measuring Units">
           <AddEditUnitDailog />
         </PageHeader>
