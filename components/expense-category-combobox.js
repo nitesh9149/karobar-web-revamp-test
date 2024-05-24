@@ -10,23 +10,22 @@ import {
 import { FormControl } from "./ui/form";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { forwardRef, useState } from "react";
-import {
-  useExpenseCategories,
-} from "@/query-mutations/expense";
+import { useIncomeExpenseCategories } from "@/query-mutations/expense";
 
 const ExpenseCategoryComboBox = forwardRef(function ExpenseCategoryComboBox(
   { value, onChange, startIcon },
   ref
 ) {
   const [open, setOpen] = useState(false);
-  const { data: expenseCategories } = useExpenseCategories({
+  const { data: expenseCategories } = useIncomeExpenseCategories({
     params: {
       page_size: "100000",
       type: "expense",
     },
   });
-  const allExpenseCategories =
-    expenseCategories?.pages.flatMap((page) => page.results);
+  const allExpenseCategories = expenseCategories?.pages.flatMap(
+    (page) => page.results
+  );
   const displayValue = allExpenseCategories?.find(
     (category) => category.idx === value
   )?.name;

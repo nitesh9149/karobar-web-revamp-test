@@ -36,32 +36,29 @@ const CategoryDialogContent = ({ title, leadingNode, children }) => {
 
 const AddCategoryForm = ({ mode, category, onCategoryCreate, ...props }) => {
   const { toast } = useToast();
-  const onError = (error) => {
-    toast({
-      intent: "destructiveOutline",
-      title:
-        error?.response?.data?.detail.name[0] ||
-        error?.response?.data?.detail ||
-        "Something Went Wrong",
-    });
-  };
-
-  const onSuccess = (data) => {
-    onCategoryCreate();
-    toast({
-      intent: "successOutline",
-      title:
-        mode == "add"
-          ? "Category added successfullly!"
-          : "Category updated successfullly!",
-    });
-  };
 
   const createOrUpdateExpenseCategoryMutation =
     useCreateOrUpdateExpenseCategory({
       mode,
-      onSuccess,
-      onError,
+      onSuccess: () => {
+        onCategoryCreate();
+        toast({
+          intent: "successOutline",
+          title:
+            mode == "add"
+              ? "Category added successfullly!"
+              : "Category updated successfullly!",
+        });
+      },
+      onError: (error) => {
+        toast({
+          intent: "destructiveOutline",
+          title:
+            error?.response?.data?.detail.name[0] ||
+            error?.response?.data?.detail ||
+            "Something Went Wrong",
+        });
+      },
     });
   const form = useForm({
     resolver: zodResolver(categorySchema),

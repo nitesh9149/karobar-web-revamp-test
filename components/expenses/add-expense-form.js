@@ -28,7 +28,6 @@ import { MultiImageUpload } from "../multi-image-upload";
 import { AddExpenseItem } from "./add-expense-item";
 import { PaymentSelect } from "../payment-select";
 import { useToast } from "@/hooks/use-toast";
-import { useBusinessAccounts } from "@/query-mutations/business";
 import { formatDate } from "@/utils";
 import { useRouter } from "next/router";
 import { ExpenseCategoryComboBox } from "../expense-category-combobox";
@@ -39,6 +38,7 @@ import {
   useTransactionDetail,
 } from "@/query-mutations/transactions";
 import { useCreateOrUpdateExpense } from "@/query-mutations/expense";
+import { IncrementSerialNumber } from "../increment-serial-number";
 
 const ExpenseDialogContent = ({ title, children, ...props }) => {
   return (
@@ -64,24 +64,10 @@ const ExpenseForm = ({
   const [serialNumber, setSerialNumber] = useState();
   const { toast } = useToast();
   const { data: expenseTransactionDetail } = useTransactionDetail(
-    expenseDetail?.idx
+    expenseDetail?.idx,
+    { enabled: expenseDetail?.idx ? true : false }
   );
-  function incrementSerialNumber(inputString) {
-    if (!inputString) return "";
-    const splitNumbers = inputString.split("/");
 
-    // If there is only one part, meaning no "/", just increment the number
-    if (splitNumbers.length === 1) {
-      const number = parseInt(splitNumbers[0]);
-      return (number + 1).toString();
-    }
-
-    // If there is a "/", increment the number after the "/"
-    const number = parseInt(splitNumbers[1]);
-    splitNumbers[1] = (number + 1).toString();
-    // Join the parts back together with "/"
-    return splitNumbers.join("/");
-  }
   const imagesFieldName = ["image_1", "image_2", "image_3"];
   const expenseDetailImages = imagesFieldName.map((fieldName) =>
     expenseDetail?.[fieldName]
@@ -105,7 +91,6 @@ const ExpenseForm = ({
       expenseImages: expenseDetailImages,
     },
   });
-  form.watch("expenseItems");
   useEffect(() => {
     if (expenseTransactionDetail?.details) {
       form.setValue(
@@ -113,7 +98,7 @@ const ExpenseForm = ({
         expenseTransactionDetail?.details?.meta.income_expense_title_breakdown
       );
     }
-    setSerialNumber(incrementSerialNumber(prevSerialNumber?.["expense"]));
+    setSerialNumber(IncrementSerialNumber(prevSerialNumber, "expense"));
     mode === "Add"
       ? form.setValue("number", serialNumber)
       : form.setValue("number", expenseDetail?.number);
@@ -134,7 +119,7 @@ const ExpenseForm = ({
         if (saveAndAddNewMode) {
           form.reset();
           setSaveAndAddNewMode(false);
-          setSerialNumber(incrementSerialNumber(data.number));
+          setSerialNumber(IncrementSerialNumber(data.number));
         } else {
           onSaveExpense();
         }
@@ -157,7 +142,6 @@ const ExpenseForm = ({
       },
     }
   );
-  const { data: businessAccounts } = useBusinessAccounts();
   function onSubmit(data) {
     let expenseItemsError = false;
     data.expenseItems.forEach((element) => {
@@ -341,6 +325,7 @@ const ExpenseForm = ({
               />
               <div className="w-full border border-soft" />
               <AddExpenseItem
+                expenseItems={form.watch("expenseItems")}
                 control={form.control}
                 setValue={form.setValue}
                 clearErrors={form.clearErrors}
@@ -355,9 +340,7 @@ const ExpenseForm = ({
                       <FormLabel>Total Amount</FormLabel>
                       <FormControl>
                         <InputwithIcons
-                          readOnly={
-                            form.control._formValues.expenseItems.length > 0
-                          }
+                          readOnly={form.watch("expenseItems").length > 0}
                           intent="transparent"
                           startIcon="Rs."
                           type="number"
@@ -378,7 +361,6 @@ const ExpenseForm = ({
                     <FormItem>
                       <FormLabel>Payment Methods</FormLabel>
                       <PaymentSelect
-                        paymentMethods={businessAccounts}
                         value={field.value}
                         onChange={(value) => field.onChange(value)}
                       />

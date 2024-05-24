@@ -1,6 +1,6 @@
 import { authAxios } from "@/lib/axios";
 
-function getExpenseCategories(params) {
+function getIncomeExpenseCategories(params) {
   return async ({ pageParam }) => {
     const response = await authAxios.get("/income-expense-categories/", {
       params: { page: pageParam, ...params },
@@ -44,7 +44,7 @@ async function deleteExpense(idx) {
   return response.data;
 }
 export {
-  getExpenseCategories,
+  getIncomeExpenseCategories,
   getExpenseCategoriesDetail,
   createExpenseCategory,
   updateExpenseCategory,

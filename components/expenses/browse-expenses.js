@@ -5,7 +5,7 @@ import { ExpenseCard, ExpenseList } from "./expense-card";
 import { Button } from "../ui/button";
 import { Dialog, DialogTrigger } from "../ui/dialog";
 import { PlusIcon } from "../icons";
-import { useExpenseCategories } from "@/query-mutations/expense";
+import { useIncomeExpenseCategories } from "@/query-mutations/expense";
 import { useState } from "react";
 import { useDebounce } from "@uidotdev/usehooks";
 import { Skeleton } from "../ui/skeleton";
@@ -13,6 +13,13 @@ import {
   AddCategoryForm,
   CategoryDialogContent,
 } from "./add-expense-category-form";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "../ui/empty-state";
+import Image from "next/image";
 
 export function BrowseExpenses() {
   const [searchValue, setSearchValue] = useState("");
@@ -23,7 +30,7 @@ export function BrowseExpenses() {
     hasNextPage,
     isLoading,
     fetchNextPage,
-  } = useExpenseCategories({
+  } = useIncomeExpenseCategories({
     params: {
       search: debouncedSearchValue,
       type: "expense",
@@ -71,21 +78,21 @@ export function BrowseExpenses() {
           />
         </div>
       </div>
-      <ExpenseList
-        fetchNextPage={fetchNextPage}
-        hasNextPage={hasNextPage}
-        className="mr-1 min-h-0 overflow-y-scroll scrollbar-thin flex-1"
-      >
+      <ExpenseList fetchNextPage={fetchNextPage} hasNextPage={hasNextPage}>
         <>
           {!isLoading ? (
-            filteredExpenseCategories?.map(({ idx, name, total_amount }) => (
-              <ExpenseCard
-                key={idx}
-                idx={idx}
-                name={name}
-                totalAmount={total_amount}
-              />
-            ))
+            filteredExpenseCategories.length ? (
+              filteredExpenseCategories?.map(({ idx, name, total_amount }) => (
+                <ExpenseCard
+                  key={idx}
+                  idx={idx}
+                  name={name}
+                  totalAmount={total_amount}
+                />
+              ))
+            ) : (
+              <NoCategoriesEmptyView />
+            )
           ) : (
             <ExpenseCardSkeleton />
           )}
@@ -105,4 +112,24 @@ function ExpenseCardSkeleton() {
       </div>
     </div>
   ));
+}
+function NoCategoriesEmptyView() {
+  return (
+    <Empty className="max-w-[356px]">
+      <figure className="w-full max-w-[226px] aspect-square  mx-auto relative">
+        <Image
+          fill
+          className="object-cover"
+          src="/img/empty-list.webp"
+          alt="Image for Empty List"
+        />
+      </figure>
+      <EmptyHeader>
+        <EmptyTitle>No Categories Data Found</EmptyTitle>
+        <EmptyDescription>
+          Please search different category name or create new category.
+        </EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+  );
 }

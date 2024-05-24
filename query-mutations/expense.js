@@ -4,8 +4,8 @@ import {
   createExpenseCategory,
   deleteExpense,
   deleteExpenseCategory,
-  getExpenseCategories,
   getExpenseCategoriesDetail,
+  getIncomeExpenseCategories,
   updateExpense,
   updateExpenseCategory,
 } from "@/services/expense";
@@ -17,7 +17,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
-function useExpenseCategories({ params } = {}) {
+function useIncomeExpenseCategories({ params } = {}) {
   const {
     business: { business },
   } = useBusiness();
@@ -28,7 +28,7 @@ function useExpenseCategories({ params } = {}) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
     placeholderData: keepPreviousData,
-    queryFn: getExpenseCategories(params),
+    queryFn: getIncomeExpenseCategories(params),
   });
 }
 function useExpenseCategoriesDetail(idx) {
@@ -48,15 +48,19 @@ function useCreateOrUpdateExpenseCategory({
   onError,
 }) {
   const queryClient = useQueryClient();
+  const {
+    business: { business },
+  } = useBusiness();
   return useMutation({
     mutationFn: mode === "edit" ? updateExpenseCategory : createExpenseCategory,
     onSuccess: (data) => {
       queryClient.invalidateQueries({
         queryKey: ["expense-categories"],
       });
-      queryClient.invalidateQueries({
-        queryKey: ["expense-category-detail"],
-      });
+      mode === "edit" &&
+        queryClient.invalidateQueries({
+          queryKey: ["expense-category-detail", business.idx, data.idx],
+        });
       onSuccess?.(data);
     },
 
@@ -154,7 +158,7 @@ function useDeleteExpense({ onSuccess }) {
   });
 }
 export {
-  useExpenseCategories,
+  useIncomeExpenseCategories,
   useExpenseCategoriesDetail,
   useCreateOrUpdateExpenseCategory,
   useDeleteExpenseCategory,

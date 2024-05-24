@@ -15,24 +15,26 @@ import { FormField } from "../ui/form";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { useEffect } from "react";
 
-export const AddExpenseItem = ({ control, setValue, clearErrors }) => {
+export const AddExpenseItem = ({
+  control,
+  setValue,
+  clearErrors,
+  expenseItems,
+}) => {
   const { fields, append, remove } = useFieldArray({
     name: "expenseItems",
     control: control,
   });
-  let subtotal = control._formValues.expenseItems?.map(
-    (item) => Number(item.quantity) * Number(item.rate)
+  let subtotal = expenseItems?.reduce(
+    (total, curr) => total + Number(curr.quantity) * Number(curr.rate),
+    0
   );
   useEffect(() => {
-    if (subtotal.length) {
-      setValue(
-        "totalAmount",
-        subtotal.reduce((a, b) => a + b, 0)
-        // { shouldValidate: true }
-      );
-      // clearErrors("totalAmount");
+    setValue("totalAmount", subtotal);
+    if (subtotal) {
+      clearErrors("totalAmount");
     }
-  }, [subtotal, setValue]);
+  }, [subtotal, setValue, clearErrors]);
 
   return (
     <div
@@ -87,7 +89,7 @@ export const AddExpenseItem = ({ control, setValue, clearErrors }) => {
                       onChange={field.onChange}
                       onDeleteClick={() => {
                         remove(index);
-                        if (control._formValues.expenseItems.length == 0) {
+                        if (expenseItems?.length == 0) {
                           setValue("totalAmount", "");
                         }
                       }}
