@@ -14,6 +14,7 @@ import { Button, ButtonLink, ButtonWithLoader } from "../ui/button";
 import { capitalize } from "@/utils";
 import { usePartyBulkCreate } from "@/query-mutations/parties";
 import { useToast } from "@/hooks/use-toast";
+import Image from "next/image";
 
 export const PARTIES = "parties";
 export const ITEMS = "items";
@@ -58,7 +59,13 @@ function ImportButton({ type, data, populate, noOfImports, noOfErrors }) {
         }}
       >
         <DialogContentBase className="text-center flex flex-col items-center max-w-md">
-          <figure className="mt-14 w-56 aspect-square"></figure>
+          <figure className="mt-14 w-56 aspect-square overflow-hidden relative">
+            <Image
+              src="/img/import-success.png"
+              alt="successfull import"
+              fill
+            />
+          </figure>
           <DialogTitle className="mb-1.5 pr-0">
             {`${noOfImports} ${
               type === PARTIES ? "Parties" : "items"
