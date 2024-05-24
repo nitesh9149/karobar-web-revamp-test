@@ -2,6 +2,7 @@
 import { TrashIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
+  DialogClose,
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
@@ -32,16 +33,21 @@ const PrefixDialogContent = ({ title, leadingNode, children }) => {
   );
 };
 
+const getPrefixAndSerialNumber = (receiptNum) => {
+  const prefixAndSerial = receiptNum?.split("/");
+  const prefix = prefixAndSerial?.length > 1 ? prefixAndSerial[0] : "";
+  const serialNumber =
+    prefixAndSerial?.length < 2 ? prefixAndSerial[0] : prefixAndSerial[1] || "";
+  return [prefix, serialNumber];
+};
+
 const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
-  const prefixAndSerial = value?.split("/");
+  const [prefix, serialNumber] = getPrefixAndSerialNumber(value);
   const form = useForm({
     resolver: zodResolver(prefixSchema),
     defaultValues: {
-      prefix: prefixAndSerial?.length > 1 ? prefixAndSerial[0] : "" || "",
-      startingSerialNumber:
-        prefixAndSerial?.length < 2
-          ? prefixAndSerial[0]
-          : prefixAndSerial[1] || "",
+      prefix: prefix || "",
+      startingSerialNumber: serialNumber || "",
     },
   });
 
@@ -53,7 +59,14 @@ const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          form.handleSubmit(onSubmit)(e);
+        }}
+        {...props}
+      >
         <DialogContentBorderedScrollableArea>
           <div className="space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -64,7 +77,11 @@ const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
                   <FormItem>
                     <FormLabel>Prefix</FormLabel>
                     <FormControl>
-                      <Input intent="transparent" placeholder="Enter Prefix" {...field} />
+                      <Input
+                        intent="transparent"
+                        placeholder="Enter Prefix"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -77,28 +94,30 @@ const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
                   <FormItem>
                     <FormLabel>Starting Serial Number</FormLabel>
                     <FormControl>
-                      <Input intent="transparent" placeholder="Enter Serial Number" {...field} />
+                      <Input
+                        type="number"
+                        intent="transparent"
+                        placeholder="Enter Serial Number"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
             </div>
-            <Button
-              intent="plainError"
-              iconStart={TrashIcon}
-              className="hover:bg-transparent px-0"
-              onClick={() => {
-                onChange(
-                  prefixAndSerial?.length > 1
-                    ? prefixAndSerial[1]
-                    : prefixAndSerial?.[0] || ""
-                );
-                onClose();
-              }}
-            >
-              Remove Prefix
-            </Button>
+            <DialogClose asChild>
+              <Button
+                intent="plainError"
+                iconStart={TrashIcon}
+                className="hover:bg-transparent px-0"
+                onClick={() => {
+                  onChange(serialNumber || "");
+                }}
+              >
+                Remove Prefix
+              </Button>
+            </DialogClose>
           </div>
         </DialogContentBorderedScrollableArea>
         <DialogFooterBordered>

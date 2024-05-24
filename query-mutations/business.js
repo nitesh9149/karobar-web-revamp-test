@@ -1,15 +1,17 @@
 import { useAuth } from "@/context/auth";
 import { useBusiness } from "@/context/business";
+import { BUSINESS_IDX } from "@/data/constants";
 import { useToast } from "@/hooks/use-toast";
 import {
   createBusiness,
-  getBusinessAccounts,
+  getAllBusinessAccounts,
   getBusinessCategories,
   getBusinessDetail,
   getBusinessList,
   updateBusinessInfo,
 } from "@/services/business";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import Cookies from "js-cookie";
 
 // query
 
@@ -21,10 +23,12 @@ function useBusinessCategories() {
 }
 
 function useBusinessDetail() {
-  const { business } = useBusiness();
+  const {
+    business: { business },
+  } = useBusiness();
   return useQuery({
-    queryKey: ["business", "detail", business.business.idx],
-    queryFn: getBusinessDetail(business.business.idx),
+    queryKey: ["business", "detail", business.idx],
+    queryFn: getBusinessDetail(business.idx),
   });
 }
 
@@ -35,10 +39,11 @@ function useBusinessList() {
     staleTime: Infinity,
   });
 }
-function useBusinessAccounts() {
+
+function useAllBusinessAccounts() {
   return useQuery({
-    queryKey: ["business", "accounts"],
-    queryFn: getBusinessAccounts,
+    queryKey: ["business", "accounts", "all"],
+    queryFn: getAllBusinessAccounts,
     staleTime: Infinity,
   });
 }
@@ -90,5 +95,5 @@ export {
   useBusinessList,
   useBusinessDetail,
   useUpdateBusinessInfo,
-  useBusinessAccounts
+  useAllBusinessAccounts,
 };

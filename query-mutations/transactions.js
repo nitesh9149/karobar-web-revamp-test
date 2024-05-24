@@ -1,13 +1,16 @@
 import { useBusiness } from "@/context/business";
+import { deletePayment, postPayment, updatePayment } from "@/services/payments";
 import {
   getSerialNumbers,
   getTransactionDetail,
   getTransactionList,
-} from "@/services/transactions";
+} from "@/services/transaction";
 import {
   keepPreviousData,
   useInfiniteQuery,
+  useMutation,
   useQuery,
+  useQueryClient,
 } from "@tanstack/react-query";
 
 // queries
@@ -30,7 +33,6 @@ function useTransactionDetail(id) {
   return useQuery({
     queryKey: ["transactions", "detail", id],
     staleTime: Infinity,
-    enabled: id ? true : false,
     queryFn: getTransactionDetail(id),
   });
 }
@@ -45,5 +47,62 @@ function useSerialNumbers() {
     queryFn: getSerialNumbers,
   });
 }
+function useCreateOrUpdatePayment({
+  paymentId,
+  isEditMode,
+  onSuccess,
+  onError,
+}) {
+  const queryClient = useQueryClient();
+  const {
+    business: { business },
+  } = useBusiness();
+  return useMutation({
+    mutationFn: isEditMode ? updatePayment(paymentId) : postPayment,
+    onSuccess(data) {
+      queryClient.invalidateQueries({
+        queryKey: ["transactions", "list", business.idx],
+      });
+      if (isEditMode) {
+        queryClient.invalidateQueries({
+          queryKey: ["transactions", "detail", paymentId],
+        });
+      } else {
+        queryClient.invalidateQueries({
+          queryKey: ["serial", "numbers", business.idx],
+        });
+      }
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError(errorResponse);
+    },
+  });
+}
 
-export { useTransactions, useTransactionDetail, useSerialNumbers };
+function useDeletePayment(paymentId, { onSuccess, onError } = {}) {
+  const queryClient = useQueryClient();
+  const {
+    business: { business },
+  } = useBusiness();
+  return useMutation({
+    mutationFn: deletePayment(paymentId),
+    onSuccess(data) {
+      queryClient.invalidateQueries({
+        queryKey: ["transactions", "list", business.idx],
+      });
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError?.(errorResponse);
+    },
+  });
+}
+
+export {
+  useTransactions,
+  useTransactionDetail,
+  useSerialNumbers,
+  useCreateOrUpdatePayment,
+  useDeletePayment,
+};
