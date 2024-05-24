@@ -29,11 +29,12 @@ function useTransactions(params) {
   });
 }
 
-function useTransactionDetail(id) {
+function useTransactionDetail(id, options) {
   return useQuery({
     queryKey: ["transactions", "detail", id],
     staleTime: Infinity,
     queryFn: getTransactionDetail(id),
+    ...options,
   });
 }
 

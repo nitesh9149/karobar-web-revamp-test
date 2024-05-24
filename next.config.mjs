@@ -11,6 +11,11 @@ const nextConfig = {
       },
       {
         protocol: "https",
+        hostname: "media.revamp-beta.karobarapp.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
         hostname: "karobarproduction.s3.amazonaws.com",
         pathname: "/**",
       },

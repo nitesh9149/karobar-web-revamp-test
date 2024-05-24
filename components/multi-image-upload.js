@@ -72,7 +72,7 @@ export const MultiImageUpload = ({
 
   useEffect(() => {
     // Make sure to revoke the data uris to avoid memory leaks, will run on unmount
-    return () => value.forEach((file) => URL.revokeObjectURL(file.preview));
+    return () => value.forEach((file) => URL.revokeObjectURL(file?.preview));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

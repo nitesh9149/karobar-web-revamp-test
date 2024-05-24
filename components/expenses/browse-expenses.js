@@ -2,37 +2,133 @@
 import { HeadingLg } from "../ui/typography";
 import { SearchInput } from "../ui/input";
 import { ExpenseCard, ExpenseList } from "./expense-card";
-import { AddCategoryForm, CategoryDialogContent } from "../add-category-form";
 import { Button } from "../ui/button";
 import { Dialog, DialogTrigger } from "../ui/dialog";
 import { PlusIcon } from "../icons";
+import { useIncomeExpenseCategories } from "@/query-mutations/expense";
+import { useState } from "react";
+import { useDebounce } from "@uidotdev/usehooks";
+import { Skeleton } from "../ui/skeleton";
+import {
+  AddCategoryForm,
+  CategoryDialogContent,
+} from "./add-expense-category-form";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "../ui/empty-state";
+import Image from "next/image";
 
 export function BrowseExpenses() {
+  const [searchValue, setSearchValue] = useState("");
+  const [showCategoryDialog, setShowCategoryDialog] = useState(false);
+  const debouncedSearchValue = useDebounce(searchValue, 200);
+  const {
+    data: expenseCategories,
+    hasNextPage,
+    isLoading,
+    fetchNextPage,
+  } = useIncomeExpenseCategories({
+    params: {
+      search: debouncedSearchValue,
+    },
+  });
+  const filteredExpenseCategories =
+    expenseCategories?.pages.flatMap((page) => page.results) || [];
+
   return (
     <>
       <div className="p-6">
         <div className="flex items-center justify-between">
-          <HeadingLg>Expenses (42)</HeadingLg>
-          <Dialog>
+          <HeadingLg>
+            Expenses{" "}
+            {expenseCategories?.pages[0].count > 0
+              ? `(${expenseCategories?.pages[0].count})`
+              : ""}
+          </HeadingLg>
+          <Dialog
+            open={showCategoryDialog}
+            onOpenChange={setShowCategoryDialog}
+          >
             <DialogTrigger asChild>
               <Button intent="neutralAccent" size="2" iconStart={PlusIcon}>
                 Add Category
               </Button>
             </DialogTrigger>
             <CategoryDialogContent title="Add New Category">
-              <AddCategoryForm />
+              <AddCategoryForm
+                onCategoryCreate={() => {
+                  setShowCategoryDialog(false);
+                }}
+                mode="add"
+                category={{ type: "expense" }}
+              />
             </CategoryDialogContent>
           </Dialog>
         </div>
         <div className="mt-6">
-          <SearchInput size="slim" placeholder="Search category..." />
+          <SearchInput
+            value={searchValue}
+            onValueChange={setSearchValue}
+            size="slim"
+            placeholder="Search category..."
+          />
         </div>
       </div>
-      <ExpenseList>
-        {[...Array(20).keys()].map((id) => (
-          <ExpenseCard key={id + 1} id={id + 1} />
-        ))}
+      <ExpenseList fetchNextPage={fetchNextPage} hasNextPage={hasNextPage}>
+        <>
+          {!isLoading ? (
+            filteredExpenseCategories.length ? (
+              filteredExpenseCategories?.map(({ idx, name, total_amount }) => (
+                <ExpenseCard
+                  key={idx}
+                  idx={idx}
+                  name={name}
+                  totalAmount={total_amount}
+                />
+              ))
+            ) : (
+              <NoCategoriesEmptyView />
+            )
+          ) : (
+            <ExpenseCardSkeleton />
+          )}
+        </>
       </ExpenseList>
     </>
+  );
+}
+function ExpenseCardSkeleton() {
+  return [...Array(10).keys()].map((id) => (
+    <div key={id} className="py-4 px-6">
+      <div className="flex gap-3">
+        <div className="flex flex-col flex-grow gap-2.5">
+          <Skeleton className="h-2.5 rounded-5 w-1/5" />
+          <Skeleton className="h-2.5 rounded-5 w-1/2" />
+        </div>
+      </div>
+    </div>
+  ));
+}
+function NoCategoriesEmptyView() {
+  return (
+    <Empty className="max-w-[356px]">
+      <figure className="w-full max-w-[226px] aspect-square  mx-auto relative">
+        <Image
+          fill
+          className="object-cover"
+          src="/img/empty-list.webp"
+          alt="Image for Empty List"
+        />
+      </figure>
+      <EmptyHeader>
+        <EmptyTitle>No Categories Data Found</EmptyTitle>
+        <EmptyDescription>
+          Please search different category name or create new category.
+        </EmptyDescription>
+      </EmptyHeader>
+    </Empty>
   );
 }
