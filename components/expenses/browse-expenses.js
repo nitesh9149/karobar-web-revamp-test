@@ -33,7 +33,6 @@ export function BrowseExpenses() {
   } = useIncomeExpenseCategories({
     params: {
       search: debouncedSearchValue,
-      type: "expense",
     },
   });
   const filteredExpenseCategories =

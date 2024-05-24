@@ -20,7 +20,6 @@ const ExpenseCategoryComboBox = forwardRef(function ExpenseCategoryComboBox(
   const { data: expenseCategories } = useIncomeExpenseCategories({
     params: {
       page_size: "100000",
-      type: "expense",
     },
   });
   const allExpenseCategories = expenseCategories?.pages.flatMap(

@@ -21,6 +21,7 @@ function useIncomeExpenseCategories({ params } = {}) {
   const {
     business: { business },
   } = useBusiness();
+  params.type = "expense";
   return useInfiniteQuery({
     initialPageParam: 1,
     queryKey: ["expense-categories", "list", business.idx, params],
