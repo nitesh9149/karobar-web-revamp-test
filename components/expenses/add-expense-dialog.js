@@ -12,7 +12,11 @@ import {
   CategoryDialogContent,
 } from "./add-expense-category-form";
 
-export const AddExpenseDialog = ({ mode = "Add", expenseDetail }) => {
+export const AddExpenseDialog = ({
+  mode = "Add",
+  expenseDetail,
+  isLoading,
+}) => {
   const [showExpenseDialog, setShowExpenseDialog] = useState(false);
   const [showPrefixDialog, togglePrefixDialog] = useToggle(false);
   const [showCategoryDialog, setShowCategoryDialog] = useState(false);
@@ -26,7 +30,7 @@ export const AddExpenseDialog = ({ mode = "Add", expenseDetail }) => {
         <Tooltip>
           <DialogTrigger asChild>
             {mode === "Add" ? (
-              <Button iconStart={PlusIcon} size="2">
+              <Button disabled={isLoading} iconStart={PlusIcon} size="2">
                 Add New Expense
               </Button>
             ) : (

@@ -72,6 +72,7 @@ function ExpenseDetailOverview() {
           </div>
           <div className="flex items-start gap-2">
             <DeleteCategoryModal
+              isLoading={isLoading}
               isExpenseList={expenseCategoryDetail?.total_amount > 0}
               categoryIdx={expenseCategoryDetail?.idx}
             />
@@ -82,7 +83,11 @@ function ExpenseDetailOverview() {
               <Tooltip>
                 <TooltipTrigger asChild>
                   <DialogTrigger asChild>
-                    <IconButton intent="neutralOutline" size="2">
+                    <IconButton
+                      disabled={isLoading}
+                      intent="neutralOutline"
+                      size="2"
+                    >
                       <EditIcon />
                     </IconButton>
                   </DialogTrigger>
@@ -103,14 +108,14 @@ function ExpenseDetailOverview() {
                 />
               </CategoryDialogContent>
             </Dialog>
-            <AddExpenseDialog />
+            <AddExpenseDialog isLoading={isLoading} />
           </div>
         </div>
       </div>
     </Fragment>
   );
 }
-function DeleteCategoryModal({ isExpenseList, categoryIdx }) {
+function DeleteCategoryModal({ isExpenseList, categoryIdx, isLoading }) {
   const [showDeleteCategoryDialog, setShowDeleteCategoryDialog] =
     useState(false);
   const router = useRouter();
@@ -136,6 +141,7 @@ function DeleteCategoryModal({ isExpenseList, categoryIdx }) {
         <TooltipTrigger asChild>
           <AlertDialogTrigger asChild>
             <IconButton
+              disabled={isLoading}
               size="2"
               intent="neutralOutline"
               className="text-icon-error hover:text-icon-error"
