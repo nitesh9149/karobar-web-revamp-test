@@ -1,9 +1,10 @@
 import * as XLSX from "xlsx";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { cn } from "@/utils";
 import { BodyMd, BodySm } from "../ui/typography";
 import { Button } from "../ui/button";
+import { usePartyBulkCreate } from "@/query-mutations/parties";
 
 const customDropzoneMessage = {
   "file-invalid-type": {
@@ -16,12 +17,72 @@ const customDropzoneMessage = {
     description:
       " It seems like the number of entries in your file exceeds your maximum limit for a single import. Please upload 500 items for each upload & try again.",
   },
+  "server-error": {
+    title: "Server Error",
+    description: "It seems like there was an error in the server.",
+  },
+};
+
+const renameColumns = (data, columnMap) => {
+  const submitData = data.map((row, i) => {
+    const newRow = {};
+    for (const oldKey in row) {
+      const newKey = columnMap[oldKey] || oldKey;
+      newRow[newKey] = row[oldKey];
+    }
+    newRow.local_id = i;
+    if (newRow.party_type) {
+      newRow.party_type = newRow.party_type.toLowerCase();
+    }
+    if (
+      newRow.opening_balance &&
+      newRow.balance_type &&
+      newRow.balance_type === "Payable"
+    ) {
+      newRow.opening_balance = 0 - newRow.opening_balance;
+    }
+    return newRow;
+  });
+  return submitData;
+};
+
+export const partyColumnMap = {
+  "Party Name": "name",
+  "Phone Number": "phone_number",
+  "Customer/Supplier": "party_type",
+  "Opening Balance": "opening_balance",
+  Address: "address",
+  "Receivable/Payable": "balance_type",
 };
 
 function CsvDropzone({ populate, maxRows = 500 }) {
-  const [error, setError] = useState(false);
+  const [error, setError] = useState("");
+  const [data, setData] = useState([]);
+  const [isLoading, setLoading] = useState(false);
+
+  const createBulkPartyMutation = usePartyBulkCreate({
+    saveData: false,
+    onSuccess: (response) => {
+      const responseErrors = response?.detail?.errors;
+      populate(data, responseErrors);
+      setLoading(false);
+    },
+    onError: (err) => {
+      setError("server-error");
+      setLoading(false);
+    },
+  });
+
   const onDrop = useCallback(
-    (acceptedFiles) => {
+    (acceptedFiles, fileRejections) => {
+      setError("");
+      setLoading(true);
+      if (fileRejections.length > 0) {
+        const rejectionError = fileRejections[0].errors[0];
+        setError(rejectionError.code);
+        setLoading(false);
+        return;
+      }
       const file = acceptedFiles[0];
       const reader = new FileReader();
 
@@ -30,21 +91,24 @@ function CsvDropzone({ populate, maxRows = 500 }) {
         const workbook = XLSX.read(data, { type: "binary" });
         const sheetName = workbook.SheetNames[0];
         const sheetData = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]);
-        if (sheetData > maxRows) {
-          return setError(true);
+        if (sheetData?.length > maxRows) {
+          return setError("file-too-large");
         }
         const sheetDataWithId = sheetData.map((data, index) => ({
           ...data,
           id: index,
         }));
-        populate(sheetDataWithId);
+        setData(sheetDataWithId);
+        const dataToMutate = renameColumns(sheetDataWithId, partyColumnMap);
+        createBulkPartyMutation.mutate(dataToMutate);
       };
       reader.readAsArrayBuffer(file);
+      setLoading(false);
     },
-    [populate, maxRows]
+    [maxRows, createBulkPartyMutation]
   );
 
-  const { getRootProps, getInputProps, fileRejections } = useDropzone({
+  const { getRootProps, getInputProps } = useDropzone({
     onDrop,
     maxFiles: 1,
     maxSize: 10485760,
@@ -52,12 +116,6 @@ function CsvDropzone({ populate, maxRows = 500 }) {
       "text/csv": [".csv", ".xlsx"],
     },
   });
-
-  useEffect(() => {
-    if (fileRejections?.[0]?.errors?.[0]) {
-      setError(true);
-    }
-  }, [fileRejections]);
 
   return (
     <div className="h-full" {...getRootProps()}>
@@ -67,7 +125,9 @@ function CsvDropzone({ populate, maxRows = 500 }) {
           error && "border-error"
         )}
       >
-        {error ? (
+        {isLoading ? (
+          <div>loading...</div>
+        ) : !!error ? (
           <div className="max-w-[90%] flex flex-col text-center items-center justify-center">
             <svg
               aria-hidden
@@ -97,11 +157,10 @@ function CsvDropzone({ populate, maxRows = 500 }) {
               </g>
             </svg>
             <BodyMd className="mt-4" weight="600">
-              {console.log(customDropzoneMessage["file-too-large"]?.title)}
-              {customDropzoneMessage["file-too-large"]?.title}
+              {customDropzoneMessage[error]?.title}
             </BodyMd>
             <BodySm className="mt-1.5 mb-4">
-              {customDropzoneMessage["file-too-large"]?.description}
+              {customDropzoneMessage[error]?.description}
             </BodySm>
             <Button size="2" intent="outline">
               Upload again

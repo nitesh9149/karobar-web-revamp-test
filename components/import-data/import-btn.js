@@ -27,33 +27,19 @@ const successfulCompletionMessage = {
   },
 };
 
-function ImportButton({ type, data, handleErrors }) {
+function ImportButton({ type, data, populate, noOfImports, noOfErrors }) {
   const [openUploadParty, setOpenUploadParty] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
-  const [successCount, setSuccessCount] = useState("");
-  const [errors, setErrors] = useState([]);
-  const [isUploadMode, setUploadMode] = useState(false);
   const { toast } = useToast();
 
   const creatBulkPartyMutation = usePartyBulkCreate({
-    saveData: isUploadMode,
+    saveData: true,
     onSuccess: (response) => {
-      const responseSuccess = response?.detail?.success;
-      const responseErrors = response?.detail?.errors;
-
-      if (responseSuccess) {
-        setSuccessCount(responseSuccess?.split(" ")?.[0]);
-      }
-      if (responseErrors) {
-        setErrors(responseErrors);
-        handleErrors(responseErrors);
-      }
-      if (isUploadMode) {
-        toast({ title: "Parties Imported Successfully" });
-        setOpenUploadParty(false);
-        setShowSuccess(true);
-        setUploadMode(false);
-      }
+      const message = response?.detail?.success || "Parties were imported";
+      toast({ title: message });
+      setOpenUploadParty(false);
+      setShowSuccess(true);
+      setUploadMode(false);
     },
     onError: (err) => {
       console.log("err", err);
@@ -62,11 +48,19 @@ function ImportButton({ type, data, handleErrors }) {
 
   return (
     <>
-      <Dialog open={showSuccess} onOpenChange={setShowSuccess}>
+      <Dialog
+        open={showSuccess}
+        onOpenChange={() => {
+          setShowSuccess(!showSuccess);
+          if (showSuccess) {
+            populate([], []);
+          }
+        }}
+      >
         <DialogContentBase className="text-center flex flex-col items-center max-w-md">
           <figure className="mt-14 w-56 aspect-square"></figure>
           <DialogTitle className="mb-1.5 pr-0">
-            {`${successCount} ${
+            {`${noOfImports} ${
               type === PARTIES ? "Parties" : "items"
             } Imported  🎉`}
           </DialogTitle>
@@ -96,22 +90,15 @@ function ImportButton({ type, data, handleErrors }) {
         onOpenChange={setOpenUploadParty}
       >
         <DialogTrigger asChild>
-          <ButtonWithLoader
-            size="2"
-            disabledAndLoading={
-              creatBulkPartyMutation.isPending && !isUploadMode
-            }
-            iconStart={ImportIcon}
-            onClick={() => creatBulkPartyMutation.mutate(data)}
-          >
+          <Button size="2" iconStart={ImportIcon}>
             Import Parties
-          </ButtonWithLoader>
+          </Button>
         </DialogTrigger>
         <DialogContentBasic
           className="max-w-lg"
           title={`Confirm Import ${capitalize(type)}`}
           description={`
-           Are you sure you want to import ${successCount ?? 0} ${capitalize(
+           Are you sure you want to import ${noOfImports ?? 0} ${capitalize(
             type
           )}?`}
         >
@@ -120,7 +107,7 @@ function ImportButton({ type, data, handleErrors }) {
               <InfoCircledIcon />
             </span>
             <span className="text-error-active">
-              You have still {errors.length} error {type} data.
+              You have still {noOfErrors} error {type} data.
             </span>
           </div>
           <DialogFooter>
@@ -128,11 +115,9 @@ function ImportButton({ type, data, handleErrors }) {
               <Button intent="outline">Correct Errors</Button>
             </DialogClose>
             <ButtonWithLoader
-              disabledAndLoading={
-                creatBulkPartyMutation.isPending && isUploadMode
-              }
+              disabledAndLoading={creatBulkPartyMutation.isPending}
+              disabled={noOfImports < 1}
               onClick={() => {
-                setUploadMode(true);
                 creatBulkPartyMutation.mutate(data);
               }}
               intent="primary"

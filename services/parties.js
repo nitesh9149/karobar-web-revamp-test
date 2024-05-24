@@ -62,8 +62,8 @@ function updatePartySettings(businessIdx) {
   };
 }
 
-async function createParty(formData) {
-  const response = await authAxios.post("/parties/", formData);
+async function createParty({ formData, params }) {
+  const response = await authAxios.post("/parties/", formData, { params });
   return response.data;
 }
 

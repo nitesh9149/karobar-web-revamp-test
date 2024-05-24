@@ -1,5 +1,5 @@
 import { EditIcon } from "@/components/icons";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   ButtonRadioGroup,
   ButtonRadioItem,
@@ -22,6 +22,8 @@ import {
 } from "@/components/ui/form";
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
+import { useToast } from "@/hooks/use-toast";
+import { useCreateOrUpdateParty } from "@/query-mutations/parties";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -31,7 +33,7 @@ const schema = z.object({
   name: z.string().min(1, {
     message: "Full Name is required",
   }),
-  phoneNumber: z.coerce.number().min(10, {
+  phoneNumber: z.coerce.number().min(1, {
     message: "Phone Number is required",
   }),
   partyType: z.string().min(1, {
@@ -110,8 +112,15 @@ function ImportPartyDetailForm({
   rowId,
   updateRow,
 }) {
+  const { toast } = useToast();
   // Get initial values from partyData
+  console.log("party", partyData);
   const initialValues = getInitialValues(partyData);
+  console.log(
+    "init",
+    initialValues,
+    initialValues?.[columnNamesMap.name] || ""
+  );
   const form = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -126,25 +135,57 @@ function ImportPartyDetailForm({
     },
   });
 
+  const checkPartyMutation = useCreateOrUpdateParty({
+    onSuccess: () => {
+      const modifiedValues = {
+        "Party Name": form.getValues().name,
+        "Customer/Supplier": form.getValues().partyType,
+        "Phone Number": form.getValues().phoneNumber,
+        Address: form.getValues().partyAddress,
+        "Opening Balance": form.getValues().openingBalance,
+        "Receivable/Payable": form.getValues().openingBalanceType,
+      };
+      updateRow(rowId, modifiedValues);
+      afterSubmit();
+    },
+    onError: ({ response }) => {
+      const errorObj = response?.data?.detail;
+      const backendToFrontEndMap = {
+        name: "name",
+        phone_number: "phoneNumber",
+        party_type: "partyType",
+        opening_balance: "openingBalance",
+        address: "address",
+      };
+      for (let key of Object.keys(errorObj)) {
+        form.setError(backendToFrontEndMap[key], {
+          type: "custom",
+          message: errorObj[key][0],
+        });
+      }
+      const message =
+        errorObj?.non_field_errors?.[0] ?? errorObj?.field_errors?.[0];
+      if (message) {
+        toast({
+          intent: "destructiveOutline",
+          title: message || "Something went wrong",
+        });
+      }
+      return;
+    },
+  });
+
   async function onSubmit(values) {
-    const {
+    const { name, phoneNumber, openingBalance } = values;
+    const payload = {
       name,
-      phoneNumber,
-      partyType,
-      partyAddress,
-      openingBalance,
-      openingBalanceType,
-    } = values;
-    const modifiedValues = {
-      "Party Name": name,
-      "Customer/Supplier": partyType,
-      "Phone Number": phoneNumber,
-      Address: partyAddress,
-      "Opening Balance": openingBalance,
-      "Receivable/Payable": openingBalanceType,
+      opening_balance: openingBalance,
+      phone_number: phoneNumber,
     };
-    updateRow(rowId, modifiedValues);
-    afterSubmit();
+    checkPartyMutation.mutate({
+      formData: payload,
+      params: { check_input_errors: true },
+    });
   }
 
   return (
@@ -290,9 +331,12 @@ function ImportPartyDetailForm({
           <DialogClose asChild>
             <Button intent="outline">Cancel</Button>
           </DialogClose>
-          <Button disabled={form.formState.isSubmitting} type="submit">
+          <ButtonWithLoader
+            disabledAndLoading={checkPartyMutation.isPending}
+            type="submit"
+          >
             Update Details
-          </Button>
+          </ButtonWithLoader>
         </DialogFooterBordered>
       </form>
     </Form>

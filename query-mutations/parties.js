@@ -84,7 +84,6 @@ function useCreateOrUpdatePartyCategory({ mode = "add", onSuccess, onError }) {
       queryClient.invalidateQueries({ queryKey: ["party-category", "list"] });
       onSuccess?.(data);
     },
-
     onError: (error) => {
       onError?.(error);
     },
