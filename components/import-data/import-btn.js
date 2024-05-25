@@ -15,6 +15,7 @@ import { capitalize } from "@/utils";
 import { usePartyBulkCreate } from "@/query-mutations/parties";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
+import { useItemBulkCreate } from "@/query-mutations/items";
 
 export const PARTIES = "parties";
 export const ITEMS = "items";
@@ -40,10 +41,23 @@ function ImportButton({ type, data, populate, noOfImports, noOfErrors }) {
       toast({ title: message });
       setOpenUploadParty(false);
       setShowSuccess(true);
-      setUploadMode(false);
     },
     onError: (err) => {
       console.log("err", err);
+      toast({ variant: "destructiveOutline", title: "An Error Occured" });
+    },
+  });
+  const createBulkItemMutation = useItemBulkCreate({
+    saveData: true,
+    onSuccess: (response) => {
+      const message = response?.detail?.success || "Items were imported";
+      toast({ title: message });
+      setOpenUploadParty(false);
+      setShowSuccess(true);
+    },
+    onError: (err) => {
+      console.log("err", err);
+      toast({ variant: "destructiveOutline", title: "An Error Occured" });
     },
   });
 
@@ -93,12 +107,16 @@ function ImportButton({ type, data, populate, noOfImports, noOfErrors }) {
       </Dialog>
 
       <Dialog
-        open={openUploadParty && !creatBulkPartyMutation.isPending}
+        open={
+          openUploadParty &&
+          !creatBulkPartyMutation.isPending &&
+          !createBulkItemMutation.isPending
+        }
         onOpenChange={setOpenUploadParty}
       >
         <DialogTrigger asChild>
           <Button size="2" iconStart={ImportIcon}>
-            Import Parties
+            Import {type === PARTIES ? "Parties" : "Items"}
           </Button>
         </DialogTrigger>
         <DialogContentBasic
@@ -109,23 +127,30 @@ function ImportButton({ type, data, populate, noOfImports, noOfErrors }) {
             type
           )}?`}
         >
-          <div className="relative overflow-hidden flex items-center gap-2 px-4 mt-4 py-5  h-14 rounded-1 bg-surface-error before:contents-[''] before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-fill-error-active ">
-            <span className="text-icon-error">
-              <InfoCircledIcon />
-            </span>
-            <span className="text-error-active">
-              You have still {noOfErrors} error {type} data.
-            </span>
-          </div>
+          {noOfErrors > 0 && (
+            <div className="relative overflow-hidden flex items-center gap-2 px-4 mt-4 py-5  h-14 rounded-1 bg-surface-error before:contents-[''] before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-fill-error-active ">
+              <span className="text-icon-error">
+                <InfoCircledIcon />
+              </span>
+              <span className="text-error-active">
+                You have still {noOfErrors} error {type} data.
+              </span>
+            </div>
+          )}
           <DialogFooter>
             <DialogClose asChild>
               <Button intent="outline">Correct Errors</Button>
             </DialogClose>
             <ButtonWithLoader
-              disabledAndLoading={creatBulkPartyMutation.isPending}
+              disabledAndLoading={
+                creatBulkPartyMutation.isPending ||
+                createBulkItemMutation.isPending
+              }
               disabled={noOfImports < 1}
               onClick={() => {
-                creatBulkPartyMutation.mutate(data);
+                type === PARTIES
+                  ? creatBulkPartyMutation.mutate(data)
+                  : createBulkItemMutation.mutate(data);
               }}
               intent="primary"
             >

@@ -29,25 +29,6 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-const schema = z.object({
-  name: z.string().min(1, {
-    message: "Full Name is required",
-  }),
-  phoneNumber: z.coerce.number().min(1, {
-    message: "Phone Number is required",
-  }),
-  partyType: z.string().min(1, {
-    message: "Party Type is required",
-  }),
-  partyAddress: z.string().optional(),
-  openingBalance: z.coerce.number().min(1, {
-    message: "Opening Balance is required",
-  }),
-  openingBalanceType: z.string().min(1, {
-    message: "Opening Balance Type is required",
-  }),
-});
-
 function ImportPartyDetailModal({ rowId, partyData, updateRow }) {
   const [open, setOpen] = useState(false);
   return (
@@ -82,26 +63,22 @@ const columnNamesMap = {
   balanceType: "Receivable/Payable",
 };
 
+//this function extracts values because some values may contain object with error
 const getInitialValues = (data) => {
   const initialValues = {};
-
-  for (const key in data) {
-    if (data.hasOwnProperty(key)) {
-      const value = data[key];
-
-      if (
-        value &&
-        typeof value === "object" &&
-        "type" in value &&
-        value.type === "error"
-      ) {
-        initialValues[key] = value[key] !== undefined ? value[key] : "";
-      } else {
-        initialValues[key] = value !== undefined && value !== null ? value : "";
-      }
+  Object.keys(data).forEach((key) => {
+    const value = data[key];
+    if (
+      value &&
+      typeof value === "object" &&
+      "type" in value &&
+      value.type === "error"
+    ) {
+      initialValues[key] = value[key] !== undefined ? value[key] : "";
+    } else {
+      initialValues[key] = value !== undefined && value !== null ? value : "";
     }
-  }
-
+  });
   return initialValues;
 };
 
@@ -114,29 +91,23 @@ function ImportPartyDetailForm({
 }) {
   const { toast } = useToast();
   // Get initial values from partyData
-  console.log("party", partyData);
   const initialValues = getInitialValues(partyData);
-  console.log(
-    "init",
-    initialValues,
-    initialValues?.[columnNamesMap.name] || ""
-  );
   const form = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
-      // id: initialValues?.[columnNamesMap.id] || "",
       name: initialValues?.[columnNamesMap.name] || "",
       phoneNumber: initialValues?.[columnNamesMap.phoneNumber] || "",
       partyType:
         initialValues?.[columnNamesMap.partyType] || partyTypes[0].value,
       partyAddress: initialValues?.[columnNamesMap.partyAddress] || "",
-      openingBalance: initialValues?.[columnNamesMap.openingBalance] || "",
+      openingBalance: initialValues?.[columnNamesMap.openingBalance] || 0,
       openingBalanceType: paymentTypes[0].value,
     },
   });
 
   const checkPartyMutation = useCreateOrUpdateParty({
     onSuccess: () => {
+      //since we have to set it to the table
       const modifiedValues = {
         "Party Name": form.getValues().name,
         "Customer/Supplier": form.getValues().partyType,
@@ -176,12 +147,12 @@ function ImportPartyDetailForm({
   });
 
   async function onSubmit(values) {
-    const { name, phoneNumber, openingBalance } = values;
+    const { name, phoneNumber } = values;
     const payload = {
       name,
-      opening_balance: openingBalance,
       phone_number: phoneNumber,
     };
+    //check if the party phone number or name already exists in database
     checkPartyMutation.mutate({
       formData: payload,
       params: { check_input_errors: true },
@@ -343,6 +314,23 @@ function ImportPartyDetailForm({
   );
 }
 
+const schema = z.object({
+  name: z.string().min(1, {
+    message: "Full Name is required",
+  }),
+  phoneNumber: z.coerce.number().optional(),
+  partyType: z.string().min(1, {
+    message: "Party Type is required",
+  }),
+  partyAddress: z.string().optional(),
+  openingBalance: z.coerce.number().min(1, {
+    message: "Opening Balance is required",
+  }),
+  openingBalanceType: z.string().min(1, {
+    message: "Opening Balance Type is required",
+  }),
+});
+
 const partyTypes = [
   { label: "Customer", value: "Customer" },
   { label: "Supplier", value: "Supplier" },
@@ -352,4 +340,4 @@ const paymentTypes = [
   { label: "To Give", value: "Payable" },
 ];
 
-export { ImportPartyDetailModal };
+export { ImportPartyDetailModal, getInitialValues };

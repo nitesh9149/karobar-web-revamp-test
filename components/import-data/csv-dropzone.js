@@ -1,10 +1,12 @@
 import * as XLSX from "xlsx";
 import { useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
-import { cn } from "@/utils";
+import { cn, sleep } from "@/utils";
 import { BodyMd, BodySm } from "../ui/typography";
 import { Button } from "../ui/button";
 import { usePartyBulkCreate } from "@/query-mutations/parties";
+import { useItemBulkCreate } from "@/query-mutations/items";
+import { PARTIES } from "./import-btn";
 
 const customDropzoneMessage = {
   "file-invalid-type": {
@@ -23,7 +25,8 @@ const customDropzoneMessage = {
   },
 };
 
-const renameColumns = (data, columnMap) => {
+// Function to rename columns in the data before submitting
+export const renameColumns = (data, columnMap) => {
   const submitData = data.map((row, i) => {
     const newRow = {};
     for (const oldKey in row) {
@@ -55,7 +58,18 @@ export const partyColumnMap = {
   "Receivable/Payable": "balance_type",
 };
 
-function CsvDropzone({ populate, maxRows = 500 }) {
+export const itemColumnMap = {
+  "Item Name": "name",
+  Category: "category",
+  "Sales Price": "sales_price",
+  "Purchase Price": "purchase_price",
+  "Opening Stock Qty": "opening_stock",
+  "Low Stock Qty": "low_stock",
+  "Item Code": "code",
+  Remarks: "description",
+};
+
+function CsvDropzone({ type, populate, maxRows = 500 }) {
   const [error, setError] = useState("");
   const [data, setData] = useState([]);
   const [isLoading, setLoading] = useState(false);
@@ -72,16 +86,29 @@ function CsvDropzone({ populate, maxRows = 500 }) {
       setLoading(false);
     },
   });
+  const createBulkItemMutation = useItemBulkCreate({
+    saveData: false,
+    onSuccess: (response) => {
+      const responseErrors = response?.detail?.errors;
+      populate(data, responseErrors);
+      setLoading(false);
+    },
+    onError: (err) => {
+      setError("server-error");
+      setLoading(false);
+    },
+  });
 
   const onDrop = useCallback(
     (acceptedFiles, fileRejections) => {
       setError("");
+      //loading while uloading
       setLoading(true);
+      //if file is invalid set appropriate error
       if (fileRejections.length > 0) {
         const rejectionError = fileRejections[0].errors[0];
         setError(rejectionError.code);
-        setLoading(false);
-        return;
+        return setLoading(false);
       }
       const file = acceptedFiles[0];
       const reader = new FileReader();
@@ -92,6 +119,7 @@ function CsvDropzone({ populate, maxRows = 500 }) {
         const sheetName = workbook.SheetNames[0];
         const sheetData = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]);
         if (sheetData?.length > maxRows) {
+          setLoading(false);
           return setError("file-too-large");
         }
         const sheetDataWithId = sheetData.map((data, index) => ({
@@ -99,13 +127,18 @@ function CsvDropzone({ populate, maxRows = 500 }) {
           id: index,
         }));
         setData(sheetDataWithId);
-        const dataToMutate = renameColumns(sheetDataWithId, partyColumnMap);
-        createBulkPartyMutation.mutate(dataToMutate);
+        //check for errors and set them. this api doesnot update the database
+        if (type === PARTIES) {
+          const dataToMutate = renameColumns(sheetDataWithId, partyColumnMap);
+          createBulkPartyMutation.mutate(dataToMutate);
+        } else {
+          const dataToMutate = renameColumns(sheetDataWithId, itemColumnMap);
+          createBulkItemMutation.mutate(dataToMutate);
+        }
       };
       reader.readAsArrayBuffer(file);
-      setLoading(false);
     },
-    [maxRows, createBulkPartyMutation]
+    [maxRows, createBulkPartyMutation, createBulkItemMutation, type]
   );
 
   const { getRootProps, getInputProps } = useDropzone({

@@ -2,7 +2,12 @@ import { cn } from "@/utils";
 import { PlayIcon } from "./icons";
 import { IFrameWithFallback } from "./iframe";
 import { Button } from "./ui/button";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogContentBase,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 function WatchVideoDialog({ linkEmbed, title, videoLabel, className }) {
   let link = "https://www.youtube.com/embed/" + linkEmbed;
@@ -17,9 +22,9 @@ function WatchVideoDialog({ linkEmbed, title, videoLabel, className }) {
           {videoLabel}
         </Button>
       </DialogTrigger>
-      <DialogContent className="video-play-dialog max-w-[1080px] min-h-[604px] bg-transparent border-none shadow-0">
+      <DialogContentBase className="video-play-dialog max-w-[1080px] min-h-[604px] bg-transparent border-none shadow-0">
         <IFrameWithFallback linkEmbed={link} title={title} />
-      </DialogContent>
+      </DialogContentBase>
     </Dialog>
   );
 }

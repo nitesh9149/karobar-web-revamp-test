@@ -11,6 +11,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "../../ui/tooltip";
 import { IconButton } from "../../ui/icon-button";
 import { ImportPartyDetailModal } from "./import-party-detail-modal";
 import { columns } from "@/pages/import-data/parties";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 
 function PartiesTable({ data, deleteRow, updateRow }) {
   return (
@@ -58,7 +59,7 @@ function PartiesTable({ data, deleteRow, updateRow }) {
                       />
                     </Tooltip>
                   ) : (
-                    cell
+                    cell || TABLE_FALLBACK_TEXT
                   )}
                 </TableCell>
               );
