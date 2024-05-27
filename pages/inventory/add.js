@@ -1,0 +1,32 @@
+import { SettingsIcon } from "@/components/icons";
+import { AddItemSection } from "@/components/inventory/add-item/add-item-section";
+import { GoBackButton } from "@/components/ui/go-back-button";
+import { IconButton } from "@/components/ui/icon-button";
+import { Page } from "@/components/ui/page";
+import { HeadingLg } from "@/components/ui/typography";
+import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import React from "react";
+
+const AddInventoryItemPage = () => {
+  return (
+    <Page className="md:py-6 max-w-[500px] m-auto">
+      <div className="flex items-center justify-between pb-9">
+        <div className="flex items-center gap-1">
+          <GoBackButton />
+          <HeadingLg>Add New Item</HeadingLg>
+        </div>
+        <IconButton
+          label="Go to Inventory Settings"
+          href="/settings/feature-settings/inventory"
+          size="2"
+          intent="neutralOutline"
+        >
+          <SettingsIcon />
+        </IconButton>
+      </div>
+      <AddItemSection />
+    </Page>
+  );
+};
+export default AddInventoryItemPage;
+DashboardLayoutWrapper(AddInventoryItemPage);

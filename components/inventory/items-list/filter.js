@@ -1,125 +1,99 @@
-"use client";
-
-import React, { useState } from "react";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { SearchInput } from "@/components/ui/input";
+import { ManageCategoryIcon } from "@/components/icons";
 import {
   Select,
   SelectContent,
   SelectItem,
+  SelectItemWithItemText,
   SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ManageCategoryIcon, UnfoldIcon } from "@/components/icons";
 import { BodySm } from "@/components/ui/typography";
+import { findLabelByValue } from "@/utils";
 import Link from "next/link";
 
-export default function Filter() {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [stock, setStock] = useState(stockOptions[0].value);
-  const [type, setType] = useState(typeOptions[0].value);
-  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
-  const [category, setCategory] = useState(categories[0].value);
+const {
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+} = require("@/components/ui/dropdown-menu");
+
+const SortByOptions = ({ value, onChange }) => {
   return (
-    <div className="mt-8">
-      <div className="flex md:flex-row flex-col flex-wrap gap-3">
-        <div className="w-full md:max-w-[326px]">
-          <SearchInput
-            size="slim"
-            value={searchTerm}
-            onValueChange={setSearchTerm}
-            placeholder="Search items..."
-          />
-        </div>
-        <div className="flex flex-wrap gap-3 flex-1">
-          <Select value={category} onValueChange={setCategory}>
-            <SelectTrigger intent="outline">
-              <SelectValue aria-label={category} placeholder="Category">
-                {categories.find((c) => c.value === category)?.label}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent className="min-w-[230px]">
-              {categories.map(({ label, value }) => (
-                <SelectItem key={label} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
-              <SelectSeparator />
-              <Link className="flex items-center gap-x-2 py-2" href="/">
-                <span className="text-icon-active">
-                  <ManageCategoryIcon />
-                </span>
-                <BodySm as="span" className="font-medium text-14 text-default">
-                  Manage Categories
-                </BodySm>
-              </Link>
-            </SelectContent>
-          </Select>
-
-          <Select value={stock} onValueChange={setStock}>
-            <SelectTrigger intent="outline">
-              <SelectValue placeholder="Stock">
-                {stockOptions.find((option) => option.value === stock)?.label}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {stockOptions.map(({ label, value }) => (
-                <SelectItem key={label} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Select value={type} onValueChange={setType}>
-            <SelectTrigger intent="outline">
-              <SelectValue placeholder="Type">
-                {typeOptions.find((option) => option.value === type)?.label}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {typeOptions.map(({ label, value }) => (
-                <SelectItem key={label} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                className="md:ml-auto"
-                size="2"
-                intent="outline"
-                iconStart={UnfoldIcon}
-              >
-                Sort By
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="min-w-52" align="end">
-              <DropdownMenuRadioGroup value={sortBy} onValueChange={setSortBy}>
-                {sortByOptions.map(({ label, value }) => (
-                  <DropdownMenuRadioItem key={label} value={value}>
-                    {label}
-                  </DropdownMenuRadioItem>
-                ))}
-              </DropdownMenuRadioGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      </div>
-    </div>
+    <DropdownMenuRadioGroup value={value} onValueChange={onChange}>
+      {sortByOptions.map(({ label, value }) => (
+        <DropdownMenuRadioItem key={label} value={value}>
+          {label}
+        </DropdownMenuRadioItem>
+      ))}
+    </DropdownMenuRadioGroup>
   );
-}
+};
+
+const CategorySelect = ({ value, onChange, intent = "fill" }) => {
+  return (
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger intent={intent}>
+        <SelectValue aria-label={value} placeholder="Category">
+          {categories.find((c) => c.value === value)?.label}
+        </SelectValue>
+      </SelectTrigger>
+      <SelectContent className="min-w-[230px]">
+        {categories.map(({ label, value }) => (
+          <SelectItem key={label} value={value}>
+            {label}
+          </SelectItem>
+        ))}
+        <SelectSeparator />
+        <Link className="flex items-center gap-x-2 py-2" href="/">
+          <span className="text-icon-active">
+            <ManageCategoryIcon />
+          </span>
+          <BodySm as="span" className="font-medium text-14 text-default">
+            Manage Categories
+          </BodySm>
+        </Link>
+      </SelectContent>
+    </Select>
+  );
+};
+
+const StockSelect = ({ value, onChange, intent = "fill" }) => {
+  return (
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger intent={intent}>
+        <SelectValue placeholder="Stock">
+          {stockOptions.find((option) => option.value === value)?.label}
+        </SelectValue>
+      </SelectTrigger>
+      <SelectContent>
+        {stockOptions.map(({ label, value }) => (
+          <SelectItem key={label} value={value}>
+            {label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+};
+
+const TypeFilter = ({ value, onChange, intent = "fill" }) => {
+  return (
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger intent={intent}>
+        <SelectValue placeholder="Type">
+          {findLabelByValue(typeOptions, value)}
+        </SelectValue>
+      </SelectTrigger>
+      <SelectContent>
+        {typeOptions.map(({ label, value }) => (
+          <SelectItemWithItemText key={value} value={value}>
+            {label}
+          </SelectItemWithItemText>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+};
 
 const categories = [
   {
@@ -147,26 +121,26 @@ const categories = [
 const stockOptions = [
   {
     label: "All Stock",
-    value: "allStock",
+    value: "all",
   },
   {
     label: "Low Stock",
-    value: "lowStock",
+    value: "low_stock",
   },
   {
     label: "In Stock",
-    value: "inStock",
+    value: "in_stock",
   },
   {
     label: "Out of Stock",
-    value: "outOfStock",
+    value: "out_stock",
   },
 ];
 
 const typeOptions = [
   {
     label: "All Items",
-    value: "allItems",
+    value: "all",
   },
   {
     label: "Product",
@@ -174,7 +148,7 @@ const typeOptions = [
   },
   {
     label: "Services",
-    value: "services",
+    value: "service",
   },
 ];
 
@@ -185,18 +159,29 @@ const sortByOptions = [
   },
   {
     label: "Quantity: High to Low",
-    value: "b",
+    value: "quantity",
   },
   {
     label: "Quantity: Low to High",
-    value: "c",
+    value: "-quantity",
   },
   {
     label: "Name: A to Z",
-    value: "d",
+    value: "name",
   },
   {
     label: "Name: Z to A",
-    value: "e",
+    value: "-name",
   },
 ];
+
+export {
+  SortByOptions,
+  CategorySelect,
+  StockSelect,
+  TypeFilter,
+  categories,
+  stockOptions,
+  typeOptions,
+  sortByOptions,
+};

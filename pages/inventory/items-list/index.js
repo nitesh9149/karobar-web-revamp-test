@@ -10,7 +10,6 @@ import {
 } from "@/components/ui/empty-state";
 import { Page, PageHeader } from "@/components/ui/page";
 import { ItemsTable } from "@/components/inventory/items-list/items-table";
-import Filter from "@/components/inventory/items-list/filter";
 import { ItemListPageAction } from "@/components/inventory/items-list/actions";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 
@@ -20,7 +19,6 @@ export default function ItemsListPage() {
       <PageHeader title="Items List">
         <ItemListPageAction />
       </PageHeader>
-      <Filter />
       <ItemsTable />
     </Page>
   );
