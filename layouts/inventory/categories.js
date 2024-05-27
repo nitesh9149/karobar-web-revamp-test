@@ -1,6 +1,6 @@
 import { BrowseCategories } from "@/components/inventory/categories/browse-categories";
-import { DashboardLayout } from "./dashboard";
-import { ProtectedLayout } from "./protected";
+import { DashboardLayout } from "../dashboard";
+import { ProtectedLayout } from "../protected";
 
 function CategoriesLayout({ children }) {
   return (
