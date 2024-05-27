@@ -2,7 +2,6 @@ import React from "react";
 import { PdfIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { BodyMd, HeadingLg, HeadingXl } from "@/components/ui/typography";
-import { TransactionTable } from "@/components/manage-account/transaction-table";
 import { AccountActions } from "@/components/manage-account/account-actions";
 import { useRouter } from "next/router";
 import { ManageAccountLayoutWrapper } from "@/layouts/manage-account";
@@ -10,10 +9,12 @@ import { ACCOUNT_TYPE_ICON_OBJ } from "@/components/manage-account/account-card"
 import { useQuery } from "@tanstack/react-query";
 import { authAxios } from "@/lib/axios";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { Transactions } from "@/components/manage-account/transactions";
 
 export function usePaymentAccountDetail() {
   const router = useRouter();
   const accountId = router.query.id;
+
   return useQuery({
     queryKey: ["payment-account", "detail", accountId],
     queryFn: async () => {
@@ -27,9 +28,7 @@ export default function AccountTypePage() {
   const currencyFormatter = useCurrencyPositionFormatter();
   const { isLoading, data } = usePaymentAccountDetail();
   if (isLoading) return <p>loading...</p>;
-
   const type = data?.account_type;
-
   return (
     <section className="p-6 bg-background">
       <div className="space-y-6">
@@ -55,7 +54,7 @@ export default function AccountTypePage() {
         </div>
       </div>
       <div className="border border-border my-8" />
-      <TransactionTable />
+      <Transactions />
     </section>
   );
 }

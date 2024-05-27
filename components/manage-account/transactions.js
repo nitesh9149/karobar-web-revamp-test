@@ -1,4 +1,4 @@
-"use client";
+import React, { useState } from "react";
 import {
   CalendarIcon,
   EditIcon,
@@ -17,7 +17,6 @@ import {
 import {
   Empty,
   EmptyDescription,
-  EmptyFooter,
   EmptyTitle,
 } from "@/components/ui/empty-state";
 import {
@@ -55,18 +54,29 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { BodySm, BodyXs, HeadingSm } from "@/components/ui/typography";
+import { useDebounce } from "@/hooks/use-debounce";
 import { formatDate, formatNumber } from "@/utils";
-import React, { useState } from "react";
+import { useTransactions } from "@/query-mutations/transaction";
+import { useRouter } from "next/router";
+import RemarkHoverCard from "../remark-hover-card";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { useDateFormatter } from "@/hooks/use-date-formatter";
+import DateTooltip from "../date-tooltip";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 
-export function TransactionTable() {
+export function Transactions() {
+  const [selectedStaff, setSelectedStaff] = useState(staffs[0].value);
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search);
   const [selectedSortBy, setSelectedSortBy] = useState(null);
   const [selectedDate, setSelectedDate] = useState(null);
   const [selectedTransaction, setSelectedTransaction] = useState(
     transactionTypes[0].value
   );
-  const [selectedStaff, setSelectedStaff] = useState(staffs[0].value);
-  const [calendarOpen, setCalendarOpen] = useState(false);
-  const [search, setSearch] = useState("");
+
+  console.log({ search, debouncedSearch });
+
   return (
     <div className="space-y-4">
       <HeadingSm>Transactions Activity</HeadingSm>
@@ -161,50 +171,59 @@ export function TransactionTable() {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Type</TableHead>
-            <TableHead>Date</TableHead>
-            <TableHead>Total</TableHead>
-            <TableHead>Balance</TableHead>
-            <TableHead>Remarks</TableHead>
-            <TableHead>Action</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {new Array(20).fill().map((_, idx) => (
+      <TransactionTable />
+    </div>
+  );
+}
+
+function TransactionTable() {
+  const accountId = useRouter().query.id;
+  const currencyFormatter = useCurrencyPositionFormatter();
+  const transactionQuery = useTransactions({ from_account: accountId });
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Type</TableHead>
+          <TableHead>Date</TableHead>
+          <TableHead>Total</TableHead>
+          <TableHead>Balance</TableHead>
+          <TableHead>Remarks</TableHead>
+          <TableHead>Action</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {transactionQuery.data?.results?.map((transaction, idx) => {
+          console.log({ transaction });
+          return (
             <TableRow key={idx}>
               <TableCell className="flex flex-col gap-1">
-                <BodySm className="text-default"> Purchase #1</BodySm>
+                <BodySm className="text-default">
+                  {transaction.type_name}
+                </BodySm>
                 <BodyXs>Hari Basnet</BodyXs>
               </TableCell>
+
               <TableCell>
-                <Tooltip>
-                  <TooltipTrigger>{formatDate(new Date())}</TooltipTrigger>
-                  <TooltipContent
-                    title={formatDate(new Date(), "dd MMM yyyy h:mm a")}
-                  />
-                </Tooltip>
+                <DateTooltip date={transaction.date} />
               </TableCell>
-              <TableCell>Rs. {formatNumber(7000)}</TableCell>
+              <TableCell>
+                {currencyFormatter(transaction.total_amount)}
+              </TableCell>
               {/* change based on balance type */}
               <TableCell
                 className={
                   idx % 2 === 0 ? "text-primary-hover" : "text-secondary-hover"
                 }
               >
-                Rs. {formatNumber(7000)}
+                {currencyFormatter(transaction.balance_amount)}
               </TableCell>
               <TableCell>
-                <HoverCard>
-                  <HoverCardTrigger asChild>
-                    <button className="max-w-40 truncate">great job</button>
-                  </HoverCardTrigger>
-                  <HoverCardContent>
-                    <p>great job</p>
-                  </HoverCardContent>
-                </HoverCard>
+                {transaction.note ? (
+                  <RemarkHoverCard remark={transaction.note} />
+                ) : (
+                  TABLE_FALLBACK_TEXT
+                )}
               </TableCell>
               <TableCell className="space-x-2">
                 <Tooltip>
@@ -229,12 +248,10 @@ export function TransactionTable() {
                 </Tooltip>
               </TableCell>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-      {/* when empty */}
-      {/* <TransactionEmptySection /> */}
-    </div>
+          );
+        })}
+      </TableBody>
+    </Table>
   );
 }
 

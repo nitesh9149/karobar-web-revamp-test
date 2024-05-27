@@ -1,4 +1,4 @@
-import { AccountCard, AccountList } from "./account-card";
+import { AccountCard, AccountCardSkeleton, AccountList } from "./account-card";
 import { BodyMd, BodySm, HeadingLg } from "@/components/ui/typography";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import {
   AddUpdateAccountDialogContent,
   AddUpdateAccountForm,
 } from "../add-update-account-form";
+import { sleep } from "@/utils";
 
 function useBusinessPaymentAccounts() {
   const business = useBusiness();
@@ -27,6 +28,7 @@ function useBusinessPaymentAccounts() {
 export function BrowseAccounts() {
   const currencyFormatter = useCurrencyPositionFormatter();
   const { data, isLoading } = useBusinessPaymentAccounts();
+
   const totalBalance =
     data?.results?.reduce((acc, account) => acc + account.net_amount, 0) ?? 0;
 
@@ -48,10 +50,8 @@ export function BrowseAccounts() {
 
       <AccountList>
         {isLoading ? (
-          <div>loading...</div>
-        ) : !data?.results?.length ? (
-          <div>No result&apos;s found</div>
-        ) : (
+          <AccountCardSkeleton />
+        ) : data.results ? (
           data.results.map((paymentAccount) => (
             <AccountCard
               key={paymentAccount.idx}
@@ -61,6 +61,8 @@ export function BrowseAccounts() {
               balance={paymentAccount.net_amount}
             />
           ))
+        ) : (
+          <p>No results found</p>
         )}
       </AccountList>
     </>

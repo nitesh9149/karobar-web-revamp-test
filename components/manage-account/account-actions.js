@@ -163,7 +163,7 @@ function useDeletePaymentAccount({ onSuccess, onError }) {
 }
 
 function DeleteAlertDialog() {
-  let isDeletable = false;
+  let isDeletable = true;
 
   const [open, setOpen] = useState(false);
   const { mutate: deletePaymentAccountFn, isPending } = useDeletePaymentAccount(

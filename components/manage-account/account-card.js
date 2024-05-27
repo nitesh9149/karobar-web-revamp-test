@@ -4,6 +4,7 @@ import { BodyMd } from "@/components/ui/typography";
 import { BrowseCard } from "@/components/browse-card";
 import { useRouter } from "next/router";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { Skeleton } from "../ui/skeleton";
 
 const ACCOUNT_TYPE_ICON_OBJ = {
   cash: (
@@ -50,6 +51,21 @@ const ACCOUNT_TYPE_ICON_OBJ = {
   ),
 };
 
+function AccountCardSkeleton() {
+  return [...Array(10).keys()].map((id) => (
+    <div key={id} className="py-4 px-6">
+      <div className="flex gap-3">
+        <Skeleton className="rounded-3 w-12 h-12" />
+        <div className="flex flex-col flex-grow gap-2.5">
+          <Skeleton className="h-2.5 rounded-5 w-1/2" />
+          <Skeleton className="h-2.5 rounded-5" />
+          <Skeleton className="h-2.5 rounded-5" />
+        </div>
+      </div>
+    </div>
+  ));
+}
+
 function AccountCard({ id, type, title, balance }) {
   const router = useRouter();
   const currencyFormatter = useCurrencyPositionFormatter();
@@ -85,4 +101,4 @@ function AccountList({ children }) {
   );
 }
 
-export { AccountList, AccountCard, ACCOUNT_TYPE_ICON_OBJ };
+export { AccountList, AccountCard, ACCOUNT_TYPE_ICON_OBJ, AccountCardSkeleton };
