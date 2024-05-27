@@ -1,9 +1,7 @@
-const { authAxios } = require("@/lib/axios");
+import { authAxios } from "@/lib/axios";
 
 function getInventoryUnitList(params) {
-  console.log("para", params);
   return async ({ pageParam }) => {
-    console.log("pa", pageParam);
     const response = await authAxios.get("/inventory-units/", {
       params: { page: pageParam, ...params },
     });
@@ -38,7 +36,7 @@ function deleteInventoryUnit(idx) {
     const response = await authAxios.delete(`/inventory-units/${idx}/`, {
       params,
     });
-    return response.data;
+    return response;
   };
 }
 

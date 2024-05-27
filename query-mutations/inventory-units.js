@@ -1,3 +1,11 @@
+import { useBusiness } from "@/context/business";
+import {
+  createInventoryUnit,
+  deleteInventoryUnit,
+  getInventoryUnitDetail,
+  getInventoryUnitList,
+  updateInventoryUnit,
+} from "@/services/inventory-units";
 import {
   keepPreviousData,
   useInfiniteQuery,
@@ -5,15 +13,6 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-
-const { useBusiness } = require("@/context/business");
-const {
-  getInventoryUnitList,
-  getInventoryUnitDetail,
-  deleteInventoryUnit,
-  updateInventoryUnit,
-  createInventoryUnit,
-} = require("@/services/inventory-units");
 
 function useInventoryUnitList(params) {
   const {
@@ -66,7 +65,10 @@ function useCreateOrUpdateInventoryUnit({
   });
 }
 
-function useDeleteInventoryUnit(idx, { onSuccess, onError }) {
+function useDeleteInventoryUnit(
+  idx,
+  { onSuccess, onError, canDelete = false }
+) {
   const {
     business: { business },
   } = useBusiness();
@@ -74,9 +76,11 @@ function useDeleteInventoryUnit(idx, { onSuccess, onError }) {
   return useMutation({
     mutationFn: deleteInventoryUnit(idx),
     onSuccess: (data) => {
-      queryClient.invalidateQueries({
-        queryKey: ["inventory", "unit", "list", business.idx],
-      });
+      if (canDelete) {
+        queryClient.invalidateQueries({
+          queryKey: ["inventory", "unit", "list", business.idx],
+        });
+      }
       onSuccess?.(data);
     },
     onError(errorResponse) {

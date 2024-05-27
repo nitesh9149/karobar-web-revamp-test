@@ -24,17 +24,17 @@ function DeleteUnitDialog({ idx }) {
   const [canDelete, setCanDelete] = useState(false);
 
   const deleteUnitMutation = useDeleteInventoryUnit(idx, {
+    canDelete,
     onSuccess: (response) => {
-      if (
-        response?.detail ===
-        "Are you sure want to delete item category? This action cannot be undone."
-      ) {
+      if (!canDelete && response?.status === 200) {
         return setCanDelete(true);
       }
-      toast({
-        title: "unit Deleted Successfully",
-      });
-      setShowDeleteDialog(false);
+      if (canDelete && response?.status === 200) {
+        toast({
+          title: "Unit Deleted Successfully",
+        });
+        setShowDeleteDialog(false);
+      }
     },
     onError: ({ response }) => {
       const message =
@@ -50,10 +50,7 @@ function DeleteUnitDialog({ idx }) {
   });
 
   return (
-    <AlertDialog
-      open={showDeleteDialog && !deleteUnitMutation.isPending}
-      onOpenChange={setShowDeleteDialog}
-    >
+    <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
       <Tooltip>
         <TooltipTrigger asChild>
           <AlertDialogTrigger asChild>
@@ -69,7 +66,28 @@ function DeleteUnitDialog({ idx }) {
         </TooltipTrigger>
         <TooltipContent title="Delete Unit" />
       </Tooltip>
-      {canDelete ? (
+      {deleteUnitMutation.isPending ? (
+        <AlertDialogContentBasic className="max-w-[420px]">
+          <span className="animate-spin absolute">
+            <svg
+              aria-hidden
+              focusable={false}
+              xmlns="http://www.w3.org/2000/svg"
+              width="19"
+              height="19"
+              fill="none"
+              viewBox="0 0 19 19"
+            >
+              <path
+                fill="#65636D"
+                fillRule="evenodd"
+                d="M8.698.96a1.25 1.25 0 01-.83 1.561 6.75 6.75 0 108.457 8.335 1.25 1.25 0 012.4.696 9.249 9.249 0 01-17.783-.056A9.25 9.25 0 017.137.13a1.25 1.25 0 011.561.83z"
+                clipRule="evenodd"
+              ></path>
+            </svg>
+          </span>{" "}
+        </AlertDialogContentBasic>
+      ) : canDelete ? (
         <AlertDialogContentBasic
           title="Delete Measuring Unit?"
           description="Are you sure you want to delete this unit? This action cannot be undone."
