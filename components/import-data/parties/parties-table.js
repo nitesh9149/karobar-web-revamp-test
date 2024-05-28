@@ -11,8 +11,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "../../ui/tooltip";
 import { IconButton } from "../../ui/icon-button";
 import { ImportPartyDetailModal } from "./import-party-detail-modal";
 import { columns } from "@/pages/import-data/parties";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 
-function PartiesTable({ data, deleteRow }) {
+function PartiesTable({ data, deleteRow, updateRow }) {
   return (
     <Table>
       <TableHeader>
@@ -58,13 +59,17 @@ function PartiesTable({ data, deleteRow }) {
                       />
                     </Tooltip>
                   ) : (
-                    cell
+                    cell || TABLE_FALLBACK_TEXT
                   )}
                 </TableCell>
               );
             })}
             <TableCell>
-              <ImportPartyDetailModal />
+              <ImportPartyDetailModal
+                rowId={row.id}
+                partyData={row}
+                updateRow={updateRow}
+              />
               <IconButton
                 label="Delete"
                 onClick={() => deleteRow(row.id)}
