@@ -5,8 +5,11 @@ import { EmptyResultState } from "@/components/empty-result-state";
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import { useReminders } from "@/query-mutations/business-tools";
 
 export default function RemindersPage() {
+  const { data } = useReminders();
+  console.log("reminders", data);
   return (
     <Page>
       <header className="flex flex-wrap items-center justify-between gap-3">

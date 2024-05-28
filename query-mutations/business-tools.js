@@ -3,6 +3,7 @@ import { useBusiness } from "@/context/business";
 import {
   getGreetingCards,
   getGreetingCardsDetail,
+  getReminders,
 } from "@/services/business-tools";
 
 function useGreetingCards({ params } = {}) {
@@ -21,4 +22,15 @@ function useGreetingCardsDetail(slug) {
     queryFn: getGreetingCardsDetail(slug),
   });
 }
-export { useGreetingCards, useGreetingCardsDetail };
+
+function useReminders({ params } = {}) {
+  const {
+    business: { business },
+  } = useBusiness();
+  return useQuery({
+    queryKey: ["reminders", business.idx, params],
+    queryFn: getReminders(params),
+    placeholderData: keepPreviousData,
+  });
+}
+export { useGreetingCards, useGreetingCardsDetail, useReminders };

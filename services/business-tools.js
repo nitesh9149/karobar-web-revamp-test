@@ -19,5 +19,13 @@ function getGreetingCardsDetail(slug) {
     return response.data;
   };
 }
+function getReminders(params) {
+  return async () => {
+    const response = await authAxios.get("/engagements/reminders/", {
+      params: { ...params },
+    });
+    return response.data;
+  };
+}
 
-export { getGreetingCards, getGreetingCardsDetail };
+export { getGreetingCards, getGreetingCardsDetail, getReminders };
