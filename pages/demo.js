@@ -14,25 +14,20 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Page } from "@/components/ui/page";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import React, { forwardRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
-
-const schema = z.object({ product: z.string().min(1, { message: "please" }) });
 
 export default function DemoPage() {
   const form = useForm({
-    resolver: zodResolver(schema),
     defaultValues: {
-      product: "",
+      product: null,
     },
   });
 
   function onSubmit(values) {
-    console.log({ values });
+    alert(values);
   }
 
   return (
@@ -98,7 +93,7 @@ const ComboBox = forwardRef(function ({ value, onChange, ...props }, ref) {
             <p>loading...</p>
           ) : filteredProducts.length ? (
             filteredProducts.map((product) => (
-              <ComboboxItem key={product.id} value={product.title}>
+              <ComboboxItem key={product.id} value={product}>
                 {product.title}
               </ComboboxItem>
             ))
