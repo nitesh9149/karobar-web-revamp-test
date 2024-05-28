@@ -3,6 +3,7 @@ import { ImportStep } from "../import-step";
 import { Button } from "../../ui/button";
 import { PlayIcon } from "../../icons";
 import { DownloadSampleButton } from "../download-sample-button";
+import { WatchVideoDialog } from "@/components/watch-video-dialog";
 
 function ImportItemsSteps() {
   return (
@@ -24,9 +25,11 @@ function ImportItemsSteps() {
             <DownloadSampleButton sample="item">
               Download Sample File
             </DownloadSampleButton>
-            <Button iconStart={PlayIcon} size="2" intent="plain">
-              Watch Video
-            </Button>
+            <WatchVideoDialog
+              title="Import Items"
+              videoLabel="Watch Video"
+              link="-Yxr2dTbJnM?si=yZKy6nShJNTI6HWP"
+            />
           </div>
         </ImportStep>
         <ImportStep

@@ -197,6 +197,7 @@ const SelectItemWithItemText = React.forwardRef(
 );
 
 SelectItemWithItemText.displayName = "SelectItemWithItemText";
+
 const SelectSeparator = React.forwardRef(({ className, ...props }, ref) => (
   <SelectPrimitive.Separator
     ref={ref}

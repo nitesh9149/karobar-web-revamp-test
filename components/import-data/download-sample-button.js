@@ -1,24 +1,21 @@
 import React, { useState } from "react";
-import { Button } from "../ui/button";
+import { ButtonWithLoader } from "../ui/button";
 import { DownloadIcon } from "../icons";
-import { sleep } from "@/utils";
 
 function DownloadSampleButton({ sample, ...props }) {
   const [downloading, setDownloading] = useState(false);
-
   if (!sample) throw new Error("sample must be passed");
 
   async function handleDownloadSample() {
     setDownloading(true);
-    await sleep(500);
     const link = document.createElement("a");
     link.href =
       sample === "party"
-        ? "/img/import-sample.csv"
+        ? "/img/parties-sample.xlsx"
         : sample === "item"
-        ? "/img/import-sample.csv"
+        ? "/img/items-sample.xlsx"
         : null;
-    link.download = `${sample}-sample.csv`;
+    link.download = `${sample}-sample.xlsx`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -26,10 +23,10 @@ function DownloadSampleButton({ sample, ...props }) {
   }
 
   return (
-    <Button
+    <ButtonWithLoader
       onClick={handleDownloadSample}
       size="2"
-      disabled={downloading}
+      disabledAndLoading={downloading}
       iconStart={DownloadIcon}
       intent="outline"
       {...props}
