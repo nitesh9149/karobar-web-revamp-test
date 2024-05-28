@@ -5,7 +5,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { BodyMd, HeadingLg } from "@/components/ui/typography";
 import { CategoryActions } from "@/components/inventory/categories/category-action";
 import { ItemsTable } from "@/components/inventory/categories/items-table";
-import { CategoriesLayoutWrapper } from "@/layouts/inventory-categories.js";
+import { CategoriesLayoutWrapper } from "@/layouts/inventory/categories";
 
 export default function CategoryDetailPage() {
   return (
