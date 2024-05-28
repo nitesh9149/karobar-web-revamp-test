@@ -18,13 +18,14 @@ import {
 } from "@/components/ui/form";
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
-import { sleep } from "@/utils";
+import { useToast } from "@/hooks/use-toast";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { getInitialValues } from "../parties/import-party-detail-modal";
 
-function ImportItemDetailModal() {
+function ImportItemDetailModal({ rowId, itemData, updateRow }) {
   const [open, setOpen] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -38,28 +39,74 @@ function ImportItemDetailModal() {
         </IconButton>
       </DialogTrigger>
       <DialogContentBordered className="max-w-2xl" title="Edit Item Details">
-        <ImportItemDetailForm afterSubmit={() => setOpen(false)} />
+        <ImportItemDetailForm
+          afterSubmit={() => setOpen(false)}
+          rowId={rowId}
+          updateRow={updateRow}
+          itemData={itemData}
+        />
       </DialogContentBordered>
     </Dialog>
   );
 }
 
-function ImportItemDetailForm({ afterSubmit, className }) {
+const columnNamesMap = {
+  name: "Item Name",
+  itemCategory: "Category",
+  salesPrice: "Sales Price",
+  purchasePrice: "Purchase Price",
+  openingStock: "Opening Stock Qty",
+  lowStock: "Low Stock Qty",
+  itemCode: "Item Code",
+  remarks: "Remarks",
+};
+
+function ImportItemDetailForm({
+  afterSubmit,
+  className,
+  rowId,
+  updateRow,
+  itemData,
+}) {
+  const { toast } = useToast();
+  // Get initial values from itemData
+  const initialValues = getInitialValues(itemData);
   const form = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
-      itemName: "",
-      purchasePrice: "",
-      itemCategory: "",
-      openingStock: "",
-      lowStock: "",
-      remarks: "",
-      itemCode: "",
+      name: initialValues?.[columnNamesMap.name] || "",
+      salesPrice: initialValues?.[columnNamesMap.salesPrice] || 0,
+      purchasePrice: initialValues?.[columnNamesMap.purchasePrice] || 0,
+      itemCategory: initialValues?.[columnNamesMap.itemCategory] || "",
+      openingStock: initialValues?.[columnNamesMap.openingStock] || "",
+      lowStock: initialValues?.[columnNamesMap.lowStock] || "",
+      remarks: initialValues?.[columnNamesMap.remarks] || "",
+      itemCode: initialValues?.[columnNamesMap.itemCode] || "",
     },
   });
 
   async function onSubmit(values) {
-    await sleep(1000);
+    const {
+      name,
+      itemCategory,
+      salesPrice,
+      purchasePrice,
+      lowStock,
+      openingStock,
+      itemCode,
+      remarks,
+    } = values;
+    const modifiedValues = {
+      "Item Name": name,
+      Category: itemCategory,
+      "Sales Price": salesPrice,
+      "Purchase Price": purchasePrice,
+      "Low Stock Qty": lowStock,
+      "Opening Stock Qty": openingStock,
+      "Item Code": itemCode,
+      Remarks: remarks,
+    };
+    updateRow(rowId, modifiedValues);
     afterSubmit();
   }
 
@@ -69,7 +116,7 @@ function ImportItemDetailForm({ afterSubmit, className }) {
         <DialogContentBorderedScrollableArea>
           <div className="grid md:grid-cols-2 grid-cols-1 gap-6">
             <FormField
-              name="itemName"
+              name="name"
               control={form.control}
               render={({ field }) => (
                 <FormItem>
@@ -196,7 +243,7 @@ function ImportItemDetailForm({ afterSubmit, className }) {
 }
 
 const schema = z.object({
-  itemName: z.string().min(1, {
+  name: z.string().min(1, {
     message: "Please enter item name",
   }),
   itemCategory: z.string().min(1, {
@@ -206,37 +253,27 @@ const schema = z.object({
     .number({
       invalid_type_error: "Item Code must be a valid number",
     })
-    .min(1, {
-      message: "Please enter item code",
-    }),
+    .optional(),
   salesPrice: z.coerce
     .number({
       invalid_type_error: "Sales price must be a valid number",
     })
-    .min(1, {
-      message: "Please enter sales price",
-    }),
+    .optional(),
   openingStock: z.coerce
     .number({
       invalid_type_error: "opening stock must be a valid number",
     })
-    .min(1, {
-      message: "Please enter opening stock",
-    }),
+    .optional(),
   lowStock: z.coerce
     .number({
       invalid_type_error: "low stock must be a valid number",
     })
-    .min(1, {
-      message: "Please enter low stock",
-    }),
+    .optional(),
   purchasePrice: z.coerce
     .number({
       invalid_type_error: "Purchase price must be a valid number",
     })
-    .min(1, {
-      message: "Please enter purchase price",
-    }),
+    .optional(),
   remarks: z.string().optional(),
 });
 
