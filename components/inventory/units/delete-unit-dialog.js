@@ -1,5 +1,6 @@
 "use client";
 import { TrashIcon } from "@/components/icons";
+import { RedirectLoader } from "@/components/redirect-loader";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -16,6 +17,7 @@ import {
 } from "@/components/ui/tooltip";
 import { useToast } from "@/hooks/use-toast";
 import { useDeleteInventoryUnit } from "@/query-mutations/inventory-units";
+import { sleep } from "@/utils";
 import { useState } from "react";
 
 function DeleteUnitDialog({ idx }) {
@@ -67,26 +69,9 @@ function DeleteUnitDialog({ idx }) {
         <TooltipContent title="Delete Unit" />
       </Tooltip>
       {deleteUnitMutation.isPending ? (
-        <AlertDialogContentBasic className="max-w-[420px]">
-          <span className="animate-spin absolute">
-            <svg
-              aria-hidden
-              focusable={false}
-              xmlns="http://www.w3.org/2000/svg"
-              width="19"
-              height="19"
-              fill="none"
-              viewBox="0 0 19 19"
-            >
-              <path
-                fill="#65636D"
-                fillRule="evenodd"
-                d="M8.698.96a1.25 1.25 0 01-.83 1.561 6.75 6.75 0 108.457 8.335 1.25 1.25 0 012.4.696 9.249 9.249 0 01-17.783-.056A9.25 9.25 0 017.137.13a1.25 1.25 0 011.561.83z"
-                clipRule="evenodd"
-              ></path>
-            </svg>
-          </span>{" "}
-        </AlertDialogContentBasic>
+        <RedirectLoader className="max-w-[420px]">
+          Checking Items. Please wait...
+        </RedirectLoader>
       ) : canDelete ? (
         <AlertDialogContentBasic
           title="Delete Measuring Unit?"
@@ -95,12 +80,16 @@ function DeleteUnitDialog({ idx }) {
         >
           <AlertDialogFooter>
             <AlertDialogCancel asChild>
-              <Button size="2" intent="outline">
+              <Button
+                onClick={() => setCanDelete(false)}
+                size="2"
+                intent="outline"
+              >
                 No, Keep
               </Button>
             </AlertDialogCancel>
             <ButtonWithLoader
-              disabledAndLoading={deleteUnitMutation.isPending}
+              disabledAndLoading={canDelete && deleteUnitMutation.isPending}
               size="2"
               intent="secondary"
               onClick={() => deleteUnitMutation.mutate({ has_items: false })}
