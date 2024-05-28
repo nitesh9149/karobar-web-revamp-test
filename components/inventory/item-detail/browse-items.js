@@ -26,6 +26,7 @@ import {
 } from "../items-list/filter";
 import { useDebounce } from "@uidotdev/usehooks";
 import { useInventoryItems } from "@/query-mutations/inventory";
+import { useRouter } from "next/router";
 
 export function BrowseItems() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -99,8 +100,8 @@ export function BrowseItems() {
 }
 
 function Item({ idx, name, category_title, image_1 }) {
-  const params = useParams();
-  const active = +params.id === idx;
+  const { query } = useRouter();
+  const active = query.id === idx;
   return (
     <li className="flex flex-col">
       <BrowseCard active={active} href={`/inventory/items-list/${idx}`}>

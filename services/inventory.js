@@ -9,6 +9,18 @@ function getInventoryItemList(params) {
   };
 }
 
+function getAllInventoryCategories(params) {
+  return async () => {
+    const response = await authAxios.get(
+      "/inventory-categories/search-categories/",
+      {
+        params,
+      }
+    );
+    return response.data;
+  };
+}
+
 function getInventoryItemDetail(id) {
   return async () => {
     const response = await authAxios.get(`/inventory-items/${id}/`);
@@ -35,10 +47,21 @@ function deleteInventoryItem(id) {
   };
 }
 
+function getInventorySerialNumberList(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get("/inventory-serial-numbers/", {
+      params: { page: pageParam, ...params },
+    });
+    return response.data;
+  };
+}
+
 export {
   getInventoryItemList,
+  getAllInventoryCategories,
   postInventoryItem,
   getInventoryItemDetail,
   updateInventoryItem,
   deleteInventoryItem,
+  getInventorySerialNumberList,
 };

@@ -1,9 +1,5 @@
 import React, { useState } from "react";
-import {
-  ManageCategoryIcon,
-  UnfoldIcon,
-  VerticalDotIcon,
-} from "@/components/icons";
+import { UnfoldIcon, VerticalDotIcon } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
 import {
   Table,
@@ -17,45 +13,37 @@ import { BodySm } from "@/components/ui/typography";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { StockActions } from "./stock-actions";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { useInventoryItems } from "@/query-mutations/inventory";
 import { SearchInput } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
-  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import Link from "next/link";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { useDebounce } from "@uidotdev/usehooks";
-import { SortByOptions } from "./filter";
+import { CategorySelect, SortByOptions } from "./filter";
+import { useRouter } from "next/router";
 
 export function ItemsTable() {
   const [searchTerm, setSearchTerm] = useState("");
   const [stock, setStock] = useState(stockOptions[0].value);
   const [type, setType] = useState(typeOptions[0].value);
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
-  const [category, setCategory] = useState(categories[0].value);
+  const [category, setCategory] = useState("all");
 
   const debouncedSearch = useDebounce(searchTerm, 300);
 
   const { data: items } = useInventoryItems({
     search: debouncedSearch,
-    category: "",
+    category: category === "all" ? "" : category,
     item_type: type === "all" ? "" : type,
     stock_type: stock === "all" ? "" : type,
     ordering: sortBy,
@@ -74,33 +62,11 @@ export function ItemsTable() {
             />
           </div>
           <div className="flex flex-wrap gap-3 flex-1">
-            <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger intent="outline">
-                <SelectValue aria-label={category} placeholder="Category">
-                  {categories.find((c) => c.value === category)?.label}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent className="min-w-[230px]">
-                {categories.map(({ label, value }) => (
-                  <SelectItem key={label} value={value}>
-                    {label}
-                  </SelectItem>
-                ))}
-                <SelectSeparator />
-                <Link className="flex items-center gap-x-2 py-2" href="/">
-                  <span className="text-icon-active">
-                    <ManageCategoryIcon />
-                  </span>
-                  <BodySm
-                    as="span"
-                    className="font-medium text-14 text-default"
-                  >
-                    Manage Categories
-                  </BodySm>
-                </Link>
-              </SelectContent>
-            </Select>
-
+            <CategorySelect
+              value={category}
+              onChange={(value) => setCategory(value)}
+              intent="outline"
+            />
             <Select value={stock} onValueChange={setStock}>
               <SelectTrigger intent="outline">
                 <SelectValue placeholder="Stock">

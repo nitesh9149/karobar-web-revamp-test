@@ -11,22 +11,30 @@ import { BodyMd, BodySm, HeadingLg } from "@/components/ui/typography";
 import { ItemBatchesTabbedView } from "@/components/inventory/item-detail/item-batches-tabbed-view";
 import { ItemSerialNoTabbedView } from "@/components/inventory/item-detail/item-serial-no-tabbed-view";
 import { ItemsLayoutWrapper } from "@/layouts/inventory/items";
+import { useRouter } from "next/router";
+import { useInventoryItemDetail } from "@/query-mutations/inventory";
 
 const tabs = ["Serial Number", "Item Batches", "Item Activity", "Item Details"];
 
 function ItemDetailPage() {
+  const router = useRouter();
+  const itemId = router.query.id;
+  const { data: itemDetail, isLoading } = useInventoryItemDetail(itemId);
+
   return (
     <Page>
       <div className="flex items-start justify-between">
         <div className="flex gap-x-3">
           <Avatar
-            alt="Macbook Pro 16 inch (2020)"
-            src="https://images.unsplash.com/photo-1541807084-5c52b6b3adef?q=80&w=1374&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
-            fallback="M"
+            alt={itemDetail?.name}
+            src={itemDetail?.image_1}
+            fallback={itemDetail?.name?.split("")[0]}
           />
           <div className="space-y-1.5">
-            <HeadingLg>Macbook Pro 16 inch (2020)</HeadingLg>
-            <BodyMd className="text-default-secondary">Electronics</BodyMd>
+            <HeadingLg>{itemDetail?.name} (2020)</HeadingLg>
+            <BodyMd className="text-default-secondary">
+              {itemDetail?.category_title}
+            </BodyMd>
           </div>
         </div>
         <div className="flex gap-x-2">
@@ -38,9 +46,18 @@ function ItemDetailPage() {
       <div className="mt-6">
         <ul className="flex flex-wrap gap-x-14 ">
           <ItemInfo label="Stock Quantity" value="5 Pac" />
-          <ItemInfo label="Sales Price" value="Rs. 190" />
-          <ItemInfo label="Purchase Price" value="Rs. 150" />
-          <ItemInfo label="Stock Value" value="Rs 15,00000" />
+          <ItemInfo
+            label="Sales Price"
+            value={`Rs. ${itemDetail?.sales_price}`}
+          />
+          <ItemInfo
+            label="Purchase Price"
+            value={`Rs. ${itemDetail?.purchase_price}`}
+          />
+          <ItemInfo
+            label="Stock Value"
+            value={`Rs. ${itemDetail?.purchase_price}`}
+          />
         </ul>
       </div>
 
@@ -55,7 +72,7 @@ function ItemDetailPage() {
           </TabsList>
           <div className="mt-6">
             <TabsContent value={tabs[0]}>
-              <ItemSerialNoTabbedView />
+              <ItemSerialNoTabbedView itemId={itemId} />
             </TabsContent>
             <TabsContent value={tabs[1]}>
               <ItemBatchesTabbedView />
@@ -64,7 +81,7 @@ function ItemDetailPage() {
               <ItemActivityTabbedView />
             </TabsContent>
             <TabsContent value={tabs[3]}>
-              <ItemDetailTabbedView />
+              <ItemDetailTabbedView itemDetail={itemDetail} />
             </TabsContent>
           </div>
         </Tabs>

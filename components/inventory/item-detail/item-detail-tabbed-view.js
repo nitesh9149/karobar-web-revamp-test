@@ -2,23 +2,48 @@
 import { BodyMd } from "@/components/ui/typography";
 import React from "react";
 import { Barcode } from "./barcode";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 
-export function ItemDetailTabbedView() {
+function ItemDetailSection({ label, value }) {
+  return (
+    <div className="p-4 flex items-center border-b border-inherit">
+      <BodyMd className="flex-shrink-0 basis-[150px] text-default-secondary">
+        <span>{label}</span>
+        <span>:</span>
+      </BodyMd>
+      <BodyMd>{value ? value : TABLE_FALLBACK_TEXT}</BodyMd>
+    </div>
+  );
+}
+
+export function ItemDetailTabbedView({ itemDetail }) {
   return (
     <div>
       <div className="border rounded-3 overflow-hidden [&>*:last-child]:border-b-0  border-soft">
-        {itemDetails.map(({ label, value }, id) => (
-          <div
-            key={id}
-            className="p-4 flex items-center border-b border-inherit"
-          >
-            <BodyMd className="flex-shrink-0 basis-[150px] text-default-secondary">
-              <span>{label}</span>
-              <span>:</span>
-            </BodyMd>
-            <BodyMd>{value}</BodyMd>
-          </div>
-        ))}
+        <ItemDetailSection
+          label="Item Type"
+          value={itemDetail?.item_type_title}
+        />
+        <ItemDetailSection
+          label="Wholesale Price"
+          value={itemDetail?.wholesale_price}
+        />
+        <ItemDetailSection label="MRP" value={itemDetail?.market_price} />
+        <ItemDetailSection
+          label="Primary Unit"
+          value={itemDetail?.primary_unit}
+        />
+        <ItemDetailSection
+          label="Secondary Unit"
+          value={itemDetail?.secondary_unit}
+        />
+        <ItemDetailSection
+          label="Conversion Rate"
+          value={itemDetail?.conversion_rate}
+        />
+        <ItemDetailSection label="Item code" value={itemDetail?.code} />
+        <ItemDetailSection label="Location" value={itemDetail?.location} />
+        <ItemDetailSection label="Description" value={itemDetail?.code} />
       </div>
       <Barcode />
     </div>
@@ -28,7 +53,7 @@ export function ItemDetailTabbedView() {
 const itemDetails = [
   {
     label: "Item Type",
-    value: "Product",
+    value: "item_type_title",
   },
   {
     label: "Wholesale Price",

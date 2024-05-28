@@ -49,8 +49,12 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useInventorySerialNumbers } from "@/query-mutations/inventory";
 
-export function ItemSerialNoTabbedView() {
+export function ItemSerialNoTabbedView({ itemId }) {
+  const { data: serialNumbers, isLoading } = useInventorySerialNumbers({
+    item: itemId,
+  });
   const [sort, setSort] = useState(sortOptions[0].value);
   return (
     <div>

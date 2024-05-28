@@ -9,6 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { BodySm } from "@/components/ui/typography";
+import { useAllInventoryCategories } from "@/query-mutations/inventory";
 import { findLabelByValue } from "@/utils";
 import Link from "next/link";
 
@@ -30,17 +31,21 @@ const SortByOptions = ({ value, onChange }) => {
 };
 
 const CategorySelect = ({ value, onChange, intent = "fill" }) => {
+  const { data: categoriesList } = useAllInventoryCategories();
   return (
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger intent={intent}>
         <SelectValue aria-label={value} placeholder="Category">
-          {categories.find((c) => c.value === value)?.label}
+          {value === "all"
+            ? "All Categories"
+            : categoriesList?.find((c) => c.idx === value)?.name}
         </SelectValue>
       </SelectTrigger>
       <SelectContent className="min-w-[230px]">
-        {categories.map(({ label, value }) => (
-          <SelectItem key={label} value={value}>
-            {label}
+        <SelectItem value="all">All Categories</SelectItem>
+        {categoriesList?.map(({ idx, name }) => (
+          <SelectItem key={idx} value={idx}>
+            {name}
           </SelectItem>
         ))}
         <SelectSeparator />

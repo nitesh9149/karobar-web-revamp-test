@@ -1,8 +1,10 @@
 import { useBusiness } from "@/context/business";
 import {
   deleteInventoryItem,
+  getAllInventoryCategories,
   getInventoryItemDetail,
   getInventoryItemList,
+  getInventorySerialNumberList,
   postInventoryItem,
   updateInventoryItem,
 } from "@/services/inventory";
@@ -27,6 +29,13 @@ function useInventoryItems(params) {
     },
     queryFn: getInventoryItemList(params),
     placeholderData: keepPreviousData,
+  });
+}
+
+function useAllInventoryCategories() {
+  return useQuery({
+    queryKey: ["inventory", "all", "categories"],
+    queryFn: getAllInventoryCategories(),
   });
 }
 
@@ -86,9 +95,27 @@ function useDeleteInventoryItem(paymentId, { onSuccess, onError } = {}) {
   });
 }
 
+//inventory serial numbers
+function useInventorySerialNumbers(params) {
+  const {
+    business: { business },
+  } = useBusiness();
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: ["inventory", "serial", "list", business.idx, params],
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+    queryFn: getInventorySerialNumberList(params),
+    placeholderData: keepPreviousData,
+  });
+}
+
 export {
   useInventoryItems,
+  useAllInventoryCategories,
   useInventoryItemDetail,
   useCreateOrUpdateInventoryItem,
   useDeleteInventoryItem,
+  useInventorySerialNumbers,
 };
