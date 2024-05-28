@@ -32,7 +32,6 @@ const inputVariants = cva(
       error: {
         true: "!bg-surface-error !border-error",
       },
-
       readOnly: {
         true: "!bg-surface-disabled hover:!bg-surface-disabled !text-default pointer-events-none",
       },

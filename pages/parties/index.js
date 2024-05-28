@@ -9,7 +9,7 @@ import Image from "next/image";
 import { PartiesLayoutWrapper } from "@/layouts/parties";
 import { NextSeo } from "next-seo";
 
-export default function PartiesPage() {
+function PartiesPage() {
   return (
     <Fragment>
       <NextSeo title="Parties" />
@@ -36,3 +36,4 @@ export default function PartiesPage() {
 }
 
 PartiesLayoutWrapper(PartiesPage);
+export default PartiesPage;

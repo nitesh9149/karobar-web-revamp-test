@@ -1,4 +1,9 @@
-import { CsvDropzone } from "@/components/import-data/csv-dropzone";
+import {
+  CsvDropzone,
+  itemColumnMap,
+  partyColumnMap,
+  renameColumns,
+} from "@/components/import-data/csv-dropzone";
 import { ImportButton, ITEMS } from "@/components/import-data/import-btn";
 import { ImportItemsSteps } from "@/components/import-data/items/import-items-steps";
 import { ItemsTable } from "@/components/import-data/items/items-table";
@@ -23,8 +28,8 @@ export const columns = [
   "Category",
   "Sales Price",
   "Purchase Price",
-  "Opening Stock",
-  "Low Stock",
+  "Opening Stock Qty",
+  "Low Stock Qty",
   "Item Code",
   "Remarks",
 ];
@@ -36,8 +41,10 @@ const alreadyExistErrorMessage = {
 
 export default function ImportItemsPage() {
   const [data, setData] = useState([]);
+  const [errors, setErrors] = useState([]);
   const itemsToImport = [];
   const itemsWithError = [];
+  console.log("item", itemsToImport);
 
   const cache = {
     "Item Name": [],
@@ -47,10 +54,32 @@ export default function ImportItemsPage() {
   data.forEach((row) => {
     let error = false;
     let modifiedRow = { ...row };
-
+    const errorEntry = errors.find(
+      (error) => parseInt(Object.keys(error)[0]) === row.id
+    );
+    if (errorEntry) {
+      const errorDetails = errorEntry[row.id];
+      for (const column in errorDetails) {
+        const columnKey = Object.keys(itemColumnMap).find(
+          (key) => itemColumnMap[key] === column
+        );
+        if (columnKey && modifiedRow[columnKey]) {
+          error = true;
+          modifiedRow[columnKey] = {
+            type: "error",
+            title: modifiedRow[columnKey],
+            message: errorDetails[column].join(", "),
+            [columnKey]: modifiedRow[columnKey],
+          };
+        }
+      }
+    }
     columns.forEach((column) => {
       const cell = modifiedRow[column];
-      if (!cell && column !== "Item Code" && column !== "Remarks") {
+      if (cell && cell.type === "error") {
+        return;
+      }
+      if (!cell && (column === "Item Name" || column === "Category")) {
         error = true;
         modifiedRow[column] = {
           type: "error",
@@ -74,8 +103,9 @@ export default function ImportItemsPage() {
       } else if (
         (column === "Sales Price" ||
           column === "Purchase Price" ||
-          column === "Opening Stock" ||
-          column === "Low Stock") &&
+          column === "Opening Stock Qty" ||
+          column === "Low Stock Qty") &&
+        cell &&
         Number.isNaN(Number(cell))
       ) {
         error = true;
@@ -94,13 +124,25 @@ export default function ImportItemsPage() {
     }
   });
 
+  function updateRow(rowId, value) {
+    const modifiedData = [...data];
+    const rowIndex = modifiedData.findIndex((row) => row.id === rowId);
+    modifiedData[rowIndex] = { ...modifiedData[rowIndex], ...value };
+    const updatedErrors = errors.filter(
+      (error) => parseInt(Object.keys(error)[0]) !== rowIndex
+    );
+    setErrors(updatedErrors);
+    setData(modifiedData);
+  }
+
   function deleteRow(id) {
     const filteredData = data.filter((row) => row.id !== id);
     setData(filteredData);
   }
 
-  const populate = useCallback((data) => {
+  const populate = useCallback((data, error) => {
     setData(data);
+    setErrors(error);
   }, []);
 
   return (
@@ -111,8 +153,10 @@ export default function ImportItemsPage() {
             <PageActions>
               <ImportButton
                 type={ITEMS}
+                data={renameColumns(itemsToImport, itemColumnMap)}
                 noOfImports={itemsToImport.length}
                 noOfErrors={itemsWithError.length}
+                populate={populate}
               />
             </PageActions>
           </PageHeader>
@@ -126,10 +170,18 @@ export default function ImportItemsPage() {
             </TabsList>
             <div className="mt-6">
               <TabsContent value={tabOptions[0].value}>
-                <ItemsTable data={itemsToImport} deleteRow={deleteRow} />
+                <ItemsTable
+                  data={itemsToImport}
+                  deleteRow={deleteRow}
+                  updateRow={updateRow}
+                />
               </TabsContent>
               <TabsContent value={tabOptions[1].value}>
-                <ItemsTable data={itemsWithError} deleteRow={deleteRow} />
+                <ItemsTable
+                  data={itemsWithError}
+                  deleteRow={deleteRow}
+                  updateRow={updateRow}
+                />
               </TabsContent>
             </div>
           </Tabs>

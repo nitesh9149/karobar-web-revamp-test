@@ -66,7 +66,7 @@ export function ScanQrCode({ id, afterSuccess, updateId }) {
           });
           setUserInfo(data);
           afterSuccess();
-          router.push("/");
+          router.push("/choose-account");
           console.log("inside response send from mobile", { data });
         }
       });

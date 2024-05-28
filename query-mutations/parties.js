@@ -8,9 +8,12 @@ import {
   deletePartyCategory,
   deletePartySettingCustomField,
   getPartiesList,
+  getPartiesSelectList,
   getPartyCategories,
   getPartyDetail,
+  getPartySampleData,
   getPartySettings,
+  partyBulkCreate,
   updateParty,
   updatePartyCategory,
   updatePartySettings,
@@ -36,6 +39,17 @@ function usePartiesList({ params } = {}) {
     },
     placeholderData: keepPreviousData,
     queryFn: getPartiesList(params),
+  });
+}
+
+function usePartiesSelectList({ params } = {}) {
+  const {
+    business: { business },
+  } = useBusiness();
+  return useQuery({
+    queryKey: ["party", "list", business.idx, params],
+    placeholderData: keepPreviousData,
+    queryFn: getPartiesSelectList(params),
   });
 }
 
@@ -82,7 +96,6 @@ function useCreateOrUpdatePartyCategory({ mode = "add", onSuccess, onError }) {
       queryClient.invalidateQueries({ queryKey: ["party-category", "list"] });
       onSuccess?.(data);
     },
-
     onError: (error) => {
       onError?.(error);
     },
@@ -200,8 +213,41 @@ function useUpdatePartySettings({ onSuccess, onError } = {}) {
   });
 }
 
+function usePartySampleData(idx, options) {
+  const {
+    business: { business },
+  } = useBusiness();
+  return useQuery({
+    queryKey: ["party", "sample", business.idx, idx],
+    placeholderData: keepPreviousData,
+    queryFn: getPartySampleData,
+    ...options,
+  });
+}
+
+function usePartyBulkCreate({ saveData = false, onSuccess, onError } = {}) {
+  const queryClient = useQueryClient();
+  const {
+    business: { business },
+  } = useBusiness();
+  return useMutation({
+    mutationFn: partyBulkCreate({ save_data: saveData }),
+    onSuccess(data) {
+      queryClient.invalidateQueries({
+        queryKey: ["party", "list", business.idx],
+      });
+      console.log("success", data);
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError?.(errorResponse);
+    },
+  });
+}
+
 export {
   usePartyDetail,
+  usePartiesSelectList,
   usePartiesList,
   usePartyCategories,
   useCreateOrUpdatePartyCategory,
@@ -211,4 +257,6 @@ export {
   useDeleteParty,
   useDeletePartyCategory,
   useDeletePartySettingsCustomField,
+  usePartySampleData,
+  usePartyBulkCreate,
 };

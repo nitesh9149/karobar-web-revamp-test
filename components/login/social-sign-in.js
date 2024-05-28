@@ -26,7 +26,7 @@ function LoginViaGoogle() {
     mutationFn: googleLogin,
     onSuccess: (data) => {
       setUserInfo(data);
-      router.push("/");
+      router.push("/choose-account");
     },
 
     onError(error) {
@@ -51,7 +51,9 @@ function LoginViaGoogle() {
 
   return (
     <Fragment>
-      {isSuccess && <RedirectLoader />}
+      {isSuccess && (
+        <RedirectLoader>Redirecting to Choose Account...</RedirectLoader>
+      )}
       <ButtonWithLoader
         intent="neutralAccent"
         iconStart={GoogleIcon}

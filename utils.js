@@ -39,6 +39,10 @@ function formatDate(date, format = "yyyy MMM dd") {
   return fd(date, format);
 }
 
+function formatBackendDate(date) {
+  return date ? fd(new Date(date), "yyyy-MM-dd") : "";
+}
+
 async function writeToClipboard(text) {
   navigator.clipboard.writeText(text);
 }
@@ -68,6 +72,10 @@ function scrollTo(position, scrollRef, scrollAmount) {
     left: scrollLeft + direction * scrollAmount,
     behavior: "smooth",
   });
+}
+
+function getFirstLetter(input) {
+  return input.slice(0, 1);
 }
 
 function getFirstLetterOfEveryWord(inputString) {
@@ -132,7 +140,9 @@ export {
   findLabelByValue,
   isBrowser,
   scrollTo,
+  getFirstLetter,
   getFirstLetterOfEveryWord,
   copyText,
   snakeToCamelCase,
+  formatBackendDate,
 };

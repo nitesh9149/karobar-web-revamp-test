@@ -5,6 +5,11 @@ import {
 } from "./ui/button-radio-group";
 import { BodyMd, BodySm } from "./ui/typography";
 
+export const PROFILE_TYPES = {
+  PERSONAL: "personal",
+  BUSINESS: "business",
+};
+
 function ProfileTypeRadioGroup({ value, onValueChange }) {
   return (
     <ButtonRadioGroup
@@ -41,7 +46,7 @@ const profileTypes = [
   {
     id: 1,
     title: "Business Account",
-    type: "business",
+    type: PROFILE_TYPES.BUSINESS,
     description: "Manage your business accounting and inventory easily.",
 
     Icon() {
@@ -77,7 +82,7 @@ const profileTypes = [
   {
     id: 2,
     title: "Personal Finance",
-    type: "personal",
+    type: PROFILE_TYPES.PERSONAL,
     description: "Track your expenses and maintain your credits with friends.",
     Icon() {
       return (
@@ -98,4 +103,4 @@ const profileTypes = [
   },
 ];
 
-export { ProfileTypeRadioGroup, profileTypes };
+export { ProfileTypeRadioGroup };

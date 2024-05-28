@@ -1,9 +1,12 @@
 import * as XLSX from "xlsx";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
-import { cn } from "@/utils";
+import { cn, sleep } from "@/utils";
 import { BodyMd, BodySm } from "../ui/typography";
 import { Button } from "../ui/button";
+import { usePartyBulkCreate } from "@/query-mutations/parties";
+import { useItemBulkCreate } from "@/query-mutations/items";
+import { PARTIES } from "./import-btn";
 
 const customDropzoneMessage = {
   "file-invalid-type": {
@@ -14,13 +17,99 @@ const customDropzoneMessage = {
   "file-too-large": {
     title: "Import Limit Exceeded",
     description:
-      "It seems the number of parties in your file exceeds our maximum limit for a single import. Please reduce the entries to 500 or fewer and try again.",
+      " It seems like the number of entries in your file exceeds your maximum limit for a single import. Please upload 500 items for each upload & try again.",
+  },
+  "server-error": {
+    title: "Server Error",
+    description: "It seems like there was an error in the server.",
   },
 };
 
-function CsvDropzone({ populate }) {
+// Function to rename columns in the data before submitting
+export const renameColumns = (data, columnMap) => {
+  const submitData = data.map((row, i) => {
+    const newRow = {};
+    for (const oldKey in row) {
+      const newKey = columnMap[oldKey] || oldKey;
+      newRow[newKey] = row[oldKey];
+    }
+    newRow.local_id = i;
+    if (newRow.party_type) {
+      newRow.party_type = newRow.party_type.toLowerCase();
+    }
+    if (
+      newRow.opening_balance &&
+      newRow.balance_type &&
+      newRow.balance_type === "Payable"
+    ) {
+      newRow.opening_balance = 0 - newRow.opening_balance;
+    }
+    return newRow;
+  });
+  return submitData;
+};
+
+export const partyColumnMap = {
+  "Party Name": "name",
+  "Phone Number": "phone_number",
+  "Customer/Supplier": "party_type",
+  "Opening Balance": "opening_balance",
+  Address: "address",
+  "Receivable/Payable": "balance_type",
+};
+
+export const itemColumnMap = {
+  "Item Name": "name",
+  Category: "category",
+  "Sales Price": "sales_price",
+  "Purchase Price": "purchase_price",
+  "Opening Stock Qty": "opening_stock",
+  "Low Stock Qty": "low_stock",
+  "Item Code": "code",
+  Remarks: "description",
+};
+
+function CsvDropzone({ type, populate, maxRows = 500 }) {
+  const [error, setError] = useState("");
+  const [data, setData] = useState([]);
+  const [isLoading, setLoading] = useState(false);
+
+  const createBulkPartyMutation = usePartyBulkCreate({
+    saveData: false,
+    onSuccess: (response) => {
+      const responseErrors = response?.detail?.errors;
+      populate(data, responseErrors);
+      setLoading(false);
+    },
+    onError: (err) => {
+      setError("server-error");
+      setLoading(false);
+    },
+  });
+  const createBulkItemMutation = useItemBulkCreate({
+    saveData: false,
+    onSuccess: (response) => {
+      const responseErrors = response?.detail?.errors;
+      populate(data, responseErrors);
+      setLoading(false);
+    },
+    onError: (err) => {
+      setError("server-error");
+      setLoading(false);
+    },
+  });
+
   const onDrop = useCallback(
-    (acceptedFiles) => {
+    (acceptedFiles, fileRejections) => {
+      setError("");
+      //loading while uloading
+      setLoading(true);
+      //if file is invalid set appropriate error
+      if (fileRejections.length > 0) {
+        const rejectionError = fileRejections[0].errors[0];
+        setError(rejectionError.code);
+        return setLoading(false);
+      }
       const file = acceptedFiles[0];
       const reader = new FileReader();
 
@@ -29,18 +118,30 @@ function CsvDropzone({ populate }) {
         const workbook = XLSX.read(data, { type: "binary" });
         const sheetName = workbook.SheetNames[0];
         const sheetData = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]);
+        if (sheetData?.length > maxRows) {
+          setLoading(false);
+          return setError("file-too-large");
+        }
         const sheetDataWithId = sheetData.map((data, index) => ({
           ...data,
           id: index,
         }));
-        populate(sheetDataWithId);
+        setData(sheetDataWithId);
+        //check for errors and set them. this api doesnot update the database
+        if (type === PARTIES) {
+          const dataToMutate = renameColumns(sheetDataWithId, partyColumnMap);
+          createBulkPartyMutation.mutate(dataToMutate);
+        } else {
+          const dataToMutate = renameColumns(sheetDataWithId, itemColumnMap);
+          createBulkItemMutation.mutate(dataToMutate);
+        }
       };
       reader.readAsArrayBuffer(file);
     },
-    [populate]
+    [maxRows, createBulkPartyMutation, createBulkItemMutation, type]
   );
 
-  const { getRootProps, getInputProps, fileRejections } = useDropzone({
+  const { getRootProps, getInputProps } = useDropzone({
     onDrop,
     maxFiles: 1,
     maxSize: 10485760,
@@ -49,7 +150,6 @@ function CsvDropzone({ populate }) {
     },
   });
 
-  const error = fileRejections?.[0]?.errors?.[0];
   return (
     <div className="h-full" {...getRootProps()}>
       <div
@@ -58,7 +158,29 @@ function CsvDropzone({ populate }) {
           error && "border-error"
         )}
       >
-        {error ? (
+        {isLoading ? (
+          <div className="max-w-[90%] flex flex-col text-center items-center justify-center">
+            <span className="animate-spin">
+              <svg
+                aria-hidden
+                focusable={false}
+                xmlns="http://www.w3.org/2000/svg"
+                width="19"
+                height="19"
+                fill="none"
+                viewBox="0 0 19 19"
+              >
+                <path
+                  fill="#65636D"
+                  fillRule="evenodd"
+                  d="M8.698.96a1.25 1.25 0 01-.83 1.561 6.75 6.75 0 108.457 8.335 1.25 1.25 0 012.4.696 9.249 9.249 0 01-17.783-.056A9.25 9.25 0 017.137.13a1.25 1.25 0 011.561.83z"
+                  clipRule="evenodd"
+                ></path>
+              </svg>
+            </span>
+            <BodySm className="mt-[30px]">Uploading & Analyzing File...</BodySm>
+          </div>
+        ) : !!error ? (
           <div className="max-w-[90%] flex flex-col text-center items-center justify-center">
             <svg
               aria-hidden
@@ -87,12 +209,11 @@ function CsvDropzone({ populate }) {
                 ></path>
               </g>
             </svg>
-
-            <BodyMd className="mt-4" weight="600">
-              {customDropzoneMessage[error.code]?.title}
+            <BodyMd className="mt-4 font-semibold">
+              {customDropzoneMessage[error]?.title}
             </BodyMd>
             <BodySm className="mt-1.5 mb-4">
-              {customDropzoneMessage[error.code]?.description}
+              {customDropzoneMessage[error]?.description}
             </BodySm>
             <Button size="2" intent="outline">
               Upload again

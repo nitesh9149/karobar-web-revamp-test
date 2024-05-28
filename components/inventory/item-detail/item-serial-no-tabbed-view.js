@@ -1,5 +1,3 @@
-"use client";
-
 import React, { Fragment, useState } from "react";
 import { ExpandableSearch } from "@/components/expandable-search";
 import { EditIcon, EyeIcon, TrashIcon, UnfoldIcon } from "@/components/icons";
