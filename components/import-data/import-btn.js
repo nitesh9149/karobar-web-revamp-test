@@ -20,17 +20,8 @@ import { useItemBulkCreate } from "@/query-mutations/items";
 export const PARTIES = "parties";
 export const ITEMS = "items";
 
-const successfulCompletionMessage = {
-  description: {
-    [PARTIES]:
-      "Congratulations! Your parties have been successfully imported. You're now ready to manage your data efficiently.",
-    [ITEMS]:
-      "Congratulations! Your item have been successfully imported. You're now ready to manage your data efficiently.",
-  },
-};
-
 function ImportButton({ type, data, populate, noOfImports, noOfErrors }) {
-  const [openUploadParty, setOpenUploadParty] = useState(false);
+  const [openUploadDialog, setOpenUploadDialog] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const { toast } = useToast();
 
@@ -39,12 +30,11 @@ function ImportButton({ type, data, populate, noOfImports, noOfErrors }) {
     onSuccess: (response) => {
       const message = response?.detail?.success || "Parties were imported";
       toast({ title: message });
-      setOpenUploadParty(false);
+      setOpenUploadDialog(false);
       setShowSuccess(true);
     },
     onError: (err) => {
-      console.log("err", err);
-      toast({ variant: "destructiveOutline", title: "An Error Occured" });
+      toast({ intent: "destructiveOutline", title: "An Error Occured" });
     },
   });
   const createBulkItemMutation = useItemBulkCreate({
@@ -52,12 +42,11 @@ function ImportButton({ type, data, populate, noOfImports, noOfErrors }) {
     onSuccess: (response) => {
       const message = response?.detail?.success || "Items were imported";
       toast({ title: message });
-      setOpenUploadParty(false);
+      setOpenUploadDialog(false);
       setShowSuccess(true);
     },
     onError: (err) => {
-      console.log("err", err);
-      toast({ variant: "destructiveOutline", title: "An Error Occured" });
+      toast({ intent: "destructiveOutline", title: "An Error Occured" });
     },
   });
 
@@ -86,7 +75,9 @@ function ImportButton({ type, data, populate, noOfImports, noOfErrors }) {
             } Imported  🎉`}
           </DialogTitle>
           <DialogDescription>
-            {successfulCompletionMessage.description[type]}
+            Congratulations! You&apos;r $
+            {type === PARTIES ? "parties" : "items"} have been successfully
+            imported. You&apos;re now ready to manage your data efficiently.
           </DialogDescription>
           <DialogFooter className="justify-center">
             {type === PARTIES && (
@@ -106,14 +97,7 @@ function ImportButton({ type, data, populate, noOfImports, noOfErrors }) {
         </DialogContentBase>
       </Dialog>
 
-      <Dialog
-        open={
-          openUploadParty &&
-          !creatBulkPartyMutation.isPending &&
-          !createBulkItemMutation.isPending
-        }
-        onOpenChange={setOpenUploadParty}
-      >
+      <Dialog open={openUploadDialog} onOpenChange={setOpenUploadDialog}>
         <DialogTrigger asChild>
           <Button size="2" iconStart={ImportIcon}>
             Import {type === PARTIES ? "Parties" : "Items"}
