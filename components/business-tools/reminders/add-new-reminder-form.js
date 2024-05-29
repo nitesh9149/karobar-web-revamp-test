@@ -1,5 +1,5 @@
 import { DialogClose, DialogFooterBordered } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   DatePicker,
   Input,
@@ -20,20 +20,60 @@ import { z } from "zod";
 import { useState } from "react";
 import { ScheduleIcon } from "@/components/icons";
 import { Label } from "@/components/ui/label";
-function AddNewReminderForm() {
+import { formatDate } from "@/utils";
+import { useCreateOrEditReminder } from "@/query-mutations/business-tools";
+function AddNewReminderForm({
+  mode,
+  reminderIdx,
+  reminderDetail,
+  onSaveReminder,
+}) {
   const form = useForm({
-    // resolver: zodResolver(schema),
+    resolver: zodResolver(schema),
     defaultValues: {
-      title: "",
-      date: "",
-      time: "",
-      reminderType: "",
-      reminderPeriod: "",
+      title: reminderDetail?.title || "",
+      date: reminderDetail?.datetime || new Date(),
+      time: reminderDetail?.datetime
+        ? formatDate(reminderDetail?.datetime, "hh:mm")
+        : "",
+      type: reminderDetail?.type || "",
+      frequency: reminderDetail?.frequency || "",
     },
   });
-  const [value, onChange] = useState("10:00");
-  function onSubmit(values) {
-    console.log("values", values);
+  const createOrEditReminderMutation = useCreateOrEditReminder({
+    mode,
+    onSuccess: (data) => {
+      onSaveReminder();
+      toast({
+        intent: "successOutline",
+        title:
+          mode == "Add"
+            ? "Reminder Added successfully"
+            : "Reminder Updated successfully",
+      });
+    },
+    onError: (error) => {
+      toast({
+        intent: "destructiveOutline",
+        title:
+          error?.response?.data?.detail?.number[0] ||
+          error?.response?.data?.detail ||
+          "Something Went Wrong",
+      });
+    },
+  });
+  function onSubmit({ title, date, time, type, frequency }) {
+    let payload = {
+      title: title,
+      datetime: formatDate(date, "yyyy-MM-dd") + " " + time,
+      type: type,
+      frequency: frequency,
+    };
+    if (mode === "Edit") {
+      payload.idx = reminderIdx;
+    }
+    console.log("values", payload);
+    createOrEditReminderMutation.mutate(payload);
   }
   return (
     <Form {...form}>
@@ -47,6 +87,7 @@ function AddNewReminderForm() {
                 <FormLabel>Reminder Title</FormLabel>
                 <FormControl>
                   <Input
+                    intent="transparent"
                     placeholder="eg. Collect payment from ram"
                     {...field}
                   />
@@ -73,9 +114,11 @@ function AddNewReminderForm() {
                 name="time"
                 render={({ field }) => (
                   <FormItem className="bg-sidebar-neutral-5">
-                    <InputwithIcons
-                      endIcon={<ScheduleIcon />}
+                    <Input
                       placeholder="eg. 12:45 PM"
+                      type="time"
+                      intent="transparent"
+                      className="block"
                       {...field}
                     />
                     <FormMessage />
@@ -87,7 +130,7 @@ function AddNewReminderForm() {
           <div className="w-full grid lg:grid-cols-2 gap-x-4">
             <FormField
               control={form.control}
-              name="reminderType"
+              name="type"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Reminder Type</FormLabel>
@@ -103,7 +146,7 @@ function AddNewReminderForm() {
             />
             <FormField
               control={form.control}
-              name="reminderPeriod"
+              name="frequency"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Reminder Period</FormLabel>
@@ -124,26 +167,34 @@ function AddNewReminderForm() {
           <DialogClose asChild>
             <Button intent="outline">Cancel</Button>
           </DialogClose>
-          <Button type="submit" intent="primary">
+          <ButtonWithLoader
+            disabledAndLoading={createOrEditReminderMutation.isPending}
+            type="submit"
+            intent="primary"
+          >
             Save
-          </Button>
+          </ButtonWithLoader>
         </DialogFooterBordered>
       </form>
     </Form>
   );
 }
-// const schema = z.object({
-//   title: z.string().min(1, {
-//     message: "Please enter reminder title",
-//   }),
-// });
+const schema = z.object({
+  title: z.string().min(1, {
+    message: "Please enter reminder title",
+  }),
+  date: z.coerce.date(),
+  time: z.string().min(1, { message: "Time is required" }),
+  type: z.string().min(1, { message: "Reminder type is required" }),
+  frequency: z.string().min(1, { message: "Period is required" }),
+});
 const reminderTypes = [
   { label: "Payment Reminder", value: "payment" },
   { label: "Event Reminder", value: "event" },
   { label: "Task Reminder", value: "task" },
 ];
 const reminderPeriods = [
-  { label: "One Time", value: "onetime" },
+  { label: "One Time", value: "once" },
   { label: "Daily", value: "daily" },
   { label: "Weekly", value: "weekly" },
 ];

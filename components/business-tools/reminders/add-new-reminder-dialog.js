@@ -14,7 +14,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { IconButton } from "@/components/ui/icon-button";
-function AddNewReminderDialog({ mode = "Add" }) {
+function AddNewReminderDialog({ mode = "Add", reminderIdx, reminderDetail }) {
   const [addReminderModalOpen, setAddReminderModalOpen] = useState(false);
 
   return (
@@ -41,7 +41,14 @@ function AddNewReminderDialog({ mode = "Add" }) {
         title={mode === "Add" ? "Add New Reminder" : "Edit Reminder"}
       >
         <div>
-          <AddNewReminderForm />
+          <AddNewReminderForm
+            mode={mode}
+            reminderDetail={reminderDetail}
+            reminderIdx={reminderIdx}
+            onSaveReminder={() => {
+              setAddReminderModalOpen(false);
+            }}
+          />
         </div>
       </DialogContentBordered>
     </Dialog>
