@@ -29,6 +29,7 @@ export default function AccountTypePage() {
   const { isLoading, data } = usePaymentAccountDetail();
   if (isLoading) return <p>loading...</p>;
   const type = data?.account_type;
+
   return (
     <section className="p-6 bg-background">
       <div className="space-y-6">

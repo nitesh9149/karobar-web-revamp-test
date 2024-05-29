@@ -4,7 +4,7 @@ import { Button } from "./ui/button";
 import { CalendarIcon } from "./icons";
 import { ALL_DATE, CalendarRangePopover } from "./calendar-range-popover";
 
-function DateRangeFilter({ selected, onSelect }) {
+function DateRangeFilter({ side, selected, onSelect }) {
   const [dateDisplay, setDateDisplay] = useState(ALL_DATE);
   return (
     <Popover>
@@ -18,7 +18,7 @@ function DateRangeFilter({ selected, onSelect }) {
           {dateDisplay}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="shadow-none p-0">
+      <PopoverContent side={side} className="shadow-none p-0">
         <CalendarRangePopover
           selected={selected}
           onSelect={onSelect}

@@ -19,6 +19,7 @@ function useBusinessPaymentAccounts() {
   return useQuery({
     queryKey: ["payment-account", "list", business.business.idx],
     queryFn: async () => {
+      await sleep(500);
       const response = await authAxios.get("/business-accounts/");
       return response.data;
     },

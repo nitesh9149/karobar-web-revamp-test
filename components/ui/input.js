@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cn } from "@/utils";
-import { CalendarIcon, CrossIcon, SearchIcon, ChevronDown } from "../icons";
+import { CalendarIcon, SearchIcon, ChevronDown } from "../icons";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover.js";
 import { Calendar } from "./calendar";
 import {
