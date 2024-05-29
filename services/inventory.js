@@ -20,6 +20,14 @@ function getAllInventoryCategories(params) {
     return response.data;
   };
 }
+function getAllInventoryUnits(params) {
+  return async () => {
+    const response = await authAxios.get("/inventory-units/search-units/", {
+      params,
+    });
+    return response.data;
+  };
+}
 
 function getInventoryItemDetail(id) {
   return async () => {
@@ -59,6 +67,7 @@ function getInventorySerialNumberList(params) {
 export {
   getInventoryItemList,
   getAllInventoryCategories,
+  getAllInventoryUnits,
   postInventoryItem,
   getInventoryItemDetail,
   updateInventoryItem,

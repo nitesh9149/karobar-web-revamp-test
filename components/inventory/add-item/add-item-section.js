@@ -28,15 +28,8 @@ export const AddItemSection = () => {
   const [isAddSerialNumberDialogOpen, toggleSerialNumberDialog] = useToggle();
   return (
     <>
-      <AddItemForm
-        openCategoryDialog={() => setCategoryDialogOpen(true)}
-        toggleOpeningStockDialog={toggleOpeningStockDialog}
-      />
-      <Dialog open={isCategoryDialogOpen} onOpenChange={setCategoryDialogOpen}>
-        <CategoryDialogContent title="Add New Category">
-          <AddCategoryForm />
-        </CategoryDialogContent>
-      </Dialog>
+      <AddItemForm toggleOpeningStockDialog={toggleOpeningStockDialog} />
+
       <Dialog
         open={isOpeningStockDialogOpen}
         onOpenChange={toggleOpeningStockDialog}

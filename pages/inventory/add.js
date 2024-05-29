@@ -1,4 +1,5 @@
 import { SettingsIcon } from "@/components/icons";
+import { AddItemForm } from "@/components/inventory/add-item/add-item-form";
 import { AddItemSection } from "@/components/inventory/add-item/add-item-section";
 import { GoBackButton } from "@/components/ui/go-back-button";
 import { IconButton } from "@/components/ui/icon-button";
@@ -24,7 +25,7 @@ const AddInventoryItemPage = () => {
           <SettingsIcon />
         </IconButton>
       </div>
-      <AddItemSection />
+      <AddItemForm />
     </Page>
   );
 };

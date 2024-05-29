@@ -6,12 +6,14 @@ import { CaretRight } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { cn } from "@/utils";
+import { useState } from "react";
 
 export const MeasuringUnitSection = ({ value, onChange, type }) => {
   //check for default unit after api integration
   const isDefaultUnitSet = false;
+  const [isDialogOpen, setDialogOpen] = useState(false);
   return (
-    <Dialog>
+    <Dialog open={isDialogOpen} onOpenChange={setDialogOpen}>
       <DialogTrigger asChild>
         <Button
           iconEnd={CaretRight}
@@ -19,18 +21,23 @@ export const MeasuringUnitSection = ({ value, onChange, type }) => {
           disabled={isDefaultUnitSet}
           className={cn(
             "justify-between font-normal px-3 h-11 bg-background hover:bg-secondary active:bg-secondary text-default-tertiary",
-            value?.primaryUnit && "text-default"
+            value?.primaryUnit?.name && "text-default"
           )}
         >
           {value?.primaryUnit
             ? value?.secondaryUnit
-              ? `${value.primaryUnit} / ${value.secondaryUnit}`
-              : value.primaryUnit
+              ? `${value.primaryUnit?.short} / ${value.secondaryUnit?.short}`
+              : value.primaryUnit?.short
             : "Select Unit"}
         </Button>
       </DialogTrigger>
       <DefaultUnitDialogContent title="Select Measuring Unit">
-        <DefaultUnitForm action={onChange} initialValues={value} type={type} />
+        <DefaultUnitForm
+          action={onChange}
+          initialvalues={value}
+          type={type}
+          onClose={() => setDialogOpen(false)}
+        />
       </DefaultUnitDialogContent>
     </Dialog>
   );

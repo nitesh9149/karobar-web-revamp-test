@@ -74,7 +74,11 @@ const AddSerialNumberForm = ({ action, ...props }) => {
                       <FormItem>
                         <FormLabel className="sr-only">Serial Number</FormLabel>
                         <FormControl>
-                          <Input placeholder="Enter Serial number" {...field} />
+                          <Input
+                            placeholder="Enter Serial number"
+                            intent="transparent"
+                            {...field}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>

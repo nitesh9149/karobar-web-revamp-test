@@ -40,20 +40,23 @@ import { FindItemCodes } from "./find-item-codes";
 import { cn } from "@/utils";
 import { MeasuringUnitSection } from "./measuring-unit-section";
 import { useState } from "react";
+import { useAllInventoryCategories } from "@/query-mutations/inventory";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import {
+  AddCategoryForm,
+  CategoryDialogContent,
+} from "@/components/add-category-form";
 
-export const AddItemForm = ({
-  openCategoryDialog,
-  toggleOpeningStockDialog,
-}) => {
+export const AddItemForm = () => {
   const itemWiseTax = false;
   const [currentTab, setCurrentTab] = useState("pricing");
   const form = useForm({
     resolver: zodResolver(addInventoryFormSchema),
     defaultValues: {
-      itemName: "",
-      itemCategory: "",
+      name: "",
+      category: "",
       itemType: itemTypes[0].value,
-      measuringUnit: { primaryUnit: "", secondaryUnit: "", conversionRate: "" },
+      measuringUnit: "",
       taxRate: "",
       sales: { price: "", taxType: taxOptionTypes[0].value },
       purchase: { price: "", taxType: taxOptionTypes[0].value },
@@ -61,9 +64,9 @@ export const AddItemForm = ({
       mrpPrice: "",
       wholesaleQuantity: "",
       wholesalePrice: "",
-      itemCode: "",
+      code: "",
       description: "",
-      itemImages: [],
+      images: [null, null, null],
       openingStock: { stock: "", unit: "kg" },
       lowStockAlert: false,
       lowStockQuantity: "",
@@ -74,6 +77,9 @@ export const AddItemForm = ({
       sac: "",
     },
   });
+
+  const watchMeasuringUnit = form.watch("measuringUnit");
+  console.log("pr", watchMeasuringUnit);
 
   const watchWholesaleQuantity = form.watch("wholesaleQuantity");
   const watchItemType = form.watch("itemType");
@@ -88,7 +94,7 @@ export const AddItemForm = ({
         <div className="space-y-6">
           <FormField
             control={form.control}
-            name="itemName"
+            name="name"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Item Name</FormLabel>
@@ -101,33 +107,14 @@ export const AddItemForm = ({
           />
           <FormField
             control={form.control}
-            name="itemCategory"
+            name="category"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Item Category</FormLabel>
-                <Select value={field.value} onValueChange={field.onChange}>
-                  <FormControl>
-                    <SelectTrigger intent="form" size="2">
-                      <SelectValue placeholder="Select Category" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent sameAsTriggerWidth>
-                    {itemCategories.map(({ label, value }) => (
-                      <SelectItemWithItemText key={value} value={value}>
-                        {label}
-                      </SelectItemWithItemText>
-                    ))}
-                    <SelectSeparator />
-                    <Button
-                      intent="plain"
-                      className="text-default text-14 ml-5"
-                      iconStart={PlusIcon}
-                      onClick={openCategoryDialog}
-                    >
-                      Add New Category
-                    </Button>
-                  </SelectContent>
-                </Select>
+                <ItemCategories
+                  value={field.value}
+                  onChange={(value) => field.onChange(value)}
+                />
                 <FormMessage />
               </FormItem>
             )}
@@ -197,7 +184,9 @@ export const AddItemForm = ({
                   <MeasuringUnitSection
                     value={field.value}
                     type={watchItemType}
-                    onChange={(value) => field.onChange(value)}
+                    onChange={(value) => {
+                      field.onChange(value);
+                    }}
                   />
                 </FormItem>
               )}
@@ -284,7 +273,7 @@ export const AddItemForm = ({
                             }
                             type="number"
                             startIcon="Rs. "
-                            endIcon="/kg"
+                            endIcon="/kgs"
                             {...rest}
                           />
                         </FormControl>
@@ -495,15 +484,12 @@ export const AddItemForm = ({
             </div>
           </TabsContent>
           <TabsContent value="stock" className="space-y-6">
-            <StockDetailsSection
-              control={form.control}
-              toggleOpeningStockDialog={toggleOpeningStockDialog}
-            />
+            <StockDetailsSection control={form.control} />
           </TabsContent>
           <TabsContent value="others" className="space-y-6">
             <FormField
               control={form.control}
-              name="itemCode"
+              name="code"
               render={({ field }) => (
                 <FormItem className="relative">
                   <FormLabel>Item Code</FormLabel>
@@ -543,14 +529,13 @@ export const AddItemForm = ({
             />
             <FormField
               control={form.control}
-              name="itemImages"
+              name="images"
               render={({ field: { value, onChange } }) => (
                 <FormItem>
                   <Label>Add Images</Label>
                   <MultiImageUpload
                     value={value}
-                    onChange={(files) => onChange([...value, ...files])}
-                    onRemove={(files) => onChange(files)}
+                    onChange={(value) => onChange(value)}
                   />
                 </FormItem>
               )}
@@ -572,17 +557,53 @@ export const AddItemForm = ({
   );
 };
 
+const ItemCategories = ({ value, onChange }) => {
+  const [isCategoryDialogOpen, setCategoryDialogOpen] = useState(false);
+  const { data: categories } = useAllInventoryCategories();
+  return (
+    <Select value={value} onValueChange={onChange}>
+      <FormControl>
+        <SelectTrigger intent="form" size="2">
+          <SelectValue placeholder="Select Category" />
+        </SelectTrigger>
+      </FormControl>
+      <SelectContent
+        sameAsTriggerWidth
+        className={isCategoryDialogOpen && "opacity-0"}
+      >
+        {categories?.map(({ name, idx }) => (
+          <SelectItemWithItemText key={idx} value={idx}>
+            {name}
+          </SelectItemWithItemText>
+        ))}
+        <SelectSeparator />
+        <Dialog
+          open={isCategoryDialogOpen}
+          onOpenChange={setCategoryDialogOpen}
+        >
+          <DialogTrigger asChild>
+            <Button
+              intent="plain"
+              className="text-default text-14 ml-5"
+              iconStart={PlusIcon}
+            >
+              Add New Category
+            </Button>
+          </DialogTrigger>
+          <CategoryDialogContent title="Add New Category">
+            <AddCategoryForm />
+          </CategoryDialogContent>
+        </Dialog>
+      </SelectContent>
+    </Select>
+  );
+};
+
 const addInventoryFormSchema = z.object({
-  itemName: z.string().min(1, { message: "Item Name is required" }),
-  itemCategory: z.string().optional(),
+  name: z.string().min(1, { message: "Item Name is required" }),
+  category: z.string().optional(),
   itemType: z.string().optional(),
-  measuringUnit: z
-    .object({
-      primaryUnit: z.string(),
-      secondaryUnit: z.string(),
-      conversionRate: z.coerce.number(),
-    })
-    .optional(),
+  measuringUnit: z.object().optional().optional(),
   taxRate: z.string().optional(),
   sales: z.object({
     price: z.coerce.number().optional(),
@@ -599,9 +620,9 @@ const addInventoryFormSchema = z.object({
   mrpPrice: z.coerce.number().optional(),
   wholesalePrice: z.coerce.number().optional(),
   wholesaleQuantity: z.coerce.number().optional(),
-  itemCode: z.string().optional(),
+  code: z.string().optional(),
   description: z.string().optional(),
-  itemImages: z.array(z.any()).optional(),
+  images: z.array(z.any()).optional(),
   openingStock: z.object({ stock: z.coerce.number(), unit: z.string() }),
   lowStockAlert: z.boolean().default(false),
   lowStockQuantity: z.coerce.number().optional(),

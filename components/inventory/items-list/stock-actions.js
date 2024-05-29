@@ -37,7 +37,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
 
-export function StockActions({ children }) {
+export function StockActions({ children, item }) {
   const {
     dialogOpen,
     dropdownOpen,
@@ -47,6 +47,7 @@ export function StockActions({ children }) {
   const [openDeleteItem, setOpenDeleteItem] = useState(false);
   const [openReduceStock, setOpenReduceStock] = useState(false);
   const handleMenuItemSelect = (e) => e.preventDefault();
+  console.log("ot", item);
   return (
     <>
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
@@ -71,7 +72,7 @@ export function StockActions({ children }) {
               </DialogTrigger>
 
               <StockDialogContent title="Add Stock">
-                <StockForm type="add" />
+                <StockForm type="add" item={item} />
               </StockDialogContent>
             </Dialog>
 
@@ -89,7 +90,7 @@ export function StockActions({ children }) {
               </DialogTrigger>
 
               <StockDialogContent title="Reduce Stock">
-                <StockForm type="reduce" />
+                <StockForm type="reduce" item={item} />
               </StockDialogContent>
             </Dialog>
           </DropdownMenuGroup>

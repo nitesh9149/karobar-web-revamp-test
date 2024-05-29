@@ -72,30 +72,29 @@ function SerialStockDialogContent({ title, children }) {
 }
 
 const stockSchema = z.object({
-  quantityToAdd: z.coerce
+  quantity: z.coerce
     .number()
     .min(1, { message: "Please enter quantity to add" }),
-  purchasePrice: z.coerce
-    .number()
-    .min(1, { message: "Please enter quantity to add" }),
-  adjustedDate: z.coerce.date(),
-  description: z.string().min(1, {
+  rate: z.coerce.number().min(1, { message: "Please enter quantity to add" }),
+  date: z.coerce.date(),
+  note: z.string().min(1, {
     message: "Please enter description",
   }),
 });
 
-function StockForm({ type, ...props }) {
+function StockForm({ type, item, ...props }) {
   const form = useForm({
     resolver: zodResolver(stockSchema),
     defaultValues: {
-      quantityToAdd: "0",
-      purchasePrice: "",
-      adjustedDate: new Date(),
-      description: "",
+      quantity: "0",
+      rate: item?.purchasePrice || "",
+      date: new Date(),
+      note: "",
     },
   });
 
   function onSubmit(values) {
+    return console.log("val", values);
     alert(JSON.stringify(values));
   }
 
@@ -107,7 +106,7 @@ function StockForm({ type, ...props }) {
             <div className="space-y-2">
               <FormField
                 control={form.control}
-                name="quantityToAdd"
+                name="quantity"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className="capitalize">
@@ -147,19 +146,24 @@ function StockForm({ type, ...props }) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <FormField
                 control={form.control}
-                name="purchasePrice"
+                name="rate"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Purchase Price</FormLabel>
                     <FormControl>
-                      <InputwithIcons type="number" startIcon="Rs" {...field} />
+                      <InputwithIcons
+                        intent="transparent"
+                        type="number"
+                        startIcon="Rs"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
               <FormField
-                name="adjustedDate"
+                name="date"
                 control={form.control}
                 render={({ field }) => (
                   <FormItem>
@@ -168,6 +172,7 @@ function StockForm({ type, ...props }) {
                       <PopoverTrigger asChild>
                         <FormControl>
                           <InputwithIcons
+                            intent="transparent"
                             value={format(field.value, "PPP")}
                             endIcon={<CalendarIcon />}
                           />
@@ -188,7 +193,7 @@ function StockForm({ type, ...props }) {
             </div>
 
             <FormField
-              name="description"
+              name="note"
               control={form.control}
               render={({ field }) => (
                 <FormItem>
@@ -197,6 +202,7 @@ function StockForm({ type, ...props }) {
                     <Textarea
                       placeholder="Write Description here..."
                       className="max-h-56"
+                      intent="transparent"
                       {...field}
                     />
                   </FormControl>

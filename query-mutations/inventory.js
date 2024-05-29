@@ -2,6 +2,7 @@ import { useBusiness } from "@/context/business";
 import {
   deleteInventoryItem,
   getAllInventoryCategories,
+  getAllInventoryUnits,
   getInventoryItemDetail,
   getInventoryItemList,
   getInventorySerialNumberList,
@@ -36,6 +37,13 @@ function useAllInventoryCategories() {
   return useQuery({
     queryKey: ["inventory", "all", "categories"],
     queryFn: getAllInventoryCategories(),
+  });
+}
+
+function useAllInventoryUnits() {
+  return useQuery({
+    queryKey: ["inventory", "all", "units"],
+    queryFn: getAllInventoryUnits(),
   });
 }
 
@@ -114,6 +122,7 @@ function useInventorySerialNumbers(params) {
 export {
   useInventoryItems,
   useAllInventoryCategories,
+  useAllInventoryUnits,
   useInventoryItemDetail,
   useCreateOrUpdateInventoryItem,
   useDeleteInventoryItem,

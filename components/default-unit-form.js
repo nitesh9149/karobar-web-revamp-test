@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React from "react";
+import React, { useState } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,7 @@ import {
   SelectValue,
 } from "./ui/select";
 import { cn } from "@/utils";
+import { useAllInventoryUnits } from "@/query-mutations/inventory";
 
 const DefaultUnitDialogContent = ({ title, children }) => {
   return (
@@ -37,20 +38,20 @@ const DefaultUnitDialogContent = ({ title, children }) => {
 };
 
 const DefaultUnitForm = ({
-  closeDialog = () => {},
   type = "product",
-  initialValues,
   action = () => {},
+  onClose,
   ...props
 }) => {
   const form = useForm({
     resolver: zodResolver(defaultUnitSchema),
     defaultValues: {
-      primaryUnit: initialValues?.primaryUnit || "",
-      secondaryUnit: initialValues?.secondaryUnit || "",
-      conversionRate: initialValues?.conversionRate || "",
+      primaryUnit: "",
+      secondaryUnit: "",
+      conversionRate: "",
     },
   });
+
   const [watchPrimaryUnit, watchSecondaryUnit] = form.watch([
     "primaryUnit",
     "secondaryUnit",
@@ -58,8 +59,9 @@ const DefaultUnitForm = ({
 
   function onSubmit(values) {
     action(values);
-    closeDialog();
+    onClose();
   }
+
   return (
     <>
       <Form {...form}>
@@ -80,7 +82,6 @@ const DefaultUnitForm = ({
                     <FormLabel>Primary Unit</FormLabel>
                     <FormControl>
                       <UnitSelect
-                        options={primaryUnitOptions}
                         value={field.value}
                         onChange={(value) => field.onChange(value)}
                         placeholder={
@@ -100,7 +101,6 @@ const DefaultUnitForm = ({
                     <FormLabel>Secondary Unit</FormLabel>
                     <FormControl>
                       <UnitSelect
-                        options={secondaryUnitOptions}
                         value={field.value}
                         onChange={(value) => field.onChange(value)}
                         placeholder={
@@ -119,7 +119,12 @@ const DefaultUnitForm = ({
                   <FormItem>
                     <FormLabel>Conversion Rate</FormLabel>
                     <FormControl>
-                      <Input type="number" placeholder="eg. 10" {...field} />
+                      <Input
+                        type="number"
+                        intent="transparent"
+                        placeholder="eg. 10"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                     {watchPrimaryUnit && (
@@ -139,10 +144,12 @@ const DefaultUnitForm = ({
                           </svg>
                         </span>
                         <span>
-                          1 {watchPrimaryUnit}{" "}
+                          1 {watchPrimaryUnit?.name}{" "}
                           <span className="text-default-secondary">
                             = {field.value || 0}{" "}
-                            {watchSecondaryUnit ? watchSecondaryUnit : "?"}
+                            {watchSecondaryUnit
+                              ? watchSecondaryUnit?.name
+                              : "?"}
                           </span>
                         </span>
                       </div>
@@ -166,19 +173,19 @@ const DefaultUnitForm = ({
   );
 };
 
-const UnitSelect = ({
-  options,
-  value,
-  onChange,
-  placeholder,
-  className,
-  ...props
-}) => {
+const UnitSelect = ({ value, onChange, placeholder, className, ...props }) => {
+  const { data: units, isLoading } = useAllInventoryUnits();
   return (
-    <Select onValueChange={onChange} value={value}>
+    <Select
+      onValueChange={(val) => {
+        const findUnit = units.find(({ idx }) => idx === val) || "";
+        onChange(findUnit);
+      }}
+      value={value?.idx || ""}
+    >
       <FormControl>
         <SelectTrigger
-          intent="form"
+          intent="transparent"
           size="2"
           className={cn(className)}
           {...props}
@@ -186,12 +193,12 @@ const UnitSelect = ({
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
       </FormControl>
-      <SelectContent sameAsTriggerWidth>
-        {options?.map(({ label, value }) => (
-          <SelectItem key={value} value={value}>
+      <SelectContent sameAsTriggerWidth className="max-h-40">
+        {units?.map(({ name, idx, short }) => (
+          <SelectItem key={idx} value={idx}>
             <SelectItemText>
-              <span>{label}</span>
-              <span className="ml-0.5">({value})</span>
+              <span>{name}</span>
+              <span className="ml-0.5">({short})</span>
             </SelectItemText>
           </SelectItem>
         ))}
@@ -202,22 +209,19 @@ const UnitSelect = ({
 
 const defaultUnitSchema = z
   .object({
-    primaryUnit: z.string().min(1, "Primary Unit is required"),
-    secondaryUnit: z.string().optional(),
+    primaryUnit: z.any(),
+    secondaryUnit: z.any().optional(),
     conversionRate: z.coerce.number().optional(),
   })
-  .refine((data) => !data.secondaryUnit || data.conversionRate, {
-    message: "Conversion Rate is required",
-    path: ["conversionRate"], // path of error
-  });
-
-export const primaryUnitOptions = [
-  { label: "Kilogram", value: "kg" },
-  { label: "Pound", value: "lb" },
-];
-const secondaryUnitOptions = [
-  { label: "Gram", value: "gm" },
-  { label: "Ounce", value: "oz" },
-];
+  .refine(
+    (val) =>
+      val.primaryUnit !== undefined &&
+      val.primaryUnit !== null &&
+      val.primaryUnit !== "",
+    {
+      message: "Primary Unit is required",
+      path: ["primaryUnit"],
+    }
+  );
 
 export { DefaultUnitForm, DefaultUnitDialogContent };

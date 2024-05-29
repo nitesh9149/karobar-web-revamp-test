@@ -30,7 +30,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { useDebounce } from "@uidotdev/usehooks";
 import { CategorySelect, SortByOptions } from "./filter";
-import { useRouter } from "next/router";
 
 export function ItemsTable() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -133,26 +132,15 @@ export function ItemsTable() {
         </TableHeader>
         <TableBody>
           {allItems?.length > 0 &&
-            allItems.map(
-              ({
-                idx,
-                name,
-                category_title,
-                item_type_title,
-                code,
-                sales_price,
-                purchase_price,
-                opening_stock,
-                image_1,
-              }) => {
-                const quantityClassNames = {
-                  low: "text-orange",
-                  out: "text-error",
-                  normal: "",
-                };
+            allItems.map((item) => {
+              const quantityClassNames = {
+                low: "text-orange",
+                out: "text-error",
+                normal: "",
+              };
 
-                {
-                  /* const quantityMode =
+              {
+                /* const quantityMode =
                 quantity > 5 ? "normal" : quantity <= 0 ? "out" : "low";
 
               const Comp = quantityMode === "normal" ? "p" : "button";
@@ -162,25 +150,25 @@ export function ItemsTable() {
                   {quantity} Pcs
                 </Comp>
               ); */
-                }
+              }
 
-                return (
-                  <TableRow key={idx} className="cursor-pointer">
-                    <TableCell>
-                      <div className="flex gap-3 items-center">
-                        <Avatar size="1">
-                          <AvatarImage src={image_1} alt={name} />
-                          <AvatarFallback>{name[0]}</AvatarFallback>
-                        </Avatar>
-                        <BodySm className="max-w-32 truncate">{name}</BodySm>
-                      </div>
-                    </TableCell>
-                    <TableCell>{item_type_title}</TableCell>
-                    <TableCell>
-                      {category_title || TABLE_FALLBACK_TEXT}
-                    </TableCell>
-                    <TableCell>{code || TABLE_FALLBACK_TEXT}</TableCell>
-                    {/* <TableCell>
+              return (
+                <TableRow key={item.idx} className="cursor-pointer">
+                  <TableCell>
+                    <div className="flex gap-3 items-center">
+                      <Avatar size="1">
+                        <AvatarImage src={item?.image_1} alt={item?.name} />
+                        <AvatarFallback>{item?.name[0]}</AvatarFallback>
+                      </Avatar>
+                      <BodySm className="max-w-32 truncate">{name}</BodySm>
+                    </div>
+                  </TableCell>
+                  <TableCell>{item?.item_type_title}</TableCell>
+                  <TableCell>
+                    {item?.category_title || TABLE_FALLBACK_TEXT}
+                  </TableCell>
+                  <TableCell>{item?.code || TABLE_FALLBACK_TEXT}</TableCell>
+                  {/* <TableCell>
                     {quantityMode == "normal" ? (
                       quantityNode
                     ) : (
@@ -193,36 +181,37 @@ export function ItemsTable() {
                       </Tooltip>
                     )}
                   </TableCell> */}
-                    <TableCell>
-                      {sales_price ? `Rs. ${sales_price}` : TABLE_FALLBACK_TEXT}
-                    </TableCell>
-                    <TableCell>
-                      {purchase_price
-                        ? `Rs. ${purchase_price}`
-                        : TABLE_FALLBACK_TEXT}
-                    </TableCell>
-                    <TableCell>
-                      <div className="gap-x-6 flex items-center">
-                        <p>
-                          {opening_stock
-                            ? `Rs. ${opening_stock}`
-                            : TABLE_FALLBACK_TEXT}
-                        </p>
-                        <StockActions>
-                          <IconButton
-                            label="More Action"
-                            intent="neutralSoft"
-                            className="bg-transparent"
-                          >
-                            <VerticalDotIcon />
-                          </IconButton>
-                        </StockActions>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                );
-              }
-            )}
+                  <TableCell>
+                    {item?.sales_price
+                      ? `Rs. ${item.sales_price}`
+                      : TABLE_FALLBACK_TEXT}
+                  </TableCell>
+                  <TableCell>
+                    {item?.purchase_price
+                      ? `Rs. ${item.purchase_price}`
+                      : TABLE_FALLBACK_TEXT}
+                  </TableCell>
+                  <TableCell>
+                    <div className="gap-x-6 flex items-center">
+                      <p>
+                        {item?.opening_stock
+                          ? `Rs. ${item.opening_stock}`
+                          : TABLE_FALLBACK_TEXT}
+                      </p>
+                      <StockActions item={item}>
+                        <IconButton
+                          label="More Action"
+                          intent="neutralSoft"
+                          className="bg-transparent"
+                        >
+                          <VerticalDotIcon />
+                        </IconButton>
+                      </StockActions>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
         </TableBody>
       </Table>
     </>

@@ -13,6 +13,7 @@ import { ItemSerialNoTabbedView } from "@/components/inventory/item-detail/item-
 import { ItemsLayoutWrapper } from "@/layouts/inventory/items";
 import { useRouter } from "next/router";
 import { useInventoryItemDetail } from "@/query-mutations/inventory";
+import { formatDate } from "date-fns";
 
 const tabs = ["Serial Number", "Item Batches", "Item Activity", "Item Details"];
 
@@ -31,7 +32,12 @@ function ItemDetailPage() {
             fallback={itemDetail?.name?.split("")[0]}
           />
           <div className="space-y-1.5">
-            <HeadingLg>{itemDetail?.name} (2020)</HeadingLg>
+            <HeadingLg>
+              {itemDetail?.name}
+              {itemDetail?.as_of_date
+                ? ` (${formatDate(new Date(itemDetail.as_of_date), "yyyy")})`
+                : null}
+            </HeadingLg>
             <BodyMd className="text-default-secondary">
               {itemDetail?.category_title}
             </BodyMd>
