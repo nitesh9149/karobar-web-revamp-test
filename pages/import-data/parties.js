@@ -4,18 +4,22 @@ import { TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tabs } from "@radix-ui/react-tabs";
 import { PartiesTable } from "@/components/import-data/parties/parties-table";
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
-import { CsvDropzone } from "@/components/import-data/csv-dropzone";
+import {
+  CsvDropzone,
+  partyColumnMap,
+  renameColumns,
+} from "@/components/import-data/csv-dropzone";
 import { PARTIES, ImportButton } from "@/components/import-data/import-btn";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 
-const receivablePayableOptions = ["To Receive", "To Give"];
+const receivablePayableOptions = ["Receivable", "Payable"];
 const types = ["Customer", "Supplier"];
 export const columns = [
   "Party Name",
-  "Number",
-  "Type",
+  "Phone Number",
+  "Customer/Supplier",
   "Opening Balance",
-  "Recievable/Payable",
+  "Receivable/Payable",
   "Address",
 ];
 
@@ -32,49 +36,77 @@ const tabOptions = [
 
 const missingErrorMessage = {
   "Party Name": "Party Name is Missing",
-  Number: "Party Phone Number is Missing",
-  Type: "Party Type is Missing",
+  "Customer/Supplier": "Party Type is Missing",
   "Opening Balance": "Opening Balance is Missing",
-  "Recievable/Payable": "Recievable/Payable is Missing",
 };
 
 const typeCastingErrorMessage = {
-  Number: "Error on Party Phone Number",
-  Type: "Error on Party Type",
+  "Phone Number": "Error on Party Phone Number",
+  "Customer/Supplier": "Error on Party Type",
   "Opening Balance": "Error on Opening Balance",
-  "Recievable/Payable": "Error on Recievable/Payable",
+  "Receivable/Payable": "Error on Receivable/Payable",
 };
 
 const alreadyExistErrorMessage = {
   "Party Name": "Parties with same name Already Exist",
-  Number: "Parties with same number Already Exist",
+  "Phone Number": "Parties with same number Already Exist",
 };
 
 export default function ImportPartiesPage() {
   const [data, setData] = useState([]);
+  const [errors, setErrors] = useState([]);
   const partiesToImport = [];
   const partiesWithError = [];
 
   const cache = {
     "Party Name": [],
-    Number: [],
+    "Phone Number": [],
   };
 
   data.forEach((row) => {
     let error = false;
     let modifiedRow = { ...row };
-
+    const errorEntry = errors.find(
+      (error) => parseInt(Object.keys(error)[0]) === row.id
+    );
+    if (errorEntry) {
+      const errorDetails = errorEntry[row.id];
+      for (const column in errorDetails) {
+        const columnKey = Object.keys(partyColumnMap).find(
+          (key) => partyColumnMap[key] === column
+        );
+        if (columnKey && modifiedRow[columnKey]) {
+          error = true;
+          modifiedRow[columnKey] = {
+            type: "error",
+            title: modifiedRow[columnKey],
+            message: errorDetails[column].join(", "),
+            [columnKey]: modifiedRow[columnKey],
+          };
+        }
+      }
+    }
     columns.forEach((column) => {
       const cell = modifiedRow[column];
-      if (column !== "Address" && !cell) {
-        error = true;
-        modifiedRow[column] = {
-          type: "error",
-          title: "Missing",
-          message: missingErrorMessage[column],
-          [column]: cell,
-        };
-      } else if (column === "Number" || column === "Party Name") {
+      if (cell && cell.type === "error") {
+        return;
+      }
+      if (!cell) {
+        //these are required rows so if empty missing message is shown
+        if (column === "Party Name" || column === "Customer/Supplier") {
+          error = true;
+          modifiedRow[column] = {
+            type: "error",
+            title: "Missing",
+            message: missingErrorMessage[column],
+            [column]: cell,
+          };
+        }
+        //if phone number exists, or party name check if they are duplicated
+      } else if (
+        (column === "Phone Number" && cell) ||
+        column === "Party Name"
+      ) {
         const alreadyExist = cache[column].includes(cell);
         if (alreadyExist) {
           error = true;
@@ -85,7 +117,7 @@ export default function ImportPartiesPage() {
             [column]: cell,
           };
         } else {
-          if (column === "Number") {
+          if (column === "Phone Number" && cell) {
             if (Number.isNaN(Number(cell))) {
               error = true;
               modifiedRow[column] = {
@@ -101,10 +133,14 @@ export default function ImportPartiesPage() {
             cache[column].push(cell);
           }
         }
-      } else if (column === "Type" || column === "Recievable/Payable") {
+      } else if (
+        column === "Customer/Supplier" ||
+        column === "Receivable/Payable"
+      ) {
         if (
-          (column === "Type" && !types.includes(cell)) ||
-          (column === "Recievable/Payable" &&
+          (column === "Customer/Supplier" && !types.includes(cell)) ||
+          (column === "Receivable/Payable" &&
+            cell &&
             !receivablePayableOptions.includes(cell))
         ) {
           error = true;
@@ -135,13 +171,25 @@ export default function ImportPartiesPage() {
     }
   });
 
+  function updateRow(rowId, value) {
+    const modifiedData = [...data];
+    const rowIndex = modifiedData.findIndex((row) => row.id === rowId);
+    modifiedData[rowIndex] = { ...modifiedData[rowIndex], ...value };
+    const updatedErrors = errors.filter(
+      (error) => parseInt(Object.keys(error)[0]) !== rowIndex
+    );
+    setErrors(updatedErrors);
+    setData(modifiedData);
+  }
+
   function deleteRow(id) {
     const filteredData = data.filter((row) => row.id !== id);
     setData(filteredData);
   }
 
-  const populate = useCallback((data) => {
+  const populate = useCallback((data, errors) => {
     setData(data);
+    setErrors(errors);
   }, []);
 
   return (
@@ -152,8 +200,10 @@ export default function ImportPartiesPage() {
             <PageActions>
               <ImportButton
                 type={PARTIES}
+                data={renameColumns(partiesToImport, partyColumnMap)}
                 noOfImports={partiesToImport.length}
                 noOfErrors={partiesWithError.length}
+                populate={populate}
               />
             </PageActions>
           </PageHeader>
@@ -161,16 +211,28 @@ export default function ImportPartiesPage() {
             <TabsList>
               {tabOptions.map(({ label, value }) => (
                 <TabsTrigger key={label} value={value}>
-                  {label}
+                  {label} (
+                  {value === "partiesWithError"
+                    ? partiesWithError.length
+                    : partiesToImport.length}
+                  )
                 </TabsTrigger>
               ))}
             </TabsList>
             <div className="mt-6 w-full">
               <TabsContent value={tabOptions[0].value}>
-                <PartiesTable deleteRow={deleteRow} data={partiesToImport} />
+                <PartiesTable
+                  deleteRow={deleteRow}
+                  updateRow={updateRow}
+                  data={partiesToImport}
+                />
               </TabsContent>
               <TabsContent value={tabOptions[1].value}>
-                <PartiesTable deleteRow={deleteRow} data={partiesWithError} />
+                <PartiesTable
+                  deleteRow={deleteRow}
+                  updateRow={updateRow}
+                  data={partiesWithError}
+                />
               </TabsContent>
             </div>
           </Tabs>
@@ -180,7 +242,7 @@ export default function ImportPartiesPage() {
           <PageHeader back title="Import Parties in 3 Steps" />
           <div className="mt-6 grid md:grid-cols-2 gap-8">
             <ImportPartiesSteps />
-            <CsvDropzone populate={populate} />
+            <CsvDropzone type={PARTIES} populate={populate} />
           </div>
         </Fragment>
       )}

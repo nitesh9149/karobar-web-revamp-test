@@ -53,12 +53,12 @@ import {
   CommandList,
 } from "../ui/command";
 
-const TO_GIVE = "toGive";
-const TO_RECIEVE = "toRecieve";
+// const TO_GIVE = "toGive";
+// const TO_RECIEVE = "toRecieve";
 
-const paymentTypes = [
-  { label: "To Give", value: TO_GIVE },
-  { label: "To Receive", value: TO_RECIEVE },
+export const paymentTypes = [
+  { label: "To Give", value: "To Give" },
+  { label: "To Receive", value: "To Receive" },
 ];
 
 export const AddEditPartyForm = ({
@@ -607,7 +607,7 @@ const PartyCategoryComboBox = forwardRef(({ value, onChange }, ref) => {
 
 PartyCategoryComboBox.displayName = "PartyCategoryComboBox";
 
-const partyTypes = [
+export const partyTypes = [
   { label: "Customer", value: "customer" },
   { label: "Supplier", value: "supplier" },
 ];
