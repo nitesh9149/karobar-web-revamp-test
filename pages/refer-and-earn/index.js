@@ -23,10 +23,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FriendsJoinedTable } from "@/components/refer-and-earn/friends-joined-table";
 import { PlanPurchasedTable } from "@/components/refer-and-earn/plan-purchased-table";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import { useReferAndEarn } from "@/query-mutations/refer-and-earn";
 
 export default function ReferAndEarnPage() {
   const inputRef = useRef("");
   const { toast } = useToast();
+  const { data } = useReferAndEarn();
+  console.log("data", data);
   function handleCopy() {
     let text = inputRef.current.value;
     if (text) {
@@ -47,14 +50,19 @@ export default function ReferAndEarnPage() {
       <PageHeader title="Refer & Earn" />
       <section className="flex justify-between bg-secondary p-8 mt-6 mb-6 rounded-5 flex-wrap gap-4">
         <div>
-          <HeadingXl className="mb-2">Get up to 50% Bonus</HeadingXl>
+          <HeadingXl className="mb-2">Earn up to 1 Lakh Bonus</HeadingXl>
           <BodyMd className="text-default-secondary">
-            Share app with other business you earn Rs.100, they get 10% off.
+            Share the app with your friends to earn 20% commission when they
+            subscribe the plan and they also get 15% discount.
           </BodyMd>
           <div className="mt-6">
             <Label>Referral Link</Label>
             <div className="flex gap-1.5 max-w-[400px] mb-3 mt-1">
-              <Input ref={inputRef} placeholder="Enter the referral link" />
+              <Input
+                value={`https://karobar.link/${data?.code}`}
+                ref={inputRef}
+                placeholder="Enter the referral link"
+              />
               <Button
                 onClick={(e) => {
                   handleCopy();
@@ -194,7 +202,8 @@ const howItWorksList = [
   {
     id: 1,
     title: "Share Your Invite Code",
-    subtitle: 'Share your Referral Code: "Invite friends, earn rewards!"',
+    subtitle:
+      "Invite your friends with your referral link  Your friend downloads the app & subscribe to the plan  You get 20% of the plan purchase and your friend also gets 15% discount",
     Icon: <ShareIcon />,
   },
   {
