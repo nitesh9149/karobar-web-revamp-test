@@ -2,16 +2,29 @@ import { EmptyResultState } from "@/components/empty-result-state";
 import { WithdrawalActions } from "@/components/refer-and-earn/withdrawal-actions";
 import { WithdrawalHistoryTable } from "@/components/refer-and-earn/withdrawal-history-table";
 import { Page, PageHeader } from "@/components/ui/page";
+import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import { useWithdrawalHistory } from "@/query-mutations/refer-and-earn";
+import { useState } from "react";
 
 export default function WithdrawalHistoryPage() {
+  const [selectedSortBy, setSelectedSortBy] = useState("-created_on");
+  const { data, isLoading } = useWithdrawalHistory({
+    ordering: selectedSortBy,
+  });
   return (
     <Page>
       <PageHeader back title="Withdrawal History">
-        <WithdrawalActions />
+        <WithdrawalActions
+          selectedSortBy={selectedSortBy}
+          setSelectedSortBy={setSelectedSortBy}
+        />
       </PageHeader>
       <div className="mt-6">
-        <WithdrawalHistoryTable />
-        {/* <EmptyWithdrawal /> */}
+        {isLoading || data?.length ? (
+          <WithdrawalHistoryTable withdrawalList={data} isLoading={isLoading} />
+        ) : (
+          <EmptyWithdrawal />
+        )}
       </div>
     </Page>
   );
@@ -27,3 +40,4 @@ function EmptyWithdrawal() {
     </div>
   );
 }
+DashboardLayoutWrapper(WithdrawalHistoryPage);

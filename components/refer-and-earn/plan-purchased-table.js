@@ -5,8 +5,10 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "@/components/ui/table";
 import { BodySm } from "../ui/typography";
+import { formatDate, formatNumber } from "@/utils";
 const data = [
   {
     name: "Bibek Thapa",
@@ -34,7 +36,7 @@ const data = [
     earnings: "+Rs. 500",
   },
 ];
-function PlanPurchasedTable() {
+function PlanPurchasedTable({ planPurchased, isLoading }) {
   return (
     <Table className="mt-4 border-soft">
       <TableHeader>
@@ -45,17 +47,25 @@ function PlanPurchasedTable() {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {data.map(({ name, date, earnings }) => {
-          return (
-            <TableRow key={name}>
-              <TableCell>{name}</TableCell>
-              <TableCell>{date}</TableCell>
-              <TableCell>
-                <BodySm className="text-primary-hover">{earnings}</BodySm>
-              </TableCell>
-            </TableRow>
-          );
-        })}
+        {!isLoading ? (
+          planPurchased?.map(({ idx, full_name, purchased_on, amount }) => {
+            return (
+              <TableRow key={idx}>
+                <TableCell>{full_name}</TableCell>
+                <TableCell>
+                  {formatDate(purchased_on, "MMM dd, yyyy")}
+                </TableCell>
+                <TableCell>
+                  <BodySm className="text-primary-hover">
+                    +Rs. {formatNumber(amount)}
+                  </BodySm>
+                </TableCell>
+              </TableRow>
+            );
+          })
+        ) : (
+          <TableSkeleton col={3} row={5} />
+        )}
       </TableBody>
     </Table>
   );

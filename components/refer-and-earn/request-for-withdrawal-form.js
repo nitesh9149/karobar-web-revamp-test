@@ -16,20 +16,39 @@ import Image from "next/image";
 import { cn } from "@/utils";
 import { BodySm } from "../ui/typography";
 import { ButtonRadioGroup, ButtonRadioItem } from "../ui/button-radio-group";
+import { useRequestWithdrawal } from "@/query-mutations/refer-and-earn";
+import { useToast } from "@/hooks/use-toast";
 function RequestForWithdrawalForm({ submitSuccess }) {
+  const { toast } = useToast();
   const form = useForm({
-    // resolver: zodResolver(schema),
+    resolver: zodResolver(schema),
     defaultValues: {
       amount: "",
-      userName: "",
-      walletId: "",
-      paymentMode: "esewa",
+      wallet_username: "",
+      wallet_id: "",
+      payment_mode: "esewa",
     },
   });
-
+  const requesWithdrawal = useRequestWithdrawal({
+    onSuccess: (data) => {
+      toast({
+        intent: "successOutline",
+        title: "Request Submitted!",
+      });
+      submitSuccess();
+    },
+    onError: (error) => {
+      toast({
+        intent: "destructiveOutline",
+        title:
+          error?.response?.data?.detail.amount[0] ||
+          error?.response?.data?.detail ||
+          "Something Went Wrong",
+      });
+    },
+  });
   function onSubmit(values) {
-    console.log("values", values);
-    submitSuccess();
+    requesWithdrawal.mutate(values);
   }
   return (
     <Form {...form}>
@@ -42,14 +61,19 @@ function RequestForWithdrawalForm({ submitSuccess }) {
               <FormItem>
                 <FormLabel>Amount</FormLabel>
                 <FormControl>
-                  <InputwithIcons type="number" startIcon="Rs." {...field} />
+                  <InputwithIcons
+                    intent="transparent"
+                    type="number"
+                    startIcon="Rs."
+                    {...field}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
           <FormField
-            name="paymentMode"
+            name="payment_mode"
             control={form.control}
             render={({ field }) => (
               <FormItem>
@@ -57,7 +81,7 @@ function RequestForWithdrawalForm({ submitSuccess }) {
                 <FormControl>
                   <ButtonRadioGroup
                     value={field.value}
-                    aria-labelledby="paymentMode"
+                    aria-labelledby="payment_mode"
                     onValueChange={field.onChange}
                   >
                     {paymentTypes.map(({ label, value, image }) => (
@@ -82,26 +106,35 @@ function RequestForWithdrawalForm({ submitSuccess }) {
             )}
           />
           <FormField
-            name="userName"
+            name="wallet_username"
             control={form.control}
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Wallet Username</FormLabel>
                 <FormControl>
-                  <Input placeholder="eg. Ram Karki" {...field} />
+                  <Input
+                    intent="transparent"
+                    placeholder="eg. Ram Karki"
+                    {...field}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
           <FormField
-            name="walletId"
+            name="wallet_id"
             control={form.control}
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Wallet ID</FormLabel>
                 <FormControl>
-                  <Input placeholder="eg. 98xxxxxxxxxx" {...field} />
+                  <Input
+                    intent="transparent"
+                    type="number"
+                    placeholder="eg. 98xxxxxxxxxx"
+                    {...field}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -129,11 +162,12 @@ function RequestForWithdrawalForm({ submitSuccess }) {
     </Form>
   );
 }
-// const schema = z.object({
-//   amount: z.string().min(1, {
-//     message: "Please enter reminder title",
-//   }),
-// });
+const schema = z.object({
+  amount: z.coerce.number().min(1, { message: "Amount is required" }),
+  wallet_username: z.string().min(1, { message: "Username is required" }),
+  wallet_id: z.coerce.number().min(1, { message: "Wallet Id is required" }),
+  payment_mode: z.string().min(1, { message: "Payment mode is required" }),
+});
 const paymentTypes = [
   {
     label: "Esewa",

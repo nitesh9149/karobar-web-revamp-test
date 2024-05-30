@@ -16,14 +16,14 @@ import { IconButton } from "../ui/icon-button";
 import { useMediaQueryCallback } from "@/hooks/use-media";
 import { useCallback, useRef, useState } from "react";
 import { RequestForWithdrawalDialog } from "./request-for-withdrawal-dialog";
-function WithdrawalActions() {
+function WithdrawalActions({ selectedSortBy, setSelectedSortBy }) {
   const [mobileActionOpen, setMobileActionOpen] = useState(false);
   const closeMobileActionMenu = useCallback(
     () => setMobileActionOpen(false),
     []
   );
   useMediaQueryCallback("(min-width:768px)", closeMobileActionMenu);
-  const [selectedSortBy, setSelectedSortBy] = useState(sortByOptions[0].value);
+
   const withdrawalDialogRef = useRef();
   function withdrawalDialogOpen() {
     withdrawalDialogRef.current.withdrawalDialogOpen();
@@ -79,19 +79,19 @@ function WithdrawalActions() {
 const sortByOptions = [
   {
     label: "Latest",
-    value: "latest",
+    value: "-created_on",
   },
   {
     label: "Oldest",
-    value: "oldest",
+    value: "created_on",
   },
   {
     label: "Amount: High to Low",
-    value: "amountHightToLow",
+    value: "-amount",
   },
   {
     label: "Amount: Low to High",
-    value: "amountLowToHigh",
+    value: "amount",
   },
 ];
 export { WithdrawalActions };

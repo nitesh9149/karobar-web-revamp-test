@@ -5,10 +5,12 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "@/components/ui/table";
 import Image from "next/image";
 import { BodySm } from "../ui/typography";
 import { Badge } from "../ui/badge";
+import { formatDate, formatNumber } from "@/utils";
 const data = [
   {
     id: 1,
@@ -51,7 +53,7 @@ const data = [
     amount: "Rs. 500",
   },
 ];
-function WithdrawalHistoryTable() {
+function WithdrawalHistoryTable({ withdrawalList, isLoading }) {
   return (
     <Table className="mt-4 border-soft">
       <TableHeader>
@@ -63,38 +65,64 @@ function WithdrawalHistoryTable() {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {data.map(({ id, mode, date, status, statusLabel, amount }) => {
-          return (
-            <TableRow key={id}>
-              <TableCell>
-                <div className="flex items-center gap-3">
-                  {mode == "Esewa" ? (
-                    <Image src="/img/esewa.png" width="40" height="40" alt="esewa" />
-                  ) : (
-                    <Image src="/img/khalti.png" width="40" height="40" alt="khalti" />
-                  )}
+        {!isLoading ? (
+          withdrawalList?.map(
+            ({
+              idx,
+              payment_mode,
+              payment_mode_title,
+              created_on,
+              status,
+              status_title,
+              amount,
+            }) => {
+              return (
+                <TableRow key={idx}>
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      {payment_mode == "esewa" ? (
+                        <Image
+                          src="/img/esewa.png"
+                          width="40"
+                          height="40"
+                          alt="esewa"
+                        />
+                      ) : (
+                        <Image
+                          src="/img/khalti.png"
+                          width="40"
+                          height="40"
+                          alt="khalti"
+                        />
+                      )}
 
-                  <BodySm className="text-default font-medium">{mode}</BodySm>
-                </div>
-              </TableCell>
-              <TableCell>{date}</TableCell>
-              <TableCell>
-                <Badge
-                  intent={
-                    status === "completed"
-                      ? "primarySoft"
-                      : status === "pending"
-                      ? "orangeSoft"
-                      : "errorSoft"
-                  }
-                >
-                  {statusLabel}
-                </Badge>
-              </TableCell>
-              <TableCell>{amount}</TableCell>
-            </TableRow>
-          );
-        })}
+                      <BodySm className="text-default font-medium">
+                        {payment_mode_title}
+                      </BodySm>
+                    </div>
+                  </TableCell>
+                  <TableCell>{formatDate(created_on)}</TableCell>
+                  <TableCell>
+                    <Badge
+                      intent={
+                        status === "completed"
+                          ? "primarySoft"
+                          : status === "pending"
+                          ? "orangeSoft"
+                          : "errorSoft"
+                      }
+                    >
+                      {status_title}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>{formatNumber(Number(amount))}</TableCell>
+                </TableRow>
+              );
+            }
+          )
+        ) : (
+          <TableSkeleton col={4} row={5} />
+        )}
       </TableBody>
     </Table>
   );

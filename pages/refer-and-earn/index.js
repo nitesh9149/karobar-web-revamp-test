@@ -16,7 +16,7 @@ import {
   AccordionContent,
 } from "@/components/ui/accordion";
 import { useToast } from "@/hooks/use-toast";
-import { copyText } from "@/utils";
+import { copyText, formatNumber } from "@/utils";
 import Image from "next/image";
 import { useRef } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -24,14 +24,14 @@ import { FriendsJoinedTable } from "@/components/refer-and-earn/friends-joined-t
 import { PlanPurchasedTable } from "@/components/refer-and-earn/plan-purchased-table";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useReferAndEarn } from "@/query-mutations/refer-and-earn";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function ReferAndEarnPage() {
   const inputRef = useRef("");
   const { toast } = useToast();
-  const { data } = useReferAndEarn();
-  console.log("data", data);
+  const { data, isLoading } = useReferAndEarn();
   function handleCopy() {
-    let text = inputRef.current.value;
+    let text = inputRef.current.valueOf;
     if (text) {
       copyText(text);
       toast({
@@ -60,6 +60,7 @@ export default function ReferAndEarnPage() {
             <div className="flex gap-1.5 max-w-[400px] mb-3 mt-1">
               <Input
                 value={`https://karobar.link/${data?.code}`}
+                readOnly={true}
                 ref={inputRef}
                 placeholder="Enter the referral link"
               />
@@ -97,12 +98,16 @@ export default function ReferAndEarnPage() {
           </ButtonLink>
         </header>
 
-        <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-6">
+        <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
           <div className="flex rounded-5 border border-soft gap-3 p-4">
             <CurrencyIcon />
             <div>
               <BodySm className="text-default-secondary">Total Earning</BodySm>
-              <HeadingLg>Rs. 1,000</HeadingLg>
+              {isLoading ? (
+                <Skeleton className="h-[20px] w-[5rem] mt-1 rounded-5" />
+              ) : (
+                <HeadingLg>Rs. {formatNumber(data?.total_earnings)}</HeadingLg>
+              )}
             </div>
           </div>
           <div className="flex rounded-5 border border-soft gap-3 p-4">
@@ -111,14 +116,22 @@ export default function ReferAndEarnPage() {
               <BodySm className="text-default-secondary">
                 Friends Joinded
               </BodySm>
-              <HeadingLg>5</HeadingLg>
+              {isLoading ? (
+                <Skeleton className="h-[20px] w-[5rem] mt-1 rounded-5" />
+              ) : (
+                <HeadingLg>{data?.friends_joined.length}</HeadingLg>
+              )}
             </div>
           </div>
           <div className="flex rounded-5 border border-soft gap-3 p-4">
             <PlanIcon />
             <div>
               <BodySm className="text-default-secondary">Plan Purchased</BodySm>
-              <HeadingLg>5</HeadingLg>
+              {isLoading ? (
+                <Skeleton className="h-[20px] w-[5rem] mt-1 rounded-5" />
+              ) : (
+                <HeadingLg>{data?.plan_purchased.length}</HeadingLg>
+              )}
             </div>
           </div>
           <div className="flex rounded-5 border border-soft gap-3 p-4">
@@ -127,25 +140,42 @@ export default function ReferAndEarnPage() {
               <BodySm className="text-default-secondary">
                 Withdrawn Amount
               </BodySm>
-              <HeadingLg>Rs. 0</HeadingLg>
+              {isLoading ? (
+                <Skeleton className="h-[20px] w-[5rem] mt-1 rounded-5" />
+              ) : (
+                <HeadingLg>
+                  Rs. {formatNumber(data?.withdrawal_amount)}
+                </HeadingLg>
+              )}
             </div>
           </div>
         </div>
-        <Tabs defaultValue="friendsJoined">
-          <TabsList aria-label="Reminders Tab">
-            <TabsTrigger value="friendsJoined">Friends Joined</TabsTrigger>
-            <TabsTrigger value="planPurchased">Plan Purchased</TabsTrigger>
-          </TabsList>
-          <div className="mt-6">
-            <TabsContent value="friendsJoined">
-              <FriendsJoinedTable />
-            </TabsContent>
-            <TabsContent value="planPurchased">
-              <PlanPurchasedTable />
-              {/* <EmptyReferralsState /> */}
-            </TabsContent>
-          </div>
-        </Tabs>
+        {(isLoading || data?.friends_joined.length > 0) && (
+          <Tabs className="mt-6" defaultValue="friendsJoined">
+            <TabsList aria-label="Reminders Tab">
+              <TabsTrigger value="friendsJoined">Friends Joined</TabsTrigger>
+              <TabsTrigger value="planPurchased">Plan Purchased</TabsTrigger>
+            </TabsList>
+            <div className="mt-6">
+              <TabsContent value="friendsJoined">
+                <FriendsJoinedTable
+                  friendsJoined={data?.friends_joined}
+                  isLoading={isLoading}
+                />
+              </TabsContent>
+              <TabsContent value="planPurchased">
+                {data?.plan_purchased.length ? (
+                  <PlanPurchasedTable
+                    planPurchased={data?.plan_purchased}
+                    isLoading={isLoading}
+                  />
+                ) : (
+                  <EmptyReferralsState />
+                )}
+              </TabsContent>
+            </div>
+          </Tabs>
+        )}
       </section>
       <section className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
         <div className="border border-soft rounded-5 p-6">
