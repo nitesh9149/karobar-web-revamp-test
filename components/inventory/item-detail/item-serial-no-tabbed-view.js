@@ -53,18 +53,23 @@ import {
 import {
   useDeleteInventorySerialNumber,
   useInventorySerialNumbers,
+  useUpdateSerialNumber,
 } from "@/query-mutations/inventory";
 import { useToast } from "@/hooks/use-toast";
+import { useDebounce } from "@uidotdev/usehooks";
 
-export function ItemSerialNoTabbedView({ itemId }) {
+export function ItemSerialNoTabbedView({ itemId, itemName }) {
   const { data: serialNumbers, isLoading } = useInventorySerialNumbers(itemId);
+  const [search, setSearch] = useState("");
   const [sort, setSort] = useState(sortOptions[0].value);
+  const debouncedSearch = useDebounce(search);
+
   return (
     <div>
       <div className="flex items-center gap-x-3">
-        <HeadingLg>Serial Numbers (4)</HeadingLg>
+        <HeadingLg>Serial Numbers ({serialNumbers?.length ?? 0})</HeadingLg>
         <div className="ml-auto">
-          <ExpandableSearch />
+          <ExpandableSearch value={search} onChange={setSearch} />
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -87,14 +92,14 @@ export function ItemSerialNoTabbedView({ itemId }) {
         {isLoading ? (
           <TableSkeleton col={3} />
         ) : (
-          <SerialNoTable serialNumbers={serialNumbers} />
+          <SerialNoTable serialNumbers={serialNumbers} itemName={itemName} />
         )}
       </div>
     </div>
   );
 }
 
-function SerialNoTable({ serialNumbers }) {
+function SerialNoTable({ serialNumbers, itemName }) {
   return (
     <Table>
       <TableHeader>
@@ -120,13 +125,12 @@ function SerialNoTable({ serialNumbers }) {
             <TableCell>
               {serial?.status === "unsold" ? (
                 <Fragment>
-                  <EditSerialNoDialog>
+                  <EditSerialNoDialog serial={serial}>
                     <IconButton className="bg-transparent" intent="neutralSoft">
                       <EditIcon />
                     </IconButton>
                   </EditSerialNoDialog>
-
-                  <DeleteSerialNoDialog serial={serial} />
+                  <DeleteSerialNoDialog serial={serial} itemName={itemName} />
                 </Fragment>
               ) : (
                 <Tooltip>
@@ -146,26 +150,45 @@ function SerialNoTable({ serialNumbers }) {
   );
 }
 
-function EditSerialNoDialog({ children }) {
+function EditSerialNoDialog({ serial, children }) {
+  const { toast } = useToast();
+  const [isDialogOpen, setDialogOpen] = useState(false);
   const form = useForm({
     defaultValues: {
-      serialNo: "",
+      serialNo: serial?.number || "",
+    },
+  });
+
+  const updateSerialNumberMutation = useUpdateSerialNumber({
+    id: serial?.idx,
+    onSuccess: () => {
+      toast({ title: "Serial Number Updated" });
+      setDialogOpen(false);
+    },
+    onError: (error) => {
+      const errorObj = error?.response?.data?.detail;
+      const backEndFrontendMap = { number: "serialNo" };
+      for (let key of Object.keys(errorObj)) {
+        form.setError(backEndFrontendMap[key], {
+          type: "custom",
+          message: errorObj[key][0],
+        });
+      }
     },
   });
 
   function onSubmit(values) {
-    console.log({ values });
+    updateSerialNumberMutation.mutate({ number: values.serialNo });
   }
 
   return (
-    <Dialog>
+    <Dialog open={isDialogOpen} onOpenChange={setDialogOpen}>
       <Tooltip>
         <DialogTrigger asChild>
           <TooltipTrigger asChild>{children}</TooltipTrigger>
         </DialogTrigger>
         <TooltipContent title="Edit Serial No." />
       </Tooltip>
-
       <DialogContentBordered title="Edit Serial Number">
         <div>
           <Form {...form}>
@@ -188,7 +211,12 @@ function EditSerialNoDialog({ children }) {
                 <DialogClose asChild>
                   <Button intent="outline">Cancel</Button>
                 </DialogClose>
-                <Button type="submit">Update Serial No.</Button>
+                <ButtonWithLoader
+                  disabledAndLoading={updateSerialNumberMutation.isPending}
+                  type="submit"
+                >
+                  Update Serial No.
+                </ButtonWithLoader>
               </DialogFooterBordered>
             </form>
           </Form>
@@ -198,7 +226,7 @@ function EditSerialNoDialog({ children }) {
   );
 }
 
-function DeleteSerialNoDialog({ serial }) {
+function DeleteSerialNoDialog({ serial, itemName }) {
   const { toast } = useToast();
   const [isDialogOpen, setDialogOpen] = useState(false);
   const deleteSerialMutation = useDeleteInventorySerialNumber(serial?.idx, {
@@ -240,7 +268,7 @@ function DeleteSerialNoDialog({ serial }) {
       <AlertDialogContentBasic
         title="Remove Stock"
         className="max-w-[432px]"
-        description="Are you sure you want to remove this serial Number stock from Ice-Cream? "
+        description={`Are you sure you want to remove this serial Number stock from ${itemName}? `}
       >
         <AlertDialogFooter>
           <AlertDialogCancel asChild>

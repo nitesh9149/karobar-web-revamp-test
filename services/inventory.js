@@ -75,6 +75,16 @@ function getInventorySerialNumberList(idx) {
   };
 }
 
+function updateSerialNumber(id) {
+  return async (formData) => {
+    const response = await authAxios.patch(
+      `/inventory-serial-numbers/${id}/`,
+      formData
+    );
+    return response.data;
+  };
+}
+
 function deleteInventorySerialNumber(id) {
   return async () => {
     const response = await authAxios.delete(`/inventory-serial-numbers/${id}/`);
@@ -92,5 +102,6 @@ export {
   deleteInventoryItem,
   getInventorySerialNumberList,
   addReduceStock,
+  updateSerialNumber,
   deleteInventorySerialNumber,
 };

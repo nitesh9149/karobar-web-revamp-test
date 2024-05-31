@@ -78,7 +78,10 @@ function ItemDetailPage() {
           </TabsList>
           <div className="mt-6">
             <TabsContent value={tabs[0]}>
-              <ItemSerialNoTabbedView itemId={itemId} />
+              <ItemSerialNoTabbedView
+                itemId={itemId}
+                itemName={itemDetail?.name}
+              />
             </TabsContent>
             <TabsContent value={tabs[1]}>
               <ItemBatchesTabbedView />

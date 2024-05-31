@@ -103,7 +103,7 @@ function Item({ idx, name, category_title, image_1 }) {
   const active = query.id === idx;
   return (
     <li className="flex flex-col">
-      <BrowseCard active={active} href={`/inventory/items-list/${idx}`}>
+      <BrowseCard active={active} href={`/inventory/item-detail/${idx}`}>
         <div className="flex gap-x-3">
           <Avatar className="w-12">
             <AvatarImage src={image_1} alt={name} />

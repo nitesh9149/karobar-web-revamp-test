@@ -10,6 +10,7 @@ import {
   getInventorySerialNumberList,
   postInventoryItem,
   updateInventoryItem,
+  updateSerialNumber,
 } from "@/services/inventory";
 import {
   keepPreviousData,
@@ -85,6 +86,7 @@ function useCreateOrUpdateInventoryItem({
     },
   });
 }
+
 function useAddReduceStock({ id, onSuccess, onError }) {
   const queryClient = useQueryClient();
   const {
@@ -138,6 +140,25 @@ function useInventorySerialNumbers(id) {
   });
 }
 
+function useUpdateSerialNumber({ id, onSuccess, onError }) {
+  const queryClient = useQueryClient();
+  const {
+    business: { business },
+  } = useBusiness();
+  return useMutation({
+    mutationFn: updateSerialNumber(id),
+    onSuccess(data) {
+      queryClient.invalidateQueries({
+        queryKey: ["inventory", "serial", "list", business.idx],
+      });
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError(errorResponse);
+    },
+  });
+}
+
 function useDeleteInventorySerialNumber(
   id,
   { itemId, onSuccess, onError } = {}
@@ -169,5 +190,6 @@ export {
   useDeleteInventoryItem,
   useInventorySerialNumbers,
   useAddReduceStock,
+  useUpdateSerialNumber,
   useDeleteInventorySerialNumber,
 };

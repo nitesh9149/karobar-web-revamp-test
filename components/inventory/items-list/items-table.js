@@ -167,7 +167,7 @@ export function ItemsTable() {
                 <TableRow
                   key={item.idx}
                   onClick={() =>
-                    router.push(`/inventory/items-list/${item.idx}`)
+                    router.push(`/inventory/item-detail/${item.idx}`)
                   }
                   className="cursor-pointer"
                 >
