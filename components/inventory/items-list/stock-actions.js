@@ -34,8 +34,13 @@ import {
   AlertDialogFooter,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
+import {
+  useAddReduceStock,
+  useDeleteInventoryItem,
+} from "@/query-mutations/inventory";
+import { useToast } from "@/hooks/use-toast";
 
 export function StockActions({ children, item }) {
   const {
@@ -44,10 +49,30 @@ export function StockActions({ children, item }) {
     setDropdownOpen,
     handleDialogItemOpenChange,
   } = useDialogWithDropdown();
+  const { toast } = useToast();
   const [openDeleteItem, setOpenDeleteItem] = useState(false);
   const [openReduceStock, setOpenReduceStock] = useState(false);
-  const handleMenuItemSelect = (e) => e.preventDefault();
-  console.log("ot", item);
+  const [openAddStock, setOpenAddStock] = useState(false);
+
+  const deleteItemMutation = useDeleteInventoryItem(item?.idx, {
+    onSuccess: () => {
+      toast({
+        title: "Item moved to Recycle Bin",
+      });
+      setOpenDeleteItem(false);
+    },
+    onError: ({ response }) => {
+      const message =
+        response?.non_field_errors?.[0] ?? response?.field_errors?.[0];
+
+      if (message) {
+        toast({
+          intent: "destructiveOutline",
+          title: message || "Something went wrong",
+        });
+      }
+    },
+  });
   return (
     <>
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
@@ -61,9 +86,19 @@ export function StockActions({ children, item }) {
         <DropdownMenuContent hidden={dialogOpen} align="end">
           <DropdownMenuLabel>Adjust Stock</DropdownMenuLabel>
           <DropdownMenuGroup>
-            <Dialog onOpenChange={handleDialogItemOpenChange}>
+            <Dialog
+              open={openAddStock}
+              onOpenChange={() => {
+                setOpenAddStock(!openAddStock);
+                handleDialogItemOpenChange(!openAddStock);
+              }}
+            >
               <DialogTrigger asChild>
-                <DropdownMenuItem onSelect={handleMenuItemSelect}>
+                <DropdownMenuItem
+                  onSelect={(e) => {
+                    e.preventDefault();
+                  }}
+                >
                   <DropdownMenuIcon>
                     <AddStockIcon />
                   </DropdownMenuIcon>
@@ -72,15 +107,27 @@ export function StockActions({ children, item }) {
               </DialogTrigger>
 
               <StockDialogContent title="Add Stock">
-                <StockForm type="add" item={item} />
+                <StockForm
+                  type="add"
+                  onClose={() => setOpenAddStock(false)}
+                  item={item}
+                />
               </StockDialogContent>
             </Dialog>
 
-            <Dialog onOpenChange={handleDialogItemOpenChange}>
+            <Dialog
+              open={openReduceStock}
+              onOpenChange={() => {
+                setOpenReduceStock(!openReduceStock);
+                handleDialogItemOpenChange(!openReduceStock);
+              }}
+            >
               <DialogTrigger asChild>
                 <DropdownMenuItem
                   intent="secondary"
-                  onSelect={handleMenuItemSelect}
+                  onSelect={(e) => {
+                    e.preventDefault();
+                  }}
                 >
                   <DropdownMenuIcon>
                     <ReduceStockIcon />
@@ -90,7 +137,11 @@ export function StockActions({ children, item }) {
               </DialogTrigger>
 
               <StockDialogContent title="Reduce Stock">
-                <StockForm type="reduce" item={item} />
+                <StockForm
+                  type="reduce"
+                  item={item}
+                  onClose={() => setOpenReduceStock(false)}
+                />
               </StockDialogContent>
             </Dialog>
           </DropdownMenuGroup>
@@ -106,11 +157,20 @@ export function StockActions({ children, item }) {
               Edit Item
             </DropdownMenuItem>
 
-            <AlertDialog onOpenChange={handleDialogItemOpenChange}>
+            <AlertDialog
+              open={openDeleteItem}
+              onOpenChange={() => {
+                setOpenDeleteItem(!openDeleteItem);
+                handleDialogItemOpenChange(!openDeleteItem);
+              }}
+            >
               <AlertDialogTrigger asChild>
                 <DropdownMenuItem
                   intent="error"
-                  onSelect={handleMenuItemSelect}
+                  onSelect={(e) => {
+                    e.preventDefault();
+                  }}
+                  // onSelect={handleMenuItemSelect}
                 >
                   <DropdownMenuIcon>
                     <TrashIcon />
@@ -131,9 +191,14 @@ export function StockActions({ children, item }) {
                       No, Keep
                     </Button>
                   </AlertDialogCancel>
-                  <Button size="2" intent="secondary">
+                  <ButtonWithLoader
+                    disabledAndLoading={deleteItemMutation.isPending}
+                    onClick={() => deleteItemMutation.mutate()}
+                    size="2"
+                    intent="secondary"
+                  >
                     Yes, Delete
-                  </Button>
+                  </ButtonWithLoader>
                 </AlertDialogFooter>
               </AlertDialogContentBasic>
             </AlertDialog>

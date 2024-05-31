@@ -8,6 +8,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "@/components/ui/table";
 import { BodySm } from "@/components/ui/typography";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
@@ -30,6 +31,15 @@ import {
 import { Button } from "@/components/ui/button";
 import { useDebounce } from "@uidotdev/usehooks";
 import { CategorySelect, SortByOptions } from "./filter";
+import { ItemsEmptySection } from "./items-empty";
+import { PageHeader } from "@/components/ui/page";
+import { ItemListPageAction } from "./actions";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { useRouter } from "next/router";
 
 export function ItemsTable() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -37,19 +47,36 @@ export function ItemsTable() {
   const [type, setType] = useState(typeOptions[0].value);
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [category, setCategory] = useState("all");
+  const router = useRouter();
 
   const debouncedSearch = useDebounce(searchTerm, 300);
 
-  const { data: items } = useInventoryItems({
+  const { data: items, isLoading } = useInventoryItems({
     search: debouncedSearch,
     category: category === "all" ? "" : category,
     item_type: type === "all" ? "" : type,
-    stock_type: stock === "all" ? "" : type,
+    stock_type: stock === "all" ? "" : stock,
     ordering: sortBy,
   });
   const allItems = items?.pages.flatMap((page) => page.results);
+  const itemsCount = items?.pages?.[0]?.count ?? 0;
+  const isInitialFetch =
+    allItems &&
+    !debouncedSearch &&
+    category === "all" &&
+    type === "all" &&
+    stock === "all" &&
+    sortBy === sortByOptions[0].value;
+
+  if (isInitialFetch && itemsCount === 0) {
+    return <ItemsEmptySection />;
+  }
+
   return (
     <>
+      <PageHeader title="Items List">
+        <ItemListPageAction />
+      </PageHeader>
       <div className="mt-8">
         <div className="flex md:flex-row flex-col flex-wrap gap-3">
           <div className="w-full md:max-w-[326px]">
@@ -117,50 +144,42 @@ export function ItemsTable() {
           </div>
         </div>
       </div>
-      <Table className="mt-4">
-        <TableHeader>
-          <TableRow>
-            <TableHead>Item Name</TableHead>
-            <TableHead>Type</TableHead>
-            <TableHead>Category</TableHead>
-            <TableHead>Item Code</TableHead>
-            {/* <TableHead>Quantity</TableHead> */}
-            <TableHead>Sales Price</TableHead>
-            <TableHead>Purchase Price</TableHead>
-            <TableHead>Stock Value</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {allItems?.length > 0 &&
-            allItems.map((item) => {
-              const quantityClassNames = {
-                low: "text-orange",
-                out: "text-error",
-                normal: "",
-              };
-
-              {
-                /* const quantityMode =
-                quantity > 5 ? "normal" : quantity <= 0 ? "out" : "low";
-
-              const Comp = quantityMode === "normal" ? "p" : "button";
-
-              const quantityNode = (
-                <Comp className={quantityClassNames[quantityMode]}>
-                  {quantity} Pcs
-                </Comp>
-              ); */
-              }
-
-              return (
-                <TableRow key={item.idx} className="cursor-pointer">
+      {isLoading ? (
+        <TableSkeleton col={8} />
+      ) : (
+        <Table className="mt-4">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Item Name</TableHead>
+              <TableHead>Type</TableHead>
+              <TableHead>Category</TableHead>
+              <TableHead>Item Code</TableHead>
+              <TableHead>Quantity</TableHead>
+              <TableHead>Sales Price</TableHead>
+              <TableHead>Purchase Price</TableHead>
+              <TableHead>Stock Value</TableHead>
+              <TableHead></TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {allItems?.length > 0 &&
+              allItems.map((item) => (
+                <TableRow
+                  key={item.idx}
+                  onClick={() =>
+                    router.push(`/inventory/items-list/${item.idx}`)
+                  }
+                  className="cursor-pointer"
+                >
                   <TableCell>
                     <div className="flex gap-3 items-center">
                       <Avatar size="1">
                         <AvatarImage src={item?.image_1} alt={item?.name} />
                         <AvatarFallback>{item?.name[0]}</AvatarFallback>
                       </Avatar>
-                      <BodySm className="max-w-32 truncate">{name}</BodySm>
+                      <BodySm className="max-w-32 truncate">
+                        {item?.name}
+                      </BodySm>
                     </div>
                   </TableCell>
                   <TableCell>{item?.item_type_title}</TableCell>
@@ -168,19 +187,27 @@ export function ItemsTable() {
                     {item?.category_title || TABLE_FALLBACK_TEXT}
                   </TableCell>
                   <TableCell>{item?.code || TABLE_FALLBACK_TEXT}</TableCell>
-                  {/* <TableCell>
-                    {quantityMode == "normal" ? (
-                      quantityNode
+                  <TableCell>
+                    {item?.net_quantity > item?.low_stock ? (
+                      <p>
+                        {item?.net_quantity} {item?.primary_unit_title}
+                      </p>
                     ) : (
                       <Tooltip>
-                        <TooltipTrigger asChild>{quantityNode}</TooltipTrigger>
+                        <TooltipTrigger asChild>
+                          <button>{item?.net_quantity}</button>
+                        </TooltipTrigger>
                         <TooltipContent
-                          intent={quantityMode === "low" ? "warning" : "error"}
-                          title={toolTipMessage[quantityMode]}
+                          intent={item?.net_quantity > 0 ? "warning" : "error"}
+                          title={
+                            toolTipMessage[
+                              item?.net_quantity > 0 ? "low" : "out"
+                            ]
+                          }
                         />
                       </Tooltip>
                     )}
-                  </TableCell> */}
+                  </TableCell>
                   <TableCell>
                     {item?.sales_price
                       ? `Rs. ${item.sales_price}`
@@ -194,26 +221,28 @@ export function ItemsTable() {
                   <TableCell>
                     <div className="gap-x-6 flex items-center">
                       <p>
-                        {item?.opening_stock
-                          ? `Rs. ${item.opening_stock}`
+                        {item?.stock_value
+                          ? `Rs. ${item.stock_value}`
                           : TABLE_FALLBACK_TEXT}
                       </p>
-                      <StockActions item={item}>
-                        <IconButton
-                          label="More Action"
-                          intent="neutralSoft"
-                          className="bg-transparent"
-                        >
-                          <VerticalDotIcon />
-                        </IconButton>
-                      </StockActions>
                     </div>
                   </TableCell>
+                  <TableCell onClick={(e) => e.stopPropagation()}>
+                    <StockActions item={item}>
+                      <IconButton
+                        label="More Action"
+                        intent="neutralSoft"
+                        className="bg-transparent"
+                      >
+                        <VerticalDotIcon />
+                      </IconButton>
+                    </StockActions>
+                  </TableCell>
                 </TableRow>
-              );
-            })}
-        </TableBody>
-      </Table>
+              ))}
+          </TableBody>
+        </Table>
+      )}
     </>
   );
 }

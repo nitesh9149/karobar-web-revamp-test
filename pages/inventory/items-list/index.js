@@ -8,17 +8,13 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty-state";
-import { Page, PageHeader } from "@/components/ui/page";
+import { Page } from "@/components/ui/page";
 import { ItemsTable } from "@/components/inventory/items-list/items-table";
-import { ItemListPageAction } from "@/components/inventory/items-list/actions";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 
 export default function ItemsListPage() {
   return (
-    <Page>
-      <PageHeader title="Items List">
-        <ItemListPageAction />
-      </PageHeader>
+    <Page className="h-full">
       <ItemsTable />
     </Page>
   );

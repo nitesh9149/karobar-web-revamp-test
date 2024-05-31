@@ -1,6 +1,8 @@
 import { useBusiness } from "@/context/business";
 import {
+  addReduceStock,
   deleteInventoryItem,
+  deleteInventorySerialNumber,
   getAllInventoryCategories,
   getAllInventoryUnits,
   getInventoryItemDetail,
@@ -69,7 +71,7 @@ function useCreateOrUpdateInventoryItem({
     mutationFn: isEditMode ? updateInventoryItem(id) : postInventoryItem,
     onSuccess(data) {
       queryClient.invalidateQueries({
-        queryKey: ["inventory", "item", "list", business.idx],
+        queryKey: ["inventory", "items", "list", business.idx],
       });
       if (isEditMode) {
         queryClient.invalidateQueries({
@@ -83,17 +85,38 @@ function useCreateOrUpdateInventoryItem({
     },
   });
 }
-
-function useDeleteInventoryItem(paymentId, { onSuccess, onError } = {}) {
+function useAddReduceStock({ id, onSuccess, onError }) {
   const queryClient = useQueryClient();
   const {
     business: { business },
   } = useBusiness();
   return useMutation({
-    mutationFn: deleteInventoryItem(paymentId),
+    mutationFn: addReduceStock(id),
     onSuccess(data) {
       queryClient.invalidateQueries({
-        queryKey: ["inventory", "item", "list", business.idx],
+        queryKey: ["inventory", "items", "list", business.idx],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["inventory", "item", "detail", id],
+      });
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError(errorResponse);
+    },
+  });
+}
+
+function useDeleteInventoryItem(id, { onSuccess, onError } = {}) {
+  const queryClient = useQueryClient();
+  const {
+    business: { business },
+  } = useBusiness();
+  return useMutation({
+    mutationFn: deleteInventoryItem(id),
+    onSuccess(data) {
+      queryClient.invalidateQueries({
+        queryKey: ["inventory", "items", "list", business.idx],
       });
       onSuccess?.(data);
     },
@@ -104,18 +127,36 @@ function useDeleteInventoryItem(paymentId, { onSuccess, onError } = {}) {
 }
 
 //inventory serial numbers
-function useInventorySerialNumbers(params) {
+function useInventorySerialNumbers(id) {
   const {
     business: { business },
   } = useBusiness();
-  return useInfiniteQuery({
-    initialPageParam: 1,
-    queryKey: ["inventory", "serial", "list", business.idx, params],
-    getNextPageParam(lastPage, allPages) {
-      return lastPage.next ? allPages.length + 1 : undefined;
-    },
-    queryFn: getInventorySerialNumberList(params),
+  return useQuery({
+    queryKey: ["inventory", "serial", "list", id, business?.idx],
+    queryFn: getInventorySerialNumberList(id),
     placeholderData: keepPreviousData,
+  });
+}
+
+function useDeleteInventorySerialNumber(
+  id,
+  { itemId, onSuccess, onError } = {}
+) {
+  const queryClient = useQueryClient();
+  const {
+    business: { business },
+  } = useBusiness();
+  return useMutation({
+    mutationFn: deleteInventorySerialNumber(id),
+    onSuccess(data) {
+      queryClient.invalidateQueries({
+        queryKey: ["inventory", "serial", "list", itemId, business.idx],
+      });
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError?.(errorResponse);
+    },
   });
 }
 
@@ -127,4 +168,6 @@ export {
   useCreateOrUpdateInventoryItem,
   useDeleteInventoryItem,
   useInventorySerialNumbers,
+  useAddReduceStock,
+  useDeleteInventorySerialNumber,
 };

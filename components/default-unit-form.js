@@ -41,14 +41,15 @@ const DefaultUnitForm = ({
   type = "product",
   action = () => {},
   onClose,
+  initialvalues,
   ...props
 }) => {
   const form = useForm({
     resolver: zodResolver(defaultUnitSchema),
     defaultValues: {
-      primaryUnit: "",
-      secondaryUnit: "",
-      conversionRate: "",
+      primaryUnit: initialvalues?.primaryUnit || "",
+      secondaryUnit: initialvalues?.secondaryUnit || "",
+      conversionRate: initialvalues?.conversionRate || 0,
     },
   });
 
@@ -144,11 +145,11 @@ const DefaultUnitForm = ({
                           </svg>
                         </span>
                         <span>
-                          1 {watchPrimaryUnit?.name}{" "}
+                          1 {watchPrimaryUnit?.short}{" "}
                           <span className="text-default-secondary">
                             = {field.value || 0}{" "}
                             {watchSecondaryUnit
-                              ? watchSecondaryUnit?.name
+                              ? watchSecondaryUnit?.short
                               : "?"}
                           </span>
                         </span>

@@ -23,6 +23,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useMediaQueryCallback } from "@/hooks/use-media";
+import Link from "next/link";
 import React, { useCallback, useState } from "react";
 
 export function ItemListPageAction() {
@@ -80,10 +81,16 @@ export function ItemListPageAction() {
           </TooltipTrigger>
           <TooltipContent title="Inventory Setting's" />
         </Tooltip>
-        <Button intent="outline" size="2" iconStart={ImportIcon}>
+        <Button
+          intent="outline"
+          as={Link}
+          href="/import-data/items"
+          size="2"
+          iconStart={ImportIcon}
+        >
           Import Items
         </Button>
-        <Button size="2" iconStart={PlusIcon}>
+        <Button size="2" as={Link} href="/inventory/add" iconStart={PlusIcon}>
           Add New Item
         </Button>
       </PageActions>

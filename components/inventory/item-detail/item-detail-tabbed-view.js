@@ -2,16 +2,16 @@
 import { BodyMd } from "@/components/ui/typography";
 import React from "react";
 import { Barcode } from "./barcode";
-import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 
 function ItemDetailSection({ label, value }) {
+  if (!value) return;
   return (
     <div className="p-4 flex items-center border-b border-inherit">
       <BodyMd className="flex-shrink-0 basis-[150px] text-default-secondary">
         <span>{label}</span>
         <span>:</span>
       </BodyMd>
-      <BodyMd>{value ? value : TABLE_FALLBACK_TEXT}</BodyMd>
+      <BodyMd>{value}</BodyMd>
     </div>
   );
 }
@@ -31,11 +31,11 @@ export function ItemDetailTabbedView({ itemDetail }) {
         <ItemDetailSection label="MRP" value={itemDetail?.market_price} />
         <ItemDetailSection
           label="Primary Unit"
-          value={itemDetail?.primary_unit}
+          value={itemDetail?.primary_unit_title}
         />
         <ItemDetailSection
           label="Secondary Unit"
-          value={itemDetail?.secondary_unit}
+          value={itemDetail?.secondary_unit_title}
         />
         <ItemDetailSection
           label="Conversion Rate"
@@ -49,47 +49,3 @@ export function ItemDetailTabbedView({ itemDetail }) {
     </div>
   );
 }
-
-const itemDetails = [
-  {
-    label: "Item Type",
-    value: "item_type_title",
-  },
-  {
-    label: "Wholesale Price",
-    value: "Rs. 200/5 Box",
-  },
-  {
-    label: "MRP",
-    value: "Rs. 90",
-  },
-  {
-    label: "Primary Unit",
-    value: "Box (BOX)",
-  },
-  {
-    label: "Secondary Unit",
-    value: "Pieces (PCS)",
-  },
-  {
-    label: "Conversion Rate",
-    value: "1 BOX = 10 PCS",
-  },
-  {
-    label: "Item Code",
-    value: "12424323423",
-  },
-  {
-    label: "Location",
-    value: "Rack 1",
-  },
-  {
-    label: "Description",
-    value: "Office furniture and equipment.",
-  },
-
-  // {
-  //   label: "Descriptionjsdfkljsdklf sldf sladfj asldkfj aslkd;f jsdljfk",
-  //   value: "Office furniture and equipment.",
-  // },
-];

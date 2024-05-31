@@ -1,5 +1,5 @@
 import { CalendarIcon, PlusIcon, TrashIcon } from "@/components/icons";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -38,22 +38,13 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/text-area";
 import { BodyMd, BodySm, HeadingLg } from "@/components/ui/typography";
+import { useToast } from "@/hooks/use-toast";
+import { useAddReduceStock } from "@/query-mutations/inventory";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
 import { Fragment, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
-
-const quantityTypes = [
-  {
-    label: "Box",
-    value: "box",
-  },
-  {
-    label: "Pcs",
-    value: "pcs",
-  },
-];
 
 function StockDialogContent({ title, children }) {
   return (
@@ -75,27 +66,69 @@ const stockSchema = z.object({
   quantity: z.coerce
     .number()
     .min(1, { message: "Please enter quantity to add" }),
-  rate: z.coerce.number().min(1, { message: "Please enter quantity to add" }),
+  rate: z.coerce.number().optional(),
   date: z.coerce.date(),
-  note: z.string().min(1, {
-    message: "Please enter description",
-  }),
+  note: z.string().optional(),
 });
 
-function StockForm({ type, item, ...props }) {
+function StockForm({ type, item, onClose, ...props }) {
+  const { toast } = useToast();
   const form = useForm({
     resolver: zodResolver(stockSchema),
     defaultValues: {
-      quantity: "0",
+      quantity: "",
       rate: item?.purchasePrice || "",
       date: new Date(),
       note: "",
     },
   });
 
+  const addReduceMutation = useAddReduceStock({
+    id: item?.idx,
+    onSuccess: () => {
+      toast({
+        title: `Stock ${type === "add" ? "reduce" : "added"} successfully`,
+      });
+      onClose();
+    },
+    onError: ({ response }) => {
+      const errorObj = response?.data?.detail;
+      for (let key of Object.keys(errorObj)) {
+        form.setError(key, {
+          type: "custom",
+          message: errorObj[key][0],
+        });
+      }
+      const message =
+        errorObj?.non_field_errors?.[0] ?? errorObj?.field_errors?.[0];
+      if (message) {
+        toast({
+          intent: "destructiveOutline",
+          title: message || "Something went wrong",
+        });
+      }
+    },
+  });
+
+  const unitTypes = [
+    { value: item?.primary_unit, label: item?.primary_unit_title },
+    { value: item?.secondary_unit, label: item?.secondary_unit_title },
+  ];
+
   function onSubmit(values) {
-    return console.log("val", values);
-    alert(JSON.stringify(values));
+    console.log("val", values);
+    const { quantity, rate, note, date } = values;
+    // let convertedQuantity;
+    // if (item?.secondary_unit && item?.conversion_rate > 1) {
+    //   convertedQuantity = quantity * item?.conversion_rate;
+    // }
+    addReduceMutation.mutate({
+      rate,
+      note,
+      date,
+      quantity,
+      type,
+    });
   }
 
   return (
@@ -112,25 +145,43 @@ function StockForm({ type, item, ...props }) {
                     <FormLabel className="capitalize">
                       Quantity to {type}
                     </FormLabel>
-
                     <FormControl>
-                      <InputWithSelect className="pr-[94px]" {...field}>
-                        <Select defaultValue={quantityTypes[0].value}>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Box" />
-                          </SelectTrigger>
-                          <SelectContent
-                            align="end"
-                            className=" min-w-[8rem] data-[side=bottom]:translate-y-2"
-                          >
-                            {quantityTypes.map(({ label, value }) => (
-                              <SelectItemWithItemText key={value} value={value}>
-                                {label}
-                              </SelectItemWithItemText>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </InputWithSelect>
+                      {item?.secondary_unit ? (
+                        <InputWithSelect
+                          className="pr-[94px]"
+                          intent="transparent"
+                          {...field}
+                        >
+                          <Select defaultValue={unitTypes[0]?.value}>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Box" />
+                            </SelectTrigger>
+                            <SelectContent
+                              align="end"
+                              className=" min-w-[8rem] data-[side=bottom]:translate-y-2"
+                            >
+                              {unitTypes.map(({ label, value }) => (
+                                <SelectItemWithItemText
+                                  key={value}
+                                  value={value}
+                                >
+                                  {label}
+                                </SelectItemWithItemText>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </InputWithSelect>
+                      ) : (
+                        <InputwithIcons
+                          type="number"
+                          intent="transparent"
+                          value={field.value}
+                          onChange={field.onChange}
+                          endIcon={
+                            item?.primary_unit_title && item.primary_unit_title
+                          }
+                        />
+                      )}
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -139,7 +190,7 @@ function StockForm({ type, item, ...props }) {
               <p className="space-x-1">
                 <BodySm as="span">Current Stock:</BodySm>
                 <BodySm as="span" className="text-default font-medium">
-                  10 Box
+                  {item?.net_quantity ?? 0} {item?.primary_unit_title}
                 </BodySm>
               </p>
             </div>
@@ -217,13 +268,14 @@ function StockForm({ type, item, ...props }) {
           <DialogClose asChild>
             <Button intent="outline">Cancel</Button>
           </DialogClose>
-          <Button
+          <ButtonWithLoader
+            disabledAndLoading={addReduceMutation.isPending}
             type="submit"
             className="capitalize"
             intent={type === "reduce" ? "secondary" : "primary"}
           >
             {type} Stock
-          </Button>
+          </ButtonWithLoader>
         </DialogFooterBordered>
       </form>
     </Form>

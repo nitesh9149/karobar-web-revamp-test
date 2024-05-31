@@ -31,11 +31,11 @@ const AddSerialNumberDialogContent = ({ title, children }) => {
   );
 };
 
-const AddSerialNumberForm = ({ action, ...props }) => {
+const AddSerialNumberForm = ({ onChange, onClose, ...props }) => {
   const form = useForm({
     resolver: zodResolver(serialNumberSchema),
     defaultValues: {
-      numbers: [{ value: "" }],
+      numbers: [{ number: "" }],
     },
     mode: "onSubmit",
   });
@@ -46,12 +46,20 @@ const AddSerialNumberForm = ({ action, ...props }) => {
   });
 
   function onSubmit(values) {
-    console.log(values);
+    onChange(values);
+    onClose();
   }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          form.handleSubmit(onSubmit)(e);
+        }}
+        {...props}
+      >
         <DialogContentBorderedScrollableArea>
           <div className="space-y-4">
             <div className="flex items-center justify-between p-4 rounded-4 text-16 font-normal bg-tertiary">
@@ -68,7 +76,7 @@ const AddSerialNumberForm = ({ action, ...props }) => {
                 <div className="grow">
                   <FormField
                     control={form.control}
-                    name={`numbers[${index}].value`}
+                    name={`numbers[${index}].number`}
                     className="w-full"
                     render={({ field }) => (
                       <FormItem>
@@ -102,7 +110,7 @@ const AddSerialNumberForm = ({ action, ...props }) => {
             <Button
               intent="plain"
               iconStart={PlusIcon}
-              onClick={() => append({ value: "" })}
+              onClick={() => append({ number: "" })}
             >
               Add More Serial No.
             </Button>
@@ -122,27 +130,29 @@ const serialNumberSchema = z.object({
   numbers: z
     .array(
       z.object({
-        value: z.string().min(1, { message: "Serial number cannot be empty!" }),
+        number: z
+          .string()
+          .min(1, { message: "Serial number cannot be empty!" }),
       })
     )
     .superRefine((items, ctx) => {
       const uniqueValues = new Map();
       items.forEach((item, idx) => {
-        const firstAppearanceIndex = uniqueValues.get(item.value);
+        const firstAppearanceIndex = uniqueValues.get(item.number);
         if (firstAppearanceIndex !== undefined) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             message: "Serial Number Already in Use. Enter Different One.",
-            path: [idx, "value"],
+            path: [idx, "number"],
           });
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             message: "Serial Number Already in Use",
-            path: [firstAppearanceIndex, "value"],
+            path: [firstAppearanceIndex, "number"],
           });
           return;
         }
-        uniqueValues.set(item.value, idx);
+        uniqueValues.set(item.number, idx);
       });
     }),
 });

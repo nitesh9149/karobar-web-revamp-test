@@ -9,6 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import Link from "next/link";
 
 export function AddItemBtnGroup() {
   return (
@@ -31,12 +32,14 @@ export function AddItemBtnGroup() {
           </IconButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem>
-            <DropdownMenuIcon>
-              <ImportIcon />
-            </DropdownMenuIcon>
-            Import Parties
-          </DropdownMenuItem>
+          <Link href="/import-data/items">
+            <DropdownMenuItem>
+              <DropdownMenuIcon>
+                <ImportIcon />
+              </DropdownMenuIcon>
+              Import Items
+            </DropdownMenuItem>
+          </Link>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

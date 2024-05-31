@@ -7,7 +7,6 @@ import { SearchInput } from "@/components/ui/input";
 import { BodyMd, BodySm, HeadingLg } from "@/components/ui/typography";
 import { AddItemBtnGroup } from "./add-item-btn-group";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useParams } from "next/navigation";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -51,7 +50,7 @@ export function BrowseItems() {
       <div className="p-6">
         <div className="flex gap-x-2 items-center">
           <GoBackButton />
-          <HeadingLg>Items (42)</HeadingLg>
+          <HeadingLg>Items ({items?.pages[0]?.count})</HeadingLg>
           <AddItemBtnGroup />
         </div>
         <div className="flex flex-col gap-y-3">

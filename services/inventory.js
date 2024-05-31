@@ -48,6 +48,16 @@ function updateInventoryItem(id) {
   };
 }
 
+function addReduceStock(id) {
+  return async (formData) => {
+    const response = await authAxios.post(
+      `/inventory-items/${id}/add-reduce-stock/`,
+      formData
+    );
+    return response.data;
+  };
+}
+
 function deleteInventoryItem(id) {
   return async () => {
     const response = await authAxios.delete(`/inventory-items/${id}/`);
@@ -55,11 +65,19 @@ function deleteInventoryItem(id) {
   };
 }
 
-function getInventorySerialNumberList(params) {
-  return async ({ pageParam }) => {
-    const response = await authAxios.get("/inventory-serial-numbers/", {
-      params: { page: pageParam, ...params },
-    });
+//serial numbers
+function getInventorySerialNumberList(idx) {
+  return async () => {
+    const response = await authAxios.get(
+      `/inventory-items/${idx}/serial-numbers/`
+    );
+    return response.data;
+  };
+}
+
+function deleteInventorySerialNumber(id) {
+  return async () => {
+    const response = await authAxios.delete(`/inventory-serial-numbers/${id}/`);
     return response.data;
   };
 }
@@ -73,4 +91,6 @@ export {
   updateInventoryItem,
   deleteInventoryItem,
   getInventorySerialNumberList,
+  addReduceStock,
+  deleteInventorySerialNumber,
 };

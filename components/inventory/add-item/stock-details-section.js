@@ -1,5 +1,10 @@
 "use client";
-import { BellIcon, CaretRight, InfoCircledIcon } from "@/components/icons";
+import {
+  BellIcon,
+  CaretRight,
+  ChevronDown,
+  InfoCircledIcon,
+} from "@/components/icons";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -32,14 +37,27 @@ import { BodyMd, BodySm } from "@/components/ui/typography";
 import { useToggle } from "@/hooks/use-toggle";
 import React from "react";
 import { primaryUnitOptions } from "@/components/default-unit-form";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import {
+  AddSerialNumberDialogContent,
+  AddSerialNumberForm,
+} from "../add-serial-number-form";
+import * as SelectPrimitive from "@radix-ui/react-select";
+import {
+  Select,
+  SelectContent,
+  SelectItemWithItemText,
+  SelectValue,
+} from "@/components/ui/select";
 
-export const StockDetailsSection = ({ control, toggleOpeningStockDialog }) => {
+export const StockDetailsSection = ({ control, units }) => {
+  const [isAddSerialNumberDialogOpen, toggleSerialNumberDialog] = useToggle();
   const [isStockAlert, toggleStockAlert] = useToggle();
   const [isSerialTracking, toggleSerialTracking] = useToggle();
   const [isBatchTracking, toggleBatchTracking] = useToggle();
   const [isBatchCloseDialogOpen, toggleBatchCloseDialog] = useToggle();
   const [isSerialCloseDialogOpen, toggleSerialCloseDialog] = useToggle();
-  const unitSelected = true;
+  const { primaryUnit, secondaryUnit } = units;
   return (
     <>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -87,6 +105,7 @@ export const StockDetailsSection = ({ control, toggleOpeningStockDialog }) => {
               name="mfgDate"
               render={({ field }) => (
                 <FormItem>
+                  {console.log("mf", field.value)}
                   <FormLabel>Mfg Date</FormLabel>
                   <FormControl>
                     <DatePicker
@@ -120,23 +139,44 @@ export const StockDetailsSection = ({ control, toggleOpeningStockDialog }) => {
         </>
       )}
       {isSerialTracking && (
-        <Card
-          onClick={toggleOpeningStockDialog}
-          className="cursor-pointer flex-row items-center"
-        >
-          <CardBody>
-            <BodyMd weight="600">Opening Stock</BodyMd>
-            <BodySm id="stockDesc">Add serial numbers of opening stocks</BodySm>
-          </CardBody>
-          <IconButton
-            intent="ghost"
-            size="1"
-            label="Opening Stock"
-            aria-describedby="stockDesc"
-          >
-            <CaretRight />
-          </IconButton>
-        </Card>
+        <FormField
+          control={control}
+          name="serial"
+          render={({ field }) => (
+            <FormItem>
+              <Dialog
+                open={isAddSerialNumberDialogOpen}
+                onOpenChange={toggleSerialNumberDialog}
+              >
+                <DialogTrigger asChild>
+                  <Card className="cursor-pointer flex-row items-center">
+                    <CardBody>
+                      <BodyMd weight="600">Opening Stock</BodyMd>
+                      <BodySm id="stockDesc">
+                        Add serial numbers of opening stocks
+                      </BodySm>
+                    </CardBody>
+                    <IconButton
+                      intent="ghost"
+                      size="1"
+                      label="Opening Stock"
+                      aria-describedby="stockDesc"
+                    >
+                      <CaretRight />
+                    </IconButton>
+                  </Card>
+                </DialogTrigger>
+                <AddSerialNumberDialogContent title="Add Serial Number">
+                  <AddSerialNumberForm
+                    onChange={(value) => field.onChange(value)}
+                    value={field.value}
+                    onClose={toggleSerialNumberDialog}
+                  />
+                </AddSerialNumberDialogContent>
+              </Dialog>
+            </FormItem>
+          )}
+        />
       )}
       {!isSerialTracking && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -146,29 +186,23 @@ export const StockDetailsSection = ({ control, toggleOpeningStockDialog }) => {
             render={({ field: { value, onChange, ...rest } }) => (
               <FormItem>
                 <FormLabel>Opening Stock</FormLabel>
-                {!unitSelected ? (
+                {primaryUnit && secondaryUnit ? (
+                  <UnitsDropdownInput
+                    value={value}
+                    onChange={onChange}
+                    options={[primaryUnit, secondaryUnit]}
+                    {...rest}
+                  />
+                ) : (
                   <FormControl>
                     <InputwithIcons
                       type="number"
                       value={value.stock}
                       onChange={(e) => onChange(e.target.value)}
-                      endIcon="/kg"
+                      endIcon={primaryUnit && primaryUnit?.short}
                       {...rest}
                     />
                   </FormControl>
-                ) : (
-                  <InputwithDropdown
-                    value={value.stock}
-                    onChange={(e) =>
-                      onChange({ ...value, stock: e.target.value })
-                    }
-                    type="number"
-                    selectValue={value.unit}
-                    className="pr-28"
-                    onSelectChange={(val) => onChange({ stock: "", unit: val })}
-                    options={primaryUnitOptions}
-                    {...rest}
-                  />
                 )}
                 <FormMessage />
               </FormItem>
@@ -227,16 +261,25 @@ export const StockDetailsSection = ({ control, toggleOpeningStockDialog }) => {
             <FormField
               control={control}
               name="lowStockQuantity"
-              render={({ field }) => (
+              render={({ field: { value, onChange, rest } }) => (
                 <FormItem className="self-stretch">
                   <FormLabel>Low Stock Quantity</FormLabel>
-                  <FormControl>
-                    <InputwithIcons
-                      placeholder="Enter Stock Quantity"
-                      endIcon="/kg"
-                      {...field}
+                  {primaryUnit && secondaryUnit ? (
+                    <UnitsDropdownInput
+                      value={value}
+                      onChange={onChange}
+                      options={[primaryUnit, secondaryUnit]}
+                      {...rest}
                     />
-                  </FormControl>
+                  ) : (
+                    <FormControl>
+                      <InputwithIcons
+                        placeholder="Enter Stock Quantity"
+                        endIcon={primaryUnit && primaryUnit?.short}
+                        {...field}
+                      />
+                    </FormControl>
+                  )}
                 </FormItem>
               )}
             />
@@ -308,5 +351,50 @@ const TrackingCard = ({ checked, onChange, title, info = "info" }) => {
       </div>
       <Switch checked={checked} onCheckedChange={onChange} />
     </Card>
+  );
+};
+
+const UnitsDropdownInput = ({
+  value,
+  onChange,
+  options,
+  error,
+  placeholder,
+  ...props
+}) => {
+  return (
+    <div className="relative w-full">
+      <FormControl>
+        <Input
+          className="w-full pr-20"
+          error={error}
+          type="number"
+          value={value.stock}
+          onChange={(e) => onChange({ ...value, stock: e.target.value })}
+          placeholder={placeholder}
+          {...props}
+        />
+      </FormControl>
+      <Select
+        onValueChange={(val) => onChange({ stock: "", unit: val })}
+        value={value?.unit ? value.unit : options[0]?.idx}
+        className="relative"
+      >
+        <SelectPrimitive.Trigger className="absolute inset-y-1 end-1 bg-surface flex items-center justify-start gap-1 px-3 py-2 border border-border hover:bg-secondary text-default text-14 rounded-3 outline-none ring-offset-2 ring-offset-soft focus-visible:ring-2 focus-visible:ring-focus">
+          <SelectValue />
+          <SelectPrimitive.Icon>
+            <ChevronDown />
+          </SelectPrimitive.Icon>
+        </SelectPrimitive.Trigger>
+
+        <SelectContent align="end">
+          {options?.map(({ idx, short }) => (
+            <SelectItemWithItemText key={idx} value={idx}>
+              {short}
+            </SelectItemWithItemText>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
   );
 };
