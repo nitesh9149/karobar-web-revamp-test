@@ -9,12 +9,6 @@ import {
   HeadingMd,
   HeadingXl,
 } from "@/components/ui/typography";
-import {
-  Accordion,
-  AccordionItem,
-  AccordionTrigger,
-  AccordionContent,
-} from "@/components/ui/accordion";
 import { useToast } from "@/hooks/use-toast";
 import { copyText, formatNumber } from "@/utils";
 import Image from "next/image";
@@ -25,6 +19,7 @@ import { PlanPurchasedTable } from "@/components/refer-and-earn/plan-purchased-t
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useReferAndEarn } from "@/query-mutations/refer-and-earn";
 import { Skeleton } from "@/components/ui/skeleton";
+import { FaqsList } from "@/components/refer-and-earn/faqs-list";
 
 export default function ReferAndEarnPage() {
   const inputRef = useRef("");
@@ -197,29 +192,7 @@ export default function ReferAndEarnPage() {
           </ul>
         </div>
         <div className="border border-soft rounded-5 p-6">
-          <HeadingMd className="mb-4">FAQs</HeadingMd>
-          <Accordion
-            type="single"
-            defaultValue={`item-${faqList[0].id}`}
-            collapsible
-          >
-            {faqList.map(({ title, desc, id }) => (
-              <AccordionItem
-                className="border-soft"
-                key={id}
-                value={`item-${id}`}
-              >
-                <AccordionTrigger>
-                  <BodyMd weight="500">{title}</BodyMd>
-                </AccordionTrigger>
-                <AccordionContent>
-                  <BodySm className="text-default-secondary" weight={"400"}>
-                    {desc}
-                  </BodySm>
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+          <FaqsList />
         </div>
       </section>
     </Page>
@@ -250,28 +223,7 @@ const howItWorksList = [
     Icon: <EarnIcon />,
   },
 ];
-const faqList = [
-  {
-    id: 1,
-    title: "How do I invite friends to join Mero Karobar?",
-    desc: "Karobar app is a Nepali business app from where one can manage their business accounting & inventory easily from their mobile app.",
-  },
-  {
-    id: 2,
-    title: "How can I use my earned rewards?",
-    desc: "Karobar app is a Nepali business app from where one can manage their business accounting & inventory easily from their mobile app. Karobar app is a Nepali business app from where one can manage their business accounting & inventory easily from their mobile app.",
-  },
-  {
-    id: 3,
-    title: "How can i convert my reward into cash?",
-    desc: "Karobar app is a Nepali business app from where one can manage their business accounting & inventory easily from their mobile app.",
-  },
-  {
-    id: 4,
-    title: "Is there any limit on Withdrawal Amount at one time?",
-    desc: "Karobar app is a Nepali business app from where one can manage their business accounting & inventory easily from their mobile app. Karobar app is a Nepali business app from where one can manage their business accounting & inventory easily from their mobile app.",
-  },
-];
+
 function EmptyReferralsState() {
   return (
     <div className="h-[304px] flex items-center justify-center flex-col gap-2 text-center">
