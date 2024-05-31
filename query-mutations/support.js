@@ -1,8 +1,11 @@
 import { useBusiness } from "@/context/business";
-import { getFaqs } from "@/services/support";
+import { getFaqs, getFaqsCategories } from "@/services/support";
 import { useQuery } from "@tanstack/react-query";
 
-function useFaqs(params) {
+function useFaqs(params = {}) {
+  params.country = "np";
+  params.platform = "web";
+  params.language = "english";
   const {
     business: { business },
   } = useBusiness();
@@ -11,4 +14,16 @@ function useFaqs(params) {
     queryFn: getFaqs(params),
   });
 }
-export { useFaqs };
+function useFaqsCategories(params = {}) {
+  params.country = "np";
+  params.platform = "web";
+  params.language = "english";
+  const {
+    business: { business },
+  } = useBusiness();
+  return useQuery({
+    queryKey: ["faq-categories", business.idx, params],
+    queryFn: getFaqsCategories(params),
+  });
+}
+export { useFaqs, useFaqsCategories };

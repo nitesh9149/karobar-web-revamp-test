@@ -1,4 +1,4 @@
-import { useFaqs } from "@/query-mutations/support";
+import { useFaqsCategories } from "@/query-mutations/support";
 import {
   Accordion,
   AccordionContent,
@@ -8,12 +8,9 @@ import {
 import { BodyMd, BodySm, HeadingMd } from "../ui/typography";
 
 function FaqsList() {
-  const { data } = useFaqs({
-    country: "np",
-    platform: "web",
-    language: "english",
-  });
-  const faqList = data?.results;
+  const { data } = useFaqsCategories({ search: "Refer and Earn" });
+  console.log(data)
+  const faqList = data?.results[2].faqs;
   return (
     <>
       <HeadingMd className="mb-4">FAQs</HeadingMd>

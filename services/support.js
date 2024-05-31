@@ -8,4 +8,12 @@ function getFaqs(params) {
     return response.data;
   };
 }
-export { getFaqs };
+function getFaqsCategories(params) {
+  return async () => {
+    const response = await authAxios.get("/support/faq-categories/", {
+      params: { ...params },
+    });
+    return response.data;
+  };
+}
+export { getFaqs, getFaqsCategories };
