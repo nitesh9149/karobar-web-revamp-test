@@ -8,6 +8,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "@/components/ui/table";
 import { BodyXs } from "@/components/ui/typography";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
@@ -18,60 +19,24 @@ import {
 } from "@/components/ui/tooltip";
 import { Badge } from "@/components/ui/badge";
 import { SalesActions } from "./sales-actions";
+import { formatDate, formatNumber } from "@/utils";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/components/ui/empty-state";
+import Image from "next/image";
 
-const data = [
-  {
-    invoiceNo: "1001",
-    partyName: "Sabin Thapa",
-    date: "2023 Sep 25",
-    status: "paid",
-    statusValue: "Paid",
-    amount: "Rs. 60,000",
-    unpaidAmount: "Rs. 2000",
-    due: "",
-  },
-  {
-    invoiceNo: "1002",
-    partyName: "Sabin Thapa",
-    date: "2023 Sep 25",
-    status: "paid",
-    statusValue: "Paid",
-    amount: "Rs. 60,000",
-    unpaidAmount: "Rs. 2000",
-    due: "Due in 7 Days",
-  },
-  {
-    invoiceNo: "1003",
-    partyName: "Sabin Thapa",
-    date: "2023 Sep 25",
-    status: "unpaid",
-    statusValue: "Unpaid",
-    amount: "Rs. 60,000",
-    unpaidAmount: "",
-    due: "",
-  },
-  {
-    invoiceNo: "1004",
-    partyName: "Sabin Thapa",
-    date: "2023 Sep 25",
-    status: "paid",
-    statusValue: "Paid",
-    amount: "Rs. 60,000",
-    unpaidAmount: "Rs. 2000",
-    due: "Overdue",
-  },
-  {
-    invoiceNo: "1005",
-    partyName: "Sabin Thapa",
-    date: "2023 Sep 25",
-    status: "partial",
-    statusValue: "Partial",
-    amount: "Rs. 60,000",
-    unpaidAmount: "Rs. 2000",
-    due: "Due in 14 Days",
-  },
-];
-function SalesTable() {
+function SalesTable({ salesList, isLoading }) {
+  salesList?.forEach((element) => {
+    element.status =
+      Number(element.total_amount) > 0 && Number(element.used_amount) == 0
+        ? "UNPAID"
+        : Number(element.total_amount) == Number(element.used_amount)
+        ? "PAID"
+        : "PARTIAL";
+  });
   return (
     <Table className="mt-4">
       <TableHeader>
@@ -86,69 +51,93 @@ function SalesTable() {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {[...Array(10).keys()].map((id) => {
-          const {
-            invoiceNo,
-            partyName,
-            date,
-            status,
-            statusValue,
-            amount,
-            unpaidAmount,
-            due,
-          } = data[Math.floor(Math.random() * data.length)];
-
-          return (
-            <TableRow key={id}>
-              <TableCell>{invoiceNo}</TableCell>
-              <TableCell>{partyName}</TableCell>
-              <TableCell>{date}</TableCell>
-              <TableCell>
-                <Badge
-                  intent={
-                    status === "paid"
-                      ? "primarySoft"
-                      : status === "unpaid"
-                      ? "errorSoft"
-                      : "cyanSoft"
-                  }
-                >
-                  {statusValue}
-                </Badge>
-              </TableCell>
-              <TableCell>{amount}</TableCell>
-              <TableCell>
-                {unpaidAmount ? unpaidAmount : TABLE_FALLBACK_TEXT}
-                <BodyXs className="text-error-hover pt-[6px] font-medium">
-                  {due ? due : ""}
-                </BodyXs>
-              </TableCell>
-              <TableCell>
-                <div className="gap-x-6 flex items-center">
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <IconButton label="More Action" intent="ghost">
-                        <PdfIcon />
+        {!isLoading ? (
+          salesList?.map(
+            ({
+              idx,
+              number,
+              party_details,
+              date,
+              total_amount,
+              used_amount,
+              status,
+              due,
+            }) => (
+              <TableRow key={idx}>
+                <TableCell>{number}</TableCell>
+                <TableCell>{party_details?.name}</TableCell>
+                <TableCell>{formatDate(date)}</TableCell>
+                <TableCell>
+                  <Badge
+                    intent={
+                      status === "PAID"
+                        ? "primarySoft"
+                        : status === "UNPAID"
+                        ? "errorSoft"
+                        : "cyanSoft"
+                    }
+                  >
+                    {status}
+                  </Badge>
+                </TableCell>
+                <TableCell>{formatNumber(total_amount)}</TableCell>
+                <TableCell>
+                  {used_amount
+                    ? formatNumber(used_amount)
+                    : TABLE_FALLBACK_TEXT}
+                  <BodyXs className="text-error-hover pt-[6px] font-medium">
+                    {due ? due : ""}
+                  </BodyXs>
+                </TableCell>
+                <TableCell>
+                  <div className="gap-x-6 flex items-center">
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <IconButton label="More Action" intent="ghost">
+                          <PdfIcon />
+                        </IconButton>
+                      </TooltipTrigger>
+                      <TooltipContent title="Preview Invoice" />
+                    </Tooltip>
+                    <SalesActions>
+                      <IconButton
+                        label="More Action"
+                        intent="neutralSoft"
+                        className="bg-transparent"
+                      >
+                        <VerticalDotIcon />
                       </IconButton>
-                    </TooltipTrigger>
-                    <TooltipContent title="Preview Invoice" />
-                  </Tooltip>
-                  <SalesActions>
-                    <IconButton
-                      label="More Action"
-                      intent="neutralSoft"
-                      className="bg-transparent"
-                    >
-                      <VerticalDotIcon />
-                    </IconButton>
-                  </SalesActions>
-                </div>
-              </TableCell>
-            </TableRow>
-          );
-        })}
+                    </SalesActions>
+                  </div>
+                </TableCell>
+              </TableRow>
+            )
+          )
+        ) : (
+          <TableSkeleton col={7} />
+        )}
       </TableBody>
     </Table>
+  );
+}
+function NoInvoiceEmptyView() {
+  return (
+    <Empty className="max-w-[356px]">
+      <figure className="w-full max-w-[226px] aspect-square  mx-auto relative">
+        <Image
+          fill
+          className="object-cover"
+          src="/img/empty-list.webp"
+          alt="Image for Empty List"
+        />
+      </figure>
+      <EmptyHeader>
+        <EmptyTitle>No Invoice Data Found</EmptyTitle>
+        <EmptyDescription>
+          Please search with different keywords.
+        </EmptyDescription>
+      </EmptyHeader>
+    </Empty>
   );
 }
 export { SalesTable };

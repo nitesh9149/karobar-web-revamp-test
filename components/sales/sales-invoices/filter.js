@@ -21,7 +21,7 @@ import { DateRangeFilter } from "@/components/date-range-filter";
 const statusOptions = [
   {
     label: "All Status",
-    value: "allStatus",
+    value: "all",
   },
   {
     label: "Paid",
@@ -39,31 +39,33 @@ const statusOptions = [
 const sortByOptions = [
   {
     label: "Latest",
-    value: "latest",
+    value: "-created_on",
   },
   {
     label: "Oldest",
-    value: "oldest",
+    value: "created_on",
   },
   {
     label: "Amount: Low to High",
-    value: "low",
+    value: "total_amount",
   },
 
   {
     label: "Amount: High to Low",
-    value: "high",
+    value: "-total_amount",
   },
 ];
 
-function Filter() {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [status, setStatus] = useState(statusOptions[0].value);
-  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
-  const [selectedDate, setSelectedDate] = useState({
-    from: undefined,
-    range: undefined,
-  });
+function Filter({
+  searchTerm,
+  setSearchTerm,
+  selectedDate,
+  setSelectedDate,
+  sortBy,
+  setSortBy,
+  status,
+  setStatus,
+}) {
   return (
     <div className="mt-8">
       <div className="flex md:flex-row flex-col flex-wrap gap-3">
