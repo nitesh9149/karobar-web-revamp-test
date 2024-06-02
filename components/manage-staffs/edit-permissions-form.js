@@ -71,7 +71,13 @@ const EditPermissionsForm = ({
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
+      <form
+        onSubmit={(e) => {
+          e.stopPropagation();
+          form.handleSubmit(onSubmit)(e);
+        }}
+        {...props}
+      >
         <DialogContentBorderedScrollableArea>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[1px] bg-surface-disabled overflow-hidden">
             {permissionsList.map(({ idx, title, permissions }, index) => (
