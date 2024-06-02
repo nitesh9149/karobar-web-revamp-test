@@ -1,5 +1,5 @@
 import { DialogClose, DialogFooterBordered } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { Input, InputwithIcons } from "@/components/ui/input";
 import {
   Form,
@@ -154,9 +154,13 @@ function RequestForWithdrawalForm({ submitSuccess }) {
           <DialogClose asChild>
             <Button intent="outline">Cancel</Button>
           </DialogClose>
-          <Button type="submit" intent="primary">
+          <ButtonWithLoader
+            disabledAndLoading={requesWithdrawal.isPending}
+            type="submit"
+            intent="primary"
+          >
             Request for Withdraw
-          </Button>
+          </ButtonWithLoader>
         </DialogFooterBordered>
       </form>
     </Form>

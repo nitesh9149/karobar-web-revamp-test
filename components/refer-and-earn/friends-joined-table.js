@@ -10,28 +10,7 @@ import {
 import { NotificationIcon } from "../icons";
 import { Button } from "../ui/button";
 import { formatDate } from "@/utils";
-const data = [
-  {
-    name: "Bibek Thapa",
-    date: "Oct 24, 2018",
-  },
-  {
-    name: "Nabin Sherpa",
-    date: "Oct 30, 2017",
-  },
-  {
-    name: "Samikshya Acharya",
-    date: "Jul 14, 2015",
-  },
-  {
-    name: "Ashish Khatri",
-    date: "Mar 23, 2013",
-  },
-  {
-    name: "Sangita Lama",
-    date: "Aug 7, 2017",
-  },
-];
+
 function FriendsJoinedTable({ friendsJoined, isLoading }) {
   return (
     <Table className="mt-4 border-soft">

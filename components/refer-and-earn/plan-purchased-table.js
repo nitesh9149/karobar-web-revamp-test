@@ -9,33 +9,7 @@ import {
 } from "@/components/ui/table";
 import { BodySm } from "../ui/typography";
 import { formatDate, formatNumber } from "@/utils";
-const data = [
-  {
-    name: "Bibek Thapa",
-    date: "Oct 24, 2018",
-    earnings: "+Rs. 500",
-  },
-  {
-    name: "Nabin Sherpa",
-    date: "Oct 30, 2017",
-    earnings: "+Rs. 500",
-  },
-  {
-    name: "Samikshya Acharya",
-    date: "Jul 14, 2015",
-    earnings: "+Rs. 500",
-  },
-  {
-    name: "Ashish Khatri",
-    date: "Mar 23, 2013",
-    earnings: "+Rs. 500",
-  },
-  {
-    name: "Sangita Lama",
-    date: "Aug 7, 2017",
-    earnings: "+Rs. 500",
-  },
-];
+
 function PlanPurchasedTable({ planPurchased, isLoading }) {
   return (
     <Table className="mt-4 border-soft">

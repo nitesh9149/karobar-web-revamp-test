@@ -14,12 +14,15 @@ const RequestForWithdrawalDialog = React.forwardRef((props, ref) => {
   const [requestSuccessModalOpen, setRequestSuccessModalOpen] = useState(false);
   const [requestWithdrawalModalOpen, setRequestWithdrawalModalOpen] =
     useState(false);
+
   function withdrawalDialogOpen() {
     setRequestWithdrawalModalOpen(true);
   }
+
   React.useImperativeHandle(ref, () => ({
     withdrawalDialogOpen,
   }));
+  
   function submitSuccess() {
     setRequestWithdrawalModalOpen(false);
     setRequestSuccessModalOpen(true);
