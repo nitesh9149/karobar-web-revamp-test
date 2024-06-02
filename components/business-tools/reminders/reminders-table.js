@@ -41,11 +41,13 @@ function RemindersTable({
     rootMargin: "0px 0px 100px 0px",
     root: containerRef.current,
   });
+
   useEffect(() => {
     if (hasNextPage && inView) {
       fetchNextPage();
     }
   }, [fetchNextPage, hasNextPage, inView]);
+  
   return (
     <Table ref={containerRef} className="mt-4 max-h-[36rem]">
       <TableHeader className="sticky top-0 z-10">
@@ -65,7 +67,7 @@ function RemindersTable({
               type,
               type_title,
               title,
-              modified_on,
+              datetime,
               frequency,
               frequency_title,
             }) => (
@@ -83,7 +85,7 @@ function RemindersTable({
                   </div>
                 </TableCell>
                 <TableCell>{title}</TableCell>
-                <TableCell>{formatDate(modified_on)}</TableCell>
+                <TableCell>{formatDate(datetime)}</TableCell>
                 <TableCell>
                   <Badge
                     intent={
@@ -103,7 +105,7 @@ function RemindersTable({
                       reminderDetail={{
                         title: title,
                         type: type,
-                        datetime: modified_on,
+                        datetime: datetime,
                         frequency: frequency,
                       }}
                       reminderIdx={idx}

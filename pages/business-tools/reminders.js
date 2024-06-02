@@ -12,7 +12,7 @@ import { Page, PageActions, PageHeader } from "@/components/ui/page";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useReminders } from "@/query-mutations/business-tools";
-import { formatBackendDate, formatDate } from "@/utils";
+import { formatBackendDate } from "@/utils";
 import { useDebounce } from "@uidotdev/usehooks";
 import { NextSeo } from "next-seo";
 import Image from "next/image";
@@ -26,7 +26,9 @@ export default function RemindersPage() {
     from: undefined,
     range: undefined,
   });
+
   const debouncedSearchValue = useDebounce(searchTerm);
+
   const { data, isLoading, hasNextPage, fetchNextPage } = useReminders({
     page_size: 10,
     search: debouncedSearchValue,
@@ -35,7 +37,16 @@ export default function RemindersPage() {
     end_date: formatBackendDate(selectedDate.to),
     completed: currentTab == "completed",
   });
+
   const reminderList = data?.pages.flatMap((page) => page.results);
+
+  const noRemindersOnInitialFetch =
+    !isLoading &&
+    !reminderList.length &&
+    !debouncedSearchValue &&
+    period === "" &&
+    !selectedDate.from &&
+    !selectedDate.to;
   return (
     <>
       <NextSeo title="Reminders" />
@@ -59,7 +70,7 @@ export default function RemindersPage() {
             </TabsList>
             <div className="mt-6">
               <TabsContent value="upcoming">
-                {reminderList?.length || isLoading || searchTerm ? (
+                {!noRemindersOnInitialFetch ? (
                   <>
                     <Filter
                       searchTerm={searchTerm}
@@ -77,25 +88,7 @@ export default function RemindersPage() {
                         fetchNextPage={fetchNextPage}
                       />
                     ) : (
-                      <div className="h-full grid place-content-center pt-6">
-                        <Empty>
-                          <figure className="w-[226px] aspect-square  mx-auto relative">
-                            <Image
-                              fill
-                              className="object-cover"
-                              src="/img/no-result-variant.png"
-                              alt="Image for Empty List"
-                            />
-                          </figure>
-                          <EmptyHeader>
-                            <EmptyTitle>No Reminders Found</EmptyTitle>
-                            <EmptyDescription>
-                              No results for {searchTerm}. Please try again with
-                              different keywords.
-                            </EmptyDescription>
-                          </EmptyHeader>
-                        </Empty>
-                      </div>
+                      <EmptyFilteredReminders />
                     )}
                   </>
                 ) : (
@@ -108,7 +101,7 @@ export default function RemindersPage() {
                 )}
               </TabsContent>
               <TabsContent value="completed">
-                {/* {reminderList?.length || isLoading || searchTerm ? (
+                {!noRemindersOnInitialFetch ? (
                   <>
                     <Filter
                       searchTerm={searchTerm}
@@ -126,25 +119,7 @@ export default function RemindersPage() {
                         fetchNextPage={fetchNextPage}
                       />
                     ) : (
-                      <div className="h-full grid place-content-center pt-6">
-                        <Empty>
-                          <figure className="w-[226px] aspect-square  mx-auto relative">
-                            <Image
-                              fill
-                              className="object-cover"
-                              src="/img/no-result-variant.png"
-                              alt="Image for Empty List"
-                            />
-                          </figure>
-                          <EmptyHeader>
-                            <EmptyTitle>No Reminders Found</EmptyTitle>
-                            <EmptyDescription>
-                              No results for {searchTerm}. Please try again with
-                              different keywords.
-                            </EmptyDescription>
-                          </EmptyHeader>
-                        </Empty>
-                      </div>
+                      <EmptyFilteredReminders />
                     )}
                   </>
                 ) : (
@@ -154,19 +129,41 @@ export default function RemindersPage() {
                       title="No any Completed Reminders."
                     />
                   </div>
-                )} */}
-                <div className="flex items-center justify-center text-center h-[70vh]">
+                )}
+                {/* <div className="flex items-center justify-center text-center h-[70vh]">
                   <EmptyResultState
                     imageSrc="/img/reminder.png"
                     title="No any Completed Reminders."
                   />
-                </div>
+                </div> */}
               </TabsContent>
             </div>
           </Tabs>
         </div>
       </Page>
     </>
+  );
+}
+function EmptyFilteredReminders() {
+  return (
+    <div className="h-full grid place-content-center pt-6">
+      <Empty>
+        <figure className="w-[226px] aspect-square  mx-auto relative">
+          <Image
+            fill
+            className="object-cover"
+            src="/img/no-result-variant.png"
+            alt="Image for Empty List"
+          />
+        </figure>
+        <EmptyHeader>
+          <EmptyTitle>No Reminders Found</EmptyTitle>
+          <EmptyDescription>
+            Please try again with different keywords or create new reminder.
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
+    </div>
   );
 }
 
