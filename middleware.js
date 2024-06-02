@@ -7,17 +7,14 @@ export async function middleware(req) {
   const cookieStore = cookies();
   const token = cookieStore.get(TOKEN_KEY)?.value;
   const businessIdx = cookies().get(BUSINESS_IDX)?.value;
-
   const response = await fetch(process.env.NEXT_PUBLIC_API_URL + "/user/", {
     headers: { Authorization: `Token ${token}` },
   });
-  const user = await response.json();
-
+  const user = await response?.json();
   const isSettingUpAccount = Boolean(user?.idx && !user?.businesses?.length);
   const isAuthenticated = Boolean(user?.idx && user?.businesses?.length);
   const isAuthPage = req.nextUrl.pathname.startsWith("/login");
   const isAccountSetupPage = req.nextUrl.pathname.startsWith("/account-setup");
-
   if (isSettingUpAccount) {
     if (!isAccountSetupPage) {
       return NextResponse.redirect(new URL("/account-setup", req.url));
@@ -25,33 +22,26 @@ export async function middleware(req) {
       return null;
     }
   }
-
   if (isAuthenticated && isAuthPage) {
     return NextResponse.redirect(new URL("/", req.url));
   }
-
   if (!isAuthenticated) {
     if (!isAuthPage) {
       return NextResponse.redirect(new URL("/login", req.url));
     }
     return null;
   }
-
   const isChooseAccountPage =
     req.nextUrl.pathname.startsWith("/choose-account");
-
   if (!businessIdx && !isChooseAccountPage) {
     return NextResponse.redirect(new URL("/choose-account", req.url));
   }
-
   if (businessIdx && isChooseAccountPage) {
     return NextResponse.redirect(new URL("/", req.url));
   }
-
   const businessProfileType = user.businesses.find(
     (business) => business.business.idx === businessIdx
   );
-
   if (businessProfileType === PROFILE_TYPES.BUSINESS) {
     const restrictedRoutes = [
       "/inventory/",
@@ -63,13 +53,11 @@ export async function middleware(req) {
       "/recycle-bin",
       "/settings/business-profile",
     ];
-
     const isRestricted = restrictedRoutes.some((route) =>
       req.nextUrl.pathname.startsWith(route)
     );
     if (isRestricted) return NextResponse.redirect(new URL("/", req.url));
   }
-
   return null;
 }
 

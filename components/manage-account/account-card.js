@@ -1,4 +1,4 @@
-import React from "react";
+import React, { forwardRef } from "react";
 import { cn } from "@/utils";
 import { BodyMd } from "@/components/ui/typography";
 import { BrowseCard } from "@/components/browse-card";
@@ -51,8 +51,8 @@ const ACCOUNT_TYPE_ICON_OBJ = {
   ),
 };
 
-function AccountCardSkeleton() {
-  return [...Array(10).keys()].map((id) => (
+function AccountCardSkeleton({ row = 10 }) {
+  return [...Array(row).keys()].map((id) => (
     <div key={id} className="py-4 px-6">
       <div className="flex gap-3">
         <Skeleton className="rounded-3 w-12 h-12" />
@@ -66,12 +66,19 @@ function AccountCardSkeleton() {
   ));
 }
 
-function AccountCard({ id, type, title, balance }) {
+const AccountCard = forwardRef(function ({
+  id,
+  type,
+  title,
+  balance,
+  ...props
+}) {
   const router = useRouter();
   const currencyFormatter = useCurrencyPositionFormatter();
   const active = router.query.id === id;
+
   return (
-    <li className="flex flex-col">
+    <div className="flex flex-col" {...props}>
       <BrowseCard active={active} href={`/manage-account/${id}`}>
         <div className="flex gap-3 items-center flex-grow">
           <span aria-hidden>{ACCOUNT_TYPE_ICON_OBJ[type]}</span>
@@ -89,16 +96,25 @@ function AccountCard({ id, type, title, balance }) {
           </BodyMd>
         </div>
       </BrowseCard>
-    </li>
+    </div>
   );
-}
+});
 
-function AccountList({ children }) {
+AccountCard.displayName = "AccountCard";
+
+const AccountList = forwardRef(function ({ children, className }, ref) {
   return (
-    <ul className="mr-1 min-h-0 overflow-y-auto scrollbar-thin flex-1">
+    <div
+      ref={ref}
+      className={cn(
+        "mr-1 min-h-0 overflow-y-auto scrollbar-thin flex-1",
+        className
+      )}
+    >
       {children}
-    </ul>
+    </div>
   );
-}
+});
 
+AccountList.displayName = "AccountList";
 export { AccountList, AccountCard, ACCOUNT_TYPE_ICON_OBJ, AccountCardSkeleton };

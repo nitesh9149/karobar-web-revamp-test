@@ -24,55 +24,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "./ui/select";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useBusiness } from "@/context/business";
-import { authAxios } from "@/lib/axios";
 import { useAuth } from "@/context/auth";
 import { Slot } from "@radix-ui/react-slot";
-import { useRouter } from "next/router";
-import { useState } from "react";
-
-function updatePaymentAccount(accountId) {
-  return async (payload) => {
-    const response = await authAxios.patch(
-      `/business-accounts/${accountId}/`,
-      payload
-    );
-    return response.data;
-  };
-}
-
-async function createPaymentAccount(payload) {
-  const response = await authAxios.post("/business-accounts/", payload);
-  return response.data;
-}
-
-function useAddOrUpdatePaymentAccount({ editMode, onSuccess, onError }) {
-  const accountId = useRouter().query.id;
-  const business = useBusiness();
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: editMode
-      ? updatePaymentAccount(accountId)
-      : createPaymentAccount,
-    onError(error) {
-      onError?.(error);
-    },
-
-    onSuccess(data) {
-      queryClient.invalidateQueries({
-        queryKey: ["payment-account", "list", business.business.idx],
-      });
-      editMode &&
-        queryClient.invalidateQueries({
-          queryKey: ["payment-account", "detail", accountId],
-        });
-
-      onSuccess?.(data);
-    },
-  });
-}
+import { useAddOrUpdatePaymentAccount } from "@/query-mutations/payment";
+import { useToast } from "@/hooks/use-toast";
 
 const AddUpdateAccountDialogContent = ({ mode = "add", children }) => {
   const editMode = mode === "edit";
@@ -81,14 +36,12 @@ const AddUpdateAccountDialogContent = ({ mode = "add", children }) => {
       className="max-w-[500px]"
       title={editMode ? "Edit Account" : "Add New Account"}
     >
-      <Slot afterSuccess={() => setOpen(false)} editMode={editMode}>
-        {children}
-      </Slot>
+      <Slot editMode={editMode}>{children}</Slot>
     </DialogContentBordered>
   );
 };
 
-const AccountTypeEnum = z.enum(["wallet", "bank"]);
+const AccountType = z.enum(["cash", "wallet", "bank"]);
 
 const AddUpdateAccountForm = ({
   editMode,
@@ -98,10 +51,47 @@ const AddUpdateAccountForm = ({
   ...props
 }) => {
   const { user } = useAuth();
+  const { toast } = useToast();
+
   const { mutate, isPending } = useAddOrUpdatePaymentAccount({
     editMode,
     onSuccess() {
       afterSuccess();
+    },
+    onError: (error) => {
+      const errorObj = error?.response?.data?.detail;
+
+      let backEndFrontendMap;
+      if (accountType === AccountType.Enum.bank) {
+        backEndFrontendMap = {
+          account_name: "bankName",
+          account_id: "accountNumber",
+          account_holder: "accountHolderName",
+          opening_balance: "bankBalance",
+        };
+      } else if (accountType === AccountType.Enum.wallet) {
+        backEndFrontendMap = {
+          account_name: "walletName",
+          account_id: "walletId",
+          opening_balance: "walletBalance",
+          account_holder: "fullName",
+        };
+      }
+
+      for (let key of Object.keys(errorObj)) {
+        form.setError(backEndFrontendMap[key], {
+          type: "server-error",
+          message: errorObj[key][0],
+        });
+      }
+
+      const nonFieldErrors = errorObj?.non_field_errors?.[0];
+      if (nonFieldErrors) {
+        toast({
+          intent: "destructiveOutline",
+          title: nonFieldErrors ?? "Something Went Wrong",
+        });
+      }
     },
   });
 
@@ -109,16 +99,20 @@ const AddUpdateAccountForm = ({
     resolver: zodResolver(addAccountSchema),
     defaultValues: {
       accountType:
-        detail?.account_type === AccountTypeEnum.Enum.bank
-          ? AccountTypeEnum.Enum.bank
-          : AccountTypeEnum.Enum.wallet,
+        detail?.account_type === AccountType.Enum.bank
+          ? AccountType.Enum.bank
+          : AccountType.Enum.wallet,
+
       walletName: detail?.account_name ?? "",
-      walletId: detail?.account_id ?? "",
-      walletBalance: detail?.opening_balance ?? 0,
       bankName: detail?.account_name ?? "",
-      accountHolderName: detail?.account_holder ?? "",
+
+      walletId: detail?.account_id ?? "",
       accountNumber: detail?.account_id ?? "",
+
       bankBalance: detail?.opening_balance ?? 0,
+      walletBalance: detail?.opening_balance ?? 0,
+
+      accountHolderName: detail?.account_holder ?? "",
     },
   });
 
@@ -126,9 +120,9 @@ const AddUpdateAccountForm = ({
     let payload = {};
     const { accountType } = values;
 
-    if (accountType === AccountTypeEnum.Enum.wallet) {
+    if (accountType === AccountType.Enum.wallet) {
       payload = {
-        account_type: AccountTypeEnum.Enum.wallet,
+        account_type: AccountType.Enum.wallet,
         account_name: values.walletName,
         account_id: values.walletId,
         opening_balance: values.walletBalance,
@@ -136,7 +130,7 @@ const AddUpdateAccountForm = ({
       };
     } else {
       payload = {
-        account_type: AccountTypeEnum.Enum.bank,
+        account_type: AccountType.Enum.bank,
         account_name: values.bankName,
         account_id: values.accountNumber,
         account_holder: values.accountHolderName,
@@ -147,6 +141,7 @@ const AddUpdateAccountForm = ({
   }
 
   const accountType = form.watch("accountType");
+
   return (
     <>
       <Form {...form}>
@@ -177,7 +172,8 @@ const AddUpdateAccountForm = ({
                   </FormItem>
                 )}
               />
-              {accountType === "wallet" ? (
+
+              {accountType === AccountType.Enum.wallet ? (
                 <>
                   <FormField
                     control={form.control}
@@ -241,11 +237,13 @@ const AddUpdateAccountForm = ({
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Bank Name</FormLabel>
-                        <Input
-                          intent="transparent"
-                          placeholder="eg. NIC asia"
-                          {...field}
-                        />
+                        <FormControl>
+                          <Input
+                            intent="transparent"
+                            placeholder="eg. NIC asia"
+                            {...field}
+                          />
+                        </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
@@ -327,26 +325,26 @@ const AddUpdateAccountForm = ({
 
 const addAccountSchema = z.discriminatedUnion("accountType", [
   z.object({
-    accountType: AccountTypeEnum.extract(["wallet"]),
+    accountType: AccountType.extract(["wallet"]),
     walletName: z.string().min(1, { message: "Wallet Name is required" }),
     walletId: z.string().min(1, { message: "Wallet Id is required" }),
     walletBalance: z.coerce.number().optional(),
     accountHolderName: z.string().optional(),
   }),
   z.object({
-    accountType: AccountTypeEnum.extract(["bank"]),
-    bankName: z.string().optional(),
+    accountType: AccountType.extract(["bank"]),
+    bankName: z.string().min(1, { message: "Bank Name is required" }),
+    accountNumber: z.string().min(1, { message: "Account Number is required" }),
+    bankBalance: z.coerce.number().optional(),
     accountHolderName: z
       .string()
       .min(1, { message: "Account holder Name is required" }),
-    accountNumber: z.coerce.number().optional(),
-    bankBalance: z.coerce.number().optional(),
   }),
 ]);
 
 const accountTypes = [
-  { label: "Wallet", value: AccountTypeEnum.Enum.wallet },
-  { label: "Bank Account", value: AccountTypeEnum.Enum.bank },
+  { label: "Wallet", value: AccountType.Enum.wallet },
+  { label: "Bank Account", value: AccountType.Enum.bank },
 ];
 
-export { AddUpdateAccountDialogContent, AddUpdateAccountForm };
+export { AccountType, AddUpdateAccountDialogContent, AddUpdateAccountForm };

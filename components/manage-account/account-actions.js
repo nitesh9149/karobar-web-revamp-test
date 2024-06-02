@@ -1,4 +1,3 @@
-"use client";
 import {
   EditIcon,
   MinusIcon,
@@ -16,6 +15,7 @@ import {
   AlertDialogCancel,
   AlertDialogContentBasic,
   AlertDialogFooter,
+  AlertDialogLoader,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import {
@@ -32,19 +32,55 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
-import { usePaymentAccountDetail } from "@/pages/manage-account/[id]";
 import {
+  AccountType,
   AddUpdateAccountDialogContent,
   AddUpdateAccountForm,
 } from "../add-update-account-form";
-import { useMutation } from "@tanstack/react-query";
-import { authAxios } from "@/lib/axios";
 import { useRouter } from "next/router";
+import {
+  useDeletePaymentAccount,
+  usePaymentAccountDetail,
+} from "@/query-mutations/payment";
+import { usePaginatedTransactions } from "@/query-mutations/transaction";
 
-export const AccountActions = ({ type }) => {
-  const [isAddMoneyDialogOpen, setAddMoneyDialogOpen] = useState(false);
-  const [isReduceMoneyDialogOpen, setReduceMoneyDialogOpen] = useState(false);
-  const [isAccountUpdateDialogOpen, setIsAccountDialogOpen] = useState(false);
+export const AccountActions = ({ isDetailLoading, type }) => {
+  return (
+    <div className="flex gap-2">
+      {type !== AccountType.enum.cash && (
+        <>
+          <EditPaymentAccountDialog>
+            <IconButton disabled={isDetailLoading} intent="neutralOutline">
+              <EditIcon />
+            </IconButton>
+          </EditPaymentAccountDialog>
+
+          <DeletePaymentAccountAlertDialog>
+            <IconButton
+              disabled={isDetailLoading}
+              intent="neutralOutline"
+              className="text-icon-error hover:text-icon-error"
+            >
+              <TrashIcon />
+            </IconButton>
+          </DeletePaymentAccountAlertDialog>
+        </>
+      )}
+
+      <AdjustBalanceDropdownMenu>
+        <Button disabled={isDetailLoading} size="2" iconStart={SwapIcon}>
+          Adjust Balance
+        </Button>
+      </AdjustBalanceDropdownMenu>
+    </div>
+  );
+};
+
+function AdjustBalanceDropdownMenu({ children }) {
+  const [addMoneyDialogOpen, setAddMoneyDialogOpen] = useState(false);
+  const [reduceMoneyDialogOpen, setReduceMoneyDialogOpen] = useState(false);
+  const [transferBalanceDialogOpen, setTransferBalanceDialogOpen] =
+    useState(false);
 
   const {
     dialogOpen,
@@ -53,117 +89,134 @@ export const AccountActions = ({ type }) => {
     setDropdownOpen,
   } = useDialogWithDropdown();
 
-  const [isTransferMoneyDialogOpen, setTransferMoneyDialogOpen] =
-    useState(false);
+  return (
+    <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
+      <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
 
+      <DropdownMenuContent align="end" hidden={dialogOpen}>
+        <Dialog
+          open={addMoneyDialogOpen}
+          onOpenChange={(open) => {
+            console.log({ open });
+            setAddMoneyDialogOpen(open);
+            handleDialogItemOpenChange(open);
+          }}
+        >
+          <DialogTrigger asChild>
+            <DropdownMenuItem onSelect={(event) => event.preventDefault()}>
+              <DropdownMenuIcon>
+                <PlusIcon />
+              </DropdownMenuIcon>
+              Add Money
+            </DropdownMenuItem>
+          </DialogTrigger>
+
+          <BalanceDialogContent title="Adjust Balance">
+            <BalanceForm
+              afterSuccess={() => {
+                setDropdownOpen(false);
+                handleDialogItemOpenChange(false);
+                setAddMoneyDialogOpen(false);
+              }}
+              adjustBalanceType="add"
+            />
+          </BalanceDialogContent>
+        </Dialog>
+
+        <Dialog
+          open={reduceMoneyDialogOpen}
+          onOpenChange={(open) => {
+            setReduceMoneyDialogOpen(open);
+            handleDialogItemOpenChange(open);
+          }}
+        >
+          <DialogTrigger asChild>
+            <DropdownMenuItem
+              onSelect={(event) => event.preventDefault()}
+              intent="error"
+            >
+              <DropdownMenuIcon>
+                <MinusIcon />
+              </DropdownMenuIcon>
+              Reduce Money
+            </DropdownMenuItem>
+          </DialogTrigger>
+          <BalanceDialogContent title="Adjust Balance">
+            <BalanceForm
+              afterSuccess={() => {
+                setDropdownOpen(false);
+                handleDialogItemOpenChange(false);
+                setReduceMoneyDialogOpen(false);
+              }}
+              adjustBalanceType="reduce"
+            />
+          </BalanceDialogContent>
+        </Dialog>
+
+        <DropdownMenuSeparator />
+
+        <Dialog
+          open={transferBalanceDialogOpen}
+          onOpenChange={(open) => {
+            setTransferBalanceDialogOpen(open);
+            handleDialogItemOpenChange(open);
+          }}
+        >
+          <DialogTrigger asChild>
+            <DropdownMenuItem onSelect={(event) => event.preventDefault()}>
+              <DropdownMenuIcon>
+                <SwapIcon />
+              </DropdownMenuIcon>
+              Transfer Money
+            </DropdownMenuItem>
+          </DialogTrigger>
+          <BalanceDialogContent title="Transfer Balance">
+            <BalanceForm
+              afterSuccess={() => {
+                setDropdownOpen(false);
+                handleDialogItemOpenChange(false);
+                setTransferBalanceDialogOpen(false);
+              }}
+              type="transfer"
+            />
+          </BalanceDialogContent>
+        </Dialog>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function EditPaymentAccountDialog({ children }) {
   const paymentAccountDetailQuery = usePaymentAccountDetail();
+  const [isAccountDialogOpen, setIsAccountDialogOpen] = useState(false);
 
   return (
-    <div className="flex gap-2">
-      {type !== "cash" && (
-        <>
-          <Dialog
-            open={isAccountUpdateDialogOpen}
-            onOpenChange={setIsAccountDialogOpen}
-          >
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <DialogTrigger asChild>
-                  <IconButton intent="neutralOutline">
-                    <EditIcon />
-                  </IconButton>
-                </DialogTrigger>
-              </TooltipTrigger>
-              <TooltipContent title="Edit Account" />
-            </Tooltip>
-            <AddUpdateAccountDialogContent mode="edit">
-              <AddUpdateAccountForm
-                detail={paymentAccountDetailQuery?.data}
-                afterSuccess={() => setIsAccountDialogOpen(false)}
-              />
-            </AddUpdateAccountDialogContent>
-          </Dialog>
-          <DeleteAlertDialog />
-        </>
-      )}
-      <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
-        <DropdownMenuTrigger asChild>
-          <Button size="2" iconStart={SwapIcon}>
-            Adjust Balance
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" hidden={dialogOpen}>
-          <Dialog onOpenChange={handleDialogItemOpenChange}>
-            <DialogTrigger asChild>
-              <DropdownMenuItem onSelect={(event) => event.preventDefault()}>
-                <DropdownMenuIcon>
-                  <PlusIcon />
-                </DropdownMenuIcon>
-                Add Money
-              </DropdownMenuItem>
-            </DialogTrigger>
-            <BalanceDialogContent title="Adjust Balance">
-              <BalanceForm selectType="addMoney" />
-            </BalanceDialogContent>
-          </Dialog>
-          <Dialog onOpenChange={handleDialogItemOpenChange}>
-            <DialogTrigger asChild>
-              <DropdownMenuItem
-                onSelect={(event) => event.preventDefault()}
-                intent="error"
-              >
-                <DropdownMenuIcon>
-                  <MinusIcon />
-                </DropdownMenuIcon>
-                Reduce Money
-              </DropdownMenuItem>
-            </DialogTrigger>
-            <BalanceDialogContent title="Adjust Balance">
-              <BalanceForm selectType="reduceMoney" />
-            </BalanceDialogContent>
-          </Dialog>
-          <DropdownMenuSeparator />
-          <Dialog onOpenChange={handleDialogItemOpenChange}>
-            <DialogTrigger asChild>
-              <DropdownMenuItem onSelect={(event) => event.preventDefault()}>
-                <DropdownMenuIcon>
-                  <SwapIcon />
-                </DropdownMenuIcon>
-                Transfer Money
-              </DropdownMenuItem>
-            </DialogTrigger>
-            <BalanceDialogContent title="Transfer Balance">
-              <BalanceForm type="transfer" />
-            </BalanceDialogContent>
-          </Dialog>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
+    <Dialog open={isAccountDialogOpen} onOpenChange={setIsAccountDialogOpen}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <DialogTrigger asChild>{children}</DialogTrigger>
+        </TooltipTrigger>
+        <TooltipContent title="Edit Account" />
+      </Tooltip>
+      <AddUpdateAccountDialogContent mode="edit">
+        <AddUpdateAccountForm
+          detail={paymentAccountDetailQuery?.data}
+          afterSuccess={() => setIsAccountDialogOpen(false)}
+        />
+      </AddUpdateAccountDialogContent>
+    </Dialog>
   );
-};
-
-function deletePaymentAccount(accountId) {
-  return async () => {
-    const response = await authAxios.get(`/business-accounts/${accountId}/`);
-    return response.data;
-  };
 }
 
-function useDeletePaymentAccount({ onSuccess, onError }) {
+function DeletePaymentAccountAlertDialog({ children }) {
   const accountId = useRouter().query.id;
-  return useMutation({
-    mutationFn: deletePaymentAccount(accountId),
-    onSuccess(data) {
-      onSuccess?.(data);
-    },
-    onError(error) {
-      onError?.(error);
-    },
-  });
-}
 
-function DeleteAlertDialog() {
-  let isDeletable = true;
+  const { data, isLoading } = usePaginatedTransactions({
+    params: {
+      from_account: accountId,
+    },
+    select: (data) => data.pages[0].count,
+  });
 
   const [open, setOpen] = useState(false);
   const { mutate: deletePaymentAccountFn, isPending } = useDeletePaymentAccount(
@@ -174,49 +227,48 @@ function DeleteAlertDialog() {
     }
   );
 
+  const isDeletable = data === 0;
+
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <Tooltip>
         <TooltipTrigger asChild>
-          <AlertDialogTrigger asChild>
-            <IconButton
-              intent="neutralOutline"
-              className="text-icon-error hover:text-icon-error"
-            >
-              <TrashIcon />
-            </IconButton>
-          </AlertDialogTrigger>
+          <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
         </TooltipTrigger>
         <TooltipContent title="Delete Account" />
       </Tooltip>
-      <AlertDialogContentBasic
-        title={
-          isDeletable ? "Delete Payment Account" : "Unable to Delete Account"
-        }
-        description={
-          isDeletable
-            ? "Are you sure you want to delete this payment account? This action cannot be undone."
-            : "This account cannot be deleted as there is still transaction available. Please transfer or reduce the amount to zero before attempting to delete the account."
-        }
-      >
-        <AlertDialogFooter>
-          <AlertDialogCancel asChild>
-            <Button intent="outline" size="2">
-              {isDeletable ? "No, Keep" : "Ok, Got it"}
-            </Button>
-          </AlertDialogCancel>
-          {isDeletable && (
-            <ButtonWithLoader
-              size="2"
-              intent="danger"
-              disabledAndLoading={isPending}
-              onClick={() => deletePaymentAccountFn()}
-            >
-              Yes, Delete
-            </ButtonWithLoader>
-          )}
-        </AlertDialogFooter>
-      </AlertDialogContentBasic>
+      {isLoading ? (
+        <AlertDialogLoader>Checking Account. Please wait...</AlertDialogLoader>
+      ) : (
+        <AlertDialogContentBasic
+          title={
+            isDeletable ? "Delete Payment Account" : "Unable to Delete Account"
+          }
+          description={
+            isDeletable
+              ? "Are you sure you want to delete this payment account? This action cannot be undone."
+              : "This account cannot be deleted as there is still transaction available. Please transfer or reduce the amount to zero before attempting to delete the account."
+          }
+        >
+          <AlertDialogFooter>
+            <AlertDialogCancel asChild>
+              <Button intent="outline" size="2">
+                {isDeletable ? "No, Keep" : "Ok, Got it"}
+              </Button>
+            </AlertDialogCancel>
+            {isDeletable && (
+              <ButtonWithLoader
+                size="2"
+                intent="danger"
+                disabledAndLoading={isPending}
+                onClick={() => deletePaymentAccountFn()}
+              >
+                Yes, Delete
+              </ButtonWithLoader>
+            )}
+          </AlertDialogFooter>
+        </AlertDialogContentBasic>
+      )}
     </AlertDialog>
   );
 }

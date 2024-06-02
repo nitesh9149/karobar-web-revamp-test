@@ -1,4 +1,4 @@
-import { EditIcon, TrashIcon, UnfoldIcon } from "@/components/icons";
+import { UnfoldIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -12,13 +12,10 @@ import {
   EmptyDescription,
   EmptyTitle,
 } from "@/components/ui/empty-state";
-import { IconButton } from "@/components/ui/icon-button";
 import { SearchInput } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
-  SelectItem,
-  SelectItemText,
   SelectItemWithItemText,
   SelectTrigger,
   SelectValue,
@@ -32,14 +29,9 @@ import {
   TableRow,
   TableSkeleton,
 } from "@/components/ui/table";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { BodySm, BodyXs, HeadingSm } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { useTransactions } from "@/query-mutations/transaction";
+import { usePaginatedTransactions } from "@/query-mutations/transaction";
 import { useRouter } from "next/router";
 import React, { useState } from "react";
 import RemarkHoverCard from "../remark-hover-card";
@@ -49,7 +41,6 @@ import DateTooltip from "../date-tooltip";
 import { useDebounce } from "@/hooks/use-debounce";
 import { DateRangeFilter } from "../date-range-filter";
 import { format } from "date-fns";
-import { useStaffList } from "@/query-mutations/staffs";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -59,34 +50,36 @@ export function Transactions() {
   const currencyFormatter = useCurrencyPositionFormatter();
 
   const [search, setSearch] = useState("");
-  const [staff, setStaff] = useState(undefined);
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [selectedRange, setSelectedRange] = useState({
     from: undefined,
     to: undefined,
   });
-  const [transactionType, setTransactionType] = useState(ALL_TRANSACTIONS);
 
+  const [transactionType, setTransactionType] = useState(ALL_TRANSACTIONS);
   const debouncedSearch = useDebounce(search);
-  const transactionsQuery = useTransactions({
-    from_account: accountId,
-    search: debouncedSearch,
-    ordering: sortBy,
-    type: transactionType === ALL_TRANSACTIONS ? null : transactionType,
-    start_date: selectedRange.from
-      ? format(new Date(selectedRange.from), "yyyy-MM-dd")
-      : null,
-    staff,
-    end_date: selectedRange.to
-      ? format(new Date(selectedRange.to), "yyyy-MM-dd")
-      : null,
+
+  const transactionsQuery = usePaginatedTransactions({
+    params: {
+      from_account: accountId,
+      search: debouncedSearch,
+      ordering: sortBy,
+      type: transactionType === ALL_TRANSACTIONS ? null : transactionType,
+      start_date: selectedRange.from
+        ? format(new Date(selectedRange.from), "yyyy-MM-dd")
+        : null,
+      end_date: selectedRange.to
+        ? format(new Date(selectedRange.to), "yyyy-MM-dd")
+        : null,
+    },
   });
+
+  const transactions =
+    transactionsQuery?.data?.pages?.flatMap((page) => page.results) ?? [];
 
   return (
     <div className="space-y-4">
-      <HeadingSm>
-        Transactions Activity ({transactionsQuery?.data?.count ?? 0})
-      </HeadingSm>
+      <HeadingSm>Transactions Activity ({transactions.length ?? 0})</HeadingSm>
       <div className="flex flex-wrap gap-3">
         <div className="w-full sm:max-w-[220px]">
           <SearchInput
@@ -96,11 +89,9 @@ export function Transactions() {
             placeholder={`Search transaction...`}
           />
         </div>
+
         <Select value={transactionType} onValueChange={setTransactionType}>
-          <SelectTrigger
-            aria-description="Filter List Based on Transaction"
-            intent="outline"
-          >
+          <SelectTrigger intent="outline">
             <SelectValue placeholder="Transactions" />
           </SelectTrigger>
           <SelectContent className="p-1">
@@ -111,8 +102,6 @@ export function Transactions() {
             ))}
           </SelectContent>
         </Select>
-
-        <StaffSelect value={staff} onChange={setStaff} />
 
         <DateRangeFilter
           side="left"
@@ -142,8 +131,7 @@ export function Transactions() {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      {!transactionsQuery.isLoading &&
-      !transactionsQuery?.data?.results?.length ? (
+      {!transactionsQuery.isLoading && !transactions.length ? (
         <TransactionEmptySection />
       ) : (
         <Table>
@@ -154,15 +142,13 @@ export function Transactions() {
               <TableHead>Total</TableHead>
               <TableHead>Balance</TableHead>
               <TableHead>Remarks</TableHead>
-              <TableHead>Action</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {transactionsQuery.isLoading ? (
-              <TableSkeleton col={6} />
+              <TableSkeleton row={3} col={5} />
             ) : (
-              transactionsQuery.data.results?.map((transaction, idx) => {
-                console.log({ transaction });
+              transactions.map((transaction, idx) => {
                 return (
                   <TableRow key={idx}>
                     <TableCell className="flex flex-col gap-1">
@@ -181,9 +167,9 @@ export function Transactions() {
                     </TableCell>
                     <TableCell
                       className={
-                        idx % 2 === 0
-                          ? "text-primary-hover"
-                          : "text-secondary-hover"
+                        transaction.balance_amount < 0
+                          ? "text-secondary-hover"
+                          : "text-primary-hover"
                       }
                     >
                       {currencyFormatter(transaction.balance_amount)}
@@ -194,28 +180,6 @@ export function Transactions() {
                       ) : (
                         TABLE_FALLBACK_TEXT
                       )}
-                    </TableCell>
-                    <TableCell className="space-x-2">
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <IconButton intent="ghost" size="2">
-                            <EditIcon />
-                          </IconButton>
-                        </TooltipTrigger>
-                        <TooltipContent title="Edit Transaction" />
-                      </Tooltip>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <IconButton
-                            intent="ghost"
-                            size="2"
-                            className="text-icon-error hover:text-icon-error"
-                          >
-                            <TrashIcon />
-                          </IconButton>
-                        </TooltipTrigger>
-                        <TooltipContent title="Delete Transaction" />
-                      </Tooltip>
                     </TableCell>
                   </TableRow>
                 );
@@ -408,22 +372,3 @@ const sortByOptions = [
     value: "-amount",
   },
 ];
-
-function StaffSelect({ value, onChange }) {
-  const { data } = useStaffList();
-
-  return (
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger intent="outline">
-        <SelectValue placeholder="All Staffs" />
-      </SelectTrigger>
-      <SelectContent className="p-1">
-        {data?.map((staff) => (
-          <SelectItem key={staff.idx} value={staff.idx}>
-            <SelectItemText>{staff.name}</SelectItemText>
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  );
-}

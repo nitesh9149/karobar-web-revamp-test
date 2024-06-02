@@ -1,37 +1,23 @@
-import { AccountCard, AccountCardSkeleton, AccountList } from "./account-card";
 import { BodyMd, BodySm, HeadingLg } from "@/components/ui/typography";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
-import { useQuery } from "@tanstack/react-query";
-import { useBusiness } from "@/context/business";
-import { authAxios } from "@/lib/axios";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useState } from "react";
 import {
   AddUpdateAccountDialogContent,
   AddUpdateAccountForm,
 } from "../add-update-account-form";
-import { sleep } from "@/utils";
-
-function useBusinessPaymentAccounts() {
-  const business = useBusiness();
-  return useQuery({
-    queryKey: ["payment-account", "list", business.business.idx],
-    queryFn: async () => {
-      await sleep(500);
-      const response = await authAxios.get("/business-accounts/");
-      return response.data;
-    },
-  });
-}
+import { usePaginatedPaymentAccounts } from "@/query-mutations/payment";
+import { AccountCard, AccountCardSkeleton, AccountList } from "./account-card";
 
 export function BrowseAccounts() {
   const currencyFormatter = useCurrencyPositionFormatter();
-  const { data, isLoading } = useBusinessPaymentAccounts();
+  const { data, isLoading } = usePaginatedPaymentAccounts();
 
+  const paymentAccounts = data?.pages?.flatMap((page) => page.results) ?? [];
   const totalBalance =
-    data?.results?.reduce((acc, account) => acc + account.net_amount, 0) ?? 0;
+    paymentAccounts.reduce((acc, account) => acc + account.net_amount, 0) ?? 0;
 
   return (
     <>
@@ -52,8 +38,8 @@ export function BrowseAccounts() {
       <AccountList>
         {isLoading ? (
           <AccountCardSkeleton />
-        ) : data.results ? (
-          data.results.map((paymentAccount) => (
+        ) : paymentAccounts.length ? (
+          paymentAccounts.map((paymentAccount) => (
             <AccountCard
               key={paymentAccount.idx}
               id={paymentAccount.idx}
@@ -72,7 +58,6 @@ export function BrowseAccounts() {
 
 const AddAccountDialog = () => {
   const [open, setOpen] = useState(false);
-
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
