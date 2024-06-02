@@ -20,6 +20,15 @@ function getAllInventoryCategories(params) {
     return response.data;
   };
 }
+
+async function getInventoryTransactionList({ id, params }) {
+  console.log("id", id, params);
+  const response = await authAxios.get(`/inventory-items/${id}/transactions/`, {
+    params,
+  });
+  return response.data;
+}
+
 function getAllInventoryUnits(params) {
   return async () => {
     const response = await authAxios.get("/inventory-units/search-units/", {
@@ -66,11 +75,12 @@ function deleteInventoryItem(id) {
 }
 
 //serial numbers
-function getInventorySerialNumberList(idx) {
+function getInventorySerialNumberList(params) {
+  console.log("params");
   return async () => {
-    const response = await authAxios.get(
-      `/inventory-items/${idx}/serial-numbers/`
-    );
+    const response = await authAxios.get(`/inventory-serial-numbers/`, {
+      params,
+    });
     return response.data;
   };
 }
@@ -91,11 +101,21 @@ function deleteInventorySerialNumber(id) {
     return response.data;
   };
 }
+function reduceSerialNumber(id) {
+  return async (formData) => {
+    const response = await authAxios.delete(
+      `/inventory-serial-numbers/${id}/`,
+      formData
+    );
+    return response.data;
+  };
+}
 
 export {
   getInventoryItemList,
   getAllInventoryCategories,
   getAllInventoryUnits,
+  getInventoryTransactionList,
   postInventoryItem,
   getInventoryItemDetail,
   updateInventoryItem,
@@ -104,4 +124,5 @@ export {
   addReduceStock,
   updateSerialNumber,
   deleteInventorySerialNumber,
+  reduceSerialNumber,
 };

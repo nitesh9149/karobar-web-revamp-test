@@ -30,7 +30,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { useDebounce } from "@uidotdev/usehooks";
-import { CategorySelect, SortByOptions } from "./filter";
+import {
+  CategorySelect,
+  SortByOptions,
+  sortByOptions,
+  stockOptions,
+  typeOptions,
+} from "./filter";
 import { ItemsEmptySection } from "./items-empty";
 import { PageHeader } from "@/components/ui/page";
 import { ItemListPageAction } from "./actions";
@@ -40,6 +46,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useRouter } from "next/router";
+import { TableEmptySection } from "../table-empty";
 
 export function ItemsTable() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -77,7 +84,7 @@ export function ItemsTable() {
       <PageHeader title="Items List">
         <ItemListPageAction />
       </PageHeader>
-      <div className="mt-8">
+      <div className="mt-8 mb-4">
         <div className="flex md:flex-row flex-col flex-wrap gap-3">
           <div className="w-full md:max-w-[326px]">
             <SearchInput
@@ -107,7 +114,6 @@ export function ItemsTable() {
                 ))}
               </SelectContent>
             </Select>
-
             <Select value={type} onValueChange={setType}>
               <SelectTrigger intent="outline">
                 <SelectValue placeholder="Type">
@@ -122,7 +128,6 @@ export function ItemsTable() {
                 ))}
               </SelectContent>
             </Select>
-
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -144,10 +149,8 @@ export function ItemsTable() {
           </div>
         </div>
       </div>
-      {isLoading ? (
-        <TableSkeleton col={8} />
-      ) : (
-        <Table className="mt-4">
+      {isLoading || itemsCount > 0 ? (
+        <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Item Name</TableHead>
@@ -162,7 +165,10 @@ export function ItemsTable() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {allItems?.length > 0 &&
+            {isLoading ? (
+              <TableSkeleton col={8} />
+            ) : (
+              allItems?.length > 0 &&
               allItems.map((item) => (
                 <TableRow
                   key={item.idx}
@@ -239,94 +245,16 @@ export function ItemsTable() {
                     </StockActions>
                   </TableCell>
                 </TableRow>
-              ))}
+              ))
+            )}
           </TableBody>
         </Table>
+      ) : (
+        <TableEmptySection />
       )}
     </>
   );
 }
-
-const categories = [
-  {
-    label: "All Categories",
-    value: "allCategories",
-  },
-  {
-    label: "General",
-    value: "general",
-  },
-  {
-    label: "Mobile Phone",
-    value: "mobilePhone",
-  },
-  {
-    label: "Electronics",
-    value: "electronics",
-  },
-  {
-    label: "Desktop",
-    value: "Desktop",
-  },
-];
-
-const stockOptions = [
-  {
-    label: "All Stock",
-    value: "all",
-  },
-  {
-    label: "Low Stock",
-    value: "low_stock",
-  },
-  {
-    label: "In Stock",
-    value: "in_stock",
-  },
-  {
-    label: "Out of Stock",
-    value: "out_stock",
-  },
-];
-
-const typeOptions = [
-  {
-    label: "All Items",
-    value: "all",
-  },
-  {
-    label: "Product",
-    value: "product",
-  },
-  {
-    label: "Services",
-    value: "service",
-  },
-];
-
-const sortByOptions = [
-  {
-    label: "Latest",
-    value: "latest",
-  },
-  {
-    label: "Quantity: High to Low",
-    value: "quantity",
-  },
-  {
-    label: "Quantity: Low to High",
-    value: "-quantity",
-  },
-  {
-    label: "Name: A to Z",
-    value: "name",
-  },
-  {
-    label: "Name: Z to A",
-    value: "-name",
-  },
-];
-
 const toolTipMessage = {
   out: "Item is Out of Stocks",
   low: "Item is on Low Stock",

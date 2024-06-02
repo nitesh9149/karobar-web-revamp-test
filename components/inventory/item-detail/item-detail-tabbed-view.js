@@ -1,7 +1,7 @@
 "use client";
 import { BodyMd } from "@/components/ui/typography";
 import React from "react";
-import { Barcode } from "./barcode";
+import { BarcodeSection } from "./barcode";
 
 function ItemDetailSection({ label, value }) {
   if (!value) return;
@@ -39,13 +39,24 @@ export function ItemDetailTabbedView({ itemDetail }) {
         />
         <ItemDetailSection
           label="Conversion Rate"
-          value={itemDetail?.conversion_rate}
+          value={
+            itemDetail?.conversion_rate &&
+            itemDetail?.primary_unit_title &&
+            itemDetail?.secondary_unit_title &&
+            `${itemDetail.primary_unit_title} = ${itemDetail.conversion_rate} ${itemDetail.secondary_unit_title}`
+          }
         />
         <ItemDetailSection label="Item code" value={itemDetail?.code} />
         <ItemDetailSection label="Location" value={itemDetail?.location} />
         <ItemDetailSection label="Description" value={itemDetail?.code} />
       </div>
-      <Barcode />
+      {!itemDetail?.code && (
+        <BarcodeSection
+          code={itemDetail.code}
+          price={itemDetail?.purchase_price}
+          name={itemDetail?.name}
+        />
+      )}
     </div>
   );
 }

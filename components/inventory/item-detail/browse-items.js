@@ -26,21 +26,22 @@ import {
 import { useDebounce } from "@uidotdev/usehooks";
 import { useInventoryItems } from "@/query-mutations/inventory";
 import { useRouter } from "next/router";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function BrowseItems() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [category, setCategory] = useState("");
+  const [category, setCategory] = useState("all");
   const [type, setType] = useState(typeOptions[0].value);
   const [stock, setStock] = useState(stockOptions[0].value);
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
 
   const debouncedSearch = useDebounce(searchTerm, 300);
 
-  const { data: items } = useInventoryItems({
+  const { data: items, isLoading } = useInventoryItems({
     search: debouncedSearch,
-    category: "",
+    category: category === "all" ? "" : category,
     item_type: type === "all" ? "" : type,
-    stock_type: stock === "all" ? "" : type,
+    stock_type: stock === "all" ? "" : stock,
     ordering: sortBy,
   });
 
@@ -88,14 +89,33 @@ export function BrowseItems() {
       </div>
       <div className="flex-1 min-h-0 scrollbar-thin overflow-y-scroll mr-1">
         <ul>
-          {allItems?.length > 0 &&
+          {isLoading ? (
+            <ItemsCardSkeleton />
+          ) : (
+            allItems?.length > 0 &&
             allItems.map((item) => {
               return <Item key={item.idx} {...item} />;
-            })}
+            })
+          )}
         </ul>
       </div>
     </>
   );
+}
+
+function ItemsCardSkeleton() {
+  return [...Array(10).keys()].map((id) => (
+    <div key={id} className="py-4 px-6">
+      <div className="flex gap-3">
+        <Skeleton className="rounded-3 w-12 h-12" />
+        <div className="flex flex-col flex-grow gap-2.5">
+          <Skeleton className="h-2.5 rounded-5 w-1/2" />
+          <Skeleton className="h-2.5 rounded-5" />
+          <Skeleton className="h-2.5 rounded-5" />
+        </div>
+      </div>
+    </div>
+  ));
 }
 
 function Item({ idx, name, category_title, image_1 }) {

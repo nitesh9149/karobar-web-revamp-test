@@ -9,7 +9,7 @@ import {
   TrashIcon,
   VerticalDotIcon,
 } from "@/components/icons";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import {
   DropdownMenu,
@@ -37,14 +37,21 @@ import {
   StockForm,
 } from "./stock-form-dialog";
 import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
+import { useState } from "react";
+import { useDeleteInventoryItem } from "@/query-mutations/inventory";
+import { useRouter } from "next/router";
+import { useToast } from "@/hooks/use-toast";
 
-export function ItemOperationDropdown() {
+export function ItemOperationDropdown({ item }) {
   const {
     dialogOpen,
     dropdownOpen,
     setDropdownOpen,
     handleDialogItemOpenChange,
   } = useDialogWithDropdown();
+
+  const [isAddStockDialogOpen, setAddStockDialogOpen] = useState(false);
+  const [isReduceStockDialogOpen, setReduceStockDialogOpen] = useState(false);
 
   function handleDropdownMenuItemSelect(event) {
     event.preventDefault();
@@ -60,7 +67,13 @@ export function ItemOperationDropdown() {
         </DropdownMenuTrigger>
 
         <DropdownMenuContent hidden={dialogOpen}>
-          <Dialog onOpenChange={handleDialogItemOpenChange}>
+          <Dialog
+            open={isAddStockDialogOpen}
+            onOpenChange={() => {
+              setAddStockDialogOpen(!isAddStockDialogOpen);
+              handleDialogItemOpenChange(!isAddStockDialogOpen);
+            }}
+          >
             <DialogTrigger asChild>
               <DropdownMenuItem onSelect={handleDropdownMenuItemSelect}>
                 <DropdownMenuIcon>
@@ -70,11 +83,24 @@ export function ItemOperationDropdown() {
               </DropdownMenuItem>
             </DialogTrigger>
             <StockDialogContent title="Add Stock">
-              <StockForm type="add" />
+              <StockForm
+                type="add"
+                item={item}
+                onClose={() => {
+                  handleDialogItemOpenChange(false);
+                  setAddStockDialogOpen(false);
+                }}
+              />
             </StockDialogContent>
           </Dialog>
 
-          <Dialog onOpenChange={handleDialogItemOpenChange}>
+          <Dialog
+            open={isReduceStockDialogOpen}
+            onOpenChange={() => {
+              setReduceStockDialogOpen(!isReduceStockDialogOpen);
+              handleDialogItemOpenChange(!isReduceStockDialogOpen);
+            }}
+          >
             <DialogTrigger asChild>
               <DropdownMenuItem
                 intent="secondary"
@@ -88,7 +114,14 @@ export function ItemOperationDropdown() {
             </DialogTrigger>
 
             <StockDialogContent title="Reduce Stock">
-              <StockForm type="reduce" />
+              <StockForm
+                type="reduce"
+                item={item}
+                onClose={() => {
+                  handleDialogItemOpenChange(false);
+                  setReduceStockDialogOpen(false);
+                }}
+              />
             </StockDialogContent>
           </Dialog>
 
@@ -155,7 +188,7 @@ export function ItemOperationDropdown() {
             </DialogTrigger>
 
             <SerialStockDialogContent title="Reduce Stock">
-              <SerialReduceStock />
+              <SerialReduceStock item={item} />
             </SerialStockDialogContent>
           </Dialog>
         </DropdownMenuContent>
@@ -164,7 +197,8 @@ export function ItemOperationDropdown() {
   );
 }
 
-export function ItemActionDropdown() {
+export function ItemActionDropdown({ item }) {
+  const { toast } = useToast();
   const {
     dropdownOpen,
     setDropdownOpen,
@@ -175,6 +209,29 @@ export function ItemActionDropdown() {
   function handleDropdownMenuItemSelect(event) {
     event.preventDefault();
   }
+  const [isDeleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const router = useRouter();
+
+  const deleteItemMutation = useDeleteInventoryItem(item?.idx, {
+    onSuccess: () => {
+      toast({
+        title: "Item moved to Recycle Bin",
+      });
+      setDeleteDialogOpen(false);
+      router.push("/inventory/item-detail");
+    },
+    onError: ({ response }) => {
+      const message =
+        response?.non_field_errors?.[0] ?? response?.field_errors?.[0];
+
+      if (message) {
+        toast({
+          intent: "destructiveOutline",
+          title: message || "Something went wrong",
+        });
+      }
+    },
+  });
 
   return (
     <>
@@ -219,8 +276,13 @@ export function ItemActionDropdown() {
             Share Item
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-
-          <AlertDialog onOpenChange={handleDialogItemOpenChange}>
+          <AlertDialog
+            open={isDeleteDialogOpen}
+            onOpenChange={() => {
+              setDeleteDialogOpen(!isDeleteDialogOpen);
+              handleDialogItemOpenChange(!isDeleteDialogOpen);
+            }}
+          >
             <AlertDialogTrigger asChild>
               <DropdownMenuItem
                 intent="error"
@@ -245,11 +307,14 @@ export function ItemActionDropdown() {
                     No, Keep
                   </Button>
                 </AlertDialogCancel>
-                <AlertDialogAction asChild>
-                  <Button size="2" intent="secondary">
-                    Yes, Delete
-                  </Button>
-                </AlertDialogAction>
+                <ButtonWithLoader
+                  disabledAndLoading={deleteItemMutation.isPending}
+                  onClick={() => deleteItemMutation.mutate()}
+                  size="2"
+                  intent="secondary"
+                >
+                  Yes, Delete
+                </ButtonWithLoader>
               </AlertDialogFooter>
             </AlertDialogContentBasic>
           </AlertDialog>

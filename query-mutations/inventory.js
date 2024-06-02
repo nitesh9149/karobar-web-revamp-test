@@ -8,7 +8,9 @@ import {
   getInventoryItemDetail,
   getInventoryItemList,
   getInventorySerialNumberList,
+  getInventoryTransactionList,
   postInventoryItem,
+  reduceSerialNumber,
   updateInventoryItem,
   updateSerialNumber,
 } from "@/services/inventory";
@@ -47,6 +49,13 @@ function useAllInventoryUnits() {
   return useQuery({
     queryKey: ["inventory", "all", "units"],
     queryFn: getAllInventoryUnits(),
+  });
+}
+
+function useInventoryTransactions({ id, params }) {
+  return useQuery({
+    queryKey: ["inventory", "transactions"],
+    queryFn: getInventoryTransactionList({ id, params }),
   });
 }
 
@@ -129,18 +138,18 @@ function useDeleteInventoryItem(id, { onSuccess, onError } = {}) {
 }
 
 //inventory serial numbers
-function useInventorySerialNumbers(id) {
+function useInventorySerialNumbers({ itemId, params }) {
   const {
     business: { business },
   } = useBusiness();
   return useQuery({
-    queryKey: ["inventory", "serial", "list", id, business?.idx],
-    queryFn: getInventorySerialNumberList(id),
+    queryKey: ["inventory", "serial", "list", itemId, business?.idx],
+    queryFn: getInventorySerialNumberList(params),
     placeholderData: keepPreviousData,
   });
 }
 
-function useUpdateSerialNumber({ id, onSuccess, onError }) {
+function useUpdateSerialNumber({ id, itemId, onSuccess, onError }) {
   const queryClient = useQueryClient();
   const {
     business: { business },
@@ -149,7 +158,25 @@ function useUpdateSerialNumber({ id, onSuccess, onError }) {
     mutationFn: updateSerialNumber(id),
     onSuccess(data) {
       queryClient.invalidateQueries({
-        queryKey: ["inventory", "serial", "list", business.idx],
+        queryKey: ["inventory", "serial", "list", itemId, business.idx],
+      });
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError(errorResponse);
+    },
+  });
+}
+function useReduceSerialNumber({ id, itemId, onSuccess, onError }) {
+  const queryClient = useQueryClient();
+  const {
+    business: { business },
+  } = useBusiness();
+  return useMutation({
+    mutationFn: reduceSerialNumber(id),
+    onSuccess(data) {
+      queryClient.invalidateQueries({
+        queryKey: ["inventory", "serial", "list", itemId, business.idx],
       });
       onSuccess?.(data);
     },
@@ -185,11 +212,13 @@ export {
   useInventoryItems,
   useAllInventoryCategories,
   useAllInventoryUnits,
+  useInventoryTransactions,
   useInventoryItemDetail,
   useCreateOrUpdateInventoryItem,
   useDeleteInventoryItem,
   useInventorySerialNumbers,
   useAddReduceStock,
   useUpdateSerialNumber,
+  useReduceSerialNumber,
   useDeleteInventorySerialNumber,
 };

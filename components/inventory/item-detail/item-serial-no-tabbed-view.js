@@ -57,17 +57,25 @@ import {
 } from "@/query-mutations/inventory";
 import { useToast } from "@/hooks/use-toast";
 import { useDebounce } from "@uidotdev/usehooks";
+import { TableEmptySection } from "../table-empty";
 
 export function ItemSerialNoTabbedView({ itemId, itemName }) {
-  const { data: serialNumbers, isLoading } = useInventorySerialNumbers(itemId);
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState(sortOptions[0].value);
-  const debouncedSearch = useDebounce(search);
+  const debouncedSearch = useDebounce(search, 300);
+  const { data: serialNumbers, isLoading } = useInventorySerialNumbers({
+    itemId,
+    params: {
+      search: debouncedSearch,
+      item: itemId,
+      // ordering: sort,
+    },
+  });
 
   return (
     <div>
       <div className="flex items-center gap-x-3">
-        <HeadingLg>Serial Numbers ({serialNumbers?.length ?? 0})</HeadingLg>
+        <HeadingLg>Serial Numbers ({serialNumbers?.count ?? 0})</HeadingLg>
         <div className="ml-auto">
           <ExpandableSearch value={search} onChange={setSearch} />
         </div>
@@ -89,17 +97,21 @@ export function ItemSerialNoTabbedView({ itemId, itemName }) {
         </DropdownMenu>
       </div>
       <div className="mt-6">
-        {isLoading ? (
-          <TableSkeleton col={3} />
+        {serialNumbers?.count > 0 ? (
+          <SerialNoTable
+            serialNumbers={serialNumbers}
+            itemName={itemName}
+            isLoading={isLoading}
+          />
         ) : (
-          <SerialNoTable serialNumbers={serialNumbers} itemName={itemName} />
+          <TableEmptySection />
         )}
       </div>
     </div>
   );
 }
 
-function SerialNoTable({ serialNumbers, itemName }) {
+function SerialNoTable({ serialNumbers, itemName, isLoading }) {
   return (
     <Table>
       <TableHeader>
@@ -110,41 +122,53 @@ function SerialNoTable({ serialNumbers, itemName }) {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {serialNumbers.map((serial) => (
-          <TableRow key={serial.idx}>
-            <TableCell>{serial?.number}</TableCell>
-            <TableCell>
-              <Badge
-                intent={
-                  serial?.status === "unsold" ? "secondarySoft" : "primarySoft"
-                }
-              >
-                {serial?.status_title}
-              </Badge>
-            </TableCell>
-            <TableCell>
-              {serial?.status === "unsold" ? (
-                <Fragment>
-                  <EditSerialNoDialog serial={serial}>
-                    <IconButton className="bg-transparent" intent="neutralSoft">
-                      <EditIcon />
-                    </IconButton>
-                  </EditSerialNoDialog>
-                  <DeleteSerialNoDialog serial={serial} itemName={itemName} />
-                </Fragment>
-              ) : (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <IconButton className="bg-transparent" intent="neutralSoft">
-                      <EyeIcon />
-                    </IconButton>
-                  </TooltipTrigger>
-                  <TooltipContent title="View Invoice" />
-                </Tooltip>
-              )}
-            </TableCell>
-          </TableRow>
-        ))}
+        {isLoading ? (
+          <TableSkeleton col={3} />
+        ) : (
+          serialNumbers?.results?.map((serial) => (
+            <TableRow key={serial.idx}>
+              <TableCell>{serial?.number}</TableCell>
+              <TableCell>
+                <Badge
+                  intent={
+                    serial?.status === "unsold"
+                      ? "secondarySoft"
+                      : "primarySoft"
+                  }
+                >
+                  {serial?.status_title}
+                </Badge>
+              </TableCell>
+              <TableCell>
+                {serial?.status === "unsold" ? (
+                  <Fragment>
+                    <EditSerialNoDialog serial={serial}>
+                      <IconButton
+                        className="bg-transparent"
+                        intent="neutralSoft"
+                      >
+                        <EditIcon />
+                      </IconButton>
+                    </EditSerialNoDialog>
+                    <DeleteSerialNoDialog serial={serial} itemName={itemName} />
+                  </Fragment>
+                ) : (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <IconButton
+                        className="bg-transparent"
+                        intent="neutralSoft"
+                      >
+                        <EyeIcon />
+                      </IconButton>
+                    </TooltipTrigger>
+                    <TooltipContent title="View Invoice" />
+                  </Tooltip>
+                )}
+              </TableCell>
+            </TableRow>
+          ))
+        )}
       </TableBody>
     </Table>
   );
@@ -161,6 +185,7 @@ function EditSerialNoDialog({ serial, children }) {
 
   const updateSerialNumberMutation = useUpdateSerialNumber({
     id: serial?.idx,
+    itemId: serial?.item,
     onSuccess: () => {
       toast({ title: "Serial Number Updated" });
       setDialogOpen(false);

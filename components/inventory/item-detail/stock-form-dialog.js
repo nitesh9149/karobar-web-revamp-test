@@ -39,7 +39,11 @@ import {
 import { Textarea } from "@/components/ui/text-area";
 import { BodyMd, BodySm, HeadingLg } from "@/components/ui/typography";
 import { useToast } from "@/hooks/use-toast";
-import { useAddReduceStock } from "@/query-mutations/inventory";
+import {
+  useAddReduceStock,
+  useInventorySerialNumbers,
+  useReduceSerialNumber,
+} from "@/query-mutations/inventory";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
 import { Fragment, useState } from "react";
@@ -87,7 +91,7 @@ function StockForm({ type, item, onClose, ...props }) {
     id: item?.idx,
     onSuccess: () => {
       toast({
-        title: `Stock ${type === "add" ? "reduce" : "added"} successfully`,
+        title: `Stock ${type === "add" ? "added" : "reduced"} successfully`,
       });
       onClose();
     },
@@ -100,7 +104,10 @@ function StockForm({ type, item, onClose, ...props }) {
         });
       }
       const message =
-        errorObj?.non_field_errors?.[0] ?? errorObj?.field_errors?.[0];
+        errorObj?.non_field_errors?.[0] ??
+        errorObj?.field_errors?.[0] ??
+        errorObj?.detail;
+      console.log("emssage", message);
       if (message) {
         toast({
           intent: "destructiveOutline",
@@ -116,7 +123,6 @@ function StockForm({ type, item, onClose, ...props }) {
   ];
 
   function onSubmit(values) {
-    console.log("val", values);
     const { quantity, rate, note, date } = values;
     // let convertedQuantity;
     // if (item?.secondary_unit && item?.conversion_rate > 1) {
@@ -530,11 +536,18 @@ function SerialAddStock({ className }) {
   );
 }
 
-function SerialReduceStock({ className, noStock }) {
+function SerialReduceStock({ className, serial, noStock }) {
   const [search, setSearch] = useState("");
+  const { data: serialNums } = useInventorySerialNumbers();
   const filteredItemListSerialNo = itemListSerialNo.filter((item) =>
     item.includes(search)
   );
+  const reduceSerialNumberMutation = useReduceSerialNumber({
+    id: serial?.idx,
+    itemId: serial?.item,
+    onSuccess: () => {},
+    onError: () => {},
+  });
 
   return (
     <div className={className}>

@@ -36,10 +36,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
-import {
-  useAddReduceStock,
-  useDeleteInventoryItem,
-} from "@/query-mutations/inventory";
+import { useDeleteInventoryItem } from "@/query-mutations/inventory";
 import { useToast } from "@/hooks/use-toast";
 
 export function StockActions({ children, item }) {
@@ -49,6 +46,7 @@ export function StockActions({ children, item }) {
     setDropdownOpen,
     handleDialogItemOpenChange,
   } = useDialogWithDropdown();
+
   const { toast } = useToast();
   const [openDeleteItem, setOpenDeleteItem] = useState(false);
   const [openReduceStock, setOpenReduceStock] = useState(false);
@@ -109,7 +107,10 @@ export function StockActions({ children, item }) {
               <StockDialogContent title="Add Stock">
                 <StockForm
                   type="add"
-                  onClose={() => setOpenAddStock(false)}
+                  onClose={() => {
+                    handleDialogItemOpenChange(false);
+                    setOpenAddStock(false);
+                  }}
                   item={item}
                 />
               </StockDialogContent>
@@ -135,21 +136,21 @@ export function StockActions({ children, item }) {
                   Reduce Stock
                 </DropdownMenuItem>
               </DialogTrigger>
-
               <StockDialogContent title="Reduce Stock">
                 <StockForm
                   type="reduce"
                   item={item}
-                  onClose={() => setOpenReduceStock(false)}
+                  onClose={() => {
+                    handleDialogItemOpenChange(false);
+                    setOpenReduceStock(false);
+                  }}
                 />
               </StockDialogContent>
             </Dialog>
           </DropdownMenuGroup>
-
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
-
             <DropdownMenuItem>
               <DropdownMenuIcon>
                 <EditIcon />
@@ -170,7 +171,6 @@ export function StockActions({ children, item }) {
                   onSelect={(e) => {
                     e.preventDefault();
                   }}
-                  // onSelect={handleMenuItemSelect}
                 >
                   <DropdownMenuIcon>
                     <TrashIcon />
@@ -181,8 +181,7 @@ export function StockActions({ children, item }) {
 
               <AlertDialogContentBasic
                 title="Delete Item?"
-                description="Are you sure you want to delete this item? There is no stock
-              available for this item."
+                description="Are you sure you want to delete this item? It will not be available in the inventory section after it is deleted."
                 className="max-w-[432px]"
               >
                 <AlertDialogFooter>
