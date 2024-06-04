@@ -9,36 +9,36 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useState } from "react";
 import { DateRangeFilter } from "@/components/date-range-filter";
 
 const sortByOptions = [
   {
     label: "Latest",
-    value: "latest",
+    value: "-created_on",
   },
   {
     label: "Oldest",
-    value: "oldest",
+    value: "created_on",
   },
   {
     label: "Amount: Low to High",
-    value: "low",
+    value: "total_amount",
   },
 
   {
     label: "Amount: High to Low",
-    value: "high",
+    value: "-total_amount",
   },
 ];
 
-function Filter() {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
-  const [selectedDate, setSelectedDate] = useState({
-    from: undefined,
-    range: undefined,
-  });
+function Filter({
+  searchTerm,
+  setSearchTerm,
+  sortBy,
+  setSortBy,
+  selectedDate,
+  setSelectedDate,
+}) {
   return (
     <div className="mt-8">
       <div className="flex md:flex-row flex-col flex-wrap gap-3">

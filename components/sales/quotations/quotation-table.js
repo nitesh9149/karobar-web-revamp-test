@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { AutoRenewIcon, PdfIcon, VerticalDotIcon } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
 import {
@@ -8,6 +8,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "@/components/ui/table";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import {
@@ -17,105 +18,107 @@ import {
 } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import { QuotationActions } from "./quotation-actions";
+import { useInView } from "react-intersection-observer";
+import { formatDate, formatNumber } from "@/utils";
+import { NoInvoiceEmptyView } from "@/components/no-invoice-empty-view";
 
-const data = [
-  {
-    invoiceNo: "1001",
-    partyName: "Sabin Thapa",
-    date: "2023 Sep 25",
-    amount: "Rs. 60,000",
-    validDate: "2023 Sep 30",
-  },
-  {
-    invoiceNo: "1002",
-    partyName: "Sabin Thapa",
-    date: "2023 Sep 25",
-    amount: "Rs. 60,000",
-    validDate: "",
-  },
-  {
-    invoiceNo: "1003",
-    partyName: "Sabin Thapa",
-    date: "2023 Sep 25",
-    amount: "Rs. 60,000",
-    validDate: "2023 Sep 30",
-  },
-  {
-    invoiceNo: "1004",
-    partyName: "Sabin Thapa",
-    date: "2023 Sep 25",
-    amount: "Rs. 60,000",
-    validDate: "2023 Sep 30",
-  },
-  {
-    invoiceNo: "1005",
-    partyName: "Sabin Thapa",
-    date: "2023 Sep 25",
-    amount: "Rs. 60,000",
-    validDate: "",
-  },
-];
-function QuotationTable() {
+
+function QuotationTable({
+  quotationList,
+  isLoading,
+  hasNextPage,
+  fetchNextPage,
+}) {
+  const containerRef = useRef();
+  
+  const { ref, inView } = useInView({
+    rootMargin: "0px 0px 200px 0px",
+    root: containerRef.current,
+  });
+
+  useEffect(() => {
+    if (hasNextPage && inView) {
+      fetchNextPage();
+    }
+  }, [fetchNextPage, hasNextPage, inView]);
+
   return (
-    <Table className="mt-4">
-      <TableHeader>
-        <TableRow>
-          <TableHead>Quotation No.</TableHead>
-          <TableHead>Party Name</TableHead>
-          <TableHead>Date</TableHead>
-          <TableHead>Total Amount</TableHead>
-          <TableHead>Valid Upto</TableHead>
-          <TableHead>Action</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {[...Array(10).keys()].map((id) => {
-          const { invoiceNo, partyName, date, amount, validDate } =
-            data[Math.floor(Math.random() * data.length)];
-
-          return (
-            <TableRow key={id}>
-              <TableCell>{invoiceNo}</TableCell>
-              <TableCell>{partyName}</TableCell>
-              <TableCell>{date}</TableCell>
-              <TableCell>{amount}</TableCell>
-              <TableCell>
-                {validDate ? validDate : TABLE_FALLBACK_TEXT}
-              </TableCell>
-              <TableCell>
-                <div className="gap-x-6 flex items-center">
-                  <Button
-                    iconStart={AutoRenewIcon}
-                    intent="ghost"
-                    size="2"
-                    className="min-w-[10rem]"
-                  >
-                    Convert To Sale
-                  </Button>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <IconButton label="More Action" intent="ghost">
-                        <PdfIcon />
-                      </IconButton>
-                    </TooltipTrigger>
-                    <TooltipContent title="Preview Quotation" />
-                  </Tooltip>
-                  <QuotationActions>
-                    <IconButton
-                      label="More Action"
-                      intent="neutralSoft"
-                      className="bg-transparent"
-                    >
-                      <VerticalDotIcon />
-                    </IconButton>
-                  </QuotationActions>
-                </div>
-              </TableCell>
+    <>
+      {quotationList?.length || isLoading ? (
+        <Table ref={containerRef} className="mt-4">
+          <TableHeader className="sticky top-0 z-10">
+            <TableRow>
+              <TableHead>Quotation No.</TableHead>
+              <TableHead>Party Name</TableHead>
+              <TableHead>Date</TableHead>
+              <TableHead>Total Amount</TableHead>
+              <TableHead>Valid Upto</TableHead>
+              <TableHead>Action</TableHead>
             </TableRow>
-          );
-        })}
-      </TableBody>
-    </Table>
+          </TableHeader>
+          <TableBody>
+            {!isLoading ? (
+              quotationList?.map(
+                ({
+                  idx,
+                  number,
+                  party_details,
+                  date,
+                  total_amount,
+                  due_date,
+                }) => (
+                  <TableRow key={idx}>
+                    <TableCell>{number}</TableCell>
+                    <TableCell>{party_details?.name}</TableCell>
+                    <TableCell>{formatDate(date)}</TableCell>
+                    <TableCell>{formatNumber(total_amount)}</TableCell>
+                    <TableCell>
+                      {due_date ? formatDate(due_date) : TABLE_FALLBACK_TEXT}
+                    </TableCell>
+                    <TableCell>
+                      <div className="gap-x-6 flex items-center">
+                        <Button
+                          iconStart={AutoRenewIcon}
+                          intent="ghost"
+                          size="2"
+                          className="min-w-[10rem]"
+                        >
+                          Convert To Sale
+                        </Button>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <IconButton label="More Action" intent="ghost">
+                              <PdfIcon />
+                            </IconButton>
+                          </TooltipTrigger>
+                          <TooltipContent title="Preview Quotation" />
+                        </Tooltip>
+                        <QuotationActions>
+                          <IconButton
+                            label="More Action"
+                            intent="neutralSoft"
+                            className="bg-transparent"
+                          >
+                            <VerticalDotIcon />
+                          </IconButton>
+                        </QuotationActions>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                )
+              )
+            ) : (
+              <TableSkeleton col={7} row={20} />
+            )}
+             <TableRow ref={ref} />
+          </TableBody>
+        </Table>
+      ) : (
+        <div className="py-8">
+          <NoInvoiceEmptyView />
+        </div>
+      )}
+    </>
   );
 }
 export { QuotationTable };

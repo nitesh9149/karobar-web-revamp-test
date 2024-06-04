@@ -14,10 +14,22 @@ function InvoiceListLayout({ children, type }) {
   let emptyData = { title: "", description: "", linkTitle: "" };
   switch (type) {
     case "sale":
-      emptyData.title = "Create your First Sales Invoice";
+      emptyData.title = "Create Your First Sales Invoice";
       emptyData.description =
         "Click on the create sales invoice button and start managing your sales invoices.";
       emptyData.linkTitle = "Create Sales Invoice";
+      break;
+    case "sale-return":
+      emptyData.title = "Create Your First Sales Return";
+      emptyData.description =
+        "Click on the create sales return button and start managing your sales returns.";
+      emptyData.linkTitle = "Create Sales Return";
+      break;
+    case "estimate":
+      emptyData.title = "Create Your First Quotation";
+      emptyData.description =
+        "Click on the create new quotation button and start managing your quotations.";
+      emptyData.linkTitle = "Create New Quotation";
       break;
   }
   return (
