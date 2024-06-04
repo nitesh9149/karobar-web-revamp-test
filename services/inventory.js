@@ -21,12 +21,31 @@ function getAllInventoryCategories(params) {
   };
 }
 
-async function getInventoryTransactionList({ id, params }) {
-  console.log("id", id, params);
-  const response = await authAxios.get(`/inventory-items/${id}/transactions/`, {
-    params,
-  });
-  return response.data;
+function getAllInventoryBatches(idx) {
+  return async () => {
+    const response = await authAxios.get(`/inventory-items/${idx}/batches/`);
+    return response.data;
+  };
+}
+
+function getInventoryTransactionList(id, params) {
+  return async () => {
+    const response = await authAxios.get(
+      `/inventory-items/${id}/transactions/`,
+      {
+        params,
+      }
+    );
+    return response.data;
+  };
+}
+function getInventoryBatchList(params) {
+  return async () => {
+    const response = await authAxios.get(`/inventory-batches/`, {
+      params,
+    });
+    return response.data;
+  };
 }
 
 function getAllInventoryUnits(params) {
@@ -76,7 +95,6 @@ function deleteInventoryItem(id) {
 
 //serial numbers
 function getInventorySerialNumberList(params) {
-  console.log("params");
   return async () => {
     const response = await authAxios.get(`/inventory-serial-numbers/`, {
       params,
@@ -101,10 +119,21 @@ function deleteInventorySerialNumber(id) {
     return response.data;
   };
 }
-function reduceSerialNumber(id) {
+function reduceSerialNumber() {
   return async (formData) => {
-    const response = await authAxios.delete(
-      `/inventory-serial-numbers/${id}/`,
+    const response = await authAxios.post(
+      `/inventory-serial-numbers/reduce-stock/`,
+      formData
+    );
+    return response.data;
+  };
+}
+
+//batches
+function updateInventoryBatches(id) {
+  return async (formData) => {
+    const response = await authAxios.patch(
+      `/inventory-batches/${id}/`,
       formData
     );
     return response.data;
@@ -114,6 +143,7 @@ function reduceSerialNumber(id) {
 export {
   getInventoryItemList,
   getAllInventoryCategories,
+  getInventoryBatchList,
   getAllInventoryUnits,
   getInventoryTransactionList,
   postInventoryItem,
@@ -125,4 +155,6 @@ export {
   updateSerialNumber,
   deleteInventorySerialNumber,
   reduceSerialNumber,
+  updateInventoryBatches,
+  getAllInventoryBatches,
 };

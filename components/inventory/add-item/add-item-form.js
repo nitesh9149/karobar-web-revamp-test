@@ -37,9 +37,9 @@ import {
 } from "@/components/ui/select";
 import { StockDetailsSection } from "./stock-details-section";
 import { FindItemCodes } from "./find-item-codes";
-import { cn } from "@/utils";
+import { cn, formatBackendDate } from "@/utils";
 import { MeasuringUnitSection } from "./measuring-unit-section";
-import { useState } from "react";
+import { forwardRef, useState } from "react";
 import {
   useAllInventoryCategories,
   useCreateOrUpdateInventoryItem,
@@ -51,8 +51,15 @@ import {
 } from "@/components/add-category-form";
 import { useRouter } from "next/router";
 import { toast, useToast } from "@/hooks/use-toast";
+import { useDebounce } from "@uidotdev/usehooks";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxInput,
+  ComboboxItem,
+} from "@/components/ui/combobox";
 
-export const AddItemForm = ({ isEditMode = false }) => {
+export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
   const itemWiseTax = false;
   const [currentTab, setCurrentTab] = useState("pricing");
   const router = useRouter();
@@ -94,29 +101,39 @@ export const AddItemForm = ({ isEditMode = false }) => {
       }
     },
   });
+  console.log("init", initialvalues);
 
   const form = useForm({
     resolver: zodResolver(addInventoryFormSchema),
     defaultValues: {
-      name: "",
-      category: "",
-      itemType: itemTypes[0].value,
+      name: initialvalues?.name || "",
+      category: initialvalues?.category || "",
+      itemType: initialvalues?.item_type || itemTypes[0].value,
       measuringUnit: "",
       taxRate: "",
-      sales: { price: "", taxType: taxOptionTypes[0].value },
-      purchase: { price: "", taxType: taxOptionTypes[0].value },
-      salesSecondary: { price: "", taxType: taxOptionTypes[0].value },
-      mrpPrice: "",
-      wholesaleQuantity: "",
-      wholesalePrice: "",
-      code: "",
+      sales: {
+        price: initialvalues?.sales_price || "",
+        taxType: taxOptionTypes[0].value,
+      },
+      purchase: {
+        price: initialvalues?.purchase_price || "",
+        taxType: taxOptionTypes[0].value,
+      },
+      salesSecondary: {
+        price: initialvalues?.secondary_unit_sales_price || "",
+        taxType: taxOptionTypes[0].value,
+      },
+      mrpPrice: initialvalues?.market_price || "",
+      wholesaleQuantity: initialvalues?.wholesaleQuantity || "",
+      wholesalePrice: initialvalues?.wholesalePrice || "",
+      code: initialvalues?.code || "",
       mfgDate: new Date(),
       expiryDate: new Date(),
       asOfDate: new Date(),
-      description: "",
+      description: initialvalues?.description || "",
       images: [null, null, null],
-      openingStock: { stock: "", unit: "" },
-      lowStockQuantity: { stock: "", unit: "" },
+      openingStock: "",
+      lowStockQuantity: "",
       lowStockAlert: false,
       lowStockPrice: "",
       batchName: "",
@@ -142,12 +159,21 @@ export const AddItemForm = ({ isEditMode = false }) => {
       wholesalePrice,
       wholesaleQuantity,
       serial,
+      batchName,
+      mfgDate,
+      expiryDate,
+      openingStock,
+      lowStockQuantity,
+      asOfDate,
     } = values;
-    const meta = { serial: serial?.numbers, batch: null };
+    const meta = { batch: null, serial: null };
     createOrUpdateItemsMutation.mutate({
       name,
       category,
       meta,
+      opening_stock: openingStock || 1,
+      as_of_date: asOfDate,
+      low_stock: lowStockQuantity,
       item_type: itemType,
       sales_price: sales?.price || 0,
       purchase_price: purchase?.price || 0,
@@ -182,10 +208,8 @@ export const AddItemForm = ({ isEditMode = false }) => {
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Item Category</FormLabel>
-                <ItemCategories
-                  value={field.value}
-                  onChange={(value) => field.onChange(value)}
-                />
+                {console.log("fom-va", field.value)}
+                <ItemCategories {...field} />
                 <FormMessage />
               </FormItem>
             )}
@@ -662,47 +686,51 @@ export const AddItemForm = ({ isEditMode = false }) => {
   );
 };
 
-const ItemCategories = ({ value, onChange }) => {
+const ItemCategories = forwardRef(function (
+  { value, onChange, placeholder = "Enter Category", ...props },
+  ref
+) {
   const [isCategoryDialogOpen, setCategoryDialogOpen] = useState(false);
-  const { data: categories } = useAllInventoryCategories();
+  const [query, setQuery] = useState("");
+  const debouncedQuery = useDebounce(query, 300);
+  const { data: categories, isLoading } = useAllInventoryCategories({
+    search: debouncedQuery,
+  });
+
   return (
-    <Select value={value} onValueChange={onChange}>
+    <Combobox value={value} onChange={onChange}>
       <FormControl>
-        <SelectTrigger intent="form" size="2">
-          <SelectValue placeholder="Select Category" />
-        </SelectTrigger>
+        <ComboboxInput
+          ref={ref}
+          intent="transparent"
+          placeholder={placeholder}
+          displayValue={(id) => {
+            const selectedCategory = categories?.find(
+              (category) => category?.idx === id
+            )?.name;
+            return selectedCategory;
+          }}
+          onChange={(event) => setQuery(event.target.value)}
+          {...props}
+        />
       </FormControl>
-      <SelectContent
-        sameAsTriggerWidth
-        className={isCategoryDialogOpen && "opacity-0"}
-      >
-        {categories?.map(({ name, idx }) => (
-          <SelectItemWithItemText key={idx} value={idx}>
-            {name}
-          </SelectItemWithItemText>
-        ))}
-        <SelectSeparator />
-        <Dialog
-          open={isCategoryDialogOpen}
-          onOpenChange={setCategoryDialogOpen}
-        >
-          <DialogTrigger asChild>
-            <Button
-              intent="plain"
-              className="text-default text-14 ml-5"
-              iconStart={PlusIcon}
-            >
-              Add New Category
-            </Button>
-          </DialogTrigger>
-          <CategoryDialogContent title="Add New Category">
-            <AddCategoryForm />
-          </CategoryDialogContent>
-        </Dialog>
-      </SelectContent>
-    </Select>
+      <ComboboxContent sameAsInputWidth>
+        {isLoading ? (
+          <p>loading...</p>
+        ) : categories.length ? (
+          categories.map((category) => (
+            <ComboboxItem key={category.idx} value={category.idx}>
+              {category.name}
+            </ComboboxItem>
+          ))
+        ) : (
+          <p>No Results Found</p>
+        )}
+      </ComboboxContent>
+    </Combobox>
   );
-};
+});
+ItemCategories.displayName = "ItemCategories";
 
 const addInventoryFormSchema = z.object({
   name: z.string().min(1, { message: "Item Name is required" }),
@@ -728,9 +756,9 @@ const addInventoryFormSchema = z.object({
   code: z.string().optional(),
   description: z.string().optional(),
   images: z.array(z.any()).optional(),
-  openingStock: z.object({ stock: z.coerce.number(), unit: z.string() }),
+  openingStock: z.any().optional(),
   lowStockAlert: z.boolean().default(false),
-  lowStockQuantity: z.object({ stock: z.coerce.number(), unit: z.string() }),
+  lowStockQuantity: z.any().optional(),
   asOfDate: z.coerce
     .date()
     .optional()

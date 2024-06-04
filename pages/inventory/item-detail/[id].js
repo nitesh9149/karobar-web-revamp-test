@@ -80,28 +80,28 @@ function ItemDetailPage() {
         </>
       )}
       <div className="mt-8">
-        <Tabs defaultValue={tabs[0]}>
+        <Tabs defaultValue="activity">
           <TabsList>
-            {tabs.map((tab) => (
-              <TabsTrigger key={tab} value={tab}>
-                {tab}
-              </TabsTrigger>
-            ))}
+            {/* {itemDetail?.tracking_type === "serial" && (
+              <TabsTrigger value="serial">Serial Number</TabsTrigger>
+            )}
+            {itemDetail?.tracking_type === "batch" && (
+              <TabsTrigger value="batch">Item Batches</TabsTrigger>
+            )} */}
+            <TabsTrigger value="activity">Item Activity</TabsTrigger>
+            <TabsTrigger value="detail">Item Details</TabsTrigger>
           </TabsList>
           <div className="mt-6">
-            <TabsContent value={tabs[0]}>
-              <ItemSerialNoTabbedView
-                itemId={itemId}
-                itemName={itemDetail?.name}
-              />
+            {/* <TabsContent value="serial">
+              <ItemSerialNoTabbedView item={itemDetail} />
             </TabsContent>
-            <TabsContent value={tabs[1]}>
-              <ItemBatchesTabbedView />
-            </TabsContent>
-            <TabsContent value={tabs[2]}>
+            <TabsContent value="batch">
+              <ItemBatchesTabbedView item={itemDetail} />
+            </TabsContent> */}
+            <TabsContent value="activity">
               <ItemActivityTabbedView item={itemDetail} />
             </TabsContent>
-            <TabsContent value={tabs[3]}>
+            <TabsContent value="detail">
               <ItemDetailTabbedView itemDetail={itemDetail} />
             </TabsContent>
           </div>

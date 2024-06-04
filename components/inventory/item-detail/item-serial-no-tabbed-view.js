@@ -57,20 +57,20 @@ import {
 } from "@/query-mutations/inventory";
 import { useToast } from "@/hooks/use-toast";
 import { useDebounce } from "@uidotdev/usehooks";
-import { TableEmptySection } from "../table-empty";
+import { TableEmptySection } from "./table-empty";
 
-export function ItemSerialNoTabbedView({ itemId, itemName }) {
+export function ItemSerialNoTabbedView({ item }) {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState(sortOptions[0].value);
   const debouncedSearch = useDebounce(search, 300);
-  const { data: serialNumbers, isLoading } = useInventorySerialNumbers({
-    itemId,
-    params: {
+  const { data: serialNumbers, isLoading } = useInventorySerialNumbers(
+    {
       search: debouncedSearch,
-      item: itemId,
-      // ordering: sort,
+      item: item?.idx,
+      ordering: sort === "all" ? "" : sort,
     },
-  });
+    { enabled: !!item?.idx }
+  );
 
   return (
     <div>
@@ -97,14 +97,14 @@ export function ItemSerialNoTabbedView({ itemId, itemName }) {
         </DropdownMenu>
       </div>
       <div className="mt-6">
-        {serialNumbers?.count > 0 ? (
+        {isLoading || serialNumbers?.count > 0 ? (
           <SerialNoTable
             serialNumbers={serialNumbers}
-            itemName={itemName}
+            itemName={item?.name}
             isLoading={isLoading}
           />
         ) : (
-          <TableEmptySection />
+          <TableEmptySection title="Serial Numbers" />
         )}
       </div>
     </div>
@@ -318,7 +318,7 @@ function DeleteSerialNoDialog({ serial, itemName }) {
 const sortOptions = [
   {
     label: "All Serial Number",
-    value: "allSerialNumber",
+    value: "all",
   },
   {
     label: "Sold",

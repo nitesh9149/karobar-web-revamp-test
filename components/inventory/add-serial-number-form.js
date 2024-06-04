@@ -19,19 +19,43 @@ import {
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React from "react";
+import React, { useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
+import { BodyMd, HeadingLg } from "../ui/typography";
 
 const AddSerialNumberDialogContent = ({ title, children }) => {
+  const [showSerialDialog, setShowSerialDialog] = useState(false);
   return (
     <DialogContentBordered className="max-w-[500px]" title={title}>
-      {children}
+      {!showSerialDialog ? (
+        <div className="flex pb-6 flex-col items-center">
+          <figure className="w-[226px] aspect-square "></figure>
+          <div className="text-center space-y-1.5">
+            <HeadingLg>Ready to Add Your Products?</HeadingLg>
+            <BodyMd>You can do it by typing it manually.</BodyMd>
+          </div>
+          <div className="mt-6 flex gap-x-3 justify-center">
+            <Button size="2" intent="outline">
+              Cancel
+            </Button>
+            <Button
+              size="2"
+              iconStart={PlusIcon}
+              onClick={() => setShowSerialDialog(true)}
+            >
+              Add Manually
+            </Button>
+          </div>
+        </div>
+      ) : (
+        children
+      )}
     </DialogContentBordered>
   );
 };
 
-const AddSerialNumberForm = ({ onChange, onClose, ...props }) => {
+const AddSerialNumberForm = ({ onChange, onClose, mode = "add", ...props }) => {
   const form = useForm({
     resolver: zodResolver(serialNumberSchema),
     defaultValues: {
@@ -46,8 +70,11 @@ const AddSerialNumberForm = ({ onChange, onClose, ...props }) => {
   });
 
   function onSubmit(values) {
-    onChange(values);
-    onClose();
+    return console.log("form-val", values);
+    if (mode === "add") {
+      onChange(values);
+      onClose();
+    }
   }
 
   return (

@@ -9,10 +9,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  AddCategoryForm,
-  CategoryDialogContent,
-} from "@/components/add-category-form";
 import { useToggle } from "@/hooks/use-toggle";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
@@ -29,7 +25,6 @@ export const AddItemSection = () => {
   return (
     <>
       <AddItemForm toggleOpeningStockDialog={toggleOpeningStockDialog} />
-
       <Dialog
         open={isOpeningStockDialogOpen}
         onOpenChange={toggleOpeningStockDialog}

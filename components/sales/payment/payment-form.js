@@ -37,11 +37,11 @@ import { useCreateOrUpdatePayment } from "@/query-mutations/transactions";
 import { Slot } from "@radix-ui/react-slot";
 
 function incrementSerialNumber(prevSerialNumber, type) {
+  const serialType = type === "Payment In" ? "payment-in" : "payment-out";
+
   if (!prevSerialNumber) return "";
-  const serialNumber =
-    prevSerialNumber?.[
-      type === "Payment In" ? "payment-in" : "payment-out"
-    ]?.split("/");
+  if (!prevSerialNumber?.[serialType]) return "";
+  const serialNumber = prevSerialNumber?.[serialType]?.split("/");
   if (!serialNumber) return "";
   // If there is only one part, meaning no "/", just increment the number
   if (serialNumber.length === 1) {

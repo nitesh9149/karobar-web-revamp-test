@@ -36,7 +36,6 @@ import {
 import { BodyMd, BodySm } from "@/components/ui/typography";
 import { useToggle } from "@/hooks/use-toggle";
 import React from "react";
-import { primaryUnitOptions } from "@/components/default-unit-form";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import {
   AddSerialNumberDialogContent,
@@ -60,7 +59,7 @@ export const StockDetailsSection = ({ control, units }) => {
   const { primaryUnit, secondaryUnit } = units;
   return (
     <>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <TrackingCard
           checked={isBatchTracking}
           onChange={
@@ -83,7 +82,7 @@ export const StockDetailsSection = ({ control, units }) => {
           }
           title="Serial Tracking"
         />
-      </div>
+      </div> */}
       {isBatchTracking && (
         <>
           <FormField
@@ -261,7 +260,7 @@ export const StockDetailsSection = ({ control, units }) => {
             <FormField
               control={control}
               name="lowStockQuantity"
-              render={({ field: { value, onChange, rest } }) => (
+              render={({ field: { value, onChange, ...rest } }) => (
                 <FormItem className="self-stretch">
                   <FormLabel>Low Stock Quantity</FormLabel>
                   {primaryUnit && secondaryUnit ? (
@@ -275,8 +274,11 @@ export const StockDetailsSection = ({ control, units }) => {
                     <FormControl>
                       <InputwithIcons
                         placeholder="Enter Stock Quantity"
+                        value={value.stock}
+                        type="number"
+                        onChange={(e) => onChange(e.target.value)}
                         endIcon={primaryUnit && primaryUnit?.short}
-                        {...field}
+                        {...rest}
                       />
                     </FormControl>
                   )}
@@ -386,7 +388,6 @@ const UnitsDropdownInput = ({
             <ChevronDown />
           </SelectPrimitive.Icon>
         </SelectPrimitive.Trigger>
-
         <SelectContent align="end">
           {options?.map(({ idx, short }) => (
             <SelectItemWithItemText key={idx} value={idx}>

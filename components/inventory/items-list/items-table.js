@@ -47,6 +47,7 @@ import {
 } from "@/components/ui/tooltip";
 import { useRouter } from "next/router";
 import { TableEmptySection } from "../table-empty";
+import { ItemOperationDropdown } from "../item-detail/item-detail-operations";
 
 export function ItemsTable() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -201,7 +202,15 @@ export function ItemsTable() {
                     ) : (
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <button>{item?.net_quantity}</button>
+                          <button
+                            className={
+                              item?.net_quantity > 0
+                                ? "text-orange"
+                                : "text-error"
+                            }
+                          >
+                            {item?.net_quantity}
+                          </button>
                         </TooltipTrigger>
                         <TooltipContent
                           intent={item?.net_quantity > 0 ? "warning" : "error"}
@@ -234,15 +243,7 @@ export function ItemsTable() {
                     </div>
                   </TableCell>
                   <TableCell onClick={(e) => e.stopPropagation()}>
-                    <StockActions item={item}>
-                      <IconButton
-                        label="More Action"
-                        intent="neutralSoft"
-                        className="bg-transparent"
-                      >
-                        <VerticalDotIcon />
-                      </IconButton>
-                    </StockActions>
+                    <ItemOperationDropdown type="tableAction" item={item} />
                   </TableCell>
                 </TableRow>
               ))

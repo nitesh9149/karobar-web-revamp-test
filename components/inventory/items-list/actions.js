@@ -6,7 +6,7 @@ import {
   SettingsIcon,
   VerticalDotIcon,
 } from "@/components/icons";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -75,24 +75,28 @@ export function ItemListPageAction() {
       <PageActions className="md:flex hidden">
         <Tooltip>
           <TooltipTrigger asChild>
-            <IconButton intent="neutralOutline">
+            <IconButton
+              intent="neutralOutline"
+              href="/settings/feature-settings/inventory"
+              label="Go to Inventory Settings"
+              size="2"
+            >
               <SettingsIcon />
             </IconButton>
           </TooltipTrigger>
           <TooltipContent title="Inventory Setting's" />
         </Tooltip>
-        <Button
+        <ButtonLink
           intent="outline"
-          as={Link}
           href="/import-data/items"
           size="2"
           iconStart={ImportIcon}
         >
           Import Items
-        </Button>
-        <Button size="2" as={Link} href="/inventory/add" iconStart={PlusIcon}>
+        </ButtonLink>
+        <ButtonLink size="2" href="/inventory/add" iconStart={PlusIcon}>
           Add New Item
-        </Button>
+        </ButtonLink>
       </PageActions>
     </>
   );

@@ -50,13 +50,13 @@ export function ItemDetailTabbedView({ itemDetail }) {
         <ItemDetailSection label="Location" value={itemDetail?.location} />
         <ItemDetailSection label="Description" value={itemDetail?.code} />
       </div>
-      {!itemDetail?.code && (
+      {/* {itemDetail?.code && (
         <BarcodeSection
           code={itemDetail.code}
           price={itemDetail?.purchase_price}
           name={itemDetail?.name}
         />
-      )}
+      )} */}
     </div>
   );
 }

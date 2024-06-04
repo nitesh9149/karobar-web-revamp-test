@@ -6,9 +6,16 @@ import { IconButton } from "@/components/ui/icon-button";
 import { Page } from "@/components/ui/page";
 import { HeadingLg } from "@/components/ui/typography";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import { useInventoryItemDetail } from "@/query-mutations/inventory";
+import { useRouter } from "next/router";
 import React from "react";
 
 const AddInventoryItemPage = () => {
+  const router = useRouter();
+  const itemId = router?.query?.id;
+  const { data: itemDetail, isLoading } = useInventoryItemDetail(itemId, {
+    enabled: !!itemId,
+  });
   return (
     <Page className="md:py-6 max-w-[500px] m-auto">
       <div className="flex items-center justify-between pb-9">
@@ -25,7 +32,11 @@ const AddInventoryItemPage = () => {
           <SettingsIcon />
         </IconButton>
       </div>
-      <AddItemForm />
+      {isLoading ? (
+        <span>loading....</span>
+      ) : (
+        <AddItemForm isEditMode={!!itemId} initialvalues={itemDetail} />
+      )}
     </Page>
   );
 };

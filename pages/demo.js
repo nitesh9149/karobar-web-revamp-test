@@ -27,7 +27,8 @@ export default function DemoPage() {
   });
 
   function onSubmit(values) {
-    alert(values);
+    console.log("Demo", values);
+    // alert(values);
   }
 
   return (
@@ -82,7 +83,13 @@ const ComboBox = forwardRef(function ({ value, onChange, ...props }, ref) {
             ref={ref}
             intent="transparent"
             placeholder="Enter a Person"
-            displayValue={(product) => product?.title}
+            displayValue={(product) => {
+              console.log("p", product);
+              const selectedProduct = products?.find(
+                (p) => p.id === product
+              )?.title;
+              return selectedProduct;
+            }}
             onChange={(event) => setQuery(event.target.value)}
             {...props}
           />
@@ -93,7 +100,7 @@ const ComboBox = forwardRef(function ({ value, onChange, ...props }, ref) {
             <p>loading...</p>
           ) : filteredProducts.length ? (
             filteredProducts.map((product) => (
-              <ComboboxItem key={product.id} value={product}>
+              <ComboboxItem key={product.id} value={product.id}>
                 {product.title}
               </ComboboxItem>
             ))

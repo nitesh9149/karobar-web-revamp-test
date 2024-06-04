@@ -13,11 +13,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "@/components/ui/hover-card";
-import {
   Table,
   TableBody,
   TableCell,
@@ -26,29 +21,29 @@ import {
   TableRow,
   TableSkeleton,
 } from "@/components/ui/table";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { BodyXs, HeadingLg } from "@/components/ui/typography";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useInventoryTransactions } from "@/query-mutations/inventory";
-import { cn, formatDate } from "@/utils";
+import { cn } from "@/utils";
 import Image from "next/image";
 import { useState } from "react";
+import { TableEmptySection } from "./table-empty";
+import RemarkHoverCard from "@/components/remark-hover-card";
+import { useDebounce } from "@uidotdev/usehooks";
 
 export function ItemActivityTabbedView({ item }) {
   const [sort, setSort] = useState(sortOptions[0].value);
   const [search, setSearch] = useState("");
-  const { data: transactions, isLoading } = useInventoryTransactions({
-    id: item?.idx,
-    params: { search },
-  });
+  const debouncedSearch = useDebounce(search, 300);
+  const { data: transactions, isLoading } = useInventoryTransactions(
+    item?.idx,
+    { q: debouncedSearch, type: sort === "all" ? "" : sort }
+  );
+
   return (
     <div>
       <div className="flex items-center">
-        <HeadingLg>Item Activity ({transactions?.length ?? 0})</HeadingLg>
+        <HeadingLg>Item Activity ({transactions?.count ?? 0})</HeadingLg>
         <div className="ml-auto flex gap-x-3">
           <ExpandableSearch value={search} onChange={setSearch} />
           <DropdownMenu>
@@ -69,14 +64,11 @@ export function ItemActivityTabbedView({ item }) {
           </DropdownMenu>
         </div>
       </div>
-      {isLoading ? (
-        <TableSkeleton col={6} />
-      ) : transactions?.length > 0 ? (
+      {isLoading || transactions?.count > 0 ? (
         <Table className="mt-7">
           <TableHeader>
             <TableRow>
               <TableHead>Type</TableHead>
-              <TableHead>Batch</TableHead>
               <TableHead>Date</TableHead>
               <TableHead>Change</TableHead>
               <TableHead>Quantity</TableHead>
@@ -84,60 +76,75 @@ export function ItemActivityTabbedView({ item }) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {transactions.map(
-              ({ batch_name, type_title, unit_name, quantity, date, note }) => {
-                return (
-                  <TableRow key={id}>
-                    <TableCell>
-                      <div>
-                        <h3>{type_title}</h3>
-                        {/* {isEven ? (
+            {isLoading ? (
+              <TableSkeleton col={5} />
+            ) : (
+              transactions?.results?.map(
+                ({
+                  idx,
+                  type_title,
+                  unit_name,
+                  quantity,
+                  type,
+                  date,
+                  primary_unit_title,
+                  note,
+                }) => {
+                  return (
+                    <TableRow key={idx}>
+                      <TableCell>
+                        <div>
+                          <h3>{type_title}</h3>
+                          {/* {isEven ? (
                         <BodyXs className="mt-1">Hari Basnet</BodyXs>
                       ) : (
                         <ImageRow images={images} className="mt-1.5" />
                       )} */}
-                      </div>
-                    </TableCell>
-                    <TableCell>{batch_name || TABLE_FALLBACK_TEXT}</TableCell>
-                    <TableCell>
-                      <DateTooltip date={date} />
-                    </TableCell>
-                    <TableCell>
-                      <p
-                        className={cn(
-                          "capitalize text-14 font-medium",
-                          isEven ? "text-primary-hover" : "text-secondary-hover"
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <DateTooltip date={date} />
+                      </TableCell>
+                      <TableCell>
+                        <p
+                          className={cn(
+                            "capitalize text-14 font-medium",
+                            type === "reduce"
+                              ? "text-secondary-hover"
+                              : "text-primary-hover"
+                          )}
+                        >
+                          <span>{type === "reduce" ? "-" : "+"}</span>
+                          <span>
+                            {quantity} {primary_unit_title}
+                          </span>
+                        </p>
+                      </TableCell>
+                      <TableCell>
+                        {/* <Badge
+                        // intent={
+                        //   id % 2 === 0 ? "primarySoft" : "secondarySoft"
+                        // }
+                        >
+                        </Badge> */}
+                        {TABLE_FALLBACK_TEXT}
+                      </TableCell>
+                      <TableCell>
+                        {note ? (
+                          <RemarkHoverCard remark={note} />
+                        ) : (
+                          TABLE_FALLBACK_TEXT
                         )}
-                      >
-                        <span>{isEven ? "+" : "-"}</span>
-                        <span>10 Box</span>
-                      </p>
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        intent={id % 2 === 0 ? "primarySoft" : "secondarySoft"}
-                      >
-                        20 PCS
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <HoverCard>
-                        <HoverCardTrigger asChild>
-                          <button className="max-w-40 truncate">{note}</button>
-                        </HoverCardTrigger>
-                        <HoverCardContent>
-                          <p>{note}</p>
-                        </HoverCardContent>
-                      </HoverCard>
-                    </TableCell>
-                  </TableRow>
-                );
-              }
+                      </TableCell>
+                    </TableRow>
+                  );
+                }
+              )
             )}
           </TableBody>
         </Table>
       ) : (
-        <span>not found</span>
+        <TableEmptySection title="Item Activity" />
       )}
     </div>
   );
@@ -146,7 +153,7 @@ export function ItemActivityTabbedView({ item }) {
 const sortOptions = [
   {
     label: "All Activity",
-    value: "allActivity",
+    value: "all",
   },
   {
     label: "Sales",
@@ -158,19 +165,19 @@ const sortOptions = [
   },
   {
     label: "Added Stock",
-    value: "addedStock",
+    value: "add",
   },
   {
     label: "Reduced Stock",
-    value: "reducedStock",
+    value: "reduce",
   },
   {
     label: "Sales Return",
-    value: "salesReturn",
+    value: "sales_return",
   },
   {
     label: "Purchase Return",
-    value: "purchaseReturn",
+    value: "purchase_return",
   },
 ];
 

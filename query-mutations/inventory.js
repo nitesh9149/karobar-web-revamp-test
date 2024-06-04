@@ -3,14 +3,17 @@ import {
   addReduceStock,
   deleteInventoryItem,
   deleteInventorySerialNumber,
+  getAllInventoryBatches,
   getAllInventoryCategories,
   getAllInventoryUnits,
+  getInventoryBatchList,
   getInventoryItemDetail,
   getInventoryItemList,
   getInventorySerialNumberList,
   getInventoryTransactionList,
   postInventoryItem,
   reduceSerialNumber,
+  updateInventoryBatches,
   updateInventoryItem,
   updateSerialNumber,
 } from "@/services/inventory";
@@ -38,24 +41,53 @@ function useInventoryItems(params) {
   });
 }
 
-function useAllInventoryCategories() {
+function useAllInventoryCategories(params) {
+  const {
+    business: { business },
+  } = useBusiness();
   return useQuery({
-    queryKey: ["inventory", "all", "categories"],
-    queryFn: getAllInventoryCategories(),
+    queryKey: ["inventory", "all", "categories", params, business.idx],
+    queryFn: getAllInventoryCategories(params),
   });
 }
 
 function useAllInventoryUnits() {
+  const {
+    business: { business },
+  } = useBusiness();
   return useQuery({
-    queryKey: ["inventory", "all", "units"],
+    queryKey: ["inventory", "all", "units", business.idx],
     queryFn: getAllInventoryUnits(),
   });
 }
 
-function useInventoryTransactions({ id, params }) {
+function useAllInventoryBatches(idx) {
+  const {
+    business: { business },
+  } = useBusiness();
   return useQuery({
-    queryKey: ["inventory", "transactions"],
-    queryFn: getInventoryTransactionList({ id, params }),
+    queryKey: ["inventory", "all", "batch", business.idx],
+    queryFn: getAllInventoryBatches(idx),
+  });
+}
+
+function useInventoryTransactions(id, params) {
+  const {
+    business: { business },
+  } = useBusiness();
+  return useQuery({
+    queryKey: ["inventory", "transactions", id, params, business.idx],
+    queryFn: getInventoryTransactionList(id, params),
+  });
+}
+
+function useInventoryBatches(params) {
+  const {
+    business: { business },
+  } = useBusiness();
+  return useQuery({
+    queryKey: ["inventory", "batches", params, business.idx],
+    queryFn: getInventoryBatchList(params),
   });
 }
 
@@ -108,6 +140,9 @@ function useAddReduceStock({ id, onSuccess, onError }) {
         queryKey: ["inventory", "items", "list", business.idx],
       });
       queryClient.invalidateQueries({
+        queryKey: ["inventory", "transactions", id],
+      });
+      queryClient.invalidateQueries({
         queryKey: ["inventory", "item", "detail", id],
       });
       onSuccess?.(data);
@@ -138,13 +173,21 @@ function useDeleteInventoryItem(id, { onSuccess, onError } = {}) {
 }
 
 //inventory serial numbers
-function useInventorySerialNumbers({ itemId, params }) {
+function useInventorySerialNumbers(params, options) {
   const {
     business: { business },
   } = useBusiness();
   return useQuery({
-    queryKey: ["inventory", "serial", "list", itemId, business?.idx],
+    queryKey: [
+      "inventory",
+      "serial",
+      "list",
+      params?.item,
+      business.idx,
+      params,
+    ],
     queryFn: getInventorySerialNumberList(params),
+    ...options,
     placeholderData: keepPreviousData,
   });
 }
@@ -167,7 +210,8 @@ function useUpdateSerialNumber({ id, itemId, onSuccess, onError }) {
     },
   });
 }
-function useReduceSerialNumber({ id, itemId, onSuccess, onError }) {
+
+function useReduceSerialNumber({ id, onSuccess, onError }) {
   const queryClient = useQueryClient();
   const {
     business: { business },
@@ -176,7 +220,7 @@ function useReduceSerialNumber({ id, itemId, onSuccess, onError }) {
     mutationFn: reduceSerialNumber(id),
     onSuccess(data) {
       queryClient.invalidateQueries({
-        queryKey: ["inventory", "serial", "list", itemId, business.idx],
+        queryKey: ["inventory", "serial", "list", id, business.idx],
       });
       onSuccess?.(data);
     },
@@ -208,6 +252,25 @@ function useDeleteInventorySerialNumber(
   });
 }
 
+function useUpdateBatch({ id, itemId, onSuccess, onError }) {
+  const queryClient = useQueryClient();
+  const {
+    business: { business },
+  } = useBusiness();
+  return useMutation({
+    mutationFn: updateInventoryBatches(id),
+    onSuccess(data) {
+      queryClient.invalidateQueries({
+        queryKey: ["inventory", "batches", itemId, business.idx],
+      });
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError(errorResponse);
+    },
+  });
+}
+
 export {
   useInventoryItems,
   useAllInventoryCategories,
@@ -221,4 +284,7 @@ export {
   useUpdateSerialNumber,
   useReduceSerialNumber,
   useDeleteInventorySerialNumber,
+  useInventoryBatches,
+  useUpdateBatch,
+  useAllInventoryBatches,
 };
