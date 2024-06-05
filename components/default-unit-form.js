@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React, { useState } from "react";
+import React from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
@@ -85,6 +85,7 @@ const DefaultUnitForm = ({
                       <UnitSelect
                         value={field.value}
                         onChange={(value) => field.onChange(value)}
+                        disabledUnit={watchSecondaryUnit}
                         placeholder={
                           type === "product" ? "eg. Kilogram" : "eg. Days"
                         }
@@ -104,6 +105,7 @@ const DefaultUnitForm = ({
                       <UnitSelect
                         value={field.value}
                         onChange={(value) => field.onChange(value)}
+                        disabledUnit={watchPrimaryUnit}
                         placeholder={
                           type === "product" ? "eg. Gram" : "eg. Hours"
                         }
@@ -174,8 +176,16 @@ const DefaultUnitForm = ({
   );
 };
 
-const UnitSelect = ({ value, onChange, placeholder, className, ...props }) => {
+const UnitSelect = ({
+  value,
+  onChange,
+  placeholder,
+  disabledUnit = "",
+  className,
+  ...props
+}) => {
   const { data: units, isLoading } = useAllInventoryUnits();
+  const filteredUnits = units?.filter(({ idx }) => disabledUnit?.idx !== idx);
   return (
     <Select
       onValueChange={(val) => {
@@ -195,7 +205,7 @@ const UnitSelect = ({ value, onChange, placeholder, className, ...props }) => {
         </SelectTrigger>
       </FormControl>
       <SelectContent sameAsTriggerWidth className="max-h-40">
-        {units?.map(({ name, idx, short }) => (
+        {filteredUnits?.map(({ name, idx, short }) => (
           <SelectItem key={idx} value={idx}>
             <SelectItemText>
               <span>{name}</span>

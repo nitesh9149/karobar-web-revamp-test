@@ -44,11 +44,6 @@ import {
   useAllInventoryCategories,
   useCreateOrUpdateInventoryItem,
 } from "@/query-mutations/inventory";
-import { Dialog, DialogTrigger } from "@/components/ui/dialog";
-import {
-  AddCategoryForm,
-  CategoryDialogContent,
-} from "@/components/add-category-form";
 import { useRouter } from "next/router";
 import { toast, useToast } from "@/hooks/use-toast";
 import { useDebounce } from "@uidotdev/usehooks";
@@ -68,7 +63,7 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
 
   const createOrUpdateItemsMutation = useCreateOrUpdateInventoryItem({
     isEditMode,
-    id: null,
+    id: isEditMode ? initialvalues?.idx : null,
     onSuccess: () => {
       toast({
         title: `Item ${isEditMode ? "Updated" : "Added"} Successfully`,
@@ -101,7 +96,6 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
       }
     },
   });
-  console.log("init", initialvalues);
 
   const form = useForm({
     resolver: zodResolver(addInventoryFormSchema),
@@ -109,7 +103,21 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
       name: initialvalues?.name || "",
       category: initialvalues?.category || "",
       itemType: initialvalues?.item_type || itemTypes[0].value,
-      measuringUnit: "",
+      measuringUnit: {
+        primaryUnit: initialvalues?.primary_unit
+          ? {
+              idx: initialvalues?.primary_unit,
+              short: initialvalues?.primary_unit_title,
+            }
+          : "",
+        secondaryUnit: initialvalues?.secondary_unit
+          ? {
+              idx: initialvalues?.secondary_unit,
+              short: initialvalues?.secondary_unit_title,
+            }
+          : "",
+        conversionRate: initialvalues?.conversion_rate || "",
+      },
       taxRate: "",
       sales: {
         price: initialvalues?.sales_price || "",
@@ -132,8 +140,8 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
       asOfDate: new Date(),
       description: initialvalues?.description || "",
       images: [null, null, null],
-      openingStock: "",
-      lowStockQuantity: "",
+      openingStock: initialvalues?.opening_stock || "",
+      lowStockQuantity: initialvalues?.low_stock || 0,
       lowStockAlert: false,
       lowStockPrice: "",
       batchName: "",
@@ -660,17 +668,19 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
 
         <div className="border border-border"></div>
         <div className="flex justify-end gap-2">
-          <ButtonWithLoader
-            disabledAndLoading={
-              isSaveAndNewMode && createOrUpdateItemsMutation.isPending
-            }
-            type="submit"
-            intent="outline"
-            size="2"
-            onClick={() => setSaveAndNewMode(true)}
-          >
-            Save & New
-          </ButtonWithLoader>
+          {!isEditMode && (
+            <ButtonWithLoader
+              disabledAndLoading={
+                isSaveAndNewMode && createOrUpdateItemsMutation.isPending
+              }
+              type="submit"
+              intent="outline"
+              size="2"
+              onClick={() => setSaveAndNewMode(true)}
+            >
+              Save & New
+            </ButtonWithLoader>
+          )}
           <ButtonWithLoader
             disabledAndLoading={
               !isSaveAndNewMode && createOrUpdateItemsMutation.isPending
@@ -678,7 +688,7 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
             type="submit"
             size="2"
           >
-            Add Item
+            {isEditMode ? "Update" : "Add"} Item
           </ButtonWithLoader>
         </div>
       </form>

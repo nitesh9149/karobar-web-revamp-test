@@ -109,6 +109,7 @@ function useCreateOrUpdateInventoryItem({
   const {
     business: { business },
   } = useBusiness();
+  console.log("id", id);
   return useMutation({
     mutationFn: isEditMode ? updateInventoryItem(id) : postInventoryItem,
     onSuccess(data) {

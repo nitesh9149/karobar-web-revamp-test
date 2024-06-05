@@ -56,7 +56,7 @@ export const StockDetailsSection = ({ control, units }) => {
   const [isBatchTracking, toggleBatchTracking] = useToggle();
   const [isBatchCloseDialogOpen, toggleBatchCloseDialog] = useToggle();
   const [isSerialCloseDialogOpen, toggleSerialCloseDialog] = useToggle();
-  const { primaryUnit, secondaryUnit } = units;
+  const { primaryUnit, secondaryUnit, conversionRate } = units;
   return (
     <>
       {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -190,6 +190,7 @@ export const StockDetailsSection = ({ control, units }) => {
                     value={value}
                     onChange={onChange}
                     options={[primaryUnit, secondaryUnit]}
+                    conversionRate={conversionRate}
                     {...rest}
                   />
                 ) : (
@@ -276,6 +277,7 @@ export const StockDetailsSection = ({ control, units }) => {
                         placeholder="Enter Stock Quantity"
                         value={value.stock}
                         type="number"
+                        conversionRate={conversionRate}
                         onChange={(e) => onChange(e.target.value)}
                         endIcon={primaryUnit && primaryUnit?.short}
                         {...rest}
@@ -288,7 +290,7 @@ export const StockDetailsSection = ({ control, units }) => {
           </>
         )}
       </Card>
-      <TrackingAlertDialog
+      {/* <TrackingAlertDialog
         isOpen={isBatchCloseDialogOpen}
         toggleDialog={toggleBatchCloseDialog}
         action={toggleBatchTracking}
@@ -298,7 +300,7 @@ export const StockDetailsSection = ({ control, units }) => {
         isOpen={isSerialCloseDialogOpen}
         toggleDialog={toggleSerialCloseDialog}
         action={toggleSerialTracking}
-      />
+      /> */}
     </>
   );
 };
@@ -362,6 +364,7 @@ const UnitsDropdownInput = ({
   options,
   error,
   placeholder,
+  conversionRate,
   ...props
 }) => {
   return (
