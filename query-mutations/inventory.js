@@ -92,8 +92,11 @@ function useInventoryBatches(params) {
 }
 
 function useInventoryItemDetail(id, options) {
+  const {
+    business: { business },
+  } = useBusiness();
   return useQuery({
-    queryKey: ["inventory", "item", "detail", id],
+    queryKey: ["inventory", "item", "detail", id, business.idx],
     queryFn: getInventoryItemDetail(id),
     ...options,
   });
@@ -109,7 +112,6 @@ function useCreateOrUpdateInventoryItem({
   const {
     business: { business },
   } = useBusiness();
-  console.log("id", id);
   return useMutation({
     mutationFn: isEditMode ? updateInventoryItem(id) : postInventoryItem,
     onSuccess(data) {
@@ -118,7 +120,7 @@ function useCreateOrUpdateInventoryItem({
       });
       if (isEditMode) {
         queryClient.invalidateQueries({
-          queryKey: ["inventory", "item", "detail", paymentId],
+          queryKey: ["inventory", "item", "detail", id, business.idx],
         });
       }
       onSuccess?.(data);

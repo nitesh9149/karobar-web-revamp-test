@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, ButtonWithLoader } from "@/components/ui/button";
+import { ButtonWithLoader } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -14,6 +14,7 @@ import {
   Input,
   InputwithIcons,
   InputwithDropdown,
+  InputWithSelect,
 } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useForm } from "react-hook-form";
@@ -26,18 +27,8 @@ import {
   ButtonRadioItem,
 } from "@/components/ui/button-radio-group";
 import { z } from "zod";
-import { BarcodeIcon, PlusIcon } from "@/components/icons";
-import {
-  Select,
-  SelectContent,
-  SelectItemWithItemText,
-  SelectSeparator,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { StockDetailsSection } from "./stock-details-section";
-import { FindItemCodes } from "./find-item-codes";
-import { cn, formatBackendDate } from "@/utils";
+import { cn, convertToFloat, getImageWithPreviews } from "@/utils";
 import { MeasuringUnitSection } from "./measuring-unit-section";
 import { forwardRef, useState } from "react";
 import {
@@ -45,7 +36,7 @@ import {
   useCreateOrUpdateInventoryItem,
 } from "@/query-mutations/inventory";
 import { useRouter } from "next/router";
-import { toast, useToast } from "@/hooks/use-toast";
+import { useToast } from "@/hooks/use-toast";
 import { useDebounce } from "@uidotdev/usehooks";
 import {
   Combobox,
@@ -55,7 +46,7 @@ import {
 } from "@/components/ui/combobox";
 
 export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
-  const itemWiseTax = false;
+  const itemWiseTax = true;
   const [currentTab, setCurrentTab] = useState("pricing");
   const router = useRouter();
   const { toast } = useToast();
@@ -79,6 +70,17 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
       const backendToFrontEndMap = {
         name: "name",
         category: "category",
+        code: "code",
+        description: "description",
+        sales_price: "salesPrice",
+        purchase_price: "purchasePrice",
+        secondary_unit_sales_price: "secondaryUnitSalesPrice",
+        market_price: "mrpPrice",
+        as_of_date: "asOfDate",
+        opening_stock: "openingStock",
+        low_stock: "lowStockQuantity",
+        wholesale_price: "wholesalePrice",
+        wholesale_quantity: "wholesaleQuantity",
       };
       for (let key of Object.keys(errorObj)) {
         form.setError(backendToFrontEndMap[key], {
@@ -119,29 +121,37 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
         conversionRate: initialvalues?.conversion_rate || "",
       },
       taxRate: "",
-      sales: {
+      salesPrice: {
         price: initialvalues?.sales_price || "",
-        taxType: taxOptionTypes[0].value,
+        taxType:
+          (initialvalues?.sales_price_with_tax === true ? "with" : "without") ||
+          "without",
       },
-      purchase: {
+      purchasePrice: {
         price: initialvalues?.purchase_price || "",
-        taxType: taxOptionTypes[0].value,
+        taxType:
+          (initialvalues?.purchase_price_with_tax === true
+            ? "with"
+            : "without") || "without",
       },
-      salesSecondary: {
-        price: initialvalues?.secondary_unit_sales_price || "",
-        taxType: taxOptionTypes[0].value,
-      },
+      secondaryUnitSalesPrice: initialvalues?.secondary_unit_sales_price || "",
       mrpPrice: initialvalues?.market_price || "",
-      wholesaleQuantity: initialvalues?.wholesaleQuantity || "",
-      wholesalePrice: initialvalues?.wholesalePrice || "",
+      wholesaleQuantity: initialvalues?.wholesale_quantity || "",
+      wholesalePrice: initialvalues?.wholesale_price || "",
       code: initialvalues?.code || "",
       mfgDate: new Date(),
       expiryDate: new Date(),
       asOfDate: new Date(),
       description: initialvalues?.description || "",
-      images: [null, null, null],
+      images: isEditMode
+        ? getImageWithPreviews(
+            initialvalues.image_1,
+            initialvalues.image_2,
+            initialvalues.image_3
+          )
+        : [null, null, null],
       openingStock: initialvalues?.opening_stock || "",
-      lowStockQuantity: initialvalues?.low_stock || 0,
+      lowStockQuantity: initialvalues?.low_stock || "",
       lowStockAlert: false,
       lowStockPrice: "",
       batchName: "",
@@ -162,35 +172,59 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
       category,
       itemType,
       measuringUnit,
-      sales,
-      purchase,
+      salesPrice,
+      purchasePrice,
+      secondaryUnitSalesPrice,
       wholesalePrice,
       wholesaleQuantity,
-      serial,
-      batchName,
-      mfgDate,
-      expiryDate,
+      mrpPrice,
       openingStock,
       lowStockQuantity,
       asOfDate,
+      code,
+      description,
+      images,
     } = values;
     const meta = { batch: null, serial: null };
-    createOrUpdateItemsMutation.mutate({
-      name,
-      category,
-      meta,
-      opening_stock: openingStock || 1,
-      as_of_date: asOfDate,
-      low_stock: lowStockQuantity,
-      item_type: itemType,
-      sales_price: sales?.price || 0,
-      purchase_price: purchase?.price || 0,
-      wholesale_price: wholesalePrice,
-      wholesale_quantity: wholesaleQuantity,
-      primary_unit: measuringUnit?.primaryUnit?.idx || "",
-      secondary_unit: measuringUnit?.secondaryUnit?.idx || "",
-      conversion_rate: measuringUnit?.conversionRate?.idx || 1,
+    const formData = new FormData();
+    formData.append("name", name);
+    formData.append("category", category);
+    formData.append("meta", JSON.stringify(meta));
+    formData.append("opening_stock", convertToFloat(openingStock));
+    formData.append("low_stock", convertToFloat(lowStockQuantity));
+    formData.append("as_of_date", asOfDate);
+    formData.append("item_type", itemType);
+    formData.append("sales_price", convertToFloat(salesPrice?.price));
+    formData.append("market_price", convertToFloat(mrpPrice));
+    formData.append("purchase_price", convertToFloat(purchasePrice?.price));
+    formData.append(
+      "secondary_unit_sales_price",
+      convertToFloat(secondaryUnitSalesPrice)
+    );
+    formData.append(
+      "sales_price_with_tax",
+      salesPrice?.taxType === "with" ? true : false || false
+    );
+    formData.append(
+      "purchase_price_with_tax",
+      purchasePrice?.taxType === "with" ? true : false || false
+    );
+    formData.append("wholesale_price", convertToFloat(wholesalePrice));
+    formData.append("wholesale_quantity", convertToFloat(wholesaleQuantity));
+    formData.append("primary_unit", measuringUnit?.primaryUnit?.idx || "");
+    formData.append("secondary_unit", measuringUnit?.secondaryUnit?.idx || "");
+    formData.append("conversion_rate", measuringUnit?.conversionRate || 1);
+    formData.append("code", code);
+    formData.append("description", description);
+    images.forEach((image, i) => {
+      if (image?.type) {
+        formData.append(`image_${i + 1}`, image);
+      } else if (!image) {
+        formData.append(`image_${i + 1}`, "");
+      }
     });
+    formData.forEach((k, v) => console.log(k, v));
+    createOrUpdateItemsMutation.mutate(formData);
   }
 
   return (
@@ -322,7 +356,7 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
             >
               <FormField
                 control={form.control}
-                name="sales"
+                name="salesPrice"
                 render={({ field: { value, onChange, ...rest } }) => (
                   <FormItem>
                     <FormLabel>Sales Price</FormLabel>
@@ -363,20 +397,19 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
                   </FormItem>
                 )}
               />
+
               {watchItemType === "product" && (
                 <FormField
                   control={form.control}
-                  name="purchase"
+                  name="purchasePrice"
                   render={({ field: { value, onChange, ...rest } }) => (
                     <FormItem>
                       <FormLabel>Purchase Price</FormLabel>
                       {!itemWiseTax ? (
                         <FormControl>
                           <InputwithIcons
-                            value={value.price}
-                            onChange={(e) =>
-                              onChange({ ...value, price: e.target.value })
-                            }
+                            value={value}
+                            onChange={(e) => onChange(e.target.value)}
                             type="number"
                             startIcon="Rs. "
                             endIcon={
@@ -412,17 +445,15 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
             {watchMeasuringUnit?.secondaryUnit && (
               <FormField
                 control={form.control}
-                name="salesSecondary"
+                name="secondaryUnitSalesPrice"
                 render={({ field: { value, onChange, ...rest } }) => (
                   <FormItem>
                     <FormLabel>Sales Price for Secondary Unit</FormLabel>
                     {!itemWiseTax ? (
                       <FormControl>
                         <InputwithIcons
-                          value={value.price}
-                          onChange={(e) =>
-                            onChange({ ...value, price: e.target.value })
-                          }
+                          value={value}
+                          onChange={(e) => onChange(e.target.value)}
                           type="number"
                           startIcon="Rs. "
                           endIcon={`/${watchMeasuringUnit?.secondaryUnit?.short}`}
@@ -451,7 +482,8 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
                 )}
               />
             )}
-            <div className="grid grid-cols1 md:grid-cols-2 gap-6">
+            {/* commented out for later use */}
+            {/* <div className="grid grid-cols1 md:grid-cols-2 gap-6">
               {watchItemType === "product" ? (
                 <FormField
                   control={form.control}
@@ -513,7 +545,7 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
                   </FormItem>
                 )}
               />
-            </div>
+            </div> */}
             <FormField
               control={form.control}
               name="mrpPrice"
@@ -524,6 +556,7 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
                     <InputwithIcons
                       type="number"
                       startIcon="Rs. "
+                      className="pr-16"
                       endIcon={
                         watchMeasuringUnit?.primaryUnit &&
                         `/${watchMeasuringUnit.primaryUnit?.short}`
@@ -547,6 +580,7 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
                         <InputwithIcons
                           type="number"
                           startIcon="Rs. "
+                          className="pr-16"
                           endIcon={
                             watchMeasuringUnit?.primaryUnit &&
                             `/${watchMeasuringUnit.primaryUnit?.short}`
@@ -567,6 +601,7 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
                       <FormControl>
                         <InputwithIcons
                           type="number"
+                          className="pr-16"
                           endIcon={
                             watchMeasuringUnit?.primaryUnit &&
                             `/${watchMeasuringUnit.primaryUnit?.short}`
@@ -618,16 +653,16 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
                   <FormLabel>Item Code</FormLabel>
                   <div className="relative">
                     <FormControl>
-                      <Input className="pr-[160px]" {...field} />
+                      <Input placeholder="Enter item code" {...field} />
                     </FormControl>
-                    <Button
+                    {/* <Button
                       intent="neutralAccent"
                       size="2"
                       iconStart={BarcodeIcon}
                       className="absolute h-auto inset-y-1 right-1"
                     >
                       Generate Code
-                    </Button>
+                    </Button> */}
                   </div>
                   <FormMessage />
                 </FormItem>
@@ -748,18 +783,9 @@ const addInventoryFormSchema = z.object({
   itemType: z.string().optional(),
   measuringUnit: z.any().optional(),
   taxRate: z.string().optional(),
-  sales: z.object({
-    price: z.coerce.number().optional(),
-    taxType: z.string().optional(),
-  }),
-  purchase: z.object({
-    price: z.coerce.number().optional(),
-    taxType: z.string().optional(),
-  }),
-  salesSecondary: z.object({
-    price: z.coerce.number().optional(),
-    taxType: z.string().optional(),
-  }),
+  salesPrice: z.any().optional(),
+  purchasePrice: z.any().optional(),
+  secondaryUnitSalesPrice: z.coerce.number().optional(),
   mrpPrice: z.coerce.number().optional(),
   wholesalePrice: z.coerce.number().optional(),
   wholesaleQuantity: z.coerce.number().optional(),

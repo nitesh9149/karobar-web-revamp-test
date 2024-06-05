@@ -53,8 +53,8 @@ import {
   CommandList,
 } from "../ui/command";
 
-// const TO_GIVE = "toGive";
-// const TO_RECIEVE = "toRecieve";
+const TO_GIVE = "toGive";
+const TO_RECIEVE = "toRecieve";
 
 export const paymentTypes = [
   { label: "To Give", value: "To Give" },

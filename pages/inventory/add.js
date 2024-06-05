@@ -17,11 +17,11 @@ const AddInventoryItemPage = () => {
     enabled: !!itemId,
   });
   return (
-    <Page className="md:py-6 max-w-[500px] m-auto">
+    <Page className="md:py-6 max-w-[600px] m-auto">
       <div className="flex items-center justify-between pb-9">
         <div className="flex items-center gap-1">
           <GoBackButton />
-          <HeadingLg>Add New Item</HeadingLg>
+          <HeadingLg>{itemId ? "Edit" : "Add New"} Item</HeadingLg>
         </div>
         <IconButton
           label="Go to Inventory Settings"

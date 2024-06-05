@@ -43,6 +43,16 @@ function formatBackendDate(date) {
   return date ? fd(new Date(date), "yyyy-MM-dd") : "";
 }
 
+const getImageWithPreviews = (...args) => {
+  return args.map((image, i) => {
+    if (image) {
+      return { id: `image_${i}`, preview: image };
+    } else {
+      return null;
+    }
+  });
+};
+
 async function writeToClipboard(text) {
   navigator.clipboard.writeText(text);
 }
@@ -60,6 +70,11 @@ function capitalize(word) {
 function findLabelByValue(options, value) {
   return options.find((option) => option.value === value)?.label;
 }
+
+const convertToFloat = (num, size = 2) => {
+  if (!num) return 0.0;
+  return parseFloat(num).toFixed(size);
+};
 
 const isBrowser = typeof window !== "undefined";
 
@@ -145,4 +160,6 @@ export {
   copyText,
   snakeToCamelCase,
   formatBackendDate,
+  getImageWithPreviews,
+  convertToFloat,
 };

@@ -35,7 +35,7 @@ import {
 } from "@/components/ui/tooltip";
 import { BodyMd, BodySm } from "@/components/ui/typography";
 import { useToggle } from "@/hooks/use-toggle";
-import React from "react";
+import React, { useState } from "react";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import {
   AddSerialNumberDialogContent,
@@ -104,7 +104,6 @@ export const StockDetailsSection = ({ control, units }) => {
               name="mfgDate"
               render={({ field }) => (
                 <FormItem>
-                  {console.log("mf", field.value)}
                   <FormLabel>Mfg Date</FormLabel>
                   <FormControl>
                     <DatePicker
@@ -197,7 +196,8 @@ export const StockDetailsSection = ({ control, units }) => {
                   <FormControl>
                     <InputwithIcons
                       type="number"
-                      value={value.stock}
+                      value={value}
+                      className="pr-16"
                       onChange={(e) => onChange(e.target.value)}
                       endIcon={primaryUnit && primaryUnit?.short}
                       {...rest}
@@ -268,6 +268,7 @@ export const StockDetailsSection = ({ control, units }) => {
                     <UnitsDropdownInput
                       value={value}
                       onChange={onChange}
+                      conversionRate={conversionRate}
                       options={[primaryUnit, secondaryUnit]}
                       {...rest}
                     />
@@ -275,8 +276,9 @@ export const StockDetailsSection = ({ control, units }) => {
                     <FormControl>
                       <InputwithIcons
                         placeholder="Enter Stock Quantity"
-                        value={value.stock}
+                        value={value}
                         type="number"
+                        className="pr-16"
                         conversionRate={conversionRate}
                         onChange={(e) => onChange(e.target.value)}
                         endIcon={primaryUnit && primaryUnit?.short}
@@ -367,6 +369,7 @@ const UnitsDropdownInput = ({
   conversionRate,
   ...props
 }) => {
+  const [selectValue, setSelectValue] = useState(options[0]?.idx);
   return (
     <div className="relative w-full">
       <FormControl>
@@ -374,15 +377,25 @@ const UnitsDropdownInput = ({
           className="w-full pr-20"
           error={error}
           type="number"
-          value={value.stock}
-          onChange={(e) => onChange({ ...value, stock: e.target.value })}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           {...props}
         />
       </FormControl>
       <Select
-        onValueChange={(val) => onChange({ stock: "", unit: val })}
-        value={value?.unit ? value.unit : options[0]?.idx}
+        onValueChange={(val) => {
+          if (val === options[0]?.idx) {
+            const calculatedValue = value / conversionRate;
+            onChange(calculatedValue);
+          }
+          if (val === options[1]?.idx) {
+            const calculatedValue = value * conversionRate;
+            onChange(calculatedValue);
+          }
+          return setSelectValue(val);
+        }}
+        value={selectValue}
         className="relative"
       >
         <SelectPrimitive.Trigger className="absolute inset-y-1 end-1 bg-surface flex items-center justify-start gap-1 px-3 py-2 border border-border hover:bg-secondary text-default text-14 rounded-3 outline-none ring-offset-2 ring-offset-soft focus-visible:ring-2 focus-visible:ring-focus">

@@ -73,7 +73,7 @@ function ItemDetailPage() {
               />
               <ItemInfo
                 label="Stock Value"
-                value={`Rs. ${itemDetail?.purchase_price}`}
+                value={`Rs. ${itemDetail?.stock_value}`}
               />
             </ul>
           </div>

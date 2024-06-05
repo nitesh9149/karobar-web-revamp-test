@@ -10,7 +10,7 @@ export const MultiImageUpload = ({
   value,
   onChange,
   readOnly = false,
-  imageCount = 5,
+  imageCount = 3,
   className = "",
 }) => {
   const { toast } = useToast();

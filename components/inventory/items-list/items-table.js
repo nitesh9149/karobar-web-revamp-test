@@ -181,7 +181,10 @@ export function ItemsTable() {
                   <TableCell>
                     <div className="flex gap-3 items-center">
                       <Avatar size="1">
-                        <AvatarImage src={item?.image_1} alt={item?.name} />
+                        <AvatarImage
+                          src={item?.image_1 || item?.image_2 || item?.image_3}
+                          alt={item?.name}
+                        />
                         <AvatarFallback>{item?.name[0]}</AvatarFallback>
                       </Avatar>
                       <BodySm className="max-w-32 truncate">
@@ -209,7 +212,7 @@ export function ItemsTable() {
                                 : "text-error"
                             }
                           >
-                            {item?.net_quantity}
+                            {item?.net_quantity} {item?.primary_unit_title}
                           </button>
                         </TooltipTrigger>
                         <TooltipContent
@@ -235,11 +238,7 @@ export function ItemsTable() {
                   </TableCell>
                   <TableCell>
                     <div className="gap-x-6 flex items-center">
-                      <p>
-                        {item?.stock_value
-                          ? `Rs. ${item.stock_value}`
-                          : TABLE_FALLBACK_TEXT}
-                      </p>
+                      <p>{item?.stock_value ?? TABLE_FALLBACK_TEXT}</p>
                     </div>
                   </TableCell>
                   <TableCell onClick={(e) => e.stopPropagation()}>

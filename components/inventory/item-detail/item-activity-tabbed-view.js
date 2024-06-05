@@ -2,16 +2,6 @@
 
 import DateTooltip from "@/components/date-tooltip";
 import { ExpandableSearch } from "@/components/expandable-search";
-import { UnfoldIcon } from "@/components/icons";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   Table,
   TableBody,
@@ -30,14 +20,21 @@ import { useState } from "react";
 import { TableEmptySection } from "./table-empty";
 import RemarkHoverCard from "@/components/remark-hover-card";
 import { useDebounce } from "@uidotdev/usehooks";
+import {
+  Select,
+  SelectContent,
+  SelectItemWithItemText,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export function ItemActivityTabbedView({ item }) {
-  const [sort, setSort] = useState(sortOptions[0].value);
+  const [itemType, setItemType] = useState(itemTypeOptions[0].value);
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 300);
   const { data: transactions, isLoading } = useInventoryTransactions(
     item?.idx,
-    { q: debouncedSearch, type: sort === "all" ? "" : sort }
+    { q: debouncedSearch, type: itemType === "all" ? "" : itemType }
   );
 
   return (
@@ -46,22 +43,18 @@ export function ItemActivityTabbedView({ item }) {
         <HeadingLg>Item Activity ({transactions?.count ?? 0})</HeadingLg>
         <div className="ml-auto flex gap-x-3">
           <ExpandableSearch value={search} onChange={setSearch} />
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button size="2" intent="outline" iconStart={UnfoldIcon}>
-                Sort
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuRadioGroup value={sort} onValueChange={setSort}>
-                {sortOptions.map(({ label, value }) => (
-                  <DropdownMenuRadioItem key={value} value={value}>
-                    {label}
-                  </DropdownMenuRadioItem>
-                ))}
-              </DropdownMenuRadioGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <Select value={itemType} onValueChange={setItemType}>
+            <SelectTrigger intent="outline">
+              <SelectValue placeholder="Type" />
+            </SelectTrigger>
+            <SelectContent align="end">
+              {itemTypeOptions.map(({ label, value }) => (
+                <SelectItemWithItemText key={value} value={value}>
+                  {label}
+                </SelectItemWithItemText>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </div>
       {isLoading || transactions?.count > 0 ? (
@@ -150,7 +143,7 @@ export function ItemActivityTabbedView({ item }) {
   );
 }
 
-const sortOptions = [
+const itemTypeOptions = [
   {
     label: "All Activity",
     value: "all",

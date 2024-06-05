@@ -1,7 +1,7 @@
 function IncrementSerialNumber(prevSerialNumber, type) {
-  if (!prevSerialNumber) return "";
-  const serialNumber = prevSerialNumber?.[type]?.split("/");
-  if (!serialNumber) return "";
+  const serialType = type === "Payment In" ? "payment-in" : "payment-out";
+  if (!prevSerialNumber?.[serialType]) return "";
+  const serialNumber = prevSerialNumber?.[serialType]?.split("/");
   // If there is only one part, meaning no "/", just increment the number
   if (serialNumber.length === 1) {
     const number = parseInt(serialNumber[0]);

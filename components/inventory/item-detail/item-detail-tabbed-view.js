@@ -1,9 +1,8 @@
 "use client";
 import { BodyMd } from "@/components/ui/typography";
 import React from "react";
-import { BarcodeSection } from "./barcode";
 
-function ItemDetailSection({ label, value }) {
+function ItemDetailSection({ label, value, type = "normal" }) {
   if (!value) return;
   return (
     <div className="p-4 flex items-center border-b border-inherit">
@@ -11,12 +10,13 @@ function ItemDetailSection({ label, value }) {
         <span>{label}</span>
         <span>:</span>
       </BodyMd>
-      <BodyMd>{value}</BodyMd>
+      <BodyMd>{type === "money" ? `Rs. ${value}` : value}</BodyMd>
     </div>
   );
 }
 
 export function ItemDetailTabbedView({ itemDetail }) {
+  console.log("item", itemDetail);
   return (
     <div>
       <div className="border rounded-3 overflow-hidden [&>*:last-child]:border-b-0  border-soft">
@@ -26,9 +26,14 @@ export function ItemDetailTabbedView({ itemDetail }) {
         />
         <ItemDetailSection
           label="Wholesale Price"
+          type="money"
           value={itemDetail?.wholesale_price}
         />
-        <ItemDetailSection label="MRP" value={itemDetail?.market_price} />
+        <ItemDetailSection
+          label="MRP"
+          type="money"
+          value={itemDetail?.market_price}
+        />
         <ItemDetailSection
           label="Primary Unit"
           value={itemDetail?.primary_unit_title}
@@ -48,7 +53,10 @@ export function ItemDetailTabbedView({ itemDetail }) {
         />
         <ItemDetailSection label="Item code" value={itemDetail?.code} />
         <ItemDetailSection label="Location" value={itemDetail?.location} />
-        <ItemDetailSection label="Description" value={itemDetail?.code} />
+        <ItemDetailSection
+          label="Description"
+          value={itemDetail?.description}
+        />
       </div>
       {/* {itemDetail?.code && (
         <BarcodeSection

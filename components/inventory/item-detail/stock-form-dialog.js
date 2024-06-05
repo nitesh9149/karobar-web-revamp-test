@@ -47,6 +47,7 @@ import {
   useReduceSerialNumber,
   useUpdateBatch,
 } from "@/query-mutations/inventory";
+import { convertToFloat } from "@/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useDebounce } from "@uidotdev/usehooks";
 import { format } from "date-fns";
@@ -128,15 +129,11 @@ function StockForm({ type, item, onClose, ...props }) {
 
   function onSubmit(values) {
     const { quantity, rate, note, date } = values;
-    // let convertedQuantity;
-    // if (item?.secondary_unit && item?.conversion_rate > 1) {
-    //   convertedQuantity = quantity * item?.conversion_rate;
-    // }
     addReduceMutation.mutate({
-      rate,
+      rate: convertToFloat(rate),
       note,
       date,
-      quantity,
+      quantity: convertToFloat(quantity),
       type,
     });
   }
@@ -168,7 +165,7 @@ function StockForm({ type, item, onClose, ...props }) {
                             </SelectTrigger>
                             <SelectContent
                               align="end"
-                              className=" min-w-[8rem] data-[side=bottom]:translate-y-2"
+                              className="min-w-[8rem] data-[side=bottom]:translate-y-2"
                             >
                               {unitTypes.map(({ label, value }) => (
                                 <SelectItemWithItemText
