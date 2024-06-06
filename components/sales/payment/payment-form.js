@@ -184,6 +184,8 @@ const PaymentForm = ({
     images.forEach((image, i) => {
       if (image?.type) {
         formData.append(`image_${i + 1}`, image);
+      } else if (!image) {
+        formData.append(`image_${i + 1}`, "");
       }
     });
     createOrUpdatePaymentMutation.mutate(formData);
