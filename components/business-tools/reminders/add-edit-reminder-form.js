@@ -1,11 +1,6 @@
 import { DialogClose, DialogFooterBordered } from "@/components/ui/dialog";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
-import {
-  DatePicker,
-  Input,
-  InputwithIcons,
-  SelectInput,
-} from "@/components/ui/input";
+import { DatePicker, Input, SelectInput } from "@/components/ui/input";
 import {
   Form,
   FormControl,
@@ -17,12 +12,19 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { useState } from "react";
-import { ScheduleIcon } from "@/components/icons";
 import { Label } from "@/components/ui/label";
-import { formatDate } from "@/utils";
+import { formatBackendDate } from "@/utils";
 import { useCreateOrEditReminder } from "@/query-mutations/business-tools";
-function AddNewReminderForm({
+import {
+  Select,
+  SelectContent,
+  SelectItemWithItemText,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { formatDate } from "date-fns";
+
+function AddEditReminderForm({
   mode,
   reminderIdx,
   reminderDetail,
@@ -37,7 +39,7 @@ function AddNewReminderForm({
         ? formatDate(reminderDetail?.datetime, "hh:mm")
         : "",
       type: reminderDetail?.type || "",
-      frequency: reminderDetail?.frequency || "",
+      frequency: reminderDetail?.frequency || "once",
     },
   });
   const createOrEditReminderMutation = useCreateOrEditReminder({
@@ -65,14 +67,13 @@ function AddNewReminderForm({
   function onSubmit({ title, date, time, type, frequency }) {
     let payload = {
       title: title,
-      datetime: formatDate(date, "yyyy-MM-dd") + " " + time,
+      datetime: formatBackendDate(date) + " " + time,
       type: type,
       frequency: frequency,
     };
     if (mode === "Edit") {
       payload.idx = reminderIdx;
     }
-    console.log("values", payload);
     createOrEditReminderMutation.mutate(payload);
   }
   return (
@@ -103,7 +104,7 @@ function AddNewReminderForm({
                 control={form.control}
                 name="date"
                 render={({ field }) => (
-                  <FormItem className="bg-sidebar-neutral-5">
+                  <FormItem>
                     <DatePicker date={field.value} setDate={field.onChange} />
                     <FormMessage />
                   </FormItem>
@@ -113,7 +114,7 @@ function AddNewReminderForm({
                 control={form.control}
                 name="time"
                 render={({ field }) => (
-                  <FormItem className="bg-sidebar-neutral-5">
+                  <FormItem>
                     <Input
                       placeholder="eg. 12:45 PM"
                       type="time"
@@ -134,12 +135,24 @@ function AddNewReminderForm({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Reminder Type</FormLabel>
-                  <SelectInput
-                    placeholder="Select Reminder Type"
-                    options={reminderTypes}
-                    value={field.value}
-                    onChange={(value) => field.onChange(value)}
-                  />
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <FormControl>
+                      <SelectTrigger
+                        className="text-14"
+                        intent="transparent"
+                        size="2"
+                      >
+                        <SelectValue placeholder="Select Reminder Type" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent sameAsTriggerWidth>
+                      {reminderTypes?.map(({ label, value }) => (
+                        <SelectItemWithItemText key={value} value={value}>
+                          {label}
+                        </SelectItemWithItemText>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
@@ -195,7 +208,7 @@ const reminderTypes = [
 ];
 const reminderPeriods = [
   { label: "One Time", value: "once" },
-  { label: "Daily", value: "daily" },
-  { label: "Weekly", value: "weekly" },
+  // { label: "Daily", value: "daily" },
+  // { label: "Weekly", value: "weekly" },
 ];
-export { AddNewReminderForm };
+export { AddEditReminderForm };

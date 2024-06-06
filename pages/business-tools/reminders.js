@@ -1,4 +1,4 @@
-import { AddNewReminderDialog } from "@/components/business-tools/reminders/add-new-reminder-dialog";
+import { AddEditReminderDialog } from "@/components/business-tools/reminders/add-edit-reminder-dialog";
 import { Filter } from "@/components/business-tools/reminders/filter";
 import { RemindersTable } from "@/components/business-tools/reminders/reminders-table";
 import { EmptyResultState } from "@/components/empty-result-state";
@@ -21,32 +21,37 @@ import { useState } from "react";
 export default function RemindersPage() {
   const [currentTab, setCurrentTab] = useState("upcoming");
   const [searchTerm, setSearchTerm] = useState("");
-  const [period, setPeriod] = useState("");
+  const [period, setPeriod] = useState("once");
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
     range: undefined,
   });
+  const intialRemindersFetch = useReminders();
+  const initialReminderList = intialRemindersFetch?.data?.pages.flatMap(
+    (page) => page.results
+  );
+  const noRemindersOnInitialFetch = !intialRemindersFetch.isLoading && !initialReminderList.length
 
   const debouncedSearchValue = useDebounce(searchTerm);
 
   const { data, isLoading, hasNextPage, fetchNextPage } = useReminders({
-    page_size: 10,
+    page_size: 20,
     search: debouncedSearchValue,
     frequency: period,
     start_date: formatBackendDate(selectedDate.from),
     end_date: formatBackendDate(selectedDate.to),
     completed: currentTab == "completed",
   });
-
+  function onTabChange(value) {
+    setCurrentTab(value);
+    setSearchTerm("");
+    setPeriod("once");
+    setSelectedDate({
+      from: undefined,
+      range: undefined,
+    });
+  }
   const reminderList = data?.pages.flatMap((page) => page.results);
-
-  const noRemindersOnInitialFetch =
-    !isLoading &&
-    !reminderList.length &&
-    !debouncedSearchValue &&
-    period === "" &&
-    !selectedDate.from &&
-    !selectedDate.to;
   return (
     <>
       <NextSeo title="Reminders" />
@@ -59,11 +64,11 @@ export default function RemindersPage() {
             }`}
           />
           <PageActions className="w-full sm:w-fit ml-0 sm:ml-auto">
-            <AddNewReminderDialog />
+            <AddEditReminderDialog />
           </PageActions>
         </header>
         <div className="mt-6">
-          <Tabs value={currentTab} onValueChange={setCurrentTab}>
+          <Tabs value={currentTab} onValueChange={onTabChange}>
             <TabsList aria-label="Reminders Tab">
               <TabsTrigger value="upcoming">Upcoming</TabsTrigger>
               <TabsTrigger value="completed">Completed</TabsTrigger>
@@ -130,12 +135,6 @@ export default function RemindersPage() {
                     />
                   </div>
                 )}
-                {/* <div className="flex items-center justify-center text-center h-[70vh]">
-                  <EmptyResultState
-                    imageSrc="/img/reminder.png"
-                    title="No any Completed Reminders."
-                  />
-                </div> */}
               </TabsContent>
             </div>
           </Tabs>

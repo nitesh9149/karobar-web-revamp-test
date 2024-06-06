@@ -22,7 +22,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { AddNewReminderDialog } from "./add-new-reminder-dialog";
+import { AddEditReminderDialog } from "./add-edit-reminder-dialog";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { formatDate } from "@/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -101,7 +101,7 @@ function RemindersTable({
                 </TableCell>
                 <TableCell>
                   <div className="gap-x-2 flex items-center">
-                    <AddNewReminderDialog
+                    <AddEditReminderDialog
                       reminderDetail={{
                         title: title,
                         type: type,

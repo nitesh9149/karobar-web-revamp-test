@@ -43,7 +43,11 @@ function Filter({
               ))}
             </SelectContent>
           </Select>
-          <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
+          <DateRangeFilter
+            side="left"
+            selected={selectedDate}
+            onSelect={setSelectedDate}
+          />
         </div>
       </div>
     </>
@@ -54,13 +58,13 @@ const periodOptions = [
     label: "One Time",
     value: "once",
   },
-  {
-    label: "Daily",
-    value: "daily",
-  },
-  {
-    label: "Weekly",
-    value: "weekly",
-  },
+  // {
+  //   label: "Daily",
+  //   value: "daily",
+  // },
+  // {
+  //   label: "Weekly",
+  //   value: "weekly",
+  // },
 ];
 export { Filter };
