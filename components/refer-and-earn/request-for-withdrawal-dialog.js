@@ -10,6 +10,8 @@ import React, { useState } from "react";
 import { PlusIcon } from "@/components/icons";
 import { RequestForWithdrawalForm } from "./request-for-withdrawal-form";
 import { BodyMd, HeadingLg } from "../ui/typography";
+import checklottie from "../../public/lottie-files/success-check.json";
+import Lottie from "lottie-react";
 const RequestForWithdrawalDialog = React.forwardRef((props, ref) => {
   const [requestSuccessModalOpen, setRequestSuccessModalOpen] = useState(false);
   const [requestWithdrawalModalOpen, setRequestWithdrawalModalOpen] =
@@ -22,7 +24,7 @@ const RequestForWithdrawalDialog = React.forwardRef((props, ref) => {
   React.useImperativeHandle(ref, () => ({
     withdrawalDialogOpen,
   }));
-  
+
   function submitSuccess() {
     setRequestWithdrawalModalOpen(false);
     setRequestSuccessModalOpen(true);
@@ -34,7 +36,7 @@ const RequestForWithdrawalDialog = React.forwardRef((props, ref) => {
         onOpenChange={setRequestWithdrawalModalOpen}
       >
         <DialogTrigger asChild>
-          <Button className="md:flex hidden" size="2" iconStart={PlusIcon}>
+          <Button className="md:flex w-full" size="2" iconStart={PlusIcon}>
             Request for Withdrawal
           </Button>
         </DialogTrigger>
@@ -53,13 +55,11 @@ const RequestForWithdrawalDialog = React.forwardRef((props, ref) => {
       >
         <DialogContentBasic className="max-w-[500px]">
           <div className="p-6 text-center justify-center">
-            <iframe
-              className="mx-auto"
-              width="226"
-              height="226"
-              title="withdrawal request success"
-              src="https://lottie.host/embed/5d6932e1-9f98-4535-a661-1e05368bf0d1/xEcFksQ5A9.json"
-            ></iframe>
+            <Lottie
+              className="w-[226px] h-[226px] mx-auto"
+              animationData={checklottie}
+              loop={false}
+            />
             <HeadingLg>Withdrawal Requested Successfully!</HeadingLg>
             <BodyMd className="text-default-secondary">
               Please wait for 3-5 business days for payment to be processed.
