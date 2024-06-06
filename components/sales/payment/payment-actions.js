@@ -90,7 +90,7 @@ export const PaymentActions = ({
               </IconButton>
             </DropdownMenuTrigger>
           </TooltipTrigger>
-          <TooltipContent title="Options" />
+          <TooltipContent title="More Actions" />
         </Tooltip>
         <DropdownMenuContent align="end" hidden={dialogOpen}>
           {isPdfActions && (
