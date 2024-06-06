@@ -17,6 +17,7 @@ import { ProtectedLayout } from "./protected";
 
 function PartiesLayout({ children }) {
   const partyListQuery = usePartiesList();
+
   const parties = partyListQuery?.data?.pages?.flatMap((page) => page.results);
   const noPartiesOnInitialFetch = !partyListQuery?.isLoading && !parties.length;
   return (

@@ -360,6 +360,8 @@ const SelectInput = React.forwardRef(
     },
     ref
   ) => {
+    // This will be removed in future. So don't use it
+    return null;
     return (
       <Select ref={ref} onValueChange={onChange} value={value}>
         <FormControl>

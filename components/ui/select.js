@@ -45,9 +45,10 @@ const SelectTrigger = React.forwardRef(
   (
     {
       className,
-      iconClassName,
       children,
       intent,
+      startIcon,
+      endIcon,
       size,
       readOnly,
       error,
@@ -63,27 +64,40 @@ const SelectTrigger = React.forwardRef(
           size,
           error: !!error,
           readOnly,
-          className,
+          className: cn(startIcon && "pl-10", className),
         })
       )}
       {...props}
     >
+      {startIcon && (
+        <span
+          aria-hidden
+          className={cn(
+            "pointer-events-none text-icon-icon hover:text-icon-hover absolute inset-y-0 left-0 pl-3 flex items-center",
+            error && "text-icon-error"
+          )}
+        >
+          {startIcon}
+        </span>
+      )}
       {children}
       <SelectPrimitive.Icon className="text-icon-icon hover:text-icon-hover ml-3 group-disabled:text-icon-disabled">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="16"
-          height="16"
-          viewBox="0 0 16 16"
-          fill="none"
-        >
-          <path
-            fillRule="evenodd"
-            clipRule="evenodd"
-            d="M3.3442 6.56859C3.54566 6.3537 3.88317 6.34282 4.09805 6.54427L7.99995 10.2023L11.9018 6.54427C12.1168 6.34282 12.4542 6.3537 12.6557 6.56859C12.8571 6.78348 12.8462 7.121 12.6314 7.32245L8.36472 11.3225C8.15957 11.5148 7.84034 11.5148 7.63518 11.3225L3.36852 7.32245C3.15363 7.121 3.14275 6.78348 3.3442 6.56859Z"
-            fill="currentcolor"
-          />
-        </svg>
+        {endIcon ?? (
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+          >
+            <path
+              fillRule="evenodd"
+              clipRule="evenodd"
+              d="M3.3442 6.56859C3.54566 6.3537 3.88317 6.34282 4.09805 6.54427L7.99995 10.2023L11.9018 6.54427C12.1168 6.34282 12.4542 6.3537 12.6557 6.56859C12.8571 6.78348 12.8462 7.121 12.6314 7.32245L8.36472 11.3225C8.15957 11.5148 7.84034 11.5148 7.63518 11.3225L3.36852 7.32245C3.15363 7.121 3.14275 6.78348 3.3442 6.56859Z"
+              fill="currentcolor"
+            />
+          </svg>
+        )}
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   )

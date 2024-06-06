@@ -8,7 +8,7 @@ import {
   CommandItemIndicator,
   CommandList,
 } from "./ui/command";
-import { FormControl } from "./ui/form";
+import { FormControl, FormMessage } from "./ui/form";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { forwardRef, useState } from "react";
 
@@ -25,6 +25,7 @@ const BusinessCategoryComboBox = forwardRef(function BusinessCategoryComboBox(
         <FormControl>
           <ButtonAsInput
             ref={ref}
+            intent="transparent"
             startIcon={startIcon}
             displayValue={displayValue}
           >
@@ -32,6 +33,7 @@ const BusinessCategoryComboBox = forwardRef(function BusinessCategoryComboBox(
           </ButtonAsInput>
         </FormControl>
       </PopoverTrigger>
+      <FormMessage />
       <PopoverContent
         portal={false}
         sameAsTriggerWidth

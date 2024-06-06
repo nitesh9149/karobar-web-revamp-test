@@ -13,7 +13,7 @@ const PartiesFeaturesPage = () => {
     <Page className="h-full px-8  space-y-6">
       <PageHeader title="Parties Settings" />
       {isLoading ? (
-        <ManagePartiesSectionSkeleton></ManagePartiesSectionSkeleton>
+        <ManagePartiesSectionSkeleton />
       ) : (
         <ManagePartiesSections
           uploadPartyImage={partySettings.upload_party_image}
