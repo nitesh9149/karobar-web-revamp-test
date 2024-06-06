@@ -188,17 +188,21 @@ export const StockDetailsSection = ({ control, units }) => {
                   <UnitsDropdownInput
                     value={value}
                     onChange={onChange}
-                    options={[primaryUnit, secondaryUnit]}
+                    options={[
+                      { label: primaryUnit?.short, value: "primary" },
+                      { label: secondaryUnit?.short, value: "secondary" },
+                    ]}
                     conversionRate={conversionRate}
-                    {...rest}
                   />
                 ) : (
                   <FormControl>
                     <InputwithIcons
                       type="number"
-                      value={value}
-                      className="pr-16"
-                      onChange={(e) => onChange(e.target.value)}
+                      value={value.stock}
+                      className={primaryUnit && "pr-16"}
+                      onChange={(e) =>
+                        onChange({ ...value, stock: e.target.value })
+                      }
                       endIcon={primaryUnit && primaryUnit?.short}
                       {...rest}
                     />
@@ -269,23 +273,28 @@ export const StockDetailsSection = ({ control, units }) => {
                       value={value}
                       onChange={onChange}
                       conversionRate={conversionRate}
-                      options={[primaryUnit, secondaryUnit]}
-                      {...rest}
+                      options={[
+                        { label: primaryUnit?.short, value: "primary" },
+                        { label: secondaryUnit?.short, value: "secondary" },
+                      ]}
                     />
                   ) : (
                     <FormControl>
                       <InputwithIcons
                         placeholder="Enter Stock Quantity"
-                        value={value}
+                        value={value.stock}
                         type="number"
-                        className="pr-16"
+                        className={primaryUnit && "pr-16"}
                         conversionRate={conversionRate}
-                        onChange={(e) => onChange(e.target.value)}
+                        onChange={(e) =>
+                          onChange({ ...value, stock: e.target.value })
+                        }
                         endIcon={primaryUnit && primaryUnit?.short}
                         {...rest}
                       />
                     </FormControl>
                   )}
+                  <FormMessage />
                 </FormItem>
               )}
             />
@@ -360,7 +369,7 @@ const TrackingCard = ({ checked, onChange, title, info = "info" }) => {
   );
 };
 
-const UnitsDropdownInput = ({
+export const UnitsDropdownInput = ({
   value,
   onChange,
   options,
@@ -369,7 +378,6 @@ const UnitsDropdownInput = ({
   conversionRate,
   ...props
 }) => {
-  const [selectValue, setSelectValue] = useState(options[0]?.idx);
   return (
     <div className="relative w-full">
       <FormControl>
@@ -377,25 +385,15 @@ const UnitsDropdownInput = ({
           className="w-full pr-20"
           error={error}
           type="number"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
+          value={value.stock}
+          onChange={(e) => onChange({ ...value, stock: e.target.value })}
           placeholder={placeholder}
           {...props}
         />
       </FormControl>
       <Select
-        onValueChange={(val) => {
-          if (val === options[0]?.idx) {
-            const calculatedValue = value / conversionRate;
-            onChange(calculatedValue);
-          }
-          if (val === options[1]?.idx) {
-            const calculatedValue = value * conversionRate;
-            onChange(calculatedValue);
-          }
-          return setSelectValue(val);
-        }}
-        value={selectValue}
+        onValueChange={(val) => onChange({ ...value, type: val })}
+        value={value?.type || "primary"}
         className="relative"
       >
         <SelectPrimitive.Trigger className="absolute inset-y-1 end-1 bg-surface flex items-center justify-start gap-1 px-3 py-2 border border-border hover:bg-secondary text-default text-14 rounded-3 outline-none ring-offset-2 ring-offset-soft focus-visible:ring-2 focus-visible:ring-focus">
@@ -405,9 +403,9 @@ const UnitsDropdownInput = ({
           </SelectPrimitive.Icon>
         </SelectPrimitive.Trigger>
         <SelectContent align="end">
-          {options?.map(({ idx, short }) => (
-            <SelectItemWithItemText key={idx} value={idx}>
-              {short}
+          {options?.map(({ value, label }) => (
+            <SelectItemWithItemText key={value} value={value}>
+              {label}
             </SelectItemWithItemText>
           ))}
         </SelectContent>

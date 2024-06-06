@@ -49,7 +49,7 @@ const DefaultUnitForm = ({
     defaultValues: {
       primaryUnit: initialvalues?.primaryUnit || "",
       secondaryUnit: initialvalues?.secondaryUnit || "",
-      conversionRate: initialvalues?.conversionRate || 0,
+      conversionRate: initialvalues?.conversionRate || 1,
     },
   });
 
@@ -59,7 +59,11 @@ const DefaultUnitForm = ({
   ]);
 
   function onSubmit(values) {
-    action(values);
+    const submitValues = {
+      ...values,
+      conversionRate: values?.conversionRate ?? 1,
+    };
+    action(submitValues);
     onClose();
   }
 
@@ -149,7 +153,7 @@ const DefaultUnitForm = ({
                         <span>
                           1 {watchPrimaryUnit?.short}{" "}
                           <span className="text-default-secondary">
-                            = {field.value || 0}{" "}
+                            = {field.value || 1}{" "}
                             {watchSecondaryUnit
                               ? watchSecondaryUnit?.short
                               : "?"}

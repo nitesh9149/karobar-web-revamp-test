@@ -397,32 +397,14 @@ export function ItemActionDropdown({ item }) {
         </DropdownMenuTrigger>
 
         <DropdownMenuContent hidden={dialogOpen}>
-          <AlertDialog onOpenChange={handleDialogItemOpenChange}>
-            <AlertDialogTrigger asChild>
-              <DropdownMenuItem onSelect={handleDropdownMenuItemSelect}>
-                <DropdownMenuIcon>
-                  <EditIcon />
-                </DropdownMenuIcon>
-                Edit Item
-              </DropdownMenuItem>
-            </AlertDialogTrigger>
-            <AlertDialogContentBasic
-              className="max-w-[432px]"
-              title="Stock Availability Alert"
-              description="This item cannot be deleted as there is still stock available.
-              Please sell or reduce the stock to zero before attempting to
-              delete the item."
-            >
-              <AlertDialogFooter>
-                <AlertDialogCancel asChild>
-                  <Button size="2" intent="outline">
-                    Okay, Got It
-                  </Button>
-                </AlertDialogCancel>
-              </AlertDialogFooter>
-            </AlertDialogContentBasic>
-          </AlertDialog>
-
+          <Link href={`/inventory/add?id=${item?.idx}`}>
+            <DropdownMenuItem>
+              <DropdownMenuIcon>
+                <EditIcon />
+              </DropdownMenuIcon>
+              Edit Item
+            </DropdownMenuItem>
+          </Link>
           <DropdownMenuItem>
             <DropdownMenuIcon>
               <ShareIcon />

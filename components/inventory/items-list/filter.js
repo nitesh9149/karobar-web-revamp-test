@@ -48,7 +48,7 @@ const CategorySelect = ({ value, onChange, intent = "fill" }) => {
             {name}
           </SelectItem>
         ))}
-        <SelectSeparator />
+        {/* <SelectSeparator />
         <Link className="flex items-center gap-x-2 py-2" href="/">
           <span className="text-icon-active">
             <ManageCategoryIcon />
@@ -56,7 +56,7 @@ const CategorySelect = ({ value, onChange, intent = "fill" }) => {
           <BodySm as="span" className="font-medium text-14 text-default">
             Manage Categories
           </BodySm>
-        </Link>
+        </Link> */}
       </SelectContent>
     </Select>
   );

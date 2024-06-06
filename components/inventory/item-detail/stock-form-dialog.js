@@ -54,6 +54,7 @@ import { format } from "date-fns";
 import { Fragment, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
+import { UnitsDropdownInput } from "../add-item/stock-details-section";
 
 function StockDialogContent({ title, children }) {
   return (
@@ -71,14 +72,23 @@ function SerialStockDialogContent({ title, children }) {
   );
 }
 
-const stockSchema = z.object({
-  quantity: z.coerce
-    .number()
-    .min(1, { message: "Please enter quantity to add" }),
-  rate: z.coerce.number().optional(),
-  date: z.coerce.date(),
-  note: z.string().optional(),
-});
+const stockSchema = z
+  .object({
+    quantity: z.any(),
+    rate: z.coerce.number().optional(),
+    date: z.coerce.date(),
+    note: z.string().optional(),
+  })
+  .refine(
+    (val) =>
+      val.quantity?.stock !== undefined &&
+      val.quantity?.stock !== null &&
+      val.quantity?.stock !== "",
+    {
+      message: "Stock Quantity is required",
+      path: ["quantity"],
+    }
+  );
 
 function StockForm({ type, item, onClose, ...props }) {
   const { toast } = useToast();
@@ -112,7 +122,6 @@ function StockForm({ type, item, onClose, ...props }) {
         errorObj?.non_field_errors?.[0] ??
         errorObj?.field_errors?.[0] ??
         errorObj?.detail;
-      console.log("emssage", message);
       if (message) {
         toast({
           intent: "destructiveOutline",
@@ -122,18 +131,17 @@ function StockForm({ type, item, onClose, ...props }) {
     },
   });
 
-  const unitTypes = [
-    { value: item?.primary_unit, label: item?.primary_unit_title },
-    { value: item?.secondary_unit, label: item?.secondary_unit_title },
-  ];
-
   function onSubmit(values) {
     const { quantity, rate, note, date } = values;
+    const convertedQuantity =
+      quantity?.type === "secondary"
+        ? quantity?.stock / item?.conversion_rate || 1
+        : quantity?.stock;
     addReduceMutation.mutate({
       rate: convertToFloat(rate),
       note,
       date,
-      quantity: convertToFloat(quantity),
+      quantity: convertToFloat(convertedQuantity),
       type,
     });
   }
@@ -152,44 +160,37 @@ function StockForm({ type, item, onClose, ...props }) {
                     <FormLabel className="capitalize">
                       Quantity to {type}
                     </FormLabel>
-                    <FormControl>
-                      {item?.secondary_unit ? (
-                        <InputWithSelect
-                          className="pr-[94px]"
-                          intent="transparent"
-                          {...field}
-                        >
-                          <Select defaultValue={unitTypes[0]?.value}>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Box" />
-                            </SelectTrigger>
-                            <SelectContent
-                              align="end"
-                              className="min-w-[8rem] data-[side=bottom]:translate-y-2"
-                            >
-                              {unitTypes.map(({ label, value }) => (
-                                <SelectItemWithItemText
-                                  key={value}
-                                  value={value}
-                                >
-                                  {label}
-                                </SelectItemWithItemText>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </InputWithSelect>
-                      ) : (
+                    {item?.primary_unit && item?.secondary_unit ? (
+                      <UnitsDropdownInput
+                        intent="transparent"
+                        value={field.value}
+                        onChange={field.onChange}
+                        conversionRate={item?.conversion_rate || 1}
+                        options={[
+                          {
+                            value: "primary",
+                            label: item?.primary_unit_title,
+                          },
+                          {
+                            value: "secondary",
+                            label: item?.secondary_unit_title,
+                          },
+                        ]}
+                      />
+                    ) : (
+                      <FormControl>
                         <InputwithIcons
                           type="number"
                           intent="transparent"
                           value={field.value}
                           onChange={field.onChange}
+                          className={item?.primary_unit_title && "pr-16"}
                           endIcon={
                             item?.primary_unit_title && item.primary_unit_title
                           }
                         />
-                      )}
-                    </FormControl>
+                      </FormControl>
+                    )}
                     <FormMessage />
                   </FormItem>
                 )}

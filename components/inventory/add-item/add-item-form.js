@@ -30,20 +30,11 @@ import { z } from "zod";
 import { StockDetailsSection } from "./stock-details-section";
 import { cn, convertToFloat, getImageWithPreviews } from "@/utils";
 import { MeasuringUnitSection } from "./measuring-unit-section";
-import { forwardRef, useState } from "react";
-import {
-  useAllInventoryCategories,
-  useCreateOrUpdateInventoryItem,
-} from "@/query-mutations/inventory";
+import { useState } from "react";
+import { useCreateOrUpdateInventoryItem } from "@/query-mutations/inventory";
 import { useRouter } from "next/router";
 import { useToast } from "@/hooks/use-toast";
-import { useDebounce } from "@uidotdev/usehooks";
-import {
-  Combobox,
-  ComboboxContent,
-  ComboboxInput,
-  ComboboxItem,
-} from "@/components/ui/combobox";
+import { ItemCategories } from "../categories-select";
 
 export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
   const itemWiseTax = true;
@@ -150,8 +141,14 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
             initialvalues.image_3
           )
         : [null, null, null],
-      openingStock: initialvalues?.opening_stock || "",
-      lowStockQuantity: initialvalues?.low_stock || "",
+      openingStock: {
+        stock: initialvalues?.opening_stock || 0,
+        type: "primary",
+      },
+      lowStockQuantity: {
+        stock: initialvalues?.low_stock || 0,
+        type: "primary",
+      },
       lowStockAlert: false,
       lowStockPrice: "",
       batchName: "",
@@ -165,6 +162,9 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
   const watchMeasuringUnit = form.watch("measuringUnit");
   const watchWholesaleQuantity = form.watch("wholesaleQuantity");
   const watchItemType = form.watch("itemType");
+
+  const selectedPrimaryUnit = watchMeasuringUnit?.primaryUnit?.short;
+  const selectedSecondaryUnit = watchMeasuringUnit?.secondaryUnit?.short;
 
   function onSubmit(values) {
     const {
@@ -184,14 +184,29 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
       code,
       description,
       images,
+      taxRate,
     } = values;
+    if (!measuringUnit?.primaryUnit?.idx)
+      return toast({ title: "Please select a primary unit" });
     const meta = { batch: null, serial: null };
     const formData = new FormData();
     formData.append("name", name);
     formData.append("category", category);
     formData.append("meta", JSON.stringify(meta));
-    formData.append("opening_stock", convertToFloat(openingStock));
-    formData.append("low_stock", convertToFloat(lowStockQuantity));
+    formData.append(
+      "opening_stock",
+      openingStock?.type === "secondary"
+        ? convertToFloat(openingStock?.stock / measuringUnit?.conversionRate)
+        : convertToFloat(openingStock?.stock || 0)
+    );
+    formData.append(
+      "low_stock",
+      lowStockQuantity?.type === "secondary"
+        ? convertToFloat(
+            lowStockQuantity?.stock / measuringUnit?.conversionRate
+          )
+        : convertToFloat(lowStockQuantity?.stock || 0)
+    );
     formData.append("as_of_date", asOfDate);
     formData.append("item_type", itemType);
     formData.append("sales_price", convertToFloat(salesPrice?.price));
@@ -214,6 +229,7 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
     formData.append("primary_unit", measuringUnit?.primaryUnit?.idx || "");
     formData.append("secondary_unit", measuringUnit?.secondaryUnit?.idx || "");
     formData.append("conversion_rate", measuringUnit?.conversionRate || 1);
+    formData.append("tax_rate", taxRate);
     formData.append("code", code);
     formData.append("description", description);
     images.forEach((image, i) => {
@@ -223,7 +239,6 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
         formData.append(`image_${i + 1}`, "");
       }
     });
-    formData.forEach((k, v) => console.log(k, v));
     createOrUpdateItemsMutation.mutate(formData);
   }
 
@@ -250,7 +265,6 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Item Category</FormLabel>
-                {console.log("fom-va", field.value)}
                 <ItemCategories {...field} />
                 <FormMessage />
               </FormItem>
@@ -369,9 +383,9 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
                           }
                           type="number"
                           startIcon="Rs. "
+                          className={selectedPrimaryUnit && "pr-16"}
                           endIcon={
-                            watchMeasuringUnit?.primaryUnit?.short &&
-                            `/${watchMeasuringUnit.primaryUnit.short}`
+                            selectedPrimaryUnit && `/${selectedPrimaryUnit}`
                           }
                           {...rest}
                         />
@@ -412,9 +426,9 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
                             onChange={(e) => onChange(e.target.value)}
                             type="number"
                             startIcon="Rs. "
+                            className={selectedPrimaryUnit && "pr-16"}
                             endIcon={
-                              watchMeasuringUnit?.primaryUnit?.short &&
-                              `/${watchMeasuringUnit.primaryUnit.short}`
+                              selectedPrimaryUnit && `/${selectedPrimaryUnit}`
                             }
                             {...rest}
                           />
@@ -449,34 +463,19 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
                 render={({ field: { value, onChange, ...rest } }) => (
                   <FormItem>
                     <FormLabel>Sales Price for Secondary Unit</FormLabel>
-                    {!itemWiseTax ? (
-                      <FormControl>
-                        <InputwithIcons
-                          value={value}
-                          onChange={(e) => onChange(e.target.value)}
-                          type="number"
-                          startIcon="Rs. "
-                          endIcon={`/${watchMeasuringUnit?.secondaryUnit?.short}`}
-                          {...rest}
-                        />
-                      </FormControl>
-                    ) : (
-                      <InputwithDropdown
-                        value={value.price}
-                        selectValue={value.taxType}
+                    <FormControl>
+                      <InputwithIcons
+                        value={value}
+                        onChange={(e) => onChange(e.target.value)}
                         type="number"
-                        onChange={(e) =>
-                          onChange({ ...value, price: e.target.value })
-                        }
-                        onSelectChange={(val) =>
-                          onChange({ price: "", taxType: val })
-                        }
-                        options={taxOptionTypes}
-                        className="pr-32"
                         startIcon="Rs. "
+                        className={selectedSecondaryUnit && "pr-16"}
+                        endIcon={
+                          selectedSecondaryUnit && `/${selectedSecondaryUnit}`
+                        }
                         {...rest}
                       />
-                    )}
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -556,11 +555,8 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
                     <InputwithIcons
                       type="number"
                       startIcon="Rs. "
-                      className="pr-16"
-                      endIcon={
-                        watchMeasuringUnit?.primaryUnit &&
-                        `/${watchMeasuringUnit.primaryUnit?.short}`
-                      }
+                      className={selectedPrimaryUnit && "pr-16"}
+                      endIcon={selectedPrimaryUnit && `/${selectedPrimaryUnit}`}
                       {...field}
                     />
                   </FormControl>
@@ -580,10 +576,9 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
                         <InputwithIcons
                           type="number"
                           startIcon="Rs. "
-                          className="pr-16"
+                          className={selectedPrimaryUnit && "pr-16"}
                           endIcon={
-                            watchMeasuringUnit?.primaryUnit &&
-                            `/${watchMeasuringUnit.primaryUnit?.short}`
+                            selectedPrimaryUnit && `/${selectedPrimaryUnit}`
                           }
                           {...field}
                         />
@@ -601,10 +596,9 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
                       <FormControl>
                         <InputwithIcons
                           type="number"
-                          className="pr-16"
+                          className={selectedPrimaryUnit && "pr-16"}
                           endIcon={
-                            watchMeasuringUnit?.primaryUnit &&
-                            `/${watchMeasuringUnit.primaryUnit?.short}`
+                            selectedPrimaryUnit && `/${selectedPrimaryUnit}`
                           }
                           {...field}
                         />
@@ -731,52 +725,6 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
   );
 };
 
-const ItemCategories = forwardRef(function (
-  { value, onChange, placeholder = "Enter Category", ...props },
-  ref
-) {
-  const [isCategoryDialogOpen, setCategoryDialogOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const debouncedQuery = useDebounce(query, 300);
-  const { data: categories, isLoading } = useAllInventoryCategories({
-    search: debouncedQuery,
-  });
-
-  return (
-    <Combobox value={value} onChange={onChange}>
-      <FormControl>
-        <ComboboxInput
-          ref={ref}
-          intent="transparent"
-          placeholder={placeholder}
-          displayValue={(id) => {
-            const selectedCategory = categories?.find(
-              (category) => category?.idx === id
-            )?.name;
-            return selectedCategory;
-          }}
-          onChange={(event) => setQuery(event.target.value)}
-          {...props}
-        />
-      </FormControl>
-      <ComboboxContent sameAsInputWidth>
-        {isLoading ? (
-          <p>loading...</p>
-        ) : categories.length ? (
-          categories.map((category) => (
-            <ComboboxItem key={category.idx} value={category.idx}>
-              {category.name}
-            </ComboboxItem>
-          ))
-        ) : (
-          <p>No Results Found</p>
-        )}
-      </ComboboxContent>
-    </Combobox>
-  );
-});
-ItemCategories.displayName = "ItemCategories";
-
 const addInventoryFormSchema = z.object({
   name: z.string().min(1, { message: "Item Name is required" }),
   category: z.string().min(1, { message: "Category is Required" }),
@@ -809,8 +757,8 @@ const addInventoryFormSchema = z.object({
 });
 
 const taxTypes = [
-  { label: "None", value: "none" },
-  { label: "Exempt", value: "exempt" },
+  { label: "None", value: "0" },
+  { label: "Exempt", value: "0" },
   { label: "VAT 0%", value: "0" },
   { label: "VAT 13%", value: "13" },
 ];
