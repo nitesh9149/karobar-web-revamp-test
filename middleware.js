@@ -50,9 +50,9 @@ export async function middleware(req) {
 
   const businessProfileType = user.businesses.find(
     (business) => business.business.idx === businessIdx
-  );
+  )?.business?.profile_type;
 
-  if (businessProfileType === PROFILE_TYPES.BUSINESS) {
+  if (businessProfileType === PROFILE_TYPES.PERSONAL) {
     const restrictedRoutes = [
       "/inventory/",
       "/sales/",

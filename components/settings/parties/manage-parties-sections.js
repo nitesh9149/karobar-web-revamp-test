@@ -18,7 +18,7 @@ const ManagePartiesSections = ({ uploadPartyImage, partyCategory }) => {
   const { mutate } = useUpdatePartySettings();
   return (
     <div className="space-y-4 w-full lg:max-w-[620px]">
-      <Card
+      {/* <Card
         href="/settings/feature-settings/parties/custom-fields"
         className="flex-row items-center"
       >
@@ -35,7 +35,7 @@ const ManagePartiesSections = ({ uploadPartyImage, partyCategory }) => {
         >
           <CaretRight />
         </IconButton>
-      </Card>
+      </Card> */}
 
       <PartyCategoryCard partyCategory={partyCategory} />
 
@@ -114,7 +114,7 @@ function PartyCategoryCard({ partyCategory }) {
 function ManagePartiesSectionSkeleton() {
   return (
     <div className="space-y-4 w-full lg:max-w-[620px]">
-      <Skeleton className="rounded-4 h-16 w-full" />
+      {/* <Skeleton className="rounded-4 h-16 w-full" /> */}
       <Skeleton className="rounded-4 h-16 w-full" />
       <Skeleton className="rounded-4 h-16 w-full" />
     </div>

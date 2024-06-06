@@ -47,258 +47,243 @@ import { DropdownMenu } from "@radix-ui/react-dropdown-menu";
 import { Slot } from "@radix-ui/react-slot";
 import Image from "next/image";
 
-// export default function DashboardPage() {
-//   const { user } = useAuth();
-//   const [showAmount, toggleShowAmount] = useToggle(true);
-
-//   return (
-//     <Page>
-//       <div className="gap-3 flex md:flex-row flex-col md:items-center">
-//         <HeadingXl>Welcome {user?.name?.split(" ")[0]}!</HeadingXl>
-//         <PageActions className="flex-row sm:ml-0 md:ml-auto">
-//           <Tooltip>
-//             <TooltipTrigger asChild>
-//               <IconButton onClick={toggleShowAmount} intent="neutralOutline">
-//                 {showAmount ? <EyeIcon /> : <EyeSlashIcon />}
-//               </IconButton>
-//             </TooltipTrigger>
-//             <TooltipContent
-//               title={showAmount ? "Hide Amount" : "Show Amount"}
-//             />
-//           </Tooltip>
-
-//           <Button size="2" iconStart={PlusIcon}>
-//             Add Sales
-//           </Button>
-//           <Button size="2" iconStart={PlusIcon}>
-//             Add Purchase
-//           </Button>
-//           <DropdownMenu>
-//             <DropdownMenuTrigger asChild>
-//               <Button size="2" intent="outline" iconEnd={ChevronDown}>
-//                 Add More
-//               </Button>
-//             </DropdownMenuTrigger>
-//             <DropdownMenuContent>
-//               {addMoreOptions.map(({ label, Icon }) => (
-//                 <DropdownMenuItem key={label}>
-//                   <DropdownMenuIcon>
-//                     <Icon />
-//                   </DropdownMenuIcon>
-//                   {label}
-//                 </DropdownMenuItem>
-//               ))}
-//             </DropdownMenuContent>
-//           </DropdownMenu>
-//         </PageActions>
-//       </div>
-//       <ul className="mt-8 grid lg:grid-cols-5 gap-6">
-//         {stats.map(({ label, value, Icon, className }) => (
-//           <li
-//             key={label}
-//             className="flex items-center gap-x-3 rounded-5 px-4 py-5  border border-soft"
-//           >
-//             <div
-//               className={cn(
-//                 "flex items-center justify-center w-12 h-12 rounded-full bg-fill-primary flex-shrink-0",
-//                 className
-//               )}
-//             >
-//               <Icon />
-//             </div>
-
-//             {/* here goes the symbol */}
-//             {/* here goes the actual stat's and it's corresosponding label */}
-//             <p className="flex flex-col gap-y-2">
-//               <BodySm as="span">{label}</BodySm>
-//               <HeadingLg as="span">Rs. {value}</HeadingLg>
-//             </p>
-//           </li>
-//         ))}
-//       </ul>
-//       <div className="mt-6 grid  grid-cols-1  md:grid-cols-[1.6fr_1fr] gap-6">
-//         {/* left side of the grid */}
-//         <div className="space-y-6 ">
-//           <DashboardCard>
-//             <DashboardHeader>
-//               <HeadingMd>Sales Insights</HeadingMd>
-//               <ButtonLink
-//                 href="/sales-insights"
-//                 intent="outline"
-//                 size="2"
-//                 iconEnd={OpenInNewIcon}
-//               >
-//                 View Full Stats
-//               </ButtonLink>
-//             </DashboardHeader>
-//             <DashboardContent>
-//               <LineChart />
-//             </DashboardContent>
-//           </DashboardCard>
-
-//           <DashboardCard>
-//             <DashboardHeader>
-//               <HeadingMd>Recent Transaction</HeadingMd>
-//               <Button size="2" iconEnd={OpenInNewIcon} intent="outline">
-//                 View all transactions
-//               </Button>
-//             </DashboardHeader>
-//             <Table className="rounded-none border-0 rounded-br-5 rounded-bl-5 ">
-//               <TableHeader>
-//                 <TableRow>
-//                   <TableHead>Date</TableHead>
-//                   <TableHead>Transaction Type</TableHead>
-//                   <TableHead>Party Name</TableHead>
-//                   <TableHead>Total Amount</TableHead>
-//                 </TableRow>
-//               </TableHeader>
-//               <TableBody>
-//                 {[...Array(10).keys()].map((id) => {
-//                   return (
-//                     <TableRow key={id}>
-//                       <TableCell>Oct24, 2018</TableCell>
-//                       <TableCell>Sales #1</TableCell>
-//                       <TableCell>Sabin Thapa</TableCell>
-//                       <TableCell>Rs. 70,000</TableCell>
-//                     </TableRow>
-//                   );
-//                 })}
-//               </TableBody>
-//             </Table>
-//           </DashboardCard>
-
-//           {/* banner */}
-//           <DashboardBanner />
-//         </div>
-//         {/* right side of the grid */}
-//         <div className="space-y-6">
-//           <PersonalCallOutCardSlider />
-//           <DashboardCard>
-//             <DashboardHeader asChild>
-//               <HeadingMd>
-//                 <span>Total Balance</span>
-//                 <span>Rs. 10,000</span>
-//               </HeadingMd>
-//             </DashboardHeader>
-//             <DashboardContent>
-//               <ul className="grid grid-cols-2">
-//                 {balanceOptions.map(({ id, label, value, Icon, className }) => (
-//                   <li key={id} className="flex items-center gap-x-3 py-6">
-//                     {/* here goes the icon */}
-//                     <div
-//                       className={cn(
-//                         "flex items-center justify-center bg-surface-secondary w-10 h-10 rounded-4",
-//                         className
-//                       )}
-//                     >
-//                       <Icon />
-//                     </div>
-//                     <p className="flex flex-col space-y-2">
-//                       <BodySm as="span">{label}</BodySm>
-//                       <BodyMd as="span">Rs. {value}</BodyMd>
-//                     </p>
-//                   </li>
-//                 ))}
-//               </ul>
-//             </DashboardContent>
-//           </DashboardCard>
-
-//           <DashboardCard>
-//             <DashboardHeader>
-//               <HeadingMd>Inventory Stats</HeadingMd>
-//             </DashboardHeader>
-//             <DashboardContent>
-//               <ul className="grid grid-cols-2">
-//                 {inventoryStatOptions.map(
-//                   ({ label, value, Icon, className }) => (
-//                     <li key={label} className="flex items-center gap-x-3 py-6">
-//                       {/* here goes the icon */}
-//                       <div
-//                         className={cn(
-//                           "flex items-center justify-center w-10 h-10 rounded-4 bg-surface-primary",
-//                           className
-//                         )}
-//                       >
-//                         <Icon />
-//                       </div>
-//                       <p className="flex flex-col space-y-2">
-//                         <BodySm as="span">{label}</BodySm>
-//                         <BodyMd as="span">{value}</BodyMd>
-//                       </p>
-//                     </li>
-//                   )
-//                 )}
-//               </ul>
-//             </DashboardContent>
-//           </DashboardCard>
-
-//           {/* This is a banner */}
-//           <DashboardBanner />
-
-//           <DashboardCard>
-//             <DashboardHeader>
-//               <HeadingMd>Upcoming Reminders (06)</HeadingMd>
-//               <Tooltip>
-//                 <TooltipTrigger asChild>
-//                   <IconButton intent="neutralOutline">
-//                     <PlusIcon />
-//                   </IconButton>
-//                 </TooltipTrigger>
-//                 <TooltipContent title="Add New Reminder" />
-//               </Tooltip>
-//             </DashboardHeader>
-//             <DashboardContent>
-//               <ul className="max-h-80 overflow-y-auto scrollbar-none grid grid-cols-1">
-//                 {[...Array(4).keys()].map((id) => (
-//                   <li key={id} className="flex py-6 gap-x-2">
-//                     {/*here goes the icon */}
-//                     <div className="flex items-center text-icon-active justify-center flex-shrink-0 w-12 h-12 rounded-full bg-surface">
-//                       <CalendarIcon />
-//                     </div>
-//                     <div>
-//                       <BodyMd>Task Reminder</BodyMd>
-//                       <BodySm className="max-w-[90%]">
-//                         Reminder title will be here Reminder title will be here
-//                       </BodySm>
-//                     </div>
-//                     <BodySm className="flex-shrink-0">15 May 2020</BodySm>
-//                   </li>
-//                 ))}
-//               </ul>
-//               <div className="py-4">
-//                 <ButtonLink
-//                   intent="plain"
-//                   className="px-0 py-0"
-//                   iconEnd={ChevronRight}
-//                   href="/"
-//                 >
-//                   View all Reminders
-//                 </ButtonLink>
-//               </div>
-//             </DashboardContent>
-//           </DashboardCard>
-//         </div>
-//       </div>
-//     </Page>
-//   );
-// }
+function getFirstWord(inputStr) {
+  return inputStr ? inputStr.split(" ")[0] : "";
+}
 
 export default function DashboardPage() {
   const { user } = useAuth();
-  const preferences = usePreferences();
-  const { count } = useBusiness();
-  const country = useSelectedCountry();
-  console.log({ preferences, country });
+  const [showAmount, toggleShowAmount] = useToggle(true);
+
   return (
     <Page>
-      <p>The count is {count}</p>
-      <HeadingXl>{user.fullName}</HeadingXl>
-      <p>{JSON.stringify(country)}</p>
+      <div className="gap-3 flex md:flex-row flex-col md:items-center">
+        <HeadingXl>Welcome {getFirstWord(user?.fullName)}!</HeadingXl>
+        <PageActions className="flex-row sm:ml-0 md:ml-auto">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <IconButton onClick={toggleShowAmount} intent="neutralOutline">
+                {showAmount ? <EyeIcon /> : <EyeSlashIcon />}
+              </IconButton>
+            </TooltipTrigger>
+            <TooltipContent
+              title={showAmount ? "Hide Amount" : "Show Amount"}
+            />
+          </Tooltip>
+
+          <Button size="2" iconStart={PlusIcon}>
+            Add Sales
+          </Button>
+          <Button size="2" iconStart={PlusIcon}>
+            Add Purchase
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button size="2" intent="outline" iconEnd={ChevronDown}>
+                Add More
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              {addMoreOptions.map(({ label, Icon }) => (
+                <DropdownMenuItem key={label}>
+                  <DropdownMenuIcon>
+                    <Icon />
+                  </DropdownMenuIcon>
+                  {label}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </PageActions>
+      </div>
+      <ul className="mt-8 grid lg:grid-cols-5 gap-6">
+        {stats.map(({ label, value, Icon, className }) => (
+          <li
+            key={label}
+            className="flex items-center gap-x-3 rounded-5 px-4 py-5  border border-soft"
+          >
+            <div
+              className={cn(
+                "flex items-center justify-center w-12 h-12 rounded-full bg-fill-primary flex-shrink-0",
+                className
+              )}
+            >
+              <Icon />
+            </div>
+
+            {/* here goes the symbol */}
+            {/* here goes the actual stat's and it's corresosponding label */}
+            <p className="flex flex-col gap-y-2">
+              <BodySm as="span">{label}</BodySm>
+              <HeadingLg as="span">Rs. {value}</HeadingLg>
+            </p>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-6 grid  grid-cols-1  md:grid-cols-[1.6fr_1fr] gap-6">
+        {/* left side of the grid */}
+        <div className="space-y-6 ">
+          <DashboardCard>
+            <DashboardHeader>
+              <HeadingMd>Sales Insights</HeadingMd>
+              <ButtonLink
+                href="/sales-insights"
+                intent="outline"
+                size="2"
+                iconEnd={OpenInNewIcon}
+              >
+                View Full Stats
+              </ButtonLink>
+            </DashboardHeader>
+            <DashboardContent>{/* <LineChart /> */}</DashboardContent>
+          </DashboardCard>
+
+          <DashboardCard>
+            <DashboardHeader>
+              <HeadingMd>Recent Transaction</HeadingMd>
+              <Button size="2" iconEnd={OpenInNewIcon} intent="outline">
+                View all transactions
+              </Button>
+            </DashboardHeader>
+            <Table className="rounded-none border-0 rounded-br-5 rounded-bl-5 ">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Transaction Type</TableHead>
+                  <TableHead>Party Name</TableHead>
+                  <TableHead>Total Amount</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {[...Array(10).keys()].map((id) => {
+                  return (
+                    <TableRow key={id}>
+                      <TableCell>Oct24, 2018</TableCell>
+                      <TableCell>Sales #1</TableCell>
+                      <TableCell>Sabin Thapa</TableCell>
+                      <TableCell>Rs. 70,000</TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </DashboardCard>
+
+          {/* banner */}
+          <DashboardBanner />
+        </div>
+        {/* right side of the grid */}
+        <div className="space-y-6">
+          <PersonalCallOutCardSlider />
+          <DashboardCard>
+            <DashboardHeader asChild>
+              <HeadingMd>
+                <span>Total Balance</span>
+                <span>Rs. 10,000</span>
+              </HeadingMd>
+            </DashboardHeader>
+            <DashboardContent>
+              <ul className="grid grid-cols-2">
+                {balanceOptions.map(({ id, label, value, Icon, className }) => (
+                  <li key={id} className="flex items-center gap-x-3 py-6">
+                    {/* here goes the icon */}
+                    <div
+                      className={cn(
+                        "flex items-center justify-center bg-surface-secondary w-10 h-10 rounded-4",
+                        className
+                      )}
+                    >
+                      <Icon />
+                    </div>
+                    <p className="flex flex-col space-y-2">
+                      <BodySm as="span">{label}</BodySm>
+                      <BodyMd as="span">Rs. {value}</BodyMd>
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </DashboardContent>
+          </DashboardCard>
+
+          <DashboardCard>
+            <DashboardHeader>
+              <HeadingMd>Inventory Stats</HeadingMd>
+            </DashboardHeader>
+            <DashboardContent>
+              <ul className="grid grid-cols-2">
+                {inventoryStatOptions.map(
+                  ({ label, value, Icon, className }) => (
+                    <li key={label} className="flex items-center gap-x-3 py-6">
+                      {/* here goes the icon */}
+                      <div
+                        className={cn(
+                          "flex items-center justify-center w-10 h-10 rounded-4 bg-surface-primary",
+                          className
+                        )}
+                      >
+                        <Icon />
+                      </div>
+                      <p className="flex flex-col space-y-2">
+                        <BodySm as="span">{label}</BodySm>
+                        <BodyMd as="span">{value}</BodyMd>
+                      </p>
+                    </li>
+                  )
+                )}
+              </ul>
+            </DashboardContent>
+          </DashboardCard>
+
+          {/* This is a banner */}
+          <DashboardBanner />
+
+          <DashboardCard>
+            <DashboardHeader>
+              <HeadingMd>Upcoming Reminders (06)</HeadingMd>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <IconButton intent="neutralOutline">
+                    <PlusIcon />
+                  </IconButton>
+                </TooltipTrigger>
+                <TooltipContent title="Add New Reminder" />
+              </Tooltip>
+            </DashboardHeader>
+            <DashboardContent>
+              <ul className="max-h-80 overflow-y-auto scrollbar-none grid grid-cols-1">
+                {[...Array(4).keys()].map((id) => (
+                  <li key={id} className="flex py-6 gap-x-2">
+                    {/*here goes the icon */}
+                    <div className="flex items-center text-icon-active justify-center flex-shrink-0 w-12 h-12 rounded-full bg-surface">
+                      <CalendarIcon />
+                    </div>
+                    <div>
+                      <BodyMd>Task Reminder</BodyMd>
+                      <BodySm className="max-w-[90%]">
+                        Reminder title will be here Reminder title will be here
+                      </BodySm>
+                    </div>
+                    <BodySm className="flex-shrink-0">15 May 2020</BodySm>
+                  </li>
+                ))}
+              </ul>
+              <div className="py-4">
+                <ButtonLink
+                  intent="plain"
+                  className="px-0 py-0"
+                  iconEnd={ChevronRight}
+                  href="/"
+                >
+                  View all Reminders
+                </ButtonLink>
+              </div>
+            </DashboardContent>
+          </DashboardCard>
+        </div>
+      </div>
     </Page>
   );
 }
-
-DashboardLayoutWrapper(DashboardPage);
 
 const stats = [
   {
@@ -987,3 +972,5 @@ function DashboardBanner() {
     </div>
   );
 }
+
+DashboardLayoutWrapper(DashboardPage);
