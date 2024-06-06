@@ -26,10 +26,15 @@ import { Calendar } from "./ui/calendar";
 import { cn } from "@/utils";
 
 function CalendarRangePopover({
-  selected: selectedRange,
-  onSelect: setSelectedRange,
+  selected,
+  onSelect,
   onDateDisplayChange: setDateDisplay,
 }) {
+  const [selectedRange, setSelectedRange] = React.useState({
+    from: selected.from,
+    to: selected.to,
+  });
+
   const filter = getFilterValueFromCalendarRange(selectedRange);
 
   const [fromValue, setFromValue] = React.useState(
@@ -137,6 +142,7 @@ function CalendarRangePopover({
         `${format(from, fromFormatStr)}-${format(to, standardFormatStr)}`
       );
     }
+    onSelect(selectedRange);
   }
 
   return (
