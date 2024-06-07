@@ -7,6 +7,7 @@ import { Page } from "@/components/ui/page";
 import { HeadingLg } from "@/components/ui/typography";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useInventoryItemDetail } from "@/query-mutations/inventory";
+import { useInventorySettings } from "@/query-mutations/inventory-settings";
 import { useRouter } from "next/router";
 import React from "react";
 
@@ -16,6 +17,8 @@ const AddInventoryItemPage = () => {
   const { data: itemDetail, isLoading } = useInventoryItemDetail(itemId, {
     enabled: !!itemId,
   });
+  const { data: settings, isLoading: isSettingsLoading } =
+    useInventorySettings();
   return (
     <Page className="md:py-6 max-w-[600px] m-auto">
       <div className="flex items-center justify-between pb-9">
@@ -32,10 +35,14 @@ const AddInventoryItemPage = () => {
           <SettingsIcon />
         </IconButton>
       </div>
-      {isLoading ? (
+      {isLoading || isSettingsLoading ? (
         <span>loading....</span>
       ) : (
-        <AddItemForm isEditMode={!!itemId} initialvalues={itemDetail} />
+        <AddItemForm
+          isEditMode={!!itemId}
+          initialvalues={itemDetail}
+          settings={settings}
+        />
       )}
     </Page>
   );

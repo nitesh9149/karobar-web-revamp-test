@@ -9,7 +9,7 @@ import { cn } from "@/utils";
 import { useState } from "react";
 
 export const MeasuringUnitSection = ({ value, onChange, type }) => {
-  //check for default unit after api integration
+  //check for default unit after api integrationz
   const isDefaultUnitSet = false;
   const [isDialogOpen, setDialogOpen] = useState(false);
   return (

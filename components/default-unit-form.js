@@ -11,7 +11,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import React from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   DialogClose,
   DialogContentBordered,
@@ -42,14 +42,20 @@ const DefaultUnitForm = ({
   action = () => {},
   onClose,
   initialvalues,
+  isLoading = false,
   ...props
 }) => {
   const form = useForm({
     resolver: zodResolver(defaultUnitSchema),
     defaultValues: {
-      primaryUnit: initialvalues?.primaryUnit || "",
-      secondaryUnit: initialvalues?.secondaryUnit || "",
-      conversionRate: initialvalues?.conversionRate || 1,
+      primaryUnit:
+        initialvalues?.primaryUnit?.idx || initialvalues?.primary_unit || "",
+      secondaryUnit:
+        initialvalues?.secondaryUnit?.idx ||
+        initialvalues?.secondary_unit ||
+        "",
+      conversionRate:
+        initialvalues?.conversionRate || initialvalues?.conversion_rate || 1,
     },
   });
 
@@ -64,7 +70,7 @@ const DefaultUnitForm = ({
       conversionRate: values?.conversionRate ?? 1,
     };
     action(submitValues);
-    onClose();
+    onClose && onClose();
   }
 
   return (
@@ -87,7 +93,7 @@ const DefaultUnitForm = ({
                     <FormLabel>Primary Unit</FormLabel>
                     <FormControl>
                       <UnitSelect
-                        value={field.value}
+                        value={field.value?.idx || field.value}
                         onChange={(value) => field.onChange(value)}
                         disabledUnit={watchSecondaryUnit}
                         placeholder={
@@ -107,7 +113,7 @@ const DefaultUnitForm = ({
                     <FormLabel>Secondary Unit</FormLabel>
                     <FormControl>
                       <UnitSelect
-                        value={field.value}
+                        value={field.value?.idx || field.value}
                         onChange={(value) => field.onChange(value)}
                         disabledUnit={watchPrimaryUnit}
                         placeholder={
@@ -170,9 +176,13 @@ const DefaultUnitForm = ({
             <DialogClose asChild>
               <Button intent="outline">Cancel</Button>
             </DialogClose>
-            <Button intent="primary" type="submit">
+            <ButtonWithLoader
+              disabledAndLoading={isLoading}
+              intent="primary"
+              type="submit"
+            >
               Save
-            </Button>
+            </ButtonWithLoader>
           </DialogFooterBordered>
         </form>
       </Form>
@@ -189,14 +199,15 @@ const UnitSelect = ({
   ...props
 }) => {
   const { data: units, isLoading } = useAllInventoryUnits();
-  const filteredUnits = units?.filter(({ idx }) => disabledUnit?.idx !== idx);
+  const filteredUnits = units?.filter(({ idx }) => disabledUnit !== idx);
   return (
     <Select
-      onValueChange={(val) => {
-        const findUnit = units.find(({ idx }) => idx === val) || "";
-        onChange(findUnit);
-      }}
-      value={value?.idx || ""}
+      // onValueChange={(val) => {
+      //   const findUnit = units.find(({ idx }) => idx === val) || "";
+      //   onChange(findUnit);
+      // }}
+      onValueChange={onchange}
+      value={value}
     >
       <FormControl>
         <SelectTrigger

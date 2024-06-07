@@ -36,8 +36,11 @@ import { useRouter } from "next/router";
 import { useToast } from "@/hooks/use-toast";
 import { ItemCategories } from "../categories-select";
 
-export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
-  const itemWiseTax = true;
+export const AddItemForm = ({
+  isEditMode = false,
+  initialvalues,
+  settings,
+}) => {
   const [currentTab, setCurrentTab] = useState("pricing");
   const router = useRouter();
   const { toast } = useToast();
@@ -72,6 +75,7 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
         low_stock: "lowStockQuantity",
         wholesale_price: "wholesalePrice",
         wholesale_quantity: "wholesaleQuantity",
+        item_location: itemLocation,
       };
       for (let key of Object.keys(errorObj)) {
         form.setError(backendToFrontEndMap[key], {
@@ -95,6 +99,7 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
     defaultValues: {
       name: initialvalues?.name || "",
       category: initialvalues?.category || "",
+      itemLocation: initialvalues?.item_location || "",
       itemType: initialvalues?.item_type || itemTypes[0].value,
       measuringUnit: {
         primaryUnit: initialvalues?.primary_unit
@@ -185,6 +190,7 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
       description,
       images,
       taxRate,
+      itemLocation,
     } = values;
     if (!measuringUnit?.primaryUnit?.idx)
       return toast({ title: "Please select a primary unit" });
@@ -192,6 +198,7 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
     const formData = new FormData();
     formData.append("name", name);
     formData.append("category", category);
+    formData.append("item_location", itemLocation);
     formData.append("meta", JSON.stringify(meta));
     formData.append(
       "opening_stock",
@@ -342,7 +349,7 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
                 </FormItem>
               )}
             />
-            {itemWiseTax && (
+            {settings?.item_wise_tax && (
               <FormField
                 control={form.control}
                 name="taxRate"
@@ -374,7 +381,7 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
                 render={({ field: { value, onChange, ...rest } }) => (
                   <FormItem>
                     <FormLabel>Sales Price</FormLabel>
-                    {!itemWiseTax ? (
+                    {!settings?.item_wise_tax ? (
                       <FormControl>
                         <InputwithIcons
                           value={value.price}
@@ -419,7 +426,7 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
                   render={({ field: { value, onChange, ...rest } }) => (
                     <FormItem>
                       <FormLabel>Purchase Price</FormLabel>
-                      {!itemWiseTax ? (
+                      {!settings?.item_wise_tax ? (
                         <FormControl>
                           <InputwithIcons
                             value={value}
@@ -545,92 +552,98 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
                 )}
               />
             </div> */}
-            <FormField
-              control={form.control}
-              name="mrpPrice"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>MRP Price</FormLabel>
-                  <FormControl>
-                    <InputwithIcons
-                      type="number"
-                      startIcon="Rs. "
-                      className={selectedPrimaryUnit && "pr-16"}
-                      endIcon={selectedPrimaryUnit && `/${selectedPrimaryUnit}`}
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <div className="space-y-2">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <FormField
-                  control={form.control}
-                  name="wholesalePrice"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Wholesale Price</FormLabel>
-                      <FormControl>
-                        <InputwithIcons
-                          type="number"
-                          startIcon="Rs. "
-                          className={selectedPrimaryUnit && "pr-16"}
-                          endIcon={
-                            selectedPrimaryUnit && `/${selectedPrimaryUnit}`
-                          }
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="wholesaleQuantity"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Min Wholesale Quantity</FormLabel>
-                      <FormControl>
-                        <InputwithIcons
-                          type="number"
-                          className={selectedPrimaryUnit && "pr-16"}
-                          endIcon={
-                            selectedPrimaryUnit && `/${selectedPrimaryUnit}`
-                          }
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              {watchWholesaleQuantity && (
-                <div className="flex gap-2 items-start text-16">
-                  <span aria-hidden className="p-1">
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 18 18"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path
-                        d="M9.0013 13.168C9.23741 13.168 9.43533 13.0881 9.59505 12.9284C9.75478 12.7687 9.83464 12.5707 9.83464 12.3346V9.0013C9.83464 8.76519 9.75478 8.56728 9.59505 8.40755C9.43533 8.24783 9.23741 8.16797 9.0013 8.16797C8.76519 8.16797 8.56728 8.24783 8.40755 8.40755C8.24783 8.56728 8.16797 8.76519 8.16797 9.0013V12.3346C8.16797 12.5707 8.24783 12.7687 8.40755 12.9284C8.56728 13.0881 8.76519 13.168 9.0013 13.168ZM9.0013 6.5013C9.23741 6.5013 9.43533 6.42144 9.59505 6.26172C9.75478 6.102 9.83464 5.90408 9.83464 5.66797C9.83464 5.43186 9.75478 5.23394 9.59505 5.07422C9.43533 4.9145 9.23741 4.83464 9.0013 4.83464C8.76519 4.83464 8.56728 4.9145 8.40755 5.07422C8.24783 5.23394 8.16797 5.43186 8.16797 5.66797C8.16797 5.90408 8.24783 6.102 8.40755 6.26172C8.56728 6.42144 8.76519 6.5013 9.0013 6.5013ZM9.0013 17.3346C7.84852 17.3346 6.76519 17.1159 5.7513 16.6784C4.73741 16.2409 3.85547 15.6471 3.10547 14.8971C2.35547 14.1471 1.76172 13.2652 1.32422 12.2513C0.886719 11.2374 0.667969 10.1541 0.667969 9.0013C0.667969 7.84852 0.886719 6.76519 1.32422 5.7513C1.76172 4.73741 2.35547 3.85547 3.10547 3.10547C3.85547 2.35547 4.73741 1.76172 5.7513 1.32422C6.76519 0.886719 7.84852 0.667969 9.0013 0.667969C10.1541 0.667969 11.2374 0.886719 12.2513 1.32422C13.2652 1.76172 14.1471 2.35547 14.8971 3.10547C15.6471 3.85547 16.2409 4.73741 16.6784 5.7513C17.1159 6.76519 17.3346 7.84852 17.3346 9.0013C17.3346 10.1541 17.1159 11.2374 16.6784 12.2513C16.2409 13.2652 15.6471 14.1471 14.8971 14.8971C14.1471 15.6471 13.2652 16.2409 12.2513 16.6784C11.2374 17.1159 10.1541 17.3346 9.0013 17.3346Z"
-                        fill="#3AB98D"
+            {settings?.mrp && (
+              <FormField
+                control={form.control}
+                name="mrpPrice"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>MRP Price</FormLabel>
+                    <FormControl>
+                      <InputwithIcons
+                        type="number"
+                        startIcon="Rs. "
+                        className={selectedPrimaryUnit && "pr-16"}
+                        endIcon={
+                          selectedPrimaryUnit && `/${selectedPrimaryUnit}`
+                        }
+                        {...field}
                       />
-                    </svg>
-                  </span>
-                  <span>
-                    Items will be billed at wholesale price for{" "}
-                    {watchWholesaleQuantity} units or more.
-                  </span>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
+            {settings?.wholesale_price && (
+              <div className="space-y-2">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <FormField
+                    control={form.control}
+                    name="wholesalePrice"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Wholesale Price</FormLabel>
+                        <FormControl>
+                          <InputwithIcons
+                            type="number"
+                            startIcon="Rs. "
+                            className={selectedPrimaryUnit && "pr-16"}
+                            endIcon={
+                              selectedPrimaryUnit && `/${selectedPrimaryUnit}`
+                            }
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="wholesaleQuantity"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Min Wholesale Quantity</FormLabel>
+                        <FormControl>
+                          <InputwithIcons
+                            type="number"
+                            className={selectedPrimaryUnit && "pr-16"}
+                            endIcon={
+                              selectedPrimaryUnit && `/${selectedPrimaryUnit}`
+                            }
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </div>
-              )}
-            </div>
+                {watchWholesaleQuantity && (
+                  <div className="flex gap-2 items-start text-16">
+                    <span aria-hidden className="p-1">
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 18 18"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="M9.0013 13.168C9.23741 13.168 9.43533 13.0881 9.59505 12.9284C9.75478 12.7687 9.83464 12.5707 9.83464 12.3346V9.0013C9.83464 8.76519 9.75478 8.56728 9.59505 8.40755C9.43533 8.24783 9.23741 8.16797 9.0013 8.16797C8.76519 8.16797 8.56728 8.24783 8.40755 8.40755C8.24783 8.56728 8.16797 8.76519 8.16797 9.0013V12.3346C8.16797 12.5707 8.24783 12.7687 8.40755 12.9284C8.56728 13.0881 8.76519 13.168 9.0013 13.168ZM9.0013 6.5013C9.23741 6.5013 9.43533 6.42144 9.59505 6.26172C9.75478 6.102 9.83464 5.90408 9.83464 5.66797C9.83464 5.43186 9.75478 5.23394 9.59505 5.07422C9.43533 4.9145 9.23741 4.83464 9.0013 4.83464C8.76519 4.83464 8.56728 4.9145 8.40755 5.07422C8.24783 5.23394 8.16797 5.43186 8.16797 5.66797C8.16797 5.90408 8.24783 6.102 8.40755 6.26172C8.56728 6.42144 8.76519 6.5013 9.0013 6.5013ZM9.0013 17.3346C7.84852 17.3346 6.76519 17.1159 5.7513 16.6784C4.73741 16.2409 3.85547 15.6471 3.10547 14.8971C2.35547 14.1471 1.76172 13.2652 1.32422 12.2513C0.886719 11.2374 0.667969 10.1541 0.667969 9.0013C0.667969 7.84852 0.886719 6.76519 1.32422 5.7513C1.76172 4.73741 2.35547 3.85547 3.10547 3.10547C3.85547 2.35547 4.73741 1.76172 5.7513 1.32422C6.76519 0.886719 7.84852 0.667969 9.0013 0.667969C10.1541 0.667969 11.2374 0.886719 12.2513 1.32422C13.2652 1.76172 14.1471 2.35547 14.8971 3.10547C15.6471 3.85547 16.2409 4.73741 16.6784 5.7513C17.1159 6.76519 17.3346 7.84852 17.3346 9.0013C17.3346 10.1541 17.1159 11.2374 16.6784 12.2513C16.2409 13.2652 15.6471 14.1471 14.8971 14.8971C14.1471 15.6471 13.2652 16.2409 12.2513 16.6784C11.2374 17.1159 10.1541 17.3346 9.0013 17.3346Z"
+                          fill="#3AB98D"
+                        />
+                      </svg>
+                    </span>
+                    <span>
+                      Items will be billed at wholesale price for{" "}
+                      {watchWholesaleQuantity} units or more.
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
           </TabsContent>
           <TabsContent value="stock" className="space-y-6">
             <StockDetailsSection
@@ -662,6 +675,21 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
                 </FormItem>
               )}
             />
+            {settings?.item_location && (
+              <FormField
+                control={form.control}
+                name="itemLocation"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Location</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter Item Location" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
             <FormField
               control={form.control}
               name="description"
@@ -679,19 +707,21 @@ export const AddItemForm = ({ isEditMode = false, initialvalues }) => {
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="images"
-              render={({ field: { value, onChange } }) => (
-                <FormItem>
-                  <Label>Add Images</Label>
-                  <MultiImageUpload
-                    value={value}
-                    onChange={(value) => onChange(value)}
-                  />
-                </FormItem>
-              )}
-            />
+            {settings?.upload_image_item && (
+              <FormField
+                control={form.control}
+                name="images"
+                render={({ field: { value, onChange } }) => (
+                  <FormItem>
+                    <Label>Add Images</Label>
+                    <MultiImageUpload
+                      value={value}
+                      onChange={(value) => onChange(value)}
+                    />
+                  </FormItem>
+                )}
+              />
+            )}
           </TabsContent>
         </Tabs>
 
@@ -729,6 +759,7 @@ const addInventoryFormSchema = z.object({
   name: z.string().min(1, { message: "Item Name is required" }),
   category: z.string().min(1, { message: "Category is Required" }),
   itemType: z.string().optional(),
+  itemLocation: z.string().optional(),
   measuringUnit: z.any().optional(),
   taxRate: z.string().optional(),
   salesPrice: z.any().optional(),
