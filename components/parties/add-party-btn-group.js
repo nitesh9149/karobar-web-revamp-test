@@ -10,8 +10,10 @@ import {
 } from "../ui/dropdown-menu";
 import { Button } from "../ui/button";
 import { AddEditPartyWithCustomField } from "./add-edit-party-with-custom-field";
+import { useRouter } from "next/router";
 
 export function AddPartyBtnGroup() {
+  const router = useRouter();
   return (
     <div className="flex">
       <AddEditPartyWithCustomField>
@@ -34,8 +36,13 @@ export function AddPartyBtnGroup() {
             <ChevronDown />
           </IconButton>
         </DropdownMenuTrigger>
+
         <DropdownMenuContent align="end">
-          <DropdownMenuItem>
+          <DropdownMenuItem
+            onSelect={() => {
+              router.push("/import-data/parties");
+            }}
+          >
             <DropdownMenuIcon>
               <ImportIcon />
             </DropdownMenuIcon>

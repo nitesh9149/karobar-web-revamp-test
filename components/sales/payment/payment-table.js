@@ -69,7 +69,7 @@ const PaymentTable = ({
                   </Tooltip>
                 </TableCell>
                 <TableCell>{payment.from_account_name}</TableCell>
-                <TableCell>{payment.total_amount}</TableCell>
+                <TableCell>Rs. {payment.total_amount}</TableCell>
                 <TableCell className="flex gap-2">
                   <Tooltip>
                     <TooltipTrigger asChild>
