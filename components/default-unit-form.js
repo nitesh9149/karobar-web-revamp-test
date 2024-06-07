@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React from "react";
+import React, { useState } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
@@ -43,17 +43,23 @@ const DefaultUnitForm = ({
   onClose,
   initialvalues,
   isLoading = false,
+  selectedPrimaryUnit = "",
+  selectedSecondaryUnit = "",
   ...props
 }) => {
+  //to store short names of primary and secondary unit
+  const [currentShort, setCurrentShort] = useState({
+    primary: selectedPrimaryUnit,
+    secondary: selectedSecondaryUnit,
+  });
+  console.log;
   const form = useForm({
     resolver: zodResolver(defaultUnitSchema),
     defaultValues: {
       primaryUnit:
-        initialvalues?.primaryUnit?.idx || initialvalues?.primary_unit || "",
+        initialvalues?.primaryUnit || initialvalues?.primary_unit || "",
       secondaryUnit:
-        initialvalues?.secondaryUnit?.idx ||
-        initialvalues?.secondary_unit ||
-        "",
+        initialvalues?.secondaryUnit || initialvalues?.secondary_unit || "",
       conversionRate:
         initialvalues?.conversionRate || initialvalues?.conversion_rate || 1,
     },
@@ -93,8 +99,11 @@ const DefaultUnitForm = ({
                     <FormLabel>Primary Unit</FormLabel>
                     <FormControl>
                       <UnitSelect
-                        value={field.value?.idx || field.value}
+                        value={field.value}
                         onChange={(value) => field.onChange(value)}
+                        updateShortName={(value) =>
+                          setCurrentShort({ ...currentShort, primary: value })
+                        }
                         disabledUnit={watchSecondaryUnit}
                         placeholder={
                           type === "product" ? "eg. Kilogram" : "eg. Days"
@@ -113,8 +122,11 @@ const DefaultUnitForm = ({
                     <FormLabel>Secondary Unit</FormLabel>
                     <FormControl>
                       <UnitSelect
-                        value={field.value?.idx || field.value}
+                        value={field.value}
                         onChange={(value) => field.onChange(value)}
+                        updateShortName={(value) =>
+                          setCurrentShort({ ...currentShort, secondary: value })
+                        }
                         disabledUnit={watchPrimaryUnit}
                         placeholder={
                           type === "product" ? "eg. Gram" : "eg. Hours"
@@ -157,12 +169,10 @@ const DefaultUnitForm = ({
                           </svg>
                         </span>
                         <span>
-                          1 {watchPrimaryUnit?.short}{" "}
+                          1 {currentShort?.primary}{" "}
                           <span className="text-default-secondary">
                             = {field.value || 1}{" "}
-                            {watchSecondaryUnit
-                              ? watchSecondaryUnit?.short
-                              : "?"}
+                            {watchSecondaryUnit ? currentShort?.secondary : "?"}
                           </span>
                         </span>
                       </div>
@@ -196,17 +206,18 @@ const UnitSelect = ({
   placeholder,
   disabledUnit = "",
   className,
+  updateShortName,
   ...props
 }) => {
   const { data: units, isLoading } = useAllInventoryUnits();
   const filteredUnits = units?.filter(({ idx }) => disabledUnit !== idx);
   return (
     <Select
-      // onValueChange={(val) => {
-      //   const findUnit = units.find(({ idx }) => idx === val) || "";
-      //   onChange(findUnit);
-      // }}
-      onValueChange={onchange}
+      onValueChange={(val) => {
+        const findUnit = units.find(({ idx }) => idx === val)?.short || "";
+        onChange(val);
+        updateShortName(findUnit);
+      }}
       value={value}
     >
       <FormControl>

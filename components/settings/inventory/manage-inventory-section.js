@@ -429,9 +429,9 @@ const DefaultUnitDialog = ({ units }) => {
       meta: {
         default_unit: {
           is_selected: true,
-          primary_unit: primaryUnit?.idx,
-          secondary_unit: secondaryUnit?.idx,
-          conversion_rate: conversionRate,
+          primary_unit: primaryUnit || "",
+          secondary_unit: secondaryUnit || "",
+          conversion_rate: conversionRate || 1,
         },
       },
     });

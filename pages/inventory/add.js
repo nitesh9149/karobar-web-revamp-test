@@ -1,12 +1,15 @@
 import { SettingsIcon } from "@/components/icons";
 import { AddItemForm } from "@/components/inventory/add-item/add-item-form";
-import { AddItemSection } from "@/components/inventory/add-item/add-item-section";
 import { GoBackButton } from "@/components/ui/go-back-button";
 import { IconButton } from "@/components/ui/icon-button";
 import { Page } from "@/components/ui/page";
+import { Skeleton } from "@/components/ui/skeleton";
 import { HeadingLg } from "@/components/ui/typography";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { useInventoryItemDetail } from "@/query-mutations/inventory";
+import {
+  useAllInventoryUnits,
+  useInventoryItemDetail,
+} from "@/query-mutations/inventory";
 import { useInventorySettings } from "@/query-mutations/inventory-settings";
 import { useRouter } from "next/router";
 import React from "react";
@@ -19,6 +22,8 @@ const AddInventoryItemPage = () => {
   });
   const { data: settings, isLoading: isSettingsLoading } =
     useInventorySettings();
+  const { data: units, isLoading: isUnitsLoading } = useAllInventoryUnits();
+
   return (
     <Page className="md:py-6 max-w-[600px] m-auto">
       <div className="flex items-center justify-between pb-9">
@@ -35,17 +40,53 @@ const AddInventoryItemPage = () => {
           <SettingsIcon />
         </IconButton>
       </div>
-      {isLoading || isSettingsLoading ? (
-        <span>loading....</span>
+      {isLoading || isSettingsLoading || isUnitsLoading ? (
+        <AddItemSkeleton />
       ) : (
         <AddItemForm
           isEditMode={!!itemId}
           initialvalues={itemDetail}
           settings={settings}
+          units={units}
         />
       )}
     </Page>
   );
 };
+
+const InputSkeleton = () => {
+  return (
+    <div className="space-y-1">
+      <Skeleton className="rounded-4 h-5 w-1/3" />
+      <Skeleton className="rounded-4 h-11 w-full" />
+    </div>
+  );
+};
+
+const AddItemSkeleton = () => {
+  return (
+    <div className="space-y-8 w-full lg:max-w-[620px]">
+      <div className="space-y-6">
+        <InputSkeleton />
+        <InputSkeleton />
+        <InputSkeleton />
+      </div>
+      <div className="space-y-6 pt-6">
+        <Skeleton className="w-full rounded-full h-10" />
+        <InputSkeleton />
+        <InputSkeleton />
+        <InputSkeleton />
+      </div>
+      <div className="space-y-6">
+        <div className="border border-border"></div>
+        <div className="flex justify-end gap-4">
+          <Skeleton className="w-1/4 h-10 rounded-lg" />
+          <Skeleton className="w-1/4 h-10 rounded-lg" />
+        </div>
+      </div>
+    </div>
+  );
+};
+
 export default AddInventoryItemPage;
 DashboardLayoutWrapper(AddInventoryItemPage);

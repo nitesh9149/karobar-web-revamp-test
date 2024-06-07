@@ -49,7 +49,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-export const StockDetailsSection = ({ control, units }) => {
+export const StockDetailsSection = ({
+  control,
+  units,
+  selectedPrimaryUnit,
+  selectedSecondaryUnit,
+}) => {
   const [isAddSerialNumberDialogOpen, toggleSerialNumberDialog] = useToggle();
   const [isStockAlert, toggleStockAlert] = useToggle();
   const [isSerialTracking, toggleSerialTracking] = useToggle();
@@ -189,8 +194,8 @@ export const StockDetailsSection = ({ control, units }) => {
                     value={value}
                     onChange={onChange}
                     options={[
-                      { label: primaryUnit?.short, value: "primary" },
-                      { label: secondaryUnit?.short, value: "secondary" },
+                      { label: selectedPrimaryUnit, value: "primary" },
+                      { label: selectedSecondaryUnit, value: "secondary" },
                     ]}
                     conversionRate={conversionRate}
                   />
@@ -199,11 +204,11 @@ export const StockDetailsSection = ({ control, units }) => {
                     <InputwithIcons
                       type="number"
                       value={value.stock}
-                      className={primaryUnit && "pr-16"}
+                      className={selectedPrimaryUnit && "pr-16"}
                       onChange={(e) =>
                         onChange({ ...value, stock: e.target.value })
                       }
-                      endIcon={primaryUnit && primaryUnit?.short}
+                      endIcon={selectedPrimaryUnit && selectedPrimaryUnit}
                       {...rest}
                     />
                   </FormControl>
@@ -274,8 +279,8 @@ export const StockDetailsSection = ({ control, units }) => {
                       onChange={onChange}
                       conversionRate={conversionRate}
                       options={[
-                        { label: primaryUnit?.short, value: "primary" },
-                        { label: secondaryUnit?.short, value: "secondary" },
+                        { label: selectedPrimaryUnit, value: "primary" },
+                        { label: selectedSecondaryUnit, value: "secondary" },
                       ]}
                     />
                   ) : (
@@ -284,12 +289,12 @@ export const StockDetailsSection = ({ control, units }) => {
                         placeholder="Enter Stock Quantity"
                         value={value.stock}
                         type="number"
-                        className={primaryUnit && "pr-16"}
+                        className={selectedPrimaryUnit && "pr-16"}
                         conversionRate={conversionRate}
                         onChange={(e) =>
                           onChange({ ...value, stock: e.target.value })
                         }
-                        endIcon={primaryUnit && primaryUnit?.short}
+                        endIcon={selectedPrimaryUnit && selectedPrimaryUnit}
                         {...rest}
                       />
                     </FormControl>

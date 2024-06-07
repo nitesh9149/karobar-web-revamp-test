@@ -40,6 +40,7 @@ export const AddItemForm = ({
   isEditMode = false,
   initialvalues,
   settings,
+  units,
 }) => {
   const [currentTab, setCurrentTab] = useState("pricing");
   const router = useRouter();
@@ -102,19 +103,15 @@ export const AddItemForm = ({
       itemLocation: initialvalues?.item_location || "",
       itemType: initialvalues?.item_type || itemTypes[0].value,
       measuringUnit: {
-        primaryUnit: initialvalues?.primary_unit
-          ? {
-              idx: initialvalues?.primary_unit,
-              short: initialvalues?.primary_unit_title,
-            }
-          : "",
-        secondaryUnit: initialvalues?.secondary_unit
-          ? {
-              idx: initialvalues?.secondary_unit,
-              short: initialvalues?.secondary_unit_title,
-            }
-          : "",
-        conversionRate: initialvalues?.conversion_rate || "",
+        primaryUnit: isEditMode
+          ? initialvalues?.primary_unit
+          : settings?.default_unit?.primary_unit || "",
+        secondaryUnit: isEditMode
+          ? initialvalues?.secondary_unit
+          : settings?.default_unit?.secondary_unit || "",
+        conversionRate: isEditMode
+          ? initialvalues.conversion_rate
+          : settings?.default_unit?.conversion_rate || "",
       },
       taxRate: "",
       salesPrice: {
@@ -168,8 +165,12 @@ export const AddItemForm = ({
   const watchWholesaleQuantity = form.watch("wholesaleQuantity");
   const watchItemType = form.watch("itemType");
 
-  const selectedPrimaryUnit = watchMeasuringUnit?.primaryUnit?.short;
-  const selectedSecondaryUnit = watchMeasuringUnit?.secondaryUnit?.short;
+  const selectedPrimaryUnit = watchMeasuringUnit?.primaryUnit
+    ? units?.find(({ idx }) => idx === watchMeasuringUnit.primaryUnit)?.short
+    : "";
+  const selectedSecondaryUnit = watchMeasuringUnit?.secondaryUnit
+    ? units?.find(({ idx }) => idx === watchMeasuringUnit.secondaryUnit)?.short
+    : "";
 
   function onSubmit(values) {
     const {
@@ -192,7 +193,7 @@ export const AddItemForm = ({
       taxRate,
       itemLocation,
     } = values;
-    if (!measuringUnit?.primaryUnit?.idx)
+    if (!measuringUnit?.primaryUnit)
       return toast({ title: "Please select a primary unit" });
     const meta = { batch: null, serial: null };
     const formData = new FormData();
@@ -233,8 +234,8 @@ export const AddItemForm = ({
     );
     formData.append("wholesale_price", convertToFloat(wholesalePrice));
     formData.append("wholesale_quantity", convertToFloat(wholesaleQuantity));
-    formData.append("primary_unit", measuringUnit?.primaryUnit?.idx || "");
-    formData.append("secondary_unit", measuringUnit?.secondaryUnit?.idx || "");
+    formData.append("primary_unit", measuringUnit?.primaryUnit || "");
+    formData.append("secondary_unit", measuringUnit?.secondaryUnit || "");
     formData.append("conversion_rate", measuringUnit?.conversionRate || 1);
     formData.append("tax_rate", taxRate);
     formData.append("code", code);
@@ -342,6 +343,8 @@ export const AddItemForm = ({
                   <MeasuringUnitSection
                     value={field.value}
                     type={watchItemType}
+                    selectedPrimaryUnit={selectedPrimaryUnit}
+                    selectedSecondaryUnit={selectedSecondaryUnit}
                     onChange={(value) => {
                       field.onChange(value);
                     }}
@@ -429,8 +432,10 @@ export const AddItemForm = ({
                       {!settings?.item_wise_tax ? (
                         <FormControl>
                           <InputwithIcons
-                            value={value}
-                            onChange={(e) => onChange(e.target.value)}
+                            value={value?.price}
+                            onChange={(e) =>
+                              onChange({ ...value, price: e.target.value })
+                            }
                             type="number"
                             startIcon="Rs. "
                             className={selectedPrimaryUnit && "pr-16"}
@@ -649,6 +654,8 @@ export const AddItemForm = ({
             <StockDetailsSection
               control={form.control}
               units={watchMeasuringUnit}
+              selectedPrimaryUnit={selectedPrimaryUnit}
+              selectedSecondaryUnit={selectedSecondaryUnit}
             />
           </TabsContent>
           <TabsContent value="others" className="space-y-6">
