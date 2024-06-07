@@ -3,6 +3,7 @@ import { SalesInvoicesPageAction } from "@/components/sales/sales-invoices/actio
 import {
   Filter,
   sortByOptions,
+  statusOptions,
 } from "@/components/sales/sales-invoices/filter";
 import { SalesTable } from "@/components/sales/sales-invoices/sales-table";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
@@ -15,7 +16,7 @@ import React, { useState } from "react";
 export default function SalesListPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
-  const [status, setStatus] = useState("all");
+  const [status, setStatus] = useState(statusOptions[0].value);
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
     range: undefined,
@@ -28,7 +29,7 @@ export default function SalesListPage() {
     start_date: formatBackendDate(selectedDate?.from),
     end_date: formatBackendDate(selectedDate?.to),
     ordering: sortBy,
-    invoice_status: status === "all" ? "" : status,
+    invoice_status: status === statusOptions[0].value ? "" : status,
   });
   const salesList = data?.pages.flatMap((page) => page.results);
   const salesCount = data?.pages?.[0]?.count ?? 0;
@@ -37,7 +38,7 @@ export default function SalesListPage() {
     !salesList.length &&
     !debouncedSearchValue &&
     sortBy === sortByOptions[0].value &&
-    status === "all" &&
+    status === statusOptions[0].value &&
     !selectedDate.from &&
     !selectedDate.to;
   return (

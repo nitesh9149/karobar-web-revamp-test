@@ -1,6 +1,10 @@
 import { EmptyTransactionState } from "@/components/empty-transaction-state";
 import { SalesReturnPageAction } from "@/components/sales/sales-return/actions";
-import { Filter, sortByOptions } from "@/components/sales/sales-return/filter";
+import {
+  Filter,
+  sortByOptions,
+  statusOptions,
+} from "@/components/sales/sales-return/filter";
 import { SalesReturnTable } from "@/components/sales/sales-return/sales-return-table";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
@@ -12,7 +16,7 @@ import { useState } from "react";
 export default function SalesReturnPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
-  const [status, setStatus] = useState("all");
+  const [status, setStatus] = useState(statusOptions[0].value);
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
     range: undefined,
@@ -25,7 +29,7 @@ export default function SalesReturnPage() {
     start_date: formatBackendDate(selectedDate?.from),
     end_date: formatBackendDate(selectedDate?.to),
     ordering: sortBy,
-    invoice_status: status === "all" ? "" : status,
+    invoice_status: status === statusOptions[0].value ? "" : status,
   });
   const salesReturnList = data?.pages.flatMap((page) => page.results);
   const salesReturnCount = data?.pages?.[0]?.count ?? 0;
@@ -35,7 +39,7 @@ export default function SalesReturnPage() {
     !salesReturnList.length &&
     !debouncedSearchValue &&
     sortBy === sortByOptions[0].value &&
-    status === "all" &&
+    status === statusOptions[0].value &&
     !selectedDate.from &&
     !selectedDate.to;
 
