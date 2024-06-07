@@ -140,6 +140,17 @@ function getDueDuration(date, dueDate) {
   return dueDuration;
 }
 
+// returns status by comparing total amount and used amount
+function getInvoiceStatus(totalAmount, usedAmount) {
+  const status =
+    Number(totalAmount) > 0 && Number(usedAmount) == 0
+      ? "UNPAID"
+      : Number(totalAmount) == Number(usedAmount)
+      ? "PAID"
+      : "PARTIAL";
+  return status;
+}
+
 export {
   cn,
   sleep,
@@ -158,4 +169,5 @@ export {
   snakeToCamelCase,
   formatBackendDate,
   getDueDuration,
+  getInvoiceStatus,
 };

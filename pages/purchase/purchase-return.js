@@ -1,8 +1,12 @@
 import { EmptyTransactionState } from "@/components/empty-transaction-state";
 import { PurchaseReturnPageAction } from "@/components/purchase/purchase-return/actions";
-import { Filter } from "@/components/purchase/purchase-return/filter";
+import {
+  Filter,
+  sortByOptions,
+  statusOptions,
+} from "@/components/purchase/purchase-return/filter";
 import { PurchaseReturnTable } from "@/components/purchase/purchase-return/purchase-return-table";
-import { Page, PageHeader } from "@/components/ui/page";
+import { Page, PageHeader, ResponsivePageHeader } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useTransactions } from "@/query-mutations/transactions";
 import { formatBackendDate } from "@/utils";
@@ -11,8 +15,8 @@ import { useState } from "react";
 
 export default function PurchaseReturnListPage() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [sortBy, setSortBy] = useState("-created_on");
-  const [status, setStatus] = useState("all");
+  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
+  const [status, setStatus] = useState(statusOptions[0].value);
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
     range: undefined,
@@ -25,7 +29,7 @@ export default function PurchaseReturnListPage() {
     start_date: formatBackendDate(selectedDate?.from),
     end_date: formatBackendDate(selectedDate?.to),
     ordering: sortBy,
-    invoice_status: status === "all" ? "" : status,
+    invoice_status: status === statusOptions[0].value ? "" : status,
   });
   const purchaseReturnList = data?.pages.flatMap((page) => page.results);
 
@@ -35,22 +39,22 @@ export default function PurchaseReturnListPage() {
     !isLoading &&
     !purchaseReturnList.length &&
     !debouncedSearchValue &&
-    sortBy === "-created_on" &&
-    status === "all" &&
+    sortBy === sortByOptions[0].value &&
+    status === statusOptions[0].value &&
     !selectedDate.from &&
     !selectedDate.to;
-    
+
   return (
     <>
       {!isInitialFetch ? (
         <Page>
-          <PageHeader
+          <ResponsivePageHeader
             title={`Purchase Return ${
               purchaseReturnCount > 0 ? "(" + purchaseReturnCount + ")" : ""
             }`}
           >
             <PurchaseReturnPageAction />
-          </PageHeader>
+          </ResponsivePageHeader>
           <Filter
             searchTerm={searchTerm}
             setSearchTerm={setSearchTerm}

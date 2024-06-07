@@ -1,8 +1,12 @@
 import { EmptyTransactionState } from "@/components/empty-transaction-state";
 import { PurchasePageAction } from "@/components/purchase/purchase/actions";
-import { Filter } from "@/components/purchase/purchase/filter";
+import {
+  Filter,
+  sortByOptions,
+  statusOptions,
+} from "@/components/purchase/purchase/filter";
 import { PurchaseTable } from "@/components/purchase/purchase/purchase-table";
-import { Page, PageHeader } from "@/components/ui/page";
+import { Page, PageHeader, ResponsivePageHeader } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useTransactions } from "@/query-mutations/transactions";
 import { formatBackendDate } from "@/utils";
@@ -11,14 +15,14 @@ import { useState } from "react";
 
 export default function PurchaseListPage() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [sortBy, setSortBy] = useState("-created_on");
-  const [status, setStatus] = useState("all");
+  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
+  const [status, setStatus] = useState(statusOptions[0].value);
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
     range: undefined,
   });
   const debouncedSearchValue = useDebounce(searchTerm);
-  
+
   const { data, isLoading, hasNextPage, fetchNextPage } = useTransactions({
     type: "purchase",
     page_size: 12,
@@ -26,7 +30,7 @@ export default function PurchaseListPage() {
     start_date: formatBackendDate(selectedDate?.from),
     end_date: formatBackendDate(selectedDate?.to),
     ordering: sortBy,
-    invoice_status: status === "all" ? "" : status,
+    invoice_status: status === statusOptions[0].value ? "" : status,
   });
 
   const purchaseList = data?.pages.flatMap((page) => page.results);
@@ -37,8 +41,8 @@ export default function PurchaseListPage() {
     !isLoading &&
     !purchaseList.length &&
     !debouncedSearchValue &&
-    sortBy === "-created_on" &&
-    status === "all" &&
+    sortBy === sortByOptions[0].value &&
+    status === statusOptions[0].value &&
     !selectedDate.from &&
     !selectedDate.to;
 
@@ -46,13 +50,13 @@ export default function PurchaseListPage() {
     <>
       {!isInitialFetch ? (
         <Page>
-          <PageHeader
+          <ResponsivePageHeader
             title={`Purchase Bills ${
               purchaseCount > 0 ? "(" + purchaseCount + ")" : ""
             }`}
           >
             <PurchasePageAction />
-          </PageHeader>
+          </ResponsivePageHeader>
           <Filter
             searchTerm={searchTerm}
             setSearchTerm={setSearchTerm}
