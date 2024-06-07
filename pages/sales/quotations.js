@@ -1,8 +1,9 @@
+import { EmptyTransactionState } from "@/components/empty-transaction-state";
 import { QuotationsPageAction } from "@/components/sales/quotations/actions";
-import { Filter } from "@/components/sales/quotations/filter";
+import { Filter, sortByOptions } from "@/components/sales/quotations/filter";
 import { QuotationTable } from "@/components/sales/quotations/quotation-table";
-import { Page, PageHeader } from "@/components/ui/page";
-import { InvoiceListLayoutWrapper } from "@/layouts/invoice-list";
+import { Page, ResponsivePageHeader } from "@/components/ui/page";
+import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useTransactions } from "@/query-mutations/transactions";
 import { formatBackendDate } from "@/utils";
 import { useDebounce } from "@uidotdev/usehooks";
@@ -10,7 +11,7 @@ import { useState } from "react";
 
 export default function QuotationListPage() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [sortBy, setSortBy] = useState("-created_on");
+  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
     range: undefined,
@@ -26,31 +27,50 @@ export default function QuotationListPage() {
   });
   const quotationList = data?.pages.flatMap((page) => page.results);
   const quotationCount = data?.pages?.[0]?.count ?? 0;
+
+  const isInitialFetch =
+    !isLoading &&
+    !quotationList.length &&
+    !debouncedSearchValue &&
+    sortBy === sortByOptions[0].value &&
+    !selectedDate.from &&
+    !selectedDate.to;
+
   return (
-    <Page>
-      <PageHeader
-        title={`Quotation ${
-          quotationCount > 0 ? "(" + quotationCount + ")" : ""
-        }`}
-      >
-        <QuotationsPageAction />
-      </PageHeader>
-      <Filter
-        searchTerm={searchTerm}
-        setSearchTerm={setSearchTerm}
-        selectedDate={selectedDate}
-        setSelectedDate={setSelectedDate}
-        sortBy={sortBy}
-        setSortBy={setSortBy}
-      />
-      <QuotationTable
-        quotationList={quotationList}
-        isLoading={isLoading}
-        hasNextPage={hasNextPage}
-        fetchNextPage={fetchNextPage}
-      />
-    </Page>
+    <>
+      {!isInitialFetch ? (
+        <Page>
+          <ResponsivePageHeader
+            title={`Quotation ${
+              quotationCount > 0 ? "(" + quotationCount + ")" : ""
+            }`}
+          >
+            <QuotationsPageAction />
+          </ResponsivePageHeader>
+          <Filter
+            searchTerm={searchTerm}
+            setSearchTerm={setSearchTerm}
+            selectedDate={selectedDate}
+            setSelectedDate={setSelectedDate}
+            sortBy={sortBy}
+            setSortBy={setSortBy}
+          />
+          <QuotationTable
+            quotationList={quotationList}
+            isLoading={isLoading}
+            hasNextPage={hasNextPage}
+            fetchNextPage={fetchNextPage}
+          />
+        </Page>
+      ) : (
+        <EmptyTransactionState
+          title="Create Your First Quotation"
+          description="Click on the create new quotation button and start managing your quotations."
+          linkTitle="Create New Quotation"
+        />
+      )}
+    </>
   );
 }
 
-InvoiceListLayoutWrapper(QuotationListPage, "estimate");
+DashboardLayoutWrapper(QuotationListPage);

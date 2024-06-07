@@ -1,8 +1,12 @@
+import { EmptyTransactionState } from "@/components/empty-transaction-state";
 import { SalesInvoicesPageAction } from "@/components/sales/sales-invoices/actions";
-import { Filter } from "@/components/sales/sales-invoices/filter";
+import {
+  Filter,
+  sortByOptions,
+} from "@/components/sales/sales-invoices/filter";
 import { SalesTable } from "@/components/sales/sales-invoices/sales-table";
-import { Page, PageHeader } from "@/components/ui/page";
-import { InvoiceListLayoutWrapper } from "@/layouts/invoice-list";
+import { Page, ResponsivePageHeader } from "@/components/ui/page";
+import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useTransactions } from "@/query-mutations/transactions";
 import { formatBackendDate } from "@/utils";
 import { useDebounce } from "@uidotdev/usehooks";
@@ -10,7 +14,7 @@ import React, { useState } from "react";
 
 export default function SalesListPage() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [sortBy, setSortBy] = useState("-created_on");
+  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [status, setStatus] = useState("all");
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
@@ -28,31 +32,51 @@ export default function SalesListPage() {
   });
   const salesList = data?.pages.flatMap((page) => page.results);
   const salesCount = data?.pages?.[0]?.count ?? 0;
+  const isInitialFetch =
+    !isLoading &&
+    !salesList.length &&
+    !debouncedSearchValue &&
+    sortBy === sortByOptions[0].value &&
+    status === "all" &&
+    !selectedDate.from &&
+    !selectedDate.to;
   return (
-    <Page>
-      <PageHeader
-        title={`Sales Invoices ${salesCount > 0 ? "(" + salesCount + ")" : ""}`}
-      >
-        <SalesInvoicesPageAction />
-      </PageHeader>
-      <Filter
-        searchTerm={searchTerm}
-        setSearchTerm={setSearchTerm}
-        selectedDate={selectedDate}
-        setSelectedDate={setSelectedDate}
-        sortBy={sortBy}
-        setSortBy={setSortBy}
-        status={status}
-        setStatus={setStatus}
-      />
-      <SalesTable
-        salesList={salesList}
-        isLoading={isLoading}
-        hasNextPage={hasNextPage}
-        fetchNextPage={fetchNextPage}
-      />
-    </Page>
+    <>
+      {!isInitialFetch ? (
+        <Page>
+          <ResponsivePageHeader
+            title={`Sales Invoices ${
+              salesCount > 0 ? "(" + salesCount + ")" : ""
+            }`}
+          >
+            <SalesInvoicesPageAction />
+          </ResponsivePageHeader>
+          <Filter
+            searchTerm={searchTerm}
+            setSearchTerm={setSearchTerm}
+            selectedDate={selectedDate}
+            setSelectedDate={setSelectedDate}
+            sortBy={sortBy}
+            setSortBy={setSortBy}
+            status={status}
+            setStatus={setStatus}
+          />
+          <SalesTable
+            salesList={salesList}
+            isLoading={isLoading}
+            hasNextPage={hasNextPage}
+            fetchNextPage={fetchNextPage}
+          />
+        </Page>
+      ) : (
+        <EmptyTransactionState
+          title="Create Your First Sales Invoice"
+          description="Click on the create sales invoice button and start managing your sales invoices."
+          linkTitle="Create Sales Invoice"
+        />
+      )}
+    </>
   );
 }
 
-InvoiceListLayoutWrapper(SalesListPage, "sale");
+DashboardLayoutWrapper(SalesListPage);

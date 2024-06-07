@@ -78,4 +78,4 @@ function Filter({
     </div>
   );
 }
-export { Filter };
+export { Filter, sortByOptions };

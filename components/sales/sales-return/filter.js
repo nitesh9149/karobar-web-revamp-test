@@ -17,6 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { DateRangeFilter } from "@/components/date-range-filter";
+
 const statusOptions = [
   {
     label: "All Status",
@@ -118,4 +119,4 @@ function Filter({
     </div>
   );
 }
-export { Filter };
+export { Filter, sortByOptions };

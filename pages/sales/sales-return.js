@@ -1,8 +1,9 @@
+import { EmptyTransactionState } from "@/components/empty-transaction-state";
 import { SalesReturnPageAction } from "@/components/sales/sales-return/actions";
-import { Filter } from "@/components/sales/sales-return/filter";
+import { Filter, sortByOptions } from "@/components/sales/sales-return/filter";
 import { SalesReturnTable } from "@/components/sales/sales-return/sales-return-table";
-import { Page, PageHeader } from "@/components/ui/page";
-import { InvoiceListLayoutWrapper } from "@/layouts/invoice-list";
+import { Page, ResponsivePageHeader } from "@/components/ui/page";
+import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useTransactions } from "@/query-mutations/transactions";
 import { formatBackendDate } from "@/utils";
 import { useDebounce } from "@uidotdev/usehooks";
@@ -10,7 +11,7 @@ import { useState } from "react";
 
 export default function SalesReturnPage() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [sortBy, setSortBy] = useState("-created_on");
+  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [status, setStatus] = useState("all");
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
@@ -28,33 +29,53 @@ export default function SalesReturnPage() {
   });
   const salesReturnList = data?.pages.flatMap((page) => page.results);
   const salesReturnCount = data?.pages?.[0]?.count ?? 0;
+
+  const isInitialFetch =
+    !isLoading &&
+    !salesReturnList.length &&
+    !debouncedSearchValue &&
+    sortBy === sortByOptions[0].value &&
+    status === "all" &&
+    !selectedDate.from &&
+    !selectedDate.to;
+
   return (
-    <Page>
-      <PageHeader
-        title={`Sales Return ${
-          salesReturnCount > 0 ? "(" + salesReturnCount + ")" : ""
-        }`}
-      >
-        <SalesReturnPageAction />
-      </PageHeader>
-      <Filter
-        searchTerm={searchTerm}
-        setSearchTerm={setSearchTerm}
-        selectedDate={selectedDate}
-        setSelectedDate={setSelectedDate}
-        sortBy={sortBy}
-        setSortBy={setSortBy}
-        status={status}
-        setStatus={setStatus}
-      />
-      <SalesReturnTable
-        salesReturnList={salesReturnList}
-        isLoading={isLoading}
-        fetchNextPage={fetchNextPage}
-        hasNextPage={hasNextPage}
-      />
-    </Page>
+    <>
+      {!isInitialFetch ? (
+        <Page>
+          <ResponsivePageHeader
+            title={`Sales Return ${
+              salesReturnCount > 0 ? "(" + salesReturnCount + ")" : ""
+            }`}
+          >
+            <SalesReturnPageAction />
+          </ResponsivePageHeader>
+          <Filter
+            searchTerm={searchTerm}
+            setSearchTerm={setSearchTerm}
+            selectedDate={selectedDate}
+            setSelectedDate={setSelectedDate}
+            sortBy={sortBy}
+            setSortBy={setSortBy}
+            status={status}
+            setStatus={setStatus}
+          />
+          <SalesReturnTable
+            salesReturnList={salesReturnList}
+            isLoading={isLoading}
+            fetchNextPage={fetchNextPage}
+            hasNextPage={hasNextPage}
+          />
+        </Page>
+      ) : (
+        <EmptyTransactionState
+          title="Create Your First Sales Return"
+          description="Click on the create sales return button and start managing your sales returns."
+          linkTitle="Create Sales Return"
+        />
+      )}
+    </>
   );
 }
 
-InvoiceListLayoutWrapper(SalesReturnPage, "sale-return");
+DashboardLayoutWrapper(SalesReturnPage);

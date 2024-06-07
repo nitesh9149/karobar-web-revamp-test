@@ -139,6 +139,16 @@ function getDueDuration(date, dueDate) {
     dueDate && overdue ? "Overdue" : dueDistance ? "Due in " + dueDistance : "";
   return dueDuration;
 }
+// returns status by comparing total amount and used amount
+function getInvoiceStatus(totalAmount, usedAmount) {
+  const status =
+    Number(totalAmount) > 0 && Number(usedAmount) == 0
+      ? "UNPAID"
+      : Number(totalAmount) == Number(usedAmount)
+      ? "PAID"
+      : "PARTIAL";
+  return status;
+}
 
 export {
   cn,
@@ -158,4 +168,5 @@ export {
   snakeToCamelCase,
   formatBackendDate,
   getDueDuration,
+  getInvoiceStatus,
 };

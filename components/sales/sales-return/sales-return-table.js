@@ -20,7 +20,12 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { SalesReturnActions } from "./sales-return-actions";
 import { NoInvoiceEmptyView } from "@/components/no-invoice-empty-view";
-import { formatDate, formatNumber, getDueDuration } from "@/utils";
+import {
+  formatDate,
+  formatNumber,
+  getDueDuration,
+  getInvoiceStatus,
+} from "@/utils";
 import { useInView } from "react-intersection-observer";
 
 function SalesReturnTable({
@@ -41,16 +46,6 @@ function SalesReturnTable({
     }
   }, [fetchNextPage, hasNextPage, inView]);
 
-  salesReturnList?.forEach((element) => {
-    element.status =
-      Number(element.total_amount) > 0 && Number(element.used_amount) == 0
-        ? "UNPAID"
-        : Number(element.total_amount) == Number(element.used_amount)
-        ? "PAID"
-        : "PARTIAL";
-    element.dueDuration = getDueDuration(element.date, element.due_date);
-  });
-  
   return (
     <>
       {salesReturnList?.length || isLoading ? (
@@ -76,8 +71,7 @@ function SalesReturnTable({
                   date,
                   total_amount,
                   used_amount,
-                  status,
-                  dueDuration,
+                  due_date,
                 }) => (
                   <TableRow key={idx}>
                     <TableCell>{number}</TableCell>
@@ -86,14 +80,15 @@ function SalesReturnTable({
                     <TableCell>
                       <Badge
                         intent={
-                          status === "PAID"
+                          getInvoiceStatus(total_amount, used_amount) === "PAID"
                             ? "primarySoft"
-                            : status === "UNPAID"
+                            : getInvoiceStatus(total_amount, used_amount) ===
+                              "UNPAID"
                             ? "errorSoft"
                             : "cyanSoft"
                         }
                       >
-                        {status}
+                        {getInvoiceStatus(total_amount, used_amount)}
                       </Badge>
                     </TableCell>
                     <TableCell>{formatNumber(total_amount)}</TableCell>
@@ -102,7 +97,7 @@ function SalesReturnTable({
                         ? formatNumber(Number(used_amount))
                         : TABLE_FALLBACK_TEXT}
                       <BodyXs className="text-error-hover pt-[6px] font-medium">
-                        {dueDuration}
+                        {getDueDuration(date, due_date)}
                       </BodyXs>
                     </TableCell>
                     <TableCell>

@@ -19,6 +19,20 @@ function PageHeader({ back = false, title, subtitle, children }) {
   );
 }
 
+function ResponsivePageHeader({ back = false, title, children }) {
+  return (
+    <header>
+      <div className="gap-x-3 gap-y-3 flex items-center justify-between flex-wrap">
+        <div className="gap-x-3 flex items-center">
+          {back && <GoBackButton />}
+          <HeadingLg>{title}</HeadingLg>
+        </div>
+        {children}
+      </div>
+    </header>
+  );
+}
+
 function PageActions({ className, ...otherProps }) {
   return (
     <div
@@ -31,4 +45,4 @@ function PageActions({ className, ...otherProps }) {
   );
 }
 
-export { Page, PageHeader, PageActions };
+export { Page, PageHeader, PageActions, ResponsivePageHeader };
