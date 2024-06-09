@@ -1,5 +1,6 @@
 function IncrementSerialNumber(prevSerialNumber, type) {
   if (!prevSerialNumber) return "";
+  if (!prevSerialNumber?.[type]) return "";
   const serialNumber = prevSerialNumber?.[type]?.split("/");
   if (!serialNumber) return "";
   // If there is only one part, meaning no "/", just increment the number
