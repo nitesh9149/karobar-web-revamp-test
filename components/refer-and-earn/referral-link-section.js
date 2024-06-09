@@ -9,7 +9,7 @@ import { copyText } from "@/utils";
 
 function ReferralLinkSection({ code }) {
   const { toast } = useToast();
-  const inputRef = useRef("");
+  const inputRef = useRef();
   function handleCopy() {
     let text = inputRef.current.value;
     if (text) {
