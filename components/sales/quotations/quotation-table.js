@@ -17,7 +17,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
-import { QuotationActions } from "./quotation-actions";
+import { QuotationTableActions } from "./quotation-table-actions";
 import { useInView } from "react-intersection-observer";
 import { formatDate, formatNumber } from "@/utils";
 import { NoInvoiceEmptyView } from "@/components/no-invoice-empty-view";
@@ -93,7 +93,7 @@ function QuotationTable({
                           </TooltipTrigger>
                           <TooltipContent title="Preview Quotation" />
                         </Tooltip>
-                        <QuotationActions>
+                        <QuotationTableActions>
                           <IconButton
                             label="More Action"
                             intent="neutralSoft"
@@ -101,7 +101,7 @@ function QuotationTable({
                           >
                             <VerticalDotIcon />
                           </IconButton>
-                        </QuotationActions>
+                        </QuotationTableActions>
                       </div>
                     </TableCell>
                   </TableRow>

@@ -1,6 +1,6 @@
 import { EmptyTransactionState } from "@/components/empty-transaction-state";
-import { QuotationsPageAction } from "@/components/sales/quotations/actions";
 import { Filter, sortByOptions } from "@/components/sales/quotations/filter";
+import { QuotationsPageAction } from "@/components/sales/quotations/quotation-page-actions";
 import { QuotationTable } from "@/components/sales/quotations/quotation-table";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";

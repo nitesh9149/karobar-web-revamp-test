@@ -1,10 +1,10 @@
 import { EmptyTransactionState } from "@/components/empty-transaction-state";
-import { SalesReturnPageAction } from "@/components/sales/sales-return/actions";
 import {
   Filter,
   sortByOptions,
   statusOptions,
 } from "@/components/sales/sales-return/filter";
+import { SalesReturnPageAction } from "@/components/sales/sales-return/sales-return-page-actions";
 import { SalesReturnTable } from "@/components/sales/sales-return/sales-return-table";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";

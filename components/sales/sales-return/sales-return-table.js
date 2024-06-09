@@ -18,7 +18,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Badge } from "@/components/ui/badge";
-import { SalesReturnActions } from "./sales-return-actions";
+import { SalesReturnTableActions } from "./sales-return-table-actions";
 import { NoInvoiceEmptyView } from "@/components/no-invoice-empty-view";
 import {
   formatDate,
@@ -110,7 +110,7 @@ function SalesReturnTable({
                           </TooltipTrigger>
                           <TooltipContent title="Preview Invoice" />
                         </Tooltip>
-                        <SalesReturnActions>
+                        <SalesReturnTableActions>
                           <IconButton
                             label="More Action"
                             intent="neutralSoft"
@@ -118,7 +118,7 @@ function SalesReturnTable({
                           >
                             <VerticalDotIcon />
                           </IconButton>
-                        </SalesReturnActions>
+                        </SalesReturnTableActions>
                       </div>
                     </TableCell>
                   </TableRow>

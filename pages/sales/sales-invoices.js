@@ -1,5 +1,5 @@
 import { EmptyTransactionState } from "@/components/empty-transaction-state";
-import { SalesInvoicesPageAction } from "@/components/sales/sales-invoices/actions";
+import { SalesInvoicesPageAction } from "@/components/sales/sales-invoices/sales-page-actions";
 import {
   Filter,
   sortByOptions,

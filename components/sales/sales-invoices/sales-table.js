@@ -18,7 +18,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Badge } from "@/components/ui/badge";
-import { SalesActions } from "./sales-actions";
+import { SalesActions, SalesTableActions } from "./sales-table-actions";
 import {
   formatDate,
   formatNumber,
@@ -105,7 +105,7 @@ function SalesTable({ salesList, isLoading, hasNextPage, fetchNextPage }) {
                           </TooltipTrigger>
                           <TooltipContent title="Preview Invoice" />
                         </Tooltip>
-                        <SalesActions>
+                        <SalesTableActions>
                           <IconButton
                             label="More Action"
                             intent="neutralSoft"
@@ -113,7 +113,7 @@ function SalesTable({ salesList, isLoading, hasNextPage, fetchNextPage }) {
                           >
                             <VerticalDotIcon />
                           </IconButton>
-                        </SalesActions>
+                        </SalesTableActions>
                       </div>
                     </TableCell>
                   </TableRow>
