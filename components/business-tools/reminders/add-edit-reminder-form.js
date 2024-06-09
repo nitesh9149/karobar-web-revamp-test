@@ -163,12 +163,24 @@ function AddEditReminderForm({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Reminder Period</FormLabel>
-                  <SelectInput
-                    placeholder="Select Reminder Period"
-                    options={reminderPeriods}
-                    value={field.value}
-                    onChange={(value) => field.onChange(value)}
-                  />
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <FormControl>
+                      <SelectTrigger
+                        className="text-14"
+                        intent="transparent"
+                        size="2"
+                      >
+                        <SelectValue placeholder="Select Reminder Period" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent sameAsTriggerWidth>
+                      {reminderPeriods?.map(({ label, value }) => (
+                        <SelectItemWithItemText key={value} value={value}>
+                          {label}
+                        </SelectItemWithItemText>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}

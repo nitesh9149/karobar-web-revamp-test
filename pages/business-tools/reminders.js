@@ -26,12 +26,6 @@ export default function RemindersPage() {
     from: undefined,
     range: undefined,
   });
-  const intialRemindersFetch = useReminders();
-  const initialReminderList = intialRemindersFetch?.data?.pages.flatMap(
-    (page) => page.results
-  );
-  const noRemindersOnInitialFetch = !intialRemindersFetch.isLoading && !initialReminderList.length
-
   const debouncedSearchValue = useDebounce(searchTerm);
 
   const { data, isLoading, hasNextPage, fetchNextPage } = useReminders({
@@ -42,6 +36,7 @@ export default function RemindersPage() {
     end_date: formatBackendDate(selectedDate.to),
     completed: currentTab == "completed",
   });
+
   function onTabChange(value) {
     setCurrentTab(value);
     setSearchTerm("");
@@ -52,6 +47,24 @@ export default function RemindersPage() {
     });
   }
   const reminderList = data?.pages.flatMap((page) => page.results);
+
+  const isInitialFetchUpcoming =
+    !isLoading &&
+    !reminderList.length &&
+    currentTab === "upcoming" &&
+    !debouncedSearchValue &&
+    period === "once" &&
+    !selectedDate.from &&
+    !selectedDate.to;
+
+  const isInitialFetchCompleted =
+    !isLoading &&
+    !reminderList.length &&
+    currentTab === "completed" &&
+    !debouncedSearchValue &&
+    period === "once" &&
+    !selectedDate.from &&
+    !selectedDate.to;
   return (
     <>
       <NextSeo title="Reminders" />
@@ -75,7 +88,7 @@ export default function RemindersPage() {
             </TabsList>
             <div className="mt-6">
               <TabsContent value="upcoming">
-                {!noRemindersOnInitialFetch ? (
+                {!isInitialFetchUpcoming ? (
                   <>
                     <Filter
                       searchTerm={searchTerm}
@@ -106,7 +119,7 @@ export default function RemindersPage() {
                 )}
               </TabsContent>
               <TabsContent value="completed">
-                {!noRemindersOnInitialFetch ? (
+                {!isInitialFetchCompleted ? (
                   <>
                     <Filter
                       searchTerm={searchTerm}
