@@ -1,4 +1,3 @@
-import { AddCategoryForm } from "@/components/add-category-form";
 import { PlusIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
@@ -6,17 +5,25 @@ import {
   DialogContentBordered,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { AddEditCategoryForm } from "./add-edit-category-form";
+import { useState } from "react";
 
 export const AddCategoryDialog = () => {
+  const [showCategoryDialog, setShowCategoryDialog] = useState(false);
   return (
-    <Dialog>
+    <Dialog open={showCategoryDialog} onOpenChange={setShowCategoryDialog}>
       <DialogTrigger asChild>
         <Button intent="primary" size="2" iconStart={PlusIcon}>
           Add Category
         </Button>
       </DialogTrigger>
       <DialogContentBordered className="max-w-md" title="Add New Category">
-        <AddCategoryForm />
+        <AddEditCategoryForm
+          mode="add"
+          afterSuccess={() => {
+            setShowCategoryDialog(false);
+          }}
+        />
       </DialogContentBordered>
     </Dialog>
   );
