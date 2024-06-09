@@ -18,7 +18,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Badge } from "@/components/ui/badge";
-import { PurchaseActions } from "./purchase-actions";
+import { PurchaseTableActions } from "./purchase-table-actions";
 import {
   formatDate,
   formatNumber,
@@ -110,7 +110,7 @@ function PurchaseTable({
                           </TooltipTrigger>
                           <TooltipContent title="Preview Bill" />
                         </Tooltip>
-                        <PurchaseActions>
+                        <PurchaseTableActions>
                           <IconButton
                             label="More Action"
                             intent="neutralSoft"
@@ -118,7 +118,7 @@ function PurchaseTable({
                           >
                             <VerticalDotIcon />
                           </IconButton>
-                        </PurchaseActions>
+                        </PurchaseTableActions>
                       </div>
                     </TableCell>
                   </TableRow>

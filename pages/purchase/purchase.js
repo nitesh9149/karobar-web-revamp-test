@@ -1,12 +1,12 @@
 import { EmptyTransactionState } from "@/components/empty-transaction-state";
-import { PurchasePageAction } from "@/components/purchase/purchase/actions";
 import {
   Filter,
   sortByOptions,
   statusOptions,
 } from "@/components/purchase/purchase/filter";
+import { PurchasePageAction } from "@/components/purchase/purchase/purchase-page-actions";
 import { PurchaseTable } from "@/components/purchase/purchase/purchase-table";
-import { Page, PageHeader, ResponsivePageHeader } from "@/components/ui/page";
+import { Page, ResponsivePageHeader } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useTransactions } from "@/query-mutations/transactions";
 import { formatBackendDate } from "@/utils";

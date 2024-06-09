@@ -18,7 +18,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Badge } from "@/components/ui/badge";
-import { PurchaseReturnActions } from "./purchase-return-actions";
 import {
   formatDate,
   formatNumber,
@@ -27,6 +26,7 @@ import {
 } from "@/utils";
 import { useInView } from "react-intersection-observer";
 import { NoInvoiceEmptyView } from "@/components/no-invoice-empty-view";
+import { PurchaseReturnTableActions } from "./purchase-return-table-actions";
 
 function PurchaseReturnTable({
   purchaseReturnList,
@@ -110,7 +110,7 @@ function PurchaseReturnTable({
                           </TooltipTrigger>
                           <TooltipContent title="Preview Invoice" />
                         </Tooltip>
-                        <PurchaseReturnActions>
+                        <PurchaseReturnTableActions>
                           <IconButton
                             label="More Action"
                             intent="neutralSoft"
@@ -118,7 +118,7 @@ function PurchaseReturnTable({
                           >
                             <VerticalDotIcon />
                           </IconButton>
-                        </PurchaseReturnActions>
+                        </PurchaseReturnTableActions>
                       </div>
                     </TableCell>
                   </TableRow>

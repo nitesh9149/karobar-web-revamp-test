@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
-function PurchaseReturnActions({ children }) {
+function PurchaseReturnTableActions({ children }) {
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   return (
     <>
@@ -79,4 +79,4 @@ function PurchaseReturnActions({ children }) {
   );
 }
 
-export { PurchaseReturnActions };
+export { PurchaseReturnTableActions };
