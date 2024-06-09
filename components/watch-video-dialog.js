@@ -4,20 +4,29 @@ import { IFrameWithFallback } from "./iframe";
 import { Button } from "./ui/button";
 import {
   Dialog,
-  DialogContent,
   DialogContentBase,
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-function WatchVideoDialog({ linkEmbed, title, videoLabel, className }) {
+function WatchVideoDialog({
+  linkEmbed,
+  title,
+  videoLabel,
+  iconStartClassName,
+  className,
+  size,
+  intent = "link",
+}) {
   let link = "https://www.youtube.com/embed/" + linkEmbed;
   return (
     <Dialog>
       <DialogTrigger asChild>
         <Button
           iconStart={PlayIcon}
-          className={cn("!px-0 !py-0", className)}
-          intent="link"
+          iconStartClassName={iconStartClassName}
+          className={cn(className)}
+          intent={intent}
+          size={size}
         >
           {videoLabel}
         </Button>

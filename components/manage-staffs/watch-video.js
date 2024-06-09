@@ -1,15 +1,15 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Button } from "../ui/button";
-import { PlayIcon } from "../icons";
 import Image from "next/image";
-import { cn } from "@/utils";
+import { cn, getYoutubeIdFromEmbedLink } from "@/utils";
 import {
   Callout,
   CalloutActionWrapper,
   CalloutDescription,
   CalloutTitle,
 } from "../ui/callout";
+import { WatchVideoDialog } from "../watch-video-dialog";
 
 export const WatchVideo = ({ className }) => {
   const [showSection, setShowSection] = useState(
@@ -29,19 +29,21 @@ export const WatchVideo = ({ className }) => {
         <div className="space-y-1">
           <CalloutTitle>Multi Users</CalloutTitle>
           <CalloutDescription className="max-w-[654px]">
-            Easily add your staff and managers to your business with multi-user
-            access. Customize their permissions effortlessly as needed.
+            Add your business staffs to manage your business together. You can
+            customize their roles & permission access as needed.
           </CalloutDescription>
         </div>
         <CalloutActionWrapper>
-          <Button
-            iconStart={PlayIcon}
-            iconStartClassName="!text-icon-primary group-hover:text-icon-primary"
+          <WatchVideoDialog
             intent="outline"
             size="2"
-          >
-            Watch Video
-          </Button>
+            iconStartClassName="!text-icon-primary group-hover:text-icon-primary"
+            videoLabel="Watch Video"
+            linkEmbed={getYoutubeIdFromEmbedLink(
+              "https://www.youtube.com/watch?v=SPb4om-KVeI&t=3s"
+            )}
+            title="आज नगद, भोली उधारो । Business को सबै हिसाब-किताब राख्न सजिलो र Free!"
+          />
           <Button
             onClick={() => {
               setShowSection(false);
