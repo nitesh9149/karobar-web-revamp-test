@@ -29,22 +29,6 @@ import { REGION } from "@/config/region";
 import { BusinessCategoryComboBox } from "../business-category-combobox";
 
 function AccountSetup({ profileType, stepBack }) {
-  let accountSetupSchema;
-
-  if (profileType === PROFILE_TYPES.BUSINESS) {
-    accountSetupSchema = z.object({
-      name: z.string().min(1, "Please enter name"),
-      businessName: z.string().min(1, "Please enter business name"),
-      businessCategory: z.string().min(1, "Please choose business category"),
-      country: z.string().min(1, "Please choose country"),
-    });
-  } else if (profileType === PROFILE_TYPES.PERSONAL) {
-    accountSetupSchema = z.object({
-      name: z.string().min(1, "Please enter name"),
-      country: z.string().min(1, "Please choose country"),
-    });
-  }
-
   const router = useRouter();
   const { toast } = useToast();
   const { user, setUserInfo } = useAuth();
@@ -60,6 +44,7 @@ function AccountSetup({ profileType, stepBack }) {
   const form = useForm({
     resolver: zodResolver(accountSetupSchema),
     defaultValues: {
+      profileType,
       name: user?.name || "",
       businessName: "",
       businessCategory: "",
@@ -116,6 +101,8 @@ function AccountSetup({ profileType, stepBack }) {
       },
     });
   }
+
+  console.log("form.formState.errors", form.formState.errors);
 
   return (
     <>
@@ -230,3 +217,18 @@ function AccountSetup({ profileType, stepBack }) {
 }
 
 export { AccountSetup };
+
+const accountSetupSchema = z.discriminatedUnion("profileType", [
+  z.object({
+    profileType: z.literal(PROFILE_TYPES.BUSINESS),
+    name: z.string().min(1, "Please enter name"),
+    businessName: z.string().min(1, "Please enter business name"),
+    businessCategory: z.string().min(1, "Please choose business category"),
+    country: z.string().min(1, "Please choose country"),
+  }),
+  z.object({
+    profileType: z.literal(PROFILE_TYPES.PERSONAL),
+    name: z.string().min(1, "Please enter name"),
+    country: z.string().min(1, "Please choose country"),
+  }),
+]);

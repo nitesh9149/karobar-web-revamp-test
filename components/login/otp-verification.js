@@ -5,7 +5,7 @@ import { Button, ButtonWithLoader } from "../ui/button";
 import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
-import { RedirectLoader } from "../redirect-loader";
+import { RedirectLoaderForChooseAccount } from "../redirect-loader";
 import { useAuth } from "@/context/auth";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/router";
@@ -91,9 +91,7 @@ export function OtpVerification({ phoneNumber, stepBack }) {
   return (
     <>
       <NextSeo title="Otp Verification" />
-      {isSuccess && showRedirectLoader && (
-        <RedirectLoader>Redirecting to Choose Account...</RedirectLoader>
-      )}
+      {isSuccess && showRedirectLoader && <RedirectLoaderForChooseAccount />}
       <div className="md:p-12 mx-auto  md:absolute md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2  md:shadow-3 bg-background rounded-5 max-w-[550px] w-full">
         <div className="mb-16">
           <LightAndClassicModeImage>

@@ -71,19 +71,26 @@ function BodyLg({ weight = "500", as: Tag = "h3", className, ...props }) {
 }
 
 function BodyMd({ weight = "400", as: Tag = "h3", className, ...props }) {
-  const weightClassName = {
-    400: "font-normal",
-    500: "font-medium",
-    600: "font-semibold",
-    700: "font-bold",
-  };
+  // We have already exposed className, so there is no need of defining a weight prop
+  // Please refactor the code where you have used weight
 
-  if (!Object.keys(weightClassName).includes(weight))
-    throw new Error("Specified weight is not available as an option");
+  // const weightClassName = {
+  //   400: "font-normal",
+  //   500: "font-medium",
+  //   600: "font-semibold",
+  //   700: "font-bold",
+  // };
+
+  // if (!Object.keys(weightClassName).includes(weight))
+  //   throw new Error("Specified weight is not available as an option");
 
   return (
     <Tag
-      className={cn("text-16 text-default", weightClassName[weight], className)}
+      className={cn(
+        "text-16 text-default",
+        // weightClassName[weight]
+        className
+      )}
       {...props}
     />
   );
