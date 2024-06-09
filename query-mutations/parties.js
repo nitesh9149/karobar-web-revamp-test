@@ -176,17 +176,18 @@ function useCreateOrUpdateParty({ mode = "add", onSuccess, onError }) {
   return useMutation({
     mutationFn: isEditMode ? updateParty(partyId) : createParty,
     onSuccess(data) {
-      queryClient.invalidateQueries({ queryKey: ["party", "list"] });
+      queryClient.invalidateQueries({
+        queryKey: ["party", "list", business.idx],
+      });
+
       partyId &&
         queryClient.invalidateQueries({
           queryKey: ["party", "detail", business.idx, partyId],
         });
 
-      console.log({ onSuccess });
       onSuccess?.(data);
     },
     onError(errorResponse) {
-      console.log(errorResponse);
       onError(errorResponse);
     },
   });

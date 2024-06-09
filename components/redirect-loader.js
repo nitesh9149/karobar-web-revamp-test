@@ -2,7 +2,7 @@ import { cn } from "@/utils";
 import { BodyLg } from "./ui/typography";
 import { createPortal } from "react-dom";
 
-export function RedirectLoader({
+function RedirectLoader({
   children = "Redirecting to Dashboard",
   portal = true,
   className,
@@ -11,7 +11,7 @@ export function RedirectLoader({
     <div className="fixed inset-0 z-50  bg-overlay-overlay  flex items-center justify-center">
       <div
         className={cn(
-          "max-w-[320px] shadow-5  rounded-5 border border-border w-full bg-secondary p-6",
+          "max-w-xs shadow-5  rounded-5 border border-border w-full bg-secondary p-6",
           className
         )}
       >
@@ -41,3 +41,13 @@ export function RedirectLoader({
   );
   return portal ? createPortal(content, document.body) : content;
 }
+
+function RedirectLoaderForChooseAccount() {
+  return (
+    <RedirectLoader className="max-w-md">
+      Redirecting to Choose Account...
+    </RedirectLoader>
+  );
+}
+
+export { RedirectLoader, RedirectLoaderForChooseAccount };

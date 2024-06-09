@@ -1,5 +1,3 @@
-"use client";
-
 import AppleLogin from "react-apple-login";
 import { Button, ButtonWithLoader } from "../ui/button";
 import { useGoogleLogin } from "@react-oauth/google";
@@ -7,7 +5,7 @@ import FacebookLogin from "@greatsumini/react-facebook-login";
 import { OS_TYPES, useOsMatch } from "@/hooks/use-os";
 import { Fragment } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { RedirectLoader } from "../redirect-loader";
+import { RedirectLoaderForChooseAccount } from "../redirect-loader";
 import { useAuth } from "@/context/auth";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/router";
@@ -51,9 +49,7 @@ function LoginViaGoogle() {
 
   return (
     <Fragment>
-      {isSuccess && (
-        <RedirectLoader>Redirecting to Choose Account...</RedirectLoader>
-      )}
+      {isSuccess && <RedirectLoaderForChooseAccount />}
       <ButtonWithLoader
         intent="neutralAccent"
         iconStart={GoogleIcon}

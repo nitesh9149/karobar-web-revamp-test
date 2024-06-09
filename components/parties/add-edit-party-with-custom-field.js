@@ -10,7 +10,6 @@ function AddEditPartyWithCustomField({ mode = "add", onOpenChange, children }) {
       open={addEditPartyDialogOpen}
       onOpenChange={(open) => {
         setAddEditPartyDialogOpen(open);
-        console.log("is this okay to run??");
         onOpenChange?.(open);
       }}
     >
