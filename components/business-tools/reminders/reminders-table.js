@@ -15,44 +15,42 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "@/components/ui/table";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { AddNewReminderDialog } from "./add-new-reminder-dialog";
-import { Button } from "@/components/ui/button";
-const data = [
-  {
-    icon: "payments",
-    type: "Payment Reminder",
-    title: "Pay to Shyam 3,500",
-    date: "2023 Sep 25",
-    period: "One Time",
-    period_value: "onetime",
-  },
-  {
-    icon: "event_available",
-    type: "Event Reminder",
-    title: "Milk, Eggs, Bread.",
-    date: "2023 Sep 25",
-    period: "Daily",
-    period_value: "daily",
-  },
-  {
-    icon: "task_alt",
-    type: "Task Reminder",
-    title: "Add New Staff",
-    date: "2023 Sep 25",
-    period: "Weekly",
-    period_value: "weekly",
-  },
-];
-function RemindersTable() {
+import { AddEditReminderDialog } from "./add-edit-reminder-dialog";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
+import { formatDate } from "@/utils";
+import { useToast } from "@/hooks/use-toast";
+import { useDeleteReminder } from "@/query-mutations/business-tools";
+import { useEffect, useRef } from "react";
+import { useInView } from "react-intersection-observer";
+
+function RemindersTable({
+  remindersList,
+  isLoading,
+  hasNextPage,
+  fetchNextPage,
+}) {
+  const containerRef = useRef();
+  const { ref, inView } = useInView({
+    rootMargin: "0px 0px 100px 0px",
+    root: containerRef.current,
+  });
+
+  useEffect(() => {
+    if (hasNextPage && inView) {
+      fetchNextPage();
+    }
+  }, [fetchNextPage, hasNextPage, inView]);
+  
   return (
-    <Table className="mt-4">
-      <TableHeader>
+    <Table ref={containerRef} className="mt-4 max-h-[36rem]">
+      <TableHeader className="sticky top-0 z-10">
         <TableRow>
           <TableHead>Type</TableHead>
           <TableHead>Title</TableHead>
@@ -62,49 +60,84 @@ function RemindersTable() {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {[...Array(10).keys()].map((id) => {
-          const { icon, type, title, date, period, period_value } =
-            data[Math.floor(Math.random() * data.length)];
-
-          return (
-            <TableRow key={id}>
-              <TableCell>
-                <div className="flex items-center gap-x-3">
-                  <span className="material-symbols-outlined text-icon-active bg-surface w-[40px] h-[40px] rounded-[58px] text-center flex items-center justify-center text-[20px]">
-                    {icon}
-                  </span>
-                  {type}
-                </div>
-              </TableCell>
-              <TableCell>{title}</TableCell>
-              <TableCell>{date}</TableCell>
-              <TableCell>
-                <Badge
-                  intent={
-                    period_value === "onetime"
-                      ? "primarySoft"
-                      : period_value === "daily"
-                      ? "cyanSoft"
-                      : "infoSoft"
-                  }
-                >
-                  {period}
-                </Badge>
-              </TableCell>
-              <TableCell>
-                <div className="gap-x-2 flex items-center">
-                  <AddNewReminderDialog mode="edit" />
-                  <DeleteReminderModal />
-                </div>
-              </TableCell>
-            </TableRow>
-          );
-        })}
+        {!isLoading ? (
+          remindersList?.map(
+            ({
+              idx,
+              type,
+              type_title,
+              title,
+              datetime,
+              frequency,
+              frequency_title,
+            }) => (
+              <TableRow key={idx}>
+                <TableCell>
+                  <div className="flex items-center gap-x-3">
+                    <span className="material-symbols-outlined !flex items-center justify-center text-icon-active bg-surface w-[40px] h-[40px] rounded-[58px] text-center !text-[20px]">
+                      {type === "payment"
+                        ? "payments"
+                        : type === "event"
+                        ? "event_available"
+                        : "task_alt"}
+                    </span>
+                    {type_title}
+                  </div>
+                </TableCell>
+                <TableCell>{title}</TableCell>
+                <TableCell>{formatDate(datetime)}</TableCell>
+                <TableCell>
+                  <Badge
+                    intent={
+                      frequency === "once"
+                        ? "primarySoft"
+                        : frequency === "daily"
+                        ? "cyanSoft"
+                        : "infoSoft"
+                    }
+                  >
+                    {frequency_title}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <div className="gap-x-2 flex items-center">
+                    <AddEditReminderDialog
+                      reminderDetail={{
+                        title: title,
+                        type: type,
+                        datetime: datetime,
+                        frequency: frequency,
+                      }}
+                      reminderIdx={idx}
+                      mode="Edit"
+                    />
+                    <DeleteReminderModal idx={idx} />
+                  </div>
+                </TableCell>
+              </TableRow>
+            )
+          )
+        ) : (
+          <TableSkeleton col={5} row={20} />
+        )}
+        <TableRow ref={ref} />
       </TableBody>
     </Table>
   );
 }
-function DeleteReminderModal() {
+function DeleteReminderModal({ idx }) {
+  const { toast } = useToast();
+  const { isPending, mutate } = useDeleteReminder({
+    onSuccess() {
+      toast({
+        intent: "successOutline",
+        title: "Reminder Deleted Successfullly!",
+      });
+    },
+  });
+  function removeReminder() {
+    mutate(idx);
+  }
   return (
     <AlertDialog>
       <Tooltip>
@@ -128,9 +161,16 @@ function DeleteReminderModal() {
               No, Keep
             </Button>
           </AlertDialogCancel>
-          <Button size="2" intent="secondary">
-            Yes, Delete
-          </Button>
+          <AlertDialogCancel asChild>
+            <ButtonWithLoader
+              onClick={removeReminder}
+              disabledAndLoading={isPending}
+              size="2"
+              intent="secondary"
+            >
+              Yes, Delete
+            </ButtonWithLoader>
+          </AlertDialogCancel>
         </AlertDialogFooter>
       </AlertDialogContentBasic>
     </AlertDialog>
