@@ -1,5 +1,5 @@
 "use client";
-import { PdfIcon, PlusIcon, UnfoldIcon } from "@/components/icons";
+import { PlusIcon, UnfoldIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -18,60 +18,102 @@ import { SearchInput } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
-  SelectItem,
-  SelectItemText,
   SelectItemWithItemText,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
 import React, { useState } from "react";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { IconButton } from "@/components/ui/icon-button";
 import { HeadingLg } from "@/components/ui/typography";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { useToggle } from "@/hooks/use-toggle";
-import { PaymentDialogs } from "./payment-dialogs";
 import { DateRangeFilter } from "@/components/date-range-filter";
-import { formatDate } from "@/utils";
-import { PaymentActions } from "./payment-actions";
-import { paymentMethods } from "@/components/payment-select";
+import { TransactionNotFoundSection } from "../transaction-not-found";
+import {
+  useSerialNumbers,
+  useTransactions,
+} from "@/query-mutations/transactions";
+import { PaymentTable } from "./payment-table";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import {
+  PaymentDialogContent,
+  PaymentForm,
+  incrementSerialNumber,
+} from "./payment-form";
+import { formatBackendDate } from "@/utils";
+import { useDebounce } from "@uidotdev/usehooks";
+import { usePaymentAccounts } from "@/query-mutations/payment";
 
-export const PaymentSection = ({ type = "Payment In" }) => {
+const PaymentSection = ({ type = "Payment In" }) => {
   const [search, setSearch] = useState("");
-  const [sortBy, setSortBy] = useState("");
+  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
-    range: undefined,
+    to: undefined,
   });
-  const [selectedPaymentMode, setSelectedPaymentMode] = useState(undefined);
-  const [showPaymentDialog, togglePaymentDialog] = useToggle();
+  const [selectedPaymentMode, setSelectedPaymentMode] = useState("all");
+  const debouncedSearch = useDebounce(search, 300);
+  const { data: paymentMethods } = usePaymentAccounts();
+  const { data: prevSerialNumber } = useSerialNumbers();
+  const serialNumber = incrementSerialNumber(prevSerialNumber, type);
+  const [showPaymentDialog, setShowPaymentDialog] = useState(false);
+
+  const { data, hasNextPage, isLoading, fetchNextPage, isFetchingNextPage } =
+    useTransactions({
+      type: type === "Payment In" ? "payment-in" : "payment-out",
+      search: debouncedSearch,
+      ordering: sortBy,
+      from_account: selectedPaymentMode === "all" ? null : selectedPaymentMode,
+      start_date: formatBackendDate(selectedDate.from),
+      end_date: formatBackendDate(selectedDate.to),
+    });
+
+  const paymentsCount = data?.pages?.[0]?.count ?? 0;
+  const paymentsData = data?.pages.flatMap((page) => page.results);
+  const isInitialFetch =
+    data &&
+    !debouncedSearch &&
+    sortBy === sortByOptions[0].value &&
+    selectedPaymentMode === "all" &&
+    !selectedDate.from &&
+    !selectedDate.to;
+
   return (
-    <div className="h-full pb-6">
-      {paymentInData.length > 0 ? (
-        <>
+    <>
+      {isInitialFetch && paymentsCount === 0 ? (
+        <PaymentEmptySection
+          type={type}
+          showPaymentDialog={showPaymentDialog}
+          setShowPaymentDialog={setShowPaymentDialog}
+          serialNumber={serialNumber}
+        />
+      ) : (
+        <div className="h-full pb-6">
           <div className="flex flex-col sm:flex-row justify-start sm:justify-between items=start sm:items-center pb-6 gap-y-2">
-            <HeadingLg>{type} (12)</HeadingLg>
-            <Button size="2" iconStart={PlusIcon} onClick={togglePaymentDialog}>
-              Add {type}
-            </Button>
+            <HeadingLg>
+              {type} ({paymentsCount})
+            </HeadingLg>
+            <Dialog
+              open={showPaymentDialog}
+              onOpenChange={setShowPaymentDialog}
+            >
+              <DialogTrigger asChild>
+                <Button size="2" iconStart={PlusIcon}>
+                  Add {type}
+                </Button>
+              </DialogTrigger>
+              <PaymentDialogContent title={`Add ${type}`}>
+                <PaymentForm
+                  serialNumber={serialNumber}
+                  type={type}
+                  closeDialog={() => setShowPaymentDialog(false)}
+                />
+              </PaymentDialogContent>
+            </Dialog>
           </div>
           <div className="space-y-4">
             <div className="flex flex-wrap gap-3">
               <div className="w-full sm:max-w-80">
                 <SearchInput
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  onValueChange={(value) => setSearch(value)}
                   size="slim"
                   placeholder={`Search ${type.toLowerCase()} ...`}
                 />
@@ -83,14 +125,17 @@ export const PaymentSection = ({ type = "Payment In" }) => {
                 <SelectTrigger
                   aria-description="Filter List Based on Payment Mode"
                   intent="outline"
-                  className="h-9 bg-background text-default-secondary text-14 font-normal"
+                  size="1"
                 >
-                  <SelectValue placeholder="Payment Mode" />
+                  <SelectValue placeholder="Payment Methods" />
                 </SelectTrigger>
                 <SelectContent className="p-1">
-                  {paymentMethods.map(({ label, value }) => (
-                    <SelectItemWithItemText key={value} value={value}>
-                      {label}
+                  <SelectItemWithItemText value="all">
+                    All Payment Modes
+                  </SelectItemWithItemText>
+                  {paymentMethods?.map(({ idx, account_name }) => (
+                    <SelectItemWithItemText key={idx} value={idx}>
+                      {account_name}
                     </SelectItemWithItemText>
                   ))}
                 </SelectContent>
@@ -128,71 +173,33 @@ export const PaymentSection = ({ type = "Payment In" }) => {
                 </DropdownMenu>
               </div>
             </div>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Receipt No.</TableHead>
-                  <TableHead>Party Name</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Payment Mode</TableHead>
-                  <TableHead>Amount</TableHead>
-                  <TableHead>Action</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {paymentInData.map(
-                  ({ receiptNumber, partyName, paymentMode, amount }) => (
-                    <TableRow key={receiptNumber}>
-                      <TableCell>{receiptNumber}</TableCell>
-                      <TableCell>{partyName}</TableCell>
-                      <TableCell>
-                        <Tooltip>
-                          <TooltipTrigger>
-                            {formatDate(new Date())}
-                          </TooltipTrigger>
-                          <TooltipContent
-                            title={formatDate(new Date(), "dd MMM yyyy h:mm a")}
-                          />
-                        </Tooltip>
-                      </TableCell>
-                      <TableCell>{paymentMode}</TableCell>
-                      <TableCell>{amount}</TableCell>
-                      <TableCell className="flex gap-2">
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <IconButton intent="ghost">
-                              <PdfIcon />
-                            </IconButton>
-                          </TooltipTrigger>
-                          <TooltipContent title="Preview Receipt" />
-                        </Tooltip>
-                        <PaymentActions />
-                      </TableCell>
-                    </TableRow>
-                  )
-                )}
-              </TableBody>
-            </Table>
+            {!isLoading && paymentsCount === 0 ? (
+              <TransactionNotFoundSection />
+            ) : (
+              <PaymentTable
+                type={type}
+                isLoading={isLoading}
+                paymentsData={paymentsData}
+                hasNextPage={hasNextPage}
+                isFetchingNextPage={isFetchingNextPage}
+                fetchNextPage={fetchNextPage}
+              />
+            )}
           </div>
-        </>
-      ) : (
-        <PaymentInEmptySection
-          togglePaymentDialog={togglePaymentDialog}
-          type={type}
-        />
+        </div>
       )}
-      <PaymentDialogs
-        showPaymentDialog={showPaymentDialog}
-        type={type}
-        togglePaymentDialog={togglePaymentDialog}
-      />
-    </div>
+    </>
   );
 };
 
-const PaymentInEmptySection = ({ togglePaymentDialog, type }) => {
+const PaymentEmptySection = ({
+  setShowPaymentDialog,
+  showPaymentDialog,
+  serialNumber,
+  type,
+}) => {
   return (
-    <Empty className="w-full h-full flex flex-col items-center justify-center gap-6">
+    <Empty className="w-full pt-[88px] flex flex-col items-center justify-center gap-6">
       <span aria-hidden>
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -326,9 +333,20 @@ const PaymentInEmptySection = ({ togglePaymentDialog, type }) => {
           Click on the Add {type} button and start managing your transactions.
         </EmptyDescription>
         <EmptyFooter>
-          <Button size="2" iconStart={PlusIcon} onClick={togglePaymentDialog}>
-            Add {type}
-          </Button>
+          <Dialog open={showPaymentDialog} onOpenChange={setShowPaymentDialog}>
+            <DialogTrigger asChild>
+              <Button size="2" iconStart={PlusIcon}>
+                Add {type}
+              </Button>
+            </DialogTrigger>
+            <PaymentDialogContent title={`Add ${type}`}>
+              <PaymentForm
+                serialNumber={serialNumber}
+                type={type}
+                closeDialog={() => setShowPaymentDialog(false)}
+              />
+            </PaymentDialogContent>
+          </Dialog>
         </EmptyFooter>
       </div>
     </Empty>
@@ -336,46 +354,10 @@ const PaymentInEmptySection = ({ togglePaymentDialog, type }) => {
 };
 
 const sortByOptions = [
-  { label: "Latest", value: "latest" },
-  { label: "Oldest", value: "oldest" },
-  { label: "Amount: Low to High", value: "lowest" },
-  { label: "Amount: High to Low", value: "highest" },
+  { label: "Latest", value: "-date" },
+  { label: "Oldest", value: "date" },
+  { label: "Amount: Low - High", value: "total_amount" },
+  { label: "Amount: High - Low", value: "-total_amount" },
 ];
 
-const paymentInData = [
-  {
-    receiptNumber: "283",
-    partyName: "Party ",
-    date: "2023 sep 25",
-    paymentMode: "Cash",
-    amount: "Rs.75000",
-  },
-  {
-    receiptNumber: "203",
-    partyName: "Party Name",
-    date: "2022 dec 25",
-    paymentMode: "Wallet",
-    amount: "Rs.7500",
-  },
-  {
-    receiptNumber: "231",
-    partyName: "Party 5",
-    date: "2023 sep 25",
-    paymentMode: "Cash",
-    amount: "Rs.35000",
-  },
-  {
-    receiptNumber: "230",
-    partyName: "Party 1",
-    date: "2021 oct 25",
-    paymentMode: "Bank",
-    amount: "Rs.5000",
-  },
-  {
-    receiptNumber: "123",
-    partyName: "Party 1",
-    date: "2023 sep 25",
-    paymentMode: "Cash",
-    amount: "Rs.25000",
-  },
-];
+export { PaymentSection };

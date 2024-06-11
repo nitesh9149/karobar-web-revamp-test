@@ -42,7 +42,7 @@ import {
   useDeletePaymentAccount,
   usePaymentAccountDetail,
 } from "@/query-mutations/payment";
-import { usePaginatedTransactions } from "@/query-mutations/transaction";
+import { useTransactions } from "@/query-mutations/transactions";
 
 export const AccountActions = ({ isDetailLoading, type }) => {
   return (
@@ -211,12 +211,14 @@ function EditPaymentAccountDialog({ children }) {
 function DeletePaymentAccountAlertDialog({ children }) {
   const accountId = useRouter().query.id;
 
-  const { data, isLoading } = usePaginatedTransactions({
-    params: {
+  const { data, isLoading } = useTransactions(
+    {
       from_account: accountId,
     },
-    select: (data) => data.pages[0].count,
-  });
+    {
+      select: (data) => data.pages[0].count,
+    }
+  );
 
   const [open, setOpen] = useState(false);
   const { mutate: deletePaymentAccountFn, isPending } = useDeletePaymentAccount(

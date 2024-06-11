@@ -32,7 +32,6 @@ const inputVariants = cva(
       error: {
         true: "!bg-surface-error !border-error",
       },
-
       readOnly: {
         true: "!bg-surface-disabled hover:!bg-surface-disabled !text-default pointer-events-none",
       },
@@ -361,6 +360,8 @@ const SelectInput = React.forwardRef(
     },
     ref
   ) => {
+    // This will be removed in future. So don't use it
+    return null;
     return (
       <Select ref={ref} onValueChange={onChange} value={value}>
         <FormControl>
@@ -451,6 +452,33 @@ const InputWithSelect = React.forwardRef(({ children, ...props }, ref) => {
 
 InputWithSelect.displayName = "InputWithSelect";
 
+const TimePicker = React.forwardRef(
+  (
+    { intent, className, size, readOnly = false, error = false, ...props },
+    ref
+  ) => {
+    return (
+      <input
+        readOnly={readOnly}
+        type="time"
+        className={cn(
+          inputVariants({
+            error: !!error,
+            readOnly,
+            intent,
+            size,
+            className,
+          })
+        )}
+        ref={ref}
+        {...props}
+      />
+    );
+  }
+);
+
+TimePicker.displayName = "TimePicker";
+
 export {
   Input,
   SearchInput,
@@ -461,4 +489,5 @@ export {
   InputwithDropdown,
   InputWithSelect,
   inputVariants,
+  TimePicker,
 };

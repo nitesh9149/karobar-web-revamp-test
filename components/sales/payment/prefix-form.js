@@ -2,9 +2,9 @@
 import { TrashIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
+  DialogClose,
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
-  DialogFooter,
   DialogFooterBordered,
 } from "@/components/ui/dialog";
 import {
@@ -33,21 +33,40 @@ const PrefixDialogContent = ({ title, leadingNode, children }) => {
   );
 };
 
-const PrefixForm = ({ mode = "Add", prefix, ...props }) => {
+const getPrefixAndSerialNumber = (receiptNum) => {
+  const prefixAndSerial = receiptNum?.split("/");
+  const prefix = prefixAndSerial?.length > 1 ? prefixAndSerial[0] : "";
+  const serialNumber =
+    prefixAndSerial?.length < 2 ? prefixAndSerial[0] : prefixAndSerial[1] || "";
+  return [prefix, serialNumber];
+};
+
+const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
+  const [prefix, serialNumber] = getPrefixAndSerialNumber(value);
   const form = useForm({
     resolver: zodResolver(prefixSchema),
     defaultValues: {
       prefix: prefix || "",
-      startingSerialNumber: "",
+      startingSerialNumber: serialNumber || "",
     },
   });
 
   function onSubmit(values) {
-    console.log(values);
+    const { prefix, startingSerialNumber } = values;
+    onChange(`${prefix}/${startingSerialNumber}`);
+    onClose();
   }
+
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          form.handleSubmit(onSubmit)(e);
+        }}
+        {...props}
+      >
         <DialogContentBorderedScrollableArea>
           <div className="space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -58,7 +77,11 @@ const PrefixForm = ({ mode = "Add", prefix, ...props }) => {
                   <FormItem>
                     <FormLabel>Prefix</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter Prefix" {...field} />
+                      <Input
+                        intent="transparent"
+                        placeholder="Enter Prefix"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -71,20 +94,30 @@ const PrefixForm = ({ mode = "Add", prefix, ...props }) => {
                   <FormItem>
                     <FormLabel>Starting Serial Number</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter Serial Number" {...field} />
+                      <Input
+                        type="number"
+                        intent="transparent"
+                        placeholder="Enter Serial Number"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
             </div>
-            <Button
-              intent="plainError"
-              iconStart={TrashIcon}
-              className="hover:bg-transparent"
-            >
-              Remove Prefix
-            </Button>
+            <DialogClose asChild>
+              <Button
+                intent="plainError"
+                iconStart={TrashIcon}
+                className="hover:bg-transparent px-0"
+                onClick={() => {
+                  onChange(serialNumber || "");
+                }}
+              >
+                Remove Prefix
+              </Button>
+            </DialogClose>
           </div>
         </DialogContentBorderedScrollableArea>
         <DialogFooterBordered>
@@ -96,8 +129,10 @@ const PrefixForm = ({ mode = "Add", prefix, ...props }) => {
 };
 
 const prefixSchema = z.object({
-  prefix: z.string().min(1, { message: "Prefix is Required" }),
-  startingSerialNumber: z.string().min(1, { message: "Serial No is Required" }),
+  prefix: z.string().optional(),
+  startingSerialNumber: z.coerce
+    .number()
+    .min(1, { message: "Serial No is Required" }),
 });
 
 export { PrefixDialogContent, PrefixForm };

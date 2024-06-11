@@ -14,7 +14,7 @@ import { TrashIcon } from "@/components/icons";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { columns } from "@/pages/import-data/items";
 
-function ItemsTable({ data, deleteRow }) {
+function ItemsTable({ data, deleteRow, updateRow }) {
   return (
     <Table>
       <TableHeader>
@@ -66,7 +66,11 @@ function ItemsTable({ data, deleteRow }) {
               );
             })}
             <TableCell>
-              <ImportItemDetailModal />
+              <ImportItemDetailModal
+                rowId={row.id}
+                itemData={row}
+                updateRow={updateRow}
+              />
               <IconButton
                 intent="neutralSoft"
                 label="Delete Item"

@@ -5,16 +5,16 @@ async function getBusinessList() {
   return response.data.results;
 }
 
+function getBusinessDetail(id) {
+  return async () => {
+    const response = await authAxios.get(`/business/${id}/`);
+    return response.data;
+  };
+}
+
 async function getBusinessCategories() {
   const response = await authAxios.get("/business/categories/");
   return response.data;
-}
-
-function getBusinessDetail(idx) {
-  return async () => {
-    const response = await authAxios.get(`/business/${idx}/`);
-    return response.data;
-  };
 }
 
 async function createBusiness(payload) {

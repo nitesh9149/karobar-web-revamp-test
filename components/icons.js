@@ -1543,6 +1543,33 @@ export function DownloadIcon() {
   );
 }
 
+export function DuplicateIcon() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="14"
+      height="12"
+      viewBox="0 0 14 12"
+      fill="none"
+    >
+      <path
+        d="M12.3333 4.66659L6.99996 1.33325L1.66663 4.66659L6.99996 7.99992L12.3333 4.66659Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M12.3332 7.33325L6.9999 10.6666L1.66656 7.33325"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function PinLockedIcon() {
   return (
     <svg

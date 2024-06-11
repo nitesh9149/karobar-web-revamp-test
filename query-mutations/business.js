@@ -20,10 +20,12 @@ function useBusinessCategories() {
 }
 
 function useBusinessDetail() {
-  const { business } = useBusiness();
+  const {
+    business: { business },
+  } = useBusiness();
   return useQuery({
-    queryKey: ["business", "detail", business.business.idx],
-    queryFn: getBusinessDetail(business.business.idx),
+    queryKey: ["business", "detail", business.idx],
+    queryFn: getBusinessDetail(business.idx),
   });
 }
 

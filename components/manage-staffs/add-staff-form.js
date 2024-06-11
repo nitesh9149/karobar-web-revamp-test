@@ -134,6 +134,7 @@ const AddStaffForm = ({
                       <Input
                         intent="transparent"
                         placeholder="eg. Ram Karki"
+                        maxLength="100"
                         {...field}
                       />
                     </FormControl>

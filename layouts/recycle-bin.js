@@ -1,6 +1,6 @@
 import { BrowseItems } from "@/components/recycle-bin/browse-items";
 import { DashboardLayout } from "./dashboard";
-import { ProtectedLayoutWrapper } from "./protected";
+import { ProtectedLayout } from "./protected";
 
 function RecycleBinLayout({ children }) {
   return (
@@ -17,11 +17,11 @@ function RecycleBinLayout({ children }) {
 
 function RecycleBinLayoutWrapper(component) {
   component.getLayout = (page) => (
-    <ProtectedLayoutWrapper>
+    <ProtectedLayout>
       <DashboardLayout>
         <RecycleBinLayout>{page}</RecycleBinLayout>
       </DashboardLayout>
-    </ProtectedLayoutWrapper>
+    </ProtectedLayout>
   );
 }
 

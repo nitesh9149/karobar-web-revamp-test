@@ -7,13 +7,12 @@ import {
 } from "@/components/ui/empty-state";
 import Image from "next/image";
 import { RecycleBinLayoutWrapper } from "@/layouts/recycle-bin";
-import RecycleTypePage from "./[type]";
 
 export const metadata = {
   title: "Recyle Bin",
 };
 
-export default function RecycleBinPage() {
+function RecycleBinPage() {
   return (
     <div className="h-full grid place-content-center">
       <Empty>
@@ -37,3 +36,4 @@ export default function RecycleBinPage() {
 }
 
 RecycleBinLayoutWrapper(RecycleBinPage);
+export default RecycleBinPage;

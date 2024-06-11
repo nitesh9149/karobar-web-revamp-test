@@ -1,15 +1,21 @@
 "use client";
-import { useToggle } from "@/hooks/use-toggle";
-import React from "react";
-import { PaymentDialogs } from "./payment-dialogs";
+import React, { useState } from "react";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuIcon,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { EditIcon, TrashIcon, VerticalDotsIcon } from "@/components/icons";
+import {
+  DuplicateIcon,
+  EditIcon,
+  ShareIcon,
+  TrashIcon,
+  VerticalDotsIcon,
+} from "@/components/icons";
 import {
   Tooltip,
   TooltipContent,
@@ -23,44 +29,128 @@ import {
   AlertDialogFooter,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
+import { useToast } from "@/hooks/use-toast";
+import { useRouter } from "next/router";
+import { useBusiness } from "@/context/business";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import { PaymentDialogContent, PaymentForm } from "./payment-form";
+import { useDeletePayment } from "@/query-mutations/transactions";
 
-export const PaymentActions = ({ type = "Payment In" }) => {
-  const [showPaymentDialog, togglePaymentDialog] = useToggle();
+export const PaymentActions = ({
+  type = "Payment In",
+  paymentDetails,
+  isPdfActions = false,
+}) => {
+  const [showPaymentDialog, setShowPaymentDialog] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const {
     dropdownOpen,
     dialogOpen,
     setDropdownOpen,
     handleDialogItemOpenChange,
   } = useDialogWithDropdown();
+
+  const { toast } = useToast();
+  const router = useRouter();
+
+  const deletePaymentMutation = useDeletePayment(paymentDetails?.idx, {
+    onSuccess: () => {
+      isPdfActions && router.push("/sales/payment-in");
+      toast({
+        title: "Payment Deleted Successfully",
+      });
+      setShowDeleteDialog(false);
+    },
+    onError: ({ response }) => {
+      const message =
+        response?.non_field_errors?.[0] ?? response?.field_errors?.[0];
+
+      if (message) {
+        toast({
+          intent: "destructiveOutline",
+          title: message || "Something went wrong",
+        });
+      }
+    },
+  });
+
   return (
     <div>
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
         <Tooltip>
           <TooltipTrigger asChild>
             <DropdownMenuTrigger asChild>
-              <IconButton intent="ghost">
+              <IconButton
+                label="payment actions"
+                intent={isPdfActions ? "neutralOutline" : "ghost"}
+              >
                 <VerticalDotsIcon />
               </IconButton>
             </DropdownMenuTrigger>
           </TooltipTrigger>
-          <TooltipContent title="Options" />
+          <TooltipContent title="More Actions" />
         </Tooltip>
         <DropdownMenuContent align="end" hidden={dialogOpen}>
-          <DropdownMenuItem
-            onSelect={(e) => {
-              e.preventDefault();
-              togglePaymentDialog();
+          {isPdfActions && (
+            <>
+              <DropdownMenuItem>
+                <DropdownMenuIcon>
+                  <ShareIcon />
+                </DropdownMenuIcon>
+                Share
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <DropdownMenuIcon>
+                  <DuplicateIcon />
+                </DropdownMenuIcon>
+                Duplicate
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel>Actions</DropdownMenuLabel>
+            </>
+          )}
+          <Dialog
+            open={showPaymentDialog}
+            onOpenChange={() => {
+              setShowPaymentDialog(!showPaymentDialog);
               handleDialogItemOpenChange(!showPaymentDialog);
             }}
           >
-            <DropdownMenuIcon>
-              <EditIcon />
-            </DropdownMenuIcon>
-            Edit {type}
-          </DropdownMenuItem>
-          <AlertDialog onOpenChange={handleDialogItemOpenChange}>
+            <DialogTrigger asChild>
+              <DropdownMenuItem
+                onSelect={(e) => {
+                  e.preventDefault();
+                }}
+              >
+                <>
+                  <DropdownMenuIcon>
+                    <EditIcon />
+                  </DropdownMenuIcon>
+                  Edit {type}
+                </>
+              </DropdownMenuItem>
+            </DialogTrigger>
+            <PaymentDialogContent title={`Edit ${type}`}>
+              <PaymentForm
+                type={type}
+                isEditMode={true}
+                paymentDetails={paymentDetails}
+                closeDialog={() => {
+                  handleDialogItemOpenChange(false);
+                  setShowPaymentDialog(false);
+                }}
+              />
+            </PaymentDialogContent>
+          </Dialog>
+          <AlertDialog
+            open={showDeleteDialog}
+            onOpenChange={() => {
+              setShowDeleteDialog(!showDeleteDialog);
+              handleDialogItemOpenChange(!showDeleteDialog);
+            }}
+          >
             <AlertDialogTrigger asChild>
               <DropdownMenuItem
                 intent="error"
@@ -81,9 +171,14 @@ export const PaymentActions = ({ type = "Payment In" }) => {
           cannot be recovered once it has been deleted."
             >
               <AlertDialogFooter>
-                <Button intent="outline" size="2">
+                <ButtonWithLoader
+                  disabledAndLoading={deletePaymentMutation.isPending}
+                  intent="outline"
+                  size="2"
+                  onClick={() => deletePaymentMutation.mutate()}
+                >
                   Yes, Delete
-                </Button>
+                </ButtonWithLoader>
                 <AlertDialogCancel asChild>
                   <Button intent="danger" size="2">
                     Cancel
@@ -94,15 +189,6 @@ export const PaymentActions = ({ type = "Payment In" }) => {
           </AlertDialog>
         </DropdownMenuContent>
       </DropdownMenu>
-      <PaymentDialogs
-        showPaymentDialog={showPaymentDialog}
-        type={type}
-        handleDialogItemOpenChange={handleDialogItemOpenChange}
-        togglePaymentDialog={() => {
-          togglePaymentDialog();
-          handleDialogItemOpenChange(!showPaymentDialog);
-        }}
-      />
     </div>
   );
 };

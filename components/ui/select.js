@@ -19,11 +19,15 @@ const selectTriggerVariants = cva(
         ghost: "bg-transparent text-default",
         // used inside forms
         form: "relative hover:bg-secondary active:border-hover active:bg-secondary bg-background focus:outline-none data-[placeholder]:text-default-tertiary text-default text-16 border-border border hover:border-hover",
+        //used inside forms inside dialogs
         transparent:
           "relative hover:bg-secondary active:border-hover active:bg-secondary bg-transparent focus:outline-none data-[placeholder]:text-default-tertiary text-default text-16 border-border border hover:border-hover",
       },
       readOnly: {
         true: "text-default hover:text-default bg-surface-disabled hover:bg-surface-disabled pointer-events-none",
+      },
+      error: {
+        true: "bg-surface-error hover:bg-surface-error border-error hover:border-error",
       },
       size: {
         1: "px-3 h-9",
@@ -39,32 +43,61 @@ const selectTriggerVariants = cva(
 
 const SelectTrigger = React.forwardRef(
   (
-    { className, iconClassName, children, intent, size, readOnly, ...props },
+    {
+      className,
+      children,
+      intent,
+      startIcon,
+      endIcon,
+      size,
+      readOnly,
+      error,
+      ...props
+    },
     ref
   ) => (
     <SelectPrimitive.Trigger
       ref={ref}
       className={cn(
-        selectTriggerVariants({ intent, size, readOnly, className })
+        selectTriggerVariants({
+          intent,
+          size,
+          error: !!error,
+          readOnly,
+          className: cn(startIcon && "pl-10", className),
+        })
       )}
       {...props}
     >
+      {startIcon && (
+        <span
+          aria-hidden
+          className={cn(
+            "pointer-events-none text-icon-icon hover:text-icon-hover absolute inset-y-0 left-0 pl-3 flex items-center",
+            error && "text-icon-error"
+          )}
+        >
+          {startIcon}
+        </span>
+      )}
       {children}
       <SelectPrimitive.Icon className="text-icon-icon hover:text-icon-hover ml-3 group-disabled:text-icon-disabled">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="16"
-          height="16"
-          viewBox="0 0 16 16"
-          fill="none"
-        >
-          <path
-            fillRule="evenodd"
-            clipRule="evenodd"
-            d="M3.3442 6.56859C3.54566 6.3537 3.88317 6.34282 4.09805 6.54427L7.99995 10.2023L11.9018 6.54427C12.1168 6.34282 12.4542 6.3537 12.6557 6.56859C12.8571 6.78348 12.8462 7.121 12.6314 7.32245L8.36472 11.3225C8.15957 11.5148 7.84034 11.5148 7.63518 11.3225L3.36852 7.32245C3.15363 7.121 3.14275 6.78348 3.3442 6.56859Z"
-            fill="currentcolor"
-          />
-        </svg>
+        {endIcon ?? (
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+          >
+            <path
+              fillRule="evenodd"
+              clipRule="evenodd"
+              d="M3.3442 6.56859C3.54566 6.3537 3.88317 6.34282 4.09805 6.54427L7.99995 10.2023L11.9018 6.54427C12.1168 6.34282 12.4542 6.3537 12.6557 6.56859C12.8571 6.78348 12.8462 7.121 12.6314 7.32245L8.36472 11.3225C8.15957 11.5148 7.84034 11.5148 7.63518 11.3225L3.36852 7.32245C3.15363 7.121 3.14275 6.78348 3.3442 6.56859Z"
+              fill="currentcolor"
+            />
+          </svg>
+        )}
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   )
@@ -178,6 +211,7 @@ const SelectItemWithItemText = React.forwardRef(
 );
 
 SelectItemWithItemText.displayName = "SelectItemWithItemText";
+
 const SelectSeparator = React.forwardRef(({ className, ...props }, ref) => (
   <SelectPrimitive.Separator
     ref={ref}

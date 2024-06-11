@@ -31,9 +31,8 @@ import {
 } from "@/components/ui/table";
 import { BodySm, BodyXs, HeadingSm } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { usePaginatedTransactions } from "@/query-mutations/transaction";
 import { useRouter } from "next/router";
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 import RemarkHoverCard from "../remark-hover-card";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
@@ -41,6 +40,7 @@ import DateTooltip from "../date-tooltip";
 import { useDebounce } from "@/hooks/use-debounce";
 import { DateRangeFilter } from "../date-range-filter";
 import { format } from "date-fns";
+import { useTransactions } from "@/query-mutations/transactions";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -59,19 +59,17 @@ export function Transactions() {
   const [transactionType, setTransactionType] = useState(ALL_TRANSACTIONS);
   const debouncedSearch = useDebounce(search);
 
-  const transactionsQuery = usePaginatedTransactions({
-    params: {
-      from_account: accountId,
-      search: debouncedSearch,
-      ordering: sortBy,
-      type: transactionType === ALL_TRANSACTIONS ? null : transactionType,
-      start_date: selectedRange.from
-        ? format(new Date(selectedRange.from), "yyyy-MM-dd")
-        : null,
-      end_date: selectedRange.to
-        ? format(new Date(selectedRange.to), "yyyy-MM-dd")
-        : null,
-    },
+  const transactionsQuery = useTransactions({
+    from_account: accountId,
+    search: debouncedSearch,
+    ordering: sortBy,
+    type: transactionType === ALL_TRANSACTIONS ? null : transactionType,
+    start_date: selectedRange.from
+      ? format(new Date(selectedRange.from), "yyyy-MM-dd")
+      : null,
+    end_date: selectedRange.to
+      ? format(new Date(selectedRange.to), "yyyy-MM-dd")
+      : null,
   });
 
   const transactions =
