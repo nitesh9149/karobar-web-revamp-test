@@ -139,7 +139,6 @@ function getDueDuration(date, dueDate) {
     dueDate && overdue ? "Overdue" : dueDistance ? "Due in " + dueDistance : "";
   return dueDuration;
 }
-
 // returns status by comparing total amount and used amount
 function getInvoiceStatus(totalAmount, usedAmount) {
   const status =
