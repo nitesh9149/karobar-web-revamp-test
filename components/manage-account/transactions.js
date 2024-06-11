@@ -33,7 +33,7 @@ import { BodySm, BodyXs, HeadingSm } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { usePaginatedTransactions } from "@/query-mutations/transaction";
 import { useRouter } from "next/router";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import RemarkHoverCard from "../remark-hover-card";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
@@ -131,6 +131,7 @@ export function Transactions() {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+
       {!transactionsQuery.isLoading && !transactions.length ? (
         <TransactionEmptySection />
       ) : (
@@ -144,6 +145,7 @@ export function Transactions() {
               <TableHead>Remarks</TableHead>
             </TableRow>
           </TableHeader>
+
           <TableBody>
             {transactionsQuery.isLoading ? (
               <TableSkeleton row={3} col={5} />
@@ -372,3 +374,13 @@ const sortByOptions = [
     value: "-amount",
   },
 ];
+
+async function fetchServerPage(limit, offset = 0) {
+  const rows = new Array(limit)
+    .fill(0)
+    .map((e, i) => `Async loaded row #${i + offset * limit}`);
+
+  await new Promise((r) => setTimeout(r, 500));
+
+  return { rows, nextOffset: offset + 1 };
+}

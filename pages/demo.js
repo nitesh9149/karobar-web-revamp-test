@@ -1,180 +1,203 @@
-import { AccountCardSkeleton } from "@/components/manage-account/account-card";
-import { useInfiniteQuery } from "@tanstack/react-query";
-import { useVirtualizer } from "@tanstack/react-virtual";
-import { useEffect, useRef } from "react";
+// import * as React from "react";
+// import { useInfiniteQuery } from "@tanstack/react-query";
+// import { useVirtualizer } from "@tanstack/react-virtual";
+// import {
+//   Table,
+//   TableBody,
+//   TableCell,
+//   TableHead,
+//   TableHeader,
+//   TableRow,
+// } from "@/components/ui/table";
 
-async function fetchServerPage(limit, offset) {
-  console.log("fetching Next");
-  const rows = new Array(limit)
-    .fill(0)
-    .map((e, i) => `Async loaded row #${i + offset * limit}`);
-  await new Promise((r) => setTimeout(r, 500));
-  return { rows, nextOffset: offset + 1 };
-}
+import { cn } from "@/utils";
 
-export default function DemoPage() {
+// async function fetchServerPage(limit, offset) {
+//   console.log("fetching Next");
+//   const rows = new Array(limit)
+//     .fill(0)
+//     .map((e, i) => `Async loaded row #${i + offset * limit}`);
+//   await new Promise((r) => setTimeout(r, 500));
+//   return { rows, nextOffset: offset + 1 };
+// }
+
+// function VirtualizedTable() {
+//   const { data, isFetchingNextPage, fetchNextPage, hasNextPage } =
+//     useInfiniteQuery({
+//       queryKey: ["projects"],
+//       initialPageParam: 0,
+//       queryFn: (ctx) => fetchServerPage(100, ctx.pageParam),
+//       getNextPageParam: (_lastGroup, groups) => groups.length,
+//     });
+
+//   const allRows = data ? data.pages.flatMap((d) => d.rows) : [];
+
+//   const tableContainerRef = React.useRef();
+
+//   const rowVirtualizer = useVirtualizer({
+//     count: allRows.length,
+//     getScrollElement: () => tableContainerRef.current,
+//     estimateSize: () => 200,
+//     overscan: 5,
+//     measureElement:
+//       typeof window !== "undefined" &&
+//       navigator.userAgent.indexOf("Firefox") === -1
+//         ? (element) => element?.getBoundingClientRect().height
+//         : undefined,
+//   });
+
+//   const items = rowVirtualizer.getVirtualItems();
+
+//   React.useEffect(() => {
+//     const [lastItem] = [...items].reverse();
+
+//     if (!lastItem) {
+//       return;
+//     }
+
+//     if (
+//       lastItem.index >= allRows.length - 1 &&
+//       hasNextPage &&
+//       !isFetchingNextPage
+//     ) {
+//       fetchNextPage();
+//     }
+//   }, [hasNextPage, fetchNextPage, allRows.length, isFetchingNextPage, items]);
+
+//   return (
+//     <div>
+//       <h2>All Rows ({allRows.length})</h2>
+//       <Table
+//         ref={tableContainerRef}
+//         className="grid"
+//         containerClassName="relative h-[400px] overflow-y-auto"
+//       >
+//         <TableHeader>
+//           <TableRow>
+//             <TableHead>Type</TableHead>
+//             <TableHead>Date</TableHead>
+//             <TableHead>Total</TableHead>
+//             <TableHead>Balance</TableHead>
+//             <TableHead>Remarks</TableHead>
+//           </TableRow>
+//         </TableHeader>
+
+//         <TableBody
+//           className="contents relative"
+//           style={{
+//             height: `${rowVirtualizer.getTotalSize()}px`,
+//           }}
+//         >
+//           {rowVirtualizer.getVirtualItems().map((virtualRow) => {
+//             const row = allRows[virtualRow.index];
+//             return (
+//               <TableRow
+//                 key={virtualRow.index}
+//                 data-index={virtualRow.index}
+//                 ref={(node) => rowVirtualizer.measureElement(node)}
+//                 className="absolute contents"
+//                 style={{
+//                   transform: `translateY(${virtualRow.start}px)`,
+//                 }}
+//               >
+//                 {[...Array(5).keys()].map((id) => (
+//                   <TableCell
+//                     className={id % 2 === 0 ? "w-[400px]" : "w-[150px]"}
+//                     key={id}
+//                   >
+//                     {row}
+//                     <br />
+//                     Lorem ipsum, dolor sit amet consectetur adipisicing elit.
+//                     Maiores iste, consequuntur facere voluptatibus, dolorem esse
+//                     ab vel minima quaerat architecto, impedit dolore similique!
+//                     Dolores quasi quas delectus optio, sit laudantium?
+//                   </TableCell>
+//                 ))}
+//               </TableRow>
+//             );
+//           })}
+//         </TableBody>
+//       </Table>
+
+//       {/* <Table containerClassName="h-[400px] overflow-y-auto">
+//         <TableHeader>
+//           <TableRow>
+//             <TableHead>Type</TableHead>
+//             <TableHead>Date</TableHead>
+//             <TableHead>Total</TableHead>
+//             <TableHead>Balance</TableHead>
+//             <TableHead>Remarks</TableHead>
+//           </TableRow>
+//         </TableHeader>
+
+//         <TableBody>
+//           {allRows.map((row, index) => {
+//             return (
+//               <TableRow key={index}>
+//                 {[...Array(5).keys()].map((id) => (
+//                   <TableCell key={id}>
+//                     {row}
+//                     <br />
+//                     Lorem ipsum, dolor sit amet consectetur adipisicing elit.
+//                     Maiores iste, consequuntur facere voluptatibus, dolorem esse
+//                     ab vel minima quaerat architecto, impedit dolore similique!
+//                     Dolores quasi quas delectus optio, sit laudantium?
+//                   </TableCell>
+//                 ))}
+//               </TableRow>
+//             );
+//           })}
+//         </TableBody>
+//       </Table> */}
+//     </div>
+//   );
+// }
+
+// export default function DemoPage() {
+//   const [search, setSearch] = React.useState("");
+//   return (
+//     <div className="space-y-4">
+//       <input
+//         type="text"
+//         placeholder="Enter a Search"
+//         value={search}
+//         onChange={(e) => setSearch(e.target.value)}
+//       />
+//       <VirtualizedTable />
+//     </div>
+//   );
+// }
+
+export default function Demo() {
   return (
-    <section className="h-screen overflow-y-auto space-y-6">
-      {/* <FixedVirtualizedItemHeight /> */}
-      <DynamicVirtualizedItemHeight />
-    </section>
-  );
-}
-
-function FixedVirtualizedItemHeight() {
-  const parentRef = useRef();
-
-  const { data, hasNextPage, isLoading, isFetchingNextPage, fetchNextPage } =
-    useInfiniteQuery({
-      queryKey: ["projects"],
-      initialPageParam: 0,
-      queryFn: (ctx) => fetchServerPage(10, ctx.pageParam),
-      getNextPageParam: (_lastPage, allPages) => allPages.length,
-    });
-
-  const allRows = data?.pages?.flatMap((page) => page.rows) ?? [];
-
-  const virtualizer = useVirtualizer({
-    count: hasNextPage ? allRows.length + 1 : allRows.length,
-    getScrollElement: () => parentRef.current,
-    estimateSize: () => 50,
-  });
-
-  const items = virtualizer.getVirtualItems();
-
-  useEffect(() => {
-    const [lastItem] = [...items].reverse();
-
-    if (!lastItem) {
-      return;
-    }
-
-    if (
-      lastItem.index >= allRows.length - 1 &&
-      hasNextPage &&
-      !isFetchingNextPage
-    ) {
-      fetchNextPage();
-    }
-  }, [hasNextPage, allRows.length, isFetchingNextPage, items, fetchNextPage]);
-
-  return (
-    <div>
-      <h2>Fixed Height</h2>
-      <div ref={parentRef} className="w-full overflow-y-auto h-[400px]">
-        {isLoading && <AccountCardSkeleton />}
-        <div
-          className="relative w-full"
-          style={{ height: `${virtualizer.getTotalSize()}px` }}
-        >
-          {items.map((virtualRow) => {
-            const isLoaderRow = virtualRow.index > allRows.length - 1;
-            const row = allRows[virtualRow.index];
-            return (
-              <div
-                key={virtualRow.index}
-                className={
-                  virtualRow.index % 2 === 0
-                    ? "bg-fill-primary"
-                    : "bg-fill-secondary"
-                }
-                style={{
-                  position: "absolute",
-                  top: 0,
-                  left: 0,
-                  width: "100%",
-                  height: `${virtualRow.size}px`,
-                  transform: `translateY(${virtualRow.start}px)`,
-                }}
-              >
-                {isLoaderRow ? "loading..." : row}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function DynamicVirtualizedItemHeight() {
-  const parentRef = useRef();
-
-  const { data, hasNextPage, isFetchingNextPage, fetchNextPage } =
-    useInfiniteQuery({
-      queryKey: ["projects"],
-      initialPageParam: 0,
-      queryFn: (ctx) => fetchServerPage(10, ctx.pageParam),
-      getNextPageParam: (_lastPage, allPages) => allPages.length,
-    });
-
-  const allRows = data?.pages?.flatMap((page) => page.rows) ?? [];
-
-  const virtualizer = useVirtualizer({
-    count: allRows.length,
-    getScrollElement: () => parentRef.current,
-    estimateSize: () => 5,
-  });
-
-  const items = virtualizer.getVirtualItems();
-
-  useEffect(() => {
-    const [lastItem] = [...items].reverse();
-
-    if (!lastItem) {
-      return;
-    }
-
-    if (
-      lastItem.index >= allRows.length - 1 &&
-      hasNextPage &&
-      !isFetchingNextPage
-    ) {
-      fetchNextPage();
-    }
-  }, [hasNextPage, allRows.length, isFetchingNextPage, items, fetchNextPage]);
-
-  return (
-    <div>
-      <h2>Dynamic Height ({allRows.length ?? 0})</h2>
-
-      <div ref={parentRef} className="w-full h-[400px] overflow-y-auto">
-        <div
-          style={{ height: virtualizer.getTotalSize() }}
-          className="w-full relative"
-        >
-          <div
-            className="absolute top-0 w-full left-0"
-            style={{ transform: `translateY(${items[0]?.start ?? 0}px)` }}
-          >
-            {items.map((virtualRow) => {
-              return (
-                <div
-                  key={virtualRow.key}
-                  ref={virtualizer.measureElement}
-                  className={
-                    virtualRow.index % 2 === 0
-                      ? "bg-fill-primary"
-                      : "bg-fill-secondary"
-                  }
+    <div className="h-[400px] overflow-y-auto border border-primary">
+      <table className="w-full border border-orange">
+        <thead>
+          <tr className="[&>*]:border [&>*]:border-blue ">
+            <th>First Name</th>
+            <th>Last Name</th>
+            <th>Age</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          {[...Array(100).keys()].map((id) => (
+            <tr key={id}>
+              {[...Array(4).keys()].map((id) => (
+                <td
+                  className={cn(
+                    "border  border-error",
+                    id === 2 && "bg-fill-cyan w-[300px]"
+                  )}
+                  key={id}
                 >
-                  <p>
-                    Lorem
-                    {/* ipsum dolor, sit amet consectetur adipisicing elit.
-                    Modi facere ad illum aut asperiores, doloribus magnam quos
-                    eaque sapiente ab commodi ipsum ullam! Quae nulla nihil,
-                    libero natus expedita aliquam!k Lorem ipsum dolor sit amet
-                    consectetur adipisicing elit. Incidunt odio harum, nesciunt
-                    a nemo eius. In earum esse quis sunt nihil nulla,
-                    perspiciatis, praesentium nam aperiam, magni magnam cumque
-                    odit! */}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
+                  Cell -{id}{" "}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

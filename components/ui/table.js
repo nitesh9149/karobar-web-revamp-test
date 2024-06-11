@@ -3,16 +3,19 @@ import * as React from "react";
 import { cn } from "@/utils";
 import { Skeleton } from "./skeleton";
 
-const Table = React.forwardRef(({ className, ...props }, ref) => (
-  <div
-    className={cn(
-      "border border-border rounded-4 relative w-full overflow-x-auto scrollbar-thin",
-      className
-    )}
-  >
-    <table ref={ref} className={cn("w-full")} {...props} />
-  </div>
-));
+const Table = React.forwardRef(
+  ({ className, containerClassName, ...props }, ref) => (
+    <div
+      ref={ref}
+      className={cn(
+        "border h-full border-border rounded-4 relative w-full overflow-x-auto scrollbar-thin",
+        containerClassName
+      )}
+    >
+      <table className={cn("w-full", className)} {...props} />
+    </div>
+  )
+);
 
 Table.displayName = "Table";
 

@@ -66,19 +66,16 @@ function AccountCardSkeleton({ row = 10 }) {
   ));
 }
 
-const AccountCard = forwardRef(function ({
-  id,
-  type,
-  title,
-  balance,
-  ...props
-}) {
+const AccountCard = forwardRef(function (
+  { id, type, title, balance, ...props },
+  ref
+) {
   const router = useRouter();
   const currencyFormatter = useCurrencyPositionFormatter();
   const active = router.query.id === id;
 
   return (
-    <div className="flex flex-col" {...props}>
+    <div ref={ref} className="flex flex-col" {...props}>
       <BrowseCard active={active} href={`/manage-account/${id}`}>
         <div className="flex gap-3 items-center flex-grow">
           <span aria-hidden>{ACCOUNT_TYPE_ICON_OBJ[type]}</span>
