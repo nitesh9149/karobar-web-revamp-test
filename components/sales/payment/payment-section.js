@@ -31,7 +31,6 @@ import {
   useTransactions,
 } from "@/query-mutations/transactions";
 import { PaymentTable } from "./payment-table";
-import { useAllBusinessAccounts } from "@/query-mutations/business";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import {
   PaymentDialogContent,
@@ -40,6 +39,7 @@ import {
 } from "./payment-form";
 import { formatBackendDate } from "@/utils";
 import { useDebounce } from "@uidotdev/usehooks";
+import { usePaymentAccounts } from "@/query-mutations/payment";
 
 const PaymentSection = ({ type = "Payment In" }) => {
   const [search, setSearch] = useState("");
@@ -50,7 +50,7 @@ const PaymentSection = ({ type = "Payment In" }) => {
   });
   const [selectedPaymentMode, setSelectedPaymentMode] = useState("all");
   const debouncedSearch = useDebounce(search, 300);
-  const { data: paymentMethods } = useAllBusinessAccounts();
+  const { data: paymentMethods } = usePaymentAccounts();
   const { data: prevSerialNumber } = useSerialNumbers();
   const serialNumber = incrementSerialNumber(prevSerialNumber, type);
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);

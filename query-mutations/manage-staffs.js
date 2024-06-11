@@ -28,6 +28,7 @@ function usePaginatedStaffs() {
     queryFn: getStaffs(),
   });
 }
+
 function usePermissions() {
   const {
     business: { business },
@@ -63,4 +64,9 @@ function useDeleteStaff({ onSuccess }) {
   });
 }
 
-export { useCreateOrUpdateStaff, usePaginatedStaffs, usePermissions, useDeleteStaff };
+export {
+  useCreateOrUpdateStaff,
+  usePaginatedStaffs,
+  usePermissions,
+  useDeleteStaff,
+};

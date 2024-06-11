@@ -11,11 +11,11 @@ import {
 import { FormControl } from "./ui/form";
 import { BodySm } from "./ui/typography";
 import { cn } from "@/utils";
-import { useAllBusinessAccounts } from "@/query-mutations/business";
+import { usePaymentAccounts } from "@/query-mutations/payment";
 
 const PaymentSelect = React.forwardRef(
   ({ value, onChange, readOnly = false }, ref) => {
-    const { data: paymentMethods } = useAllBusinessAccounts();
+    const { data: paymentMethods } = usePaymentAccounts();
     return (
       <>
         <Select ref={ref} value={value} onValueChange={onChange}>
