@@ -38,7 +38,7 @@ export const ContactSupportForm = () => {
     defaultValues: {
       subject: "",
       message: "",
-      images: [],
+      images: [null, null, null],
     },
   });
   const queryClient = useQueryClient();
@@ -79,7 +79,9 @@ export const ContactSupportForm = () => {
     for (let i = 0; i < data.images.length; i++) {
       let file = data.images[i];
       let imageNumber = i + 1;
-      formData.append("image" + imageNumber, file);
+      if (file) {
+        formData.append("image_" + imageNumber, file);
+      }
     }
     mutation.mutate(formData);
   }
@@ -157,10 +159,9 @@ export const ContactSupportForm = () => {
                   render={({ field: { value, onChange } }) => (
                     <FormItem>
                       <MultiImageUpload
-                        value={value}
-                        onChange={(files) => onChange([...value, ...files])}
-                        onRemove={(files) => onChange(files)}
                         imageCount={3}
+                        value={value}
+                        onChange={onChange}
                       />
                     </FormItem>
                   )}

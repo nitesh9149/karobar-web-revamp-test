@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Dialog, DialogContent, DialogTrigger } from "../ui/dialog";
+import { Dialog, DialogContent, DialogContentBase, DialogContentBasic, DialogTrigger } from "../ui/dialog";
 import { BodyMd, HeadingLg } from "../ui/typography";
 import { FeedbackForm } from "./feedback-form";
 import { useState } from "react";
@@ -12,7 +12,7 @@ function SendFeedbackDialog({ children }) {
   return (
     <Dialog open={openDialog} onOpenChange={setOpenDialog}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-w-[500px] max-h-[calc(100vh-40px)] overflow-y-auto scrollbar-thin">
+      <DialogContentBasic title={" "} className="max-w-[500px] max-h-[calc(100vh-40px)] overflow-y-auto scrollbar-thin">
         <div className="flex flex-col justify-center items-center text-center pb-4">
           <Image
             alt="Send us Feedback"
@@ -27,7 +27,7 @@ function SendFeedbackDialog({ children }) {
           </BodyMd>
         </div>
         <FeedbackForm submitSuccess={submitSuccess} />
-      </DialogContent>
+      </DialogContentBasic>
     </Dialog>
   );
 }

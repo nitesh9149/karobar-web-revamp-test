@@ -24,7 +24,7 @@ export const FeedbackForm = ({ submitSuccess }) => {
     resolver: zodResolver(callbackSchema),
     defaultValues: {
       feedback: "",
-      images: [],
+      images: [null, null, null],
     },
   });
   const { toast } = useToast();
@@ -53,7 +53,9 @@ export const FeedbackForm = ({ submitSuccess }) => {
     for (let i = 0; i < data.images.length; i++) {
       let file = data.images[i];
       let imageNumber = i + 1;
-      formData.append("image" + imageNumber, file);
+      if (file) {
+        formData.append("image_" + imageNumber, file);
+      }
     }
     mutation.mutate(formData);
   }
@@ -98,10 +100,9 @@ export const FeedbackForm = ({ submitSuccess }) => {
               render={({ field: { value, onChange } }) => (
                 <FormItem>
                   <MultiImageUpload
-                    value={value}
-                    onChange={(files) => onChange([...value, ...files])}
-                    onRemove={(files) => onChange(files)}
                     imageCount={3}
+                    value={value}
+                    onChange={onChange}
                   />
                 </FormItem>
               )}
