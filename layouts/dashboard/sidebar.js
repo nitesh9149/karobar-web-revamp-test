@@ -916,7 +916,7 @@ const getSidebarOptions = (accountType) => {
               },
             },
             {
-              title: "Staffs",
+              title: "Manage Staffs",
               href: "/manage-staffs",
               Icon({ useFill }) {
                 return useFill ? (
