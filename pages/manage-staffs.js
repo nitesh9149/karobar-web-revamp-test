@@ -3,18 +3,20 @@ import { StaffsTable } from "@/components/manage-staffs/staffs-table";
 import { WatchVideo } from "@/components/manage-staffs/watch-video";
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { useStaffs } from "@/query-mutations/manage-staffs";
+import { usePaginatedStaffs } from "@/query-mutations/manage-staffs";
 import { NextSeo } from "next-seo";
 
 const ManageStaffsPage = () => {
-  const { data, isLoading } = useStaffs();
+  const { data, isLoading, hasNextPage, fetchNextPage } = usePaginatedStaffs();
+  const staffList = data?.pages.flatMap((page) => page.results);
+  const staffsCount = data?.pages?.[0]?.count ?? 0;
   return (
     <>
       <NextSeo title="Manage Staffs" />
       <Page>
         <PageHeader
           title={`Manage Staffs ${
-            data?.count > 0 ? "(" + data?.count + ")" : ""
+            staffsCount > 0 ? "(" + staffsCount + ")" : ""
           }`}
         >
           <PageActions>
@@ -24,7 +26,12 @@ const ManageStaffsPage = () => {
         <div className="pt-10">
           <WatchVideo />
         </div>
-        <StaffsTable staffsList={data?.results} isLoading={isLoading} />
+        <StaffsTable
+          staffsList={staffList}
+          isLoading={isLoading}
+          hasNextPage={hasNextPage}
+          fetchNextPage={fetchNextPage}
+        />
       </Page>
     </>
   );

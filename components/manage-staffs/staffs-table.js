@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useRef } from "react";
 import {
   Table,
   TableBody,
@@ -28,12 +28,30 @@ import { ManageStaffsDialogs } from "./manage-staffs-dialogs";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useToast } from "@/hooks/use-toast";
 import { useDeleteStaff } from "@/query-mutations/manage-staffs";
+import { useInView } from "react-intersection-observer";
 
-export const StaffsTable = ({ staffsList, isLoading }) => {
+export const StaffsTable = ({
+  staffsList,
+  isLoading,
+  hasNextPage,
+  fetchNextPage,
+}) => {
+  const containerRef = useRef();
+  const { ref, inView } = useInView({
+    rootMargin: "0px 0px 200px 0px",
+    root: containerRef.current,
+  });
+
+  useEffect(() => {
+    if (hasNextPage && inView) {
+      fetchNextPage();
+    }
+  }, [fetchNextPage, hasNextPage, inView]);
+
   return (
     <>
-      <Table>
-        <TableHeader>
+      <Table ref={containerRef}>
+        <TableHeader className="sticky top-0 z-10">
           <TableRow>
             <TableHead>Staff Name</TableHead>
             <TableHead>Role</TableHead>
@@ -118,8 +136,9 @@ export const StaffsTable = ({ staffsList, isLoading }) => {
               )
             )
           ) : (
-            <TableSkeleton col={5} />
+            <TableSkeleton col={5} row={20} />
           )}
+          <TableRow ref={ref} />
         </TableBody>
       </Table>
     </>

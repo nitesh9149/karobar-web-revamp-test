@@ -241,6 +241,7 @@ const ExpenseForm = ({
                         ) : (
                           <Input
                             intent="transparent"
+                            placeholder="Enter expense number"
                             readOnly={readOnlyMode}
                             {...field}
                           />
