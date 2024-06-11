@@ -30,12 +30,13 @@ import Image from "next/image";
 export function ItemsTable() {
   const router = useRouter();
   const categoryId = router.query.id;
-  const { data, isLoading } = useInventoryItems({
+  const { data, isLoading, isError } = useInventoryItems({
     category: categoryId,
     page_size: 20,
   });
   const itemsList = data?.pages.flatMap((page) => page.results);
   const itemsCount = data?.pages?.[0]?.count ?? 0;
+  if (isError) return;
   if (!isLoading && itemsCount === 0) {
     return <EmptyItemsTable />;
   }

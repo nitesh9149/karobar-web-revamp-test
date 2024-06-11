@@ -1,4 +1,4 @@
-import { Button, ButtonLink } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { BodyMd, HeadingLg } from "@/components/ui/typography";
 import { CategoryActions } from "./category-action";
 import { IconButton } from "@/components/ui/icon-button";
@@ -56,15 +56,17 @@ function CategoryDetailOverview() {
             >
               Add New Item
             </ButtonLink>
-            <CategoryActions categoryDetail={categoryDetail}>
-              <IconButton
-                disabled={isLoading}
-                label="More Action"
-                intent="neutralOutline"
-              >
-                <VerticalDotIcon />
-              </IconButton>
-            </CategoryActions>
+            {categoryDetail?.name?.toLowerCase() != "general" && (
+              <CategoryActions categoryDetail={categoryDetail}>
+                <IconButton
+                  disabled={isLoading}
+                  label="More Action"
+                  intent="neutralOutline"
+                >
+                  <VerticalDotIcon />
+                </IconButton>
+              </CategoryActions>
+            )}
           </div>
         </div>
       </div>
