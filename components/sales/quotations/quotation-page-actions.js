@@ -1,0 +1,17 @@
+"use client";
+import { PlusIcon } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import { PageActions } from "@/components/ui/page";
+
+function QuotationsPageAction() {
+  return (
+    <>
+      <PageActions className="max-[600px]:ml-auto max-[600px]:flex-row-reverse max-[600px]:flex-grow flex-row">
+        <Button className="w-full" size="2" iconStart={PlusIcon}>
+          Create New Quotation
+        </Button>
+      </PageActions>
+    </>
+  );
+}
+export { QuotationsPageAction };
