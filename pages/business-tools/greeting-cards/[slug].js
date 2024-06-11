@@ -47,38 +47,42 @@ export default function GreetingCardDetailpage() {
   return (
     <Page>
       <NextSeo title={cardDetail?.category_title} />
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        {cardDetail?.category_title && <PageHeader back title={cardDetail?.category_title} />}
-        <PageActions className="w-full sm:w-fit ml-0 sm:ml-auto">
-          <Button
-            onClick={(e) => {
-              downloadCard();
-            }}
-            className="rounded-5 w-full sm:w-fit"
-            iconStart={DownloadIcon}
-          >
-            Download Card
-          </Button>
-        </PageActions>
-      </header>
-      <div className="2xl:w-fit 2xl:mx-auto pt-6 flex justify-between flex-wrap gap-8">
-        <div className="w-full md:w-auto">
-          <HeadingMd className="pb-6">Your Details</HeadingMd>
-          <GreetingForm
+      <section className="2xl:max-w-[990px] 2xl:mx-auto">
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          {cardDetail?.category_title && (
+            <PageHeader back title={cardDetail?.category_title} />
+          )}
+          <PageActions className="w-full sm:w-fit ml-0 sm:ml-auto">
+            <Button
+              onClick={(e) => {
+                downloadCard();
+              }}
+              className="rounded-5 w-full sm:w-fit"
+              iconStart={DownloadIcon}
+            >
+              Download Card
+            </Button>
+          </PageActions>
+        </header>
+        <div className="pt-6 flex justify-between flex-wrap gap-8">
+          <div className="w-full md:w-auto">
+            <HeadingMd className="pb-6">Your Details</HeadingMd>
+            <GreetingForm
+              formValues={formValues}
+              setFormValues={setFormValues}
+              cardData={cardDetail}
+              handleValueChange={handleValueChange}
+              removeFile={removeFile}
+            />
+          </div>
+          <SelectGreetingCard
+            isLoading={isLoading}
             formValues={formValues}
-            setFormValues={setFormValues}
+            ref={selectGreetingCardRef}
             cardData={cardDetail}
-            handleValueChange={handleValueChange}
-            removeFile={removeFile}
           />
         </div>
-        <SelectGreetingCard
-          isLoading={isLoading}
-          formValues={formValues}
-          ref={selectGreetingCardRef}
-          cardData={cardDetail}
-        />
-      </div>
+      </section>
     </Page>
   );
 }

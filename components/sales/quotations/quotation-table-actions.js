@@ -12,15 +12,15 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Button } from "@/components/ui/button";
-import { useState } from "react";
 import {
   AlertDialog,
   AlertDialogCancel,
   AlertDialogContentBasic,
   AlertDialogFooter,
 } from "@/components/ui/alert-dialog";
-function SalesActions({ children }) {
+import { Button } from "@/components/ui/button";
+import { useState } from "react";
+function QuotationTableActions({ children }) {
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   return (
     <>
@@ -36,7 +36,7 @@ function SalesActions({ children }) {
             <DropdownMenuIcon>
               <EditIcon />
             </DropdownMenuIcon>
-            Edit Sales
+            Edit Quotation
           </DropdownMenuItem>
           <DropdownMenuItem
             onClick={() => {
@@ -47,7 +47,7 @@ function SalesActions({ children }) {
             <DropdownMenuIcon>
               <TrashIcon />
             </DropdownMenuIcon>
-            Delete Sales
+            Delete Quotation
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -58,7 +58,7 @@ function SalesActions({ children }) {
         }}
       >
         <AlertDialogContentBasic
-          title="Delete Sales Invoice"
+          title="Delete Quotation"
           description="Are you sure you want to delete this transaction? The transaction
           cannot be recovered once it has been deleted."
           className="max-w-[432px]"
@@ -79,4 +79,4 @@ function SalesActions({ children }) {
   );
 }
 
-export { SalesActions };
+export { QuotationTableActions };

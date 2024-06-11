@@ -7,18 +7,22 @@ import {
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { EditIcon, PlusIcon } from "@/components/icons";
-import { AddNewReminderForm } from "./add-new-reminder-form";
+import { AddEditReminderForm } from "./add-edit-reminder-form";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { IconButton } from "@/components/ui/icon-button";
-function AddNewReminderDialog({ mode = "Add" }) {
-  const [addReminderModalOpen, setAddReminderModalOpen] = useState(false);
+function AddEditReminderDialog({ mode = "Add", reminderIdx, reminderDetail }) {
+  const [addEditReminderModalOpen, setAddEditReminderModalOpen] =
+    useState(false);
 
   return (
-    <Dialog open={addReminderModalOpen} onOpenChange={setAddReminderModalOpen}>
+    <Dialog
+      open={addEditReminderModalOpen}
+      onOpenChange={setAddEditReminderModalOpen}
+    >
       <Tooltip>
         <DialogTrigger asChild>
           {mode === "Add" ? (
@@ -41,11 +45,18 @@ function AddNewReminderDialog({ mode = "Add" }) {
         title={mode === "Add" ? "Add New Reminder" : "Edit Reminder"}
       >
         <div>
-          <AddNewReminderForm />
+          <AddEditReminderForm
+            mode={mode}
+            reminderDetail={reminderDetail}
+            reminderIdx={reminderIdx}
+            onSaveReminder={() => {
+              setAddEditReminderModalOpen(false);
+            }}
+          />
         </div>
       </DialogContentBordered>
     </Dialog>
   );
 }
 
-export { AddNewReminderDialog };
+export { AddEditReminderDialog };

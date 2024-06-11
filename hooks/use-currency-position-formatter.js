@@ -10,7 +10,7 @@ export function useCurrencyPositionFormatter() {
   } = usePreferences();
 
   return (number) => {
-    let formattedStr = numberFormatter(decimalFormatter(number));
+    let formattedStr = numberFormatter(decimalFormatter(+number));
     if (currencyPositions.start === currencyPosition) {
       formattedStr = currency.code + " " + formattedStr;
     } else {

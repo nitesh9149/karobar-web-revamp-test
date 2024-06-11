@@ -41,8 +41,6 @@ import { Fragment, forwardRef, useState } from "react";
 import { format } from "date-fns";
 import { useRouter } from "next/router";
 import { useForm } from "react-hook-form";
-import { IconButton } from "../ui/icon-button";
-import { CustomFieldForm } from "./custom-field-form";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import {
   Command,
@@ -53,12 +51,12 @@ import {
   CommandList,
 } from "../ui/command";
 
-const TO_GIVE = "toGive";
-const TO_RECIEVE = "toRecieve";
+const TO_GIVE = "To Give";
+const TO_RECIEVE = "To Recieve";
 
 export const paymentTypes = [
-  { label: "To Give", value: "To Give" },
-  { label: "To Receive", value: "To Receive" },
+  { label: "To Give", value: TO_GIVE },
+  { label: "To Receive", value: TO_RECIEVE },
 ];
 
 export const AddEditPartyForm = ({
@@ -119,7 +117,10 @@ export const AddEditPartyForm = ({
     },
     onError: (error) => {
       const errorObj = error?.response?.data?.detail;
-      const backEndFrontendMap = { name: "fullName" };
+      const backEndFrontendMap = {
+        name: "fullName",
+        phone_number: "phoneNumber",
+      };
       for (let key of Object.keys(errorObj)) {
         form.setError(backEndFrontendMap[key], {
           type: "custom",
@@ -143,10 +144,10 @@ export const AddEditPartyForm = ({
       asOfDate,
     } = values;
 
-    const addValueOnCustomFields = customFields.map((customField) => ({
-      ...customField,
-      field_value: values[customField.field_name],
-    }));
+    // const addValueOnCustomFields = customFields.map((customField) => ({
+    //   ...customField,
+    //   field_value: values[customField.field_name],
+    // }));
 
     const formData = new FormData();
 
@@ -175,14 +176,16 @@ export const AddEditPartyForm = ({
       JSON.stringify({
         ...(partyEmail ? { email: partyEmail } : {}),
         ...(partyAddress ? { address: partyAddress } : {}),
-        custom_fields: addValueOnCustomFields,
+        // custom_fields: addValueOnCustomFields,
       })
     );
 
-    createOrUpdateMutation.mutate(formData);
+    createOrUpdateMutation.mutate(isEditMode ? formData : { formData });
   }
 
-  const customFields = partySettingQuery?.data?.custom_fields;
+  // const customFields = partySettingQuery?.data?.custom_fields;
+
+  console.log("form.formState.errors", form.formState.errors);
 
   return (
     <Form {...form}>
@@ -355,34 +358,36 @@ export const AddEditPartyForm = ({
                     <FormField
                       control={form.control}
                       name="paymentType"
-                      render={({ field }) => (
-                        <FormItem>
-                          <Label id="paymentTypeDesc" className="sr-only">
-                            Payment Type
-                          </Label>
-                          <ButtonRadioGroup
-                            value={field.value}
-                            aria-labelledby="paymentTypeDesc"
-                            onValueChange={field.onChange}
-                          >
-                            {paymentTypes.map(({ label, value }) => (
-                              <ButtonRadioItem
-                                intent={
-                                  field.value === value
-                                    ? "primaryAccentBordered"
-                                    : "neutralAccent"
-                                }
-                                size="2"
-                                key={value}
-                                value={value}
-                              >
-                                {label}
-                              </ButtonRadioItem>
-                            ))}
-                          </ButtonRadioGroup>
-                          <FormMessage />
-                        </FormItem>
-                      )}
+                      render={({ field }) => {
+                        return (
+                          <FormItem>
+                            <Label id="paymentTypeDesc" className="sr-only">
+                              Payment Type
+                            </Label>
+                            <ButtonRadioGroup
+                              value={field.value}
+                              aria-labelledby="paymentTypeDesc"
+                              onValueChange={field.onChange}
+                            >
+                              {paymentTypes.map(({ label, value }) => (
+                                <ButtonRadioItem
+                                  intent={
+                                    field.value === value
+                                      ? "primaryAccentBordered"
+                                      : "neutralAccent"
+                                  }
+                                  size="2"
+                                  key={value}
+                                  value={value}
+                                >
+                                  {label}
+                                </ButtonRadioItem>
+                              ))}
+                            </ButtonRadioGroup>
+                            <FormMessage />
+                          </FormItem>
+                        );
+                      }}
                     />
                   </div>
                   <FormField
@@ -444,7 +449,7 @@ export const AddEditPartyForm = ({
                     )}
                   />
 
-                  {(isEditMode ? partySpecificCustomFields : customFields)?.map(
+                  {/* {(isEditMode ? partySpecificCustomFields : customFields)?.map(
                     ({ idx, field_name, field_type }) => {
                       return (
                         <FormField
@@ -478,9 +483,9 @@ export const AddEditPartyForm = ({
                         />
                       );
                     }
-                  )}
+                  )} */}
                 </div>
-                <Dialog
+                {/* <Dialog
                   open={customFieldDialogOpen}
                   onOpenChange={setCustomFieldDialogOpen}
                 >
@@ -507,7 +512,7 @@ export const AddEditPartyForm = ({
                       }}
                     />
                   </DialogContentBordered>
-                </Dialog>
+                </Dialog> */}
               </TabsContent>
             </Tabs>
           </div>

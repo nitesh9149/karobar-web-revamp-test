@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 import { formatDate as fd } from "date-fns/format";
+import { formatDistance } from "date-fns";
 
 const customTwMerge = extendTailwindMerge({
   extend: {
@@ -143,6 +144,27 @@ function snakeToCamelCase(obj) {
   return camelCaseObj;
 }
 
+// calculattion for due date distance and overdue
+function getDueDuration(date, dueDate) {
+  let dueDistance = dueDate
+    ? formatDistance(new Date(date), new Date(dueDate))
+    : "";
+  let overdue = new Date(dueDate).getTime() < new Date(date).getTime();
+  let dueDuration =
+    dueDate && overdue ? "Overdue" : dueDistance ? "Due in " + dueDistance : "";
+  return dueDuration;
+}
+// returns status by comparing total amount and used amount
+function getInvoiceStatus(totalAmount, usedAmount) {
+  const status =
+    Number(totalAmount) > 0 && Number(usedAmount) == 0
+      ? "UNPAID"
+      : Number(totalAmount) == Number(usedAmount)
+      ? "PAID"
+      : "PARTIAL";
+  return status;
+}
+
 export {
   cn,
   sleep,
@@ -162,4 +184,6 @@ export {
   formatBackendDate,
   getImageWithPreviews,
   convertToFloat,
+  getDueDuration,
+  getInvoiceStatus,
 };

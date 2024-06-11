@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
-function QuotationActions({ children }) {
+function PurchaseReturnTableActions({ children }) {
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   return (
     <>
@@ -36,7 +36,7 @@ function QuotationActions({ children }) {
             <DropdownMenuIcon>
               <EditIcon />
             </DropdownMenuIcon>
-            Edit Quotation
+            Edit Purchase Return
           </DropdownMenuItem>
           <DropdownMenuItem
             onClick={() => {
@@ -47,7 +47,7 @@ function QuotationActions({ children }) {
             <DropdownMenuIcon>
               <TrashIcon />
             </DropdownMenuIcon>
-            Delete Quotation
+            Delete Purchase Return
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -58,7 +58,7 @@ function QuotationActions({ children }) {
         }}
       >
         <AlertDialogContentBasic
-          title="Delete Quotation"
+          title="Delete Purchase Return"
           description="Are you sure you want to delete this transaction? The transaction
           cannot be recovered once it has been deleted."
           className="max-w-[432px]"
@@ -79,4 +79,4 @@ function QuotationActions({ children }) {
   );
 }
 
-export { QuotationActions };
+export { PurchaseReturnTableActions };

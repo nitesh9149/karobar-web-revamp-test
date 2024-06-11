@@ -27,7 +27,8 @@ const buttonVariants = cva(
         link: "text-primary hover:underline",
         plain: "text-primary",
         plainError: "text-error",
-        ghost: "text-default bg-transparent hover:bg-surface active:bg-surface-hover",
+        ghost:
+          "text-default bg-transparent hover:bg-surface active:bg-surface-hover",
         danger:
           "bg-fill-error text-white hover:bg-fill-error-hover active:bg-fill-error-active",
         none: "",
@@ -224,7 +225,8 @@ const ButtonAsInput = React.forwardRef(
           <span
             aria-hidden
             className={cn(
-              "text-icon-icon hover:text-icon-hover absolute inset-y-0 left-0 pl-3 flex items-center"
+              "pointer-events-none text-icon-icon hover:text-icon-hover absolute inset-y-0 left-0 pl-3 flex items-center",
+              error && "text-icon-error"
             )}
           >
             {startIcon}

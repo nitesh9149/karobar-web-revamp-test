@@ -1,5 +1,10 @@
 import { authAxios } from "@/lib/axios";
 
+async function getTransactions(params) {
+  const response = await authAxios.get(`/transactions/`, { params });
+  return response.data;
+}
+
 function getTransactionList(params) {
   return async ({ pageParam }) => {
     const response = await authAxios.get("/transactions/", {
@@ -21,4 +26,9 @@ async function getSerialNumbers() {
   return response.data.meta;
 }
 
-export { getTransactionList, getSerialNumbers, getTransactionDetail };
+export {
+  getTransactionList,
+  getTransactions,
+  getSerialNumbers,
+  getTransactionDetail,
+};

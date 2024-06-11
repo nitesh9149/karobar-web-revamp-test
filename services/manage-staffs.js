@@ -1,8 +1,10 @@
 import { authAxios } from "@/lib/axios";
 
 function getStaffs() {
-  return async () => {
-    const response = await authAxios.get("/staffs/");
+  return async ({ pageParam }) => {
+    const response = await authAxios.get("/staffs/", {
+      params: { page: pageParam },
+    });
     return response.data;
   };
 }

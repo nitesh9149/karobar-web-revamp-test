@@ -6,17 +6,29 @@ import {
   getStaffs,
   updateStaff,
 } from "@/services/manage-staffs";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
-function useStaffs() {
+function usePaginatedStaffs() {
   const {
     business: { business },
   } = useBusiness();
-  return useQuery({
+  return useInfiniteQuery({
+    initialPageParam: 1,
     queryKey: ["staffs", business.idx],
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+    placeholderData: keepPreviousData,
     queryFn: getStaffs(),
   });
 }
+
 function usePermissions() {
   const {
     business: { business },
@@ -52,4 +64,9 @@ function useDeleteStaff({ onSuccess }) {
   });
 }
 
-export { useCreateOrUpdateStaff, useStaffs, usePermissions, useDeleteStaff };
+export {
+  useCreateOrUpdateStaff,
+  usePaginatedStaffs,
+  usePermissions,
+  useDeleteStaff,
+};

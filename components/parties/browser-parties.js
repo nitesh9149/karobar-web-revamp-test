@@ -128,11 +128,7 @@ function BrowseParties() {
         </div>
       </div>
 
-      <PartiesList
-        fetchNextPage={fetchNextPage}
-        hasNextPage={hasNextPage}
-        className="mr-1 min-h-0 overflow-y-auto scrollbar-thin flex-1"
-      >
+      <PartiesList fetchNextPage={fetchNextPage} hasNextPage={hasNextPage}>
         {isLoading ? (
           <PartiesCardSkeleton />
         ) : parties?.length ? (
