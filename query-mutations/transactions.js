@@ -4,7 +4,7 @@ import {
   getSerialNumbers,
   getTransactionDetail,
   getTransactionList,
-} from "@/services/transaction";
+} from "@/services/transactions";
 import {
   keepPreviousData,
   useInfiniteQuery,
@@ -14,7 +14,8 @@ import {
 } from "@tanstack/react-query";
 
 // queries
-function useTransactions(params) {
+
+function useTransactions(params, options) {
   const {
     business: { business },
   } = useBusiness();
@@ -26,6 +27,7 @@ function useTransactions(params) {
     },
     queryFn: getTransactionList(params),
     placeholderData: keepPreviousData,
+    ...options,
   });
 }
 

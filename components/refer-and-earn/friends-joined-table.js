@@ -5,32 +5,13 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "@/components/ui/table";
 import { NotificationIcon } from "../icons";
 import { Button } from "../ui/button";
-const data = [
-  {
-    name: "Bibek Thapa",
-    date: "Oct 24, 2018",
-  },
-  {
-    name: "Nabin Sherpa",
-    date: "Oct 30, 2017",
-  },
-  {
-    name: "Samikshya Acharya",
-    date: "Jul 14, 2015",
-  },
-  {
-    name: "Ashish Khatri",
-    date: "Mar 23, 2013",
-  },
-  {
-    name: "Sangita Lama",
-    date: "Aug 7, 2017",
-  },
-];
-function FriendsJoinedTable() {
+import { formatDate } from "@/utils";
+
+function FriendsJoinedTable({ friendsJoined, isLoading }) {
   return (
     <Table className="mt-4 border-soft">
       <TableHeader>
@@ -41,19 +22,28 @@ function FriendsJoinedTable() {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {data.map(({ name, date }) => {
-          return (
-            <TableRow key={name}>
-              <TableCell>{name}</TableCell>
-              <TableCell>{date}</TableCell>
-              <TableCell>
-                <Button size="2" className="p-0 h-fit" iconStart={NotificationIcon} intent="plain">
-                  Send Reminder
-                </Button>
-              </TableCell>
-            </TableRow>
-          );
-        })}
+        {!isLoading ? (
+          friendsJoined?.map(({ idx, full_name, joined_on }) => {
+            return (
+              <TableRow key={idx}>
+                <TableCell>{full_name}</TableCell>
+                <TableCell>{formatDate(joined_on, "MMM dd, yyyy")}</TableCell>
+                <TableCell>
+                  <Button
+                    size="2"
+                    className="p-0 h-fit"
+                    iconStart={NotificationIcon}
+                    intent="plain"
+                  >
+                    Send Reminder
+                  </Button>
+                </TableCell>
+              </TableRow>
+            );
+          })
+        ) : (
+          <TableSkeleton col={3} row={5} />
+        )}
       </TableBody>
     </Table>
   );

@@ -28,10 +28,10 @@ import DateTooltip from "../date-tooltip";
 import RemarkHoverCard from "../remark-hover-card";
 import { useRouter } from "next/router";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { useTransactions } from "@/query-mutations/transaction";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { Empty, EmptyDescription, EmptyTitle } from "../ui/empty-state";
 import { useDebounce } from "@uidotdev/usehooks";
+import { useTransactions } from "@/query-mutations/transactions";
 
 const ALL_TRANSACTIONS = "all_transactions";
 

@@ -1,12 +1,5 @@
-"use client";
-import {
-  CalendarIcon,
-  EditIcon,
-  TrashIcon,
-  UnfoldIcon,
-} from "@/components/icons";
+import { UnfoldIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,26 +10,12 @@ import {
 import {
   Empty,
   EmptyDescription,
-  EmptyFooter,
   EmptyTitle,
 } from "@/components/ui/empty-state";
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "@/components/ui/hover-card";
-import { IconButton } from "@/components/ui/icon-button";
 import { SearchInput } from "@/components/ui/input";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import {
   Select,
   SelectContent,
-  SelectItem,
-  SelectItemText,
   SelectItemWithItemText,
   SelectTrigger,
   SelectValue,
@@ -48,28 +27,57 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "@/components/ui/table";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { BodySm, BodyXs, HeadingSm } from "@/components/ui/typography";
-import { formatDate, formatNumber } from "@/utils";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { useRouter } from "next/router";
 import React, { useState } from "react";
+import RemarkHoverCard from "../remark-hover-card";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { useDateFormatter } from "@/hooks/use-date-formatter";
+import DateTooltip from "../date-tooltip";
+import { useDebounce } from "@/hooks/use-debounce";
+import { DateRangeFilter } from "../date-range-filter";
+import { format } from "date-fns";
+import { useTransactions } from "@/query-mutations/transactions";
 
-export function TransactionTable() {
-  const [selectedSortBy, setSelectedSortBy] = useState(null);
-  const [selectedDate, setSelectedDate] = useState(null);
-  const [selectedTransaction, setSelectedTransaction] = useState(
-    transactionTypes[0].value
-  );
-  const [selectedStaff, setSelectedStaff] = useState(staffs[0].value);
-  const [calendarOpen, setCalendarOpen] = useState(false);
+const ALL_TRANSACTIONS = "all_transactions";
+
+export function Transactions() {
+  const accountId = useRouter().query.id;
+  const dateFormatter = useDateFormatter();
+  const currencyFormatter = useCurrencyPositionFormatter();
+
   const [search, setSearch] = useState("");
+  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
+  const [selectedRange, setSelectedRange] = useState({
+    from: undefined,
+    to: undefined,
+  });
+
+  const [transactionType, setTransactionType] = useState(ALL_TRANSACTIONS);
+  const debouncedSearch = useDebounce(search);
+
+  const transactionsQuery = useTransactions({
+    from_account: accountId,
+    search: debouncedSearch,
+    ordering: sortBy,
+    type: transactionType === ALL_TRANSACTIONS ? null : transactionType,
+    start_date: selectedRange.from
+      ? format(new Date(selectedRange.from), "yyyy-MM-dd")
+      : null,
+    end_date: selectedRange.to
+      ? format(new Date(selectedRange.to), "yyyy-MM-dd")
+      : null,
+  });
+
+  const transactions =
+    transactionsQuery?.data?.pages?.flatMap((page) => page.results) ?? [];
+
   return (
     <div className="space-y-4">
-      <HeadingSm>Transactions Activity</HeadingSm>
+      <HeadingSm>Transactions Activity ({transactions.length ?? 0})</HeadingSm>
       <div className="flex flex-wrap gap-3">
         <div className="w-full sm:max-w-[220px]">
           <SearchInput
@@ -79,14 +87,9 @@ export function TransactionTable() {
             placeholder={`Search transaction...`}
           />
         </div>
-        <Select
-          value={selectedTransaction}
-          onValueChange={setSelectedTransaction}
-        >
-          <SelectTrigger
-            aria-description="Filter List Based on Transaction"
-            intent="outline"
-          >
+
+        <Select value={transactionType} onValueChange={setTransactionType}>
+          <SelectTrigger intent="outline">
             <SelectValue placeholder="Transactions" />
           </SelectTrigger>
           <SelectContent className="p-1">
@@ -97,45 +100,13 @@ export function TransactionTable() {
             ))}
           </SelectContent>
         </Select>
-        <Select value={selectedStaff} onValueChange={setSelectedStaff}>
-          <SelectTrigger
-            aria-description="Filter List Based on Staff"
-            intent="outline"
-          >
-            <SelectValue placeholder="Staffs" />
-          </SelectTrigger>
-          <SelectContent className="p-1">
-            {staffs.map(({ label, value }) => (
-              <SelectItem key={value} value={value}>
-                <SelectItemText>{label}</SelectItemText>
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
-          <PopoverTrigger asChild>
-            <Button
-              iconEnd={CalendarIcon}
-              size="2"
-              intent="outline"
-              className="text-default-secondary font-normal h-9"
-            >
-              All Date
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-auto p-0" sideOffset="1">
-            <Calendar
-              mode="single"
-              initialFocus
-              selected={selectedDate}
-              onSelect={(value) => {
-                setSelectedDate(value);
-                setCalendarOpen(false);
-              }}
-            />
-          </PopoverContent>
-        </Popover>
-        <div className="grow" />
+
+        <DateRangeFilter
+          side="left"
+          selected={selectedRange}
+          onSelect={setSelectedRange}
+        />
+
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
@@ -148,10 +119,7 @@ export function TransactionTable() {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuRadioGroup
-              value={selectedSortBy}
-              onValueChange={setSelectedSortBy}
-            >
+            <DropdownMenuRadioGroup value={sortBy} onValueChange={setSortBy}>
               {sortByOptions.map(({ label, value }) => (
                 <DropdownMenuRadioItem key={value} value={value}>
                   {label}
@@ -161,79 +129,65 @@ export function TransactionTable() {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Type</TableHead>
-            <TableHead>Date</TableHead>
-            <TableHead>Total</TableHead>
-            <TableHead>Balance</TableHead>
-            <TableHead>Remarks</TableHead>
-            <TableHead>Action</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {new Array(20).fill().map((_, idx) => (
-            <TableRow key={idx}>
-              <TableCell className="flex flex-col gap-1">
-                <BodySm className="text-default"> Purchase #1</BodySm>
-                <BodyXs>Hari Basnet</BodyXs>
-              </TableCell>
-              <TableCell>
-                <Tooltip>
-                  <TooltipTrigger>{formatDate(new Date())}</TooltipTrigger>
-                  <TooltipContent
-                    title={formatDate(new Date(), "dd MMM yyyy h:mm a")}
-                  />
-                </Tooltip>
-              </TableCell>
-              <TableCell>Rs. {formatNumber(7000)}</TableCell>
-              {/* change based on balance type */}
-              <TableCell
-                className={
-                  idx % 2 === 0 ? "text-primary-hover" : "text-secondary-hover"
-                }
-              >
-                Rs. {formatNumber(7000)}
-              </TableCell>
-              <TableCell>
-                <HoverCard>
-                  <HoverCardTrigger asChild>
-                    <button className="max-w-40 truncate">great job</button>
-                  </HoverCardTrigger>
-                  <HoverCardContent>
-                    <p>great job</p>
-                  </HoverCardContent>
-                </HoverCard>
-              </TableCell>
-              <TableCell className="space-x-2">
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <IconButton intent="ghost" size="2">
-                      <EditIcon />
-                    </IconButton>
-                  </TooltipTrigger>
-                  <TooltipContent title="Edit Transaction" />
-                </Tooltip>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <IconButton
-                      intent="ghost"
-                      size="2"
-                      className="text-icon-error hover:text-icon-error"
-                    >
-                      <TrashIcon />
-                    </IconButton>
-                  </TooltipTrigger>
-                  <TooltipContent title="Delete Transaction" />
-                </Tooltip>
-              </TableCell>
+
+      {!transactionsQuery.isLoading && !transactions.length ? (
+        <TransactionEmptySection />
+      ) : (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Type</TableHead>
+              <TableHead>Date</TableHead>
+              <TableHead>Total</TableHead>
+              <TableHead>Balance</TableHead>
+              <TableHead>Remarks</TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-      {/* when empty */}
-      {/* <TransactionEmptySection /> */}
+          </TableHeader>
+
+          <TableBody>
+            {transactionsQuery.isLoading ? (
+              <TableSkeleton row={3} col={5} />
+            ) : (
+              transactions.map((transaction, idx) => {
+                return (
+                  <TableRow key={idx}>
+                    <TableCell className="flex flex-col gap-1">
+                      <BodySm className="text-default">
+                        {transaction.type_name} {`#${transaction.number}`}
+                      </BodySm>
+                      <BodyXs>
+                        {transaction.party_details?.name ?? TABLE_FALLBACK_TEXT}
+                      </BodyXs>
+                    </TableCell>
+                    <TableCell>
+                      <DateTooltip date={dateFormatter(transaction.date)} />
+                    </TableCell>
+                    <TableCell>
+                      {currencyFormatter(transaction.total_amount)}
+                    </TableCell>
+                    <TableCell
+                      className={
+                        transaction.balance_amount < 0
+                          ? "text-secondary-hover"
+                          : "text-primary-hover"
+                      }
+                    >
+                      {currencyFormatter(transaction.balance_amount)}
+                    </TableCell>
+                    <TableCell>
+                      {transaction?.note ? (
+                        <RemarkHoverCard remark={transaction?.note} />
+                      ) : (
+                        TABLE_FALLBACK_TEXT
+                      )}
+                    </TableCell>
+                  </TableRow>
+                );
+              })
+            )}
+          </TableBody>
+        </Table>
+      )}
     </div>
   );
 }
@@ -380,40 +334,51 @@ const TransactionEmptySection = () => {
 };
 
 const transactionTypes = [
-  { label: "All Transaction", value: "all" },
-  { label: "Sales", value: "sales" },
-  { label: "Purchase", value: "purchase" },
-  { label: "Payment In", value: "paymentIn" },
-  { label: "Paymnet Out", value: "paymentOut" },
-  { label: "Sales Return", value: "salesReturn" },
-  { label: "Purchase Return", value: "purchaseReturn" },
+  { label: "All Transactions", value: ALL_TRANSACTIONS },
+  { label: "Opening Balance", value: "party-opening-balance" },
+  { label: "Account Opening Balance", value: "account-opening-balance" },
+  { label: "Opening Stock", value: "opening" },
+  { label: "Add Cash", value: "add-cash" },
+  { label: "Reduce Cash", value: "reduce-cash" },
+  { label: "Add Bank Money", value: "add-money" },
+  { label: "Reduce Bank Money", value: "reduce-money" },
+  { label: "Transfer Balance", value: "transfer-balance" },
+  { label: "Payment In", value: "payment-in" },
+  { label: "Payment Out", value: "payment-out" },
+  { label: "Income", value: "income" },
   { label: "Expense", value: "expense" },
-  { label: "Add Money", value: "adMoney" },
-  { label: "Reduce Money", value: "reduceMoney" },
-  { label: "Transfer", value: "transfer" },
-];
-
-const staffs = [
-  { label: "All Staffs", value: "all" },
-  { label: "Staff 1", value: "staff1" },
-  { label: "Staff 2", value: "staff2" },
+  { label: "Sale Invoice", value: "sale" },
+  { label: "Sales Return", value: "sale-return" },
+  { label: "Quotation", value: "estimate" },
+  { label: "Purchase", value: "purchase" },
+  { label: "Purchase Return", value: "purchase-return" },
 ];
 
 const sortByOptions = [
   {
     label: "Latest",
-    value: "latest",
+    value: "date",
   },
   {
     label: "Oldest",
-    value: "oldest",
+    value: "-date",
   },
   {
     label: "Amount: Low to High",
-    value: "low_to_high",
+    value: "amount",
   },
   {
-    label: "Amount: Hight to Low",
-    value: "high_to_low",
+    label: "Amount: High to Low",
+    value: "-amount",
   },
 ];
+
+async function fetchServerPage(limit, offset = 0) {
+  const rows = new Array(limit)
+    .fill(0)
+    .map((e, i) => `Async loaded row #${i + offset * limit}`);
+
+  await new Promise((r) => setTimeout(r, 500));
+
+  return { rows, nextOffset: offset + 1 };
+}

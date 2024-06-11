@@ -7,12 +7,19 @@ import { AuthProvider } from "./auth";
 import { CountryProvider } from "./country";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 0,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
 
 export function GlobalProviders({ children }) {
   return (
     <QueryClientProvider client={queryClient}>
-      <ReactQueryDevtools buttonPosition="bottom-left" initialIsOpen={false} />
+      <ReactQueryDevtools />
       <ThemeProvider>
         <TooltipProvider delayDuration={200}>
           <ToastProvider>

@@ -8,7 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 
 const InviteLinkDialogContent = ({ children }) => {
   return (
-    <DialogContentBasic className="max-w-[500px]">
+    <DialogContentBasic title={" "} className="max-w-[500px]">
       {children}
     </DialogContentBasic>
   );

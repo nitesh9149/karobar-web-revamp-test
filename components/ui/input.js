@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cn } from "@/utils";
-import { CalendarIcon, CrossIcon, SearchIcon, ChevronDown } from "../icons";
+import { CalendarIcon, SearchIcon, ChevronDown } from "../icons";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover.js";
 import { Calendar } from "./calendar";
 import {
@@ -452,6 +452,33 @@ const InputWithSelect = React.forwardRef(({ children, ...props }, ref) => {
 
 InputWithSelect.displayName = "InputWithSelect";
 
+const TimePicker = React.forwardRef(
+  (
+    { intent, className, size, readOnly = false, error = false, ...props },
+    ref
+  ) => {
+    return (
+      <input
+        readOnly={readOnly}
+        type="time"
+        className={cn(
+          inputVariants({
+            error: !!error,
+            readOnly,
+            intent,
+            size,
+            className,
+          })
+        )}
+        ref={ref}
+        {...props}
+      />
+    );
+  }
+);
+
+TimePicker.displayName = "TimePicker";
+
 export {
   Input,
   SearchInput,
@@ -462,4 +489,5 @@ export {
   InputwithDropdown,
   InputWithSelect,
   inputVariants,
+  TimePicker,
 };

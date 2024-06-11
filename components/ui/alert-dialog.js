@@ -3,6 +3,7 @@ import * as React from "react";
 import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog";
 import { cn } from "@/utils";
 import VisuallyHidden from "./visually-hidden";
+import { BodyLg } from "./typography";
 
 const AlertDialog = AlertDialogPrimitive.Root;
 const AlertDialogTrigger = AlertDialogPrimitive.Trigger;
@@ -60,9 +61,7 @@ const AlertDialogFooter = ({ className, ...props }) => (
 
 AlertDialogFooter.displayName = "AlertDialogFooter";
 
-const AlertDialogContent = React.forwardRef(({ ...props }, ref) => (
-  <AlertDialogContentBase {...props} />
-));
+const AlertDialogContent = React.forwardRef(({ ...props }, ref) => null);
 
 AlertDialogContent.displayName = AlertDialogPrimitive.Content.displayName;
 
@@ -118,6 +117,7 @@ function AlertDialogContentBasic({
           </AlertDialogPrimitive.Cancel>
         </div>
       )}
+
       {description && (
         <AlertDialogDescription className="mt-2">
           {description}
@@ -127,6 +127,35 @@ function AlertDialogContentBasic({
         <AlertDialogDescription className="mt-2">{note}</AlertDialogDescription>
       )}
       {children}
+    </AlertDialogContentBase>
+  );
+}
+
+function AlertDialogLoader({ children }) {
+  return (
+    <AlertDialogContentBase className="max-w-[400px]">
+      <div className="flex gap-3 items-center">
+        <span className="animate-spin">
+          <svg
+            aria-hidden
+            focusable={false}
+            xmlns="http://www.w3.org/2000/svg"
+            width="19"
+            height="19"
+            fill="none"
+            viewBox="0 0 19 19"
+          >
+            <path
+              fill="#65636D"
+              fillRule="evenodd"
+              d="M8.698.96a1.25 1.25 0 01-.83 1.561 6.75 6.75 0 108.457 8.335 1.25 1.25 0 012.4.696 9.249 9.249 0 01-17.783-.056A9.25 9.25 0 017.137.13a1.25 1.25 0 011.561.83z"
+              clipRule="evenodd"
+            ></path>
+          </svg>
+        </span>
+
+        <BodyLg className="font-normal">{children}</BodyLg>
+      </div>
     </AlertDialogContentBase>
   );
 }
@@ -144,4 +173,5 @@ export {
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogContentBasic,
+  AlertDialogLoader,
 };
