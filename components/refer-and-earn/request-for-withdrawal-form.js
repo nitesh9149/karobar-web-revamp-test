@@ -1,5 +1,5 @@
 import { DialogClose, DialogFooterBordered } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { Input, InputwithIcons } from "@/components/ui/input";
 import {
   Form,
@@ -24,9 +24,9 @@ function RequestForWithdrawalForm({ submitSuccess }) {
     resolver: zodResolver(schema),
     defaultValues: {
       amount: "",
-      wallet_username: "",
-      wallet_id: "",
-      payment_mode: "esewa",
+      walletUsername: "",
+      walletId: "",
+      paymentMode: "esewa",
     },
   });
   const requesWithdrawal = useRequestWithdrawal({
@@ -48,7 +48,13 @@ function RequestForWithdrawalForm({ submitSuccess }) {
     },
   });
   function onSubmit(values) {
-    requesWithdrawal.mutate(values);
+    const data = {
+      amount: values.amount,
+      wallet_username: values.walletUsername,
+      wallet_id: values.walletId,
+      payment_mode: values.paymentMode,
+    };
+    requesWithdrawal.mutate(data);
   }
   return (
     <Form {...form}>
@@ -73,7 +79,7 @@ function RequestForWithdrawalForm({ submitSuccess }) {
             )}
           />
           <FormField
-            name="payment_mode"
+            name="paymentMode"
             control={form.control}
             render={({ field }) => (
               <FormItem>
@@ -81,7 +87,7 @@ function RequestForWithdrawalForm({ submitSuccess }) {
                 <FormControl>
                   <ButtonRadioGroup
                     value={field.value}
-                    aria-labelledby="payment_mode"
+                    aria-labelledby="paymentMode"
                     onValueChange={field.onChange}
                   >
                     {paymentTypes.map(({ label, value, image }) => (
@@ -106,7 +112,7 @@ function RequestForWithdrawalForm({ submitSuccess }) {
             )}
           />
           <FormField
-            name="wallet_username"
+            name="walletUsername"
             control={form.control}
             render={({ field }) => (
               <FormItem>
@@ -123,7 +129,7 @@ function RequestForWithdrawalForm({ submitSuccess }) {
             )}
           />
           <FormField
-            name="wallet_id"
+            name="walletId"
             control={form.control}
             render={({ field }) => (
               <FormItem>
@@ -154,9 +160,13 @@ function RequestForWithdrawalForm({ submitSuccess }) {
           <DialogClose asChild>
             <Button intent="outline">Cancel</Button>
           </DialogClose>
-          <Button type="submit" intent="primary">
+          <ButtonWithLoader
+            disabledAndLoading={requesWithdrawal.isPending}
+            type="submit"
+            intent="primary"
+          >
             Request for Withdraw
-          </Button>
+          </ButtonWithLoader>
         </DialogFooterBordered>
       </form>
     </Form>
@@ -164,9 +174,9 @@ function RequestForWithdrawalForm({ submitSuccess }) {
 }
 const schema = z.object({
   amount: z.coerce.number().min(1, { message: "Amount is required" }),
-  wallet_username: z.string().min(1, { message: "Username is required" }),
-  wallet_id: z.coerce.number().min(1, { message: "Wallet Id is required" }),
-  payment_mode: z.string().min(1, { message: "Payment mode is required" }),
+  walletUsername: z.string().min(1, { message: "Username is required" }),
+  walletId: z.coerce.number().min(1, { message: "Wallet Id is required" }),
+  paymentMode: z.string().min(1, { message: "Payment mode is required" }),
 });
 const paymentTypes = [
   {

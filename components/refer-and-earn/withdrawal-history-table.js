@@ -11,48 +11,7 @@ import Image from "next/image";
 import { BodySm } from "../ui/typography";
 import { Badge } from "../ui/badge";
 import { formatDate, formatNumber } from "@/utils";
-const data = [
-  {
-    id: 1,
-    mode: "Esewa",
-    date: "Oct 24, 2018",
-    status: "completed",
-    statusLabel: "Completed",
-    amount: "Rs. 500",
-  },
-  {
-    id: 2,
-    mode: "Khalti",
-    date: "Oct 30, 2017",
-    status: "pending",
-    statusLabel: "Pending",
-    amount: "Rs. 500",
-  },
-  {
-    id: 3,
-    mode: "Esewa",
-    date: "Jul 14, 2015",
-    status: "rejected",
-    statusLabel: "Rejected",
-    amount: "Rs. 500",
-  },
-  {
-    id: 4,
-    mode: "Khalti",
-    date: "Mar 23, 2013",
-    status: "completed",
-    statusLabel: "Completed",
-    amount: "Rs. 500",
-  },
-  {
-    id: 5,
-    mode: "Esewa",
-    date: "Aug 7, 2017",
-    status: "pending",
-    statusLabel: "Pending",
-    amount: "Rs. 500",
-  },
-];
+
 function WithdrawalHistoryTable({ withdrawalList, isLoading }) {
   return (
     <Table className="mt-4 border-soft">

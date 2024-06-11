@@ -8,15 +8,15 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { DateRangeFilter } from "@/components/date-range-filter";
-import { useState } from "react";
 
-function Filter() {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [period, setPeriod] = useState(periodOptions[0].value);
-  const [selectedDate, setSelectedDate] = useState({
-    from: undefined,
-    range: undefined,
-  });
+function Filter({
+  searchTerm,
+  setSearchTerm,
+  period,
+  setPeriod,
+  selectedDate,
+  setSelectedDate,
+}) {
   return (
     <>
       <div className="flex md:flex-row flex-col flex-wrap gap-3">
@@ -43,7 +43,11 @@ function Filter() {
               ))}
             </SelectContent>
           </Select>
-          <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
+          <DateRangeFilter
+            side="left"
+            selected={selectedDate}
+            onSelect={setSelectedDate}
+          />
         </div>
       </div>
     </>
@@ -52,15 +56,15 @@ function Filter() {
 const periodOptions = [
   {
     label: "One Time",
-    value: "onetime",
+    value: "once",
   },
-  {
-    label: "Daily",
-    value: "daily",
-  },
-  {
-    label: "Weekly",
-    value: "weekly",
-  },
+  // {
+  //   label: "Daily",
+  //   value: "daily",
+  // },
+  // {
+  //   label: "Weekly",
+  //   value: "weekly",
+  // },
 ];
 export { Filter };
