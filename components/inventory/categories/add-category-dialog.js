@@ -17,7 +17,7 @@ export const AddCategoryDialog = () => {
           Add Category
         </Button>
       </DialogTrigger>
-      <DialogContentBordered className="max-w-md" title="Add New Category">
+      <DialogContentBordered className="max-w-[530px]" title="Add New Category">
         <AddEditCategoryForm
           mode="add"
           afterSuccess={() => {

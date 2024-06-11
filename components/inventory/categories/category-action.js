@@ -78,7 +78,7 @@ function CategoryActions({ children, categoryDetail }) {
                 Edit Category
               </DropdownMenuItem>
             </DialogTrigger>
-            <DialogContentBordered className="max-w-md" title="Edit Category">
+            <DialogContentBordered className="max-w-[530px]" title="Edit Category">
               <AddEditCategoryForm
                 afterSuccess={() => {
                   handleDialogItemOpenChange(false);
