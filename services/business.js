@@ -17,11 +17,6 @@ async function getBusinessCategories() {
   return response.data;
 }
 
-async function getAllBusinessAccounts() {
-  const response = await authAxios.get("/business-accounts/search-accounts/");
-  return response.data;
-}
-
 async function createBusiness(payload) {
   const response = await authAxios.post("/business/", payload);
   return response.data;
@@ -41,5 +36,4 @@ export {
   createBusiness,
   updateBusinessInfo,
   getBusinessDetail,
-  getAllBusinessAccounts,
 };

@@ -18,6 +18,7 @@ const DialogOverlay = React.forwardRef(({ className, ...props }, ref) => {
     />
   );
 });
+
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
 const DialogHeader = ({ className, ...props }) => (
