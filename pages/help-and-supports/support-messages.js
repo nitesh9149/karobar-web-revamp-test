@@ -63,8 +63,7 @@ export default function SupportMessages() {
             <div className="flex gap-2 items-center">
               <GoBackButton />
               <HeadingLg>
-                Support Messages{" "}
-                {searchResult?.length > 0 && `(${searchResult?.length})`}
+                Support Messages {data?.count > 0 && `(${data?.count})`}
               </HeadingLg>
             </div>
             <div className="flex gap-2 flex-wrap w-full sm:w-fit">

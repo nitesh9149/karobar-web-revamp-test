@@ -89,15 +89,17 @@ export const ContactSupportForm = () => {
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)}>
         <DialogHeader>
-          {!mutation.isSuccess && (
-            <Fragment>
-              <div className="flex">
+          <Fragment>
+            <div className="flex">
+              {!mutation.isSuccess && (
                 <DialogTitle>Contact Support</DialogTitle>
-                <DialogCross className="block" />
-              </div>
+              )}
+              <DialogCross className="block" />
+            </div>
+            {!mutation.isSuccess && (
               <hr className="border-soft w-screen ml-[-24px] my-1"></hr>
-            </Fragment>
-          )}
+            )}
+          </Fragment>
           {!mutation.isSuccess ? (
             <Fragment>
               <div className="pb-6">
@@ -196,7 +198,7 @@ export const ContactSupportForm = () => {
             </ButtonWithLoader>
           </DialogFooterBordered>
         ) : (
-          <DialogFooter className="justify-center sm:justify-center md:justify-center">
+          <DialogFooter className="justify-center sm:justify-center md:justify-center pb-6">
             <DialogClose asChild>
               <ButtonLink
                 intent="primary"

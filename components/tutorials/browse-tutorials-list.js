@@ -1,7 +1,11 @@
 "use client";
 import { EmptyResultState } from "@/components/empty-result-state";
 import { ButtonWithLoader } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContentBasic,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { SearchInput } from "@/components/ui/input";
 import { cn, getYoutubeIdFromEmbedLink } from "@/utils";
 import { BodyLg, HeadingLg, HeadingMd } from "@/components/ui/typography";
@@ -119,11 +123,11 @@ function BrowseTutorialsList() {
                           </span>
                         </div>
                       </DialogTrigger>
-                      <DialogContent className="video-play-dialog max-w-[1080px] min-h-[604px] bg-transparent border-none shadow-0">
-                        {video_link && (
+                      {video_link && (
+                        <DialogContentBasic className="video-play-dialog max-w-[1080px] min-h-[604px] bg-transparent border-none shadow-0">
                           <IFrameWithFallback linkEmbed={link} title={title} />
-                        )}
-                      </DialogContent>
+                        </DialogContentBasic>
+                      )}
                     </Dialog>
                   );
                 })}
