@@ -7,6 +7,7 @@ import { useInventorySettings } from "@/context/inventory-settings";
 
 const InventoryFeaturesPage = () => {
   const { inventorySettings: settings } = useInventorySettings();
+  console.log("sett", settings);
   return (
     <Page className="bg-secondary px-8 max-w-[620px] space-y-6">
       <PageHeader title="Inventory Settings" />

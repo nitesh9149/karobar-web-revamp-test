@@ -5,12 +5,12 @@ import { IconButton } from "@/components/ui/icon-button";
 import { Page } from "@/components/ui/page";
 import { Skeleton } from "@/components/ui/skeleton";
 import { HeadingLg } from "@/components/ui/typography";
+import { useInventorySettings } from "@/context/inventory-settings";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import {
   useAllInventoryUnits,
   useInventoryItemDetail,
 } from "@/query-mutations/inventory";
-import { useInventorySettings } from "@/query-mutations/inventory-settings";
 import { useRouter } from "next/router";
 import React from "react";
 
@@ -20,8 +20,7 @@ const AddInventoryItemPage = () => {
   const { data: itemDetail, isLoading } = useInventoryItemDetail(itemId, {
     enabled: !!itemId,
   });
-  const { data: settings, isLoading: isSettingsLoading } =
-    useInventorySettings();
+  const { inventorySettings: settings } = useInventorySettings();
   const { data: units, isLoading: isUnitsLoading } = useAllInventoryUnits();
 
   return (
@@ -40,7 +39,7 @@ const AddInventoryItemPage = () => {
           <SettingsIcon />
         </IconButton>
       </div>
-      {isLoading || isSettingsLoading || isUnitsLoading ? (
+      {isLoading || isUnitsLoading ? (
         <AddItemSkeleton />
       ) : (
         <AddItemForm

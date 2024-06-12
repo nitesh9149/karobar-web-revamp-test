@@ -34,6 +34,14 @@ import { useCreateOrUpdateInventoryItem } from "@/query-mutations/inventory";
 import { useRouter } from "next/router";
 import { useToast } from "@/hooks/use-toast";
 import { ItemCategories } from "../categories-select";
+import {
+  Select,
+  SelectContent,
+  SelectItemText,
+  SelectItemWithItemText,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export const AddItemForm = ({
   isEditMode = false,
@@ -361,14 +369,20 @@ export const AddItemForm = ({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Tax Rate</FormLabel>
-                    <FormControl>
-                      <SelectInput
-                        placeholder="Select Tax"
-                        options={taxTypes}
-                        value={field.value}
-                        onChange={(value) => field.onChange(value)}
-                      />
-                    </FormControl>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <FormControl>
+                        <SelectTrigger intent="form" size="2">
+                          <SelectValue placeholder="Select Tax" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent sameAsTriggerWidth>
+                        {taxTypes.map(({ label, value }) => (
+                          <SelectItemWithItemText key={value} value={value}>
+                            {label}
+                          </SelectItemWithItemText>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -798,8 +812,8 @@ const addInventoryFormSchema = z.object({
 
 const taxTypes = [
   { label: "None", value: "0" },
-  { label: "Exempt", value: "0" },
-  { label: "VAT 0%", value: "0" },
+  // { label: "Exempt", value: "0" },
+  // { label: "VAT 0%", value: "0" },
   { label: "VAT 13%", value: "13" },
 ];
 

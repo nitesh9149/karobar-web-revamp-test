@@ -1,4 +1,4 @@
-import { InfoCircledIcon, InfoIcon } from "@/components/icons";
+import { InfoIcon } from "@/components/icons";
 import { Card, CardBody } from "@/components/ui/card";
 import { IconButton } from "@/components/ui/icon-button";
 import { Switch } from "@/components/ui/switch";
@@ -12,6 +12,7 @@ import { useTransactionSettings } from "@/context/transaction-settings";
 import { useUpdateTransactionSettings } from "@/query-mutations/transaction-settings";
 import { debounce } from "lodash";
 import React from "react";
+import { DecimalPlacesSection } from "../inventory/manage-inventory-section";
 
 export const ManageTransactionsSection = ({ settings }) => {
   const { mutate } = useUpdateTransactionSettings();
@@ -59,12 +60,21 @@ export const ManageTransactionsSection = ({ settings }) => {
                 </Tooltip>
               </div>
               {value === "decimal_places" ? (
-                <p>a</p>
+                <DecimalPlacesSection
+                  value={1}
+                  onChange={debounce((value) => {
+                    const mutateData = { decimal_places: value };
+                    updateTransactionSettings(mutateData);
+                    mutate({ meta: mutateData });
+                  }, 300)}
+                />
               ) : (
                 <Switch
                   defaultChecked={settings?.[value] ?? false}
                   onCheckedChange={debounce((checked) => {
-                    mutate({ meta: { [value]: checked } });
+                    const mutateData = { [value]: checked };
+                    updateTransactionSettings(mutateData);
+                    mutate({ meta: mutateData });
                   }, 300)}
                 />
               )}

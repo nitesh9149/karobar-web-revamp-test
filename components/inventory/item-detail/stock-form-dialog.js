@@ -90,13 +90,26 @@ const stockSchema = z
     }
   );
 
+function formatStockAmount(num) {
+  // Convert to float
+  let floatNum = parseFloat(num);
+
+  // Check if the number has decimal places
+  if (floatNum % 1 !== 0) {
+    // If it has decimal places, format to 2 decimal places
+    return parseFloat(floatNum.toFixed(2));
+  }
+  // If it's an integer, return as is
+  return floatNum;
+}
+
 function StockForm({ type, item, onClose, ...props }) {
   const { toast } = useToast();
   const form = useForm({
     resolver: zodResolver(stockSchema),
     defaultValues: {
       quantity: "",
-      rate: item?.purchasePrice || "",
+      rate: "",
       date: new Date(),
       note: "",
     },
@@ -145,6 +158,12 @@ function StockForm({ type, item, onClose, ...props }) {
       type,
     });
   }
+
+  const watchQuantity = form.watch("quantity");
+  const newStock =
+    watchQuantity?.type === "secondary"
+      ? formatStockAmount(watchQuantity?.stock / (item?.conversion_rate || 1))
+      : formatStockAmount(watchQuantity?.stock);
 
   return (
     <Form {...form}>
@@ -195,12 +214,25 @@ function StockForm({ type, item, onClose, ...props }) {
                   </FormItem>
                 )}
               />
-              <p className="space-x-1">
-                <BodySm as="span">Current Stock:</BodySm>
-                <BodySm as="span" className="text-default font-medium">
-                  {item?.net_quantity ?? 0} {item?.primary_unit_title}
-                </BodySm>
-              </p>
+              <div className="flex items-center justify-between">
+                <p className="space-x-1">
+                  <BodySm as="span">Current Stock:</BodySm>
+                  <BodySm as="span" className="text-default font-medium">
+                    {item?.net_quantity ?? 0} {item?.primary_unit_title}
+                  </BodySm>
+                </p>
+                {watchQuantity?.stock && (
+                  <p className="space-x-1">
+                    <BodySm as="span">New Stock:</BodySm>
+                    <BodySm as="span" className="text-default font-medium">
+                      {type === "add"
+                        ? formatStockAmount(item?.net_quantity ?? 0) + newStock
+                        : formatStockAmount(item?.net_quantity ?? 0) - newStock}
+                      {item?.primary_unit_title}
+                    </BodySm>
+                  </p>
+                )}
+              </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <FormField
@@ -208,12 +240,14 @@ function StockForm({ type, item, onClose, ...props }) {
                 name="rate"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Purchase Price</FormLabel>
+                    <FormLabel>
+                      {type === "add" ? "Purchase" : "Sales"} Price
+                    </FormLabel>
                     <FormControl>
                       <InputwithIcons
                         intent="transparent"
                         type="number"
-                        startIcon="Rs"
+                        startIcon="Rs."
                         {...field}
                       />
                     </FormControl>

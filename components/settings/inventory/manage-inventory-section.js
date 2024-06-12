@@ -54,10 +54,6 @@ export const ManageInventorySections = ({ settings }) => {
   const { mutate } = useUpdateInventorySettings();
   const { updateInventorySettings } = useInventorySettings();
 
-  const updateBackendValue = debounce(() => {
-    mutate({ meta: { stock_value_calculation_by: value } });
-  }, 300);
-
   return (
     <>
       <div className="space-y-4 w-full">
@@ -82,10 +78,10 @@ export const ManageInventorySections = ({ settings }) => {
         </Card> */}
         <Card className="flex-row items-center">
           <CardBody>
-            <BodyMd id="inventoryImageLabel" weight="500" className="text-left">
+            <BodyMd id="inventoryImageLabel" className="font-semibold">
               Upload Item Image
             </BodyMd>
-            <BodySm id="inventoryImageDesc" className="text-12 font-medium">
+            <BodySm id="inventoryImageDesc">
               Enable item image uploads to recognize item easily
             </BodySm>
           </CardBody>
@@ -94,93 +90,68 @@ export const ManageInventorySections = ({ settings }) => {
             aria-describedby="inventoryImageDesc"
             defaultChecked={settings?.upload_image_item || false}
             onCheckedChange={debounce((checked) => {
-              mutate({ meta: { upload_image_item: checked } });
+              const mutateData = { upload_image_item: checked };
+              updateInventorySettings(mutateData);
+              mutate({ meta: mutateData });
             }, 300)}
           />
         </Card>
       </div>
       <div className="space-y-2">
-        <BodyMd weight="500" className="text-default-tertiary">
+        <BodyMd className="text-default-tertiary font-medium">
           Pricing & Inventory Management
         </BodyMd>
-        <div className="p-4 space-y-5 bg-background rounded-4 border border-soft">
-          <InventorySettingsCard
-            title="Wholesale Price"
-            info="Turn on this setting to enable wholesale pricing for items. Item will be billed at wholesale price if the quantity is greater than or equal to the minimum wholesale quantity."
-            checked={settings?.wholesale_price || false}
-            onChange={(checked) =>
-              mutate({ meta: { wholesale_price: checked } })
-            }
-          />
-          <CardSeparator />
-          <InventorySettingsCard
-            title="Item Wise Tax"
-            info="It enables you to apply tax separately for each item in your sales & purchase transactions. You can use it if you are charging different tax on each item."
-            checked={settings?.item_wise_tax || false}
-            onChange={(checked) => mutate({ meta: { item_wise_tax: checked } })}
-          />
-          <CardSeparator />
-          <InventorySettingsCard
-            title="Market Price (MRP)"
-            info="Turn on this setting to store the market price of the item too. You can use it to send the quotation of the items to the customers."
-            checked={settings?.mrp || false}
-            onChange={(checked) => mutate({ meta: { mrp: checked } })}
-          />
-          <CardSeparator />
-          <InventorySettingsCard
-            title="Item Location"
-            info="You can enable this feature if you want to store the location of the item too. Later you can use this information to find the item in your store."
-            checked={settings?.item_location || false}
-            onChange={(checked) => mutate({ meta: { item_location: checked } })}
-          />
-          <CardSeparator />
-          {/* <InventorySettingsCard
-            title="Party Wise Item Rate"
-            info="If you want to sell items at different prices to different parties then you can enable this feature. With it, the app will remember different sales & purchase price of the same item for different parties and it will show you the last sale/purchase price of the item to the selected party while doing transactions with that party."
-            checked={settings?.party_wise_item_rate || false}
-            onChange={(checked) =>
-              mutate({ meta: { party_wise_item_rate: checked } })
-            }
-          />
-          <CardSeparator /> */}
-          {/* <InventorySettingsCard
-            title="Item Wise Discount"
-            info="It enables you to apply discount separately for ach item in your sales and purchase transactions. You can use it if you are giving discount on each item separately."
-            checked={settings?.item_wise_discount || false}
-            onChange={(checked) =>
-              mutate({ meta: { item_wise_discount: checked } })
-            }
-          />
-          <CardSeparator /> */}
-          <div className="space-y-3">
+        <div className="px-4 bg-background rounded-4 border border-soft divide-y divide-soft">
+          {pricingOptions.map(({ title, info, value }) => {
+            return (
+              <div key={value} className="py-5">
+                <InventorySettingsCard
+                  title={title}
+                  info={info}
+                  checked={settings?.[value] || false}
+                  onChange={(checked) => {
+                    const mutateData = { [value]: checked };
+                    updateInventorySettings(mutateData);
+                    mutate({ meta: mutateData });
+                  }}
+                />
+              </div>
+            );
+          })}
+          <div className="space-y-3 py-5">
             <InventorySettingsCard
               title="Default Unit"
               info="If your inventory items majorly have the same unit, you can enable it to set the default primary & secondary unit for all new items so that you don't have to add the item unit again. You also can change the unit of the items which doesn't need to have this default unit too."
               aria-label="Show Set Default Unit Section"
               checked={settings?.default_unit?.is_selected || false}
-              onChange={(checked) =>
-                mutate({
-                  meta: {
-                    default_unit: {
-                      is_selected: checked,
-                      primary_unit: "",
-                      secondary_unit: "",
-                      conversion_rate: "",
-                    },
+              onChange={(checked) => {
+                const mutateData = {
+                  default_unit: {
+                    is_selected: checked,
+                    primary_unit: settings?.default_unit?.primary_unit || "",
+                    secondary_unit:
+                      settings?.default_unit?.secondary_unit || "",
+                    conversion_rate:
+                      settings?.default_unit?.conversion_rate || 1,
                   },
-                })
-              }
+                };
+                updateInventorySettings(mutateData);
+                mutate({
+                  meta: mutateData,
+                });
+              }}
             />
             {settings?.default_unit?.is_selected && (
-              <DefaultUnitDialog units={settings?.default_unit} />
+              <DefaultUnitDialog
+                units={settings?.default_unit}
+                mutate={mutate}
+                updateSettings={updateInventorySettings}
+              />
             )}
           </div>
-          <CardSeparator />
-          <div className="flex flex-col md:flex-row items-start justify-between gap-y-2 md:items-center">
+          <div className="flex flex-col md:flex-row items-start justify-between gap-y-2 md:items-center py-5">
             <div className="flex items-center gap-2">
-              <BodyMd weight="400" id="quantityDesc">
-                Quantity (Upto Decimal Places)
-              </BodyMd>
+              <BodyMd id="quantityDesc">Quantity (Upto Decimal Places)</BodyMd>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <IconButton intent="ghost" size="1">
@@ -193,52 +164,19 @@ export const ManageInventorySections = ({ settings }) => {
                 />
               </Tooltip>
             </div>
-            <div className="flex items-center gap-2">
-              <IconButton
-                onClick={() => {
-                  const value = quantity > 0 ? quantity - 1 : quantity;
-                  setQuantity(value);
-                  mutate({ meta: { decimal_places: value } });
-                }}
-                disabled={quantity < 1}
-                intent="ghost"
-                size="2"
-                label="Decrease Quantity"
-                aria-describedby="quantityDesc"
-              >
-                <MinusIcon />
-              </IconButton>
-              <Input
-                value={quantity}
-                readOnly
-                aria-label="Current Quantity"
-                className="size-9 text-default"
-                onChange={(e) => {
-                  setQuantity(e.target.value);
-                }}
-              />
-              <IconButton
-                onClick={() => {
-                  const value = quantity < 4 ? quantity + 1 : quantity;
-                  setQuantity(value);
-                  mutate({ meta: { decimal_places: value } });
-                }}
-                size="2"
-                intent="ghost"
-                disabled={quantity > 3}
-                label="Increase Quantity"
-                aria-describedby="quantityDesc"
-              >
-                <PlusIcon />
-              </IconButton>
-            </div>
+            <DecimalPlacesSection
+              value={settings?.decimal_places}
+              onChange={debounce((value) => {
+                const mutateData = { decimal_places: value };
+                updateInventorySettings(mutateData);
+                mutate({ meta: mutateData });
+              }, 300)}
+            />
           </div>
         </div>
       </div>
       <div className="space-y-2">
-        <BodyMd weight="500" className="text-default-tertiary">
-          Others
-        </BodyMd>
+        <BodyMd className="font-medium text-default-tertiary">Others</BodyMd>
         <Card className="lg:flex-col lg:items-start">
           <div className="flex items-center gap-2">
             <BodyMd weight="500">Stock Value Calculation Using</BodyMd>
@@ -255,11 +193,9 @@ export const ManageInventorySections = ({ settings }) => {
             value={stockCalculatedBy}
             onValueChange={(value) => {
               setStockCalcultedBy(value);
-              // updateBackendValue();
-              debounce(() => {
-                console.log("mutate called");
-                return mutate({ meta: { stock_value_calculation_by: value } });
-              }, 300);
+              const mutateData = { stock_value_calculation_by: value };
+              updateInventorySettings(mutateData);
+              mutate({ meta: mutateData });
             }}
           >
             {stockCalculationTypes.map(({ label, value }) => (
@@ -387,7 +323,7 @@ const InventorySettingsCard = ({
     <div className="w-full flex justify-between items-center">
       <div className="flex flex-col gap-1 justify-center">
         <div className="flex items-center gap-2">
-          <BodyMd weight={description ? "600" : "400"}>{title}</BodyMd>
+          <BodyMd className="font-normal">{title}</BodyMd>
           {info && (
             <Tooltip>
               <TooltipTrigger asChild>
@@ -412,29 +348,69 @@ const InventorySettingsCard = ({
   );
 };
 
-const DefaultUnitDialog = ({ units }) => {
+export const DecimalPlacesSection = ({ value, onChange }) => {
+  const [quantity, setQuantity] = useState(value || 1);
+  return (
+    <div className="flex items-center gap-2">
+      <IconButton
+        onClick={() => {
+          const value = quantity > 0 ? quantity - 1 : quantity;
+          setQuantity(value);
+          onChange(value);
+        }}
+        disabled={quantity < 1}
+        intent="ghost"
+        size="2"
+        label="Decrease Quantity"
+        aria-describedby="quantityDesc"
+      >
+        <MinusIcon />
+      </IconButton>
+      <Input
+        value={quantity}
+        readOnly
+        aria-label="Current Quantity"
+        className="size-9 text-default"
+        onChange={(e) => {
+          setQuantity(e.target.value);
+        }}
+      />
+      <IconButton
+        onClick={() => {
+          const value = quantity < 4 ? quantity + 1 : quantity;
+          setQuantity(value);
+          onChange(value);
+        }}
+        size="2"
+        intent="ghost"
+        disabled={quantity > 3}
+        label="Increase Quantity"
+        aria-describedby="quantityDesc"
+      >
+        <PlusIcon />
+      </IconButton>
+    </div>
+  );
+};
+
+const DefaultUnitDialog = ({ units, mutate, updateSettings }) => {
   const [dialogOpen, setDialogOpen] = useState(false);
-  const unitsMutation = useUpdateInventorySettings({
-    onSuccess: () => {
-      setDialogOpen(false);
-    },
-    onError: () => {
-      console.log("error");
-    },
-  });
 
   const onSubmit = (values) => {
     const { primaryUnit, secondaryUnit, conversionRate } = values;
-    unitsMutation.mutate({
-      meta: {
-        default_unit: {
-          is_selected: true,
-          primary_unit: primaryUnit || "",
-          secondary_unit: secondaryUnit || "",
-          conversion_rate: conversionRate || 1,
-        },
+    const mutateData = {
+      default_unit: {
+        is_selected: true,
+        primary_unit: primaryUnit || "",
+        secondary_unit: secondaryUnit || "",
+        conversion_rate: conversionRate || 1,
       },
+    };
+    updateSettings(mutateData);
+    mutate({
+      meta: mutateData,
     });
+    setDialogOpen(false);
   };
 
   return (
@@ -451,7 +427,6 @@ const DefaultUnitDialog = ({ units }) => {
             secondaryUnit: units?.secondary_unit,
             conversionRate: units?.conversion_rate,
           }}
-          isLoading={unitsMutation.isPending}
           action={onSubmit}
         />
       </DefaultUnitDialogContent>
@@ -486,7 +461,7 @@ const pricingOptions = [
   },
   {
     title: "Market Price (MRP)",
-    value: "market_price",
+    value: "mrp",
     info: "Turn on this setting to store the market price of the item too. You can use it to send the quotation of the items to the customers.",
   },
   {
@@ -494,4 +469,14 @@ const pricingOptions = [
     value: "item_location",
     info: "You can enable this feature if you want to store the location of the item too. Later you can use this information to find the item in your store.",
   },
+  // {
+  //   title: "Party Wise Item Rate Location",
+  //   value: "party_wise_item_rate",
+  //   info: "If you want to sell items at different prices to different parties then you can enable this feature. With it, the app will remember different sales & purchase price of the same item for different parties and it will show you the last sale/purchase price of the item to the selected party while doing transactions with that party.",
+  // },
+  // {
+  //   title: "Item Wise Discount",
+  //   value: "item_wise_discount",
+  //   info: "It enables you to apply discount separately for ach item in your sales and purchase transactions. You can use it if you are giving discount on each item separately.",
+  // },
 ];
