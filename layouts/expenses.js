@@ -1,6 +1,7 @@
 import { BrowseExpenses } from "@/components/expenses/browse-expenses";
 import { DashboardLayout } from "./dashboard";
 import { ProtectedLayout } from "./protected";
+import { ErrorBoundary } from "@/components/error-boundary";
 
 function ExpensesLayout({ children }) {
   return (
@@ -9,7 +10,7 @@ function ExpensesLayout({ children }) {
         <BrowseExpenses />
       </div>
       <div className="overflow-y-auto scrollbar-thin min-w-0 min-h-0 flex-1">
-        {children}
+        <ErrorBoundary>{children}</ErrorBoundary>
       </div>
     </div>
   );

@@ -12,6 +12,9 @@ const queryClient = new QueryClient({
     queries: {
       retry: 0,
       refetchOnWindowFocus: false,
+      throwOnError: (error, query) => {
+        return query.state.data === undefined && error.response.status === 404;
+      },
     },
   },
 });
