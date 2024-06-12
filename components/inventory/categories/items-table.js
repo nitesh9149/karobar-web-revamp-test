@@ -34,9 +34,11 @@ export function ItemsTable() {
     category: categoryId,
     page_size: 20,
   });
+
   const itemsList = data?.pages.flatMap((page) => page.results);
   const itemsCount = data?.pages?.[0]?.count ?? 0;
   if (isError) return;
+
   if (!isLoading && itemsCount === 0) {
     return <EmptyItemsTable />;
   }
@@ -127,6 +129,7 @@ export function ItemsTable() {
     </Table>
   );
 }
+
 function EmptyItemsTable() {
   return (
     <div className="h-full grid place-content-center pt-24">
