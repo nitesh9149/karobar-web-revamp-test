@@ -4,9 +4,13 @@ import { cn } from "@/utils";
 import { Skeleton } from "./skeleton";
 
 const Table = React.forwardRef(
-  ({ className, containerClassName, ...props }, ref) => (
+  (
+    { className, containerClassName, onTableContainerScroll, ...props },
+    ref
+  ) => (
     <div
       ref={ref}
+      onScroll={onTableContainerScroll}
       className={cn(
         "border h-full border-border rounded-4 relative w-full overflow-x-auto scrollbar-thin",
         containerClassName
