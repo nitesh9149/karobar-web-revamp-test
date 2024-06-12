@@ -39,7 +39,7 @@ export function ItemActivityTabbedView({ item }) {
 
   return (
     <div>
-      <div className="flex items-center">
+      <div className="flex items-center pb-6">
         <HeadingLg>Item Activity ({transactions?.count ?? 0})</HeadingLg>
         <div className="ml-auto flex gap-x-3">
           <ExpandableSearch value={search} onChange={setSearch} />
@@ -57,7 +57,9 @@ export function ItemActivityTabbedView({ item }) {
           </Select>
         </div>
       </div>
-      {isLoading || transactions?.count > 0 ? (
+      {!isLoading && transactions?.count < 1 ? (
+        <TableEmptySection title="Item Activity" />
+      ) : (
         <Table className="mt-7">
           <TableHeader>
             <TableRow>
@@ -72,6 +74,7 @@ export function ItemActivityTabbedView({ item }) {
             {isLoading ? (
               <TableSkeleton col={5} />
             ) : (
+              transactions?.count > 0 &&
               transactions?.results?.map(
                 ({
                   idx,
@@ -136,8 +139,6 @@ export function ItemActivityTabbedView({ item }) {
             )}
           </TableBody>
         </Table>
-      ) : (
-        <TableEmptySection title="Item Activity" />
       )}
     </div>
   );

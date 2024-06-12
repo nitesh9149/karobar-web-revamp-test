@@ -27,6 +27,13 @@ import { useDebounce } from "@uidotdev/usehooks";
 import { useInventoryItems } from "@/query-mutations/inventory";
 import { useRouter } from "next/router";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/components/ui/empty-state";
+import Image from "next/image";
 
 export function BrowseItems() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -91,11 +98,29 @@ export function BrowseItems() {
         <ul>
           {isLoading ? (
             <ItemsCardSkeleton />
-          ) : (
-            allItems?.length > 0 &&
+          ) : allItems?.length > 0 ? (
             allItems.map((item) => {
               return <Item key={item.idx} {...item} />;
             })
+          ) : (
+            <div className="h-full grid place-content-center">
+              <Empty>
+                <figure className="w-[226px] aspect-square  mx-auto relative">
+                  <Image
+                    fill
+                    className="object-cover"
+                    src="/img/empty-list.webp"
+                    alt="Image for Empty List"
+                  />
+                </figure>
+                <EmptyHeader>
+                  <EmptyTitle>Item Not Found!</EmptyTitle>
+                  <EmptyDescription>
+                    To add New Item, click on the &apos;Add Item&apos; button.
+                  </EmptyDescription>
+                </EmptyHeader>
+              </Empty>
+            </div>
           )}
         </ul>
       </div>

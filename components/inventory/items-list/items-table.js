@@ -150,108 +150,114 @@ export function ItemsTable() {
           </div>
         </div>
       </div>
-      {isLoading || itemsCount > 0 ? (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Item Name</TableHead>
-              <TableHead>Type</TableHead>
-              <TableHead>Category</TableHead>
-              <TableHead>Item Code</TableHead>
-              <TableHead>Quantity</TableHead>
-              <TableHead>Sales Price</TableHead>
-              <TableHead>Purchase Price</TableHead>
-              <TableHead>Stock Value</TableHead>
-              <TableHead></TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              <TableSkeleton col={8} />
-            ) : (
-              allItems?.length > 0 &&
-              allItems.map((item) => (
-                <TableRow
-                  key={item.idx}
-                  onClick={() =>
-                    router.push(`/inventory/item-detail/${item.idx}`)
-                  }
-                  className="cursor-pointer"
-                >
-                  <TableCell>
-                    <div className="flex gap-3 items-center">
-                      <Avatar size="1">
-                        <AvatarImage
-                          src={item?.image_1 || item?.image_2 || item?.image_3}
-                          alt={item?.name}
-                        />
-                        <AvatarFallback>{item?.name[0]}</AvatarFallback>
-                      </Avatar>
-                      <BodySm className="max-w-32 truncate">
-                        {item?.name}
-                      </BodySm>
-                    </div>
-                  </TableCell>
-                  <TableCell>{item?.item_type_title}</TableCell>
-                  <TableCell>
-                    {item?.category_title || TABLE_FALLBACK_TEXT}
-                  </TableCell>
-                  <TableCell>{item?.code || TABLE_FALLBACK_TEXT}</TableCell>
-                  <TableCell>
-                    {item?.net_quantity > item?.low_stock ? (
-                      <p>
-                        {item?.net_quantity} {item?.primary_unit_title}
-                      </p>
-                    ) : (
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <button
-                            className={
-                              item?.net_quantity > 0
-                                ? "text-orange"
-                                : "text-error"
+      <div className="pb-6">
+        {isLoading || itemsCount > 0 ? (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Item Name</TableHead>
+                <TableHead>Type</TableHead>
+                <TableHead>Category</TableHead>
+                <TableHead>Item Code</TableHead>
+                <TableHead>Quantity</TableHead>
+                <TableHead>Sales Price</TableHead>
+                <TableHead>Purchase Price</TableHead>
+                <TableHead>Stock Value</TableHead>
+                <TableHead></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {isLoading ? (
+                <TableSkeleton col={8} />
+              ) : (
+                allItems?.length > 0 &&
+                allItems.map((item) => (
+                  <TableRow
+                    key={item.idx}
+                    onClick={() =>
+                      router.push(`/inventory/item-detail/${item.idx}`)
+                    }
+                    className="cursor-pointer"
+                  >
+                    <TableCell>
+                      <div className="flex gap-3 items-center">
+                        <Avatar size="1">
+                          <AvatarImage
+                            src={
+                              item?.image_1 || item?.image_2 || item?.image_3
                             }
-                          >
-                            {item?.net_quantity} {item?.primary_unit_title}
-                          </button>
-                        </TooltipTrigger>
-                        <TooltipContent
-                          intent={item?.net_quantity > 0 ? "warning" : "error"}
-                          title={
-                            toolTipMessage[
-                              item?.net_quantity > 0 ? "low" : "out"
-                            ]
-                          }
-                        />
-                      </Tooltip>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    {item?.sales_price
-                      ? `Rs. ${item.sales_price}`
-                      : TABLE_FALLBACK_TEXT}
-                  </TableCell>
-                  <TableCell>
-                    {item?.purchase_price
-                      ? `Rs. ${item.purchase_price}`
-                      : TABLE_FALLBACK_TEXT}
-                  </TableCell>
-                  <TableCell>
-                    <div className="gap-x-6 flex items-center">
-                      <p>{item?.stock_value ?? TABLE_FALLBACK_TEXT}</p>
-                    </div>
-                  </TableCell>
-                  <TableCell onClick={(e) => e.stopPropagation()}>
-                    <ItemOperationDropdown type="tableAction" item={item} />
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      ) : (
-        <TableEmptySection />
-      )}
+                            alt={item?.name}
+                          />
+                          <AvatarFallback>{item?.name[0]}</AvatarFallback>
+                        </Avatar>
+                        <BodySm className="max-w-32 truncate">
+                          {item?.name}
+                        </BodySm>
+                      </div>
+                    </TableCell>
+                    <TableCell>{item?.item_type_title}</TableCell>
+                    <TableCell>
+                      {item?.category_title || TABLE_FALLBACK_TEXT}
+                    </TableCell>
+                    <TableCell>{item?.code || TABLE_FALLBACK_TEXT}</TableCell>
+                    <TableCell>
+                      {item?.net_quantity > item?.low_stock ? (
+                        <p>
+                          {item?.net_quantity} {item?.primary_unit_title}
+                        </p>
+                      ) : (
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <button
+                              className={
+                                item?.net_quantity > 0
+                                  ? "text-orange"
+                                  : "text-error"
+                              }
+                            >
+                              {item?.net_quantity} {item?.primary_unit_title}
+                            </button>
+                          </TooltipTrigger>
+                          <TooltipContent
+                            intent={
+                              item?.net_quantity > 0 ? "warning" : "error"
+                            }
+                            title={
+                              toolTipMessage[
+                                item?.net_quantity > 0 ? "low" : "out"
+                              ]
+                            }
+                          />
+                        </Tooltip>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      {item?.sales_price
+                        ? `Rs. ${item.sales_price}`
+                        : TABLE_FALLBACK_TEXT}
+                    </TableCell>
+                    <TableCell>
+                      {item?.purchase_price
+                        ? `Rs. ${item.purchase_price}`
+                        : TABLE_FALLBACK_TEXT}
+                    </TableCell>
+                    <TableCell>
+                      <div className="gap-x-6 flex items-center">
+                        <p>{item?.stock_value ?? TABLE_FALLBACK_TEXT}</p>
+                      </div>
+                    </TableCell>
+                    <TableCell onClick={(e) => e.stopPropagation()}>
+                      <ItemOperationDropdown type="tableAction" item={item} />
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        ) : (
+          <TableEmptySection />
+        )}
+      </div>
     </>
   );
 }

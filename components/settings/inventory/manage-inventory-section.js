@@ -1,13 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import { BodyMd, BodySm } from "../../ui/typography";
-import {
-  CaretRight,
-  ChevronRight,
-  InfoIcon,
-  MinusIcon,
-  PlusIcon,
-} from "../../icons";
+import { CaretRight, InfoIcon, MinusIcon, PlusIcon } from "../../icons";
 import { Switch } from "../../ui/switch";
 import {
   Card,
@@ -16,12 +10,11 @@ import {
   CardSeparator,
   CardWrapper,
 } from "@/components/ui/card";
-import { IconButton, iconButtonVariants } from "@/components/ui/icon-button";
+import { IconButton } from "@/components/ui/icon-button";
 import Link from "next/link";
 import {
   Dialog,
   DialogContent,
-  DialogContentBordered,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -51,13 +44,19 @@ import {
 import { SerialNumberForm } from "./serial-number-form";
 import { useUpdateInventorySettings } from "@/query-mutations/inventory-settings";
 import { debounce } from "lodash";
+import { useInventorySettings } from "@/context/inventory-settings";
 
 export const ManageInventorySections = ({ settings }) => {
   const [stockCalculatedBy, setStockCalcultedBy] = useState(
-    settings?.stock_value_calculation_by || false
+    settings?.stock_value_calculation_by || "sales_price"
   );
-  const [quantity, setQuantity] = useState(settings?.decimal_places);
+  const [quantity, setQuantity] = useState(settings?.decimal_places || 1);
   const { mutate } = useUpdateInventorySettings();
+  const { updateInventorySettings } = useInventorySettings();
+
+  const updateBackendValue = debounce(() => {
+    mutate({ meta: { stock_value_calculation_by: value } });
+  }, 300);
 
   return (
     <>
@@ -202,7 +201,7 @@ export const ManageInventorySections = ({ settings }) => {
                   mutate({ meta: { decimal_places: value } });
                 }}
                 disabled={quantity < 1}
-                intent="neutralSoft"
+                intent="ghost"
                 size="2"
                 label="Decrease Quantity"
                 aria-describedby="quantityDesc"
@@ -224,8 +223,8 @@ export const ManageInventorySections = ({ settings }) => {
                   setQuantity(value);
                   mutate({ meta: { decimal_places: value } });
                 }}
-                intent="neutralSoft"
                 size="2"
+                intent="ghost"
                 disabled={quantity > 3}
                 label="Increase Quantity"
                 aria-describedby="quantityDesc"
@@ -242,9 +241,7 @@ export const ManageInventorySections = ({ settings }) => {
         </BodyMd>
         <Card className="lg:flex-col lg:items-start">
           <div className="flex items-center gap-2">
-            <BodyMd weight="500" id="valueCalculation">
-              Stock Value Calculation Using
-            </BodyMd>
+            <BodyMd weight="500">Stock Value Calculation Using</BodyMd>
             <Tooltip>
               <TooltipTrigger asChild>
                 <IconButton intent="ghost" size="1">
@@ -255,12 +252,15 @@ export const ManageInventorySections = ({ settings }) => {
             </Tooltip>
           </div>
           <ButtonRadioGroup
-            aria-labelledby="valueCalculation"
             value={stockCalculatedBy}
-            onValueChange={debounce((value) => {
+            onValueChange={(value) => {
               setStockCalcultedBy(value);
-              mutate({ meta: { stock_value_calculation_by: value } });
-            }, 300)}
+              // updateBackendValue();
+              debounce(() => {
+                console.log("mutate called");
+                return mutate({ meta: { stock_value_calculation_by: value } });
+              }, 300);
+            }}
           >
             {stockCalculationTypes.map(({ label, value }) => (
               <ButtonRadioItem
@@ -446,7 +446,11 @@ const DefaultUnitDialog = ({ units }) => {
       </DialogTrigger>
       <DefaultUnitDialogContent title="Set Default Unit">
         <DefaultUnitForm
-          initialvalues={units}
+          initialvalues={{
+            primaryUnit: units?.primary_unit,
+            secondaryUnit: units?.secondary_unit,
+            conversionRate: units?.conversion_rate,
+          }}
           isLoading={unitsMutation.isPending}
           action={onSubmit}
         />
@@ -467,4 +471,27 @@ const alertTypes = [
   { label: "45 Days", value: "45" },
   { label: "60 Days", value: "60" },
   { label: "90 Days", value: "90" },
+];
+
+const pricingOptions = [
+  {
+    title: "Wholesale Price",
+    value: "wholesale_price",
+    info: "Turn on this setting to enable wholesale pricing for items. Item will be billed at wholesale price if the quantity is greater than or equal to the minimum wholesale quantity.",
+  },
+  {
+    title: "Item Wise Tax",
+    value: "item_wise_tax",
+    info: "It enables you to apply tax separately for each item in your sales & purchase transactions. You can use it if you are charging different tax on each item.",
+  },
+  {
+    title: "Market Price (MRP)",
+    value: "market_price",
+    info: "Turn on this setting to store the market price of the item too. You can use it to send the quotation of the items to the customers.",
+  },
+  {
+    title: "Item Location",
+    value: "item_location",
+    info: "You can enable this feature if you want to store the location of the item too. Later you can use this information to find the item in your store.",
+  },
 ];

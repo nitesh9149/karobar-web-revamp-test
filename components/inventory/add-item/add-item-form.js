@@ -14,7 +14,6 @@ import {
   Input,
   InputwithIcons,
   InputwithDropdown,
-  InputWithSelect,
 } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useForm } from "react-hook-form";
@@ -76,7 +75,7 @@ export const AddItemForm = ({
         low_stock: "lowStockQuantity",
         wholesale_price: "wholesalePrice",
         wholesale_quantity: "wholesaleQuantity",
-        item_location: itemLocation,
+        item_location: "itemLocation",
       };
       for (let key of Object.keys(errorObj)) {
         form.setError(backendToFrontEndMap[key], {
@@ -194,7 +193,10 @@ export const AddItemForm = ({
       itemLocation,
     } = values;
     if (!measuringUnit?.primaryUnit)
-      return toast({ title: "Please select a primary unit" });
+      return toast({
+        intent: "destructiveOutline",
+        title: "Please select a primary unit",
+      });
     const meta = { batch: null, serial: null };
     const formData = new FormData();
     formData.append("name", name);

@@ -2,21 +2,17 @@ import React from "react";
 import { ManageInventorySections } from "@/components/settings/inventory/manage-inventory-section";
 import { Page, PageHeader } from "@/components/ui/page";
 import { SettingsLayoutWrapper } from "@/layouts/settings";
-import { useInventorySettings } from "@/query-mutations/inventory-settings";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useInventorySettings } from "@/context/inventory-settings";
 
 const InventoryFeaturesPage = () => {
-  const { data: settings, isLoading } = useInventorySettings();
+  const { inventorySettings: settings } = useInventorySettings();
   return (
     <Page className="bg-secondary px-8 max-w-[620px] space-y-6">
       <PageHeader title="Inventory Settings" />
-      {isLoading ? (
-        <InventorySectionSkeleton />
-      ) : (
-        <div className="space-y-8">
-          <ManageInventorySections settings={settings} />
-        </div>
-      )}
+      <div className="space-y-8">
+        <ManageInventorySections settings={settings} />
+      </div>
     </Page>
   );
 };

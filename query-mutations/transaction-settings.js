@@ -24,9 +24,6 @@ function useUpdateTransactionSettings({ onSuccess, onError } = {}) {
   return useMutation({
     mutationFn: updateTransactionSettings(business.idx),
     onSuccess(data) {
-      queryClient.invalidateQueries({
-        queryKey: ["transaction-settings", business.idx],
-      });
       onSuccess?.(data);
     },
     onError(errorResponse) {

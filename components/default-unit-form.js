@@ -48,20 +48,12 @@ const DefaultUnitForm = ({
   ...props
 }) => {
   //to store short names of primary and secondary unit
-  const [currentShort, setCurrentShort] = useState({
-    primary: selectedPrimaryUnit,
-    secondary: selectedSecondaryUnit,
-  });
-  console.log;
   const form = useForm({
     resolver: zodResolver(defaultUnitSchema),
     defaultValues: {
-      primaryUnit:
-        initialvalues?.primaryUnit || initialvalues?.primary_unit || "",
-      secondaryUnit:
-        initialvalues?.secondaryUnit || initialvalues?.secondary_unit || "",
-      conversionRate:
-        initialvalues?.conversionRate || initialvalues?.conversion_rate || 1,
+      primaryUnit: initialvalues?.primaryUnit || "",
+      secondaryUnit: initialvalues?.secondaryUnit || "",
+      conversionRate: initialvalues?.conversionRate || 1,
     },
   });
 
@@ -69,6 +61,12 @@ const DefaultUnitForm = ({
     "primaryUnit",
     "secondaryUnit",
   ]);
+
+  const { data: units } = useAllInventoryUnits();
+  const primaryShort =
+    units?.find((unit) => unit?.idx === watchPrimaryUnit)?.short || "";
+  const secondaryShort =
+    units?.find((unit) => unit?.idx === watchSecondaryUnit)?.short || "";
 
   function onSubmit(values) {
     const submitValues = {
@@ -101,9 +99,7 @@ const DefaultUnitForm = ({
                       <UnitSelect
                         value={field.value}
                         onChange={(value) => field.onChange(value)}
-                        updateShortName={(value) =>
-                          setCurrentShort({ ...currentShort, primary: value })
-                        }
+                        units={units}
                         disabledUnit={watchSecondaryUnit}
                         placeholder={
                           type === "product" ? "eg. Kilogram" : "eg. Days"
@@ -124,9 +120,7 @@ const DefaultUnitForm = ({
                       <UnitSelect
                         value={field.value}
                         onChange={(value) => field.onChange(value)}
-                        updateShortName={(value) =>
-                          setCurrentShort({ ...currentShort, secondary: value })
-                        }
+                        units={units}
                         disabledUnit={watchPrimaryUnit}
                         placeholder={
                           type === "product" ? "eg. Gram" : "eg. Hours"
@@ -169,10 +163,10 @@ const DefaultUnitForm = ({
                           </svg>
                         </span>
                         <span>
-                          1 {currentShort?.primary}{" "}
+                          1 {primaryShort}{" "}
                           <span className="text-default-secondary">
                             = {field.value || 1}{" "}
-                            {watchSecondaryUnit ? currentShort?.secondary : "?"}
+                            {watchSecondaryUnit ? secondaryShort : "?"}
                           </span>
                         </span>
                       </div>
@@ -206,20 +200,12 @@ const UnitSelect = ({
   placeholder,
   disabledUnit = "",
   className,
-  updateShortName,
+  units,
   ...props
 }) => {
-  const { data: units, isLoading } = useAllInventoryUnits();
   const filteredUnits = units?.filter(({ idx }) => disabledUnit !== idx);
   return (
-    <Select
-      onValueChange={(val) => {
-        const findUnit = units.find(({ idx }) => idx === val)?.short || "";
-        onChange(val);
-        updateShortName(findUnit);
-      }}
-      value={value}
-    >
+    <Select onValueChange={onChange} value={value}>
       <FormControl>
         <SelectTrigger
           intent="transparent"

@@ -8,7 +8,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { BodyMd, BodySm } from "@/components/ui/typography";
-import { useBusiness } from "@/context/business";
 import { useTransactionSettings } from "@/context/transaction-settings";
 import { useUpdateTransactionSettings } from "@/query-mutations/transaction-settings";
 import { debounce } from "lodash";
@@ -16,8 +15,8 @@ import React from "react";
 
 export const ManageTransactionsSection = ({ settings }) => {
   const { mutate } = useUpdateTransactionSettings();
-  const { business } = useBusiness();
-  console.log("buis", business);
+  const { updateTransactionSettings } = useTransactionSettings();
+
   return (
     <div className="space-y-8 w-full">
       <div className="space-y-4">
@@ -30,7 +29,9 @@ export const ManageTransactionsSection = ({ settings }) => {
             <Switch
               defaultChecked={settings?.[value] ?? false}
               onCheckedChange={debounce((checked) => {
-                mutate({ meta: { [value]: checked } });
+                const mutateData = { [value]: checked };
+                updateTransactionSettings(mutateData);
+                mutate({ meta: mutateData });
               }, 300)}
             />
           </Card>

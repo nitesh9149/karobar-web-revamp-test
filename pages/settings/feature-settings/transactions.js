@@ -2,19 +2,15 @@ import React from "react";
 import { Page, PageHeader } from "@/components/ui/page";
 import { SettingsLayoutWrapper } from "@/layouts/settings";
 import { ManageTransactionsSection } from "@/components/settings/transactions/manage-transactions-section";
-import { useTransactionSettings } from "@/query-mutations/transaction-settings";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useTransactionSettings } from "@/context/transaction-settings";
 
 const TransactionsSettingsPage = () => {
-  const { data: settings, isLoading } = useTransactionSettings();
+  const { transactionSettings: settings } = useTransactionSettings();
   return (
     <Page className="bg-secondary px-8 space-y-6 max-w-[620px]">
       <PageHeader title="Transaction Settings" />
-      {isLoading ? (
-        <TransactionSettingsSkeleton />
-      ) : (
-        <ManageTransactionsSection settings={settings} />
-      )}
+      <ManageTransactionsSection settings={settings} />
     </Page>
   );
 };

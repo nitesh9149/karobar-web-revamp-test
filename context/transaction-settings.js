@@ -10,20 +10,25 @@ import { TRANSACTION_SETTINGS_KEY } from "@/data/constants";
 const TransactionSettingsContext = createContext();
 
 function TransactionSettingsProvider({ children }) {
-  const [settings, set] = useState(() => {
+  const [transactionSettings, set] = useState(() => {
     return JSON.parse(localStorage.getItem(TRANSACTION_SETTINGS_KEY)) || {};
   });
 
-  const setSettings = useCallback((setting) => {
+  const updateTransactionSettings = useCallback((setting) => {
     set((settings) => ({ ...settings, ...setting }));
   }, []);
 
   useEffect(() => {
-    localStorage.setItem(TRANSACTION_SETTINGS_KEY, JSON.stringify(settings));
-  }, [settings]);
+    localStorage.setItem(
+      TRANSACTION_SETTINGS_KEY,
+      JSON.stringify(transactionSettings)
+    );
+  }, [transactionSettings]);
 
   return (
-    <TransactionSettingsContext.Provider value={{ settings, setSettings }}>
+    <TransactionSettingsContext.Provider
+      value={{ transactionSettings, updateTransactionSettings }}
+    >
       {children}
     </TransactionSettingsContext.Provider>
   );

@@ -15,8 +15,6 @@ export const MeasuringUnitSection = ({
   selectedPrimaryUnit,
   selectedSecondaryUnit,
 }) => {
-  //check for default unit after api integrationz
-  const isDefaultUnitSet = false;
   const [isDialogOpen, setDialogOpen] = useState(false);
   return (
     <Dialog open={isDialogOpen} onOpenChange={setDialogOpen}>
@@ -24,7 +22,6 @@ export const MeasuringUnitSection = ({
         <Button
           iconEnd={CaretRight}
           intent="outline"
-          disabled={isDefaultUnitSet}
           className={cn(
             "justify-between font-normal px-3 h-11 bg-background hover:bg-secondary active:bg-secondary text-default-tertiary",
             selectedPrimaryUnit && "text-default"
