@@ -24,7 +24,7 @@ const Table = React.forwardRef(
 Table.displayName = "Table";
 
 const TableHeader = React.forwardRef(({ className, ...props }, ref) => (
-  <thead ref={ref} className={cn("bg-secondary", className)} {...props} />
+  <thead ref={ref} className={cn("sticky top-0 z-[1] bg-secondary", className)} {...props} />
 ));
 
 TableHeader.displayName = "TableHeader";
