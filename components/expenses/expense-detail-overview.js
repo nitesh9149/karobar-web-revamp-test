@@ -31,7 +31,7 @@ import {
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { BodyMd, HeadingLg } from "@/components/ui/typography";
-function ExpenseDetailOverview() {
+function ExpenseDetailOverview({ type = "expense" }) {
   const [showCategoryDialog, setShowCategoryDialog] = useState(false);
   const router = useRouter();
   const expenseCategoryId = router.query.id;
@@ -40,13 +40,14 @@ function ExpenseDetailOverview() {
     isError,
     isLoading,
   } = useExpenseCategoriesDetail(expenseCategoryId);
+  const typeTitle = type === "income" ? "Income" : "Expense";
   if (isError) {
     return <Error statusCode={404} />;
   }
   return (
     <Fragment>
       <NextSeo
-        title={`Expenses
+        title={`${typeTitle}
           ${
             expenseCategoryDetail?.name
               ? `(${expenseCategoryDetail?.name})`
@@ -72,6 +73,7 @@ function ExpenseDetailOverview() {
           </div>
           <div className="flex items-start gap-2">
             <DeleteCategoryModal
+              type={type}
               isLoading={isLoading}
               isExpenseList={expenseCategoryDetail?.total_amount > 0}
               categoryIdx={expenseCategoryDetail?.idx}
@@ -102,31 +104,32 @@ function ExpenseDetailOverview() {
                   category={{
                     idx: expenseCategoryDetail?.idx,
                     name: expenseCategoryDetail?.name,
-                    type: "expense",
+                    type: type,
                   }}
                   mode="edit"
                 />
               </CategoryDialogContent>
             </Dialog>
-            <AddExpenseDialog isLoading={isLoading} />
+            <AddExpenseDialog type={type} isLoading={isLoading} />
           </div>
         </div>
       </div>
     </Fragment>
   );
 }
-function DeleteCategoryModal({ isExpenseList, categoryIdx, isLoading }) {
+function DeleteCategoryModal({ type, isExpenseList, categoryIdx, isLoading }) {
   const [showDeleteCategoryDialog, setShowDeleteCategoryDialog] =
     useState(false);
+  const typeTitle = type === "income" ? "Income" : "Expense";
   const router = useRouter();
   const { toast } = useToast();
   const { mutate, isPending } = useDeleteExpenseCategory({
     onSuccess: () => {
       toast({
-        title: "Expense Category Deleted Successfullly",
+        title: `${typeTitle} Category Deleted Successfullly`,
       });
       setShowDeleteCategoryDialog(false);
-      router.push("/expenses");
+      router.push(`/${type}`);
     },
   });
   function deleteCategory() {
@@ -156,12 +159,12 @@ function DeleteCategoryModal({ isExpenseList, categoryIdx, isLoading }) {
         title={
           isExpenseList
             ? "Cannot Delete This Category"
-            : "Delete Expense Category?"
+            : `Delete ${typeTitle} Category?`
         }
         description={
           isExpenseList
-            ? "You can't delete this category because there are expenses linked to it. Please remove or settle the expenses before deleting the category."
-            : "Are you sure you want to delete this item category? This action cannot be undone."
+            ? `You can't delete this category because there are expenses linked to it. Please remove or settle the ${type} before deleting the category.`
+            : `Are you sure you want to delete this ${type} category? This action cannot be undone.`
         }
       >
         <AlertDialogFooter>

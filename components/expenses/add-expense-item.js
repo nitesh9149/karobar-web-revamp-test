@@ -20,6 +20,7 @@ export const AddExpenseItem = ({
   setValue,
   clearErrors,
   expenseItems,
+  type = "expense",
 }) => {
   const { fields, append, remove } = useFieldArray({
     name: "expenseItems",
@@ -35,7 +36,7 @@ export const AddExpenseItem = ({
       clearErrors("totalAmount");
     }
   }, [subtotal, setValue, clearErrors]);
-
+  const typeTitle = type === "income" ? "Income" : "Expense";
   return (
     <div
       className={cn(
@@ -108,7 +109,7 @@ export const AddExpenseItem = ({
         onClick={() => append({ name: "", quantity: "", rate: "" })}
         className="!p-3"
       >
-        Add Expense Item
+        Add {typeTitle} Item
       </Button>
     </div>
   );

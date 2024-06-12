@@ -15,6 +15,7 @@ import {
 export const AddExpenseDialog = ({
   mode = "Add",
   expenseDetail,
+  type = "expense",
   isLoading,
 }) => {
   const [showExpenseDialog, setShowExpenseDialog] = useState(false);
@@ -24,6 +25,7 @@ export const AddExpenseDialog = ({
     setShowExpenseDialog(false);
     setShowCategoryDialog(true);
   };
+  const typeTitle = type === "income" ? "Income" : "Expense";
   return (
     <>
       <Dialog open={showExpenseDialog} onOpenChange={setShowExpenseDialog}>
@@ -31,7 +33,7 @@ export const AddExpenseDialog = ({
           <DialogTrigger asChild>
             {mode === "Add" ? (
               <Button disabled={isLoading} iconStart={PlusIcon} size="2">
-                Add New Expense
+                Add New {typeTitle}
               </Button>
             ) : (
               <TooltipTrigger asChild>
@@ -41,14 +43,15 @@ export const AddExpenseDialog = ({
               </TooltipTrigger>
             )}
           </DialogTrigger>
-          <TooltipContent title="Edit Item" />
+          <TooltipContent title={`Edit ${typeTitle}`} />
         </Tooltip>
         <ExpenseDialogContent
           hidden={showPrefixDialog}
-          title={mode == "Add" ? "Add Expense" : "Edit Expense"}
+          title={mode == "Add" ? `Add ${typeTitle}` : `Edit ${typeTitle}`}
         >
           <ExpenseForm
             mode={mode}
+            type={type}
             expenseDetail={expenseDetail}
             openCategoryDialog={openCategoryDialog}
             showPrefixDialog={showPrefixDialog}

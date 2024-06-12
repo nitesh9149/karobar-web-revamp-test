@@ -13,13 +13,14 @@ import { forwardRef, useState } from "react";
 import { useIncomeExpenseCategories } from "@/query-mutations/expense";
 
 const ExpenseCategoryComboBox = forwardRef(function ExpenseCategoryComboBox(
-  { value, onChange, startIcon },
+  { value, onChange, startIcon, type },
   ref
 ) {
   const [open, setOpen] = useState(false);
   const { data: expenseCategories } = useIncomeExpenseCategories({
     params: {
       page_size: "100000",
+      type: type,
     },
   });
   const allExpenseCategories = expenseCategories?.pages.flatMap(
@@ -38,7 +39,7 @@ const ExpenseCategoryComboBox = forwardRef(function ExpenseCategoryComboBox(
             startIcon={startIcon}
             displayValue={displayValue}
           >
-            {displayValue ?? "Select Expense Category"}
+            {displayValue ?? "Select Category"}
           </ButtonAsInput>
         </FormControl>
       </PopoverTrigger>
@@ -48,8 +49,8 @@ const ExpenseCategoryComboBox = forwardRef(function ExpenseCategoryComboBox(
         className="border border-border p-0"
       >
         <Command>
-          <CommandInput placeholder="Search Expense Category" />
-          <CommandEmpty>No expense category found.</CommandEmpty>
+          <CommandInput placeholder="Search Category" />
+          <CommandEmpty>No {type} category found.</CommandEmpty>
           <CommandList>
             {allExpenseCategories?.map((category) => (
               <CommandItem

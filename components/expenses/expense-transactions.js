@@ -48,14 +48,14 @@ import { useDeleteExpense } from "@/query-mutations/expense";
 import { useRouter } from "next/router";
 import { useInView } from "react-intersection-observer";
 
-export function ExpenseTransactions() {
+export function ExpenseTransactions({ type = "expense" }) {
   const [selectedSortBy, setSelectedSortBy] = useState("");
   const [search, setSearch] = useState("");
   const debouncedSearchValue = useDebounce(search, 200);
   const router = useRouter();
   const expenseCategoryId = router.query.id;
   const { data, isLoading, hasNextPage, fetchNextPage } = useTransactions({
-    type: "expense",
+    type: type,
     category: expenseCategoryId,
     ordering: selectedSortBy,
     search: debouncedSearchValue,
@@ -67,7 +67,7 @@ export function ExpenseTransactions() {
     rootMargin: "0px 0px 200px 0px",
     root: containerRef.current,
   });
-
+  const typeTitle = type === "income" ? "Income" : "Expense";
   // useEffect(() => {
   //   if (hasNextPage && inView) {
   //     fetchNextPage();
@@ -79,7 +79,7 @@ export function ExpenseTransactions() {
         <div className="space-y-6">
           <div className="flex gap-3 items-center">
             <HeadingSm>
-              All Expenses{" "}
+              All {typeTitle}{" "}
               {data?.pages[0]?.count ? `(${data?.pages[0]?.count})` : ""}
             </HeadingSm>
             <div className="flex-grow" />
@@ -108,7 +108,7 @@ export function ExpenseTransactions() {
             <Table ref={containerRef}>
               <TableHeader className="sticky top-0 z-10">
                 <TableRow>
-                  <TableHead>Exp No</TableHead>
+                  <TableHead>{typeTitle} No</TableHead>
                   <TableHead>Date</TableHead>
                   <TableHead>Payment Mode</TableHead>
                   <TableHead>Total Amount</TableHead>
@@ -135,8 +135,11 @@ export function ExpenseTransactions() {
                         />
                       </TableCell>
                       <TableCell>
-                        <AddExpenseDialog mode="Edit" expenseDetail={expense} />
-                        <DeleteExpenseItem expenseIdx={expense.idx} />
+                        <AddExpenseDialog type={type} mode="Edit" expenseDetail={expense} />
+                        <DeleteExpenseItem
+                          type={type}
+                          expenseIdx={expense.idx}
+                        />
                       </TableCell>
                     </TableRow>
                   ))
@@ -158,9 +161,9 @@ export function ExpenseTransactions() {
                   />
                 </figure>
                 <EmptyHeader>
-                  <EmptyTitle>No Expense Found</EmptyTitle>
+                  <EmptyTitle>No {typeTitle} Found</EmptyTitle>
                   <EmptyDescription>
-                    Add first Expense to this category from above
+                    Add first {typeTitle} to this category from above
                   </EmptyDescription>
                 </EmptyHeader>
               </Empty>
@@ -172,14 +175,15 @@ export function ExpenseTransactions() {
   );
 }
 
-const DeleteExpenseItem = ({ expenseIdx }) => {
+const DeleteExpenseItem = ({ type, expenseIdx }) => {
   const [showDeleteExpenseDialog, setShowDeleteExpenseDialog] = useState(false);
   const { toast } = useToast();
+  const typeTitle = type === "income" ? "Income" : "Expense";
   const { isPending, mutate } = useDeleteExpense({
     onSuccess() {
       toast({
         intent: "successOutline",
-        title: "Expense Deleted Successfullly!",
+        title: `${typeTitle} Deleted Successfullly!`,
       });
       setShowDeleteExpenseDialog(false);
     },
@@ -196,7 +200,7 @@ const DeleteExpenseItem = ({ expenseIdx }) => {
         <TooltipTrigger asChild>
           <AlertDialogTrigger asChild>
             <IconButton
-              label="Delete Expense Item"
+              label={`Delete ${typeTitle} Item`}
               intent="ghost"
               className="text-icon-error hover:text-icon-error"
               size="2"
@@ -209,8 +213,8 @@ const DeleteExpenseItem = ({ expenseIdx }) => {
       </Tooltip>
       <AlertDialogContentBasic
         className="lg:max-w-md"
-        title="Delete Expense Item"
-        description="Are you sure you want to delete the expense Item?"
+        title={`Delete ${typeTitle} Item`}
+        description={`Are you sure you want to delete the ${type} Item?`}
       >
         <AlertDialogFooter>
           <AlertDialogCancel asChild>

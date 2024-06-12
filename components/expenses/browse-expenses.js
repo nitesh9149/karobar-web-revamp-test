@@ -21,7 +21,7 @@ import {
 } from "../ui/empty-state";
 import Image from "next/image";
 
-export function BrowseExpenses() {
+export function BrowseExpenses({ type = "expense" }) {
   const [searchValue, setSearchValue] = useState("");
   const [showCategoryDialog, setShowCategoryDialog] = useState(false);
   const debouncedSearchValue = useDebounce(searchValue, 200);
@@ -33,17 +33,20 @@ export function BrowseExpenses() {
   } = useIncomeExpenseCategories({
     params: {
       search: debouncedSearchValue,
+      type: type,
     },
   });
   const filteredExpenseCategories =
     expenseCategories?.pages.flatMap((page) => page.results) || [];
+
+  const typeTitle = type === "income" ? "Income" : "Expense";
 
   return (
     <>
       <div className="p-6">
         <div className="flex items-center justify-between">
           <HeadingLg>
-            Expenses{" "}
+            {typeTitle}{" "}
             {expenseCategories?.pages[0].count > 0
               ? `(${expenseCategories?.pages[0].count})`
               : ""}
@@ -63,7 +66,7 @@ export function BrowseExpenses() {
                   setShowCategoryDialog(false);
                 }}
                 mode="add"
-                category={{ type: "expense" }}
+                category={{ type: type }}
               />
             </CategoryDialogContent>
           </Dialog>
@@ -86,6 +89,7 @@ export function BrowseExpenses() {
                   key={idx}
                   idx={idx}
                   name={name}
+                  type={type}
                   totalAmount={total_amount}
                 />
               ))

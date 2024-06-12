@@ -50,6 +50,7 @@ const ExpenseDialogContent = ({ title, children, ...props }) => {
 
 const ExpenseForm = ({
   mode,
+  type = "expense",
   readOnlyMode = false,
   expenseDetail = { image_1: null, image_2: null, image_3: null },
   showPrefixDialog,
@@ -78,6 +79,29 @@ const ExpenseForm = ({
       : null
   );
   const { data: prevSerialNumber } = useSerialNumbers();
+
+  const typeTitle = type === "income" ? "Income" : "Expense";
+  const expenseSchema = z.object({
+    number: z.string().min(1, { message: `${typeTitle} No is required` }),
+    date: z.coerce.date(),
+    category: z
+      .string()
+      .min(1, { message: `${typeTitle} category is required` }),
+    totalAmount: z.coerce
+      .number()
+      .min(1, { message: "Total amount is required" }),
+    paymentMethod: z.string().min(1, { message: "Method is required" }),
+    expenseItems: z.array(
+      z.object({
+        name: z.string().optional(),
+        quantity: z.coerce.number().optional(),
+        rate: z.coerce.number().optional(),
+      })
+    ),
+    note: z.string().optional(),
+    expenseImages: z.array(z.any()).optional(),
+  });
+
   const form = useForm({
     resolver: zodResolver(expenseSchema),
     defaultValues: {
@@ -98,7 +122,7 @@ const ExpenseForm = ({
         expenseTransactionDetail?.details?.meta.income_expense_title_breakdown
       );
     }
-    setSerialNumber(IncrementSerialNumber(prevSerialNumber, "expense"));
+    setSerialNumber(IncrementSerialNumber(prevSerialNumber, type));
     mode === "Add"
       ? form.setValue("number", serialNumber)
       : form.setValue("number", expenseDetail?.number);
@@ -109,8 +133,8 @@ const ExpenseForm = ({
     serialNumber,
     expenseDetail?.number,
     mode,
+    type,
   ]);
-
   const createOrUpdateExpenseMutation = useCreateOrUpdateExpense(
     expenseDetail?.idx,
     {
@@ -127,8 +151,8 @@ const ExpenseForm = ({
           intent: "successOutline",
           title:
             mode == "Add"
-              ? "Expense Added successfully"
-              : "Expense Updated successfully",
+              ? `${typeTitle} Added successfully`
+              : `${typeTitle} Updated successfully`,
         });
       },
       onError: (error) => {
@@ -162,7 +186,7 @@ const ExpenseForm = ({
       "date",
       formatDate(new Date(data.date), "yyyy-MM-dd h:mm:ss")
     );
-    formData.append("type", "expense");
+    formData.append("type", type);
     formData.append("category", data.category);
     formData.append("total_amount", data.totalAmount);
     formData.append("note", data.note);
@@ -220,11 +244,11 @@ const ExpenseForm = ({
                               </ButtonAsInput>
                             </DialogTrigger>
                             <PrefixDialogContent
-                              title={"Change Expense Number"}
+                              title={`Change ${typeTitle} Number`}
                               leadingNode={
                                 <IconButton
                                   intent="ghost"
-                                  label={`Back to Expense`}
+                                  label={`Back to ${typeTitle}`}
                                   onClick={togglePrefixDialog}
                                 >
                                   <ChevronLeft />
@@ -241,14 +265,14 @@ const ExpenseForm = ({
                         ) : (
                           <Input
                             intent="transparent"
-                            placeholder="Enter expense number"
+                            placeholder={`Enter ${type} number`}
                             readOnly={readOnlyMode}
                             {...field}
                           />
                         )}
                       </FormControl>
                       <div className="flex items-center justify-between">
-                        <FormLabel>Expense No.</FormLabel>
+                        <FormLabel>{typeTitle} No.</FormLabel>
                         {!readOnlyMode &&
                           mode === "Add" &&
                           field?.value?.split("/")?.length < 2 && (
@@ -268,13 +292,13 @@ const ExpenseForm = ({
                               <PrefixDialogContent
                                 title={
                                   field.value?.split("/")?.length > 1
-                                    ? "Change Expense Number"
-                                    : "Expense Number"
+                                    ? `Change ${typeTitle} Number`
+                                    : `${typeTitle} Number`
                                 }
                                 leadingNode={
                                   <IconButton
                                     intent="ghost"
-                                    label={`Back to Expense`}
+                                    label={`Back to ${typeTitle}`}
                                     onClick={togglePrefixDialog}
                                   >
                                     <ChevronLeft />
@@ -316,9 +340,10 @@ const ExpenseForm = ({
                 name="category"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Expense Category</FormLabel>
+                    <FormLabel>{typeTitle} Category</FormLabel>
                     <ExpenseCategoryComboBox
                       onCategoryDialogOpen={onCategoryDialogOpen}
+                      type={type}
                       {...field}
                     />
                   </FormItem>
@@ -330,6 +355,7 @@ const ExpenseForm = ({
                 control={form.control}
                 setValue={form.setValue}
                 clearErrors={form.clearErrors}
+                type={type}
               />
               <div className="w-full border border-soft" />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -429,7 +455,7 @@ const ExpenseForm = ({
               intent="primary"
               type="submit"
             >
-              {mode == "Add" ? "Save Expense" : "Update Expense"}
+              {mode == "Add" ? `Save ${typeTitle}` : `Update ${typeTitle}`}
             </ButtonWithLoader>
           </DialogFooterBordered>
         </form>
@@ -437,24 +463,5 @@ const ExpenseForm = ({
     </>
   );
 };
-
-const expenseSchema = z.object({
-  number: z.string().min(1, { message: "Expense No is required" }),
-  date: z.coerce.date(),
-  category: z.string().min(1, { message: "Expense category is required" }),
-  totalAmount: z.coerce
-    .number()
-    .min(1, { message: "Total amount is required" }),
-  paymentMethod: z.string().min(1, { message: "Method is required" }),
-  expenseItems: z.array(
-    z.object({
-      name: z.string().optional(),
-      quantity: z.coerce.number().optional(),
-      rate: z.coerce.number().optional(),
-    })
-  ),
-  note: z.string().optional(),
-  expenseImages: z.array(z.any()).optional(),
-});
 
 export { ExpenseDialogContent, ExpenseForm };
