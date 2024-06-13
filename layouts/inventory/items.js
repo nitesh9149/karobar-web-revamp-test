@@ -1,3 +1,4 @@
+import { ErrorBoundary } from "@/components/error-boundary";
 import { DashboardLayout } from "../dashboard";
 import { ProtectedLayout } from "../protected";
 import { BrowseItems } from "@/components/inventory/item-detail/browse-items";
@@ -9,7 +10,7 @@ export default function ItemsLayout({ children }) {
         <BrowseItems />
       </div>
       <div className="min-h-0 overflow-y-scroll scrollbar-thin flex-1">
-        {children}
+        <ErrorBoundary>{children}</ErrorBoundary>
       </div>
     </div>
   );

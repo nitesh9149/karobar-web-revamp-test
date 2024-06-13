@@ -2,6 +2,7 @@ import React from "react";
 import { BrowseAccounts } from "@/components/manage-account/browse-accounts";
 import { DashboardLayout } from "./dashboard";
 import { ProtectedLayout } from "./protected";
+import { ErrorBoundary } from "@/components/error-boundary";
 
 function ManageAccountLayout({ children }) {
   return (
@@ -10,7 +11,7 @@ function ManageAccountLayout({ children }) {
         <BrowseAccounts />
       </div>
       <div className="overflow-y-auto scrollbar-thin min-w-0 min-h-0 flex-1">
-        {children}
+        <ErrorBoundary>{children}</ErrorBoundary>
       </div>
     </div>
   );
