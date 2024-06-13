@@ -24,10 +24,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { getInitialValues } from "../parties/import-party-detail-modal";
-import {
-  useCheckItemError,
-  useCreateOrUpdateInventoryItem,
-} from "@/query-mutations/inventory";
+import { useItemBulkCreate } from "@/query-mutations/items";
 
 function ImportItemDetailModal({ rowId, itemData, updateRow }) {
   const [open, setOpen] = useState(false);
@@ -89,34 +86,39 @@ function ImportItemDetailForm({
     },
   });
 
-  const checkItemMutation = useCheckItemError({
-    onSuccess: () => {
-      //since we have to set it to the table
-      const modifiedValues = {
-        "Item Name": form.getValues().name,
-        Category: form.getValues().itemCategory,
-        "Sales Price": form.getValues().salesPrice,
-        "Purchase Price": form.getValues().purchasePrice,
-        "Low Stock": form.getValues().lowStock,
-        "Opening Stock": form.getValues().openingStock,
-        "Item Code": form.getValues().itemCode,
-        Remarks: form.getValues().remarks,
-      };
-      updateRow(rowId, modifiedValues);
-      afterSubmit();
+  const checkItemMutation = useItemBulkCreate({
+    onSuccess: (response) => {
+      //since error is provided in success status extracting error
+      if (response?.detail?.errors?.length > 0) {
+        const errorObj = response?.detail?.errors?.[0]?.[0];
+        const backendToFrontEndMap = {
+          name: "name",
+          category: "itemCategory",
+        };
+        for (let key of Object.keys(errorObj)) {
+          form.setError(backendToFrontEndMap[key], {
+            type: "custom",
+            message: errorObj[key][0],
+          });
+        }
+      } else {
+        //since we have to set it to the table
+        const modifiedValues = {
+          "Item Name": form.getValues().name,
+          Category: form.getValues().itemCategory,
+          "Sales Price": form.getValues().salesPrice,
+          "Purchase Price": form.getValues().purchasePrice,
+          "Low Stock": form.getValues().lowStock,
+          "Opening Stock": form.getValues().openingStock,
+          "Item Code": form.getValues().itemCode,
+          Remarks: form.getValues().remarks,
+        };
+        updateRow(rowId, modifiedValues);
+        afterSubmit();
+      }
     },
     onError: ({ response }) => {
       const errorObj = response?.data?.detail;
-      const backendToFrontEndMap = {
-        name: "name",
-        category: "itemCategory",
-      };
-      for (let key of Object.keys(errorObj)) {
-        form.setError(backendToFrontEndMap[key], {
-          type: "custom",
-          message: errorObj[key][0],
-        });
-      }
       const message =
         errorObj?.non_field_errors?.[0] ?? errorObj?.field_errors?.[0];
       if (message) {
@@ -131,10 +133,14 @@ function ImportItemDetailForm({
 
   async function onSubmit(values) {
     const { name, itemCategory } = values;
-    checkItemMutation.mutate({
-      meta: { serial: null, batch: null },
-      name,
-    });
+    checkItemMutation.mutate([
+      {
+        meta: { serial: null, batch: null },
+        local_id: rowId,
+        name,
+        category: itemCategory,
+      },
+    ]);
   }
 
   return (
@@ -307,9 +313,7 @@ const schema = z.object({
   name: z.string().min(1, {
     message: "Please enter item name",
   }),
-  itemCategory: z.string().min(1, {
-    message: "Please enter item category",
-  }),
+  itemCategory: z.string().optional(),
   itemCode: z.coerce.string().optional(),
   salesPrice: z.coerce
     .number({
