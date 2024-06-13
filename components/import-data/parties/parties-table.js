@@ -58,6 +58,8 @@ function PartiesTable({ data, deleteRow, updateRow }) {
                         title={cell.message}
                       />
                     </Tooltip>
+                  ) : cell === 0 ? (
+                    cell
                   ) : (
                     cell || TABLE_FALLBACK_TEXT
                   )}

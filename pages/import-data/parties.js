@@ -163,6 +163,10 @@ export default function ImportPartiesPage() {
         }
       }
     });
+    //set opening balance to 0 by default, backend doesn't accept empty string
+    if (!modifiedRow?.["Opening Balance"]) {
+      modifiedRow["Opening Balance"] = 0;
+    }
 
     if (error) {
       partiesWithError.push(modifiedRow);
