@@ -1,109 +1,85 @@
-import { Button } from "@/components/ui/button";
-import {
-  Combobox,
-  ComboboxContent,
-  ComboboxInput,
-  ComboboxItem,
-} from "@/components/ui/combobox";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
 import { Page } from "@/components/ui/page";
-import { useQuery } from "@tanstack/react-query";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  TableSkeleton,
+} from "@/components/ui/table";
+import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import axios from "axios";
-import React, { forwardRef, useState } from "react";
-import { useForm } from "react-hook-form";
 
-export default function DemoPage() {
-  const form = useForm({
-    defaultValues: {
-      product: null,
+async function fetchServerPage(limit, offset = 0) {
+  console.log({ limit, offset });
+  const response = await axios.get("http://localhost:3000/api/demo-api", {
+    params: {
+      limit,
+      offset,
     },
   });
+  return response.data;
+}
 
-  function onSubmit(values) {
-    alert(values);
-  }
+export default function Demo() {
+  const { isLoading, data, fetchNextPage, isFetching, isFetchingNextPage } =
+    useInfiniteQuery({
+      queryKey: ["projects"],
+      queryFn: (ctx) => fetchServerPage(10, ctx.pageParam),
+      getNextPageParam: (_lastGroup, groups) => groups.length,
+    });
+
+  const allRows = data ? data.pages.flatMap((d) => d.rows) : [];
+
+  // I am assuming there are 1 lakh rows in db
+  const totalRowsInDbCount = 100000;
+  // use these in your cases
+  // const totalRowsInDbCount = data.pages?.[0]?.count ?? 0;
+
+  const [tableContainerRef, fetchMoreOnBottomReached] =
+    useFetchNextDataOnBottomReached({
+      fetchNextPage,
+      isFetching,
+      totalFetchedCount: allRows.length,
+      totalDbRowCount: totalRowsInDbCount,
+    });
 
   return (
-    <Page>
-      <Form {...form}>
-        <form
-          className="flex flex-col gap-y-4"
-          onSubmit={form.handleSubmit(onSubmit)}
-        >
-          <FormField
-            name="product"
-            control={form.control}
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Person: </FormLabel>
-                <ComboBox {...field} />
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <Button type="submit">Submit</Button>
-        </form>
-      </Form>
+    <Page className="space-y-6">
+      <h2>All Rows ({allRows.length})</h2>
+      <Table
+        ref={tableContainerRef}
+        containerClassName="h-[400px] overflow-y-auto"
+        onTableContainerScroll={fetchMoreOnBottomReached}
+      >
+        <TableHeader className="sticky top-0 z-[1]">
+          <TableRow>
+            <TableHead>Col 1</TableHead>
+            <TableHead>Col 1</TableHead>
+            <TableHead>Col 1</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {isLoading ? (
+            <TableSkeleton row={5} col={3} />
+          ) : (
+            allRows.map((row) => (
+              <TableRow key={row}>
+                {[...Array(3).keys()].map((id) => (
+                  <TableCell key={id}>Cell - {row} </TableCell>
+                ))}
+              </TableRow>
+            ))
+          )}
+
+          {isFetchingNextPage && <TableSkeleton row={5} col={3} />}
+        </TableBody>
+      </Table>
     </Page>
   );
 }
 
-const ComboBox = forwardRef(function ({ value, onChange, ...props }, ref) {
-  const [query, setQuery] = useState("");
-
-  const { data: products, isLoading } = useQuery({
-    queryKey: ["product", "list"],
-    queryFn: async () => {
-      const response = await axios.get("https://fakestoreapi.com/products");
-      return response.data;
-    },
-    staleTime: Infinity,
-  });
-
-  const filteredProducts =
-    query === ""
-      ? products
-      : products.filter((product) => {
-          return product.title.toLowerCase().includes(query.toLowerCase());
-        });
-
-  return (
-    <div>
-      <Combobox value={value} onChange={onChange}>
-        <FormControl>
-          <ComboboxInput
-            ref={ref}
-            intent="transparent"
-            placeholder="Enter a Person"
-            displayValue={(product) => product?.title}
-            onChange={(event) => setQuery(event.target.value)}
-            {...props}
-          />
-        </FormControl>
-
-        <ComboboxContent sameAsInputWidth>
-          {isLoading ? (
-            <p>loading...</p>
-          ) : filteredProducts.length ? (
-            filteredProducts.map((product) => (
-              <ComboboxItem key={product.id} value={product}>
-                {product.title}
-              </ComboboxItem>
-            ))
-          ) : (
-            <p>No Results Found</p>
-          )}
-        </ComboboxContent>
-      </Combobox>
-    </div>
-  );
-});
-
-ComboBox.displayName = "CustomComboBox";
+DashboardLayoutWrapper(Demo);

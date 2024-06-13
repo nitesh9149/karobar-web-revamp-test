@@ -3,7 +3,6 @@ import { ExpensesLayoutWrapper } from "@/layouts/expenses";
 import { ExpenseDetailOverview } from "@/components/expenses/expense-detail-overview";
 
 export default function ExpenseDetailPage() {
-  
   return (
     <>
       <section className="p-6 bg-background">
@@ -13,7 +12,5 @@ export default function ExpenseDetailPage() {
     </>
   );
 }
-
-
 
 ExpensesLayoutWrapper(ExpenseDetailPage);

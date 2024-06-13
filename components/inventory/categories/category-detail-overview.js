@@ -1,0 +1,76 @@
+import { ButtonLink } from "@/components/ui/button";
+import { BodyMd, HeadingLg } from "@/components/ui/typography";
+import { CategoryActions } from "./category-action";
+import { IconButton } from "@/components/ui/icon-button";
+import { PlusIcon, VerticalDotIcon } from "@/components/icons";
+import { useRouter } from "next/router";
+import { useInventoryCategoriesDetail } from "@/query-mutations/inventory-categories";
+import Error from "next/error";
+import { Fragment } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { NextSeo } from "next-seo";
+
+function CategoryDetailOverview() {
+  const router = useRouter();
+  const inventoryCategoryId = router.query.id;
+
+  const {
+    data: categoryDetail,
+    isLoading,
+    isError,
+  } = useInventoryCategoriesDetail(inventoryCategoryId);
+
+  if (isError) {
+    return <Error statusCode={404} />;
+  }
+  return (
+    <Fragment>
+      <NextSeo
+        title={`Item Categories
+          ${categoryDetail?.name ? `(${categoryDetail?.name})` : ""}`}
+      />
+      <div className="pb-4">
+        <div className="flex flex-col gap-4 lg:flex-row lg:justify-between">
+          <div className="space-y-1.5">
+            {!isLoading ? (
+              <Fragment>
+                <HeadingLg as="h3">{categoryDetail?.name}</HeadingLg>
+                <BodyMd className="text-default-secondary">
+                  {categoryDetail?.total_items} Items
+                </BodyMd>
+              </Fragment>
+            ) : (
+              <Fragment>
+                <Skeleton className="h-[25px] w-[8rem] rounded-5" />{" "}
+                <Skeleton className="h-[20px] w-[4rem] rounded-5" />{" "}
+              </Fragment>
+            )}
+          </div>
+          <div className="flex items-start gap-2">
+            <ButtonLink
+              href="/inventory/add"
+              disabled={isLoading}
+              iconStart={PlusIcon}
+              intent="outline"
+              size="2"
+            >
+              Add New Item
+            </ButtonLink>
+            {categoryDetail?.name?.toLowerCase() != "general" && (
+              <CategoryActions categoryDetail={categoryDetail}>
+                <IconButton
+                  disabled={isLoading}
+                  label="More Action"
+                  intent="neutralOutline"
+                >
+                  <VerticalDotIcon />
+                </IconButton>
+              </CategoryActions>
+            )}
+          </div>
+        </div>
+      </div>
+    </Fragment>
+  );
+}
+export { CategoryDetailOverview };
