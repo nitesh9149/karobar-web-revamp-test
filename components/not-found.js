@@ -6,7 +6,7 @@ import { NextSeo } from "next-seo";
 
 function NotFound() {
   return (
-    <Fragment>
+    <div className="min-h-full flex items-center justify-center">
       <NextSeo title="404 Page Not Found" />
       <div className="max-w-[500px] mx-auto text-center">
         <figure className="relative w-[300px] aspect-square mx-auto">
@@ -26,7 +26,7 @@ function NotFound() {
           Back To Home
         </ButtonLink>
       </div>
-    </Fragment>
+    </div>
   );
 }
 

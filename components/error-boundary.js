@@ -7,13 +7,9 @@ function ErrorBoundary(props) {
   const router = useRouter();
   return (
     <EBD
-      resetKeys={router.asPath}
+      resetKeys={[router.asPath]}
       fallbackRender={({ error }) => {
-        return (
-          <div className="h-full flex items-center justify-center">
-            {error?.response?.status === 404 ? <NotFound /> : <ServerError />}
-          </div>
-        );
+        return error?.response?.status === 404 ? <NotFound /> : <ServerError />;
       }}
       {...props}
     />
