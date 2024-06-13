@@ -21,13 +21,15 @@ import { NextSeo } from "next-seo";
 export default function HelpAndSupportsDetailPage() {
   const router = useRouter();
   const slug = router.query.slug;
+  const platform = router.query.platform;
   const { data, isError, isLoading } = useQuery({
     queryKey: ["faq-categories-detail", slug],
     queryFn: async function () {
       const response = await axios.get(
         "/support/faq-categories/" +
           slug +
-          "/?country=np&platform=web&language=english"
+          "/?country=np&language=english&platform=" +
+          platform
       );
       return response.data;
     },
@@ -55,7 +57,7 @@ export default function HelpAndSupportsDetailPage() {
                     defaultValue={data?.faqs[0].idx}
                     collapsible
                   >
-                    {data?.faqs.map(({ question, answer, idx, link }) => (
+                    {data?.faqs.map(({ question, answer, idx, video_link }) => (
                       <AccordionItem key={idx} value={idx}>
                         <AccordionTrigger>
                           <HeadingMd className="py-4">{question}</HeadingMd>
@@ -67,11 +69,11 @@ export default function HelpAndSupportsDetailPage() {
                           >
                             {answer}
                           </BodyMd>
-                          {link && (
+                          {video_link && (
                             <WatchVideoDialog
                               className="mt-4"
                               videoLabel="Watch Video"
-                              linkEmbed={getYoutubeIdFromEmbedLink(link)}
+                              linkEmbed={getYoutubeIdFromEmbedLink(video_link)}
                               title={question}
                             />
                           )}

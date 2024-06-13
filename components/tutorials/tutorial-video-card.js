@@ -1,6 +1,10 @@
 import Image from "next/image";
 import { BodyLg } from "../ui/typography";
-import { Dialog, DialogContent, DialogTrigger } from "../ui/dialog";
+import {
+  Dialog,
+  DialogContentBasic,
+  DialogTrigger,
+} from "../ui/dialog";
 import { IFrameWithFallback } from "../iframe";
 
 function TutorialVideoCard({ thumbnail, title, linkEmbed }) {
@@ -42,9 +46,11 @@ function TutorialVideoCard({ thumbnail, title, linkEmbed }) {
           </BodyLg>
         </div>
       </DialogTrigger>
-      <DialogContent className="video-play-dialog max-w-[1080px] min-h-[604px] bg-transparent border-none shadow-0">
-        {linkEmbed && <IFrameWithFallback linkEmbed={link} title={title} />}
-      </DialogContent>
+      {linkEmbed && (
+        <DialogContentBasic className="video-play-dialog max-w-[1080px] min-h-[604px] bg-transparent border-none shadow-0">
+          <IFrameWithFallback linkEmbed={link} title={title} />
+        </DialogContentBasic>
+      )}
     </Dialog>
   );
 }

@@ -93,7 +93,7 @@ function FaqCategoriesListSection() {
                 {faqsSearchList.length + " Results"}
               </BodyLg>
               <Accordion type="multiple">
-                {faqsSearchList.map(({ question, answer, idx, link }) => (
+                {faqsSearchList.map(({ question, answer, idx, video_link }) => (
                   <AccordionItem key={idx} value={idx}>
                     <AccordionTrigger>
                       <HeadingMd className="py-4">{question}</HeadingMd>
@@ -102,11 +102,11 @@ function FaqCategoriesListSection() {
                       <BodyMd className="text-default-secondary" weight={"400"}>
                         {answer}
                       </BodyMd>
-                      {link && (
+                      {video_link && (
                         <WatchVideoDialog
                           className="mt-4"
                           videoLabel="Watch Video"
-                          linkEmbed={getYoutubeIdFromEmbedLink(link)}
+                          linkEmbed={getYoutubeIdFromEmbedLink(video_link)}
                           title={question}
                         />
                       )}
@@ -144,8 +144,11 @@ function FaqCategoriesListSection() {
             </>
           ) : (
             <>
-              {cardList?.map(({ title, body, icon, idx }) => (
-                <Link key={idx} href={`/help-and-supports/${idx}`}>
+              {cardList?.map(({ title, body, icon, idx, platform }) => (
+                <Link
+                  key={idx}
+                  href={`/help-and-supports/${idx}/?platform=${platform}`}
+                >
                   <div className="border border-soft p-6 rounded-5 hover:bg-secondary hover:border-hover h-full">
                     <Image
                       className="w-[36px] h-[36px] rounded-full object-contain"

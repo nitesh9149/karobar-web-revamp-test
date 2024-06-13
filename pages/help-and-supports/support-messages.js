@@ -40,14 +40,14 @@ export default function SupportMessages() {
       );
       response.data.results?.forEach((element) => {
         element.images = [];
-        if (element.image1) {
-          element.images.push(element.image1);
+        if (element.image_1) {
+          element.images.push(element.image_1);
         }
-        if (element.image2) {
-          element.images.push(element.image2);
+        if (element.image_2) {
+          element.images.push(element.image_2);
         }
-        if (element.image3) {
-          element.images.push(element.image3);
+        if (element.image_3) {
+          element.images.push(element.image_3);
         }
       });
       return response.data;
@@ -63,8 +63,7 @@ export default function SupportMessages() {
             <div className="flex gap-2 items-center">
               <GoBackButton />
               <HeadingLg>
-                Support Messages{" "}
-                {searchResult?.length > 0 && `(${searchResult?.length})`}
+                Support Messages {data?.count > 0 && `(${data?.count})`}
               </HeadingLg>
             </div>
             <div className="flex gap-2 flex-wrap w-full sm:w-fit">
