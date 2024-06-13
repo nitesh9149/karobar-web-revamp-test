@@ -50,10 +50,10 @@ export const StaffsTable = ({
     <>
       <Table
         ref={tableContainerRef}
-        containerClassName="h-[40rem] overflow-y-auto"
+        containerClassName="max-h-[40rem] overflow-y-auto"
         onTableContainerScroll={fetchMoreOnBottomReached}
       >
-        <TableHeader className="sticky top-0 z-10">
+        <TableHeader>
           <TableRow>
             <TableHead>Staff Name</TableHead>
             <TableHead>Role</TableHead>
