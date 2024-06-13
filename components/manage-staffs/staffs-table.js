@@ -9,7 +9,6 @@ import {
   TableRow,
   TableSkeleton,
 } from "../ui/table";
-import DateTooltip from "../date-tooltip";
 import { Badge } from "../ui/badge";
 import { Dialog, DialogTrigger } from "../ui/dialog";
 import { InviteLink, InviteLinkDialogContent } from "./invite-link-dialog";
@@ -28,30 +27,33 @@ import { ManageStaffsDialogs } from "./manage-staffs-dialogs";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useToast } from "@/hooks/use-toast";
 import { useDeleteStaff } from "@/query-mutations/manage-staffs";
-import { useInView } from "react-intersection-observer";
+import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import { formatDate } from "date-fns";
 
 export const StaffsTable = ({
   staffsList,
   isLoading,
-  hasNextPage,
+  isFetching,
   fetchNextPage,
+  isFetchingNextPage,
+  staffsCount,
 }) => {
-  const containerRef = useRef();
-  const { ref, inView } = useInView({
-    rootMargin: "0px 0px 200px 0px",
-    root: containerRef.current,
-  });
-
-  useEffect(() => {
-    if (hasNextPage && inView) {
-      fetchNextPage();
-    }
-  }, [fetchNextPage, hasNextPage, inView]);
+  const [tableContainerRef, fetchMoreOnBottomReached] =
+    useFetchNextDataOnBottomReached({
+      fetchNextPage,
+      isFetching,
+      totalFetchedCount: staffsList?.length,
+      totalDbRowCount: staffsCount,
+    });
 
   return (
     <>
-      <Table ref={containerRef}>
-        <TableHeader className="sticky top-0 z-10">
+      <Table
+        ref={tableContainerRef}
+        containerClassName="max-h-[40rem] overflow-y-auto"
+        onTableContainerScroll={fetchMoreOnBottomReached}
+      >
+        <TableHeader>
           <TableRow>
             <TableHead>Staff Name</TableHead>
             <TableHead>Role</TableHead>
@@ -75,7 +77,9 @@ export const StaffsTable = ({
                 invitation_code,
               }) => (
                 <TableRow key={idx}>
-                  <TableCell>{name}</TableCell>
+                  <TableCell className="max-w-[400px] break-all">
+                    {name}
+                  </TableCell>
                   <TableCell>{role_title}</TableCell>
                   <TableCell>
                     <div className="flex flex-col items-start gap-1.5">
@@ -108,11 +112,9 @@ export const StaffsTable = ({
                     </div>
                   </TableCell>
                   <TableCell>
-                    {joined_on ? (
-                      <DateTooltip date={new Date(joined_on)} />
-                    ) : (
-                      TABLE_FALLBACK_TEXT
-                    )}
+                    {joined_on
+                      ? formatDate(joined_on,"yyyy MMM dd")
+                      : TABLE_FALLBACK_TEXT}
                   </TableCell>
                   <TableCell>
                     {role == "admin" ? (
@@ -138,7 +140,7 @@ export const StaffsTable = ({
           ) : (
             <TableSkeleton col={5} row={20} />
           )}
-          <TableRow ref={ref} />
+          {isFetchingNextPage && <TableSkeleton row={5} col={5} />}
         </TableBody>
       </Table>
     </>

@@ -7,7 +7,7 @@ import { usePaginatedStaffs } from "@/query-mutations/manage-staffs";
 import { NextSeo } from "next-seo";
 
 const ManageStaffsPage = () => {
-  const { data, isLoading, hasNextPage, fetchNextPage } = usePaginatedStaffs();
+  const { data, isLoading, hasNextPage, fetchNextPage, isFetching, isFetchingNextPage } = usePaginatedStaffs();
   const staffList = data?.pages.flatMap((page) => page.results);
   const staffsCount = data?.pages?.[0]?.count ?? 0;
   return (
@@ -27,10 +27,12 @@ const ManageStaffsPage = () => {
           <WatchVideo />
         </div>
         <StaffsTable
+          staffsCount={staffsCount}
           staffsList={staffList}
           isLoading={isLoading}
-          hasNextPage={hasNextPage}
           fetchNextPage={fetchNextPage}
+          isFetching={isFetching}
+          isFetchingNextPage={isFetchingNextPage}
         />
       </Page>
     </>
