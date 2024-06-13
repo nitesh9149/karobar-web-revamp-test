@@ -2,27 +2,22 @@ import { ButtonLink } from "./ui/button";
 import { HeadingSm } from "./ui/typography";
 
 function FollowUsSection({ about }) {
-  if (about) {
-    socialLinks?.forEach((element, index) => {
-      element.link = about[index].value;
-    });
-  }
   return (
     <div className="p-6 bg-secondary border border-soft rounded-5">
       <HeadingSm className="pb-5">Follow us on</HeadingSm>
       <ul className="flex gap-3 flex-wrap">
-        {socialLinks?.map(({ id, Icon, ariaLabel, link, label }) => (
-          <li key={id} className="w-full sm:w-auto">
+        {about?.map(({ type, value }) => (
+          <li key={type} className="w-full sm:w-auto">
             <ButtonLink
               className="w-full"
-              aria-label={ariaLabel}
+              aria-label={type}
               intent="outline"
               size="2"
               target="_blank"
-              href={link}
-              iconStart={Icon}
+              href={value}
+              iconStart={socialIcons[type]}
             >
-              {label}
+              @karobarapp
             </ButtonLink>
           </li>
         ))}
@@ -30,43 +25,13 @@ function FollowUsSection({ about }) {
     </div>
   );
 }
-const socialLinks = [
-  {
-    id: 1,
-    Icon: FacebookIcon,
-    ariaLabel: "Facebook link for karobarapp",
-    link: "",
-    label: "@karobarapp",
-  },
-  {
-    id: 2,
-    Icon: InstagramIcon,
-    ariaLabel: "Instagram link for karobarapp",
-    link: "",
-    label: "@karobarapp",
-  },
-  {
-    id: 3,
-    Icon: YoutubeIcon,
-    ariaLabel: "Youtube link for karobarapp",
-    link: "",
-    label: "@karobarapp",
-  },
-  {
-    id: 4,
-    Icon: LinkedinIcon,
-    ariaLabel: "Linkedin link for karobarapp",
-    link: "",
-    label: "@karobarapp",
-  },
-  {
-    id: 5,
-    Icon: TwitterIcon,
-    ariaLabel: "Twitter link for karobarapp",
-    link: "",
-    label: "@karobarapp",
-  },
-];
+const socialIcons = {
+  facebook: FacebookIcon,
+  instagram: InstagramIcon,
+  youtube: YoutubeIcon,
+  linkedin: LinkedinIcon,
+  twitter: TwitterIcon,
+};
 function FacebookIcon() {
   return (
     <svg
