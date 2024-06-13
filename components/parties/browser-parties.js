@@ -30,22 +30,21 @@ import {
   SelectValue,
 } from "../ui/select";
 import { cn } from "@/utils";
-import { useDebounce } from "@uidotdev/usehooks";
 import {
   usePartiesList,
   usePartyCategories,
   usePartySettings,
 } from "@/query-mutations/parties";
+import { useDebounce } from "@/hooks/use-debounce";
 
 function BrowseParties() {
   const [query, setQuery] = useState("");
-  const [partyType, setPartyType] = useState(undefined);
+  const [partyType, setPartyType] = useState("");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [partyCategory, setPartyCategory] = useState(undefined);
   const [paymentType, setPaymentType] = useState(paymentOptions[0].value);
-  const debouncedQuery = useDebounce(query, 300);
+  const debouncedQuery = useDebounce(query);
 
-  // TODO: find if you can colocate it within parties list
   const { data, hasNextPage, isLoading, fetchNextPage, isFetchingNextPage } =
     usePartiesList({
       params: {
@@ -194,7 +193,8 @@ function PartyCategorySelect({ value, onValueChange }) {
   const partySettingsQuery = usePartySettings();
   const partyCategoryQuery = usePartyCategories();
 
-  return partySettingsQuery?.data?.party_category ? (
+  return partySettingsQuery?.data?.party_category &&
+    !!partyCategoryQuery?.data?.length ? (
     <Select value={value} onValueChange={onValueChange}>
       <SelectTrigger className="text-default-secondary">
         <SelectValue placeholder="Category" />
