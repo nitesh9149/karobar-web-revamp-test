@@ -26,6 +26,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty-state";
 import Image from "next/image";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 
 export function ItemsTable() {
   const router = useRouter();
