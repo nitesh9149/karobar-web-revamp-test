@@ -63,8 +63,8 @@ export const itemColumnMap = {
   Category: "category",
   "Sales Price": "sales_price",
   "Purchase Price": "purchase_price",
-  "Opening Stock Qty": "opening_stock",
-  "Low Stock Qty": "low_stock",
+  "Opening Stock": "opening_stock",
+  "Low Stock": "low_stock",
   "Item Code": "code",
   Remarks: "description",
 };
