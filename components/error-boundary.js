@@ -1,6 +1,7 @@
 import { useRouter } from "next/router";
 import { NotFound } from "./not-found";
 import { ErrorBoundary as EBD } from "react-error-boundary";
+import { ServerError } from "./server-error";
 
 function ErrorBoundary(props) {
   const router = useRouter();
@@ -8,11 +9,9 @@ function ErrorBoundary(props) {
     <EBD
       resetKeys={router.asPath}
       fallbackRender={({ error }) => {
-        return error?.response?.status === 404 ? (
-          <NotFound />
-        ) : (
-          <div>
-            <p>Something went wrong</p>
+        return (
+          <div className="h-full flex items-center justify-center">
+            {error?.response?.status === 404 ? <NotFound /> : <ServerError />}
           </div>
         );
       }}

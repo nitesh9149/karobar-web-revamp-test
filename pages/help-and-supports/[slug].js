@@ -12,7 +12,6 @@ import { GoBackButton } from "@/components/ui/go-back-button";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/router";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import Error from "next/error";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty-state";
 import Image from "next/image";
@@ -21,7 +20,8 @@ import { NextSeo } from "next-seo";
 export default function HelpAndSupportsDetailPage() {
   const router = useRouter();
   const slug = router.query.slug;
-  const { data, isError, isLoading } = useQuery({
+
+  const { data, isLoading } = useQuery({
     queryKey: ["faq-categories-detail", slug],
     queryFn: async function () {
       const response = await axios.get(
@@ -32,9 +32,7 @@ export default function HelpAndSupportsDetailPage() {
       return response.data;
     },
   });
-  if (isError) {
-    return <Error statusCode={404} />;
-  }
+
   return (
     <>
       <NextSeo title={data?.title} />

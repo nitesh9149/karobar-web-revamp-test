@@ -18,7 +18,7 @@ function PartyDetailInfo() {
   const router = useRouter();
   const partyId = router.query.id;
   const currencyFormatter = useCurrencyPositionFormatter();
-  const { data: partyDetail, isLoading } = usePartyDetail(partyId);
+  const { data: partyDetail, isLoading, error } = usePartyDetail(partyId);
 
   const [balanceType, balanceLabel, balanceClassName] =
     getBalanceTypeAndClassName(partyDetail?.balance);
