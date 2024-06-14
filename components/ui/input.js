@@ -26,7 +26,7 @@ const inputVariants = cva(
     variants: {
       size: {
         normal: "text-16 h-11 px-3 py-2",
-        slim: "py-1 h-9 text-14",
+        slim: "py-1 h-9 text-14 px-3",
       },
       // TODO: find better alternative which doesnt use important
       error: {
@@ -147,6 +147,88 @@ const SearchInput = React.forwardRef(function SearchInput(
     </div>
   );
 });
+
+const DecimalInput = React.forwardRef(
+  ({ value, onChange, prefix, suffix, error, ...props }, ref) => {
+    const handleChange = (e) => {
+      let text = e.target.value;
+
+      // Remove any non-digit or non-decimal characters, except the first decimal point
+      text = text.replace(/[^\d.]/g, "");
+
+      // Ensure no more than one decimal point
+      const parts = text.split(".");
+      if (parts.length > 2) {
+        text = parts[0] + "." + parts.slice(1).join("");
+      }
+
+      // Limit decimal places to two
+      if (parts.length === 2 && parts[1].length > 2) {
+        text = `${parts[0]}.${parts[1].slice(0, 2)}`;
+      }
+
+      onChange(text);
+    };
+
+    const handleKeyPress = (e) => {
+      const key = e.key;
+
+      // Allow only numbers and a single decimal point
+      if (!/[0-9]/.test(key) && key !== ".") {
+        e.preventDefault();
+      }
+
+      // Prevent more than one decimal point
+      if (key === "." && e.target.value.includes(".")) {
+        e.preventDefault();
+      }
+
+      // Limit decimal places to two
+      if (
+        e.target.value.includes(".") &&
+        e.target.value.split(".")[1].length >= 2
+      ) {
+        e.preventDefault();
+      }
+    };
+
+    return (
+      <div className="relative w-full">
+        {prefix && (
+          <span
+            aria-hidden
+            className={cn(
+              "text-16 py-2 pointer-events-none absolute inset-y-0 ps-3 flex items-center",
+              error && "text-icon-error"
+            )}
+          >
+            {prefix}
+          </span>
+        )}
+        <Input
+          ref={ref}
+          onChange={handleChange}
+          onKeyPress={handleKeyPress}
+          className={cn("w-full", prefix && "pl-10", suffix && "pr-10")}
+          {...props}
+        />
+        {suffix && (
+          <span
+            aria-hidden
+            className={cn(
+              "text-16 py-2 pointer-events-none absolute inset-y-0 ps-3 flex items-center",
+              error && "text-icon-error"
+            )}
+          >
+            {suffix}
+          </span>
+        )}
+      </div>
+    );
+  }
+);
+
+DecimalInput.displayName = "DecimalInput";
 
 const InputwithIcons = React.forwardRef(
   (
@@ -490,4 +572,5 @@ export {
   InputWithSelect,
   inputVariants,
   TimePicker,
+  DecimalInput,
 };

@@ -77,7 +77,7 @@ export const PartiesSelect = React.forwardRef(function PartiesSelect(
                           {/* {party.name} */}
                           <div className="flex justify-start gap-2 items-center">
                             <Image
-                              src="/img/avatar.png"
+                              src={party?.image || "/img/avatar.png"}
                               alt={`avatar of ${party.name}`}
                               width={24}
                               height={24}

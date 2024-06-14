@@ -50,6 +50,7 @@ function useSerialNumbers() {
     queryFn: getSerialNumbers,
   });
 }
+
 function useCreateOrUpdatePayment({
   paymentId,
   isEditMode,
@@ -66,13 +67,12 @@ function useCreateOrUpdatePayment({
       queryClient.invalidateQueries({
         queryKey: ["transactions", "list", business.idx],
       });
+      queryClient.invalidateQueries({
+        queryKey: ["serial", "numbers", business.idx],
+      });
       if (isEditMode) {
         queryClient.invalidateQueries({
           queryKey: ["transactions", "detail", paymentId],
-        });
-      } else {
-        queryClient.invalidateQueries({
-          queryKey: ["serial", "numbers", business.idx],
         });
       }
       onSuccess?.(data);

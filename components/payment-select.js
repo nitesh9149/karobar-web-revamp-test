@@ -11,21 +11,23 @@ import {
 import { FormControl } from "./ui/form";
 import { BodySm } from "./ui/typography";
 import { cn } from "@/utils";
-import { usePaymentAccounts } from "@/query-mutations/payment";
 
 const PaymentSelect = React.forwardRef(
-  ({ value, onChange, readOnly = false }, ref) => {
-    const { data: paymentMethods } = usePaymentAccounts();
+  ({ value, onChange, readOnly = false, options = [] }, ref) => {
     return (
       <>
-        <Select ref={ref} value={value} onValueChange={onChange}>
+        <Select
+          ref={ref}
+          value={value || cashInHandId}
+          onValueChange={onChange}
+        >
           <FormControl>
             <SelectTrigger intent="transparent" readOnly={readOnly} size="2">
               <SelectValue placeholder="Select Method" />
             </SelectTrigger>
           </FormControl>
-          <SelectContent sameAsTriggerWidth>
-            {paymentMethods?.map(({ idx, account_name, net_amount }) => (
+          <SelectContent sameAsTriggerWidth className="p-2">
+            {options?.map(({ idx, account_name, net_amount }) => (
               <SelectItem key={idx} value={idx}>
                 <SelectJustifyBetween>
                   <span className="max-w-[90px] truncate">
