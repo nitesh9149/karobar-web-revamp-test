@@ -1,7 +1,6 @@
 import {
   CsvDropzone,
   itemColumnMap,
-  partyColumnMap,
   renameColumns,
 } from "@/components/import-data/csv-dropzone";
 import { ImportButton, ITEMS } from "@/components/import-data/import-btn";
@@ -44,7 +43,6 @@ export default function ImportItemsPage() {
   const [errors, setErrors] = useState([]);
   const itemsToImport = [];
   const itemsWithError = [];
-  console.log("item", itemsToImport);
 
   const cache = {
     "Item Name": [],
@@ -117,6 +115,18 @@ export default function ImportItemsPage() {
         };
       }
     });
+    if (!modifiedRow?.["Low Stock"]) {
+      modifiedRow["Low Stock"] = 0;
+    }
+    if (!modifiedRow?.["Opening Stock"]) {
+      modifiedRow["Opening Stock"] = 0;
+    }
+    if (!modifiedRow?.["Sales Price"]) {
+      modifiedRow["Sales Price"] = 0;
+    }
+    if (!modifiedRow?.["Purchase Price"]) {
+      modifiedRow["Purchase Price"] = 0;
+    }
     if (error) {
       itemsWithError.push(modifiedRow);
     } else {
@@ -137,7 +147,16 @@ export default function ImportItemsPage() {
 
   function deleteRow(id) {
     const filteredData = data.filter((row) => row.id !== id);
+    const updatedErrors = errors.filter(
+      (error) => parseInt(Object.keys(error)[0]) !== id
+    );
+    const deleteError = errors?.find(
+      (error) => parseInt(Object.keys(error)[0]) === id
+    );
+    console.log("deleteError", deleteError);
+    console.log("deleteError", updatedErrors);
     setData(filteredData);
+    setErrors(updatedErrors);
   }
 
   const populate = useCallback((data, error) => {

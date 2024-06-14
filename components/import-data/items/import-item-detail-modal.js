@@ -79,8 +79,8 @@ function ImportItemDetailForm({
       salesPrice: initialValues?.[columnNamesMap.salesPrice] || 0,
       purchasePrice: initialValues?.[columnNamesMap.purchasePrice] || 0,
       itemCategory: initialValues?.[columnNamesMap.itemCategory] || "",
-      openingStock: initialValues?.[columnNamesMap.openingStock] || "",
-      lowStock: initialValues?.[columnNamesMap.lowStock] || "",
+      openingStock: initialValues?.[columnNamesMap.openingStock] || 0,
+      lowStock: initialValues?.[columnNamesMap.lowStock] || 0,
       remarks: initialValues?.[columnNamesMap.remarks] || "",
       itemCode: initialValues?.[columnNamesMap.itemCode] || "",
     },
@@ -90,7 +90,7 @@ function ImportItemDetailForm({
     onSuccess: (response) => {
       //since error is provided in success status extracting error
       if (response?.detail?.errors?.length > 0) {
-        const errorObj = response?.detail?.errors?.[0]?.[0];
+        const errorObj = response?.detail?.errors?.[0]?.[rowId];
         const backendToFrontEndMap = {
           name: "name",
           category: "itemCategory",
@@ -313,7 +313,7 @@ const schema = z.object({
   name: z.string().min(1, {
     message: "Please enter item name",
   }),
-  itemCategory: z.string().optional(),
+  itemCategory: z.string().min(1, { message: "Item Category is required" }),
   itemCode: z.coerce.string().optional(),
   salesPrice: z.coerce
     .number({
