@@ -108,6 +108,7 @@ export default function SupportMessages() {
               {searchResult?.map(
                 ({
                   idx,
+                  number,
                   subject_title,
                   status,
                   status_title,
@@ -120,6 +121,7 @@ export default function SupportMessages() {
                   <SupportMessageCard
                     key={idx}
                     id={idx}
+                    number={number}
                     title={subject_title}
                     status={status}
                     statusValue={status_title}

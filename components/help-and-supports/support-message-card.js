@@ -18,6 +18,7 @@ import { formatDate } from "@/utils";
 
 function SupportMessageCard({
   id,
+  number,
   title,
   status,
   statusValue,
@@ -69,6 +70,7 @@ function SupportMessageCard({
         <DialogTrigger asChild>
           <SupportMessageDialog
             id={id}
+            number={number}
             title={title}
             status={status}
             statusValue={statusValue}
@@ -78,7 +80,7 @@ function SupportMessageCard({
           />
         </DialogTrigger>
         <DialogContentBasic
-          title={`${title} - #${id}`}
+          title={`${title} - #${number}`}
           description={desc}
           className="max-w-[500px] items-start"
         >
