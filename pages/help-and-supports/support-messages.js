@@ -13,47 +13,36 @@ import { ContactSupportDialog } from "@/components/contact-support-dialog";
 import { SupportMessageCard } from "@/components/help-and-supports/support-message-card";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
-import { useQuery, keepPreviousData } from "@tanstack/react-query";
-import { authAxios } from "@/lib/axios";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PaginationSection } from "@/components/pagination-section";
 import { LoadingIndicator } from "@/components/ui/loading-indicator";
 import { NextSeo } from "next-seo";
+import { useTickets } from "@/query-mutations/support";
 
 export default function SupportMessages() {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedMessageType, setSelectedMessageType] = useState(
     messageFilter[0].value
   );
-  const { data, isLoading, isPlaceholderData, isRefetching } = useQuery({
-    queryKey: ["tickets", currentPage, selectedMessageType],
-    placeholderData: keepPreviousData,
-    queryFn: async function () {
-      let filterType = selectedMessageType == "all" ? "" : selectedMessageType;
-      const response = await authAxios.get(
-        "/support/tickets/?page=" +
-          currentPage +
-          "&status=" +
-          filterType +
-          "&page_size=10"
-      );
-      response.data.results?.forEach((element) => {
-        element.images = [];
-        if (element.image_1) {
-          element.images.push(element.image_1);
-        }
-        if (element.image_2) {
-          element.images.push(element.image_2);
-        }
-        if (element.image_3) {
-          element.images.push(element.image_3);
-        }
-      });
-      return response.data;
-    },
+  const { data, isLoading, isPlaceholderData, isRefetching } = useTickets({
+    page: currentPage,
+    status: selectedMessageType == "all" ? "" : selectedMessageType,
+    page_size: 10,
   });
   const searchResult = data?.results;
+  searchResult?.forEach((element) => {
+    element.images = [];
+    if (element.image_1) {
+      element.images.push(element.image_1);
+    }
+    if (element.image_2) {
+      element.images.push(element.image_2);
+    }
+    if (element.image_3) {
+      element.images.push(element.image_3);
+    }
+  });
   return (
     <>
       <NextSeo title="Support Messages" />
