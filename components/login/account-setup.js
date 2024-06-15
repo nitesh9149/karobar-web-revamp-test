@@ -102,8 +102,6 @@ function AccountSetup({ profileType, stepBack }) {
     });
   }
 
-  console.log("form.formState.errors", form.formState.errors);
-
   return (
     <>
       {isSuccess && <RedirectLoader>Setting up your Account...</RedirectLoader>}

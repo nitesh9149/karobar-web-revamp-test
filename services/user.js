@@ -1,4 +1,5 @@
 import { authAxios } from "@/lib/axios";
+import { sleep } from "@/utils";
 
 async function handleLogout() {
   const response = await authAxios.post("/oauth/sessions/logout/");
@@ -6,6 +7,8 @@ async function handleLogout() {
 }
 
 async function updateUserInfo(payload) {
+  await sleep(5000);
+  console.log("queryFn executed");
   const response = await authAxios.patch("/user/", payload);
   return response.data;
 }

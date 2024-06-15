@@ -1,107 +1,93 @@
+import { Button, ButtonWithLoader } from "@/components/ui/button";
+import { Dialog, DialogContentBasic } from "@/components/ui/dialog";
 import { Page } from "@/components/ui/page";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-  TableSkeleton,
-} from "@/components/ui/table";
-import { businessTypes } from "@/data/business";
-import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { useInfiniteQuery } from "@tanstack/react-query";
-import axios from "axios";
+import { sleep } from "@/utils";
+import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
+import { useForm } from "react-hook-form";
 
-async function fetchServerPage(limit, offset = 0) {
-  console.log({ limit, offset });
-  const response = await axios.get("http://localhost:3000/api/demo-api", {
-    params: {
-      limit,
-      offset,
-    },
-  });
-  return response.data;
+async function simulateMutation(values) {
+  await sleep(2000);
+  return Promise.resolve(values);
 }
 
-// export default function Demo() {
-//   const { isLoading, data, fetchNextPage, isFetching, isFetchingNextPage } =
-//     useInfiniteQuery({
-//       queryKey: ["projects"],
-//       queryFn: (ctx) => fetchServerPage(10, ctx.pageParam),
-//       getNextPageParam: (_lastGroup, groups) => groups.length,
-//     });
+export default function DemoPage() {
+  const [open, setOpen] = useState(false);
 
-//   const allRows = data ? data.pages.flatMap((d) => d.rows) : [];
+  const form = useForm({
+    defaultValues: {
+      dummy: "",
+    },
+  });
 
-//   // I am assuming there are 1 lakh rows in db
-//   const totalRowsInDbCount = 100000;
-//   // use these in your cases
-//   // const totalRowsInDbCount = data.pages?.[0]?.count ?? 0;
+  const firstMutation = useMutation({
+    mutationFn: simulateMutation,
+    onSuccess(data) {
+      setOpen(true);
+      console.log(data);
+    },
+    onError(error) {
+      console.log({ error });
+    },
+  });
 
-//   const [tableContainerRef, fetchMoreOnBottomReached] =
-//     useFetchNextDataOnBottomReached({
-//       fetchNextPage,
-//       isFetching,
-//       totalFetchedCount: allRows.length,
-//       totalDbRowCount: totalRowsInDbCount,
-//     });
-
-//   return (
-//     <Page className="space-y-6">
-//       <h2>All Rows ({allRows.length})</h2>
-//       <Table
-//         ref={tableContainerRef}
-//         containerClassName="h-[400px] overflow-y-auto"
-//         onTableContainerScroll={fetchMoreOnBottomReached}
-//       >
-//         <TableHeader className="sticky top-0 z-[1]">
-//           <TableRow>
-//             <TableHead>Col 1</TableHead>
-//             <TableHead>Col 1</TableHead>
-//             <TableHead>Col 1</TableHead>
-//           </TableRow>
-//         </TableHeader>
-//         <TableBody>
-//           {isLoading ? (
-//             <TableSkeleton row={5} col={3} />
-//           ) : (
-//             allRows.map((row) => (
-//               <TableRow key={row}>
-//                 {[...Array(3).keys()].map((id) => (
-//                   <TableCell key={id}>Cell - {row} </TableCell>
-//                 ))}
-//               </TableRow>
-//             ))
-//           )}
-
-//           {isFetchingNextPage && <TableSkeleton row={5} col={3} />}
-//         </TableBody>
-//       </Table>
-//     </Page>
-//   );
-// }
-
-export default function Demo() {
-  const [selectedBusinessType, setSelectedBusinessType] = useState("");
+  const onSubmit = (values) => {
+    firstMutation.mutate(values);
+  };
 
   return (
-    <div>
-      <select
-        value={selectedBusinessType}
-        onChange={(e) => setSelectedBusinessType(e.target.value)}
-      >
-        <option value="">Business Type</option>
-        {businessTypes.map((businessType) => (
-          <option value={businessType.value} key={businessType.value}>
-            {businessType.label}
-          </option>
-        ))}
-      </select>
-    </div>
+    <Page>
+      <form onSubmit={form.handleSubmit(onSubmit)}>
+        <input
+          type="text"
+          placeholder="Enter a name"
+          {...form.register("dummy")}
+        />
+        <ButtonWithLoader
+          type="submit"
+          disabledAndLoading={firstMutation.isPending}
+        >
+          Submit
+        </ButtonWithLoader>
+      </form>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <BasicDialog
+          afterSuccess={() => {
+            setOpen(false);
+            const values = form.getValues();
+            firstMutation.mutate(values);
+          }}
+        />
+      </Dialog>
+    </Page>
   );
 }
 
-DashboardLayoutWrapper(Demo);
+function BasicDialog({ afterSuccess }) {
+  const secondMutation = useMutation({
+    mutationFn: simulateMutation,
+    onSuccess(data) {
+      console.log({ data });
+      afterSuccess();
+    },
+    onError(error) {
+      console.log({ error });
+    },
+  });
+  return (
+    <DialogContentBasic title="Hello World">
+      <ButtonWithLoader
+        size="2"
+        intent="danger"
+        onClick={() => secondMutation.mutate({ otp: "234567" })}
+        disabledAndLoading={secondMutation.isPending}
+      >
+        Initiate
+      </ButtonWithLoader>
+    </DialogContentBasic>
+  );
+}
+
+DashboardLayoutWrapper(DemoPage);

@@ -32,6 +32,7 @@ import { LoadingIndicator } from "../ui/loading-indicator";
 function FaqCategoriesListSection() {
   const [searchValue, setSearchValue] = useState("");
   const debouncedSearchValue = useDebounce(searchValue, 200);
+
   const faqs = useInfiniteQuery({
     queryKey: ["faqs", debouncedSearchValue],
     enabled: debouncedSearchValue ? true : false,
@@ -57,6 +58,7 @@ function FaqCategoriesListSection() {
       return prevData.nextCursor;
     },
   });
+
   const faqsSearchList =
     faqs?.data?.pages.flatMap((page) => page.results) || [];
   const { data, isLoading } = useQuery({
@@ -68,6 +70,7 @@ function FaqCategoriesListSection() {
       return response.data;
     },
   });
+
   const cardList = data?.results;
   return (
     <>

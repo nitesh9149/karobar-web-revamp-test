@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { cn } from "@/utils";
 import { OTPInput, OTPInputContext } from "input-otp";
@@ -31,9 +29,10 @@ const InputOTPGroup = React.forwardRef(({ className, ...props }, ref) => (
 InputOTPGroup.displayName = "InputOTPGroup";
 
 const InputOTPSlot = React.forwardRef(
-  ({ inputType, index, className, ...props }, ref) => {
+  ({ type, index, className, ...props }, ref) => {
     const inputOTPContext = React.useContext(OTPInputContext);
     const { char, hasFakeCaret, isActive } = inputOTPContext.slots[index];
+    console.log({ char });
 
     return (
       <div
@@ -45,7 +44,7 @@ const InputOTPSlot = React.forwardRef(
         )}
         {...props}
       >
-        {char}
+        {char && type === "password" ? "•" : char}
         {hasFakeCaret && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
             <div className="h-4 w-px animate-caret-blink bg-fill-primary duration-1000" />
@@ -55,6 +54,7 @@ const InputOTPSlot = React.forwardRef(
     );
   }
 );
+
 InputOTPSlot.displayName = "InputOTPSlot";
 
 const InputOTPSeparator = React.forwardRef(({ ...props }, ref) => (
@@ -62,6 +62,7 @@ const InputOTPSeparator = React.forwardRef(({ ...props }, ref) => (
     dot
   </div>
 ));
+
 InputOTPSeparator.displayName = "InputOTPSeparator";
 
 export { InputOTP, InputOTPGroup, InputOTPSlot, InputOTPSeparator };
