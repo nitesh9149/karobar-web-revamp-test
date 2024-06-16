@@ -112,10 +112,9 @@ function UnitEmptySection() {
           />
         </figure>
         <EmptyHeader className="max-w-[400px] px-3">
-          <EmptyTitle>No Items Found</EmptyTitle>
+          <EmptyTitle>No Unit Found</EmptyTitle>
           <EmptyDescription>
-            To add items to this category, click on the &apos;Add New Item&apos;
-            button.
+            To add New Units, click on the &apos;Add New Unit&apos; button.
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
