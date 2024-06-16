@@ -1,5 +1,4 @@
 import React, { Fragment, useState } from "react";
-import { useDebounce } from "@uidotdev/usehooks";
 import { WatchVideoDialog } from "@/components/watch-video-dialog";
 import { getYoutubeIdFromEmbedLink } from "@/utils";
 import { ChevronDown } from "@/components/icons";
@@ -23,6 +22,7 @@ import { EmptyResultState } from "@/components/empty-result-state";
 import { Skeleton } from "../ui/skeleton";
 import { LoadingIndicator } from "../ui/loading-indicator";
 import { useFaqs, useFaqsCategories } from "@/query-mutations/support";
+import { useDebounce } from "@/hooks/use-debounce";
 
 function FaqCategoriesListSection() {
   const [searchValue, setSearchValue] = useState("");
