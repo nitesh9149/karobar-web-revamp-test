@@ -20,6 +20,10 @@ const GreetingCard = React.forwardRef(
       // free memory when ever this component is unmounted
       return () => URL.revokeObjectURL(objectUrl);
     }, [formValues?.businessImage]);
+    const isEmptyData =
+      !formValues.businessName &&
+      !formValues.contactNumber &&
+      !formValues.businessAddress;
     return (
       <figure
         ref={ref}
@@ -50,57 +54,71 @@ const GreetingCard = React.forwardRef(
             >
               {formValues?.businessName}
             </HeadingXl>
-            <div
-              className="flex justify-between items-center text-white py-[8px] sm:py-[11px] px-2 sm:px-[33px]"
-              style={{ backgroundColor: color }}
-            >
-              <div className="flex justify-center items-center gap-x-1">
-                <span className="material-symbols-outlined text-14 sm:text-16">
-                  call
-                </span>
-                <BodyMd className="text-white max-[600px]:text-14">
-                  {formValues?.contactNumber || "N/A"}
-                </BodyMd>
+            {(formValues?.contactNumber || formValues?.businessAddress) && (
+              <div
+                className="flex justify-between items-center text-white py-[8px] sm:py-[11px] px-2 sm:px-[33px]"
+                style={{ backgroundColor: color }}
+              >
+                {formValues?.contactNumber && (
+                  <div className="flex justify-center items-center gap-x-1">
+                    <span className="material-symbols-outlined text-14 sm:text-16">
+                      call
+                    </span>
+                    <BodyMd className="text-white max-[600px]:text-14">
+                      {formValues?.contactNumber}
+                    </BodyMd>
+                  </div>
+                )}
+                {formValues?.businessAddress && (
+                  <div className="flex justify-center items-center gap-x-1">
+                    <span className="material-symbols-outlined text-14 sm:text-16">
+                      location_on
+                    </span>
+                    <BodyMd className="text-white max-[600px]:text-14">
+                      {formValues?.businessAddress}
+                    </BodyMd>
+                  </div>
+                )}
               </div>
-              <div className="flex justify-center items-center gap-x-1">
-                <span className="material-symbols-outlined text-14 sm:text-16">
-                  location_on
-                </span>
-                <BodyMd className="text-white max-[600px]:text-14">
-                  {formValues?.businessAddress || "N/A"}
-                </BodyMd>
-              </div>
-            </div>
+            )}
           </div>
         )}
         {frameNumber == 3 && (
           <div className="absolute bottom-0 w-full">
-            <div
-              className="text-white py-[10px] sm:py-[14px] px-3 sm:px-[33px]"
-              style={{ backgroundColor: color }}
-            >
-              <HeadingXl className="text-white pb-2 max-[600px]:text-20">
-                {formValues?.businessName}
-              </HeadingXl>
-              <div className="flex items-center gap-x-1">
-                <BodyMd className="text-white max-[600px]:text-14">
-                  {formValues?.businessAddress || "N/A"}
-                </BodyMd>
+            {!isEmptyData && (
+              <div
+                className="text-white py-[10px] sm:py-[14px] px-3 sm:px-[33px] flex flex-col"
+                style={{ backgroundColor: color }}
+              >
+                <HeadingXl className="text-white max-[600px]:text-20">
+                  {formValues?.businessName}
+                </HeadingXl>
+                <div className="flex items-center gap-x-1">
+                  {formValues?.businessAddress && (
+                    <BodyMd className="text-white max-[600px]:text-14">
+                      {formValues?.businessAddress}
+                    </BodyMd>
+                  )}
 
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="16"
-                  height="16"
-                  fill="currentColor"
-                  viewBox="0 0 16 16"
-                >
-                  <path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3" />
-                </svg>
-                <BodyMd className="text-white max-[600px]:text-14">
-                  {formValues?.contactNumber || "N/A"}
-                </BodyMd>
+                  {formValues?.businessAddress && formValues?.contactNumber && (
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="16"
+                      height="16"
+                      fill="currentColor"
+                      viewBox="0 0 16 16"
+                    >
+                      <path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3" />
+                    </svg>
+                  )}
+                  {formValues?.contactNumber && (
+                    <BodyMd className="text-white max-[600px]:text-14">
+                      {formValues?.contactNumber}
+                    </BodyMd>
+                  )}
+                </div>
               </div>
-            </div>
+            )}
           </div>
         )}
         {frameNumber == 4 && (
@@ -111,30 +129,36 @@ const GreetingCard = React.forwardRef(
             >
               {formValues?.businessName}
             </HeadingXl>
-            <div className="flex justify-between items-center text-white py-[8px] sm:py-[11px] px-2 sm:px-[33px]">
-              <div className="flex justify-center items-center gap-x-1">
-                <span
-                  style={{ color: color }}
-                  className="material-symbols-outlined text-14 sm:text-16"
-                >
-                  call
-                </span>
-                <BodyMd className="text-black max-[600px]:text-14">
-                  {formValues?.contactNumber || "N/A"}
-                </BodyMd>
+            {(formValues?.contactNumber || formValues?.businessAddress) && (
+              <div className="flex justify-between items-center text-white py-[8px] sm:py-[11px] px-2 sm:px-[33px]">
+                {formValues?.contactNumber && (
+                  <div className="flex justify-center items-center gap-x-1">
+                    <span
+                      style={{ color: color }}
+                      className="material-symbols-outlined text-14 sm:text-16"
+                    >
+                      call
+                    </span>
+                    <BodyMd className="text-black max-[600px]:text-14">
+                      {formValues?.contactNumber}
+                    </BodyMd>
+                  </div>
+                )}
+                {formValues?.businessAddress && (
+                  <div className="flex justify-center items-center gap-x-1">
+                    <span
+                      style={{ color: color }}
+                      className="material-symbols-outlined text-14 sm:text-16"
+                    >
+                      location_on
+                    </span>
+                    <BodyMd className="text-black max-[600px]:text-14">
+                      {formValues?.businessAddress}
+                    </BodyMd>
+                  </div>
+                )}
               </div>
-              <div className="flex justify-center items-center gap-x-1">
-                <span
-                  style={{ color: color }}
-                  className="material-symbols-outlined text-14 sm:text-16"
-                >
-                  location_on
-                </span>
-                <BodyMd className="text-black max-[600px]:text-14">
-                  {formValues?.businessAddress || "N/A"}
-                </BodyMd>
-              </div>
-            </div>
+            )}
           </div>
         )}
       </figure>

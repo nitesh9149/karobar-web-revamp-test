@@ -28,7 +28,7 @@ function BusinessCardsPage() {
   return (
     <Page className="2xl:w-fit 2xl:mx-auto">
       <NextSeo title="Generate Your Business Card" />
-      <header className="pb-6">
+      <header className="pb-12">
         <PageHeader title="Generate Your Business Card"></PageHeader>
       </header>
       <div className="flex justify-between flex-wrap gap-8">
