@@ -26,9 +26,10 @@ function ImportItemsSteps() {
               Download Sample File
             </DownloadSampleButton>
             <WatchVideoDialog
+              size="2"
               title="Import Items"
               videoLabel="Watch Video"
-              link="-Yxr2dTbJnM?si=yZKy6nShJNTI6HWP"
+              linkEmbed="-Yxr2dTbJnM"
             />
           </div>
         </ImportStep>
