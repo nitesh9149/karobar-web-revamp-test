@@ -1,6 +1,6 @@
 import * as React from "react";
 import {
-  Combobox,
+  Combobox as C,
   ComboboxButton,
   ComboboxOption,
   ComboboxOptions,
@@ -9,6 +9,14 @@ import {
 import { ChevronDown } from "../icons";
 import { cn } from "@/utils";
 import { inputVariants } from "./input";
+
+const Combobox = React.forwardRef(({ className, ...props }, ref) => {
+  return (
+    <C as="div" className={cn("relative", className)} ref={ref} {...props} />
+  );
+});
+
+Combobox.displayName = "Combobox";
 
 const ComboboxInput = React.forwardRef(
   ({ size, error, readOnly, intent, className, ...props }, ref) => {
@@ -39,22 +47,27 @@ const ComboboxInput = React.forwardRef(
 
 ComboboxInput.displayName = "ComboboxInput";
 
-const ComboboxContent = ({
-  sameAsInputWidth,
-  anchor = "bottom",
-  className,
-  ...props
-}) => (
-  <ComboboxOptions
-    anchor={anchor}
-    className={cn(
-      "p-2 rounded-4 border   bg-background [--anchor-max-height:384px] [--anchor-gap:8px]  scrollbar-thin overflow-y-auto  border-border text-default shadow-5",
-      sameAsInputWidth ? "w-[var(--input-width)]" : "min-w-[12rem]",
-      className
-    )}
-    {...props}
-  />
+const ComboboxContent = React.forwardRef(
+  (
+    { sameAsInputWidth, portal = true, anchor = "bottom", className, ...props },
+    ref
+  ) => (
+    <ComboboxOptions
+      ref={ref}
+      anchor={portal === false ? undefined : anchor}
+      portal={portal}
+      className={cn(
+        "p-2 rounded-4 border bg-background [--anchor-max-height:384px] [--anchor-gap:8px]  scrollbar-thin overflow-y-auto  border-border text-default shadow-5",
+        sameAsInputWidth ? "w-[var(--input-width)]" : "min-w-[12rem]",
+        portal === false && "absolute mt-2 ",
+        className
+      )}
+      {...props}
+    />
+  )
 );
+
+ComboboxContent.displayName = "ComboboxContent";
 
 const ComboboxItem = ({ className, ...props }) => (
   <ComboboxOption
