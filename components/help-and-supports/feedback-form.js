@@ -15,8 +15,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
-import { authAxios } from "@/lib/axios";
-import { useMutation } from "@tanstack/react-query";
+import { useSendFeedback } from "@/query-mutations/support";
 
 export const FeedbackForm = ({ submitSuccess }) => {
   const [viewImageUpload, setViewImageUpload] = useState(false);
@@ -28,17 +27,13 @@ export const FeedbackForm = ({ submitSuccess }) => {
     },
   });
   const { toast } = useToast();
-  const mutation = useMutation({
-    mutationFn: async (formData) => {
-      let res = await authAxios.post("/support/feedbacks/", formData);
-      return res.data;
-    },
+  const feedbackMutation = useSendFeedback({
     onSuccess: () => {
-      submitSuccess();
       toast({
         intent: "successOutline",
         title: "Feedback Submitted!",
       });
+      submitSuccess();
     },
     onError: (error) => {
       toast({
@@ -47,7 +42,7 @@ export const FeedbackForm = ({ submitSuccess }) => {
       });
     },
   });
-  async function onSubmit(data) {
+  function onSubmit(data) {
     let formData = new FormData();
     formData.append("feedback", data.feedback);
     for (let i = 0; i < data.images.length; i++) {
@@ -57,7 +52,7 @@ export const FeedbackForm = ({ submitSuccess }) => {
         formData.append("image_" + imageNumber, file);
       }
     }
-    mutation.mutate(formData);
+    feedbackMutation.mutate(formData);
   }
   return (
     <Form {...form}>
@@ -112,7 +107,7 @@ export const FeedbackForm = ({ submitSuccess }) => {
 
         <DialogFooter className="justify-center sm:justify-center md:justify-center">
           <ButtonWithLoader
-            disabledAndLoading={mutation.isPending}
+            disabledAndLoading={feedbackMutation.isPending}
             type="submit"
             className="w-full"
             intent="primary"

@@ -159,7 +159,7 @@ export const ContactSupportForm = () => {
                   control={form.control}
                   name="images"
                   render={({ field: { value, onChange } }) => (
-                    <FormItem>
+                    <FormItem className="w-fit">
                       <MultiImageUpload
                         imageCount={3}
                         value={value}

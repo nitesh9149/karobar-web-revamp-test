@@ -15,13 +15,14 @@ import { IFrameWithFallback } from "@/components/iframe";
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { axios } from "@/lib/axios";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useDebounce } from "@uidotdev/usehooks";
 import { TutorialsCategoryList } from "./tutorials-category-list";
 import { FeaturedTutorials } from "./featured-tutorials";
 import { LoadingIndicator } from "../ui/loading-indicator";
+import { useDebounce } from "@/hooks/use-debounce";
 function BrowseTutorialsList() {
   const [isActiveCategory, SetIsActiveCategory] = useState("all-videos");
   const [searchValue, setSearchValue] = useState("");
+
   const debouncedSearchValue = useDebounce(searchValue, 200);
 
   const tutorials = useInfiniteQuery({

@@ -16,23 +16,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty-state";
 import Image from "next/image";
 import { NextSeo } from "next-seo";
+import { useFaqCategoryDetail } from "@/query-mutations/support";
 
 export default function HelpAndSupportsDetailPage() {
   const router = useRouter();
   const slug = router.query.slug;
   const platform = router.query.platform;
 
-  const { data, isError, isLoading } = useQuery({
-    queryKey: ["faq-categories-detail", slug],
-    queryFn: async function () {
-      const response = await axios.get(
-        "/support/faq-categories/" +
-          slug +
-          "/?country=np&language=english&platform=" +
-          platform
-      );
-      return response.data;
-    },
+  const { data, isLoading } = useFaqCategoryDetail(slug, {
+    platform: platform,
   });
 
   return (
