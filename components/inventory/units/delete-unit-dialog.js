@@ -17,7 +17,6 @@ import {
 } from "@/components/ui/tooltip";
 import { useToast } from "@/hooks/use-toast";
 import { useDeleteInventoryUnit } from "@/query-mutations/inventory-units";
-import { sleep } from "@/utils";
 import { useState } from "react";
 
 function DeleteUnitDialog({ idx }) {
@@ -31,21 +30,22 @@ function DeleteUnitDialog({ idx }) {
       if (!canDelete && response?.status === 200) {
         return setCanDelete(true);
       }
-
       if (canDelete && response?.status === 200) {
         toast({
           title: "Unit Deleted Successfully",
         });
-        setShowDeleteDialog(false);
+        return setShowDeleteDialog(false);
       }
     },
 
     onError: ({ response }) => {
       const message =
-        response?.non_field_errors?.[0] ?? response?.field_errors?.[0];
+        response?.non_field_errors?.[0] ??
+        response?.field_errors?.[0] ??
+        response?.data?.detail;
 
       if (message) {
-        toast({
+        return toast({
           intent: "destructiveOutline",
           title: message || "Something went wrong",
         });
@@ -79,7 +79,7 @@ function DeleteUnitDialog({ idx }) {
         <TooltipContent title="Delete Unit" />
       </Tooltip>
 
-      {deleteUnitMutation.isPending ? (
+      {!canDelete && deleteUnitMutation.isPending ? (
         <RedirectLoader className="max-w-[420px]">
           Checking Items. Please wait...
         </RedirectLoader>
