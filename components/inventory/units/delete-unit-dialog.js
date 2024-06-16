@@ -31,6 +31,7 @@ function DeleteUnitDialog({ idx }) {
       if (!canDelete && response?.status === 200) {
         return setCanDelete(true);
       }
+
       if (canDelete && response?.status === 200) {
         toast({
           title: "Unit Deleted Successfully",
@@ -38,6 +39,7 @@ function DeleteUnitDialog({ idx }) {
         setShowDeleteDialog(false);
       }
     },
+
     onError: ({ response }) => {
       const message =
         response?.non_field_errors?.[0] ?? response?.field_errors?.[0];
@@ -52,7 +54,15 @@ function DeleteUnitDialog({ idx }) {
   });
 
   return (
-    <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+    <AlertDialog
+      open={showDeleteDialog}
+      onOpenChange={(open) => {
+        if (open === false) {
+          setCanDelete(false);
+        }
+        setShowDeleteDialog(open);
+      }}
+    >
       <Tooltip>
         <TooltipTrigger asChild>
           <AlertDialogTrigger asChild>
@@ -68,6 +78,7 @@ function DeleteUnitDialog({ idx }) {
         </TooltipTrigger>
         <TooltipContent title="Delete Unit" />
       </Tooltip>
+
       {deleteUnitMutation.isPending ? (
         <RedirectLoader className="max-w-[420px]">
           Checking Items. Please wait...
@@ -79,16 +90,12 @@ function DeleteUnitDialog({ idx }) {
           className="max-w-[420px]"
         >
           <AlertDialogFooter>
-            <Button
-              onClick={() => {
-                setShowDeleteDialog(false);
-                setCanDelete(false);
-              }}
-              size="2"
-              intent="outline"
-            >
-              No, Keep
-            </Button>
+            <AlertDialogCancel asChild>
+              <Button size="2" intent="outline">
+                No, Keep
+              </Button>
+            </AlertDialogCancel>
+
             <ButtonWithLoader
               disabledAndLoading={canDelete && deleteUnitMutation.isPending}
               size="2"
