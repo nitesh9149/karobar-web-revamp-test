@@ -135,11 +135,11 @@ export default function ImportItemsPage() {
   });
 
   function updateRow(rowId, value) {
-    const modifiedData = [...data];
-    const rowIndex = modifiedData.findIndex((row) => row.id === rowId);
-    modifiedData[rowIndex] = { ...modifiedData[rowIndex], ...value };
+    const modifiedData = data.map((row) =>
+      row.id === rowId ? { id: rowId, ...value } : row
+    );
     const updatedErrors = errors.filter(
-      (error) => parseInt(Object.keys(error)[0]) !== rowIndex
+      (error) => parseInt(Object.keys(error)[0]) !== rowId
     );
     setErrors(updatedErrors);
     setData(modifiedData);
@@ -150,13 +150,8 @@ export default function ImportItemsPage() {
     const updatedErrors = errors.filter(
       (error) => parseInt(Object.keys(error)[0]) !== id
     );
-    const deleteError = errors?.find(
-      (error) => parseInt(Object.keys(error)[0]) === id
-    );
-    console.log("deleteError", deleteError);
-    console.log("deleteError", updatedErrors);
-    setData(filteredData);
     setErrors(updatedErrors);
+    setData(filteredData);
   }
 
   const populate = useCallback((data, error) => {
