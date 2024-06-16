@@ -79,15 +79,16 @@ function DeleteUnitDialog({ idx }) {
           className="max-w-[420px]"
         >
           <AlertDialogFooter>
-            <AlertDialogCancel asChild>
-              <Button
-                onClick={() => setCanDelete(false)}
-                size="2"
-                intent="outline"
-              >
-                No, Keep
-              </Button>
-            </AlertDialogCancel>
+            <Button
+              onClick={() => {
+                setShowDeleteDialog(false);
+                setCanDelete(false);
+              }}
+              size="2"
+              intent="outline"
+            >
+              No, Keep
+            </Button>
             <ButtonWithLoader
               disabledAndLoading={canDelete && deleteUnitMutation.isPending}
               size="2"
