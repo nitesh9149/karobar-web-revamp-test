@@ -2,6 +2,7 @@ import { UnitsTable } from "@/components/inventory/units/units-table";
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { AddEditUnitDailog } from "@/components/inventory/units/add-edit-unit-dailog";
+import { NextSeo } from "next-seo";
 
 export const metadata = {
   title: "All Measuring Units",
@@ -9,16 +10,19 @@ export const metadata = {
 
 export default function UnitsListPage() {
   return (
-    <Page className="h-full">
-      <div className="max-w-[620px] h-full">
-        <PageHeader title="All Measuring Units">
-          <PageActions>
-            <AddEditUnitDailog />
-          </PageActions>
-        </PageHeader>
-        <UnitsTable />
-      </div>
-    </Page>
+    <>
+      <NextSeo title="Measuring Unit" />
+      <Page className="h-full">
+        <div className="max-w-[620px] h-full">
+          <PageHeader title="All Measuring Units">
+            <PageActions>
+              <AddEditUnitDailog />
+            </PageActions>
+          </PageHeader>
+          <UnitsTable />
+        </div>
+      </Page>
+    </>
   );
 }
 
