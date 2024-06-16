@@ -16,7 +16,7 @@ function useFetchNextDataOnBottomReached({
 
   const fetchMoreOnBottomReached = useCallback(
     (event) => {
-      const element = event.target;
+      const element = event?.target;
       if (
         element &&
         bottomReached(element) &&

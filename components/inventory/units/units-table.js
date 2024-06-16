@@ -10,7 +10,6 @@ import {
 import { DeleteUnitDialog } from "./delete-unit-dialog";
 import { useInventoryUnitList } from "@/query-mutations/inventory-units";
 import { useState } from "react";
-import { useDebounce } from "@uidotdev/usehooks";
 import { SearchInput } from "@/components/ui/input";
 import { AddEditUnitDailog } from "./add-edit-unit-dailog";
 import {
@@ -20,14 +19,27 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty-state";
 import Image from "next/image";
+import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import { useDebounce } from "@/hooks/use-debounce";
 
 export function UnitsTable() {
   const [search, setSearch] = useState("");
-  const debouncedSearch = useDebounce(search, 300);
-  const { data: units, isLoading } = useInventoryUnitList({
-    search: debouncedSearch,
-  });
-  const unitsList = units?.pages.flatMap((page) => page.results) || [];
+  const debouncedSearch = useDebounce(search);
+  const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
+    useInventoryUnitList({
+      search: debouncedSearch,
+    });
+  const unitsCount = data?.pages?.[0]?.count ?? 0;
+  const unitsList = data?.pages.flatMap((page) => page.results) || [];
+
+  const [tableContainerRef, fetchMoreOnBottomReached] =
+    useFetchNextDataOnBottomReached({
+      fetchNextPage,
+      isFetching,
+      totalFetchedCount: unitsList?.length,
+      totalDbRowCount: unitsCount,
+    });
+
   return (
     <>
       <div className="mt-8">
@@ -40,9 +52,13 @@ export function UnitsTable() {
           />
         </div>
       </div>
-      <div className="w-full h-full">
+      <div className="w-full mt-4">
         {isLoading || unitsList?.length > 0 ? (
-          <Table className="mt-4">
+          <Table
+            ref={tableContainerRef}
+            containerClassName="max-h-[450px] overflow-y-auto"
+            onTableContainerScroll={fetchMoreOnBottomReached}
+          >
             <TableHeader>
               <TableRow>
                 <TableHead className="w-[16rem]">Unit Name</TableHead>
@@ -72,6 +88,7 @@ export function UnitsTable() {
                   );
                 })
               )}
+              {isFetchingNextPage && <TableSkeleton row={10} col={3} />}
             </TableBody>
           </Table>
         ) : (
