@@ -17,7 +17,6 @@ import {
 } from "@/components/ui/tooltip";
 import { useToast } from "@/hooks/use-toast";
 import { useDeleteInventoryUnit } from "@/query-mutations/inventory-units";
-import { sleep } from "@/utils";
 import { useState } from "react";
 
 function DeleteUnitDialog({ idx }) {
@@ -35,15 +34,18 @@ function DeleteUnitDialog({ idx }) {
         toast({
           title: "Unit Deleted Successfully",
         });
-        setShowDeleteDialog(false);
+        return setShowDeleteDialog(false);
       }
     },
+
     onError: ({ response }) => {
       const message =
-        response?.non_field_errors?.[0] ?? response?.field_errors?.[0];
+        response?.non_field_errors?.[0] ??
+        response?.field_errors?.[0] ??
+        response?.data?.detail;
 
       if (message) {
-        toast({
+        return toast({
           intent: "destructiveOutline",
           title: message || "Something went wrong",
         });
@@ -52,7 +54,15 @@ function DeleteUnitDialog({ idx }) {
   });
 
   return (
-    <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+    <AlertDialog
+      open={showDeleteDialog}
+      onOpenChange={(open) => {
+        if (open === false) {
+          setCanDelete(false);
+        }
+        setShowDeleteDialog(open);
+      }}
+    >
       <Tooltip>
         <TooltipTrigger asChild>
           <AlertDialogTrigger asChild>
@@ -68,7 +78,8 @@ function DeleteUnitDialog({ idx }) {
         </TooltipTrigger>
         <TooltipContent title="Delete Unit" />
       </Tooltip>
-      {deleteUnitMutation.isPending ? (
+
+      {!canDelete && deleteUnitMutation.isPending ? (
         <RedirectLoader className="max-w-[420px]">
           Checking Items. Please wait...
         </RedirectLoader>
@@ -79,16 +90,11 @@ function DeleteUnitDialog({ idx }) {
           className="max-w-[420px]"
         >
           <AlertDialogFooter>
-            <Button
-              onClick={() => {
-                setShowDeleteDialog(false);
-                setCanDelete(false);
-              }}
-              size="2"
-              intent="outline"
-            >
-              No, Keep
-            </Button>
+            <AlertDialogCancel asChild>
+              <Button size="2" intent="outline">
+                No, Keep
+              </Button>
+            </AlertDialogCancel>
             <ButtonWithLoader
               disabledAndLoading={canDelete && deleteUnitMutation.isPending}
               size="2"
