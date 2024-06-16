@@ -5,15 +5,19 @@ import { BodyLg, BodyMd, BodySm, BodyXs } from "../ui/typography";
 import { formatDate } from "@/utils";
 
 const SupportMessageDialog = React.forwardRef(
-  ({ id, title, status, statusValue, desc, date, images, ...props }, ref) => {
+  (
+    { id, number, title, status, statusValue, desc, date, images, ...props },
+    ref
+  ) => {
     return (
-      <div
+      <button
+        aria-label="support message card"
         {...props}
         ref={ref}
         className="border border-border rounded-5 p-6 cursor-pointer hover:bg-secondary hover:border-hover"
       >
         <div className="flex items-center justify-between pb-1">
-          <BodySm className="text-primary">#{id}</BodySm>
+          <BodySm className="text-primary">#{number}</BodySm>
           <Badge intent={status === "pending" ? "orangeSoft" : "primarySoft"}>
             <span className="!text-12 material-symbols-outlined filled-icon">
               {status === "pending" ? "update" : "check_circle"}
@@ -21,8 +25,8 @@ const SupportMessageDialog = React.forwardRef(
             {statusValue}
           </Badge>
         </div>
-        <BodyLg weight={"500"}>{title}</BodyLg>
-        <BodyMd weight={"400"} className="py-3 text-default-secondary">
+        <BodyLg className="text-left font-medium">{title}</BodyLg>
+        <BodyMd className="py-3 text-default-secondary font-normal text-left">
           {desc}
         </BodyMd>
         {images.length > 0 && (
@@ -58,7 +62,7 @@ const SupportMessageDialog = React.forwardRef(
             </BodyXs>
           </li>
         </ul>
-      </div>
+      </button>
     );
   }
 );
