@@ -41,14 +41,14 @@ ComboboxInput.displayName = "ComboboxInput";
 
 const ComboboxContent = ({
   sameAsInputWidth,
-  anchor = "bottom",
+  anchor = "bottom start",
   className,
   ...props
 }) => (
   <ComboboxOptions
     anchor={anchor}
     className={cn(
-      "p-2 rounded-4 border   bg-background [--anchor-max-height:384px] [--anchor-gap:8px]  scrollbar-thin overflow-y-auto  border-border text-default shadow-5",
+      "p-2 rounded-4 border  bg-background [--anchor-max-height:384px] [--anchor-gap:8px]  scrollbar-thin overflow-y-auto  border-border text-default shadow-5",
       sameAsInputWidth ? "w-[var(--input-width)]" : "min-w-[12rem]",
       className
     )}

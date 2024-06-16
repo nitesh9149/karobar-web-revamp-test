@@ -48,6 +48,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { PaymentActions } from "./payment-actions";
 import { AddPaymentDialog } from "./payment-dialogs";
 import { useDebounce } from "@/hooks/use-debounce";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 const PaymentSection = ({ type = "Payment In" }) => {
   const [search, setSearch] = useState("");
@@ -56,6 +57,7 @@ const PaymentSection = ({ type = "Payment In" }) => {
     from: undefined,
     to: undefined,
   });
+  const currencyFormatter = useCurrencyPositionFormatter();
   const [selectedPaymentMode, setSelectedPaymentMode] = useState("all");
   const debouncedSearch = useDebounce(search);
   const { data: paymentMethods } = usePaymentAccounts();
@@ -205,7 +207,10 @@ const PaymentSection = ({ type = "Payment In" }) => {
                           </Tooltip>
                         </TableCell>
                         <TableCell>{payment.from_account_name}</TableCell>
-                        <TableCell>Rs. {payment.total_amount}</TableCell>
+                        <TableCell>
+                          {/* Rs. {formatAmount(payment.total_amount)} */}
+                          {currencyFormatter(payment.total_amount ?? 0)}
+                        </TableCell>
                         <TableCell className="flex gap-2">
                           <Tooltip>
                             <TooltipTrigger asChild>

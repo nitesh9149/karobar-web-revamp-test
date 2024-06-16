@@ -19,6 +19,7 @@ import {
   CommandList,
 } from "./ui/command";
 import { usePartiesSelectList } from "@/query-mutations/parties";
+import { PartiesComboBox } from "./sales/payment/parties-combobox";
 
 export const PartiesSelect = React.forwardRef(function PartiesSelect(
   { readOnly = false, control },
@@ -33,72 +34,15 @@ export const PartiesSelect = React.forwardRef(function PartiesSelect(
         control={control}
         name="party"
         render={({ field }) => {
-          const selectedParty = data?.results?.find(
-            (party) => party.idx === field.value
-          );
           return (
             <FormItem>
               <div className="flex items-center justify-between">
                 <FormLabel>Party Name</FormLabel>
-                {selectedParty && (
-                  <AmountIndicator value={selectedParty?.balance} />
+                {field.value && (
+                  <AmountIndicator value={field.value?.balance} />
                 )}
               </div>
-              <PopoverTrigger asChild>
-                <FormControl>
-                  <ButtonAsInput
-                    ref={ref}
-                    intent="transparent"
-                    displayValue={selectedParty?.name}
-                  >
-                    {selectedParty?.name ?? "Select Party"}
-                  </ButtonAsInput>
-                </FormControl>
-              </PopoverTrigger>
-              <PopoverContent
-                sameAsTriggerWidth
-                className="border border-border p-0"
-              >
-                <Command>
-                  <CommandInput placeholder="Search Parties" />
-                  <CommandEmpty>No party found.</CommandEmpty>
-                  <CommandList>
-                    {data?.results?.map((party) => {
-                      const isSelected = party.idx === field.value;
-                      return (
-                        <CommandItem
-                          key={party.idx}
-                          onSelect={() => {
-                            field.onChange(party.idx);
-                            setOpen(false);
-                          }}
-                        >
-                          {/* <CommandItemIndicator isSelected={isSelected} /> */}
-                          {/* {party.name} */}
-                          <div className="flex justify-start gap-2 items-center">
-                            <Image
-                              src={party?.image || "/img/avatar.png"}
-                              alt={`avatar of ${party.name}`}
-                              width={24}
-                              height={24}
-                              className="rounded-3"
-                            />
-                            {party.name}
-                          </div>
-                          <BodySm
-                            className={cn(
-                              "text-primary-hover ml-auto",
-                              party.balance < 0 && "text-secondary-hover"
-                            )}
-                          >
-                            Rs. {Math.abs(party.balance)}
-                          </BodySm>
-                        </CommandItem>
-                      );
-                    })}
-                  </CommandList>
-                </Command>
-              </PopoverContent>
+              <PartiesComboBox value={field.value} onChange={field.onChange} />
               <FormMessage />
             </FormItem>
           );

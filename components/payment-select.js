@@ -16,11 +16,7 @@ const PaymentSelect = React.forwardRef(
   ({ value, onChange, readOnly = false, options = [] }, ref) => {
     return (
       <>
-        <Select
-          ref={ref}
-          value={value || cashInHandId}
-          onValueChange={onChange}
-        >
+        <Select ref={ref} value={value} onValueChange={onChange}>
           <FormControl>
             <SelectTrigger intent="transparent" readOnly={readOnly} size="2">
               <SelectValue placeholder="Select Method" />

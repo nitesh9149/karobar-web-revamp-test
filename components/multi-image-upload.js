@@ -21,7 +21,8 @@ export const MultiImageUpload = ({
       fileRejections.forEach((rejection) => {
         if (rejection.errors.some((e) => e.code === "file-too-large")) {
           toast({
-            intent: "destructive",
+            intent: "destructiveOutline",
+            title: "File too large",
           });
         }
       });

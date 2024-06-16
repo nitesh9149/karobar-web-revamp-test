@@ -152,44 +152,18 @@ const DecimalInput = React.forwardRef(
   ({ value, onChange, prefix, suffix, error, ...props }, ref) => {
     const handleChange = (e) => {
       let text = e.target.value;
-
       // Remove any non-digit or non-decimal characters, except the first decimal point
       text = text.replace(/[^\d.]/g, "");
-
       // Ensure no more than one decimal point
       const parts = text.split(".");
       if (parts.length > 2) {
         text = parts[0] + "." + parts.slice(1).join("");
       }
-
       // Limit decimal places to two
       if (parts.length === 2 && parts[1].length > 2) {
         text = `${parts[0]}.${parts[1].slice(0, 2)}`;
       }
-
       onChange(text);
-    };
-
-    const handleKeyPress = (e) => {
-      const key = e.key;
-
-      // Allow only numbers and a single decimal point
-      if (!/[0-9]/.test(key) && key !== ".") {
-        e.preventDefault();
-      }
-
-      // Prevent more than one decimal point
-      if (key === "." && e.target.value.includes(".")) {
-        e.preventDefault();
-      }
-
-      // Limit decimal places to two
-      if (
-        e.target.value.includes(".") &&
-        e.target.value.split(".")[1].length >= 2
-      ) {
-        e.preventDefault();
-      }
     };
 
     return (
@@ -207,8 +181,9 @@ const DecimalInput = React.forwardRef(
         )}
         <Input
           ref={ref}
+          error={error}
           onChange={handleChange}
-          onKeyPress={handleKeyPress}
+          value={value}
           className={cn("w-full", prefix && "pl-10", suffix && "pr-10")}
           {...props}
         />

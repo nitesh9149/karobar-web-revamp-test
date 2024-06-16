@@ -36,6 +36,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { useCreateOrUpdatePayment } from "@/query-mutations/transactions";
 import { Slot } from "@radix-ui/react-slot";
 import { incrementSerialNumber } from "@/utils";
+import { useDecimalPlaceFormatter } from "@/hooks/use-decimal-place-formatter";
 
 const PaymentDialogContent = ({ title, children, trailingNode, ...props }) => {
   const [showPrefixDialog, setShowPrefixDialog] = useState(false);
@@ -82,13 +83,22 @@ const PaymentForm = ({
 }) => {
   const { toast } = useToast();
   const [isSaveAndNewMode, setSaveAndNewMode] = useState(false);
+  const decimalFormatter = useDecimalPlaceFormatter();
   const form = useForm({
     resolver: zodResolver(paymentSchema),
     defaultValues: {
       receiptNumber: isEditMode ? paymentDetails?.number : serialNumber || "",
       date: paymentDetails?.date || new Date(),
-      party: paymentDetails?.party || "",
-      totalAmount: paymentDetails?.total_amount || "",
+      party: isEditMode
+        ? {
+            idx: paymentDetails?.party,
+            name: paymentDetails?.party_details?.name,
+            balance: paymentDetails?.party_details?.balance || 0,
+          }
+        : "",
+      totalAmount: isEditMode
+        ? decimalFormatter(paymentDetails?.total_amount ?? 0)
+        : "",
       paymentMethod: isEditMode
         ? paymentDetails?.from_account
         : paymentMethods?.find(({ account_type }) => account_type === "cash")
@@ -108,13 +118,16 @@ const PaymentForm = ({
     isEditMode,
     paymentId: isEditMode ? paymentDetails?.idx : null,
     onSuccess: () => {
+      const partyName = form.getValues()?.party?.name;
+      const amount = form.getValues()?.totalAmount;
       toast({
         intent: type === "Payment In" ? "successOutline" : "destructiveOutline",
         title: `${type} ${isEditMode ? "Updated" : "Recorded"} Successfully!`,
-        description:
-          type === "Payment In"
-            ? "Ram Karki has given Rs. 1,000 to you."
-            : "You gave Rs. 1,200 to Ram karki.",
+        description: isEditMode
+          ? `${partyName}'s ${type} has been updated.`
+          : type === "Payment In"
+          ? `${partyName} has given Rs. ${amount} to you.`
+          : `You gave Rs. ${amount} to ${partyName}.`,
       });
 
       if (isSaveAndNewMode) {
@@ -170,7 +183,7 @@ const PaymentForm = ({
     const formData = new FormData();
     !isEditMode && formData.append("number", receiptNumber);
     formData.append("date", formatISO(date));
-    formData.append("party", party);
+    formData.append("party", party?.idx);
     formData.append("total_amount", totalAmount);
     formData.append("from_account", paymentMethod);
     formData.append("note", note);
@@ -370,15 +383,23 @@ const PaymentForm = ({
   );
 };
 
-const paymentSchema = z.object({
-  receiptNumber: z.string().optional(),
-  date: z.coerce.date().optional(),
-  party: z.string().min(1, { message: "Party is required" }),
-  totalAmount: z.coerce.number().min(0.1, { message: "Amount is Required" }),
-  paymentMethod: z.any().optional(),
-  note: z.string().optional(),
-  images: z.array(z.any()).optional(),
-});
+const paymentSchema = z
+  .object({
+    receiptNumber: z.string().optional(),
+    date: z.coerce.date().optional(),
+    party: z.any().optional(),
+    totalAmount: z.coerce.number().min(0.1, { message: "Amount is Required" }),
+    paymentMethod: z.string().min(1, { message: "Payment Method is required" }),
+    note: z.string().optional(),
+    images: z.array(z.any()).optional(),
+  })
+  .refine(
+    (val) => val.party !== undefined && val.party !== null && val.party !== "",
+    {
+      message: "Party is required",
+      path: ["party"],
+    }
+  );
 
 const PrefixDialog = ({
   value,
