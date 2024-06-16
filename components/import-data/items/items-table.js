@@ -32,7 +32,9 @@ function ItemsTable({ data, deleteRow, updateRow }) {
               const cell = row[column];
               return (
                 <TableCell key={column}>
-                  {typeof cell === "object" ? (
+                  {column === "Sales Price" || column === "Purchase Price" ? (
+                    `Rs. ${cell}`
+                  ) : typeof cell === "object" ? (
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <button className="flex gap-2 items-center text-icon-error">
