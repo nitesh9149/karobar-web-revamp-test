@@ -36,7 +36,6 @@ import { IconButton } from "@/components/ui/icon-button";
 import { useCreateOrUpdatePayment } from "@/query-mutations/transactions";
 import { Slot } from "@radix-ui/react-slot";
 import { incrementSerialNumber } from "@/utils";
-import { useDecimalPlaceFormatter } from "@/hooks/use-decimal-place-formatter";
 
 const PaymentDialogContent = ({ title, children, trailingNode, ...props }) => {
   const [showPrefixDialog, setShowPrefixDialog] = useState(false);
@@ -83,7 +82,6 @@ const PaymentForm = ({
 }) => {
   const { toast } = useToast();
   const [isSaveAndNewMode, setSaveAndNewMode] = useState(false);
-  const decimalFormatter = useDecimalPlaceFormatter();
   const form = useForm({
     resolver: zodResolver(paymentSchema),
     defaultValues: {
@@ -97,7 +95,7 @@ const PaymentForm = ({
           }
         : "",
       totalAmount: isEditMode
-        ? decimalFormatter(paymentDetails?.total_amount ?? 0)
+        ? parseFloat(paymentDetails?.total_amount ?? 0)
         : "",
       paymentMethod: isEditMode
         ? paymentDetails?.from_account

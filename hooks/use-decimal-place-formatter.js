@@ -5,8 +5,7 @@ export function useDecimalPlaceFormatter() {
     preferences: { decimalPlace },
   } = usePreferences();
 
-  return (num) => {
-    const number = parseFloat(num);
+  return (number) => {
     switch (decimalPlace) {
       case decimalPlaces[0]: {
         return number.toFixed(0);
