@@ -115,18 +115,6 @@ export default function ImportItemsPage() {
         };
       }
     });
-    if (!modifiedRow?.["Low Stock"]) {
-      modifiedRow["Low Stock"] = 0;
-    }
-    if (!modifiedRow?.["Opening Stock"]) {
-      modifiedRow["Opening Stock"] = 0;
-    }
-    if (!modifiedRow?.["Sales Price"]) {
-      modifiedRow["Sales Price"] = 0;
-    }
-    if (!modifiedRow?.["Purchase Price"]) {
-      modifiedRow["Purchase Price"] = 0;
-    }
     if (error) {
       itemsWithError.push(modifiedRow);
     } else {

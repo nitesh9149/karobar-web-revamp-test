@@ -17,7 +17,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { IconButton } from "@/components/ui/icon-button";
-import { Input, InputwithIcons } from "@/components/ui/input";
+import { DecimalInput, Input, InputwithIcons } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
@@ -189,8 +189,8 @@ function ImportItemDetailForm({
                 <FormItem>
                   <FormLabel>Sales Price</FormLabel>
                   <FormControl>
-                    <InputwithIcons
-                      startIcon="Rs."
+                    <DecimalInput
+                      prefix="Rs."
                       intent="transparent"
                       placeholder="Enter sales price"
                       {...field}
@@ -207,8 +207,8 @@ function ImportItemDetailForm({
                 <FormItem>
                   <FormLabel>Purchase Price</FormLabel>
                   <FormControl>
-                    <InputwithIcons
-                      startIcon="Rs."
+                    <DecimalInput
+                      prefix="Rs."
                       intent="transparent"
                       placeholder="Enter purchase price"
                       {...field}
@@ -226,7 +226,7 @@ function ImportItemDetailForm({
                 <FormItem>
                   <FormLabel>Opening Stock</FormLabel>
                   <FormControl>
-                    <Input
+                    <DecimalInput
                       intent="transparent"
                       placeholder="Enter opening stock"
                       {...field}
@@ -244,7 +244,7 @@ function ImportItemDetailForm({
                 <FormItem>
                   <FormLabel>Low Stock</FormLabel>
                   <FormControl>
-                    <Input
+                    <DecimalInput
                       intent="transparent"
                       placeholder="Enter low stock"
                       {...field}
@@ -254,7 +254,6 @@ function ImportItemDetailForm({
                 </FormItem>
               )}
             />
-
             <FormField
               name="itemCode"
               control={form.control}

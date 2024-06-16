@@ -92,7 +92,6 @@ export default function ImportPartiesPage() {
         return;
       }
       if (!cell) {
-        console.log("check", cell, row.id);
         //these are required rows so if empty missing message is shown
         if (column === "Party Name" || column === "Customer/Supplier") {
           error = true;
@@ -153,9 +152,7 @@ export default function ImportPartiesPage() {
           };
         }
       } else if (column === "Opening Balance") {
-        console.log("out-data", row.id, cell);
         if (Number.isNaN(Number(cell))) {
-          console.log("cell", cell, row.id);
           error = true;
           modifiedRow[column] = {
             type: "error",
@@ -163,25 +160,15 @@ export default function ImportPartiesPage() {
             message: typeCastingErrorMessage[column],
             [column]: cell,
           };
-        } else {
-          console.log("cell", row.id, cell, cell.toFixed(2));
-          modifiedRow[column] = parseFloat(cell.toFixed(2));
         }
       }
     });
-    //set opening balance to 0 by default, backend doesn't accept empty string
-    if (!modifiedRow?.["Opening Balance"]) {
-      modifiedRow["Opening Balance"] = 0;
-    }
-
     if (error) {
       partiesWithError.push(modifiedRow);
     } else {
       partiesToImport.push(modifiedRow);
     }
   });
-
-  console.log("Data", data);
 
   function updateRow(rowId, value) {
     const modifiedData = data.map((row) =>
