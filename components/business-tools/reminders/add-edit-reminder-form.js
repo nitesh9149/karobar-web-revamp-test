@@ -116,10 +116,11 @@ function AddEditReminderForm({
                 render={({ field }) => (
                   <FormItem>
                     <Input
-                      placeholder="eg. 12:45 PM"
+                      placeholder="Select Time"
                       type="time"
                       intent="transparent"
-                      className="block"
+                      className="block invalid:before:content-[attr(placeholder)] invalid:before:absolute invalid:before:text-default-tertiary invalid:before:bg-secondary focus:before:content-[''] valid:before:content-['']"
+                      required
                       {...field}
                     />
                     <FormMessage />

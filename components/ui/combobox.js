@@ -50,6 +50,7 @@ ComboboxInput.displayName = "ComboboxInput";
 
 const ComboboxContent = React.forwardRef(
   (
+<<<<<<< HEAD
     {
       sameAsInputWidth,
       portal = true,
@@ -59,6 +60,9 @@ const ComboboxContent = React.forwardRef(
       children,
       ...props
     },
+=======
+    { sameAsInputWidth, portal = true, anchor = "bottom", className, ...props },
+>>>>>>> e9cb2fc5ded10205e916fa84544ad03d2cd62dc1
     ref
   ) => (
     <ComboboxOptions
@@ -72,6 +76,7 @@ const ComboboxContent = React.forwardRef(
         className
       )}
       {...props}
+<<<<<<< HEAD
     >
       <Transition
         leave="transition ease-in duration-100"
@@ -83,6 +88,9 @@ const ComboboxContent = React.forwardRef(
         {children}
       </Transition>
     </ComboboxOptions>
+=======
+    />
+>>>>>>> e9cb2fc5ded10205e916fa84544ad03d2cd62dc1
   )
 );
 

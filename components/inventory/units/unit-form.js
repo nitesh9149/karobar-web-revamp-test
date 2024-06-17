@@ -95,11 +95,22 @@ function UnitForm({ unitDetails, isEditMode, onClose, ...props }) {
           <FormField
             name="short"
             control={form.control}
-            render={({ field }) => (
+            render={({ field: { value, onChange, ...rest } }) => (
               <FormItem>
                 <FormLabel>Short Unit Name</FormLabel>
                 <FormControl>
-                  <Input placeholder="eg. Kg" intent="transparent" {...field} />
+                  <Input
+                    placeholder="eg. Kg"
+                    intent="transparent"
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      if (value?.length <= 5) {
+                        onChange(value);
+                      }
+                    }}
+                    value={value}
+                    {...rest}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
