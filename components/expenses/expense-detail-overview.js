@@ -161,7 +161,7 @@ function DeleteCategoryModal({ isExpenseList, categoryIdx, isLoading }) {
         description={
           isExpenseList
             ? "You can't delete this category because there are expenses linked to it. Please remove or settle the expenses before deleting the category."
-            : "Are you sure you want to delete this item category? This action cannot be undone."
+            : "Are you sure you want to delete this expense category? This action cannot be undone."
         }
       >
         <AlertDialogFooter>

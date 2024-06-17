@@ -98,7 +98,7 @@ const AddEditCategoryForm = ({ afterSuccess, mode, category, ...props }) => {
             type="submit"
             disabledAndLoading={createOrUpdateCategoryMutation.isPending}
           >
-            {isEditMode ? "Update" : "Save"}
+            {isEditMode ? "Update Category" : "Save Category"}
           </ButtonWithLoader>
         </DialogFooterBordered>
       </form>
