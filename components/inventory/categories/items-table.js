@@ -44,8 +44,8 @@ export function ItemsTable() {
     return <EmptyItemsTable />;
   }
   return (
-    <Table className="mt-4">
-      <TableHeader className="sticky top-0 z-10">
+    <Table>
+      <TableHeader>
         <TableRow>
           <TableHead>Item Name</TableHead>
           <TableHead>Type</TableHead>
