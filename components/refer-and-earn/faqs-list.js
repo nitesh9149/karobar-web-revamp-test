@@ -9,20 +9,20 @@ import { BodyMd, BodySm, HeadingMd } from "../ui/typography";
 
 function FaqsList() {
   const { data } = useFaqsCategories({ search: "Refer and Earn" });
-  const faqList = data?.results[0]?.faqs;
+  const faqList = data?.pages[0]?.results[0]?.faqs;
   return (
     <>
-      {faqList?.length && (
-        <div className="border border-soft rounded-5 p-6 hidden">
+      {faqList?.length > 0 && (
+        <div className="border border-soft rounded-5 p-6">
           <HeadingMd className="mb-4">FAQs</HeadingMd>
           <Accordion type="single" defaultValue={faqList?.idx} collapsible>
             {faqList?.map(({ question, answer, idx }) => (
               <AccordionItem className="border-soft" key={idx} value={idx}>
                 <AccordionTrigger>
-                  <BodyMd weight="500">{question}</BodyMd>
+                  <BodyMd className="font-medium">{question}</BodyMd>
                 </AccordionTrigger>
                 <AccordionContent>
-                  <BodySm className="text-default-secondary" weight={"400"}>
+                  <BodySm className="text-default-secondary font-normal">
                     {answer}
                   </BodySm>
                 </AccordionContent>
