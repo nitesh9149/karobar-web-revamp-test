@@ -28,14 +28,15 @@ export default function RemindersPage() {
   });
   const debouncedSearchValue = useDebounce(searchTerm);
 
-  const { data, isLoading, hasNextPage, fetchNextPage } = useReminders({
-    page_size: 20,
-    search: debouncedSearchValue,
-    frequency: period,
-    start_date: formatBackendDate(selectedDate.from),
-    end_date: formatBackendDate(selectedDate.to),
-    completed: currentTab == "completed",
-  });
+  const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
+    useReminders({
+      page_size: 15,
+      search: debouncedSearchValue,
+      frequency: period,
+      start_date: formatBackendDate(selectedDate.from),
+      end_date: formatBackendDate(selectedDate.to),
+      completed: currentTab == "completed",
+    });
 
   function onTabChange(value) {
     setCurrentTab(value);
@@ -90,24 +91,28 @@ export default function RemindersPage() {
               <TabsContent value="upcoming">
                 {!isInitialFetchUpcoming ? (
                   <>
-                    <Filter
-                      searchTerm={searchTerm}
-                      setSearchTerm={setSearchTerm}
-                      period={period}
-                      setPeriod={setPeriod}
-                      selectedDate={selectedDate}
-                      setSelectedDate={setSelectedDate}
-                    />
-                    {reminderList?.length || isLoading ? (
-                      <RemindersTable
-                        remindersList={reminderList}
-                        isLoading={isLoading}
-                        hasNextPage={hasNextPage}
-                        fetchNextPage={fetchNextPage}
+                    <div className="space-y-4">
+                      <Filter
+                        searchTerm={searchTerm}
+                        setSearchTerm={setSearchTerm}
+                        period={period}
+                        setPeriod={setPeriod}
+                        selectedDate={selectedDate}
+                        setSelectedDate={setSelectedDate}
                       />
-                    ) : (
-                      <EmptyFilteredReminders />
-                    )}
+                      {reminderList?.length || isLoading ? (
+                        <RemindersTable
+                          remindersList={reminderList}
+                          isLoading={isLoading}
+                          isFetching={isFetching}
+                          fetchNextPage={fetchNextPage}
+                          isFetchingNextPage={isFetchingNextPage}
+                          remindersCount={data?.pages[0]?.count}
+                        />
+                      ) : (
+                        <EmptyFilteredReminders />
+                      )}
+                    </div>
                   </>
                 ) : (
                   <div className="flex items-center justify-center text-center h-[70vh]">
@@ -121,24 +126,28 @@ export default function RemindersPage() {
               <TabsContent value="completed">
                 {!isInitialFetchCompleted ? (
                   <>
-                    <Filter
-                      searchTerm={searchTerm}
-                      setSearchTerm={setSearchTerm}
-                      period={period}
-                      setPeriod={setPeriod}
-                      selectedDate={selectedDate}
-                      setSelectedDate={setSelectedDate}
-                    />
-                    {reminderList?.length || isLoading ? (
-                      <RemindersTable
-                        remindersList={reminderList}
-                        isLoading={isLoading}
-                        hasNextPage={hasNextPage}
-                        fetchNextPage={fetchNextPage}
+                    <div className="space-y-4">
+                      <Filter
+                        searchTerm={searchTerm}
+                        setSearchTerm={setSearchTerm}
+                        period={period}
+                        setPeriod={setPeriod}
+                        selectedDate={selectedDate}
+                        setSelectedDate={setSelectedDate}
                       />
-                    ) : (
-                      <EmptyFilteredReminders />
-                    )}
+                      {reminderList?.length || isLoading ? (
+                        <RemindersTable
+                          remindersList={reminderList}
+                          isLoading={isLoading}
+                          isFetching={isFetching}
+                          fetchNextPage={fetchNextPage}
+                          isFetchingNextPage={isFetchingNextPage}
+                          remindersCount={data?.pages[0]?.count}
+                        />
+                      ) : (
+                        <EmptyFilteredReminders />
+                      )}
+                    </div>
                   </>
                 ) : (
                   <div className="flex items-center justify-center text-center h-[70vh]">
