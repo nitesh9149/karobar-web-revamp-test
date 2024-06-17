@@ -29,7 +29,6 @@ function PartiesTable({ data, deleteRow, updateRow }) {
           <TableRow key={index}>
             {columns.map((column) => {
               const cell = row[column];
-              console.log("cell", cell, column);
               return (
                 <TableCell key={column}>
                   {column === "Opening Balance" ? (

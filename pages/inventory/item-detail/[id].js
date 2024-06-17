@@ -13,12 +13,13 @@ import { useRouter } from "next/router";
 import { useInventoryItemDetail } from "@/query-mutations/inventory";
 import { formatDate } from "date-fns";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 function ItemDetailPage() {
   const router = useRouter();
   const itemId = router.query.id;
   const { data: itemDetail, isLoading } = useInventoryItemDetail(itemId);
-  console.log("itemId", itemId, itemDetail);
+  const currencyFormatter = useCurrencyPositionFormatter();
 
   return (
     <Page>
@@ -63,15 +64,15 @@ function ItemDetailPage() {
               />
               <ItemInfo
                 label="Sales Price"
-                value={`Rs. ${itemDetail?.sales_price}`}
+                value={currencyFormatter(itemDetail?.sales_price ?? 0)}
               />
               <ItemInfo
                 label="Purchase Price"
-                value={`Rs. ${itemDetail?.purchase_price}`}
+                value={currencyFormatter(itemDetail?.purchase_price ?? 0)}
               />
               <ItemInfo
                 label="Stock Value"
-                value={`Rs. ${itemDetail?.stock_value}`}
+                value={currencyFormatter(itemDetail?.stock_value ?? 0)}
               />
             </ul>
           </div>

@@ -49,6 +49,7 @@ import { TableEmptySection } from "../table-empty";
 import { ItemOperationDropdown } from "../item-detail/item-detail-operations";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 export function ItemsTable() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -57,6 +58,8 @@ export function ItemsTable() {
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [category, setCategory] = useState("all");
   const router = useRouter();
+
+  const currencyFormatter = useCurrencyPositionFormatter();
 
   const debouncedSearch = useDebounce(searchTerm);
 
@@ -254,17 +257,21 @@ export function ItemsTable() {
                     </TableCell>
                     <TableCell>
                       {item?.sales_price
-                        ? `Rs. ${item.sales_price}`
+                        ? currencyFormatter(item.sales_price)
                         : TABLE_FALLBACK_TEXT}
                     </TableCell>
                     <TableCell>
                       {item?.purchase_price
-                        ? `Rs. ${item.purchase_price}`
+                        ? currencyFormatter(item.purchase_price)
                         : TABLE_FALLBACK_TEXT}
                     </TableCell>
                     <TableCell>
                       <div className="gap-x-6 flex items-center">
-                        <p>{item?.stock_value ?? TABLE_FALLBACK_TEXT}</p>
+                        <p>
+                          {item?.stock_value
+                            ? currencyFormatter(item?.stock_value)
+                            : TABLE_FALLBACK_TEXT}
+                        </p>
                       </div>
                     </TableCell>
                     <TableCell onClick={(e) => e.stopPropagation()}>

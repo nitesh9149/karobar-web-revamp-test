@@ -44,7 +44,13 @@ export function BrowseItems() {
 
   const debouncedSearch = useDebounce(searchTerm, 300);
 
-  const { data: items, isLoading } = useInventoryItems({
+  const {
+    data: items,
+    hasNextPage,
+    isLoading,
+    fetchNextPage,
+    isFetchingNextPage,
+  } = useInventoryItems({
     search: debouncedSearch,
     category: category === "all" ? "" : category,
     item_type: type === "all" ? "" : type,

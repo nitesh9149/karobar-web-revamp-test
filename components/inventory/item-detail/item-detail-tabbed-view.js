@@ -1,5 +1,6 @@
 "use client";
 import { BodyMd } from "@/components/ui/typography";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import React from "react";
 
 function ItemDetailSection({ label, value, type = "normal" }) {
@@ -16,6 +17,7 @@ function ItemDetailSection({ label, value, type = "normal" }) {
 }
 
 export function ItemDetailTabbedView({ itemDetail }) {
+  const currencyFormatter = useCurrencyPositionFormatter();
   return (
     <div>
       <div className="border rounded-3 overflow-hidden [&>*:last-child]:border-b-0  border-soft">
@@ -26,12 +28,12 @@ export function ItemDetailTabbedView({ itemDetail }) {
         <ItemDetailSection
           label="Wholesale Price"
           type="money"
-          value={itemDetail?.wholesale_price}
+          value={currencyFormatter(itemDetail?.wholesale_price ?? 0)}
         />
         <ItemDetailSection
           label="MRP"
           type="money"
-          value={itemDetail?.market_price}
+          value={currencyFormatter(itemDetail?.market_price ?? 0)}
         />
         <ItemDetailSection
           label="Primary Unit"

@@ -216,10 +216,28 @@ const InputwithIcons = React.forwardRef(
       intent,
       placeholder = "",
       error,
+      onChange,
+      isDecimalType = false,
       ...props
     },
     ref
   ) => {
+    const handleChange = (e) => {
+      let text = e.target.value;
+      // Remove any non-digit or non-decimal characters, except the first decimal point
+      text = value?.replace(/[^\d.]/g, "");
+      // Ensure no more than one decimal point
+      const parts = text.split(".");
+      if (parts.length > 2) {
+        text = parts[0] + "." + parts.slice(1).join("");
+      }
+      // Limit decimal places to two
+      if (parts.length === 2 && parts[1].length > 2) {
+        text = `${parts[0]}.${parts[1].slice(0, 2)}`;
+      }
+      onChange(text);
+    };
+
     return (
       <div className="relative w-full">
         {startIcon && (
@@ -244,6 +262,11 @@ const InputwithIcons = React.forwardRef(
             className
           )}
           error={error}
+          onChange={(value) => {
+            isDecimalType ? handleChange(value) : onChange(value);
+            // const text = e.target.value;
+            // isDecimalType ? handleChange(text) : onChange(text);
+          }}
           placeholder={placeholder}
           {...props}
         />

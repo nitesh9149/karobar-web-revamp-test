@@ -401,10 +401,10 @@ export const AddItemForm = ({
                       <FormControl>
                         <InputwithIcons
                           value={value.price}
+                          isDecimalType={true}
                           onChange={(e) =>
                             onChange({ ...value, price: e.target.value })
                           }
-                          type="number"
                           startIcon="Rs. "
                           className={selectedPrimaryUnit && "pr-16"}
                           endIcon={
