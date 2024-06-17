@@ -12,7 +12,7 @@ import { formatDate, formatNumber } from "@/utils";
 
 function PlanPurchasedTable({ planPurchased }) {
   return (
-    <Table className="mt-4 border-soft">
+    <Table containerClassName="border-soft">
       <TableHeader>
         <TableRow>
           <TableHead>Name</TableHead>

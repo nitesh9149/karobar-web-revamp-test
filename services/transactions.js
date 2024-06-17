@@ -7,6 +7,7 @@ async function getTransactions(params) {
 
 function getTransactionList(params) {
   return async ({ pageParam }) => {
+    console.log("params", params, pageParam);
     const response = await authAxios.get("/transactions/", {
       params: { page: pageParam, ...params },
     });

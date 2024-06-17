@@ -13,7 +13,7 @@ import { formatDate } from "@/utils";
 
 function FriendsJoinedTable({ friendsJoined, isLoading }) {
   return (
-    <Table className="mt-4 border-soft">
+    <Table containerClassName="border-soft">
       <TableHeader>
         <TableRow>
           <TableHead>Name</TableHead>
