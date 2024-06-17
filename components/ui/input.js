@@ -26,7 +26,7 @@ const inputVariants = cva(
     variants: {
       size: {
         normal: "text-16 h-11 px-3 py-2",
-        slim: "py-1 h-9 text-14",
+        slim: "py-1 h-9 text-14 px-3",
       },
       // TODO: find better alternative which doesnt use important
       error: {

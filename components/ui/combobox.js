@@ -5,6 +5,7 @@ import {
   ComboboxOption,
   ComboboxOptions,
   ComboboxInput as ComboInput,
+  Transition,
 } from "@headlessui/react";
 import { ChevronDown } from "../icons";
 import { cn } from "@/utils";
@@ -49,7 +50,15 @@ ComboboxInput.displayName = "ComboboxInput";
 
 const ComboboxContent = React.forwardRef(
   (
-    { sameAsInputWidth, portal = true, anchor = "bottom", className, ...props },
+    {
+      sameAsInputWidth,
+      portal = true,
+      anchor = "bottom",
+      afterLeave,
+      className,
+      children,
+      ...props
+    },
     ref
   ) => (
     <ComboboxOptions
@@ -63,7 +72,17 @@ const ComboboxContent = React.forwardRef(
         className
       )}
       {...props}
-    />
+    >
+      <Transition
+        leave="transition ease-in duration-100"
+        leaveFrom="opacity-100"
+        leaveTo="opacity-0"
+        afterLeave={afterLeave}
+        as="div"
+      >
+        {children}
+      </Transition>
+    </ComboboxOptions>
   )
 );
 

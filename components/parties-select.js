@@ -2,133 +2,134 @@ import React, { useState } from "react";
 import { cn } from "@/utils";
 import Image from "next/image";
 import { BodySm } from "./ui/typography";
-import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
+import { FormControl } from "./ui/form";
 import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "./ui/form";
-import { ButtonAsInput } from "./ui/button";
+  useCreateOrUpdateParty,
+  usePartiesList,
+} from "@/query-mutations/parties";
 import {
-  Command,
-  CommandEmpty,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "./ui/command";
-import { usePartiesSelectList } from "@/query-mutations/parties";
+  Combobox,
+  ComboboxContent,
+  ComboboxInput,
+  ComboboxItem,
+} from "./ui/combobox";
+import { useDebounce } from "@/hooks/use-debounce";
+import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import { PlusIcon } from "./icons";
+import { useToast } from "@/hooks/use-toast";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 export const PartiesSelect = React.forwardRef(function PartiesSelect(
-  { readOnly = false, control },
+  { value, onChange, placeholder = "Search for party", ...props },
   ref
 ) {
-  const [open, setOpen] = useState(false);
-  const { data } = usePartiesSelectList();
+  const currencyFormatter = useCurrencyPositionFormatter();
+  const [query, setQuery] = useState("");
+  const debouncedQuery = useDebounce(query);
+
+  const { data, isFetching, fetchNextPage, isFetchingNextPage } =
+    usePartiesList({
+      params: {
+        search: debouncedQuery,
+      },
+    });
+  const partiesCount = data?.pages?.[0]?.count ?? 0;
+  const partiesData = data?.pages.flatMap((page) => page.results);
+
+  const [selectContainerRef, fetchMoreOnBottomReached] =
+    useFetchNextDataOnBottomReached({
+      fetchNextPage,
+      isFetching,
+      totalFetchedCount: partiesData?.length,
+      totalDbRowCount: partiesCount,
+    });
+
+  const { toast } = useToast();
+
+  const createPartyMutation = useCreateOrUpdateParty({
+    mode: "add",
+    onSuccess: (response) => {
+      onChange(response);
+    },
+    onError: ({ response }) => {
+      const errorObj = response?.data?.detail;
+      let key = Object.keys(errorObj)[0];
+      const message = errorObj?.[key];
+      if (message) {
+        toast({
+          intent: "destructiveOutline",
+          title: message[0] || "Something went wrong",
+        });
+      }
+      return;
+    },
+  });
 
   return (
-    <Popover ref={ref} open={open} onOpenChange={setOpen}>
-      <FormField
-        control={control}
-        name="party"
-        render={({ field }) => {
-          const selectedParty = data?.results?.find(
-            (party) => party.idx === field.value
-          );
-          return (
-            <FormItem>
-              <div className="flex items-center justify-between">
-                <FormLabel>Party Name</FormLabel>
-                {selectedParty && (
-                  <AmountIndicator value={selectedParty?.balance} />
-                )}
-              </div>
-              <PopoverTrigger asChild>
-                <FormControl>
-                  <ButtonAsInput
-                    ref={ref}
-                    intent="transparent"
-                    displayValue={selectedParty?.name}
-                  >
-                    {selectedParty?.name ?? "Select Party"}
-                  </ButtonAsInput>
-                </FormControl>
-              </PopoverTrigger>
-              <PopoverContent
-                sameAsTriggerWidth
-                className="border border-border p-0"
-              >
-                <Command>
-                  <CommandInput placeholder="Search Parties" />
-                  <CommandEmpty>No party found.</CommandEmpty>
-                  <CommandList>
-                    {data?.results?.map((party) => {
-                      const isSelected = party.idx === field.value;
-                      return (
-                        <CommandItem
-                          key={party.idx}
-                          onSelect={() => {
-                            field.onChange(party.idx);
-                            setOpen(false);
-                          }}
-                        >
-                          {/* <CommandItemIndicator isSelected={isSelected} /> */}
-                          {/* {party.name} */}
-                          <div className="flex justify-start gap-2 items-center">
-                            <Image
-                              src="/img/avatar.png"
-                              alt={`avatar of ${party.name}`}
-                              width={24}
-                              height={24}
-                              className="rounded-3"
-                            />
-                            {party.name}
-                          </div>
-                          <BodySm
-                            className={cn(
-                              "text-primary-hover ml-auto",
-                              party.balance < 0 && "text-secondary-hover"
-                            )}
-                          >
-                            Rs. {Math.abs(party.balance)}
-                          </BodySm>
-                        </CommandItem>
-                      );
-                    })}
-                  </CommandList>
-                </Command>
-              </PopoverContent>
-              <FormMessage />
-            </FormItem>
-          );
-        }}
-      />
-    </Popover>
+    <Combobox
+      immediate
+      by="idx"
+      value={value}
+      disabled={createPartyMutation.isPending}
+      onChange={(value, e) => {
+        onChange(value);
+        if (value?.idx === null) {
+          createPartyMutation.mutate({ formData: { name: query } });
+        }
+      }}
+    >
+      <FormControl>
+        <ComboboxInput
+          ref={ref}
+          intent="transparent"
+          placeholder={placeholder}
+          displayValue={(val) => val?.name}
+          onChange={(event) => setQuery(event.target.value)}
+          {...props}
+        />
+      </FormControl>
+      <ComboboxContent
+        sameAsInputWidth
+        portal={false}
+        onScroll={fetchMoreOnBottomReached}
+        ref={selectContainerRef}
+        afterLeave={() => setQuery("")}
+        className="!max-h-[200px] overflow-y-auto scrollbar-thin z-50 w-full"
+      >
+        {query.length > 0 && partiesCount < 1 && (
+          <ComboboxItem
+            value={{ idx: null, value: debouncedQuery, balance: 0 }}
+          >
+            <span className="mr-2">
+              <PlusIcon />
+            </span>
+            {`Add "${query}" to Parties`}
+          </ComboboxItem>
+        )}
+        {partiesData?.map((party) => (
+          <ComboboxItem key={party.idx} value={party}>
+            <div className="flex justify-start gap-2 items-center">
+              <Image
+                src={party?.image || "/img/avatar.png"}
+                alt={`avatar of ${party.name}`}
+                width={24}
+                height={24}
+                className="rounded-3"
+              />
+              {party.name}
+            </div>
+            <BodySm
+              className={cn(
+                "text-primary-hover ml-auto",
+                party.balance < 0 && "text-secondary-hover"
+              )}
+            >
+              {currencyFormatter(Math.abs(party?.balance ?? 0))}
+            </BodySm>
+          </ComboboxItem>
+        ))}
+        {isFetchingNextPage && "Fetching Next Page"}
+      </ComboboxContent>
+    </Combobox>
   );
 });
-
-const AmountIndicator = ({ value }) => {
-  return (
-    <BodySm
-      className={cn("text-primary font-medium", value < 0 && "text-error")}
-    >
-      Rs. <span>{Math.abs(value)}</span>
-    </BodySm>
-  );
-};
-
-export const parties = [
-  {
-    label: "Party1",
-    amount: "12000",
-    type: "credit",
-    value: "party1",
-  },
-  {
-    label: "Party2",
-    amount: "2000",
-    type: "debit",
-    value: "party2",
-  },
-];
