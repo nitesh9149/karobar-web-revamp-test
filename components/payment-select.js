@@ -11,9 +11,11 @@ import {
 import { FormControl } from "./ui/form";
 import { BodySm } from "./ui/typography";
 import { cn } from "@/utils";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 const PaymentSelect = React.forwardRef(
   ({ value, onChange, readOnly = false, options = [] }, ref) => {
+    const currencyFormatter = useCurrencyPositionFormatter();
     return (
       <>
         <Select ref={ref} value={value} onValueChange={onChange}>
@@ -35,7 +37,7 @@ const PaymentSelect = React.forwardRef(
                       net_amount < 0 && "text-secondary-hover"
                     )}
                   >
-                    Rs. {Math.abs(net_amount)}
+                    {currencyFormatter(Math.abs(net_amount ?? 0))}
                   </BodySm>
                 </SelectJustifyBetween>
               </SelectItem>

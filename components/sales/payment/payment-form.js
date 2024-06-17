@@ -35,7 +35,9 @@ import { PrefixDialogContent, PrefixForm } from "./prefix-form";
 import { IconButton } from "@/components/ui/icon-button";
 import { useCreateOrUpdatePayment } from "@/query-mutations/transactions";
 import { Slot } from "@radix-ui/react-slot";
-import { incrementSerialNumber } from "@/utils";
+import { cn, incrementSerialNumber } from "@/utils";
+import { BodySm } from "@/components/ui/typography";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 const PaymentDialogContent = ({ title, children, trailingNode, ...props }) => {
   const [showPrefixDialog, setShowPrefixDialog] = useState(false);
@@ -81,6 +83,7 @@ const PaymentForm = ({
   ...props
 }) => {
   const { toast } = useToast();
+  const currencyFormatter = useCurrencyPositionFormatter();
   const [isSaveAndNewMode, setSaveAndNewMode] = useState(false);
   const form = useForm({
     resolver: zodResolver(paymentSchema),
@@ -124,8 +127,10 @@ const PaymentForm = ({
         description: isEditMode
           ? `${partyName}'s ${type} has been updated.`
           : type === "Payment In"
-          ? `${partyName} has given Rs. ${amount} to you.`
-          : `You gave Rs. ${amount} to ${partyName}.`,
+          ? `${partyName} has given Rs. ${currencyFormatter(
+              amount ?? 0
+            )} to you.`
+          : `You gave Rs. ${currencyFormatter(amount ?? 0)} to ${partyName}.`,
       });
 
       if (isSaveAndNewMode) {
@@ -266,7 +271,24 @@ const PaymentForm = ({
                   )}
                 />
               </div>
-              <PartiesSelect readOnly={readOnlyMode} control={form.control} />
+              <FormField
+                control={form.control}
+                name="party"
+                render={({ field }) => {
+                  return (
+                    <FormItem>
+                      <div className="flex items-center justify-between">
+                        <FormLabel>Party Name</FormLabel>
+                        {field.value && (
+                          <AmountIndicator value={field.value?.balance} />
+                        )}
+                      </div>
+                      <PartiesSelect {...field} />
+                      <FormMessage />
+                    </FormItem>
+                  );
+                }}
+              />
               <div className="w-full border border-soft" />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <FormField
@@ -445,6 +467,17 @@ const PrefixDialog = ({
         />
       </PrefixDialogContent>
     </Dialog>
+  );
+};
+
+const AmountIndicator = ({ value }) => {
+  const currencyFormatter = useCurrencyPositionFormatter();
+  return (
+    <BodySm
+      className={cn("text-primary font-medium", value < 0 && "text-error")}
+    >
+      {currencyFormatter(Math.abs(value ?? 0))}
+    </BodySm>
   );
 };
 
