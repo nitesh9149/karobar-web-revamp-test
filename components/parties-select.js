@@ -13,7 +13,6 @@ import {
   ComboboxInput,
   ComboboxItem,
 } from "./ui/combobox";
-import { Transition } from "@headlessui/react";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { PlusIcon } from "./icons";
@@ -21,14 +20,14 @@ import { useToast } from "@/hooks/use-toast";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 export const PartiesSelect = React.forwardRef(function PartiesSelect(
-  { value, onChange, ...props },
+  { value, onChange, placeholder = "Search for party", ...props },
   ref
 ) {
   const currencyFormatter = useCurrencyPositionFormatter();
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebounce(query);
 
-  const { data, isFetching, fetchNextPage, isFetched, isFetchingNextPage } =
+  const { data, isFetching, fetchNextPage, isFetchingNextPage } =
     usePartiesList({
       params: {
         search: debouncedQuery,
@@ -72,69 +71,65 @@ export const PartiesSelect = React.forwardRef(function PartiesSelect(
       by="idx"
       value={value}
       disabled={createPartyMutation.isPending}
-      onChange={(value) => {
-        if (!value) {
+      onChange={(value, e) => {
+        onChange(value);
+        if (value?.idx === null) {
           createPartyMutation.mutate({ formData: { name: query } });
         }
-        onChange(value);
       }}
     >
       <FormControl>
         <ComboboxInput
           ref={ref}
           intent="transparent"
-          placeholder="Select a party"
+          placeholder={placeholder}
           displayValue={(val) => val?.name}
           onChange={(event) => setQuery(event.target.value)}
           {...props}
         />
       </FormControl>
-      <Transition
-        leave="transition ease-in duration-100"
-        leaveFrom="opacity-100"
-        leaveTo="opacity-0"
+      <ComboboxContent
+        sameAsInputWidth
+        portal={false}
+        onScroll={fetchMoreOnBottomReached}
+        ref={selectContainerRef}
         afterLeave={() => setQuery("")}
+        className="!max-h-[200px] overflow-y-auto scrollbar-thin z-50 w-full"
       >
-        <ComboboxContent
-          sameAsInputWidth
-          portal={false}
-          onScroll={fetchMoreOnBottomReached}
-          ref={selectContainerRef}
-          className="!max-h-[200px] overflow-y-auto scrollbar-thin z-50"
-        >
-          {query.length > 0 && partiesCount < 1 && (
-            <ComboboxItem>
-              <span className="mr-2">
-                <PlusIcon />
-              </span>
-              {`Add "${query}" to Parties`}
-            </ComboboxItem>
-          )}
-          {partiesData?.map((party) => (
-            <ComboboxItem key={party.idx} value={party}>
-              <div className="flex justify-start gap-2 items-center">
-                <Image
-                  src={party?.image || "/img/avatar.png"}
-                  alt={`avatar of ${party.name}`}
-                  width={24}
-                  height={24}
-                  className="rounded-3"
-                />
-                {party.name}
-              </div>
-              <BodySm
-                className={cn(
-                  "text-primary-hover ml-auto",
-                  party.balance < 0 && "text-secondary-hover"
-                )}
-              >
-                {currencyFormatter(Math.abs(party?.balance ?? 0))}
-              </BodySm>
-            </ComboboxItem>
-          ))}
-          {isFetchingNextPage && "Fetching Next Page"}
-        </ComboboxContent>
-      </Transition>
+        {query.length > 0 && partiesCount < 1 && (
+          <ComboboxItem
+            value={{ idx: null, value: debouncedQuery, balance: 0 }}
+          >
+            <span className="mr-2">
+              <PlusIcon />
+            </span>
+            {`Add "${query}" to Parties`}
+          </ComboboxItem>
+        )}
+        {partiesData?.map((party) => (
+          <ComboboxItem key={party.idx} value={party}>
+            <div className="flex justify-start gap-2 items-center">
+              <Image
+                src={party?.image || "/img/avatar.png"}
+                alt={`avatar of ${party.name}`}
+                width={24}
+                height={24}
+                className="rounded-3"
+              />
+              {party.name}
+            </div>
+            <BodySm
+              className={cn(
+                "text-primary-hover ml-auto",
+                party.balance < 0 && "text-secondary-hover"
+              )}
+            >
+              {currencyFormatter(Math.abs(party?.balance ?? 0))}
+            </BodySm>
+          </ComboboxItem>
+        ))}
+        {isFetchingNextPage && "Fetching Next Page"}
+      </ComboboxContent>
     </Combobox>
   );
 });

@@ -93,7 +93,7 @@ const PaymentSection = ({ type = "Payment In" }) => {
   return (
     <>
       {isInitialFetch && paymentsCount === 0 ? (
-        <PaymentEmptySection type={type} />
+        <PaymentEmptySection type={type} paymentMethods={paymentMethods} />
       ) : (
         <div className="h-full pb-6">
           <div className="flex flex-col sm:flex-row justify-start sm:justify-between items=start sm:items-center pb-6 gap-y-2">
@@ -242,7 +242,7 @@ const PaymentSection = ({ type = "Payment In" }) => {
   );
 };
 
-const PaymentEmptySection = ({ type }) => {
+const PaymentEmptySection = ({ type, paymentMethods }) => {
   return (
     <Empty className="w-full pt-[88px] flex flex-col items-center justify-center gap-6">
       <span aria-hidden>
@@ -378,7 +378,7 @@ const PaymentEmptySection = ({ type }) => {
           Click on the Add {type} button and start managing your transactions.
         </EmptyDescription>
         <EmptyFooter>
-          <AddPaymentDialog type={type} />
+          <AddPaymentDialog type={type} paymentMethods={paymentMethods} />
         </EmptyFooter>
       </div>
     </Empty>

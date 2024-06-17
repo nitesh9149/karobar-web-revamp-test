@@ -283,7 +283,10 @@ const PaymentForm = ({
                           <AmountIndicator value={field.value?.balance} />
                         )}
                       </div>
-                      <PartiesSelect {...field} />
+                      <PartiesSelect
+                        {...field}
+                        placeholder="Search for party"
+                      />
                       <FormMessage />
                     </FormItem>
                   );
