@@ -11,11 +11,11 @@ import {
 import { FormControl } from "./ui/form";
 import { BodySm } from "./ui/typography";
 import { cn } from "@/utils";
-import { usePaymentAccounts } from "@/query-mutations/payment";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 const PaymentSelect = React.forwardRef(
-  ({ value, onChange, readOnly = false }, ref) => {
-    const { data: paymentMethods } = usePaymentAccounts();
+  ({ value, onChange, readOnly = false, options = [] }, ref) => {
+    const currencyFormatter = useCurrencyPositionFormatter();
     return (
       <>
         <Select ref={ref} value={value} onValueChange={onChange}>
@@ -24,8 +24,8 @@ const PaymentSelect = React.forwardRef(
               <SelectValue placeholder="Select Method" />
             </SelectTrigger>
           </FormControl>
-          <SelectContent sameAsTriggerWidth>
-            {paymentMethods?.map(({ idx, account_name, net_amount }) => (
+          <SelectContent sameAsTriggerWidth className="p-2">
+            {options?.map(({ idx, account_name, net_amount }) => (
               <SelectItem key={idx} value={idx}>
                 <SelectJustifyBetween>
                   <span className="max-w-[90px] truncate">
@@ -37,7 +37,7 @@ const PaymentSelect = React.forwardRef(
                       net_amount < 0 && "text-secondary-hover"
                     )}
                   >
-                    Rs. {Math.abs(net_amount)}
+                    {currencyFormatter(Math.abs(net_amount ?? 0))}
                   </BodySm>
                 </SelectJustifyBetween>
               </SelectItem>
