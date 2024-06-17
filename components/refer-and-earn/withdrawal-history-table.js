@@ -14,7 +14,7 @@ import { formatDate, formatNumber } from "@/utils";
 
 function WithdrawalHistoryTable({ withdrawalList, isLoading }) {
   return (
-    <Table className="mt-4 border-soft">
+    <Table containerClassName="border-soft">
       <TableHeader>
         <TableRow>
           <TableHead>Payment Mode</TableHead>
