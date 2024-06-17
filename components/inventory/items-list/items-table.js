@@ -66,6 +66,7 @@ export function ItemsTable() {
     stock_type: stock === "all" ? "" : stock,
     ordering: sortBy,
   });
+
   const allItems = items?.pages.flatMap((page) => page.results);
   const itemsCount = items?.pages?.[0]?.count ?? 0;
   const isInitialFetch =

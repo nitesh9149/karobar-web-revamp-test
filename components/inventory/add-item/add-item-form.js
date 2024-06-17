@@ -124,15 +124,12 @@ export const AddItemForm = ({
       salesPrice: {
         price: initialvalues?.sales_price || "",
         taxType:
-          (initialvalues?.sales_price_with_tax === true ? "with" : "without") ||
-          "without",
+          initialvalues?.sales_price_with_tax === true ? "with" : "without",
       },
       purchasePrice: {
         price: initialvalues?.purchase_price || "",
         taxType:
-          (initialvalues?.purchase_price_with_tax === true
-            ? "with"
-            : "without") || "without",
+          initialvalues?.purchase_price_with_tax === true ? "with" : "without",
       },
       secondaryUnitSalesPrice: initialvalues?.secondary_unit_sales_price || "",
       mrpPrice: initialvalues?.market_price || "",
