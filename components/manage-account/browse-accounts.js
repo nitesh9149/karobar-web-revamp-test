@@ -54,6 +54,7 @@ export function BrowseAccounts() {
 
   const totalBalance =
     paymentAccounts.reduce((acc, account) => acc + account.net_amount, 0) ?? 0;
+
   return (
     <>
       <div className="flex items-center justify-between p-6">
@@ -81,7 +82,7 @@ export function BrowseAccounts() {
           const paymentAccount = paymentAccounts[virtualRow.index];
           return (
             <div
-              key={virtualRow.index}
+              key={isLoaderRow ? virtualRow.index : virtualRow.key}
               data-index={virtualRow.index}
               ref={virtualizer.measureElement}
             >

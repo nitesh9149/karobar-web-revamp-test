@@ -3,10 +3,10 @@ import { IconButton } from "../ui/icon-button";
 import { cn, scrollTo } from "@/utils";
 import { useQuery } from "@tanstack/react-query";
 import { axios } from "@/lib/axios";
-import { useRef } from "react";
+import { Fragment, useRef } from "react";
 import { Skeleton } from "../ui/skeleton";
 import { Button } from "../ui/button";
-function TutorialsCategoryList({isActiveCategory, SetIsActiveCategory }) {
+function TutorialsCategoryList({ isActiveCategory, SetIsActiveCategory }) {
   const tutorialCategories = useQuery({
     queryKey: ["tutorial-categories"],
     queryFn: async function () {
@@ -78,12 +78,12 @@ function TutorialsCategoryList({isActiveCategory, SetIsActiveCategory }) {
           </svg>
         </IconButton>
       </motion.div>
-      {tutorialCategories.data?.results.length ? (
-        <div
-          ref={scrollRef}
-          className="flex gap-3 overflow-x-auto scrollbar-none p-1"
-        >
-          {tutorialCategories.data?.results.map(({ idx, title }) => (
+      <div
+        ref={scrollRef}
+        className="flex gap-3 overflow-x-auto scrollbar-none p-1"
+      >
+        {!tutorialCategories.isLoading ? (
+          tutorialCategories.data?.results.map(({ idx, title }) => (
             <Button
               className="flex-shrink-0"
               onClick={() => SetIsActiveCategory(idx)}
@@ -93,23 +93,19 @@ function TutorialsCategoryList({isActiveCategory, SetIsActiveCategory }) {
             >
               {title}
             </Button>
-          ))}
-        </div>
-      ) : (
-        <>
-          {tutorialCategories.isLoading && (
-            <div className="flex items-center gap-3 scrollbar-none">
-              <Skeleton className="h-9 w-28 rounded-4" />
-              <Skeleton className="h-9 w-28 rounded-4" />
-              <Skeleton className="h-9 w-28 rounded-4" />
-              <Skeleton className="h-9 w-28 rounded-4" />
-              <Skeleton className="h-9 w-28 rounded-4" />
-              <Skeleton className="h-9 w-28 rounded-4" />
-              <Skeleton className="h-9 w-28 rounded-4" />
-            </div>
-          )}
-        </>
-      )}
+          ))
+        ) : (
+          <Fragment>
+            <Skeleton className="h-9 w-28 rounded-4" />
+            <Skeleton className="h-9 w-28 rounded-4" />
+            <Skeleton className="h-9 w-28 rounded-4" />
+            <Skeleton className="h-9 w-28 rounded-4" />
+            <Skeleton className="h-9 w-28 rounded-4" />
+            <Skeleton className="h-9 w-28 rounded-4" />
+            <Skeleton className="h-9 w-28 rounded-4" />
+          </Fragment>
+        )}
+      </div>
 
       <motion.div
         style={{ display: nextBtnDisplay }}

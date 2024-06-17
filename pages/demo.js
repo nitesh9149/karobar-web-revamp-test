@@ -2,115 +2,66 @@ import { Button } from "@/components/ui/button";
 import {
   Combobox,
   ComboboxContent,
-  ComboboxInput,
   ComboboxItem,
+  ComboboxInput,
 } from "@/components/ui/combobox";
 import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import { Page } from "@/components/ui/page";
-import { useQuery } from "@tanstack/react-query";
-import axios from "axios";
-import React, { forwardRef, useState } from "react";
-import { useForm } from "react-hook-form";
+  Dialog,
+  DialogContentBasic,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Transition } from "@headlessui/react";
+import { useState } from "react";
 
-export default function DemoPage() {
-  const form = useForm({
-    defaultValues: {
-      product: null,
-    },
-  });
-
-  function onSubmit(values) {
-    console.log("Demo", values);
-    // alert(values);
-  }
-
-  return (
-    <Page>
-      <Form {...form}>
-        <form
-          className="flex flex-col gap-y-4"
-          onSubmit={form.handleSubmit(onSubmit)}
-        >
-          <FormField
-            name="product"
-            control={form.control}
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Person: </FormLabel>
-                <ComboBox {...field} />
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <Button type="submit">Submit</Button>
-        </form>
-      </Form>
-    </Page>
-  );
-}
-
-const ComboBox = forwardRef(function ({ value, onChange, ...props }, ref) {
+export default function Example() {
   const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState(people[1]);
 
-  const { data: products, isLoading } = useQuery({
-    queryKey: ["product", "list"],
-    queryFn: async () => {
-      const response = await axios.get("https://fakestoreapi.com/products");
-      return response.data;
-    },
-    staleTime: Infinity,
-  });
-
-  const filteredProducts =
+  const filteredPeople =
     query === ""
-      ? products
-      : products.filter((product) => {
-          return product.title.toLowerCase().includes(query.toLowerCase());
+      ? people
+      : people.filter((person) => {
+          return person.name.toLowerCase().includes(query.toLowerCase());
         });
 
   return (
-    <div>
-      <Combobox value={value} onChange={onChange}>
-        <FormControl>
-          <ComboboxInput
-            ref={ref}
-            intent="transparent"
-            placeholder="Enter a Person"
-            displayValue={(product) => {
-              console.log("p", product);
-              const selectedProduct = products?.find(
-                (p) => p.id === product
-              )?.title;
-              return selectedProduct;
-            }}
-            onChange={(event) => setQuery(event.target.value)}
-            {...props}
-          />
-        </FormControl>
-
-        <ComboboxContent sameAsInputWidth>
-          {isLoading ? (
-            <p>loading...</p>
-          ) : filteredProducts.length ? (
-            filteredProducts.map((product) => (
-              <ComboboxItem key={product.id} value={product.id}>
-                {product.title}
-              </ComboboxItem>
-            ))
-          ) : (
-            <p>No Results Found</p>
-          )}
-        </ComboboxContent>
-      </Combobox>
+    <div className="mx-auto h-screen w-52 pt-20">
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button intent="danger">Trigger</Button>
+        </DialogTrigger>
+        <DialogContentBasic>
+          <Combobox value={selected} onChange={(value) => setSelected(value)}>
+            <ComboboxInput
+              placeholder="Enter a Person name"
+              displayValue={(person) => person?.name}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+            <Transition
+              leave="transition ease-in duration-100"
+              leaveFrom="opacity-100"
+              leaveTo="opacity-0"
+              afterLeave={() => setQuery("")}
+            >
+              <ComboboxContent sameAsInputWidth portal={false}>
+                {filteredPeople.map((person) => (
+                  <ComboboxItem key={person.id} value={person}>
+                    {person.name}
+                  </ComboboxItem>
+                ))}
+              </ComboboxContent>
+            </Transition>
+          </Combobox>
+        </DialogContentBasic>
+      </Dialog>
     </div>
   );
-});
+}
 
-ComboBox.displayName = "CustomComboBox";
+const people = [
+  { id: 1, name: "Tom Cook" },
+  { id: 2, name: "Wade Cooper" },
+  { id: 3, name: "Tanya Fox" },
+  { id: 4, name: "Arlene Mccoy" },
+  { id: 5, name: "Devon Webb" },
+];

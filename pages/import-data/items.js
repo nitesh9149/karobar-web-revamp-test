@@ -1,7 +1,6 @@
 import {
   CsvDropzone,
   itemColumnMap,
-  partyColumnMap,
   renameColumns,
 } from "@/components/import-data/csv-dropzone";
 import { ImportButton, ITEMS } from "@/components/import-data/import-btn";
@@ -28,8 +27,8 @@ export const columns = [
   "Category",
   "Sales Price",
   "Purchase Price",
-  "Opening Stock Qty",
-  "Low Stock Qty",
+  "Opening Stock",
+  "Low Stock",
   "Item Code",
   "Remarks",
 ];
@@ -44,7 +43,6 @@ export default function ImportItemsPage() {
   const [errors, setErrors] = useState([]);
   const itemsToImport = [];
   const itemsWithError = [];
-  console.log("item", itemsToImport);
 
   const cache = {
     "Item Name": [],
@@ -103,8 +101,8 @@ export default function ImportItemsPage() {
       } else if (
         (column === "Sales Price" ||
           column === "Purchase Price" ||
-          column === "Opening Stock Qty" ||
-          column === "Low Stock Qty") &&
+          column === "Opening Stock" ||
+          column === "Low Stock") &&
         cell &&
         Number.isNaN(Number(cell))
       ) {
@@ -125,11 +123,11 @@ export default function ImportItemsPage() {
   });
 
   function updateRow(rowId, value) {
-    const modifiedData = [...data];
-    const rowIndex = modifiedData.findIndex((row) => row.id === rowId);
-    modifiedData[rowIndex] = { ...modifiedData[rowIndex], ...value };
+    const modifiedData = data.map((row) =>
+      row.id === rowId ? { id: rowId, ...value } : row
+    );
     const updatedErrors = errors.filter(
-      (error) => parseInt(Object.keys(error)[0]) !== rowIndex
+      (error) => parseInt(Object.keys(error)[0]) !== rowId
     );
     setErrors(updatedErrors);
     setData(modifiedData);
@@ -137,6 +135,10 @@ export default function ImportItemsPage() {
 
   function deleteRow(id) {
     const filteredData = data.filter((row) => row.id !== id);
+    const updatedErrors = errors.filter(
+      (error) => parseInt(Object.keys(error)[0]) !== id
+    );
+    setErrors(updatedErrors);
     setData(filteredData);
   }
 
@@ -164,7 +166,11 @@ export default function ImportItemsPage() {
             <TabsList>
               {tabOptions.map(({ label, value }) => (
                 <TabsTrigger key={value} value={value}>
-                  {label}
+                  {label} (
+                  {value === "itemsWithError"
+                    ? itemsWithError.length
+                    : itemsToImport.length}
+                  )
                 </TabsTrigger>
               ))}
             </TabsList>

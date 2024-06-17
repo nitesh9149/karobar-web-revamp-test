@@ -13,47 +13,36 @@ import { ContactSupportDialog } from "@/components/contact-support-dialog";
 import { SupportMessageCard } from "@/components/help-and-supports/support-message-card";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
-import { useQuery, keepPreviousData } from "@tanstack/react-query";
-import { authAxios } from "@/lib/axios";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PaginationSection } from "@/components/pagination-section";
 import { LoadingIndicator } from "@/components/ui/loading-indicator";
 import { NextSeo } from "next-seo";
+import { useTickets } from "@/query-mutations/support";
 
 export default function SupportMessages() {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedMessageType, setSelectedMessageType] = useState(
     messageFilter[0].value
   );
-  const { data, isLoading, isPlaceholderData, isRefetching } = useQuery({
-    queryKey: ["tickets", currentPage, selectedMessageType],
-    placeholderData: keepPreviousData,
-    queryFn: async function () {
-      let filterType = selectedMessageType == "all" ? "" : selectedMessageType;
-      const response = await authAxios.get(
-        "/support/tickets/?page=" +
-          currentPage +
-          "&status=" +
-          filterType +
-          "&page_size=10"
-      );
-      response.data.results?.forEach((element) => {
-        element.images = [];
-        if (element.image1) {
-          element.images.push(element.image1);
-        }
-        if (element.image2) {
-          element.images.push(element.image2);
-        }
-        if (element.image3) {
-          element.images.push(element.image3);
-        }
-      });
-      return response.data;
-    },
+  const { data, isLoading, isPlaceholderData, isRefetching } = useTickets({
+    page: currentPage,
+    status: selectedMessageType == "all" ? "" : selectedMessageType,
+    page_size: 10,
   });
   const searchResult = data?.results;
+  searchResult?.forEach((element) => {
+    element.images = [];
+    if (element.image_1) {
+      element.images.push(element.image_1);
+    }
+    if (element.image_2) {
+      element.images.push(element.image_2);
+    }
+    if (element.image_3) {
+      element.images.push(element.image_3);
+    }
+  });
   return (
     <>
       <NextSeo title="Support Messages" />
@@ -63,8 +52,7 @@ export default function SupportMessages() {
             <div className="flex gap-2 items-center">
               <GoBackButton />
               <HeadingLg>
-                Support Messages{" "}
-                {searchResult?.length > 0 && `(${searchResult?.length})`}
+                Support Messages {data?.count > 0 && `(${data?.count})`}
               </HeadingLg>
             </div>
             <div className="flex gap-2 flex-wrap w-full sm:w-fit">
@@ -109,6 +97,7 @@ export default function SupportMessages() {
               {searchResult?.map(
                 ({
                   idx,
+                  number,
                   subject_title,
                   status,
                   status_title,
@@ -121,6 +110,7 @@ export default function SupportMessages() {
                   <SupportMessageCard
                     key={idx}
                     id={idx}
+                    number={number}
                     title={subject_title}
                     status={status}
                     statusValue={status_title}

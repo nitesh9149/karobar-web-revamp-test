@@ -10,7 +10,7 @@ function ContactSupportDialog({ children }) {
   return (
     <Dialog>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContentBordered className="max-w-[500px] overflow-hidden">
+      <DialogContentBordered className="max-w-[500px]">
         <div>
           <ContactSupportForm />
         </div>

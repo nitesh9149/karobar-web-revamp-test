@@ -1,4 +1,5 @@
 "use client";
+
 import { HeadingLg } from "../ui/typography";
 import { SearchInput } from "../ui/input";
 import { ExpenseCard, ExpenseList } from "./expense-card";
@@ -100,6 +101,7 @@ export function BrowseExpenses() {
     </>
   );
 }
+
 function ExpenseCardSkeleton() {
   return [...Array(10).keys()].map((id) => (
     <div key={id} className="py-4 px-6">

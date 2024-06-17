@@ -163,7 +163,6 @@ export default function ImportPartiesPage() {
         }
       }
     });
-
     if (error) {
       partiesWithError.push(modifiedRow);
     } else {
@@ -172,11 +171,11 @@ export default function ImportPartiesPage() {
   });
 
   function updateRow(rowId, value) {
-    const modifiedData = [...data];
-    const rowIndex = modifiedData.findIndex((row) => row.id === rowId);
-    modifiedData[rowIndex] = { ...modifiedData[rowIndex], ...value };
+    const modifiedData = data.map((row) =>
+      row.id === rowId ? { id: rowId, ...value } : row
+    );
     const updatedErrors = errors.filter(
-      (error) => parseInt(Object.keys(error)[0]) !== rowIndex
+      (error) => parseInt(Object.keys(error)[0]) !== rowId
     );
     setErrors(updatedErrors);
     setData(modifiedData);
@@ -184,6 +183,10 @@ export default function ImportPartiesPage() {
 
   function deleteRow(id) {
     const filteredData = data.filter((row) => row.id !== id);
+    const updatedErrors = errors.filter(
+      (error) => parseInt(Object.keys(error)[0]) !== id
+    );
+    setErrors(updatedErrors);
     setData(filteredData);
   }
 

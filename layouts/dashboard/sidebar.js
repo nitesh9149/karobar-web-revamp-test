@@ -1234,7 +1234,7 @@ const getSidebarOptions = (accountType) => {
             }
           : null,
         {
-          title: "Help & Supports",
+          title: "Help & Support",
           Icon: ({ useFill }) =>
             useFill ? (
               <svg

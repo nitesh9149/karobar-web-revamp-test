@@ -6,7 +6,6 @@ import {
   EyeIcon,
   PlusIcon,
 } from "@/components/icons";
-import { LineChart } from "@/components/line-chart";
 import { Button, ButtonLink } from "@/components/ui/button";
 import {
   DropdownMenuContent,
@@ -37,9 +36,6 @@ import {
   HeadingXl,
 } from "@/components/ui/typography";
 import { useAuth } from "@/context/auth";
-import { useBusiness } from "@/context/business";
-import { useSelectedCountry } from "@/context/country";
-import { usePreferences } from "@/context/preference";
 import { useToggle } from "@/hooks/use-toggle";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { cn } from "@/utils";

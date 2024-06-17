@@ -29,9 +29,12 @@ function PartiesTable({ data, deleteRow, updateRow }) {
           <TableRow key={index}>
             {columns.map((column) => {
               const cell = row[column];
+              console.log("cell", cell, column);
               return (
                 <TableCell key={column}>
-                  {typeof cell === "object" ? (
+                  {column === "Opening Balance" ? (
+                    `Rs. ${cell ?? 0}`
+                  ) : typeof cell === "object" ? (
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <button className="flex gap-2 items-center text-icon-error">
@@ -58,6 +61,8 @@ function PartiesTable({ data, deleteRow, updateRow }) {
                         title={cell.message}
                       />
                     </Tooltip>
+                  ) : cell === 0 ? (
+                    cell
                   ) : (
                     cell || TABLE_FALLBACK_TEXT
                   )}

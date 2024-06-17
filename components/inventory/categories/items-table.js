@@ -6,6 +6,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "@/components/ui/table";
 import { BodySm } from "@/components/ui/typography";
 
@@ -15,11 +16,36 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useInventoryItems } from "@/query-mutations/inventory";
+import { useRouter } from "next/router";
+import { formatNumber } from "@/utils";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/components/ui/empty-state";
+import Image from "next/image";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 
 export function ItemsTable() {
+  const router = useRouter();
+  const categoryId = router.query.id;
+  const { data, isLoading, isError } = useInventoryItems({
+    category: categoryId,
+    page_size: 20,
+  });
+
+  const itemsList = data?.pages.flatMap((page) => page.results);
+  const itemsCount = data?.pages?.[0]?.count ?? 0;
+  if (isError) return;
+
+  if (!isLoading && itemsCount === 0) {
+    return <EmptyItemsTable />;
+  }
   return (
     <Table className="mt-4">
-      <TableHeader>
+      <TableHeader className="sticky top-0 z-10">
         <TableRow>
           <TableHead>Item Name</TableHead>
           <TableHead>Type</TableHead>
@@ -30,86 +56,104 @@ export function ItemsTable() {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {[...Array(10).keys()].map((id) => {
-          const quantityClassNames = {
-            low: "text-orange",
-            out: "text-error",
-            normal: "",
-          };
-
-          const { itemName, category, image, quantity } =
-            data[Math.floor(Math.random() * data.length)];
-
-          const quantityMode =
-            quantity > 5 ? "normal" : quantity <= 0 ? "out" : "low";
-
-          const Comp = quantityMode === "normal" ? "p" : "button";
-
-          const quantityNode = (
-            <Comp className={quantityClassNames[quantityMode]}>
-              {quantity} Pcs
-            </Comp>
-          );
-
-          return (
-            <TableRow key={id}>
+        {!isLoading ? (
+          itemsList?.map((item) => (
+            <TableRow
+              key={item?.idx}
+              onClick={() => router.push(`/inventory/item-detail/${item?.idx}`)}
+              className="cursor-pointer"
+            >
               <TableCell>
                 <div className="flex gap-3 items-center">
                   <Avatar size="1">
-                    <AvatarImage src={image} alt={itemName} />
-                    <AvatarFallback>{itemName[0]}</AvatarFallback>
+                    <AvatarImage
+                      src={item?.image_1 || item?.image_2 || item?.image_3}
+                      alt={item?.name}
+                    />
+                    <AvatarFallback>{item?.name[0]}</AvatarFallback>
                   </Avatar>
-                  <BodySm className="max-w-32 truncate">{itemName}</BodySm>
+                  <BodySm className="max-w-32 truncate">{item?.name}</BodySm>
                 </div>
               </TableCell>
-              <TableCell>Product</TableCell>
+              <TableCell>{item?.item_type_title}</TableCell>
               <TableCell>
-                {quantityMode == "normal" ? (
-                  quantityNode
+                {item?.net_quantity > item?.low_stock ? (
+                  <p>
+                    {item?.net_quantity} {item?.primary_unit_title}
+                  </p>
                 ) : (
                   <Tooltip>
-                    <TooltipTrigger asChild>{quantityNode}</TooltipTrigger>
+                    <TooltipTrigger asChild>
+                      <button
+                        className={
+                          item?.net_quantity > 0 ? "text-orange" : "text-error"
+                        }
+                      >
+                        {item?.net_quantity} {item?.primary_unit_title}
+                      </button>
+                    </TooltipTrigger>
                     <TooltipContent
-                      intent={quantityMode === "low" ? "warning" : "error"}
-                      title={toolTipMessage[quantityMode]}
+                      intent={item?.net_quantity > 0 ? "warning" : "error"}
+                      title={
+                        toolTipMessage[item?.net_quantity > 0 ? "low" : "out"]
+                      }
                     />
                   </Tooltip>
                 )}
               </TableCell>
-              <TableCell>Rs. 30</TableCell>
-              <TableCell>Rs. 20</TableCell>
+              <TableCell>
+                {item?.sales_price
+                  ? `Rs. ${formatNumber(item.sales_price)}`
+                  : TABLE_FALLBACK_TEXT}
+              </TableCell>
+              <TableCell>
+                {" "}
+                {item?.purchase_price
+                  ? `Rs. ${formatNumber(item.purchase_price)}`
+                  : TABLE_FALLBACK_TEXT}
+              </TableCell>
               <TableCell>
                 <div className="gap-x-6 flex items-center">
-                  <p>Rs. 300</p>
+                  <p>
+                    {item?.stock_value
+                      ? `Rs. ${formatNumber(item.stock_value)}`
+                      : TABLE_FALLBACK_TEXT}
+                  </p>
                 </div>
               </TableCell>
             </TableRow>
-          );
-        })}
+          ))
+        ) : (
+          <TableSkeleton col={6} />
+        )}
       </TableBody>
     </Table>
   );
 }
 
-const data = [
-  {
-    itemName: "Eggs",
-    image:
-      "https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8ZWdnfGVufDB8fDB8fHww",
-    quantity: "-10",
-  },
-
-  {
-    itemName: "Macbook Pro 16 inch (2020 ) For Sale",
-    quantity: "10",
-    image:
-      "https://images.unsplash.com/photo-1541807084-5c52b6b3adef?q=80&w=1374&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-  },
-  {
-    itemName: "Potato",
-    quantity: "5",
-  },
-];
+function EmptyItemsTable() {
+  return (
+    <div className="h-full grid place-content-center pt-24">
+      <Empty>
+        <figure className="w-[226px] aspect-square  mx-auto relative">
+          <Image
+            fill
+            className="object-cover"
+            src="/img/no-result-variant.png"
+            alt="Image for Empty List"
+          />
+        </figure>
+        <EmptyHeader>
+          <EmptyTitle>No Items Found</EmptyTitle>
+          <EmptyDescription>
+            To add items to this category, click on the &apos;Add New Item&apos;
+            button.
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
+    </div>
+  );
+}
 
 const toolTipMessage = {
   out: "Item is Out of Stocks",

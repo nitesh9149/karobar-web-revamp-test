@@ -7,6 +7,7 @@ import { parseBoolean } from "@/utils";
 import { collectHref, getSettingLinks } from "../settings/sidebar";
 import { useRouter } from "next/router";
 import { ProtectedLayout } from "../protected";
+import { ErrorBoundary } from "@/components/error-boundary";
 
 function DashboardLayout({ children }) {
   return <HeaderAndSidebar>{children}</HeaderAndSidebar>;
@@ -52,9 +53,8 @@ function HeaderAndSidebar({ children }) {
           isOpen={isSidebarOpen}
           handleToggleSidebar={handleToggleSidebar}
         />
-
         <main className="min-w-0 min-h-0 scrollbar-thin  flex-grow  overflow-y-auto">
-          {children}
+          <ErrorBoundary>{children}</ErrorBoundary>
         </main>
       </div>
     </div>

@@ -24,7 +24,7 @@ const SelectGreetingCard = React.forwardRef(
         toPng(contentEl.current[index], { cacheBust: false })
           .then((dataUrl) => {
             const link = document.createElement("a");
-            link.download = "greeting-card.png";
+            link.download = `${cardData?.category_title?.split(" ").join("_")}`;
             link.href = dataUrl;
             link.click();
           })
