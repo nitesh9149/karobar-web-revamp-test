@@ -156,15 +156,14 @@ const MyAccountForm = () => {
             phoneNumber={phoneNumber}
             afterSuccess={() => {
               const { photo, fullName, email } = form.getValues();
-              // console.log(form.getValues());
 
-              // const formData = new FormData();
-              // typeof photo !== "string" && formData.append("photo", photo);
-              // formData.append("email", email);
-              // formData.append("country", country.code);
-              // formData.append("full_name", fullName);
-              // setIsOtpDialogOpen(false);
-              // updateUser({ email, full_name: fullName });
+              const formData = new FormData();
+              typeof photo !== "string" && formData.append("photo", photo);
+              formData.append("email", email);
+              formData.append("country", country.code);
+              formData.append("full_name", fullName);
+              setIsOtpDialogOpen(false);
+              updateUser({ email, full_name: fullName });
             }}
           />
         </DialogContentBasic>
