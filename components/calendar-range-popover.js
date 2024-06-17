@@ -195,7 +195,7 @@ function CalendarRangePopover({
               <Input
                 intent="transparent"
                 size="slim"
-                className="max-w-[120px]"
+                className="max-w-[120px] text-center"
                 value={fromValue}
                 onFocus={() => {
                   const date = parse(fromValue, "MMM dd, yyyy", new Date());
@@ -227,7 +227,7 @@ function CalendarRangePopover({
                 size="slim"
                 value={toValue}
                 placeholder="YYYY-MM-DD"
-                className="max-w-[120px]"
+                className="max-w-[120px] text-center"
                 onFocus={() => {
                   const date = parse(toValue, "MMM dd, yyyy", new Date());
                   if (isValid(date)) {
