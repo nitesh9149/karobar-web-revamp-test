@@ -29,7 +29,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { useDebounce } from "@uidotdev/usehooks";
 import {
   CategorySelect,
   SortByOptions,
@@ -48,6 +47,8 @@ import {
 import { useRouter } from "next/router";
 import { TableEmptySection } from "../table-empty";
 import { ItemOperationDropdown } from "../item-detail/item-detail-operations";
+import { useDebounce } from "@/hooks/use-debounce";
+import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 
 export function ItemsTable() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -57,9 +58,15 @@ export function ItemsTable() {
   const [category, setCategory] = useState("all");
   const router = useRouter();
 
-  const debouncedSearch = useDebounce(searchTerm, 300);
+  const debouncedSearch = useDebounce(searchTerm);
 
-  const { data: items, isLoading } = useInventoryItems({
+  const {
+    data: items,
+    isLoading,
+    fetchNextPage,
+    isFetching,
+    isFetchingNextPage,
+  } = useInventoryItems({
     search: debouncedSearch,
     category: category === "all" ? "" : category,
     item_type: type === "all" ? "" : type,
@@ -67,8 +74,17 @@ export function ItemsTable() {
     ordering: sortBy,
   });
 
-  const allItems = items?.pages.flatMap((page) => page.results);
+  const allItems = items?.pages.flatMap((page) => page.results) || [];
   const itemsCount = items?.pages?.[0]?.count ?? 0;
+
+  const [tableContainerRef, fetchMoreOnBottomReached] =
+    useFetchNextDataOnBottomReached({
+      fetchNextPage,
+      isFetching,
+      totalFetchedCount: allItems.length,
+      totalDbRowCount: itemsCount,
+    });
+
   const isInitialFetch =
     allItems &&
     !debouncedSearch &&
@@ -153,7 +169,11 @@ export function ItemsTable() {
       </div>
       <div className="pb-6">
         {isLoading || itemsCount > 0 ? (
-          <Table>
+          <Table
+            ref={tableContainerRef}
+            containerClassName="max-h-[450px] overflow-y-auto"
+            onTableContainerScroll={fetchMoreOnBottomReached}
+          >
             <TableHeader>
               <TableRow>
                 <TableHead>Item Name</TableHead>
@@ -253,6 +273,7 @@ export function ItemsTable() {
                   </TableRow>
                 ))
               )}
+              {isFetchingNextPage && <TableSkeleton row={10} col={9} />}
             </TableBody>
           </Table>
         ) : (

@@ -16,7 +16,6 @@ function ItemDetailSection({ label, value, type = "normal" }) {
 }
 
 export function ItemDetailTabbedView({ itemDetail }) {
-  console.log("item", itemDetail);
   return (
     <div>
       <div className="border rounded-3 overflow-hidden [&>*:last-child]:border-b-0  border-soft">

@@ -8,20 +8,18 @@ import { ItemActivityTabbedView } from "@/components/inventory/item-detail/item-
 import { Page } from "@/components/ui/page";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BodyMd, BodySm, HeadingLg } from "@/components/ui/typography";
-import { ItemBatchesTabbedView } from "@/components/inventory/item-detail/item-batches-tabbed-view";
-import { ItemSerialNoTabbedView } from "@/components/inventory/item-detail/item-serial-no-tabbed-view";
 import { ItemsLayoutWrapper } from "@/layouts/inventory/items";
 import { useRouter } from "next/router";
 import { useInventoryItemDetail } from "@/query-mutations/inventory";
 import { formatDate } from "date-fns";
 import { Skeleton } from "@/components/ui/skeleton";
 
-const tabs = ["Serial Number", "Item Batches", "Item Activity", "Item Details"];
-
 function ItemDetailPage() {
   const router = useRouter();
   const itemId = router.query.id;
   const { data: itemDetail, isLoading } = useInventoryItemDetail(itemId);
+  console.log("itemId", itemId, itemDetail);
+
   return (
     <Page>
       {isLoading ? (
@@ -99,7 +97,7 @@ function ItemDetailPage() {
               <ItemBatchesTabbedView item={itemDetail} />
             </TabsContent> */}
             <TabsContent value="activity">
-              <ItemActivityTabbedView item={itemDetail} />
+              <ItemActivityTabbedView itemId={itemId} />
             </TabsContent>
             <TabsContent value="detail">
               <ItemDetailTabbedView itemDetail={itemDetail} />

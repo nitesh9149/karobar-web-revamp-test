@@ -11,7 +11,7 @@ import {
   TableRow,
   TableSkeleton,
 } from "@/components/ui/table";
-import { BodyXs, HeadingLg } from "@/components/ui/typography";
+import { HeadingLg } from "@/components/ui/typography";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useInventoryTransactions } from "@/query-mutations/inventory";
 import { cn } from "@/utils";
@@ -28,14 +28,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-export function ItemActivityTabbedView({ item }) {
+export function ItemActivityTabbedView({ itemId }) {
   const [itemType, setItemType] = useState(itemTypeOptions[0].value);
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 300);
-  const { data: transactions, isLoading } = useInventoryTransactions(
-    item?.idx,
-    { q: debouncedSearch, type: itemType === "all" ? "" : itemType }
-  );
+  const { data: transactions, isLoading } = useInventoryTransactions(itemId, {
+    q: debouncedSearch,
+    type: itemType === "all" ? "" : itemType,
+  });
 
   return (
     <div>

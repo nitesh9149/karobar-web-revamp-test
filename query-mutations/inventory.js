@@ -73,6 +73,7 @@ function useAllInventoryBatches(idx) {
 }
 
 function useInventoryTransactions(id, params) {
+  console.log("query", id);
   const {
     business: { business },
   } = useBusiness();
