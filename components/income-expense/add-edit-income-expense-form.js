@@ -30,7 +30,7 @@ import { PaymentSelect } from "../payment-select";
 import { useToast } from "@/hooks/use-toast";
 import { formatDate } from "@/utils";
 import { useRouter } from "next/router";
-import { ExpenseCategoryComboBox } from "../expense-category-combobox";
+import { IncomeExpenseCategoryComboBox } from "../expense-category-combobox";
 import { PrefixDialogContent, PrefixForm } from "../sales/payment/prefix-form";
 import { IconButton } from "../ui/icon-button";
 import {
@@ -343,7 +343,7 @@ const IncomeExpenseForm = ({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>{typeTitle} Category</FormLabel>
-                    <ExpenseCategoryComboBox
+                    <IncomeExpenseCategoryComboBox
                       onCategoryDialogOpen={onCategoryDialogOpen}
                       type={type}
                       {...field}

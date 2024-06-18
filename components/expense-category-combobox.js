@@ -12,7 +12,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { forwardRef, useState } from "react";
 import { useIncomeExpenseCategories } from "@/query-mutations/income-expense";
 
-const ExpenseCategoryComboBox = forwardRef(function ExpenseCategoryComboBox(
+const IncomeExpenseCategoryComboBox = forwardRef(function IncomeExpenseCategoryComboBox(
   { value, onChange, startIcon, type },
   ref
 ) {
@@ -72,4 +72,4 @@ const ExpenseCategoryComboBox = forwardRef(function ExpenseCategoryComboBox(
   );
 });
 
-export { ExpenseCategoryComboBox };
+export { IncomeExpenseCategoryComboBox };
