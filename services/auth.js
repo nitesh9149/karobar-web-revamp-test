@@ -7,7 +7,7 @@ async function googleLogin(payload) {
 }
 
 async function otpLogin(payload) {
-  await sleep(5000);
+  await sleep(2000);
   const response = await axios.post("/oauth/otp-login/", payload);
   return response.data;
 }

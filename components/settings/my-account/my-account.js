@@ -56,6 +56,8 @@ const MyAccountForm = () => {
           ...(data.photo ? { photo: data.photo } : {}),
           phoneNumber: data.phone_number,
         });
+
+        // alert("User Info Updated Successfully");
         toast({
           title: "User Info Updated Successfully!!",
         });
@@ -132,7 +134,6 @@ const MyAccountForm = () => {
 
   function onSubmit(values) {
     const { photo, fullName, email, phoneNumber } = values;
-
     const formData = new FormData();
     typeof photo !== "string" && formData.append("photo", photo);
     formData.append("email", email);
@@ -155,15 +156,15 @@ const MyAccountForm = () => {
           <OtpContainer
             phoneNumber={phoneNumber}
             afterSuccess={() => {
-              const { photo, fullName, email } = form.getValues();
+              setIsOtpDialogOpen(false);
 
+              const { photo, fullName, email } = form.getValues();
               const formData = new FormData();
               typeof photo !== "string" && formData.append("photo", photo);
               formData.append("email", email);
               formData.append("country", country.code);
               formData.append("full_name", fullName);
-              setIsOtpDialogOpen(false);
-              updateUser({ email, full_name: fullName });
+              updateUser(formData);
             }}
           />
         </DialogContentBasic>
@@ -269,6 +270,7 @@ const MyAccountForm = () => {
           </div>
         </form>
       </Form>
+      <Button onClick={() => {}}>Push Remaining Changes</Button>
     </Fragment>
   );
 };

@@ -7,7 +7,7 @@ async function handleLogout() {
 }
 
 async function updateUserInfo(payload) {
-  await sleep(5000);
+  await sleep(2000);
   console.log("queryFn executed");
   const response = await authAxios.patch("/user/", payload);
   return response.data;

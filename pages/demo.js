@@ -1,19 +1,24 @@
-import { Button, ButtonWithLoader } from "@/components/ui/button";
+import { useForm } from "react-hook-form";
+import { ButtonWithLoader } from "@/components/ui/button";
 import { Dialog, DialogContentBasic } from "@/components/ui/dialog";
 import { Page } from "@/components/ui/page";
+import { useToast } from "@/hooks/use-toast";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { sleep } from "@/utils";
 import { useMutation } from "@tanstack/react-query";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { createContext, useContext, useState } from "react";
+
+const DemoContext = createContext();
 
 async function simulateMutation(values) {
   await sleep(2000);
   return Promise.resolve(values);
 }
 
-export default function DemoPage() {
+function DemoPage() {
+  const [state, setState] = useDemo();
   const [open, setOpen] = useState(false);
+  const { toast } = useToast();
 
   const form = useForm({
     defaultValues: {
@@ -24,16 +29,20 @@ export default function DemoPage() {
   const firstMutation = useMutation({
     mutationFn: simulateMutation,
     onSuccess(data) {
-      setOpen(true);
-      console.log(data);
+      if (data.detail === "Ola") {
+        setOpen(true);
+      } else {
+        setState({ ...state, ola: "pla" });
+        toast({ title: "First Mutation Successfully" });
+      }
     },
     onError(error) {
       console.log({ error });
     },
   });
 
-  const onSubmit = (values) => {
-    firstMutation.mutate(values);
+  const onSubmit = () => {
+    firstMutation.mutate({ detail: "Ola" });
   };
 
   return (
@@ -66,10 +75,14 @@ export default function DemoPage() {
 }
 
 function BasicDialog({ afterSuccess }) {
+  const { toast } = useToast();
+  const [state, setState] = useDemo();
+
   const secondMutation = useMutation({
     mutationFn: simulateMutation,
     onSuccess(data) {
-      console.log({ data });
+      setState({ ...state, pola: "ola" });
+      toast({ title: "Second Mutation Successfully" });
       afterSuccess();
     },
     onError(error) {
@@ -90,4 +103,18 @@ function BasicDialog({ afterSuccess }) {
   );
 }
 
-DashboardLayoutWrapper(DemoPage);
+export default function Wrapper() {
+  const [state, setState] = useState({ nola: "tola" });
+  return (
+    <DemoContext.Provider value={[state, setState]}>
+      <DemoPage />
+      {JSON.stringify(state)}
+    </DemoContext.Provider>
+  );
+}
+
+function useDemo() {
+  return useContext(DemoContext);
+}
+
+DashboardLayoutWrapper(Wrapper);

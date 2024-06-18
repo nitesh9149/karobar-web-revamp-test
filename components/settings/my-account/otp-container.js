@@ -22,7 +22,6 @@ export const OtpContainer = ({ afterSuccess, phoneNumber }) => {
 
   const { mutate: otpLoginFn, isPending } = useMutation({
     mutationFn: otpLogin,
-
     onSuccess(data) {
       setUserInfo({
         ...user,
@@ -32,13 +31,12 @@ export const OtpContainer = ({ afterSuccess, phoneNumber }) => {
       toast({
         title: "Phone Number Added Successfully",
       });
-
       afterSuccess();
       setOtp("");
     },
     onError(error) {
-      setOtp("");
-      console.log({ error });
+      // setOtp("");
+      // console.log({ error });
       toast({
         intent: "destructiveOutline",
         title:
