@@ -1,4 +1,3 @@
-"use client";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   DialogClose,
@@ -46,6 +45,7 @@ const AddEditCategoryForm = ({
     useCreateOrUpdateIncomeExpenseCategory({
       mode,
       onSuccess: () => {
+        form.reset();
         onCategoryCreate();
         toast({
           intent: "successOutline",
