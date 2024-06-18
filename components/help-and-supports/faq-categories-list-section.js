@@ -27,7 +27,8 @@ import { useDebounce } from "@/hooks/use-debounce";
 function FaqCategoriesListSection() {
   const [searchValue, setSearchValue] = useState("");
   const debouncedSearchValue = useDebounce(searchValue, 200);
-  const faqs = useFaqs({ search: debouncedSearchValue, page_size: 3 });
+  const faqs = useFaqs({ search: debouncedSearchValue, page_size: 6 });
+  const faqsCount = faqs?.data?.pages?.[0]?.count ?? 0;
   const faqsSearchList =
     faqs?.data?.pages.flatMap((page) => page.results) || [];
 
@@ -56,7 +57,7 @@ function FaqCategoriesListSection() {
           {faqsSearchList.length ? (
             <Fragment>
               <BodyLg className="pb-4 font-medium">
-                {faqsSearchList.length + " Results"}
+                {faqsCount + " Results"}
               </BodyLg>
               <Accordion type="multiple">
                 {faqsSearchList.map(({ question, answer, idx, video_link }) => (

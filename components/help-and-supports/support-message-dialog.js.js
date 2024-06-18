@@ -26,7 +26,7 @@ const SupportMessageDialog = React.forwardRef(
           </Badge>
         </div>
         <BodyLg className="text-left font-medium">{title}</BodyLg>
-        <BodyMd className="py-3 text-default-secondary font-normal text-left">
+        <BodyMd className="py-3 text-default-secondary font-normal text-left break-all">
           {desc}
         </BodyMd>
         {images.length > 0 && (

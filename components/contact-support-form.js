@@ -177,7 +177,7 @@ export const ContactSupportForm = () => {
                 title="Thank you for submission!"
                 description={
                   "Ticket ID " +
-                  mutation?.data.idx +
+                  mutation?.data.number +
                   " has been successfully assigned. We'll get back to you soon."
                 }
               ></EmptyResultState>

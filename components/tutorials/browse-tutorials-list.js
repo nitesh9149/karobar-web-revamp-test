@@ -125,7 +125,7 @@ function BrowseTutorialsList() {
                         </div>
                       </DialogTrigger>
                       {video_link && (
-                        <DialogContentBasic className="video-play-dialog max-w-[1080px] min-h-[604px] bg-transparent border-none shadow-0">
+                        <DialogContentBasic title={" "} className="video-play-dialog max-w-[1080px] min-h-[604px] bg-transparent border-none shadow-0">
                           <IFrameWithFallback linkEmbed={link} title={title} />
                         </DialogContentBasic>
                       )}

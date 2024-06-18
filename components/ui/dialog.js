@@ -40,7 +40,7 @@ DialogTitle.displayName = DialogPrimitive.Title.displayName;
 const DialogDescription = React.forwardRef(({ className, ...props }, ref) => (
   <DialogPrimitive.Description
     ref={ref}
-    className={cn("text-default-secondary text-16 font-normal", className)}
+    className={cn("text-default-secondary text-16 font-normal break-all", className)}
     {...props}
   />
 ));
