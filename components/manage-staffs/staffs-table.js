@@ -77,7 +77,7 @@ export const StaffsTable = ({
                 invitation_code,
               }) => (
                 <TableRow key={idx}>
-                  <TableCell className="max-w-[400px] break-all">
+                  <TableCell className="max-w-[400px]">
                     {name}
                   </TableCell>
                   <TableCell>{role_title}</TableCell>
