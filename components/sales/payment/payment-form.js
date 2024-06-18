@@ -7,7 +7,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { DatePicker, Input, InputwithIcons } from "@/components/ui/input";
+import { DatePicker, Input, DecimalInput } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { useState } from "react";
 import { z } from "zod";
@@ -35,27 +35,9 @@ import { PrefixDialogContent, PrefixForm } from "./prefix-form";
 import { IconButton } from "@/components/ui/icon-button";
 import { useCreateOrUpdatePayment } from "@/query-mutations/transactions";
 import { Slot } from "@radix-ui/react-slot";
-
-function incrementSerialNumber(prevSerialNumber, type) {
-  const serialType = type === "Payment In" ? "payment-in" : "payment-out";
-
-  if (!prevSerialNumber) return "";
-  if (!prevSerialNumber?.[serialType]) return "";
-  const serialNumber = prevSerialNumber?.[serialType]?.split("/");
-  if (!serialNumber) return "";
-  // If there is only one part, meaning no "/", just increment the number
-  if (serialNumber.length === 1) {
-    const number = parseInt(serialNumber[0]);
-    return (number + 1).toString();
-  }
-
-  // If there is a "/", increment the number after the "/"
-  const number = parseInt(serialNumber[1]);
-  serialNumber[1] = (number + 1).toString();
-
-  // Join the parts back together with "/"
-  return serialNumber.join("/");
-}
+import { cn, incrementSerialNumber } from "@/utils";
+import { BodySm } from "@/components/ui/typography";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 const PaymentDialogContent = ({ title, children, trailingNode, ...props }) => {
   const [showPrefixDialog, setShowPrefixDialog] = useState(false);
@@ -97,18 +79,31 @@ const PaymentForm = ({
   setShowPrefixDialog,
   serialNumber,
   isEditMode = false,
+  paymentMethods,
   ...props
 }) => {
   const { toast } = useToast();
+  const currencyFormatter = useCurrencyPositionFormatter();
   const [isSaveAndNewMode, setSaveAndNewMode] = useState(false);
   const form = useForm({
     resolver: zodResolver(paymentSchema),
     defaultValues: {
       receiptNumber: isEditMode ? paymentDetails?.number : serialNumber || "",
       date: paymentDetails?.date || new Date(),
-      party: paymentDetails?.party || "",
-      totalAmount: paymentDetails?.total_amount || "",
-      paymentMethod: paymentDetails?.from_account || "",
+      party: isEditMode
+        ? {
+            idx: paymentDetails?.party,
+            name: paymentDetails?.party_details?.name,
+            balance: paymentDetails?.party_details?.balance || 0,
+          }
+        : "",
+      totalAmount: isEditMode
+        ? parseFloat(paymentDetails?.total_amount ?? 0)
+        : "",
+      paymentMethod: isEditMode
+        ? paymentDetails?.from_account
+        : paymentMethods?.find(({ account_type }) => account_type === "cash")
+            ?.idx || "",
       note: paymentDetails?.note || "",
       images: isEditMode
         ? getImageWithPreviews(
@@ -124,11 +119,25 @@ const PaymentForm = ({
     isEditMode,
     paymentId: isEditMode ? paymentDetails?.idx : null,
     onSuccess: () => {
+      const partyName = form.getValues()?.party?.name;
+      const amount = form.getValues()?.totalAmount;
       toast({
-        title: `Payment ${isEditMode ? "Updated" : "Added"} Successfully`,
+        intent: type === "Payment In" ? "successOutline" : "destructiveOutline",
+        title: `${type} ${isEditMode ? "Updated" : "Recorded"} Successfully!`,
+        description: isEditMode
+          ? `${partyName}'s ${type} has been updated.`
+          : type === "Payment In"
+          ? `${partyName} has given Rs. ${currencyFormatter(
+              amount ?? 0
+            )} to you.`
+          : `You gave Rs. ${currencyFormatter(amount ?? 0)} to ${partyName}.`,
       });
+
       if (isSaveAndNewMode) {
-        form.reset();
+        const newSerialNumber = incrementSerialNumber(
+          form.getValues()?.receiptNumber
+        );
+        form.reset({ receiptNumber: newSerialNumber });
         return setSaveAndNewMode(false);
       }
       closeDialog();
@@ -144,10 +153,14 @@ const PaymentForm = ({
         note: "note",
       };
       for (let key of Object.keys(errorObj)) {
-        form.setError(backendToFrontEndMap[key], {
-          type: "custom",
-          message: errorObj[key][0],
-        });
+        form.setError(
+          backendToFrontEndMap[key],
+          {
+            type: "custom",
+            message: errorObj[key][0],
+          },
+          { shouldFocus: true }
+        );
       }
       const message =
         errorObj?.non_field_errors?.[0] ?? errorObj?.field_errors?.[0];
@@ -173,7 +186,7 @@ const PaymentForm = ({
     const formData = new FormData();
     !isEditMode && formData.append("number", receiptNumber);
     formData.append("date", formatISO(date));
-    formData.append("party", party);
+    formData.append("party", party?.idx);
     formData.append("total_amount", totalAmount);
     formData.append("from_account", paymentMethod);
     formData.append("note", note);
@@ -258,7 +271,27 @@ const PaymentForm = ({
                   )}
                 />
               </div>
-              <PartiesSelect readOnly={readOnlyMode} control={form.control} />
+              <FormField
+                control={form.control}
+                name="party"
+                render={({ field }) => {
+                  return (
+                    <FormItem>
+                      <div className="flex items-center justify-between">
+                        <FormLabel>Party Name</FormLabel>
+                        {field.value && (
+                          <AmountIndicator value={field.value?.balance} />
+                        )}
+                      </div>
+                      <PartiesSelect
+                        {...field}
+                        placeholder="Search for party"
+                      />
+                      <FormMessage />
+                    </FormItem>
+                  );
+                }}
+              />
               <div className="w-full border border-soft" />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <FormField
@@ -270,13 +303,9 @@ const PaymentForm = ({
                         {type === "Payment In" ? "Received" : "Paid"} Amount
                       </FormLabel>
                       <FormControl>
-                        <InputwithIcons
-                          startIcon="Rs."
+                        <DecimalInput
                           intent="transparent"
-                          type="number"
-                          readOnly={readOnlyMode}
-                          value={field.value}
-                          onChange={field.onChange}
+                          prefix="Rs."
                           {...field}
                         />
                       </FormControl>
@@ -293,6 +322,7 @@ const PaymentForm = ({
                       <PaymentSelect
                         value={field.value}
                         readOnly={readOnlyMode}
+                        options={paymentMethods}
                         onChange={(value) => field.onChange(value)}
                       />
                       <FormMessage />
@@ -360,9 +390,7 @@ const PaymentForm = ({
                 )}
                 <ButtonWithLoader
                   disabledAndLoading={
-                    (!isSaveAndNewMode &&
-                      createOrUpdatePaymentMutation.isPending) ||
-                    createOrUpdatePaymentMutation.isPending
+                    !isSaveAndNewMode && createOrUpdatePaymentMutation.isPending
                   }
                   intent="primary"
                   type="submit"
@@ -378,15 +406,23 @@ const PaymentForm = ({
   );
 };
 
-const paymentSchema = z.object({
-  receiptNumber: z.string().optional(),
-  date: z.coerce.date().optional(),
-  party: z.string().min(1, { message: "Party is required" }),
-  totalAmount: z.coerce.number().min(1, { message: "Amount is Required" }),
-  paymentMethod: z.string().min(1, { message: "Method is required" }),
-  note: z.string().optional(),
-  images: z.array(z.any()).optional(),
-});
+const paymentSchema = z
+  .object({
+    receiptNumber: z.string().optional(),
+    date: z.coerce.date().optional(),
+    party: z.any().optional(),
+    totalAmount: z.coerce.number().min(0.1, { message: "Amount is Required" }),
+    paymentMethod: z.string().min(1, { message: "Payment Method is required" }),
+    note: z.string().optional(),
+    images: z.array(z.any()).optional(),
+  })
+  .refine(
+    (val) => val.party !== undefined && val.party !== null && val.party !== "",
+    {
+      message: "Party is required",
+      path: ["party"],
+    }
+  );
 
 const PrefixDialog = ({
   value,
@@ -410,6 +446,7 @@ const PrefixDialog = ({
             intent="transparent"
             iconEnd={<ChevronRight />}
             readOnly={isEditMode}
+            displayValue={!isEditMode}
             type="button"
           >
             {value?.replace("/", "")}
@@ -436,4 +473,15 @@ const PrefixDialog = ({
   );
 };
 
-export { PaymentDialogContent, incrementSerialNumber, PaymentForm };
+const AmountIndicator = ({ value }) => {
+  const currencyFormatter = useCurrencyPositionFormatter();
+  return (
+    <BodySm
+      className={cn("text-primary font-medium", value < 0 && "text-error")}
+    >
+      {currencyFormatter(Math.abs(value ?? 0))}
+    </BodySm>
+  );
+};
+
+export { PaymentDialogContent, PaymentForm };

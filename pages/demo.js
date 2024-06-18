@@ -1,85 +1,67 @@
-import { Page } from "@/components/ui/page";
+import { Button } from "@/components/ui/button";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-  TableSkeleton,
-} from "@/components/ui/table";
-import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
-import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { useInfiniteQuery } from "@tanstack/react-query";
-import axios from "axios";
+  Combobox,
+  ComboboxContent,
+  ComboboxItem,
+  ComboboxInput,
+} from "@/components/ui/combobox";
+import {
+  Dialog,
+  DialogContentBasic,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Transition } from "@headlessui/react";
+import { useState } from "react";
 
-async function fetchServerPage(limit, offset = 0) {
-  console.log({ limit, offset });
-  const response = await axios.get("http://localhost:3000/api/demo-api", {
-    params: {
-      limit,
-      offset,
-    },
-  });
-  return response.data;
-}
+export default function Example() {
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState(people[1]);
 
-export default function Demo() {
-  const { isLoading, data, fetchNextPage, isFetching, isFetchingNextPage } =
-    useInfiniteQuery({
-      queryKey: ["projects"],
-      queryFn: (ctx) => fetchServerPage(10, ctx.pageParam),
-      getNextPageParam: (_lastGroup, groups) => groups.length,
-    });
-
-  const allRows = data ? data.pages.flatMap((d) => d.rows) : [];
-
-  // I am assuming there are 1 lakh rows in db
-  const totalRowsInDbCount = 100000;
-  // use these in your cases
-  // const totalRowsInDbCount = data.pages?.[0]?.count ?? 0;
-
-  const [tableContainerRef, fetchMoreOnBottomReached] =
-    useFetchNextDataOnBottomReached({
-      fetchNextPage,
-      isFetching,
-      totalFetchedCount: allRows.length,
-      totalDbRowCount: totalRowsInDbCount,
-    });
+  const filteredPeople =
+    query === ""
+      ? people
+      : people.filter((person) => {
+          return person.name.toLowerCase().includes(query.toLowerCase());
+        });
 
   return (
-    <Page className="space-y-6">
-      <h2>All Rows ({allRows.length})</h2>
-      <Table
-        ref={tableContainerRef}
-        containerClassName="h-[400px] overflow-y-auto"
-        onTableContainerScroll={fetchMoreOnBottomReached}
-      >
-        <TableHeader className="sticky top-0 z-[1]">
-          <TableRow>
-            <TableHead>Col 1</TableHead>
-            <TableHead>Col 1</TableHead>
-            <TableHead>Col 1</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {isLoading ? (
-            <TableSkeleton row={5} col={3} />
-          ) : (
-            allRows.map((row) => (
-              <TableRow key={row}>
-                {[...Array(3).keys()].map((id) => (
-                  <TableCell key={id}>Cell - {row} </TableCell>
+    <div className="mx-auto h-screen w-52 pt-20">
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button intent="danger">Trigger</Button>
+        </DialogTrigger>
+        <DialogContentBasic>
+          <Combobox value={selected} onChange={(value) => setSelected(value)}>
+            <ComboboxInput
+              placeholder="Enter a Person name"
+              displayValue={(person) => person?.name}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+            <Transition
+              leave="transition ease-in duration-100"
+              leaveFrom="opacity-100"
+              leaveTo="opacity-0"
+              afterLeave={() => setQuery("")}
+            >
+              <ComboboxContent sameAsInputWidth portal={false}>
+                {filteredPeople.map((person) => (
+                  <ComboboxItem key={person.id} value={person}>
+                    {person.name}
+                  </ComboboxItem>
                 ))}
-              </TableRow>
-            ))
-          )}
-
-          {isFetchingNextPage && <TableSkeleton row={5} col={3} />}
-        </TableBody>
-      </Table>
-    </Page>
+              </ComboboxContent>
+            </Transition>
+          </Combobox>
+        </DialogContentBasic>
+      </Dialog>
+    </div>
   );
 }
 
-DashboardLayoutWrapper(Demo);
+const people = [
+  { id: 1, name: "Tom Cook" },
+  { id: 2, name: "Wade Cooper" },
+  { id: 3, name: "Tanya Fox" },
+  { id: 4, name: "Arlene Mccoy" },
+  { id: 5, name: "Devon Webb" },
+];

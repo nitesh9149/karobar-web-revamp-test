@@ -1,7 +1,11 @@
 import { BrowseExpenses } from "@/components/expenses/browse-expenses";
 import { DashboardLayout } from "./dashboard";
 import { ProtectedLayout } from "./protected";
-import { ErrorBoundary } from "@/components/error-boundary";
+import {
+  BrowseAndDetailLayout,
+  BrowseView,
+  DetailView,
+} from "./browse-and-detail";
 
 function ExpensesLayout({ children }) {
   return (

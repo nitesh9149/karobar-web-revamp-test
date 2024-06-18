@@ -63,8 +63,8 @@ export const itemColumnMap = {
   Category: "category",
   "Sales Price": "sales_price",
   "Purchase Price": "purchase_price",
-  "Opening Stock Qty": "opening_stock",
-  "Low Stock Qty": "low_stock",
+  "Opening Stock": "opening_stock",
+  "Low Stock": "low_stock",
   "Item Code": "code",
   Remarks: "description",
 };
@@ -122,10 +122,34 @@ function CsvDropzone({ type, populate, maxRows = 500 }) {
           setLoading(false);
           return setError("file-too-large");
         }
-        const sheetDataWithId = sheetData.map((data, index) => ({
-          ...data,
-          id: index,
-        }));
+        const sheetDataWithId = sheetData.map((data, index) => {
+          if (type === PARTIES) {
+            return {
+              ...data,
+              id: index,
+              "Opening Balance": data["Opening Balance"]
+                ? parseFloat(parseFloat(data["Opening Balance"]).toFixed(2))
+                : 0,
+            };
+          } else {
+            return {
+              ...data,
+              id: index,
+              "Low Stock": data["Low Stock"]
+                ? parseFloat(parseFloat(data["Low Stock"]).toFixed(2))
+                : 0,
+              "Opening Stock": data["Opening Stock"]
+                ? parseFloat(parseFloat(data["Opening Stock"]).toFixed(2))
+                : 0,
+              "Sales Price": data["Sales Price"]
+                ? parseFloat(parseFloat(data["Sales Price"]).toFixed(2))
+                : 0,
+              "Purchase Price": data["Purchase Price"]
+                ? parseFloat(parseFloat(data["Purchase Price"]).toFixed(2))
+                : 0,
+            };
+          }
+        });
         setData(sheetDataWithId);
         //check for errors and set them. this api doesnot update the database
         if (type === PARTIES) {

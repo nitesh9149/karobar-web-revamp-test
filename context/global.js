@@ -11,9 +11,13 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       retry: 0,
+      networkMode: "always",
       refetchOnWindowFocus: false,
       throwOnError: (error, query) => {
-        return query.state.data === undefined && error.response.status === 404;
+        console.log({ error, query });
+        return (
+          query.state.data === undefined && error?.response?.status === 404
+        );
       },
     },
   },

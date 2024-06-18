@@ -26,6 +26,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty-state";
 import Image from "next/image";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 
 export function ItemsTable() {
   const router = useRouter();
@@ -43,8 +44,8 @@ export function ItemsTable() {
     return <EmptyItemsTable />;
   }
   return (
-    <Table className="mt-4">
-      <TableHeader className="sticky top-0 z-10">
+    <Table>
+      <TableHeader>
         <TableRow>
           <TableHead>Item Name</TableHead>
           <TableHead>Type</TableHead>
