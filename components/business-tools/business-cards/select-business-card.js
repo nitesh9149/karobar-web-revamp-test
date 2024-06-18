@@ -16,7 +16,7 @@ import {
 import { toPng } from "html-to-image";
 import { Button } from "@/components/ui/button";
 
-const SelectBusinessCard = ({ formValues }) => {
+const SelectBusinessCard = ({ formValues, restoreToDefaultForm }) => {
   const [isColor, setIsColor] = useState("#3AB98D");
   const [prevBtnDisabled, setPrevBtnDisabled] = useState(true);
   const [nextBtnDisabled, setNextBtnDisabled] = useState(false);
@@ -95,6 +95,11 @@ const SelectBusinessCard = ({ formValues }) => {
       })
       .catch((err) => {});
   };
+  function restoreToDefault() {
+    setIsColor(selectColorButtons[0].color);
+    setIndex(0);
+    restoreToDefaultForm();
+  }
   return (
     <Fragment>
       <div className="w-full border border-soft bg-secondary rounded-6 p-3 sm:p-7">
@@ -198,9 +203,7 @@ const SelectBusinessCard = ({ formValues }) => {
       </div>
       <div className="flex justify-between items-center pt-6 flex-wrap sm:flex-nowrap gap-3">
         <Button
-          onClick={() => {
-            setIsColor(selectColorButtons[0].color);
-          }}
+          onClick={restoreToDefault}
           className="rounded-5 w-full sm:w-fit"
           intent="outline"
         >
