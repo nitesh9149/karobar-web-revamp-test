@@ -22,7 +22,7 @@ import {
 } from "../ui/table";
 import { formatNumber } from "@/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
-import { AddExpenseDialog } from "./add-expense-dialog";
+import { AddEditIncomeExpenseDialog } from "./add-edit-income-expense-dialog";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -44,11 +44,11 @@ import {
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { useTransactions } from "@/query-mutations/transactions";
-import { useDeleteExpense } from "@/query-mutations/expense";
+import { useDeleteIncomeExpense } from "@/query-mutations/income-expense";
 import { useRouter } from "next/router";
 import { useInView } from "react-intersection-observer";
 
-export function ExpenseTransactions({ type = "expense" }) {
+export function IncomeExpenseTransactions({ type = "expense" }) {
   const [selectedSortBy, setSelectedSortBy] = useState("");
   const [search, setSearch] = useState("");
   const debouncedSearchValue = useDebounce(search, 200);
@@ -135,8 +135,8 @@ export function ExpenseTransactions({ type = "expense" }) {
                         />
                       </TableCell>
                       <TableCell>
-                        <AddExpenseDialog type={type} mode="Edit" expenseDetail={expense} />
-                        <DeleteExpenseItem
+                        <AddEditIncomeExpenseDialog type={type} mode="Edit" expenseDetail={expense} />
+                        <DeleteIncomeExpenseItem
                           type={type}
                           expenseIdx={expense.idx}
                         />
@@ -175,11 +175,11 @@ export function ExpenseTransactions({ type = "expense" }) {
   );
 }
 
-const DeleteExpenseItem = ({ type, expenseIdx }) => {
+const DeleteIncomeExpenseItem = ({ type, expenseIdx }) => {
   const [showDeleteExpenseDialog, setShowDeleteExpenseDialog] = useState(false);
   const { toast } = useToast();
   const typeTitle = type === "income" ? "Income" : "Expense";
-  const { isPending, mutate } = useDeleteExpense({
+  const { isPending, mutate } = useDeleteIncomeExpense({
     onSuccess() {
       toast({
         intent: "successOutline",

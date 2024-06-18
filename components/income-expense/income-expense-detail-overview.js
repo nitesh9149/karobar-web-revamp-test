@@ -6,14 +6,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { formatNumber } from "@/utils";
 import { useToast } from "@/hooks/use-toast";
 import {
-  AddCategoryForm,
+  AddEditCategoryForm,
   CategoryDialogContent,
-} from "@/components/expenses/add-expense-category-form";
+} from "@/components/income-expense/add-edit-income-expense-category-form";
 import {
-  useDeleteExpenseCategory,
-  useExpenseCategoriesDetail,
-} from "@/query-mutations/expense";
-import { AddExpenseDialog } from "@/components/expenses/add-expense-dialog";
+  useDeleteIncomeExpenseCategory,
+  useIncomeExpenseCategoriesDetail,
+} from "@/query-mutations/income-expense";
+import { AddEditIncomeExpenseDialog } from "@/components/income-expense/add-edit-income-expense-dialog";
 import {
   Tooltip,
   TooltipContent,
@@ -31,7 +31,7 @@ import {
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { BodyMd, HeadingLg } from "@/components/ui/typography";
-function ExpenseDetailOverview({ type = "expense" }) {
+function IncomeExpenseDetailOverview({ type = "expense" }) {
   const [showCategoryDialog, setShowCategoryDialog] = useState(false);
   const router = useRouter();
   const expenseCategoryId = router.query.id;
@@ -39,7 +39,7 @@ function ExpenseDetailOverview({ type = "expense" }) {
     data: expenseCategoryDetail,
     isError,
     isLoading,
-  } = useExpenseCategoriesDetail(expenseCategoryId);
+  } = useIncomeExpenseCategoriesDetail(expenseCategoryId);
   const typeTitle = type === "income" ? "Income" : "Expense";
   if (isError) {
     return <Error statusCode={404} />;
@@ -97,7 +97,7 @@ function ExpenseDetailOverview({ type = "expense" }) {
                 <TooltipContent title="Edit Category" />
               </Tooltip>
               <CategoryDialogContent title="Edit Category">
-                <AddCategoryForm
+                <AddEditCategoryForm
                   onCategoryCreate={() => {
                     setShowCategoryDialog(false);
                   }}
@@ -110,7 +110,7 @@ function ExpenseDetailOverview({ type = "expense" }) {
                 />
               </CategoryDialogContent>
             </Dialog>
-            <AddExpenseDialog type={type} isLoading={isLoading} />
+            <AddEditIncomeExpenseDialog type={type} isLoading={isLoading} />
           </div>
         </div>
       </div>
@@ -123,7 +123,7 @@ function DeleteCategoryModal({ type, isExpenseList, categoryIdx, isLoading }) {
   const typeTitle = type === "income" ? "Income" : "Expense";
   const router = useRouter();
   const { toast } = useToast();
-  const { mutate, isPending } = useDeleteExpenseCategory({
+  const { mutate, isPending } = useDeleteIncomeExpenseCategory({
     onSuccess: () => {
       toast({
         title: `${typeTitle} Category Deleted Successfullly`,
@@ -163,7 +163,7 @@ function DeleteCategoryModal({ type, isExpenseList, categoryIdx, isLoading }) {
         }
         description={
           isExpenseList
-            ? `You can't delete this category because there are expenses linked to it. Please remove or settle the ${type} before deleting the category.`
+            ? `You can't delete this category because there are ${type}s linked to it. Please remove or settle the ${type} before deleting the category.`
             : `Are you sure you want to delete this ${type} category? This action cannot be undone.`
         }
       >
@@ -188,4 +188,4 @@ function DeleteCategoryModal({ type, isExpenseList, categoryIdx, isLoading }) {
     </AlertDialog>
   );
 }
-export { ExpenseDetailOverview };
+export { IncomeExpenseDetailOverview };

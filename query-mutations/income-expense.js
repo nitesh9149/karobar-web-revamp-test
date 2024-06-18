@@ -1,14 +1,14 @@
 import { useBusiness } from "@/context/business";
 import {
-  createExpense,
-  createExpenseCategory,
-  deleteExpense,
-  deleteExpenseCategory,
-  getExpenseCategoriesDetail,
+  createIncomeExpense,
+  createIncomeExpenseCategory,
+  deleteIncomeExpense,
+  deleteIncomeExpenseCategory,
+  getIncomeExpenseCategoriesDetail,
   getIncomeExpenseCategories,
-  updateExpense,
-  updateExpenseCategory,
-} from "@/services/expense";
+  updateIncomeExpense,
+  updateIncomeExpenseCategory,
+} from "@/services/income-expense";
 import {
   keepPreviousData,
   useInfiniteQuery,
@@ -31,18 +31,18 @@ function useIncomeExpenseCategories({ params } = {}) {
     queryFn: getIncomeExpenseCategories(params),
   });
 }
-function useExpenseCategoriesDetail(idx) {
+function useIncomeExpenseCategoriesDetail(idx) {
   const {
     business: { business },
   } = useBusiness();
   return useQuery({
     queryKey: ["expense-category-detail", business.idx, idx],
     enabled: idx ? true : false,
-    queryFn: getExpenseCategoriesDetail(idx),
+    queryFn: getIncomeExpenseCategoriesDetail(idx),
   });
 }
 // mutations
-function useCreateOrUpdateExpenseCategory({
+function useCreateOrUpdateIncomeExpenseCategory({
   mode = "add",
   onSuccess,
   onError,
@@ -52,7 +52,7 @@ function useCreateOrUpdateExpenseCategory({
     business: { business },
   } = useBusiness();
   return useMutation({
-    mutationFn: mode === "edit" ? updateExpenseCategory : createExpenseCategory,
+    mutationFn: mode === "edit" ? updateIncomeExpenseCategory : createIncomeExpenseCategory,
     onSuccess: (data) => {
       queryClient.invalidateQueries({
         queryKey: ["expense-categories"],
@@ -70,17 +70,17 @@ function useCreateOrUpdateExpenseCategory({
   });
 }
 
-function useDeleteExpenseCategory({ onSuccess }) {
+function useDeleteIncomeExpenseCategory({ onSuccess }) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: deleteExpenseCategory,
+    mutationFn: deleteIncomeExpenseCategory,
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["expense-categories"] });
       onSuccess?.(data);
     },
   });
 }
-function useCreateOrUpdateExpense(
+function useCreateOrUpdateIncomeExpense(
   expenseId,
   { mode = "Add", onSuccess, onError }
 ) {
@@ -89,7 +89,7 @@ function useCreateOrUpdateExpense(
     business: { business },
   } = useBusiness();
   return useMutation({
-    mutationFn: mode === "Edit" ? updateExpense(expenseId) : createExpense,
+    mutationFn: mode === "Edit" ? updateIncomeExpense(expenseId) : createIncomeExpense,
     onSuccess(data) {
       queryClient.invalidateQueries({
         queryKey: ["transactions"],
@@ -113,40 +113,11 @@ function useCreateOrUpdateExpense(
     },
   });
 }
-// function useUpdateExpense(expenseId, { onSuccess, onError } = {}) {
-//   const queryClient = useQueryClient();
-//   const {
-//     business: { business },
-//   } = useBusiness();
-//   return useMutation({
-//     mutationFn: updateExpense(expenseId),
-//     onSuccess(data) {
-//       queryClient.invalidateQueries({
-//         queryKey: ["transactions"],
-//       });
-//       queryClient.invalidateQueries({
-//         queryKey: ["expense-categories"],
-//       });
-//       queryClient.invalidateQueries({
-//         queryKey: ["expense-category-detail"],
-//       });
-//       queryClient.invalidateQueries({
-//         queryKey: ["detail"],
-//       });
-//       queryClient.invalidateQueries({
-//         queryKey: ["serial", "numbers", business.idx],
-//       });
-//       onSuccess?.(data);
-//     },
-//     onError(errorResponse) {
-//       onError?.(errorResponse);
-//     },
-//   });
-// }
-function useDeleteExpense({ onSuccess }) {
+
+function useDeleteIncomeExpense({ onSuccess }) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: deleteExpense,
+    mutationFn: deleteIncomeExpense,
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["expense-categories"] });
       queryClient.invalidateQueries({
@@ -159,9 +130,9 @@ function useDeleteExpense({ onSuccess }) {
 }
 export {
   useIncomeExpenseCategories,
-  useExpenseCategoriesDetail,
-  useCreateOrUpdateExpenseCategory,
-  useDeleteExpenseCategory,
-  useCreateOrUpdateExpense,
-  useDeleteExpense,
+  useIncomeExpenseCategoriesDetail,
+  useCreateOrUpdateIncomeExpenseCategory,
+  useDeleteIncomeExpenseCategory,
+  useCreateOrUpdateIncomeExpense,
+  useDeleteIncomeExpense,
 };

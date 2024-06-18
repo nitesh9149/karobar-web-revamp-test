@@ -1,13 +1,13 @@
-import { ExpenseTransactions } from "@/components/expenses/expense-transactions";
+import { IncomeExpenseTransactions } from "@/components/income-expense/income-expense-transactions";
 import { ExpensesLayoutWrapper } from "@/layouts/expense";
-import { ExpenseDetailOverview } from "@/components/expenses/expense-detail-overview";
+import { IncomeExpenseDetailOverview } from "@/components/income-expense/income-expense-detail-overview";
 
 export default function ExpenseDetailPage() {
   return (
     <>
       <section className="p-6 bg-background">
-        <ExpenseDetailOverview type="expense" />
-        <ExpenseTransactions type="expense" />
+        <IncomeExpenseDetailOverview type="expense" />
+        <IncomeExpenseTransactions type="expense" />
       </section>
     </>
   );

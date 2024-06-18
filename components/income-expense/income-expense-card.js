@@ -5,7 +5,7 @@ import { useRouter } from "next/router";
 import { useInView } from "react-intersection-observer";
 import { BrowseCard } from "../browse-card";
 
-export function ExpenseCard({ idx, name, totalAmount, type = "expense" }) {
+export function IncomeExpenseCard({ idx, name, totalAmount, type = "expense" }) {
   const router = useRouter();
   const active = router.query.id == idx;
   return (
@@ -22,7 +22,7 @@ export function ExpenseCard({ idx, name, totalAmount, type = "expense" }) {
   );
 }
 
-const ExpenseList = ({ children, hasNextPage, fetchNextPage }) => {
+const IncomeExpenseList = ({ children, hasNextPage, fetchNextPage }) => {
   const containerRef = useRef();
   const { ref, inView } = useInView({
     rootMargin: "0px 0px 200px 0px",
@@ -43,4 +43,4 @@ const ExpenseList = ({ children, hasNextPage, fetchNextPage }) => {
     </ul>
   );
 };
-export { ExpenseList };
+export { IncomeExpenseList };

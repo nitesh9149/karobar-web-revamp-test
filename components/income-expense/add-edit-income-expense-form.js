@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/dialog";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 import { MultiImageUpload } from "../multi-image-upload";
-import { AddExpenseItem } from "./add-expense-item";
+import { AddEditIncomeExpenseItem } from "./add-edit-income-expense-item";
 import { PaymentSelect } from "../payment-select";
 import { useToast } from "@/hooks/use-toast";
 import { formatDate } from "@/utils";
@@ -37,10 +37,11 @@ import {
   useSerialNumbers,
   useTransactionDetail,
 } from "@/query-mutations/transactions";
-import { useCreateOrUpdateExpense } from "@/query-mutations/expense";
+import { useCreateOrUpdateIncomeExpense } from "@/query-mutations/income-expense";
 import { IncrementSerialNumber } from "../increment-serial-number";
+import { usePaymentAccounts } from "@/query-mutations/payment";
 
-const ExpenseDialogContent = ({ title, children, ...props }) => {
+const IncomeExpenseDialogContent = ({ title, children, ...props }) => {
   return (
     <DialogContentBordered className="max-w-[550px]" title={title} {...props}>
       {children}
@@ -48,7 +49,7 @@ const ExpenseDialogContent = ({ title, children, ...props }) => {
   );
 };
 
-const ExpenseForm = ({
+const IncomeExpenseForm = ({
   mode,
   type = "expense",
   readOnlyMode = false,
@@ -64,6 +65,7 @@ const ExpenseForm = ({
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
   const [serialNumber, setSerialNumber] = useState();
   const { toast } = useToast();
+  const { data: paymentMethods } = usePaymentAccounts();
   const { data: expenseTransactionDetail } = useTransactionDetail(
     expenseDetail?.idx,
     { enabled: expenseDetail?.idx ? true : false }
@@ -135,7 +137,7 @@ const ExpenseForm = ({
     mode,
     type,
   ]);
-  const createOrUpdateExpenseMutation = useCreateOrUpdateExpense(
+  const createOrUpdateExpenseMutation = useCreateOrUpdateIncomeExpense(
     expenseDetail?.idx,
     {
       mode,
@@ -350,7 +352,7 @@ const ExpenseForm = ({
                 )}
               />
               <div className="w-full border border-soft" />
-              <AddExpenseItem
+              <AddEditIncomeExpenseItem
                 expenseItems={form.watch("expenseItems")}
                 control={form.control}
                 setValue={form.setValue}
@@ -390,6 +392,7 @@ const ExpenseForm = ({
                       <PaymentSelect
                         value={field.value}
                         onChange={(value) => field.onChange(value)}
+                        options={paymentMethods}
                       />
                       <FormMessage />
                     </FormItem>
@@ -464,4 +467,4 @@ const ExpenseForm = ({
   );
 };
 
-export { ExpenseDialogContent, ExpenseForm };
+export { IncomeExpenseDialogContent, IncomeExpenseForm };
