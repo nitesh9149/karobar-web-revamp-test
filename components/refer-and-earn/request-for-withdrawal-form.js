@@ -180,7 +180,7 @@ const schema = z.object({
 });
 const paymentTypes = [
   {
-    label: "Esewa",
+    label: "eSewa",
     value: "esewa",
     image: <Image src="/img/esewa.png" width="24" height="24" alt="esewa" />,
   },
