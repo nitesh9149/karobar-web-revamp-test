@@ -125,12 +125,12 @@ function FaqCategoriesListSection() {
                         src={icon ? icon : "/img/logo-placeholder.png"}
                         alt={title}
                       />
-                      <HeadingMd className="pt-5 leading-7 break-all">
+                      <HeadingMd className="pt-5 leading-7">
                         {title}
                       </HeadingMd>
                       <BodyMd
                         weight={"400"}
-                        className="text-default-secondary leading-6 break-all"
+                        className="text-default-secondary leading-6"
                       >
                         {body}
                       </BodyMd>

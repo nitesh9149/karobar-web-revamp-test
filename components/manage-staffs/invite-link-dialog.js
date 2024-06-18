@@ -184,7 +184,7 @@ const InviteLink = ({ name, link }) => {
           </svg>
         </span>
         <div className="flex flex-col gap-1">
-          <HeadingMd className="text-center break-all">
+          <HeadingMd className="text-center">
             Send Invite Link to {name}
           </HeadingMd>
           <BodySm className="text-16 text-center">
