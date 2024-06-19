@@ -54,7 +54,7 @@ function IncomeExpenseDetailOverview({ type = "expense" }) {
               : ""
           }`}
       />
-      <div className="border-b border-border pb-6">
+      <div className="pb-6">
         <div className="min-h-[60px] flex flex-col gap-4 lg:flex-row lg:justify-between">
           <div className="space-y-1.5">
             {!isLoading ? (
@@ -170,7 +170,7 @@ function DeleteCategoryModal({ type, isExpenseList, categoryIdx, isLoading }) {
         <AlertDialogFooter>
           <AlertDialogCancel asChild>
             <Button size="2" intent="outline">
-              {isExpenseList ? "Okay, Got It" : "Cancel"}
+              {isExpenseList ? "Okay, Got It" : "No, Keep"}
             </Button>
           </AlertDialogCancel>
           {!isExpenseList && (

@@ -68,109 +68,133 @@ export function IncomeExpenseTransactions({ type = "expense" }) {
     root: containerRef.current,
   });
   const typeTitle = type === "income" ? "Income" : "Expense";
-  // useEffect(() => {
-  //   if (hasNextPage && inView) {
-  //     fetchNextPage();
-  //   }
-  // }, [fetchNextPage, hasNextPage, inView]);
+
+  const isInitialFetch =
+    !isLoading && !expenseList.length && !debouncedSearchValue;
   return (
     <>
-      <div className="pt-7">
-        <div className="space-y-6">
-          <div className="flex gap-3 items-center">
-            <HeadingSm>
-              All {typeTitle}{" "}
-              {data?.pages[0]?.count ? `(${data?.pages[0]?.count})` : ""}
-            </HeadingSm>
-            <div className="flex-grow" />
-            <ExpandableSearch value={search} onChange={setSearch} />
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button iconStart={UnfoldIcon} size="2" intent="outline">
-                  Sort
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuRadioGroup
-                  value={selectedSortBy}
-                  onValueChange={setSelectedSortBy}
-                >
-                  {sortByOptions.map(({ label, value }) => (
-                    <DropdownMenuRadioItem key={value} value={value}>
-                      {label}
-                    </DropdownMenuRadioItem>
-                  ))}
-                </DropdownMenuRadioGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-          {expenseList?.length > 0 || isLoading ? (
-            <Table ref={containerRef}>
-              <TableHeader className="sticky top-0 z-10">
-                <TableRow>
-                  <TableHead>{typeTitle} No</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Payment Mode</TableHead>
-                  <TableHead>Total Amount</TableHead>
-                  <TableHead>Remarks</TableHead>
-                  <TableHead>Action</TableHead>
-                </TableRow>
-              </TableHeader>
-
-              <TableBody>
-                {!isLoading ? (
-                  expenseList?.map((expense) => (
-                    <TableRow key={expense.idx}>
-                      <TableCell>{expense.number}</TableCell>
-                      <TableCell>
-                        <DateTooltip date={expense.date} />
-                      </TableCell>
-                      <TableCell>{expense.from_account_name}</TableCell>
-                      <TableCell>
-                        Rs. {formatNumber(Number(expense.total_amount))}
-                      </TableCell>
-                      <TableCell>
-                        <RemarkHoverCard
-                          remark={expense.note || TABLE_FALLBACK_TEXT}
-                        />
-                      </TableCell>
-                      <TableCell>
-                        <AddEditIncomeExpenseDialog type={type} mode="Edit" expenseDetail={expense} />
-                        <DeleteIncomeExpenseItem
-                          type={type}
-                          expenseIdx={expense.idx}
-                        />
-                      </TableCell>
-                    </TableRow>
-                  ))
-                ) : (
-                  <TableSkeleton col={6} row={20} />
-                )}
-                <TableRow ref={ref} />
-              </TableBody>
-            </Table>
-          ) : (
-            <div className="h-full grid place-content-center pt-6">
-              <Empty>
-                <figure className="w-[226px] aspect-square  mx-auto relative">
-                  <Image
-                    fill
-                    className="object-cover"
-                    src="/img/no-result-variant.png"
-                    alt="Image for Empty List"
-                  />
-                </figure>
-                <EmptyHeader>
-                  <EmptyTitle>No {typeTitle} Found</EmptyTitle>
-                  <EmptyDescription>
-                    Add first {typeTitle} to this category from above
-                  </EmptyDescription>
-                </EmptyHeader>
-              </Empty>
+      {!isInitialFetch ? (
+        <div className="pt-7 border-t border-border ">
+          <div className="space-y-6">
+            <div className="flex gap-3 items-center">
+              <HeadingSm>
+                All {typeTitle}{" "}
+                {data?.pages[0]?.count ? `(${data?.pages[0]?.count})` : ""}
+              </HeadingSm>
+              <div className="flex-grow" />
+              <ExpandableSearch value={search} onChange={setSearch} />
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button iconStart={UnfoldIcon} size="2" intent="outline">
+                    Sort
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuRadioGroup
+                    value={selectedSortBy}
+                    onValueChange={setSelectedSortBy}
+                  >
+                    {sortByOptions.map(({ label, value }) => (
+                      <DropdownMenuRadioItem key={value} value={value}>
+                        {label}
+                      </DropdownMenuRadioItem>
+                    ))}
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
-          )}
+            {expenseList?.length > 0 || isLoading ? (
+              <Table ref={containerRef}>
+                <TableHeader className="sticky top-0 z-10">
+                  <TableRow>
+                    <TableHead>{typeTitle} No</TableHead>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Payment Mode</TableHead>
+                    <TableHead>Total Amount</TableHead>
+                    <TableHead>Remarks</TableHead>
+                    <TableHead>Action</TableHead>
+                  </TableRow>
+                </TableHeader>
+
+                <TableBody>
+                  {!isLoading ? (
+                    expenseList?.map((expense) => (
+                      <TableRow key={expense.idx}>
+                        <TableCell>{expense.number}</TableCell>
+                        <TableCell>
+                          <DateTooltip date={expense.date} />
+                        </TableCell>
+                        <TableCell>{expense.from_account_name}</TableCell>
+                        <TableCell>
+                          Rs. {formatNumber(Number(expense.total_amount))}
+                        </TableCell>
+                        <TableCell>
+                          <RemarkHoverCard
+                            remark={expense.note || TABLE_FALLBACK_TEXT}
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <AddEditIncomeExpenseDialog
+                            type={type}
+                            mode="Edit"
+                            expenseDetail={expense}
+                          />
+                          <DeleteIncomeExpenseItem
+                            type={type}
+                            expenseIdx={expense.idx}
+                          />
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  ) : (
+                    <TableSkeleton col={6} row={20} />
+                  )}
+                  <TableRow ref={ref} />
+                </TableBody>
+              </Table>
+            ) : (
+              <div className="h-full grid place-content-center pt-[10vh]">
+                <Empty>
+                  <figure className="w-[226px] aspect-square  mx-auto relative">
+                    <Image
+                      fill
+                      className="object-cover"
+                      src="/img/no-result-variant.png"
+                      alt="Image for Empty List"
+                    />
+                  </figure>
+                  <EmptyHeader>
+                    <EmptyTitle>No {typeTitle} Found</EmptyTitle>
+                    <EmptyDescription>
+                      Try searching for other keywords
+                    </EmptyDescription>
+                  </EmptyHeader>
+                </Empty>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="h-full grid place-content-center pt-[12vh]">
+          <Empty>
+            <figure className="w-[226px] aspect-square  mx-auto relative">
+              <Image
+                fill
+                className="object-cover"
+                src="/img/no-result-variant.png"
+                alt="Image for Empty List"
+              />
+            </figure>
+            <EmptyHeader>
+              <EmptyTitle>No {typeTitle} Found</EmptyTitle>
+              <EmptyDescription>
+                To add {type} to this category, click on the &apos;Add New{" "}
+                {typeTitle}&apos; button.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        </div>
+      )}
     </>
   );
 }
