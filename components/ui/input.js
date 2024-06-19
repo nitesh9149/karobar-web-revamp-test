@@ -480,7 +480,16 @@ const SelectInput = React.forwardRef(
 SelectInput.displayName = "SelectInput";
 
 const DatePicker = React.forwardRef(
-  ({ placeholder = "Pick a date", readOnly, date, setDate }, ref) => {
+  (
+    {
+      placeholder = "Pick a date",
+      readOnly,
+      format = "yyyy-MM-dd",
+      date,
+      setDate,
+    },
+    ref
+  ) => {
     return (
       <Popover>
         <FormControl>
@@ -496,7 +505,7 @@ const DatePicker = React.forwardRef(
                 !date && "text-default-tertiary"
               )}
             >
-              {(date && formatDate(date, "yyyy-MM-dd")) || placeholder}
+              {(date && formatDate(date, format)) || placeholder}
             </Button>
           </PopoverTrigger>
         </FormControl>

@@ -26,28 +26,15 @@ import { z } from "zod";
 import { getInitialValues } from "../parties/import-party-detail-modal";
 import { useItemBulkCreate } from "@/query-mutations/items";
 
-function ImportItemDetailModal({ rowId, itemData, updateRow }) {
-  const [open, setOpen] = useState(false);
+function ImportItemDetailModal({ children, ...props }) {
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <IconButton
-          label="Edit Item"
-          intent="neutralSoft"
-          className="bg-transparent"
-        >
-          <EditIcon />
-        </IconButton>
-      </DialogTrigger>
-      <DialogContentBordered className="max-w-2xl" title="Edit Item Details">
-        <ImportItemDetailForm
-          afterSubmit={() => setOpen(false)}
-          rowId={rowId}
-          updateRow={updateRow}
-          itemData={itemData}
-        />
-      </DialogContentBordered>
-    </Dialog>
+    <DialogContentBordered
+      className="max-w-2xl"
+      title="Edit Item Details"
+      {...props}
+    >
+      {children}
+    </DialogContentBordered>
   );
 }
 
@@ -341,4 +328,4 @@ const schema = z.object({
   remarks: z.string().optional(),
 });
 
-export { ImportItemDetailModal };
+export { ImportItemDetailModal, ImportItemDetailForm };

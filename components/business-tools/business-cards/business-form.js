@@ -8,8 +8,6 @@ import {
 } from "@/components/icons";
 import { InputwithIcons } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useAuth } from "@/context/auth";
-import { useBusinessDetail } from "@/query-mutations/business";
 import { useEffect } from "react";
 
 function BusinessForm({
@@ -17,9 +15,9 @@ function BusinessForm({
   formValues,
   setFormValues,
   removeFile,
+  user,
+  businessData,
 }) {
-  const { user } = useAuth();
-  const { data: businessData } = useBusinessDetail();
   useEffect(() => {
     if (businessData) {
       setFormValues({
@@ -77,6 +75,7 @@ function BusinessForm({
             value={formValues?.contactNumber}
             onChange={handleValueChange}
             startIcon={<CallIcon />}
+            maxLength="17"
             placeholder="Enter your contact number"
           />
         </div>

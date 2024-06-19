@@ -2,18 +2,18 @@
 
 import { HeadingLg } from "../ui/typography";
 import { SearchInput } from "../ui/input";
-import { ExpenseCard, ExpenseList } from "./expense-card";
+import { IncomeExpenseCard, IncomeExpenseList } from "./income-expense-card";
 import { Button } from "../ui/button";
 import { Dialog, DialogTrigger } from "../ui/dialog";
 import { PlusIcon } from "../icons";
-import { useIncomeExpenseCategories } from "@/query-mutations/expense";
+import { useIncomeExpenseCategories } from "@/query-mutations/income-expense";
 import { useState } from "react";
 import { useDebounce } from "@uidotdev/usehooks";
 import { Skeleton } from "../ui/skeleton";
 import {
-  AddCategoryForm,
+  AddEditCategoryForm,
   CategoryDialogContent,
-} from "./add-expense-category-form";
+} from "./add-edit-income-expense-category-form";
 import {
   Empty,
   EmptyDescription,
@@ -22,7 +22,7 @@ import {
 } from "../ui/empty-state";
 import Image from "next/image";
 
-export function BrowseExpenses() {
+export function BrowseIncomeExpenses({ type = "expense" }) {
   const [searchValue, setSearchValue] = useState("");
   const [showCategoryDialog, setShowCategoryDialog] = useState(false);
   const debouncedSearchValue = useDebounce(searchValue, 200);
@@ -34,17 +34,20 @@ export function BrowseExpenses() {
   } = useIncomeExpenseCategories({
     params: {
       search: debouncedSearchValue,
+      type: type,
     },
   });
   const filteredExpenseCategories =
     expenseCategories?.pages.flatMap((page) => page.results) || [];
+
+  const typeTitle = type === "income" ? "Income" : "Expense";
 
   return (
     <>
       <div className="p-6">
         <div className="flex items-center justify-between">
           <HeadingLg>
-            Expenses{" "}
+            {typeTitle}{" "}
             {expenseCategories?.pages[0].count > 0
               ? `(${expenseCategories?.pages[0].count})`
               : ""}
@@ -59,12 +62,12 @@ export function BrowseExpenses() {
               </Button>
             </DialogTrigger>
             <CategoryDialogContent title="Add New Category">
-              <AddCategoryForm
+              <AddEditCategoryForm
                 onCategoryCreate={() => {
                   setShowCategoryDialog(false);
                 }}
                 mode="add"
-                category={{ type: "expense" }}
+                category={{ type: type }}
               />
             </CategoryDialogContent>
           </Dialog>
@@ -78,15 +81,16 @@ export function BrowseExpenses() {
           />
         </div>
       </div>
-      <ExpenseList fetchNextPage={fetchNextPage} hasNextPage={hasNextPage}>
+      <IncomeExpenseList fetchNextPage={fetchNextPage} hasNextPage={hasNextPage}>
         <>
           {!isLoading ? (
             filteredExpenseCategories.length ? (
               filteredExpenseCategories?.map(({ idx, name, total_amount }) => (
-                <ExpenseCard
+                <IncomeExpenseCard
                   key={idx}
                   idx={idx}
                   name={name}
+                  type={type}
                   totalAmount={total_amount}
                 />
               ))
@@ -94,15 +98,15 @@ export function BrowseExpenses() {
               <NoCategoriesEmptyView />
             )
           ) : (
-            <ExpenseCardSkeleton />
+            <IncomeExpenseCardSkeleton />
           )}
         </>
-      </ExpenseList>
+      </IncomeExpenseList>
     </>
   );
 }
 
-function ExpenseCardSkeleton() {
+function IncomeExpenseCardSkeleton() {
   return [...Array(10).keys()].map((id) => (
     <div key={id} className="py-4 px-6">
       <div className="flex gap-3">

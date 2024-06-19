@@ -29,28 +29,32 @@ import { useToast } from "@/hooks/use-toast";
 import { useDeleteReminder } from "@/query-mutations/business-tools";
 import { useEffect, useRef } from "react";
 import { useInView } from "react-intersection-observer";
+import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 
 function RemindersTable({
   remindersList,
   isLoading,
-  hasNextPage,
+  isFetching,
   fetchNextPage,
+  isFetchingNextPage,
+  remindersCount
 }) {
-  const containerRef = useRef();
-  const { ref, inView } = useInView({
-    rootMargin: "0px 0px 100px 0px",
-    root: containerRef.current,
-  });
 
-  useEffect(() => {
-    if (hasNextPage && inView) {
-      fetchNextPage();
-    }
-  }, [fetchNextPage, hasNextPage, inView]);
-  
+  const [tableContainerRef, fetchMoreOnBottomReached] =
+    useFetchNextDataOnBottomReached({
+      fetchNextPage,
+      isFetching,
+      totalFetchedCount: remindersList?.length,
+      totalDbRowCount: remindersCount,
+    });
+
   return (
-    <Table ref={containerRef} className="mt-4 max-h-[36rem]">
-      <TableHeader className="sticky top-0 z-10">
+    <Table
+      ref={tableContainerRef}
+      containerClassName="max-h-[40rem] overflow-y-auto"
+      onTableContainerScroll={fetchMoreOnBottomReached}
+    >
+      <TableHeader>
         <TableRow>
           <TableHead>Type</TableHead>
           <TableHead>Title</TableHead>
@@ -118,9 +122,9 @@ function RemindersTable({
             )
           )
         ) : (
-          <TableSkeleton col={5} row={20} />
+          <TableSkeleton col={5} row={15} />
         )}
-        <TableRow ref={ref} />
+        {isFetchingNextPage && <TableSkeleton row={5} col={5} />}
       </TableBody>
     </Table>
   );
