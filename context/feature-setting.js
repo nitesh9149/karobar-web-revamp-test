@@ -1,23 +1,40 @@
-import { createContext, useContext } from "react";
+import { createContext, useContext, useRef } from "react";
+import { createStore, useStore } from "zustand";
+
+const createFeatureSettingsStore = (initProps) => {
+  return createStore((set) => ({
+    ...initProps,
+    updatePartySetting: (updates) =>
+      set((state) => ({
+        partySettings: {
+          ...state.partySettings,
+          ...updates,
+        },
+      })),
+  }));
+};
 
 const FeatureSettingContext = createContext();
 
-function FeatureSettingsProvider({
-  featureSettings,
-  setFeatureSettings,
-  children,
-}) {
+function FeatureSettingProvider({ featureSetting, children }) {
+  const storeRef = useRef();
+
+  if (!storeRef.current) {
+    storeRef.current = createFeatureSettingsStore(featureSetting);
+  }
+
   return (
-    <FeatureSettingContext.Provider
-      value={{ featureSettings, setFeatureSettings }}
-    >
+    <FeatureSettingContext.Provider value={storeRef.current}>
       {children}
     </FeatureSettingContext.Provider>
   );
 }
 
-function useFeatureSettings() {
-  return useContext(FeatureSettingContext);
+function useFeatureSetting(selector) {
+  const store = useContext(FeatureSettingContext);
+  if (!store)
+    throw new Error("Missing FeatureSettingContext.Provider in the tree");
+  return useStore(store, selector);
 }
 
-export { FeatureSettingsProvider, useFeatureSettings };
+export { FeatureSettingProvider, useFeatureSetting };

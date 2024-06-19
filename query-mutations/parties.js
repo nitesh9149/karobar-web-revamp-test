@@ -28,10 +28,11 @@ import {
 import { useRouter } from "next/router";
 
 function usePartiesList({ params } = {}) {
+  const queryClient = useQueryClient();
   const {
     business: { business },
   } = useBusiness();
-  return useInfiniteQuery({
+  const query = useInfiniteQuery({
     initialPageParam: 1,
     queryKey: ["party", "list", business.idx, params],
     getNextPageParam(lastPage, allPages) {
@@ -40,6 +41,27 @@ function usePartiesList({ params } = {}) {
     placeholderData: keepPreviousData,
     queryFn: getPartiesList(params),
   });
+
+  console.log({
+    previousBusinessCachedData: queryClient.getQueryData([
+      "party",
+      "list",
+      "wVFcPcFo5HY8MMRjppHGQL",
+      params,
+    ]),
+    currentBusinessCachedData: queryClient.getQueryData([
+      "party",
+      "list",
+      business.idx,
+      params,
+    ]),
+    queryKey: ["party", "list", business.idx, params],
+    isLoading: query.isLoading,
+    data: query.data?.pages,
+    isPlaceholderData: query.isPlaceholderData,
+  });
+
+  return query;
 }
 
 function usePartiesSelectList({ params } = {}) {
@@ -72,17 +94,6 @@ function usePartyCategories() {
   return useQuery({
     queryKey: ["party", "category", "list", business.idx],
     queryFn: getPartyCategories,
-  });
-}
-
-export function usePartySettings(options) {
-  const {
-    business: { business },
-  } = useBusiness();
-  return useQuery({
-    queryKey: ["party", "settings", business.idx],
-    queryFn: getPartySettings(business.idx),
-    ...options,
   });
 }
 
@@ -198,21 +209,16 @@ function useCreateOrUpdateParty({ mode = "add", onSuccess, onError }) {
 }
 
 function useUpdatePartySettings({ onSuccess, onError } = {}) {
-  const queryClient = useQueryClient();
   const {
     business: { business },
   } = useBusiness();
+
   return useMutation({
     mutationFn: updatePartySettings(business.idx),
     onSuccess(data) {
-      queryClient.invalidateQueries({
-        queryKey: ["party", "settings", business.idx],
-      });
-      console.log({ data });
       onSuccess?.(data);
     },
     onError(errorResponse) {
-      console.log(errorResponse);
       onError?.(errorResponse);
     },
   });

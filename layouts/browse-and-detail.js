@@ -1,8 +1,8 @@
 import { cn } from "@/utils";
 import { ErrorBoundary } from "@/components/error-boundary";
 
-function BrowseAndDetailLayout({ children }) {
-  return <div className="h-full flex">{children}</div>;
+function BrowseAndDetailLayout({ className, children }) {
+  return <div className={cn("h-full flex", className)}>{children}</div>;
 }
 
 function BrowseView({ className, ...props }) {

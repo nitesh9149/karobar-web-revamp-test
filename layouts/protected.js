@@ -13,7 +13,7 @@ function ProtectedLayout({ children }) {
   const router = useRouter();
   const { user, isUserLoading } = useAuth();
 
-  const [featureSettings, setFeatureSettings] = useState(null);
+  const [featureSetting, setFeatureSetting] = useState(null);
   const isChooseAccountPage = router.pathname === "/choose-account";
 
   useEffect(() => {
@@ -22,7 +22,7 @@ function ProtectedLayout({ children }) {
     if (businessIdx) {
       getBusinessDetail(businessIdx)
         .then((data) => {
-          setFeatureSettings(snakeToCamelCase(data.meta));
+          setFeatureSetting(snakeToCamelCase(data.meta));
         })
         .catch((error) => {
           console.log({ error });
@@ -30,15 +30,15 @@ function ProtectedLayout({ children }) {
     }
   }, []);
 
-  if ((!user && isUserLoading) || (!featureSettings && !isChooseAccountPage)) {
+  if ((!user && isUserLoading) || (!featureSetting && !isChooseAccountPage)) {
     return <RedirectLoader portal={false}>Setting up....</RedirectLoader>;
   }
 
   return (
     <PreferencesProvider>
       <BusinessProvider
-        featureSettings={featureSettings}
-        setFeatureSettings={setFeatureSettings}
+        featureSetting={featureSetting}
+        setFeatureSetting={setFeatureSetting}
       >
         {children}
       </BusinessProvider>

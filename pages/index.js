@@ -51,6 +51,7 @@ export default function DashboardPage() {
   const { user } = useAuth();
   const [showAmount, toggleShowAmount] = useToggle(true);
 
+  return null;
   return (
     <Page>
       <div className="gap-3 flex md:flex-row flex-col md:items-center">

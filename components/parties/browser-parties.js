@@ -32,7 +32,7 @@ import {
 import { cn } from "@/utils";
 import { useDebounce } from "@uidotdev/usehooks";
 import { usePartiesList, usePartyCategories } from "@/query-mutations/parties";
-import { useFeatureSettings } from "@/context/feature-setting";
+import { useFeatureSetting } from "@/context/feature-setting";
 
 function BrowseParties() {
   const [query, setQuery] = useState("");
@@ -150,9 +150,11 @@ function BrowseParties() {
 }
 
 function PartyTypeFilter({ value, onValueChange }) {
-  const { featureSettings } = useFeatureSettings();
+  const partyCategory = useFeatureSetting(
+    (state) => state.partySettings.partyCategory
+  );
 
-  return featureSettings.partySettings.partyCategory ? (
+  return partyCategory ? (
     <Select value={value} onValueChange={onValueChange}>
       <SelectTrigger className="text-default-secondary">
         <SelectValue placeholder="Type" />
@@ -185,8 +187,9 @@ function PartyTypeFilter({ value, onValueChange }) {
 }
 
 function PartyCategorySelect({ value, onValueChange }) {
-  const { featureSettings } = useFeatureSettings();
-  const partyCategory = featureSettings.partySettings.partyCategory;
+  const partyCategory = useFeatureSetting(
+    (state) => state.partySettings.partyCategory
+  );
   const partyCategoryQuery = usePartyCategories();
 
   return partyCategory ? (

@@ -8,11 +8,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/router";
 import { useToast } from "@/hooks/use-toast";
 import { RedirectLoader } from "@/components/redirect-loader";
-import { FeatureSettingsProvider } from "./feature-setting";
+import { FeatureSettingProvider } from "./feature-setting";
 
 const BusinessContext = createContext(null);
 
-function BusinessProvider({ children, featureSettings, setFeatureSettings }) {
+function BusinessProvider({ children, featureSetting, setFeatureSetting }) {
   const router = useRouter();
   const { user } = useAuth();
   const { toast } = useToast();
@@ -34,18 +34,17 @@ function BusinessProvider({ children, featureSettings, setFeatureSettings }) {
     if (formattedData.business.idx !== business?.business.idx) {
       try {
         setPrepareForBusinessSwitch(true);
+
         formattedData?.business?.idx &&
           Cookies.set(BUSINESS_IDX, formattedData.business.idx);
-        router.push("/");
 
         const businessDetail = await getBusinessDetail(
           formattedData.business.idx
         );
 
-        queryClient.removeQueries({ queryKey: ["party"] });
+        queryClient.removeQueries({ queryKey: ["party", "list"] });
         const formattedBusinessDetail = snakeToCamelCase(businessDetail);
-
-        setFeatureSettings(formattedBusinessDetail.meta);
+        setFeatureSetting(formattedBusinessDetail.meta);
         setBusiness(formattedData);
         setPrepareForBusinessSwitch(false);
       } catch (error) {
@@ -65,12 +64,13 @@ function BusinessProvider({ children, featureSettings, setFeatureSettings }) {
       )}
 
       <BusinessContext.Provider value={{ business, setBusinessInfo }}>
-        <FeatureSettingsProvider
-          featureSettings={featureSettings}
-          setFeatureSettings={setFeatureSettings}
+        <FeatureSettingProvider
+          // Just render everthing from scratch. If business Id get's changed
+          // key={business?.business?.idx}
+          featureSetting={featureSetting}
         >
           {children}
-        </FeatureSettingsProvider>
+        </FeatureSettingProvider>
       </BusinessContext.Provider>
     </Fragment>
   );

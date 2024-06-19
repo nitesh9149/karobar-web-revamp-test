@@ -11,11 +11,20 @@ import {
 } from "@/components/ui/card";
 import { IconButton } from "@/components/ui/icon-button";
 import { useUpdatePartySettings } from "@/query-mutations/parties";
-import { useFeatureSettings } from "@/context/feature-setting";
+import { useFeatureSetting } from "@/context/feature-setting";
+import { useShallow } from "zustand/react/shallow";
 
 const ManagePartiesSections = () => {
   const { mutate } = useUpdatePartySettings();
-  const { featureSettings, setFeatureSettings } = useFeatureSettings();
+
+  const { uploadPartyImage, updatePartySetting, partyCategory } =
+    useFeatureSetting(
+      useShallow((state) => ({
+        uploadPartyImage: state.partySettings.uploadPartyImage,
+        partyCategory: state.partySettings.partyCategory,
+        updatePartySetting: state.updatePartySetting,
+      }))
+    );
 
   return (
     <div className="space-y-4 w-full lg:max-w-[620px]">
@@ -24,7 +33,7 @@ const ManagePartiesSections = () => {
         className="flex-row items-center"
       >
         <CardBody>
-          <BodyMd weight="500">Manage Custom Fields</BodyMd>
+          <BodyMd className="font-medium">Manage Custom Fields</BodyMd>
           <BodySm id="manageCustomFields" className="text-12 font-medium">
             Manage Custom Fields for party-related information
           </BodySm>
@@ -38,7 +47,52 @@ const ManagePartiesSections = () => {
         </IconButton>
       </Card> */}
 
-      <PartyCategoryCard />
+      <CardWrapper>
+        <div className="w-full flex items-center justify-between">
+          <CardBody>
+            <BodyMd className="font-medium">Party Category</BodyMd>
+            <BodySm id="partyCategory" className="text-12 font-medium">
+              Enable Party Category to effortlessly manage parties.
+            </BodySm>
+          </CardBody>
+          <Switch
+            aria-label="Party Category"
+            aria-describedby="partyCategory"
+            defaultChecked={partyCategory}
+            onCheckedChange={(checked) => {
+              updatePartySetting({
+                partyCategory: checked,
+              });
+              mutate({ meta: { party_category: checked } });
+            }}
+          />
+        </div>
+
+        {partyCategory && (
+          <>
+            <CardSeparator />
+            <div className="w-full flex justify-between items-center">
+              <ButtonLink
+                size="2"
+                intent="plain"
+                className="p-0"
+                href="/settings/feature-settings/parties/categories"
+              >
+                Manage Parties
+              </ButtonLink>
+              <IconButton
+                size="3"
+                intent="ghost"
+                aria-label="Manage Parties"
+                aria-describedby="partyCategory"
+                href="/settings/feature-settings/parties/categories"
+              >
+                <CaretRight />
+              </IconButton>
+            </div>
+          </>
+        )}
+      </CardWrapper>
 
       <Card className="flex-row items-center">
         <CardBody>
@@ -49,79 +103,17 @@ const ManagePartiesSections = () => {
         </CardBody>
 
         <Switch
-          defaultChecked={featureSettings.partySettings.uploadPartyImage}
+          defaultChecked={uploadPartyImage}
           onCheckedChange={(checked) => {
-            setFeatureSettings((prev) => ({
-              ...prev,
-              partySettings: {
-                ...prev.partySettings,
-                uploadPartyImage: checked,
-              },
-            }));
-            // mutate({ meta: { upload_party_image: checked } });
+            updatePartySetting({
+              uploadPartyImage: checked,
+            });
+            mutate({ meta: { upload_party_image: checked } });
           }}
         />
       </Card>
     </div>
   );
 };
-
-function PartyCategoryCard() {
-  const { mutate } = useUpdatePartySettings();
-  const { featureSettings, setFeatureSettings } = useFeatureSettings();
-
-  return (
-    <CardWrapper>
-      <div className="w-full flex items-center justify-between">
-        <CardBody>
-          <BodyMd className="font-medium">Party Category</BodyMd>
-          <BodySm id="partyCategory" className="text-12 font-medium">
-            Enable Party Category to effortlessly manage parties.
-          </BodySm>
-        </CardBody>
-        <Switch
-          aria-label="Party Category"
-          aria-describedby="partyCategory"
-          defaultChecked={featureSettings.partySettings.partyCategory}
-          onCheckedChange={(checked) => {
-            setFeatureSettings((prev) => ({
-              ...prev,
-              partySettings: {
-                ...prev.partySettings,
-                partyCategory: checked,
-              },
-            }));
-            mutate({ meta: { party_category: checked } });
-          }}
-        />
-      </div>
-
-      {featureSettings.partySettings.partyCategory && (
-        <>
-          <CardSeparator />
-          <div className="w-full flex justify-between items-center">
-            <ButtonLink
-              size="2"
-              intent="plain"
-              className="p-0"
-              href="/settings/feature-settings/parties/categories"
-            >
-              Manage Parties
-            </ButtonLink>
-            <IconButton
-              size="3"
-              intent="ghost"
-              aria-label="Manage Parties"
-              aria-describedby="partyCategory"
-              href="/settings/feature-settings/parties/categories"
-            >
-              <CaretRight />
-            </IconButton>
-          </div>
-        </>
-      )}
-    </CardWrapper>
-  );
-}
 
 export { ManagePartiesSections };
