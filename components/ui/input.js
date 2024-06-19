@@ -148,62 +148,29 @@ const SearchInput = React.forwardRef(function SearchInput(
   );
 });
 
-const DecimalInput = React.forwardRef(
-  ({ value, onChange, prefix, suffix, error, ...props }, ref) => {
-    const handleChange = (e) => {
-      let text = e.target.value;
-      // Remove any non-digit or non-decimal characters, except the first decimal point
-      text = text.replace(/[^\d.]/g, "");
-      // Ensure no more than one decimal point
-      const parts = text.split(".");
-      if (parts.length > 2) {
-        text = parts[0] + "." + parts.slice(1).join("");
-      }
-      // Limit decimal places to two
-      if (parts.length === 2 && parts[1].length > 2) {
-        text = `${parts[0]}.${parts[1].slice(0, 2)}`;
-      }
-      onChange(text);
-    };
+const PositiveDecimalInput = React.forwardRef(({ onChange, ...props }, ref) => {
+  const handleChange = (e) => {
+    let text = e.target.value;
+    // Remove any non-digit or non-decimal characters, except the first decimal point
+    text = text.replace(/[^\d.]/g, "");
+    // Ensure no more than one decimal point
+    const parts = text.split(".");
+    if (parts.length > 2) {
+      text = parts[0] + "." + parts.slice(1).join("");
+    }
+    // Limit decimal places to two
+    if (parts.length === 2 && parts[1].length > 2) {
+      text = `${parts[0]}.${parts[1].slice(0, 2)}`;
+    }
+    onChange(text);
+  };
 
-    return (
-      <div className="relative w-full">
-        {prefix && (
-          <span
-            aria-hidden
-            className={cn(
-              "text-16 py-2 pointer-events-none absolute inset-y-0 ps-3 flex items-center",
-              error && "text-icon-error"
-            )}
-          >
-            {prefix}
-          </span>
-        )}
-        <Input
-          ref={ref}
-          error={error}
-          onChange={handleChange}
-          value={value}
-          className={cn("w-full", prefix && "pl-10", suffix && "pr-10")}
-          {...props}
-        />
-        {suffix && (
-          <span
-            aria-hidden
-            className={cn(
-              "text-16 py-2 pointer-events-none absolute inset-y-0 ps-3 flex items-center",
-              error && "text-icon-error"
-            )}
-          >
-            {suffix}
-          </span>
-        )}
-      </div>
-    );
-  }
-);
+  return <InputwithIcons ref={ref} {...props} onChange={handleChange} />;
+});
 
-DecimalInput.displayName = "DecimalInput";
+PositiveDecimalInput.displayName = "PositiveDecimalInput";
+
+PositiveDecimalInput.displayName = "DecimalInput";
 
 const InputwithIcons = React.forwardRef(
   (
@@ -556,5 +523,5 @@ export {
   InputWithSelect,
   inputVariants,
   TimePicker,
-  DecimalInput,
+  PositiveDecimalInput,
 };

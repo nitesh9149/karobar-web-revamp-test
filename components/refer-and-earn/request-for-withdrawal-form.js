@@ -1,6 +1,10 @@
 import { DialogClose, DialogFooterBordered } from "@/components/ui/dialog";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
-import { Input, InputwithIcons } from "@/components/ui/input";
+import {
+  Input,
+  InputwithIcons,
+  PositiveDecimalInput,
+} from "@/components/ui/input";
 import {
   Form,
   FormControl,
@@ -31,6 +35,7 @@ function RequestForWithdrawalForm({ submitSuccess }) {
   });
   const requesWithdrawal = useRequestWithdrawal({
     onSuccess: (data) => {
+      form.reset();
       toast({
         intent: "successOutline",
         title: "Request Submitted!",
@@ -67,7 +72,7 @@ function RequestForWithdrawalForm({ submitSuccess }) {
               <FormItem>
                 <FormLabel>Amount</FormLabel>
                 <FormControl>
-                  <InputwithIcons
+                  <PositiveDecimalInput
                     intent="transparent"
                     type="number"
                     startIcon="Rs."
@@ -138,7 +143,7 @@ function RequestForWithdrawalForm({ submitSuccess }) {
                   <Input
                     intent="transparent"
                     type="number"
-                    placeholder="eg. 98xxxxxxxxxx"
+                    placeholder="eg. 9xxxxxxxxx"
                     {...field}
                   />
                 </FormControl>

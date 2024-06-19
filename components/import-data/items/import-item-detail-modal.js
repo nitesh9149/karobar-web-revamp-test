@@ -17,7 +17,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { IconButton } from "@/components/ui/icon-button";
-import { DecimalInput, Input, InputwithIcons } from "@/components/ui/input";
+import { PositiveDecimalInput, Input, InputwithIcons } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
@@ -189,8 +189,8 @@ function ImportItemDetailForm({
                 <FormItem>
                   <FormLabel>Sales Price</FormLabel>
                   <FormControl>
-                    <DecimalInput
-                      prefix="Rs."
+                    <PositiveDecimalInput
+                      startIcon="Rs."
                       intent="transparent"
                       placeholder="Enter sales price"
                       {...field}
@@ -207,8 +207,8 @@ function ImportItemDetailForm({
                 <FormItem>
                   <FormLabel>Purchase Price</FormLabel>
                   <FormControl>
-                    <DecimalInput
-                      prefix="Rs."
+                    <PositiveDecimalInput
+                      startIcon="Rs."
                       intent="transparent"
                       placeholder="Enter purchase price"
                       {...field}
@@ -226,7 +226,7 @@ function ImportItemDetailForm({
                 <FormItem>
                   <FormLabel>Opening Stock</FormLabel>
                   <FormControl>
-                    <DecimalInput
+                    <PositiveDecimalInput
                       intent="transparent"
                       placeholder="Enter opening stock"
                       {...field}
@@ -244,7 +244,7 @@ function ImportItemDetailForm({
                 <FormItem>
                   <FormLabel>Low Stock</FormLabel>
                   <FormControl>
-                    <DecimalInput
+                    <PositiveDecimalInput
                       intent="transparent"
                       placeholder="Enter low stock"
                       {...field}
