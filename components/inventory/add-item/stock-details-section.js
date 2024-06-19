@@ -21,12 +21,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { IconButton } from "@/components/ui/icon-button";
-import {
-  DatePicker,
-  Input,
-  InputwithDropdown,
-  InputwithIcons,
-} from "@/components/ui/input";
+import { DatePicker, Input, InputwithIcons } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import {
   Tooltip,
@@ -35,7 +30,7 @@ import {
 } from "@/components/ui/tooltip";
 import { BodyMd, BodySm } from "@/components/ui/typography";
 import { useToggle } from "@/hooks/use-toggle";
-import React, { useState } from "react";
+import React from "react";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import {
   AddSerialNumberDialogContent,
@@ -202,12 +197,10 @@ export const StockDetailsSection = ({
                 ) : (
                   <FormControl>
                     <InputwithIcons
-                      type="number"
                       value={value.stock}
                       className={selectedPrimaryUnit && "pr-16"}
-                      onChange={(e) =>
-                        onChange({ ...value, stock: e.target.value })
-                      }
+                      isDecimalType={true}
+                      onChange={(val) => onChange({ ...value, stock: val })}
                       endIcon={selectedPrimaryUnit && selectedPrimaryUnit}
                       {...rest}
                     />
@@ -288,12 +281,10 @@ export const StockDetailsSection = ({
                       <InputwithIcons
                         placeholder="Enter Stock Quantity"
                         value={value.stock}
-                        type="number"
+                        isDecimalType={true}
                         className={selectedPrimaryUnit && "pr-16"}
                         conversionRate={conversionRate}
-                        onChange={(e) =>
-                          onChange({ ...value, stock: e.target.value })
-                        }
+                        onChange={(val) => onChange({ ...value, stock: val })}
                         endIcon={selectedPrimaryUnit && selectedPrimaryUnit}
                         {...rest}
                       />
@@ -386,12 +377,12 @@ export const UnitsDropdownInput = ({
   return (
     <div className="relative w-full">
       <FormControl>
-        <Input
+        <InputwithIcons
           className="w-full pr-20"
           error={error}
-          type="number"
           value={value.stock}
-          onChange={(e) => onChange({ ...value, stock: e.target.value })}
+          isDecimalType={true}
+          onChange={(val) => onChange({ ...value, stock: val })}
           placeholder={placeholder}
           {...props}
         />

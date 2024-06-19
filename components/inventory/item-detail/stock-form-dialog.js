@@ -100,6 +100,7 @@ function formatStockAmount(num) {
     return parseFloat(floatNum.toFixed(2));
   }
   // If it's an integer, return as is
+  console.log("flowa", floatNum);
   return floatNum;
 }
 
@@ -162,8 +163,10 @@ function StockForm({ type, item, onClose, ...props }) {
   const watchQuantity = form.watch("quantity");
   const newStock =
     watchQuantity?.type === "secondary"
-      ? formatStockAmount(watchQuantity?.stock / (item?.conversion_rate || 1))
-      : formatStockAmount(watchQuantity?.stock);
+      ? watchQuantity?.stock / (item?.conversion_rate || 1)
+      : watchQuantity?.stock;
+
+  console.log("news", newStock);
 
   return (
     <Form {...form}>
@@ -199,7 +202,7 @@ function StockForm({ type, item, onClose, ...props }) {
                     ) : (
                       <FormControl>
                         <InputwithIcons
-                          type="number"
+                          isDecimalType={true}
                           intent="transparent"
                           value={field.value}
                           onChange={field.onChange}
@@ -226,9 +229,9 @@ function StockForm({ type, item, onClose, ...props }) {
                     <BodySm as="span">New Stock:</BodySm>
                     <BodySm as="span" className="text-default font-medium">
                       {type === "add"
-                        ? formatStockAmount(item?.net_quantity ?? 0) + newStock
-                        : formatStockAmount(item?.net_quantity ?? 0) - newStock}
-                      {item?.primary_unit_title}
+                        ? item?.net_quantity + newStock
+                        : item?.net_quantity - newStock}
+                      {item?.primary_unit_title || ""}
                     </BodySm>
                   </p>
                 )}
@@ -246,7 +249,7 @@ function StockForm({ type, item, onClose, ...props }) {
                     <FormControl>
                       <InputwithIcons
                         intent="transparent"
-                        type="number"
+                        isDecimalType={true}
                         startIcon="Rs."
                         {...field}
                       />

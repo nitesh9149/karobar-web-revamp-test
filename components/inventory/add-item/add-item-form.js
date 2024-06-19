@@ -10,7 +10,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import {
-  SelectInput,
   Input,
   InputwithIcons,
   InputwithDropdown,
@@ -37,11 +36,12 @@ import { ItemCategories } from "../categories-select";
 import {
   Select,
   SelectContent,
-  SelectItemText,
   SelectItemWithItemText,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import * as SelectPrimitive from "@radix-ui/react-select";
+import { ChevronDown } from "@/components/icons";
 
 export const AddItemForm = ({
   isEditMode = false,
@@ -402,9 +402,7 @@ export const AddItemForm = ({
                         <InputwithIcons
                           value={value.price}
                           isDecimalType={true}
-                          onChange={(e) =>
-                            onChange({ ...value, price: e.target.value })
-                          }
+                          onChange={(val) => onChange({ ...value, price: val })}
                           startIcon="Rs. "
                           className={selectedPrimaryUnit && "pr-16"}
                           endIcon={
@@ -414,27 +412,16 @@ export const AddItemForm = ({
                         />
                       </FormControl>
                     ) : (
-                      <InputwithDropdown
-                        value={value.price}
-                        selectValue={value.taxType}
-                        type="number"
-                        onChange={(e) =>
-                          onChange({ ...value, price: e.target.value })
-                        }
-                        onSelectChange={(val) =>
-                          onChange({ price: "", taxType: val })
-                        }
-                        options={taxOptionTypes}
-                        className="pr-32"
-                        startIcon="Rs. "
-                        {...rest}
+                      <PricesDropdownInput
+                        placeholder=""
+                        value={value}
+                        onChange={onChange}
                       />
                     )}
                     <FormMessage />
                   </FormItem>
                 )}
               />
-
               {watchItemType === "product" && (
                 <FormField
                   control={form.control}
@@ -446,10 +433,10 @@ export const AddItemForm = ({
                         <FormControl>
                           <InputwithIcons
                             value={value?.price}
-                            onChange={(e) =>
-                              onChange({ ...value, price: e.target.value })
+                            isDecimalType={true}
+                            onChange={(val) =>
+                              onChange({ ...value, price: val })
                             }
-                            type="number"
                             startIcon="Rs. "
                             className={selectedPrimaryUnit && "pr-16"}
                             endIcon={
@@ -459,20 +446,10 @@ export const AddItemForm = ({
                           />
                         </FormControl>
                       ) : (
-                        <InputwithDropdown
-                          value={value.price}
-                          selectValue={value.taxType}
-                          type="number"
-                          onChange={(e) =>
-                            onChange({ ...value, price: e.target.value })
-                          }
-                          onSelectChange={(val) =>
-                            onChange({ price: "", taxType: val })
-                          }
-                          options={taxOptionTypes}
-                          className="pr-32"
-                          startIcon="Rs. "
-                          {...rest}
+                        <PricesDropdownInput
+                          placeholder=""
+                          value={value}
+                          onChange={onChange}
                         />
                       )}
                       <FormMessage />
@@ -485,20 +462,18 @@ export const AddItemForm = ({
               <FormField
                 control={form.control}
                 name="secondaryUnitSalesPrice"
-                render={({ field: { value, onChange, ...rest } }) => (
+                render={({ field }) => (
                   <FormItem>
                     <FormLabel>Sales Price for Secondary Unit</FormLabel>
                     <FormControl>
                       <InputwithIcons
-                        value={value}
-                        onChange={(e) => onChange(e.target.value)}
-                        type="number"
+                        isDecimalType={true}
                         startIcon="Rs. "
                         className={selectedSecondaryUnit && "pr-16"}
                         endIcon={
                           selectedSecondaryUnit && `/${selectedSecondaryUnit}`
                         }
-                        {...rest}
+                        {...field}
                       />
                     </FormControl>
                     <FormMessage />
@@ -579,7 +554,7 @@ export const AddItemForm = ({
                     <FormLabel>MRP Price</FormLabel>
                     <FormControl>
                       <InputwithIcons
-                        type="number"
+                        isDecimalType={true}
                         startIcon="Rs. "
                         className={selectedPrimaryUnit && "pr-16"}
                         endIcon={
@@ -604,7 +579,7 @@ export const AddItemForm = ({
                         <FormLabel>Wholesale Price</FormLabel>
                         <FormControl>
                           <InputwithIcons
-                            type="number"
+                            isDecimalType={true}
                             startIcon="Rs. "
                             className={selectedPrimaryUnit && "pr-16"}
                             endIcon={
@@ -625,7 +600,7 @@ export const AddItemForm = ({
                         <FormLabel>Min Wholesale Quantity</FormLabel>
                         <FormControl>
                           <InputwithIcons
-                            type="number"
+                            isDecimalType={true}
                             className={selectedPrimaryUnit && "pr-16"}
                             endIcon={
                               selectedPrimaryUnit && `/${selectedPrimaryUnit}`
@@ -772,6 +747,48 @@ export const AddItemForm = ({
         </div>
       </form>
     </Form>
+  );
+};
+
+export const PricesDropdownInput = ({
+  value,
+  onChange,
+  placeholder,
+  ...props
+}) => {
+  return (
+    <div className="relative w-full">
+      <FormControl>
+        <InputwithIcons
+          className="w-full pr-20"
+          startIcon="Rs. "
+          value={value.price}
+          isDecimalType={true}
+          onChange={(val) => onChange({ ...value, price: val })}
+          placeholder={placeholder}
+          {...props}
+        />
+      </FormControl>
+      <Select
+        onValueChange={(val) => onChange({ ...value, taxType: val })}
+        value={value.taxType}
+        className="relative"
+      >
+        <SelectPrimitive.Trigger className="absolute inset-y-1 end-1 bg-surface flex items-center justify-start gap-1 px-3 py-2 border border-border hover:bg-secondary text-default text-14 rounded-3 outline-none ring-offset-2 ring-offset-soft focus-visible:ring-2 focus-visible:ring-focus">
+          <SelectValue />
+          <SelectPrimitive.Icon>
+            <ChevronDown />
+          </SelectPrimitive.Icon>
+        </SelectPrimitive.Trigger>
+        <SelectContent align="end">
+          {taxOptionTypes?.map(({ value, label }) => (
+            <SelectItemWithItemText key={value} value={value}>
+              {label}
+            </SelectItemWithItemText>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
   );
 };
 
