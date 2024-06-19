@@ -9,10 +9,11 @@ import {
 } from "@/components/ui/table";
 import { BodySm } from "../ui/typography";
 import { formatDate, formatNumber } from "@/utils";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 
 function PlanPurchasedTable({ planPurchased }) {
   return (
-    <Table className="mt-4 border-soft">
+    <Table containerClassName="border-soft">
       <TableHeader>
         <TableRow>
           <TableHead>Name</TableHead>
@@ -25,7 +26,14 @@ function PlanPurchasedTable({ planPurchased }) {
           return (
             <TableRow key={idx}>
               <TableCell>{full_name}</TableCell>
-              <TableCell>{formatDate(purchased_on, "MMM dd, yyyy")}</TableCell>
+              <TableCell>
+                <Tooltip>
+                  <TooltipTrigger>{formatDate(purchased_on)}</TooltipTrigger>
+                  <TooltipContent
+                    title={formatDate(purchased_on, "dd MMM yyyy h:mm a")}
+                  />
+                </Tooltip>
+              </TableCell>
               <TableCell>
                 <BodySm className="text-primary-hover">
                   +Rs. {formatNumber(amount)}

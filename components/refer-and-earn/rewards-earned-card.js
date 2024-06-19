@@ -22,7 +22,7 @@ function FriendsJoinedCard({ friendsJoined, isLoading }) {
     <div className="flex rounded-5 border border-soft gap-3 p-4">
       <PersonIcon />
       <div>
-        <BodySm className="text-default-secondary">Friends Joinded</BodySm>
+        <BodySm className="text-default-secondary">Friends Joined</BodySm>
         {isLoading ? (
           <Skeleton className="h-[20px] w-[5rem] mt-1 rounded-5" />
         ) : (

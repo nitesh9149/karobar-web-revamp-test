@@ -188,7 +188,7 @@ function useCreateOrUpdateParty({ mode = "add", onSuccess, onError }) {
         queryClient.invalidateQueries({
           queryKey: ["party", "detail", business.idx, partyId],
         });
-
+      console.log("resp-data", data);
       onSuccess?.(data);
     },
     onError(errorResponse) {

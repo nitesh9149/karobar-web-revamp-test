@@ -11,10 +11,13 @@ import {
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ImportIcon, PlusIcon } from "@/components/icons";
 import Image from "next/image";
-import { cn } from "@/utils";
 import { AddEditPartyWithCustomField } from "@/components/parties/add-edit-party-with-custom-field";
 import { ProtectedLayout } from "./protected";
-import { ErrorBoundary } from "@/components/error-boundary";
+import {
+  BrowseAndDetailLayout,
+  BrowseView,
+  DetailView,
+} from "./browse-and-detail";
 
 function PartiesLayout({ children }) {
   // const partyListQuery = usePartiesList();
@@ -23,25 +26,22 @@ function PartiesLayout({ children }) {
   // const noPartiesOnInitialFetch = !partyListQuery?.isLoading && !parties.length;
   const noPartiesOnInitialFetch = false;
   return (
-    <div
-      className={cn(
-        "h-full flex",
-        noPartiesOnInitialFetch && "items-center justify-center"
-      )}
-    >
-      {noPartiesOnInitialFetch ? (
-        <PartiesEmptyView />
-      ) : (
-        <Fragment>
-          <div className="min-h-0 flex flex-col bg-background border-r border-border min-w-0 basis-[420px] flex-shrink-0">
-            <BrowseParties />
-          </div>
-          <div className="overflow-y-auto scrollbar-thin min-w-0 min-h-0 flex-1">
-            <ErrorBoundary>{children}</ErrorBoundary>
-          </div>
-        </Fragment>
-      )}
-    </div>
+    <Fragment>
+      <BrowseAndDetailLayout
+        className={noPartiesOnInitialFetch && "items-center justify-center"}
+      >
+        {noPartiesOnInitialFetch ? (
+          <PartiesEmptyView />
+        ) : (
+          <Fragment>
+            <BrowseView>
+              <BrowseParties />
+            </BrowseView>
+            <DetailView>{children}</DetailView>
+          </Fragment>
+        )}
+      </BrowseAndDetailLayout>
+    </Fragment>
   );
 }
 
@@ -67,7 +67,6 @@ function PartiesEmptyView() {
             Add New Party
           </Button>
         </AddEditPartyWithCustomField>
-
         <ButtonLink
           size="2"
           intent="outline"

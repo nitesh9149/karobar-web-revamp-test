@@ -1,6 +1,7 @@
 import { useBusiness } from "@/context/business";
 import {
   addReduceStock,
+  checkItemError,
   deleteInventoryItem,
   deleteInventorySerialNumber,
   getAllInventoryBatches,
@@ -123,6 +124,18 @@ function useCreateOrUpdateInventoryItem({
           queryKey: ["inventory", "item", "detail", id, business.idx],
         });
       }
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError(errorResponse);
+    },
+  });
+}
+
+function useCheckItemError({ onSuccess, onError }) {
+  return useMutation({
+    mutationFn: checkItemError,
+    onSuccess(data) {
       onSuccess?.(data);
     },
     onError(errorResponse) {
@@ -290,4 +303,5 @@ export {
   useInventoryBatches,
   useUpdateBatch,
   useAllInventoryBatches,
+  useCheckItemError,
 };

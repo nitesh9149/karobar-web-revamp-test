@@ -50,6 +50,7 @@ const BusinessPhotoUpload = React.forwardRef(function ImageUpload(
           key={imgPreview}
           onChange={onChange}
           className="upload-input hidden"
+          accept="image/*"
           type="file"
           aria-label={placeholder}
           {...props}

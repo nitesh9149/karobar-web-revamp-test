@@ -4,7 +4,7 @@ import { IFrameWithFallback } from "./iframe";
 import { Button } from "./ui/button";
 import {
   Dialog,
-  DialogContentBase,
+  DialogContentBasic,
   DialogTrigger,
 } from "@/components/ui/dialog";
 
@@ -24,16 +24,19 @@ function WatchVideoDialog({
         <Button
           iconStart={PlayIcon}
           iconStartClassName={iconStartClassName}
-          className={cn(className)}
+          className={cn("px-0", className)}
           intent={intent}
           size={size}
         >
           {videoLabel}
         </Button>
       </DialogTrigger>
-      <DialogContentBase className="video-play-dialog max-w-[1080px] min-h-[604px] bg-transparent border-none shadow-0">
+      <DialogContentBasic
+        title={" "}
+        className="video-play-dialog max-w-[1080px] min-h-[604px] bg-transparent border-none shadow-0"
+      >
         <IFrameWithFallback linkEmbed={link} title={title} />
-      </DialogContentBase>
+      </DialogContentBasic>
     </Dialog>
   );
 }

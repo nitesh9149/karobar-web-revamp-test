@@ -150,6 +150,42 @@ function getInvoiceStatus(totalAmount, usedAmount) {
   return status;
 }
 
+function incrementSerialNumber(prevSerialNumber) {
+  if (!prevSerialNumber) return "";
+  const serialNumber = prevSerialNumber?.split("/");
+  // If there is only one part, meaning no "/", just increment the number
+  if (serialNumber.length === 1) {
+    const number = parseInt(serialNumber[0]);
+    return (number + 1).toString();
+  }
+  // If there is a "/", increment the number after the "/"
+  const number = parseInt(serialNumber[1]);
+  serialNumber[1] = (number + 1).toString();
+  return serialNumber.join("/");
+}
+
+function getUTCDateTime(date, time) {
+  const localSetupTimeString = new Date(formatBackendDate(date) + " " + time);
+  const isoString = localSetupTimeString.toISOString();
+  const [dateString, timeString] = isoString.split("T");
+  const [hours, minutes, seconds] = timeString.split(":");
+  const formattedSeconds = seconds.split(".")[0];
+  return {
+    utcDate: dateString,
+    utcTime: `${hours}:${minutes}:${formattedSeconds}`,
+  };
+}
+function getLocaleTime(isoString) {
+  if (isoString) {
+    // Parse the string into a Date object
+    const date = new Date(isoString);
+
+    // Extract local hours, minutes, and seconds
+    const hours = date.getHours().toString().padStart(2, "0");
+    const minutes = date.getMinutes().toString().padStart(2, "0");
+    return `${hours}:${minutes}`;
+  }
+}
 export {
   cn,
   sleep,
@@ -169,4 +205,7 @@ export {
   formatBackendDate,
   getDueDuration,
   getInvoiceStatus,
+  incrementSerialNumber,
+  getUTCDateTime,
+  getLocaleTime,
 };

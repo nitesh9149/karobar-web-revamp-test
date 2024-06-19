@@ -69,6 +69,13 @@ async function postInventoryItem(formData) {
   return response.data;
 }
 
+async function checkItemError(formData) {
+  const response = await authAxios.post(`/inventory-items/`, formData, {
+    params: { check_input_error: true },
+  });
+  return response.data;
+}
+
 function updateInventoryItem(id) {
   return async (formData) => {
     const response = await authAxios.patch(`/inventory-items/${id}/`, formData);
@@ -157,4 +164,5 @@ export {
   reduceSerialNumber,
   updateInventoryBatches,
   getAllInventoryBatches,
+  checkItemError,
 };

@@ -38,7 +38,7 @@ export const ContactSupportForm = () => {
     defaultValues: {
       subject: "",
       message: "",
-      images: [],
+      images: [null, null, null],
     },
   });
   const queryClient = useQueryClient();
@@ -79,7 +79,9 @@ export const ContactSupportForm = () => {
     for (let i = 0; i < data.images.length; i++) {
       let file = data.images[i];
       let imageNumber = i + 1;
-      formData.append("image" + imageNumber, file);
+      if (file) {
+        formData.append("image_" + imageNumber, file);
+      }
     }
     mutation.mutate(formData);
   }
@@ -87,15 +89,17 @@ export const ContactSupportForm = () => {
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)}>
         <DialogHeader>
-          {!mutation.isSuccess && (
-            <Fragment>
-              <div className="flex">
+          <Fragment>
+            <div className="flex">
+              {!mutation.isSuccess && (
                 <DialogTitle>Contact Support</DialogTitle>
-                <DialogCross className="block" />
-              </div>
+              )}
+              <DialogCross className="block" />
+            </div>
+            {!mutation.isSuccess && (
               <hr className="border-soft w-screen ml-[-24px] my-1"></hr>
-            </Fragment>
-          )}
+            )}
+          </Fragment>
           {!mutation.isSuccess ? (
             <Fragment>
               <div className="pb-6">
@@ -155,12 +159,11 @@ export const ContactSupportForm = () => {
                   control={form.control}
                   name="images"
                   render={({ field: { value, onChange } }) => (
-                    <FormItem>
+                    <FormItem className="w-fit">
                       <MultiImageUpload
-                        value={value}
-                        onChange={(files) => onChange([...value, ...files])}
-                        onRemove={(files) => onChange(files)}
                         imageCount={3}
+                        value={value}
+                        onChange={onChange}
                       />
                     </FormItem>
                   )}
@@ -174,7 +177,7 @@ export const ContactSupportForm = () => {
                 title="Thank you for submission!"
                 description={
                   "Ticket ID " +
-                  mutation?.data.idx +
+                  mutation?.data.number +
                   " has been successfully assigned. We'll get back to you soon."
                 }
               ></EmptyResultState>
@@ -195,7 +198,7 @@ export const ContactSupportForm = () => {
             </ButtonWithLoader>
           </DialogFooterBordered>
         ) : (
-          <DialogFooter className="justify-center sm:justify-center md:justify-center">
+          <DialogFooter className="justify-center sm:justify-center md:justify-center pb-6">
             <DialogClose asChild>
               <ButtonLink
                 intent="primary"
