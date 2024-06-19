@@ -67,6 +67,7 @@ function GreetingForm({
             placeholder="Enter your contact number"
             value={formValues?.contactNumber}
             onChange={handleValueChange}
+            maxLength="17"
           />
         </div>
         <div className="flex flex-col gap-1">
