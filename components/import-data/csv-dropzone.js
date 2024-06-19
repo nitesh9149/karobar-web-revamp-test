@@ -136,16 +136,28 @@ function CsvDropzone({ type, populate, maxRows = 500 }) {
               ...data,
               id: index,
               "Low Stock": data["Low Stock"]
-                ? parseFloat(parseFloat(data["Low Stock"]).toFixed(2))
+                ? Math.max(
+                    0,
+                    parseFloat(parseFloat(data["Low Stock"]).toFixed(2))
+                  )
                 : 0,
               "Opening Stock": data["Opening Stock"]
-                ? parseFloat(parseFloat(data["Opening Stock"]).toFixed(2))
+                ? Math.max(
+                    0,
+                    parseFloat(parseFloat(data["Opening Stock"]).toFixed(2))
+                  )
                 : 0,
               "Sales Price": data["Sales Price"]
-                ? parseFloat(parseFloat(data["Sales Price"]).toFixed(2))
+                ? Math.max(
+                    0,
+                    parseFloat(parseFloat(data["Sales Price"]).toFixed(2))
+                  )
                 : 0,
               "Purchase Price": data["Purchase Price"]
-                ? parseFloat(parseFloat(data["Purchase Price"]).toFixed(2))
+                ? Math.max(
+                    0,
+                    parseFloat(parseFloat(data["Purchase Price"]).toFixed(2))
+                  )
                 : 0,
             };
           }

@@ -1,16 +1,13 @@
-import { EditIcon } from "@/components/icons";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   ButtonRadioGroup,
   ButtonRadioItem,
 } from "@/components/ui/button-radio-group";
 import {
-  Dialog,
   DialogClose,
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
   Form,
@@ -25,32 +22,18 @@ import { PositiveDecimalInput, Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { useCreateOrUpdateParty } from "@/query-mutations/parties";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-function ImportPartyDetailModal({ rowId, partyData, updateRow }) {
-  const [open, setOpen] = useState(false);
+function ImportPartyDetailModal({ children, ...props }) {
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <IconButton
-          label="Edit"
-          intent="neutralSoft"
-          className="bg-transparent"
-        >
-          <EditIcon />
-        </IconButton>
-      </DialogTrigger>
-      <DialogContentBordered className="max-w-2xl" title="Edit Party Details">
-        <ImportPartyDetailForm
-          partyData={partyData}
-          updateRow={updateRow}
-          rowId={rowId}
-          afterSubmit={() => setOpen(false)}
-        />
-      </DialogContentBordered>
-    </Dialog>
+    <DialogContentBordered
+      className="max-w-2xl"
+      title="Edit Party Details"
+      {...props}
+    >
+      {children}
+    </DialogContentBordered>
   );
 }
 
@@ -101,7 +84,8 @@ function ImportPartyDetailForm({
         initialValues?.[columnNamesMap.partyType] || partyTypes[0].value,
       partyAddress: initialValues?.[columnNamesMap.partyAddress] || "",
       openingBalance: initialValues?.[columnNamesMap.openingBalance] || 0,
-      openingBalanceType: paymentTypes[0].value,
+      openingBalanceType:
+        initialValues?.[columnNamesMap.balanceType] || paymentTypes[0].value,
     },
   });
 
@@ -351,4 +335,4 @@ const paymentTypes = [
   { label: "To Give", value: "Payable" },
 ];
 
-export { ImportPartyDetailModal, getInitialValues };
+export { ImportPartyDetailModal, ImportPartyDetailForm, getInitialValues };
