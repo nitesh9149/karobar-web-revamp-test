@@ -70,7 +70,7 @@ function usePartyCategories() {
     business: { business },
   } = useBusiness();
   return useQuery({
-    queryKey: ["party-category", "list", business.idx],
+    queryKey: ["party", "category", "list", business.idx],
     queryFn: getPartyCategories,
   });
 }
@@ -80,7 +80,7 @@ export function usePartySettings(options) {
     business: { business },
   } = useBusiness();
   return useQuery({
-    queryKey: ["party-settings", business.idx],
+    queryKey: ["party", "settings", business.idx],
     queryFn: getPartySettings(business.idx),
     ...options,
   });
@@ -93,7 +93,9 @@ function useCreateOrUpdatePartyCategory({ mode = "add", onSuccess, onError }) {
   return useMutation({
     mutationFn: mode === "edit" ? updatePartyCategory : createPartyCategory,
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["party-category", "list"] });
+      queryClient.invalidateQueries({
+        queryKey: ["party", "category", "list"],
+      });
       onSuccess?.(data);
     },
     onError: (error) => {
@@ -107,7 +109,9 @@ function useDeletePartyCategory({ onSuccess }) {
   return useMutation({
     mutationFn: deletePartyCategory,
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["party-category", "list"] });
+      queryClient.invalidateQueries({
+        queryKey: ["party", "category", "list"],
+      });
       onSuccess?.(data);
     },
   });
@@ -136,7 +140,7 @@ function useDeletePartySettingsCustomField({ onSuccess }) {
     onSuccess: (data) => {
       console.log("inside useDeletePartyCustomField", { data });
       queryClient.invalidateQueries({
-        queryKey: ["party-settings", business.idx],
+        queryKey: ["party", "settings", business.idx],
       });
       onSuccess?.(data);
       toast({
@@ -202,7 +206,7 @@ function useUpdatePartySettings({ onSuccess, onError } = {}) {
     mutationFn: updatePartySettings(business.idx),
     onSuccess(data) {
       queryClient.invalidateQueries({
-        queryKey: ["party-settings", business.idx],
+        queryKey: ["party", "settings", business.idx],
       });
       console.log({ data });
       onSuccess?.(data);

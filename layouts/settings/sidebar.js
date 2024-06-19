@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import { useBusiness as useSelectedBusiness } from "@/context/business";
 import { PROFILE_TYPES } from "@/components/profile-type-radio-group";
 
+let count = 0;
 const SIDEBAR_WIDTH = 260;
 
 function Sidebar() {
@@ -22,6 +23,8 @@ function Sidebar() {
     });
   }
 
+  count++;
+
   return (
     <aside
       className="min-h-0 overflow-y-auto scrollbar-none md:block hidden flex-shrink-0 bg-background px-[18px] py-6"
@@ -29,7 +32,7 @@ function Sidebar() {
     >
       <div className="flex mb-6 gap-2 items-center ">
         <GoBackButton />
-        <HeadingLg>Settings</HeadingLg>
+        <HeadingLg>Settings ({count})</HeadingLg>
       </div>
       <ul className="flex flex-col gap-1.5">
         {getSettingLinks(business.business).map((props) =>

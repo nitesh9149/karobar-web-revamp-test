@@ -30,20 +30,12 @@ import { ProtectedLayoutWrapper } from "@/layouts/protected";
 function ChooseAccountPage() {
   const router = useRouter();
   const { user } = useAuth();
-  const {
-    business: selectedBusiness,
-    setBusinessInfo,
-    count,
-    setCount,
-  } = useBusiness();
+  const { business: selectedBusiness, setBusinessInfo } = useBusiness();
   const businesses = user.businesses;
 
   return (
     <Fragment>
       <NextSeo title="Choose Account" />
-      {/* <button onClick={() => setCount((count) => count + 1)}>
-        The count is {count}
-      </button> */}
       <div
         className={cn(
           "2xl:flex items-center justify-center relative bg-background md:bg-secondary p-10  px-6 scrollbar-thin h-full overflow-y-auto ",

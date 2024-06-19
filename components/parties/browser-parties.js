@@ -31,11 +31,8 @@ import {
 } from "../ui/select";
 import { cn } from "@/utils";
 import { useDebounce } from "@uidotdev/usehooks";
-import {
-  usePartiesList,
-  usePartyCategories,
-  usePartySettings,
-} from "@/query-mutations/parties";
+import { usePartiesList, usePartyCategories } from "@/query-mutations/parties";
+import { useFeatureSettings } from "@/context/feature-setting";
 
 function BrowseParties() {
   const [query, setQuery] = useState("");
@@ -45,7 +42,6 @@ function BrowseParties() {
   const [paymentType, setPaymentType] = useState(paymentOptions[0].value);
   const debouncedQuery = useDebounce(query, 300);
 
-  // TODO: find if you can colocate it within parties list
   const { data, hasNextPage, isLoading, fetchNextPage, isFetchingNextPage } =
     usePartiesList({
       params: {
@@ -154,11 +150,9 @@ function BrowseParties() {
 }
 
 function PartyTypeFilter({ value, onValueChange }) {
-  const partySettingsQuery = usePartySettings();
-  const showPartyTypeAsSelect =
-    partySettingsQuery.isLoading || partySettingsQuery?.data?.party_category;
+  const { featureSettings } = useFeatureSettings();
 
-  return showPartyTypeAsSelect ? (
+  return featureSettings.partySettings.partyCategory ? (
     <Select value={value} onValueChange={onValueChange}>
       <SelectTrigger className="text-default-secondary">
         <SelectValue placeholder="Type" />
@@ -191,10 +185,11 @@ function PartyTypeFilter({ value, onValueChange }) {
 }
 
 function PartyCategorySelect({ value, onValueChange }) {
-  const partySettingsQuery = usePartySettings();
+  const { featureSettings } = useFeatureSettings();
+  const partyCategory = featureSettings.partySettings.partyCategory;
   const partyCategoryQuery = usePartyCategories();
 
-  return partySettingsQuery?.data?.party_category ? (
+  return partyCategory ? (
     <Select value={value} onValueChange={onValueChange}>
       <SelectTrigger className="text-default-secondary">
         <SelectValue placeholder="Category" />

@@ -18,24 +18,17 @@ import {
   InputwithIcons,
 } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ChevronLeft, PlusIcon } from "@/components/icons";
 import { Label } from "../ui/label";
 import { ButtonRadioGroup, ButtonRadioItem } from "../ui/button-radio-group";
 import {
-  Dialog,
-  DialogClose,
-  DialogContentBordered,
-  DialogContentBorderedScrollableArea,
   DialogFooterBordered,
-  DialogTrigger,
+  DialogContentBorderedScrollableArea,
 } from "../ui/dialog";
 import {
   useCreateOrUpdateParty,
-  useCreateParty,
   usePartyCategories,
   usePartyDetail,
   usePartySettings,
-  useUpdateParty,
 } from "@/query-mutations/parties";
 import { Fragment, forwardRef, useState } from "react";
 import { format } from "date-fns";
@@ -50,6 +43,7 @@ import {
   CommandItemIndicator,
   CommandList,
 } from "../ui/command";
+import { useFeatureSettings } from "@/context/feature-setting";
 
 const TO_GIVE = "To Give";
 const TO_RECIEVE = "To Recieve";
@@ -70,7 +64,10 @@ export const AddEditPartyForm = ({
   const partyId = router.query.id;
   const isEditMode = mode === "edit";
 
-  const partySettingQuery = usePartySettings();
+  const {
+    featureSettings: { partySettings },
+  } = useFeatureSettings();
+
   const partyDetailQuery = usePartyDetail(partyId, { enabled: isEditMode });
 
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
@@ -122,10 +119,14 @@ export const AddEditPartyForm = ({
         phone_number: "phoneNumber",
       };
       for (let key of Object.keys(errorObj)) {
-        form.setError(backEndFrontendMap[key], {
-          type: "custom",
-          message: errorObj[key][0],
-        });
+        form.setError(
+          backEndFrontendMap[key],
+          {
+            type: "custom",
+            message: errorObj[key][0],
+          },
+          { shouldFocus: true }
+        );
       }
     },
   });
@@ -154,15 +155,13 @@ export const AddEditPartyForm = ({
     const debitOrCredit =
       paymentType === TO_GIVE ? "-" : paymentType === TO_RECIEVE ? "+" : null;
 
-    ((isEditMode &&
-      (partySettingQuery?.data?.upload_party_image || partyDetail?.image)) ||
-      partySettingQuery?.data?.upload_party_image) &&
+    ((isEditMode && (partySettings.uploadPartyImage || partyDetail?.image)) ||
+      partySettings.uploadPartyImage) &&
       userImage &&
       typeof userImage !== "string" &&
       formData.append("image", userImage);
 
-    partySettingQuery?.data?.party_category &&
-      formData.append("category", partyCategory);
+    partySettings.partyCategory && formData.append("category", partyCategory);
     formData.append("name", fullName);
     phoneNumber && formData.append("phone_number", phoneNumber);
     formData.append("party_type", partyType);
@@ -183,9 +182,7 @@ export const AddEditPartyForm = ({
     createOrUpdateMutation.mutate(isEditMode ? formData : { formData });
   }
 
-  // const customFields = partySettingQuery?.data?.custom_fields;
-
-  console.log("form.formState.errors", form.formState.errors);
+  // const customFields = partySettings.customFields;
 
   return (
     <Form {...form}>
@@ -194,9 +191,8 @@ export const AddEditPartyForm = ({
           <div className="space-y-6">
             <div className="flex flex-col md:flex-row items-center md:items-start self-stretch gap-7">
               {(isEditMode &&
-                (partySettingQuery?.data?.upload_party_image ||
-                  partyDetail?.image)) ||
-              partySettingQuery?.data?.upload_party_image ? (
+                (partySettings.uploadPartyImage || partyDetail?.image)) ||
+              partySettings.uploadPartyImage ? (
                 <FormField
                   control={form.control}
                   name="userImage"
@@ -272,9 +268,10 @@ export const AddEditPartyForm = ({
                   )}
                 />
 
-                {partySettingQuery?.data?.party_category && (
+                {partySettings.partyCategory && (
                   <FormField
                     control={form.control}
+                    rules={{ required: "Please Choose a Category" }}
                     name="partyCategory"
                     render={({ field }) => (
                       <FormItem>
@@ -578,6 +575,7 @@ const PartyCategoryComboBox = forwardRef(({ value, onChange }, ref) => {
           </ButtonAsInput>
         </FormControl>
       </PopoverTrigger>
+
       <PopoverContent
         portal={false}
         sameAsTriggerWidth

@@ -17,6 +17,8 @@ import { cn } from "@/utils";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 
+let count = 0;
+
 const SIDEBAR_WIDTH = 260;
 const SETTINGS_LABEL = "Settings";
 
@@ -71,6 +73,7 @@ function Sidebar({
     [handleToggleSidebar]
   );
 
+  count++;
   function updateActiveHref(href, expandable) {
     // if the prev snaphshot for activeHref is same as currently provided
     // then set it to null
@@ -144,7 +147,7 @@ function Sidebar({
                     <ul key={title}>
                       <li className="flex gap-2.5 flex-col">
                         <h2 className="px-4 py-2 text-sm text-sidebar-neutral-10">
-                          {title}
+                          {title} {count}
                         </h2>
                         <ul className="space-y-1.5">
                           {categories.map((option) =>

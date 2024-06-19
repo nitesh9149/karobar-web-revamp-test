@@ -10,12 +10,13 @@ import {
   CardWrapper,
 } from "@/components/ui/card";
 import { IconButton } from "@/components/ui/icon-button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useUpdatePartySettings } from "@/query-mutations/parties";
-import { debounce } from "lodash";
+import { useFeatureSettings } from "@/context/feature-setting";
 
-const ManagePartiesSections = ({ uploadPartyImage, partyCategory }) => {
+const ManagePartiesSections = () => {
   const { mutate } = useUpdatePartySettings();
+  const { featureSettings, setFeatureSettings } = useFeatureSettings();
+
   return (
     <div className="space-y-4 w-full lg:max-w-[620px]">
       {/* <Card
@@ -37,53 +38,65 @@ const ManagePartiesSections = ({ uploadPartyImage, partyCategory }) => {
         </IconButton>
       </Card> */}
 
-      <PartyCategoryCard partyCategory={partyCategory} />
+      <PartyCategoryCard />
 
       <Card className="flex-row items-center">
         <CardBody>
-          <BodyMd id="partyImageLabel" weight="500" className="text-left">
-            Upload Party Image
-          </BodyMd>
-          <BodySm id="partyImageDesc" className="text-12 font-medium">
+          <BodyMd className="text-left font-medium">Upload Party Image</BodyMd>
+          <BodySm className="text-12 font-medium">
             Enable party image uploads to recognize parties easily
           </BodySm>
         </CardBody>
+
         <Switch
-          key={uploadPartyImage}
-          defaultChecked={uploadPartyImage}
-          onCheckedChange={debounce((checked) => {
-            mutate({ meta: { upload_party_image: checked } });
-          }, 300)}
-          aria-labelledby="partyImageLabel"
-          aria-describedby="partyImageDesc"
+          defaultChecked={featureSettings.partySettings.uploadPartyImage}
+          onCheckedChange={(checked) => {
+            setFeatureSettings((prev) => ({
+              ...prev,
+              partySettings: {
+                ...prev.partySettings,
+                uploadPartyImage: checked,
+              },
+            }));
+            // mutate({ meta: { upload_party_image: checked } });
+          }}
         />
       </Card>
     </div>
   );
 };
 
-function PartyCategoryCard({ partyCategory }) {
+function PartyCategoryCard() {
   const { mutate } = useUpdatePartySettings();
+  const { featureSettings, setFeatureSettings } = useFeatureSettings();
+
   return (
     <CardWrapper>
       <div className="w-full flex items-center justify-between">
         <CardBody>
-          <BodyMd weight="500">Party Category</BodyMd>
+          <BodyMd className="font-medium">Party Category</BodyMd>
           <BodySm id="partyCategory" className="text-12 font-medium">
             Enable Party Category to effortlessly manage parties.
           </BodySm>
         </CardBody>
         <Switch
-          key={partyCategory}
           aria-label="Party Category"
           aria-describedby="partyCategory"
-          defaultChecked={partyCategory}
-          onCheckedChange={debounce((checked) => {
+          defaultChecked={featureSettings.partySettings.partyCategory}
+          onCheckedChange={(checked) => {
+            setFeatureSettings((prev) => ({
+              ...prev,
+              partySettings: {
+                ...prev.partySettings,
+                partyCategory: checked,
+              },
+            }));
             mutate({ meta: { party_category: checked } });
-          }, 300)}
+          }}
         />
       </div>
-      {partyCategory && (
+
+      {featureSettings.partySettings.partyCategory && (
         <>
           <CardSeparator />
           <div className="w-full flex justify-between items-center">
@@ -111,14 +124,4 @@ function PartyCategoryCard({ partyCategory }) {
   );
 }
 
-function ManagePartiesSectionSkeleton() {
-  return (
-    <div className="space-y-4 w-full lg:max-w-[620px]">
-      {/* <Skeleton className="rounded-4 h-16 w-full" /> */}
-      <Skeleton className="rounded-4 h-16 w-full" />
-      <Skeleton className="rounded-4 h-16 w-full" />
-    </div>
-  );
-}
-
-export { ManagePartiesSections, ManagePartiesSectionSkeleton };
+export { ManagePartiesSections };

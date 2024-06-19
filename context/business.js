@@ -1,14 +1,25 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { Fragment, createContext, useContext, useState } from "react";
 import { useAuth } from "./auth";
 import Cookies from "js-cookie";
 import { BUSINESS_IDX } from "@/data/constants";
 import { snakeToCamelCase } from "@/utils";
+import { getBusinessDetail } from "@/services/business";
+import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/router";
+import { useToast } from "@/hooks/use-toast";
+import { RedirectLoader } from "@/components/redirect-loader";
+import { FeatureSettingsProvider } from "./feature-setting";
 
 const BusinessContext = createContext(null);
 
-function BusinessProvider({ children }) {
+function BusinessProvider({ children, featureSettings, setFeatureSettings }) {
+  const router = useRouter();
   const { user } = useAuth();
-  const [count, setCount] = useState(0);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const [prepareForBusinessSwitch, setPrepareForBusinessSwitch] =
+    useState(false);
 
   const [business, setBusiness] = useState(() => {
     const businessIdx = Cookies.get(BUSINESS_IDX);
@@ -17,31 +28,51 @@ function BusinessProvider({ children }) {
     return businesses.find((business) => business.business.idx === businessIdx);
   });
 
-  function setBusinessInfo(data) {
+  async function setBusinessInfo(data) {
     const formattedData = snakeToCamelCase(data);
-    console.log("inside setBusinessInfo", formattedData);
-    setBusiness(formattedData);
+
+    if (formattedData.business.idx !== business?.business.idx) {
+      try {
+        setPrepareForBusinessSwitch(true);
+        formattedData?.business?.idx &&
+          Cookies.set(BUSINESS_IDX, formattedData.business.idx);
+        router.push("/");
+
+        const businessDetail = await getBusinessDetail(
+          formattedData.business.idx
+        );
+
+        queryClient.removeQueries({ queryKey: ["party"] });
+        const formattedBusinessDetail = snakeToCamelCase(businessDetail);
+
+        setFeatureSettings(formattedBusinessDetail.meta);
+        setBusiness(formattedData);
+        setPrepareForBusinessSwitch(false);
+      } catch (error) {
+        setPrepareForBusinessSwitch(false);
+        toast({
+          intent: "destructiveOutline",
+          title: "Failed to Switch Business",
+        });
+      }
+    }
   }
 
-  useEffect(() => {
-    if (business?.business?.idx) {
-      Cookies.set(BUSINESS_IDX, business.business.idx);
-    }
-  }, [business?.business?.idx]);
-
-  useEffect(() => {
-    console.log("business mounted");
-    return () => {
-      console.log("business unmounted");
-    };
-  }, []);
-
   return (
-    <BusinessContext.Provider
-      value={{ count, setCount, business, setBusinessInfo }}
-    >
-      {children}
-    </BusinessContext.Provider>
+    <Fragment>
+      {prepareForBusinessSwitch && (
+        <RedirectLoader>Setting up Business...</RedirectLoader>
+      )}
+
+      <BusinessContext.Provider value={{ business, setBusinessInfo }}>
+        <FeatureSettingsProvider
+          featureSettings={featureSettings}
+          setFeatureSettings={setFeatureSettings}
+        >
+          {children}
+        </FeatureSettingsProvider>
+      </BusinessContext.Provider>
+    </Fragment>
   );
 }
 

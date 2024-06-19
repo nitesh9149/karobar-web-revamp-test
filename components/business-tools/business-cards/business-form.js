@@ -32,6 +32,7 @@ function BusinessForm({
       });
     }
   }, [businessData, user]);
+
   let { businessImage } = formValues;
   return (
     <form>

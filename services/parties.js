@@ -30,7 +30,8 @@ function getPartySettings(businessIdx) {
     const response = await authAxios.get(
       `/business/${businessIdx}/party-settings/`
     );
-    return response.data;
+    // return response.data;
+    return null;
   };
 }
 

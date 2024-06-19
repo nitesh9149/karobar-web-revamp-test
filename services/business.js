@@ -1,15 +1,14 @@
 import { authAxios } from "@/lib/axios";
+import { sleep } from "@/utils";
 
 async function getBusinessList() {
   const response = await authAxios.get("/business/");
   return response.data.results;
 }
 
-function getBusinessDetail(id) {
-  return async () => {
-    const response = await authAxios.get(`/business/${id}/`);
-    return response.data;
-  };
+async function getBusinessDetail(id) {
+  const response = await authAxios.get(`/business/${id}/`);
+  return response.data;
 }
 
 async function getBusinessCategories() {

@@ -17,10 +17,11 @@ import { ProtectedLayout } from "./protected";
 import { ErrorBoundary } from "@/components/error-boundary";
 
 function PartiesLayout({ children }) {
-  const partyListQuery = usePartiesList();
+  // const partyListQuery = usePartiesList();
 
-  const parties = partyListQuery?.data?.pages?.flatMap((page) => page.results);
-  const noPartiesOnInitialFetch = !partyListQuery?.isLoading && !parties.length;
+  // const parties = partyListQuery?.data?.pages?.flatMap((page) => page.results);
+  // const noPartiesOnInitialFetch = !partyListQuery?.isLoading && !parties.length;
+  const noPartiesOnInitialFetch = false;
   return (
     <div
       className={cn(
