@@ -1,7 +1,9 @@
 import { BusinessForm } from "@/components/business-tools/business-cards/business-form";
 import { SelectBusinessCard } from "@/components/business-tools/business-cards/select-business-card";
 import { Page, PageHeader } from "@/components/ui/page";
+import { useAuth } from "@/context/auth";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import { useBusinessDetail } from "@/query-mutations/business";
 import { NextSeo } from "next-seo";
 import { useState } from "react";
 
@@ -25,6 +27,18 @@ function BusinessCardsPage() {
   function removeFile() {
     setFormValues((v) => ({ ...v, ["businessImage"]: null }));
   }
+  const { user } = useAuth();
+  const { data: businessData } = useBusinessDetail();
+  function restoreToDefaultForm() {
+    setFormValues({
+      yourName: user.fullName || "",
+      businessName: businessData?.name || "",
+      businessAddress: businessData?.address || "",
+      contactNumber: businessData?.phone_number || "",
+      businessEmail: businessData?.email || "",
+      businessImage: businessData?.photo || "",
+    });
+  }
   return (
     <Page className="2xl:w-fit 2xl:mx-auto">
       <NextSeo title="Generate Your Business Card" />
@@ -38,11 +52,16 @@ function BusinessCardsPage() {
             setFormValues={setFormValues}
             handleValueChange={handleValueChange}
             removeFile={removeFile}
+            user={user}
+            businessData={businessData}
           />
         </div>
         <div className="overflow-x-auto w-full sm:w-fit">
           <div className="w-[396px] sm:w-[583px]">
-            <SelectBusinessCard formValues={formValues} />
+            <SelectBusinessCard
+              formValues={formValues}
+              restoreToDefaultForm={restoreToDefaultForm}
+            />
           </div>
         </div>
       </div>
