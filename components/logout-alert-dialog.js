@@ -26,6 +26,7 @@ function LogoutAlertDialog({ children, onOpenChange }) {
     mutationFn: handleLogout,
     onSuccess: () => {
       queryClient.clear();
+
       Cookies.remove(BUSINESS_IDX);
       Cookies.remove(TOKEN_KEY);
       localStorage.removeItem("isMultiusersVideo");

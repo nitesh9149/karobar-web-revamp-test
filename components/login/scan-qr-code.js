@@ -64,7 +64,7 @@ export function ScanQrCode({ id, afterSuccess, updateId }) {
           const { data } = await axios.get("/user/", {
             headers: { Authorization: `Token ${token}` },
           });
-          setUserInfo(data);
+          setUserInfo({ ...data, token });
           afterSuccess();
           router.push("/choose-account");
           console.log("inside response send from mobile", { data });
