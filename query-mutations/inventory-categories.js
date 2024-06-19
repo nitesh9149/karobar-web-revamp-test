@@ -55,6 +55,7 @@ function useCreateOrUpdateInventoryCategory({
     onSuccess: (data) => {
       queryClient.invalidateQueries({
         queryKey: ["paginated-inventory-categories"],
+        queryKey: ["inventory", "all", "categories", business.idx],
       });
       mode === "edit" &&
         queryClient.invalidateQueries({
@@ -62,7 +63,6 @@ function useCreateOrUpdateInventoryCategory({
         });
       onSuccess?.(data);
     },
-
     onError: (error) => {
       onError?.(error);
     },

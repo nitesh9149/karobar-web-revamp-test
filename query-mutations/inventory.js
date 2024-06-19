@@ -47,8 +47,9 @@ function useAllInventoryCategories(params) {
     business: { business },
   } = useBusiness();
   return useQuery({
-    queryKey: ["inventory", "all", "categories", params, business.idx],
+    queryKey: ["inventory", "all", "categories", business.idx, params],
     queryFn: getAllInventoryCategories(params),
+    placeholderData: keepPreviousData,
   });
 }
 

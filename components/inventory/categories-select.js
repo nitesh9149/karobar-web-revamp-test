@@ -1,4 +1,3 @@
-import { useDebounce } from "@uidotdev/usehooks";
 import { forwardRef, useState } from "react";
 import { FormControl } from "../ui/form";
 import {
@@ -8,46 +7,84 @@ import {
   ComboboxItem,
 } from "../ui/combobox";
 import { useAllInventoryCategories } from "@/query-mutations/inventory";
+import { Button } from "../ui/button";
+import { PlusIcon } from "../icons";
+import { useToast } from "@/hooks/use-toast";
+import { useCreateOrUpdateInventoryCategory } from "@/query-mutations/inventory-categories";
+import { useDebounce } from "@/hooks/use-debounce";
 
 export const ItemCategories = forwardRef(function (
   { value, onChange, placeholder = "Enter Category", ...props },
   ref
 ) {
-  const [isCategoryDialogOpen, setCategoryDialogOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const debouncedQuery = useDebounce(query, 300);
+  const debouncedQuery = useDebounce(query);
   const { data: categories, isLoading } = useAllInventoryCategories({
     search: debouncedQuery,
   });
 
+  const { toast } = useToast();
+
+  const createCategoryMutation = useCreateOrUpdateInventoryCategory({
+    mode: "add",
+    onSuccess: (data) => {
+      onChange({ idx: data?.idx, name: data?.name });
+    },
+    onError: (error) => {
+      const message = error?.response?.data?.detail?.name?.[0];
+      toast({
+        title: message || "An Error Occured",
+        intent: "destructiveOutline",
+      });
+    },
+  });
+
+  console.log("val", value);
+
   return (
-    <Combobox value={value} onChange={onChange}>
+    <Combobox
+      immediate
+      value={value}
+      by="idx"
+      disabled={createCategoryMutation.isPending}
+      onChange={(value) => {
+        onChange(value);
+        if (value?.idx === null) {
+          createCategoryMutation.mutate({ name: query });
+        }
+      }}
+    >
       <FormControl>
         <ComboboxInput
           ref={ref}
           intent="transparent"
           placeholder={placeholder}
-          displayValue={(id) => {
-            const selectedCategory = categories?.find(
-              (category) => category?.idx === id
-            )?.name;
-            return selectedCategory;
-          }}
+          displayValue={(value) => value?.name}
           onChange={(event) => setQuery(event.target.value)}
           {...props}
         />
       </FormControl>
-      <ComboboxContent sameAsInputWidth>
+      <ComboboxContent
+        sameAsInputWidth
+        className="!max-h-[280px]"
+        afterLeave={() => setQuery("")}
+      >
+        {query.length > 0 && categories < 1 && (
+          <ComboboxItem value={{ idx: null, name: debouncedQuery }}>
+            <span className="mr-2">
+              <PlusIcon />
+            </span>
+            {`Add "${query}" to Categories`}
+          </ComboboxItem>
+        )}
         {isLoading ? (
           <p>loading...</p>
-        ) : categories.length ? (
+        ) : (
           categories.map((category) => (
-            <ComboboxItem key={category.idx} value={category.idx}>
+            <ComboboxItem key={category.idx} value={category}>
               {category.name}
             </ComboboxItem>
           ))
-        ) : (
-          <p>No Results Found</p>
         )}
       </ComboboxContent>
     </Combobox>
