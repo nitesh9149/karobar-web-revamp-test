@@ -160,6 +160,9 @@ export default function ImportPartiesPage() {
             message: typeCastingErrorMessage[column],
             [column]: cell,
           };
+        } else if (cell < 0) {
+          modifiedRow[column] = Math.abs(cell);
+          modifiedRow["Receivable/Payable"] = "Payable";
         }
       }
     });
