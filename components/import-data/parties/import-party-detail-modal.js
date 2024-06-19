@@ -17,7 +17,8 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { DecimalInput, Input } from "@/components/ui/input";
+import { IconButton } from "@/components/ui/icon-button";
+import { PositiveDecimalInput, Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { useCreateOrUpdateParty } from "@/query-mutations/parties";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -241,9 +242,9 @@ function ImportPartyDetailForm({
                 <FormItem>
                   <FormLabel>Opening Balance</FormLabel>
                   <FormControl>
-                    <DecimalInput
+                    <PositiveDecimalInput
                       intent="transparent"
-                      prefix="Rs."
+                      startIcon="Rs."
                       placeholder="Enter opening balance"
                       {...field}
                     />

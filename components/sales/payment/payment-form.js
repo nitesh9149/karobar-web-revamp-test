@@ -7,7 +7,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { DatePicker, Input, DecimalInput } from "@/components/ui/input";
+import { DatePicker, Input, PositiveDecimalInput } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { useState } from "react";
 import { z } from "zod";
@@ -303,9 +303,9 @@ const PaymentForm = ({
                         {type === "Payment In" ? "Received" : "Paid"} Amount
                       </FormLabel>
                       <FormControl>
-                        <DecimalInput
+                        <PositiveDecimalInput
                           intent="transparent"
-                          prefix="Rs."
+                          startIcon="Rs."
                           {...field}
                         />
                       </FormControl>

@@ -11,6 +11,7 @@ import Image from "next/image";
 import { BodySm } from "../ui/typography";
 import { Badge } from "../ui/badge";
 import { formatDate, formatNumber } from "@/utils";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 
 function WithdrawalHistoryTable({ withdrawalList, isLoading }) {
   return (
@@ -60,7 +61,14 @@ function WithdrawalHistoryTable({ withdrawalList, isLoading }) {
                       </BodySm>
                     </div>
                   </TableCell>
-                  <TableCell>{formatDate(created_on)}</TableCell>
+                  <TableCell>
+                    <Tooltip>
+                      <TooltipTrigger>{formatDate(created_on)}</TooltipTrigger>
+                      <TooltipContent
+                        title={formatDate(created_on, "dd MMM yyyy h:mm a")}
+                      />
+                    </Tooltip>
+                  </TableCell>
                   <TableCell>
                     <Badge
                       intent={
