@@ -50,21 +50,20 @@ const howItWorksList = [
   {
     id: 1,
     title: "Share Your Invite Code",
-    subtitle:
-      "Invite your friends with your referral link  Your friend downloads the app & subscribe to the plan  You get 20% of the plan purchase and your friend also gets 15% discount",
+    subtitle: "Invite your friends with your referral link",
     Icon: <ShareIcon />,
   },
   {
     id: 2,
     title: "Your friends get 10% off Each",
-    subtitle: 'Share your Referral Code: "Invite friends, earn rewards!"',
+    subtitle: "Your friend downloads the app & subscribe to the plan",
     Icon: <RewardIcon />,
   },
   {
     id: 3,
     title: "You get  percentage of each Refferal",
     subtitle:
-      'On each subscription, you get some percentage: "Refer and earn with every subscription!"',
+      "You get 20% of the plan purchase and your friend also gets 15% discount",
     Icon: <EarnIcon />,
   },
 ];
