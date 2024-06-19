@@ -21,7 +21,8 @@ export const MultiImageUpload = ({
       fileRejections.forEach((rejection) => {
         if (rejection.errors.some((e) => e.code === "file-too-large")) {
           toast({
-            intent: "destructive",
+            intent: "destructiveOutline",
+            title: "File too large",
           });
         }
       });
@@ -88,14 +89,7 @@ export const MultiImageUpload = ({
   }
 
   return (
-    <div
-      {...getRootProps()}
-      className={cn(
-        "w-full justify-start flex gap-2.5 outline-none rounded-4 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-focus focus-visible:ring-offset-soft",
-        className
-      )}
-    >
-      <input {...getInputProps()} />
+    <div className={cn("w-full justify-start flex gap-2.5 ", className)}>
       {!!value?.length &&
         value.map((file, i) =>
           file ? (
@@ -151,9 +145,11 @@ export const MultiImageUpload = ({
         )}
       {value.filter(Boolean)?.length < imageCount && !readOnly && (
         <div
-          aria-label="Upload Expense Images"
-          className="size-20 bg-transparent active:bg-transparent hover:bg-transparent relative rounded-3 border border-border flex items-center justify-center !cursor-pointer"
+          aria-label="Upload Images"
+          {...getRootProps()}
+          className="size-20 bg-transparent active:bg-transparent hover:bg-transparent relative rounded-3 border border-border flex items-center justify-center !cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-focus focus-visible:ring-offset-soft"
         >
+          <input {...getInputProps()} />
           <span aria-hidden>
             <svg
               xmlns="http://www.w3.org/2000/svg"

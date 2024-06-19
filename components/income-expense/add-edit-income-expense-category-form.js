@@ -1,4 +1,3 @@
-"use client";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   DialogClose,
@@ -16,7 +15,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { useCreateOrUpdateExpenseCategory } from "@/query-mutations/expense";
+import { useCreateOrUpdateIncomeExpenseCategory } from "@/query-mutations/income-expense";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React from "react";
 import { useForm } from "react-hook-form";
@@ -34,13 +33,19 @@ const CategoryDialogContent = ({ title, leadingNode, children }) => {
   );
 };
 
-const AddCategoryForm = ({ mode, category, onCategoryCreate, ...props }) => {
+const AddEditCategoryForm = ({
+  mode,
+  category,
+  onCategoryCreate,
+  ...props
+}) => {
   const { toast } = useToast();
 
   const createOrUpdateExpenseCategoryMutation =
-    useCreateOrUpdateExpenseCategory({
+    useCreateOrUpdateIncomeExpenseCategory({
       mode,
       onSuccess: () => {
+        form.reset();
         onCategoryCreate();
         toast({
           intent: "successOutline",
@@ -118,4 +123,4 @@ const categorySchema = z.object({
   name: z.string().min(1, { message: "Category Name is required" }),
 });
 
-export { CategoryDialogContent, AddCategoryForm };
+export { CategoryDialogContent, AddEditCategoryForm };

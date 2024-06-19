@@ -65,7 +65,6 @@ function GreetingForm({
             name="contactNumber"
             startIcon={<CallIcon />}
             placeholder="Enter your contact number"
-            maxLength="15"
             value={formValues?.contactNumber}
             onChange={handleValueChange}
           />

@@ -1,20 +1,21 @@
 "use client";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import React, { useState } from "react";
-import { ExpenseDialogContent, ExpenseForm } from "./add-expense-form";
+import { IncomeExpenseDialogContent, IncomeExpenseForm } from "./add-edit-income-expense-form";
 import { Button } from "../ui/button";
 import { ChevronLeft, EditIcon, PlusIcon } from "../icons";
 import { IconButton } from "../ui/icon-button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { useToggle } from "@/hooks/use-toggle";
 import {
-  AddCategoryForm,
+  AddEditCategoryForm,
   CategoryDialogContent,
-} from "./add-expense-category-form";
+} from "./add-edit-income-expense-category-form";
 
-export const AddExpenseDialog = ({
+export const AddEditIncomeExpenseDialog = ({
   mode = "Add",
   expenseDetail,
+  type = "expense",
   isLoading,
 }) => {
   const [showExpenseDialog, setShowExpenseDialog] = useState(false);
@@ -24,6 +25,7 @@ export const AddExpenseDialog = ({
     setShowExpenseDialog(false);
     setShowCategoryDialog(true);
   };
+  const typeTitle = type === "income" ? "Income" : "Expense";
   return (
     <>
       <Dialog open={showExpenseDialog} onOpenChange={setShowExpenseDialog}>
@@ -31,7 +33,7 @@ export const AddExpenseDialog = ({
           <DialogTrigger asChild>
             {mode === "Add" ? (
               <Button disabled={isLoading} iconStart={PlusIcon} size="2">
-                Add New Expense
+                Add New {typeTitle}
               </Button>
             ) : (
               <TooltipTrigger asChild>
@@ -41,14 +43,15 @@ export const AddExpenseDialog = ({
               </TooltipTrigger>
             )}
           </DialogTrigger>
-          <TooltipContent title="Edit Item" />
+          <TooltipContent title={`Edit ${typeTitle}`} />
         </Tooltip>
-        <ExpenseDialogContent
+        <IncomeExpenseDialogContent
           hidden={showPrefixDialog}
-          title={mode == "Add" ? "Add Expense" : "Edit Expense"}
+          title={mode == "Add" ? `Add ${typeTitle}` : `Edit ${typeTitle}`}
         >
-          <ExpenseForm
+          <IncomeExpenseForm
             mode={mode}
+            type={type}
             expenseDetail={expenseDetail}
             openCategoryDialog={openCategoryDialog}
             showPrefixDialog={showPrefixDialog}
@@ -57,7 +60,7 @@ export const AddExpenseDialog = ({
               setShowExpenseDialog(false);
             }}
           />
-        </ExpenseDialogContent>
+        </IncomeExpenseDialogContent>
       </Dialog>
       {/* this dialog will be inside select search expense category combo-box in future */}
       <Dialog open={showCategoryDialog} onOpenChange={setShowCategoryDialog}>
@@ -77,7 +80,7 @@ export const AddExpenseDialog = ({
             </IconButton>
           }
         >
-          <AddCategoryForm
+          <AddEditCategoryForm
             mode="add"
             category={{ type: "expense" }}
             onCategoryCreate={() => {

@@ -26,7 +26,7 @@ const inputVariants = cva(
     variants: {
       size: {
         normal: "text-16 h-11 px-3 py-2",
-        slim: "py-1 h-9 text-14",
+        slim: "py-1 h-9 text-14 px-3",
       },
       // TODO: find better alternative which doesnt use important
       error: {
@@ -457,7 +457,16 @@ const SelectInput = React.forwardRef(
 SelectInput.displayName = "SelectInput";
 
 const DatePicker = React.forwardRef(
-  ({ placeholder = "Pick a date", readOnly, date, setDate }, ref) => {
+  (
+    {
+      placeholder = "Pick a date",
+      readOnly,
+      format = "yyyy-MM-dd",
+      date,
+      setDate,
+    },
+    ref
+  ) => {
     return (
       <Popover>
         <FormControl>
@@ -473,7 +482,7 @@ const DatePicker = React.forwardRef(
                 !date && "text-default-tertiary"
               )}
             >
-              {(date && formatDate(date, "yyyy-MM-dd")) || placeholder}
+              {(date && formatDate(date, format)) || placeholder}
             </Button>
           </PopoverTrigger>
         </FormControl>

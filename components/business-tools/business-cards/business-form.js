@@ -78,7 +78,6 @@ function BusinessForm({
             onChange={handleValueChange}
             startIcon={<CallIcon />}
             placeholder="Enter your contact number"
-            maxLength="15"
           />
         </div>
         <div className="flex flex-col gap-1">
