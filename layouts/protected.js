@@ -12,15 +12,21 @@ import { useRouter } from "next/router";
 function ProtectedLayout({ children }) {
   const router = useRouter();
   const { user, isUserLoading } = useAuth();
+
   const [featureSettings, setFeatureSettings] = useState(null);
   const isChooseAccountPage = router.pathname === "/choose-account";
 
   useEffect(() => {
     const businessIdx = Cookies.get(BUSINESS_IDX);
+
     if (businessIdx) {
-      getBusinessDetail(businessIdx).then((data) => {
-        setFeatureSettings(snakeToCamelCase(data.meta));
-      });
+      getBusinessDetail(businessIdx)
+        .then((data) => {
+          setFeatureSettings(snakeToCamelCase(data.meta));
+        })
+        .catch((error) => {
+          console.log({ error });
+        });
     }
   }, []);
 

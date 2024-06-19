@@ -61,7 +61,7 @@ function BusinessProvider({ children, featureSettings, setFeatureSettings }) {
   return (
     <Fragment>
       {prepareForBusinessSwitch && (
-        <RedirectLoader>Setting up Business...</RedirectLoader>
+        <RedirectLoader>Switching Business...</RedirectLoader>
       )}
 
       <BusinessContext.Provider value={{ business, setBusinessInfo }}>

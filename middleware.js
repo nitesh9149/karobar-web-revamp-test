@@ -15,6 +15,7 @@ export async function middleware(req) {
   const isAuthenticated = Boolean(user?.idx && user?.businesses?.length);
   const isAuthPage = req.nextUrl.pathname.startsWith("/login");
   const isAccountSetupPage = req.nextUrl.pathname.startsWith("/account-setup");
+
   if (isSettingUpAccount) {
     if (!isAccountSetupPage) {
       return NextResponse.redirect(new URL("/account-setup", req.url));
@@ -22,6 +23,7 @@ export async function middleware(req) {
       return null;
     }
   }
+
   if (isAuthenticated && isAuthPage) {
     return NextResponse.redirect(new URL("/", req.url));
   }
@@ -31,17 +33,23 @@ export async function middleware(req) {
     }
     return null;
   }
+
   const isChooseAccountPage =
     req.nextUrl.pathname.startsWith("/choose-account");
-  if (!businessIdx && !isChooseAccountPage) {
+
+  const business = user.businesses.find(
+    (business) => business.business.idx === businessIdx
+  );
+
+  if (!business && !isChooseAccountPage) {
     return NextResponse.redirect(new URL("/choose-account", req.url));
   }
-  if (businessIdx && isChooseAccountPage) {
+
+  if (business && isChooseAccountPage) {
     return NextResponse.redirect(new URL("/", req.url));
   }
-  const businessProfileType = user.businesses.find(
-    (business) => business.business.idx === businessIdx
-  )?.business?.profile_type;
+
+  const businessProfileType = business?.business?.profile_type;
 
   if (businessProfileType === PROFILE_TYPES.PERSONAL) {
     const restrictedRoutes = [
