@@ -15,11 +15,12 @@ import { FormField } from "../ui/form";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { useEffect } from "react";
 
-export const AddExpenseItem = ({
+export const AddEditIncomeExpenseItem = ({
   control,
   setValue,
   clearErrors,
   expenseItems,
+  type = "expense",
 }) => {
   const { fields, append, remove } = useFieldArray({
     name: "expenseItems",
@@ -35,7 +36,7 @@ export const AddExpenseItem = ({
       clearErrors("totalAmount");
     }
   }, [subtotal, setValue, clearErrors]);
-
+  const typeTitle = type === "income" ? "Income" : "Expense";
   return (
     <div
       className={cn(
@@ -59,7 +60,7 @@ export const AddExpenseItem = ({
                   control={control}
                   name={`expenseItems.${index}.name`}
                   render={({ field }) => (
-                    <ExpenseInputCell
+                    <IncomeExpenseInputCell
                       value={field.value}
                       onChange={field.onChange}
                       placeholder="Enter item name"
@@ -70,7 +71,7 @@ export const AddExpenseItem = ({
                   control={control}
                   name={`expenseItems.${index}.quantity`}
                   render={({ field }) => (
-                    <ExpenseInputCell
+                    <IncomeExpenseInputCell
                       value={field.value}
                       type="number"
                       className="w-[30%]"
@@ -82,7 +83,7 @@ export const AddExpenseItem = ({
                   control={control}
                   name={`expenseItems.${index}.rate`}
                   render={({ field }) => (
-                    <ExpenseInputCell
+                    <IncomeExpenseInputCell
                       value={field.value}
                       className="w-[28%]"
                       name="rate"
@@ -108,13 +109,18 @@ export const AddExpenseItem = ({
         onClick={() => append({ name: "", quantity: "", rate: "" })}
         className="!p-3"
       >
-        Add Expense Item
+        Add {typeTitle} Item
       </Button>
     </div>
   );
 };
 
-const ExpenseInputCell = ({ className, name, onDeleteClick, ...props }) => {
+const IncomeExpenseInputCell = ({
+  className,
+  name,
+  onDeleteClick,
+  ...props
+}) => {
   return (
     <td className={cn("relative p-0 h-12 border-soft border", className)}>
       {name === "rate" && (
