@@ -180,7 +180,7 @@ function DeleteCategoryModal({ type, isExpenseList, categoryIdx, isLoading }) {
               intent="danger"
               size="2"
             >
-              Yes Delete
+              Yes, Delete
             </ButtonWithLoader>
           )}
         </AlertDialogFooter>

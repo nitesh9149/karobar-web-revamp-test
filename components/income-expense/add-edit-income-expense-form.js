@@ -388,7 +388,7 @@ const IncomeExpenseForm = ({
                   name="paymentMethod"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Payment Methods</FormLabel>
+                      <FormLabel>Payment Method</FormLabel>
                       <PaymentSelect
                         value={field.value}
                         onChange={(value) => field.onChange(value)}

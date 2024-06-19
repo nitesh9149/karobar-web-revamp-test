@@ -1,3 +1,4 @@
+"use client";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   DialogClose,
@@ -24,7 +25,7 @@ import { z } from "zod";
 const CategoryDialogContent = ({ title, leadingNode, children }) => {
   return (
     <DialogContentBordered
-      className="max-w-[400px]"
+      className="max-w-[500px]"
       title={title}
       leadingNode={leadingNode}
     >
@@ -45,7 +46,6 @@ const AddEditCategoryForm = ({
     useCreateOrUpdateIncomeExpenseCategory({
       mode,
       onSuccess: () => {
-        form.reset();
         onCategoryCreate();
         toast({
           intent: "successOutline",
@@ -56,12 +56,9 @@ const AddEditCategoryForm = ({
         });
       },
       onError: (error) => {
-        toast({
-          intent: "destructiveOutline",
-          title:
-            error?.response?.data?.detail.name[0] ||
-            error?.response?.data?.detail ||
-            "Something Went Wrong",
+        form.setError("name", {
+          message: error?.response?.data?.detail?.name?.[0],
+          type: "custom",
         });
       },
     });
@@ -92,7 +89,8 @@ const AddEditCategoryForm = ({
                 <FormControl>
                   <Input
                     intent="transparent"
-                    placeholder="Enter category Name"
+                    placeholder="Enter Category Name"
+                    autoFocus
                     {...field}
                   />
                 </FormControl>
