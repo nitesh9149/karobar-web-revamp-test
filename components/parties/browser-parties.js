@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { AddPartyBtnGroup } from "./add-party-btn-group";
 import {
@@ -7,7 +7,7 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "../ui/empty-state";
-import { PartiesCard, PartiesCardSkeleton, PartiesList } from "./parties-list";
+import { PartiesCard, PartiesCardSkeleton } from "./parties-list";
 import { HeadingLg } from "../ui/typography";
 import { SearchInput } from "../ui/input";
 import {
@@ -30,12 +30,15 @@ import {
   SelectValue,
 } from "../ui/select";
 import { cn } from "@/utils";
-import { useDebounce } from "@uidotdev/usehooks";
 import {
   usePartiesList,
   usePartyCategories,
   usePartySettings,
 } from "@/query-mutations/parties";
+import { useDebounce } from "@/hooks/use-debounce";
+import { useVirtualizer } from "@tanstack/react-virtual";
+import { useFetchNextDataOnLastVirtualizedItem } from "@/hooks/use-fetch-next-data-on-last-virtualized-item";
+import { VirtualizedBrowseList } from "../virtualized-browse-list";
 
 function BrowseParties() {
   const [query, setQuery] = useState("");
@@ -43,9 +46,9 @@ function BrowseParties() {
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [partyCategory, setPartyCategory] = useState(undefined);
   const [paymentType, setPaymentType] = useState(paymentOptions[0].value);
-  const debouncedQuery = useDebounce(query, 300);
+  const debouncedQuery = useDebounce(query);
+  const scrollableContainerRef = useRef();
 
-  // TODO: find if you can colocate it within parties list
   const { data, hasNextPage, isLoading, fetchNextPage, isFetchingNextPage } =
     usePartiesList({
       params: {
@@ -61,13 +64,29 @@ function BrowseParties() {
   }
 
   const partiesCount = data?.pages?.[0]?.count ?? 0;
-  const parties = data?.pages.flatMap((page) => page.results);
+  const parties = data?.pages.flatMap((page) => page.results) ?? [];
+
+  const virtualizer = useVirtualizer({
+    count: hasNextPage ? parties.length + 1 : parties.length,
+    getScrollElement: () => scrollableContainerRef.current,
+    estimateSize: () => 80,
+  });
+
+  const items = virtualizer.getVirtualItems();
+
+  useFetchNextDataOnLastVirtualizedItem({
+    items,
+    fetchNextPage,
+    totalFetchedCount: parties.length,
+    hasNextPage,
+    isFetchingNextPage,
+  });
 
   return (
     <>
       <div className="px-6 pb-6 pt-7">
         <div className="flex items-center justify-between">
-          <HeadingLg>Parties ({partiesCount})</HeadingLg>
+          <HeadingLg>Parties ({parties.length})</HeadingLg>
           <AddPartyBtnGroup />
         </div>
         <div className="flex flex-col gap-y-3">
@@ -128,27 +147,37 @@ function BrowseParties() {
         </div>
       </div>
 
-      <PartiesList fetchNextPage={fetchNextPage} hasNextPage={hasNextPage}>
-        {isLoading ? (
-          <PartiesCardSkeleton />
-        ) : parties?.length ? (
-          <>
-            {parties.map((party) => (
-              <PartiesCard
-                key={party.idx}
-                idx={party.idx}
-                name={party.name}
-                image={party.image}
-                balance={party.balance}
-                phoneNumber={party.phone_number}
-              />
-            ))}
-            {isFetchingNextPage && <PartiesCardSkeleton />}
-          </>
-        ) : (
-          <NoPartiesEmptyView />
-        )}
-      </PartiesList>
+      <VirtualizedBrowseList
+        ref={scrollableContainerRef}
+        empty={<NoPartiesEmptyView />}
+        isLoading={isLoading}
+        loader={<PartiesCardSkeleton />}
+        virtualizer={virtualizer}
+      >
+        {items.map((virtualRow) => {
+          const isLoaderRow = virtualRow.index > parties.length - 1;
+          const party = parties[virtualRow.index];
+          return (
+            <div
+              key={isLoaderRow ? virtualRow.index : virtualRow.key}
+              data-index={virtualRow.index}
+              ref={virtualizer.measureElement}
+            >
+              {isLoaderRow ? (
+                <PartiesCardSkeleton />
+              ) : (
+                <PartiesCard
+                  idx={party.idx}
+                  name={party.name}
+                  image={party.image}
+                  balance={party.balance}
+                  phoneNumber={party.phone_number}
+                />
+              )}
+            </div>
+          );
+        })}
+      </VirtualizedBrowseList>
     </>
   );
 }
