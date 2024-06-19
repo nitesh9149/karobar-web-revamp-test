@@ -21,6 +21,7 @@ import {
   Input,
   InputWithSelect,
   InputwithIcons,
+  PositiveDecimalInput,
   SearchInput,
 } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -42,7 +43,6 @@ import { useToast } from "@/hooks/use-toast";
 import {
   useAddReduceStock,
   useAllInventoryBatches,
-  useInventoryBatches,
   useInventorySerialNumbers,
   useReduceSerialNumber,
   useUpdateBatch,
@@ -90,26 +90,12 @@ const stockSchema = z
     }
   );
 
-function formatStockAmount(num) {
-  // Convert to float
-  let floatNum = parseFloat(num);
-
-  // Check if the number has decimal places
-  if (floatNum % 1 !== 0) {
-    // If it has decimal places, format to 2 decimal places
-    return parseFloat(floatNum.toFixed(2));
-  }
-  // If it's an integer, return as is
-  console.log("flowa", floatNum);
-  return floatNum;
-}
-
 function StockForm({ type, item, onClose, ...props }) {
   const { toast } = useToast();
   const form = useForm({
     resolver: zodResolver(stockSchema),
     defaultValues: {
-      quantity: "",
+      quantity: { stock: "", type: "primary" },
       rate: "",
       date: new Date(),
       note: "",
@@ -161,12 +147,13 @@ function StockForm({ type, item, onClose, ...props }) {
   }
 
   const watchQuantity = form.watch("quantity");
+
   const newStock =
     watchQuantity?.type === "secondary"
       ? watchQuantity?.stock / (item?.conversion_rate || 1)
-      : watchQuantity?.stock;
-
-  console.log("news", newStock);
+      : watchQuantity?.type === "primary"
+      ? watchQuantity?.stock
+      : watchQuantity;
 
   return (
     <Form {...form}>
@@ -201,8 +188,7 @@ function StockForm({ type, item, onClose, ...props }) {
                       />
                     ) : (
                       <FormControl>
-                        <InputwithIcons
-                          isDecimalType={true}
+                        <PositiveDecimalInput
                           intent="transparent"
                           value={field.value}
                           onChange={field.onChange}
@@ -229,8 +215,14 @@ function StockForm({ type, item, onClose, ...props }) {
                     <BodySm as="span">New Stock:</BodySm>
                     <BodySm as="span" className="text-default font-medium">
                       {type === "add"
-                        ? item?.net_quantity + newStock
-                        : item?.net_quantity - newStock}
+                        ? (
+                            parseFloat(item?.net_quantity ?? 0) +
+                            parseFloat(newStock)
+                          ).toFixed(2)
+                        : (
+                            parseFloat(item?.net_quantity ?? 0) -
+                            parseFloat(newStock)
+                          ).toFixed(2)}{" "}
                       {item?.primary_unit_title || ""}
                     </BodySm>
                   </p>
@@ -247,9 +239,8 @@ function StockForm({ type, item, onClose, ...props }) {
                       {type === "add" ? "Purchase" : "Sales"} Price
                     </FormLabel>
                     <FormControl>
-                      <InputwithIcons
+                      <PositiveDecimalInput
                         intent="transparent"
-                        isDecimalType={true}
                         startIcon="Rs."
                         {...field}
                       />

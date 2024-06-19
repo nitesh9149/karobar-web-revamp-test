@@ -96,7 +96,7 @@ export function ItemsTable() {
     stock === "all" &&
     sortBy === sortByOptions[0].value;
 
-  if (isInitialFetch && itemsCount === 0) {
+  if (isInitialFetch && !isFetching && itemsCount === 0) {
     return <ItemsEmptySection />;
   }
 

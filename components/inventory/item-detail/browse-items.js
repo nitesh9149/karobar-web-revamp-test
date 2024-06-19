@@ -34,6 +34,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty-state";
 import Image from "next/image";
+import { ItemsCardList } from "./items-card-list";
 
 export function BrowseItems() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -100,36 +101,37 @@ export function BrowseItems() {
           </div>
         </div>
       </div>
-      <div className="flex-1 min-h-0 scrollbar-thin overflow-y-scroll mr-1">
-        <ul>
-          {isLoading ? (
-            <ItemsCardSkeleton />
-          ) : allItems?.length > 0 ? (
-            allItems.map((item) => {
-              return <Item key={item.idx} {...item} />;
-            })
-          ) : (
-            <div className="h-full grid place-content-center">
-              <Empty>
-                <figure className="w-[226px] aspect-square  mx-auto relative">
-                  <Image
-                    fill
-                    className="object-cover"
-                    src="/img/empty-list.webp"
-                    alt="Image for Empty List"
-                  />
-                </figure>
-                <EmptyHeader>
-                  <EmptyTitle>Item Not Found!</EmptyTitle>
-                  <EmptyDescription>
-                    To add New Item, click on the &apos;Add Item&apos; button.
-                  </EmptyDescription>
-                </EmptyHeader>
-              </Empty>
-            </div>
-          )}
-        </ul>
-      </div>
+      <ItemsCardList fetchNextPage={fetchNextPage} hasNextPage={hasNextPage}>
+        {isLoading ? (
+          <ItemsCardSkeleton />
+        ) : allItems?.length > 0 ? (
+          <>
+            {allItems.map((item) => (
+              <Item key={item.idx} {...item} />
+            ))}
+            {isFetchingNextPage && <ItemsCardSkeleton />}
+          </>
+        ) : (
+          <div className="h-full grid place-content-center">
+            <Empty>
+              <figure className="w-[226px] aspect-square  mx-auto relative">
+                <Image
+                  fill
+                  className="object-cover"
+                  src="/img/empty-list.webp"
+                  alt="Image for Empty List"
+                />
+              </figure>
+              <EmptyHeader>
+                <EmptyTitle>Item Not Found!</EmptyTitle>
+                <EmptyDescription>
+                  To add New Item, click on the &apos;Add Item&apos; button.
+                </EmptyDescription>
+              </EmptyHeader>
+            </Empty>
+          </div>
+        )}
+      </ItemsCardList>
     </>
   );
 }

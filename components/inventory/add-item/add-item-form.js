@@ -13,6 +13,7 @@ import {
   Input,
   InputwithIcons,
   InputwithDropdown,
+  PositiveDecimalInput,
 } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useForm } from "react-hook-form";
@@ -399,9 +400,8 @@ export const AddItemForm = ({
                     <FormLabel>Sales Price</FormLabel>
                     {!settings?.item_wise_tax ? (
                       <FormControl>
-                        <InputwithIcons
+                        <PositiveDecimalInput
                           value={value.price}
-                          isDecimalType={true}
                           onChange={(val) => onChange({ ...value, price: val })}
                           startIcon="Rs. "
                           className={selectedPrimaryUnit && "pr-16"}
@@ -431,9 +431,8 @@ export const AddItemForm = ({
                       <FormLabel>Purchase Price</FormLabel>
                       {!settings?.item_wise_tax ? (
                         <FormControl>
-                          <InputwithIcons
+                          <PositiveDecimalInput
                             value={value?.price}
-                            isDecimalType={true}
                             onChange={(val) =>
                               onChange({ ...value, price: val })
                             }
@@ -466,8 +465,7 @@ export const AddItemForm = ({
                   <FormItem>
                     <FormLabel>Sales Price for Secondary Unit</FormLabel>
                     <FormControl>
-                      <InputwithIcons
-                        isDecimalType={true}
+                      <PositiveDecimalInput
                         startIcon="Rs. "
                         className={selectedSecondaryUnit && "pr-16"}
                         endIcon={
@@ -553,8 +551,7 @@ export const AddItemForm = ({
                   <FormItem>
                     <FormLabel>MRP Price</FormLabel>
                     <FormControl>
-                      <InputwithIcons
-                        isDecimalType={true}
+                      <PositiveDecimalInput
                         startIcon="Rs. "
                         className={selectedPrimaryUnit && "pr-16"}
                         endIcon={
@@ -578,8 +575,7 @@ export const AddItemForm = ({
                       <FormItem>
                         <FormLabel>Wholesale Price</FormLabel>
                         <FormControl>
-                          <InputwithIcons
-                            isDecimalType={true}
+                          <PositiveDecimalInput
                             startIcon="Rs. "
                             className={selectedPrimaryUnit && "pr-16"}
                             endIcon={
@@ -599,8 +595,7 @@ export const AddItemForm = ({
                       <FormItem>
                         <FormLabel>Min Wholesale Quantity</FormLabel>
                         <FormControl>
-                          <InputwithIcons
-                            isDecimalType={true}
+                          <PositiveDecimalInput
                             className={selectedPrimaryUnit && "pr-16"}
                             endIcon={
                               selectedPrimaryUnit && `/${selectedPrimaryUnit}`
@@ -759,11 +754,10 @@ export const PricesDropdownInput = ({
   return (
     <div className="relative w-full">
       <FormControl>
-        <InputwithIcons
-          className="w-full pr-20"
+        <PositiveDecimalInput
+          className="w-full pr-32"
           startIcon="Rs. "
           value={value.price}
-          isDecimalType={true}
           onChange={(val) => onChange({ ...value, price: val })}
           placeholder={placeholder}
           {...props}

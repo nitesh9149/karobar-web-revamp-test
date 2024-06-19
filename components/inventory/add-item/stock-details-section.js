@@ -21,7 +21,12 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { IconButton } from "@/components/ui/icon-button";
-import { DatePicker, Input, InputwithIcons } from "@/components/ui/input";
+import {
+  DatePicker,
+  Input,
+  InputwithIcons,
+  PositiveDecimalInput,
+} from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import {
   Tooltip,
@@ -196,10 +201,9 @@ export const StockDetailsSection = ({
                   />
                 ) : (
                   <FormControl>
-                    <InputwithIcons
+                    <PositiveDecimalInput
                       value={value.stock}
                       className={selectedPrimaryUnit && "pr-16"}
-                      isDecimalType={true}
                       onChange={(val) => onChange({ ...value, stock: val })}
                       endIcon={selectedPrimaryUnit && selectedPrimaryUnit}
                       {...rest}
@@ -278,10 +282,9 @@ export const StockDetailsSection = ({
                     />
                   ) : (
                     <FormControl>
-                      <InputwithIcons
+                      <PositiveDecimalInput
                         placeholder="Enter Stock Quantity"
                         value={value.stock}
-                        isDecimalType={true}
                         className={selectedPrimaryUnit && "pr-16"}
                         conversionRate={conversionRate}
                         onChange={(val) => onChange({ ...value, stock: val })}
@@ -369,7 +372,6 @@ export const UnitsDropdownInput = ({
   value,
   onChange,
   options,
-  error,
   placeholder,
   conversionRate,
   ...props
@@ -377,11 +379,9 @@ export const UnitsDropdownInput = ({
   return (
     <div className="relative w-full">
       <FormControl>
-        <InputwithIcons
+        <PositiveDecimalInput
           className="w-full pr-20"
-          error={error}
           value={value.stock}
-          isDecimalType={true}
           onChange={(val) => onChange({ ...value, stock: val })}
           placeholder={placeholder}
           {...props}
