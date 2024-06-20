@@ -48,6 +48,7 @@ function AddEditReminderForm({
   const createOrEditReminderMutation = useCreateOrEditReminder({
     mode,
     onSuccess: (data) => {
+      form.reset();
       onSaveReminder();
       toast({
         intent: "successOutline",
