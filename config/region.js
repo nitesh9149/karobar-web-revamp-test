@@ -53,10 +53,9 @@ export const countries = {
     phoneNumberValidationRegex: /^9[6-9]\d{8}$/,
     hasPhoneLogin: true,
   },
-
   bangladesh: {
     name: "Bangladesh",
-    code: "bd",
+    code: "bdr",
     flag: "/img/flags/flag-bangladesh.png",
     dialCode: "+88",
     phoneNumberLength: 11,

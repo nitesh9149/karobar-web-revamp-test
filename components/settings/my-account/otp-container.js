@@ -15,31 +15,35 @@ import { otpLogin } from "@/services/auth";
 
 const maxOtpLength = 6;
 
-export const OtpContainer = ({ toggleOtpDialog, phoneNumber }) => {
+export const OtpContainer = ({ afterSuccess, phoneNumber }) => {
   const { toast } = useToast();
-  const { user, setUserInfo } = useAuth();
   const [otp, setOtp] = useState("");
+  const { user, setUserInfo } = useAuth();
 
   const { mutate: otpLoginFn, isPending } = useMutation({
     mutationFn: otpLogin,
     onSuccess(data) {
+      console.log({ data });
       setUserInfo({
         ...user,
-        phoneNumber: phoneNumber,
-      });
-      toast({
-        title: data?.detail,
+        phoneNumber,
       });
 
-      toggleOtpDialog();
+      toast({
+        title: "Phone Number Added Successfully",
+      });
+      afterSuccess();
       setOtp("");
     },
     onError(error) {
+      const errorMessageObj = error?.response?.data;
       setOtp("");
-      console.log({ error });
       toast({
         intent: "destructiveOutline",
-        title: error?.response?.data?.otp?.[0] ?? "Something went wrong",
+        title:
+          errorMessageObj?.detail?.otp?.[0] ??
+          errorMessageObj?.detail?.phone_number?.[0] ??
+          "Something went wrong",
       });
     },
   });
@@ -53,15 +57,16 @@ export const OtpContainer = ({ toggleOtpDialog, phoneNumber }) => {
     <>
       <div className="space-y-6 pt-6">
         <div className="flex flex-col gap-3 items-start justify-center">
-          <InputOTP value={otp} setValue={setOtp} maxLength={maxOtpLength}>
+          <InputOTP value={otp} onChange={setOtp} maxLength={maxOtpLength}>
             <InputOTPGroup>
               {[...Array(maxOtpLength).keys()].map((idx) => (
                 <InputOTPSlot key={idx} index={idx} />
               ))}
             </InputOTPGroup>
           </InputOTP>
-          <ResendOtpCounter counterTime={30} />
+          <ResendOtpCounter />
         </div>
+
         <DialogFooter>
           <DialogClose asChild>
             <Button intent="outline">Cancel</Button>
@@ -87,7 +92,7 @@ const ResendOtpCounter = ({ counterTime = 30 }) => {
         <Button
           aria-description="A New OTP Will Be Sent To Your Phone Number"
           intent="plain"
-          className="py-0"
+          className="p-0"
           onClick={resetCount}
         >
           Resend Code

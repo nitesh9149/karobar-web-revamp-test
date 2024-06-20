@@ -92,10 +92,20 @@ function ShareTransactionLinkDialog() {
   const [copied, setCopied] = useState(false);
   const { data: partyDetail } = usePartyDetail(partyId);
   const [shareCode, setShareCode] = useState(partyDetail.share_code);
-  const updatePartyMutation = useCreateOrUpdateParty({ mode: "edit" });
+
+  const updatePartyMutation = useCreateOrUpdateParty({
+    mode: "edit",
+    onSuccess: (data) => {
+      const shareLink = data.share_link;
+      toast({
+        title: `${shareLink ? "Enabled" : "Turn off"} Enabled Link Sharing`,
+      });
+    },
+  });
 
   const changeShareCodeMutation = useChangeShareCode(partyId, {
     onSuccess: (data) => {
+      toast({ title: "Transaction Link Changed Successfully" });
       setShareCode(data?.share_code);
     },
   });

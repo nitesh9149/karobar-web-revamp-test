@@ -26,6 +26,7 @@ import { updateUserInfo } from "@/services/user";
 import { useToast } from "@/hooks/use-toast";
 import { useSelectedCountry } from "@/context/country";
 import { REGION } from "@/config/region";
+import { PhoneNumberWithPhoneCode } from "@/components/phone-number-with-phone-code";
 
 export const AddPhoneNumberForm = ({
   updatePhoneNumber,
@@ -56,7 +57,8 @@ export const AddPhoneNumberForm = ({
       toast({
         intent: "destructiveOutline",
         title:
-          error?.response?.data?.phone_number?.[0] ?? "Something went wrong!!",
+          error?.response?.data?.detail?.phone_number?.[0] ??
+          "Something went wrong!!",
       });
     }
   }
@@ -70,57 +72,36 @@ export const AddPhoneNumberForm = ({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
-        <div className="flex items-start gap-3 pt-6">
+        <div className="pt-6">
           <FormField
             control={form.control}
-            name="dialCode"
-            rules={{ require: "Country Code is Required" }}
+            name="phoneNumber"
+            rules={{
+              required: "Please enter a phone number",
+              validate: (value) =>
+                countryByDialCode.phoneNumberValidationRegex.test(value) ||
+                "Invalid PhoneNumber format",
+              length: {
+                value: countryByDialCode.phoneNumberLength,
+                message: `Please provide exactly ${countryByDialCode.phoneNumberLength} digits`,
+              },
+            }}
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Country Code</FormLabel>
-                <PhoneNumberComboBox
-                  value={field.value}
-                  onChange={(value) => field.onChange(value)}
-                />
+                <FormLabel>Add Phone Number</FormLabel>
+                <FormControl>
+                  <PhoneNumberWithPhoneCode
+                    intent="transparent"
+                    placeholder="Enter your number"
+                    {...field}
+                  />
+                </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
-          <div className="flex-grow">
-            <FormField
-              control={form.control}
-              name="phoneNumber"
-              rules={{
-                required: "Please enter a phone number",
-                validate: (value) =>
-                  countryByDialCode.phoneNumberValidationRegex.test(value) ||
-                  "Invalid PhoneNumber format",
-                minLength: {
-                  value: countryByDialCode.phoneNumberLength,
-                  message: `Please provide exactly ${countryByDialCode.phoneNumberLength} digits`,
-                },
-                maxLength: {
-                  value: countryByDialCode.phoneNumberLength,
-                  message: `Please provide exactly ${countryByDialCode.phoneNumberLength} digits`,
-                },
-              }}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Add Phone Number</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="number"
-                      intent="transparent"
-                      placeholder="Enter your number"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
         </div>
+
         <DialogFooter>
           <DialogClose asChild>
             <Button intent="outline">Cancel</Button>

@@ -51,6 +51,7 @@ import {
   usePreferences,
 } from "@/context/preference";
 import { REGION } from "@/config/region";
+import { DialogTrigger } from "@radix-ui/react-dialog";
 
 export const GeneralSettingsSection = () => {
   const [showPinDialog, setShowPinDialog] = useState(false);
@@ -215,6 +216,7 @@ export const GeneralSettingsSection = () => {
               To adjust calendar type, choose from two preset options
             </BodySm>
           </CardBody>
+
           <ButtonRadioGroup
             aria-label="Calendar Type"
             aria-describedby="calendarType"
@@ -263,6 +265,7 @@ export const GeneralSettingsSection = () => {
         </CardBodyWrapper>
       </CardWrapper>
       {/* DecimalPlacesCard */}
+
       <Card>
         <CardBody>
           <BodyMd weight="600">Decimal Places</BodyMd>
@@ -321,35 +324,40 @@ export const GeneralSettingsSection = () => {
         {showPinDialog && (
           <>
             <CardSeparator />
-            <CardBodyWrapper>
-              <CardBody>
-                <Button
-                  intent="plain"
-                  aria-describedby="pinDialog"
-                  className="text-default"
-                  onClick={() => setPinDialogOpen(true)}
-                >
-                  Change Pin
-                </Button>
-              </CardBody>
-              <IconButton
-                onClick={() => setPinDialogOpen(true)}
-                label="Open Pin Dialog"
-                aria-describedby="pinDialog"
-                intent="ghost"
-                size="3"
-              >
-                <CaretRight />
-              </IconButton>
-            </CardBodyWrapper>
+
+            <Dialog open={isPinDialogOpen} onOpenChange={setPinDialogOpen}>
+              <CardBodyWrapper>
+                <CardBody>
+                  <DialogTrigger asChild>
+                    <Button
+                      intent="plain"
+                      aria-describedby="pinDialog"
+                      className="px-0 text-default"
+                    >
+                      Change Pin
+                    </Button>
+                  </DialogTrigger>
+                </CardBody>
+
+                <DialogTrigger asChild>
+                  <IconButton
+                    label="Open Pin Dialog"
+                    aria-describedby="pinDialog"
+                    intent="ghost"
+                    size="3"
+                  >
+                    <CaretRight />
+                  </IconButton>
+                </DialogTrigger>
+              </CardBodyWrapper>
+
+              <DialogContentBase className="max-w-[400px]">
+                <ChangePinSection closeDialog={closePinDialog} />
+              </DialogContentBase>
+            </Dialog>
           </>
         )}
       </CardWrapper>
-      <Dialog open={isPinDialogOpen} onOpenChange={setPinDialogOpen}>
-        <DialogContentBase className="max-w-[400px]">
-          <ChangePinSection closeDialog={closePinDialog} />
-        </DialogContentBase>
-      </Dialog>
     </div>
   );
 };

@@ -1,4 +1,3 @@
-"use client";
 import * as React from "react";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { cn } from "@/utils";
@@ -10,7 +9,7 @@ const menuVariants = cva(
   {
     variants: {
       intent: {
-        primary: "primary data-[highlighted]:bg-tertiary text-default",
+        primary: "primary  data-[highlighted]:bg-tertiary text-default",
         secondary:
           "secondary data-[highlighted]:bg-surface-error text-secondary",
         error: "tertiary text-error data-[highlighted]:bg-surface-error",
@@ -111,7 +110,10 @@ const DropdownMenuRadioItem = React.forwardRef(
   ({ className, intent, children, ...props }, ref) => (
     <DropdownMenuPrimitive.RadioItem
       ref={ref}
-      className={menuVariants({ intent, className: `pl-8 ${className}` })}
+      className={menuVariants({
+        intent,
+        className: cn("pl-8 data-[state=checked]:font-medium", className),
+      })}
       {...props}
     >
       <span className="text-icon-primary absolute left-2 flex h-3.5 w-3.5 items-center justify-center">

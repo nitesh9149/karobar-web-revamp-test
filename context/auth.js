@@ -20,7 +20,7 @@ function AuthProvider({ children }) {
     const formattedData = snakeToCamelCase(data);
     setUser(formattedData);
     if (formattedData.token) {
-      Cookies.set(TOKEN_KEY, data.token);
+      Cookies.set(TOKEN_KEY, data.token, { expires: 30 });
     }
   }, []);
 
