@@ -1,7 +1,11 @@
 "use client";
 import { EmptyResultState } from "@/components/empty-result-state";
 import { ButtonWithLoader } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContentBasic,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { SearchInput } from "@/components/ui/input";
 import { cn, getYoutubeIdFromEmbedLink } from "@/utils";
 import { BodyLg, HeadingLg, HeadingMd } from "@/components/ui/typography";
@@ -11,13 +15,14 @@ import { IFrameWithFallback } from "@/components/iframe";
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { axios } from "@/lib/axios";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useDebounce } from "@uidotdev/usehooks";
 import { TutorialsCategoryList } from "./tutorials-category-list";
 import { FeaturedTutorials } from "./featured-tutorials";
 import { LoadingIndicator } from "../ui/loading-indicator";
+import { useDebounce } from "@/hooks/use-debounce";
 function BrowseTutorialsList() {
   const [isActiveCategory, SetIsActiveCategory] = useState("all-videos");
   const [searchValue, setSearchValue] = useState("");
+
   const debouncedSearchValue = useDebounce(searchValue, 200);
 
   const tutorials = useInfiniteQuery({
@@ -119,11 +124,11 @@ function BrowseTutorialsList() {
                           </span>
                         </div>
                       </DialogTrigger>
-                      <DialogContent className="video-play-dialog max-w-[1080px] min-h-[604px] bg-transparent border-none shadow-0">
-                        {video_link && (
+                      {video_link && (
+                        <DialogContentBasic title={" "} className="video-play-dialog max-w-[1080px] min-h-[604px] bg-transparent border-none shadow-0">
                           <IFrameWithFallback linkEmbed={link} title={title} />
-                        )}
-                      </DialogContent>
+                        </DialogContentBasic>
+                      )}
                     </Dialog>
                   );
                 })}

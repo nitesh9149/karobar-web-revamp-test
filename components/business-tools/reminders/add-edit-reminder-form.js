@@ -1,6 +1,6 @@
 import { DialogClose, DialogFooterBordered } from "@/components/ui/dialog";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
-import { DatePicker, Input, SelectInput } from "@/components/ui/input";
+import { DatePicker, Input } from "@/components/ui/input";
 import {
   Form,
   FormControl,
@@ -13,7 +13,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Label } from "@/components/ui/label";
-import { formatBackendDate } from "@/utils";
+import { getLocaleTime, getUTCDateTime } from "@/utils";
 import { useCreateOrEditReminder } from "@/query-mutations/business-tools";
 import {
   Select,
@@ -22,7 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { formatDate } from "date-fns";
+import { useToast } from "@/hooks/use-toast";
 
 function AddEditReminderForm({
   mode,
@@ -34,14 +34,17 @@ function AddEditReminderForm({
     resolver: zodResolver(schema),
     defaultValues: {
       title: reminderDetail?.title || "",
-      date: reminderDetail?.datetime || new Date(),
+      date: reminderDetail?.datetime
+        ? new Date(reminderDetail?.datetime)
+        : new Date(),
       time: reminderDetail?.datetime
-        ? formatDate(reminderDetail?.datetime, "hh:mm")
-        : "",
+        ? getLocaleTime(reminderDetail?.datetime)
+        : getLocaleTime(new Date()),
       type: reminderDetail?.type || "",
       frequency: reminderDetail?.frequency || "once",
     },
   });
+  const { toast } = useToast();
   const createOrEditReminderMutation = useCreateOrEditReminder({
     mode,
     onSuccess: (data) => {
@@ -64,10 +67,12 @@ function AddEditReminderForm({
       });
     },
   });
+
   function onSubmit({ title, date, time, type, frequency }) {
+    const { utcDate, utcTime } = getUTCDateTime(date, time);
     let payload = {
       title: title,
-      datetime: formatBackendDate(date) + " " + time,
+      datetime: utcDate + " " + utcTime,
       type: type,
       frequency: frequency,
     };
@@ -90,6 +95,7 @@ function AddEditReminderForm({
                   <Input
                     intent="transparent"
                     placeholder="eg. Collect payment from ram"
+                    maxLength="300"
                     {...field}
                   />
                 </FormControl>
@@ -105,7 +111,11 @@ function AddEditReminderForm({
                 name="date"
                 render={({ field }) => (
                   <FormItem>
-                    <DatePicker date={field.value} setDate={field.onChange} />
+                    <DatePicker
+                      date={field.value}
+                      format="MMMM dd, yyyy"
+                      setDate={field.onChange}
+                    />
                     <FormMessage />
                   </FormItem>
                 )}
@@ -116,7 +126,7 @@ function AddEditReminderForm({
                 render={({ field }) => (
                   <FormItem>
                     <Input
-                      placeholder="eg. 12:45 PM"
+                      placeholder="Select Time"
                       type="time"
                       intent="transparent"
                       className="block"
@@ -197,7 +207,7 @@ function AddEditReminderForm({
             type="submit"
             intent="primary"
           >
-            Save
+            {mode === "Edit" ? "Update" : "Save"}
           </ButtonWithLoader>
         </DialogFooterBordered>
       </form>

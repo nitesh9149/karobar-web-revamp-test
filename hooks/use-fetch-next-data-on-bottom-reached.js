@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 
-function bottomReached(element, offset = 500) {
+function bottomReached(element, offset = 200) {
   return (
     element.scrollHeight - element.scrollTop - element.clientHeight < offset
   );
@@ -16,7 +16,7 @@ function useFetchNextDataOnBottomReached({
 
   const fetchMoreOnBottomReached = useCallback(
     (event) => {
-      const element = event.target;
+      const element = event?.target;
       if (
         element &&
         bottomReached(element) &&

@@ -6,13 +6,13 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty-state";
 import Image from "next/image";
-import { ExpensesLayoutWrapper } from "@/layouts/expenses";
+import { ExpensesLayoutWrapper } from "@/layouts/expense";
 import { NextSeo } from "next-seo";
 
 export default function ExpensesPage() {
   return (
     <>
-      <NextSeo title="Expenses" />
+      <NextSeo title="Expense" />
       <div className="h-full grid place-content-center">
         <Empty>
           <figure className="w-[226px] aspect-square  mx-auto relative">

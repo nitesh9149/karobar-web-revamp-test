@@ -1,16 +1,13 @@
-import { EditIcon } from "@/components/icons";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   ButtonRadioGroup,
   ButtonRadioItem,
 } from "@/components/ui/button-radio-group";
 import {
-  Dialog,
   DialogClose,
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
   Form,
@@ -21,36 +18,22 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { IconButton } from "@/components/ui/icon-button";
-import { Input } from "@/components/ui/input";
+import { PositiveDecimalInput, Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { useCreateOrUpdateParty } from "@/query-mutations/parties";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-function ImportPartyDetailModal({ rowId, partyData, updateRow }) {
-  const [open, setOpen] = useState(false);
+function ImportPartyDetailModal({ children, ...props }) {
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <IconButton
-          label="Edit"
-          intent="neutralSoft"
-          className="bg-transparent"
-        >
-          <EditIcon />
-        </IconButton>
-      </DialogTrigger>
-      <DialogContentBordered className="max-w-2xl" title="Edit Party Details">
-        <ImportPartyDetailForm
-          partyData={partyData}
-          updateRow={updateRow}
-          rowId={rowId}
-          afterSubmit={() => setOpen(false)}
-        />
-      </DialogContentBordered>
-    </Dialog>
+    <DialogContentBordered
+      className="max-w-2xl"
+      title="Edit Party Details"
+      {...props}
+    >
+      {children}
+    </DialogContentBordered>
   );
 }
 
@@ -101,7 +84,8 @@ function ImportPartyDetailForm({
         initialValues?.[columnNamesMap.partyType] || partyTypes[0].value,
       partyAddress: initialValues?.[columnNamesMap.partyAddress] || "",
       openingBalance: initialValues?.[columnNamesMap.openingBalance] || 0,
-      openingBalanceType: paymentTypes[0].value,
+      openingBalanceType:
+        initialValues?.[columnNamesMap.balanceType] || paymentTypes[0].value,
     },
   });
 
@@ -124,9 +108,6 @@ function ImportPartyDetailForm({
       const backendToFrontEndMap = {
         name: "name",
         phone_number: "phoneNumber",
-        party_type: "partyType",
-        opening_balance: "openingBalance",
-        address: "address",
       };
       for (let key of Object.keys(errorObj)) {
         form.setError(backendToFrontEndMap[key], {
@@ -150,7 +131,8 @@ function ImportPartyDetailForm({
     const { name, phoneNumber } = values;
     const payload = {
       name,
-      phone_number: phoneNumber,
+      //should pass "" instead of 0 to the backend
+      phone_number: !phoneNumber ? "" : phoneNumber,
     };
     //check if the party phone number or name already exists in database
     checkPartyMutation.mutate({
@@ -175,7 +157,11 @@ function ImportPartyDetailForm({
                 <FormItem>
                   <FormLabel>Full Name</FormLabel>
                   <FormControl>
-                    <Input placeholder="Enter the name of party" {...field} />
+                    <Input
+                      intent="transparent"
+                      placeholder="Enter the name of party"
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -189,6 +175,7 @@ function ImportPartyDetailForm({
                   <FormLabel>Phone Number</FormLabel>
                   <FormControl>
                     <Input
+                      intent="transparent"
                       type="number"
                       placeholder="Enter party phone no."
                       {...field}
@@ -238,7 +225,11 @@ function ImportPartyDetailForm({
                 <FormItem>
                   <FormLabel>Party Address</FormLabel>
                   <FormControl>
-                    <Input placeholder="Enter party address" {...field} />
+                    <Input
+                      intent="transparent"
+                      placeholder="Enter party address"
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -251,8 +242,9 @@ function ImportPartyDetailForm({
                 <FormItem>
                   <FormLabel>Opening Balance</FormLabel>
                   <FormControl>
-                    <Input
-                      type="number"
+                    <PositiveDecimalInput
+                      intent="transparent"
+                      startIcon="Rs."
                       placeholder="Enter opening balance"
                       {...field}
                     />
@@ -318,14 +310,17 @@ const schema = z.object({
   name: z.string().min(1, {
     message: "Full Name is required",
   }),
-  phoneNumber: z.coerce.number().optional(),
+  phoneNumber: z.coerce.string().optional(),
   partyType: z.string().min(1, {
     message: "Party Type is required",
   }),
   partyAddress: z.string().optional(),
-  openingBalance: z.coerce.number().min(1, {
-    message: "Opening Balance is required",
-  }),
+  openingBalance: z.coerce
+    .number()
+    .min(0, {
+      message: "Opening Balance cannot be negative",
+    })
+    .optional(),
   openingBalanceType: z.string().min(1, {
     message: "Opening Balance Type is required",
   }),
@@ -340,4 +335,4 @@ const paymentTypes = [
   { label: "To Give", value: "Payable" },
 ];
 
-export { ImportPartyDetailModal, getInitialValues };
+export { ImportPartyDetailModal, ImportPartyDetailForm, getInitialValues };

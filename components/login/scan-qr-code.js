@@ -65,7 +65,6 @@ export function ScanQrCode({ id, afterSuccess, updateId }) {
           const { data } = await axios.get("/user/", {
             headers: { Authorization: `Token ${token}` },
           });
-
           setUserInfo({ ...data, token });
           afterSuccess();
           router.push("/choose-account");

@@ -2,12 +2,12 @@ import React, { Fragment, useCallback, useState } from "react";
 import { ScanQrCode } from "./scan-qr-code";
 import { Button } from "../ui/button";
 import { Dialog, DialogContentBase, DialogTrigger } from "../ui/dialog";
-import { RedirectLoaderForChooseAccount } from "../redirect-loader";
+import { RedirectLoader } from "../redirect-loader";
 
 export function LoginViaQrCode() {
-  const [success, setSuccess] = useState(false);
-  const [open, setOpen] = useState(false);
   const [id, setId] = useState(null);
+  const [open, setOpen] = useState(false);
+  const [success, setSuccess] = useState(false);
 
   const afterSuccess = useCallback(() => {
     setOpen(false);
@@ -16,7 +16,7 @@ export function LoginViaQrCode() {
 
   return (
     <Fragment>
-      {!open && success && <RedirectLoaderForChooseAccount />}
+      {!open && success && <RedirectLoader />}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
           <Button
@@ -29,6 +29,7 @@ export function LoginViaQrCode() {
             Login by Scanning QR Code
           </Button>
         </DialogTrigger>
+
         <DialogContentBase className="max-w-[500px]">
           <ScanQrCode id={id} updateId={setId} afterSuccess={afterSuccess} />
         </DialogContentBase>

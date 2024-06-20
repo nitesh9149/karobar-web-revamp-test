@@ -1,8 +1,12 @@
 import { cn } from "@/utils";
 import { forwardRef } from "react";
 
-const VirtualizedList = forwardRef(
-  ({ children, isLoading, loader, virtualizer, className, ...props }, ref) => {
+const VirtualizedBrowseList = forwardRef(
+  (
+    { empty, children, isLoading, loader, virtualizer, className, ...props },
+    ref
+  ) => {
+    const items = virtualizer.getVirtualItems();
     return (
       <div
         ref={ref}
@@ -14,7 +18,7 @@ const VirtualizedList = forwardRef(
       >
         {isLoading ? (
           loader
-        ) : (
+        ) : items.length > 0 ? (
           <div
             className="relative w-full"
             style={{ height: `${virtualizer.getTotalSize()}px` }}
@@ -30,12 +34,14 @@ const VirtualizedList = forwardRef(
               {children}
             </div>
           </div>
+        ) : (
+          empty
         )}
       </div>
     );
   }
 );
 
-VirtualizedList.displayName = "VirtualizedList";
+VirtualizedBrowseList.displayName = "VirtualizedBrowseList";
 
-export { VirtualizedList };
+export { VirtualizedBrowseList };

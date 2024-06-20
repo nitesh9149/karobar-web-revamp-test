@@ -37,6 +37,7 @@ import { useBusiness } from "@/context/business";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { PaymentDialogContent, PaymentForm } from "./payment-form";
 import { useDeletePayment } from "@/query-mutations/transactions";
+import { usePaymentAccounts } from "@/query-mutations/payment";
 
 export const PaymentActions = ({
   type = "Payment In",
@@ -54,11 +55,12 @@ export const PaymentActions = ({
 
   const { toast } = useToast();
   const router = useRouter();
-
+  const { data: paymentMethods } = usePaymentAccounts();
   const deletePaymentMutation = useDeletePayment(paymentDetails?.idx, {
     onSuccess: () => {
       isPdfActions && router.push("/sales/payment-in");
       toast({
+        intent: "destructiveOutline",
         title: "Payment Deleted Successfully",
       });
       setShowDeleteDialog(false);
@@ -137,6 +139,7 @@ export const PaymentActions = ({
                 type={type}
                 isEditMode={true}
                 paymentDetails={paymentDetails}
+                paymentMethods={paymentMethods}
                 closeDialog={() => {
                   handleDialogItemOpenChange(false);
                   setShowPaymentDialog(false);
@@ -166,7 +169,7 @@ export const PaymentActions = ({
             </AlertDialogTrigger>
             <AlertDialogContentBasic
               className="max-w-md"
-              title="Delete Transaction"
+              title="Delete Transaction?"
               description="Are you sure you want to delete this transaction? The transaction
           cannot be recovered once it has been deleted."
             >

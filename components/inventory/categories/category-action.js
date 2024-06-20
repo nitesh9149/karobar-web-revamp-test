@@ -12,7 +12,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { useState } from "react";
 import {
   AlertDialog,
@@ -46,6 +46,8 @@ function CategoryActions({ children, categoryDetail }) {
 
   const { toast } = useToast();
 
+  const isCategoryList = categoryDetail?.total_items > 0;
+
   const { mutate, isPending } = useDeleteInventoryCategory({
     onSuccess: () => {
       toast({
@@ -55,7 +57,7 @@ function CategoryActions({ children, categoryDetail }) {
       router.push("/inventory/categories");
     },
   });
-  
+
   function deleteCategory() {
     mutate(categoryDetail?.idx);
   }
@@ -78,7 +80,10 @@ function CategoryActions({ children, categoryDetail }) {
                 Edit Category
               </DropdownMenuItem>
             </DialogTrigger>
-            <DialogContentBordered className="max-w-[530px]" title="Edit Category">
+            <DialogContentBordered
+              className="max-w-[530px]"
+              title="Edit Category"
+            >
               <AddEditCategoryForm
                 afterSuccess={() => {
                   handleDialogItemOpenChange(false);
@@ -102,25 +107,34 @@ function CategoryActions({ children, categoryDetail }) {
             </AlertDialogTrigger>
 
             <AlertDialogContentBasic
-              title="Delete Item Category?"
-              description="Are you sure you want to delete this item category? This action
-          cannot be undone."
+              title={
+                isCategoryList
+                  ? "Cannot Delete This Category"
+                  : "Delete Item Category?"
+              }
+              description={
+                isCategoryList
+                  ? "This category cannot be deleted as it still contains items. Please remove all items from this category before attempting to delete it."
+                  : "Are you sure you want to delete this item category? This action cannot be undone."
+              }
               className="max-w-[432px]"
             >
               <AlertDialogFooter>
                 <AlertDialogCancel asChild>
                   <Button size="2" intent="outline">
-                    No, Keep
+                    {isCategoryList ? "Okay, Got It" : "No, Keep"}
                   </Button>
                 </AlertDialogCancel>
-                <Button
-                  onClick={deleteCategory}
-                  disabledAndLoading={isPending}
-                  size="2"
-                  intent="secondary"
-                >
-                  Yes, Delete
-                </Button>
+                {!isCategoryList && (
+                  <ButtonWithLoader
+                    onClick={deleteCategory}
+                    disabledAndLoading={isPending}
+                    size="2"
+                    intent="secondary"
+                  >
+                    Yes, Delete
+                  </ButtonWithLoader>
+                )}
               </AlertDialogFooter>
             </AlertDialogContentBasic>
           </AlertDialog>
