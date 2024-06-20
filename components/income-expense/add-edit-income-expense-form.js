@@ -54,6 +54,7 @@ const IncomeExpenseForm = ({
   type = "expense",
   readOnlyMode = false,
   expenseDetail = { image_1: null, image_2: null, image_3: null },
+  paymentMethods,
   showPrefixDialog,
   togglePrefixDialog,
   openCategoryDialog,
@@ -65,7 +66,6 @@ const IncomeExpenseForm = ({
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
   const [serialNumber, setSerialNumber] = useState();
   const { toast } = useToast();
-  const { data: paymentMethods } = usePaymentAccounts();
   const { data: expenseTransactionDetail } = useTransactionDetail(
     expenseDetail?.idx,
     { enabled: expenseDetail?.idx ? true : false }
@@ -111,7 +111,7 @@ const IncomeExpenseForm = ({
       date: expenseDetail?.date || new Date(),
       category: router.query.id || "",
       totalAmount: Number(expenseDetail?.total_amount) || "",
-      paymentMethod: expenseDetail?.from_account || "",
+      paymentMethod: expenseDetail?.from_account || paymentMethods[0]?.idx,
       note: expenseDetail?.note || "",
       expenseItems: [],
       expenseImages: expenseDetailImages,
@@ -246,7 +246,7 @@ const IncomeExpenseForm = ({
                               </ButtonAsInput>
                             </DialogTrigger>
                             <PrefixDialogContent
-                              title={`Change ${typeTitle} Number`}
+                              title={`Change Prefix`}
                               leadingNode={
                                 <IconButton
                                   intent="ghost"
@@ -294,8 +294,8 @@ const IncomeExpenseForm = ({
                               <PrefixDialogContent
                                 title={
                                   field.value?.split("/")?.length > 1
-                                    ? `Change ${typeTitle} Number`
-                                    : `${typeTitle} Number`
+                                    ? `Change Prefix`
+                                    : `Add Prefix`
                                 }
                                 leadingNode={
                                   <IconButton
@@ -375,7 +375,6 @@ const IncomeExpenseForm = ({
                           type="number"
                           value={field.value}
                           onChange={field.onChange}
-                          placeholder="Enter total amount"
                           {...field}
                         />
                       </FormControl>

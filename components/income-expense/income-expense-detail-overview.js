@@ -31,6 +31,7 @@ import {
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { BodyMd, HeadingLg } from "@/components/ui/typography";
+import { usePaymentAccounts } from "@/query-mutations/payment";
 function IncomeExpenseDetailOverview({ type = "expense" }) {
   const [showCategoryDialog, setShowCategoryDialog] = useState(false);
   const router = useRouter();
@@ -41,6 +42,7 @@ function IncomeExpenseDetailOverview({ type = "expense" }) {
     isLoading,
   } = useIncomeExpenseCategoriesDetail(expenseCategoryId);
   const typeTitle = type === "income" ? "Income" : "Expense";
+  const { data: paymentMethods } = usePaymentAccounts();
   if (isError) {
     return <Error statusCode={404} />;
   }
@@ -110,7 +112,7 @@ function IncomeExpenseDetailOverview({ type = "expense" }) {
                 />
               </CategoryDialogContent>
             </Dialog>
-            <AddEditIncomeExpenseDialog type={type} isLoading={isLoading} />
+            <AddEditIncomeExpenseDialog type={type} paymentMethods={paymentMethods} isLoading={isLoading} />
           </div>
         </div>
       </div>
