@@ -34,19 +34,43 @@ import {
   AlertDialogFooter,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
+import { useDeleteInventoryItem } from "@/query-mutations/inventory";
+import { useToast } from "@/hooks/use-toast";
 
-export function StockActions({ children }) {
+export function StockActions({ children, item }) {
   const {
     dialogOpen,
     dropdownOpen,
     setDropdownOpen,
     handleDialogItemOpenChange,
   } = useDialogWithDropdown();
+
+  const { toast } = useToast();
   const [openDeleteItem, setOpenDeleteItem] = useState(false);
   const [openReduceStock, setOpenReduceStock] = useState(false);
-  const handleMenuItemSelect = (e) => e.preventDefault();
+  const [openAddStock, setOpenAddStock] = useState(false);
+
+  const deleteItemMutation = useDeleteInventoryItem(item?.idx, {
+    onSuccess: () => {
+      toast({
+        title: "Item moved to Recycle Bin",
+      });
+      setOpenDeleteItem(false);
+    },
+    onError: ({ response }) => {
+      const message =
+        response?.non_field_errors?.[0] ?? response?.field_errors?.[0];
+
+      if (message) {
+        toast({
+          intent: "destructiveOutline",
+          title: message || "Something went wrong",
+        });
+      }
+    },
+  });
   return (
     <>
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
@@ -60,9 +84,19 @@ export function StockActions({ children }) {
         <DropdownMenuContent hidden={dialogOpen} align="end">
           <DropdownMenuLabel>Adjust Stock</DropdownMenuLabel>
           <DropdownMenuGroup>
-            <Dialog onOpenChange={handleDialogItemOpenChange}>
+            <Dialog
+              open={openAddStock}
+              onOpenChange={() => {
+                setOpenAddStock(!openAddStock);
+                handleDialogItemOpenChange(!openAddStock);
+              }}
+            >
               <DialogTrigger asChild>
-                <DropdownMenuItem onSelect={handleMenuItemSelect}>
+                <DropdownMenuItem
+                  onSelect={(e) => {
+                    e.preventDefault();
+                  }}
+                >
                   <DropdownMenuIcon>
                     <AddStockIcon />
                   </DropdownMenuIcon>
@@ -71,15 +105,30 @@ export function StockActions({ children }) {
               </DialogTrigger>
 
               <StockDialogContent title="Add Stock">
-                <StockForm type="add" />
+                <StockForm
+                  type="add"
+                  onClose={() => {
+                    handleDialogItemOpenChange(false);
+                    setOpenAddStock(false);
+                  }}
+                  item={item}
+                />
               </StockDialogContent>
             </Dialog>
 
-            <Dialog onOpenChange={handleDialogItemOpenChange}>
+            <Dialog
+              open={openReduceStock}
+              onOpenChange={() => {
+                setOpenReduceStock(!openReduceStock);
+                handleDialogItemOpenChange(!openReduceStock);
+              }}
+            >
               <DialogTrigger asChild>
                 <DropdownMenuItem
                   intent="secondary"
-                  onSelect={handleMenuItemSelect}
+                  onSelect={(e) => {
+                    e.preventDefault();
+                  }}
                 >
                   <DropdownMenuIcon>
                     <ReduceStockIcon />
@@ -87,17 +136,21 @@ export function StockActions({ children }) {
                   Reduce Stock
                 </DropdownMenuItem>
               </DialogTrigger>
-
               <StockDialogContent title="Reduce Stock">
-                <StockForm type="reduce" />
+                <StockForm
+                  type="reduce"
+                  item={item}
+                  onClose={() => {
+                    handleDialogItemOpenChange(false);
+                    setOpenReduceStock(false);
+                  }}
+                />
               </StockDialogContent>
             </Dialog>
           </DropdownMenuGroup>
-
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
-
             <DropdownMenuItem>
               <DropdownMenuIcon>
                 <EditIcon />
@@ -105,11 +158,19 @@ export function StockActions({ children }) {
               Edit Item
             </DropdownMenuItem>
 
-            <AlertDialog onOpenChange={handleDialogItemOpenChange}>
+            <AlertDialog
+              open={openDeleteItem}
+              onOpenChange={() => {
+                setOpenDeleteItem(!openDeleteItem);
+                handleDialogItemOpenChange(!openDeleteItem);
+              }}
+            >
               <AlertDialogTrigger asChild>
                 <DropdownMenuItem
                   intent="error"
-                  onSelect={handleMenuItemSelect}
+                  onSelect={(e) => {
+                    e.preventDefault();
+                  }}
                 >
                   <DropdownMenuIcon>
                     <TrashIcon />
@@ -120,8 +181,7 @@ export function StockActions({ children }) {
 
               <AlertDialogContentBasic
                 title="Delete Item?"
-                description="Are you sure you want to delete this item? There is no stock
-              available for this item."
+                description="Are you sure you want to delete this item? It will not be available in the inventory section after it is deleted."
                 className="max-w-[432px]"
               >
                 <AlertDialogFooter>
@@ -130,9 +190,14 @@ export function StockActions({ children }) {
                       No, Keep
                     </Button>
                   </AlertDialogCancel>
-                  <Button size="2" intent="secondary">
+                  <ButtonWithLoader
+                    disabledAndLoading={deleteItemMutation.isPending}
+                    onClick={() => deleteItemMutation.mutate()}
+                    size="2"
+                    intent="secondary"
+                  >
                     Yes, Delete
-                  </Button>
+                  </ButtonWithLoader>
                 </AlertDialogFooter>
               </AlertDialogContentBasic>
             </AlertDialog>

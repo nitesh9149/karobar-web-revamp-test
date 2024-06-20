@@ -15,6 +15,7 @@ const ExpandableSearch = React.forwardRef(function (
       {showSearchInput ? (
         <div>
           <SearchInput
+            autoFocus
             ref={ref}
             size="slim"
             value={value}

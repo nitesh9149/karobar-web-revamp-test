@@ -1,4 +1,5 @@
 import { axios } from "@/lib/axios";
+import { sleep } from "@/utils";
 
 async function googleLogin(payload) {
   const response = await axios.post("/oauth/google/", payload);

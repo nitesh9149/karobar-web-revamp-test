@@ -97,9 +97,7 @@ export const PartiesSelect = React.forwardRef(function PartiesSelect(
         className="!max-h-[200px] overflow-y-auto scrollbar-thin z-50 w-full"
       >
         {query.length > 0 && partiesCount < 1 && (
-          <ComboboxItem
-            value={{ idx: null, value: debouncedQuery, balance: 0 }}
-          >
+          <ComboboxItem value={{ idx: null, name: debouncedQuery, balance: 0 }}>
             <span className="mr-2">
               <PlusIcon />
             </span>

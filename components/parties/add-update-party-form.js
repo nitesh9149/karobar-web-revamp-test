@@ -18,24 +18,18 @@ import {
   InputwithIcons,
 } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ChevronLeft, PlusIcon } from "@/components/icons";
 import { Label } from "../ui/label";
 import { ButtonRadioGroup, ButtonRadioItem } from "../ui/button-radio-group";
 import {
-  Dialog,
   DialogClose,
-  DialogContentBordered,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
-  DialogTrigger,
 } from "../ui/dialog";
 import {
   useCreateOrUpdateParty,
-  useCreateParty,
   usePartyCategories,
   usePartyDetail,
   usePartySettings,
-  useUpdateParty,
 } from "@/query-mutations/parties";
 import { Fragment, forwardRef, useState } from "react";
 import { format } from "date-fns";
@@ -223,21 +217,20 @@ export const AddEditPartyForm = ({
                   name="fullName"
                   rules={{
                     required: "Full Name is required",
-                    minLength: {
-                      value: 5,
-                      message: "Name must be atleast 5 characters",
-                    },
                   }}
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Full Name</FormLabel>
+                      <FormLabel>Full Name*</FormLabel>
+
                       <FormControl>
                         <Input
+                          maxLength="300"
                           intent="transparent"
                           placeholder="Enter the name of party"
                           {...field}
                         />
                       </FormControl>
+
                       <FormMessage />
                     </FormItem>
                   )}
@@ -520,7 +513,10 @@ export const AddEditPartyForm = ({
         <DialogFooterBordered>
           {mode === "edit" ? (
             <Fragment>
-              <Button intent="outline">Cancel</Button>
+              <DialogClose asChild>
+                <Button intent="outline">Cancel</Button>
+              </DialogClose>
+
               <ButtonWithLoader
                 type="submit"
                 disabledAndLoading={createOrUpdateMutation.isPending}

@@ -86,7 +86,7 @@ export const ChangePinSection = ({ closePinDialog }) => {
           >
             <InputOTPGroup>
               {[...Array(maxOtpLength).keys()].map((idx) => (
-                <InputOTPSlot key={idx} index={idx} />
+                <InputOTPSlot type="password" key={idx} index={idx} />
               ))}
             </InputOTPGroup>
           </InputOTP>

@@ -60,11 +60,23 @@ function UnitForm({ unitDetails, isEditMode, onClose, ...props }) {
         title: `Unit ${isEditMode ? "Updated" : "Added"} Successfully`,
       });
     },
-    onError: (error) => {
-      form.setError("short", {
-        message: error?.response?.data?.detail?.name?.[0],
-        type: "custom",
-      });
+    onError: ({ response }) => {
+      const errorObj = response?.data?.detail;
+      for (let key of Object.keys(errorObj)) {
+        form.setError(key, {
+          type: "custom",
+          message: errorObj[key][0],
+        });
+      }
+
+      const message =
+        errorObj?.non_field_errors?.[0] ?? errorObj?.field_errors?.[0];
+      if (message) {
+        toast({
+          intent: "destructiveOutline",
+          title: message || "Something went wrong",
+        });
+      }
     },
   });
 
