@@ -1,11 +1,9 @@
 import React, { Fragment, createContext, useContext, useState } from "react";
 import { useAuth } from "./auth";
 import Cookies from "js-cookie";
-import { BUSINESS_IDX } from "@/data/constants";
+import { BUSINESS_IDX, FEATURE_SETTING_KEY } from "@/data/constants";
 import { snakeToCamelCase } from "@/utils";
 import { getBusinessDetail } from "@/services/business";
-import { useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/router";
 import { useToast } from "@/hooks/use-toast";
 import { RedirectLoader } from "@/components/redirect-loader";
 import { FeatureSettingProvider } from "./feature-setting";
@@ -13,10 +11,8 @@ import { FeatureSettingProvider } from "./feature-setting";
 const BusinessContext = createContext(null);
 
 function BusinessProvider({ children, featureSetting, setFeatureSetting }) {
-  const router = useRouter();
   const { user } = useAuth();
   const { toast } = useToast();
-  const queryClient = useQueryClient();
 
   const [prepareForBusinessSwitch, setPrepareForBusinessSwitch] =
     useState(false);
@@ -35,18 +31,20 @@ function BusinessProvider({ children, featureSetting, setFeatureSetting }) {
       try {
         setPrepareForBusinessSwitch(true);
 
-        formattedData?.business?.idx &&
-          Cookies.set(BUSINESS_IDX, formattedData.business.idx);
-
         const businessDetail = await getBusinessDetail(
           formattedData.business.idx
         );
 
-        queryClient.removeQueries({ queryKey: ["party", "list"] });
         const formattedBusinessDetail = snakeToCamelCase(businessDetail);
         setFeatureSetting(formattedBusinessDetail.meta);
         setBusiness(formattedData);
         setPrepareForBusinessSwitch(false);
+
+        // This has to be done
+        // queryClient.removeQueries({ queryKey: ["party", "list"] });
+
+        localStorage.removeItem(FEATURE_SETTING_KEY);
+        Cookies.set(BUSINESS_IDX, formattedData.business.idx, { expires: 30 });
       } catch (error) {
         setPrepareForBusinessSwitch(false);
         toast({
@@ -65,8 +63,8 @@ function BusinessProvider({ children, featureSetting, setFeatureSetting }) {
 
       <BusinessContext.Provider value={{ business, setBusinessInfo }}>
         <FeatureSettingProvider
-          // Just render everthing from scratch. If business Id get's changed
-          // key={business?.business?.idx}
+          // Just render everything from scratch. If business Id get's changed
+          key={business?.business?.idx}
           featureSetting={featureSetting}
         >
           {children}
@@ -76,7 +74,7 @@ function BusinessProvider({ children, featureSetting, setFeatureSetting }) {
   );
 }
 
-export function useBusiness() {
+function useBusiness() {
   const context = useContext(BusinessContext);
   if (!context) {
     throw new Error("useBusiness can only be used within <BusinessProvider/>");
@@ -84,4 +82,4 @@ export function useBusiness() {
   return context;
 }
 
-export { BusinessProvider };
+export { BusinessProvider, useBusiness };

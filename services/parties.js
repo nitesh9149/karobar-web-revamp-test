@@ -1,9 +1,7 @@
 import { authAxios } from "@/lib/axios";
-import { sleep } from "@/utils";
 
 function getPartiesList(params) {
   return async ({ pageParam }) => {
-    await sleep(2000);
     const response = await authAxios.get("/parties/", {
       params: { page: pageParam, ...params },
     });
@@ -22,19 +20,8 @@ function getPartiesSelectList(params) {
 
 function getPartyDetail(idx) {
   return async () => {
-    // await sleep(5000);
     const response = await authAxios.get(`/parties/${idx}/`);
     return response.data;
-  };
-}
-
-function getPartySettings(businessIdx) {
-  return async function () {
-    const response = await authAxios.get(
-      `/business/${businessIdx}/party-settings/`
-    );
-    // return response.data;
-    return null;
   };
 }
 
@@ -100,12 +87,6 @@ function deletePartySettingCustomField(businessIdx) {
   };
 }
 
-//for import data
-async function getPartySampleData() {
-  const response = await authAxios.get(`/party-bulk-create/`);
-  return response.data;
-}
-
 function partyBulkCreate(params) {
   return async (payload) => {
     const response = await authAxios.post(`/party-bulk-create/`, payload, {
@@ -120,7 +101,6 @@ export {
   getPartiesSelectList,
   getPartyDetail,
   getPartyCategories,
-  getPartySettings,
   createParty,
   updateParty,
   updatePartySettings,
@@ -130,6 +110,5 @@ export {
   deleteParty,
   deletePartyCategory,
   deletePartySettingCustomField,
-  getPartySampleData,
   partyBulkCreate,
 };

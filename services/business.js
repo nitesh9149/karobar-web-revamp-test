@@ -1,5 +1,4 @@
 import { authAxios } from "@/lib/axios";
-import { sleep } from "@/utils";
 
 async function getBusinessList() {
   const response = await authAxios.get("/business/");
@@ -7,7 +6,6 @@ async function getBusinessList() {
 }
 
 async function getBusinessDetail(id) {
-  await sleep(2000);
   const response = await authAxios.get(`/business/${id}/`);
   return response.data;
 }
