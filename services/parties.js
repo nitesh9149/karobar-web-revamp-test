@@ -1,9 +1,7 @@
 import { authAxios } from "@/lib/axios";
-import { sleep } from "@/utils";
 
 function getPartiesList(params) {
   return async ({ pageParam }) => {
-    // await sleep(5000);
     const response = await authAxios.get("/parties/", {
       params: { page: pageParam, ...params },
     });
@@ -22,7 +20,6 @@ function getPartiesSelectList(params) {
 
 function getPartyDetail(idx) {
   return async () => {
-    // await sleep(5000);
     const response = await authAxios.get(`/parties/${idx}/`);
     return response.data;
   };
