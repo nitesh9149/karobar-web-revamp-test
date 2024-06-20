@@ -44,10 +44,17 @@ function DeleteUnitDialog({ idx }) {
         response?.field_errors?.[0] ??
         response?.data?.detail;
 
-      if (message) {
+      if (canDelete) {
         return toast({
           intent: "destructiveOutline",
           title: message || "Something went wrong",
+        });
+      }
+
+      if (!canDelete && response?.status != 400) {
+        toast({
+          message: "Something went wrong",
+          intent: "destructiveOutline",
         });
       }
     },

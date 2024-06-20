@@ -2,6 +2,8 @@ import { useAuth } from "@/context/auth";
 import { BusinessProvider } from "@/context/business";
 import { PreferencesProvider } from "@/context/preference";
 import { RedirectLoader } from "@/components/redirect-loader";
+import { TransactionSettingsProvider } from "@/context/transaction-settings";
+import { InventorySettingsProvider } from "@/context/inventory-settings";
 
 function ShowFallbackUntilUserStateIsPopulated({ children }) {
   const { user, isUserLoading } = useAuth();
@@ -17,7 +19,11 @@ function ProtectedLayout({ children }) {
   return (
     <ShowFallbackUntilUserStateIsPopulated>
       <PreferencesProvider>
-        <BusinessProvider>{children}</BusinessProvider>
+        <TransactionSettingsProvider>
+          <InventorySettingsProvider>
+            <BusinessProvider>{children}</BusinessProvider>
+          </InventorySettingsProvider>
+        </TransactionSettingsProvider>
       </PreferencesProvider>
     </ShowFallbackUntilUserStateIsPopulated>
   );

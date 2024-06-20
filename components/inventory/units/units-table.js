@@ -61,7 +61,7 @@ export function UnitsTable() {
           >
             <TableHeader>
               <TableRow>
-                <TableHead className="w-[16rem]">Unit Name</TableHead>
+                <TableHead>Unit Name</TableHead>
                 <TableHead>Short Unit Name</TableHead>
                 <TableHead className="text-right">Action</TableHead>
               </TableRow>

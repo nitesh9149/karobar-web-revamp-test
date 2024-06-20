@@ -1,5 +1,5 @@
-import React from "react";
-import { VerticalDotIcon } from "@/components/icons";
+import React, { useState } from "react";
+import { UnfoldIcon, VerticalDotIcon } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
 import {
   Table,
@@ -8,128 +8,288 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "@/components/ui/table";
 import { BodySm } from "@/components/ui/typography";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { StockActions } from "./stock-actions";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useInventoryItems } from "@/query-mutations/inventory";
+import { SearchInput } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import {
+  CategorySelect,
+  SortByOptions,
+  sortByOptions,
+  stockOptions,
+  typeOptions,
+} from "./filter";
+import { ItemsEmptySection } from "./items-empty";
+import { PageHeader } from "@/components/ui/page";
+import { ItemListPageAction } from "./actions";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useRouter } from "next/router";
+import { TableEmptySection } from "../table-empty";
+import { ItemOperationDropdown } from "../item-detail/item-detail-operations";
+import { useDebounce } from "@/hooks/use-debounce";
+import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 export function ItemsTable() {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [stock, setStock] = useState(stockOptions[0].value);
+  const [type, setType] = useState(typeOptions[0].value);
+  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
+  const [category, setCategory] = useState("all");
+  const router = useRouter();
+
+  const currencyFormatter = useCurrencyPositionFormatter();
+
+  const debouncedSearch = useDebounce(searchTerm);
+
+  const {
+    data: items,
+    isLoading,
+    fetchNextPage,
+    isFetching,
+    isFetchingNextPage,
+  } = useInventoryItems({
+    search: debouncedSearch,
+    category: category === "all" ? "" : category,
+    item_type: type === "all" ? "" : type,
+    stock_type: stock === "all" ? "" : stock,
+    ordering: sortBy,
+  });
+
+  const allItems = items?.pages.flatMap((page) => page.results) || [];
+  const itemsCount = items?.pages?.[0]?.count ?? 0;
+
+  const [tableContainerRef, fetchMoreOnBottomReached] =
+    useFetchNextDataOnBottomReached({
+      fetchNextPage,
+      isFetching,
+      totalFetchedCount: allItems.length,
+      totalDbRowCount: itemsCount,
+    });
+
+  const isInitialFetch =
+    allItems &&
+    !debouncedSearch &&
+    category === "all" &&
+    type === "all" &&
+    stock === "all" &&
+    sortBy === sortByOptions[0].value;
+
+  if (isInitialFetch && !isFetching && itemsCount === 0) {
+    return <ItemsEmptySection />;
+  }
+
   return (
-    <Table className="mt-4">
-      <TableHeader>
-        <TableRow>
-          <TableHead>Item Name</TableHead>
-          <TableHead>Type</TableHead>
-          <TableHead>Category</TableHead>
-          <TableHead>Item Code</TableHead>
-          <TableHead>Quantity</TableHead>
-          <TableHead>Sales Price</TableHead>
-          <TableHead>Purchase Price</TableHead>
-          <TableHead>Stock Value</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {[...Array(10).keys()].map((id) => {
-          const quantityClassNames = {
-            low: "text-orange",
-            out: "text-error",
-            normal: "",
-          };
-
-          const { itemName, category, image, quantity } =
-            data[Math.floor(Math.random() * data.length)];
-
-          const quantityMode =
-            quantity > 5 ? "normal" : quantity <= 0 ? "out" : "low";
-
-          const Comp = quantityMode === "normal" ? "p" : "button";
-
-          const quantityNode = (
-            <Comp className={quantityClassNames[quantityMode]}>
-              {quantity} Pcs
-            </Comp>
-          );
-
-          return (
-            <TableRow key={id}>
-              <TableCell>
-                <div className="flex gap-3 items-center">
-                  <Avatar size="1">
-                    <AvatarImage src={image} alt={itemName} />
-                    <AvatarFallback>{itemName[0]}</AvatarFallback>
-                  </Avatar>
-                  <BodySm className="max-w-32 truncate">{itemName}</BodySm>
-                </div>
-              </TableCell>
-              <TableCell>Product</TableCell>
-              <TableCell>{category}</TableCell>
-              <TableCell>{TABLE_FALLBACK_TEXT}</TableCell>
-              <TableCell>
-                {quantityMode == "normal" ? (
-                  quantityNode
-                ) : (
-                  <Tooltip>
-                    <TooltipTrigger asChild>{quantityNode}</TooltipTrigger>
-                    <TooltipContent
-                      intent={quantityMode === "low" ? "warning" : "error"}
-                      title={toolTipMessage[quantityMode]}
-                    />
-                  </Tooltip>
-                )}
-              </TableCell>
-              <TableCell>Rs. 30</TableCell>
-              <TableCell>Rs. 20</TableCell>
-              <TableCell>
-                <div className="gap-x-6 flex items-center">
-                  <p>Rs. 300</p>
-                  <StockActions>
-                    <IconButton
-                      label="More Action"
-                      intent="neutralSoft"
-                      className="bg-transparent"
-                    >
-                      <VerticalDotIcon />
-                    </IconButton>
-                  </StockActions>
-                </div>
-              </TableCell>
-            </TableRow>
-          );
-        })}
-      </TableBody>
-    </Table>
+    <>
+      <PageHeader title="Items List">
+        <ItemListPageAction />
+      </PageHeader>
+      <div className="mt-8 mb-4">
+        <div className="flex md:flex-row flex-col flex-wrap gap-3">
+          <div className="w-full md:max-w-[326px]">
+            <SearchInput
+              size="slim"
+              value={searchTerm}
+              onValueChange={setSearchTerm}
+              placeholder="Search items..."
+            />
+          </div>
+          <div className="flex flex-wrap gap-3 flex-1">
+            <CategorySelect
+              value={category}
+              onChange={(value) => setCategory(value)}
+              intent="outline"
+            />
+            <Select value={stock} onValueChange={setStock}>
+              <SelectTrigger intent="outline">
+                <SelectValue placeholder="Stock">
+                  {stockOptions.find((option) => option.value === stock)?.label}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {stockOptions.map(({ label, value }) => (
+                  <SelectItem key={label} value={value}>
+                    {label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={type} onValueChange={setType}>
+              <SelectTrigger intent="outline">
+                <SelectValue placeholder="Type">
+                  {typeOptions.find((option) => option.value === type)?.label}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {typeOptions.map(({ label, value }) => (
+                  <SelectItem key={label} value={value}>
+                    {label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  className="md:ml-auto"
+                  size="2"
+                  intent="outline"
+                  iconStart={UnfoldIcon}
+                >
+                  Sort By
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="min-w-52" align="end">
+                <SortByOptions
+                  value={sortBy}
+                  onChange={(value) => setSortBy(value)}
+                />
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </div>
+      </div>
+      <div className="pb-6">
+        {isLoading || itemsCount > 0 ? (
+          <Table
+            ref={tableContainerRef}
+            containerClassName="max-h-[450px] overflow-y-auto"
+            onTableContainerScroll={fetchMoreOnBottomReached}
+          >
+            <TableHeader>
+              <TableRow>
+                <TableHead>Item Name</TableHead>
+                <TableHead>Type</TableHead>
+                <TableHead>Category</TableHead>
+                <TableHead>Item Code</TableHead>
+                <TableHead>Quantity</TableHead>
+                <TableHead>Sales Price</TableHead>
+                <TableHead>Purchase Price</TableHead>
+                <TableHead>Stock Value</TableHead>
+                <TableHead></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {isLoading ? (
+                <TableSkeleton col={8} />
+              ) : (
+                allItems?.length > 0 &&
+                allItems.map((item) => (
+                  <TableRow
+                    key={item.idx}
+                    onClick={() =>
+                      router.push(`/inventory/item-detail/${item.idx}`)
+                    }
+                    className="cursor-pointer"
+                  >
+                    <TableCell>
+                      <div className="flex gap-3 items-center">
+                        <Avatar size="1">
+                          <AvatarImage
+                            src={
+                              item?.image_1 || item?.image_2 || item?.image_3
+                            }
+                            alt={item?.name}
+                          />
+                          <AvatarFallback>{item?.name[0]}</AvatarFallback>
+                        </Avatar>
+                        <BodySm className="max-w-32 truncate">
+                          {item?.name}
+                        </BodySm>
+                      </div>
+                    </TableCell>
+                    <TableCell>{item?.item_type_title}</TableCell>
+                    <TableCell>
+                      {item?.category_title || TABLE_FALLBACK_TEXT}
+                    </TableCell>
+                    <TableCell>{item?.code || TABLE_FALLBACK_TEXT}</TableCell>
+                    <TableCell>
+                      {item?.net_quantity > item?.low_stock ? (
+                        <p>
+                          {item?.net_quantity} {item?.primary_unit_title}
+                        </p>
+                      ) : (
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <button
+                              className={
+                                item?.net_quantity > 0
+                                  ? "text-orange"
+                                  : "text-error"
+                              }
+                            >
+                              {item?.net_quantity} {item?.primary_unit_title}
+                            </button>
+                          </TooltipTrigger>
+                          <TooltipContent
+                            intent={
+                              item?.net_quantity > 0 ? "warning" : "error"
+                            }
+                            title={
+                              toolTipMessage[
+                                item?.net_quantity > 0 ? "low" : "out"
+                              ]
+                            }
+                          />
+                        </Tooltip>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      {item?.sales_price
+                        ? currencyFormatter(item.sales_price)
+                        : TABLE_FALLBACK_TEXT}
+                    </TableCell>
+                    <TableCell>
+                      {item?.purchase_price
+                        ? currencyFormatter(item.purchase_price)
+                        : TABLE_FALLBACK_TEXT}
+                    </TableCell>
+                    <TableCell>
+                      <div className="gap-x-6 flex items-center">
+                        <p>
+                          {item?.stock_value
+                            ? currencyFormatter(item?.stock_value)
+                            : TABLE_FALLBACK_TEXT}
+                        </p>
+                      </div>
+                    </TableCell>
+                    <TableCell onClick={(e) => e.stopPropagation()}>
+                      <ItemOperationDropdown type="tableAction" item={item} />
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+              {isFetchingNextPage && <TableSkeleton row={10} col={9} />}
+            </TableBody>
+          </Table>
+        ) : (
+          <TableEmptySection />
+        )}
+      </div>
+    </>
   );
 }
-
-const data = [
-  {
-    itemName: "Eggs",
-    category: "Food & Beverage",
-    image:
-      "https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8ZWdnfGVufDB8fDB8fHww",
-    quantity: "-10",
-  },
-
-  {
-    itemName: "Macbook Pro 16 inch (2020 ) For Sale",
-    category: "Electronics",
-    quantity: "10",
-    image:
-      "https://images.unsplash.com/photo-1541807084-5c52b6b3adef?q=80&w=1374&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-  },
-  {
-    itemName: "Potato",
-    category: "Vegetables",
-    quantity: "5",
-  },
-];
-
 const toolTipMessage = {
   out: "Item is Out of Stocks",
   low: "Item is on Low Stock",
