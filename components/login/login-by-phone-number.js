@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import {
   Form,
   FormControl,
@@ -8,30 +8,32 @@ import {
   FormMessage,
 } from "../ui/form";
 import { useForm } from "react-hook-form";
-import { InputwithIcons } from "../ui/input";
 import { ButtonWithLoader } from "../ui/button";
-import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { sendOtpRequest } from "@/services/auth";
 import { REGION } from "@/config/region";
-import { Popover, PopoverContent } from "../ui/popover";
-import { PopoverTrigger } from "@radix-ui/react-popover";
-import {
-  Command,
-  CommandEmpty,
-  CommandInput,
-  CommandItem,
-  CommandItemIndicator,
-  CommandList,
-} from "../ui/command";
 import { useSelectedCountry } from "@/context/country";
 import { PhoneNumberWithPhoneCode } from "../phone-number-with-phone-code";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 
 function LoginByPhoneNumberForm({ afterSubmit }) {
   const { toast } = useToast();
   const { country } = useSelectedCountry();
 
   const form = useForm({
+    resolver: zodResolver(
+      z.object({
+        phoneNumber: z
+          .string()
+          .regex(country.phoneNumberValidationRegex, {
+            message: "Invalid phone number format",
+          })
+          .length(country.phoneNumberLength, {
+            message: `Please provide exactly ${country.phoneNumberLength} digits`,
+          }),
+      })
+    ),
     defaultValues: {
       phoneNumber: "",
     },
@@ -64,20 +66,6 @@ function LoginByPhoneNumberForm({ afterSubmit }) {
         <FormField
           name="phoneNumber"
           control={form.control}
-          rules={{
-            required: "Please enter a phone number",
-            validate: (value) =>
-              country.phoneNumberValidationRegex.test(value) ||
-              "Invalid PhoneNumber format",
-            minLength: {
-              value: country.phoneNumberLength,
-              message: `Please provide exactly ${country.phoneNumberLength} digits`,
-            },
-            maxLength: {
-              value: country.phoneNumberLength,
-              message: `Please provide exactly ${country.phoneNumberLength} digits`,
-            },
-          }}
           render={({ field }) => (
             <FormItem>
               <FormLabel>Phone Number</FormLabel>

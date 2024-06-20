@@ -16,6 +16,8 @@ function DashboardLayout({ children }) {
 function HeaderAndSidebar({ children }) {
   const router = useRouter();
   const { business } = useBusiness();
+  console.log({ business });
+
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
     const settingHrefs = collectHref(
       getSettingLinks(business.business.profileType)
