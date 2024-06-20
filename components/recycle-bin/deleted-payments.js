@@ -78,7 +78,7 @@ export const DeletedPayments = () => {
 
   return (
     <>
-      <HeaderSection title="Payments" amount={paymentsCount ?? 0}>
+      <HeaderSection title="Payments" count={paymentsCount ?? 0}>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button intent="outline" size="2" iconStart={FilterIcon}>

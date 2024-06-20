@@ -4,9 +4,11 @@ import {
   checkItemError,
   deleteInventoryItem,
   deleteInventorySerialNumber,
+  deleteItemPermanently,
   getAllInventoryBatches,
   getAllInventoryCategories,
   getAllInventoryUnits,
+  getDeletedItemsList,
   getInventoryBatchList,
   getInventoryItemDetail,
   getInventoryItemList,
@@ -14,6 +16,7 @@ import {
   getInventoryTransactionList,
   postInventoryItem,
   reduceSerialNumber,
+  restoreItem,
   updateInventoryBatches,
   updateInventoryItem,
   updateSerialNumber,
@@ -287,6 +290,61 @@ function useUpdateBatch({ id, itemId, onSuccess, onError }) {
   });
 }
 
+//recycle bin
+function useDeletedItems(params, options) {
+  const {
+    business: { business },
+  } = useBusiness();
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: ["inventory", "list", "deleted", business.idx, params],
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+    queryFn: getDeletedItemsList(params),
+    placeholderData: keepPreviousData,
+    ...options,
+  });
+}
+
+function useRestoreItem(id, { onSuccess, onError } = {}) {
+  const queryClient = useQueryClient();
+  const {
+    business: { business },
+  } = useBusiness();
+  return useMutation({
+    mutationFn: restoreItem(id),
+    onSuccess(data) {
+      queryClient.invalidateQueries({
+        queryKey: ["inventory", "list", "deleted", business.idx],
+      });
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError?.(errorResponse);
+    },
+  });
+}
+
+function useDeleteItemPermanently(params, { onSuccess, onError } = {}) {
+  const queryClient = useQueryClient();
+  const {
+    business: { business },
+  } = useBusiness();
+  return useMutation({
+    mutationFn: deleteItemPermanently(params),
+    onSuccess(data) {
+      queryClient.invalidateQueries({
+        queryKey: ["inventory", "list", "deleted", business.idx],
+      });
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError?.(errorResponse);
+    },
+  });
+}
+
 export {
   useInventoryItems,
   useAllInventoryCategories,
@@ -304,4 +362,7 @@ export {
   useUpdateBatch,
   useAllInventoryBatches,
   useCheckItemError,
+  useDeletedItems,
+  useRestoreItem,
+  useDeleteItemPermanently,
 };

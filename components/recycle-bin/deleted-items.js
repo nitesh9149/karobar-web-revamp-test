@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Table,
   TableBody,
@@ -6,6 +6,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "../ui/table";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { formatDate } from "@/utils";
@@ -13,62 +14,235 @@ import { HeaderSection } from "./header-section";
 import { DeleteAllDialog } from "./delete-all-dialog";
 import Avatar from "../avatar";
 import { BodySm } from "../ui/typography";
+import { TableActionWrapper } from "./table-actions";
 import {
-  TableActionWrapper,
-  TableDeleteAction,
-  TableRestoreAction,
-} from "./table-actions";
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContentBasic,
+  AlertDialogFooter,
+  AlertDialogTrigger,
+} from "../ui/alert-dialog";
+import { Button, ButtonWithLoader } from "../ui/button";
+import { IconButton } from "../ui/icon-button";
+import { CycleIcon, TrashIcon } from "../icons";
+import {
+  useDeleteItemPermanently,
+  useDeletedItems,
+  useRestoreItem,
+} from "@/query-mutations/inventory";
+import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import { RecycleBinEmptySection } from "./empty-section";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { useToast } from "@/hooks/use-toast";
 
 export const DeletedItems = () => {
+  const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
+    useDeletedItems();
+
+  const itemsCount = data?.pages?.[0]?.count ?? 0;
+  const itemsData = data?.pages.flatMap((page) => page.results);
+
+  const [tableContainerRef, fetchMoreOnBottomReached] =
+    useFetchNextDataOnBottomReached({
+      fetchNextPage,
+      isFetching,
+      totalFetchedCount: itemsData?.length,
+      totalDbRowCount: itemsCount,
+    });
+
   return (
     <>
-      <HeaderSection title="Items">
+      <HeaderSection title="Items" count={itemsCount ?? 0}>
         <DeleteAllDialog />
       </HeaderSection>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Item Name</TableHead>
-            <TableHead>Deleted Date</TableHead>
-            <TableHead>Action</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {new Array(5).fill().map((_, idx) => (
-            <TableRow key={idx}>
-              <TableCell>
-                <div className="flex gap-3 items-center">
-                  <Avatar
-                    size="1"
-                    alt={`Picture of ${idx + 1}`}
-                    fallback={idx + 1}
-                  />
-                  <BodySm className="max-w-32 truncate text-default">
-                    item {idx + 1}
-                  </BodySm>
-                </div>
-              </TableCell>
-              <TableCell>
-                <Tooltip>
-                  <TooltipTrigger>{formatDate(new Date())}</TooltipTrigger>
-                  <TooltipContent
-                    title={formatDate(new Date(), "dd MMM yyyy h:mm a")}
-                  />
-                </Tooltip>
-              </TableCell>
-              <TableCell>
-                <TableActionWrapper>
-                  <TableRestoreAction
-                    title="Restore Item?"
-                    description="Are you sure you want to restore this item?"
-                  />
-                  <TableDeleteAction description="Are you sure you want to delete this item from your Recycle bin? This will delete all the related transaction." />
-                </TableActionWrapper>
-              </TableCell>
+      {!isLoading && itemsCount === 0 ? (
+        <RecycleBinEmptySection />
+      ) : (
+        <Table
+          ref={tableContainerRef}
+          containerClassName="max-h-[450px] h-auto overflow-y-auto"
+          onTableContainerScroll={fetchMoreOnBottomReached}
+        >
+          <TableHeader>
+            <TableRow>
+              <TableHead>Item Name</TableHead>
+              <TableHead>Deleted Date</TableHead>
+              <TableHead>Action</TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {isLoading ? (
+              <TableSkeleton col={5} />
+            ) : (
+              itemsData?.map((item) => <ItemRow item={item} key={item.idx} />)
+            )}
+          </TableBody>
+        </Table>
+      )}
     </>
+  );
+};
+
+const ItemRow = ({ item }) => {
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [showRestoreDialog, setShowRestoreDialog] = useState(false);
+  let idx = 1;
+  return (
+    <TableRow>
+      <TableCell>
+        <div className="flex gap-3 items-center">
+          <Avatar
+            size="1"
+            src={item?.image_1 || item?.image_2 || item?.image_3}
+            alt={`Picture of ${item?.name}`}
+            fallback={idx + 1}
+          />
+          <BodySm className="max-w-32 truncate text-default">
+            {item?.name || TABLE_FALLBACK_TEXT}
+          </BodySm>
+        </div>
+      </TableCell>
+      <TableCell>
+        <Tooltip>
+          <TooltipTrigger>{formatDate(new Date())}</TooltipTrigger>
+          <TooltipContent
+            title={formatDate(new Date(), "dd MMM yyyy h:mm a")}
+          />
+        </Tooltip>
+      </TableCell>
+      <TableCell>
+        <TableActionWrapper>
+          <AlertDialog
+            open={showRestoreDialog}
+            onOpenChange={setShowRestoreDialog}
+          >
+            <AlertDialogTrigger asChild>
+              <Button
+                size="2"
+                intent="plain"
+                className="!px-3"
+                iconStart={CycleIcon}
+              >
+                Restore
+              </Button>
+            </AlertDialogTrigger>
+            <RestoreDialogContent
+              idx={item?.idx}
+              onSuccess={() => setShowRestoreDialog(false)}
+            />
+          </AlertDialog>
+          <AlertDialog
+            open={showDeleteDialog}
+            onOpenChange={setShowDeleteDialog}
+          >
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <AlertDialogTrigger asChild>
+                  <IconButton
+                    intent="ghost"
+                    className="text-icon-error hover:text-icon-error"
+                  >
+                    <TrashIcon />
+                  </IconButton>
+                </AlertDialogTrigger>
+              </TooltipTrigger>
+            </Tooltip>
+            <DeleteDialogContent
+              idx={item?.idx}
+              onSuccess={() => setShowDeleteDialog(false)}
+            />
+          </AlertDialog>
+        </TableActionWrapper>
+      </TableCell>
+    </TableRow>
+  );
+};
+
+const RestoreDialogContent = ({ idx, onSuccess }) => {
+  const { toast } = useToast();
+  const restoreMutation = useRestoreItem(idx, {
+    onSuccess: (response) => {
+      const message = response?.detail;
+      toast({ title: message, intent: "successOutline" });
+      onSuccess();
+    },
+    onError: (error) => {
+      const message = error?.response?.detail;
+      toast({
+        title: "Unable to Restore",
+        description: message || "Item can't be restored",
+        intent: "destructiveOutline",
+      });
+    },
+  });
+  return (
+    <AlertDialogContentBasic
+      className="max-w-[420px]"
+      title="Restore Item?"
+      description="Are you sure you want to restore this item?"
+    >
+      <AlertDialogFooter>
+        <AlertDialogCancel asChild>
+          <Button size="2" intent="outline">
+            Cancel
+          </Button>
+        </AlertDialogCancel>
+        <ButtonWithLoader
+          disabledAndLoading={restoreMutation.isPending}
+          onClick={() => restoreMutation.mutate()}
+          size="2"
+        >
+          Yes, Restore
+        </ButtonWithLoader>
+      </AlertDialogFooter>
+    </AlertDialogContentBasic>
+  );
+};
+
+const DeleteDialogContent = ({ idx, onSuccess }) => {
+  const { toast } = useToast();
+  const deleteMutation = useDeleteItemPermanently(
+    { item_ids: [idx] },
+    {
+      onSuccess: (response) => {
+        const message = response?.detail;
+        toast({ title: message, intent: "successOutline" });
+        onSuccess();
+      },
+      onError: (error) => {
+        const message = error?.response?.detail;
+        toast({
+          title: "Unable to Delete",
+          description: message || "Item can't be deleted",
+          intent: "destructiveOutline",
+        });
+      },
+    }
+  );
+  return (
+    <AlertDialogContentBasic
+      className="max-w-[420px]"
+      title="Delete Forever?"
+      description="Are you sure you want to delete this item from your Recycle bin? This will delete all the related transaction."
+    >
+      <AlertDialogFooter>
+        <AlertDialogCancel asChild>
+          <Button size="2" intent="outline">
+            No, Keep
+          </Button>
+        </AlertDialogCancel>
+        <AlertDialogAction asChild>
+          <ButtonWithLoader
+            disabledAndLoading={deleteMutation.isPending}
+            onClick={() => deleteMutation.mutate()}
+            size="2"
+            intent="danger"
+          >
+            Yes, Delete
+          </ButtonWithLoader>
+        </AlertDialogAction>
+      </AlertDialogFooter>
+    </AlertDialogContentBasic>
   );
 };

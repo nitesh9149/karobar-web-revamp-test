@@ -147,6 +147,33 @@ function updateInventoryBatches(id) {
   };
 }
 
+//recycle bin
+function getDeletedItemsList(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get("/inventory-items/deleted-items/", {
+      params,
+    });
+    return response.data;
+  };
+}
+
+function restoreItem(id) {
+  return async () => {
+    const response = await authAxios.get(`/inventory-items/${id}/restore/`);
+    return response.data;
+  };
+}
+
+function deleteItemPermanently(params) {
+  return async () => {
+    const response = await authAxios.post(
+      `/inventory-items/delete-permanently/`,
+      { ...params }
+    );
+    return response.data;
+  };
+}
+
 export {
   getInventoryItemList,
   getAllInventoryCategories,
@@ -165,4 +192,7 @@ export {
   updateInventoryBatches,
   getAllInventoryBatches,
   checkItemError,
+  getDeletedItemsList,
+  restoreItem,
+  deleteItemPermanently,
 };

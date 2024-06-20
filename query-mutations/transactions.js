@@ -119,6 +119,7 @@ function useRestoreTransaction(id, { onSuccess, onError } = {}) {
     },
   });
 }
+
 function useDeletePayment(paymentId, { onSuccess, onError } = {}) {
   const queryClient = useQueryClient();
   const {
