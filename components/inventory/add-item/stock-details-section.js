@@ -1,5 +1,10 @@
 "use client";
-import { BellIcon, CaretRight, InfoCircledIcon } from "@/components/icons";
+import {
+  BellIcon,
+  CaretRight,
+  ChevronDown,
+  InfoCircledIcon,
+} from "@/components/icons";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -19,8 +24,8 @@ import { IconButton } from "@/components/ui/icon-button";
 import {
   DatePicker,
   Input,
-  InputwithDropdown,
   InputwithIcons,
+  PositiveDecimalInput,
 } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -31,18 +36,35 @@ import {
 import { BodyMd, BodySm } from "@/components/ui/typography";
 import { useToggle } from "@/hooks/use-toggle";
 import React from "react";
-import { primaryUnitOptions } from "@/components/default-unit-form";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import {
+  AddSerialNumberDialogContent,
+  AddSerialNumberForm,
+} from "../add-serial-number-form";
+import * as SelectPrimitive from "@radix-ui/react-select";
+import {
+  Select,
+  SelectContent,
+  SelectItemWithItemText,
+  SelectValue,
+} from "@/components/ui/select";
 
-export const StockDetailsSection = ({ control, toggleOpeningStockDialog }) => {
+export const StockDetailsSection = ({
+  control,
+  units,
+  selectedPrimaryUnit,
+  selectedSecondaryUnit,
+}) => {
+  const [isAddSerialNumberDialogOpen, toggleSerialNumberDialog] = useToggle();
   const [isStockAlert, toggleStockAlert] = useToggle();
   const [isSerialTracking, toggleSerialTracking] = useToggle();
   const [isBatchTracking, toggleBatchTracking] = useToggle();
   const [isBatchCloseDialogOpen, toggleBatchCloseDialog] = useToggle();
   const [isSerialCloseDialogOpen, toggleSerialCloseDialog] = useToggle();
-  const unitSelected = true;
+  const { primaryUnit, secondaryUnit, conversionRate } = units;
   return (
     <>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <TrackingCard
           checked={isBatchTracking}
           onChange={
@@ -65,7 +87,7 @@ export const StockDetailsSection = ({ control, toggleOpeningStockDialog }) => {
           }
           title="Serial Tracking"
         />
-      </div>
+      </div> */}
       {isBatchTracking && (
         <>
           <FormField
@@ -120,23 +142,44 @@ export const StockDetailsSection = ({ control, toggleOpeningStockDialog }) => {
         </>
       )}
       {isSerialTracking && (
-        <Card
-          onClick={toggleOpeningStockDialog}
-          className="cursor-pointer flex-row items-center"
-        >
-          <CardBody>
-            <BodyMd weight="600">Opening Stock</BodyMd>
-            <BodySm id="stockDesc">Add serial numbers of opening stocks</BodySm>
-          </CardBody>
-          <IconButton
-            intent="ghost"
-            size="1"
-            label="Opening Stock"
-            aria-describedby="stockDesc"
-          >
-            <CaretRight />
-          </IconButton>
-        </Card>
+        <FormField
+          control={control}
+          name="serial"
+          render={({ field }) => (
+            <FormItem>
+              <Dialog
+                open={isAddSerialNumberDialogOpen}
+                onOpenChange={toggleSerialNumberDialog}
+              >
+                <DialogTrigger asChild>
+                  <Card className="cursor-pointer flex-row items-center">
+                    <CardBody>
+                      <BodyMd weight="600">Opening Stock</BodyMd>
+                      <BodySm id="stockDesc">
+                        Add serial numbers of opening stocks
+                      </BodySm>
+                    </CardBody>
+                    <IconButton
+                      intent="ghost"
+                      size="1"
+                      label="Opening Stock"
+                      aria-describedby="stockDesc"
+                    >
+                      <CaretRight />
+                    </IconButton>
+                  </Card>
+                </DialogTrigger>
+                <AddSerialNumberDialogContent title="Add Serial Number">
+                  <AddSerialNumberForm
+                    onChange={(value) => field.onChange(value)}
+                    value={field.value}
+                    onClose={toggleSerialNumberDialog}
+                  />
+                </AddSerialNumberDialogContent>
+              </Dialog>
+            </FormItem>
+          )}
+        />
       )}
       {!isSerialTracking && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -146,29 +189,26 @@ export const StockDetailsSection = ({ control, toggleOpeningStockDialog }) => {
             render={({ field: { value, onChange, ...rest } }) => (
               <FormItem>
                 <FormLabel>Opening Stock</FormLabel>
-                {!unitSelected ? (
+                {primaryUnit && secondaryUnit ? (
+                  <UnitsDropdownInput
+                    value={value}
+                    onChange={onChange}
+                    options={[
+                      { label: selectedPrimaryUnit, value: "primary" },
+                      { label: selectedSecondaryUnit, value: "secondary" },
+                    ]}
+                    conversionRate={conversionRate}
+                  />
+                ) : (
                   <FormControl>
-                    <InputwithIcons
-                      type="number"
+                    <PositiveDecimalInput
                       value={value.stock}
-                      onChange={(e) => onChange(e.target.value)}
-                      endIcon="/kg"
+                      className={selectedPrimaryUnit && "pr-16"}
+                      onChange={(val) => onChange({ ...value, stock: val })}
+                      endIcon={selectedPrimaryUnit && selectedPrimaryUnit}
                       {...rest}
                     />
                   </FormControl>
-                ) : (
-                  <InputwithDropdown
-                    value={value.stock}
-                    onChange={(e) =>
-                      onChange({ ...value, stock: e.target.value })
-                    }
-                    type="number"
-                    selectValue={value.unit}
-                    className="pr-28"
-                    onSelectChange={(val) => onChange({ stock: "", unit: val })}
-                    options={primaryUnitOptions}
-                    {...rest}
-                  />
                 )}
                 <FormMessage />
               </FormItem>
@@ -227,23 +267,40 @@ export const StockDetailsSection = ({ control, toggleOpeningStockDialog }) => {
             <FormField
               control={control}
               name="lowStockQuantity"
-              render={({ field }) => (
+              render={({ field: { value, onChange, ...rest } }) => (
                 <FormItem className="self-stretch">
                   <FormLabel>Low Stock Quantity</FormLabel>
-                  <FormControl>
-                    <InputwithIcons
-                      placeholder="Enter Stock Quantity"
-                      endIcon="/kg"
-                      {...field}
+                  {primaryUnit && secondaryUnit ? (
+                    <UnitsDropdownInput
+                      value={value}
+                      onChange={onChange}
+                      conversionRate={conversionRate}
+                      options={[
+                        { label: selectedPrimaryUnit, value: "primary" },
+                        { label: selectedSecondaryUnit, value: "secondary" },
+                      ]}
                     />
-                  </FormControl>
+                  ) : (
+                    <FormControl>
+                      <PositiveDecimalInput
+                        placeholder="Enter Stock Quantity"
+                        value={value.stock}
+                        className={selectedPrimaryUnit && "pr-16"}
+                        conversionRate={conversionRate}
+                        onChange={(val) => onChange({ ...value, stock: val })}
+                        endIcon={selectedPrimaryUnit && selectedPrimaryUnit}
+                        {...rest}
+                      />
+                    </FormControl>
+                  )}
+                  <FormMessage />
                 </FormItem>
               )}
             />
           </>
         )}
       </Card>
-      <TrackingAlertDialog
+      {/* <TrackingAlertDialog
         isOpen={isBatchCloseDialogOpen}
         toggleDialog={toggleBatchCloseDialog}
         action={toggleBatchTracking}
@@ -253,7 +310,7 @@ export const StockDetailsSection = ({ control, toggleOpeningStockDialog }) => {
         isOpen={isSerialCloseDialogOpen}
         toggleDialog={toggleSerialCloseDialog}
         action={toggleSerialTracking}
-      />
+      /> */}
     </>
   );
 };
@@ -308,5 +365,47 @@ const TrackingCard = ({ checked, onChange, title, info = "info" }) => {
       </div>
       <Switch checked={checked} onCheckedChange={onChange} />
     </Card>
+  );
+};
+
+export const UnitsDropdownInput = ({
+  value,
+  onChange,
+  options,
+  placeholder,
+  conversionRate,
+  ...props
+}) => {
+  return (
+    <div className="relative w-full">
+      <FormControl>
+        <PositiveDecimalInput
+          className="w-full pr-20"
+          value={value.stock}
+          onChange={(val) => onChange({ ...value, stock: val })}
+          placeholder={placeholder}
+          {...props}
+        />
+      </FormControl>
+      <Select
+        onValueChange={(val) => onChange({ ...value, type: val })}
+        value={value?.type || "primary"}
+        className="relative"
+      >
+        <SelectPrimitive.Trigger className="absolute inset-y-1 end-1 bg-surface flex items-center justify-start gap-1 px-3 py-2 border border-border hover:bg-secondary text-default text-14 rounded-3 outline-none ring-offset-2 ring-offset-soft focus-visible:ring-2 focus-visible:ring-focus">
+          <SelectValue />
+          <SelectPrimitive.Icon>
+            <ChevronDown />
+          </SelectPrimitive.Icon>
+        </SelectPrimitive.Trigger>
+        <SelectContent align="end">
+          {options?.map(({ value, label }) => (
+            <SelectItemWithItemText key={value} value={value}>
+              {label}
+            </SelectItemWithItemText>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
   );
 };

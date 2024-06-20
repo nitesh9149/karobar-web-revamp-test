@@ -4,4 +4,6 @@ export const BUSINESS_IDX = "__business_idx__";
 export const TABLE_FALLBACK_TEXT = "--";
 export const BUSINESS_HEADER_KEY = "X-Business-Idx";
 export const PREFERENCES_KEY = "preferences";
+export const TRANSACTION_SETTINGS_KEY = "__transaction_settings__";
+export const INVENTORY_SETTINGS_KEY = "__inventory_settings__";
 export const STAFF_ROLES = "__staff_roles__";

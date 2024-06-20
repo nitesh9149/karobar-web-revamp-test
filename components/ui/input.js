@@ -170,8 +170,6 @@ const PositiveDecimalInput = React.forwardRef(({ onChange, ...props }, ref) => {
 
 PositiveDecimalInput.displayName = "PositiveDecimalInput";
 
-PositiveDecimalInput.displayName = "DecimalInput";
-
 const InputwithIcons = React.forwardRef(
   (
     {

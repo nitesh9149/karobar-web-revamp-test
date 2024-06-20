@@ -179,7 +179,6 @@ function useCreateOrUpdateParty({ mode = "add", onSuccess, onError }) {
       queryClient.invalidateQueries({
         queryKey: ["party", "list", business.idx],
       });
-
       partyId &&
         queryClient.invalidateQueries({
           queryKey: ["party", "detail", business.idx, partyId],

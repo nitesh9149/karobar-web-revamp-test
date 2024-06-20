@@ -1,6 +1,6 @@
 import React from "react";
 import { ChevronDown, ImportIcon, PlusIcon } from "@/components/icons";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import {
   DropdownMenu,
@@ -9,17 +9,19 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import Link from "next/link";
 
 export function AddItemBtnGroup() {
   return (
     <div className="flex ml-auto">
-      <Button
+      <ButtonLink
+        href="/inventory/add"
         size="2"
         className="rounded-tr-none rounded-br-none"
         iconStart={PlusIcon}
       >
         Add Item
-      </Button>
+      </ButtonLink>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <IconButton
@@ -31,12 +33,14 @@ export function AddItemBtnGroup() {
           </IconButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem>
-            <DropdownMenuIcon>
-              <ImportIcon />
-            </DropdownMenuIcon>
-            Import Parties
-          </DropdownMenuItem>
+          <Link href="/import-data/items">
+            <DropdownMenuItem>
+              <DropdownMenuIcon>
+                <ImportIcon />
+              </DropdownMenuIcon>
+              Import Items
+            </DropdownMenuItem>
+          </Link>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

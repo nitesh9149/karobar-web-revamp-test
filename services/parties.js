@@ -20,7 +20,6 @@ function getPartiesSelectList(params) {
 
 function getPartyDetail(idx) {
   return async () => {
-    // await sleep(5000);
     const response = await authAxios.get(`/parties/${idx}/`);
     return response.data;
   };

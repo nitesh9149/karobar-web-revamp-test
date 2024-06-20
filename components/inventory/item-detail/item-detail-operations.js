@@ -9,13 +9,15 @@ import {
   TrashIcon,
   VerticalDotIcon,
 } from "@/components/icons";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuIcon,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -37,8 +39,17 @@ import {
   StockForm,
 } from "./stock-form-dialog";
 import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
+import { useState } from "react";
+import { useDeleteInventoryItem } from "@/query-mutations/inventory";
+import { useRouter } from "next/router";
+import { useToast } from "@/hooks/use-toast";
+import {
+  AddSerialNumberDialogContent,
+  AddSerialNumberForm,
+} from "../add-serial-number-form";
+import Link from "next/link";
 
-export function ItemOperationDropdown() {
+export function ItemOperationDropdown({ item, type = "detailAction" }) {
   const {
     dialogOpen,
     dropdownOpen,
@@ -46,125 +57,302 @@ export function ItemOperationDropdown() {
     handleDialogItemOpenChange,
   } = useDialogWithDropdown();
 
+  const [isAddStockDialogOpen, setAddStockDialogOpen] = useState(false);
+  const [isReduceStockDialogOpen, setReduceStockDialogOpen] = useState(false);
+  const [isAddBatchDialogOpen, setAddBatchDialogOpen] = useState(false);
+  const [isReduceBatchDialogOpen, setReduceBatchDialogOpen] = useState(false);
+  const [isAddSerialDialogOpen, setAddSerialDialogOpen] = useState(false);
+  const [isReduceSerialDialogOpen, setReduceSerialDialogOpen] = useState(false);
+
   function handleDropdownMenuItemSelect(event) {
     event.preventDefault();
   }
+  const { toast } = useToast();
+  const [openDeleteItem, setOpenDeleteItem] = useState(false);
+
+  const deleteItemMutation = useDeleteInventoryItem(item?.idx, {
+    onSuccess: () => {
+      toast({
+        title: "Item moved to Recycle Bin",
+      });
+      setOpenDeleteItem(false);
+    },
+    onError: ({ response }) => {
+      const message =
+        response?.non_field_errors?.[0] ?? response?.field_errors?.[0];
+
+      if (message) {
+        toast({
+          intent: "destructiveOutline",
+          title: message || "Something went wrong",
+        });
+      }
+    },
+  });
 
   return (
     <>
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
         <DropdownMenuTrigger asChild>
-          <Button iconEnd={ChevronDown} intent="outline" size="2">
-            Adjust Stock
-          </Button>
+          {type === "tableAction" ? (
+            <IconButton
+              label="More Action"
+              intent="neutralSoft"
+              className="bg-transparent"
+            >
+              <VerticalDotIcon />
+            </IconButton>
+          ) : (
+            <Button iconEnd={ChevronDown} intent="outline" size="2">
+              Adjust Stock
+            </Button>
+          )}
         </DropdownMenuTrigger>
-
         <DropdownMenuContent hidden={dialogOpen}>
-          <Dialog onOpenChange={handleDialogItemOpenChange}>
-            <DialogTrigger asChild>
-              <DropdownMenuItem onSelect={handleDropdownMenuItemSelect}>
-                <DropdownMenuIcon>
-                  <AddStockIcon />
-                </DropdownMenuIcon>
-                Add Stock
-              </DropdownMenuItem>
-            </DialogTrigger>
-            <StockDialogContent title="Add Stock">
-              <StockForm type="add" />
-            </StockDialogContent>
-          </Dialog>
+          <>
+            <Dialog
+              open={isAddStockDialogOpen}
+              onOpenChange={() => {
+                setAddStockDialogOpen(!isAddStockDialogOpen);
+                handleDialogItemOpenChange(!isAddStockDialogOpen);
+              }}
+            >
+              <DialogTrigger asChild>
+                <DropdownMenuItem onSelect={handleDropdownMenuItemSelect}>
+                  <DropdownMenuIcon>
+                    <AddStockIcon />
+                  </DropdownMenuIcon>
+                  Add Stock
+                </DropdownMenuItem>
+              </DialogTrigger>
+              <StockDialogContent title="Add Stock">
+                <StockForm
+                  type="add"
+                  item={item}
+                  onClose={() => {
+                    handleDialogItemOpenChange(false);
+                    setAddStockDialogOpen(false);
+                  }}
+                />
+              </StockDialogContent>
+            </Dialog>
+            <Dialog
+              open={isReduceStockDialogOpen}
+              onOpenChange={() => {
+                setReduceStockDialogOpen(!isReduceStockDialogOpen);
+                handleDialogItemOpenChange(!isReduceStockDialogOpen);
+              }}
+            >
+              <DialogTrigger asChild>
+                <DropdownMenuItem
+                  intent="secondary"
+                  onSelect={handleDropdownMenuItemSelect}
+                >
+                  <DropdownMenuIcon>
+                    <ReduceStockIcon />
+                  </DropdownMenuIcon>
+                  Reduce Stock
+                </DropdownMenuItem>
+              </DialogTrigger>
 
-          <Dialog onOpenChange={handleDialogItemOpenChange}>
-            <DialogTrigger asChild>
-              <DropdownMenuItem
-                intent="secondary"
-                onSelect={handleDropdownMenuItemSelect}
+              <StockDialogContent title="Reduce Stock">
+                <StockForm
+                  type="reduce"
+                  item={item}
+                  onClose={() => {
+                    handleDialogItemOpenChange(false);
+                    setReduceStockDialogOpen(false);
+                  }}
+                />
+              </StockDialogContent>
+            </Dialog>
+          </>
+          {/* {item?.tracking_type === "batch" && (
+            <>
+              <Dialog
+                open={isAddBatchDialogOpen}
+                onOpenChange={() => {
+                  setAddBatchDialogOpen(!isAddBatchDialogOpen);
+                  handleDialogItemOpenChange(!isAddBatchDialogOpen);
+                }}
               >
-                <DropdownMenuIcon>
-                  <ReduceStockIcon />
-                </DropdownMenuIcon>
-                Reduce Stock
-              </DropdownMenuItem>
-            </DialogTrigger>
-
-            <StockDialogContent title="Reduce Stock">
-              <StockForm type="reduce" />
-            </StockDialogContent>
-          </Dialog>
-
-          {/* for batched forms */}
-          <Dialog onOpenChange={handleDialogItemOpenChange}>
-            <DialogTrigger asChild>
-              <DropdownMenuItem onSelect={handleDropdownMenuItemSelect}>
-                <DropdownMenuIcon>
-                  <AddStockIcon />
-                </DropdownMenuIcon>
-                Add Stock (Batch)
-              </DropdownMenuItem>
-            </DialogTrigger>
-
-            <StockDialogContent title="Add Stock">
-              <BatchStockForm type="add" />
-            </StockDialogContent>
-          </Dialog>
-
-          <Dialog onOpenChange={handleDialogItemOpenChange}>
-            <DialogTrigger asChild>
-              <DropdownMenuItem
-                intent="secondary"
-                onSelect={handleDropdownMenuItemSelect}
+                <DialogTrigger asChild>
+                  <DropdownMenuItem onSelect={handleDropdownMenuItemSelect}>
+                    <DropdownMenuIcon>
+                      <AddStockIcon />
+                    </DropdownMenuIcon>
+                    Add Stock
+                  </DropdownMenuItem>
+                </DialogTrigger>
+                <StockDialogContent title="Add Stock">
+                  <BatchStockForm
+                    type="add"
+                    itemId={item?.idx}
+                    currentStock={item?.openingStock || 1}
+                    onClose={() => {
+                      setAddBatchDialogOpen(!isAddBatchDialogOpen);
+                      handleDialogItemOpenChange(!isAddBatchDialogOpen);
+                    }}
+                  />
+                </StockDialogContent>
+              </Dialog>
+              <Dialog
+                open={isReduceBatchDialogOpen}
+                itemId={item?.idx}
+                currentStock={item?.openingStock || 1}
+                onOpenChange={() => {
+                  setReduceBatchDialogOpen(!isReduceBatchDialogOpen);
+                  handleDialogItemOpenChange(!isReduceBatchDialogOpen);
+                }}
               >
-                <DropdownMenuIcon>
-                  <ReduceStockIcon />
-                </DropdownMenuIcon>
-                Reduce Stock (Batch)
-              </DropdownMenuItem>
-            </DialogTrigger>
-
-            <StockDialogContent title="Reduce Stock">
-              <BatchStockForm type="reduce" />
-            </StockDialogContent>
-          </Dialog>
-
-          <Dialog onOpenChange={handleDialogItemOpenChange}>
-            <DialogTrigger asChild>
-              <DropdownMenuItem onSelect={handleDropdownMenuItemSelect}>
-                <DropdownMenuIcon>
-                  <AddStockIcon />
-                </DropdownMenuIcon>
-                Add Stock (Serial No.)
-              </DropdownMenuItem>
-            </DialogTrigger>
-
-            <SerialStockDialogContent title="Add Stock">
-              <SerialAddStock />
-            </SerialStockDialogContent>
-          </Dialog>
-
-          <Dialog onOpenChange={handleDialogItemOpenChange}>
-            <DialogTrigger asChild>
-              <DropdownMenuItem
-                intent="secondary"
-                onSelect={handleDropdownMenuItemSelect}
+                <DialogTrigger asChild>
+                  <DropdownMenuItem
+                    intent="secondary"
+                    onSelect={handleDropdownMenuItemSelect}
+                  >
+                    <DropdownMenuIcon>
+                      <ReduceStockIcon />
+                    </DropdownMenuIcon>
+                    Reduce Stock
+                  </DropdownMenuItem>
+                </DialogTrigger>
+                <StockDialogContent title="Reduce Stock">
+                  <BatchStockForm
+                    type="reduce"
+                    itemId={item?.idx}
+                    onClose={() => {
+                      setReduceBatchDialogOpen(!isReduceBatchDialogOpen);
+                      handleDialogItemOpenChange(!isReduceBatchDialogOpen);
+                    }}
+                  />
+                </StockDialogContent>
+              </Dialog>
+            </>
+          )}
+          {item?.tracking_type === "serial" && (
+            <>
+              <Dialog
+                open={isAddSerialDialogOpen}
+                onOpenChange={() => {
+                  setAddSerialDialogOpen(!isAddSerialDialogOpen);
+                  handleDialogItemOpenChange(!isAddSerialDialogOpen);
+                }}
               >
-                <DropdownMenuIcon>
-                  <ReduceStockIcon />
-                </DropdownMenuIcon>
-                Reduce Stock (Serial No.)
-              </DropdownMenuItem>
-            </DialogTrigger>
+                <DialogTrigger asChild>
+                  <DropdownMenuItem onSelect={handleDropdownMenuItemSelect}>
+                    <DropdownMenuIcon>
+                      <AddStockIcon />
+                    </DropdownMenuIcon>
+                    Add Stock
+                  </DropdownMenuItem>
+                </DialogTrigger>
+                <AddSerialNumberDialogContent title="Add Stock">
+                  <AddSerialNumberForm
+                    mode="adjust"
+                    onClose={() => {
+                      setAddSerialDialogOpen(!isAddSerialDialogOpen);
+                      handleDialogItemOpenChange(!isAddSerialDialogOpen);
+                    }}
+                  />
+                </AddSerialNumberDialogContent>
+              </Dialog>
+              <Dialog
+                open={isReduceSerialDialogOpen}
+                onOpenChange={() => {
+                  setReduceSerialDialogOpen(!isReduceSerialDialogOpen);
+                  handleDialogItemOpenChange(!isReduceSerialDialogOpen);
+                }}
+              >
+                <DialogTrigger asChild>
+                  <DropdownMenuItem
+                    intent="secondary"
+                    onSelect={handleDropdownMenuItemSelect}
+                  >
+                    <DropdownMenuIcon>
+                      <ReduceStockIcon />
+                    </DropdownMenuIcon>
+                    Reduce Stock
+                  </DropdownMenuItem>
+                </DialogTrigger>
+                <SerialStockDialogContent title="Reduce Stock">
+                  <SerialReduceStock
+                    item={item}
+                    onClose={() => {
+                      setReduceSerialDialogOpen(!isReduceSerialDialogOpen);
+                      handleDialogItemOpenChange(!isReduceSerialDialogOpen);
+                    }}
+                  />
+                </SerialStockDialogContent>
+              </Dialog>
+            </>
+          )} */}
+          {type === "tableAction" && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                <Link href={`/inventory/add?id=${item?.idx}`}>
+                  <DropdownMenuItem>
+                    <DropdownMenuIcon>
+                      <EditIcon />
+                    </DropdownMenuIcon>
+                    Edit Item
+                  </DropdownMenuItem>
+                </Link>
+                <AlertDialog
+                  open={openDeleteItem}
+                  onOpenChange={() => {
+                    setOpenDeleteItem(!openDeleteItem);
+                    handleDialogItemOpenChange(!openDeleteItem);
+                  }}
+                >
+                  <AlertDialogTrigger asChild>
+                    <DropdownMenuItem
+                      intent="error"
+                      onSelect={(e) => {
+                        e.preventDefault();
+                      }}
+                    >
+                      <DropdownMenuIcon>
+                        <TrashIcon />
+                      </DropdownMenuIcon>
+                      Delete Item
+                    </DropdownMenuItem>
+                  </AlertDialogTrigger>
 
-            <SerialStockDialogContent title="Reduce Stock">
-              <SerialReduceStock />
-            </SerialStockDialogContent>
-          </Dialog>
+                  <AlertDialogContentBasic
+                    title="Delete Item?"
+                    description="Are you sure you want to delete this item? It will not be available in the inventory section after it is deleted."
+                    className="max-w-[432px]"
+                  >
+                    <AlertDialogFooter>
+                      <AlertDialogCancel asChild>
+                        <Button size="2" intent="outline">
+                          No, Keep
+                        </Button>
+                      </AlertDialogCancel>
+                      <ButtonWithLoader
+                        disabledAndLoading={deleteItemMutation.isPending}
+                        onClick={() => deleteItemMutation.mutate()}
+                        size="2"
+                        intent="secondary"
+                      >
+                        Yes, Delete
+                      </ButtonWithLoader>
+                    </AlertDialogFooter>
+                  </AlertDialogContentBasic>
+                </AlertDialog>
+              </DropdownMenuGroup>
+            </>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
     </>
   );
 }
 
-export function ItemActionDropdown() {
+export function ItemActionDropdown({ item }) {
+  const { toast } = useToast();
   const {
     dropdownOpen,
     setDropdownOpen,
@@ -175,6 +363,29 @@ export function ItemActionDropdown() {
   function handleDropdownMenuItemSelect(event) {
     event.preventDefault();
   }
+  const [isDeleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const router = useRouter();
+
+  const deleteItemMutation = useDeleteInventoryItem(item?.idx, {
+    onSuccess: () => {
+      toast({
+        title: "Item moved to Recycle Bin",
+      });
+      setDeleteDialogOpen(false);
+      router.push("/inventory/item-detail");
+    },
+    onError: ({ response }) => {
+      const message =
+        response?.non_field_errors?.[0] ?? response?.field_errors?.[0];
+
+      if (message) {
+        toast({
+          intent: "destructiveOutline",
+          title: message || "Something went wrong",
+        });
+      }
+    },
+  });
 
   return (
     <>
@@ -186,32 +397,14 @@ export function ItemActionDropdown() {
         </DropdownMenuTrigger>
 
         <DropdownMenuContent hidden={dialogOpen}>
-          <AlertDialog onOpenChange={handleDialogItemOpenChange}>
-            <AlertDialogTrigger asChild>
-              <DropdownMenuItem onSelect={handleDropdownMenuItemSelect}>
-                <DropdownMenuIcon>
-                  <EditIcon />
-                </DropdownMenuIcon>
-                Edit Item
-              </DropdownMenuItem>
-            </AlertDialogTrigger>
-            <AlertDialogContentBasic
-              className="max-w-[432px]"
-              title="Stock Availability Alert"
-              description="This item cannot be deleted as there is still stock available.
-              Please sell or reduce the stock to zero before attempting to
-              delete the item."
-            >
-              <AlertDialogFooter>
-                <AlertDialogCancel asChild>
-                  <Button size="2" intent="outline">
-                    Okay, Got It
-                  </Button>
-                </AlertDialogCancel>
-              </AlertDialogFooter>
-            </AlertDialogContentBasic>
-          </AlertDialog>
-
+          <Link href={`/inventory/add?id=${item?.idx}`}>
+            <DropdownMenuItem>
+              <DropdownMenuIcon>
+                <EditIcon />
+              </DropdownMenuIcon>
+              Edit Item
+            </DropdownMenuItem>
+          </Link>
           <DropdownMenuItem>
             <DropdownMenuIcon>
               <ShareIcon />
@@ -219,8 +412,13 @@ export function ItemActionDropdown() {
             Share Item
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-
-          <AlertDialog onOpenChange={handleDialogItemOpenChange}>
+          <AlertDialog
+            open={isDeleteDialogOpen}
+            onOpenChange={() => {
+              setDeleteDialogOpen(!isDeleteDialogOpen);
+              handleDialogItemOpenChange(!isDeleteDialogOpen);
+            }}
+          >
             <AlertDialogTrigger asChild>
               <DropdownMenuItem
                 intent="error"
@@ -245,11 +443,14 @@ export function ItemActionDropdown() {
                     No, Keep
                   </Button>
                 </AlertDialogCancel>
-                <AlertDialogAction asChild>
-                  <Button size="2" intent="secondary">
-                    Yes, Delete
-                  </Button>
-                </AlertDialogAction>
+                <ButtonWithLoader
+                  disabledAndLoading={deleteItemMutation.isPending}
+                  onClick={() => deleteItemMutation.mutate()}
+                  size="2"
+                  intent="secondary"
+                >
+                  Yes, Delete
+                </ButtonWithLoader>
               </AlertDialogFooter>
             </AlertDialogContentBasic>
           </AlertDialog>

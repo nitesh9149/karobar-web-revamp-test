@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useState } from "react";
 import { useAuth } from "./auth";
 import Cookies from "js-cookie";
 import { BUSINESS_IDX } from "@/data/constants";
@@ -19,22 +19,11 @@ function BusinessProvider({ children }) {
 
   function setBusinessInfo(data) {
     const formattedData = snakeToCamelCase(data);
-    console.log("inside setBusinessInfo", formattedData);
+    if (formattedData?.business?.idx) {
+      Cookies.set(BUSINESS_IDX, formattedData.business.idx, { expires: 30 });
+    }
     setBusiness(formattedData);
   }
-
-  useEffect(() => {
-    if (business?.business?.idx) {
-      Cookies.set(BUSINESS_IDX, business.business.idx);
-    }
-  }, [business?.business?.idx]);
-
-  useEffect(() => {
-    console.log("business mounted");
-    return () => {
-      console.log("business unmounted");
-    };
-  }, []);
 
   return (
     <BusinessContext.Provider

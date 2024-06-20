@@ -29,6 +29,7 @@ function getAllInventoryBatches(idx) {
 }
 
 function getInventoryTransactionList(id, params) {
+  console.log("fn", id, params);
   return async () => {
     const response = await authAxios.get(
       `/inventory-items/${id}/transactions/`,

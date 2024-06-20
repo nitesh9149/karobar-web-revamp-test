@@ -50,8 +50,9 @@ function useAllInventoryCategories(params) {
     business: { business },
   } = useBusiness();
   return useQuery({
-    queryKey: ["inventory", "all", "categories", params, business.idx],
+    queryKey: ["inventory", "all", "categories", business.idx, params],
     queryFn: getAllInventoryCategories(params),
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -76,6 +77,7 @@ function useAllInventoryBatches(idx) {
 }
 
 function useInventoryTransactions(id, params) {
+  console.log("query", id);
   const {
     business: { business },
   } = useBusiness();

@@ -44,7 +44,7 @@ function RedirectLoader({
 
 function RedirectLoaderForChooseAccount() {
   return (
-    <RedirectLoader className="max-w-md">
+    <RedirectLoader className="max-w-[400px]">
       Redirecting to Choose Account...
     </RedirectLoader>
   );

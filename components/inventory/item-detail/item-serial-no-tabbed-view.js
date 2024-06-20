@@ -1,7 +1,7 @@
 import React, { Fragment, useState } from "react";
 import { ExpandableSearch } from "@/components/expandable-search";
 import { EditIcon, EyeIcon, TrashIcon, UnfoldIcon } from "@/components/icons";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { HeadingLg } from "@/components/ui/typography";
 import {
   DropdownMenu,
@@ -17,6 +17,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { IconButton } from "@/components/ui/icon-button";
@@ -49,15 +50,34 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import {
+  useDeleteInventorySerialNumber,
+  useInventorySerialNumbers,
+  useUpdateSerialNumber,
+} from "@/query-mutations/inventory";
+import { useToast } from "@/hooks/use-toast";
+import { TableEmptySection } from "./table-empty";
+import { useDebounce } from "@/hooks/use-debounce";
 
-export function ItemSerialNoTabbedView() {
+export function ItemSerialNoTabbedView({ item }) {
+  const [search, setSearch] = useState("");
   const [sort, setSort] = useState(sortOptions[0].value);
+  const debouncedSearch = useDebounce(search);
+  const { data: serialNumbers, isLoading } = useInventorySerialNumbers(
+    {
+      search: debouncedSearch,
+      item: item?.idx,
+      ordering: sort === "all" ? "" : sort,
+    },
+    { enabled: !!item?.idx }
+  );
+
   return (
     <div>
       <div className="flex items-center gap-x-3">
-        <HeadingLg>Serial Numbers (4)</HeadingLg>
+        <HeadingLg>Serial Numbers ({serialNumbers?.count ?? 0})</HeadingLg>
         <div className="ml-auto">
-          <ExpandableSearch />
+          <ExpandableSearch value={search} onChange={setSearch} />
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -77,13 +97,21 @@ export function ItemSerialNoTabbedView() {
         </DropdownMenu>
       </div>
       <div className="mt-6">
-        <SerialNoTable />
+        {isLoading || serialNumbers?.count > 0 ? (
+          <SerialNoTable
+            serialNumbers={serialNumbers}
+            itemName={item?.name}
+            isLoading={isLoading}
+          />
+        ) : (
+          <TableEmptySection title="Serial Numbers" />
+        )}
       </div>
     </div>
   );
 }
 
-function SerialNoTable() {
+function SerialNoTable({ serialNumbers, itemName, isLoading }) {
   return (
     <Table>
       <TableHeader>
@@ -94,20 +122,27 @@ function SerialNoTable() {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {[...Array(16).keys()].map((id) => {
-          const isEven = id % 2 === 0;
-          return (
-            <TableRow key={id}>
-              <TableCell>NNBBH21200001033</TableCell>
+        {isLoading ? (
+          <TableSkeleton col={3} />
+        ) : (
+          serialNumbers?.results?.map((serial) => (
+            <TableRow key={serial.idx}>
+              <TableCell>{serial?.number}</TableCell>
               <TableCell>
-                <Badge intent={isEven ? "secondarySoft" : "primarySoft"}>
-                  {isEven ? "Unsold" : "Sold"}
+                <Badge
+                  intent={
+                    serial?.status === "unsold"
+                      ? "secondarySoft"
+                      : "primarySoft"
+                  }
+                >
+                  {serial?.status_title}
                 </Badge>
               </TableCell>
               <TableCell>
-                {isEven ? (
+                {serial?.status === "unsold" ? (
                   <Fragment>
-                    <EditSerialNoDialog>
+                    <EditSerialNoDialog serial={serial}>
                       <IconButton
                         className="bg-transparent"
                         intent="neutralSoft"
@@ -115,15 +150,7 @@ function SerialNoTable() {
                         <EditIcon />
                       </IconButton>
                     </EditSerialNoDialog>
-
-                    <DeleteSerialNoDialog>
-                      <IconButton
-                        className="bg-transparent hover:text-icon-error text-icon-error"
-                        intent="neutralSoft"
-                      >
-                        <TrashIcon />
-                      </IconButton>
-                    </DeleteSerialNoDialog>
+                    <DeleteSerialNoDialog serial={serial} itemName={itemName} />
                   </Fragment>
                 ) : (
                   <Tooltip>
@@ -140,33 +167,53 @@ function SerialNoTable() {
                 )}
               </TableCell>
             </TableRow>
-          );
-        })}
+          ))
+        )}
       </TableBody>
     </Table>
   );
 }
 
-function EditSerialNoDialog({ children }) {
+function EditSerialNoDialog({ serial, children }) {
+  const { toast } = useToast();
+  const [isDialogOpen, setDialogOpen] = useState(false);
   const form = useForm({
     defaultValues: {
-      serialNo: "",
+      serialNo: serial?.number || "",
+    },
+  });
+
+  const updateSerialNumberMutation = useUpdateSerialNumber({
+    id: serial?.idx,
+    itemId: serial?.item,
+    onSuccess: () => {
+      toast({ title: "Serial Number Updated" });
+      setDialogOpen(false);
+    },
+    onError: (error) => {
+      const errorObj = error?.response?.data?.detail;
+      const backEndFrontendMap = { number: "serialNo" };
+      for (let key of Object.keys(errorObj)) {
+        form.setError(backEndFrontendMap[key], {
+          type: "custom",
+          message: errorObj[key][0],
+        });
+      }
     },
   });
 
   function onSubmit(values) {
-    console.log({ values });
+    updateSerialNumberMutation.mutate({ number: values.serialNo });
   }
 
   return (
-    <Dialog>
+    <Dialog open={isDialogOpen} onOpenChange={setDialogOpen}>
       <Tooltip>
         <DialogTrigger asChild>
           <TooltipTrigger asChild>{children}</TooltipTrigger>
         </DialogTrigger>
         <TooltipContent title="Edit Serial No." />
       </Tooltip>
-
       <DialogContentBordered title="Edit Serial Number">
         <div>
           <Form {...form}>
@@ -189,7 +236,12 @@ function EditSerialNoDialog({ children }) {
                 <DialogClose asChild>
                   <Button intent="outline">Cancel</Button>
                 </DialogClose>
-                <Button type="submit">Update Serial No.</Button>
+                <ButtonWithLoader
+                  disabledAndLoading={updateSerialNumberMutation.isPending}
+                  type="submit"
+                >
+                  Update Serial No.
+                </ButtonWithLoader>
               </DialogFooterBordered>
             </form>
           </Form>
@@ -199,19 +251,49 @@ function EditSerialNoDialog({ children }) {
   );
 }
 
-function DeleteSerialNoDialog({ children }) {
+function DeleteSerialNoDialog({ serial, itemName }) {
+  const { toast } = useToast();
+  const [isDialogOpen, setDialogOpen] = useState(false);
+  const deleteSerialMutation = useDeleteInventorySerialNumber(serial?.idx, {
+    itemId: serial?.item,
+    onSuccess: () => {
+      toast({
+        title: "Serial Number Deleted Successfully",
+      });
+      setDialogOpen(false);
+    },
+    onError: ({ response }) => {
+      const message =
+        response?.non_field_errors?.[0] ?? response?.field_errors?.[0];
+
+      if (message) {
+        toast({
+          intent: "destructiveOutline",
+          title: message || "Something went wrong",
+        });
+      }
+    },
+  });
+
   return (
-    <AlertDialog>
+    <AlertDialog open={isDialogOpen} onOpenChange={setDialogOpen}>
       <Tooltip>
         <AlertDialogTrigger asChild>
-          <TooltipTrigger asChild>{children}</TooltipTrigger>
+          <TooltipTrigger asChild>
+            <IconButton
+              className="bg-transparent hover:text-icon-error text-icon-error"
+              intent="neutralSoft"
+            >
+              <TrashIcon />
+            </IconButton>
+          </TooltipTrigger>
         </AlertDialogTrigger>
         <TooltipContent title="Delete Serial No." />
       </Tooltip>
       <AlertDialogContentBasic
         title="Remove Stock"
         className="max-w-[432px]"
-        description="Are you sure you want to remove this serial Number stock from Ice-Cream? "
+        description={`Are you sure you want to remove this serial Number stock from ${itemName}? `}
       >
         <AlertDialogFooter>
           <AlertDialogCancel asChild>
@@ -219,9 +301,14 @@ function DeleteSerialNoDialog({ children }) {
               No, Keep
             </Button>
           </AlertDialogCancel>
-          <Button size="2" intent="secondary">
+          <ButtonWithLoader
+            disabledAndLoading={deleteSerialMutation.isPending}
+            onClick={() => deleteSerialMutation.mutate()}
+            size="2"
+            intent="secondary"
+          >
             Yes, Remove
-          </Button>
+          </ButtonWithLoader>
         </AlertDialogFooter>
       </AlertDialogContentBasic>
     </AlertDialog>
@@ -231,7 +318,7 @@ function DeleteSerialNoDialog({ children }) {
 const sortOptions = [
   {
     label: "All Serial Number",
-    value: "allSerialNumber",
+    value: "all",
   },
   {
     label: "Sold",

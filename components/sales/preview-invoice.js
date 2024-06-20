@@ -28,8 +28,6 @@ const PreviewInvoice = () => {
     setPDFLoading(false);
   };
 
-  console.log("business-detail", businessDetail);
-
   const handlePrint = useReactToPrint({
     content: () => targetRef.current,
   });
