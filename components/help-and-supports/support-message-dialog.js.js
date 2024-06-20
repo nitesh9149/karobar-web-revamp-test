@@ -14,9 +14,9 @@ const SupportMessageDialog = React.forwardRef(
         aria-label="support message card"
         {...props}
         ref={ref}
-        className="border border-border rounded-5 p-6 cursor-pointer hover:bg-secondary hover:border-hover"
+        className="flex flex-col border border-border rounded-5 p-6 cursor-pointer hover:bg-secondary hover:border-hover"
       >
-        <div className="flex items-center justify-between pb-1">
+        <div className="flex items-center justify-between pb-1 w-full">
           <BodySm className="text-primary">#{number}</BodySm>
           <Badge intent={status === "pending" ? "orangeSoft" : "primarySoft"}>
             <span className="!text-12 material-symbols-outlined filled-icon">
