@@ -44,7 +44,7 @@ function DeleteUnitDialog({ idx }) {
         response?.field_errors?.[0] ??
         response?.data?.detail;
 
-      if (canDelete && message) {
+      if (canDelete) {
         return toast({
           intent: "destructiveOutline",
           title: message || "Something went wrong",
