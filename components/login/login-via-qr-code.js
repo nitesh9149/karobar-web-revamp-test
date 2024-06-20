@@ -2,7 +2,7 @@ import React, { Fragment, useCallback, useState } from "react";
 import { ScanQrCode } from "./scan-qr-code";
 import { Button } from "../ui/button";
 import { Dialog, DialogContentBase, DialogTrigger } from "../ui/dialog";
-import { RedirectLoader } from "../redirect-loader";
+import { RedirectLoaderForChooseAccount } from "../redirect-loader";
 
 export function LoginViaQrCode() {
   const [id, setId] = useState(null);
@@ -16,7 +16,7 @@ export function LoginViaQrCode() {
 
   return (
     <Fragment>
-      {!open && success && <RedirectLoader />}
+      {!open && success && <RedirectLoaderForChooseAccount />}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
           <Button

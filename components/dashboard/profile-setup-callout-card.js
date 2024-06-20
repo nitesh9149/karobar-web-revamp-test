@@ -86,7 +86,6 @@ function MultiStepBusinessForm({ afterSubmit }) {
   async function onSubmit(values) {
     try {
       console.log("is this called");
-      await sleep(5000);
       afterSubmit();
 
       toast({
