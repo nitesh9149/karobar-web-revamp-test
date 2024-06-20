@@ -23,7 +23,6 @@ import {
   stockOptions,
   typeOptions,
 } from "../items-list/filter";
-import { useDebounce } from "@uidotdev/usehooks";
 import { useInventoryItems } from "@/query-mutations/inventory";
 import { useRouter } from "next/router";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -35,6 +34,7 @@ import {
 } from "@/components/ui/empty-state";
 import Image from "next/image";
 import { ItemsCardList } from "./items-card-list";
+import { useDebounce } from "@/hooks/use-debounce";
 
 export function BrowseItems() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -43,7 +43,7 @@ export function BrowseItems() {
   const [stock, setStock] = useState(stockOptions[0].value);
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
 
-  const debouncedSearch = useDebounce(searchTerm, 300);
+  const debouncedSearch = useDebounce(searchTerm);
 
   const {
     data: items,

@@ -19,7 +19,6 @@ import Image from "next/image";
 import { useState } from "react";
 import { TableEmptySection } from "./table-empty";
 import RemarkHoverCard from "@/components/remark-hover-card";
-import { useDebounce } from "@uidotdev/usehooks";
 import {
   Select,
   SelectContent,
@@ -27,11 +26,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useDebounce } from "@/hooks/use-debounce";
 
 export function ItemActivityTabbedView({ itemId }) {
   const [itemType, setItemType] = useState(itemTypeOptions[0].value);
   const [search, setSearch] = useState("");
-  const debouncedSearch = useDebounce(search, 300);
+  const debouncedSearch = useDebounce(search);
   const { data: transactions, isLoading } = useInventoryTransactions(itemId, {
     q: debouncedSearch,
     type: itemType === "all" ? "" : itemType,

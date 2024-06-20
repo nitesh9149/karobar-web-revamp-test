@@ -49,12 +49,12 @@ import {
 } from "@/query-mutations/inventory";
 import { convertToFloat } from "@/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useDebounce } from "@uidotdev/usehooks";
 import { format } from "date-fns";
 import { Fragment, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 import { UnitsDropdownInput } from "../add-item/stock-details-section";
+import { useDebounce } from "@/hooks/use-debounce";
 
 function StockDialogContent({ title, children }) {
   return (
@@ -644,7 +644,7 @@ function SerialAddStock({ className }) {
 function SerialReduceStock({ className, item, onClose }) {
   const [search, setSearch] = useState("");
   const { toast } = useToast();
-  const debouncedSearch = useDebounce(search, 300);
+  const debouncedSearch = useDebounce(search);
   const { data: serialNums, isLoading } = useInventorySerialNumbers({
     search: debouncedSearch,
     item: item?.idx,

@@ -1,22 +1,17 @@
-import { ManageCategoryIcon } from "@/components/icons";
+import {
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+} from "@/components/ui/dropdown-menu";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectItemWithItemText,
-  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { BodySm } from "@/components/ui/typography";
 import { useAllInventoryCategories } from "@/query-mutations/inventory";
 import { findLabelByValue } from "@/utils";
-import Link from "next/link";
-
-const {
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-} = require("@/components/ui/dropdown-menu");
 
 const SortByOptions = ({ value, onChange }) => {
   return (

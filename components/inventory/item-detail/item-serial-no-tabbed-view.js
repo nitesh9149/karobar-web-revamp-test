@@ -56,13 +56,13 @@ import {
   useUpdateSerialNumber,
 } from "@/query-mutations/inventory";
 import { useToast } from "@/hooks/use-toast";
-import { useDebounce } from "@uidotdev/usehooks";
 import { TableEmptySection } from "./table-empty";
+import { useDebounce } from "@/hooks/use-debounce";
 
 export function ItemSerialNoTabbedView({ item }) {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState(sortOptions[0].value);
-  const debouncedSearch = useDebounce(search, 300);
+  const debouncedSearch = useDebounce(search);
   const { data: serialNumbers, isLoading } = useInventorySerialNumbers(
     {
       search: debouncedSearch,
