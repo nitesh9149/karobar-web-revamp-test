@@ -1,5 +1,5 @@
 import { CalendarIcon, PlusIcon, TrashIcon } from "@/components/icons";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -21,6 +21,7 @@ import {
   Input,
   InputWithSelect,
   InputwithIcons,
+  PositiveDecimalInput,
   SearchInput,
 } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -38,22 +39,22 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/text-area";
 import { BodyMd, BodySm, HeadingLg } from "@/components/ui/typography";
+import { useToast } from "@/hooks/use-toast";
+import {
+  useAddReduceStock,
+  useAllInventoryBatches,
+  useInventorySerialNumbers,
+  useReduceSerialNumber,
+  useUpdateBatch,
+} from "@/query-mutations/inventory";
+import { convertToFloat } from "@/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
 import { Fragment, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
-
-const quantityTypes = [
-  {
-    label: "Box",
-    value: "box",
-  },
-  {
-    label: "Pcs",
-    value: "pcs",
-  },
-];
+import { UnitsDropdownInput } from "../add-item/stock-details-section";
+import { useDebounce } from "@/hooks/use-debounce";
 
 function StockDialogContent({ title, children }) {
   return (
@@ -71,33 +72,88 @@ function SerialStockDialogContent({ title, children }) {
   );
 }
 
-const stockSchema = z.object({
-  quantityToAdd: z.coerce
-    .number()
-    .min(1, { message: "Please enter quantity to add" }),
-  purchasePrice: z.coerce
-    .number()
-    .min(1, { message: "Please enter quantity to add" }),
-  adjustedDate: z.coerce.date(),
-  description: z.string().min(1, {
-    message: "Please enter description",
-  }),
-});
+const stockSchema = z
+  .object({
+    quantity: z.any(),
+    rate: z.coerce.number().optional(),
+    date: z.coerce.date(),
+    note: z.string().optional(),
+  })
+  .refine(
+    (val) =>
+      val.quantity?.stock !== undefined &&
+      val.quantity?.stock !== null &&
+      val.quantity?.stock !== "",
+    {
+      message: "Stock Quantity is required",
+      path: ["quantity"],
+    }
+  );
 
-function StockForm({ type, ...props }) {
+function StockForm({ type, item, onClose, ...props }) {
+  const { toast } = useToast();
   const form = useForm({
     resolver: zodResolver(stockSchema),
     defaultValues: {
-      quantityToAdd: "0",
-      purchasePrice: "",
-      adjustedDate: new Date(),
-      description: "",
+      quantity: { stock: "", type: "primary" },
+      rate: "",
+      date: new Date(),
+      note: "",
+    },
+  });
+
+  const addReduceMutation = useAddReduceStock({
+    id: item?.idx,
+    onSuccess: () => {
+      toast({
+        title: `Stock ${type === "add" ? "added" : "reduced"} successfully`,
+      });
+      onClose();
+    },
+    onError: ({ response }) => {
+      const errorObj = response?.data?.detail;
+      for (let key of Object.keys(errorObj)) {
+        form.setError(key, {
+          type: "custom",
+          message: errorObj[key][0],
+        });
+      }
+      const message =
+        errorObj?.non_field_errors?.[0] ??
+        errorObj?.field_errors?.[0] ??
+        errorObj?.detail;
+      if (message) {
+        toast({
+          intent: "destructiveOutline",
+          title: message || "Something went wrong",
+        });
+      }
     },
   });
 
   function onSubmit(values) {
-    alert(JSON.stringify(values));
+    const { quantity, rate, note, date } = values;
+    const convertedQuantity =
+      quantity?.type === "secondary"
+        ? quantity?.stock / item?.conversion_rate || 1
+        : quantity?.stock;
+    addReduceMutation.mutate({
+      rate: convertToFloat(rate),
+      note,
+      date,
+      quantity: convertToFloat(convertedQuantity),
+      type,
+    });
   }
+
+  const watchQuantity = form.watch("quantity");
+
+  const newStock =
+    watchQuantity?.type === "secondary"
+      ? watchQuantity?.stock / (item?.conversion_rate || 1)
+      : watchQuantity?.type === "primary"
+      ? watchQuantity?.stock
+      : watchQuantity;
 
   return (
     <Form {...form}>
@@ -107,59 +163,94 @@ function StockForm({ type, ...props }) {
             <div className="space-y-2">
               <FormField
                 control={form.control}
-                name="quantityToAdd"
+                name="quantity"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className="capitalize">
                       Quantity to {type}
                     </FormLabel>
-
-                    <FormControl>
-                      <InputWithSelect className="pr-[94px]" {...field}>
-                        <Select defaultValue={quantityTypes[0].value}>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Box" />
-                          </SelectTrigger>
-                          <SelectContent
-                            align="end"
-                            className=" min-w-[8rem] data-[side=bottom]:translate-y-2"
-                          >
-                            {quantityTypes.map(({ label, value }) => (
-                              <SelectItemWithItemText key={value} value={value}>
-                                {label}
-                              </SelectItemWithItemText>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </InputWithSelect>
-                    </FormControl>
+                    {item?.primary_unit && item?.secondary_unit ? (
+                      <UnitsDropdownInput
+                        intent="transparent"
+                        value={field.value}
+                        onChange={field.onChange}
+                        conversionRate={item?.conversion_rate || 1}
+                        options={[
+                          {
+                            value: "primary",
+                            label: item?.primary_unit_title,
+                          },
+                          {
+                            value: "secondary",
+                            label: item?.secondary_unit_title,
+                          },
+                        ]}
+                      />
+                    ) : (
+                      <FormControl>
+                        <PositiveDecimalInput
+                          intent="transparent"
+                          value={field.value}
+                          onChange={field.onChange}
+                          className={item?.primary_unit_title && "pr-16"}
+                          endIcon={
+                            item?.primary_unit_title && item.primary_unit_title
+                          }
+                        />
+                      </FormControl>
+                    )}
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              <p className="space-x-1">
-                <BodySm as="span">Current Stock:</BodySm>
-                <BodySm as="span" className="text-default font-medium">
-                  10 Box
-                </BodySm>
-              </p>
+              <div className="flex items-center justify-between">
+                <p className="space-x-1">
+                  <BodySm as="span">Current Stock:</BodySm>
+                  <BodySm as="span" className="text-default font-medium">
+                    {item?.net_quantity ?? 0} {item?.primary_unit_title}
+                  </BodySm>
+                </p>
+                {watchQuantity?.stock && (
+                  <p className="space-x-1">
+                    <BodySm as="span">New Stock:</BodySm>
+                    <BodySm as="span" className="text-default font-medium">
+                      {type === "add"
+                        ? (
+                            parseFloat(item?.net_quantity ?? 0) +
+                            parseFloat(newStock)
+                          ).toFixed(2)
+                        : (
+                            parseFloat(item?.net_quantity ?? 0) -
+                            parseFloat(newStock)
+                          ).toFixed(2)}{" "}
+                      {item?.primary_unit_title || ""}
+                    </BodySm>
+                  </p>
+                )}
+              </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <FormField
                 control={form.control}
-                name="purchasePrice"
+                name="rate"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Purchase Price</FormLabel>
+                    <FormLabel>
+                      {type === "add" ? "Purchase" : "Sales"} Price
+                    </FormLabel>
                     <FormControl>
-                      <InputwithIcons type="number" startIcon="Rs" {...field} />
+                      <PositiveDecimalInput
+                        intent="transparent"
+                        startIcon="Rs."
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
               <FormField
-                name="adjustedDate"
+                name="date"
                 control={form.control}
                 render={({ field }) => (
                   <FormItem>
@@ -168,6 +259,7 @@ function StockForm({ type, ...props }) {
                       <PopoverTrigger asChild>
                         <FormControl>
                           <InputwithIcons
+                            intent="transparent"
                             value={format(field.value, "PPP")}
                             endIcon={<CalendarIcon />}
                           />
@@ -188,7 +280,7 @@ function StockForm({ type, ...props }) {
             </div>
 
             <FormField
-              name="description"
+              name="note"
               control={form.control}
               render={({ field }) => (
                 <FormItem>
@@ -197,6 +289,7 @@ function StockForm({ type, ...props }) {
                     <Textarea
                       placeholder="Write Description here..."
                       className="max-h-56"
+                      intent="transparent"
                       {...field}
                     />
                   </FormControl>
@@ -211,13 +304,14 @@ function StockForm({ type, ...props }) {
           <DialogClose asChild>
             <Button intent="outline">Cancel</Button>
           </DialogClose>
-          <Button
+          <ButtonWithLoader
+            disabledAndLoading={addReduceMutation.isPending}
             type="submit"
             className="capitalize"
             intent={type === "reduce" ? "secondary" : "primary"}
           >
             {type} Stock
-          </Button>
+          </ButtonWithLoader>
         </DialogFooterBordered>
       </form>
     </Form>
@@ -226,6 +320,7 @@ function StockForm({ type, ...props }) {
 
 function createBatchStockSchema(type) {
   return z.object({
+    batchName: z.string().min(1, { message: "Batch No is required" }),
     quantity: z.coerce
       .number({ invalid_type_error: "Quantity must be a valid number" })
       .min(1, { message: "Quantity is required" }),
@@ -244,11 +339,12 @@ function createBatchStockSchema(type) {
             })
             .min(1, { message: "Sales Price is required" }),
         }),
-    description: z.string().min(1, { message: "Description is required" }),
+    description: z.string().optional(),
   });
 }
 
-function BatchStockForm({ type, ...props }) {
+function BatchStockForm({ type, onClose, itemId, currentStock, ...props }) {
+  const { toast } = useToast();
   const form = useForm({
     resolver: zodResolver(createBatchStockSchema(type)),
     defaultValues: {
@@ -259,9 +355,45 @@ function BatchStockForm({ type, ...props }) {
     },
   });
 
+  const updateBatchMutation = useUpdateBatch({
+    id: "9jDibgurHYNcCWCpRHxdEF",
+    itemId,
+    onSuccess: () => {
+      toast({
+        title: `Stock ${type === "add" ? "Added" : "Reduced"} Successfully`,
+      });
+      onClose();
+    },
+    onError: ({ response }) => {
+      const errorObj = response?.data?.detail;
+      const message =
+        errorObj?.non_field_errors?.[0] ?? errorObj?.field_errors?.[0];
+      if (message) {
+        toast({
+          intent: "destructiveOutline",
+          title: message || "Something went wrong",
+        });
+      }
+    },
+  });
+
   function onSubmit(values) {
-    console.log({ values });
+    const { quantity, description, salesPrice, purchasePrice } = values;
+    const updatedQuantity =
+      type === "add"
+        ? quantity + parseInt(currentStock)
+        : currentStock - quantity;
+    updateBatchMutation.mutate({
+      opening_stock: updatedQuantity,
+      description,
+      sales_price: salesPrice,
+      purchase_price: purchasePrice,
+    });
   }
+
+  const { data: batches, isLoading: isBatchesLoading } =
+    useAllInventoryBatches(itemId);
+  console.log("bat", batches);
 
   return (
     <Form {...form}>
@@ -270,19 +402,47 @@ function BatchStockForm({ type, ...props }) {
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <FormField
+                name="batchName"
+                control={form.control}
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Batch No.</FormLabel>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <FormControl>
+                        <SelectTrigger size="2" intent="transparent">
+                          <SelectValue />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent sameAsTriggerWidth>
+                        {batches?.length > 0 &&
+                          batches.map(({ idx, name }) => (
+                            <SelectItemWithItemText key={idx} value={idx}>
+                              {name}
+                            </SelectItemWithItemText>
+                          ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
                 name="quantity"
                 control={form.control}
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Quantity</FormLabel>
                     <FormControl>
-                      <InputwithIcons endIcon="Box" {...field} />
+                      <InputwithIcons
+                        intent="transparent"
+                        endIcon="Box"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-
               {type === "add" ? (
                 <FormField
                   name="purchasePrice"
@@ -291,7 +451,11 @@ function BatchStockForm({ type, ...props }) {
                     <FormItem>
                       <FormLabel>Purchase Price</FormLabel>
                       <FormControl>
-                        <InputwithIcons endIcon="Box" {...field} />
+                        <InputwithIcons
+                          intent="transparent"
+                          endIcon="Box"
+                          {...field}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -305,7 +469,11 @@ function BatchStockForm({ type, ...props }) {
                     <FormItem>
                       <FormLabel>Sales Price</FormLabel>
                       <FormControl>
-                        <InputwithIcons endIcon="Box" {...field} />
+                        <InputwithIcons
+                          intent="transparent"
+                          endIcon="Box"
+                          {...field}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -313,7 +481,6 @@ function BatchStockForm({ type, ...props }) {
                 />
               )}
             </div>
-
             <FormField
               name="description"
               control={form.control}
@@ -322,6 +489,7 @@ function BatchStockForm({ type, ...props }) {
                   <FormLabel>Description</FormLabel>
                   <FormControl>
                     <Textarea
+                      intent="transparent"
                       placeholder="Write Description here...."
                       {...field}
                     />
@@ -337,13 +505,14 @@ function BatchStockForm({ type, ...props }) {
           <DialogClose asChild>
             <Button intent="outline">Cancel</Button>
           </DialogClose>
-          <Button
+          <ButtonWithLoader
+            disabledAndLoading={updateBatchMutation.isPending}
             type="submit"
             className="capitalize"
             intent={type === "add" ? "primary" : "secondary"}
           >
             {type} Stock
-          </Button>
+          </ButtonWithLoader>
         </DialogFooterBordered>
       </form>
     </Form>
@@ -472,14 +641,42 @@ function SerialAddStock({ className }) {
   );
 }
 
-function SerialReduceStock({ className, noStock }) {
+function SerialReduceStock({ className, item, onClose }) {
   const [search, setSearch] = useState("");
-  const filteredItemListSerialNo = itemListSerialNo.filter((item) =>
-    item.includes(search)
-  );
+  const { toast } = useToast();
+  const debouncedSearch = useDebounce(search);
+  const { data: serialNums, isLoading } = useInventorySerialNumbers({
+    search: debouncedSearch,
+    item: item?.idx,
+  });
+  const [reduceNums, setReduceNums] = useState([]);
+  const reduceSerialNumberMutation = useReduceSerialNumber({
+    id: item?.idx,
+    onSuccess: () => {
+      toast({ title: "Stock reduced successfully" });
+      onClose();
+    },
+    onError: ({ response }) => {
+      const message =
+        response?.non_field_errors?.[0] ?? response?.field_errors?.[0];
+
+      if (message) {
+        toast({
+          intent: "destructiveOutline",
+          title: message || "Something went wrong",
+        });
+      }
+    },
+  });
+
+  function onsubmit(e) {
+    e.preventDefault();
+    console.log(reduceNums);
+    reduceSerialNumberMutation.mutate({ serial_number_idxs: reduceNums });
+  }
 
   return (
-    <div className={className}>
+    <form onSubmit={onsubmit} className={className}>
       <div className="flex bg-tertiary rounded-4 px-4 py-3 items-center justify-between">
         <BodyMd weight="400" className="text-default-secondary">
           Current Stock
@@ -487,7 +684,7 @@ function SerialReduceStock({ className, noStock }) {
         <BodyMd weight="500">7 Pcs</BodyMd>
       </div>
       <div className="mt-4">
-        {noStock ? (
+        {!debouncedSearch && serialNums?.count < 1 ? (
           <div className="pt-10 px-6 rounded-5 border border-soft pb-16">
             <figure className="w-[226px] aspect-square mx-auto"></figure>
             <div className="space-y-1.5 text-center">
@@ -517,16 +714,25 @@ function SerialReduceStock({ className, noStock }) {
               placeholder="Search items..."
             />
             <div className="mt-4">
-              {filteredItemListSerialNo.length ? (
+              {serialNums?.count > 0 ? (
                 <ul className="max-h-[300px] scrollbar-thin overflow-y-auto p-2 rounded-4 border-soft border bg-secondary">
-                  {filteredItemListSerialNo.map((serialNo) => (
+                  {serialNums?.results?.map(({ idx, number }) => (
                     <li
-                      key={serialNo}
+                      key={idx}
                       className="hover:bg-surface px-3 py-4 rounded-3"
                     >
                       <Label className="flex items-center gap-x-2">
-                        <Checkbox />
-                        {serialNo}
+                        <Checkbox
+                          checked={reduceNums.includes(idx)}
+                          onCheckedChange={(checked) => {
+                            return checked
+                              ? setReduceNums([...reduceNums, idx])
+                              : setReduceNums(
+                                  reduceNums.filter((num) => num !== idx)
+                                );
+                          }}
+                        />
+                        {number}
                       </Label>
                     </li>
                   ))}
@@ -547,12 +753,18 @@ function SerialReduceStock({ className, noStock }) {
               <DialogClose asChild>
                 <Button intent="outline">Cancel</Button>
               </DialogClose>
-              <Button intent="secondary">Reduce Stock</Button>
+              <ButtonWithLoader
+                disabledAndLoading={reduceSerialNumberMutation.isPending}
+                type="submit"
+                intent="secondary"
+              >
+                Reduce Stock
+              </ButtonWithLoader>
             </DialogFooterBordered>
           </Fragment>
         )}
       </div>
-    </div>
+    </form>
   );
 }
 

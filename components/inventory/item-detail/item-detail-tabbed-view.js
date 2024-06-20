@@ -1,70 +1,71 @@
 "use client";
 import { BodyMd } from "@/components/ui/typography";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import React from "react";
-import { Barcode } from "./barcode";
 
-export function ItemDetailTabbedView() {
+function ItemDetailSection({ label, value, type = "normal" }) {
+  if (!value) return;
   return (
-    <div>
-      <div className="border rounded-3 overflow-hidden [&>*:last-child]:border-b-0  border-soft">
-        {itemDetails.map(({ label, value }, id) => (
-          <div
-            key={id}
-            className="p-4 flex items-center border-b border-inherit"
-          >
-            <BodyMd className="flex-shrink-0 basis-[150px] text-default-secondary">
-              <span>{label}</span>
-              <span>:</span>
-            </BodyMd>
-            <BodyMd>{value}</BodyMd>
-          </div>
-        ))}
-      </div>
-      <Barcode />
+    <div className="p-4 flex items-center border-b border-inherit">
+      <BodyMd className="flex-shrink-0 basis-[150px] text-default-secondary">
+        <span>{label}</span>
+        <span>:</span>
+      </BodyMd>
+      <BodyMd>{type === "money" ? `Rs. ${value}` : value}</BodyMd>
     </div>
   );
 }
 
-const itemDetails = [
-  {
-    label: "Item Type",
-    value: "Product",
-  },
-  {
-    label: "Wholesale Price",
-    value: "Rs. 200/5 Box",
-  },
-  {
-    label: "MRP",
-    value: "Rs. 90",
-  },
-  {
-    label: "Primary Unit",
-    value: "Box (BOX)",
-  },
-  {
-    label: "Secondary Unit",
-    value: "Pieces (PCS)",
-  },
-  {
-    label: "Conversion Rate",
-    value: "1 BOX = 10 PCS",
-  },
-  {
-    label: "Item Code",
-    value: "12424323423",
-  },
-  {
-    label: "Location",
-    value: "Rack 1",
-  },
-  {
-    label: "Description",
-    value: "Office furniture and equipment.",
-  },
-
-  // {
-  //   label: "Descriptionjsdfkljsdklf sldf sladfj asldkfj aslkd;f jsdljfk",
-  //   value: "Office furniture and equipment.",
-  // },
-];
+export function ItemDetailTabbedView({ itemDetail }) {
+  const currencyFormatter = useCurrencyPositionFormatter();
+  return (
+    <div>
+      <div className="border rounded-3 overflow-hidden [&>*:last-child]:border-b-0  border-soft">
+        <ItemDetailSection
+          label="Item Type"
+          value={itemDetail?.item_type_title}
+        />
+        <ItemDetailSection
+          label="Wholesale Price"
+          type="money"
+          value={currencyFormatter(itemDetail?.wholesale_price ?? 0)}
+        />
+        <ItemDetailSection
+          label="MRP"
+          type="money"
+          value={currencyFormatter(itemDetail?.market_price ?? 0)}
+        />
+        <ItemDetailSection
+          label="Primary Unit"
+          value={itemDetail?.primary_unit_title}
+        />
+        <ItemDetailSection
+          label="Secondary Unit"
+          value={itemDetail?.secondary_unit_title}
+        />
+        <ItemDetailSection
+          label="Conversion Rate"
+          value={
+            itemDetail?.conversion_rate &&
+            itemDetail?.primary_unit_title &&
+            itemDetail?.secondary_unit_title &&
+            `${itemDetail.primary_unit_title} = ${itemDetail.conversion_rate} ${itemDetail.secondary_unit_title}`
+          }
+        />
+        <ItemDetailSection label="Item code" value={itemDetail?.code} />
+        <ItemDetailSection label="Location" value={itemDetail?.location} />
+        <ItemDetailSection
+          label="Description"
+          value={itemDetail?.description}
+        />
+      </div>
+      {/* {itemDetail?.code && (
+        <BarcodeSection
+          code={itemDetail.code}
+          price={itemDetail?.purchase_price}
+          name={itemDetail?.name}
+        />
+      )} */}
+    </div>
+  );
+}

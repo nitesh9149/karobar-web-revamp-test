@@ -12,7 +12,7 @@ const Textarea = React.forwardRef(
           readOnly && "bg-surface-disabled text-secondary pointer-events-none",
           !error &&
             "hover:border-hover hover:bg-secondary active:border-hover active:bg-secondary bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-soft focus-visible:ring-offset-2 focus-visible:border-primary",
-          intent === "transparent" && "bg-transparent",
+          intent === "transparent" && !error && "bg-transparent",
           className
         )}
         ref={ref}

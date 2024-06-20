@@ -6,31 +6,41 @@ import { CaretRight } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { cn } from "@/utils";
+import { useState } from "react";
 
-export const MeasuringUnitSection = ({ value, onChange, type }) => {
-  //check for default unit after api integration
-  const isDefaultUnitSet = false;
+export const MeasuringUnitSection = ({
+  value,
+  onChange,
+  type,
+  selectedPrimaryUnit,
+  selectedSecondaryUnit,
+}) => {
+  const [isDialogOpen, setDialogOpen] = useState(false);
   return (
-    <Dialog>
+    <Dialog open={isDialogOpen} onOpenChange={setDialogOpen}>
       <DialogTrigger asChild>
         <Button
           iconEnd={CaretRight}
           intent="outline"
-          disabled={isDefaultUnitSet}
           className={cn(
             "justify-between font-normal px-3 h-11 bg-background hover:bg-secondary active:bg-secondary text-default-tertiary",
-            value?.primaryUnit && "text-default"
+            selectedPrimaryUnit && "text-default"
           )}
         >
-          {value?.primaryUnit
-            ? value?.secondaryUnit
-              ? `${value.primaryUnit} / ${value.secondaryUnit}`
-              : value.primaryUnit
-            : "Select Unit"}
+          {selectedSecondaryUnit
+            ? `${selectedPrimaryUnit} / ${selectedSecondaryUnit}`
+            : selectedPrimaryUnit || "Select Units"}
         </Button>
       </DialogTrigger>
       <DefaultUnitDialogContent title="Select Measuring Unit">
-        <DefaultUnitForm action={onChange} initialValues={value} type={type} />
+        <DefaultUnitForm
+          action={onChange}
+          initialvalues={value}
+          type={type}
+          selectedPrimaryUnit={selectedPrimaryUnit}
+          selectedSecondaryUnit={selectedSecondaryUnit}
+          onClose={() => setDialogOpen(false)}
+        />
       </DefaultUnitDialogContent>
     </Dialog>
   );

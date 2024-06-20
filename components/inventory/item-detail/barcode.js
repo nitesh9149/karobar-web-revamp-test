@@ -5,7 +5,7 @@ import {
   PrintIcon,
   ShareIcon,
 } from "@/components/icons";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   Dialog,
   DialogContentBase,
@@ -15,8 +15,38 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { BodyXs, Heading2xl, HeadingMd } from "@/components/ui/typography";
+import { useBusiness } from "@/context/business";
+import { useState } from "react";
+import Barcode from "react-barcode";
+import { usePDF } from "react-to-pdf";
+import { useReactToPrint } from "react-to-print";
 
-export function Barcode() {
+export function BarcodeSection({
+  code = "772573384823",
+  name = "Item",
+  price = "100",
+}) {
+  const {
+    business: { business },
+  } = useBusiness();
+
+  const [isPdfLoading, setPDFLoading] = useState(false);
+
+  const { toPDF, targetRef } = usePDF({
+    filename: `${name || "item"}-barcode.pdf`,
+  });
+
+  const handlePDFDownload = () => {
+    setPDFLoading(true);
+    toPDF();
+    setPDFLoading(false);
+  };
+
+  const handlePrint = useReactToPrint({
+    content: () => targetRef.current,
+  });
+
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -29,25 +59,45 @@ export function Barcode() {
           <span className="text-left flex-1">View Barcode</span>
         </Button>
       </DialogTrigger>
-
       <DialogContentBase>
         <div className="flex items-center mb-4">
           <DialogTitle>View Barcode</DialogTitle>
           <DialogCross />
         </div>
-        <div className="w-full rounded-4 p-6 aspect-[1/0.52] bg-white"></div>
+        <div
+          ref={targetRef}
+          className="w-full rounded-4 p-6 aspect-[1/0.52] py-4 px-[72px] flex flex-col items-center gap-3 bg-white"
+        >
+          <div className="space-y-1 text-center">
+            <BodyXs className="text-default">{business?.name}</BodyXs>
+            <HeadingMd className="font-medium">Item Name</HeadingMd>
+          </div>
+          <Barcode
+            value={code || "772573384823"}
+            displayValue={false}
+            width={3}
+          />
+          <Heading2xl className="font-medium">
+            {code || 772573384823}
+          </Heading2xl>
+          <HeadingMd className="text-default-secondary font-normal flex">
+            Price: Rs. {price}
+          </HeadingMd>
+        </div>
         <DialogDescription className="mt-6 text-center">
           Print barcodes on your item packages for faster checkout and quicker
           sales invoices.
         </DialogDescription>
         <DialogFooter className="sm:justify-between [&>button]:w-full">
-          <Button intent="outline" iconStart={DownloadIcon}>
+          <ButtonWithLoader
+            disabledAndLoading={isPdfLoading}
+            onClick={handlePDFDownload}
+            intent="outline"
+            iconStart={DownloadIcon}
+          >
             Download
-          </Button>
-          <Button intent="outline" iconStart={ShareIcon}>
-            Share
-          </Button>
-          <Button intent="outline" iconStart={PrintIcon}>
+          </ButtonWithLoader>
+          <Button onClick={handlePrint} intent="outline" iconStart={PrintIcon}>
             Print
           </Button>
         </DialogFooter>
