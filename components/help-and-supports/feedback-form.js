@@ -8,7 +8,7 @@ import {
 } from "../ui/form";
 import { Button, ButtonWithLoader } from "../ui/button";
 import { Fragment, useState } from "react";
-import { Textarea, TextareaWithinForm } from "../ui/text-area";
+import { Textarea } from "../ui/text-area";
 import { MultiImageUpload } from "../multi-image-upload";
 import { DialogFooter } from "../ui/dialog";
 import { useForm } from "react-hook-form";
@@ -64,9 +64,10 @@ export const FeedbackForm = ({ submitSuccess }) => {
             <FormItem>
               <FormLabel>Your Feedback</FormLabel>
               <FormControl>
-                <TextareaWithinForm
+                <Textarea
                   placeholder="Write your feedback..."
                   rows="3"
+                  intent="transparent"
                   maxLength="400"
                   {...field}
                 />

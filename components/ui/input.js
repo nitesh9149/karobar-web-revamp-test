@@ -170,29 +170,15 @@ const PositiveDecimalInput = React.forwardRef(({ onChange, ...props }, ref) => {
 
 PositiveDecimalInput.displayName = "PositiveDecimalInput";
 
-PositiveDecimalInput.displayName = "DecimalInput";
-
-const PhoneNumberInput = React.forwardRef(({ ...props }, ref) => {
-  const handleKeypress = (e) => {
-    const inputValue = e.target.value;
-    const keyCode = e.keyCode || e.which;
-    const char = String.fromCharCode(keyCode);
-    if (keyCode === 43 && inputValue.length === 0) {
-      return true;
-    } else if (/^[\d\s-]$/.test(char)) {
-      if (char === " " && inputValue.length === 0) {
-        e.preventDefault(); // Prevent space at the beginning
-      } else {
-        return true; // Allow numbers
-      }
-    } else {
-      e.preventDefault(); // Prevent any other characters
-    }
+const PhoneNumberInput = React.forwardRef(({ onChange, ...props }, ref) => {
+  const handleChange = (e) => {
+    let text = e.target.value;
+    // only accepts plus, dash and numbers and removes any other characters
+    text = text.replace(/[^\d+\-]/g, "");
+    onChange(text);
   };
 
-  return (
-    <Input ref={ref} {...props} onKeyPress={handleKeypress} maxLength="17" />
-  );
+  return <Input ref={ref} {...props} onChange={handleChange} maxLength="17" />;
 });
 
 PhoneNumberInput.displayName = "PhoneNumberInput";
