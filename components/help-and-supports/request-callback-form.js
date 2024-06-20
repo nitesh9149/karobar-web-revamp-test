@@ -3,7 +3,7 @@ import Image from "next/image";
 import { Button, ButtonWithLoader } from "../ui/button";
 import { DialogClose, DialogFooter } from "../ui/dialog";
 import { BodyMd, HeadingLg } from "../ui/typography";
-import { Input } from "../ui/input";
+import { Input, PhoneNumberInput } from "../ui/input";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -34,10 +34,17 @@ export const RequestCallbackForm = () => {
       });
     },
     onError: (error) => {
-      toast({
-        intent: "destructiveOutline",
-        title: error?.response?.data?.detail || "Something Went Wrong",
-      });
+      if (error?.response?.data?.detail) {
+        toast({
+          intent: "destructiveOutline",
+          title: error?.response?.data?.detail || "Something went wrong",
+        });
+      } else {
+        form.setError("phoneNumber", {
+          message: error?.response?.data?.phone_number[0],
+          type: "custom",
+        });
+      }
     },
   });
 
@@ -74,8 +81,7 @@ export const RequestCallbackForm = () => {
                 <FormItem>
                   <FormLabel>Your Phone Number</FormLabel>
                   <FormControl>
-                    <Input
-                      type="number"
+                    <PhoneNumberInput
                       intent="transparent"
                       placeholder="Enter your phone number"
                       {...field}
@@ -110,11 +116,7 @@ export const RequestCallbackForm = () => {
   );
 };
 const callbackSchema = z.object({
-  phoneNumber: z.coerce
-    .number({
-      invalid_type_error: "Phone number must be a valid number",
-    })
-    .min(1, {
-      message: "Please enter your phone number",
-    }),
+  phoneNumber: z.coerce.string().min(1, {
+    message: "Please enter your phone number",
+  }),
 });

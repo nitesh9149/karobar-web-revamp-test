@@ -146,6 +146,7 @@ export const ContactSupportForm = () => {
                         <TextareaWithinForm
                           placeholder="Write down about your issues or feedback..."
                           rows="5"
+                          maxLength="400"
                           {...field}
                         />
                       </FormControl>

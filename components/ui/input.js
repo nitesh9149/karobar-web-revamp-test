@@ -172,6 +172,31 @@ PositiveDecimalInput.displayName = "PositiveDecimalInput";
 
 PositiveDecimalInput.displayName = "DecimalInput";
 
+const PhoneNumberInput = React.forwardRef(({ ...props }, ref) => {
+  const handleKeypress = (e) => {
+    const inputValue = e.target.value;
+    const keyCode = e.keyCode || e.which;
+    const char = String.fromCharCode(keyCode);
+    if (keyCode === 43 && inputValue.length === 0) {
+      return true;
+    } else if (/^[\d\s-]$/.test(char)) {
+      if (char === " " && inputValue.length === 0) {
+        e.preventDefault(); // Prevent space at the beginning
+      } else {
+        return true; // Allow numbers
+      }
+    } else {
+      e.preventDefault(); // Prevent any other characters
+    }
+  };
+
+  return (
+    <Input ref={ref} {...props} onKeyPress={handleKeypress} maxLength="17" />
+  );
+});
+
+PhoneNumberInput.displayName = "PhoneNumberInput";
+
 const InputwithIcons = React.forwardRef(
   (
     {
@@ -524,4 +549,5 @@ export {
   inputVariants,
   TimePicker,
   PositiveDecimalInput,
+  PhoneNumberInput,
 };

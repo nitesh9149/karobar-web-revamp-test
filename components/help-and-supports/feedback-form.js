@@ -67,6 +67,7 @@ export const FeedbackForm = ({ submitSuccess }) => {
                 <TextareaWithinForm
                   placeholder="Write your feedback..."
                   rows="3"
+                  maxLength="400"
                   {...field}
                 />
               </FormControl>
