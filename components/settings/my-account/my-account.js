@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from "react";
+import React, { Fragment, useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import {
@@ -23,11 +23,6 @@ import { useSelectedCountry } from "@/context/country";
 import { Dialog, DialogContentBasic } from "@/components/ui/dialog";
 import { OtpContainer } from "./otp-container";
 import { PhoneNumberWithPhoneCode } from "@/components/phone-number-with-phone-code";
-
-const MyAccount = () => {
-  const { user } = useAuth();
-  return <MyAccountForm key={user.phoneNumber} />;
-};
 
 const MyAccountForm = () => {
   const { toast } = useToast();
@@ -57,7 +52,6 @@ const MyAccountForm = () => {
           phoneNumber: data.phone_number,
         });
 
-        // alert("User Info Updated Successfully");
         toast({
           title: "User Info Updated Successfully!!",
         });
@@ -66,6 +60,8 @@ const MyAccountForm = () => {
 
     onError({ response }) {
       const errorObj = response?.data?.detail;
+      console.log({ errorObj });
+
       const backendToFrontEndMap = {
         name: "fullName",
         email: "email",
@@ -73,6 +69,11 @@ const MyAccountForm = () => {
       };
 
       for (let key of Object.keys(errorObj)) {
+        console.log(backendToFrontEndMap[key], {
+          type: "custom",
+          message: errorObj[key][0],
+        });
+
         form.setError(
           backendToFrontEndMap[key],
           {
@@ -86,7 +87,6 @@ const MyAccountForm = () => {
       // We can do this in top level of function body.
       // These field's will only be populated when there is
       // no error for a particular field
-
       const message =
         errorObj?.non_field_errors?.[0] ?? errorObj?.field_errors?.[0];
 
@@ -98,8 +98,6 @@ const MyAccountForm = () => {
       }
     },
   });
-
-  console.log({ isPending, isSuccess, status, data });
 
   const form = useForm({
     resolver: zodResolver(
@@ -144,6 +142,11 @@ const MyAccountForm = () => {
   }
 
   const phoneNumber = form.watch("phoneNumber");
+
+  useEffect(() => {
+    console.log({ userPhoneNumber: user.phoneNumber });
+    form.setValue("phoneNumber", user.phoneNumber ?? "");
+  }, [form, user.phoneNumber]);
 
   return (
     <Fragment>
@@ -270,9 +273,8 @@ const MyAccountForm = () => {
           </div>
         </form>
       </Form>
-      <Button onClick={() => {}}>Push Remaining Changes</Button>
     </Fragment>
   );
 };
 
-export { MyAccount };
+export { MyAccountForm };

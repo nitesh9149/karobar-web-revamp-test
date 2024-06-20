@@ -23,6 +23,7 @@ export const OtpContainer = ({ afterSuccess, phoneNumber }) => {
   const { mutate: otpLoginFn, isPending } = useMutation({
     mutationFn: otpLogin,
     onSuccess(data) {
+      console.log({ data });
       setUserInfo({
         ...user,
         phoneNumber,
@@ -35,12 +36,14 @@ export const OtpContainer = ({ afterSuccess, phoneNumber }) => {
       setOtp("");
     },
     onError(error) {
-      // setOtp("");
-      // console.log({ error });
+      const errorMessageObj = error?.response?.data;
+      setOtp("");
       toast({
         intent: "destructiveOutline",
         title:
-          error?.response?.data?.detail?.otp?.[0] ?? "Something went wrong",
+          errorMessageObj?.detail?.otp?.[0] ??
+          errorMessageObj?.detail?.phone_number?.[0] ??
+          "Something went wrong",
       });
     },
   });
