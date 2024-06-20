@@ -82,6 +82,7 @@ const PaymentForm = ({
   paymentMethods,
   ...props
 }) => {
+  console.log("pay", paymentDetails);
   const { toast } = useToast();
   const currencyFormatter = useCurrencyPositionFormatter();
   const [isSaveAndNewMode, setSaveAndNewMode] = useState(false);
@@ -285,6 +286,7 @@ const PaymentForm = ({
                       </div>
                       <PartiesSelect
                         {...field}
+                        readOnlyMode={readOnlyMode}
                         placeholder="Search for party"
                       />
                       <FormMessage />
@@ -304,6 +306,7 @@ const PaymentForm = ({
                       </FormLabel>
                       <FormControl>
                         <PositiveDecimalInput
+                          disabled={readOnlyMode}
                           intent="transparent"
                           startIcon="Rs."
                           {...field}
@@ -342,7 +345,7 @@ const PaymentForm = ({
                         placeholder="Enter remarks here..."
                         value={field.value}
                         intent="transparent"
-                        readOnly={readOnlyMode}
+                        disabled={readOnlyMode}
                         onChange={field.onChange}
                         {...field}
                       />

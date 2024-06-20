@@ -20,7 +20,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 export const PartiesSelect = React.forwardRef(function PartiesSelect(
-  { value, onChange, placeholder = "Search for party", ...props },
+  { value, onChange, readOnlyMode, placeholder = "Search for party", ...props },
   ref
 ) {
   const currencyFormatter = useCurrencyPositionFormatter();
@@ -81,6 +81,7 @@ export const PartiesSelect = React.forwardRef(function PartiesSelect(
       <FormControl>
         <ComboboxInput
           ref={ref}
+          disabled={readOnlyMode}
           intent="transparent"
           placeholder={placeholder}
           displayValue={(val) => val?.name}

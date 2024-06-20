@@ -54,7 +54,9 @@ export const DeletedItems = () => {
   return (
     <>
       <HeaderSection title="Items" count={itemsCount ?? 0}>
-        <DeleteAllDialog />
+        {itemsCount > 0 && (
+          <DeleteAllItemDialog idxs={itemsData?.map((item) => item.idx)} />
+        )}
       </HeaderSection>
       {!isLoading && itemsCount === 0 ? (
         <RecycleBinEmptySection />
@@ -73,14 +75,81 @@ export const DeletedItems = () => {
           </TableHeader>
           <TableBody>
             {isLoading ? (
-              <TableSkeleton col={5} />
+              <TableSkeleton col={3} />
             ) : (
               itemsData?.map((item) => <ItemRow item={item} key={item.idx} />)
             )}
+            {isFetchingNextPage && <TableSkeleton col={3} />}
           </TableBody>
         </Table>
       )}
     </>
+  );
+};
+
+const DeleteAllItemDialog = ({ idxs }) => {
+  const [showDeleteAllDialog, setShowDeleteAllDialog] = useState(false);
+  const { toast } = useToast();
+
+  const deleteMutation = useDeleteItemPermanently(
+    { item_ids: idxs },
+    {
+      onSuccess: (response) => {
+        const message = response?.detail;
+        toast({ title: message, intent: "successOutline" });
+        setShowDeleteAllDialog(false);
+      },
+      onError: (error) => {
+        const message = error?.response?.detail;
+        toast({
+          title: "Unable to Delete",
+          description: message || "Items can't be deleted",
+          intent: "destructiveOutline",
+        });
+      },
+    }
+  );
+  return (
+    <AlertDialog
+      open={showDeleteAllDialog}
+      onOpenChange={setShowDeleteAllDialog}
+    >
+      <AlertDialogTrigger asChild>
+        <Button
+          //intent error needed
+          intent="secondaryAccentBordered"
+          iconStart={TrashIcon}
+          className="bg-transparent hover:bg-transparent active:bg-transparent"
+          size="2"
+          disabled={idxs?.length === 0}
+        >
+          Delete All Permanently
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContentBasic
+        className="max-w-[420px]"
+        title="Delete All Permanently?"
+        description="Are you sure you want to delete all items permanently? This will delete all the related data."
+        note="Note: Once this is done data cannot be recovered"
+      >
+        <AlertDialogFooter>
+          <ButtonWithLoader
+            disabledAndLoading={deleteMutation.isPending}
+            onClick={() => deleteMutation.mutate()}
+            size="2"
+            intent="outline"
+            className="text-error"
+          >
+            Yes, Delete
+          </ButtonWithLoader>
+          <AlertDialogCancel asChild>
+            <Button size="2" intent="danger">
+              No, Keep
+            </Button>
+          </AlertDialogCancel>
+        </AlertDialogFooter>
+      </AlertDialogContentBasic>
+    </AlertDialog>
   );
 };
 
