@@ -102,7 +102,6 @@ function DeleteUnitDialog({ idx }) {
                 No, Keep
               </Button>
             </AlertDialogCancel>
-
             <ButtonWithLoader
               disabledAndLoading={canDelete && deleteUnitMutation.isPending}
               size="2"

@@ -10,10 +10,11 @@ import {
 import { NotificationIcon } from "../icons";
 import { Button } from "../ui/button";
 import { formatDate } from "@/utils";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 
 function FriendsJoinedTable({ friendsJoined, isLoading }) {
   return (
-    <Table className="mt-4 border-soft">
+    <Table containerClassName="border-soft">
       <TableHeader>
         <TableRow>
           <TableHead>Name</TableHead>
@@ -27,7 +28,14 @@ function FriendsJoinedTable({ friendsJoined, isLoading }) {
             return (
               <TableRow key={idx}>
                 <TableCell>{full_name}</TableCell>
-                <TableCell>{formatDate(joined_on, "MMM dd, yyyy")}</TableCell>
+                <TableCell>
+                  <Tooltip>
+                    <TooltipTrigger>{formatDate(joined_on)}</TooltipTrigger>
+                    <TooltipContent
+                      title={formatDate(joined_on, "dd MMM yyyy h:mm a")}
+                    />
+                  </Tooltip>
+                </TableCell>
                 <TableCell>
                   <Button
                     size="2"

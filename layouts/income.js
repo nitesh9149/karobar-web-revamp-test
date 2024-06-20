@@ -1,4 +1,4 @@
-import { BrowseExpenses } from "@/components/expenses/browse-expenses";
+import { BrowseIncomeExpenses } from "@/components/income-expense/browse-income-expenses";
 import { DashboardLayout } from "./dashboard";
 import { ProtectedLayout } from "./protected";
 import {
@@ -7,25 +7,25 @@ import {
   DetailView,
 } from "./browse-and-detail";
 
-function ExpensesLayout({ children }) {
+function IncomeLayout({ children }) {
   return (
     <BrowseAndDetailLayout>
       <BrowseView>
-        <BrowseExpenses />
+        <BrowseIncomeExpenses type="income" />
       </BrowseView>
       <DetailView>{children}</DetailView>
     </BrowseAndDetailLayout>
   );
 }
 
-function ExpensesLayoutWrapper(component) {
+function IncomeLayoutWrapper(component) {
   component.getLayout = (page) => (
     <ProtectedLayout>
       <DashboardLayout>
-        <ExpensesLayout>{page}</ExpensesLayout>
+        <IncomeLayout>{page}</IncomeLayout>
       </DashboardLayout>
     </ProtectedLayout>
   );
 }
 
-export { ExpensesLayoutWrapper };
+export { IncomeLayoutWrapper };

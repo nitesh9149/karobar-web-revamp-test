@@ -27,25 +27,36 @@ import {
 } from "@/components/ui/empty-state";
 import Image from "next/image";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 
 export function ItemsTable() {
   const router = useRouter();
   const categoryId = router.query.id;
-  const { data, isLoading, isError } = useInventoryItems({
-    category: categoryId,
-    page_size: 20,
-  });
-
+  const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
+    useInventoryItems({
+      category: categoryId,
+      page_size: 20,
+    });
   const itemsList = data?.pages.flatMap((page) => page.results);
   const itemsCount = data?.pages?.[0]?.count ?? 0;
-  if (isError) return;
+  const [tableContainerRef, fetchMoreOnBottomReached] =
+    useFetchNextDataOnBottomReached({
+      fetchNextPage,
+      isFetching,
+      totalFetchedCount: itemsList?.length,
+      totalDbRowCount: itemsCount,
+    });
 
   if (!isLoading && itemsCount === 0) {
     return <EmptyItemsTable />;
   }
   return (
-    <Table className="mt-4">
-      <TableHeader className="sticky top-0 z-10">
+    <Table
+      ref={tableContainerRef}
+      containerClassName="max-h-[calc(100vh-10.5rem)] overflow-y-auto"
+      onTableContainerScroll={fetchMoreOnBottomReached}
+    >
+      <TableHeader>
         <TableRow>
           <TableHead>Item Name</TableHead>
           <TableHead>Type</TableHead>
@@ -126,6 +137,7 @@ export function ItemsTable() {
         ) : (
           <TableSkeleton col={6} />
         )}
+        {isFetchingNextPage && <TableSkeleton row={5} col={6} />}
       </TableBody>
     </Table>
   );

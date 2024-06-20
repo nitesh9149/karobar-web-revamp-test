@@ -17,7 +17,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { IconButton } from "@/components/ui/icon-button";
-import { Input, InputwithIcons } from "@/components/ui/input";
+import { PositiveDecimalInput, Input, InputwithIcons } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
@@ -26,28 +26,15 @@ import { z } from "zod";
 import { getInitialValues } from "../parties/import-party-detail-modal";
 import { useItemBulkCreate } from "@/query-mutations/items";
 
-function ImportItemDetailModal({ rowId, itemData, updateRow }) {
-  const [open, setOpen] = useState(false);
+function ImportItemDetailModal({ children, ...props }) {
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <IconButton
-          label="Edit Item"
-          intent="neutralSoft"
-          className="bg-transparent"
-        >
-          <EditIcon />
-        </IconButton>
-      </DialogTrigger>
-      <DialogContentBordered className="max-w-2xl" title="Edit Item Details">
-        <ImportItemDetailForm
-          afterSubmit={() => setOpen(false)}
-          rowId={rowId}
-          updateRow={updateRow}
-          itemData={itemData}
-        />
-      </DialogContentBordered>
-    </Dialog>
+    <DialogContentBordered
+      className="max-w-2xl"
+      title="Edit Item Details"
+      {...props}
+    >
+      {children}
+    </DialogContentBordered>
   );
 }
 
@@ -79,8 +66,8 @@ function ImportItemDetailForm({
       salesPrice: initialValues?.[columnNamesMap.salesPrice] || 0,
       purchasePrice: initialValues?.[columnNamesMap.purchasePrice] || 0,
       itemCategory: initialValues?.[columnNamesMap.itemCategory] || "",
-      openingStock: initialValues?.[columnNamesMap.openingStock] || "",
-      lowStock: initialValues?.[columnNamesMap.lowStock] || "",
+      openingStock: initialValues?.[columnNamesMap.openingStock] || 0,
+      lowStock: initialValues?.[columnNamesMap.lowStock] || 0,
       remarks: initialValues?.[columnNamesMap.remarks] || "",
       itemCode: initialValues?.[columnNamesMap.itemCode] || "",
     },
@@ -90,7 +77,7 @@ function ImportItemDetailForm({
     onSuccess: (response) => {
       //since error is provided in success status extracting error
       if (response?.detail?.errors?.length > 0) {
-        const errorObj = response?.detail?.errors?.[0]?.[0];
+        const errorObj = response?.detail?.errors?.[0]?.[rowId];
         const backendToFrontEndMap = {
           name: "name",
           category: "itemCategory",
@@ -189,7 +176,7 @@ function ImportItemDetailForm({
                 <FormItem>
                   <FormLabel>Sales Price</FormLabel>
                   <FormControl>
-                    <InputwithIcons
+                    <PositiveDecimalInput
                       startIcon="Rs."
                       intent="transparent"
                       placeholder="Enter sales price"
@@ -207,7 +194,7 @@ function ImportItemDetailForm({
                 <FormItem>
                   <FormLabel>Purchase Price</FormLabel>
                   <FormControl>
-                    <InputwithIcons
+                    <PositiveDecimalInput
                       startIcon="Rs."
                       intent="transparent"
                       placeholder="Enter purchase price"
@@ -226,7 +213,7 @@ function ImportItemDetailForm({
                 <FormItem>
                   <FormLabel>Opening Stock</FormLabel>
                   <FormControl>
-                    <Input
+                    <PositiveDecimalInput
                       intent="transparent"
                       placeholder="Enter opening stock"
                       {...field}
@@ -244,7 +231,7 @@ function ImportItemDetailForm({
                 <FormItem>
                   <FormLabel>Low Stock</FormLabel>
                   <FormControl>
-                    <Input
+                    <PositiveDecimalInput
                       intent="transparent"
                       placeholder="Enter low stock"
                       {...field}
@@ -254,7 +241,6 @@ function ImportItemDetailForm({
                 </FormItem>
               )}
             />
-
             <FormField
               name="itemCode"
               control={form.control}
@@ -313,7 +299,7 @@ const schema = z.object({
   name: z.string().min(1, {
     message: "Please enter item name",
   }),
-  itemCategory: z.string().optional(),
+  itemCategory: z.string().min(1, { message: "Item Category is required" }),
   itemCode: z.coerce.string().optional(),
   salesPrice: z.coerce
     .number({
@@ -342,4 +328,4 @@ const schema = z.object({
   remarks: z.string().optional(),
 });
 
-export { ImportItemDetailModal };
+export { ImportItemDetailModal, ImportItemDetailForm };

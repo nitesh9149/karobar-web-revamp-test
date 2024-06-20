@@ -3,7 +3,7 @@ import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   AddUpdateAccountDialogContent,
   AddUpdateAccountForm,
@@ -11,7 +11,8 @@ import {
 import { usePaginatedPaymentAccounts } from "@/query-mutations/payment";
 import { AccountCard, AccountCardSkeleton } from "./account-card";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { VirtualizedList } from "../virtualized-list";
+import { VirtualizedBrowseList } from "../virtualized-browse-list";
+import { useFetchNextDataOnLastVirtualizedItem } from "@/hooks/use-fetch-next-data-on-last-virtualized-item";
 
 export function BrowseAccounts() {
   const parentRef = useRef();
@@ -30,27 +31,13 @@ export function BrowseAccounts() {
 
   const items = virtualizer.getVirtualItems();
 
-  useEffect(() => {
-    const [lastItem] = [...items].reverse();
-
-    if (!lastItem) {
-      return;
-    }
-
-    if (
-      lastItem.index >= paymentAccounts.length - 1 &&
-      hasNextPage &&
-      !isFetchingNextPage
-    ) {
-      fetchNextPage();
-    }
-  }, [
+  useFetchNextDataOnLastVirtualizedItem({
+    items,
+    totalFetchedCount: paymentAccounts.length,
     hasNextPage,
     fetchNextPage,
     isFetchingNextPage,
-    paymentAccounts.length,
-    items,
-  ]);
+  });
 
   const totalBalance =
     paymentAccounts.reduce((acc, account) => acc + account.net_amount, 0) ?? 0;
@@ -58,7 +45,7 @@ export function BrowseAccounts() {
   return (
     <>
       <div className="flex items-center justify-between p-6">
-        <HeadingLg>Manage Accounts</HeadingLg>
+        <HeadingLg>Manage Accounts ({paymentAccounts.length})</HeadingLg>
         <AddAccountDialog />
       </div>
       <div className="py-4 px-6 flex items-center justify-between border-y border-y-border">
@@ -71,7 +58,7 @@ export function BrowseAccounts() {
         <BodySm className="font-medium">Accounts</BodySm>
       </div>
 
-      <VirtualizedList
+      <VirtualizedBrowseList
         ref={parentRef}
         isLoading={isLoading}
         loader={<AccountCardSkeleton />}
@@ -100,7 +87,7 @@ export function BrowseAccounts() {
             </div>
           );
         })}
-      </VirtualizedList>
+      </VirtualizedBrowseList>
     </>
   );
 }
