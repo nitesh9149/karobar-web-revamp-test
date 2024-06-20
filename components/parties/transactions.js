@@ -47,18 +47,20 @@ export function Transactions() {
   const debouncedQuery = useDebounce(query, 300);
   const currencyFormatter = useCurrencyPositionFormatter();
 
-  const { data: transactions, isLoading } = useTransactions({
+  const { data, isLoading } = useTransactions({
     search: debouncedQuery,
     party: partyId,
     ordering: sortBy,
     type: filterBy === ALL_TRANSACTIONS ? null : filterBy,
   });
 
+  const transactions = data?.pages?.flatMap((page) => page.results) ?? [];
+
   return (
     <div className="pt-7">
       <div className="space-y-6">
         <div className="flex gap-3">
-          <HeadingLg>Transactions ({transactions?.count ?? 0})</HeadingLg>
+          <HeadingLg>Transactions ({transactions.length})</HeadingLg>
           <div className="flex-grow" />
           <ExpandableSearch value={query} onChange={setQuery} />
           <DropdownMenu>
@@ -96,7 +98,7 @@ export function Transactions() {
           <AddTransactionDropdownMenu />
         </div>
 
-        {!isLoading && !transactions?.results?.length ? (
+        {!isLoading && !transactions?.length ? (
           <Empty className="flex items-center flex-col max-w-[400px]">
             <figure className="mb-2.5 mt-5">
               <NoResultsIcon />
@@ -122,7 +124,7 @@ export function Transactions() {
               {isLoading ? (
                 <TableSkeleton col={6} />
               ) : (
-                transactions?.results?.map(
+                transactions?.map(
                   ({
                     balance_amount,
                     total_amount,
@@ -378,16 +380,20 @@ const addTransactionOptions = [
       return (
         <svg
           xmlns="http://www.w3.org/2000/svg"
-          width="12"
-          height="14"
+          width="16"
+          height="16"
           fill="none"
-          viewBox="0 0 12 14"
+          viewBox="0 0 16 16"
         >
           <path
             fill="currentColor"
             fillRule="evenodd"
-            d="M7.217 13.817c.377 0 .694-.128.95-.384L11.1 10.5H9.217l-2 2-5.884-5.9V1.833H6.1L8.76 4.5h1.896L7.066.9A1.384 1.384 0 006.1.5H1.333C.967.5.653.63.392.892A1.284 1.284 0 000 1.833V6.6c0 .189.036.367.108.533.073.167.17.311.292.434l5.867 5.866c.255.256.572.384.95.384zM3.708 4.208A.964.964 0 013 4.5a.964.964 0 01-.708-.292A.964.964 0 012 3.5c0-.278.097-.514.292-.708A.964.964 0 013 2.5c.278 0 .514.097.708.292.195.194.292.43.292.708a.964.964 0 01-.292.708z"
+            d="M8.217 14.817c.377 0 .694-.128.95-.384L12.1 11.5h-1.883l-2 2-5.884-5.9V2.833H7.1L9.76 5.5h1.896l-3.59-3.6a1.384 1.384 0 00-.966-.4H2.333c-.366 0-.68.13-.941.392A1.284 1.284 0 001 2.833V7.6c0 .189.036.367.108.533.073.167.17.311.292.434l5.867 5.866c.255.256.572.384.95.384zM4.708 5.208A.964.964 0 014 5.5a.964.964 0 01-.708-.292A.964.964 0 013 4.5c0-.278.097-.514.292-.708A.964.964 0 014 3.5c.278 0 .514.097.708.292.195.194.292.43.292.708a.964.964 0 01-.292.708z"
             clipRule="evenodd"
+          ></path>
+          <path
+            fill="currentColor"
+            d="M11.23 9.93v.82c.976 0 1.77-.79 1.77-1.76 0-.971-.794-1.761-1.77-1.761h-.65l.4-.399-.583-.58L9 7.64l1.397 1.389.584-.58-.401-.4h.65c.52 0 .945.422.945.94 0 .519-.424.94-.945.94z"
           ></path>
         </svg>
       );

@@ -51,11 +51,20 @@ export function OtpVerification({ phoneNumber, stepBack }) {
     },
 
     onError(error) {
-      console.log({ error });
+      console.log({
+        error,
+        message:
+          error?.response?.data?.detail?.phone_number?.[0] ||
+          error?.response?.data?.detail?.otp?.[0] ||
+          error?.message ||
+          "Something Went Wrong",
+      });
       setOtp("");
+
       toast({
         intent: "destructiveOutline",
         title:
+          error?.response?.data?.detail?.phone_number?.[0] ||
           error?.response?.data?.detail?.otp?.[0] ||
           error?.message ||
           "Something Went Wrong",
@@ -91,7 +100,9 @@ export function OtpVerification({ phoneNumber, stepBack }) {
   return (
     <>
       <NextSeo title="Otp Verification" />
+
       {isSuccess && showRedirectLoader && <RedirectLoaderForChooseAccount />}
+
       <div className="md:p-12 mx-auto  md:absolute md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2  md:shadow-3 bg-background rounded-5 max-w-[550px] w-full">
         <div className="mb-16">
           <LightAndClassicModeImage>
@@ -117,7 +128,11 @@ export function OtpVerification({ phoneNumber, stepBack }) {
             <HeadingXl>OTP Verification</HeadingXl>
             <BodyLg as="p" className="font-normal text-default-secondary">
               We’ve sent you a 6-digit code at{" "}
-              {`${country.dialCode} ${phoneNumber}`}
+              {`${country.dialCode} ${
+                phoneNumber.slice(0, 2) +
+                "*".repeat(phoneNumber.length - 4) +
+                phoneNumber.slice(-2)
+              }`}
             </BodyLg>
           </div>
           <div className="mt-8 max-w-[324px]">

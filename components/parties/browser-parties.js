@@ -42,7 +42,7 @@ import { VirtualizedBrowseList } from "../virtualized-browse-list";
 
 function BrowseParties() {
   const [query, setQuery] = useState("");
-  const [partyType, setPartyType] = useState(undefined);
+  const [partyType, setPartyType] = useState("");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [partyCategory, setPartyCategory] = useState(undefined);
   const [paymentType, setPaymentType] = useState(paymentOptions[0].value);
@@ -86,7 +86,7 @@ function BrowseParties() {
     <>
       <div className="px-6 pb-6 pt-7">
         <div className="flex items-center justify-between">
-          <HeadingLg>Parties ({parties.length})</HeadingLg>
+          <HeadingLg>Parties ({partiesCount})</HeadingLg>
           <AddPartyBtnGroup />
         </div>
         <div className="flex flex-col gap-y-3">
@@ -223,7 +223,8 @@ function PartyCategorySelect({ value, onValueChange }) {
   const partySettingsQuery = usePartySettings();
   const partyCategoryQuery = usePartyCategories();
 
-  return partySettingsQuery?.data?.party_category ? (
+  return partySettingsQuery?.data?.party_category &&
+    !!partyCategoryQuery?.data?.length ? (
     <Select value={value} onValueChange={onValueChange}>
       <SelectTrigger className="text-default-secondary">
         <SelectValue placeholder="Category" />

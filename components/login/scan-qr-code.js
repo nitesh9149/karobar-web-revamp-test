@@ -12,6 +12,7 @@ export function ScanQrCode({ id, afterSuccess, updateId }) {
 
   useEffect(() => {
     let ws;
+
     if (!id) {
       ws = new WebSocket(
         process.env.NEXT_PUBLIC_SOCKET_BASE_URL + "/qr-login/"
@@ -67,7 +68,6 @@ export function ScanQrCode({ id, afterSuccess, updateId }) {
           setUserInfo({ ...data, token });
           afterSuccess();
           router.push("/choose-account");
-          console.log("inside response send from mobile", { data });
         }
       });
 
