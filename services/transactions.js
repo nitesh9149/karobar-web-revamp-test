@@ -15,9 +15,34 @@ function getTransactionList(params) {
   };
 }
 
+function getDeletedTransactionList({ type, ...params }) {
+  return async ({ pageParam }) => {
+    const searchParams = new URLSearchParams({ page: pageParam, ...params });
+    type.forEach((t) => searchParams.append("type", t));
+    const response = await authAxios.get(
+      `/transactions/deleted-transactions/?${searchParams.toString()}`
+    );
+    return response.data;
+  };
+}
+
 function getTransactionDetail(id) {
   return async () => {
     const response = await authAxios.get(`/transactions/${id}/`);
+    return response.data;
+  };
+}
+
+function restoreTransaction(id) {
+  return async () => {
+    const response = await authAxios.get(`/transactions/${id}/restore/`);
+    return response.data;
+  };
+}
+
+function deleteTransactionPermanently(id) {
+  return async () => {
+    const response = await authAxios.delete(`/transactions/${id}/`);
     return response.data;
   };
 }
@@ -32,4 +57,7 @@ export {
   getTransactions,
   getSerialNumbers,
   getTransactionDetail,
+  getDeletedTransactionList,
+  restoreTransaction,
+  deleteTransactionPermanently,
 };

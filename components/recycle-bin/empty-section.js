@@ -1,67 +1,14 @@
 "use client";
 import {
-  CalendarIcon,
-  EditIcon,
-  TrashIcon,
-  UnfoldIcon,
-} from "@/components/icons";
-import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
-import {
   Empty,
   EmptyDescription,
-  EmptyFooter,
   EmptyTitle,
 } from "@/components/ui/empty-state";
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "@/components/ui/hover-card";
-import { IconButton } from "@/components/ui/icon-button";
-import { SearchInput } from "@/components/ui/input";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectItemText,
-  SelectItemWithItemText,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { BodySm, BodyXs, HeadingSm } from "@/components/ui/typography";
 import React from "react";
 
-export function DeletedDataTable() {
+const RecycleBinEmptySection = () => {
   return (
-    <div className="h-full space-y-4">
-      {/* when empty */}
-      <TableEmptySection />
-    </div>
-  );
-}
-
-const TableEmptySection = () => {
-  return (
-    <Empty className="flex flex-col h-full items-center justify-center">
+    <Empty className="flex flex-col items-center justify-center">
       <span aria-hidden>
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -184,3 +131,5 @@ const TableEmptySection = () => {
     </Empty>
   );
 };
+
+export { RecycleBinEmptySection };
