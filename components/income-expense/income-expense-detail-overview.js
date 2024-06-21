@@ -38,14 +38,10 @@ function IncomeExpenseDetailOverview({ type = "expense" }) {
   const expenseCategoryId = router.query.id;
   const {
     data: expenseCategoryDetail,
-    isError,
     isLoading,
   } = useIncomeExpenseCategoriesDetail(expenseCategoryId);
   const typeTitle = type === "income" ? "Income" : "Expense";
   const { data: paymentMethods } = usePaymentAccounts();
-  if (isError) {
-    return <Error statusCode={404} />;
-  }
   return (
     <Fragment>
       <NextSeo
@@ -77,7 +73,7 @@ function IncomeExpenseDetailOverview({ type = "expense" }) {
             <DeleteCategoryModal
               type={type}
               isLoading={isLoading}
-              isExpenseList={expenseCategoryDetail?.total_amount > 0}
+              isExpenseList={expenseCategoryDetail?.total_transactions > 0}
               categoryIdx={expenseCategoryDetail?.idx}
             />
             <Dialog

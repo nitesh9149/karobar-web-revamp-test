@@ -116,7 +116,11 @@ const IncomeExpenseForm = ({
     },
   });
   useEffect(() => {
-    if (expenseTransactionDetail?.details) {
+    if (
+      expenseTransactionDetail?.details?.meta.hasOwnProperty(
+        "income_expense_title_breakdown"
+      )
+    ) {
       form.setValue(
         "expenseItems",
         expenseTransactionDetail?.details?.meta.income_expense_title_breakdown
@@ -210,6 +214,8 @@ const IncomeExpenseForm = ({
           income_expense_title_breakdown: [...data.expenseItems],
         })
       );
+    } else {
+      formData.append("meta", "{}");
     }
     createOrUpdateExpenseMutation.mutate(formData);
   }

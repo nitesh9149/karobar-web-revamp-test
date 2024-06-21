@@ -19,9 +19,10 @@ export const AddEditIncomeExpenseItem = ({
   control,
   setValue,
   clearErrors,
-  expenseItems,
+  expenseItems = [],
   type = "expense",
 }) => {
+
   const { fields, append, remove } = useFieldArray({
     name: "expenseItems",
     control: control,
