@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import { Button } from "../ui/button";
+import { Button, ButtonWithLoader } from "../ui/button";
 import { CycleIcon, FilterIcon, TrashIcon } from "../icons";
 import {
   Table,
@@ -9,6 +9,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "../ui/table";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { formatDate, formatNumber } from "@/utils";
@@ -38,27 +39,45 @@ import {
   AlertDialogCancel,
   AlertDialogContentBasic,
   AlertDialogFooter,
+  AlertDialogTrigger,
 } from "../ui/alert-dialog";
+import {
+  useDeleteTransactionPermanently,
+  useDeletedTransactions,
+  useRestoreTransaction,
+} from "@/query-mutations/transactions";
+import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import { RecycleBinEmptySection } from "./empty-section";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { useToast } from "@/hooks/use-toast";
+import { IconButton } from "../ui/icon-button";
+import { DeletedPaymentDetail } from "./deleted-payment-detail";
 
 export const DeletedPayments = () => {
   const [selectedFilter, setSelectedFilter] = useState(paymentTypes[0].value);
-  const [showPaymentDialog, setShowPaymentDialog] = useState(false);
-  const [showRestoreDialog, setShowRestoreDialog] = useState(false);
-  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
-  const openDeleteDialog = () => {
-    setShowPaymentDialog(false);
-    setShowDeleteDialog(true);
-  };
-  const openRestoreDialog = () => {
-    setShowPaymentDialog(false);
-    setShowRestoreDialog(true);
-  };
-  const handleRowClick = () => {
-    setShowPaymentDialog(true);
-  };
+  const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
+    useDeletedTransactions({
+      type:
+        selectedFilter === "all"
+          ? ["payment-in", "payment-out"]
+          : selectedFilter,
+    });
+
+  const paymentsCount = data?.pages?.[0]?.count ?? 0;
+  const paymentsData = data?.pages.flatMap((page) => page.results);
+
+  const [tableContainerRef, fetchMoreOnBottomReached] =
+    useFetchNextDataOnBottomReached({
+      fetchNextPage,
+      isFetching,
+      totalFetchedCount: paymentsData?.length,
+      totalDbRowCount: paymentsCount,
+    });
+
   return (
     <>
-      <HeaderSection title="Payments">
+      <HeaderSection title="Payments" count={paymentsCount ?? 0}>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button intent="outline" size="2" iconStart={FilterIcon}>
@@ -78,118 +97,283 @@ export const DeletedPayments = () => {
             </DropdownMenuRadioGroup>
           </DropdownMenuContent>
         </DropdownMenu>
-        <DeleteAllDialog />
+        {paymentsCount > 0 && (
+          <DeleteAllItemDialog
+            idxs={paymentsData?.map((payment) => payment.idx)}
+          />
+        )}
       </HeaderSection>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Party Name</TableHead>
-            <TableHead>Amount</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Deleted Date</TableHead>
-            <TableHead>Action</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {new Array(5).fill().map((_, idx) => (
-            <TableRow onClick={handleRowClick} key={idx}>
-              <TableCell>Party {idx + 1}</TableCell>
-              <TableCell>Rs. {formatNumber(7000)}</TableCell>
-              {/* change based on payment type */}
-              <TableCell>
-                <Badge intent={idx % 2 === 0 ? "primarySoft" : "errorSoft"}>
-                  {idx % 2 === 0 ? "Purchase In #1" : "Payment Out #1"}
-                </Badge>
-              </TableCell>
-              <TableCell>
-                <Tooltip>
-                  <TooltipTrigger>{formatDate(new Date())}</TooltipTrigger>
-                  <TooltipContent
-                    title={formatDate(new Date(), "dd MMM yyyy h:mm a")}
-                  />
-                </Tooltip>
-              </TableCell>
-              <TableCell onClick={(e) => e.stopPropagation()}>
-                <TableActionWrapper>
-                  <TableRestoreAction
-                    title="Restore Bill?"
-                    description="Are you sure you want to restore this bill?"
-                  />
-                  <TableDeleteAction description="Are you sure you want to delete this bill? This bill cannot be recovered once it has been deleted." />
-                </TableActionWrapper>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-      <Dialog open={showPaymentDialog} onOpenChange={setShowPaymentDialog}>
-        <PaymentDialogContent
-          title="Payment In #1"
-          trailingNode={<Badge intent="errorSoft">Deleted</Badge>}
+      <div>
+        {!isLoading && paymentsCount === 0 ? (
+          <RecycleBinEmptySection />
+        ) : (
+          <Table
+            ref={tableContainerRef}
+            containerClassName="max-h-[450px] overflow-y-auto"
+            onTableContainerScroll={fetchMoreOnBottomReached}
+          >
+            <TableHeader>
+              <TableRow>
+                <TableHead>Party Name</TableHead>
+                <TableHead>Amount</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Deleted Date</TableHead>
+                <TableHead>Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {isLoading ? (
+                <TableSkeleton col={5} />
+              ) : (
+                paymentsData?.map((payment) => (
+                  <PaymentTableRow payment={payment} key={payment.idx} />
+                ))
+              )}
+              {isFetchingNextPage && <TableSkeleton col={5} />}
+            </TableBody>
+          </Table>
+        )}
+      </div>
+    </>
+  );
+};
+
+const DeleteAllItemDialog = ({ idxs }) => {
+  const [showDeleteAllDialog, setShowDeleteAllDialog] = useState(false);
+  const { toast } = useToast();
+
+  const deleteMutation = useDeleteTransactionPermanently({
+    onSuccess: (response) => {
+      const message = response?.detail;
+      toast({ title: message, intent: "successOutline" });
+      setShowDeleteAllDialog(false);
+    },
+    onError: (error) => {
+      const message = error?.response?.detail;
+      toast({
+        title: "Unable to Delete",
+        description: message || "Items can't be deleted",
+        intent: "destructiveOutline",
+      });
+    },
+  });
+  return (
+    <AlertDialog
+      open={showDeleteAllDialog}
+      onOpenChange={setShowDeleteAllDialog}
+    >
+      <AlertDialogTrigger asChild>
+        <Button
+          intent="secondaryAccentBordered"
+          iconStart={TrashIcon}
+          className="bg-transparent hover:bg-transparent active:bg-transparent"
+          size="2"
+          disabled={idxs?.length === 0}
         >
-          <PaymentForm
-            readOnlyMode={true}
-            readOnlyFooter={
-              <>
+          Delete All Permanently
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContentBasic
+        className="max-w-[420px]"
+        title="Delete All Permanently?"
+        description="Are you sure you want to delete all payments permanently? This will delete all the related transactions."
+        note="Note: Once this is done data cannot be recovered"
+      >
+        <AlertDialogFooter>
+          <ButtonWithLoader
+            disabledAndLoading={deleteMutation.isPending}
+            onClick={() => deleteMutation.mutate({ transaction_ids: idxs })}
+            size="2"
+            intent="outline"
+            className="text-error"
+          >
+            Yes, Delete
+          </ButtonWithLoader>
+          <AlertDialogCancel asChild>
+            <Button size="2" intent="danger">
+              No, Keep
+            </Button>
+          </AlertDialogCancel>
+        </AlertDialogFooter>
+      </AlertDialogContentBasic>
+    </AlertDialog>
+  );
+};
+
+const PaymentTableRow = ({ payment }) => {
+  const currencyFormatter = useCurrencyPositionFormatter();
+  const [showPaymentDialog, setShowPaymentDialog] = useState(false);
+  const [showRestoreDialog, setShowRestoreDialog] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  return (
+    <>
+      <TableRow onClick={() => setShowPaymentDialog(true)}>
+        <TableCell>{payment?.party_name || TABLE_FALLBACK_TEXT}</TableCell>
+        <TableCell>{currencyFormatter(payment?.total_amount ?? 0)}</TableCell>
+        <TableCell>
+          <Badge
+            intent={
+              payment?.type === "payment-in" ? "primarySoft" : "errorSoft"
+            }
+          >
+            {payment?.type_name}
+          </Badge>
+        </TableCell>
+        <TableCell>
+          <Tooltip>
+            <TooltipTrigger>{formatDate(payment?.deleted_on)}</TooltipTrigger>
+            <TooltipContent
+              title={formatDate(payment?.deleted_on, "dd MMM yyyy h:mm a")}
+            />
+          </Tooltip>
+        </TableCell>
+        <TableCell onClick={(e) => e.stopPropagation()}>
+          <TableActionWrapper>
+            <AlertDialog
+              open={showRestoreDialog}
+              onOpenChange={setShowRestoreDialog}
+            >
+              <RestorePaymentDialogContent
+                idx={payment.idx}
+                onSuccess={() => setShowRestoreDialog(false)}
+              />
+              <AlertDialogTrigger asChild>
                 <Button
-                  onClick={openDeleteDialog}
-                  iconStart={TrashIcon}
-                  intent="dangerOutline"
+                  size="2"
+                  intent="plain"
+                  className="!px-3"
+                  iconStart={CycleIcon}
                 >
-                  Delete
-                </Button>
-                <Button onClick={openRestoreDialog} iconStart={CycleIcon}>
                   Restore
                 </Button>
-              </>
-            }
-          />
-        </PaymentDialogContent>
+              </AlertDialogTrigger>
+            </AlertDialog>
+            <AlertDialog
+              open={showDeleteDialog}
+              onOpenChange={setShowDeleteDialog}
+            >
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <AlertDialogTrigger asChild>
+                    <IconButton
+                      intent="ghost"
+                      className="text-icon-error hover:text-icon-error"
+                    >
+                      <TrashIcon />
+                    </IconButton>
+                  </AlertDialogTrigger>
+                </TooltipTrigger>
+                <TooltipContent title="Delete Permanently" />
+              </Tooltip>
+              <DeletePaymentDialogContent
+                idx={payment.idx}
+                onSuccess={() => setShowDeleteDialog(false)}
+              />
+            </AlertDialog>
+          </TableActionWrapper>
+        </TableCell>
+      </TableRow>
+      <Dialog open={showPaymentDialog} onOpenChange={setShowPaymentDialog}>
+        <DeletedPaymentDetail
+          paymentDetails={payment}
+          onClose={() => setShowPaymentDialog(false)}
+        />
       </Dialog>
-      <AlertDialog open={showRestoreDialog} onOpenChange={setShowRestoreDialog}>
-        <AlertDialogContentBasic
-          className="max-w-[420px]"
-          title="Restore Bill?"
-          description="Are you sure you want to restore this bill?"
-        >
-          <AlertDialogFooter>
-            <AlertDialogCancel asChild>
-              <Button size="2" intent="outline">
-                Cancel
-              </Button>
-            </AlertDialogCancel>
-            <AlertDialogAction asChild>
-              <Button size="2">Yes, Restore</Button>
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContentBasic>
-      </AlertDialog>
-      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <AlertDialogContentBasic
-          className="max-w-[420px]"
-          title="Delete Permanently?"
-          description="Are you sure you want to delete this bill? This bill cannot be recovered once it has been deleted."
-        >
-          <AlertDialogFooter>
-            <AlertDialogCancel asChild>
-              <Button size="2" intent="outline">
-                No, Keep
-              </Button>
-            </AlertDialogCancel>
-            <AlertDialogAction asChild>
-              <Button size="2" intent="danger">
-                Yes, Delete
-              </Button>
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContentBasic>
-      </AlertDialog>
     </>
+  );
+};
+
+export const DeletePaymentDialogContent = ({ idx, onSuccess }) => {
+  const { toast } = useToast();
+  const deleteMutation = useDeleteTransactionPermanently({
+    onSuccess: (response) => {
+      const message = response?.detail;
+      toast({ title: message, intent: "successOutline" });
+      onSuccess();
+    },
+    onError: (error) => {
+      const message = error?.response?.detail;
+      toast({
+        title: "Unable to Delete",
+        description: message || "Transaction can't be deleted",
+        intent: "destructiveOutline",
+      });
+    },
+  });
+
+  return (
+    <AlertDialogContentBasic
+      className="max-w-[420px]"
+      title="Delete Permanently?"
+      description="Are you sure you want to delete this bill? This bill cannot be recovered once it has been deleted."
+    >
+      <AlertDialogFooter>
+        <AlertDialogCancel asChild>
+          <Button size="2" intent="outline">
+            No, Keep
+          </Button>
+        </AlertDialogCancel>
+        <ButtonWithLoader
+          disabledAndLoading={deleteMutation.isPending}
+          onClick={() =>
+            deleteMutation.mutate({
+              transaction_ids: [idx],
+            })
+          }
+          size="2"
+          intent="danger"
+        >
+          Yes, Delete
+        </ButtonWithLoader>
+      </AlertDialogFooter>
+    </AlertDialogContentBasic>
+  );
+};
+
+export const RestorePaymentDialogContent = ({ idx, onSuccess }) => {
+  const { toast } = useToast();
+  const restoreMutation = useRestoreTransaction({
+    onSuccess: (response) => {
+      const message = response?.detail;
+      toast({ title: message, intent: "successOutline" });
+      onSuccess();
+    },
+    onError: (error) => {
+      const message = error?.response?.detail;
+      toast({
+        title: "Unable to Restore",
+        description: message || "Transaction can't be restored",
+        intent: "destructiveOutline",
+      });
+    },
+  });
+
+  return (
+    <AlertDialogContentBasic
+      className="max-w-[420px]"
+      title="Restore Bill?"
+      description="Are you sure you want to restore this bill?"
+    >
+      <AlertDialogFooter>
+        <AlertDialogCancel asChild>
+          <Button size="2" intent="outline">
+            Cancel
+          </Button>
+        </AlertDialogCancel>
+        <ButtonWithLoader
+          disabledAndLoading={restoreMutation.isPending}
+          onClick={() => restoreMutation.mutate(idx)}
+          size="2"
+        >
+          Yes, Restore
+        </ButtonWithLoader>
+      </AlertDialogFooter>
+    </AlertDialogContentBasic>
   );
 };
 
 const paymentTypes = [
   { label: "All", value: "all" },
-  { label: "Payment In", value: "paymentIn" },
-  { label: "Payment Out", value: "paymentOut" },
+  { label: "Payment In", value: "payment-in" },
+  { label: "Payment Out", value: "payment-out" },
 ];
