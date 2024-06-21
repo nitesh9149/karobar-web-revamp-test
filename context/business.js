@@ -45,7 +45,7 @@ function BusinessProvider({ children, featureSetting, setFeatureSetting }) {
         localStorage.removeItem(FEATURE_SETTING_KEY);
         Cookies.set(BUSINESS_IDX, formattedData.business.idx, { expires: 30 });
 
-        // This has to be done
+        // This removes all the cached queries data for previously selected business
         queryClient.removeQueries({ queryKey: ["business", "party"] });
       } catch (error) {
         setPrepareForBusinessSwitch(false);

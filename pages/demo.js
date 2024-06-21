@@ -1,3 +1,4 @@
+import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import React from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
@@ -10,7 +11,7 @@ const useAnimalStore = create(
       cat: 0,
       dog: 0,
       addHen: () => set((state) => ({ hen: state.hen + 1 })),
-      addCat: () => set((state) => ({ catj: state.catj + 1 })),
+      addCat: () => set((state) => ({ cat: state.cat + 1 })),
       addDog: () => set((state) => ({ dog: state.dog + 1 })),
     }),
     { name: "animal-store" }
@@ -59,3 +60,5 @@ function CatCount() {
 
   return <button onClick={addCat}>{cat} Cat</button>;
 }
+
+DashboardLayoutWrapper(DemoPage);

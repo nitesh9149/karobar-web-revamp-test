@@ -18,7 +18,7 @@ import { LogoutIcon } from "@/components/icons";
 import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
 import { useBusiness } from "@/context/business";
 import { useRouter } from "next/router";
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import { NextSeo } from "next-seo";
 import {
   ButtonRadioGroup,
@@ -30,7 +30,8 @@ import { ProtectedLayoutWrapper } from "@/layouts/protected";
 function ChooseAccountPage() {
   const router = useRouter();
   const { user } = useAuth();
-  const { business: selectedBusiness, setBusinessInfo } = useBusiness();
+  const [account, setAccount] = useState(null);
+  const { setBusinessInfo } = useBusiness();
   const businesses = user.businesses;
 
   return (
@@ -70,16 +71,15 @@ function ChooseAccountPage() {
           </div>
 
           <ButtonRadioGroup
-            value={selectedBusiness}
+            value={account}
             onValueChange={(data) => {
-              console.log([data]);
+              setAccount(data);
               setBusinessInfo(data);
             }}
             className="mt-8 max-h-[520px] overflow-y-auto scrollbar-none flex flex-col space-y-4"
           >
             {businesses.map((business) => {
-              const active =
-                business.business.idx === selectedBusiness?.business?.idx;
+              const active = business.business.idx === account?.business?.idx;
               return (
                 <ButtonRadioItem
                   key={business.business.idx}
