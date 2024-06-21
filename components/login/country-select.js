@@ -10,12 +10,16 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { getCountriesList } from "@/services/country";
 
-const CountrySelect = forwardRef(({ value, onChange }, ref) => {
-  const { data } = useQuery({
+function useCountryList() {
+  return useQuery({
     queryKey: ["country", "list"],
     staleTime: Infinity,
     queryFn: getCountriesList,
   });
+}
+
+const CountrySelect = forwardRef(({ value, onChange }, ref) => {
+  const { data } = useCountryList();
 
   return (
     <Select value={value} onValueChange={onChange}>
@@ -37,4 +41,4 @@ const CountrySelect = forwardRef(({ value, onChange }, ref) => {
 
 CountrySelect.displayName = "CountySelect";
 
-export { CountrySelect };
+export { CountrySelect, useCountryList };

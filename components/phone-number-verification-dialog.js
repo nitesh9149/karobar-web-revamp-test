@@ -4,6 +4,7 @@ import { AddPhoneNumberForm } from "./settings/my-account/add-phone-number";
 import { IconButton } from "./ui/icon-button";
 import { ChevronLeft } from "./icons";
 import { OtpContainer } from "./settings/my-account/otp-container";
+import { useSelectedCountry } from "@/context/country";
 
 export function PhoneNumberVerificationDialog({
   isPhoneDialogOpen,
@@ -11,6 +12,7 @@ export function PhoneNumberVerificationDialog({
   triggerRef,
 }) {
   const [phoneNumber, setPhoneNumber] = useState("");
+  const { country } = useSelectedCountry();
   const [isOtpDialogOpen, setOtpDialogOpen] = useState(false);
 
   function openOtpDialog() {
@@ -47,7 +49,7 @@ export function PhoneNumberVerificationDialog({
         <DialogContentBasic
           onCloseAutoFocus={manageFocusOnClose}
           title="Verify OTP"
-          description={`An OTP code has been sent to ${phoneNumber}`}
+          description={`An OTP code has been sent to ${country.dialCode} ${phoneNumber}`}
           leadingNode={
             <IconButton
               intent="ghost"
@@ -65,7 +67,7 @@ export function PhoneNumberVerificationDialog({
         >
           <OtpContainer
             phoneNumber={phoneNumber}
-            toggleOtpDialog={closeOtpDialog}
+            afterSuccess={closeOtpDialog}
           />
         </DialogContentBasic>
       </Dialog>

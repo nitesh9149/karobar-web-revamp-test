@@ -2,21 +2,6 @@
 
 import DateTooltip from "@/components/date-tooltip";
 import { ExpandableSearch } from "@/components/expandable-search";
-import { UnfoldIcon } from "@/components/icons";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "@/components/ui/hover-card";
 import {
   Table,
   TableBody,
@@ -24,124 +9,145 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "@/components/ui/table";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { BodyXs, HeadingLg } from "@/components/ui/typography";
-import { cn, formatDate } from "@/utils";
+import { HeadingLg } from "@/components/ui/typography";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { useInventoryTransactions } from "@/query-mutations/inventory";
+import { cn } from "@/utils";
 import Image from "next/image";
 import { useState } from "react";
+import { TableEmptySection } from "./table-empty";
+import RemarkHoverCard from "@/components/remark-hover-card";
+import {
+  Select,
+  SelectContent,
+  SelectItemWithItemText,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useDebounce } from "@/hooks/use-debounce";
 
-export function ItemActivityTabbedView() {
-  const [sort, setSort] = useState(sortOptions[0].value);
+export function ItemActivityTabbedView({ itemId }) {
+  const [itemType, setItemType] = useState(itemTypeOptions[0].value);
+  const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search);
+  const { data: transactions, isLoading } = useInventoryTransactions(itemId, {
+    q: debouncedSearch,
+    type: itemType === "all" ? "" : itemType,
+  });
+
   return (
     <div>
-      <div className="flex items-center">
-        <HeadingLg>Item Activity (4)</HeadingLg>
+      <div className="flex items-center pb-6">
+        <HeadingLg>Item Activity ({transactions?.count ?? 0})</HeadingLg>
         <div className="ml-auto flex gap-x-3">
-          <ExpandableSearch />
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button size="2" intent="outline" iconStart={UnfoldIcon}>
-                Sort
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuRadioGroup value={sort} onValueChange={setSort}>
-                {sortOptions.map(({ label, value }) => (
-                  <DropdownMenuRadioItem key={value} value={value}>
-                    {label}
-                  </DropdownMenuRadioItem>
-                ))}
-              </DropdownMenuRadioGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <ExpandableSearch value={search} onChange={setSearch} />
+          <Select value={itemType} onValueChange={setItemType}>
+            <SelectTrigger intent="outline">
+              <SelectValue placeholder="Type" />
+            </SelectTrigger>
+            <SelectContent align="end">
+              {itemTypeOptions.map(({ label, value }) => (
+                <SelectItemWithItemText key={value} value={value}>
+                  {label}
+                </SelectItemWithItemText>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </div>
-
-      <Table className="mt-7">
-        <TableHeader>
-          <TableRow>
-            <TableHead>Type</TableHead>
-            <TableHead>Batch</TableHead>
-            <TableHead>Date</TableHead>
-            <TableHead>Change</TableHead>
-            <TableHead>Quantity</TableHead>
-            <TableHead>Remarks</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {[...Array(40).keys()].map((id) => {
-            const isEven = id % 2 === 0;
-            return (
-              <TableRow key={id}>
-                <TableCell>
-                  <div>
-                    <h3>Sales Return #1</h3>
-                    {isEven ? (
-                      <BodyXs className="mt-1">Hari Basnet</BodyXs>
-                    ) : (
-                      <ImageRow images={images} className="mt-1.5" />
-                    )}
-                  </div>
-                </TableCell>
-                <TableCell>Batch {id + 1}</TableCell>
-                <TableCell>
-                  <DateTooltip date={Date.now()} />
-                </TableCell>
-                <TableCell>
-                  <p
-                    className={cn(
-                      "capitalize text-14 font-medium",
-                      isEven ? "text-primary-hover" : "text-secondary-hover"
-                    )}
-                  >
-                    <span>{isEven ? "+" : "-"}</span>
-                    <span>10 Box</span>
-                  </p>
-                </TableCell>
-                <TableCell>
-                  <Badge
-                    intent={id % 2 === 0 ? "primarySoft" : "secondarySoft"}
-                  >
-                    20 PCS
-                  </Badge>
-                </TableCell>
-                <TableCell>
-                  <HoverCard>
-                    <HoverCardTrigger asChild>
-                      <button className="max-w-40 truncate">
-                        Lorem ipsum dolor, sit amet consectetur adipisicing
-                        elit...
-                      </button>
-                    </HoverCardTrigger>
-                    <HoverCardContent>
-                      <p>
-                        Lorem, ipsum dolor sit amet consectetur adipisicing
-                        elit. Velit alias facilis tenetur laborum deleniti,
-                        quidem autem explicabo exercitationem nobis veniam
-                        tempora, beatae omnis id ipsum voluptatum accusamus
-                        libero illum voluptates!
-                      </p>
-                    </HoverCardContent>
-                  </HoverCard>
-                </TableCell>
-              </TableRow>
-            );
-          })}
-        </TableBody>
-      </Table>
+      {!isLoading && transactions?.count < 1 ? (
+        <TableEmptySection title="Item Activity" />
+      ) : (
+        <Table className="mt-7">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Type</TableHead>
+              <TableHead>Date</TableHead>
+              <TableHead>Change</TableHead>
+              <TableHead>Quantity</TableHead>
+              <TableHead>Remarks</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {isLoading ? (
+              <TableSkeleton col={5} />
+            ) : (
+              transactions?.count > 0 &&
+              transactions?.results?.map(
+                ({
+                  idx,
+                  type_title,
+                  unit_name,
+                  quantity,
+                  type,
+                  date,
+                  primary_unit_title,
+                  note,
+                }) => {
+                  return (
+                    <TableRow key={idx}>
+                      <TableCell>
+                        <div>
+                          <h3>{type_title}</h3>
+                          {/* {isEven ? (
+                        <BodyXs className="mt-1">Hari Basnet</BodyXs>
+                      ) : (
+                        <ImageRow images={images} className="mt-1.5" />
+                      )} */}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <DateTooltip date={date} />
+                      </TableCell>
+                      <TableCell>
+                        <p
+                          className={cn(
+                            "capitalize text-14 font-medium",
+                            type === "reduce"
+                              ? "text-secondary-hover"
+                              : "text-primary-hover"
+                          )}
+                        >
+                          <span>{type === "reduce" ? "-" : "+"}</span>
+                          <span>
+                            {quantity} {primary_unit_title}
+                          </span>
+                        </p>
+                      </TableCell>
+                      <TableCell>
+                        {/* <Badge
+                        // intent={
+                        //   id % 2 === 0 ? "primarySoft" : "secondarySoft"
+                        // }
+                        >
+                        </Badge> */}
+                        {TABLE_FALLBACK_TEXT}
+                      </TableCell>
+                      <TableCell>
+                        {note ? (
+                          <RemarkHoverCard remark={note} />
+                        ) : (
+                          TABLE_FALLBACK_TEXT
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  );
+                }
+              )
+            )}
+          </TableBody>
+        </Table>
+      )}
     </div>
   );
 }
 
-const sortOptions = [
+const itemTypeOptions = [
   {
     label: "All Activity",
-    value: "allActivity",
+    value: "all",
   },
   {
     label: "Sales",
@@ -153,19 +159,19 @@ const sortOptions = [
   },
   {
     label: "Added Stock",
-    value: "addedStock",
+    value: "add",
   },
   {
     label: "Reduced Stock",
-    value: "reducedStock",
+    value: "reduce",
   },
   {
     label: "Sales Return",
-    value: "salesReturn",
+    value: "sales_return",
   },
   {
     label: "Purchase Return",
-    value: "purchaseReturn",
+    value: "purchase_return",
   },
 ];
 

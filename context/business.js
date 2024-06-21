@@ -22,6 +22,7 @@ function BusinessProvider({ children, featureSetting, setFeatureSetting }) {
   const [business, setBusiness] = useState(() => {
     const businessIdx = Cookies.get(BUSINESS_IDX);
     const businesses = user.businesses;
+    console.log({ businessIdx, businesses });
     if (!businessIdx) return null;
     return businesses.find((business) => business.business.idx === businessIdx);
   });

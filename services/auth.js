@@ -1,4 +1,4 @@
-import { axios } from "@/lib/axios";
+import { authAxios, axios } from "@/lib/axios";
 
 async function googleLogin(payload) {
   const response = await axios.post("/oauth/google/", payload);
@@ -6,7 +6,7 @@ async function googleLogin(payload) {
 }
 
 async function otpLogin(payload) {
-  const response = await axios.post("/oauth/otp-login/", payload);
+  const response = await authAxios.post("/oauth/otp-login/", payload);
   return response.data;
 }
 

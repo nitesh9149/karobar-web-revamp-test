@@ -20,7 +20,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 export const PartiesSelect = React.forwardRef(function PartiesSelect(
-  { value, onChange, placeholder = "Search for party", ...props },
+  { value, onChange, readOnlyMode, placeholder = "Search for party", ...props },
   ref
 ) {
   const currencyFormatter = useCurrencyPositionFormatter();
@@ -67,7 +67,6 @@ export const PartiesSelect = React.forwardRef(function PartiesSelect(
 
   return (
     <Combobox
-      immediate
       by="idx"
       value={value}
       disabled={createPartyMutation.isPending}
@@ -81,6 +80,7 @@ export const PartiesSelect = React.forwardRef(function PartiesSelect(
       <FormControl>
         <ComboboxInput
           ref={ref}
+          disabled={readOnlyMode}
           intent="transparent"
           placeholder={placeholder}
           displayValue={(val) => val?.name}
@@ -97,9 +97,7 @@ export const PartiesSelect = React.forwardRef(function PartiesSelect(
         className="!max-h-[200px] overflow-y-auto scrollbar-thin z-50 w-full"
       >
         {query.length > 0 && partiesCount < 1 && (
-          <ComboboxItem
-            value={{ idx: null, value: debouncedQuery, balance: 0 }}
-          >
+          <ComboboxItem value={{ idx: null, name: debouncedQuery, balance: 0 }}>
             <span className="mr-2">
               <PlusIcon />
             </span>

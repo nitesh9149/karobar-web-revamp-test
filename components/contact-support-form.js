@@ -25,7 +25,7 @@ import {
   FormMessage,
 } from "./ui/form";
 import { Button, ButtonLink, ButtonWithLoader } from "./ui/button";
-import { Textarea, TextareaWithinForm } from "./ui/text-area";
+import { Textarea } from "./ui/text-area";
 import { Fragment } from "react";
 import { EmptyResultState } from "./empty-result-state";
 import { MultiImageUpload } from "./multi-image-upload";
@@ -143,9 +143,11 @@ export const ContactSupportForm = () => {
                     <FormItem>
                       <FormLabel>Message</FormLabel>
                       <FormControl>
-                        <TextareaWithinForm
+                        <Textarea
                           placeholder="Write down about your issues or feedback..."
                           rows="5"
+                          intent="transparent"
+                          maxLength="400"
                           {...field}
                         />
                       </FormControl>

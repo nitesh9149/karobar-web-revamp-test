@@ -45,6 +45,9 @@ function LoginSlider() {
         <Lottie
           className="w-[392px] h-[342px]"
           animationData={sliderData.animationData}
+          onLoopComplete={() => {
+            setIndex(index < onboardings.length - 1 ? index + 1 : 0);
+          }}
         />
         <div className="text-center max-w-[420px] w-full space-y-2">
           <HeadingLg as="h2" className="text-24">

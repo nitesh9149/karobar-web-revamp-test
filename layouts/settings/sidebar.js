@@ -422,6 +422,10 @@ const getSettingLinks = (business) => {
           title: "Inventory",
           href: "/settings/feature-settings/inventory",
         },
+        {
+          title: "Transactions",
+          href: "/settings/feature-settings/transactions",
+        },
       ],
     },
   ];

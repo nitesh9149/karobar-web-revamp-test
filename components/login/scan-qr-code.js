@@ -5,6 +5,8 @@ import { cn } from "@/utils";
 import { axios } from "@/lib/axios";
 import { useAuth } from "@/context/auth";
 import { useRouter } from "next/router";
+import Cookies from "js-cookie";
+import { BUSINESS_IDX } from "@/data/constants";
 
 export function ScanQrCode({ id, afterSuccess, updateId }) {
   const router = useRouter();
@@ -12,6 +14,7 @@ export function ScanQrCode({ id, afterSuccess, updateId }) {
 
   useEffect(() => {
     let ws;
+
     if (!id) {
       ws = new WebSocket(
         process.env.NEXT_PUBLIC_SOCKET_BASE_URL + "/qr-login/"
@@ -64,10 +67,19 @@ export function ScanQrCode({ id, afterSuccess, updateId }) {
           const { data } = await axios.get("/user/", {
             headers: { Authorization: `Token ${token}` },
           });
-          setUserInfo(data);
+
+          setUserInfo({ ...data, token });
           afterSuccess();
-          router.push("/choose-account");
-          console.log("inside response send from mobile", { data });
+
+          console.log({ data });
+          if (data.businesses.length === 1) {
+            Cookies.set(BUSINESS_IDX, data.businesses[0].business.idx, {
+              expires: 30,
+            });
+            router.push("/");
+          } else {
+            router.push("/choose-account");
+          }
         }
       });
 

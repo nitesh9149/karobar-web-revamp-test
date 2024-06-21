@@ -7,10 +7,13 @@ export async function middleware(req) {
   const cookieStore = cookies();
   const token = cookieStore.get(TOKEN_KEY)?.value;
   const businessIdx = cookies().get(BUSINESS_IDX)?.value;
+
   const response = await fetch(process.env.NEXT_PUBLIC_API_URL + "/user/", {
     headers: { Authorization: `Token ${token}` },
   });
+
   const user = await response?.json();
+
   const isSettingUpAccount = Boolean(user?.idx && !user?.businesses?.length);
   const isAuthenticated = Boolean(user?.idx && user?.businesses?.length);
   const isAuthPage = req.nextUrl.pathname.startsWith("/login");
@@ -27,6 +30,7 @@ export async function middleware(req) {
   if (isAuthenticated && isAuthPage) {
     return NextResponse.redirect(new URL("/", req.url));
   }
+
   if (!isAuthenticated) {
     if (!isAuthPage) {
       return NextResponse.redirect(new URL("/login", req.url));

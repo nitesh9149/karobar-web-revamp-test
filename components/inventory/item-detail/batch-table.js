@@ -7,10 +7,12 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "@/components/ui/table";
 import React from "react";
 
-export default function BatchTable() {
+export default function BatchTable({ isLoading, batches }) {
+  console.log("batches", batches?.results);
   return (
     <Table>
       <TableHeader>
@@ -23,21 +25,27 @@ export default function BatchTable() {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {[...Array(16).keys()].map((id) => (
-          <TableRow key={id}>
-            <TableCell>Batch {id}</TableCell>
-            <TableCell>100 PCS</TableCell>
-            <TableCell>
-              <DateTooltip date={Date.now()} />
-            </TableCell>
-            <TableCell>
-              <DateTooltip date={Date.now()} />
-            </TableCell>
-            <TableCell>
-              <Badge intent="secondarySurface">Expired {id + 1} days go</Badge>
-            </TableCell>
-          </TableRow>
-        ))}
+        {isLoading ? (
+          <TableSkeleton col={5} />
+        ) : (
+          batches?.results?.map(
+            ({ idx, name, opening_stock, manufacture_date, expiry_date }) => (
+              <TableRow key={idx}>
+                <TableCell>{name}</TableCell>
+                <TableCell>{opening_stock} PCS</TableCell>
+                <TableCell>
+                  <DateTooltip date={manufacture_date} />
+                </TableCell>
+                <TableCell>
+                  <DateTooltip date={expiry_date} />
+                </TableCell>
+                <TableCell>
+                  <Badge intent="secondarySurface">Expired 3 days go</Badge>
+                </TableCell>
+              </TableRow>
+            )
+          )
+        )}
       </TableBody>
     </Table>
   );

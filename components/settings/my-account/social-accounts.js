@@ -1,4 +1,5 @@
 "use client";
+
 import React, { Fragment, useRef, useState } from "react";
 import { BodyMd, BodySm } from "../../ui/typography";
 import { Button, ButtonWithLoader } from "../../ui/button";
@@ -191,9 +192,7 @@ const SocialItem = ({ type, account, icon: Icon, children, className }) => {
         <Icon />
       </span>
       <div className="flex grow flex-col justify-center items-start gap-1 self-stretch">
-        <BodyMd weight="500" className>
-          {type}
-        </BodyMd>
+        <BodyMd className="capitalize font-medium">{type}</BodyMd>
         <BodySm>{account ? account.email : "Not Connected"}</BodySm>
       </div>
       {children}

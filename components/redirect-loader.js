@@ -3,7 +3,7 @@ import { BodyLg } from "./ui/typography";
 import { createPortal } from "react-dom";
 
 function RedirectLoader({
-  children = "Redirecting to Dashboard",
+  children = "Redirecting...",
   portal = true,
   className,
 }) {
@@ -44,7 +44,7 @@ function RedirectLoader({
 
 function RedirectLoaderForChooseAccount() {
   return (
-    <RedirectLoader className="max-w-md">
+    <RedirectLoader className="max-w-[400px]">
       Redirecting to Choose Account...
     </RedirectLoader>
   );
