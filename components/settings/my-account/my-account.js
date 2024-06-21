@@ -69,11 +69,6 @@ const MyAccountForm = () => {
       };
 
       for (let key of Object.keys(errorObj)) {
-        console.log(backendToFrontEndMap[key], {
-          type: "custom",
-          message: errorObj[key][0],
-        });
-
         form.setError(
           backendToFrontEndMap[key],
           {
@@ -103,11 +98,11 @@ const MyAccountForm = () => {
     resolver: zodResolver(
       z.object({
         photo: z.any(),
-        fullName: z.string().min(1, { message: "Please enter your full Name" }),
+        fullName: z.string().min(1, { message: "Please enter your Full Name" }),
         phoneNumber: z
           .string()
           .regex(country.phoneNumberValidationRegex, {
-            message: "Invalid Phone Number format",
+            message: "Invalid phone number format",
           })
           .length(country.phoneNumberLength, {
             message: `Please provide exactly ${country.phoneNumberLength} digits`,
@@ -144,7 +139,6 @@ const MyAccountForm = () => {
   const phoneNumber = form.watch("phoneNumber");
 
   useEffect(() => {
-    console.log({ userPhoneNumber: user.phoneNumber });
     form.setValue("phoneNumber", user.phoneNumber ?? "");
   }, [form, user.phoneNumber]);
 
@@ -154,7 +148,7 @@ const MyAccountForm = () => {
         <DialogContentBasic
           title="Verify OTP"
           description={`An OTP code has been sent to ${country.dialCode} ${phoneNumber}`}
-          className="p-6 w-4/5 lg:max-w-md overflow-y-auto"
+          className="p-6 max-w-md overflow-y-auto"
         >
           <OtpContainer
             phoneNumber={phoneNumber}

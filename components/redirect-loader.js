@@ -3,7 +3,7 @@ import { BodyLg } from "./ui/typography";
 import { createPortal } from "react-dom";
 
 function RedirectLoader({
-  children = "Redirecting to Dashboard",
+  children = "Redirecting...",
   portal = true,
   className,
 }) {

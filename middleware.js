@@ -14,19 +14,10 @@ export async function middleware(req) {
 
   const user = await response?.json();
 
-  console.log({ user, token, businessIdx, cookieStore });
-
   const isSettingUpAccount = Boolean(user?.idx && !user?.businesses?.length);
   const isAuthenticated = Boolean(user?.idx && user?.businesses?.length);
   const isAuthPage = req.nextUrl.pathname.startsWith("/login");
   const isAccountSetupPage = req.nextUrl.pathname.startsWith("/account-setup");
-
-  console.log({
-    isSettingUpAccount,
-    isAuthPage,
-    isAuthPage,
-    isAccountSetupPage,
-  });
 
   if (isSettingUpAccount) {
     if (!isAccountSetupPage) {
@@ -58,6 +49,7 @@ export async function middleware(req) {
   if (businessIdx && isChooseAccountPage) {
     return NextResponse.redirect(new URL("/", req.url));
   }
+
   const businessProfileType = user.businesses.find(
     (business) => business.business.idx === businessIdx
   )?.business?.profile_type;

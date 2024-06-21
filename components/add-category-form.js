@@ -48,7 +48,6 @@ const AddCategoryForm = ({ afterSuccess, mode, idx, name, ...props }) => {
       });
     },
     onError: (error) => {
-      console.log({ error });
       form.setError("name", {
         message: error?.response?.data?.detail?.name?.[0],
         type: "custom",

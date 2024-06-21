@@ -71,7 +71,7 @@ function ChooseAccountPage() {
           </div>
 
           <div className="space-y-2">
-            <HeadingXl>Choose your Account</HeadingXl>
+            <HeadingXl>Select Profile Choose an account to continue</HeadingXl>
             <BodyLg className="text-default-secondary">
               Select account to continue
             </BodyLg>
