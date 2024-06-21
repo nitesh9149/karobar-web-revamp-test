@@ -61,9 +61,7 @@ export const DeletedPayments = () => {
       type:
         selectedFilter === "all"
           ? ["payment-in", "payment-out"]
-          : selectedFilter === "paymentIn"
-          ? ["payment-in"]
-          : ["payment-out"],
+          : selectedFilter,
     });
 
   const paymentsCount = data?.pages?.[0]?.count ?? 0;
@@ -144,24 +142,21 @@ const DeleteAllItemDialog = ({ idxs }) => {
   const [showDeleteAllDialog, setShowDeleteAllDialog] = useState(false);
   const { toast } = useToast();
 
-  const deleteMutation = useDeleteTransactionPermanently(
-    { transaction_ids: idxs },
-    {
-      onSuccess: (response) => {
-        const message = response?.detail;
-        toast({ title: message, intent: "successOutline" });
-        setShowDeleteAllDialog(false);
-      },
-      onError: (error) => {
-        const message = error?.response?.detail;
-        toast({
-          title: "Unable to Delete",
-          description: message || "Items can't be deleted",
-          intent: "destructiveOutline",
-        });
-      },
-    }
-  );
+  const deleteMutation = useDeleteTransactionPermanently({
+    onSuccess: (response) => {
+      const message = response?.detail;
+      toast({ title: message, intent: "successOutline" });
+      setShowDeleteAllDialog(false);
+    },
+    onError: (error) => {
+      const message = error?.response?.detail;
+      toast({
+        title: "Unable to Delete",
+        description: message || "Items can't be deleted",
+        intent: "destructiveOutline",
+      });
+    },
+  });
   return (
     <AlertDialog
       open={showDeleteAllDialog}
@@ -169,7 +164,6 @@ const DeleteAllItemDialog = ({ idxs }) => {
     >
       <AlertDialogTrigger asChild>
         <Button
-          //intent error needed
           intent="secondaryAccentBordered"
           iconStart={TrashIcon}
           className="bg-transparent hover:bg-transparent active:bg-transparent"
@@ -188,7 +182,7 @@ const DeleteAllItemDialog = ({ idxs }) => {
         <AlertDialogFooter>
           <ButtonWithLoader
             disabledAndLoading={deleteMutation.isPending}
-            onClick={() => deleteMutation.mutate()}
+            onClick={() => deleteMutation.mutate({ transaction_ids: idxs })}
             size="2"
             intent="outline"
             className="text-error"
@@ -291,26 +285,21 @@ const PaymentTableRow = ({ payment }) => {
 
 export const DeletePaymentDialogContent = ({ idx, onSuccess }) => {
   const { toast } = useToast();
-  const deleteMutation = useDeleteTransactionPermanently(
-    {
-      transaction_ids: [idx],
+  const deleteMutation = useDeleteTransactionPermanently({
+    onSuccess: (response) => {
+      const message = response?.detail;
+      toast({ title: message, intent: "successOutline" });
+      onSuccess();
     },
-    {
-      onSuccess: (response) => {
-        const message = response?.detail;
-        toast({ title: message, intent: "successOutline" });
-        onSuccess();
-      },
-      onError: (error) => {
-        const message = error?.response?.detail;
-        toast({
-          title: "Unable to Delete",
-          description: message || "Transaction can't be deleted",
-          intent: "destructiveOutline",
-        });
-      },
-    }
-  );
+    onError: (error) => {
+      const message = error?.response?.detail;
+      toast({
+        title: "Unable to Delete",
+        description: message || "Transaction can't be deleted",
+        intent: "destructiveOutline",
+      });
+    },
+  });
 
   return (
     <AlertDialogContentBasic
@@ -326,7 +315,11 @@ export const DeletePaymentDialogContent = ({ idx, onSuccess }) => {
         </AlertDialogCancel>
         <ButtonWithLoader
           disabledAndLoading={deleteMutation.isPending}
-          onClick={() => deleteMutation.mutate()}
+          onClick={() =>
+            deleteMutation.mutate({
+              transaction_ids: [idx],
+            })
+          }
           size="2"
           intent="danger"
         >
@@ -339,7 +332,7 @@ export const DeletePaymentDialogContent = ({ idx, onSuccess }) => {
 
 export const RestorePaymentDialogContent = ({ idx, onSuccess }) => {
   const { toast } = useToast();
-  const restoreMutation = useRestoreTransaction(idx, {
+  const restoreMutation = useRestoreTransaction({
     onSuccess: (response) => {
       const message = response?.detail;
       toast({ title: message, intent: "successOutline" });
@@ -369,7 +362,7 @@ export const RestorePaymentDialogContent = ({ idx, onSuccess }) => {
         </AlertDialogCancel>
         <ButtonWithLoader
           disabledAndLoading={restoreMutation.isPending}
-          onClick={() => restoreMutation.mutate()}
+          onClick={() => restoreMutation.mutate(idx)}
           size="2"
         >
           Yes, Restore
@@ -381,6 +374,6 @@ export const RestorePaymentDialogContent = ({ idx, onSuccess }) => {
 
 const paymentTypes = [
   { label: "All", value: "all" },
-  { label: "Payment In", value: "paymentIn" },
-  { label: "Payment Out", value: "paymentOut" },
+  { label: "Payment In", value: "payment-in" },
+  { label: "Payment Out", value: "payment-out" },
 ];

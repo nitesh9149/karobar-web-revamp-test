@@ -28,8 +28,6 @@ const DeletedPaymentDetail = ({ paymentDetails, onClose }) => {
     paymentDetails?.image_3 || null,
   ];
 
-  console.log("pa", paymentImages);
-
   return (
     <DialogContentBordered
       className="max-w-[550px]"
@@ -48,7 +46,9 @@ const DeletedPaymentDetail = ({ paymentDetails, onClose }) => {
               <ReadOnlyLabel
                 label="Date"
                 value={
-                  paymentDetails?.date ? formatDate(paymentDetails.date) : ""
+                  paymentDetails?.date
+                    ? formatDate(paymentDetails.date, "yyyy-MM-dd")
+                    : ""
                 }
               />
             </div>

@@ -158,15 +158,15 @@ function getDeletedItemsList(params) {
   };
 }
 
-function restoreItem(id) {
-  return async () => {
+function restoreItem() {
+  return async (id) => {
     const response = await authAxios.get(`/inventory-items/${id}/restore/`);
     return response.data;
   };
 }
 
-function deleteItemPermanently(params) {
-  return async () => {
+function deleteItemPermanently() {
+  return async (params) => {
     const response = await authAxios.post(
       `/inventory-items/delete-permanently/`,
       { ...params }

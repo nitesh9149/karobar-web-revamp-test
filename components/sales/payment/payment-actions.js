@@ -33,7 +33,6 @@ import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/router";
-import { useBusiness } from "@/context/business";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { PaymentDialogContent, PaymentForm } from "./payment-form";
 import { useDeletePayment } from "@/query-mutations/transactions";
@@ -60,8 +59,7 @@ export const PaymentActions = ({
     onSuccess: () => {
       isPdfActions && router.push("/sales/payment-in");
       toast({
-        intent: "destructiveOutline",
-        title: "Payment Deleted Successfully",
+        title: `${type} moved to Recycle Bin`,
       });
       setShowDeleteDialog(false);
     },

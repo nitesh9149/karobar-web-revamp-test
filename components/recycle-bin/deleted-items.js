@@ -92,24 +92,21 @@ const DeleteAllItemDialog = ({ idxs }) => {
   const [showDeleteAllDialog, setShowDeleteAllDialog] = useState(false);
   const { toast } = useToast();
 
-  const deleteMutation = useDeleteItemPermanently(
-    { item_ids: idxs },
-    {
-      onSuccess: (response) => {
-        const message = response?.detail;
-        toast({ title: message, intent: "successOutline" });
-        setShowDeleteAllDialog(false);
-      },
-      onError: (error) => {
-        const message = error?.response?.detail;
-        toast({
-          title: "Unable to Delete",
-          description: message || "Items can't be deleted",
-          intent: "destructiveOutline",
-        });
-      },
-    }
-  );
+  const deleteMutation = useDeleteItemPermanently({
+    onSuccess: (response) => {
+      const message = response?.detail;
+      toast({ title: message, intent: "successOutline" });
+      setShowDeleteAllDialog(false);
+    },
+    onError: (error) => {
+      const message = error?.response?.detail;
+      toast({
+        title: "Unable to Delete",
+        description: message || "Items can't be deleted",
+        intent: "destructiveOutline",
+      });
+    },
+  });
   return (
     <AlertDialog
       open={showDeleteAllDialog}
@@ -117,7 +114,6 @@ const DeleteAllItemDialog = ({ idxs }) => {
     >
       <AlertDialogTrigger asChild>
         <Button
-          //intent error needed
           intent="secondaryAccentBordered"
           iconStart={TrashIcon}
           className="bg-transparent hover:bg-transparent active:bg-transparent"
@@ -136,7 +132,7 @@ const DeleteAllItemDialog = ({ idxs }) => {
         <AlertDialogFooter>
           <ButtonWithLoader
             disabledAndLoading={deleteMutation.isPending}
-            onClick={() => deleteMutation.mutate()}
+            onClick={() => deleteMutation.mutate({ item_ids: idxs })}
             size="2"
             intent="outline"
             className="text-error"
@@ -230,7 +226,7 @@ const ItemRow = ({ item }) => {
 
 const RestoreDialogContent = ({ idx, onSuccess }) => {
   const { toast } = useToast();
-  const restoreMutation = useRestoreItem(idx, {
+  const restoreMutation = useRestoreItem({
     onSuccess: (response) => {
       const message = response?.detail;
       toast({ title: message, intent: "successOutline" });
@@ -259,7 +255,7 @@ const RestoreDialogContent = ({ idx, onSuccess }) => {
         </AlertDialogCancel>
         <ButtonWithLoader
           disabledAndLoading={restoreMutation.isPending}
-          onClick={() => restoreMutation.mutate()}
+          onClick={() => restoreMutation.mutate(idx)}
           size="2"
         >
           Yes, Restore
@@ -271,24 +267,21 @@ const RestoreDialogContent = ({ idx, onSuccess }) => {
 
 const DeleteDialogContent = ({ idx, onSuccess }) => {
   const { toast } = useToast();
-  const deleteMutation = useDeleteItemPermanently(
-    { item_ids: [idx] },
-    {
-      onSuccess: (response) => {
-        const message = response?.detail;
-        toast({ title: message, intent: "successOutline" });
-        onSuccess();
-      },
-      onError: (error) => {
-        const message = error?.response?.detail;
-        toast({
-          title: "Unable to Delete",
-          description: message || "Item can't be deleted",
-          intent: "destructiveOutline",
-        });
-      },
-    }
-  );
+  const deleteMutation = useDeleteItemPermanently({
+    onSuccess: (response) => {
+      const message = response?.detail;
+      toast({ title: message, intent: "successOutline" });
+      onSuccess();
+    },
+    onError: (error) => {
+      const message = error?.response?.detail;
+      toast({
+        title: "Unable to Delete",
+        description: message || "Item can't be deleted",
+        intent: "destructiveOutline",
+      });
+    },
+  });
   return (
     <AlertDialogContentBasic
       className="max-w-[420px]"
@@ -304,7 +297,7 @@ const DeleteDialogContent = ({ idx, onSuccess }) => {
         <AlertDialogAction asChild>
           <ButtonWithLoader
             disabledAndLoading={deleteMutation.isPending}
-            onClick={() => deleteMutation.mutate()}
+            onClick={() => deleteMutation.mutate({ item_ids: [idx] })}
             size="2"
             intent="danger"
           >

@@ -67,7 +67,6 @@ export const PartiesSelect = React.forwardRef(function PartiesSelect(
 
   return (
     <Combobox
-      immediate
       by="idx"
       value={value}
       disabled={createPartyMutation.isPending}

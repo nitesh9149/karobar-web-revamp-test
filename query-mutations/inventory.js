@@ -309,13 +309,13 @@ function useDeletedItems(params, options) {
   });
 }
 
-function useRestoreItem(id, { onSuccess, onError } = {}) {
+function useRestoreItem({ onSuccess, onError } = {}) {
   const queryClient = useQueryClient();
   const {
     business: { business },
   } = useBusiness();
   return useMutation({
-    mutationFn: restoreItem(id),
+    mutationFn: restoreItem(),
     onSuccess(data) {
       queryClient.invalidateQueries({
         queryKey: ["inventory", "list", "deleted", business.idx],
@@ -328,13 +328,13 @@ function useRestoreItem(id, { onSuccess, onError } = {}) {
   });
 }
 
-function useDeleteItemPermanently(params, { onSuccess, onError } = {}) {
+function useDeleteItemPermanently({ onSuccess, onError } = {}) {
   const queryClient = useQueryClient();
   const {
     business: { business },
   } = useBusiness();
   return useMutation({
-    mutationFn: deleteItemPermanently(params),
+    mutationFn: deleteItemPermanently(),
     onSuccess(data) {
       queryClient.invalidateQueries({
         queryKey: ["inventory", "list", "deleted", business.idx],

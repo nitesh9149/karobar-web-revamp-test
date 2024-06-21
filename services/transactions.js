@@ -7,7 +7,6 @@ async function getTransactions(params) {
 
 function getTransactionList(params) {
   return async ({ pageParam }) => {
-    console.log("params", params, pageParam);
     const response = await authAxios.get("/transactions/", {
       params: { page: pageParam, ...params },
     });
@@ -18,7 +17,11 @@ function getTransactionList(params) {
 function getDeletedTransactionList({ type, ...params }) {
   return async ({ pageParam }) => {
     const searchParams = new URLSearchParams({ page: pageParam, ...params });
-    type.forEach((t) => searchParams.append("type", t));
+    if (Array.isArray(type)) {
+      type.forEach((t) => searchParams.append("type", t));
+    } else if (typeof type === "string") {
+      searchParams.append("type", type);
+    }
     const response = await authAxios.get(
       `/transactions/deleted-transactions/?${searchParams.toString()}`
     );
@@ -33,15 +36,15 @@ function getTransactionDetail(id) {
   };
 }
 
-function restoreTransaction(id) {
-  return async () => {
+function restoreTransaction() {
+  return async (id) => {
     const response = await authAxios.get(`/transactions/${id}/restore/`);
     return response.data;
   };
 }
 
-function deleteTransactionPermanently(params) {
-  return async () => {
+function deleteTransactionPermanently() {
+  return async (params) => {
     const response = await authAxios.post(`/transactions/permanently-delete/`, {
       ...params,
     });

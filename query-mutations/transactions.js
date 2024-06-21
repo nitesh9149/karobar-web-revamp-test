@@ -101,13 +101,13 @@ function useCreateOrUpdatePayment({
   });
 }
 
-function useRestoreTransaction(id, { onSuccess, onError } = {}) {
+function useRestoreTransaction({ onSuccess, onError } = {}) {
   const queryClient = useQueryClient();
   const {
     business: { business },
   } = useBusiness();
   return useMutation({
-    mutationFn: restoreTransaction(id),
+    mutationFn: restoreTransaction(),
     onSuccess(data) {
       queryClient.invalidateQueries({
         queryKey: ["transactions", "list", "deleted", business.idx],
@@ -139,13 +139,13 @@ function useDeletePayment(paymentId, { onSuccess, onError } = {}) {
   });
 }
 
-function useDeleteTransactionPermanently(params, { onSuccess, onError } = {}) {
+function useDeleteTransactionPermanently({ onSuccess, onError } = {}) {
   const queryClient = useQueryClient();
   const {
     business: { business },
   } = useBusiness();
   return useMutation({
-    mutationFn: deleteTransactionPermanently(params),
+    mutationFn: deleteTransactionPermanently(),
     onSuccess(data) {
       queryClient.invalidateQueries({
         queryKey: ["transactions", "list", "deleted", business.idx],

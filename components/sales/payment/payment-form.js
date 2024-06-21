@@ -72,14 +72,13 @@ const getImageWithPreviews = (...args) => {
 const PaymentForm = ({
   type,
   paymentDetails,
-  readOnlyMode = false,
-  readOnlyFooter,
   closeDialog,
   showPrefixDialog,
   setShowPrefixDialog,
   serialNumber,
   isEditMode = false,
   paymentMethods,
+  showSaveAndNew = true,
   ...props
 }) => {
   const { toast } = useToast();
@@ -229,7 +228,6 @@ const PaymentForm = ({
                           />
                         ) : (
                           <Input
-                            readOnly={readOnlyMode}
                             intent="transparent"
                             type="number"
                             placeholder="Enter receipt number"
@@ -239,8 +237,7 @@ const PaymentForm = ({
                       </FormControl>
                       <div className="flex items-center justify-between">
                         <FormLabel>Receipt No.</FormLabel>
-                        {!readOnlyMode &&
-                          !isEditMode &&
+                        {!isEditMode &&
                           field?.value?.split("/")?.length < 2 && (
                             <PrefixDialog
                               value={field.value}
@@ -261,11 +258,7 @@ const PaymentForm = ({
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Date</FormLabel>
-                      <DatePicker
-                        readOnly={readOnlyMode}
-                        date={field.value}
-                        setDate={field.onChange}
-                      />
+                      <DatePicker date={field.value} setDate={field.onChange} />
                       <FormMessage />
                     </FormItem>
                   )}
@@ -285,7 +278,6 @@ const PaymentForm = ({
                       </div>
                       <PartiesSelect
                         {...field}
-                        readOnlyMode={readOnlyMode}
                         placeholder="Search for party"
                       />
                       <FormMessage />
@@ -305,7 +297,6 @@ const PaymentForm = ({
                       </FormLabel>
                       <FormControl>
                         <PositiveDecimalInput
-                          disabled={readOnlyMode}
                           intent="transparent"
                           startIcon="Rs."
                           {...field}
@@ -323,7 +314,6 @@ const PaymentForm = ({
                       <FormLabel>Payment Method</FormLabel>
                       <PaymentSelect
                         value={field.value}
-                        readOnly={readOnlyMode}
                         options={paymentMethods}
                         onChange={(value) => field.onChange(value)}
                       />
@@ -344,7 +334,6 @@ const PaymentForm = ({
                         placeholder="Enter remarks here..."
                         value={field.value}
                         intent="transparent"
-                        disabled={readOnlyMode}
                         onChange={field.onChange}
                         {...field}
                       />
@@ -359,7 +348,6 @@ const PaymentForm = ({
                   <FormItem>
                     <MultiImageUpload
                       imageCount={3}
-                      readOnly={readOnlyMode}
                       value={value}
                       onChange={(files) => onChange(files)}
                     />
@@ -369,38 +357,31 @@ const PaymentForm = ({
             </div>
           </DialogContentBorderedScrollableArea>
           <DialogFooterBordered>
-            {readOnlyMode ? (
-              readOnlyFooter
+            {isEditMode ? (
+              <DialogClose asChild>
+                <Button intent="outline">Cancel</Button>
+              </DialogClose>
             ) : (
-              <>
-                {isEditMode ? (
-                  <DialogClose asChild>
-                    <Button intent="outline">Cancel</Button>
-                  </DialogClose>
-                ) : (
-                  <ButtonWithLoader
-                    onClick={() => setSaveAndNewMode(true)}
-                    disabledAndLoading={
-                      isSaveAndNewMode &&
-                      createOrUpdatePaymentMutation.isPending
-                    }
-                    type="submit"
-                    intent="outline"
-                  >
-                    Save & New
-                  </ButtonWithLoader>
-                )}
-                <ButtonWithLoader
-                  disabledAndLoading={
-                    !isSaveAndNewMode && createOrUpdatePaymentMutation.isPending
-                  }
-                  intent="primary"
-                  type="submit"
-                >
-                  Save {type}
-                </ButtonWithLoader>
-              </>
+              <ButtonWithLoader
+                onClick={() => setSaveAndNewMode(true)}
+                disabledAndLoading={
+                  isSaveAndNewMode && createOrUpdatePaymentMutation.isPending
+                }
+                type="submit"
+                intent="outline"
+              >
+                Save & New
+              </ButtonWithLoader>
             )}
+            <ButtonWithLoader
+              disabledAndLoading={
+                !isSaveAndNewMode && createOrUpdatePaymentMutation.isPending
+              }
+              intent="primary"
+              type="submit"
+            >
+              Save {type}
+            </ButtonWithLoader>
           </DialogFooterBordered>
         </form>
       </Form>
