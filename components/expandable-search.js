@@ -20,7 +20,6 @@ const ExpandableSearch = React.forwardRef(function (
             size="slim"
             value={value}
             onValueChange={onChange}
-            autoFocus
             {...props}
           />
         </div>
