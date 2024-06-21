@@ -6,7 +6,7 @@ export default function LoginPage() {
   return (
     <Fragment>
       <NextSeo title="Login" />
-      <div className="2xl:flex items-center justify-center relative bg-background md:bg-secondary p-10  px-6 scrollbar-thin h-full overflow-y-auto">
+      <div className="2xl:flex items-center justify-center relative bg-background md:bg-secondary p-10 px-6 scrollbar-thin h-full overflow-y-auto">
         <OnboardingFlow />
       </div>
     </Fragment>
