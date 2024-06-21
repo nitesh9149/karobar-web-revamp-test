@@ -11,7 +11,6 @@ import {
 import { useQuery, useMutation } from "@tanstack/react-query";
 
 // query
-
 function useBusinessCategories() {
   return useQuery({
     queryKey: ["business", "categories", "list"],
@@ -25,7 +24,7 @@ function useBusinessDetail() {
   } = useBusiness();
   return useQuery({
     queryKey: ["business", "detail", business.idx],
-    queryFn: getBusinessDetail(business.idx),
+    queryFn: () => getBusinessDetail(business.idx),
   });
 }
 

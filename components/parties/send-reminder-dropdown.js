@@ -25,7 +25,7 @@ import { writeToClipboard } from "@/utils";
 import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
 import { useRouter } from "next/router";
 import {
-  useChangeShareCode,
+  useChangePartyShareCode,
   useCreateOrUpdateParty,
   usePartyDetail,
 } from "@/query-mutations/parties";
@@ -103,7 +103,7 @@ function ShareTransactionLinkDialog() {
     },
   });
 
-  const changeShareCodeMutation = useChangeShareCode(partyId, {
+  const changeShareCodeMutation = useChangePartyShareCode(partyId, {
     onSuccess: (data) => {
       toast({ title: "Transaction Link Changed Successfully" });
       setShareCode(data?.share_code);

@@ -17,8 +17,7 @@ import { Button } from "@/components/ui/button";
 import { LogoutIcon } from "@/components/icons";
 import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
 import { useBusiness } from "@/context/business";
-import { useRouter } from "next/router";
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import { NextSeo } from "next-seo";
 import {
   ButtonRadioGroup,
@@ -28,22 +27,13 @@ import { PROFILE_TYPES } from "@/components/profile-type-radio-group";
 import { ProtectedLayoutWrapper } from "@/layouts/protected";
 
 function ChooseAccountPage() {
-  const router = useRouter();
   const { user } = useAuth();
-  const {
-    business: selectedBusiness,
-    setBusinessInfo,
-    count,
-    setCount,
-  } = useBusiness();
+  const [account, setAccount] = useState(null);
+  const { setBusinessInfo } = useBusiness();
   const businesses = user.businesses;
-
   return (
     <Fragment>
       <NextSeo title="Choose Account" />
-      {/* <button onClick={() => setCount((count) => count + 1)}>
-        The count is {count}
-      </button> */}
       <div
         className={cn(
           "2xl:flex items-center justify-center relative bg-background md:bg-secondary p-10  px-6 scrollbar-thin h-full overflow-y-auto ",
@@ -78,25 +68,21 @@ function ChooseAccountPage() {
           </div>
 
           <ButtonRadioGroup
-            value={selectedBusiness}
+            value={account}
             onValueChange={(data) => {
-              console.log([data]);
+              setAccount(data);
               setBusinessInfo(data);
             }}
             className="mt-8 max-h-[520px] overflow-y-auto scrollbar-none flex flex-col space-y-4"
           >
             {businesses.map((business) => {
-              const active =
-                business.business.idx === selectedBusiness?.business?.idx;
+              const active = business.business.idx === account?.business?.idx;
               return (
                 <ButtonRadioItem
                   key={business.business.idx}
                   value={business}
                   className="flex items-center p-4 rounded-5 justify-start gap-x-3"
                   intent={active ? "primaryAccentBordered" : "outline"}
-                  onClick={() => {
-                    router.push("/");
-                  }}
                 >
                   <Avatar
                     src={business.business.photo}
