@@ -82,7 +82,6 @@ const PaymentForm = ({
   paymentMethods,
   ...props
 }) => {
-  console.log("pay", paymentDetails);
   const { toast } = useToast();
   const currencyFormatter = useCurrencyPositionFormatter();
   const [isSaveAndNewMode, setSaveAndNewMode] = useState(false);

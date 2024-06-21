@@ -7,7 +7,6 @@ import {
   ComboboxItem,
 } from "../ui/combobox";
 import { useAllInventoryCategories } from "@/query-mutations/inventory";
-import { Button } from "../ui/button";
 import { PlusIcon } from "../icons";
 import { useToast } from "@/hooks/use-toast";
 import { useCreateOrUpdateInventoryCategory } from "@/query-mutations/inventory-categories";
@@ -28,7 +27,7 @@ export const ItemCategories = forwardRef(function (
   const createCategoryMutation = useCreateOrUpdateInventoryCategory({
     mode: "add",
     onSuccess: (data) => {
-      onChange({ idx: data?.idx, name: data?.name });
+      onChange(data?.idx);
     },
     onError: (error) => {
       const message = error?.response?.data?.detail?.name?.[0];
@@ -39,13 +38,10 @@ export const ItemCategories = forwardRef(function (
     },
   });
 
-  console.log("val", value);
-
   return (
     <Combobox
       immediate
       value={value}
-      by="idx"
       disabled={createCategoryMutation.isPending}
       onChange={(value) => {
         onChange(value);
@@ -59,7 +55,9 @@ export const ItemCategories = forwardRef(function (
           ref={ref}
           intent="transparent"
           placeholder={placeholder}
-          displayValue={(value) => value?.name}
+          displayValue={(value) =>
+            categories?.find((cat) => cat.idx === value)?.name
+          }
           onChange={(event) => setQuery(event.target.value)}
           {...props}
         />
@@ -81,7 +79,7 @@ export const ItemCategories = forwardRef(function (
           <p>loading...</p>
         ) : (
           categories.map((category) => (
-            <ComboboxItem key={category.idx} value={category}>
+            <ComboboxItem key={category.idx} value={category.idx}>
               {category.name}
             </ComboboxItem>
           ))

@@ -40,9 +40,11 @@ function restoreTransaction(id) {
   };
 }
 
-function deleteTransactionPermanently(id) {
+function deleteTransactionPermanently(params) {
   return async () => {
-    const response = await authAxios.delete(`/transactions/${id}/`);
+    const response = await authAxios.post(`/transactions/permanently-delete/`, {
+      ...params,
+    });
     return response.data;
   };
 }

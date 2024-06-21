@@ -11,7 +11,6 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { formatDate } from "@/utils";
 import { HeaderSection } from "./header-section";
-import { DeleteAllDialog } from "./delete-all-dialog";
 import Avatar from "../avatar";
 import { BodySm } from "../ui/typography";
 import { TableActionWrapper } from "./table-actions";
@@ -58,31 +57,33 @@ export const DeletedItems = () => {
           <DeleteAllItemDialog idxs={itemsData?.map((item) => item.idx)} />
         )}
       </HeaderSection>
-      {!isLoading && itemsCount === 0 ? (
-        <RecycleBinEmptySection />
-      ) : (
-        <Table
-          ref={tableContainerRef}
-          containerClassName="max-h-[450px] h-auto overflow-y-auto"
-          onTableContainerScroll={fetchMoreOnBottomReached}
-        >
-          <TableHeader>
-            <TableRow>
-              <TableHead>Item Name</TableHead>
-              <TableHead>Deleted Date</TableHead>
-              <TableHead>Action</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              <TableSkeleton col={3} />
-            ) : (
-              itemsData?.map((item) => <ItemRow item={item} key={item.idx} />)
-            )}
-            {isFetchingNextPage && <TableSkeleton col={3} />}
-          </TableBody>
-        </Table>
-      )}
+      <div>
+        {!isLoading && itemsCount === 0 ? (
+          <RecycleBinEmptySection />
+        ) : (
+          <Table
+            ref={tableContainerRef}
+            containerClassName="max-h-[450px] overflow-y-auto"
+            onTableContainerScroll={fetchMoreOnBottomReached}
+          >
+            <TableHeader>
+              <TableRow>
+                <TableHead>Item Name</TableHead>
+                <TableHead>Deleted Date</TableHead>
+                <TableHead>Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {isLoading ? (
+                <TableSkeleton col={3} />
+              ) : (
+                itemsData?.map((item) => <ItemRow item={item} key={item.idx} />)
+              )}
+              {isFetchingNextPage && <TableSkeleton col={3} />}
+            </TableBody>
+          </Table>
+        )}
+      </div>
     </>
   );
 };
@@ -156,7 +157,6 @@ const DeleteAllItemDialog = ({ idxs }) => {
 const ItemRow = ({ item }) => {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showRestoreDialog, setShowRestoreDialog] = useState(false);
-  let idx = 1;
   return (
     <TableRow>
       <TableCell>
@@ -165,7 +165,7 @@ const ItemRow = ({ item }) => {
             size="1"
             src={item?.image_1 || item?.image_2 || item?.image_3}
             alt={`Picture of ${item?.name}`}
-            fallback={idx + 1}
+            fallback={item?.name.slice(0, 1)}
           />
           <BodySm className="max-w-32 truncate text-default">
             {item?.name || TABLE_FALLBACK_TEXT}
@@ -174,9 +174,9 @@ const ItemRow = ({ item }) => {
       </TableCell>
       <TableCell>
         <Tooltip>
-          <TooltipTrigger>{formatDate(new Date())}</TooltipTrigger>
+          <TooltipTrigger>{formatDate(item?.deleted_on)}</TooltipTrigger>
           <TooltipContent
-            title={formatDate(new Date(), "dd MMM yyyy h:mm a")}
+            title={formatDate(item?.deleted_on, "dd MMM yyyy h:mm a")}
           />
         </Tooltip>
       </TableCell>

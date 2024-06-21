@@ -52,6 +52,7 @@ import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useToast } from "@/hooks/use-toast";
 import { IconButton } from "../ui/icon-button";
+import { DeletedPaymentDetail } from "./deleted-payment-detail";
 
 export const DeletedPayments = () => {
   const [selectedFilter, setSelectedFilter] = useState(paymentTypes[0].value);
@@ -104,35 +105,37 @@ export const DeletedPayments = () => {
           />
         )}
       </HeaderSection>
-      {!isLoading && paymentsCount === 0 ? (
-        <RecycleBinEmptySection />
-      ) : (
-        <Table
-          ref={tableContainerRef}
-          containerClassName="max-h-[450px] h-auto overflow-y-auto"
-          onTableContainerScroll={fetchMoreOnBottomReached}
-        >
-          <TableHeader>
-            <TableRow>
-              <TableHead>Party Name</TableHead>
-              <TableHead>Amount</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Deleted Date</TableHead>
-              <TableHead>Action</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              <TableSkeleton col={5} />
-            ) : (
-              paymentsData?.map((payment) => (
-                <PaymentTableRow payment={payment} key={payment.idx} />
-              ))
-            )}
-            {isFetchingNextPage && <TableSkeleton col={5} />}
-          </TableBody>
-        </Table>
-      )}
+      <div>
+        {!isLoading && paymentsCount === 0 ? (
+          <RecycleBinEmptySection />
+        ) : (
+          <Table
+            ref={tableContainerRef}
+            containerClassName="max-h-[450px] overflow-y-auto"
+            onTableContainerScroll={fetchMoreOnBottomReached}
+          >
+            <TableHeader>
+              <TableRow>
+                <TableHead>Party Name</TableHead>
+                <TableHead>Amount</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Deleted Date</TableHead>
+                <TableHead>Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {isLoading ? (
+                <TableSkeleton col={5} />
+              ) : (
+                paymentsData?.map((payment) => (
+                  <PaymentTableRow payment={payment} key={payment.idx} />
+                ))
+              )}
+              {isFetchingNextPage && <TableSkeleton col={5} />}
+            </TableBody>
+          </Table>
+        )}
+      </div>
     </>
   );
 };
@@ -142,7 +145,7 @@ const DeleteAllItemDialog = ({ idxs }) => {
   const { toast } = useToast();
 
   const deleteMutation = useDeleteTransactionPermanently(
-    { item_ids: idxs },
+    { transaction_ids: idxs },
     {
       onSuccess: (response) => {
         const message = response?.detail;
@@ -208,15 +211,6 @@ const PaymentTableRow = ({ payment }) => {
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);
   const [showRestoreDialog, setShowRestoreDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
-  const openDeleteDialog = () => {
-    setShowPaymentDialog(false);
-    setShowDeleteDialog(true);
-  };
-  const openRestoreDialog = () => {
-    setShowPaymentDialog(false);
-    setShowRestoreDialog(true);
-  };
-
   return (
     <>
       <TableRow onClick={() => setShowPaymentDialog(true)}>
@@ -245,7 +239,7 @@ const PaymentTableRow = ({ payment }) => {
               open={showRestoreDialog}
               onOpenChange={setShowRestoreDialog}
             >
-              <RestoreDialogContent
+              <RestorePaymentDialogContent
                 idx={payment.idx}
                 onSuccess={() => setShowRestoreDialog(false)}
               />
@@ -277,7 +271,7 @@ const PaymentTableRow = ({ payment }) => {
                 </TooltipTrigger>
                 <TooltipContent title="Delete Permanently" />
               </Tooltip>
-              <DeleteDialogContent
+              <DeletePaymentDialogContent
                 idx={payment.idx}
                 onSuccess={() => setShowDeleteDialog(false)}
               />
@@ -286,52 +280,37 @@ const PaymentTableRow = ({ payment }) => {
         </TableCell>
       </TableRow>
       <Dialog open={showPaymentDialog} onOpenChange={setShowPaymentDialog}>
-        <PaymentDialogContent
-          title="Payment In #1"
-          trailingNode={<Badge intent="errorSoft">Deleted</Badge>}
-        >
-          <PaymentForm
-            isEditMode={true}
-            paymentDetails={payment}
-            readOnlyMode={true}
-            readOnlyFooter={
-              <>
-                <Button
-                  onClick={openDeleteDialog}
-                  iconStart={TrashIcon}
-                  intent="dangerOutline"
-                >
-                  Delete
-                </Button>
-                <Button onClick={openRestoreDialog} iconStart={CycleIcon}>
-                  Restore
-                </Button>
-              </>
-            }
-          />
-        </PaymentDialogContent>
+        <DeletedPaymentDetail
+          paymentDetails={payment}
+          onClose={() => setShowPaymentDialog(false)}
+        />
       </Dialog>
     </>
   );
 };
 
-const DeleteDialogContent = ({ idx, onSuccess }) => {
+export const DeletePaymentDialogContent = ({ idx, onSuccess }) => {
   const { toast } = useToast();
-  const deleteMutation = useDeleteTransactionPermanently(idx, {
-    onSuccess: (response) => {
-      const message = response?.detail;
-      toast({ title: message, intent: "successOutline" });
-      onSuccess();
+  const deleteMutation = useDeleteTransactionPermanently(
+    {
+      transaction_ids: [idx],
     },
-    onError: (error) => {
-      const message = error?.response?.detail;
-      toast({
-        title: "Unable to Delete",
-        description: message || "Transaction can't be deleted",
-        intent: "destructiveOutline",
-      });
-    },
-  });
+    {
+      onSuccess: (response) => {
+        const message = response?.detail;
+        toast({ title: message, intent: "successOutline" });
+        onSuccess();
+      },
+      onError: (error) => {
+        const message = error?.response?.detail;
+        toast({
+          title: "Unable to Delete",
+          description: message || "Transaction can't be deleted",
+          intent: "destructiveOutline",
+        });
+      },
+    }
+  );
 
   return (
     <AlertDialogContentBasic
@@ -358,7 +337,7 @@ const DeleteDialogContent = ({ idx, onSuccess }) => {
   );
 };
 
-const RestoreDialogContent = ({ idx, onSuccess }) => {
+export const RestorePaymentDialogContent = ({ idx, onSuccess }) => {
   const { toast } = useToast();
   const restoreMutation = useRestoreTransaction(idx, {
     onSuccess: (response) => {
