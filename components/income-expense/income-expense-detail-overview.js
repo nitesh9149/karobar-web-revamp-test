@@ -36,10 +36,8 @@ function IncomeExpenseDetailOverview({ type = "expense" }) {
   const [showCategoryDialog, setShowCategoryDialog] = useState(false);
   const router = useRouter();
   const expenseCategoryId = router.query.id;
-  const {
-    data: expenseCategoryDetail,
-    isLoading,
-  } = useIncomeExpenseCategoriesDetail(expenseCategoryId);
+  const { data: expenseCategoryDetail, isLoading } =
+    useIncomeExpenseCategoriesDetail(expenseCategoryId);
   const typeTitle = type === "income" ? "Income" : "Expense";
   const { data: paymentMethods } = usePaymentAccounts();
   return (
@@ -108,7 +106,11 @@ function IncomeExpenseDetailOverview({ type = "expense" }) {
                 />
               </CategoryDialogContent>
             </Dialog>
-            <AddEditIncomeExpenseDialog type={type} paymentMethods={paymentMethods} isLoading={isLoading} />
+            <AddEditIncomeExpenseDialog
+              type={type}
+              paymentMethods={paymentMethods}
+              isLoading={isLoading}
+            />
           </div>
         </div>
       </div>
@@ -128,6 +130,12 @@ function DeleteCategoryModal({ type, isExpenseList, categoryIdx, isLoading }) {
       });
       setShowDeleteCategoryDialog(false);
       router.push(`/${type}`);
+    },
+    onError: (error) => {
+      toast({
+        intent: "destructiveOutline",
+        title: error?.response?.data.detail,
+      });
     },
   });
   function deleteCategory() {

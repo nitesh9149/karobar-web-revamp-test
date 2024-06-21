@@ -53,15 +53,8 @@ const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
 
   function onSubmit(values) {
     const { prefix, startingSerialNumber } = values;
-    if (prefix.length + startingSerialNumber.toString().length > 120) {
-      form.setError("prefix", {
-        message: "Prefix should not exceed 120 characters",
-        type: "custom",
-      });
-    } else {
-      onChange(`${prefix}/${startingSerialNumber}`);
-      onClose();
-    }
+    onChange(`${prefix}/${startingSerialNumber}`);
+    onClose();
   }
 
   return (
@@ -91,7 +84,7 @@ const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
                         {...field}
                       />
                     </FormControl>
-                    <FormMessage className="sm:w-[21rem]" />
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -136,11 +129,20 @@ const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
   );
 };
 
-const prefixSchema = z.object({
-  prefix: z.string().optional(),
-  startingSerialNumber: z.coerce
-    .number()
-    .min(1, { message: "Serial No is Required" }),
-});
+const prefixSchema = z
+  .object({
+    prefix: z.string().optional(),
+    startingSerialNumber: z.coerce
+      .number()
+      .min(1, { message: "Serial No is Required" }),
+  })
+  .refine(
+    (data) =>
+      data.prefix.length + data.startingSerialNumber.toString().length <= 120,
+    {
+      message: "Prefix should not exceed 120 characters",
+      path: ["prefix"], // path of error
+    }
+  );
 
 export { PrefixDialogContent, PrefixForm };

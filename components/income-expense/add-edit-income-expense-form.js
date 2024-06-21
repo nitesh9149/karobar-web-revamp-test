@@ -28,7 +28,7 @@ import { MultiImageUpload } from "../multi-image-upload";
 import { AddEditIncomeExpenseItem } from "./add-edit-income-expense-item";
 import { PaymentSelect } from "../payment-select";
 import { useToast } from "@/hooks/use-toast";
-import { formatDate } from "@/utils";
+import { formatDate, incrementSerialNumber } from "@/utils";
 import { useRouter } from "next/router";
 import { IncomeExpenseCategoryComboBox } from "../expense-category-combobox";
 import { PrefixDialogContent, PrefixForm } from "../sales/payment/prefix-form";
@@ -38,7 +38,6 @@ import {
   useTransactionDetail,
 } from "@/query-mutations/transactions";
 import { useCreateOrUpdateIncomeExpense } from "@/query-mutations/income-expense";
-import { IncrementSerialNumber } from "../increment-serial-number";
 
 const IncomeExpenseDialogContent = ({ title, children, ...props }) => {
   return (
@@ -79,7 +78,8 @@ const IncomeExpenseForm = ({
         }
       : null
   );
-  const { data: prevSerialNumber } = useSerialNumbers();
+  const { data } = useSerialNumbers();
+  const prevSerialNumber = data?.[type];
 
   const typeTitle = type === "income" ? "Income" : "Expense";
   const expenseSchema = z.object({
@@ -126,7 +126,7 @@ const IncomeExpenseForm = ({
         expenseTransactionDetail?.details?.meta.income_expense_title_breakdown
       );
     }
-    setSerialNumber(IncrementSerialNumber(prevSerialNumber, type));
+    setSerialNumber(incrementSerialNumber(prevSerialNumber));
     mode === "Add"
       ? form.setValue("number", serialNumber)
       : form.setValue("number", expenseDetail?.number);
@@ -147,7 +147,7 @@ const IncomeExpenseForm = ({
         form.reset();
         if (saveAndAddNewMode) {
           setSaveAndAddNewMode(false);
-          setSerialNumber(IncrementSerialNumber(data.number));
+          setSerialNumber(incrementSerialNumber(data.number));
         } else {
           onSaveExpense();
         }
@@ -245,6 +245,7 @@ const IncomeExpenseForm = ({
                                 iconEnd={<ChevronRight />}
                                 readOnly={mode !== "Add"}
                                 type="button"
+                                containerClassname="truncate"
                               >
                                 {field.value?.replace("/", "")}
                               </ButtonAsInput>

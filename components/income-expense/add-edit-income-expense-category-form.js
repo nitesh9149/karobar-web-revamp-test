@@ -59,6 +59,7 @@ const AddEditCategoryForm = ({
         form.setError("name", {
           message: error?.response?.data?.detail?.name?.[0],
           type: "custom",
+          shouldFocus: true,
         });
       },
     });
