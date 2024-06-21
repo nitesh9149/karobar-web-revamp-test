@@ -265,11 +265,18 @@ function CreateAccountFlow({
 }
 
 function AddPersonalForm({ children, onSuccess }) {
+  const { toast } = useToast();
   const form = useForm({
     resolver: zodResolver(personalSchema),
     defaultValues: { name: "" },
   });
-  const { mutate, isPending } = useCreateBusiness({ onSuccess });
+
+  const { mutate, isPending } = useCreateBusiness({
+    onSuccess: () => {
+      onSuccess();
+      toast({ title: "Business Created Successfully" });
+    },
+  });
 
   function onSubmit(values) {
     mutate({ name: values.name, profile_type: PROFILE_TYPES.PERSONAL });
@@ -313,7 +320,13 @@ function AddPersonalForm({ children, onSuccess }) {
 }
 
 function AddBusinessForm({ children, className, onSuccess }) {
-  const { mutate, isPending } = useCreateBusiness({ onSuccess });
+  const { toast } = useToast();
+  const { mutate, isPending } = useCreateBusiness({
+    onSuccess: () => {
+      onSuccess();
+      toast({ title: "Business Created Successfully" });
+    },
+  });
 
   const form = useForm({
     resolver: zodResolver(businessSchema),

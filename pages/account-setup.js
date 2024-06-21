@@ -16,7 +16,7 @@ function AccountSetupPage() {
       <div
         className={cn(
           "2xl:flex items-center justify-center relative bg-background md:bg-secondary p-10  px-6 scrollbar-thin h-full overflow-y-auto ",
-          profileType === PROFILE_TYPES.BUSINESS && step === 1 && "md:flex"
+          profileType === PROFILE_TYPES.PERSONAL && step === 1 && "md:flex"
         )}
       >
         {step === 0 ? (

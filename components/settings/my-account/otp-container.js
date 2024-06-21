@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button, ButtonWithLoader } from "../../ui/button";
-import { BodyMd } from "../../ui/typography";
 import { DialogClose, DialogFooter } from "@/components/ui/dialog";
-import { useOtpCount } from "@/hooks/use-otp-count";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/context/auth";
 import {
@@ -12,6 +10,7 @@ import {
 } from "@/components/ui/input-otp";
 import { useMutation } from "@tanstack/react-query";
 import { otpLogin } from "@/services/auth";
+import { ResendOtp } from "@/components/resend-otp";
 
 const maxOtpLength = 6;
 
@@ -32,6 +31,7 @@ export const OtpContainer = ({ afterSuccess, phoneNumber }) => {
       toast({
         title: "Phone Number Added Successfully",
       });
+
       afterSuccess();
       setOtp("");
     },
@@ -64,7 +64,7 @@ export const OtpContainer = ({ afterSuccess, phoneNumber }) => {
               ))}
             </InputOTPGroup>
           </InputOTP>
-          <ResendOtpCounter />
+          <ResendOtp phoneNumber={phoneNumber} />
         </div>
 
         <DialogFooter>
@@ -76,28 +76,6 @@ export const OtpContainer = ({ afterSuccess, phoneNumber }) => {
           </ButtonWithLoader>
         </DialogFooter>
       </div>
-    </>
-  );
-};
-
-const ResendOtpCounter = ({ counterTime = 30 }) => {
-  const [count, resetCount] = useOtpCount(counterTime);
-  return (
-    <>
-      {count > 0 ? (
-        <BodyMd weight="400" className="text-default-secondary">
-          Resend Code in {count}s
-        </BodyMd>
-      ) : (
-        <Button
-          aria-description="A New OTP Will Be Sent To Your Phone Number"
-          intent="plain"
-          className="p-0"
-          onClick={resetCount}
-        >
-          Resend Code
-        </Button>
-      )}
     </>
   );
 };
