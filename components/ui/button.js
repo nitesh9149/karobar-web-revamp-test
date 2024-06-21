@@ -233,7 +233,7 @@ const ButtonAsInput = React.forwardRef(
           </span>
         )}
 
-        <span className={cn(!displayValue && "text-default-tertiary")}>
+        <span className={cn(!displayValue && "text-default-tertiary truncate")}>
           {children}
         </span>
 

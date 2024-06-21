@@ -6,7 +6,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { DatePicker, Input, InputwithIcons } from "@/components/ui/input";
+import { DatePicker, Input, PositiveDecimalInput } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { useEffect, useState } from "react";
 import { z } from "zod";
@@ -39,7 +39,6 @@ import {
 } from "@/query-mutations/transactions";
 import { useCreateOrUpdateIncomeExpense } from "@/query-mutations/income-expense";
 import { IncrementSerialNumber } from "../increment-serial-number";
-import { usePaymentAccounts } from "@/query-mutations/payment";
 
 const IncomeExpenseDialogContent = ({ title, children, ...props }) => {
   return (
@@ -103,7 +102,6 @@ const IncomeExpenseForm = ({
     note: z.string().optional(),
     expenseImages: z.array(z.any()).optional(),
   });
-
   const form = useForm({
     resolver: zodResolver(expenseSchema),
     defaultValues: {
@@ -142,8 +140,8 @@ const IncomeExpenseForm = ({
     {
       mode,
       onSuccess: (data) => {
+        form.reset();
         if (saveAndAddNewMode) {
-          form.reset();
           setSaveAndAddNewMode(false);
           setSerialNumber(IncrementSerialNumber(data.number));
         } else {
@@ -368,11 +366,10 @@ const IncomeExpenseForm = ({
                     <FormItem>
                       <FormLabel>Total Amount</FormLabel>
                       <FormControl>
-                        <InputwithIcons
+                        <PositiveDecimalInput
                           readOnly={form.watch("expenseItems").length > 0}
                           intent="transparent"
                           startIcon="Rs."
-                          type="number"
                           value={field.value}
                           onChange={field.onChange}
                           {...field}
@@ -411,6 +408,7 @@ const IncomeExpenseForm = ({
                         intent="transparent"
                         value={field.value}
                         onChange={field.onChange}
+                        maxLength="2000"
                         {...field}
                       />
                     </FormControl>

@@ -53,8 +53,15 @@ const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
 
   function onSubmit(values) {
     const { prefix, startingSerialNumber } = values;
-    onChange(`${prefix}/${startingSerialNumber}`);
-    onClose();
+    if (prefix.length + startingSerialNumber.toString().length > 120) {
+      form.setError("prefix", {
+        message: "Prefix should not exceed 120 characters",
+        type: "custom",
+      });
+    } else {
+      onChange(`${prefix}/${startingSerialNumber}`);
+      onClose();
+    }
   }
 
   return (
@@ -80,10 +87,11 @@ const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
                       <Input
                         intent="transparent"
                         placeholder="Enter Prefix"
+                        maxLength="120"
                         {...field}
                       />
                     </FormControl>
-                    <FormMessage />
+                    <FormMessage className="sm:w-[21rem]" />
                   </FormItem>
                 )}
               />

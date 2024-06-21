@@ -46,7 +46,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useTransactions } from "@/query-mutations/transactions";
 import { useDeleteIncomeExpense } from "@/query-mutations/income-expense";
 import { useRouter } from "next/router";
-import { useInView } from "react-intersection-observer";
+import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import { usePaymentAccounts } from "@/query-mutations/payment";
 
 export function IncomeExpenseTransactions({ type = "expense" }) {
   const [selectedSortBy, setSelectedSortBy] = useState("");
@@ -54,23 +55,28 @@ export function IncomeExpenseTransactions({ type = "expense" }) {
   const debouncedSearchValue = useDebounce(search, 200);
   const router = useRouter();
   const expenseCategoryId = router.query.id;
-  const { data, isLoading, hasNextPage, fetchNextPage } = useTransactions({
-    type: type,
-    category: expenseCategoryId,
-    ordering: selectedSortBy,
-    search: debouncedSearchValue,
-    page_size: 20,
-  });
-  const expenseList = data?.pages.flatMap((page) => page.results);
-  const containerRef = useRef();
-  const { ref, inView } = useInView({
-    rootMargin: "0px 0px 200px 0px",
-    root: containerRef.current,
-  });
-  const typeTitle = type === "income" ? "Income" : "Expense";
+  const { data, isLoading, isFetchingNextPage, fetchNextPage, isFetching } =
+    useTransactions({
+      type: type,
+      category: expenseCategoryId,
+      ordering: selectedSortBy,
+      search: debouncedSearchValue,
+      page_size: 20,
+    });
+  const incomeExpenseList = data?.pages.flatMap((page) => page.results);
+  const incomeExpenseCount = data?.pages?.[0]?.count ?? 0;
 
+  const [tableContainerRef, fetchMoreOnBottomReached] =
+    useFetchNextDataOnBottomReached({
+      fetchNextPage,
+      isFetching,
+      totalFetchedCount: incomeExpenseList?.length,
+      totalDbRowCount: incomeExpenseCount,
+    });
+  const typeTitle = type === "income" ? "Income" : "Expense";
+  const { data: paymentMethods } = usePaymentAccounts();
   const isInitialFetch =
-    !isLoading && !expenseList.length && !debouncedSearchValue;
+    !isLoading && !incomeExpenseList.length && !debouncedSearchValue;
   return (
     <>
       {!isInitialFetch ? (
@@ -79,7 +85,7 @@ export function IncomeExpenseTransactions({ type = "expense" }) {
             <div className="flex gap-3 items-center">
               <HeadingSm>
                 All {typeTitle}{" "}
-                {data?.pages[0]?.count ? `(${data?.pages[0]?.count})` : ""}
+                {incomeExpenseCount ? `(${incomeExpenseCount})` : ""}
               </HeadingSm>
               <div className="flex-grow" />
               <ExpandableSearch value={search} onChange={setSearch} />
@@ -103,9 +109,13 @@ export function IncomeExpenseTransactions({ type = "expense" }) {
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
-            {expenseList?.length > 0 || isLoading ? (
-              <Table ref={containerRef}>
-                <TableHeader className="sticky top-0 z-10">
+            {incomeExpenseList?.length > 0 || isLoading ? (
+              <Table
+                ref={tableContainerRef}
+                containerClassName="max-h-[calc(100vh-10.5rem)] overflow-y-auto"
+                onTableContainerScroll={fetchMoreOnBottomReached}
+              >
+                <TableHeader>
                   <TableRow>
                     <TableHead>{typeTitle} No</TableHead>
                     <TableHead>Date</TableHead>
@@ -118,7 +128,7 @@ export function IncomeExpenseTransactions({ type = "expense" }) {
 
                 <TableBody>
                   {!isLoading ? (
-                    expenseList?.map((expense) => (
+                    incomeExpenseList?.map((expense) => (
                       <TableRow key={expense.idx}>
                         <TableCell>{expense.number}</TableCell>
                         <TableCell>
@@ -138,6 +148,7 @@ export function IncomeExpenseTransactions({ type = "expense" }) {
                             type={type}
                             mode="Edit"
                             expenseDetail={expense}
+                            paymentMethods={paymentMethods}
                           />
                           <DeleteIncomeExpenseItem
                             type={type}
@@ -149,7 +160,7 @@ export function IncomeExpenseTransactions({ type = "expense" }) {
                   ) : (
                     <TableSkeleton col={6} row={20} />
                   )}
-                  <TableRow ref={ref} />
+                  {isFetchingNextPage && <TableSkeleton row={5} col={6} />}
                 </TableBody>
               </Table>
             ) : (
