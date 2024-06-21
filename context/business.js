@@ -6,14 +6,15 @@ import { snakeToCamelCase } from "@/utils";
 import { getBusinessDetail } from "@/services/business";
 import { useToast } from "@/hooks/use-toast";
 import { RedirectLoader } from "@/components/redirect-loader";
-import { FeatureSettingProvider } from "./feature-setting";
 import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/router";
 
 const BusinessContext = createContext(null);
 
 function BusinessProvider({ children, featureSetting, setFeatureSetting }) {
   const { user } = useAuth();
   const { toast } = useToast();
+  const router = useRouter();
 
   const queryClient = useQueryClient();
   const [prepareForBusinessSwitch, setPrepareForBusinessSwitch] =
@@ -45,6 +46,7 @@ function BusinessProvider({ children, featureSetting, setFeatureSetting }) {
         setPrepareForBusinessSwitch(false);
         localStorage.removeItem(FEATURE_SETTING_KEY);
         Cookies.set(BUSINESS_IDX, formattedData.business.idx, { expires: 30 });
+        router.push("/");
 
         // This removes all the cached queries data for previously selected business
         queryClient.removeQueries({ queryKey: ["business", "party"] });
@@ -64,14 +66,13 @@ function BusinessProvider({ children, featureSetting, setFeatureSetting }) {
         <RedirectLoader>Switching Business...</RedirectLoader>
       )}
 
-      <BusinessContext.Provider value={{ business, setBusinessInfo }}>
-        <FeatureSettingProvider
-          // Just render everything from scratch. If business Id get's changed
-          key={business?.business?.idx}
-          featureSetting={featureSetting}
-        >
-          {children}
-        </FeatureSettingProvider>
+      <BusinessContext.Provider
+        // Don't use featureSetting exposed by useBusiness hook
+        // This is only meant to be used by FeatureSettingProvider
+        // for initializing state
+        value={{ business, setBusinessInfo, featureSetting }}
+      >
+        {children}
       </BusinessContext.Provider>
     </Fragment>
   );

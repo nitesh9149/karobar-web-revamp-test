@@ -14,8 +14,11 @@ export async function middleware(req) {
 
   const user = await response?.json();
 
+  console.log({ token, businessIdx, user });
+
   const isSettingUpAccount = Boolean(user?.idx && !user?.businesses?.length);
   const isAuthenticated = Boolean(user?.idx && user?.businesses?.length);
+
   const isAuthPage = req.nextUrl.pathname.startsWith("/login");
   const isAccountSetupPage = req.nextUrl.pathname.startsWith("/account-setup");
 

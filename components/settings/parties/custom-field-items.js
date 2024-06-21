@@ -35,11 +35,18 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useFeatureSettings } from "@/context/feature-setting";
+import { useFeatureSetting } from "@/context/feature-setting";
 
-export const CustomFieldItems = () => {
-  const { featureSettings } = useFeatureSettings();
-  const customFields = featureSettings.partySettings.customFields;
+const IconTypes = {
+  text: TextFieldsIcon,
+  date: CalendarIcon,
+  number: PinFillIcon,
+};
+
+const CustomFieldItems = () => {
+  const customFields = useFeatureSetting(
+    (state) => state.partySettings.customFields
+  );
   return (
     <div className="w-full">
       <div className="flex flex-col items-start md:items-center md:flex-row justify-between mb-6 gap-y-4">
@@ -79,12 +86,6 @@ export const CustomFieldItems = () => {
       )}
     </div>
   );
-};
-
-const IconTypes = {
-  text: TextFieldsIcon,
-  date: CalendarIcon,
-  number: PinFillIcon,
 };
 
 const CustomFieldItem = ({
@@ -200,3 +201,5 @@ const DeleteFieldDialog = ({ idx }) => {
     </AlertDialog>
   );
 };
+
+export { CustomFieldItems };

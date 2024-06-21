@@ -17,6 +17,7 @@ function ProtectedLayout({ children }) {
 
   const [featureSetting, setFeatureSetting] = useState(null);
   const isChooseAccountPage = router.pathname === "/choose-account";
+  const isAccountSetupPage = router.pathname === "/account-setup";
 
   useEffect(() => {
     const businessIdx = Cookies.get(BUSINESS_IDX);
@@ -32,7 +33,10 @@ function ProtectedLayout({ children }) {
     }
   }, []);
 
-  if ((!user && isUserLoading) || (!featureSetting && !isChooseAccountPage)) {
+  if (
+    (!user && isUserLoading) ||
+    (!featureSetting && !isChooseAccountPage && !isAccountSetupPage)
+  ) {
     return <RedirectLoader portal={false}>Setting up....</RedirectLoader>;
   }
 

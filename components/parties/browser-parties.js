@@ -35,6 +35,7 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useFetchNextDataOnLastVirtualizedItem } from "@/hooks/use-fetch-next-data-on-last-virtualized-item";
 import { VirtualizedBrowseList } from "../virtualized-browse-list";
+import { useFeatureSetting } from "@/context/feature-setting";
 
 function BrowseParties() {
   const [query, setQuery] = useState("");

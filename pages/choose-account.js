@@ -17,7 +17,6 @@ import { Button } from "@/components/ui/button";
 import { LogoutIcon } from "@/components/icons";
 import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
 import { useBusiness } from "@/context/business";
-import { useRouter } from "next/router";
 import { Fragment, useState } from "react";
 import { NextSeo } from "next-seo";
 import {
@@ -28,12 +27,10 @@ import { PROFILE_TYPES } from "@/components/profile-type-radio-group";
 import { ProtectedLayoutWrapper } from "@/layouts/protected";
 
 function ChooseAccountPage() {
-  const router = useRouter();
   const { user } = useAuth();
   const [account, setAccount] = useState(null);
   const { setBusinessInfo } = useBusiness();
   const businesses = user.businesses;
-
   return (
     <Fragment>
       <NextSeo title="Choose Account" />
@@ -86,9 +83,6 @@ function ChooseAccountPage() {
                   value={business}
                   className="flex items-center p-4 rounded-5 justify-start gap-x-3"
                   intent={active ? "primaryAccentBordered" : "outline"}
-                  onClick={() => {
-                    router.push("/");
-                  }}
                 >
                   <Avatar
                     src={business.business.photo}
