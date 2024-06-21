@@ -1,15 +1,21 @@
 import React from "react";
 import { create } from "zustand";
+import { persist } from "zustand/middleware";
 import { useShallow } from "zustand/react/shallow";
 
-const useAnimalStore = create((set) => ({
-  hen: 0,
-  cat: 0,
-  dog: 0,
-  addHen: () => set((state) => ({ hen: state.hen + 1 })),
-  addCat: () => set((state) => ({ catj: state.catj + 1 })),
-  addDog: () => set((state) => ({ dog: state.dog + 1 })),
-}));
+const useAnimalStore = create(
+  persist(
+    (set) => ({
+      hen: 0,
+      cat: 0,
+      dog: 0,
+      addHen: () => set((state) => ({ hen: state.hen + 1 })),
+      addCat: () => set((state) => ({ catj: state.catj + 1 })),
+      addDog: () => set((state) => ({ dog: state.dog + 1 })),
+    }),
+    { name: "animal-store" }
+  )
+);
 
 export default function DemoPage() {
   return (

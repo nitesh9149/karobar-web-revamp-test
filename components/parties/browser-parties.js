@@ -150,9 +150,12 @@ function BrowseParties() {
 }
 
 function PartyTypeFilter({ value, onValueChange }) {
-  const partyCategory = useFeatureSetting(
-    (state) => state.partySettings.partyCategory
-  );
+  const partyCategory = useFeatureSetting((state) => {
+    console.log("inside Party Category", state.partySettings.partyCategory, {
+      state,
+    });
+    return state.partySettings.partyCategory;
+  });
 
   return partyCategory ? (
     <Select value={value} onValueChange={onValueChange}>

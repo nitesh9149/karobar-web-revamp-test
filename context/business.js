@@ -7,6 +7,7 @@ import { getBusinessDetail } from "@/services/business";
 import { useToast } from "@/hooks/use-toast";
 import { RedirectLoader } from "@/components/redirect-loader";
 import { FeatureSettingProvider } from "./feature-setting";
+import { useQueryClient } from "@tanstack/react-query";
 
 const BusinessContext = createContext(null);
 
@@ -14,6 +15,7 @@ function BusinessProvider({ children, featureSetting, setFeatureSetting }) {
   const { user } = useAuth();
   const { toast } = useToast();
 
+  const queryClient = useQueryClient();
   const [prepareForBusinessSwitch, setPrepareForBusinessSwitch] =
     useState(false);
 
@@ -36,15 +38,15 @@ function BusinessProvider({ children, featureSetting, setFeatureSetting }) {
         );
 
         const formattedBusinessDetail = snakeToCamelCase(businessDetail);
+
         setFeatureSetting(formattedBusinessDetail.meta);
         setBusiness(formattedData);
         setPrepareForBusinessSwitch(false);
-
-        // This has to be done
-        // queryClient.removeQueries({ queryKey: ["party", "list"] });
-
         localStorage.removeItem(FEATURE_SETTING_KEY);
         Cookies.set(BUSINESS_IDX, formattedData.business.idx, { expires: 30 });
+
+        // This has to be done
+        queryClient.removeQueries({ queryKey: ["business", "party"] });
       } catch (error) {
         setPrepareForBusinessSwitch(false);
         toast({

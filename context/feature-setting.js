@@ -4,23 +4,17 @@ import { createStore, useStore } from "zustand";
 import { persist } from "zustand/middleware";
 
 const createFeatureSettingsStore = (initProps) => {
-  return createStore(
-    persist(
-      (set) => ({
-        ...initProps,
-        updatePartySetting: (updates) =>
-          set((state) => ({
-            partySettings: {
-              ...state.partySettings,
-              ...updates,
-            },
-          })),
-      }),
-      {
-        name: FEATURE_SETTING_KEY,
-      }
-    )
-  );
+  console.log({ initProps });
+  return createStore((set) => ({
+    ...initProps,
+    updatePartySetting: (updates) =>
+      set((state) => ({
+        partySettings: {
+          ...state.partySettings,
+          ...updates,
+        },
+      })),
+  }));
 };
 
 const FeatureSettingContext = createContext();
@@ -29,22 +23,28 @@ function FeatureSettingProvider({ featureSetting, children }) {
   const storeRef = useRef();
 
   if (!storeRef.current) {
-    const persistedFeatureSetting = JSON.parse(
-      localStorage.getItem(FEATURE_SETTING_KEY)
-    );
+    // const persistedFeatureSetting = JSON.parse(
+    //   localStorage.getItem(FEATURE_SETTING_KEY)
+    // );
 
-    let initialFeatureSetting = {};
+    // let initialFeatureSetting = {};
 
-    if (persistedFeatureSetting) {
-      // The order is very important over here
-      // If the same field has different values (locally/Db)
-      // then the one that is locally stored should be used
-      initialFeatureSetting = {
-        ...featureSetting,
-        ...persistedFeatureSetting,
-      };
-    }
-    storeRef.current = createFeatureSettingsStore(initialFeatureSetting);
+    // if (persistedFeatureSetting) {
+    //   // The order is very important over here
+    //   // If the same field has different values (locally/Db)
+    //   // then the one that is locally stored should be used
+    //   initialFeatureSetting = {
+    //     ...featureSetting,
+    //     ...persistedFeatureSetting,
+    //   };
+    // }
+
+    // console.log({
+    //   initialFeatureSetting,
+    //   featureSetting,
+    //   persistedFeatureSetting,
+    // });
+    storeRef.current = createFeatureSettingsStore(featureSetting);
   }
 
   return (

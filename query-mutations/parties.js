@@ -83,7 +83,7 @@ function useCreateOrUpdatePartyCategory({ mode = "add", onSuccess, onError }) {
   return useMutation({
     mutationFn: mode === "edit" ? updatePartyCategory : createPartyCategory,
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: partyKeys.categoryList() });
+      queryClient.invalidateQueries({ queryKey: partyKeys.categoryLists() });
       onSuccess?.(data);
     },
     onError: (error) => {
@@ -98,7 +98,7 @@ function useDeletePartyCategory({ onSuccess }) {
     mutationFn: deletePartyCategory,
     onSuccess: (data) => {
       queryClient.invalidateQueries({
-        queryKey: partyKeys.categoryList(),
+        queryKey: partyKeys.categoryLists(),
       });
       onSuccess?.(data);
     },
@@ -110,7 +110,7 @@ function useDeleteParty({ onSuccess }) {
   return useMutation({
     mutationFn: deleteParty,
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: partyKeys.list() });
+      queryClient.invalidateQueries({ queryKey: partyKeys.lists() });
       onSuccess?.(data);
     },
   });
@@ -167,7 +167,7 @@ function useCreateOrUpdateParty({ mode = "add", onSuccess, onError }) {
     mutationFn: isEditMode ? updateParty(partyId) : createParty,
     onSuccess(data) {
       queryClient.invalidateQueries({
-        queryKey: partyKeys.list(),
+        queryKey: partyKeys.lists(),
       });
 
       partyId &&
@@ -204,7 +204,7 @@ function usePartyBulkCreate({ saveData = false, onSuccess, onError } = {}) {
     mutationFn: partyBulkCreate({ save_data: saveData }),
     onSuccess(data) {
       queryClient.invalidateQueries({
-        queryKey: partyKeys.list(),
+        queryKey: partyKeys.lists(),
       });
       onSuccess?.(data);
     },
