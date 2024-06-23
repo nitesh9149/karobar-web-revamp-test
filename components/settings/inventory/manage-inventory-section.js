@@ -11,7 +11,6 @@ import {
   CardWrapper,
 } from "@/components/ui/card";
 import { IconButton } from "@/components/ui/icon-button";
-import Link from "next/link";
 import {
   Dialog,
   DialogContent,
@@ -44,22 +43,29 @@ import {
 import { SerialNumberForm } from "./serial-number-form";
 import { useUpdateInventorySettings } from "@/query-mutations/inventory-settings";
 import { debounce } from "lodash";
-import { useInventorySettings } from "@/context/inventory-settings";
+import { useShallow } from "zustand/react/shallow";
+import { useFeatureSetting } from "@/context/feature-setting";
+import { snakeToCamelCase } from "@/utils";
 
-export const ManageInventorySections = ({ settings }) => {
-  const [stockCalculatedBy, setStockCalcultedBy] = useState(
-    settings?.stock_value_calculation_by || "sales_price"
-  );
-  const [quantity, setQuantity] = useState(settings?.decimal_places || 1);
+export const ManageInventorySections = () => {
   const { mutate } = useUpdateInventorySettings();
-  const { updateInventorySettings } = useInventorySettings();
+  const { updateInventorySetting, inventorySettings } = useFeatureSetting(
+    useShallow((state) => ({
+      inventorySettings: state.inventorySettings,
+      updateInventorySetting: state.updateInventorySetting,
+    }))
+  );
+
+  const [stockCalculatedBy, setStockCalcultedBy] = useState(
+    inventorySettings?.stockValueCalculationBy || "sales_price"
+  );
 
   return (
     <>
       <div className="space-y-4 w-full">
         {/* custom field card */}
         {/* <Card
-          href="/settings/feature-settings/inventory/custom-fields"
+          href="/inventorySettings/feature-inventorySettings/inventory/custom-fields"
           className="flex-row items-center"
         >
           <CardBody>
@@ -88,11 +94,10 @@ export const ManageInventorySections = ({ settings }) => {
           <Switch
             aria-labelledby="inventoryImageLabel"
             aria-describedby="inventoryImageDesc"
-            defaultChecked={settings?.upload_image_item || false}
+            defaultChecked={inventorySettings?.uploadImageItem || false}
             onCheckedChange={debounce((checked) => {
-              const mutateData = { upload_image_item: checked };
-              updateInventorySettings(mutateData);
-              mutate({ meta: mutateData });
+              updateInventorySetting({ uploadImageItem: checked });
+              mutate({ meta: { upload_image_item: checked } });
             }, 300)}
           />
         </Card>
@@ -102,17 +107,16 @@ export const ManageInventorySections = ({ settings }) => {
           Pricing & Inventory Management
         </BodyMd>
         <div className="px-4 bg-background rounded-4 border border-soft divide-y divide-soft">
-          {pricingOptions.map(({ title, info, value }) => {
+          {pricingOptions.map(({ title, info, value, mutateValue }) => {
             return (
               <div key={value} className="py-5">
                 <InventorySettingsCard
                   title={title}
                   info={info}
-                  checked={settings?.[value] || false}
+                  checked={inventorySettings?.[value] || false}
                   onChange={(checked) => {
-                    const mutateData = { [value]: checked };
-                    updateInventorySettings(mutateData);
-                    mutate({ meta: mutateData });
+                    updateInventorySetting({ [value]: checked });
+                    mutate({ meta: { [mutateValue]: checked } });
                   }}
                 />
               </div>
@@ -123,29 +127,30 @@ export const ManageInventorySections = ({ settings }) => {
               title="Default Unit"
               info="If your inventory items majorly have the same unit, you can enable it to set the default primary & secondary unit for all new items so that you don't have to add the item unit again. You also can change the unit of the items which doesn't need to have this default unit too."
               aria-label="Show Set Default Unit Section"
-              checked={settings?.default_unit?.is_selected || false}
+              checked={inventorySettings?.defaultUnit?.isSelected || false}
               onChange={(checked) => {
                 const mutateData = {
                   default_unit: {
                     is_selected: checked,
-                    primary_unit: settings?.default_unit?.primary_unit || "",
+                    primary_unit:
+                      inventorySettings?.default_unit?.primary_unit || "",
                     secondary_unit:
-                      settings?.default_unit?.secondary_unit || "",
+                      inventorySettings?.default_unit?.secondary_unit || "",
                     conversion_rate:
-                      settings?.default_unit?.conversion_rate || 1,
+                      inventorySettings?.default_unit?.conversion_rate || 1,
                   },
                 };
-                updateInventorySettings(mutateData);
+                updateInventorySetting(snakeToCamelCase(mutateData));
                 mutate({
                   meta: mutateData,
                 });
               }}
             />
-            {settings?.default_unit?.is_selected && (
+            {inventorySettings?.defaultUnit?.isSelected && (
               <DefaultUnitDialog
-                units={settings?.default_unit}
+                units={inventorySettings?.defaultUnit}
                 mutate={mutate}
-                updateSettings={updateInventorySettings}
+                updateSettings={updateInventorySetting}
               />
             )}
           </div>
@@ -165,11 +170,10 @@ export const ManageInventorySections = ({ settings }) => {
               </Tooltip>
             </div>
             <DecimalPlacesSection
-              value={settings?.decimal_places}
+              value={inventorySettings?.decimalPlaces}
               onChange={debounce((value) => {
-                const mutateData = { decimal_places: value };
-                updateInventorySettings(mutateData);
-                mutate({ meta: mutateData });
+                updateInventorySetting({ decimalPlaces: value });
+                mutate({ meta: { decimal_places: value } });
               }, 300)}
             />
           </div>
@@ -193,9 +197,8 @@ export const ManageInventorySections = ({ settings }) => {
             value={stockCalculatedBy}
             onValueChange={(value) => {
               setStockCalcultedBy(value);
-              const mutateData = { stock_value_calculation_by: value };
-              updateInventorySettings(mutateData);
-              mutate({ meta: mutateData });
+              updateInventorySetting({ stockValueCalculationBy: value });
+              mutate({ meta: { stock_value_calculation_by: value } });
             }}
           >
             {stockCalculationTypes.map(({ label, value }) => (
@@ -406,7 +409,7 @@ const DefaultUnitDialog = ({ units, mutate, updateSettings }) => {
         conversion_rate: conversionRate || 1,
       },
     };
-    updateSettings(mutateData);
+    updateSettings(snakeToCamelCase(mutateData));
     mutate({
       meta: mutateData,
     });
@@ -423,9 +426,9 @@ const DefaultUnitDialog = ({ units, mutate, updateSettings }) => {
       <DefaultUnitDialogContent title="Set Default Unit">
         <DefaultUnitForm
           initialvalues={{
-            primaryUnit: units?.primary_unit,
-            secondaryUnit: units?.secondary_unit,
-            conversionRate: units?.conversion_rate,
+            primaryUnit: units?.primaryUnit,
+            secondaryUnit: units?.secondaryUnit,
+            conversionRate: units?.conversionRate,
           }}
           action={onSubmit}
         />
@@ -451,22 +454,26 @@ const alertTypes = [
 const pricingOptions = [
   {
     title: "Wholesale Price",
-    value: "wholesale_price",
+    value: "wholesalePrice",
+    mutateValue: "wholesale_price",
     info: "Turn on this setting to enable wholesale pricing for items. Item will be billed at wholesale price if the quantity is greater than or equal to the minimum wholesale quantity.",
   },
   {
     title: "Item Wise Tax",
-    value: "item_wise_tax",
+    value: "itemWiseTax",
+    mutateValue: "item_wise_tax",
     info: "It enables you to apply tax separately for each item in your sales & purchase transactions. You can use it if you are charging different tax on each item.",
   },
   {
     title: "Market Price (MRP)",
     value: "mrp",
+    mutateValue: "mrp",
     info: "Turn on this setting to store the market price of the item too. You can use it to send the quotation of the items to the customers.",
   },
   {
     title: "Item Location",
-    value: "item_location",
+    value: "itemLocation",
+    mutateValue: "item_location",
     info: "You can enable this feature if you want to store the location of the item too. Later you can use this information to find the item in your store.",
   },
   // {

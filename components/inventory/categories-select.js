@@ -38,9 +38,10 @@ export const ItemCategories = forwardRef(function (
     },
   });
 
+  console.log({ categories });
+
   return (
     <Combobox
-      immediate
       value={value}
       disabled={createCategoryMutation.isPending}
       onChange={(value) => {
@@ -67,7 +68,7 @@ export const ItemCategories = forwardRef(function (
         className="!max-h-[280px]"
         afterLeave={() => setQuery("")}
       >
-        {query.length > 0 && categories < 1 && (
+        {query.length > 0 && categories?.length < 1 && (
           <ComboboxItem value={{ idx: null, name: debouncedQuery }}>
             <span className="mr-2">
               <PlusIcon />
@@ -77,8 +78,12 @@ export const ItemCategories = forwardRef(function (
         )}
         {isLoading ? (
           <p>loading...</p>
+        ) : categories?.length < 1 ? (
+          <div className="text-sidebar-primary-9">
+            No Category Found and the error
+          </div>
         ) : (
-          categories.map((category) => (
+          categories?.map((category) => (
             <ComboboxItem key={category.idx} value={category.idx}>
               {category.name}
             </ComboboxItem>

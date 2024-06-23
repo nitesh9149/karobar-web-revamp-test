@@ -61,28 +61,28 @@ const ComboboxContent = React.forwardRef(
     },
     ref
   ) => (
-    <ComboboxOptions
-      ref={ref}
-      anchor={portal === false ? undefined : anchor}
-      portal={portal}
-      className={cn(
-        "p-2 rounded-4 border bg-background [--anchor-max-height:384px] [--anchor-gap:8px]  scrollbar-thin overflow-y-auto  border-border text-default shadow-5",
-        sameAsInputWidth ? "w-[var(--input-width)]" : "min-w-[12rem]",
-        portal === false && "absolute mt-2 ",
-        className
-      )}
-      {...props}
+    <Transition
+      leave="transition ease-in duration-100"
+      leaveFrom="opacity-100"
+      leaveTo="opacity-0"
+      afterLeave={afterLeave}
+      as={React.Fragment}
     >
-      <Transition
-        leave="transition ease-in duration-100"
-        leaveFrom="opacity-100"
-        leaveTo="opacity-0"
-        afterLeave={afterLeave}
-        as="div"
+      <ComboboxOptions
+        ref={ref}
+        anchor={portal === false ? undefined : anchor}
+        portal={portal}
+        className={cn(
+          "p-2 rounded-4 border bg-background [--anchor-max-height:384px] [--anchor-gap:8px]  scrollbar-thin overflow-y-auto  border-border text-default shadow-5",
+          sameAsInputWidth ? "w-[var(--input-width)]" : "min-w-[12rem]",
+          portal === false && "absolute mt-2 ",
+          className
+        )}
+        {...props}
       >
         {children}
-      </Transition>
-    </ComboboxOptions>
+      </ComboboxOptions>
+    </Transition>
   )
 );
 

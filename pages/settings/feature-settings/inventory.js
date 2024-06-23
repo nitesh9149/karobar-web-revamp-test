@@ -3,16 +3,14 @@ import { ManageInventorySections } from "@/components/settings/inventory/manage-
 import { Page, PageHeader } from "@/components/ui/page";
 import { SettingsLayoutWrapper } from "@/layouts/settings";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useInventorySettings } from "@/context/inventory-settings";
+import { useFeatureSetting } from "@/context/feature-setting";
 
 const InventoryFeaturesPage = () => {
-  const { inventorySettings: settings } = useInventorySettings();
-  console.log("sett", settings);
   return (
     <Page className="bg-secondary px-8 max-w-[620px] space-y-6">
       <PageHeader title="Inventory Settings" />
       <div className="space-y-8">
-        <ManageInventorySections settings={settings} />
+        <ManageInventorySections />
       </div>
     </Page>
   );
