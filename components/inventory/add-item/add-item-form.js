@@ -9,12 +9,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import {
-  Input,
-  InputwithIcons,
-  InputwithDropdown,
-  PositiveDecimalInput,
-} from "@/components/ui/input";
+import { Input, PositiveDecimalInput } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -87,10 +82,14 @@ export const AddItemForm = ({
         item_location: "itemLocation",
       };
       for (let key of Object.keys(errorObj)) {
-        form.setError(backendToFrontEndMap[key], {
-          type: "custom",
-          message: errorObj[key][0],
-        });
+        form.setError(
+          backendToFrontEndMap[key],
+          {
+            type: "custom",
+            message: errorObj[key][0],
+          },
+          { shouldFocus: true }
+        );
       }
       const message =
         errorObj?.non_field_errors?.[0] ?? errorObj?.field_errors?.[0];
