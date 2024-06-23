@@ -1,7 +1,7 @@
 import * as XLSX from "xlsx";
 import { useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
-import { cn, sleep } from "@/utils";
+import { cn } from "@/utils";
 import { BodyMd, BodySm } from "../ui/typography";
 import { Button } from "../ui/button";
 import { usePartyBulkCreate } from "@/query-mutations/parties";
@@ -19,54 +19,22 @@ const customDropzoneMessage = {
     description:
       " It seems like the number of entries in your file exceeds your maximum limit for a single import. Please upload 500 items for each upload & try again.",
   },
+  "file-empty": {
+    title: "Empty File",
+    description:
+      " It seems like the file is empty. Please upload file with valid items & try again.",
+  },
   "server-error": {
     title: "Server Error",
     description: "It seems like there was an error in the server.",
   },
 };
 
-// Function to rename columns in the data before submitting
-export const renameColumns = (data, columnMap) => {
-  const submitData = data.map((row, i) => {
-    const newRow = {};
-    for (const oldKey in row) {
-      const newKey = columnMap[oldKey] || oldKey;
-      newRow[newKey] = row[oldKey];
-    }
-    newRow.local_id = i;
-    if (newRow.party_type) {
-      newRow.party_type = newRow.party_type.toLowerCase();
-    }
-    if (
-      newRow.opening_balance &&
-      newRow.balance_type &&
-      newRow.balance_type === "Payable"
-    ) {
-      newRow.opening_balance = 0 - newRow.opening_balance;
-    }
-    return newRow;
-  });
-  return submitData;
-};
-
-export const partyColumnMap = {
-  "Party Name": "name",
-  "Phone Number": "phone_number",
-  "Customer/Supplier": "party_type",
-  "Opening Balance": "opening_balance",
-  Address: "address",
-  "Receivable/Payable": "balance_type",
-};
-
-export const itemColumnMap = {
-  "Item Name": "name",
-  Category: "category",
-  "Sales Price": "sales_price",
-  "Purchase Price": "purchase_price",
-  "Opening Stock": "opening_stock",
-  "Low Stock": "low_stock",
-  "Item Code": "code",
-  Remarks: "description",
+const formatNumber = (num, size = 2) => {
+  if (!num) return 0;
+  return typeof num === "number"
+    ? parseFloat(parseFloat(num).toFixed(size))
+    : num;
 };
 
 function CsvDropzone({ type, populate, maxRows = 500 }) {
@@ -81,11 +49,12 @@ function CsvDropzone({ type, populate, maxRows = 500 }) {
       populate(data, responseErrors);
       setLoading(false);
     },
-    onError: (err) => {
+    onError: () => {
       setError("server-error");
       setLoading(false);
     },
   });
+
   const createBulkItemMutation = useItemBulkCreate({
     saveData: false,
     onSuccess: (response) => {
@@ -93,7 +62,7 @@ function CsvDropzone({ type, populate, maxRows = 500 }) {
       populate(data, responseErrors);
       setLoading(false);
     },
-    onError: (err) => {
+    onError: () => {
       setError("server-error");
       setLoading(false);
     },
@@ -118,58 +87,46 @@ function CsvDropzone({ type, populate, maxRows = 500 }) {
         const workbook = XLSX.read(data, { type: "binary" });
         const sheetName = workbook.SheetNames[0];
         const sheetData = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]);
+        if (sheetData?.length < 1) {
+          setLoading(false);
+          return setError("file-empty");
+        }
         if (sheetData?.length > maxRows) {
           setLoading(false);
           return setError("file-too-large");
         }
-        const sheetDataWithId = sheetData.map((data, index) => {
-          if (type === PARTIES) {
-            return {
-              ...data,
-              id: index,
-              "Opening Balance": data["Opening Balance"]
-                ? parseFloat(parseFloat(data["Opening Balance"]).toFixed(2))
-                : 0,
-            };
-          } else {
-            return {
-              ...data,
-              id: index,
-              "Low Stock": data["Low Stock"]
-                ? Math.max(
-                    0,
-                    parseFloat(parseFloat(data["Low Stock"]).toFixed(2))
-                  )
-                : 0,
-              "Opening Stock": data["Opening Stock"]
-                ? Math.max(
-                    0,
-                    parseFloat(parseFloat(data["Opening Stock"]).toFixed(2))
-                  )
-                : 0,
-              "Sales Price": data["Sales Price"]
-                ? Math.max(
-                    0,
-                    parseFloat(parseFloat(data["Sales Price"]).toFixed(2))
-                  )
-                : 0,
-              "Purchase Price": data["Purchase Price"]
-                ? Math.max(
-                    0,
-                    parseFloat(parseFloat(data["Purchase Price"]).toFixed(2))
-                  )
-                : 0,
-            };
-          }
-        });
-        setData(sheetDataWithId);
+
         //check for errors and set them. this api doesnot update the database
         if (type === PARTIES) {
-          const dataToMutate = renameColumns(sheetDataWithId, partyColumnMap);
-          createBulkPartyMutation.mutate(dataToMutate);
+          const payload = sheetData.map((data, index) => {
+            return {
+              local_id: index,
+              name: data["Party Name"] || "",
+              phone_number: data["Phone Number"] || "",
+              opening_balance: formatNumber(data["Opening Balance"]),
+              party_type: data["Customer/Supplier"]?.toLowerCase() || "",
+              address: data["Address"] || "",
+              balance_type: data["Receivable/Payable"]?.toLowerCase() || "",
+            };
+          });
+          setData(payload);
+          createBulkPartyMutation.mutate(payload);
         } else {
-          const dataToMutate = renameColumns(sheetDataWithId, itemColumnMap);
-          createBulkItemMutation.mutate(dataToMutate);
+          const payload = sheetData.map((data, index) => {
+            return {
+              local_id: index,
+              name: data["Item Name"] || "",
+              category: data["Category"] || "",
+              sales_price: formatNumber(data["Sales Price"]),
+              purchase_price: formatNumber(data["Purchase Price"]),
+              opening_stock: formatNumber(data["Opening Stock"]),
+              low_stock: formatNumber(data["Low Stock"]),
+              code: data["Item Code"] || "",
+              description: data["Remarks"] || "",
+            };
+          });
+          setData(payload);
+          createBulkItemMutation.mutate(payload);
         }
       };
       reader.readAsArrayBuffer(file);

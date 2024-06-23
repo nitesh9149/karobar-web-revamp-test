@@ -13,10 +13,28 @@ import {
   ImportPartyDetailForm,
   ImportPartyDetailModal,
 } from "./import-party-detail-modal";
-import { columns } from "@/pages/import-data/parties";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+
+const partyColumnMap = {
+  "Party Name": "name",
+  "Phone Number": "phone_number",
+  "Customer/Supplier": "party_type",
+  "Opening Balance": "opening_balance",
+  Address: "address",
+  "Receivable/Payable": "balance_type",
+};
+
+const columns = [
+  "Party Name",
+  "Phone Number",
+  "Customer/Supplier",
+  "Opening Balance",
+  "Receivable/Payable",
+  "Address",
+];
 
 function PartiesTable({ data, deleteRow, updateRow }) {
   return (
@@ -32,7 +50,7 @@ function PartiesTable({ data, deleteRow, updateRow }) {
       <TableBody>
         {data.map((row) => (
           <PartyRow
-            key={row.id}
+            key={row.local_id}
             row={row}
             updateRow={updateRow}
             deleteRow={deleteRow}
@@ -44,17 +62,17 @@ function PartiesTable({ data, deleteRow, updateRow }) {
 }
 
 const PartyRow = ({ row, updateRow, deleteRow }) => {
+  const currencyFormatter = useCurrencyPositionFormatter();
   const [isModalOpen, setModalOpen] = useState(false);
   return (
     <>
       <TableRow onClick={() => setModalOpen(true)}>
         {columns.map((column) => {
-          const cell = row[column];
+          const rowKey = partyColumnMap[column];
+          const cell = row[rowKey];
           return (
-            <TableCell key={column}>
-              {column === "Opening Balance" ? (
-                `Rs. ${cell ?? 0}`
-              ) : typeof cell === "object" ? (
+            <TableCell key={column} className="text-nowrap">
+              {typeof cell === "object" ? (
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <button className="flex gap-2 items-center text-icon-error">
@@ -81,8 +99,12 @@ const PartyRow = ({ row, updateRow, deleteRow }) => {
                     title={cell.message}
                   />
                 </Tooltip>
-              ) : cell === 0 ? (
-                cell
+              ) : column === "Opening Balance" ? (
+                currencyFormatter(Math.abs(cell))
+              ) : column === "Receivable/Payable" ||
+                column === "Customer/Supplier" ? (
+                cell.charAt(0).toUpperCase() + cell.slice(1).toLowerCase() ||
+                TABLE_FALLBACK_TEXT
               ) : (
                 cell || TABLE_FALLBACK_TEXT
               )}
@@ -102,7 +124,7 @@ const PartyRow = ({ row, updateRow, deleteRow }) => {
             label="Delete"
             onClick={(e) => {
               e.stopPropagation();
-              deleteRow(row.id);
+              deleteRow(row.local_id);
             }}
             intent="neutralSoft"
             className="bg-transparent hover:text-icon-error text-icon-error"
@@ -116,7 +138,7 @@ const PartyRow = ({ row, updateRow, deleteRow }) => {
           <ImportPartyDetailForm
             partyData={row}
             updateRow={updateRow}
-            rowId={row.id}
+            rowId={row.local_id}
             afterSubmit={() => setModalOpen(false)}
           />
         </ImportPartyDetailModal>
