@@ -178,7 +178,14 @@ const PhoneNumberInput = React.forwardRef(({ onChange, ...props }, ref) => {
     onChange(text);
   };
 
-  return <Input ref={ref} {...props} onChange={handleChange} maxLength="17" />;
+  return (
+    <InputwithIcons
+      ref={ref}
+      {...props}
+      onChange={handleChange}
+      maxLength="17"
+    />
+  );
 });
 
 PhoneNumberInput.displayName = "PhoneNumberInput";

@@ -3,7 +3,7 @@ import Image from "next/image";
 import { Button, ButtonWithLoader } from "../ui/button";
 import { DialogClose, DialogFooter } from "../ui/dialog";
 import { BodyMd, HeadingLg } from "../ui/typography";
-import { Input, PhoneNumberInput } from "../ui/input";
+import { PhoneNumberInput } from "../ui/input";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -17,6 +17,7 @@ import {
 } from "../ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { useRequestCallback } from "@/query-mutations/support";
+import { useAuth } from "@/context/auth";
 
 export const RequestCallbackForm = () => {
   const form = useForm({
@@ -48,8 +49,12 @@ export const RequestCallbackForm = () => {
     },
   });
 
+  const { user } = useAuth();
+
   function onSubmit(data) {
-    requestCallbackMutation.mutate({ phone_number: data.phoneNumber });
+    requestCallbackMutation.mutate({
+      phone_number: user?.country.phoneNumberCode + data.phoneNumber,
+    });
   }
   return (
     <Fragment>
@@ -82,6 +87,9 @@ export const RequestCallbackForm = () => {
                   <FormLabel>Your Phone Number</FormLabel>
                   <FormControl>
                     <PhoneNumberInput
+                      startIcon={user?.country.phoneNumberCode}
+                      className="pl-[57px]"
+                      startIconClassName="text-default"
                       intent="transparent"
                       placeholder="Enter your phone number"
                       {...field}
