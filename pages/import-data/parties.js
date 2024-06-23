@@ -8,8 +8,8 @@ import { CsvDropzone } from "@/components/import-data/csv-dropzone";
 import { PARTIES, ImportButton } from "@/components/import-data/import-btn";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 
-const receivablePayableOptions = ["receivable", "payable"];
-const partyTypes = ["customer", "supplier"];
+export const balanceTypes = ["receivable", "payable"];
+export const partyTypes = ["customer", "supplier"];
 
 const tabOptions = [
   {
@@ -115,7 +115,7 @@ export default function ImportPartiesPage() {
             !partyTypes.includes(cell?.toLowerCase())) ||
           (column === "balance_type" &&
             cell &&
-            !receivablePayableOptions.includes(cell?.toLowerCase()))
+            !balanceTypes.includes(cell?.toLowerCase()))
         ) {
           error = true;
           modifiedRow[column] = {

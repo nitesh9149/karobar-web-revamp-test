@@ -7,6 +7,11 @@ import { Button } from "../ui/button";
 import { usePartyBulkCreate } from "@/query-mutations/parties";
 import { useItemBulkCreate } from "@/query-mutations/items";
 import { PARTIES } from "./import-btn";
+import {
+  balanceTypes,
+  partyTypes,
+  receivablePayableOptions,
+} from "@/pages/import-data/parties";
 
 const customDropzoneMessage = {
   "file-invalid-type": {
@@ -99,14 +104,20 @@ function CsvDropzone({ type, populate, maxRows = 500 }) {
         //check for errors and set them. this api doesnot update the database
         if (type === PARTIES) {
           const payload = sheetData.map((data, index) => {
+            const balanceType = data["Receivable/Payable"];
+            const partyType = data["Customer/Supplier"];
             return {
               local_id: index,
               name: data["Party Name"] || "",
               phone_number: data["Phone Number"] || "",
               opening_balance: formatNumber(data["Opening Balance"]),
-              party_type: data["Customer/Supplier"]?.toLowerCase() || "",
+              party_type: partyTypes.includes(partyType?.toLowerCase())
+                ? partyType?.toLowerCase()
+                : partyType || "",
               address: data["Address"] || "",
-              balance_type: data["Receivable/Payable"]?.toLowerCase() || "",
+              balance_type: balanceTypes.includes(balanceType?.toLowerCase())
+                ? balanceType?.toLowerCase()
+                : balanceType || "",
             };
           });
           setData(payload);

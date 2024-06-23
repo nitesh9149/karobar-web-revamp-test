@@ -95,7 +95,7 @@ const PartyRow = ({ row, updateRow, deleteRow }) => {
                   </TooltipTrigger>
                   <TooltipContent
                     intent="error"
-                    className="max-w-40"
+                    className="max-w-40 text-wrap"
                     title={cell.message}
                   />
                 </Tooltip>
