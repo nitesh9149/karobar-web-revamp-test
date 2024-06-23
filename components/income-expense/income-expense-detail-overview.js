@@ -31,19 +31,15 @@ import {
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { BodyMd, HeadingLg } from "@/components/ui/typography";
+import { usePaymentAccounts } from "@/query-mutations/payment";
 function IncomeExpenseDetailOverview({ type = "expense" }) {
   const [showCategoryDialog, setShowCategoryDialog] = useState(false);
   const router = useRouter();
   const expenseCategoryId = router.query.id;
-  const {
-    data: expenseCategoryDetail,
-    isError,
-    isLoading,
-  } = useIncomeExpenseCategoriesDetail(expenseCategoryId);
+  const { data: expenseCategoryDetail, isLoading } =
+    useIncomeExpenseCategoriesDetail(expenseCategoryId);
   const typeTitle = type === "income" ? "Income" : "Expense";
-  if (isError) {
-    return <Error statusCode={404} />;
-  }
+  const { data: paymentMethods } = usePaymentAccounts();
   return (
     <Fragment>
       <NextSeo
@@ -54,7 +50,7 @@ function IncomeExpenseDetailOverview({ type = "expense" }) {
               : ""
           }`}
       />
-      <div className="border-b border-border pb-6">
+      <div className="pb-6">
         <div className="min-h-[60px] flex flex-col gap-4 lg:flex-row lg:justify-between">
           <div className="space-y-1.5">
             {!isLoading ? (
@@ -75,7 +71,7 @@ function IncomeExpenseDetailOverview({ type = "expense" }) {
             <DeleteCategoryModal
               type={type}
               isLoading={isLoading}
-              isExpenseList={expenseCategoryDetail?.total_amount > 0}
+              isExpenseList={expenseCategoryDetail?.total_transactions > 0}
               categoryIdx={expenseCategoryDetail?.idx}
             />
             <Dialog
@@ -110,7 +106,11 @@ function IncomeExpenseDetailOverview({ type = "expense" }) {
                 />
               </CategoryDialogContent>
             </Dialog>
-            <AddEditIncomeExpenseDialog type={type} isLoading={isLoading} />
+            <AddEditIncomeExpenseDialog
+              type={type}
+              paymentMethods={paymentMethods}
+              isLoading={isLoading}
+            />
           </div>
         </div>
       </div>
@@ -130,6 +130,12 @@ function DeleteCategoryModal({ type, isExpenseList, categoryIdx, isLoading }) {
       });
       setShowDeleteCategoryDialog(false);
       router.push(`/${type}`);
+    },
+    onError: (error) => {
+      toast({
+        intent: "destructiveOutline",
+        title: error?.response?.data.detail,
+      });
     },
   });
   function deleteCategory() {
@@ -170,7 +176,7 @@ function DeleteCategoryModal({ type, isExpenseList, categoryIdx, isLoading }) {
         <AlertDialogFooter>
           <AlertDialogCancel asChild>
             <Button size="2" intent="outline">
-              {isExpenseList ? "Okay, Got It" : "Cancel"}
+              {isExpenseList ? "Okay, Got It" : "No, Keep"}
             </Button>
           </AlertDialogCancel>
           {!isExpenseList && (
@@ -180,7 +186,7 @@ function DeleteCategoryModal({ type, isExpenseList, categoryIdx, isLoading }) {
               intent="danger"
               size="2"
             >
-              Yes Delete
+              Yes, Delete
             </ButtonWithLoader>
           )}
         </AlertDialogFooter>

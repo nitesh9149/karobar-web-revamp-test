@@ -47,7 +47,7 @@ export function BrowseIncomeExpenses({ type = "expense" }) {
       <div className="p-6">
         <div className="flex items-center justify-between">
           <HeadingLg>
-            {typeTitle}{" "}
+            {typeTitle + "s"}{" "}
             {expenseCategories?.pages[0].count > 0
               ? `(${expenseCategories?.pages[0].count})`
               : ""}
@@ -81,7 +81,10 @@ export function BrowseIncomeExpenses({ type = "expense" }) {
           />
         </div>
       </div>
-      <IncomeExpenseList fetchNextPage={fetchNextPage} hasNextPage={hasNextPage}>
+      <IncomeExpenseList
+        fetchNextPage={fetchNextPage}
+        hasNextPage={hasNextPage}
+      >
         <>
           {!isLoading ? (
             filteredExpenseCategories.length ? (

@@ -6,7 +6,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { DatePicker, Input, InputwithIcons } from "@/components/ui/input";
+import { DatePicker, Input, PositiveDecimalInput } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { useEffect, useState } from "react";
 import { z } from "zod";
@@ -28,7 +28,7 @@ import { MultiImageUpload } from "../multi-image-upload";
 import { AddEditIncomeExpenseItem } from "./add-edit-income-expense-item";
 import { PaymentSelect } from "../payment-select";
 import { useToast } from "@/hooks/use-toast";
-import { formatDate } from "@/utils";
+import { formatDate, incrementSerialNumber } from "@/utils";
 import { useRouter } from "next/router";
 import { IncomeExpenseCategoryComboBox } from "../expense-category-combobox";
 import { PrefixDialogContent, PrefixForm } from "../sales/payment/prefix-form";
@@ -38,8 +38,6 @@ import {
   useTransactionDetail,
 } from "@/query-mutations/transactions";
 import { useCreateOrUpdateIncomeExpense } from "@/query-mutations/income-expense";
-import { IncrementSerialNumber } from "../increment-serial-number";
-import { usePaymentAccounts } from "@/query-mutations/payment";
 
 const IncomeExpenseDialogContent = ({ title, children, ...props }) => {
   return (
@@ -54,6 +52,7 @@ const IncomeExpenseForm = ({
   type = "expense",
   readOnlyMode = false,
   expenseDetail = { image_1: null, image_2: null, image_3: null },
+  paymentMethods,
   showPrefixDialog,
   togglePrefixDialog,
   openCategoryDialog,
@@ -65,7 +64,6 @@ const IncomeExpenseForm = ({
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
   const [serialNumber, setSerialNumber] = useState();
   const { toast } = useToast();
-  const { data: paymentMethods } = usePaymentAccounts();
   const { data: expenseTransactionDetail } = useTransactionDetail(
     expenseDetail?.idx,
     { enabled: expenseDetail?.idx ? true : false }
@@ -80,7 +78,8 @@ const IncomeExpenseForm = ({
         }
       : null
   );
-  const { data: prevSerialNumber } = useSerialNumbers();
+  const { data } = useSerialNumbers();
+  const prevSerialNumber = data?.[type];
 
   const typeTitle = type === "income" ? "Income" : "Expense";
   const expenseSchema = z.object({
@@ -103,7 +102,6 @@ const IncomeExpenseForm = ({
     note: z.string().optional(),
     expenseImages: z.array(z.any()).optional(),
   });
-
   const form = useForm({
     resolver: zodResolver(expenseSchema),
     defaultValues: {
@@ -111,20 +109,24 @@ const IncomeExpenseForm = ({
       date: expenseDetail?.date || new Date(),
       category: router.query.id || "",
       totalAmount: Number(expenseDetail?.total_amount) || "",
-      paymentMethod: expenseDetail?.from_account || "",
+      paymentMethod: expenseDetail?.from_account || paymentMethods[0]?.idx,
       note: expenseDetail?.note || "",
       expenseItems: [],
       expenseImages: expenseDetailImages,
     },
   });
   useEffect(() => {
-    if (expenseTransactionDetail?.details) {
+    if (
+      expenseTransactionDetail?.details?.meta.hasOwnProperty(
+        "income_expense_title_breakdown"
+      )
+    ) {
       form.setValue(
         "expenseItems",
         expenseTransactionDetail?.details?.meta.income_expense_title_breakdown
       );
     }
-    setSerialNumber(IncrementSerialNumber(prevSerialNumber, type));
+    setSerialNumber(incrementSerialNumber(prevSerialNumber));
     mode === "Add"
       ? form.setValue("number", serialNumber)
       : form.setValue("number", expenseDetail?.number);
@@ -142,10 +144,10 @@ const IncomeExpenseForm = ({
     {
       mode,
       onSuccess: (data) => {
+        form.reset();
         if (saveAndAddNewMode) {
-          form.reset();
           setSaveAndAddNewMode(false);
-          setSerialNumber(IncrementSerialNumber(data.number));
+          setSerialNumber(incrementSerialNumber(data.number));
         } else {
           onSaveExpense();
         }
@@ -212,6 +214,8 @@ const IncomeExpenseForm = ({
           income_expense_title_breakdown: [...data.expenseItems],
         })
       );
+    } else {
+      formData.append("meta", "{}");
     }
     createOrUpdateExpenseMutation.mutate(formData);
   }
@@ -241,12 +245,13 @@ const IncomeExpenseForm = ({
                                 iconEnd={<ChevronRight />}
                                 readOnly={mode !== "Add"}
                                 type="button"
+                                containerClassname="truncate"
                               >
                                 {field.value?.replace("/", "")}
                               </ButtonAsInput>
                             </DialogTrigger>
                             <PrefixDialogContent
-                              title={`Change ${typeTitle} Number`}
+                              title={`Change Prefix`}
                               leadingNode={
                                 <IconButton
                                   intent="ghost"
@@ -294,8 +299,8 @@ const IncomeExpenseForm = ({
                               <PrefixDialogContent
                                 title={
                                   field.value?.split("/")?.length > 1
-                                    ? `Change ${typeTitle} Number`
-                                    : `${typeTitle} Number`
+                                    ? `Change Prefix`
+                                    : `Add Prefix`
                                 }
                                 leadingNode={
                                   <IconButton
@@ -368,14 +373,12 @@ const IncomeExpenseForm = ({
                     <FormItem>
                       <FormLabel>Total Amount</FormLabel>
                       <FormControl>
-                        <InputwithIcons
+                        <PositiveDecimalInput
                           readOnly={form.watch("expenseItems").length > 0}
                           intent="transparent"
                           startIcon="Rs."
-                          type="number"
                           value={field.value}
                           onChange={field.onChange}
-                          placeholder="Enter total amount"
                           {...field}
                         />
                       </FormControl>
@@ -388,7 +391,7 @@ const IncomeExpenseForm = ({
                   name="paymentMethod"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Payment Methods</FormLabel>
+                      <FormLabel>Payment Method</FormLabel>
                       <PaymentSelect
                         value={field.value}
                         onChange={(value) => field.onChange(value)}
@@ -412,6 +415,7 @@ const IncomeExpenseForm = ({
                         intent="transparent"
                         value={field.value}
                         onChange={field.onChange}
+                        maxLength="2000"
                         {...field}
                       />
                     </FormControl>
