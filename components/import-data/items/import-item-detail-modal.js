@@ -1,12 +1,9 @@
-import { EditIcon } from "@/components/icons";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
-  Dialog,
   DialogClose,
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
   Form,
@@ -16,12 +13,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { IconButton } from "@/components/ui/icon-button";
-import {
-  PositiveDecimalInput,
-  Input,
-  InputwithIcons,
-} from "@/components/ui/input";
+import { PositiveDecimalInput, Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -65,14 +57,14 @@ function ImportItemDetailForm({
   const form = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
-      name: initialValues?.[columnNamesMap.name] || "",
-      salesPrice: initialValues?.[columnNamesMap.salesPrice] || 0,
-      purchasePrice: initialValues?.[columnNamesMap.purchasePrice] || 0,
-      itemCategory: initialValues?.[columnNamesMap.itemCategory] || "",
-      openingStock: initialValues?.[columnNamesMap.openingStock] || 0,
-      lowStock: initialValues?.[columnNamesMap.lowStock] || 0,
-      remarks: initialValues?.[columnNamesMap.remarks] || "",
-      itemCode: initialValues?.[columnNamesMap.itemCode] || "",
+      name: initialValues?.name || "",
+      salesPrice: initialValues?.sales_price || 0,
+      purchasePrice: initialValues?.purchase_price || 0,
+      itemCategory: initialValues?.category || "",
+      openingStock: initialValues?.opening_stock || 0,
+      lowStock: initialValues?.low_stock || 0,
+      remarks: initialValues?.description || "",
+      itemCode: initialValues?.code || "",
     },
   });
 
@@ -94,14 +86,14 @@ function ImportItemDetailForm({
       } else {
         //since we have to set it to the table
         const modifiedValues = {
-          "Item Name": form.getValues().name,
-          Category: form.getValues().itemCategory,
-          "Sales Price": form.getValues().salesPrice,
-          "Purchase Price": form.getValues().purchasePrice,
-          "Low Stock": form.getValues().lowStock,
-          "Opening Stock": form.getValues().openingStock,
-          "Item Code": form.getValues().itemCode,
-          Remarks: form.getValues().remarks,
+          name: form.getValues().name,
+          category: form.getValues().itemCategory,
+          sales_price: form.getValues().salesPrice,
+          purchase_price: form.getValues().purchasePrice,
+          low_stock: form.getValues().lowStock,
+          opening_stock: form.getValues().openingStock,
+          code: form.getValues().itemCode,
+          description: form.getValues().remarks,
         };
         updateRow(rowId, modifiedValues);
         afterSubmit();
@@ -109,6 +101,20 @@ function ImportItemDetailForm({
     },
     onError: ({ response }) => {
       const errorObj = response?.data?.detail;
+      const backendToFrontEndMap = {
+        name: "name",
+        category: "itemCategory",
+      };
+      for (let key of Object.keys(errorObj)) {
+        form.setError(
+          backendToFrontEndMap[key],
+          {
+            type: "custom",
+            message: errorObj[key][0],
+          },
+          { shouldFocus: true }
+        );
+      }
       const message =
         errorObj?.non_field_errors?.[0] ?? errorObj?.field_errors?.[0];
       if (message) {
@@ -300,7 +306,7 @@ function ImportItemDetailForm({
 
 const schema = z.object({
   name: z.string().min(1, {
-    message: "Please enter item name",
+    message: "Item name is required",
   }),
   itemCategory: z.string().min(1, { message: "Item Category is required" }),
   itemCode: z.coerce.string().optional(),
@@ -308,25 +314,25 @@ const schema = z.object({
     .number({
       invalid_type_error: "Sales price must be a valid number",
     })
-    .min(0, { message: "Price cannot be negative" })
+    .min(0, { message: "Sales price cannot be negative" })
     .optional(),
   openingStock: z.coerce
     .number({
-      invalid_type_error: "opening stock must be a valid number",
+      invalid_type_error: "Opening stock must be a valid number",
     })
-    .min(0, { message: "Stock cannot be negative" })
+    .min(0, { message: "Opening stock cannot be negative" })
     .optional(),
   lowStock: z.coerce
     .number({
-      invalid_type_error: "low stock must be a valid number",
+      invalid_type_error: "Low stock must be a valid number",
     })
-    .min(0, { message: "Stock cannot be negative" })
+    .min(0, { message: "Low stock cannot be negative" })
     .optional(),
   purchasePrice: z.coerce
     .number({
       invalid_type_error: "Purchase price must be a valid number",
     })
-    .min(0, { message: "Price cannot be negative" })
+    .min(0, { message: "Purchase price cannot be negative" })
     .optional(),
   remarks: z.string().optional(),
 });

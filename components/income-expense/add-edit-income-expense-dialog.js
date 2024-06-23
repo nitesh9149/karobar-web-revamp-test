@@ -1,7 +1,10 @@
 "use client";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import React, { useState } from "react";
-import { IncomeExpenseDialogContent, IncomeExpenseForm } from "./add-edit-income-expense-form";
+import {
+  IncomeExpenseDialogContent,
+  IncomeExpenseForm,
+} from "./add-edit-income-expense-form";
 import { Button } from "../ui/button";
 import { ChevronLeft, EditIcon, PlusIcon } from "../icons";
 import { IconButton } from "../ui/icon-button";
@@ -15,6 +18,7 @@ import {
 export const AddEditIncomeExpenseDialog = ({
   mode = "Add",
   expenseDetail,
+  paymentMethods,
   type = "expense",
   isLoading,
 }) => {
@@ -25,6 +29,7 @@ export const AddEditIncomeExpenseDialog = ({
     setShowExpenseDialog(false);
     setShowCategoryDialog(true);
   };
+
   const typeTitle = type === "income" ? "Income" : "Expense";
   return (
     <>
@@ -56,6 +61,7 @@ export const AddEditIncomeExpenseDialog = ({
             openCategoryDialog={openCategoryDialog}
             showPrefixDialog={showPrefixDialog}
             togglePrefixDialog={togglePrefixDialog}
+            paymentMethods={paymentMethods}
             onSaveExpense={() => {
               setShowExpenseDialog(false);
             }}

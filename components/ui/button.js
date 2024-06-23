@@ -205,6 +205,7 @@ const ButtonAsInput = React.forwardRef(
       size,
       iconEnd,
       className,
+      containerClassname,
       ...props
     },
     ref
@@ -235,7 +236,12 @@ const ButtonAsInput = React.forwardRef(
           </span>
         )}
 
-        <span className={cn(!displayValue && "text-default-tertiary")}>
+        <span
+          className={cn(
+            !displayValue && "text-default-tertiary",
+            containerClassname
+          )}
+        >
           {children}
         </span>
 
