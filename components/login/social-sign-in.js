@@ -5,10 +5,7 @@ import FacebookLogin from "@greatsumini/react-facebook-login";
 import { OS_TYPES, useOsMatch } from "@/hooks/use-os";
 import { Fragment } from "react";
 import { useToast } from "@/hooks/use-toast";
-import {
-  RedirectLoader,
-  RedirectLoaderForChooseAccount,
-} from "../redirect-loader";
+import { RedirectLoader } from "../redirect-loader";
 import { useAuth } from "@/context/auth";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/router";
@@ -29,13 +26,20 @@ function LoginViaGoogle() {
     mutationFn: googleLogin,
     onSuccess: (data) => {
       setUserInfo(data);
-      if (data.businesses.length === 1) {
-        Cookies.set(BUSINESS_IDX, data.businesses[0].business.idx, {
-          expires: 30,
-        });
-        router.push("/");
+
+      console.log({ businesses: data.businesses });
+
+      if (data.businesses.length) {
+        if (data.businesses.length === 1) {
+          Cookies.set(BUSINESS_IDX, data.businesses[0].business.idx, {
+            expires: 30,
+          });
+          router.push("/");
+        } else {
+          router.push("/choose-account");
+        }
       } else {
-        router.push("/choose-account");
+        router.push("/account-setup");
       }
     },
 

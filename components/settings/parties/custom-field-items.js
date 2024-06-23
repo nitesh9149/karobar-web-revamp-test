@@ -26,21 +26,27 @@ import { GoBackButton } from "@/components/ui/go-back-button";
 import { CustomFieldsOpenDialog } from "./custom-fields-dialog";
 import {
   useDeletePartySettingsCustomField,
-  usePartySettings,
   useUpdatePartySettings,
 } from "@/query-mutations/parties";
 import { Switch } from "@/components/ui/switch";
 import { debounce } from "lodash";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useFeatureSetting } from "@/context/feature-setting";
 
-export const CustomFieldItems = () => {
-  const { data, isLoading } = usePartySettings();
-  const customFields = data?.custom_fields;
+const IconTypes = {
+  text: TextFieldsIcon,
+  date: CalendarIcon,
+  number: PinFillIcon,
+};
+
+const CustomFieldItems = () => {
+  const customFields = useFeatureSetting(
+    (state) => state.partySettings.customFields
+  );
   return (
     <div className="w-full">
       <div className="flex flex-col items-start md:items-center md:flex-row justify-between mb-6 gap-y-4">
@@ -51,22 +57,18 @@ export const CustomFieldItems = () => {
         <CustomFieldsOpenDialog />
       </div>
 
-      {isLoading || customFields?.length ? (
+      {customFields?.length ? (
         <div className="flex flex-col gap-4">
-          {!customFields?.length
-            ? [...Array(4).keys()].map((id) => (
-                <Skeleton className="h-20 rounded-4" key={id} />
-              ))
-            : customFields.map((field) => (
-                <CustomFieldItem
-                  key={field.idx}
-                  idx={field.idx}
-                  showField={field.show_field}
-                  fieldName={field.field_name}
-                  fieldType={field.field_type}
-                  showInPrint={field.show_in_print}
-                />
-              ))}
+          {customFields.map((field) => (
+            <CustomFieldItem
+              key={field.idx}
+              idx={field.idx}
+              showField={field.showField}
+              fieldName={field.fieldName}
+              fieldType={field.fieldType}
+              showInPrint={field.showInPrint}
+            />
+          ))}
         </div>
       ) : (
         <Empty className="px-4 pt-10 pb-16 flex flex-col items-center justify-center">
@@ -84,12 +86,6 @@ export const CustomFieldItems = () => {
       )}
     </div>
   );
-};
-
-const IconTypes = {
-  text: TextFieldsIcon,
-  date: CalendarIcon,
-  number: PinFillIcon,
 };
 
 const CustomFieldItem = ({
@@ -205,3 +201,5 @@ const DeleteFieldDialog = ({ idx }) => {
     </AlertDialog>
   );
 };
+
+export { CustomFieldItems };

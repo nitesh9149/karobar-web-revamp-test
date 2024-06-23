@@ -11,8 +11,6 @@ import {
   getPartiesSelectList,
   getPartyCategories,
   getPartyDetail,
-  getPartySampleData,
-  getPartySettings,
   partyBulkCreate,
   updateParty,
   updatePartyCategory,
@@ -27,13 +25,25 @@ import {
 } from "@tanstack/react-query";
 import { useRouter } from "next/router";
 
+const partyKeys = {
+  all: ["business", "party"],
+
+  lists: () => [...partyKeys.all, "list"],
+  infiniteLists: () => [...partyKeys.lists(), "infinite"],
+  categoryLists: () => [...partyKeys.all, "category", "list"],
+
+  list: (filters) => [...partyKeys.lists(), { filters }],
+  infiniteList: (filters) => [...partyKeys.lists(), "infinite", filters],
+  categoryList: (filters) => [...partyKeys.categoryLists(), filters],
+
+  details: () => [...partyKeys.all, "detail"],
+  detail: (id) => [...partyKeys.details(), id],
+};
+
 function usePartiesList({ params } = {}) {
-  const {
-    business: { business },
-  } = useBusiness();
   return useInfiniteQuery({
     initialPageParam: 1,
-    queryKey: ["party", "list", business.idx, params],
+    queryKey: partyKeys.infiniteList(params),
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
@@ -43,22 +53,16 @@ function usePartiesList({ params } = {}) {
 }
 
 function usePartiesSelectList({ params } = {}) {
-  const {
-    business: { business },
-  } = useBusiness();
   return useQuery({
-    queryKey: ["party", "list", business.idx, params],
+    queryKey: partyKeys.list(params),
     placeholderData: keepPreviousData,
     queryFn: getPartiesSelectList(params),
   });
 }
 
 function usePartyDetail(idx, options) {
-  const {
-    business: { business },
-  } = useBusiness();
   return useQuery({
-    queryKey: ["party", "detail", business.idx, idx],
+    queryKey: partyKeys.detail(idx),
     placeholderData: keepPreviousData,
     queryFn: getPartyDetail(idx),
     ...options,
@@ -66,23 +70,9 @@ function usePartyDetail(idx, options) {
 }
 
 function usePartyCategories() {
-  const {
-    business: { business },
-  } = useBusiness();
   return useQuery({
-    queryKey: ["party-category", "list", business.idx],
+    queryKey: partyKeys.categoryList(),
     queryFn: getPartyCategories,
-  });
-}
-
-export function usePartySettings(options) {
-  const {
-    business: { business },
-  } = useBusiness();
-  return useQuery({
-    queryKey: ["party-settings", business.idx],
-    queryFn: getPartySettings(business.idx),
-    ...options,
   });
 }
 
@@ -93,7 +83,7 @@ function useCreateOrUpdatePartyCategory({ mode = "add", onSuccess, onError }) {
   return useMutation({
     mutationFn: mode === "edit" ? updatePartyCategory : createPartyCategory,
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["party-category", "list"] });
+      queryClient.invalidateQueries({ queryKey: partyKeys.categoryLists() });
       onSuccess?.(data);
     },
     onError: (error) => {
@@ -107,7 +97,9 @@ function useDeletePartyCategory({ onSuccess }) {
   return useMutation({
     mutationFn: deletePartyCategory,
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["party-category", "list"] });
+      queryClient.invalidateQueries({
+        queryKey: partyKeys.categoryLists(),
+      });
       onSuccess?.(data);
     },
   });
@@ -118,7 +110,7 @@ function useDeleteParty({ onSuccess }) {
   return useMutation({
     mutationFn: deleteParty,
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["party", "list"] });
+      queryClient.invalidateQueries({ queryKey: partyKeys.lists() });
       onSuccess?.(data);
     },
   });
@@ -136,7 +128,7 @@ function useDeletePartySettingsCustomField({ onSuccess }) {
     onSuccess: (data) => {
       console.log("inside useDeletePartyCustomField", { data });
       queryClient.invalidateQueries({
-        queryKey: ["party-settings", business.idx],
+        queryKey: ["party", "settings", business.idx],
       });
       onSuccess?.(data);
       toast({
@@ -149,14 +141,14 @@ function useDeletePartySettingsCustomField({ onSuccess }) {
   });
 }
 
-function useChangeShareCode(partyIdx, { onSuccess }) {
+function useChangePartyShareCode(partyIdx, { onSuccess }) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: changeShareCode,
     onSuccess(data) {
       onSuccess?.(data);
       queryClient.invalidateQueries({
-        queryKey: ["party", "detail", partyIdx],
+        queryKey: partyKeys.detail(partyIdx),
       });
     },
     onError(error) {
@@ -169,21 +161,18 @@ function useCreateOrUpdateParty({ mode = "add", onSuccess, onError }) {
   const router = useRouter();
   const partyId = router.query.id;
   const queryClient = useQueryClient();
-  const {
-    business: { business },
-  } = useBusiness();
+
   const isEditMode = mode === "edit";
   return useMutation({
     mutationFn: isEditMode ? updateParty(partyId) : createParty,
     onSuccess(data) {
       queryClient.invalidateQueries({
-        queryKey: ["party", "list", business.idx],
+        queryKey: partyKeys.lists(),
       });
       partyId &&
         queryClient.invalidateQueries({
-          queryKey: ["party", "detail", business.idx, partyId],
+          queryKey: partyKeys.detail(partyId),
         });
-      console.log("resp-data", data);
       onSuccess?.(data);
     },
     onError(errorResponse) {
@@ -193,50 +182,29 @@ function useCreateOrUpdateParty({ mode = "add", onSuccess, onError }) {
 }
 
 function useUpdatePartySettings({ onSuccess, onError } = {}) {
-  const queryClient = useQueryClient();
   const {
     business: { business },
   } = useBusiness();
+
   return useMutation({
     mutationFn: updatePartySettings(business.idx),
     onSuccess(data) {
-      queryClient.invalidateQueries({
-        queryKey: ["party-settings", business.idx],
-      });
-      console.log({ data });
       onSuccess?.(data);
     },
     onError(errorResponse) {
-      console.log(errorResponse);
       onError?.(errorResponse);
     },
   });
 }
 
-function usePartySampleData(idx, options) {
-  const {
-    business: { business },
-  } = useBusiness();
-  return useQuery({
-    queryKey: ["party", "sample", business.idx, idx],
-    placeholderData: keepPreviousData,
-    queryFn: getPartySampleData,
-    ...options,
-  });
-}
-
 function usePartyBulkCreate({ saveData = false, onSuccess, onError } = {}) {
   const queryClient = useQueryClient();
-  const {
-    business: { business },
-  } = useBusiness();
   return useMutation({
     mutationFn: partyBulkCreate({ save_data: saveData }),
     onSuccess(data) {
       queryClient.invalidateQueries({
-        queryKey: ["party", "list", business.idx],
+        queryKey: partyKeys.lists(),
       });
-      console.log("success", data);
       onSuccess?.(data);
     },
     onError(errorResponse) {
@@ -252,11 +220,10 @@ export {
   usePartyCategories,
   useCreateOrUpdatePartyCategory,
   useUpdatePartySettings,
-  useChangeShareCode,
+  useChangePartyShareCode,
   useCreateOrUpdateParty,
   useDeleteParty,
   useDeletePartyCategory,
   useDeletePartySettingsCustomField,
-  usePartySampleData,
   usePartyBulkCreate,
 };

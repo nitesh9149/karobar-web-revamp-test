@@ -5,11 +5,9 @@ async function getBusinessList() {
   return response.data.results;
 }
 
-function getBusinessDetail(id) {
-  return async () => {
-    const response = await authAxios.get(`/business/${id}/`);
-    return response.data;
-  };
+async function getBusinessDetail(id) {
+  const response = await authAxios.get(`/business/${id}/`);
+  return response.data;
 }
 
 async function getBusinessCategories() {

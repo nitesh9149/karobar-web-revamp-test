@@ -25,15 +25,6 @@ function getPartyDetail(idx) {
   };
 }
 
-function getPartySettings(businessIdx) {
-  return async function () {
-    const response = await authAxios.get(
-      `/business/${businessIdx}/party-settings/`
-    );
-    return response.data;
-  };
-}
-
 async function getPartyCategories() {
   const response = await authAxios.get("/party-categories/");
   return response.data;
@@ -96,12 +87,6 @@ function deletePartySettingCustomField(businessIdx) {
   };
 }
 
-//for import data
-async function getPartySampleData() {
-  const response = await authAxios.get(`/party-bulk-create/`);
-  return response.data;
-}
-
 function partyBulkCreate(params) {
   return async (payload) => {
     const response = await authAxios.post(`/party-bulk-create/`, payload, {
@@ -116,7 +101,6 @@ export {
   getPartiesSelectList,
   getPartyDetail,
   getPartyCategories,
-  getPartySettings,
   createParty,
   updateParty,
   updatePartySettings,
@@ -126,6 +110,5 @@ export {
   deleteParty,
   deletePartyCategory,
   deletePartySettingCustomField,
-  getPartySampleData,
   partyBulkCreate,
 };
