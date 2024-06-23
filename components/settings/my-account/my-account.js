@@ -104,9 +104,6 @@ const MyAccountForm = () => {
           .regex(country.phoneNumberValidationRegex, {
             message: "Invalid phone number format",
           })
-          .length(country.phoneNumberLength, {
-            message: `Please provide exactly ${country.phoneNumberLength} digits`,
-          })
           .optional()
           .or(z.literal("")),
         email: z
@@ -222,6 +219,7 @@ const MyAccountForm = () => {
                       <PhoneNumberWithPhoneCode
                         readOnly={!allowPhoneNumberChange}
                         placeholder="Enter your Phone Number"
+                        maxLength={country.phoneNumberLength}
                         {...field}
                       />
                     </FormControl>

@@ -170,23 +170,25 @@ const PositiveDecimalInput = React.forwardRef(({ onChange, ...props }, ref) => {
 
 PositiveDecimalInput.displayName = "PositiveDecimalInput";
 
-const PhoneNumberInput = React.forwardRef(({ onChange, ...props }, ref) => {
-  const handleChange = (e) => {
-    let text = e.target.value;
-    // only accepts plus, dash and numbers and removes any other characters
-    text = text.replace(/[^\d+\-]/g, "");
-    onChange(text);
-  };
+const PhoneNumberInput = React.forwardRef(
+  ({ onChange, maxLength = 17, ...props }, ref) => {
+    const handleChange = (e) => {
+      let text = e.target.value;
+      // only accepts plus, dash and numbers and removes any other characters
+      text = text.replace(/[^\d+\-]/g, "");
+      onChange(text);
+    };
 
-  return (
-    <InputwithIcons
-      ref={ref}
-      {...props}
-      onChange={handleChange}
-      maxLength="17"
-    />
-  );
-});
+    return (
+      <InputwithIcons
+        ref={ref}
+        {...props}
+        onChange={handleChange}
+        maxLength={maxLength}
+      />
+    );
+  }
+);
 
 PhoneNumberInput.displayName = "PhoneNumberInput";
 

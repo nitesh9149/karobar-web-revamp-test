@@ -85,13 +85,13 @@ function AccountSetup({ profileType, stepBack }) {
 
     accountSetupFn(payload, {
       onSuccess(data) {
+        form.reset();
         const businesses = data.businesses;
         setUserInfo({
           ...user,
           fullName: name,
           businesses,
         });
-
         if (businesses.length === 1) {
           const business = businesses[0];
           Cookies.set(BUSINESS_IDX, business.business.idx, {
