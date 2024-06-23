@@ -56,11 +56,14 @@ const AddEditCategoryForm = ({
         });
       },
       onError: (error) => {
-        form.setError("name", {
-          message: error?.response?.data?.detail?.name?.[0],
-          type: "custom",
-          shouldFocus: true,
-        });
+        form.setError(
+          "name",
+          {
+            message: error?.response?.data?.detail?.name?.[0],
+            type: "custom",
+          },
+          { shouldFocus: true }
+        );
       },
     });
   const form = useForm({
