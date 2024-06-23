@@ -1,5 +1,5 @@
 import { useSelectedCountry } from "@/context/country";
-import { InputwithIcons } from "./ui/input";
+import { PhoneNumberInput } from "./ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { forwardRef, useState } from "react";
 import Image from "next/image";
@@ -15,11 +15,10 @@ import { cn } from "@/utils";
 import { REGION } from "@/config/region";
 
 const PhoneNumberWithPhoneCode = forwardRef(
-  ({ type = "number", startIconClassName, className, ...props }, ref) => {
+  ({ startIconClassName, className, ...props }, ref) => {
     return (
-      <InputwithIcons
+      <PhoneNumberInput
         ref={ref}
-        type={type}
         startIcon={<DialCodeWithCountry />}
         startIconClassName={cn("pointer-events-none", startIconClassName)}
         className={cn("pl-[87px]", className)}
