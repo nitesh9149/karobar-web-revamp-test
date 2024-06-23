@@ -6,7 +6,6 @@ import { Page } from "@/components/ui/page";
 import { Skeleton } from "@/components/ui/skeleton";
 import { HeadingLg } from "@/components/ui/typography";
 import { useFeatureSetting } from "@/context/feature-setting";
-import { useInventorySettings } from "@/context/inventory-settings";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import {
   useAllInventoryUnits,

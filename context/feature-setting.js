@@ -22,6 +22,13 @@ const createFeatureSettingsStore = (initProps) => {
               ...updates,
             },
           })),
+        updateTransactionSetting: (updates) =>
+          set((state) => ({
+            transactionSettings: {
+              ...state.transactionSettings,
+              ...updates,
+            },
+          })),
       }),
       {
         name: FEATURE_SETTING_KEY,

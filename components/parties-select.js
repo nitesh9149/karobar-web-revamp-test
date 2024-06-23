@@ -52,16 +52,11 @@ export const PartiesSelect = React.forwardRef(function PartiesSelect(
       onChange(response);
     },
     onError: ({ response }) => {
-      const errorObj = response?.data?.detail;
-      let key = Object.keys(errorObj)[0];
-      const message = errorObj?.[key];
-      if (message) {
-        toast({
-          intent: "destructiveOutline",
-          title: message[0] || "Something went wrong",
-        });
-      }
-      return;
+      const errorMessage = response?.data?.detail;
+      return toast({
+        intent: "destructiveOutline",
+        title: errorMessage || "Something went wrong",
+      });
     },
   });
 
@@ -118,7 +113,7 @@ export const PartiesSelect = React.forwardRef(function PartiesSelect(
             </div>
             <BodySm
               className={cn(
-                "text-primary-hover ml-auto",
+                "text-primary-hover ml-auto text-nowrap",
                 party.balance < 0 && "text-secondary-hover"
               )}
             >

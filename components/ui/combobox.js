@@ -20,7 +20,7 @@ const Combobox = React.forwardRef(({ className, ...props }, ref) => {
 Combobox.displayName = "Combobox";
 
 const ComboboxInput = React.forwardRef(
-  ({ size, error, readOnly, intent, className, ...props }, ref) => {
+  ({ size, error, readOnly, intent, className = "pr-8", ...props }, ref) => {
     return (
       <div className="relative">
         <ComboInput

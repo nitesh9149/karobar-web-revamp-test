@@ -8,42 +8,49 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { BodyMd, BodySm } from "@/components/ui/typography";
-import { useTransactionSettings } from "@/context/transaction-settings";
 import { useUpdateTransactionSettings } from "@/query-mutations/transaction-settings";
 import { debounce } from "lodash";
 import React from "react";
 import { DecimalPlacesSection } from "../inventory/manage-inventory-section";
+import { useFeatureSetting } from "@/context/feature-setting";
+import { useShallow } from "zustand/react/shallow";
 
-export const ManageTransactionsSection = ({ settings }) => {
+export const ManageTransactionsSection = () => {
   const { mutate } = useUpdateTransactionSettings();
-  const { updateTransactionSettings } = useTransactionSettings();
+  const { updateTransactionSetting, transactionSettings } = useFeatureSetting(
+    useShallow((state) => ({
+      transactionSettings: state.transactionSettings,
+      updateTransactionSetting: state.updateTransactionSetting,
+    }))
+  );
 
   return (
     <div className="space-y-8 w-full">
       <div className="space-y-4">
-        {transactionSettings.map(({ title, description, value }) => (
-          <Card key={value} className="flex-row items-center">
-            <CardBody>
-              <BodyMd className="font-semibold">{title}</BodyMd>
-              <BodySm>{description}</BodySm>
-            </CardBody>
-            <Switch
-              defaultChecked={settings?.[value] ?? false}
-              onCheckedChange={debounce((checked) => {
-                const mutateData = { [value]: checked };
-                updateTransactionSettings(mutateData);
-                mutate({ meta: mutateData });
-              }, 300)}
-            />
-          </Card>
-        ))}
+        {transactionSettingCards.map(
+          ({ title, description, value, mutateValue }) => (
+            <Card key={value} className="flex-row items-center">
+              <CardBody>
+                <BodyMd className="font-semibold">{title}</BodyMd>
+                <BodySm>{description}</BodySm>
+              </CardBody>
+              <Switch
+                defaultChecked={transactionSettings?.[value] ?? false}
+                onCheckedChange={debounce((checked) => {
+                  updateTransactionSetting({ [value]: checked });
+                  mutate({ meta: { [mutateValue]: checked } });
+                }, 300)}
+              />
+            </Card>
+          )
+        )}
       </div>
       <div className="space-y-2">
         <BodyMd className="font-medium text-default-tertiary">
           Others Settings
         </BodyMd>
         <div className="bg-background overflow-hidden rounded-4 px-4 border border-soft divide-y divide-soft">
-          {otherSettings.map(({ title, info, value }) => (
+          {otherSettings.map(({ title, info, value, mutateValue }) => (
             <div
               key={value}
               className="flex items-center justify-between py-4 space-y-4"
@@ -59,22 +66,20 @@ export const ManageTransactionsSection = ({ settings }) => {
                   <TooltipContent className="max-w-40" title={info} />
                 </Tooltip>
               </div>
-              {value === "decimal_places" ? (
+              {value === "decimalPlaces" ? (
                 <DecimalPlacesSection
-                  value={1}
+                  value={transactionSettings?.decimalPlaces}
                   onChange={debounce((value) => {
-                    const mutateData = { decimal_places: value };
-                    updateTransactionSettings(mutateData);
-                    mutate({ meta: mutateData });
+                    updateTransactionSetting({ decimalPlaces: value });
+                    mutate({ meta: { decimal_places: value } });
                   }, 300)}
                 />
               ) : (
                 <Switch
-                  defaultChecked={settings?.[value] ?? false}
+                  defaultChecked={transactionSettings?.[value] ?? false}
                   onCheckedChange={debounce((checked) => {
-                    const mutateData = { [value]: checked };
-                    updateTransactionSettings(mutateData);
-                    mutate({ meta: mutateData });
+                    updateTransactionSetting({ [value]: checked });
+                    mutate({ meta: { [mutateValue]: checked } });
                   }, 300)}
                 />
               )}
@@ -86,22 +91,25 @@ export const ManageTransactionsSection = ({ settings }) => {
   );
 };
 
-const transactionSettings = [
+const transactionSettingCards = [
   {
     title: "Set Cash Sale by Default",
     description:
       "By enabling this setting, every transaction will be recorded as cash transaction.",
-    value: "set_cash_sale_by_default",
+    value: "setCashSaleByDefault",
+    mutateValue: "set_cash_sale_by_default",
   },
   {
     title: "Transaction Link Sharing",
     description: "You can share transaction link to your parties.",
-    value: "transaction_link_sharing",
+    value: "transactionLinkSharing",
+    mutateValue: "transaction_link_sharing",
   },
   {
     title: "Enable Income Transaction",
     description: "By enabling this you can add income transaction.",
-    value: "enable_income_transaction",
+    value: "enableIncomeTransaction",
+    mutateValue: "enable_income_transaction",
   },
 ];
 
@@ -109,16 +117,19 @@ const otherSettings = [
   {
     title: "Enable Additional Charges",
     info: "info",
-    value: "enable_additional_charges",
+    value: "enableAdditionalCharges",
+    mutateValue: "enable_additional_charges",
   },
   {
     title: "Enable Round Off",
     info: "info",
-    value: "enable_round_off",
+    value: "enableRoundOff",
+    mutateValue: "enable_round_off",
   },
   {
     title: "Amount (Upto Decimal Places)",
     info: "info",
-    value: "decimal_places",
+    value: "decimalPlaces",
+    mutateValue: "decimal_places",
   },
 ];
