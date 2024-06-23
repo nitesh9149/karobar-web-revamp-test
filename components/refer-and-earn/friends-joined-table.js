@@ -11,8 +11,29 @@ import { NotificationIcon } from "../icons";
 import { Button } from "../ui/button";
 import { formatDate } from "@/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
+import { useToast } from "@/hooks/use-toast";
+import { useSendReminder } from "@/query-mutations/refer-and-earn";
 
 function FriendsJoinedTable({ friendsJoined, isLoading }) {
+  const { toast } = useToast();
+  const sendReminderMutation = useSendReminder({
+    onSuccess: (data) => {
+      toast({
+        intent: "successOutline",
+        title: data?.detail,
+      });
+    },
+    onError: (error) => {
+      toast({
+        intent: "destructiveOutline",
+        title: error?.response?.data?.detail || "Something Went Wrong",
+      });
+    },
+  });
+  function sendReminder(idx) {
+    const payload = { friend_idx: idx };
+    sendReminderMutation.mutate(payload);
+  }
   return (
     <Table containerClassName="border-soft">
       <TableHeader>
@@ -24,7 +45,7 @@ function FriendsJoinedTable({ friendsJoined, isLoading }) {
       </TableHeader>
       <TableBody>
         {!isLoading ? (
-          friendsJoined?.map(({ idx, full_name, joined_on }) => {
+          friendsJoined?.map(({ idx, full_name, joined_on, friend_idx }) => {
             return (
               <TableRow key={idx}>
                 <TableCell>{full_name}</TableCell>
@@ -39,6 +60,7 @@ function FriendsJoinedTable({ friendsJoined, isLoading }) {
                 <TableCell>
                   <Button
                     size="2"
+                    onClick={() => sendReminder(friend_idx)}
                     className="p-0 h-fit"
                     iconStart={NotificationIcon}
                     intent="plain"
