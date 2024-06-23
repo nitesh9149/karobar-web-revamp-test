@@ -1,8 +1,4 @@
-import {
-  CsvDropzone,
-  itemColumnMap,
-  renameColumns,
-} from "@/components/import-data/csv-dropzone";
+import { CsvDropzone } from "@/components/import-data/csv-dropzone";
 import { ImportButton, ITEMS } from "@/components/import-data/import-btn";
 import { ImportItemsSteps } from "@/components/import-data/items/import-items-steps";
 import { ItemsTable } from "@/components/import-data/items/items-table";
@@ -22,20 +18,15 @@ const tabOptions = [
   },
 ];
 
-export const columns = [
-  "Item Name",
-  "Category",
-  "Sales Price",
-  "Purchase Price",
-  "Opening Stock",
-  "Low Stock",
-  "Item Code",
-  "Remarks",
-];
-
 const alreadyExistErrorMessage = {
-  "Item Name": "Items with the same name Already Exist",
-  "Item Code": "Item's with the same code Already Exist",
+  name: "Items with the same name Already Exist.",
+  //because there is no api to test it, removed for now
+  // code: "Item's with the same code Already Exist",
+};
+
+const missingErrorMessage = {
+  name: "Item Name is Missing.",
+  category: "Category Name is Missing.",
 };
 
 export default function ImportItemsPage() {
@@ -45,47 +36,38 @@ export default function ImportItemsPage() {
   const itemsWithError = [];
 
   const cache = {
-    "Item Name": [],
-    "Item Code": [],
+    name: [],
+    code: [],
   };
 
   data.forEach((row) => {
     let error = false;
     let modifiedRow = { ...row };
     const errorEntry = errors.find(
-      (error) => parseInt(Object.keys(error)[0]) === row.id
-    );
-    if (errorEntry) {
-      const errorDetails = errorEntry[row.id];
-      for (const column in errorDetails) {
-        const columnKey = Object.keys(itemColumnMap).find(
-          (key) => itemColumnMap[key] === column
-        );
-        if (columnKey && modifiedRow[columnKey]) {
-          error = true;
-          modifiedRow[columnKey] = {
-            type: "error",
-            title: modifiedRow[columnKey],
-            message: errorDetails[column].join(", "),
-            [columnKey]: modifiedRow[columnKey],
-          };
-        }
-      }
-    }
-    columns.forEach((column) => {
+      (error) => parseInt(Object.keys(error)[0]) === row.local_id
+    )?.[row.local_id];
+
+    for (const column in row) {
       const cell = modifiedRow[column];
-      if (cell && cell.type === "error") {
-        return;
-      }
-      if (!cell && (column === "Item Name" || column === "Category")) {
+      if (errorEntry?.[column]) {
+        error = true;
+        modifiedRow[column] = {
+          type: "error",
+          title: modifiedRow[column] || "Missing",
+          message: !cell
+            ? missingErrorMessage[column]
+            : errorEntry[column]?.[0],
+          [column]: modifiedRow[column],
+        };
+      } else if (!cell && (column === "name" || column === "category")) {
         error = true;
         modifiedRow[column] = {
           type: "error",
           title: "Missing",
-          message: `${column} is Missing`,
+          message: `${column === "name" ? "Item Name" : "Category"} is Missing`,
           [column]: cell,
         };
-      } else if (cell && (column === "Item Name" || column === "Item Code")) {
+      } else if (cell && column === "name") {
         const alreadyExist = cache[column].includes(cell);
         if (alreadyExist) {
           error = true;
@@ -99,22 +81,30 @@ export default function ImportItemsPage() {
           cache[column].push(cell);
         }
       } else if (
-        (column === "Sales Price" ||
-          column === "Purchase Price" ||
-          column === "Opening Stock" ||
-          column === "Low Stock") &&
-        cell &&
-        Number.isNaN(Number(cell))
+        column === "sales_price" ||
+        column === "purchase_price" ||
+        column === "opening_stock" ||
+        column === "low_stock"
       ) {
-        error = true;
-        modifiedRow[column] = {
-          type: "error",
-          title: "Error",
-          message: `Error on ${column}`,
-          [column]: cell,
-        };
+        if (cell && Number.isNaN(Number(cell))) {
+          error = true;
+          modifiedRow[column] = {
+            type: "error",
+            title: cell,
+            message: "A valid number is required.",
+            [column]: cell,
+          };
+        } else if (cell && cell < 0) {
+          error = true;
+          modifiedRow[column] = {
+            type: "error",
+            title: cell,
+            message: "This field cannot be negative.",
+            [column]: cell,
+          };
+        }
       }
-    });
+    }
     if (error) {
       itemsWithError.push(modifiedRow);
     } else {
@@ -124,7 +114,7 @@ export default function ImportItemsPage() {
 
   function updateRow(rowId, value) {
     const modifiedData = data.map((row) =>
-      row.id === rowId ? { id: rowId, ...value } : row
+      row.local_id === rowId ? { local_id: rowId, ...value } : row
     );
     const updatedErrors = errors.filter(
       (error) => parseInt(Object.keys(error)[0]) !== rowId
@@ -134,7 +124,7 @@ export default function ImportItemsPage() {
   }
 
   function deleteRow(id) {
-    const filteredData = data.filter((row) => row.id !== id);
+    const filteredData = data.filter((row) => row.local_id !== id);
     const updatedErrors = errors.filter(
       (error) => parseInt(Object.keys(error)[0]) !== id
     );
@@ -155,7 +145,7 @@ export default function ImportItemsPage() {
             <PageActions>
               <ImportButton
                 type={ITEMS}
-                data={renameColumns(itemsToImport, itemColumnMap)}
+                data={itemsToImport}
                 noOfImports={itemsToImport.length}
                 noOfErrors={itemsWithError.length}
                 populate={populate}
