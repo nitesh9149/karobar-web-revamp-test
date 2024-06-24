@@ -19,7 +19,7 @@ import { useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
-const columns = [
+export const itemColumns = [
   "Item Name",
   "Category",
   "Sales Price",
@@ -46,7 +46,7 @@ function ItemsTable({ data, deleteRow, updateRow }) {
     <Table>
       <TableHeader>
         <TableRow>
-          {columns.map((column) => (
+          {itemColumns.map((column) => (
             <TableHead key={column}>{column}</TableHead>
           ))}
           <TableHead>Action</TableHead>
@@ -72,7 +72,7 @@ const ItemRow = ({ row, updateRow, deleteRow }) => {
   return (
     <>
       <TableRow onClick={() => setModalOpen(true)}>
-        {columns.map((column) => {
+        {itemColumns.map((column) => {
           const rowKey = itemColumnMap[column];
           const cell = row[rowKey];
           return (

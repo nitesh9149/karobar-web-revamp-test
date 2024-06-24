@@ -53,7 +53,7 @@ export default function ImportItemsPage() {
         error = true;
         modifiedRow[column] = {
           type: "error",
-          title: modifiedRow[column] || "Missing",
+          title: typeof cell === "string" ? cell.trim() || "Missing" : cell,
           message: !cell
             ? missingErrorMessage[column]
             : errorEntry[column]?.[0],

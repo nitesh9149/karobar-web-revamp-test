@@ -27,7 +27,7 @@ const partyColumnMap = {
   "Receivable/Payable": "balance_type",
 };
 
-const columns = [
+export const partyColumns = [
   "Party Name",
   "Phone Number",
   "Customer/Supplier",
@@ -41,7 +41,7 @@ function PartiesTable({ data, deleteRow, updateRow }) {
     <Table>
       <TableHeader>
         <TableRow>
-          {columns.map((column) => (
+          {partyColumns.map((column) => (
             <TableHead key={column}>{column}</TableHead>
           ))}
           <TableHead>Action</TableHead>
@@ -67,7 +67,7 @@ const PartyRow = ({ row, updateRow, deleteRow }) => {
   return (
     <>
       <TableRow onClick={() => setModalOpen(true)}>
-        {columns.map((column) => {
+        {partyColumns.map((column) => {
           const rowKey = partyColumnMap[column];
           const cell = row[rowKey];
           return (
