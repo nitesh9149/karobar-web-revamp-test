@@ -19,7 +19,6 @@ function ResendOtp({ phoneNumber }) {
       toast({ title: data.detail || "Otp Sent Successfully!!" });
     },
     onError(error) {
-      console.log({ error });
       toast({
         intent: "destructiveOutline",
         title: "Something Went Wrong!!",

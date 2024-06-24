@@ -430,12 +430,12 @@ function AddBusinessForm({ children, className, onSuccess }) {
 }
 
 const businessSchema = z.object({
-  businessName: z.string().min(1, "Please enter a business Name"),
+  businessName: z.string().trim().min(1, "Please enter a business name"),
   businessCategory: z.string().min(1, "Please choose a business category"),
 });
 
 const personalSchema = z.object({
-  name: z.string().min(1, { message: "Please enter your name" }),
+  name: z.string().trim().min(1, { message: "Please enter your name" }),
 });
 
 export { AccountSwitch };

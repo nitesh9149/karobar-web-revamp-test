@@ -28,6 +28,7 @@ import { REGION } from "@/config/region";
 import { PhoneNumberWithPhoneCode } from "@/components/phone-number-with-phone-code";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { capitalizeFirstWordInSentence } from "@/utils";
 
 export const AddPhoneNumberForm = ({
   updatePhoneNumber,
@@ -64,17 +65,12 @@ export const AddPhoneNumberForm = ({
       toast({
         intent: "destructiveOutline",
         title:
-          error?.response?.data?.detail?.phone_number?.[0] ??
-          "Something went wrong!!",
+          capitalizeFirstWordInSentence(
+            error?.response?.data?.detail?.phone_number?.[0]
+          ) ?? "Something went wrong!!",
       });
     }
   }
-
-  const dialCode = form.watch("dialCode");
-
-  const countryByDialCode = REGION.countries.find(
-    (country) => country.dialCode === dialCode
-  );
 
   return (
     <Form {...form}>

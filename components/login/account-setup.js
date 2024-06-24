@@ -46,7 +46,7 @@ function AccountSetup({ profileType, stepBack }) {
     resolver: zodResolver(createAccountSetupSchema(user.country)),
     defaultValues: {
       profileType,
-      name: user?.name || "",
+      name: user?.fullName || "",
       businessName: "",
       businessCategory: "",
       country: "",
@@ -234,7 +234,7 @@ export { AccountSetup };
 
 const createAccountSetupSchema = (country) => {
   const baseSchema = z.object({
-    name: z.string().min(1, "Please enter name"),
+    name: z.string().trim().min(1, "Please enter name"),
     country: country
       ? z.literal("")
       : z.string().min(1, "Please choose country"),
@@ -244,7 +244,7 @@ const createAccountSetupSchema = (country) => {
     z.object({
       ...baseSchema.shape,
       profileType: z.literal(PROFILE_TYPES.BUSINESS),
-      businessName: z.string().min(1, "Please enter business name"),
+      businessName: z.string().trim().min(1, "Please enter business name"),
       businessCategory: z.string().min(1, "Please choose business category"),
     }),
     z.object({

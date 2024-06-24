@@ -11,6 +11,7 @@ import {
 import { useMutation } from "@tanstack/react-query";
 import { otpLogin } from "@/services/auth";
 import { ResendOtp } from "@/components/resend-otp";
+import { capitalizeFirstWordInSentence } from "@/utils";
 
 const maxOtpLength = 6;
 
@@ -42,7 +43,9 @@ export const OtpContainer = ({ afterSuccess, phoneNumber }) => {
         intent: "destructiveOutline",
         title:
           errorMessageObj?.detail?.otp?.[0] ??
-          errorMessageObj?.detail?.phone_number?.[0] ??
+          capitalizeFirstWordInSentence(
+            errorMessageObj?.detail?.phone_number?.[0]
+          ) ??
           "Something went wrong",
       });
     },
