@@ -68,7 +68,7 @@ export const ManageTransactionsSection = () => {
               </div>
               {value === "decimalPlaces" ? (
                 <DecimalPlacesSection
-                  value={transactionSettings?.decimalPlaces}
+                  value={transactionSettings.decimalPlaces}
                   onChange={debounce((value) => {
                     updateTransactionSetting({ decimalPlaces: value });
                     mutate({ meta: { decimal_places: value } });

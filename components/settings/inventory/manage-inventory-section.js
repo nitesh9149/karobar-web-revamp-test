@@ -56,9 +56,7 @@ export const ManageInventorySections = () => {
     }))
   );
 
-  const [stockCalculatedBy, setStockCalcultedBy] = useState(
-    inventorySettings?.stockValueCalculationBy || "sales_price"
-  );
+  const [stockCalculatedBy, setStockCalcultedBy] = useState();
 
   return (
     <>
@@ -94,7 +92,7 @@ export const ManageInventorySections = () => {
           <Switch
             aria-labelledby="inventoryImageLabel"
             aria-describedby="inventoryImageDesc"
-            defaultChecked={inventorySettings?.uploadImageItem || false}
+            defaultChecked={inventorySettings.uploadImageItem}
             onCheckedChange={debounce((checked) => {
               updateInventorySetting({ uploadImageItem: checked });
               mutate({ meta: { upload_image_item: checked } });
@@ -148,7 +146,7 @@ export const ManageInventorySections = () => {
             />
             {inventorySettings?.defaultUnit?.isSelected && (
               <DefaultUnitDialog
-                units={inventorySettings?.defaultUnit}
+                units={inventorySettings.defaultUnit}
                 mutate={mutate}
                 updateSettings={updateInventorySetting}
               />
@@ -170,7 +168,7 @@ export const ManageInventorySections = () => {
               </Tooltip>
             </div>
             <DecimalPlacesSection
-              value={inventorySettings?.decimalPlaces}
+              value={inventorySettings.decimalPlaces}
               onChange={debounce((value) => {
                 updateInventorySetting({ decimalPlaces: value });
                 mutate({ meta: { decimal_places: value } });
@@ -194,24 +192,16 @@ export const ManageInventorySections = () => {
             </Tooltip>
           </div>
           <ButtonRadioGroup
-            value={stockCalculatedBy}
-            onValueChange={(value) => {
-              setStockCalcultedBy(value);
+            defaultValue={
+              inventorySettings?.stockValueCalculationBy || "sales_price"
+            }
+            onValueChange={debounce((value) => {
               updateInventorySetting({ stockValueCalculationBy: value });
               mutate({ meta: { stock_value_calculation_by: value } });
-            }}
+            }, 300)}
           >
             {stockCalculationTypes.map(({ label, value }) => (
-              <ButtonRadioItem
-                key={value}
-                value={value}
-                intent={
-                  value === stockCalculatedBy
-                    ? "primaryAccentBordered"
-                    : "neutralAccent"
-                }
-                size="2"
-              >
+              <ButtonRadioItem key={value} value={value}>
                 {label}
               </ButtonRadioItem>
             ))}

@@ -19,6 +19,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { AuthorizedSignature } from "../my-account/authorized-signature";
 import { useUpdateBusinessInfo } from "@/query-mutations/business";
+import { useBusiness } from "@/context/business";
 
 const UploadSignatureDialogContent = ({ title, children, ...props }) => {
   return (
@@ -37,6 +38,7 @@ const UploadSignatureForm = ({
   initialvalues,
   onClose,
   updateInvoiceSetting,
+  mutate,
   ...props
 }) => {
   const form = useForm({
@@ -47,10 +49,12 @@ const UploadSignatureForm = ({
     },
   });
 
-  const { mutate, isPending } = useUpdateBusinessInfo({
-    onSuccess: () => {
-      onClose();
-    },
+  const {
+    business: { business },
+  } = useBusiness();
+
+  const { mutate: updateBusinessInfo, isPending } = useUpdateBusinessInfo({
+    error: () => {},
   });
 
   // const { setInvoiceSettings } = useInvoiceSettings();
@@ -60,9 +64,12 @@ const UploadSignatureForm = ({
     updateInvoiceSetting({
       showSignatureOnInvoice: showOnInvoice,
     });
+    mutate({ meta: { show_signature_on_invoice: showOnInvoice } });
     const formData = new FormData();
     formData.append("signature", signature);
-    mutate(formData);
+    formData.append("idx", business.idx);
+    updateBusinessInfo(formData);
+    onClose();
   }
 
   return (

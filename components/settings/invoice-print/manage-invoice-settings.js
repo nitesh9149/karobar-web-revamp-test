@@ -39,9 +39,6 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
     }))
   );
   const [showSignatureDialog, setShowSignatureDialog] = useState(false);
-  const [printType, setPrintType] = useState(
-    invoiceSettings?.defaultPrintType || "regular"
-  );
   const { mutate } = useUpdateInvoiceSettings();
 
   return (
@@ -52,34 +49,17 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
         description="You can select printing type as your preferences."
       >
         <ButtonRadioGroup
-          value={printType}
+          defaultValue={invoiceSettings?.defaultPrintType || "regular"}
           onValueChange={debounce((value) => {
-            setPrintType(value);
             mutate({ meta: { default_print_type: value } });
             updateInvoiceSetting({ defaultPrintType: value });
           }, 300)}
         >
-          <ButtonRadioItem
-            value="regular"
-            intent={
-              printType === "regular"
-                ? "primaryAccentBordered"
-                : "neutralAccent"
-            }
-            size="2"
-          >
+          <ButtonRadioItem value="regular" size="2">
             <PrinterIcon />
             Regular
           </ButtonRadioItem>
-          <ButtonRadioItem
-            value="thermal"
-            intent={
-              printType === "thermal"
-                ? "primaryAccentBordered"
-                : "neutralAccent"
-            }
-            size="2"
-          >
+          <ButtonRadioItem value="thermal" size="2">
             <ThermalIcon />
             Thermal
           </ButtonRadioItem>
@@ -116,8 +96,9 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
             <UploadSignatureDialogContent title="Add Signature for Invoices">
               <UploadSignatureForm
                 initialvalues={{
-                  showOnInvoice: invoiceSettings?.showSignatureOnInvoice,
+                  showOnInvoice: invoiceSettings.showSignatureOnInvoice,
                 }}
+                mutate={mutate}
                 updateInvoiceSetting={updateInvoiceSetting}
                 onClose={() => setShowSignatureDialog(false)}
               />
@@ -137,9 +118,8 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
             <TermsAndConditionsDialogContent title="Terms & Conditions">
               <TermsAndConditionsForm
                 initialvalues={{
-                  terms: invoiceSettings?.termsAndConditions,
-                  showOnInvoice:
-                    invoiceSettings?.showTermsAndConditionOnInvoice,
+                  terms: invoiceSettings.termsAndConditions,
+                  showOnInvoice: invoiceSettings.showTermsAndConditionOnInvoice,
                 }}
                 mutationFn={(values) => {
                   updateInvoiceSetting(snakeToCamelCase(values));
@@ -181,7 +161,8 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
         >
           <Select
             defaultValue={
-              invoiceSettings?.printPageSize || printType === "regular"
+              invoiceSettings?.printPageSize ||
+              invoiceSettings?.defaultPrintType === "regular"
                 ? pageSizesRegular[0].value
                 : pageSizesThermal[0].value
             }
@@ -189,7 +170,9 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
             <SelectTrigger intent="ghost">
               <SelectValue placeholder="Page Size" />
             </SelectTrigger>
-            <PageSizesSelectContent type={printType} />
+            <PageSizesSelectContent
+              type={invoiceSettings?.defaultPrintType || "regular"}
+            />
           </Select>
         </SettingsCardWrapper>
       </InvoiceSettingsSectionWrapper>
@@ -205,7 +188,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
                 {title}
                 <Select
                   defaultValue={
-                    invoiceSettings?.defaultAccount ||
+                    invoiceSettings.defaultAccount ||
                     paymentMethods?.find(
                       (method) => method?.account_type === "cash"
                     )?.idx ||

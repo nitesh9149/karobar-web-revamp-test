@@ -16,11 +16,19 @@ const ButtonRadioGroup = React.forwardRef(({ className, ...props }, ref) => (
 ButtonRadioGroup.displayName = RadioGroup.Root.displayName;
 
 const ButtonRadioItem = React.forwardRef(
-  ({ intent, size, className, disabled, ...props }, ref) => {
+  ({ intent, size = "2", className, disabled, ...props }, ref) => {
     return (
       <RadioGroup.Item
         disabled={disabled}
-        className={cn(buttonVariants({ intent, size, disabled, className }))}
+        className={cn(
+          buttonVariants({
+            intent: "neutralAccent",
+            size,
+            disabled,
+            className:
+              "data-[state=checked]:bg-surface-primary data-[state=checked]:text-primary data-[state=checked]:hover:bg-surface-primary-hover data-[state=checked]:active:bg-surface-primary-active data-[state=checked]:border border-primary-solid",
+          })
+        )}
         ref={ref}
         {...props}
       />
