@@ -51,6 +51,7 @@ function BrowseTutorialsList() {
       return prevData.nextCursor;
     },
   });
+  const tutorialsCount = tutorials?.data?.pages?.[0]?.count ?? 0;
   const filteredTutorials =
     tutorials?.data?.pages.flatMap((page) => page.results) || [];
   return (
@@ -95,9 +96,7 @@ function BrowseTutorialsList() {
         <Fragment>
           {isActiveCategory === "all-videos" && !searchValue && (
             <HeadingMd className="pb-4">
-              All videos{" "}
-              {filteredTutorials?.length > 0 &&
-                `(${filteredTutorials?.length})`}
+              All videos {tutorialsCount > 0 && `(${tutorialsCount})`}
             </HeadingMd>
           )}
           <div className="pb-10">
@@ -125,7 +124,10 @@ function BrowseTutorialsList() {
                         </div>
                       </DialogTrigger>
                       {video_link && (
-                        <DialogContentBasic title={" "} className="video-play-dialog max-w-[1080px] min-h-[604px] bg-transparent border-none shadow-0">
+                        <DialogContentBasic
+                          title={" "}
+                          className="video-play-dialog max-w-[1080px] min-h-[604px] bg-transparent border-none shadow-0"
+                        >
                           <IFrameWithFallback linkEmbed={link} title={title} />
                         </DialogContentBasic>
                       )}

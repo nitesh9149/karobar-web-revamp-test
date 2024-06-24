@@ -20,6 +20,7 @@ function useFaqs(params = {}) {
   params.country = "np";
   params.platform = "web";
   params.language = "english";
+  params.ordering = "order";
   const {
     business: { business },
   } = useBusiness();
@@ -37,6 +38,7 @@ function useFaqsCategories(params = {}) {
   params.country = "np";
   params.platform = "web";
   params.language = "english";
+  params.ordering = "order";
   const {
     business: { business },
   } = useBusiness();
