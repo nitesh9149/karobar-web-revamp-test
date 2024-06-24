@@ -200,11 +200,29 @@ export const ManageInventorySections = () => {
               mutate({ meta: { stock_value_calculation_by: value } });
             }, 300)}
           >
-            {stockCalculationTypes.map(({ label, value }) => (
-              <ButtonRadioItem key={value} value={value}>
-                {label}
-              </ButtonRadioItem>
-            ))}
+            <ButtonRadioItem
+              size="2"
+              intent={
+                inventorySettings?.stockValueCalculationBy === "sales_price" ||
+                inventorySettings?.stockValueCalculationBy == ""
+                  ? "primaryAccentBordered"
+                  : "neutralAccent"
+              }
+              value="sales_price"
+            >
+              Sales Price
+            </ButtonRadioItem>
+            <ButtonRadioItem
+              size="2"
+              intent={
+                inventorySettings?.stockValueCalculationBy === "purchase_price"
+                  ? "primaryAccentBordered"
+                  : "neutralAccent"
+              }
+              value="purchase_price"
+            >
+              Purchase Price
+            </ButtonRadioItem>
           </ButtonRadioGroup>
         </Card>
       </div>
@@ -426,11 +444,6 @@ const DefaultUnitDialog = ({ units, mutate, updateSettings }) => {
     </Dialog>
   );
 };
-
-const stockCalculationTypes = [
-  { label: "Sales Price", value: "sales_price" },
-  { label: "Purchase Price", value: "purchase_price" },
-];
 
 const alertTypes = [
   { label: "No Alert", value: "0" },

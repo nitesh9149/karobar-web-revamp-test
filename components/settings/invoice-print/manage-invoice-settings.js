@@ -55,11 +55,28 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
             updateInvoiceSetting({ defaultPrintType: value });
           }, 300)}
         >
-          <ButtonRadioItem value="regular" size="2">
+          <ButtonRadioItem
+            value="regular"
+            intent={
+              invoiceSettings?.defaultPrintType === "regular" ||
+              invoiceSettings?.defaultPrintType == ""
+                ? "primaryAccentBordered"
+                : "neutralAccent"
+            }
+            size="2"
+          >
             <PrinterIcon />
             Regular
           </ButtonRadioItem>
-          <ButtonRadioItem value="thermal" size="2">
+          <ButtonRadioItem
+            value="thermal"
+            intent={
+              invoiceSettings?.defaultPrintType === "thermal"
+                ? "primaryAccentBordered"
+                : "neutralAccent"
+            }
+            size="2"
+          >
             <ThermalIcon />
             Thermal
           </ButtonRadioItem>
