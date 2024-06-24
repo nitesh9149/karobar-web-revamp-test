@@ -113,6 +113,9 @@ function useCreateOrUpdateIncomeExpense(
       queryClient.invalidateQueries({
         queryKey: ["serial", "numbers", business.idx],
       });
+      queryClient.invalidateQueries({
+        queryKey: ["payment-account"],
+      });
       onSuccess?.(data);
     },
     onError: (error) => {
@@ -131,6 +134,9 @@ function useDeleteIncomeExpense({ onSuccess }) {
         queryKey: ["transactions", "list"],
       });
       queryClient.invalidateQueries({ queryKey: ["expense-category-detail"] });
+      queryClient.invalidateQueries({
+        queryKey: ["payment-account"],
+      });
       onSuccess?.(data);
     },
   });

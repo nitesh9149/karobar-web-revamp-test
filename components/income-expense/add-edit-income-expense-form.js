@@ -38,6 +38,7 @@ import {
   useTransactionDetail,
 } from "@/query-mutations/transactions";
 import { useCreateOrUpdateIncomeExpense } from "@/query-mutations/income-expense";
+import { IncomeExpenseCategorySelect } from "../income-expense-category-select";
 
 const IncomeExpenseDialogContent = ({ title, children, ...props }) => {
   return (
@@ -52,6 +53,7 @@ const IncomeExpenseForm = ({
   type = "expense",
   readOnlyMode = false,
   expenseDetail = { image_1: null, image_2: null, image_3: null },
+  category,
   paymentMethods,
   showPrefixDialog,
   togglePrefixDialog,
@@ -82,32 +84,35 @@ const IncomeExpenseForm = ({
   const prevSerialNumber = data?.[type];
 
   const typeTitle = type === "income" ? "Income" : "Expense";
-  const expenseSchema = z.object({
-    number: z.string().min(1, { message: `${typeTitle} No is required` }),
-    date: z.coerce.date(),
-    category: z
-      .string()
-      .min(1, { message: `${typeTitle} category is required` }),
-    totalAmount: z.coerce
-      .number()
-      .min(1, { message: "Total amount is required" }),
-    paymentMethod: z.string().min(1, { message: "Method is required" }),
-    expenseItems: z.array(
-      z.object({
-        name: z.string().optional(),
-        quantity: z.coerce.number().optional(),
-        rate: z.coerce.number().optional(),
-      })
-    ),
-    note: z.string().optional(),
-    expenseImages: z.array(z.any()).optional(),
-  });
+  const expenseSchema = z
+    .object({
+      number: z.string().min(1, { message: `${typeTitle} No is required` }),
+      date: z.coerce.date(),
+      category: z.any().optional(),
+      totalAmount: z.coerce
+        .number()
+        .min(1, { message: "Total amount is required" }),
+      paymentMethod: z.string().min(1, { message: "Method is required" }),
+      expenseItems: z.array(
+        z.object({
+          name: z.string().optional(),
+          quantity: z.coerce.number().optional(),
+          rate: z.coerce.number().optional(),
+        })
+      ),
+      note: z.string().optional(),
+      expenseImages: z.array(z.any()).optional(),
+    })
+    .refine((val) => val?.category?.idx, {
+      message: `${typeTitle} category is required`,
+      path: ["category"],
+    });
   const form = useForm({
     resolver: zodResolver(expenseSchema),
     defaultValues: {
       number: serialNumber || "",
       date: expenseDetail?.date || new Date(),
-      category: router.query.id || "",
+      category: category || "",
       totalAmount: Number(expenseDetail?.total_amount) || "",
       paymentMethod: expenseDetail?.from_account || paymentMethods[0]?.idx,
       note: expenseDetail?.note || "",
@@ -191,7 +196,7 @@ const IncomeExpenseForm = ({
       formatDate(new Date(data.date), "yyyy-MM-dd h:mm:ss")
     );
     formData.append("type", type);
-    formData.append("category", data.category);
+    formData.append("category", data.category.idx);
     formData.append("total_amount", data.totalAmount);
     formData.append("note", data.note);
     formData.append("from_account", data.paymentMethod);
@@ -348,11 +353,12 @@ const IncomeExpenseForm = ({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>{typeTitle} Category</FormLabel>
-                    <IncomeExpenseCategoryComboBox
-                      onCategoryDialogOpen={onCategoryDialogOpen}
-                      type={type}
+                    <IncomeExpenseCategorySelect
                       {...field}
+                      type={type}
+                      placeholder="Search for category"
                     />
+                    <FormMessage />
                   </FormItem>
                 )}
               />

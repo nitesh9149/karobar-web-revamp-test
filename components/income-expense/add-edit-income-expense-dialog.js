@@ -19,6 +19,7 @@ export const AddEditIncomeExpenseDialog = ({
   mode = "Add",
   expenseDetail,
   paymentMethods,
+  category,
   type = "expense",
   isLoading,
 }) => {
@@ -58,6 +59,7 @@ export const AddEditIncomeExpenseDialog = ({
             mode={mode}
             type={type}
             expenseDetail={expenseDetail}
+            category={category}
             openCategoryDialog={openCategoryDialog}
             showPrefixDialog={showPrefixDialog}
             togglePrefixDialog={togglePrefixDialog}

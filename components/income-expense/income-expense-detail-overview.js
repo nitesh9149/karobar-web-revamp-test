@@ -109,6 +109,11 @@ function IncomeExpenseDetailOverview({ type = "expense" }) {
             <AddEditIncomeExpenseDialog
               type={type}
               paymentMethods={paymentMethods}
+              category={{
+                idx: expenseCategoryDetail?.idx,
+                name: expenseCategoryDetail?.name,
+                type: type,
+              }}
               isLoading={isLoading}
             />
           </div>

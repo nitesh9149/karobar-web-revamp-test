@@ -148,6 +148,11 @@ export function IncomeExpenseTransactions({ type = "expense" }) {
                             type={type}
                             mode="Edit"
                             expenseDetail={expense}
+                            category={{
+                              idx: expense?.category,
+                              name: expense?.category_name,
+                              type: type,
+                            }}
                             paymentMethods={paymentMethods}
                           />
                           <DeleteIncomeExpenseItem

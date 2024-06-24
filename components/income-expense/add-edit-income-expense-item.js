@@ -22,7 +22,6 @@ export const AddEditIncomeExpenseItem = ({
   expenseItems = [],
   type = "expense",
 }) => {
-
   const { fields, append, remove } = useFieldArray({
     name: "expenseItems",
     control: control,
@@ -32,11 +31,11 @@ export const AddEditIncomeExpenseItem = ({
     0
   );
   useEffect(() => {
-    setValue(
-      "totalAmount",
-      subtotal.toString().includes(".") ? subtotal.toFixed(2) : subtotal
-    );
     if (subtotal) {
+      setValue(
+        "totalAmount",
+        subtotal.toString().includes(".") ? subtotal.toFixed(2) : subtotal
+      );
       clearErrors("totalAmount");
     }
   }, [subtotal, setValue, clearErrors]);
@@ -94,7 +93,7 @@ export const AddEditIncomeExpenseItem = ({
                       onChange={field.onChange}
                       onDeleteClick={() => {
                         remove(index);
-                        if (expenseItems?.length == 0) {
+                        if (expenseItems?.length == 1) {
                           setValue("totalAmount", "");
                         }
                       }}
