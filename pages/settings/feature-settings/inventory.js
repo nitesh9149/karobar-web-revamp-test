@@ -3,16 +3,19 @@ import { ManageInventorySections } from "@/components/settings/inventory/manage-
 import { Page, PageHeader } from "@/components/ui/page";
 import { SettingsLayoutWrapper } from "@/layouts/settings";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useFeatureSetting } from "@/context/feature-setting";
+import { NextSeo } from "next-seo";
 
 const InventoryFeaturesPage = () => {
   return (
-    <Page className="bg-secondary px-8 max-w-[620px] space-y-6">
-      <PageHeader title="Inventory Settings" />
-      <div className="space-y-8">
-        <ManageInventorySections />
-      </div>
-    </Page>
+    <>
+      <NextSeo title="Inventory Settings" />
+      <Page className="bg-secondary px-8 max-w-[620px] space-y-6">
+        <PageHeader title="Inventory Settings" />
+        <div className="space-y-8">
+          <ManageInventorySections />
+        </div>
+      </Page>
+    </>
   );
 };
 

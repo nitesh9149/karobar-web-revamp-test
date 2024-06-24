@@ -426,6 +426,10 @@ const getSettingLinks = (business) => {
           title: "Transactions",
           href: "/settings/feature-settings/transactions",
         },
+        {
+          title: "Invoice Print",
+          href: "/settings/feature-settings/invoice-print",
+        },
       ],
     },
   ];

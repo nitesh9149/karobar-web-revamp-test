@@ -25,23 +25,29 @@ const PaymentSelect = React.forwardRef(
             </SelectTrigger>
           </FormControl>
           <SelectContent sameAsTriggerWidth className="p-2">
-            {options?.map(({ idx, account_name, net_amount }) => (
-              <SelectItem key={idx} value={idx}>
-                <SelectJustifyBetween>
-                  <span className="max-w-[90px] truncate">
-                    <SelectItemText>{account_name}</SelectItemText>
-                  </span>
-                  <BodySm
-                    className={cn(
-                      "text-primary-hover ml-auto",
-                      net_amount < 0 && "text-secondary-hover"
-                    )}
-                  >
-                    {currencyFormatter(Math.abs(net_amount ?? 0))}
-                  </BodySm>
-                </SelectJustifyBetween>
-              </SelectItem>
-            ))}
+            {options?.length < 1 ? (
+              <div className="text-14 text-default grid place-content-center">
+                No Results Found.
+              </div>
+            ) : (
+              options.map(({ idx, account_name, net_amount }) => (
+                <SelectItem key={idx} value={idx}>
+                  <SelectJustifyBetween>
+                    <span className="max-w-[90px] truncate">
+                      <SelectItemText>{account_name}</SelectItemText>
+                    </span>
+                    <BodySm
+                      className={cn(
+                        "text-primary-hover ml-auto",
+                        net_amount < 0 && "text-secondary-hover"
+                      )}
+                    >
+                      {currencyFormatter(Math.abs(net_amount ?? 0))}
+                    </BodySm>
+                  </SelectJustifyBetween>
+                </SelectItem>
+              ))
+            )}
           </SelectContent>
         </Select>
       </>

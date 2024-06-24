@@ -3,8 +3,10 @@ import { FormControl } from "../ui/form";
 import {
   Combobox,
   ComboboxContent,
+  ComboboxEmpty,
   ComboboxInput,
   ComboboxItem,
+  ComboboxLoader,
 } from "../ui/combobox";
 import { useAllInventoryCategories } from "@/query-mutations/inventory";
 import { PlusIcon } from "../icons";
@@ -38,8 +40,6 @@ export const ItemCategories = forwardRef(function (
     },
   });
 
-  console.log({ categories });
-
   return (
     <Combobox
       value={value}
@@ -68,20 +68,17 @@ export const ItemCategories = forwardRef(function (
         className="!max-h-[280px]"
         afterLeave={() => setQuery("")}
       >
-        {query.length > 0 && categories?.length < 1 && (
+        {query.length > 0 && !categories?.length ? (
           <ComboboxItem value={{ idx: null, name: debouncedQuery }}>
             <span className="mr-2">
               <PlusIcon />
             </span>
             {`Add "${query}" to Categories`}
           </ComboboxItem>
-        )}
-        {isLoading ? (
-          <p>loading...</p>
-        ) : categories?.length < 1 ? (
-          <div className="text-sidebar-primary-9">
-            No Category Found and the error
-          </div>
+        ) : isLoading ? (
+          <ComboboxLoader />
+        ) : !categories?.length ? (
+          <ComboboxEmpty />
         ) : (
           categories?.map((category) => (
             <ComboboxItem key={category.idx} value={category.idx}>
