@@ -74,7 +74,7 @@ function ImportPartyDetailForm({
         initialValues?.party_type === "customer" ||
         initialValues.party_type === "supplier"
           ? initialValues.party_type
-          : "",
+          : partyTypes[0].value,
       partyAddress: initialValues?.address || "",
       openingBalance: initialValues?.opening_balance
         ? Math.abs(initialValues.opening_balance)
