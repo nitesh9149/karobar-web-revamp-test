@@ -1,10 +1,14 @@
+import { useAuth } from "@/context/auth";
 import { useBusiness } from "@/context/business";
 import {
   getContactInfo,
   getFaqCategoryDetail,
   getFaqs,
   getFaqsCategories,
+  getFeaturedTutorials,
   getTickets,
+  getTutorialCategories,
+  getTutorials,
   requestCallback,
   sendFeedback,
 } from "@/services/support";
@@ -17,7 +21,8 @@ import {
 } from "@tanstack/react-query";
 
 function useFaqs(params = {}) {
-  params.country = "np";
+  const { user } = useAuth();
+  params.country = user?.country.code;
   params.platform = "web";
   params.language = "english";
   params.ordering = "order";
@@ -26,7 +31,7 @@ function useFaqs(params = {}) {
   } = useBusiness();
   return useInfiniteQuery({
     initialPageParam: 1,
-    queryKey: ["faqs", business.idx, params],
+    queryKey: ["tutorials", business.idx, params],
     queryFn: getFaqs(params),
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
@@ -35,7 +40,8 @@ function useFaqs(params = {}) {
   });
 }
 function useFaqsCategories(params = {}) {
-  params.country = "np";
+  const { user } = useAuth();
+  params.country = user?.country.code;
   params.platform = "web";
   params.language = "english";
   params.ordering = "order";
@@ -53,8 +59,10 @@ function useFaqsCategories(params = {}) {
   });
 }
 function useFaqCategoryDetail(idx, params) {
-  params.country = "np";
+  const { user } = useAuth();
+  params.country = user?.country.code;
   params.language = "english";
+  params.ordering = "order";
   const {
     business: { business },
   } = useBusiness();
@@ -75,7 +83,8 @@ function useTickets(params) {
   });
 }
 function useContactInfo(params = {}) {
-  params.country = "np";
+  const { user } = useAuth();
+  params.country = user?.country.code;
   const {
     business: { business },
   } = useBusiness();
@@ -84,6 +93,55 @@ function useContactInfo(params = {}) {
     queryFn: getContactInfo(params),
   });
 }
+
+function useTutorials(params = {}) {
+  const { user } = useAuth();
+  params.country = user?.country.code;
+  params.platform = "web";
+  params.language = "english";
+  const {
+    business: { business },
+  } = useBusiness();
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: ["tutorials", business.idx, params],
+    queryFn: getTutorials(params),
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+    placeholderData: keepPreviousData,
+  });
+}
+
+function useFeaturedTutorials(params = {}) {
+  const { user } = useAuth();
+  params.country = user?.country.code;
+  params.platform = "web";
+  params.language = "english";
+  const {
+    business: { business },
+  } = useBusiness();
+  return useQuery({
+    queryKey: ["tutorials-featured", business.idx, params],
+    queryFn: getFeaturedTutorials(params),
+  });
+}
+
+function useTutorialCategories(params = {}) {
+  const { user } = useAuth();
+  params.country = user?.country.code;
+  params.platform = "web";
+  params.language = "english";
+  params.page_size = 1000;
+  const {
+    business: { business },
+  } = useBusiness();
+  return useQuery({
+    queryKey: ["tutorial-categories", business.idx, params],
+    queryFn: getTutorialCategories(params),
+  });
+}
+
 // mutations
 function useSendFeedback({ onSuccess, onError }) {
   return useMutation({
@@ -115,4 +173,7 @@ export {
   useSendFeedback,
   useRequestCallback,
   useContactInfo,
+  useTutorials,
+  useTutorialCategories,
+  useFeaturedTutorials,
 };

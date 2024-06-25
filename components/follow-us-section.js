@@ -8,17 +8,19 @@ function FollowUsSection({ about }) {
       <ul className="flex gap-3 flex-wrap">
         {about?.map(({ type, value }) => (
           <li key={type} className="w-full sm:w-auto">
-            <ButtonLink
-              className="w-full"
-              aria-label={type}
-              intent="outline"
-              size="2"
-              target="_blank"
-              href={value}
-              iconStart={socialIcons[type]}
-            >
-              @karobarapp
-            </ButtonLink>
+            {value && (
+              <ButtonLink
+                className="w-full"
+                aria-label={type}
+                intent="outline"
+                size="2"
+                target="_blank"
+                href={value}
+                iconStart={socialIcons[type]}
+              >
+                @karobarapp
+              </ButtonLink>
+            )}
           </li>
         ))}
       </ul>
