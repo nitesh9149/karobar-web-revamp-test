@@ -1,5 +1,6 @@
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import React from "react";
+import { z } from "zod";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { useShallow } from "zustand/react/shallow";

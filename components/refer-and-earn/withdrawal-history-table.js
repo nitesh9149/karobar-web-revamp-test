@@ -82,7 +82,7 @@ function WithdrawalHistoryTable({ withdrawalList, isLoading }) {
                       {status_title}
                     </Badge>
                   </TableCell>
-                  <TableCell>{formatNumber(Number(amount))}</TableCell>
+                  <TableCell>Rs. {formatNumber(Number(amount))}</TableCell>
                 </TableRow>
               );
             }

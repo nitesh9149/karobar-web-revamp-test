@@ -48,6 +48,7 @@ function AddEditReminderForm({
   const createOrEditReminderMutation = useCreateOrEditReminder({
     mode,
     onSuccess: (data) => {
+      form.reset();
       onSaveReminder();
       toast({
         intent: "successOutline",
@@ -115,6 +116,7 @@ function AddEditReminderForm({
                       date={field.value}
                       format="MMMM dd, yyyy"
                       setDate={field.onChange}
+                      prevDateDisabled
                     />
                     <FormMessage />
                   </FormItem>

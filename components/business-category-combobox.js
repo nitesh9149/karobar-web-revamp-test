@@ -29,7 +29,7 @@ const BusinessCategoryComboBox = forwardRef(function BusinessCategoryComboBox(
             startIcon={startIcon}
             displayValue={displayValue}
           >
-            {displayValue ?? "Select Business Category"}
+            {displayValue ?? "Select Category"}
           </ButtonAsInput>
         </FormControl>
       </PopoverTrigger>
