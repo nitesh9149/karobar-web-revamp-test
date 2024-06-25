@@ -268,7 +268,7 @@ const DeleteIncomeExpenseItem = ({ type, expenseIdx }) => {
             intent="danger"
             size="2"
           >
-            Yes Delete
+            Yes, Delete
           </ButtonWithLoader>
         </AlertDialogFooter>
       </AlertDialogContentBasic>
