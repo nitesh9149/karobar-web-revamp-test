@@ -11,16 +11,23 @@ import {
 import { FilterIcon } from "../icons";
 import { IconButton } from "../ui/icon-button";
 import { RequestForWithdrawalDialog } from "./request-for-withdrawal-dialog";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 function WithdrawalActions({ selectedSortBy, setSelectedSortBy }) {
   return (
     <>
       <PageActions className="max-[600px]:ml-auto max-[600px]:flex-row-reverse max-[600px]:flex-grow flex-row">
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <IconButton intent="neutralOutline" size="2" label="Filter">
-              <FilterIcon />
-            </IconButton>
-          </DropdownMenuTrigger>
+          <Tooltip>
+            <DropdownMenuTrigger asChild>
+              <TooltipTrigger asChild>
+                <IconButton intent="neutralOutline" size="2" label="Filter">
+                  <FilterIcon />
+                </IconButton>
+              </TooltipTrigger>
+            </DropdownMenuTrigger>
+            <TooltipContent title="Sort By" />
+          </Tooltip>
+
           <DropdownMenuContent>
             <DropdownMenuLabel>Sort By</DropdownMenuLabel>
             <DropdownMenuRadioGroup
