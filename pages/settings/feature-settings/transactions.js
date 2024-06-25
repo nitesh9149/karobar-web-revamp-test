@@ -3,15 +3,17 @@ import { Page, PageHeader } from "@/components/ui/page";
 import { SettingsLayoutWrapper } from "@/layouts/settings";
 import { ManageTransactionsSection } from "@/components/settings/transactions/manage-transactions-section";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useTransactionSettings } from "@/context/transaction-settings";
+import { NextSeo } from "next-seo";
 
 const TransactionsSettingsPage = () => {
-  const { transactionSettings: settings } = useTransactionSettings();
   return (
-    <Page className="bg-secondary px-8 space-y-6 max-w-[620px]">
-      <PageHeader title="Transaction Settings" />
-      <ManageTransactionsSection settings={settings} />
-    </Page>
+    <>
+      <NextSeo title="Transaction Settings" />
+      <Page className="bg-secondary px-8 space-y-6 max-w-[620px]">
+        <PageHeader title="Transaction Settings" />
+        <ManageTransactionsSection />
+      </Page>
+    </>
   );
 };
 const TransactionSettingsSkeleton = () => {

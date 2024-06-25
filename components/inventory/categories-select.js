@@ -3,8 +3,10 @@ import { FormControl } from "../ui/form";
 import {
   Combobox,
   ComboboxContent,
+  ComboboxEmpty,
   ComboboxInput,
   ComboboxItem,
+  ComboboxLoader,
 } from "../ui/combobox";
 import { useAllInventoryCategories } from "@/query-mutations/inventory";
 import { PlusIcon } from "../icons";
@@ -40,7 +42,6 @@ export const ItemCategories = forwardRef(function (
 
   return (
     <Combobox
-      immediate
       value={value}
       disabled={createCategoryMutation.isPending}
       onChange={(value) => {
@@ -67,18 +68,19 @@ export const ItemCategories = forwardRef(function (
         className="!max-h-[280px]"
         afterLeave={() => setQuery("")}
       >
-        {query.length > 0 && categories < 1 && (
+        {query.length > 0 && !categories?.length ? (
           <ComboboxItem value={{ idx: null, name: debouncedQuery }}>
             <span className="mr-2">
               <PlusIcon />
             </span>
             {`Add "${query}" to Categories`}
           </ComboboxItem>
-        )}
-        {isLoading ? (
-          <p>loading...</p>
+        ) : isLoading ? (
+          <ComboboxLoader />
+        ) : !categories?.length ? (
+          <ComboboxEmpty />
         ) : (
-          categories.map((category) => (
+          categories?.map((category) => (
             <ComboboxItem key={category.idx} value={category.idx}>
               {category.name}
             </ComboboxItem>

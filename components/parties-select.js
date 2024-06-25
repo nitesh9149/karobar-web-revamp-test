@@ -10,8 +10,10 @@ import {
 import {
   Combobox,
   ComboboxContent,
+  ComboboxEmpty,
   ComboboxInput,
   ComboboxItem,
+  ComboboxLoader,
 } from "./ui/combobox";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
@@ -27,7 +29,7 @@ export const PartiesSelect = React.forwardRef(function PartiesSelect(
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebounce(query);
 
-  const { data, isFetching, fetchNextPage, isFetchingNextPage } =
+  const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
     usePartiesList({
       params: {
         search: debouncedQuery,
@@ -52,16 +54,11 @@ export const PartiesSelect = React.forwardRef(function PartiesSelect(
       onChange(response);
     },
     onError: ({ response }) => {
-      const errorObj = response?.data?.detail;
-      let key = Object.keys(errorObj)[0];
-      const message = errorObj?.[key];
-      if (message) {
-        toast({
-          intent: "destructiveOutline",
-          title: message[0] || "Something went wrong",
-        });
-      }
-      return;
+      const errorMessage = response?.data?.detail;
+      return toast({
+        intent: "destructiveOutline",
+        title: errorMessage || "Something went wrong",
+      });
     },
   });
 
@@ -96,36 +93,41 @@ export const PartiesSelect = React.forwardRef(function PartiesSelect(
         afterLeave={() => setQuery("")}
         className="!max-h-[200px] overflow-y-auto scrollbar-thin z-50 w-full"
       >
-        {query.length > 0 && partiesCount < 1 && (
+        {query.length > 0 && partiesCount < 1 ? (
           <ComboboxItem value={{ idx: null, name: debouncedQuery, balance: 0 }}>
             <span className="mr-2">
               <PlusIcon />
             </span>
             {`Add "${query}" to Parties`}
           </ComboboxItem>
+        ) : isLoading ? (
+          <ComboboxLoader />
+        ) : partiesCount < 1 ? (
+          <ComboboxEmpty />
+        ) : (
+          partiesData?.map((party) => (
+            <ComboboxItem key={party.idx} value={party}>
+              <div className="flex justify-start gap-2 items-center">
+                <Image
+                  src={party?.image || "/img/avatar.png"}
+                  alt={`avatar of ${party.name}`}
+                  width={24}
+                  height={24}
+                  className="rounded-3"
+                />
+                {party.name}
+              </div>
+              <BodySm
+                className={cn(
+                  "text-primary-hover ml-auto text-nowrap",
+                  party.balance < 0 && "text-secondary-hover"
+                )}
+              >
+                {currencyFormatter(Math.abs(party?.balance ?? 0))}
+              </BodySm>
+            </ComboboxItem>
+          ))
         )}
-        {partiesData?.map((party) => (
-          <ComboboxItem key={party.idx} value={party}>
-            <div className="flex justify-start gap-2 items-center">
-              <Image
-                src={party?.image || "/img/avatar.png"}
-                alt={`avatar of ${party.name}`}
-                width={24}
-                height={24}
-                className="rounded-3"
-              />
-              {party.name}
-            </div>
-            <BodySm
-              className={cn(
-                "text-primary-hover ml-auto",
-                party.balance < 0 && "text-secondary-hover"
-              )}
-            >
-              {currencyFormatter(Math.abs(party?.balance ?? 0))}
-            </BodySm>
-          </ComboboxItem>
-        ))}
         {isFetchingNextPage && "Fetching Next Page"}
       </ComboboxContent>
     </Combobox>
