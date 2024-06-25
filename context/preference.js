@@ -73,43 +73,4 @@ function usePreferences() {
 
 // There are all the available options for preferences
 
-const dateFormats = {
-  yyyymmdd: "yyyy MMM dd",
-  ddmmyyyy: "dd MMM yyyy",
-  yyyymmddHyphen: "yyyy-MM-dd",
-  yyyymmddSlash: "yyyy/MM/dd",
-  mmddyyyy: "MM/dd/yyyy",
-  mmmddyyyy: "MMM dd, yyyy",
-};
-
-const calendarTypes = {
-  bs: "B.S.",
-  ad: "A.D.",
-};
-
-const numberFormats = {
-  indian: "10,00,000",
-  western: "1,000,000",
-};
-
-const currencyPositions = {
-  start: "Start",
-  western: "End",
-};
-
-const decimalPlaces = {
-  0: "12",
-  1: "12.3",
-  2: "12.35",
-  3: "12.357",
-};
-
-export {
-  dateFormats,
-  calendarTypes,
-  numberFormats,
-  currencyPositions,
-  decimalPlaces,
-  usePreferences,
-  PreferencesProvider,
-};
+export { usePreferences, PreferencesProvider };

@@ -26,8 +26,9 @@ import { PhoneNumberWithDialCode } from "@/components/phone-number-with-dial-cod
 
 const MyAccountForm = () => {
   const { toast } = useToast();
-  const { user, setUserInfo } = useAuth();
   const country = useUserCountry();
+  const { user, setUserInfo } = useAuth();
+
   const [isOtpDialogOpen, setIsOtpDialogOpen] = useState(false);
   const allowPhoneNumberChange = !user.phoneNumber;
 
@@ -79,7 +80,6 @@ const MyAccountForm = () => {
       // We can do this in top level of function body.
       // These field's will only be populated when there is
       // no error for a particular field
-
       const message =
         errorObj?.non_field_errors?.[0] ?? errorObj?.field_errors?.[0];
 

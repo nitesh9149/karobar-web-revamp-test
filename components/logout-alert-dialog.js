@@ -8,34 +8,10 @@ import {
   AlertDialogTrigger,
 } from "./ui/alert-dialog";
 import { Button } from "./ui/button";
-import Cookies from "js-cookie";
-import { BUSINESS_IDX, TOKEN_KEY } from "@/data/constants";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { handleLogout } from "@/services/user";
-import { useRouter } from "next/router";
+import { useLogout } from "@/query-mutations/user";
 
 function LogoutAlertDialog({ children, onOpenChange }) {
-  const queryClient = useQueryClient();
-  const router = useRouter();
-
-  const {
-    mutate: logout,
-    isSuccess,
-    isPending,
-  } = useMutation({
-    mutationFn: handleLogout,
-    onSuccess: () => {
-      queryClient.clear();
-
-      Cookies.remove(BUSINESS_IDX);
-      Cookies.remove(TOKEN_KEY);
-      localStorage.removeItem("isMultiusersVideo");
-      router.push("/login");
-    },
-    onError: (error) => {
-      console.log({ error });
-    },
-  });
+  const { mutate: logout, isSuccess, isPending } = useLogout();
 
   return (
     <Fragment>
