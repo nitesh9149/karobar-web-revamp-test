@@ -72,6 +72,7 @@ function usePreferences() {
 }
 
 // There are all the available options for preferences
+
 const dateFormats = {
   yyyymmdd: "yyyy MMM dd",
   ddmmyyyy: "dd MMM yyyy",

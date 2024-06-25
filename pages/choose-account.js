@@ -61,9 +61,9 @@ function ChooseAccountPage() {
           </div>
 
           <div className="space-y-2">
-            <HeadingXl>Select Profile Choose an account to continue</HeadingXl>
+            <HeadingXl>Select Profile </HeadingXl>
             <BodyLg className="text-default-secondary">
-              Select account to continue
+              Choose an account to continue
             </BodyLg>
           </div>
 
@@ -73,7 +73,7 @@ function ChooseAccountPage() {
               setAccount(data);
               setBusinessInfo(data);
             }}
-            className="mt-8 max-h-[520px] overflow-y-auto scrollbar-none flex flex-col space-y-4"
+            className="flex flex-col gap-y-4 mt-8 pr-1 max-h-[485px] overflow-y-auto scrollbar-thin "
           >
             {businesses.map((business) => {
               const active = business.business.idx === account?.business?.idx;
@@ -81,7 +81,7 @@ function ChooseAccountPage() {
                 <ButtonRadioItem
                   key={business.business.idx}
                   value={business}
-                  className="flex items-center p-4 rounded-5 justify-start gap-x-3"
+                  className="flex items-start p-4 rounded-5 justify-start gap-x-3"
                   intent={active ? "primaryAccentBordered" : "outline"}
                 >
                   <Avatar

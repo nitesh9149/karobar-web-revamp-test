@@ -17,17 +17,17 @@ import { BodyMd } from "@/components/ui/typography";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/context/auth";
 import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
-import { useSelectedCountry } from "@/context/country";
 import { Dialog, DialogContentBasic } from "@/components/ui/dialog";
 import { OtpContainer } from "./otp-container";
-import { PhoneNumberWithPhoneCode } from "@/components/phone-number-with-phone-code";
 import { capitalizeFirstWordInSentence } from "@/utils";
 import { useUpdateUser } from "@/query-mutations/user";
+import { useUserCountry } from "@/hooks/use-user-country";
+import { PhoneNumberWithDialCode } from "@/components/phone-number-with-dial-code";
 
 const MyAccountForm = () => {
   const { toast } = useToast();
   const { user, setUserInfo } = useAuth();
-  const { country } = useSelectedCountry();
+  const country = useUserCountry();
   const [isOtpDialogOpen, setIsOtpDialogOpen] = useState(false);
   const allowPhoneNumberChange = !user.phoneNumber;
 
@@ -214,7 +214,7 @@ const MyAccountForm = () => {
                   <FormItem>
                     <FormLabel>Your Phone Number</FormLabel>
                     <FormControl>
-                      <PhoneNumberWithPhoneCode
+                      <PhoneNumberWithDialCode
                         readOnly={!allowPhoneNumberChange}
                         placeholder="Enter your Phone Number"
                         maxLength={country.phoneNumberLength}
