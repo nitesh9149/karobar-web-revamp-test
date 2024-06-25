@@ -13,7 +13,7 @@ import {
 import { FormControl } from "./form";
 import Image from "next/image";
 import { Button, buttonVariants } from "./button";
-import { formatDate } from "date-fns";
+import { formatDate, isBefore } from "date-fns";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import VisuallyHidden from "./visually-hidden";
 import { Slot, Slottable } from "@radix-ui/react-slot";
@@ -451,6 +451,7 @@ const DatePicker = React.forwardRef(
       format = "yyyy-MM-dd",
       date,
       setDate,
+      prevDateDisabled = false,
     },
     ref
   ) => {
@@ -479,6 +480,16 @@ const DatePicker = React.forwardRef(
             selected={date}
             onSelect={setDate}
             initialFocus
+            disabled={
+              prevDateDisabled
+                ? (date) => {
+                    return isBefore(
+                      date,
+                      new Date(new Date().setHours(0, 0, 0, 0))
+                    );
+                  }
+                : false
+            }
           />
         </PopoverContent>
       </Popover>
