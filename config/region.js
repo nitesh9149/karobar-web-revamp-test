@@ -53,9 +53,10 @@ export const countries = {
     phoneNumberValidationRegex: /^9[6-9]\d{8}$/,
     hasPhoneLogin: true,
   },
+
   bangladesh: {
     name: "Bangladesh",
-    code: "bdr",
+    code: "bd",
     flag: "/img/flags/flag-bangladesh.png",
     dialCode: "+88",
     phoneNumberLength: 11,
@@ -80,11 +81,11 @@ const REGIONS = {
     languages: [languages.english, languages.nepali, languages.bangla],
 
     // default preferences
-    dateFormat: dateFormats.yyyymmdd,
     currencyPosition: currencyPositions.start,
     calendarType: calendarTypes.ad,
     numberFormat: numberFormats.indian,
     decimalPlace: decimalPlaces[0],
+    dateFormat: dateFormats.yyyymmdd,
   },
 };
 

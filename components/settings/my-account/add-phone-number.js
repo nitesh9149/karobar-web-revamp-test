@@ -23,12 +23,12 @@ import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 import Image from "next/image";
 import { updateUserInfo } from "@/services/user";
 import { useToast } from "@/hooks/use-toast";
-import { useSelectedCountry } from "@/context/country";
 import { REGION } from "@/config/region";
-import { PhoneNumberWithPhoneCode } from "@/components/phone-number-with-phone-code";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { capitalizeFirstWordInSentence } from "@/utils";
+import { useUserCountry } from "@/hooks/use-user-country";
+import { PhoneNumberWithDialCode } from "@/components/phone-number-with-dial-code";
 
 export const AddPhoneNumberForm = ({
   updatePhoneNumber,
@@ -36,7 +36,7 @@ export const AddPhoneNumberForm = ({
   ...props
 }) => {
   const { toast } = useToast();
-  const { country } = useSelectedCountry();
+  const country = useUserCountry();
 
   const form = useForm({
     resolver: zodResolver(
@@ -83,7 +83,7 @@ export const AddPhoneNumberForm = ({
               <FormItem>
                 <FormLabel>Add Phone Number</FormLabel>
                 <FormControl>
-                  <PhoneNumberWithPhoneCode
+                  <PhoneNumberWithDialCode
                     intent="transparent"
                     maxLength={country.phoneNumberLength}
                     placeholder="Enter your number"
