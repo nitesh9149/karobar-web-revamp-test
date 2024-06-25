@@ -74,7 +74,6 @@ function RequestForWithdrawalForm({ submitSuccess }) {
                 <FormControl>
                   <PositiveDecimalInput
                     intent="transparent"
-                    type="number"
                     startIcon="Rs."
                     {...field}
                   />

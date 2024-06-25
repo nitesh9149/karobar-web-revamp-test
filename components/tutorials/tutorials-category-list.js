@@ -1,25 +1,14 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { IconButton } from "../ui/icon-button";
 import { cn, scrollTo } from "@/utils";
-import { useQuery } from "@tanstack/react-query";
-import { axios } from "@/lib/axios";
 import { Fragment, useRef } from "react";
 import { Skeleton } from "../ui/skeleton";
 import { Button } from "../ui/button";
+import { useTutorialCategories } from "@/query-mutations/support";
+
 function TutorialsCategoryList({ isActiveCategory, SetIsActiveCategory }) {
-  const tutorialCategories = useQuery({
-    queryKey: ["tutorial-categories"],
-    queryFn: async function () {
-      const response = await axios.get(
-        "/support/tutorial-categories/?country=np&language=english&platform=web&page_size=100"
-      );
-      response.data?.results.unshift({
-        idx: "all-videos",
-        title: "All Videos",
-      });
-      return response.data;
-    },
-  });
+
+  const tutorialCategories = useTutorialCategories();
   const scrollRef = useRef(null);
   const { scrollXProgress, scrollX } = useScroll({ container: scrollRef });
   const prevBtnDisplay = useTransform(scrollX, (value) =>

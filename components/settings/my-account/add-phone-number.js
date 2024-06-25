@@ -28,6 +28,7 @@ import { REGION } from "@/config/region";
 import { PhoneNumberWithPhoneCode } from "@/components/phone-number-with-phone-code";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { capitalizeFirstWordInSentence } from "@/utils";
 
 export const AddPhoneNumberForm = ({
   updatePhoneNumber,
@@ -40,14 +41,9 @@ export const AddPhoneNumberForm = ({
   const form = useForm({
     resolver: zodResolver(
       z.object({
-        phoneNumber: z
-          .string()
-          .regex(country.phoneNumberValidationRegex, {
-            message: "Invalid phone number format",
-          })
-          .length(country.phoneNumberLength, {
-            message: `Please provide exactly ${country.phoneNumberLength} digits`,
-          }),
+        phoneNumber: z.string().regex(country.phoneNumberValidationRegex, {
+          message: "Invalid phone number format",
+        }),
       })
     ),
     defaultValues: {
@@ -69,17 +65,12 @@ export const AddPhoneNumberForm = ({
       toast({
         intent: "destructiveOutline",
         title:
-          error?.response?.data?.detail?.phone_number?.[0] ??
-          "Something went wrong!!",
+          capitalizeFirstWordInSentence(
+            error?.response?.data?.detail?.phone_number?.[0]
+          ) ?? "Something went wrong!!",
       });
     }
   }
-
-  const dialCode = form.watch("dialCode");
-
-  const countryByDialCode = REGION.countries.find(
-    (country) => country.dialCode === dialCode
-  );
 
   return (
     <Form {...form}>
@@ -94,6 +85,7 @@ export const AddPhoneNumberForm = ({
                 <FormControl>
                   <PhoneNumberWithPhoneCode
                     intent="transparent"
+                    maxLength={country.phoneNumberLength}
                     placeholder="Enter your number"
                     {...field}
                   />

@@ -15,16 +15,38 @@ import {
 } from "./import-item-detail-modal";
 import { EditIcon, TrashIcon } from "@/components/icons";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { columns } from "@/pages/import-data/items";
 import { useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+
+export const itemColumns = [
+  "Item Name",
+  "Category",
+  "Sales Price",
+  "Purchase Price",
+  "Opening Stock",
+  "Low Stock",
+  "Item Code",
+  "Remarks",
+];
+
+const itemColumnMap = {
+  "Item Name": "name",
+  Category: "category",
+  "Sales Price": "sales_price",
+  "Purchase Price": "purchase_price",
+  "Opening Stock": "opening_stock",
+  "Low Stock": "low_stock",
+  "Item Code": "code",
+  Remarks: "description",
+};
 
 function ItemsTable({ data, deleteRow, updateRow }) {
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          {columns.map((column) => (
+          {itemColumns.map((column) => (
             <TableHead key={column}>{column}</TableHead>
           ))}
           <TableHead>Action</TableHead>
@@ -33,7 +55,7 @@ function ItemsTable({ data, deleteRow, updateRow }) {
       <TableBody>
         {data.map((row) => (
           <ItemRow
-            key={row.id}
+            key={row.local_id}
             row={row}
             updateRow={updateRow}
             deleteRow={deleteRow}
@@ -46,16 +68,16 @@ function ItemsTable({ data, deleteRow, updateRow }) {
 
 const ItemRow = ({ row, updateRow, deleteRow }) => {
   const [isModalOpen, setModalOpen] = useState(false);
+  const currencyFormatter = useCurrencyPositionFormatter();
   return (
     <>
       <TableRow onClick={() => setModalOpen(true)}>
-        {columns.map((column) => {
-          const cell = row[column];
+        {itemColumns.map((column) => {
+          const rowKey = itemColumnMap[column];
+          const cell = row[rowKey];
           return (
-            <TableCell key={column}>
-              {column === "Sales Price" || column === "Purchase Price" ? (
-                `Rs. ${cell}`
-              ) : typeof cell === "object" ? (
+            <TableCell key={column} className="text-nowrap">
+              {typeof cell === "object" ? (
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <button className="flex gap-2 items-center text-icon-error">
@@ -78,12 +100,12 @@ const ItemRow = ({ row, updateRow, deleteRow }) => {
                   </TooltipTrigger>
                   <TooltipContent
                     intent="error"
-                    className="max-w-40"
+                    className="max-w-40 text-wrap"
                     title={cell.message}
                   />
                 </Tooltip>
-              ) : cell === 0 ? (
-                cell
+              ) : column === "Sales Price" || column === "Purchase Price" ? (
+                currencyFormatter(cell)
               ) : (
                 cell || TABLE_FALLBACK_TEXT
               )}
@@ -104,7 +126,7 @@ const ItemRow = ({ row, updateRow, deleteRow }) => {
             label="Delete Item"
             onClick={(e) => {
               e.stopPropagation();
-              deleteRow(row.id);
+              deleteRow(row.local_id);
             }}
             className="bg-transparent hover:text-icon-error text-icon-error"
           >
@@ -116,7 +138,7 @@ const ItemRow = ({ row, updateRow, deleteRow }) => {
         <ImportItemDetailModal>
           <ImportItemDetailForm
             afterSubmit={() => setModalOpen(false)}
-            rowId={row.id}
+            rowId={row.local_id}
             itemData={row}
             updateRow={updateRow}
           />

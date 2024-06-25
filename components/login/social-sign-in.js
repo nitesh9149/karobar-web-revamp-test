@@ -7,11 +7,10 @@ import { Fragment } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { RedirectLoader } from "../redirect-loader";
 import { useAuth } from "@/context/auth";
-import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/router";
-import { googleLogin } from "@/services/auth";
 import Cookies from "js-cookie";
 import { BUSINESS_IDX } from "@/data/constants";
+import { useLoginViaGoogle } from "@/query-mutations/auth";
 
 function LoginViaGoogle() {
   const router = useRouter();
@@ -22,12 +21,9 @@ function LoginViaGoogle() {
     mutate: loginViaGoogle,
     isSuccess,
     isPending,
-  } = useMutation({
-    mutationFn: googleLogin,
+  } = useLoginViaGoogle({
     onSuccess: (data) => {
       setUserInfo(data);
-
-      console.log({ businesses: data.businesses });
 
       if (data.businesses.length) {
         if (data.businesses.length === 1) {

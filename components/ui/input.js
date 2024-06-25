@@ -13,7 +13,7 @@ import {
 import { FormControl } from "./form";
 import Image from "next/image";
 import { Button, buttonVariants } from "./button";
-import { formatDate } from "date-fns";
+import { formatDate, isBefore } from "date-fns";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import VisuallyHidden from "./visually-hidden";
 import { Slot, Slottable } from "@radix-ui/react-slot";
@@ -170,16 +170,25 @@ const PositiveDecimalInput = React.forwardRef(({ onChange, ...props }, ref) => {
 
 PositiveDecimalInput.displayName = "PositiveDecimalInput";
 
-const PhoneNumberInput = React.forwardRef(({ onChange, ...props }, ref) => {
-  const handleChange = (e) => {
-    let text = e.target.value;
-    // only accepts plus, dash and numbers and removes any other characters
-    text = text.replace(/[^\d+\-]/g, "");
-    onChange(text);
-  };
+const PhoneNumberInput = React.forwardRef(
+  ({ onChange, maxLength = 17, ...props }, ref) => {
+    const handleChange = (e) => {
+      let text = e.target.value;
+      // only accepts plus, dash and numbers and removes any other characters
+      text = text.replace(/[^\d+\-]/g, "");
+      onChange(text);
+    };
 
-  return <Input ref={ref} {...props} onChange={handleChange} maxLength="17" />;
-});
+    return (
+      <InputwithIcons
+        ref={ref}
+        {...props}
+        onChange={handleChange}
+        maxLength={maxLength}
+      />
+    );
+  }
+);
 
 PhoneNumberInput.displayName = "PhoneNumberInput";
 
@@ -442,6 +451,7 @@ const DatePicker = React.forwardRef(
       format = "yyyy-MM-dd",
       date,
       setDate,
+      prevDateDisabled = false,
     },
     ref
   ) => {
@@ -470,6 +480,16 @@ const DatePicker = React.forwardRef(
             selected={date}
             onSelect={setDate}
             initialFocus
+            disabled={
+              prevDateDisabled
+                ? (date) => {
+                    return isBefore(
+                      date,
+                      new Date(new Date().setHours(0, 0, 0, 0))
+                    );
+                  }
+                : false
+            }
           />
         </PopoverContent>
       </Popover>

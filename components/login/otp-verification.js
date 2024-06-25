@@ -17,6 +17,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "../ui/input-otp";
 import Cookies from "js-cookie";
 import { BUSINESS_IDX } from "@/data/constants";
 import { ResendOtp } from "../resend-otp";
+import { useOtpLogin } from "@/query-mutations/auth";
 
 const maxOtpLength = 6;
 
@@ -32,8 +33,7 @@ export function OtpVerification({ phoneNumber, stepBack }) {
     mutate: otpLoginFn,
     isSuccess,
     isPending,
-  } = useMutation({
-    mutationFn: otpLogin,
+  } = useOtpLogin({
     onSuccess: (data) => {
       if (data?.businesses?.length) {
         if (Cookies.get(BUSINESS_IDX)) {
@@ -54,7 +54,6 @@ export function OtpVerification({ phoneNumber, stepBack }) {
       setUserInfo(data);
       setOtp("");
     },
-
     onError(error) {
       setOtp("");
       toast({

@@ -3,6 +3,7 @@ import {
   getReferAndEarn,
   getWithdrawalHistory,
   requestWithdrawal,
+  sendReminder,
 } from "@/services/refer-and-earn";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -25,6 +26,19 @@ function useWithdrawalHistory(params) {
   });
 }
 // mutations
+
+function useSendReminder({ onSuccess, onError }) {
+  return useMutation({
+    mutationFn: sendReminder,
+    onSuccess(data) {
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError(errorResponse);
+    },
+  });
+}
+
 function useRequestWithdrawal({ onSuccess, onError }) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -39,4 +53,9 @@ function useRequestWithdrawal({ onSuccess, onError }) {
   });
 }
 
-export { useReferAndEarn, useWithdrawalHistory, useRequestWithdrawal };
+export {
+  useReferAndEarn,
+  useWithdrawalHistory,
+  useRequestWithdrawal,
+  useSendReminder,
+};

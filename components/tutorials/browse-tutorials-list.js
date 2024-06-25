@@ -12,45 +12,26 @@ import { BodyLg, HeadingLg, HeadingMd } from "@/components/ui/typography";
 import { Fragment, useState } from "react";
 import { ChevronDown } from "@/components/icons";
 import { IFrameWithFallback } from "@/components/iframe";
-import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
-import { axios } from "@/lib/axios";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TutorialsCategoryList } from "./tutorials-category-list";
 import { FeaturedTutorials } from "./featured-tutorials";
 import { LoadingIndicator } from "../ui/loading-indicator";
 import { useDebounce } from "@/hooks/use-debounce";
+import { useTutorials } from "@/query-mutations/support";
 function BrowseTutorialsList() {
   const [isActiveCategory, SetIsActiveCategory] = useState("all-videos");
   const [searchValue, setSearchValue] = useState("");
 
   const debouncedSearchValue = useDebounce(searchValue, 200);
 
-  const tutorials = useInfiniteQuery({
-    queryKey: ["tutorials", debouncedSearchValue, isActiveCategory],
-    placeholderData: keepPreviousData,
-    queryFn: async function ({ pageParam }) {
-      let category = isActiveCategory != "all-videos" ? isActiveCategory : "";
-      const params = new URLSearchParams();
-      params.append("search", debouncedSearchValue);
-      params.append("page", pageParam);
-      params.append("category", category);
-      const response = await axios.get(
-        "/support/tutorials/?country=np&language=english&platform=web",
-        { params: params }
-      );
-      if (response.data.next) {
-        let params = new URL(response.data.next).searchParams;
-        const urlParams = new URLSearchParams(params);
-        const page = urlParams.get("page");
-        response.data.nextCursor = page;
-      }
-      return response.data;
-    },
-    initialPageParam: 1,
-    getNextPageParam: (prevData) => {
-      return prevData.nextCursor;
-    },
+  let category = isActiveCategory != "all-videos" ? isActiveCategory : "";
+
+  const tutorials = useTutorials({
+    search: debouncedSearchValue,
+    page_size: 6,
+    category: category,
   });
+  const tutorialsCount = tutorials?.data?.pages?.[0]?.count ?? 0;
   const filteredTutorials =
     tutorials?.data?.pages.flatMap((page) => page.results) || [];
   return (
@@ -95,9 +76,7 @@ function BrowseTutorialsList() {
         <Fragment>
           {isActiveCategory === "all-videos" && !searchValue && (
             <HeadingMd className="pb-4">
-              All videos{" "}
-              {filteredTutorials?.length > 0 &&
-                `(${filteredTutorials?.length})`}
+              All videos {tutorialsCount > 0 && `(${tutorialsCount})`}
             </HeadingMd>
           )}
           <div className="pb-10">
@@ -125,7 +104,10 @@ function BrowseTutorialsList() {
                         </div>
                       </DialogTrigger>
                       {video_link && (
-                        <DialogContentBasic title={" "} className="video-play-dialog max-w-[1080px] min-h-[604px] bg-transparent border-none shadow-0">
+                        <DialogContentBasic
+                          title={" "}
+                          className="video-play-dialog max-w-[1080px] min-h-[604px] bg-transparent border-none shadow-0"
+                        >
                           <IFrameWithFallback linkEmbed={link} title={title} />
                         </DialogContentBasic>
                       )}

@@ -4,24 +4,12 @@ import { TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tabs } from "@radix-ui/react-tabs";
 import { PartiesTable } from "@/components/import-data/parties/parties-table";
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
-import {
-  CsvDropzone,
-  partyColumnMap,
-  renameColumns,
-} from "@/components/import-data/csv-dropzone";
+import { CsvDropzone } from "@/components/import-data/csv-dropzone";
 import { PARTIES, ImportButton } from "@/components/import-data/import-btn";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 
-const receivablePayableOptions = ["Receivable", "Payable"];
-const types = ["Customer", "Supplier"];
-export const columns = [
-  "Party Name",
-  "Phone Number",
-  "Customer/Supplier",
-  "Opening Balance",
-  "Receivable/Payable",
-  "Address",
-];
+export const balanceTypes = ["receivable", "payable"];
+export const partyTypes = ["customer", "supplier"];
 
 const tabOptions = [
   {
@@ -35,21 +23,21 @@ const tabOptions = [
 ];
 
 const missingErrorMessage = {
-  "Party Name": "Party Name is Missing",
-  "Customer/Supplier": "Party Type is Missing",
-  "Opening Balance": "Opening Balance is Missing",
+  name: "Party Name is Missing",
+  party_type: "Party Type is Missing",
+  opening_balance: "opening Balance is Missing",
 };
 
 const typeCastingErrorMessage = {
-  "Phone Number": "Error on Party Phone Number",
-  "Customer/Supplier": "Error on Party Type",
-  "Opening Balance": "Error on Opening Balance",
-  "Receivable/Payable": "Error on Receivable/Payable",
+  phone_number: "Error on Party Phone Number",
+  party_type: "Error on Party Type",
+  opening_balance: "Error on Opening balance",
+  balance_type: "Error on Balance Type",
 };
 
 const alreadyExistErrorMessage = {
-  "Party Name": "Parties with same name Already Exist",
-  "Phone Number": "Parties with same number Already Exist",
+  name: "Parties with same name Already Exist",
+  phone_number: "Parties with same number Already Exist",
 };
 
 export default function ImportPartiesPage() {
@@ -59,41 +47,32 @@ export default function ImportPartiesPage() {
   const partiesWithError = [];
 
   const cache = {
-    "Party Name": [],
-    "Phone Number": [],
+    name: [],
+    phone_number: [],
   };
 
   data.forEach((row) => {
     let error = false;
     let modifiedRow = { ...row };
     const errorEntry = errors.find(
-      (error) => parseInt(Object.keys(error)[0]) === row.id
-    );
-    if (errorEntry) {
-      const errorDetails = errorEntry[row.id];
-      for (const column in errorDetails) {
-        const columnKey = Object.keys(partyColumnMap).find(
-          (key) => partyColumnMap[key] === column
-        );
-        if (columnKey && modifiedRow[columnKey]) {
-          error = true;
-          modifiedRow[columnKey] = {
-            type: "error",
-            title: modifiedRow[columnKey],
-            message: errorDetails[column].join(", "),
-            [columnKey]: modifiedRow[columnKey],
-          };
-        }
-      }
-    }
-    columns.forEach((column) => {
+      (error) => parseInt(Object.keys(error)[0]) === row.local_id
+    )?.[row.local_id];
+
+    for (const column in row) {
       const cell = modifiedRow[column];
-      if (cell && cell.type === "error") {
-        return;
-      }
-      if (!cell) {
+      if (errorEntry?.[column]) {
+        error = true;
+        modifiedRow[column] = {
+          type: "error",
+          title: typeof cell === "string" ? cell.trim() || "Missing" : cell,
+          message: !cell
+            ? missingErrorMessage[column]
+            : errorEntry[column]?.[0],
+          [column]: modifiedRow[column],
+        };
+      } else if (!cell) {
         //these are required rows so if empty missing message is shown
-        if (column === "Party Name" || column === "Customer/Supplier") {
+        if (column === "name" || column === "party_type") {
           error = true;
           modifiedRow[column] = {
             type: "error",
@@ -102,11 +81,8 @@ export default function ImportPartiesPage() {
             [column]: cell,
           };
         }
-        //if phone number exists, or party name check if they are duplicated
-      } else if (
-        (column === "Phone Number" && cell) ||
-        column === "Party Name"
-      ) {
+        //if phone_number exists, or name check if they are duplicated
+      } else if ((column === "phone_number" && cell) || column === "name") {
         const alreadyExist = cache[column].includes(cell);
         if (alreadyExist) {
           error = true;
@@ -117,7 +93,7 @@ export default function ImportPartiesPage() {
             [column]: cell,
           };
         } else {
-          if (column === "Phone Number" && cell) {
+          if (column === "phone_number" && cell) {
             if (Number.isNaN(Number(cell))) {
               error = true;
               modifiedRow[column] = {
@@ -133,25 +109,23 @@ export default function ImportPartiesPage() {
             cache[column].push(cell);
           }
         }
-      } else if (
-        column === "Customer/Supplier" ||
-        column === "Receivable/Payable"
-      ) {
+      } else if (column === "party_type" || column === "balance_type") {
         if (
-          (column === "Customer/Supplier" && !types.includes(cell)) ||
-          (column === "Receivable/Payable" &&
+          (column === "party_type" &&
+            !partyTypes.includes(cell?.toLowerCase())) ||
+          (column === "balance_type" &&
             cell &&
-            !receivablePayableOptions.includes(cell))
+            !balanceTypes.includes(cell?.toLowerCase()))
         ) {
           error = true;
           modifiedRow[column] = {
             type: "error",
-            title: "Error",
-            message: typeCastingErrorMessage[column],
+            title: cell || "Error",
+            message: `"${cell}" is not a valid choice.`,
             [column]: cell,
           };
         }
-      } else if (column === "Opening Balance") {
+      } else if (column === "opening_balance") {
         if (Number.isNaN(Number(cell))) {
           error = true;
           modifiedRow[column] = {
@@ -161,11 +135,11 @@ export default function ImportPartiesPage() {
             [column]: cell,
           };
         } else if (cell < 0) {
-          modifiedRow[column] = Math.abs(cell);
-          modifiedRow["Receivable/Payable"] = "Payable";
+          // modifiedRow[column] = Math.abs(cell);
+          modifiedRow["balance_type"] = "payable";
         }
       }
-    });
+    }
     if (error) {
       partiesWithError.push(modifiedRow);
     } else {
@@ -175,7 +149,7 @@ export default function ImportPartiesPage() {
 
   function updateRow(rowId, value) {
     const modifiedData = data.map((row) =>
-      row.id === rowId ? { id: rowId, ...value } : row
+      row.local_id === rowId ? { local_id: rowId, ...value } : row
     );
     const updatedErrors = errors.filter(
       (error) => parseInt(Object.keys(error)[0]) !== rowId
@@ -185,7 +159,7 @@ export default function ImportPartiesPage() {
   }
 
   function deleteRow(id) {
-    const filteredData = data.filter((row) => row.id !== id);
+    const filteredData = data.filter((row) => row.local_id !== id);
     const updatedErrors = errors.filter(
       (error) => parseInt(Object.keys(error)[0]) !== id
     );
@@ -206,7 +180,7 @@ export default function ImportPartiesPage() {
             <PageActions>
               <ImportButton
                 type={PARTIES}
-                data={renameColumns(partiesToImport, partyColumnMap)}
+                data={partiesToImport}
                 noOfImports={partiesToImport.length}
                 noOfErrors={partiesWithError.length}
                 populate={populate}

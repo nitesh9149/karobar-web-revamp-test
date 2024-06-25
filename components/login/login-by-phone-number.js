@@ -24,14 +24,9 @@ function LoginByPhoneNumberForm({ afterSubmit }) {
   const form = useForm({
     resolver: zodResolver(
       z.object({
-        phoneNumber: z
-          .string()
-          .regex(country.phoneNumberValidationRegex, {
-            message: "Invalid phone number format",
-          })
-          .length(country.phoneNumberLength, {
-            message: `Please provide exactly ${country.phoneNumberLength} digits`,
-          }),
+        phoneNumber: z.string().regex(country.phoneNumberValidationRegex, {
+          message: "Invalid phone number format",
+        }),
       })
     ),
     defaultValues: {
@@ -72,6 +67,7 @@ function LoginByPhoneNumberForm({ afterSubmit }) {
 
               <FormControl>
                 <PhoneNumberWithPhoneCode
+                  maxLength={country.phoneNumberLength}
                   placeholder={country.phoneNumberHintText}
                   startIconClassName={
                     REGION.countries.length > 1 && "pointer-events-auto"

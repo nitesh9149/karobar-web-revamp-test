@@ -52,7 +52,10 @@ function useCreateOrUpdateIncomeExpenseCategory({
     business: { business },
   } = useBusiness();
   return useMutation({
-    mutationFn: mode === "edit" ? updateIncomeExpenseCategory : createIncomeExpenseCategory,
+    mutationFn:
+      mode === "edit"
+        ? updateIncomeExpenseCategory
+        : createIncomeExpenseCategory,
     onSuccess: (data) => {
       queryClient.invalidateQueries({
         queryKey: ["expense-categories"],
@@ -70,13 +73,16 @@ function useCreateOrUpdateIncomeExpenseCategory({
   });
 }
 
-function useDeleteIncomeExpenseCategory({ onSuccess }) {
+function useDeleteIncomeExpenseCategory({ onSuccess, onError }) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: deleteIncomeExpenseCategory,
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["expense-categories"] });
       onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError(errorResponse);
     },
   });
 }
@@ -89,7 +95,8 @@ function useCreateOrUpdateIncomeExpense(
     business: { business },
   } = useBusiness();
   return useMutation({
-    mutationFn: mode === "Edit" ? updateIncomeExpense(expenseId) : createIncomeExpense,
+    mutationFn:
+      mode === "Edit" ? updateIncomeExpense(expenseId) : createIncomeExpense,
     onSuccess(data) {
       queryClient.invalidateQueries({
         queryKey: ["transactions"],
@@ -106,10 +113,13 @@ function useCreateOrUpdateIncomeExpense(
       queryClient.invalidateQueries({
         queryKey: ["serial", "numbers", business.idx],
       });
+      queryClient.invalidateQueries({
+        queryKey: ["payment-account"],
+      });
       onSuccess?.(data);
     },
-    onError(errorResponse) {
-      onError(errorResponse);
+    onError: (error) => {
+      onError?.(error);
     },
   });
 }
@@ -124,6 +134,9 @@ function useDeleteIncomeExpense({ onSuccess }) {
         queryKey: ["transactions", "list"],
       });
       queryClient.invalidateQueries({ queryKey: ["expense-category-detail"] });
+      queryClient.invalidateQueries({
+        queryKey: ["payment-account"],
+      });
       onSuccess?.(data);
     },
   });

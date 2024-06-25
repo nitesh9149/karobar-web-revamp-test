@@ -1,12 +1,15 @@
 import * as XLSX from "xlsx";
 import { useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
-import { cn, sleep } from "@/utils";
+import { cn } from "@/utils";
 import { BodyMd, BodySm } from "../ui/typography";
 import { Button } from "../ui/button";
 import { usePartyBulkCreate } from "@/query-mutations/parties";
 import { useItemBulkCreate } from "@/query-mutations/items";
 import { PARTIES } from "./import-btn";
+import { balanceTypes, partyTypes } from "@/pages/import-data/parties";
+import { itemColumns } from "./items/items-table";
+import { partyColumns } from "./parties/parties-table";
 
 const customDropzoneMessage = {
   "file-invalid-type": {
@@ -14,10 +17,20 @@ const customDropzoneMessage = {
     description:
       "It seems like the file format is incorrect. Please make sure you are uploading a valid Excel file.",
   },
+  "file-invalid-columns": {
+    title: "Incorrect File Columns",
+    description:
+      "It seems like the columns in your uploaded Excel file do not match the expected format. Please ensure your file has the correct column names & try again.",
+  },
   "file-too-large": {
     title: "Import Limit Exceeded",
     description:
       " It seems like the number of entries in your file exceeds your maximum limit for a single import. Please upload 500 items for each upload & try again.",
+  },
+  "file-empty": {
+    title: "Empty File",
+    description:
+      " It seems like the file is empty. Please upload file with valid items & try again.",
   },
   "server-error": {
     title: "Server Error",
@@ -25,48 +38,13 @@ const customDropzoneMessage = {
   },
 };
 
-// Function to rename columns in the data before submitting
-export const renameColumns = (data, columnMap) => {
-  const submitData = data.map((row, i) => {
-    const newRow = {};
-    for (const oldKey in row) {
-      const newKey = columnMap[oldKey] || oldKey;
-      newRow[newKey] = row[oldKey];
-    }
-    newRow.local_id = i;
-    if (newRow.party_type) {
-      newRow.party_type = newRow.party_type.toLowerCase();
-    }
-    if (
-      newRow.opening_balance &&
-      newRow.balance_type &&
-      newRow.balance_type === "Payable"
-    ) {
-      newRow.opening_balance = 0 - newRow.opening_balance;
-    }
-    return newRow;
-  });
-  return submitData;
-};
+const expectedColumns = ["Item Name", "Category"];
 
-export const partyColumnMap = {
-  "Party Name": "name",
-  "Phone Number": "phone_number",
-  "Customer/Supplier": "party_type",
-  "Opening Balance": "opening_balance",
-  Address: "address",
-  "Receivable/Payable": "balance_type",
-};
-
-export const itemColumnMap = {
-  "Item Name": "name",
-  Category: "category",
-  "Sales Price": "sales_price",
-  "Purchase Price": "purchase_price",
-  "Opening Stock": "opening_stock",
-  "Low Stock": "low_stock",
-  "Item Code": "code",
-  Remarks: "description",
+const formatNumber = (num, size = 2) => {
+  if (!num) return 0;
+  return typeof num === "number"
+    ? parseFloat(parseFloat(num).toFixed(size))
+    : num;
 };
 
 function CsvDropzone({ type, populate, maxRows = 500 }) {
@@ -81,11 +59,12 @@ function CsvDropzone({ type, populate, maxRows = 500 }) {
       populate(data, responseErrors);
       setLoading(false);
     },
-    onError: (err) => {
+    onError: () => {
       setError("server-error");
       setLoading(false);
     },
   });
+
   const createBulkItemMutation = useItemBulkCreate({
     saveData: false,
     onSuccess: (response) => {
@@ -93,7 +72,7 @@ function CsvDropzone({ type, populate, maxRows = 500 }) {
       populate(data, responseErrors);
       setLoading(false);
     },
-    onError: (err) => {
+    onError: () => {
       setError("server-error");
       setLoading(false);
     },
@@ -102,14 +81,14 @@ function CsvDropzone({ type, populate, maxRows = 500 }) {
   const onDrop = useCallback(
     (acceptedFiles, fileRejections) => {
       setError("");
-      //loading while uloading
       setLoading(true);
-      //if file is invalid set appropriate error
+
       if (fileRejections.length > 0) {
         const rejectionError = fileRejections[0].errors[0];
         setError(rejectionError.code);
         return setLoading(false);
       }
+
       const file = acceptedFiles[0];
       const reader = new FileReader();
 
@@ -117,61 +96,79 @@ function CsvDropzone({ type, populate, maxRows = 500 }) {
         const data = e.target.result;
         const workbook = XLSX.read(data, { type: "binary" });
         const sheetName = workbook.SheetNames[0];
-        const sheetData = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]);
+        const sheetData = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], {
+          header: 1,
+        });
+        if (sheetData?.length < 2) {
+          setLoading(false);
+          return setError("file-empty");
+        }
+
         if (sheetData?.length > maxRows) {
           setLoading(false);
           return setError("file-too-large");
         }
-        const sheetDataWithId = sheetData.map((data, index) => {
-          if (type === PARTIES) {
-            return {
-              ...data,
-              id: index,
-              "Opening Balance": data["Opening Balance"]
-                ? parseFloat(parseFloat(data["Opening Balance"]).toFixed(2))
-                : 0,
-            };
-          } else {
-            return {
-              ...data,
-              id: index,
-              "Low Stock": data["Low Stock"]
-                ? Math.max(
-                    0,
-                    parseFloat(parseFloat(data["Low Stock"]).toFixed(2))
-                  )
-                : 0,
-              "Opening Stock": data["Opening Stock"]
-                ? Math.max(
-                    0,
-                    parseFloat(parseFloat(data["Opening Stock"]).toFixed(2))
-                  )
-                : 0,
-              "Sales Price": data["Sales Price"]
-                ? Math.max(
-                    0,
-                    parseFloat(parseFloat(data["Sales Price"]).toFixed(2))
-                  )
-                : 0,
-              "Purchase Price": data["Purchase Price"]
-                ? Math.max(
-                    0,
-                    parseFloat(parseFloat(data["Purchase Price"]).toFixed(2))
-                  )
-                : 0,
-            };
-          }
-        });
-        setData(sheetDataWithId);
-        //check for errors and set them. this api doesnot update the database
+
+        const [sheetColumns, ...sheetDataWithoutColumns] = sheetData;
+        const columnMapping = sheetColumns.reduce((acc, column, index) => {
+          acc[column] = index;
+          return acc;
+        }, {});
+
         if (type === PARTIES) {
-          const dataToMutate = renameColumns(sheetDataWithId, partyColumnMap);
-          createBulkPartyMutation.mutate(dataToMutate);
+          if (!partyColumns.every((column) => column in columnMapping)) {
+            setLoading(false);
+            return setError("file-invalid-columns");
+          }
+          const payload = sheetDataWithoutColumns.map((data, index) => {
+            const balanceType = data[columnMapping["Receivable/Payable"]];
+            const partyType = data[columnMapping["Customer/Supplier"]];
+            return {
+              local_id: index,
+              name: data[columnMapping["Party Name"]] || "",
+              phone_number: data[columnMapping["Phone Number"]] || "",
+              opening_balance: formatNumber(
+                data[columnMapping["Opening Balance"]]
+              ),
+              party_type: partyTypes.includes(partyType?.toLowerCase())
+                ? partyType?.toLowerCase()
+                : partyType || "",
+              address: data[columnMapping["Address"]] || "",
+              balance_type: balanceTypes.includes(balanceType?.toLowerCase())
+                ? balanceType?.toLowerCase()
+                : balanceType || "",
+            };
+          });
+
+          setData(payload);
+          createBulkPartyMutation.mutate(payload);
         } else {
-          const dataToMutate = renameColumns(sheetDataWithId, itemColumnMap);
-          createBulkItemMutation.mutate(dataToMutate);
+          if (!itemColumns.every((column) => column in columnMapping)) {
+            setLoading(false);
+            return setError("file-invalid-columns");
+          }
+
+          const payload = sheetDataWithoutColumns.map((data, index) => {
+            return {
+              local_id: index,
+              name: data[columnMapping["Item Name"]] || "",
+              category: data[columnMapping["Category"]] || "",
+              sales_price: formatNumber(data[columnMapping["Sales Price"]]),
+              purchase_price: formatNumber(
+                data[columnMapping["Purchase Price"]]
+              ),
+              opening_stock: formatNumber(data[columnMapping["Opening Stock"]]),
+              low_stock: formatNumber(data[columnMapping["Low Stock"]]),
+              code: data[columnMapping["Item Code"]] || "",
+              description: data[columnMapping["Remarks"]] || "",
+            };
+          });
+
+          setData(payload);
+          createBulkItemMutation.mutate(payload);
         }
       };
+
       reader.readAsArrayBuffer(file);
     },
     [maxRows, createBulkPartyMutation, createBulkItemMutation, type]
