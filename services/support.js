@@ -48,6 +48,35 @@ async function requestCallback(payload) {
   const response = await authAxios.post("/support/callback-requests/", payload);
   return response.data;
 }
+
+function getTutorials(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get("/support/tutorials/", {
+      params: { page: pageParam, ...params },
+    });
+    return response.data;
+  };
+}
+function getFeaturedTutorials(params) {
+  return async () => {
+    const response = await authAxios.get("/support/tutorials/featured/", {
+      params: {...params },
+    });
+    return response.data;
+  };
+}
+function getTutorialCategories(params) {
+  return async () => {
+    const response = await authAxios.get("/support/tutorial-categories/", {
+      params: { ...params },
+    });
+    response.data?.results.unshift({
+      idx: "all-videos",
+      title: "All Videos",
+    });
+    return response.data;
+  };
+}
 export {
   getFaqs,
   getFaqsCategories,
@@ -55,5 +84,8 @@ export {
   getTickets,
   sendFeedback,
   requestCallback,
-  getContactInfo
+  getContactInfo,
+  getTutorials,
+  getTutorialCategories,
+  getFeaturedTutorials
 };

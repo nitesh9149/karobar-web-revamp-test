@@ -6,6 +6,8 @@ import {
   AccordionTrigger,
 } from "../ui/accordion";
 import { BodyMd, BodySm, HeadingMd } from "../ui/typography";
+import { WatchVideoDialog } from "../watch-video-dialog";
+import { getYoutubeIdFromEmbedLink } from "@/utils";
 
 function FaqsList() {
   const { data } = useFaqsCategories({ search: "Refer and Earn" });
@@ -16,7 +18,7 @@ function FaqsList() {
         <div className="border border-soft rounded-5 p-6">
           <HeadingMd className="mb-4">FAQs</HeadingMd>
           <Accordion type="single" defaultValue={faqList?.idx} collapsible>
-            {faqList?.map(({ question, answer, idx }) => (
+            {faqList?.map(({ question, answer, idx, video_link }) => (
               <AccordionItem className="border-soft" key={idx} value={idx}>
                 <AccordionTrigger>
                   <BodyMd className="font-medium">{question}</BodyMd>
@@ -25,6 +27,14 @@ function FaqsList() {
                   <BodySm className="text-default-secondary font-normal">
                     {answer}
                   </BodySm>
+                  {video_link && (
+                    <WatchVideoDialog
+                      className="mt-2"
+                      videoLabel="Watch Video"
+                      linkEmbed={getYoutubeIdFromEmbedLink(video_link)}
+                      title={question}
+                    />
+                  )}
                 </AccordionContent>
               </AccordionItem>
             ))}
