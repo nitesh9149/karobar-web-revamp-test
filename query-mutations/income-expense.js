@@ -8,6 +8,8 @@ import {
   getIncomeExpenseCategories,
   updateIncomeExpense,
   updateIncomeExpenseCategory,
+  getAllIncomeExpenseCategories,
+  getIncomeExpenseTransaction,
 } from "@/services/income-expense";
 import {
   keepPreviousData,
@@ -31,6 +33,18 @@ function useIncomeExpenseCategories({ params } = {}) {
     queryFn: getIncomeExpenseCategories(params),
   });
 }
+
+function useAllIncomeExpenseCategories({ params } = {}) {
+  const {
+    business: { business },
+  } = useBusiness();
+  return useQuery({
+    queryKey: ["expense-categories", "all", business.idx, params],
+    placeholderData: keepPreviousData,
+    queryFn: getAllIncomeExpenseCategories(params),
+  });
+}
+
 function useIncomeExpenseCategoriesDetail(idx) {
   const {
     business: { business },
@@ -39,6 +53,22 @@ function useIncomeExpenseCategoriesDetail(idx) {
     queryKey: ["expense-category-detail", business.idx, idx],
     enabled: idx ? true : false,
     queryFn: getIncomeExpenseCategoriesDetail(idx),
+  });
+}
+function useIncomeExpenseTransactions({ params, options }) {
+  console.log("params", params);
+  const {
+    business: { business },
+  } = useBusiness();
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: ["income-expense-transactions", "list", business.idx, params],
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+    placeholderData: keepPreviousData,
+    queryFn: getIncomeExpenseTransaction(params),
+    ...options,
   });
 }
 // mutations
@@ -143,7 +173,9 @@ function useDeleteIncomeExpense({ onSuccess }) {
 }
 export {
   useIncomeExpenseCategories,
+  useAllIncomeExpenseCategories,
   useIncomeExpenseCategoriesDetail,
+  useIncomeExpenseTransactions,
   useCreateOrUpdateIncomeExpenseCategory,
   useDeleteIncomeExpenseCategory,
   useCreateOrUpdateIncomeExpense,

@@ -3,7 +3,7 @@ import { Empty, EmptyTitle } from "../ui/empty-state";
 
 const NotFoundSection = ({ title = "No Transaction Found!" }) => {
   return (
-    <Empty className="w-full h-full flex flex-col items-center justify-center gap-6">
+    <Empty className="w-full flex flex-col items-center justify-center gap-6">
       <span aria-hidden>
         <svg
           xmlns="http://www.w3.org/2000/svg"

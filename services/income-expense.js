@@ -8,6 +8,19 @@ function getIncomeExpenseCategories(params) {
     return response.data;
   };
 }
+
+function getAllIncomeExpenseCategories(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get(
+      "/income-expense-categories/search-categories/",
+      {
+        params: { page: pageParam, ...params },
+      }
+    );
+    return response.data;
+  };
+}
+
 function getIncomeExpenseCategoriesDetail(idx) {
   return async () => {
     const response = await authAxios.get(`/income-expense-categories/${idx}/`);
@@ -29,6 +42,14 @@ async function deleteIncomeExpenseCategory(idx) {
   const response = await authAxios.delete(`/income-expense-categories/${idx}/`);
   return response.data;
 }
+function getIncomeExpenseTransaction(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get("/transactions/", {
+      params: { page: pageParam, ...params },
+    });
+    return response.data;
+  };
+}
 async function createIncomeExpense(formData) {
   const response = await authAxios.post("/income-expense/", formData);
   return response.data;
@@ -45,10 +66,12 @@ async function deleteIncomeExpense(idx) {
 }
 export {
   getIncomeExpenseCategories,
+  getAllIncomeExpenseCategories,
   getIncomeExpenseCategoriesDetail,
   createIncomeExpenseCategory,
   updateIncomeExpenseCategory,
   deleteIncomeExpenseCategory,
+  getIncomeExpenseTransaction,
   createIncomeExpense,
   updateIncomeExpense,
   deleteIncomeExpense,
