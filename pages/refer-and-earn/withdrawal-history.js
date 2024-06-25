@@ -43,7 +43,7 @@ function EmptyWithdrawal() {
       <EmptyResultState
         imageSrc="/img/empty-withdrawal.png"
         title="No Withdrawal History "
-        description="Earn money from each successful referrals and withdraw the easily"
+        description="Earn money from each successful referrals and withdraw them easily"
       />
     </div>
   );
