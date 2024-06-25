@@ -17,7 +17,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { IconButton } from "@/components/ui/icon-button";
 import { PositiveDecimalInput, Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { useCreateOrUpdateParty } from "@/query-mutations/parties";
@@ -36,15 +35,6 @@ function ImportPartyDetailModal({ children, ...props }) {
     </DialogContentBordered>
   );
 }
-
-const columnNamesMap = {
-  name: "Party Name",
-  phoneNumber: "Phone Number",
-  partyType: "Customer/Supplier",
-  openingBalance: "Opening Balance",
-  partyAddress: "Address",
-  balanceType: "Receivable/Payable",
-};
 
 //this function extracts values because some values may contain object with error
 const getInitialValues = (data) => {
@@ -78,27 +68,40 @@ function ImportPartyDetailForm({
   const form = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
-      name: initialValues?.[columnNamesMap.name] || "",
-      phoneNumber: initialValues?.[columnNamesMap.phoneNumber] || "",
+      name: initialValues?.name || "",
+      phoneNumber: initialValues?.phone_number || "",
       partyType:
-        initialValues?.[columnNamesMap.partyType] || partyTypes[0].value,
-      partyAddress: initialValues?.[columnNamesMap.partyAddress] || "",
-      openingBalance: initialValues?.[columnNamesMap.openingBalance] || 0,
+        initialValues?.party_type === "customer" ||
+        initialValues.party_type === "supplier"
+          ? initialValues.party_type
+          : "",
+      partyAddress: initialValues?.address || "",
+      openingBalance: initialValues?.opening_balance
+        ? Math.abs(initialValues.opening_balance)
+        : 0,
       openingBalanceType:
-        initialValues?.[columnNamesMap.balanceType] || paymentTypes[0].value,
+        initialValues?.balance_type === "receivable" ||
+        initialValues.balance_type === "payable"
+          ? initialValues.balance_type
+          : balanceTypes[0].value,
     },
   });
 
   const checkPartyMutation = useCreateOrUpdateParty({
     onSuccess: () => {
       //since we have to set it to the table
+      const balanceType = form.getValues().openingBalanceType;
+      const openingBalanceAmount = form.getValues().openingBalance;
       const modifiedValues = {
-        "Party Name": form.getValues().name,
-        "Customer/Supplier": form.getValues().partyType,
-        "Phone Number": form.getValues().phoneNumber,
-        Address: form.getValues().partyAddress,
-        "Opening Balance": form.getValues().openingBalance,
-        "Receivable/Payable": form.getValues().openingBalanceType,
+        name: form.getValues().name,
+        party_type: form.getValues().partyType,
+        phone_number: form.getValues().phoneNumber,
+        address: form.getValues().partyAddress,
+        opening_balance:
+          balanceType === "payable"
+            ? 0 - openingBalanceAmount
+            : openingBalanceAmount,
+        balance_type: balanceType,
       };
       updateRow(rowId, modifiedValues);
       afterSubmit();
@@ -110,10 +113,14 @@ function ImportPartyDetailForm({
         phone_number: "phoneNumber",
       };
       for (let key of Object.keys(errorObj)) {
-        form.setError(backendToFrontEndMap[key], {
-          type: "custom",
-          message: errorObj[key][0],
-        });
+        form.setError(
+          backendToFrontEndMap[key],
+          {
+            type: "custom",
+            message: errorObj[key][0],
+          },
+          { shouldFocus: true }
+        );
       }
       const message =
         errorObj?.non_field_errors?.[0] ?? errorObj?.field_errors?.[0];
@@ -128,7 +135,7 @@ function ImportPartyDetailForm({
   });
 
   async function onSubmit(values) {
-    const { name, phoneNumber } = values;
+    const { name, phoneNumber, openingBalance } = values;
     const payload = {
       name,
       //should pass "" instead of 0 to the backend
@@ -267,7 +274,7 @@ function ImportPartyDetailForm({
                       value={field.value}
                       onValueChange={field.onChange}
                     >
-                      {paymentTypes.map(({ label, value }) => (
+                      {balanceTypes.map(({ label, value }) => (
                         <ButtonRadioItem
                           size="2"
                           key={value}
@@ -316,7 +323,7 @@ const schema = z.object({
   }),
   partyAddress: z.string().optional(),
   openingBalance: z.coerce
-    .number()
+    .number({ invalid_type_error: "Opening Balance must be a valid number" })
     .min(0, {
       message: "Opening Balance cannot be negative",
     })
@@ -327,12 +334,12 @@ const schema = z.object({
 });
 
 const partyTypes = [
-  { label: "Customer", value: "Customer" },
-  { label: "Supplier", value: "Supplier" },
+  { label: "Customer", value: "customer" },
+  { label: "Supplier", value: "supplier" },
 ];
-const paymentTypes = [
-  { label: "To Receive", value: "Receivable" },
-  { label: "To Give", value: "Payable" },
+const balanceTypes = [
+  { label: "To Receive", value: "receivable" },
+  { label: "To Give", value: "payable" },
 ];
 
 export { ImportPartyDetailModal, ImportPartyDetailForm, getInitialValues };

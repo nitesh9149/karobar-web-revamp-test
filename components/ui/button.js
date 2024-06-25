@@ -31,6 +31,7 @@ const buttonVariants = cva(
           "text-default bg-transparent hover:bg-surface active:bg-surface-hover",
         danger:
           "bg-fill-error text-white hover:bg-fill-error-hover active:bg-fill-error-active",
+        dangerOutline: "text-error border border-border",
         none: "",
       },
       size: {
@@ -60,6 +61,7 @@ const iconsClasses = {
   link: "text-icon-primary",
   plain: "text-icon-primary",
   danger: "text-icon-primary-on-bg-fill",
+  dangerOutline: "text-icon-error",
   ghost: "text-icon-icon group-hover:text-icon-active",
   none: "",
 };
@@ -203,6 +205,7 @@ const ButtonAsInput = React.forwardRef(
       size,
       iconEnd,
       className,
+      containerClassname,
       ...props
     },
     ref
@@ -233,7 +236,12 @@ const ButtonAsInput = React.forwardRef(
           </span>
         )}
 
-        <span className={cn(!displayValue && "text-default-tertiary")}>
+        <span
+          className={cn(
+            !displayValue && "text-default-tertiary",
+            containerClassname
+          )}
+        >
           {children}
         </span>
 

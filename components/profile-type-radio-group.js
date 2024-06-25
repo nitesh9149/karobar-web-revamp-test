@@ -45,7 +45,7 @@ function ProfileTypeRadioGroup({ value, onValueChange }) {
 const profileTypes = [
   {
     id: 1,
-    title: "Business Account",
+    title: "Business Management",
     type: PROFILE_TYPES.BUSINESS,
     description: "Manage your business accounting and inventory easily.",
 

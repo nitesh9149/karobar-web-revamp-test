@@ -11,7 +11,6 @@ import {
 import { useQuery, useMutation } from "@tanstack/react-query";
 
 // query
-
 function useBusinessCategories() {
   return useQuery({
     queryKey: ["business", "categories", "list"],
@@ -25,7 +24,7 @@ function useBusinessDetail() {
   } = useBusiness();
   return useQuery({
     queryKey: ["business", "detail", business.idx],
-    queryFn: getBusinessDetail(business.idx),
+    queryFn: () => getBusinessDetail(business.idx),
   });
 }
 
@@ -58,21 +57,17 @@ function useUpdateBusinessInfo({ onError }) {
 
 function useCreateBusiness({ onSuccess, onError, ...options } = {}) {
   const { user, setUserInfo } = useAuth();
-  const { toast } = useToast();
   return useMutation({
     mutationFn: createBusiness,
     onSuccess(data) {
-      console.log({ data });
       setUserInfo({
         ...user,
         businesses: data.businesses,
       });
-      toast({ title: "Business Created Successfully" });
       onSuccess?.(data);
     },
     onError(error) {
       onError?.(error);
-      console.log("error is inside onError", error);
     },
     ...options,
   });

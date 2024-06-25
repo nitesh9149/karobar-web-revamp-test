@@ -30,15 +30,12 @@ import {
   SelectValue,
 } from "../ui/select";
 import { cn } from "@/utils";
-import {
-  usePartiesList,
-  usePartyCategories,
-  usePartySettings,
-} from "@/query-mutations/parties";
+import { usePartiesList, usePartyCategories } from "@/query-mutations/parties";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useFetchNextDataOnLastVirtualizedItem } from "@/hooks/use-fetch-next-data-on-last-virtualized-item";
 import { VirtualizedBrowseList } from "../virtualized-browse-list";
+import { useFeatureSetting } from "@/context/feature-setting";
 
 function BrowseParties() {
   const [query, setQuery] = useState("");
@@ -183,11 +180,11 @@ function BrowseParties() {
 }
 
 function PartyTypeFilter({ value, onValueChange }) {
-  const partySettingsQuery = usePartySettings();
-  const showPartyTypeAsSelect =
-    partySettingsQuery.isLoading || partySettingsQuery?.data?.party_category;
+  const partyCategory = useFeatureSetting(
+    (state) => state.partySettings.partyCategory
+  );
 
-  return showPartyTypeAsSelect ? (
+  return partyCategory ? (
     <Select value={value} onValueChange={onValueChange}>
       <SelectTrigger className="text-default-secondary">
         <SelectValue placeholder="Type" />
@@ -220,11 +217,12 @@ function PartyTypeFilter({ value, onValueChange }) {
 }
 
 function PartyCategorySelect({ value, onValueChange }) {
-  const partySettingsQuery = usePartySettings();
+  const partyCategory = useFeatureSetting(
+    (state) => state.partySettings.partyCategory
+  );
   const partyCategoryQuery = usePartyCategories();
 
-  return partySettingsQuery?.data?.party_category &&
-    !!partyCategoryQuery?.data?.length ? (
+  return partyCategory ? (
     <Select value={value} onValueChange={onValueChange}>
       <SelectTrigger className="text-default-secondary">
         <SelectValue placeholder="Category" />

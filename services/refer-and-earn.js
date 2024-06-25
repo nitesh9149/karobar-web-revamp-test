@@ -26,4 +26,17 @@ async function requestWithdrawal(payload) {
   );
   return response.data;
 }
-export { getReferAndEarn, getWithdrawalHistory, requestWithdrawal };
+
+async function sendReminder(payload) {
+  const response = await authAxios.post(
+    "/engagements/reminders/remind-friend/",
+    payload
+  );
+  return response.data;
+}
+export {
+  getReferAndEarn,
+  getWithdrawalHistory,
+  requestWithdrawal,
+  sendReminder,
+};

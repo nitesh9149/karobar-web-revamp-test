@@ -1,18 +1,9 @@
-import { axios } from "@/lib/axios";
-import { useQuery } from "@tanstack/react-query";
 import { TutorialVideoCard } from "./tutorial-video-card";
 import { getYoutubeIdFromEmbedLink } from "@/utils";
+import { useFeaturedTutorials } from "@/query-mutations/support";
 
 function FeaturedTutorials() {
-  const { data } = useQuery({
-    queryKey: ["tutorials-featured"],
-    queryFn: async function () {
-      const response = await axios.get(
-        "/support/tutorials/featured/?country=np&language=english&platform=web"
-      );
-      return response.data;
-    },
-  });
+  const { data } = useFeaturedTutorials();
   return (
     <>
       {data?.length > 0 && (

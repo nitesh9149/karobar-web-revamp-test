@@ -20,32 +20,33 @@ import { businessTypes } from "@/data/business";
 import { RedirectLoader } from "../redirect-loader";
 import { useAuth } from "@/context/auth";
 import { useRouter } from "next/router";
-import { CountrySelect } from "./country-select";
+import { CountrySelect, useCountryList } from "./country-select";
 import { PROFILE_TYPES } from "../profile-type-radio-group";
-import { useMutation } from "@tanstack/react-query";
-import { createBusiness } from "@/services/business";
 import { ArrowLeftIcon } from "../icons";
 import { REGION } from "@/config/region";
 import { BusinessCategoryComboBox } from "../business-category-combobox";
+import { useCreateBusiness } from "@/query-mutations/business";
+import Cookies from "js-cookie";
+import { BUSINESS_IDX } from "@/data/constants";
+import { useBusiness } from "@/context/business";
 
 function AccountSetup({ profileType, stepBack }) {
   const router = useRouter();
   const { toast } = useToast();
   const { user, setUserInfo } = useAuth();
+  const { setBusinessInfo } = useBusiness();
+  const { data: countries } = useCountryList();
+  const countryIdx = countries?.find(
+    (country) => country.code === user.country?.code
+  )?.idx;
 
-  const {
-    mutate: accountSetupFn,
-    isSuccess,
-    isPending,
-  } = useMutation({
-    mutationFn: createBusiness,
-  });
+  const { mutate: accountSetupFn, isSuccess, isPending } = useCreateBusiness();
 
   const form = useForm({
-    resolver: zodResolver(accountSetupSchema),
+    resolver: zodResolver(createAccountSetupSchema(user.country)),
     defaultValues: {
       profileType,
-      name: user?.name || "",
+      name: user?.fullName || "",
       businessName: "",
       businessCategory: "",
       country: "",
@@ -54,43 +55,56 @@ function AccountSetup({ profileType, stepBack }) {
 
   async function onSubmit(values) {
     const { name, businessName, businessCategory, country } = values;
-    let payload;
+    let payload = {
+      // If user already has a country configured
+      // then simply use that country.
+      // In that case the country coming from the
+      // select will always be a falsy value.
+      // So we are using countryIdx as a fallback
+      // value
+      country: country || countryIdx,
+      profile_type: profileType,
+      meta: {
+        user_full_name: name,
+      },
+    };
 
     if (profileType === PROFILE_TYPES.BUSINESS) {
       payload = {
+        ...payload,
         name: businessName,
         category: businessCategory,
-        profile_type: PROFILE_TYPES.BUSINESS,
         business_type: businessTypes[0].value,
-        country,
-        meta: {
-          user_full_name: name,
-        },
       };
     } else if (profileType === PROFILE_TYPES.PERSONAL) {
       payload = {
-        country,
+        ...payload,
         name,
-        profile_type: PROFILE_TYPES.PERSONAL,
-        meta: {
-          user_full_name: name,
-        },
       };
     }
 
     accountSetupFn(payload, {
       onSuccess(data) {
-        console.log("inside accountSetupFn", data);
+        form.reset();
         const businesses = data.businesses;
         setUserInfo({
           ...user,
           fullName: name,
           businesses,
         });
-        router.push("/choose-profile");
+        if (businesses.length === 1) {
+          const business = businesses[0];
+          Cookies.set(BUSINESS_IDX, business.business.idx, {
+            expires: 30,
+          });
+          setBusinessInfo(business);
+          router.push("/");
+        } else {
+          router.push("/choose-account");
+        }
       },
+
       onError(error) {
-        console.log({ error });
         toast({
           intent: "destructiveOutline",
           title:
@@ -104,8 +118,8 @@ function AccountSetup({ profileType, stepBack }) {
 
   return (
     <>
-      {isSuccess && <RedirectLoader>Setting up your Account...</RedirectLoader>}
-      <div className="md:p-12 mx-auto md:shadow-3 bg-background rounded-5  max-w-[550px] w-full">
+      {isSuccess && <RedirectLoader />}
+      <div className="md:p-12 mx-auto md:shadow-3 bg-background rounded-5 max-w-[550px] w-full">
         <div className="mb-16">
           <LightAndClassicModeImage>
             <Image
@@ -128,7 +142,7 @@ function AccountSetup({ profileType, stepBack }) {
         <div>
           <HeadingXl>Create an Account</HeadingXl>
           <BodyLg as="p" className="font-normal text-default-secondary">
-            Let’s create your account to get started.
+            Please enter the following details to get started
           </BodyLg>
 
           <Form {...form}>
@@ -176,18 +190,20 @@ function AccountSetup({ profileType, stepBack }) {
                   />
                 )}
 
-                <FormField
-                  name="country"
-                  render={({ field }) => {
-                    return (
-                      <FormItem>
-                        <FormLabel>Select Country</FormLabel>
-                        <CountrySelect {...field} />
-                        <FormMessage />
-                      </FormItem>
-                    );
-                  }}
-                />
+                {!user?.country && (
+                  <FormField
+                    name="country"
+                    render={({ field }) => {
+                      return (
+                        <FormItem>
+                          <FormLabel>Select Country</FormLabel>
+                          <CountrySelect {...field} />
+                          <FormMessage />
+                        </FormItem>
+                      );
+                    }}
+                  />
+                )}
               </div>
               <div className="flex items-center justify-between mt-16">
                 <Button
@@ -216,17 +232,24 @@ function AccountSetup({ profileType, stepBack }) {
 
 export { AccountSetup };
 
-const accountSetupSchema = z.discriminatedUnion("profileType", [
-  z.object({
-    profileType: z.literal(PROFILE_TYPES.BUSINESS),
-    name: z.string().min(1, "Please enter name"),
-    businessName: z.string().min(1, "Please enter business name"),
-    businessCategory: z.string().min(1, "Please choose business category"),
-    country: z.string().min(1, "Please choose country"),
-  }),
-  z.object({
-    profileType: z.literal(PROFILE_TYPES.PERSONAL),
-    name: z.string().min(1, "Please enter name"),
-    country: z.string().min(1, "Please choose country"),
-  }),
-]);
+const createAccountSetupSchema = (country) => {
+  const baseSchema = z.object({
+    name: z.string().trim().min(1, "Please enter name"),
+    country: country
+      ? z.literal("")
+      : z.string().min(1, "Please choose country"),
+  });
+
+  return z.discriminatedUnion("profileType", [
+    z.object({
+      ...baseSchema.shape,
+      profileType: z.literal(PROFILE_TYPES.BUSINESS),
+      businessName: z.string().trim().min(1, "Please enter business name"),
+      businessCategory: z.string().min(1, "Please choose business category"),
+    }),
+    z.object({
+      ...baseSchema.shape,
+      profileType: z.literal(PROFILE_TYPES.PERSONAL),
+    }),
+  ]);
+};

@@ -2,13 +2,10 @@ import Image from "next/image";
 import { ButtonWithLoader } from "../ui/button";
 import { BodyLg, BodyMd, HeadingXl } from "../ui/typography";
 import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
-import { useToast } from "@/hooks/use-toast";
 import { ProfileTypeRadioGroup } from "../profile-type-radio-group";
 import { REGION } from "@/config/region";
 
 function SelectProfileType({ profileType, setProfileType, afterSubmit }) {
-  const { toast } = useToast();
-
   function handleFormSubmit(event) {
     event.preventDefault();
     afterSubmit();
@@ -38,7 +35,7 @@ function SelectProfileType({ profileType, setProfileType, afterSubmit }) {
         <div className="space-y-2">
           <HeadingXl>Select Your Profile</HeadingXl>
           <BodyLg as="p" className="font-normal text-default-secondary">
-            Let&apos;s Get Started by Selecting Your Profile.
+            What will you use the app mostly for?
           </BodyLg>
         </div>
         <div className="mt-8">

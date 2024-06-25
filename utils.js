@@ -64,6 +64,13 @@ function getYoutubeIdFromEmbedLink(url) {
   return match && match[2].length === 11 ? match[2] : null;
 }
 
+function capitalizeFirstWordInSentence(inputStr) {
+  if (!inputStr) return inputStr;
+  const inputStrArr = inputStr.split(" ");
+  const firstWord = inputStrArr[0];
+  return capitalize(firstWord) + " " + inputStrArr.slice(1).join(" ");
+}
+
 function capitalize(word) {
   return word[0].toUpperCase() + word.substring(1);
 }
@@ -115,6 +122,7 @@ function getFirstLetterOfEveryWord(inputString) {
   // Join the first letters back into a single string
   return firstLetters.join("");
 }
+
 function copyText(text) {
   if (text) {
     navigator.clipboard.writeText(`${text}`);
@@ -144,7 +152,7 @@ function snakeToCamelCase(obj) {
   return camelCaseObj;
 }
 
-// calculattion for due date distance and overdue
+// calculation for due date distance and overdue
 function getDueDuration(date, dueDate) {
   let dueDistance = dueDate
     ? formatDistance(new Date(date), new Date(dueDate))
@@ -154,6 +162,7 @@ function getDueDuration(date, dueDate) {
     dueDate && overdue ? "Overdue" : dueDistance ? "Due in " + dueDistance : "";
   return dueDuration;
 }
+
 // returns status by comparing total amount and used amount
 function getInvoiceStatus(totalAmount, usedAmount) {
   const status =
@@ -190,6 +199,7 @@ function getUTCDateTime(date, time) {
     utcTime: `${hours}:${minutes}:${formattedSeconds}`,
   };
 }
+
 function getLocaleTime(isoString) {
   if (isoString) {
     // Parse the string into a Date object
@@ -201,6 +211,7 @@ function getLocaleTime(isoString) {
     return `${hours}:${minutes}`;
   }
 }
+
 export {
   cn,
   sleep,
@@ -225,4 +236,5 @@ export {
   incrementSerialNumber,
   getUTCDateTime,
   getLocaleTime,
+  capitalizeFirstWordInSentence,
 };

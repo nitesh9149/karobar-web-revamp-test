@@ -15,7 +15,6 @@ export const DeleteAllDialog = () => {
     <AlertDialog>
       <AlertDialogTrigger asChild>
         <Button
-          //intent error needed
           intent="secondaryAccentBordered"
           iconStart={TrashIcon}
           className="bg-transparent hover:bg-transparent active:bg-transparent"

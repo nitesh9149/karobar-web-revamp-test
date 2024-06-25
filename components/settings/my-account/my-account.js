@@ -14,32 +14,24 @@ import { LogoutIcon } from "../../icons";
 import { z } from "zod";
 import { Button, ButtonWithLoader } from "../../ui/button";
 import { BodyMd } from "@/components/ui/typography";
-import { updateUserInfo } from "@/services/user";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/context/auth";
 import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
-import { useMutation } from "@tanstack/react-query";
 import { useSelectedCountry } from "@/context/country";
 import { Dialog, DialogContentBasic } from "@/components/ui/dialog";
 import { OtpContainer } from "./otp-container";
 import { PhoneNumberWithPhoneCode } from "@/components/phone-number-with-phone-code";
+import { capitalizeFirstWordInSentence } from "@/utils";
+import { useUpdateUser } from "@/query-mutations/user";
 
 const MyAccountForm = () => {
   const { toast } = useToast();
   const { user, setUserInfo } = useAuth();
   const { country } = useSelectedCountry();
   const [isOtpDialogOpen, setIsOtpDialogOpen] = useState(false);
-
   const allowPhoneNumberChange = !user.phoneNumber;
 
-  const {
-    mutate: updateUser,
-    isPending,
-    data,
-    isSuccess,
-    status,
-  } = useMutation({
-    mutationFn: updateUserInfo,
+  const { mutate: updateUser, isPending } = useUpdateUser({
     onSuccess: (data) => {
       if (data.detail === "Phone number change OTP sent.") {
         setIsOtpDialogOpen(true);
@@ -60,7 +52,6 @@ const MyAccountForm = () => {
 
     onError({ response }) {
       const errorObj = response?.data?.detail;
-      console.log({ errorObj });
 
       const backendToFrontEndMap = {
         name: "fullName",
@@ -69,16 +60,17 @@ const MyAccountForm = () => {
       };
 
       for (let key of Object.keys(errorObj)) {
-        console.log(backendToFrontEndMap[key], {
-          type: "custom",
-          message: errorObj[key][0],
-        });
+        let message = errorObj[key][0];
+
+        if (backendToFrontEndMap[key] === backendToFrontEndMap.phone_number) {
+          message = capitalizeFirstWordInSentence(message);
+        }
 
         form.setError(
           backendToFrontEndMap[key],
           {
             type: "custom",
-            message: errorObj[key][0],
+            message: message,
           },
           { shouldFocus: true }
         );
@@ -87,6 +79,7 @@ const MyAccountForm = () => {
       // We can do this in top level of function body.
       // These field's will only be populated when there is
       // no error for a particular field
+
       const message =
         errorObj?.non_field_errors?.[0] ?? errorObj?.field_errors?.[0];
 
@@ -103,14 +96,11 @@ const MyAccountForm = () => {
     resolver: zodResolver(
       z.object({
         photo: z.any(),
-        fullName: z.string().min(1, { message: "Please enter your full Name" }),
+        fullName: z.string().min(1, { message: "Please enter your Full Name" }),
         phoneNumber: z
           .string()
           .regex(country.phoneNumberValidationRegex, {
-            message: "Invalid Phone Number format",
-          })
-          .length(country.phoneNumberLength, {
-            message: `Please provide exactly ${country.phoneNumberLength} digits`,
+            message: "Invalid phone number format",
           })
           .optional()
           .or(z.literal("")),
@@ -144,7 +134,6 @@ const MyAccountForm = () => {
   const phoneNumber = form.watch("phoneNumber");
 
   useEffect(() => {
-    console.log({ userPhoneNumber: user.phoneNumber });
     form.setValue("phoneNumber", user.phoneNumber ?? "");
   }, [form, user.phoneNumber]);
 
@@ -154,7 +143,7 @@ const MyAccountForm = () => {
         <DialogContentBasic
           title="Verify OTP"
           description={`An OTP code has been sent to ${country.dialCode} ${phoneNumber}`}
-          className="p-6 w-4/5 lg:max-w-md overflow-y-auto"
+          className="p-6 max-w-md overflow-y-auto"
         >
           <OtpContainer
             phoneNumber={phoneNumber}
@@ -228,6 +217,7 @@ const MyAccountForm = () => {
                       <PhoneNumberWithPhoneCode
                         readOnly={!allowPhoneNumberChange}
                         placeholder="Enter your Phone Number"
+                        maxLength={country.phoneNumberLength}
                         {...field}
                       />
                     </FormControl>

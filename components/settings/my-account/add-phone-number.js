@@ -8,7 +8,6 @@ import {
   FormLabel,
   FormMessage,
 } from "../../ui/form";
-import { Input } from "../../ui/input";
 import { UnfoldIcon } from "../../icons";
 import {
   Command,
@@ -27,6 +26,9 @@ import { useToast } from "@/hooks/use-toast";
 import { useSelectedCountry } from "@/context/country";
 import { REGION } from "@/config/region";
 import { PhoneNumberWithPhoneCode } from "@/components/phone-number-with-phone-code";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { capitalizeFirstWordInSentence } from "@/utils";
 
 export const AddPhoneNumberForm = ({
   updatePhoneNumber,
@@ -37,6 +39,13 @@ export const AddPhoneNumberForm = ({
   const { country } = useSelectedCountry();
 
   const form = useForm({
+    resolver: zodResolver(
+      z.object({
+        phoneNumber: z.string().regex(country.phoneNumberValidationRegex, {
+          message: "Invalid phone number format",
+        }),
+      })
+    ),
     defaultValues: {
       dialCode: country.dialCode,
       phoneNumber: "",
@@ -53,21 +62,15 @@ export const AddPhoneNumberForm = ({
       updatePhoneNumber(values.phoneNumber);
       toast({ title: data?.detail || "Otp Sent Successfully!!" });
     } catch (error) {
-      console.log({ error });
       toast({
         intent: "destructiveOutline",
         title:
-          error?.response?.data?.detail?.phone_number?.[0] ??
-          "Something went wrong!!",
+          capitalizeFirstWordInSentence(
+            error?.response?.data?.detail?.phone_number?.[0]
+          ) ?? "Something went wrong!!",
       });
     }
   }
-
-  const dialCode = form.watch("dialCode");
-
-  const countryByDialCode = REGION.countries.find(
-    (country) => country.dialCode === dialCode
-  );
 
   return (
     <Form {...form}>
@@ -76,22 +79,13 @@ export const AddPhoneNumberForm = ({
           <FormField
             control={form.control}
             name="phoneNumber"
-            rules={{
-              required: "Please enter a phone number",
-              validate: (value) =>
-                countryByDialCode.phoneNumberValidationRegex.test(value) ||
-                "Invalid PhoneNumber format",
-              length: {
-                value: countryByDialCode.phoneNumberLength,
-                message: `Please provide exactly ${countryByDialCode.phoneNumberLength} digits`,
-              },
-            }}
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Add Phone Number</FormLabel>
                 <FormControl>
                   <PhoneNumberWithPhoneCode
                     intent="transparent"
+                    maxLength={country.phoneNumberLength}
                     placeholder="Enter your number"
                     {...field}
                   />

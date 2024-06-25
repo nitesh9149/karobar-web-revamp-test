@@ -8,6 +8,7 @@ import { collectHref, getSettingLinks } from "../settings/sidebar";
 import { useRouter } from "next/router";
 import { ProtectedLayout } from "../protected";
 import { ErrorBoundary } from "@/components/error-boundary";
+import { FeatureSettingProvider } from "@/context/feature-setting";
 
 function DashboardLayout({ children }) {
   return <HeaderAndSidebar>{children}</HeaderAndSidebar>;
@@ -15,7 +16,8 @@ function DashboardLayout({ children }) {
 
 function HeaderAndSidebar({ children }) {
   const router = useRouter();
-  const { business } = useBusiness();
+  const { business, featureSetting } = useBusiness();
+
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
     const settingHrefs = collectHref(
       getSettingLinks(business.business.profileType)
@@ -53,8 +55,17 @@ function HeaderAndSidebar({ children }) {
           isOpen={isSidebarOpen}
           handleToggleSidebar={handleToggleSidebar}
         />
+
         <main className="min-w-0 min-h-0 scrollbar-thin  flex-grow  overflow-y-auto">
-          <ErrorBoundary>{children}</ErrorBoundary>
+          <ErrorBoundary>
+            {/* Just render everything from scratch. If business Id get's changed */}
+            <FeatureSettingProvider
+              key={business.business.idx}
+              featureSetting={featureSetting}
+            >
+              {children}
+            </FeatureSettingProvider>
+          </ErrorBoundary>
         </main>
       </div>
     </div>

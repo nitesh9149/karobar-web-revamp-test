@@ -19,7 +19,7 @@ export const AddEditIncomeExpenseItem = ({
   control,
   setValue,
   clearErrors,
-  expenseItems,
+  expenseItems = [],
   type = "expense",
 }) => {
   const { fields, append, remove } = useFieldArray({
@@ -31,8 +31,11 @@ export const AddEditIncomeExpenseItem = ({
     0
   );
   useEffect(() => {
-    setValue("totalAmount", subtotal);
     if (subtotal) {
+      setValue(
+        "totalAmount",
+        subtotal.toString().includes(".") ? subtotal.toFixed(2) : subtotal
+      );
       clearErrors("totalAmount");
     }
   }, [subtotal, setValue, clearErrors]);
@@ -72,10 +75,10 @@ export const AddEditIncomeExpenseItem = ({
                   name={`expenseItems.${index}.quantity`}
                   render={({ field }) => (
                     <IncomeExpenseInputCell
-                      value={field.value}
-                      type="number"
                       className="w-[30%]"
+                      value={field.value}
                       onChange={field.onChange}
+                      name="quantity"
                     />
                   )}
                 />
@@ -90,11 +93,10 @@ export const AddEditIncomeExpenseItem = ({
                       onChange={field.onChange}
                       onDeleteClick={() => {
                         remove(index);
-                        if (expenseItems?.length == 0) {
+                        if (expenseItems?.length == 1) {
                           setValue("totalAmount", "");
                         }
                       }}
-                      type="number"
                     />
                   )}
                 />
@@ -119,8 +121,24 @@ const IncomeExpenseInputCell = ({
   className,
   name,
   onDeleteClick,
+  onChange,
   ...props
 }) => {
+  const handleChange = (e) => {
+    let text = e.target.value;
+    // Remove any non-digit or non-decimal characters, except the first decimal point
+    text = text.replace(/[^\d.]/g, "");
+    // Ensure no more than one decimal point
+    const parts = text.split(".");
+    if (parts.length > 2) {
+      text = parts[0] + "." + parts.slice(1).join("");
+    }
+    // Limit decimal places to two
+    if (parts.length === 2 && parts[1].length > 2) {
+      text = `${parts[0]}.${parts[1].slice(0, 2)}`;
+    }
+    onChange(text);
+  };
   return (
     <td className={cn("relative p-0 h-12 border-soft border", className)}>
       {name === "rate" && (
@@ -129,6 +147,9 @@ const IncomeExpenseInputCell = ({
         </span>
       )}
       <input
+        onChange={
+          name === "rate" || name === "quantity" ? handleChange : onChange
+        }
         className={cn(
           "p-3 w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
           name === "rate" && "px-10"

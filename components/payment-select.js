@@ -20,7 +20,7 @@ const PaymentSelect = React.forwardRef(
       <>
         <Select ref={ref} value={value} onValueChange={onChange}>
           <FormControl>
-            <SelectTrigger intent="transparent" readOnly={readOnly} size="2">
+            <SelectTrigger intent="transparent" disabled={readOnly} size="2">
               <SelectValue placeholder="Select Method" />
             </SelectTrigger>
           </FormControl>

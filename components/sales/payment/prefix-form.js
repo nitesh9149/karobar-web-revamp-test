@@ -80,6 +80,7 @@ const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
                       <Input
                         intent="transparent"
                         placeholder="Enter Prefix"
+                        maxLength="120"
                         {...field}
                       />
                     </FormControl>
@@ -128,11 +129,20 @@ const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
   );
 };
 
-const prefixSchema = z.object({
-  prefix: z.string().optional(),
-  startingSerialNumber: z.coerce
-    .number()
-    .min(1, { message: "Serial No is Required" }),
-});
+const prefixSchema = z
+  .object({
+    prefix: z.string().optional(),
+    startingSerialNumber: z.coerce
+      .number()
+      .min(1, { message: "Serial No is Required" }),
+  })
+  .refine(
+    (data) =>
+      data.prefix.length + data.startingSerialNumber.toString().length <= 120,
+    {
+      message: "Prefix should not exceed 120 characters",
+      path: ["prefix"], // path of error
+    }
+  );
 
 export { PrefixDialogContent, PrefixForm };

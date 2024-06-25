@@ -33,7 +33,7 @@ function ImportButton({ type, data, populate, noOfImports, noOfErrors }) {
       setOpenUploadDialog(false);
       setShowSuccess(true);
     },
-    onError: (err) => {
+    onError: () => {
       toast({ intent: "destructiveOutline", title: "An Error Occured" });
     },
   });
@@ -45,7 +45,7 @@ function ImportButton({ type, data, populate, noOfImports, noOfErrors }) {
       setOpenUploadDialog(false);
       setShowSuccess(true);
     },
-    onError: (err) => {
+    onError: () => {
       toast({ intent: "destructiveOutline", title: "An Error Occured" });
     },
   });

@@ -5,11 +5,12 @@ import FacebookLogin from "@greatsumini/react-facebook-login";
 import { OS_TYPES, useOsMatch } from "@/hooks/use-os";
 import { Fragment } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { RedirectLoaderForChooseAccount } from "../redirect-loader";
+import { RedirectLoader } from "../redirect-loader";
 import { useAuth } from "@/context/auth";
-import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/router";
-import { googleLogin } from "@/services/auth";
+import Cookies from "js-cookie";
+import { BUSINESS_IDX } from "@/data/constants";
+import { useLoginViaGoogle } from "@/query-mutations/auth";
 
 function LoginViaGoogle() {
   const router = useRouter();
@@ -20,15 +21,25 @@ function LoginViaGoogle() {
     mutate: loginViaGoogle,
     isSuccess,
     isPending,
-  } = useMutation({
-    mutationFn: googleLogin,
+  } = useLoginViaGoogle({
     onSuccess: (data) => {
       setUserInfo(data);
-      router.push("/choose-account");
+
+      if (data.businesses.length) {
+        if (data.businesses.length === 1) {
+          Cookies.set(BUSINESS_IDX, data.businesses[0].business.idx, {
+            expires: 30,
+          });
+          router.push("/");
+        } else {
+          router.push("/choose-account");
+        }
+      } else {
+        router.push("/account-setup");
+      }
     },
 
     onError(error) {
-      console.log({ error });
       toast({
         intent: "destructiveOutline",
         title:
@@ -49,7 +60,7 @@ function LoginViaGoogle() {
 
   return (
     <Fragment>
-      {isSuccess && <RedirectLoaderForChooseAccount />}
+      {isSuccess && <RedirectLoader />}
       <ButtonWithLoader
         intent="neutralAccent"
         iconStart={GoogleIcon}

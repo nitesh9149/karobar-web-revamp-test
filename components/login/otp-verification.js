@@ -1,15 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { BodyLg, BodySm, HeadingXl } from "../ui/typography";
-import { useOtpCount } from "@/hooks/use-otp-count";
+import { BodyLg, HeadingXl } from "../ui/typography";
 import { Button, ButtonWithLoader } from "../ui/button";
 import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
-import { RedirectLoaderForChooseAccount } from "../redirect-loader";
+import { RedirectLoader } from "../redirect-loader";
 import { useAuth } from "@/context/auth";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/router";
-import { otpLogin, sendOtpRequest } from "@/services/auth";
+import { otpLogin } from "@/services/auth";
 import { REGION } from "@/config/region";
 import { useSelectedCountry } from "@/context/country";
 import { NextSeo } from "next-seo";
@@ -17,6 +16,8 @@ import { Label } from "../ui/label";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "../ui/input-otp";
 import Cookies from "js-cookie";
 import { BUSINESS_IDX } from "@/data/constants";
+import { ResendOtp } from "../resend-otp";
+import { useOtpLogin } from "@/query-mutations/auth";
 
 const maxOtpLength = 6;
 
@@ -32,11 +33,15 @@ export function OtpVerification({ phoneNumber, stepBack }) {
     mutate: otpLoginFn,
     isSuccess,
     isPending,
-  } = useMutation({
-    mutationFn: otpLogin,
+  } = useOtpLogin({
     onSuccess: (data) => {
       if (data?.businesses?.length) {
         if (Cookies.get(BUSINESS_IDX)) {
+          router.push("/");
+        } else if (data.businesses.length === 1) {
+          Cookies.set(BUSINESS_IDX, data.businesses[0].business.idx, {
+            expires: 30,
+          });
           router.push("/");
         } else {
           router.push("/choose-account");
@@ -49,18 +54,8 @@ export function OtpVerification({ phoneNumber, stepBack }) {
       setUserInfo(data);
       setOtp("");
     },
-
     onError(error) {
-      console.log({
-        error,
-        message:
-          error?.response?.data?.detail?.phone_number?.[0] ||
-          error?.response?.data?.detail?.otp?.[0] ||
-          error?.message ||
-          "Something Went Wrong",
-      });
       setOtp("");
-
       toast({
         intent: "destructiveOutline",
         title:
@@ -76,7 +71,7 @@ export function OtpVerification({ phoneNumber, stepBack }) {
     event.preventDefault();
     const message = !otpValue
       ? "Please enter otp code."
-      : otp.length !== 6
+      : otp.length !== maxOtpLength
       ? "Otp value should be equal to 6"
       : null;
 
@@ -90,7 +85,7 @@ export function OtpVerification({ phoneNumber, stepBack }) {
 
   useEffect(() => {
     // If we don't have enough otp, then return early
-    if (otp.length !== 6) return;
+    if (otp.length !== maxOtpLength) return;
     otpLoginFn({
       otp,
       phone_number: phoneNumber,
@@ -100,9 +95,7 @@ export function OtpVerification({ phoneNumber, stepBack }) {
   return (
     <>
       <NextSeo title="Otp Verification" />
-
-      {isSuccess && showRedirectLoader && <RedirectLoaderForChooseAccount />}
-
+      {isSuccess && showRedirectLoader && <RedirectLoader />}
       <div className="md:p-12 mx-auto  md:absolute md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2  md:shadow-3 bg-background rounded-5 max-w-[550px] w-full">
         <div className="mb-16">
           <LightAndClassicModeImage>
@@ -152,7 +145,9 @@ export function OtpVerification({ phoneNumber, stepBack }) {
                 </InputOTPGroup>
               </InputOTP>
             </div>
-            <ResendOtpVerficationCode phoneNumber={phoneNumber} />
+            <div className="mt-3">
+              <ResendOtp phoneNumber={phoneNumber} />
+            </div>
           </div>
 
           <div className="mt-16 flex items-center justify-between">
@@ -175,51 +170,6 @@ export function OtpVerification({ phoneNumber, stepBack }) {
         </form>
       </div>
     </>
-  );
-}
-
-function ResendOtpVerficationCode({ phoneNumber }) {
-  const { toast } = useToast();
-  const { country } = useSelectedCountry();
-  const [otpCount, resetOtpCount] = useOtpCount(30);
-
-  const { mutate: resendOtpFn, isPending } = useMutation({
-    mutationFn: sendOtpRequest,
-    onSuccess(data) {
-      resetOtpCount();
-      toast({ title: data.detail || "Otp Sent Successfully!!" });
-    },
-    onError(error) {
-      console.log({ error });
-      toast({
-        intent: "destructiveOutline",
-        title: "Something Went Wrong!!",
-      });
-    },
-  });
-
-  function handleResend() {
-    resendOtpFn({
-      country: country.code,
-      phone_number: phoneNumber,
-    });
-  }
-
-  return (
-    <div className="mt-3">
-      {otpCount > 0 ? (
-        <BodySm>Resend Code in {otpCount}s</BodySm>
-      ) : (
-        <ButtonWithLoader
-          disabled={isPending}
-          className="text-14 px-0 py-0"
-          onClick={handleResend}
-          intent="plain"
-        >
-          Resend Code
-        </ButtonWithLoader>
-      )}
-    </div>
   );
 }
 

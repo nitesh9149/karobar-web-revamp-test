@@ -1,26 +1,18 @@
-import React from "react";
-import {
-  ManagePartiesSectionSkeleton,
-  ManagePartiesSections,
-} from "@/components/settings/parties/manage-parties-sections";
+import React, { Fragment } from "react";
 import { Page, PageHeader } from "@/components/ui/page";
 import { SettingsLayoutWrapper } from "@/layouts/settings";
-import { usePartySettings } from "@/query-mutations/parties";
+import { NextSeo } from "next-seo";
+import { ManagePartiesSections } from "@/components/settings/parties/manage-parties-sections";
 
 const PartiesFeaturesPage = () => {
-  const { data: partySettings, isLoading } = usePartySettings();
   return (
-    <Page className="h-full px-8  space-y-6">
-      <PageHeader title="Parties Settings" />
-      {isLoading ? (
-        <ManagePartiesSectionSkeleton />
-      ) : (
-        <ManagePartiesSections
-          uploadPartyImage={partySettings.upload_party_image}
-          partyCategory={partySettings?.party_category}
-        />
-      )}
-    </Page>
+    <Fragment>
+      <NextSeo title="Party Setting's" />
+      <Page className="h-full px-8  space-y-6">
+        <PageHeader title="Parties Settings" />
+        <ManagePartiesSections />
+      </Page>
+    </Fragment>
   );
 };
 

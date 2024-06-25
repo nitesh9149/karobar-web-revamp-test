@@ -13,13 +13,12 @@ import {
   FormMessage,
 } from "./ui/form";
 import { useForm } from "react-hook-form";
-import { Input, InputwithIcons, SelectInput } from "./ui/input";
+import { Input, InputwithIcons } from "./ui/input";
 import Avatar from "./avatar";
 import { useToast } from "@/hooks/use-toast";
 import { useBusiness } from "@/context/business";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { businessTypes } from "@/data/business";
 import { useAuth } from "@/context/auth";
 import {
   PROFILE_TYPES,
@@ -31,7 +30,6 @@ import {
   Select,
   SelectContent,
   SelectItem,
-  SelectItemWithItemText,
   SelectSeparator,
   SelectTrigger,
   SelectValue,
@@ -43,7 +41,6 @@ function AccountSwitch() {
   const { business, setBusinessInfo } = useBusiness();
   const [accountSwitchOpen, setAccountSwitchOpen] = useState(false);
   const [openProfileTypeDialog, setOpenProfileTypeDialog] = useState(false);
-
   const businesses = user.businesses;
   return (
     <>
@@ -265,11 +262,22 @@ function CreateAccountFlow({
 }
 
 function AddPersonalForm({ children, onSuccess }) {
+  const { toast } = useToast();
   const form = useForm({
     resolver: zodResolver(personalSchema),
     defaultValues: { name: "" },
   });
-  const { mutate, isPending } = useCreateBusiness({ onSuccess });
+
+  const { mutate, isPending } = useCreateBusiness({
+    onSuccess: () => {
+      form.reset();
+      onSuccess();
+      toast({
+        title: "Personal Profile Created Successfully!",
+        description: "Let's jump right in and start managing your finance.",
+      });
+    },
+  });
 
   function onSubmit(values) {
     mutate({ name: values.name, profile_type: PROFILE_TYPES.PERSONAL });
@@ -313,14 +321,25 @@ function AddPersonalForm({ children, onSuccess }) {
 }
 
 function AddBusinessForm({ children, className, onSuccess }) {
-  const { mutate, isPending } = useCreateBusiness({ onSuccess });
+  const { toast } = useToast();
+
+  const { mutate, isPending } = useCreateBusiness({
+    onSuccess: () => {
+      const name = form.getValues().businessName;
+      form.reset();
+      onSuccess();
+      toast({
+        title: "Business Profile Created Successfully!",
+        description: `Let's jump right in and start managing ${name}.`,
+      });
+    },
+  });
 
   const form = useForm({
     resolver: zodResolver(businessSchema),
     defaultValues: {
       businessName: "",
       businessCategory: "",
-      businessType: "",
     },
   });
 
@@ -329,7 +348,6 @@ function AddBusinessForm({ children, className, onSuccess }) {
       name: values.businessName,
       category: values.businessCategory,
       profile_type: PROFILE_TYPES.BUSINESS,
-      business_type: values.businessType,
     });
   }
 
@@ -376,7 +394,7 @@ function AddBusinessForm({ children, className, onSuccess }) {
               render={({ field }) => {
                 return (
                   <FormItem>
-                    <FormLabel>Business Category: </FormLabel>
+                    <FormLabel>Business Category</FormLabel>
                     <BusinessCategoryComboBox
                       startIcon={
                         <svg
@@ -398,54 +416,6 @@ function AddBusinessForm({ children, className, onSuccess }) {
                 );
               }}
             />
-
-            <FormField
-              name="businessType"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Business Type</FormLabel>
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <FormControl>
-                      <SelectTrigger
-                        startIcon={
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="20"
-                            height="20"
-                            viewBox="0 0 20 20"
-                            fill="none"
-                          >
-                            <path
-                              d="M10 14.1667C10.2361 14.1667 10.434 14.0868 10.5938 13.9271C10.7535 13.7674 10.8334 13.5694 10.8334 13.3333V9.99999C10.8334 9.76388 10.7535 9.56596 10.5938 9.40624C10.434 9.24652 10.2361 9.16666 10 9.16666C9.76391 9.16666 9.56599 9.24652 9.40627 9.40624C9.24655 9.56596 9.16669 9.76388 9.16669 9.99999V13.3333C9.16669 13.5694 9.24655 13.7674 9.40627 13.9271C9.56599 14.0868 9.76391 14.1667 10 14.1667ZM10 7.49999C10.2361 7.49999 10.434 7.42013 10.5938 7.26041C10.7535 7.10069 10.8334 6.90277 10.8334 6.66666C10.8334 6.43055 10.7535 6.23263 10.5938 6.07291C10.434 5.91318 10.2361 5.83332 10 5.83332C9.76391 5.83332 9.56599 5.91318 9.40627 6.07291C9.24655 6.23263 9.16669 6.43055 9.16669 6.66666C9.16669 6.90277 9.24655 7.10069 9.40627 7.26041C9.56599 7.42013 9.76391 7.49999 10 7.49999ZM10 18.3333C8.84724 18.3333 7.76391 18.1146 6.75002 17.6771C5.73613 17.2396 4.85419 16.6458 4.10419 15.8958C3.35419 15.1458 2.76044 14.2639 2.32294 13.25C1.88544 12.2361 1.66669 11.1528 1.66669 9.99999C1.66669 8.84721 1.88544 7.76388 2.32294 6.74999C2.76044 5.7361 3.35419 4.85416 4.10419 4.10416C4.85419 3.35416 5.73613 2.76041 6.75002 2.32291C7.76391 1.88541 8.84724 1.66666 10 1.66666C11.1528 1.66666 12.2361 1.88541 13.25 2.32291C14.2639 2.76041 15.1459 3.35416 15.8959 4.10416C16.6459 4.85416 17.2396 5.7361 17.6771 6.74999C18.1146 7.76388 18.3334 8.84721 18.3334 9.99999C18.3334 11.1528 18.1146 12.2361 17.6771 13.25C17.2396 14.2639 16.6459 15.1458 15.8959 15.8958C15.1459 16.6458 14.2639 17.2396 13.25 17.6771C12.2361 18.1146 11.1528 18.3333 10 18.3333ZM10 16.6667C11.8611 16.6667 13.4375 16.0208 14.7292 14.7292C16.0209 13.4375 16.6667 11.8611 16.6667 9.99999C16.6667 8.13888 16.0209 6.56249 14.7292 5.27082C13.4375 3.97916 11.8611 3.33332 10 3.33332C8.13891 3.33332 6.56252 3.97916 5.27085 5.27082C3.97919 6.56249 3.33335 8.13888 3.33335 9.99999C3.33335 11.8611 3.97919 13.4375 5.27085 14.7292C6.56252 16.0208 8.13891 16.6667 10 16.6667Z"
-                              fill="currentColor"
-                            />
-                          </svg>
-                        }
-                        size="2"
-                        intent="transparent"
-                      >
-                        <SelectValue
-                          className="pl-10"
-                          placeholder="Choose Business Type"
-                        />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent sameAsTriggerWidth>
-                      {businessTypes.map((businessType) => (
-                        <SelectItemWithItemText
-                          key={businessType.value}
-                          value={businessType.value}
-                        >
-                          {businessType.label}
-                        </SelectItemWithItemText>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
           </div>
           <DialogFooter className="py-6 -mx-12 px-12  bg-tertiary justify-between">
             {children}
@@ -460,13 +430,12 @@ function AddBusinessForm({ children, className, onSuccess }) {
 }
 
 const businessSchema = z.object({
-  businessName: z.string().min(1, "Please enter a business Name"),
+  businessName: z.string().trim().min(1, "Please enter a business name"),
   businessCategory: z.string().min(1, "Please choose a business category"),
-  businessType: z.string().min(1, "Please choose a business type"),
 });
 
 const personalSchema = z.object({
-  name: z.string().min(1, { message: "Please enter your name" }),
+  name: z.string().trim().min(1, { message: "Please enter your name" }),
 });
 
 export { AccountSwitch };
