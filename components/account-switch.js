@@ -34,24 +34,29 @@ import {
   SelectTrigger,
   SelectValue,
 } from "./ui/select";
-import { getFirstLetterOfEveryWord } from "@/utils";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
+
+function getFirstCharUpperCase(inputStr) {
+  return inputStr[0].toUpperCase();
+}
 
 function AccountSwitch() {
   const { user } = useAuth();
   const { business, setBusinessInfo } = useBusiness();
+
   const [accountSwitchOpen, setAccountSwitchOpen] = useState(false);
   const [openProfileTypeDialog, setOpenProfileTypeDialog] = useState(false);
   const businesses = user.businesses;
+
   return (
     <>
       <Select
-        open={accountSwitchOpen}
         value={business}
+        open={accountSwitchOpen}
         onValueChange={(businessIdx) => {
           const business = businesses.find(
             (business) => business.business.idx === businessIdx
           );
-
           setBusinessInfo(business);
         }}
         onOpenChange={setAccountSwitchOpen}
@@ -64,7 +69,7 @@ function AccountSwitch() {
           <SelectValue>
             {business ? (
               <div className="flex items-center gap-2">
-                <div className="overflow-hidden relative  w-10 h-10 rounded-full">
+                <div className="flex-shrink-0 overflow-hidden relative  w-10 h-10 rounded-full">
                   {business.business.photo ? (
                     <figure className="bg-secondary w-full h-full">
                       <Image
@@ -76,9 +81,7 @@ function AccountSwitch() {
                     </figure>
                   ) : (
                     <Avatar
-                      fallback={getFirstLetterOfEveryWord(
-                        business.business.name
-                      )}
+                      fallback={getFirstCharUpperCase(business.business.name)}
                       className="w-full h-full"
                     />
                   )}
@@ -93,13 +96,13 @@ function AccountSwitch() {
             ) : null}
           </SelectValue>
         </SelectTrigger>
-        <SelectContent sameAsTriggerWidth>
-          <div className="-mx-2 px-2 max-h-60 overflow-y-auto scrollbar-thin">
+        <SelectContent className="px-0" sameAsTriggerWidth>
+          <div className="px-2 w-full max-h-60 overflow-y-auto scrollbar-thin">
             {businesses?.map(
               ({ business: { idx, name, photo, profileType } }) => (
                 <SelectItem key={idx} hideIcon className="px-2" value={idx}>
-                  <div className="flex items-center gap-2">
-                    <div className="relative w-10 h-10 rounded-full overflow-hidden">
+                  <div className="flex items-start gap-2">
+                    <div className="flex-shrink-0 relative w-10 h-10 rounded-full overflow-hidden">
                       {photo ? (
                         <figure className="bg-secondary w-full h-full">
                           <Image
@@ -111,13 +114,28 @@ function AccountSwitch() {
                         </figure>
                       ) : (
                         <Avatar
-                          fallback={name.slice(0, 1)}
+                          fallback={getFirstCharUpperCase(name)}
                           className="h-full w-full"
                         />
                       )}
                     </div>
                     <div>
-                      <BodySm as="h3">{name}</BodySm>
+                      <Tooltip>
+                        <TooltipTrigger>
+                          <BodySm as="h3" className="text-left line-clamp-2">
+                            {name}
+                          </BodySm>
+                        </TooltipTrigger>
+
+                        {name.length > 50 && (
+                          <TooltipContent
+                            side="right"
+                            sideOffset={10}
+                            title={name}
+                            className="max-w-[250px]"
+                          />
+                        )}
+                      </Tooltip>
                       <BodyXs className="capitalize">{profileType}</BodyXs>
                     </div>
                   </div>
@@ -127,7 +145,7 @@ function AccountSwitch() {
           </div>
 
           <SelectSeparator />
-          <div className="flex items-center justify-center">
+          <div className="flex px-2 items-center justify-center">
             <Button
               onClick={() => {
                 setOpenProfileTypeDialog(true);
@@ -295,6 +313,7 @@ function AddPersonalForm({ children, onSuccess }) {
                 <FormLabel>Name</FormLabel>
                 <FormControl>
                   <Input
+                    maxLength="100"
                     intent="transparent"
                     placeholder="eg. Ram Karki"
                     {...field}
@@ -364,6 +383,7 @@ function AddBusinessForm({ children, className, onSuccess }) {
                   <FormLabel>Business Name</FormLabel>
                   <FormControl>
                     <InputwithIcons
+                      maxLength="100"
                       intent="transparent"
                       startIcon={
                         <svg

@@ -8,8 +8,6 @@ import Cookies from "js-cookie";
 import { BUSINESS_IDX } from "@/data/constants";
 import { snakeToCamelCase } from "@/utils";
 import { useRouter } from "next/router";
-import { TransactionSettingsProvider } from "@/context/transaction-settings";
-import { InventorySettingsProvider } from "@/context/inventory-settings";
 
 function ProtectedLayout({ children }) {
   const router = useRouter();
@@ -42,16 +40,12 @@ function ProtectedLayout({ children }) {
 
   return (
     <PreferencesProvider>
-      <TransactionSettingsProvider>
-        <InventorySettingsProvider>
-          <BusinessProvider
-            featureSetting={featureSetting}
-            setFeatureSetting={setFeatureSetting}
-          >
-            {children}
-          </BusinessProvider>
-        </InventorySettingsProvider>
-      </TransactionSettingsProvider>
+      <BusinessProvider
+        featureSetting={featureSetting}
+        setFeatureSetting={setFeatureSetting}
+      >
+        {children}
+      </BusinessProvider>
     </PreferencesProvider>
   );
 }

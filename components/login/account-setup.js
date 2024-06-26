@@ -154,7 +154,11 @@ function AccountSetup({ profileType, stepBack }) {
                     <FormItem>
                       <FormLabel>Your Name</FormLabel>
                       <FormControl>
-                        <Input placeholder="eg. Ram Karki" {...field} />
+                        <Input
+                          maxLength="100"
+                          placeholder="eg. Ram Karki"
+                          {...field}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -168,7 +172,11 @@ function AccountSetup({ profileType, stepBack }) {
                       <FormItem>
                         <FormLabel>Your Business Name</FormLabel>
                         <FormControl>
-                          <Input placeholder="eg. Hamro Pasal" {...field} />
+                          <Input
+                            maxLength="100"
+                            placeholder="eg. Hamro Pasal"
+                            {...field}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>

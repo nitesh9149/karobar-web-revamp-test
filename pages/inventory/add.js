@@ -5,7 +5,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { Page } from "@/components/ui/page";
 import { Skeleton } from "@/components/ui/skeleton";
 import { HeadingLg } from "@/components/ui/typography";
-import { useInventorySettings } from "@/context/inventory-settings";
+import { useFeatureSetting } from "@/context/feature-setting";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import {
   useAllInventoryUnits,
@@ -13,6 +13,7 @@ import {
 } from "@/query-mutations/inventory";
 import { useRouter } from "next/router";
 import React from "react";
+import { useShallow } from "zustand/react/shallow";
 
 const AddInventoryItemPage = () => {
   const router = useRouter();
@@ -20,7 +21,14 @@ const AddInventoryItemPage = () => {
   const { data: itemDetail, isLoading } = useInventoryItemDetail(itemId, {
     enabled: !!itemId,
   });
-  const { inventorySettings: settings } = useInventorySettings();
+  const { inventorySettings } = useFeatureSetting(
+    useShallow((state) => ({
+      inventorySettings: state.inventorySettings,
+    }))
+  );
+
+  console.log("inventory_sett", inventorySettings);
+
   const { data: units, isLoading: isUnitsLoading } = useAllInventoryUnits();
 
   return (
@@ -45,7 +53,7 @@ const AddInventoryItemPage = () => {
         <AddItemForm
           isEditMode={!!itemId}
           initialvalues={itemDetail}
-          settings={settings}
+          settings={inventorySettings}
           units={units}
         />
       )}

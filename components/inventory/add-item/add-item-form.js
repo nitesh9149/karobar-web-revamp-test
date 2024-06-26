@@ -112,13 +112,13 @@ export const AddItemForm = ({
       measuringUnit: {
         primaryUnit: isEditMode
           ? initialvalues?.primary_unit
-          : settings?.default_unit?.primary_unit || "",
+          : settings?.defaultUnit?.primaryUnit || "",
         secondaryUnit: isEditMode
           ? initialvalues?.secondary_unit
-          : settings?.default_unit?.secondary_unit || "",
+          : settings?.defaultUnit?.secondaryUnit || "",
         conversionRate: isEditMode
           ? initialvalues.conversion_rate
-          : settings?.default_unit?.conversion_rate || "",
+          : settings?.defaultUnit?.conversionRate || "",
       },
       taxRate: "",
       salesPrice: {
@@ -359,7 +359,7 @@ export const AddItemForm = ({
                 </FormItem>
               )}
             />
-            {settings?.item_wise_tax && (
+            {settings?.itemWiseTax && (
               <FormField
                 control={form.control}
                 name="taxRate"
@@ -397,7 +397,7 @@ export const AddItemForm = ({
                 render={({ field: { value, onChange, ...rest } }) => (
                   <FormItem>
                     <FormLabel>Sales Price</FormLabel>
-                    {!settings?.item_wise_tax ? (
+                    {!settings?.itemWiseTax ? (
                       <FormControl>
                         <PositiveDecimalInput
                           value={value.price}
@@ -428,7 +428,7 @@ export const AddItemForm = ({
                   render={({ field: { value, onChange, ...rest } }) => (
                     <FormItem>
                       <FormLabel>Purchase Price</FormLabel>
-                      {!settings?.item_wise_tax ? (
+                      {!settings?.itemWiseTax ? (
                         <FormControl>
                           <PositiveDecimalInput
                             value={value?.price}
@@ -564,7 +564,7 @@ export const AddItemForm = ({
                 )}
               />
             )}
-            {settings?.wholesale_price && (
+            {settings?.wholesalePrice && (
               <div className="space-y-2">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <FormField
@@ -664,7 +664,7 @@ export const AddItemForm = ({
                 </FormItem>
               )}
             />
-            {settings?.item_location && (
+            {settings?.itemLocation && (
               <FormField
                 control={form.control}
                 name="itemLocation"
@@ -696,7 +696,7 @@ export const AddItemForm = ({
                 </FormItem>
               )}
             />
-            {settings?.upload_image_item && (
+            {settings?.uploadImageItem && (
               <FormField
                 control={form.control}
                 name="images"

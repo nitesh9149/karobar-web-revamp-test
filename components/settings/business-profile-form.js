@@ -10,7 +10,6 @@ import {
   ImageUpload,
   InputwithIcons,
   InputwithDropdown,
-  Input,
 } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { forwardRef, useState } from "react";
@@ -28,7 +27,6 @@ import {
 } from "../ui/select";
 import { businessTypes } from "@/data/business";
 import { useQuery } from "@tanstack/react-query";
-import { useSelectedCountry } from "@/context/country";
 import {
   getDistricts,
   getMunicipalities,
@@ -45,7 +43,7 @@ import {
   CommandItemIndicator,
   CommandList,
 } from "../ui/command";
-import { countries } from "@/config/region";
+import { useUserCountry } from "@/hooks/use-user-country";
 
 const businessProfileSchema = z.object({
   businessLogo: z.any(),
@@ -73,7 +71,6 @@ const businessProfileSchema = z.object({
 });
 
 export const BusinessProfileForm = ({ businessDetail }) => {
-  const { country } = useSelectedCountry();
   const { mutate: updateBusinessFn, isPending } = useUpdateBusinessInfo({
     onError: ({ response }) => {
       const backEndToFrontendMap = {
@@ -432,8 +429,9 @@ const panTypes = [
 ];
 
 // ComboBox
+
 const ProvinceComboBox = forwardRef(function ({ value, onChange }, ref) {
-  const { country } = useSelectedCountry();
+  const country = useUserCountry();
   const [open, setOpen] = useState(false);
 
   const { data } = useQuery({
@@ -492,7 +490,7 @@ const DistrictComboBox = forwardRef(function (
   { province, value, onChange },
   ref
 ) {
-  const { country } = useSelectedCountry();
+  const country = useUserCountry();
   const [open, setOpen] = useState(false);
 
   const { data } = useQuery({

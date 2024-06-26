@@ -1,6 +1,7 @@
-import { currencyPositions, usePreferences } from "@/context/preference";
+import { usePreferences } from "@/context/preference";
 import { useNumberFormatter } from "./use-number-formatter";
 import { useDecimalPlaceFormatter } from "./use-decimal-place-formatter";
+import { currencyPositions } from "@/config/region";
 
 export function useCurrencyPositionFormatter() {
   const numberFormatter = useNumberFormatter();
