@@ -157,7 +157,7 @@ function AccountSetup({ profileType, stepBack }) {
                       <FormLabel>Your Name</FormLabel>
                       <FormControl>
                         <Input
-                          maxLength="100"
+                          maxLength="50"
                           placeholder="eg. Ram Karki"
                           {...field}
                         />
