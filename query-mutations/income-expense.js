@@ -11,6 +11,7 @@ import {
   getAllIncomeExpenseCategories,
   getIncomeExpenseTransaction,
   getIncomeExpenseTransactionOverview,
+  getIncomeExpenseCategoryOverview,
 } from "@/services/income-expense";
 import {
   keepPreviousData,
@@ -20,7 +21,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
-function useIncomeExpenseCategories({ params } = {}) {
+function useIncomeExpenseCategories({ params, options }) {
   const {
     business: { business },
   } = useBusiness();
@@ -32,6 +33,7 @@ function useIncomeExpenseCategories({ params } = {}) {
     },
     placeholderData: keepPreviousData,
     queryFn: getIncomeExpenseCategories(params),
+    ...options,
   });
 }
 
@@ -77,6 +79,15 @@ function useIncomeExpenseTransactionsOverview(params) {
   return useQuery({
     queryKey: ["income-expense-transactions", "overview", business.idx, params],
     queryFn: getIncomeExpenseTransactionOverview(params),
+  });
+}
+function useIncomeExpenseCategoriesOverview(params) {
+  const {
+    business: { business },
+  } = useBusiness();
+  return useQuery({
+    queryKey: ["income-expense-category", "overview", business.idx, params],
+    queryFn: getIncomeExpenseCategoryOverview(params),
   });
 }
 // mutations
@@ -185,6 +196,7 @@ export {
   useIncomeExpenseCategoriesDetail,
   useIncomeExpenseTransactions,
   useIncomeExpenseTransactionsOverview,
+  useIncomeExpenseCategoriesOverview,
   useCreateOrUpdateIncomeExpenseCategory,
   useDeleteIncomeExpenseCategory,
   useCreateOrUpdateIncomeExpense,

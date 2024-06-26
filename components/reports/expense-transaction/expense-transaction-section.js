@@ -57,6 +57,7 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 const ExpenseTransactionSection = ({ type = "income" }) => {
+  const currencyFormatter = useCurrencyPositionFormatter();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
 
@@ -64,8 +65,6 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
     from: undefined,
     range: undefined,
   });
-
-  console.log("type", type);
 
   const debouncedSearch = useDebounce(search);
 
@@ -203,9 +202,7 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
                             />
                           </TableCell>
                           <TableCell>
-                            {total_amount
-                              ? `Rs. ${total_amount}`
-                              : TABLE_FALLBACK_TEXT}
+                            {currencyFormatter(total_amount ?? 0)}
                           </TableCell>
                         </TableRow>
                       )
