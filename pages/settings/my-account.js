@@ -1,7 +1,4 @@
-import {
-  MyAccount,
-  MyAccountForm,
-} from "@/components/settings/my-account/my-account";
+import { MyAccountForm } from "@/components/settings/my-account/my-account";
 import { SocialAccounts } from "@/components/settings/my-account/social-accounts";
 import { Page, PageHeader } from "@/components/ui/page";
 import { SettingsLayoutWrapper } from "@/layouts/settings";

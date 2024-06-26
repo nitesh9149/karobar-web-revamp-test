@@ -3,6 +3,7 @@ import { ButtonAsInput } from "./ui/button";
 import {
   Command,
   CommandEmpty,
+  CommandGroup,
   CommandInput,
   CommandItem,
   CommandItemIndicator,
@@ -12,7 +13,7 @@ import { FormControl, FormMessage } from "./ui/form";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { forwardRef, useState } from "react";
 
-const BusinessCategoryComboBox = forwardRef(function BusinessCategoryComboBox(
+const BusinessCategoryComboBox = forwardRef(function (
   { value, onChange, startIcon },
   ref
 ) {
@@ -43,24 +44,28 @@ const BusinessCategoryComboBox = forwardRef(function BusinessCategoryComboBox(
           <CommandInput placeholder="Search Business Category" />
           <CommandEmpty>No business category found.</CommandEmpty>
           <CommandList>
-            {data?.map((category) => (
-              <CommandItem
-                key={category.idx}
-                value={category.title}
-                onSelect={() => {
-                  onChange(category.idx === category ? "" : category.idx);
-                  setOpen(false);
-                }}
-              >
-                <CommandItemIndicator isSelected={category.idx === value} />
-                {category.title}
-              </CommandItem>
-            ))}
+            <CommandGroup>
+              {data?.map((category) => (
+                <CommandItem
+                  key={category.idx}
+                  value={category.title}
+                  onSelect={() => {
+                    onChange(category.idx === category ? "" : category.idx);
+                    setOpen(false);
+                  }}
+                >
+                  <CommandItemIndicator isSelected={category.idx === value} />
+                  {category.title}
+                </CommandItem>
+              ))}
+            </CommandGroup>
           </CommandList>
         </Command>
       </PopoverContent>
     </Popover>
   );
 });
+
+BusinessCategoryComboBox.displayName = "BusinessCategoryComboBox";
 
 export { BusinessCategoryComboBox };
