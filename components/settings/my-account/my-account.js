@@ -96,7 +96,10 @@ const MyAccountForm = () => {
     resolver: zodResolver(
       z.object({
         photo: z.any(),
-        fullName: z.string().min(1, { message: "Please enter your Full Name" }),
+        fullName: z
+          .string()
+          .trim()
+          .min(1, { message: "Please enter your Full Name" }),
         phoneNumber: z
           .string()
           .regex(country.phoneNumberValidationRegex, {

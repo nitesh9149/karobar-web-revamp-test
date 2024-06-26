@@ -11,7 +11,7 @@ const Command = React.forwardRef(({ className, ...props }, ref) => (
   <CommandPrimitive
     ref={ref}
     className={cn(
-      "flex h-full w-full p-3 flex-col gap-3 overflow-hidden rounded-3 bg-background text-default",
+      "flex h-full w-full p-3 flex-col gap-3 overflow-hidden bg-background text-default",
       className
     )}
     {...props}
