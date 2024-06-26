@@ -313,7 +313,7 @@ function AddPersonalForm({ children, onSuccess }) {
                 <FormLabel>Name</FormLabel>
                 <FormControl>
                   <Input
-                    maxLength="50"
+                    maxLength="100"
                     intent="transparent"
                     placeholder="eg. Ram Karki"
                     {...field}
