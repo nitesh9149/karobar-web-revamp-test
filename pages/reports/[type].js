@@ -61,9 +61,10 @@ const ReportTypePage = () => {
     case "expense-category":
       Comp = ExpenseCategorySection;
       break;
-    // case "income-transaction":
-    //   Comp = IncomeTra;
-    //   break;
+    case "income-transaction":
+      Comp = ExpenseTransactionSection;
+      type = "income";
+      break;
     case "cash-in-hand-statement":
       Comp = CashInHandStatementSection;
       break;

@@ -50,6 +50,14 @@ function getIncomeExpenseTransaction(params) {
     return response.data;
   };
 }
+function getIncomeExpenseTransactionOverview(params) {
+  return async () => {
+    const response = await authAxios.get("/reports/income-expense-overview/", {
+      params: { ...params },
+    });
+    return response.data;
+  };
+}
 async function createIncomeExpense(formData) {
   const response = await authAxios.post("/income-expense/", formData);
   return response.data;
@@ -69,6 +77,7 @@ export {
   getAllIncomeExpenseCategories,
   getIncomeExpenseCategoriesDetail,
   createIncomeExpenseCategory,
+  getIncomeExpenseTransactionOverview,
   updateIncomeExpenseCategory,
   deleteIncomeExpenseCategory,
   getIncomeExpenseTransaction,

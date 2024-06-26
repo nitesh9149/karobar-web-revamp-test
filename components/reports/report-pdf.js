@@ -7,10 +7,7 @@ import { format } from "date-fns";
 const ReportPDFWrapper = React.forwardRef(
   ({ className, children, infoSection }, ref) => {
     return (
-      <div
-        // style={{ display: "none" }}
-        className={cn("w-full p-8 absolute", className)}
-      >
+      <div className={cn("w-full p-8 absolute", className)}>
         <ReportHeader />
         <ReportSeparator />
         {infoSection}
@@ -82,7 +79,9 @@ const ReportSeparator = () => {
 
 const ReportInfoTitle = ({ className, children }) => {
   return (
-    <h2 className={cn("text-16 font-medium text-[#211F26]", className)}>
+    <h2
+      className={cn("text-16 capitalize font-medium text-[#211F26]", className)}
+    >
       {children}
     </h2>
   );
@@ -100,19 +99,16 @@ const ReportInfo = ({ label, value, type, className }) => {
       )}
     >
       <h6 className={cn(`w-[80px] capitalize`)}>{label}:</h6>
-      <p>
-        {value instanceof Date
-          ? format(new Date(value), "MMM dd, yyyy")
-          : value}
-      </p>
+      <p>{value}</p>
     </div>
   );
 };
 
-const ReportInfoWrapper = ({ className, children }) => {
+const ReportInfoWrapper = ({ className, title, children }) => {
   return (
-    <div className={cn("w-full flex items-start justify-between", className)}>
-      {children}
+    <div className={cn("w-full space-y-2", className)}>
+      <ReportInfoTitle>{title}</ReportInfoTitle>
+      <div className="flex justify-between items-start">{children}</div>
     </div>
   );
 };

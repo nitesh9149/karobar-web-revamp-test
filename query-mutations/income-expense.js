@@ -10,6 +10,7 @@ import {
   updateIncomeExpenseCategory,
   getAllIncomeExpenseCategories,
   getIncomeExpenseTransaction,
+  getIncomeExpenseTransactionOverview,
 } from "@/services/income-expense";
 import {
   keepPreviousData,
@@ -56,7 +57,6 @@ function useIncomeExpenseCategoriesDetail(idx) {
   });
 }
 function useIncomeExpenseTransactions({ params, options }) {
-  console.log("params", params);
   const {
     business: { business },
   } = useBusiness();
@@ -68,6 +68,15 @@ function useIncomeExpenseTransactions({ params, options }) {
     },
     queryFn: getIncomeExpenseTransaction(params),
     ...options,
+  });
+}
+function useIncomeExpenseTransactionsOverview(params) {
+  const {
+    business: { business },
+  } = useBusiness();
+  return useQuery({
+    queryKey: ["income-expense-transactions", "overview", business.idx, params],
+    queryFn: getIncomeExpenseTransactionOverview(params),
   });
 }
 // mutations
@@ -175,6 +184,7 @@ export {
   useAllIncomeExpenseCategories,
   useIncomeExpenseCategoriesDetail,
   useIncomeExpenseTransactions,
+  useIncomeExpenseTransactionsOverview,
   useCreateOrUpdateIncomeExpenseCategory,
   useDeleteIncomeExpenseCategory,
   useCreateOrUpdateIncomeExpense,

@@ -46,15 +46,17 @@ import * as XLSX from "xlsx";
 import {
   useAllIncomeExpenseCategories,
   useIncomeExpenseTransactions,
+  useIncomeExpenseTransactionsOverview,
 } from "@/query-mutations/income-expense";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
-import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
+import jsPDF from "jspdf";
 import { RedirectLoader } from "@/components/redirect-loader";
 import { keepPreviousData } from "@tanstack/react-query";
+import { useDebounce } from "@/hooks/use-debounce";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 const ExpenseTransactionSection = ({ type = "income" }) => {
-  // add debounce
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
 
@@ -63,12 +65,15 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
     range: undefined,
   });
 
+  console.log("type", type);
+
+  const debouncedSearch = useDebounce(search);
+
   const { data: categories } = useAllIncomeExpenseCategories({ type });
 
   const filterObj = {
-    // type: "payment-in",
-    type: "party-opening-balance",
-    search,
+    type,
+    search: debouncedSearch,
     page_size: 10,
     start_date: selectedDate.from
       ? format(new Date(selectedDate.from), "yyyy-MM-dd")
@@ -87,6 +92,9 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
       },
     });
 
+  const { data: overview } = useIncomeExpenseTransactionsOverview({
+    ...filterObj,
+  });
   const transactionCount = data?.pages?.[0]?.count ?? 0;
   const transactionData = data?.pages.flatMap((page) => page.results);
 
@@ -100,12 +108,14 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
 
   return (
     <>
-      <div className="h-full pb-6">
+      <div className="h-full mb-6">
         <div className="space-y-4 h-full">
           <HeaderSection
             type={type}
             filterObj={filterObj}
             isLoading={isLoading}
+            categoryName={category?.name || "All Category"}
+            totalAmount={overview?.total ?? 0}
           />
           <div className="flex items-start justify-start flex-wrap gap-3">
             <div className="w-full sm:max-w-80">
@@ -140,13 +150,19 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
               onSelect={setSelectedDate}
             />
           </div>
+          <ReportCardWrapper>
+            <ReportCard
+              amount={overview?.total ?? 0}
+              description="Total Amount"
+            />
+          </ReportCardWrapper>
           <div>
             {!isLoading && transactionCount < 1 ? (
               <NotFoundSection />
             ) : (
               <Table
                 ref={tableContainerRef}
-                containerClassName="max-h-[450px] overflow-y-auto"
+                containerClassName="max-h-[400px] overflow-y-auto"
                 onTableContainerScroll={fetchMoreOnBottomReached}
               >
                 <TableHeader>
@@ -206,7 +222,7 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
   );
 };
 
-const HeaderSection = ({ type, filterObj }) => {
+const HeaderSection = ({ type, filterObj, categoryName, totalAmount }) => {
   const targetRef = useRef();
   const [downloadMode, setDownloadMode] = useState(null);
 
@@ -230,10 +246,8 @@ const HeaderSection = ({ type, filterObj }) => {
       : [];
   }, [reportsData?.pages, hasReportNextPage, isReportsLoading]);
 
-  // See If eutae ma hunxa ki download ra printing
   const handlePrint = useReactToPrint({
     content: () => targetRef.current,
-
     onAfterPrint: () => {
       setDownloadMode(null);
     },
@@ -244,22 +258,16 @@ const HeaderSection = ({ type, filterObj }) => {
     onAfterPrint: () => {
       setDownloadMode(null);
     },
-
     print: async (printIframe) => {
       const document = printIframe.contentDocument;
-      const canvas = await html2canvas(document.body);
+      const canvas = await html2canvas(document.body, { scale: 2 }); // Increase scale for better quality
       const imageData = canvas.toDataURL("image/png");
-      const pdf = new jsPDF();
+      const pdf = new jsPDF("p", "mm", "a4");
 
-      // Add the image to the PDF
-      const imgProps = pdf.getImageProperties(imageData);
       const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
-      console.log("downloading");
+      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
 
       pdf.addImage(imageData, "PNG", 0, 0, pdfWidth, pdfHeight);
-
-      // Save the PDF
       pdf.save("document.pdf");
     },
   });
@@ -303,26 +311,25 @@ const HeaderSection = ({ type, filterObj }) => {
     isReportsLoading,
   ]);
 
+  console.log("type", type);
+
   return (
     <>
-      {/* Total Amount client side mae calculate garne ho vane conditionally render garnu paryo */}
       <div style={{ display: "none" }}>
         <div ref={targetRef}>
-          <TransactionReportSection reports={reports} />
+          <TransactionReportSection
+            reports={reports}
+            fromDate={filterObj.start_date}
+            toDate={filterObj.end_date}
+            type={type}
+            categoryName={categoryName}
+            totalAmount={totalAmount}
+          />
         </div>
       </div>
-
-      {/* {(isReportsLoading ||
-        isFetchingNextReportPage ||
-        hasReportNextPage ||
-        isPrinting) && (
-        <RedirectLoader>Preparing PDF. Please Wait...</RedirectLoader>
-      )} */}
-
       {downloadMode && (
         <RedirectLoader>Preparing PDF. Please Wait...</RedirectLoader>
       )}
-
       <ReportSectionHeaders
         handlePrint={() => setDownloadMode("print")}
         handleExcel={() => setDownloadMode("excel")}
@@ -333,84 +340,84 @@ const HeaderSection = ({ type, filterObj }) => {
   );
 };
 
-const TransactionReportSection = memo(({ reports }) => {
-  const [totalAmount, setTotalAmount] = useState(0);
-  return (
-    <ReportPDFWrapper
-      infoSection={
-        <ReportInfoWrapper>
-          <div className="space-y-2">
-            <ReportInfoTitle> Transactions</ReportInfoTitle>
-            {/* <ReportInfo label="From" value={selectedDate.from} />
-            <ReportInfo label="To" value={selectedDate.to} /> */}
-          </div>
-          <div className="space-y-2">
-            <ReportInfo label="Category" type="filter" value="category" />
-            <ReportInfo
-              label="Total Amount"
-              type="total"
-              value={`Rs. ${totalAmount}`}
+const TransactionReportSection = memo(
+  ({ reports, fromDate, toDate, type, categoryName, totalAmount }) => {
+    const currencyFormatter = useCurrencyPositionFormatter();
+    return (
+      <ReportPDFWrapper
+        infoSection={
+          <ReportInfoWrapper title={`${type} report`}>
+            <div className="space-y-2">
+              <ReportInfo
+                label="From"
+                value={
+                  fromDate ? format(new Date(fromDate), "MMM dd, yyyy") : null
+                }
+              />
+              <ReportInfo
+                label="To"
+                value={toDate ? format(new Date(toDate), "MMM dd, yyyy") : null}
+              />
+            </div>
+            <div className="space-y-2">
+              <ReportInfo label="Category" type="filter" value={categoryName} />
+              <ReportInfo
+                label="Total Amount"
+                type="total"
+                value={currencyFormatter(totalAmount)}
+              />
+            </div>
+          </ReportInfoWrapper>
+        }
+      >
+        <>
+          <ReportInfoWrapper className="pb-3">
+            <ReportTableInfo
+              label="Total Entries:"
+              value={reports?.length ?? 0}
             />
-          </div>
-        </ReportInfoWrapper>
-      }
-    >
-      <>
-        <ReportInfoWrapper className="pb-3">
-          <ReportTableInfo label="Total Entries:" value={0} />
-          <ReportTableInfo label="Report Generated on" value={new Date()} />
-        </ReportInfoWrapper>
-        <DemoTable reports={reports} setTotalAmount={setTotalAmount} />
-      </>
-    </ReportPDFWrapper>
-  );
-});
-
-const DemoTable = memo(({ reports, setTotalAmount }) => {
-  const ref = useRef(0);
-  return (
-    <ReportTable>
-      <ReportTableHeader>
-        <tr>
-          <ReportTableHead>Date</ReportTableHead>
-          <ReportTableHead>Category</ReportTableHead>
-          <ReportTableHead>Notes/Remarks</ReportTableHead>
-          <ReportTableHead>Amount</ReportTableHead>
-        </tr>
-      </ReportTableHeader>
-      <ReportTableBody>
-        {reports &&
-          reports?.map(({ idx, note, date, type_name, total_amount }) => {
-            ref.current += Number(total_amount);
-
-            const lastIdx = reports[reports.length - 1]["idx"];
-            if (lastIdx === idx) {
-              setTotalAmount(ref.current);
-            }
-
-            return (
-              <ReportTableRow key={idx}>
-                <ReportTableCell>
-                  {date
-                    ? formatDate(date, "MMM dd, yyyy")
-                    : TABLE_FALLBACK_TEXT}
-                </ReportTableCell>
-                <ReportTableCell>
-                  {type_name || TABLE_FALLBACK_TEXT}
-                </ReportTableCell>
-                <ReportTableCell>{note || TABLE_FALLBACK_TEXT}</ReportTableCell>
-                <ReportTableCell>
-                  {total_amount ? `Rs. ${total_amount}` : TABLE_FALLBACK_TEXT}
-                </ReportTableCell>
-              </ReportTableRow>
-            );
-          })}
-      </ReportTableBody>
-    </ReportTable>
-  );
-});
-
-DemoTable.displayName = "DemoTable";
+            <ReportTableInfo label="Report Generated on" value={new Date()} />
+          </ReportInfoWrapper>
+          <ReportTable>
+            <ReportTableHeader>
+              <tr>
+                <ReportTableHead>Date</ReportTableHead>
+                <ReportTableHead>Category</ReportTableHead>
+                <ReportTableHead>Notes/Remarks</ReportTableHead>
+                <ReportTableHead>Amount</ReportTableHead>
+              </tr>
+            </ReportTableHeader>
+            <ReportTableBody>
+              {reports &&
+                reports?.map(
+                  ({ idx, note, date, category_name, total_amount }) => {
+                    return (
+                      <ReportTableRow key={idx}>
+                        <ReportTableCell>
+                          {date
+                            ? formatDate(date, "MMM dd, yyyy")
+                            : TABLE_FALLBACK_TEXT}
+                        </ReportTableCell>
+                        <ReportTableCell>
+                          {category_name || TABLE_FALLBACK_TEXT}
+                        </ReportTableCell>
+                        <ReportTableCell>
+                          {note || TABLE_FALLBACK_TEXT}
+                        </ReportTableCell>
+                        <ReportTableCell>
+                          {currencyFormatter(total_amount ?? 0)}
+                        </ReportTableCell>
+                      </ReportTableRow>
+                    );
+                  }
+                )}
+            </ReportTableBody>
+          </ReportTable>
+        </>
+      </ReportPDFWrapper>
+    );
+  }
+);
 
 TransactionReportSection.displayName = "TransactionReportSection";
 
