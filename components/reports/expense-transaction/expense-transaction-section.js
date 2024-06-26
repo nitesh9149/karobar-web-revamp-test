@@ -7,7 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import React, { useEffect, useRef, useState } from "react";
+import React, { memo, useEffect, useMemo, useRef, useState } from "react";
 import {
   Table,
   TableBody,
@@ -44,36 +44,17 @@ import {
 } from "../report-pdf";
 import { usePDF } from "react-to-pdf";
 import { useReactToPrint } from "react-to-print";
-import { utils, writeFile } from "xlsx";
+import * as XLSX from "xlsx";
 import {
   useAllIncomeExpenseCategories,
   useIncomeExpenseTransactions,
 } from "@/query-mutations/income-expense";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import jsPDF from "jspdf";
+import html2canvas from "html2canvas";
 
 const ExpenseTransactionSection = ({ type = "income" }) => {
   const typeTitle = type === "income" ? "Income" : "Expense";
-
-  const { toPDF, targetRef } = usePDF({ filename: `${type}-transactions.pdf` });
-  const handlePrint = useReactToPrint({
-    content: () => targetRef.current,
-    onBeforeGetContent: () => {
-      return new Promise((resolve) => {
-        const content = targetRef.current;
-        content.style.display = "block";
-        resolve();
-      });
-    },
-    onAfterPrint: () => {
-      const content = targetRef.current;
-      content.style.display = "none";
-    },
-  });
-
-  const tableRef = useRef();
-
-  const [downloadMode, setDownloadMode] = useState("");
-
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [selectedDate, setSelectedDate] = useState({
@@ -81,10 +62,6 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
     range: undefined,
   });
   const { data: categories } = useAllIncomeExpenseCategories({ type });
-
-  useEffect(() => {
-    setDownloadMode("");
-  }, [type, search, category, selectedDate]);
 
   const filterObj = {
     type: "party-opening-balance",
@@ -121,6 +98,119 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
       totalDbRowCount: transactionCount,
     });
 
+  return (
+    <>
+      <div className="h-full pb-6">
+        {hasNextPage && <button onClick={fetchNextPage}>Next</button>}
+        <div className="space-y-4 h-full">
+          <HeaderSection
+            typeTitle={typeTitle}
+            filterObj={filterObj}
+            isLoading={isLoading}
+          />
+          <div className="flex items-start justify-start flex-wrap gap-3">
+            <div className="w-full sm:max-w-80">
+              <SearchInput
+                value={search}
+                onValueChange={(value) => setSearch(value)}
+                size="slim"
+                placeholder={`Search...`}
+              />
+            </div>
+            <Select value={category} onValueChange={setCategory}>
+              <SelectTrigger intent="outline">
+                <SelectValue placeholder="All Category">
+                  {category?.name}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItemWithItemText
+                  value={{ name: "All Category", idx: "" }}
+                >
+                  All Category
+                </SelectItemWithItemText>
+                {categories?.map(({ name, idx }) => (
+                  <SelectItemWithItemText key={idx} value={{ name, idx }}>
+                    {name}
+                  </SelectItemWithItemText>
+                ))}
+              </SelectContent>
+            </Select>
+            <DateRangeFilter
+              selected={selectedDate}
+              onSelect={setSelectedDate}
+            />
+          </div>
+          <div>
+            {!isLoading && transactionCount < 1 ? (
+              <NotFoundSection />
+            ) : (
+              <Table
+                ref={tableContainerRef}
+                containerClassName="max-h-[450px] overflow-y-auto"
+                onTableContainerScroll={fetchMoreOnBottomReached}
+              >
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead>Notes/Remarks</TableHead>
+                    <TableHead>Amount</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {isLoading ? (
+                    <TableSkeleton cell={4} />
+                  ) : (
+                    transactionData?.map(
+                      ({ idx, date, category_name, note, total_amount }) => (
+                        <TableRow key={idx}>
+                          <TableCell>
+                            {date ? (
+                              <Tooltip>
+                                <TooltipTrigger>
+                                  {formatDate(date, "MMM dd, yyyy")}
+                                </TooltipTrigger>
+                                <TooltipContent
+                                  title={formatDate(date, "dd MMM yyyy h:mm a")}
+                                />
+                              </Tooltip>
+                            ) : (
+                              TABLE_FALLBACK_TEXT
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            {category_name || TABLE_FALLBACK_TEXT}
+                          </TableCell>
+                          <TableCell>
+                            <RemarkHoverCard
+                              remark={note || TABLE_FALLBACK_TEXT}
+                            />
+                          </TableCell>
+                          <TableCell>
+                            {total_amount
+                              ? `Rs. ${total_amount}`
+                              : TABLE_FALLBACK_TEXT}
+                          </TableCell>
+                        </TableRow>
+                      )
+                    )
+                  )}
+                  {isFetchingNextPage && <TableSkeleton row={10} col={6} />}
+                </TableBody>
+              </Table>
+            )}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+const HeaderSection = ({ typeTitle, isLoading, filterObj }) => {
+  const [downloadMode, setDownloadMode] = useState(false);
+  const targetRef = useRef();
+
   const {
     data: reportsData,
     isLoading: isReportsLoading,
@@ -135,173 +225,100 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
     },
   });
 
-  // useEffect(() => {
-  //   if (!isFetchingNextReportPage && hasReportNextPage) {
-  //     fetchReportNextPage();
-  //   } else if (!hasReportNextPage && !isFetchingNextReportPage) {
-  //     if (downloadMode === "excel") {
-  //       const table = tableRef.current;
-  //       const wb = utils.table_to_book(table);
-  //       writeFile(wb, `${type}-transactions.xlsx`);
-  //     } else if (downloadMode === "pdf") {
-  //       const container = targetRef.current;
-  //       if (container) {
-  //         const originalStyle = container.style.cssText;
-  //         container.style.display = "block";
-  //         toPDF();
-  //         container.style.cssText = originalStyle;
-  //       }
-  //     } else if (downloadMode === "print") {
-  //       handlePrint();
-  //     }
-  //   }
-  // }, [
-  //   reportsData,
-  //   hasReportNextPage,
-  //   isFetchingNextReportPage,
-  //   fetchNextPage,
-  //   downloadMode,
-  //   type,
-  //   toPDF,
-  //   handlePrint,
-  //   targetRef,
-  // ]);
+  const reports = useMemo(() => {
+    return !hasReportNextPage && !isReportsLoading
+      ? reportsData?.pages.flatMap((page) => page.results) ?? []
+      : [];
+  }, [reportsData?.pages, hasReportNextPage, isReportsLoading]);
 
-  let totalAmount = parseInt(
-    data?.results?.reduce((acc, item) => acc + (item?.total_amount ?? 0), 0) ??
-      0
-  );
+  const handlePrint = useReactToPrint({
+    content: () => targetRef.current,
+  });
 
-  // const reports = reportsData?.pages.flatMap((page) => page.results);
-  // console.log("reports", reportsData);
-  const reports = [];
+  const handleDownload = useReactToPrint({
+    content: () => targetRef.current,
+    print: async (printIframe) => {
+      const document = printIframe.contentDocument;
+      const canvas = await html2canvas(document.body);
+      const imageData = canvas.toDataURL("image/png");
+      const pdf = new jsPDF();
+
+      // Add the image to the PDF
+      const imgProps = pdf.getImageProperties(imageData);
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+
+      pdf.addImage(imageData, "PNG", 0, 0, pdfWidth, pdfHeight);
+
+      // Save the PDF
+      pdf.save("document.pdf");
+    },
+  });
+
+  useEffect(() => {
+    setDownloadMode("");
+  }, [
+    filterObj.search,
+    filterObj.category,
+    filterObj.selectedDate?.from,
+    filterObj.selectedDate?.to,
+  ]);
+
+  useEffect(() => {
+    if (!isFetchingNextReportPage && hasReportNextPage) {
+      fetchReportNextPage();
+    } else if (!hasReportNextPage && !isFetchingNextReportPage) {
+      if (downloadMode === "excel") {
+        const workbook = XLSX.utils.book_new();
+        const worksheet = XLSX.utils.json_to_sheet(reports);
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
+        XLSX.writeFile(workbook, `expense.xlsx`);
+      } else if (downloadMode === "print") {
+        handlePrint();
+      } else if (downloadMode === "download") {
+        handleDownload();
+      }
+    }
+  }, [
+    reports,
+    isFetchingNextReportPage,
+    hasReportNextPage,
+    fetchReportNextPage,
+    downloadMode,
+    handleDownload,
+    handlePrint,
+  ]);
 
   return (
-    <div className="h-full pb-6">
-      {hasNextPage && <button onClick={fetchNextPage}>Next</button>}
-      <div className="space-y-4 h-full">
-        <ReportSectionHeaders
-          isLoading={isFetchingNextPage || isLoading || isReportsLoading}
-          handlePrint={() => setDownloadMode("print")}
-          handleExcel={() => setDownloadMode("excel")}
-          toPDF={() => setDownloadMode("pdf")}
-          title={`${typeTitle} Transaction`}
-        />
-        <div className="flex items-start justify-start flex-wrap gap-3">
-          <div className="w-full sm:max-w-80">
-            <SearchInput
-              value={search}
-              onValueChange={(value) => setSearch(value)}
-              size="slim"
-              placeholder={`Search...`}
-            />
-          </div>
-          <Select value={category} onValueChange={setCategory}>
-            <SelectTrigger intent="outline">
-              <SelectValue placeholder="All Category">
-                {category?.name}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItemWithItemText value={{ name: "All Category", idx: "" }}>
-                All Category
-              </SelectItemWithItemText>
-              {categories?.map(({ name, idx }) => (
-                <SelectItemWithItemText key={idx} value={{ name, idx }}>
-                  {name}
-                </SelectItemWithItemText>
-              ))}
-            </SelectContent>
-          </Select>
-          <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
-        </div>
-        <ReportCardWrapper>
-          <ReportCard amount={totalAmount ?? 0} description="Total Amount" />
-        </ReportCardWrapper>
-        <div>
-          {!isLoading && transactionCount < 1 ? (
-            <NotFoundSection />
-          ) : (
-            <Table
-              ref={tableContainerRef}
-              containerClassName="max-h-[450px] overflow-y-auto"
-              onTableContainerScroll={fetchMoreOnBottomReached}
-            >
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Category</TableHead>
-                  <TableHead>Notes/Remarks</TableHead>
-                  <TableHead>Amount</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {isLoading ? (
-                  <TableSkeleton cell={4} />
-                ) : (
-                  transactionData?.map(
-                    ({ idx, date, category_name, note, total_amount }) => (
-                      <TableRow key={idx}>
-                        <TableCell>
-                          {date ? (
-                            <Tooltip>
-                              <TooltipTrigger>
-                                {formatDate(date, "MMM dd, yyyy")}
-                              </TooltipTrigger>
-                              <TooltipContent
-                                title={formatDate(date, "dd MMM yyyy h:mm a")}
-                              />
-                            </Tooltip>
-                          ) : (
-                            TABLE_FALLBACK_TEXT
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          {category_name || TABLE_FALLBACK_TEXT}
-                        </TableCell>
-                        <TableCell>
-                          <RemarkHoverCard
-                            remark={note || TABLE_FALLBACK_TEXT}
-                          />
-                        </TableCell>
-                        <TableCell>
-                          {total_amount
-                            ? `Rs. ${total_amount}`
-                            : TABLE_FALLBACK_TEXT}
-                        </TableCell>
-                      </TableRow>
-                    )
-                  )
-                )}
-                {isFetchingNextPage && <TableSkeleton row={10} col={6} />}
-              </TableBody>
-            </Table>
-          )}
+    <>
+      <div style={{ display: "none" }}>
+        <div ref={targetRef}>
+          <TransactionReportSection reports={reports} />
         </div>
       </div>
-      <TransactionReportSection />
-    </div>
+      <ReportSectionHeaders
+        isLoading={isReportsLoading || isLoading}
+        handlePrint={() => setDownloadMode("print")}
+        handleExcel={() => setDownloadMode("excel")}
+        toPDF={() => setDownloadMode("download")}
+        title={`${typeTitle} Transaction`}
+      />
+    </>
   );
 };
 
-const TransactionReportSection = ({
-  category,
-  selectedDate,
-  typeTitle,
-  reports,
-}) => {
+const TransactionReportSection = memo(({ reports, totalAmount = 10 }) => {
   return (
     <ReportPDFWrapper
-      ref={targetRef}
       infoSection={
         <ReportInfoWrapper>
           <div className="space-y-2">
-            <ReportInfoTitle>{typeTitle} Transactions</ReportInfoTitle>
-            <ReportInfo label="From" value={selectedDate.from} />
-            <ReportInfo label="To" value={selectedDate.to} />
+            <ReportInfoTitle> Transactions</ReportInfoTitle>
+            {/* <ReportInfo label="From" value={selectedDate.from} />
+            <ReportInfo label="To" value={selectedDate.to} /> */}
           </div>
           <div className="space-y-2">
-            <ReportInfo label="Category" type="filter" value={category?.name} />
+            <ReportInfo label="Category" type="filter" value="category" />
             <ReportInfo
               label="Total Amount"
               type="total"
@@ -313,10 +330,10 @@ const TransactionReportSection = ({
     >
       <>
         <ReportInfoWrapper className="pb-3">
-          <ReportTableInfo label="Total Entries:" value={data?.count ?? 0} />
+          <ReportTableInfo label="Total Entries:" value={0} />
           <ReportTableInfo label="Report Generated on" value={new Date()} />
         </ReportInfoWrapper>
-        <ReportTable ref={tableRef}>
+        <ReportTable>
           <ReportTableHeader>
             <tr>
               <ReportTableHead>Index</ReportTableHead>
@@ -356,6 +373,7 @@ const TransactionReportSection = ({
       </>
     </ReportPDFWrapper>
   );
-};
+});
+TransactionReportSection.displayName = "TransactionReportSection";
 
 export { ExpenseTransactionSection };

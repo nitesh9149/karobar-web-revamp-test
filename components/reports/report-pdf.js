@@ -8,8 +8,7 @@ const ReportPDFWrapper = React.forwardRef(
   ({ className, children, infoSection }, ref) => {
     return (
       <div
-        ref={ref}
-        style={{ display: "none" }}
+        // style={{ display: "none" }}
         className={cn("w-full p-8 absolute", className)}
       >
         <ReportHeader />
