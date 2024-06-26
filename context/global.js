@@ -12,6 +12,7 @@ const queryClient = new QueryClient({
       retry: 0,
       refetchOnWindowFocus: false,
       throwOnError: (error, query) => {
+        console.log({ error, query });
         return (
           query.state.data === undefined && error?.response?.status === 404
         );

@@ -24,7 +24,6 @@ function LoginViaGoogle() {
   } = useLoginViaGoogle({
     onSuccess: (data) => {
       setUserInfo(data);
-
       if (data.businesses.length) {
         if (data.businesses.length === 1) {
           Cookies.set(BUSINESS_IDX, data.businesses[0].business.idx, {
@@ -43,7 +42,7 @@ function LoginViaGoogle() {
       toast({
         intent: "destructiveOutline",
         title:
-          error?.response?.data?.detail ??
+          error?.response?.data?.detail?.email?.[0] ??
           error.message ??
           "Something went wrong!!",
       });
