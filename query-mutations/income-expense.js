@@ -66,7 +66,6 @@ function useIncomeExpenseTransactions({ params, options }) {
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
-    placeholderData: keepPreviousData,
     queryFn: getIncomeExpenseTransaction(params),
     ...options,
   });

@@ -1,4 +1,3 @@
-"use client";
 import { SearchInput } from "@/components/ui/input";
 import {
   Select,
@@ -52,18 +51,23 @@ import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import { RedirectLoader } from "@/components/redirect-loader";
+import { keepPreviousData } from "@tanstack/react-query";
 
 const ExpenseTransactionSection = ({ type = "income" }) => {
+  // add debounce
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
+
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
     range: undefined,
   });
+
   const { data: categories } = useAllIncomeExpenseCategories({ type });
 
   const filterObj = {
-    type: "payment-in",
+    // type: "payment-in",
+    type: "party-opening-balance",
     search,
     page_size: 10,
     start_date: selectedDate.from
@@ -75,16 +79,13 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
     category: category?.idx === "" ? null : category.idx,
   };
 
-  const {
-    data,
-    isLoading,
-    isFetching,
-    hasNextPage,
-    fetchNextPage,
-    isFetchingNextPage,
-  } = useIncomeExpenseTransactions({
-    params: { ...filterObj },
-  });
+  const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
+    useIncomeExpenseTransactions({
+      params: { ...filterObj },
+      options: {
+        placeholderData: keepPreviousData,
+      },
+    });
 
   const transactionCount = data?.pages?.[0]?.count ?? 0;
   const transactionData = data?.pages.flatMap((page) => page.results);
@@ -205,19 +206,9 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
   );
 };
 
-const HeaderSection = ({ type, isLoading, filterObj }) => {
-  const [downloadMode, setDownloadMode] = useState(false);
-  const [isPrinting, setIsPrinting] = useState(false);
+const HeaderSection = ({ type, filterObj }) => {
   const targetRef = useRef();
-  const promiseResolveRef = useRef(null);
-
-  // We watch for the state to change here, and for the Promise resolve to be available
-  useEffect(() => {
-    if (isPrinting && promiseResolveRef.current) {
-      // Resolves the Promise, letting `react-to-print` know that the DOM updates are completed
-      promiseResolveRef.current();
-    }
-  }, [isPrinting]);
+  const [downloadMode, setDownloadMode] = useState(null);
 
   const {
     data: reportsData,
@@ -226,10 +217,10 @@ const HeaderSection = ({ type, isLoading, filterObj }) => {
     fetchNextPage: fetchReportNextPage,
     isFetchingNextPage: isFetchingNextReportPage,
   } = useIncomeExpenseTransactions({
-    options: { enabled: !!downloadMode, staleTime: Infinity },
+    options: { enabled: !!downloadMode, staleTime: Infinity, gcTime: 0 },
     params: {
       ...filterObj,
-      page_size: 500,
+      page_size: 1000,
     },
   });
 
@@ -239,36 +230,21 @@ const HeaderSection = ({ type, isLoading, filterObj }) => {
       : [];
   }, [reportsData?.pages, hasReportNextPage, isReportsLoading]);
 
+  // See If eutae ma hunxa ki download ra printing
   const handlePrint = useReactToPrint({
     content: () => targetRef.current,
-    onBeforeGetContent: () => {
-      return new Promise((resolve) => {
-        promiseResolveRef.current = resolve;
-        setIsPrinting(true);
-      });
-    },
+
     onAfterPrint: () => {
-      // Reset the Promise resolve so we can print again
-      promiseResolveRef.current = null;
-      setIsPrinting(false);
-      setDownloadMode("");
+      setDownloadMode(null);
     },
   });
 
   const handleDownload = useReactToPrint({
     content: () => targetRef.current,
-    onBeforeGetContent: () => {
-      return new Promise((resolve) => {
-        promiseResolveRef.current = resolve;
-        setIsPrinting(true);
-      });
-    },
     onAfterPrint: () => {
-      // Reset the Promise resolve so we can print again
-      promiseResolveRef.current = null;
-      setIsPrinting(false);
-      setDownloadMode("");
+      setDownloadMode(null);
     },
+
     print: async (printIframe) => {
       const document = printIframe.contentDocument;
       const canvas = await html2canvas(document.body);
@@ -308,7 +284,7 @@ const HeaderSection = ({ type, isLoading, filterObj }) => {
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
         XLSX.writeFile(workbook, `${type}-transaction.xlsx`);
-        setDownloadMode("");
+        setDownloadMode(null);
       } else if (downloadMode === "print") {
         handlePrint();
       } else if (downloadMode === "download") {
@@ -329,16 +305,22 @@ const HeaderSection = ({ type, isLoading, filterObj }) => {
 
   return (
     <>
+      {/* Total Amount client side mae calculate garne ho vane conditionally render garnu paryo */}
       <div style={{ display: "none" }}>
         <div ref={targetRef}>
           <TransactionReportSection reports={reports} />
         </div>
       </div>
-      {(isReportsLoading ||
+
+      {/* {(isReportsLoading ||
         isFetchingNextReportPage ||
         hasReportNextPage ||
         isPrinting) && (
-        <RedirectLoader>Prepating PDF. Please Wait...</RedirectLoader>
+        <RedirectLoader>Preparing PDF. Please Wait...</RedirectLoader>
+      )} */}
+
+      {downloadMode && (
+        <RedirectLoader>Preparing PDF. Please Wait...</RedirectLoader>
       )}
 
       <ReportSectionHeaders
@@ -351,7 +333,8 @@ const HeaderSection = ({ type, isLoading, filterObj }) => {
   );
 };
 
-const TransactionReportSection = memo(({ reports, totalAmount = 10 }) => {
+const TransactionReportSection = memo(({ reports }) => {
+  const [totalAmount, setTotalAmount] = useState(0);
   return (
     <ReportPDFWrapper
       infoSection={
@@ -377,45 +360,58 @@ const TransactionReportSection = memo(({ reports, totalAmount = 10 }) => {
           <ReportTableInfo label="Total Entries:" value={0} />
           <ReportTableInfo label="Report Generated on" value={new Date()} />
         </ReportInfoWrapper>
-        <ReportTable>
-          <ReportTableHeader>
-            <tr>
-              <ReportTableHead>Date</ReportTableHead>
-              <ReportTableHead>Category</ReportTableHead>
-              <ReportTableHead>Notes/Remarks</ReportTableHead>
-              <ReportTableHead>Amount</ReportTableHead>
-            </tr>
-          </ReportTableHeader>
-          <ReportTableBody>
-            {reports &&
-              reports?.map(
-                ({ idx, note, date, type_name, total_amount }, i) => (
-                  <ReportTableRow key={idx}>
-                    <ReportTableCell>
-                      {date
-                        ? formatDate(date, "MMM dd, yyyy")
-                        : TABLE_FALLBACK_TEXT}
-                    </ReportTableCell>
-                    <ReportTableCell>
-                      {type_name || TABLE_FALLBACK_TEXT}
-                    </ReportTableCell>
-                    <ReportTableCell>
-                      {note || TABLE_FALLBACK_TEXT}
-                    </ReportTableCell>
-                    <ReportTableCell>
-                      {total_amount
-                        ? `Rs. ${total_amount}`
-                        : TABLE_FALLBACK_TEXT}
-                    </ReportTableCell>
-                  </ReportTableRow>
-                )
-              )}
-          </ReportTableBody>
-        </ReportTable>
+        <DemoTable reports={reports} setTotalAmount={setTotalAmount} />
       </>
     </ReportPDFWrapper>
   );
 });
+
+const DemoTable = memo(({ reports, setTotalAmount }) => {
+  const ref = useRef(0);
+  return (
+    <ReportTable>
+      <ReportTableHeader>
+        <tr>
+          <ReportTableHead>Date</ReportTableHead>
+          <ReportTableHead>Category</ReportTableHead>
+          <ReportTableHead>Notes/Remarks</ReportTableHead>
+          <ReportTableHead>Amount</ReportTableHead>
+        </tr>
+      </ReportTableHeader>
+      <ReportTableBody>
+        {reports &&
+          reports?.map(({ idx, note, date, type_name, total_amount }) => {
+            ref.current += Number(total_amount);
+
+            const lastIdx = reports[reports.length - 1]["idx"];
+            if (lastIdx === idx) {
+              setTotalAmount(ref.current);
+            }
+
+            return (
+              <ReportTableRow key={idx}>
+                <ReportTableCell>
+                  {date
+                    ? formatDate(date, "MMM dd, yyyy")
+                    : TABLE_FALLBACK_TEXT}
+                </ReportTableCell>
+                <ReportTableCell>
+                  {type_name || TABLE_FALLBACK_TEXT}
+                </ReportTableCell>
+                <ReportTableCell>{note || TABLE_FALLBACK_TEXT}</ReportTableCell>
+                <ReportTableCell>
+                  {total_amount ? `Rs. ${total_amount}` : TABLE_FALLBACK_TEXT}
+                </ReportTableCell>
+              </ReportTableRow>
+            );
+          })}
+      </ReportTableBody>
+    </ReportTable>
+  );
+});
+
+DemoTable.displayName = "DemoTable";
+
 TransactionReportSection.displayName = "TransactionReportSection";
 
 export { ExpenseTransactionSection };
