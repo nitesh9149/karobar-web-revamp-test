@@ -42,7 +42,6 @@ import {
   ReportTableInfo,
   ReportTableRow,
 } from "../report-pdf";
-import { usePDF } from "react-to-pdf";
 import { useReactToPrint } from "react-to-print";
 import * as XLSX from "xlsx";
 import {
@@ -52,9 +51,9 @@ import {
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
+import { RedirectLoader } from "@/components/redirect-loader";
 
 const ExpenseTransactionSection = ({ type = "income" }) => {
-  const typeTitle = type === "income" ? "Income" : "Expense";
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [selectedDate, setSelectedDate] = useState({
@@ -64,9 +63,9 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
   const { data: categories } = useAllIncomeExpenseCategories({ type });
 
   const filterObj = {
-    type: "party-opening-balance",
+    type: "payment-in",
     search,
-    page_size: 20,
+    page_size: 10,
     start_date: selectedDate.from
       ? format(new Date(selectedDate.from), "yyyy-MM-dd")
       : null,
@@ -101,10 +100,9 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
   return (
     <>
       <div className="h-full pb-6">
-        {hasNextPage && <button onClick={fetchNextPage}>Next</button>}
         <div className="space-y-4 h-full">
           <HeaderSection
-            typeTitle={typeTitle}
+            type={type}
             filterObj={filterObj}
             isLoading={isLoading}
           />
@@ -160,7 +158,7 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
                 </TableHeader>
                 <TableBody>
                   {isLoading ? (
-                    <TableSkeleton cell={4} />
+                    <TableSkeleton col={4} />
                   ) : (
                     transactionData?.map(
                       ({ idx, date, category_name, note, total_amount }) => (
@@ -196,7 +194,7 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
                       )
                     )
                   )}
-                  {isFetchingNextPage && <TableSkeleton row={10} col={6} />}
+                  {isFetchingNextPage && <TableSkeleton row={10} col={4} />}
                 </TableBody>
               </Table>
             )}
@@ -207,9 +205,19 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
   );
 };
 
-const HeaderSection = ({ typeTitle, isLoading, filterObj }) => {
+const HeaderSection = ({ type, isLoading, filterObj }) => {
   const [downloadMode, setDownloadMode] = useState(false);
+  const [isPrinting, setIsPrinting] = useState(false);
   const targetRef = useRef();
+  const promiseResolveRef = useRef(null);
+
+  // We watch for the state to change here, and for the Promise resolve to be available
+  useEffect(() => {
+    if (isPrinting && promiseResolveRef.current) {
+      // Resolves the Promise, letting `react-to-print` know that the DOM updates are completed
+      promiseResolveRef.current();
+    }
+  }, [isPrinting]);
 
   const {
     data: reportsData,
@@ -218,7 +226,7 @@ const HeaderSection = ({ typeTitle, isLoading, filterObj }) => {
     fetchNextPage: fetchReportNextPage,
     isFetchingNextPage: isFetchingNextReportPage,
   } = useIncomeExpenseTransactions({
-    options: { enabled: !!downloadMode },
+    options: { enabled: !!downloadMode, staleTime: Infinity },
     params: {
       ...filterObj,
       page_size: 500,
@@ -233,10 +241,34 @@ const HeaderSection = ({ typeTitle, isLoading, filterObj }) => {
 
   const handlePrint = useReactToPrint({
     content: () => targetRef.current,
+    onBeforeGetContent: () => {
+      return new Promise((resolve) => {
+        promiseResolveRef.current = resolve;
+        setIsPrinting(true);
+      });
+    },
+    onAfterPrint: () => {
+      // Reset the Promise resolve so we can print again
+      promiseResolveRef.current = null;
+      setIsPrinting(false);
+      setDownloadMode("");
+    },
   });
 
   const handleDownload = useReactToPrint({
     content: () => targetRef.current,
+    onBeforeGetContent: () => {
+      return new Promise((resolve) => {
+        promiseResolveRef.current = resolve;
+        setIsPrinting(true);
+      });
+    },
+    onAfterPrint: () => {
+      // Reset the Promise resolve so we can print again
+      promiseResolveRef.current = null;
+      setIsPrinting(false);
+      setDownloadMode("");
+    },
     print: async (printIframe) => {
       const document = printIframe.contentDocument;
       const canvas = await html2canvas(document.body);
@@ -247,6 +279,7 @@ const HeaderSection = ({ typeTitle, isLoading, filterObj }) => {
       const imgProps = pdf.getImageProperties(imageData);
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+      console.log("downloading");
 
       pdf.addImage(imageData, "PNG", 0, 0, pdfWidth, pdfHeight);
 
@@ -256,23 +289,26 @@ const HeaderSection = ({ typeTitle, isLoading, filterObj }) => {
   });
 
   useEffect(() => {
-    setDownloadMode("");
-  }, [
-    filterObj.search,
-    filterObj.category,
-    filterObj.selectedDate?.from,
-    filterObj.selectedDate?.to,
-  ]);
-
-  useEffect(() => {
     if (!isFetchingNextReportPage && hasReportNextPage) {
       fetchReportNextPage();
-    } else if (!hasReportNextPage && !isFetchingNextReportPage) {
+    } else if (!hasReportNextPage && !isReportsLoading) {
       if (downloadMode === "excel") {
+        const columns = ["Date", "Category", "Notes/Remarks", "Amount"];
+        const transformedReports = reports?.map((report) => {
+          return {
+            Date: report.date,
+            Category: report.category_name,
+            "Notes/Remarks": report.note,
+            Amount: report.total_amount,
+          };
+        });
+        const worksheet = XLSX.utils.json_to_sheet(transformedReports, {
+          header: columns,
+        });
         const workbook = XLSX.utils.book_new();
-        const worksheet = XLSX.utils.json_to_sheet(reports);
         XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
-        XLSX.writeFile(workbook, `expense.xlsx`);
+        XLSX.writeFile(workbook, `${type}-transaction.xlsx`);
+        setDownloadMode("");
       } else if (downloadMode === "print") {
         handlePrint();
       } else if (downloadMode === "download") {
@@ -281,12 +317,14 @@ const HeaderSection = ({ typeTitle, isLoading, filterObj }) => {
     }
   }, [
     reports,
+    type,
     isFetchingNextReportPage,
     hasReportNextPage,
     fetchReportNextPage,
     downloadMode,
     handleDownload,
     handlePrint,
+    isReportsLoading,
   ]);
 
   return (
@@ -296,12 +334,18 @@ const HeaderSection = ({ typeTitle, isLoading, filterObj }) => {
           <TransactionReportSection reports={reports} />
         </div>
       </div>
+      {(isReportsLoading ||
+        isFetchingNextReportPage ||
+        hasReportNextPage ||
+        isPrinting) && (
+        <RedirectLoader>Prepating PDF. Please Wait...</RedirectLoader>
+      )}
+
       <ReportSectionHeaders
-        isLoading={isReportsLoading || isLoading}
         handlePrint={() => setDownloadMode("print")}
         handleExcel={() => setDownloadMode("excel")}
-        toPDF={() => setDownloadMode("download")}
-        title={`${typeTitle} Transaction`}
+        handleDownload={() => setDownloadMode("download")}
+        title={`${type === "income" ? "Income" : "Expense"} Transaction`}
       />
     </>
   );
@@ -336,7 +380,6 @@ const TransactionReportSection = memo(({ reports, totalAmount = 10 }) => {
         <ReportTable>
           <ReportTableHeader>
             <tr>
-              <ReportTableHead>Index</ReportTableHead>
               <ReportTableHead>Date</ReportTableHead>
               <ReportTableHead>Category</ReportTableHead>
               <ReportTableHead>Notes/Remarks</ReportTableHead>
@@ -348,7 +391,6 @@ const TransactionReportSection = memo(({ reports, totalAmount = 10 }) => {
               reports?.map(
                 ({ idx, note, date, type_name, total_amount }, i) => (
                   <ReportTableRow key={idx}>
-                    <ReportTableCell>{i + 1}</ReportTableCell>
                     <ReportTableCell>
                       {date
                         ? formatDate(date, "MMM dd, yyyy")

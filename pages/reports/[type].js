@@ -20,9 +20,10 @@ import { useRouter } from "next/router";
 
 const ReportTypePage = () => {
   const router = useRouter();
-  const type = router.query.type;
+  const section = router.query.type;
   let Comp;
-  switch (type) {
+  let type = "";
+  switch (section) {
     case "sales-report":
       Comp = SalesReportSection;
       break;
@@ -55,6 +56,7 @@ const ReportTypePage = () => {
       break;
     case "expense-transaction":
       Comp = ExpenseTransactionSection;
+      type = "expense";
       break;
     case "expense-category":
       Comp = ExpenseCategorySection;
@@ -83,7 +85,7 @@ const ReportTypePage = () => {
   }
   return (
     <Page className="h-full">
-      <Comp />
+      <Comp type={type} />
     </Page>
   );
 };
