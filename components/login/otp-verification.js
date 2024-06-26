@@ -57,6 +57,7 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
         title:
           error?.response?.data?.detail?.phone_number?.[0] ||
           error?.response?.data?.detail?.otp?.[0] ||
+          error?.response?.data?.detail ||
           error?.message ||
           "Something Went Wrong",
       });
