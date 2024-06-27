@@ -57,14 +57,14 @@ function ImportItemDetailForm({
   const form = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
-      name: initialValues?.name || "",
+      name: initialValues?.name?.toString() || "",
       salesPrice: initialValues?.sales_price || 0,
       purchasePrice: initialValues?.purchase_price || 0,
       itemCategory: initialValues?.category || "",
       openingStock: initialValues?.opening_stock || 0,
       lowStock: initialValues?.low_stock || 0,
-      remarks: initialValues?.description || "",
-      itemCode: initialValues?.code || "",
+      remarks: initialValues?.description?.toString() || "",
+      itemCode: initialValues?.code?.toString() || "",
     },
   });
 
