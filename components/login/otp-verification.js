@@ -6,11 +6,8 @@ import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { RedirectLoader } from "../redirect-loader";
 import { useAuth } from "@/context/auth";
-import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/router";
-import { otpLogin } from "@/services/auth";
 import { REGION } from "@/config/region";
-import { useSelectedCountry } from "@/context/country";
 import { NextSeo } from "next-seo";
 import { Label } from "../ui/label";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "../ui/input-otp";
@@ -21,13 +18,12 @@ import { useOtpLogin } from "@/query-mutations/auth";
 
 const maxOtpLength = 6;
 
-export function OtpVerification({ phoneNumber, stepBack }) {
+export function OtpVerification({ country, phoneNumber, stepBack }) {
   const router = useRouter();
   const { toast } = useToast();
   const { setUserInfo } = useAuth();
   const [otp, setOtp] = useState("");
   const [showRedirectLoader, setShowRedirectLoader] = useState(false);
-  const { country } = useSelectedCountry();
 
   const {
     mutate: otpLoginFn,
@@ -61,6 +57,7 @@ export function OtpVerification({ phoneNumber, stepBack }) {
         title:
           error?.response?.data?.detail?.phone_number?.[0] ||
           error?.response?.data?.detail?.otp?.[0] ||
+          error?.response?.data?.detail ||
           error?.message ||
           "Something Went Wrong",
       });
@@ -69,10 +66,10 @@ export function OtpVerification({ phoneNumber, stepBack }) {
 
   function onSubmit(event) {
     event.preventDefault();
-    const message = !otpValue
-      ? "Please enter otp code."
+    const message = !otp
+      ? "Please enter OTP code."
       : otp.length !== maxOtpLength
-      ? "Otp value should be equal to 6"
+      ? "The OTP should be exactly 6 digits."
       : null;
 
     if (message) {
@@ -146,7 +143,7 @@ export function OtpVerification({ phoneNumber, stepBack }) {
               </InputOTP>
             </div>
             <div className="mt-3">
-              <ResendOtp phoneNumber={phoneNumber} />
+              <ResendOtp country={country} phoneNumber={phoneNumber} />
             </div>
           </div>
 

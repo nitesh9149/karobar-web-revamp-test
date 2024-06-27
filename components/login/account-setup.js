@@ -36,6 +36,7 @@ function AccountSetup({ profileType, stepBack }) {
   const { user, setUserInfo } = useAuth();
   const { setBusinessInfo } = useBusiness();
   const { data: countries } = useCountryList();
+
   const countryIdx = countries?.find(
     (country) => country.code === user.country?.code
   )?.idx;
@@ -85,13 +86,13 @@ function AccountSetup({ profileType, stepBack }) {
 
     accountSetupFn(payload, {
       onSuccess(data) {
-        form.reset();
-        const businesses = data.businesses;
         setUserInfo({
           ...user,
-          fullName: name,
-          businesses,
+          ...data,
         });
+
+        const businesses = data.businesses;
+
         if (businesses.length === 1) {
           const business = businesses[0];
           Cookies.set(BUSINESS_IDX, business.business.idx, {
@@ -99,6 +100,7 @@ function AccountSetup({ profileType, stepBack }) {
           });
           setBusinessInfo(business);
           router.push("/");
+          form.reset();
         } else {
           router.push("/choose-account");
         }
@@ -154,7 +156,11 @@ function AccountSetup({ profileType, stepBack }) {
                     <FormItem>
                       <FormLabel>Your Name</FormLabel>
                       <FormControl>
-                        <Input placeholder="eg. Ram Karki" {...field} />
+                        <Input
+                          maxLength="50"
+                          placeholder="eg. Ram Karki"
+                          {...field}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -168,7 +174,11 @@ function AccountSetup({ profileType, stepBack }) {
                       <FormItem>
                         <FormLabel>Your Business Name</FormLabel>
                         <FormControl>
-                          <Input placeholder="eg. Hamro Pasal" {...field} />
+                          <Input
+                            maxLength="100"
+                            placeholder="eg. Hamro Pasal"
+                            {...field}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -230,8 +240,6 @@ function AccountSetup({ profileType, stepBack }) {
   );
 }
 
-export { AccountSetup };
-
 const createAccountSetupSchema = (country) => {
   const baseSchema = z.object({
     name: z.string().trim().min(1, "Please enter name"),
@@ -253,3 +261,5 @@ const createAccountSetupSchema = (country) => {
     }),
   ]);
 };
+
+export { AccountSetup };

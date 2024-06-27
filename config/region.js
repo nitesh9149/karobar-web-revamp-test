@@ -1,10 +1,33 @@
-import {
-  calendarTypes,
-  currencyPositions,
-  dateFormats,
-  decimalPlaces,
-  numberFormats,
-} from "@/context/preference";
+const dateFormats = {
+  yyyymmdd: "yyyy MMM dd",
+  ddmmyyyy: "dd MMM yyyy",
+  yyyymmddHyphen: "yyyy-MM-dd",
+  yyyymmddSlash: "yyyy/MM/dd",
+  mmddyyyy: "MM/dd/yyyy",
+  mmmddyyyy: "MMM dd, yyyy",
+};
+
+const calendarTypes = {
+  bs: "B.S.",
+  ad: "A.D.",
+};
+
+const numberFormats = {
+  indian: "10,00,000",
+  western: "1,000,000",
+};
+
+const currencyPositions = {
+  start: "Start",
+  western: "End",
+};
+
+const decimalPlaces = {
+  0: "12",
+  1: "12.3",
+  2: "12.35",
+  3: "12.357",
+};
 
 const currencies = {
   npr: {
@@ -53,9 +76,10 @@ export const countries = {
     phoneNumberValidationRegex: /^9[6-9]\d{8}$/,
     hasPhoneLogin: true,
   },
+
   bangladesh: {
     name: "Bangladesh",
-    code: "bdr",
+    code: "bd",
     flag: "/img/flags/flag-bangladesh.png",
     dialCode: "+88",
     phoneNumberLength: 11,
@@ -80,14 +104,21 @@ const REGIONS = {
     languages: [languages.english, languages.nepali, languages.bangla],
 
     // default preferences
-    dateFormat: dateFormats.yyyymmdd,
     currencyPosition: currencyPositions.start,
     calendarType: calendarTypes.ad,
     numberFormat: numberFormats.indian,
     decimalPlace: decimalPlaces[0],
+    dateFormat: dateFormats.yyyymmdd,
   },
 };
 
 const REGION = REGIONS[process.env.NEXT_PUBLIC_REGION];
 
-export { REGION };
+export {
+  REGION,
+  dateFormats,
+  calendarTypes,
+  numberFormats,
+  currencyPositions,
+  decimalPlaces,
+};

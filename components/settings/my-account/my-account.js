@@ -17,17 +17,18 @@ import { BodyMd } from "@/components/ui/typography";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/context/auth";
 import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
-import { useSelectedCountry } from "@/context/country";
 import { Dialog, DialogContentBasic } from "@/components/ui/dialog";
 import { OtpContainer } from "./otp-container";
-import { PhoneNumberWithPhoneCode } from "@/components/phone-number-with-phone-code";
 import { capitalizeFirstWordInSentence } from "@/utils";
 import { useUpdateUser } from "@/query-mutations/user";
+import { useUserCountry } from "@/hooks/use-user-country";
+import { PhoneNumberWithDialCode } from "@/components/phone-number-with-dial-code";
 
 const MyAccountForm = () => {
   const { toast } = useToast();
+  const country = useUserCountry();
   const { user, setUserInfo } = useAuth();
-  const { country } = useSelectedCountry();
+
   const [isOtpDialogOpen, setIsOtpDialogOpen] = useState(false);
   const allowPhoneNumberChange = !user.phoneNumber;
 
@@ -79,7 +80,6 @@ const MyAccountForm = () => {
       // We can do this in top level of function body.
       // These field's will only be populated when there is
       // no error for a particular field
-
       const message =
         errorObj?.non_field_errors?.[0] ?? errorObj?.field_errors?.[0];
 
@@ -96,7 +96,10 @@ const MyAccountForm = () => {
     resolver: zodResolver(
       z.object({
         photo: z.any(),
-        fullName: z.string().min(1, { message: "Please enter your Full Name" }),
+        fullName: z
+          .string()
+          .trim()
+          .min(1, { message: "Please enter your Full Name" }),
         phoneNumber: z
           .string()
           .regex(country.phoneNumberValidationRegex, {
@@ -214,7 +217,7 @@ const MyAccountForm = () => {
                   <FormItem>
                     <FormLabel>Your Phone Number</FormLabel>
                     <FormControl>
-                      <PhoneNumberWithPhoneCode
+                      <PhoneNumberWithDialCode
                         readOnly={!allowPhoneNumberChange}
                         placeholder="Enter your Phone Number"
                         maxLength={country.phoneNumberLength}

@@ -1,5 +1,3 @@
-"use client";
-
 import { Fragment, useState } from "react";
 import {
   DarkModeImage,
@@ -22,6 +20,9 @@ import { REGION } from "@/config/region";
 function OnboardingFlow() {
   const [step, setStep] = useState(0);
   const [phoneNumber, setPhoneNumber] = useState("");
+  const [country, setCountry] = useState(REGION.defaultCountry);
+
+  console.log({ country });
 
   return step === 0 ? (
     <div className="w-full max-w-7xl mx-auto">
@@ -60,12 +61,14 @@ function OnboardingFlow() {
               <div className="space-y-3">
                 <Heading2xl>Let’s Get Started</Heading2xl>
                 <BodyLg className="text-default-secondary font-normal" as="p">
-                  Please Login in to Continue
+                  Please Login to Continue
                 </BodyLg>
               </div>
               <div className="space-y-8">
                 <Fragment>
                   <LoginByPhoneNumberForm
+                    country={country}
+                    setCountry={setCountry}
                     afterSubmit={(phoneNumber) => {
                       setStep(1);
                       setPhoneNumber(phoneNumber);
@@ -98,7 +101,11 @@ function OnboardingFlow() {
       </section>
     </div>
   ) : step === 1 ? (
-    <OtpVerification phoneNumber={phoneNumber} stepBack={() => setStep(0)} />
+    <OtpVerification
+      country={country}
+      phoneNumber={phoneNumber}
+      stepBack={() => setStep(0)}
+    />
   ) : null;
 }
 

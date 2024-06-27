@@ -1,4 +1,5 @@
-import { numberFormats, usePreferences } from "@/context/preference";
+import { numberFormats } from "@/config/region";
+import { usePreferences } from "@/context/preference";
 
 function useNumberFormatter() {
   const {

@@ -20,7 +20,14 @@ const ButtonRadioItem = React.forwardRef(
     return (
       <RadioGroup.Item
         disabled={disabled}
-        className={cn(buttonVariants({ intent, size, disabled, className }))}
+        className={cn(
+          buttonVariants({
+            intent,
+            size,
+            disabled,
+            className,
+          })
+        )}
         ref={ref}
         {...props}
       />

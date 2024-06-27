@@ -2,6 +2,7 @@ import { BodyMd, HeadingXl } from "@/components/ui/typography";
 import { REGION } from "@/config/region";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
+
 const GreetingCard = React.forwardRef(
   ({ frameNumber, hideKarobarLogo, image, formValues, color }, ref) => {
     const [imgPreview, setImgPreview] = useState("");
@@ -165,5 +166,7 @@ const GreetingCard = React.forwardRef(
     );
   }
 );
+
 GreetingCard.displayName = "GreetingCard";
+
 export { GreetingCard };

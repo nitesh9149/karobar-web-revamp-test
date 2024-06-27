@@ -16,6 +16,13 @@ import {
 import { IconButton } from "@/components/ui/icon-button";
 import { Page, PageActions } from "@/components/ui/page";
 import {
+  Select,
+  SelectContent,
+  SelectItemWithItemText,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Table,
   TableBody,
   TableCell,
@@ -51,7 +58,6 @@ export default function DashboardPage() {
   const { user } = useAuth();
   const [showAmount, toggleShowAmount] = useToggle(true);
 
-  return null;
   return (
     <Page>
       <div className="gap-3 flex md:flex-row flex-col md:items-center">

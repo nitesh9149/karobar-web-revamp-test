@@ -1,4 +1,3 @@
-import { useSelectedCountry } from "@/context/country";
 import { useOtpCount } from "@/hooks/use-otp-count";
 import { useToast } from "@/hooks/use-toast";
 import { sendOtpRequest } from "@/services/auth";
@@ -6,10 +5,11 @@ import { useMutation } from "@tanstack/react-query";
 import { BodySm } from "./ui/typography";
 import { ButtonWithLoader } from "./ui/button";
 import { Fragment } from "react";
+import { useUserCountry } from "@/hooks/use-user-country";
 
-function ResendOtp({ phoneNumber }) {
+function ResendOtp({ country, phoneNumber }) {
   const { toast } = useToast();
-  const { country } = useSelectedCountry();
+  const userCountry = useUserCountry();
   const [otpCount, resetOtpCount] = useOtpCount(30);
 
   const { mutate: resendOtpFn, isPending } = useMutation({
@@ -18,17 +18,20 @@ function ResendOtp({ phoneNumber }) {
       resetOtpCount();
       toast({ title: data.detail || "Otp Sent Successfully!!" });
     },
+
     onError(error) {
       toast({
         intent: "destructiveOutline",
-        title: "Something Went Wrong!!",
+        title: error?.response?.data?.detail ?? "Something Went Wrong!!",
       });
     },
   });
 
   function handleResend() {
     resendOtpFn({
-      country: country.code,
+      // The country passed as a props will get higher precedence against
+      // the country configured in user
+      country: (country ?? userCountry).code,
       phone_number: phoneNumber,
     });
   }

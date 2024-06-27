@@ -7,7 +7,7 @@ import { Button } from "../ui/button";
 import { Dialog, DialogTrigger } from "../ui/dialog";
 import { PlusIcon } from "../icons";
 import { useIncomeExpenseCategories } from "@/query-mutations/income-expense";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useDebounce } from "@uidotdev/usehooks";
 import { Skeleton } from "../ui/skeleton";
 import {
@@ -21,16 +21,21 @@ import {
   EmptyTitle,
 } from "../ui/empty-state";
 import Image from "next/image";
+import { VirtualizedBrowseList } from "../virtualized-browse-list";
+import { useVirtualizer } from "@tanstack/react-virtual";
+import { useFetchNextDataOnLastVirtualizedItem } from "@/hooks/use-fetch-next-data-on-last-virtualized-item";
 
 export function BrowseIncomeExpenses({ type = "expense" }) {
   const [searchValue, setSearchValue] = useState("");
   const [showCategoryDialog, setShowCategoryDialog] = useState(false);
   const debouncedSearchValue = useDebounce(searchValue, 200);
+  const parentRef = useRef();
   const {
     data: expenseCategories,
     hasNextPage,
-    isLoading,
+    isFetchingNextPage,
     fetchNextPage,
+    isLoading,
   } = useIncomeExpenseCategories({
     params: {
       search: debouncedSearchValue,
@@ -39,6 +44,24 @@ export function BrowseIncomeExpenses({ type = "expense" }) {
   });
   const filteredExpenseCategories =
     expenseCategories?.pages.flatMap((page) => page.results) || [];
+
+  const virtualizer = useVirtualizer({
+    count: hasNextPage
+      ? filteredExpenseCategories.length + 1
+      : filteredExpenseCategories.length,
+    estimateSize: () => 64,
+    getScrollElement: () => parentRef.current,
+  });
+
+  const items = virtualizer.getVirtualItems();
+
+  useFetchNextDataOnLastVirtualizedItem({
+    items,
+    totalFetchedCount: filteredExpenseCategories.length,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+  });
 
   const typeTitle = type === "income" ? "Income" : "Expense";
 
@@ -81,30 +104,39 @@ export function BrowseIncomeExpenses({ type = "expense" }) {
           />
         </div>
       </div>
-      <IncomeExpenseList
-        fetchNextPage={fetchNextPage}
-        hasNextPage={hasNextPage}
+
+      <VirtualizedBrowseList
+        ref={parentRef}
+        isLoading={isLoading}
+        loader={<IncomeExpenseCardSkeleton />}
+        virtualizer={virtualizer}
+        empty={<NoCategoriesEmptyView />}
       >
-        <>
-          {!isLoading ? (
-            filteredExpenseCategories.length ? (
-              filteredExpenseCategories?.map(({ idx, name, total_amount }) => (
+        {items.map((virtualRow) => {
+          const isLoaderRow =
+            virtualRow.index > filteredExpenseCategories.length - 1;
+          const expenseCategories = filteredExpenseCategories[virtualRow.index];
+          return (
+            <div
+              key={isLoaderRow ? virtualRow.index : virtualRow.key}
+              data-index={virtualRow.index}
+              ref={virtualizer.measureElement}
+            >
+              {isLoaderRow ? (
+                <IncomeExpenseCardSkeleton />
+              ) : (
                 <IncomeExpenseCard
-                  key={idx}
-                  idx={idx}
-                  name={name}
-                  type={type}
-                  totalAmount={total_amount}
+                  key={expenseCategories.idx}
+                  idx={expenseCategories.idx}
+                  name={expenseCategories.name}
+                  type={expenseCategories.type}
+                  totalAmount={expenseCategories.total_amount}
                 />
-              ))
-            ) : (
-              <NoCategoriesEmptyView />
-            )
-          ) : (
-            <IncomeExpenseCardSkeleton />
-          )}
-        </>
-      </IncomeExpenseList>
+              )}
+            </div>
+          );
+        })}
+      </VirtualizedBrowseList>
     </>
   );
 }

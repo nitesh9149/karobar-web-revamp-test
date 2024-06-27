@@ -1,4 +1,5 @@
-import { decimalPlaces, usePreferences } from "@/context/preference";
+import { decimalPlaces } from "@/config/region";
+import { usePreferences } from "@/context/preference";
 
 export function useDecimalPlaceFormatter() {
   const {

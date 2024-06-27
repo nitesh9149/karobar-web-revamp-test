@@ -40,18 +40,22 @@ import {
   ButtonRadioItem,
 } from "@/components/ui/button-radio-group";
 import { IconButton } from "@/components/ui/icon-button";
-import { Dialog, DialogContentBase } from "@/components/ui/dialog";
-import { ChangePinSection } from "./pin-dialog";
 import {
+  Dialog,
+  DialogContentBase,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { ChangePinSection } from "./pin-dialog";
+import { usePreferences } from "@/context/preference";
+
+import {
+  REGION,
   calendarTypes,
   currencyPositions,
   dateFormats,
   decimalPlaces,
   numberFormats,
-  usePreferences,
-} from "@/context/preference";
-import { REGION } from "@/config/region";
-import { DialogTrigger } from "@radix-ui/react-dialog";
+} from "@/config/region";
 
 export const GeneralSettingsSection = () => {
   const [showPinDialog, setShowPinDialog] = useState(false);
@@ -72,8 +76,6 @@ export const GeneralSettingsSection = () => {
     currencyPosition,
     decimalPlace,
   } = preferences;
-
-  console.log({ currency });
 
   return (
     <div className="space-y-4 w-full lg:max-w-[620px]">
