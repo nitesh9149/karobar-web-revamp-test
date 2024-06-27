@@ -265,7 +265,7 @@ const HeaderSection = ({ type, filterObj, categoryName, totalAmount }) => {
       const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
 
       pdf.addImage(imageData, "PNG", 0, 0, pdfWidth, pdfHeight);
-      pdf.save("document.pdf");
+      pdf.save(`${type}-transactions-report.pdf`);
     },
   });
 
@@ -288,7 +288,7 @@ const HeaderSection = ({ type, filterObj, categoryName, totalAmount }) => {
         });
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
-        XLSX.writeFile(workbook, `${type}-transaction.xlsx`);
+        XLSX.writeFile(workbook, `${type}-transactions-report.xlsx`);
         setDownloadMode(null);
       } else if (downloadMode === "print") {
         handlePrint();
@@ -303,27 +303,27 @@ const HeaderSection = ({ type, filterObj, categoryName, totalAmount }) => {
     hasReportNextPage,
     fetchReportNextPage,
     downloadMode,
-    handleDownload,
-    handlePrint,
     isReportsLoading,
   ]);
 
-  console.log("type", type);
+  console.log("repos", reports);
 
   return (
     <>
-      <div style={{ display: "none" }}>
-        <div ref={targetRef}>
-          <TransactionReportSection
-            reports={reports}
-            fromDate={filterObj.start_date}
-            toDate={filterObj.end_date}
-            type={type}
-            categoryName={categoryName}
-            totalAmount={totalAmount}
-          />
+      {reports?.length > 0 && (
+        <div style={{ display: "none" }}>
+          <div ref={targetRef}>
+            <TransactionReportSection
+              reports={reports}
+              fromDate={filterObj.start_date}
+              toDate={filterObj.end_date}
+              type={type}
+              categoryName={categoryName}
+              totalAmount={totalAmount}
+            />
+          </div>
         </div>
-      </div>
+      )}
       {downloadMode && (
         <RedirectLoader>Preparing PDF. Please Wait...</RedirectLoader>
       )}
@@ -332,6 +332,7 @@ const HeaderSection = ({ type, filterObj, categoryName, totalAmount }) => {
         handleExcel={() => setDownloadMode("excel")}
         handleDownload={() => setDownloadMode("download")}
         title={`${type === "income" ? "Income" : "Expense"} Transaction`}
+        disabled={!reports.length}
       />
     </>
   );

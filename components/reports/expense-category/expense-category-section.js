@@ -70,8 +70,6 @@ const IncomeExpenseCategorySection = ({ type = "income" }) => {
       },
     });
 
-  console.log("cats", data);
-
   const { data: overview } = useIncomeExpenseCategoriesOverview({
     ...filterObj,
   });

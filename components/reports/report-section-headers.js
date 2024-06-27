@@ -16,7 +16,7 @@ const ReportSectionHeaders = ({
   handlePrint,
   handleDownload,
   handleExcel,
-  isLoading,
+  disabled,
 }) => {
   return (
     <div className="flex flex-col md:flex-row jsutify-start md:items-center gap-2">
@@ -26,8 +26,9 @@ const ReportSectionHeaders = ({
           iconStart={PrintIcon}
           size="2"
           intent="outline"
+          className="disabled:border-0"
           onClick={handlePrint}
-          disabled={isLoading}
+          disabled={disabled}
         >
           Print PDF
         </Button>
@@ -37,7 +38,7 @@ const ReportSectionHeaders = ({
             size="2"
             className="rounded-r-none"
             onClick={handleDownload}
-            disabled={isLoading}
+            disabled={disabled}
           >
             Download PDF
           </Button>
@@ -46,8 +47,8 @@ const ReportSectionHeaders = ({
               <IconButton
                 size="2"
                 label="View Download Options"
-                className="rounded-l-none bg-fill-primary-hover"
-                disabled={isLoading}
+                className="rounded-l-none bg-fill-primary-hover disabled:bg-surface-disabled"
+                disabled={disabled}
               >
                 <ChevronDown />
               </IconButton>
