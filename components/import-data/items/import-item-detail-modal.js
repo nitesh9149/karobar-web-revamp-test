@@ -60,7 +60,7 @@ function ImportItemDetailForm({
       name: initialValues?.name?.toString() || "",
       salesPrice: initialValues?.sales_price || 0,
       purchasePrice: initialValues?.purchase_price || 0,
-      itemCategory: initialValues?.category || "",
+      itemCategory: initialValues?.category?.toString() || "",
       openingStock: initialValues?.opening_stock || 0,
       lowStock: initialValues?.low_stock || 0,
       remarks: initialValues?.description?.toString() || "",

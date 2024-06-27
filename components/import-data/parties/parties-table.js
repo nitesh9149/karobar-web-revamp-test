@@ -37,6 +37,7 @@ export const partyColumns = [
 ];
 
 function PartiesTable({ data, deleteRow, updateRow }) {
+  console.log("paryy-da", data);
   return (
     <Table>
       <TableHeader>
