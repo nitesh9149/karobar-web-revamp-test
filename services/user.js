@@ -14,4 +14,26 @@ async function unlinkSocialAccount(payload) {
   return await authAxios.post("/oauth/social-unlink/", payload);
 }
 
-export { updateUserInfo, unlinkSocialAccount, handleLogout };
+async function createAppLock(payload) {
+  const response = await authAxios.post("/oauth/app-lock/", payload);
+  return response.data;
+}
+
+async function unlockAppLock(payload) {
+  const response = await authAxios.post("/oauth/app-lock/unlock/", payload);
+  return response.data;
+}
+
+async function disableAppLock(payload) {
+  const response = await authAxios.post("/oauth/app-lock/disable/", payload);
+  return response.data;
+}
+
+export {
+  updateUserInfo,
+  unlinkSocialAccount,
+  handleLogout,
+  createAppLock,
+  unlockAppLock,
+  disableAppLock,
+};

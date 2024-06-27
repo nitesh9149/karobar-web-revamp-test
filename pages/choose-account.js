@@ -31,6 +31,7 @@ function ChooseAccountPage() {
   const [account, setAccount] = useState(null);
   const { setBusinessInfo } = useBusiness();
   const businesses = user.businesses;
+
   return (
     <Fragment>
       <NextSeo title="Choose Account" />

@@ -8,3 +8,4 @@ export const FEATURE_SETTING_KEY = "__feature_settings__";
 export const TRANSACTION_SETTINGS_KEY = "__transaction_settings__";
 export const INVENTORY_SETTINGS_KEY = "__inventory_settings__";
 export const STAFF_ROLES = "__staff_roles__";
+export const APPLOCK_STATUS = "__applock__status__";
