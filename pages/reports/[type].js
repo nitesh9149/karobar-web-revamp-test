@@ -4,7 +4,7 @@ import { BankStatementSection } from "@/components/reports/bank-satatement/bank-
 import { CashInHandStatementSection } from "@/components/reports/cash-in-hand-statement/cash-in-hand-statement-section";
 import { DayBookReportSection } from "@/components/reports/day-book-report/day-book-report-section";
 import { DiscountReportSection } from "@/components/reports/discount-report/discount-report-section";
-import { ExpenseCategorySection } from "@/components/reports/expense-category/expense-category-section";
+import { IncomeExpenseCategorySection } from "@/components/reports/expense-category/expense-category-section";
 import { ExpenseTransactionSection } from "@/components/reports/expense-transaction/expense-transaction-section";
 import { ItemDetailReportSection } from "@/components/reports/item-detail-report/item-detail-report-section";
 import { ItemRateListReportSection } from "@/components/reports/item-rate-list-report/item-rate-list-report-section";
@@ -20,9 +20,10 @@ import { useRouter } from "next/router";
 
 const ReportTypePage = () => {
   const router = useRouter();
-  const type = router.query.type;
+  const section = router.query.type;
   let Comp;
-  switch (type) {
+  let type = "";
+  switch (section) {
     case "sales-report":
       Comp = SalesReportSection;
       break;
@@ -55,13 +56,20 @@ const ReportTypePage = () => {
       break;
     case "expense-transaction":
       Comp = ExpenseTransactionSection;
+      type = "expense";
       break;
     case "expense-category":
-      Comp = ExpenseCategorySection;
+      Comp = IncomeExpenseCategorySection;
+      type = "expense";
       break;
-    // case "income-transaction":
-    //   Comp = IncomeTra;
-    //   break;
+    case "income-category":
+      Comp = IncomeExpenseCategorySection;
+      type = "income";
+      break;
+    case "income-transaction":
+      Comp = ExpenseTransactionSection;
+      type = "income";
+      break;
     case "cash-in-hand-statement":
       Comp = CashInHandStatementSection;
       break;
@@ -83,7 +91,7 @@ const ReportTypePage = () => {
   }
   return (
     <Page className="h-full">
-      <Comp />
+      <Comp type={type} />
     </Page>
   );
 };

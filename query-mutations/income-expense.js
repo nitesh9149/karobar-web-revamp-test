@@ -8,6 +8,10 @@ import {
   getIncomeExpenseCategories,
   updateIncomeExpense,
   updateIncomeExpenseCategory,
+  getAllIncomeExpenseCategories,
+  getIncomeExpenseTransaction,
+  getIncomeExpenseTransactionOverview,
+  getIncomeExpenseCategoryOverview,
 } from "@/services/income-expense";
 import {
   keepPreviousData,
@@ -17,7 +21,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
-function useIncomeExpenseCategories({ params } = {}) {
+function useIncomeExpenseCategories({ params, options }) {
   const {
     business: { business },
   } = useBusiness();
@@ -29,8 +33,21 @@ function useIncomeExpenseCategories({ params } = {}) {
     },
     placeholderData: keepPreviousData,
     queryFn: getIncomeExpenseCategories(params),
+    ...options,
   });
 }
+
+function useAllIncomeExpenseCategories({ params } = {}) {
+  const {
+    business: { business },
+  } = useBusiness();
+  return useQuery({
+    queryKey: ["expense-categories", "all", business.idx, params],
+    placeholderData: keepPreviousData,
+    queryFn: getAllIncomeExpenseCategories(params),
+  });
+}
+
 function useIncomeExpenseCategoriesDetail(idx) {
   const {
     business: { business },
@@ -39,6 +56,38 @@ function useIncomeExpenseCategoriesDetail(idx) {
     queryKey: ["expense-category-detail", business.idx, idx],
     enabled: idx ? true : false,
     queryFn: getIncomeExpenseCategoriesDetail(idx),
+  });
+}
+function useIncomeExpenseTransactions({ params, options }) {
+  const {
+    business: { business },
+  } = useBusiness();
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: ["income-expense-transactions", "list", business.idx, params],
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+    queryFn: getIncomeExpenseTransaction(params),
+    ...options,
+  });
+}
+function useIncomeExpenseTransactionsOverview(params) {
+  const {
+    business: { business },
+  } = useBusiness();
+  return useQuery({
+    queryKey: ["income-expense-transactions", "overview", business.idx, params],
+    queryFn: getIncomeExpenseTransactionOverview(params),
+  });
+}
+function useIncomeExpenseCategoriesOverview(params) {
+  const {
+    business: { business },
+  } = useBusiness();
+  return useQuery({
+    queryKey: ["income-expense-category", "overview", business.idx, params],
+    queryFn: getIncomeExpenseCategoryOverview(params),
   });
 }
 // mutations
@@ -143,7 +192,11 @@ function useDeleteIncomeExpense({ onSuccess }) {
 }
 export {
   useIncomeExpenseCategories,
+  useAllIncomeExpenseCategories,
   useIncomeExpenseCategoriesDetail,
+  useIncomeExpenseTransactions,
+  useIncomeExpenseTransactionsOverview,
+  useIncomeExpenseCategoriesOverview,
   useCreateOrUpdateIncomeExpenseCategory,
   useDeleteIncomeExpenseCategory,
   useCreateOrUpdateIncomeExpense,

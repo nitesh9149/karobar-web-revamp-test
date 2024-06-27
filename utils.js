@@ -152,6 +152,29 @@ function snakeToCamelCase(obj) {
   return camelCaseObj;
 }
 
+function snakeToTitleCase(obj) {
+  if (typeof obj !== "object" || obj === null) {
+    return obj;
+  }
+
+  if (Array.isArray(obj)) {
+    return obj.map((element) => snakeToTitleCase(element));
+  }
+
+  const titleCaseObj = {};
+  for (const key in obj) {
+    if (Object.prototype.hasOwnProperty.call(obj, key)) {
+      // Convert key to Title Case
+      const titleCaseKey = key
+        .replace(/_/g, " ")
+        .replace(/\b\w/g, (char) => char.toUpperCase());
+      titleCaseObj[titleCaseKey] = snakeToTitleCase(obj[key]);
+    }
+  }
+
+  return titleCaseObj;
+}
+
 // calculation for due date distance and overdue
 function getDueDuration(date, dueDate) {
   let dueDistance = dueDate
@@ -228,6 +251,7 @@ export {
   getFirstLetterOfEveryWord,
   copyText,
   snakeToCamelCase,
+  snakeToTitleCase,
   formatBackendDate,
   getImageWithPreviews,
   convertToFloat,
