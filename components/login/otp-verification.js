@@ -23,7 +23,6 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
   const { toast } = useToast();
   const { setUserInfo } = useAuth();
   const [otp, setOtp] = useState("");
-  const [showRedirectLoader, setShowRedirectLoader] = useState(false);
 
   const {
     mutate: otpLoginFn,
@@ -42,7 +41,6 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
         } else {
           router.push("/choose-account");
         }
-        setShowRedirectLoader(true);
       } else {
         router.push("/account-setup");
         toast({ title: data.detail || "Otp verified Successfully" });
@@ -92,7 +90,7 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
   return (
     <>
       <NextSeo title="Otp Verification" />
-      {isSuccess && showRedirectLoader && <RedirectLoader />}
+      {isSuccess && <RedirectLoader />}
       <div className="md:p-12 mx-auto  md:absolute md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2  md:shadow-3 bg-background rounded-5 max-w-[550px] w-full">
         <div className="mb-16">
           <LightAndClassicModeImage>
@@ -129,11 +127,11 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
             <div className="space-y-1">
               <Label htmlFor="otp-verification">Enter Code</Label>
               <InputOTP
-                autoFocus
                 id="otp-verification"
-                maxLength={maxOtpLength}
+                autoFocus
                 value={otp}
                 onChange={setOtp}
+                maxLength={maxOtpLength}
               >
                 <InputOTPGroup>
                   {[...Array(maxOtpLength).keys()].map((idx) => (

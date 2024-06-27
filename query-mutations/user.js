@@ -1,5 +1,11 @@
-import { BUSINESS_IDX, TOKEN_KEY } from "@/data/constants";
-import { handleLogout, updateUserInfo } from "@/services/user";
+import { APPLOCK_STATUS, BUSINESS_IDX, TOKEN_KEY } from "@/data/constants";
+import {
+  createAppLock,
+  disableAppLock,
+  handleLogout,
+  unlockAppLock,
+  updateUserInfo,
+} from "@/services/user";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Cookies from "js-cookie";
 import { useRouter } from "next/router";
@@ -14,6 +20,8 @@ function useLogout() {
       queryClient.clear();
       Cookies.remove(BUSINESS_IDX);
       Cookies.remove(TOKEN_KEY);
+      Cookies.remove(APPLOCK_STATUS);
+
       localStorage.removeItem("isMultiusersVideo");
       router.push("/login");
     },
@@ -34,5 +42,46 @@ function useUpdateUser({ onSuccess, onError } = {}) {
     },
   });
 }
+function useCreateAppLock({ onSuccess, onError }) {
+  return useMutation({
+    mutationFn: createAppLock,
+    onSuccess: (data) => {
+      onSuccess?.(data);
+    },
+    onError(error) {
+      onError?.(error);
+    },
+  });
+}
 
-export { useUpdateUser, useLogout };
+function useUnlockAppLock({ onSuccess, onError }) {
+  return useMutation({
+    mutationFn: unlockAppLock,
+    onSuccess: (data) => {
+      onSuccess?.(data);
+    },
+    onError(error) {
+      onError?.(error);
+    },
+  });
+}
+
+function useDisableAppLock({ onSuccess, onError }) {
+  return useMutation({
+    mutationFn: disableAppLock,
+    onSuccess: (data) => {
+      onSuccess?.(data);
+    },
+    onError(error) {
+      onError?.(error);
+    },
+  });
+}
+
+export {
+  useUpdateUser,
+  useLogout,
+  useCreateAppLock,
+  useDisableAppLock,
+  useUnlockAppLock,
+};

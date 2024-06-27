@@ -43,7 +43,11 @@ const InputOTPSlot = React.forwardRef(
         )}
         {...props}
       >
-        {char && type === "password" ? "•" : char}
+        {type === "password" && char ? (
+          <span className="w-3 h-3 rounded-full bg-fill-primary" />
+        ) : (
+          char
+        )}
         {hasFakeCaret && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
             <div className="h-4 w-px animate-caret-blink bg-fill-primary duration-1000" />
@@ -56,12 +60,4 @@ const InputOTPSlot = React.forwardRef(
 
 InputOTPSlot.displayName = "InputOTPSlot";
 
-const InputOTPSeparator = React.forwardRef(({ ...props }, ref) => (
-  <div ref={ref} role="separator" {...props}>
-    dot
-  </div>
-));
-
-InputOTPSeparator.displayName = "InputOTPSeparator";
-
-export { InputOTP, InputOTPGroup, InputOTPSlot, InputOTPSeparator };
+export { InputOTP, InputOTPGroup, InputOTPSlot };
