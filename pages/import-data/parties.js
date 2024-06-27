@@ -64,9 +64,16 @@ export default function ImportPartiesPage() {
         error = true;
         modifiedRow[column] = {
           type: "error",
-          title: typeof cell === "string" ? cell.trim() || "Missing" : cell,
+          title:
+            typeof cell === "string"
+              ? cell.trim()?.length > 0
+                ? "Error"
+                : "Missing"
+              : "Error",
           message: !cell
             ? missingErrorMessage[column]
+            : column === "party_type"
+            ? typeCastingErrorMessage["party_type"]
             : errorEntry[column]?.[0],
           [column]: modifiedRow[column],
         };
@@ -88,7 +95,7 @@ export default function ImportPartiesPage() {
           error = true;
           modifiedRow[column] = {
             type: "error",
-            title: cell,
+            title: "Error",
             message: alreadyExistErrorMessage[column],
             [column]: cell,
           };
@@ -120,8 +127,8 @@ export default function ImportPartiesPage() {
           error = true;
           modifiedRow[column] = {
             type: "error",
-            title: cell || "Error",
-            message: `"${cell}" is not a valid choice.`,
+            title: "Error",
+            message: typeCastingErrorMessage[column],
             [column]: cell,
           };
         }

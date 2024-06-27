@@ -68,14 +68,14 @@ function ImportPartyDetailForm({
   const form = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
-      name: initialValues?.name || "",
+      name: initialValues?.name?.toString() || "",
       phoneNumber: initialValues?.phone_number || "",
       partyType:
         initialValues?.party_type === "customer" ||
         initialValues.party_type === "supplier"
           ? initialValues.party_type
-          : partyTypes[0].value,
-      partyAddress: initialValues?.address || "",
+          : "",
+      partyAddress: initialValues?.address?.toString() || "",
       openingBalance: initialValues?.opening_balance
         ? Math.abs(initialValues.opening_balance)
         : 0,
@@ -83,7 +83,7 @@ function ImportPartyDetailForm({
         initialValues?.balance_type === "receivable" ||
         initialValues.balance_type === "payable"
           ? initialValues.balance_type
-          : balanceTypes[0].value,
+          : "",
     },
   });
 
