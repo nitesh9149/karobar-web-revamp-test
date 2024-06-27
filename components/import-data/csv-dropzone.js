@@ -7,7 +7,6 @@ import { Button } from "../ui/button";
 import { usePartyBulkCreate } from "@/query-mutations/parties";
 import { useItemBulkCreate } from "@/query-mutations/items";
 import { PARTIES } from "./import-btn";
-import { balanceTypes, partyTypes } from "@/pages/import-data/parties";
 import { itemColumns } from "./items/items-table";
 import { partyColumns } from "./parties/parties-table";
 
@@ -98,7 +97,9 @@ function CsvDropzone({ type, populate, maxRows = 500 }) {
         const sheetName = workbook.SheetNames[0];
         const sheetData = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], {
           header: 1,
+          blankrows: false,
         });
+
         if (sheetData?.length < 2) {
           setLoading(false);
           return setError("file-empty");
@@ -130,16 +131,11 @@ function CsvDropzone({ type, populate, maxRows = 500 }) {
               opening_balance: formatNumber(
                 data[columnMapping["Opening Balance"]]
               ),
-              party_type: partyTypes.includes(partyType?.toLowerCase())
-                ? partyType?.toLowerCase()
-                : partyType || "",
+              party_type: partyType?.toLowerCase() || "",
               address: data[columnMapping["Address"]] || "",
-              balance_type: balanceTypes.includes(balanceType?.toLowerCase())
-                ? balanceType?.toLowerCase()
-                : balanceType || "",
+              balance_type: balanceType?.toLowerCase() || "",
             };
           });
-
           setData(payload);
           createBulkPartyMutation.mutate(payload);
         } else {
@@ -147,7 +143,6 @@ function CsvDropzone({ type, populate, maxRows = 500 }) {
             setLoading(false);
             return setError("file-invalid-columns");
           }
-
           const payload = sheetDataWithoutColumns.map((data, index) => {
             return {
               local_id: index,

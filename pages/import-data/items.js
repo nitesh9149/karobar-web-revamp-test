@@ -29,6 +29,13 @@ const missingErrorMessage = {
   category: "Category Name is Missing.",
 };
 
+const typeCastingErrorMessage = {
+  sales_price: "Error on Sales Price",
+  purchase_price: "Error on Purchase Price",
+  low_stock: "Error on Low Stock",
+  opening_stock: "Error on Opening Stock",
+};
+
 export default function ImportItemsPage() {
   const [data, setData] = useState([]);
   const [errors, setErrors] = useState([]);
@@ -53,7 +60,12 @@ export default function ImportItemsPage() {
         error = true;
         modifiedRow[column] = {
           type: "error",
-          title: typeof cell === "string" ? cell.trim() || "Missing" : cell,
+          title:
+            typeof cell === "string"
+              ? cell.trim()?.length > 0
+                ? "Error"
+                : "Missing"
+              : "Error",
           message: !cell
             ? missingErrorMessage[column]
             : errorEntry[column]?.[0],
@@ -73,7 +85,7 @@ export default function ImportItemsPage() {
           error = true;
           modifiedRow[column] = {
             type: "error",
-            title: cell,
+            title: "Error",
             message: alreadyExistErrorMessage[column],
             [column]: cell,
           };
@@ -90,15 +102,15 @@ export default function ImportItemsPage() {
           error = true;
           modifiedRow[column] = {
             type: "error",
-            title: cell,
-            message: "A valid number is required.",
+            title: "Error",
+            message: typeCastingErrorMessage[column],
             [column]: cell,
           };
         } else if (cell && cell < 0) {
           error = true;
           modifiedRow[column] = {
             type: "error",
-            title: cell,
+            title: "Error",
             message: "This field cannot be negative.",
             [column]: cell,
           };

@@ -66,10 +66,10 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
 
   function onSubmit(event) {
     event.preventDefault();
-    const message = !otpValue
-      ? "Please enter otp code."
+    const message = !otp
+      ? "Please enter OTP code."
       : otp.length !== maxOtpLength
-      ? "Otp value should be equal to 6"
+      ? "The OTP should be exactly 6 digits."
       : null;
 
     if (message) {

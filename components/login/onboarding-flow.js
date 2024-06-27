@@ -61,7 +61,7 @@ function OnboardingFlow() {
               <div className="space-y-3">
                 <Heading2xl>Let’s Get Started</Heading2xl>
                 <BodyLg className="text-default-secondary font-normal" as="p">
-                  Please Login in to Continue
+                  Please Login to Continue
                 </BodyLg>
               </div>
               <div className="space-y-8">

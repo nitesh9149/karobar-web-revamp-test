@@ -19,10 +19,10 @@ function ResendOtp({ country, phoneNumber }) {
       toast({ title: data.detail || "Otp Sent Successfully!!" });
     },
 
-    onError() {
+    onError(error) {
       toast({
         intent: "destructiveOutline",
-        title: "Something Went Wrong!!",
+        title: error?.response?.data?.detail ?? "Something Went Wrong!!",
       });
     },
   });
