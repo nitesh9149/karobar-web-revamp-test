@@ -37,12 +37,20 @@ const customDropzoneMessage = {
   },
 };
 
-const expectedColumns = ["Item Name", "Category"];
+const trimValue = (value) => {
+  if (!value) return "";
+  if (typeof value === "string") {
+    return value.trim();
+  }
+  return value;
+};
 
 const formatNumber = (num, size = 2) => {
   if (!num) return 0;
   return typeof num === "number"
     ? parseFloat(parseFloat(num).toFixed(size))
+    : typeof num === "string"
+    ? num.trim()
     : num;
 };
 
@@ -126,14 +134,14 @@ function CsvDropzone({ type, populate, maxRows = 500 }) {
             const partyType = data[columnMapping["Customer/Supplier"]];
             return {
               local_id: index,
-              name: data[columnMapping["Party Name"]] || "",
-              phone_number: data[columnMapping["Phone Number"]] || "",
+              name: trimValue(data[columnMapping["Party Name"]]),
+              phone_number: trimValue(data[columnMapping["Phone Number"]]),
               opening_balance: formatNumber(
                 data[columnMapping["Opening Balance"]]
               ),
-              party_type: partyType?.toLowerCase() || "",
-              address: data[columnMapping["Address"]] || "",
-              balance_type: balanceType?.toLowerCase() || "",
+              party_type: trimValue(partyType?.toLowerCase()),
+              address: trimValue(data[columnMapping["Address"]]) || "",
+              balance_type: trimValue(balanceType?.toLowerCase() || ""),
             };
           });
           setData(payload);
@@ -146,16 +154,16 @@ function CsvDropzone({ type, populate, maxRows = 500 }) {
           const payload = sheetDataWithoutColumns.map((data, index) => {
             return {
               local_id: index,
-              name: data[columnMapping["Item Name"]] || "",
-              category: data[columnMapping["Category"]] || "",
+              name: trimValue(data[columnMapping["Item Name"]]) || "",
+              category: trimValue(data[columnMapping["Category"]]) || "",
               sales_price: formatNumber(data[columnMapping["Sales Price"]]),
               purchase_price: formatNumber(
                 data[columnMapping["Purchase Price"]]
               ),
               opening_stock: formatNumber(data[columnMapping["Opening Stock"]]),
               low_stock: formatNumber(data[columnMapping["Low Stock"]]),
-              code: data[columnMapping["Item Code"]] || "",
-              description: data[columnMapping["Remarks"]] || "",
+              code: trimValue(data[columnMapping["Item Code"]]) || "",
+              description: trimValue(data[columnMapping["Remarks"]] || ""),
             };
           });
 

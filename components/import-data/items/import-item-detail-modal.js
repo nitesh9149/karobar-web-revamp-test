@@ -33,17 +33,6 @@ function ImportItemDetailModal({ children, ...props }) {
   );
 }
 
-const columnNamesMap = {
-  name: "Item Name",
-  itemCategory: "Category",
-  salesPrice: "Sales Price",
-  purchasePrice: "Purchase Price",
-  openingStock: "Opening Stock",
-  lowStock: "Low Stock",
-  itemCode: "Item Code",
-  remarks: "Remarks",
-};
-
 function ImportItemDetailForm({
   afterSubmit,
   className,
@@ -60,7 +49,7 @@ function ImportItemDetailForm({
       name: initialValues?.name?.toString() || "",
       salesPrice: initialValues?.sales_price || 0,
       purchasePrice: initialValues?.purchase_price || 0,
-      itemCategory: initialValues?.category || "",
+      itemCategory: initialValues?.category?.toString() || "",
       openingStock: initialValues?.opening_stock || 0,
       lowStock: initialValues?.low_stock || 0,
       remarks: initialValues?.description?.toString() || "",
@@ -88,10 +77,10 @@ function ImportItemDetailForm({
         const modifiedValues = {
           name: form.getValues().name,
           category: form.getValues().itemCategory,
-          sales_price: form.getValues().salesPrice,
-          purchase_price: form.getValues().purchasePrice,
-          low_stock: form.getValues().lowStock,
-          opening_stock: form.getValues().openingStock,
+          sales_price: form.getValues().salesPrice || 0,
+          purchase_price: form.getValues().purchasePrice || 0,
+          low_stock: form.getValues().lowStock || 0,
+          opening_stock: form.getValues().openingStock || 0,
           code: form.getValues().itemCode,
           description: form.getValues().remarks,
         };
@@ -126,14 +115,14 @@ function ImportItemDetailForm({
       return;
     },
   });
-
   async function onSubmit(values) {
-    const { name, itemCategory } = values;
+    const { name, itemCategory, openingStock } = values;
     checkItemMutation.mutate([
       {
         meta: { serial: null, batch: null },
         local_id: rowId,
         name,
+        opening_stock: openingStock,
         category: itemCategory,
       },
     ]);
