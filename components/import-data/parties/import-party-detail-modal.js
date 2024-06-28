@@ -91,7 +91,7 @@ function ImportPartyDetailForm({
     onSuccess: () => {
       //since we have to set it to the table
       const balanceType = form.getValues().openingBalanceType;
-      const openingBalanceAmount = form.getValues().openingBalance;
+      const openingBalanceAmount = form.getValues().openingBalance || 0;
       const modifiedValues = {
         name: form.getValues().name,
         party_type: form.getValues().partyType,
