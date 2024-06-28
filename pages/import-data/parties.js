@@ -64,7 +64,7 @@ export default function ImportPartiesPage() {
         error = true;
         modifiedRow[column] = {
           type: "error",
-          title: cell?.length > 0 ? "Error" : "Missing",
+          title: cell ? "Error" : "Missing",
           message: !cell
             ? missingErrorMessage[column]
             : column === "party_type"
