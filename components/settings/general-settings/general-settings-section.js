@@ -48,7 +48,6 @@ import {
   PinDialogContent,
 } from "./pin-dialog";
 import { usePreferences } from "@/context/preference";
-
 import {
   REGION,
   calendarTypes,
@@ -58,14 +57,15 @@ import {
   numberFormats,
 } from "@/config/region";
 import { useAuth } from "@/context/auth";
+import { useLanguage } from "@/hooks/use-language";
 
-export const GeneralSettingsSection = () => {
-  const [currencyPopoverOpen, setCurrencyPopoverOpen] = useState(false);
+const GeneralSettingsSection = () => {
+  const [language, setLanguage] = useLanguage();
   const { preferences, setPreferences } = usePreferences();
+  const [currencyPopoverOpen, setCurrencyPopoverOpen] = useState(false);
 
   const {
     dateFormat,
-    language,
     currency,
     calendarType,
     numberFormat,
@@ -84,6 +84,7 @@ export const GeneralSettingsSection = () => {
         </CardBody>
         <ThemeItems />
       </CardWrapper>
+
       {/* Language Card */}
       <Card>
         <CardBody>
@@ -92,10 +93,11 @@ export const GeneralSettingsSection = () => {
             To adjust language, choose from four preset options
           </BodySm>
         </CardBody>
+
         <Select
           value={language}
-          onValueChange={(selectedLanguage) => {
-            setPreferences({ language: selectedLanguage });
+          onValueChange={(language) => {
+            setLanguage(language.languageCode);
           }}
         >
           <SelectTrigger
@@ -490,3 +492,5 @@ const themes = [
   { label: "Classic Theme", value: "classic", src: "/img/classic-theme.png" },
   { label: "Dark Theme", value: "dark", src: "/img/dark-theme.png" },
 ];
+
+export { GeneralSettingsSection };

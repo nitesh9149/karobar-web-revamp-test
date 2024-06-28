@@ -1,6 +1,5 @@
 import { useAuth } from "@/context/auth";
 import { BusinessProvider } from "@/context/business";
-import { PreferencesProvider } from "@/context/preference";
 import { RedirectLoader } from "@/components/redirect-loader";
 import { useEffect, useState } from "react";
 import { getBusinessDetail } from "@/services/business";
@@ -39,14 +38,12 @@ function ProtectedLayout({ children }) {
   }
 
   return (
-    <PreferencesProvider>
-      <BusinessProvider
-        featureSetting={featureSetting}
-        setFeatureSetting={setFeatureSetting}
-      >
-        {children}
-      </BusinessProvider>
-    </PreferencesProvider>
+    <BusinessProvider
+      featureSetting={featureSetting}
+      setFeatureSetting={setFeatureSetting}
+    >
+      {children}
+    </BusinessProvider>
   );
 }
 

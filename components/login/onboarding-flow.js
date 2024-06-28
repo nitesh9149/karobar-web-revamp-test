@@ -16,13 +16,13 @@ import { OtpVerification } from "@/components/login/otp-verification";
 import { LoginSlider } from "./login-slider";
 import { LanguageSelect } from "../language-select";
 import { REGION } from "@/config/region";
+import { useTranslation } from "react-i18next";
 
 function OnboardingFlow() {
+  const { t } = useTranslation();
   const [step, setStep] = useState(0);
   const [phoneNumber, setPhoneNumber] = useState("");
   const [country, setCountry] = useState(REGION.defaultCountry);
-
-  console.log({ country });
 
   return step === 0 ? (
     <div className="w-full max-w-7xl mx-auto">
@@ -59,9 +59,9 @@ function OnboardingFlow() {
 
             <div className="space-y-8">
               <div className="space-y-3">
-                <Heading2xl>Let’s Get Started</Heading2xl>
+                <Heading2xl>{t("getStarted")}</Heading2xl>
                 <BodyLg className="text-default-secondary font-normal" as="p">
-                  Please Login to Continue
+                  {t("pleaseLoginToContinue")}
                 </BodyLg>
               </div>
               <div className="space-y-8">
