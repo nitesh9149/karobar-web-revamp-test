@@ -19,7 +19,7 @@ import { Switch } from "@/components/ui/switch";
 import { BodyMd, BodySm } from "@/components/ui/typography";
 import { cn } from "@/utils";
 import Image from "next/image";
-import React, { useEffect, useState } from "react";
+import React, { Fragment, useEffect, useState } from "react";
 import { SelectValue } from "@radix-ui/react-select";
 import {
   Popover,
@@ -40,12 +40,13 @@ import {
   ButtonRadioItem,
 } from "@/components/ui/button-radio-group";
 import { IconButton } from "@/components/ui/icon-button";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import {
-  Dialog,
-  DialogContentBase,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { ChangePinSection } from "./pin-dialog";
+  ChangePinForm,
+  CreatePinForm,
+  DisablePinForm,
+  PinDialogContent,
+} from "./pin-dialog";
 import { usePreferences } from "@/context/preference";
 
 import {
@@ -56,17 +57,12 @@ import {
   decimalPlaces,
   numberFormats,
 } from "@/config/region";
+import { useAuth } from "@/context/auth";
 
 export const GeneralSettingsSection = () => {
-  const [showPinDialog, setShowPinDialog] = useState(false);
   const [currencyPopoverOpen, setCurrencyPopoverOpen] = useState(false);
-  const [isPinDialogOpen, setPinDialogOpen] = useState(false);
-
-  const closePinDialog = () => {
-    setPinDialogOpen(false);
-  };
-
   const { preferences, setPreferences } = usePreferences();
+
   const {
     dateFormat,
     language,
@@ -81,7 +77,7 @@ export const GeneralSettingsSection = () => {
     <div className="space-y-4 w-full lg:max-w-[620px]">
       <CardWrapper className="flex-col gap-4">
         <CardBody>
-          <BodyMd weight="600">Appearance</BodyMd>
+          <BodyMd className="font-semibold">Appearance</BodyMd>
           <BodySm>
             To adjust website theme, choose from three preset options
           </BodySm>
@@ -91,7 +87,7 @@ export const GeneralSettingsSection = () => {
       {/* Language Card */}
       <Card>
         <CardBody>
-          <BodyMd weight="600">Language</BodyMd>
+          <BodyMd className="font-semibold">Language</BodyMd>
           <BodySm id="languages">
             To adjust language, choose from four preset options
           </BodySm>
@@ -131,7 +127,7 @@ export const GeneralSettingsSection = () => {
       <CardWrapper>
         <CardBodyWrapper>
           <CardBody>
-            <BodyMd weight="600">Currency</BodyMd>
+            <BodyMd className="font-semibold">Currency</BodyMd>
             <BodySm id="currencyType">
               To adjust currency type, choose from four preset options
             </BodySm>
@@ -213,7 +209,7 @@ export const GeneralSettingsSection = () => {
       <CardWrapper>
         <CardBodyWrapper>
           <CardBody>
-            <BodyMd weight="600">Calendar</BodyMd>
+            <BodyMd className="font-semibold">Calendar</BodyMd>
             <BodySm id="calendarType">
               To adjust calendar type, choose from two preset options
             </BodySm>
@@ -270,7 +266,7 @@ export const GeneralSettingsSection = () => {
 
       <Card>
         <CardBody>
-          <BodyMd weight="600">Decimal Places</BodyMd>
+          <BodyMd className="font-semibold">Decimal Places</BodyMd>
           <BodySm id="decimalPlaces">
             To adjust decimal places, choose from four preset options
           </BodySm>
@@ -292,7 +288,7 @@ export const GeneralSettingsSection = () => {
       {/* Number Format Card */}
       <Card>
         <CardBody>
-          <BodyMd weight="600">Number Format</BodyMd>
+          <BodyMd className="font-semibold">Number Format</BodyMd>
           <BodySm id="numberFormat">
             To adjust number format, choose from two preset options
           </BodySm>
@@ -310,25 +306,45 @@ export const GeneralSettingsSection = () => {
           }}
         />
       </Card>
-      {/* Lock Screen Card */}
+      <AppLockSection />
+    </div>
+  );
+};
+
+function AppLockSection() {
+  const { user } = useAuth();
+  const isAppLockEnabled = !!user.meta.userSettings.appLockEnabled;
+
+  const [createPinDialog, setCreatePinDialog] = useState(false);
+  const [changePinDialog, setChangePinDialog] = useState(false);
+  const [disablePinDialog, setDisablePinDialog] = useState(false);
+
+  return (
+    <Fragment>
       <CardWrapper>
         <CardBodyWrapper>
           <CardBody>
-            <BodyMd weight="600">Lock Screen</BodyMd>
+            <BodyMd className="font-semibold">Lock Screen</BodyMd>
             <BodySm id="pinDialog">Create new lock screen pin</BodySm>
           </CardBody>
           <Switch
             aria-label="Change Pin Section"
-            checked={showPinDialog}
-            onCheckedChange={setShowPinDialog}
+            checked={isAppLockEnabled}
+            onCheckedChange={(value) => {
+              if (value) {
+                setCreatePinDialog(true);
+              } else {
+                setDisablePinDialog(true);
+              }
+            }}
           />
         </CardBodyWrapper>
-        {showPinDialog && (
-          <>
-            <CardSeparator />
 
-            <Dialog open={isPinDialogOpen} onOpenChange={setPinDialogOpen}>
-              <CardBodyWrapper>
+        {isAppLockEnabled && (
+          <Fragment>
+            <CardSeparator />
+            <CardBodyWrapper>
+              <Dialog open={changePinDialog} onOpenChange={setChangePinDialog}>
                 <CardBody>
                   <DialogTrigger asChild>
                     <Button
@@ -351,18 +367,42 @@ export const GeneralSettingsSection = () => {
                     <CaretRight />
                   </IconButton>
                 </DialogTrigger>
-              </CardBodyWrapper>
 
-              <DialogContentBase className="max-w-[400px]">
-                <ChangePinSection closeDialog={closePinDialog} />
-              </DialogContentBase>
-            </Dialog>
-          </>
+                <PinDialogContent>
+                  <ChangePinForm
+                    afterSuccess={() => {
+                      setChangePinDialog(false);
+                    }}
+                  />
+                </PinDialogContent>
+              </Dialog>
+            </CardBodyWrapper>
+          </Fragment>
         )}
       </CardWrapper>
-    </div>
+
+      <Dialog open={disablePinDialog} onOpenChange={setDisablePinDialog}>
+        <PinDialogContent>
+          <DisablePinForm
+            afterSuccess={() => {
+              setDisablePinDialog(false);
+            }}
+          />
+        </PinDialogContent>
+      </Dialog>
+
+      <Dialog open={createPinDialog} onOpenChange={setCreatePinDialog}>
+        <PinDialogContent>
+          <CreatePinForm
+            afterSuccess={() => {
+              setCreatePinDialog(false);
+            }}
+          />
+        </PinDialogContent>
+      </Dialog>
+    </Fragment>
   );
-};
+}
 
 const ThemeItems = () => {
   const { theme, setTheme } = useTheme();
@@ -417,7 +457,8 @@ const ThemeItems = () => {
               <CheckCircle />
             </span>
           </figure>
-          <BodyMd weight="500">{label}</BodyMd>
+
+          <BodyMd className="font-medium">{label}</BodyMd>
         </ButtonRadioItem>
       ))}
     </ButtonRadioGroup>

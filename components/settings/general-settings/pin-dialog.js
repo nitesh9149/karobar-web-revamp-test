@@ -1,88 +1,144 @@
-import { AlertIcon, ChevronLeft, PinLockedIcon } from "@/components/icons";
+import { ChevronLeft, PinLockedIcon } from "@/components/icons";
 import {
-  Dialog,
   DialogClose,
-  DialogContent,
+  DialogContentBase,
   DialogFooter,
 } from "@/components/ui/dialog";
 import { IconButton } from "@/components/ui/icon-button";
-import { BodyLg, BodyMd, BodySm } from "@/components/ui/typography";
-import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { BodyLg, BodyMd } from "@/components/ui/typography";
+import { useState } from "react";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   InputOTP,
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
+import {
+  useCreateAppLock,
+  useDisableAppLock,
+  useUnlockAppLock,
+} from "@/query-mutations/user";
+import { useToast } from "@/hooks/use-toast";
+import Cookies from "js-cookie";
+import { APPLOCK_STATUS } from "@/data/constants";
+import { useAuth } from "@/context/auth";
 
 const maxOtpLength = 4;
 
-export const ChangePinSection = ({ closePinDialog }) => {
-  const [pin, setPin] = useState("");
-  const [confirmPin, setConfirmPin] = useState("");
-  const [error, setError] = useState("");
-  const [step, setStep] = useState(1);
+function PinDialogContent({ children }) {
+  return (
+    <DialogContentBase className="max-w-[400px]">{children}</DialogContentBase>
+  );
+}
 
-  useEffect(() => {
-    setError("");
-    if (confirmPin.length === 4) {
-      const isMatch = pin === confirmPin;
-      if (isMatch) {
+const ChangePinForm = ({ afterSuccess }) => {
+  const { toast } = useToast();
+  const [step, setStep] = useState(0);
+  const [currentPin, setCurrentPin] = useState("");
+  const [newPin, setNewPin] = useState("");
+  const [confirmNewPin, setConfirmNewPin] = useState("");
+
+  const createAppLockMutation = useCreateAppLock({
+    onSuccess: (data) => {
+      toast({
+        title: data?.detail,
+      });
+      afterSuccess(data);
+    },
+    onError: (error) => {
+      console.log({ error });
+    },
+  });
+
+  const unlockAppLockMutation = useUnlockAppLock({
+    onError: (error) => {
+      toast({
+        intent: "destructiveOutline",
+        title: error.response.data?.detail ?? "Something went wrong!!",
+      });
+    },
+    onSuccess: () => {
+      setStep(1);
+    },
+  });
+
+  const handleSubmitPin = (e) => {
+    e.preventDefault();
+
+    if (step === 0) {
+      unlockAppLockMutation.mutate({ pin_code: currentPin });
+      return;
+    } else if (step === 1) {
+      const isSamePinAsCurrent = currentPin === newPin;
+      if (isSamePinAsCurrent) {
+        toast({
+          title: "New pin shouldn't be same as the current pin",
+          intent: "destructiveOutline",
+        });
+
+        return;
+      }
+      setStep(step + 1);
+    } else {
+      const isMatch = newPin === confirmNewPin;
+      if (!isMatch) {
+        toast({
+          title: "Pin doesn't match",
+          intent: "destructiveOutline",
+        });
       } else {
-        setError("Pin doesn't match");
+        createAppLockMutation.mutate({
+          pin_code: newPin,
+        });
       }
     }
-  }, [confirmPin, pin]);
-
-  const onPinChange = (value) => {
-    setPin(value);
   };
 
-  const onConfirmPinChange = (value) => {
-    setConfirmPin(value);
-  };
-
-  const clearPins = () => {
-    setPin("");
-    setConfirmPin("");
-    setStep(1);
-  };
-
-  const submitPin = (e) => {
-    e.preventDefault();
-    if (step === 1) {
-      setStep(2);
-    }
-  };
+  function handleBack() {
+    setStep(step - 1);
+  }
 
   return (
-    <form onSubmit={submitPin}>
-      {step === 2 && (
+    <form onSubmit={handleSubmitPin}>
+      {step !== 0 && (
         <div
-          onClick={clearPins}
+          onClick={handleBack}
           className="flex items-center justify-start cursor-pointer gap-1 pb-5"
         >
           <IconButton intent="ghost" label="back to create pin" size="1">
             <ChevronLeft />
           </IconButton>
-          <BodyMd weight="500">Back</BodyMd>
+          <BodyMd className="font-medium">Back</BodyMd>
         </div>
       )}
+
       <div className="w-full flex flex-col items-center justify-center gap-6 pb-6">
         <div className="flex flex-col justify-center gap-4 items-center">
           <span aria-hidden>
             <PinLockedIcon />
           </span>
-          <BodyLg weight="600">
-            {step === 1 ? "Create New Karobar Pin" : "Confirm Your Karobar Pin"}
+          <BodyLg className="font-semibold">
+            {step === 0
+              ? "Enter your pin to change pin"
+              : step === 1
+              ? "Create New Karobar Pin"
+              : "Confirm Your Karobar Pin"}
           </BodyLg>
         </div>
 
         <div className="space-y-3">
           <InputOTP
             maxLength={maxOtpLength}
-            value={step === 1 ? pin : confirmPin}
-            onChange={step === 1 ? setPin : setConfirmPin}
+            value={
+              step === 0 ? currentPin : step === 1 ? newPin : confirmNewPin
+            }
+            onChange={
+              step === 0
+                ? setCurrentPin
+                : step === 1
+                ? setNewPin
+                : setConfirmNewPin
+            }
           >
             <InputOTPGroup>
               {[...Array(maxOtpLength).keys()].map((idx) => (
@@ -90,88 +146,213 @@ export const ChangePinSection = ({ closePinDialog }) => {
               ))}
             </InputOTPGroup>
           </InputOTP>
-
-          {error && step === 2 && (
-            <div className="flex gap-2 items-center">
-              <span aria-hidden className="text-icon-error">
-                <AlertIcon />
-              </span>
-              <span className="text-error text-14">{error}</span>
-            </div>
-          )}
         </div>
       </div>
 
       <DialogFooter className="sm:justify-center pb-0 pt-4">
         <DialogClose asChild>
-          <Button
-            aria-label="Close Pin Dialog"
-            intent="outline"
-            onClick={clearPins}
-          >
+          <Button aria-label="Close Pin Dialog" intent="outline">
             Cancel
           </Button>
         </DialogClose>
-        {step === 1 ? (
-          <Button
-            aria-label="Continue To Next Step"
-            disabled={pin.length < 4}
+        {step === 0 || step === 1 ? (
+          <ButtonWithLoader
             type="submit"
+            disabled={(step === 0 ? currentPin : newPin).length < maxOtpLength}
+            disabledAndLoading={unlockAppLockMutation.isPending}
           >
             Continue
-          </Button>
+          </ButtonWithLoader>
         ) : (
-          <Button
-            disabled={pin.length < 4}
+          <ButtonWithLoader
             type="submit"
-            aria-label="Submit Pin"
+            disabled={confirmNewPin.length < maxOtpLength}
+            disabledAndLoading={createAppLockMutation.isPending}
           >
             Confirm
-          </Button>
+          </ButtonWithLoader>
         )}
       </DialogFooter>
     </form>
   );
 };
 
-export const DashboardDialog = ({ open, onChange, errorMessage }) => {
+function CreatePinForm({ afterSuccess }) {
+  const { toast } = useToast();
+  const [pin, setPin] = useState("");
+  const [step, setStep] = useState(0);
+  const [confirmPin, setConfirmPin] = useState("");
+  const { user, setUserInfo } = useAuth();
+
+  const { mutate: createAppLock, isPending } = useCreateAppLock({
+    onSuccess: (data) => {
+      console.log({ data });
+      afterSuccess(data);
+      setUserInfo({
+        ...user,
+        meta: {
+          ...user.meta,
+          userSettings: {
+            ...user.meta.userSettings,
+            appLockEnabled: true,
+          },
+        },
+      });
+
+      toast({
+        title: data?.detail ?? "Pin created successfully",
+      });
+    },
+
+    onError: (error) => {
+      console.log({ error });
+    },
+  });
+
+  function handleSubmit(event) {
+    event.preventDefault();
+
+    if (step === 0) {
+      setStep(1);
+      return;
+    }
+
+    const isMatch = pin === confirmPin;
+
+    if (!isMatch) {
+      toast({ title: "Pin doesn't match", intent: "destructiveOutline" });
+    } else {
+      createAppLock({
+        pin_code: pin,
+      });
+    }
+  }
+
   return (
-    <Dialog open={open} onOpenChange={onChange}>
-      <DialogContent className="max-w-md p-6">
-        <div className="w-full flex flex-col items-center justify-center gap-6">
-          <div className="flex flex-col justify-center gap-4 items-center px-[72px]">
-            <span className="aria-hidden">
-              <PinLockedIcon />
-            </span>
-            <BodyLg weight="600">Dashboard Locked</BodyLg>
-            <BodySm weight="400" id="dashboardPin">
-              Enter your pin to use Karobar Web.
-            </BodySm>
-          </div>
-          <div className="space-y-2">
-            <InputOTP maxLength={maxOtpLength}>
-              <InputOTPGroup>
-                {[...Array(maxOtpLength).keys()].map((idx) => (
-                  <InputOTPSlot key={idx} index={idx} />
-                ))}
-              </InputOTPGroup>
-            </InputOTP>
-            {false && (
-              <div className="flex gap-2 items-center">
-                <span aria-hidden className="text-icon-error">
-                  <AlertIcon />
-                </span>
-                <span id="dashboardPinError" className="text-error text-14">
-                  {errorMessage}
-                </span>
-              </div>
-            )}
-          </div>
+    <form onSubmit={handleSubmit}>
+      <div className="w-full flex flex-col items-center justify-center gap-6 pb-6">
+        <div className="flex flex-col justify-center gap-4 items-center">
+          <span aria-hidden>
+            <PinLockedIcon />
+          </span>
+          <BodyLg className="font-semibold">
+            {step === 0 ? "Create New Karobar Pin" : "Confirm Your Karobar Pin"}
+          </BodyLg>
         </div>
-        <DialogFooter className="sm:justify-center gap-5 pt-5">
-          <Button aria-label="Submit Pin">Unlock</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+
+        <div className="space-y-3">
+          <InputOTP
+            maxLength={maxOtpLength}
+            value={step === 0 ? pin : confirmPin}
+            onChange={step === 0 ? setPin : setConfirmPin}
+          >
+            <InputOTPGroup>
+              {[...Array(maxOtpLength).keys()].map((idx) => (
+                <InputOTPSlot type="password" key={idx} index={idx} />
+              ))}
+            </InputOTPGroup>
+          </InputOTP>
+        </div>
+      </div>
+
+      <DialogFooter className="sm:justify-center pb-0 pt-4">
+        <DialogClose asChild>
+          <Button intent="outline">Cancel</Button>
+        </DialogClose>
+        {step === 0 ? (
+          <Button type="submit" disabled={pin.length < maxOtpLength}>
+            Continue
+          </Button>
+        ) : (
+          <ButtonWithLoader
+            type="submit"
+            disabledAndLoading={isPending}
+            disabled={confirmPin.length < maxOtpLength}
+          >
+            Confirm
+          </ButtonWithLoader>
+        )}
+      </DialogFooter>
+    </form>
   );
-};
+}
+
+function DisablePinForm({ afterSuccess }) {
+  const { toast } = useToast();
+  const [pin, setPin] = useState("");
+  const { user, setUserInfo } = useAuth();
+
+  const disableAppLockMutation = useDisableAppLock({
+    onSuccess(data) {
+      Cookies.remove(APPLOCK_STATUS);
+      afterSuccess(data);
+      setUserInfo({
+        ...user,
+        meta: {
+          ...user.meta,
+          userSettings: {
+            ...user.meta.userSettings,
+            appLockEnabled: false,
+          },
+        },
+      });
+      toast({
+        title: data.detail || "Pin Disabled Successfully",
+      });
+    },
+    onError(error) {
+      setPin("");
+      toast({
+        intent: "destructiveOutline",
+        title: error.response.data?.detail || "Something went wrong!!",
+      });
+    },
+  });
+
+  function handleSubmit(event) {
+    event.preventDefault();
+
+    disableAppLockMutation.mutate({
+      pin_code: pin,
+    });
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <div className="w-full flex flex-col items-center justify-center gap-6 pb-6">
+        <div className="flex flex-col justify-center gap-4 items-center">
+          <span aria-hidden>
+            <PinLockedIcon />
+          </span>
+          <BodyLg className="font-semibold">Enter Your Karobar Pin</BodyLg>
+        </div>
+
+        <div className="space-y-3">
+          <InputOTP maxLength={maxOtpLength} value={pin} onChange={setPin}>
+            <InputOTPGroup>
+              {[...Array(maxOtpLength).keys()].map((idx) => (
+                <InputOTPSlot type="password" key={idx} index={idx} />
+              ))}
+            </InputOTPGroup>
+          </InputOTP>
+        </div>
+      </div>
+
+      <DialogFooter className="sm:justify-center pb-0 pt-4">
+        <DialogClose asChild>
+          <Button intent="outline">Cancel</Button>
+        </DialogClose>
+
+        <ButtonWithLoader
+          type="submit"
+          disabled={pin.length < maxOtpLength}
+          disabledAndLoading={disableAppLockMutation.isPending}
+        >
+          Disable App Lock
+        </ButtonWithLoader>
+      </DialogFooter>
+    </form>
+  );
+}
+
+export { PinDialogContent, ChangePinForm, CreatePinForm, DisablePinForm };
