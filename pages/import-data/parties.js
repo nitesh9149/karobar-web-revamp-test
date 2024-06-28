@@ -64,12 +64,7 @@ export default function ImportPartiesPage() {
         error = true;
         modifiedRow[column] = {
           type: "error",
-          title:
-            typeof cell === "string"
-              ? cell.trim()?.length > 0
-                ? "Error"
-                : "Missing"
-              : "Error",
+          title: cell ? "Error" : "Missing",
           message: !cell
             ? missingErrorMessage[column]
             : column === "party_type"
@@ -102,6 +97,7 @@ export default function ImportPartiesPage() {
         } else {
           if (column === "phone_number" && cell) {
             if (Number.isNaN(Number(cell))) {
+              console.log("cell_number", cell, row.local_id);
               error = true;
               modifiedRow[column] = {
                 type: "error",
@@ -112,8 +108,6 @@ export default function ImportPartiesPage() {
             } else {
               cache[column].push(cell);
             }
-          } else {
-            cache[column].push(cell);
           }
         }
       } else if (column === "party_type" || column === "balance_type") {

@@ -69,7 +69,7 @@ function ImportPartyDetailForm({
     resolver: zodResolver(schema),
     defaultValues: {
       name: initialValues?.name?.toString() || "",
-      phoneNumber: initialValues?.phone_number || "",
+      phoneNumber: initialValues?.phone_number?.toString() || "",
       partyType:
         initialValues?.party_type === "customer" ||
         initialValues.party_type === "supplier"
@@ -91,7 +91,7 @@ function ImportPartyDetailForm({
     onSuccess: () => {
       //since we have to set it to the table
       const balanceType = form.getValues().openingBalanceType;
-      const openingBalanceAmount = form.getValues().openingBalance;
+      const openingBalanceAmount = form.getValues().openingBalance || 0;
       const modifiedValues = {
         name: form.getValues().name,
         party_type: form.getValues().partyType,
@@ -183,7 +183,6 @@ function ImportPartyDetailForm({
                   <FormControl>
                     <Input
                       intent="transparent"
-                      type="number"
                       placeholder="Enter party phone no."
                       {...field}
                     />
@@ -317,7 +316,7 @@ const schema = z.object({
   name: z.string().min(1, {
     message: "Full Name is required",
   }),
-  phoneNumber: z.coerce.string().optional(),
+  phoneNumber: z.string().optional(),
   partyType: z.string().min(1, {
     message: "Party Type is required",
   }),

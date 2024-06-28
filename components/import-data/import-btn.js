@@ -75,8 +75,8 @@ function ImportButton({ type, data, populate, noOfImports, noOfErrors }) {
             } Imported  🎉`}
           </DialogTitle>
           <DialogDescription>
-            Congratulations! You&apos;r
-            {type === PARTIES ? "parties" : "items"} have been successfully
+            Congratulations! Your
+            {type === PARTIES ? " parties" : " items"} have been successfully
             imported. You&apos;re now ready to manage your data efficiently.
           </DialogDescription>
           <DialogFooter className="justify-center">
