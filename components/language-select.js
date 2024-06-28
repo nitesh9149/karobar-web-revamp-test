@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from "react";
+import React from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import {
   Select,
@@ -9,14 +9,18 @@ import {
 } from "./ui/select";
 import Image from "next/image";
 import { REGION } from "@/config/region";
+import { useLanguage } from "@/hooks/use-language";
 
-export function LanguageSelect() {
-  const [selectedLanguage, setSelectedLanguage] = useState(
-    REGION.defaultLanguage
-  );
+function LanguageSelect() {
+  const [selectedLanguage, setSelectedLanguage] = useLanguage();
 
   return (
-    <Select value={selectedLanguage} onValueChange={setSelectedLanguage}>
+    <Select
+      value={selectedLanguage}
+      onValueChange={(language) => {
+        setSelectedLanguage(language.languageCode);
+      }}
+    >
       <Tooltip>
         <TooltipTrigger asChild>
           <SelectTrigger>
@@ -63,3 +67,5 @@ export function LanguageSelect() {
     </Select>
   );
 }
+
+export { LanguageSelect };

@@ -1,40 +1,11 @@
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
+import React, { createContext, useCallback, useContext, useState } from "react";
 import { REGION } from "@/config/region";
-import { PREFERENCES_KEY } from "@/data/constants";
 
 const PreferencesContext = createContext();
 
 function getInitialPreferences() {
-  // If user doesn't have custom preferences,
-  // then we are going to fallback to default Preferences
-  const preferences = JSON.parse(localStorage.getItem(PREFERENCES_KEY));
-
-  if (preferences) {
-    // we are storing language as an object in preferences, so we
-    // need to make sure that the object that is stored as a state in preferences
-    // and the object we have available in languageOptions point to the same place in
-    // memory
-    preferences.language = REGION.languages.find(
-      (language) => language.languageCode === preferences.language.languageCode
-    );
-
-    // Same thing for currency
-    preferences.currency = REGION.currencies.find(
-      (currency) => currency.code === preferences.currency.code
-    );
-
-    return preferences;
-  }
-
   return {
     dateFormat: REGION.dateFormat,
-    language: REGION.defaultLanguage,
     currency: REGION.defaultCurrency,
     currencyPosition: REGION.currencyPosition,
     calendarType: REGION.calendarType,
@@ -49,10 +20,6 @@ function PreferencesProvider({ children }) {
   const setPreferences = useCallback((preference) => {
     set((preferences) => ({ ...preferences, ...preference }));
   }, []);
-
-  useEffect(() => {
-    localStorage.setItem(PREFERENCES_KEY, JSON.stringify(preferences));
-  }, [preferences]);
 
   return (
     <PreferencesContext.Provider value={{ preferences, setPreferences }}>

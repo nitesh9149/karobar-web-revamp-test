@@ -1,13 +1,15 @@
 import { Toaster } from "@/components/toaster";
 import { GlobalProviders } from "@/context/global";
 
-import "../styles/globals.css";
-import "../styles/icons.css";
 import { GeistSans } from "geist/font/sans";
 import { Fragment, useEffect } from "react";
 import { NextSeo } from "next-seo";
+import { i18n } from "@/config/i18n";
 
-export default function MyApp({ Component, pageProps }) {
+import "../styles/globals.css";
+import "../styles/icons.css";
+
+function MyApp({ Component, pageProps }) {
   /*
     We also need to support font family for component rendered using portal,
     So on client side we use useEffect to add className on bady tag. 
@@ -36,3 +38,5 @@ export default function MyApp({ Component, pageProps }) {
     </Fragment>
   );
 }
+
+export default MyApp;
