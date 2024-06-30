@@ -6,14 +6,17 @@ import {
   HeadingMd,
   HeadingXl,
 } from "@/components/ui/typography";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { useNumberToWordFormatter } from "@/hooks/use-number-to-words-formatter";
+import { cn } from "@/utils";
 import { format } from "date-fns";
 import Image from "next/image";
 import React from "react";
 
-const InfoText = ({ title, value }) => {
+const InfoText = ({ title, value, className }) => {
   if (!value) return null;
   return (
-    <div className="flex items-center gap-4">
+    <div className={cn("flex items-center gap-4", className)}>
       <BodyMd className="text-pdf-secondary w-[120px] font-normal">
         {title}:
       </BodyMd>
@@ -38,6 +41,8 @@ const Ellipsis = () => {
 
 const PreviewPdf = React.forwardRef(
   ({ type, businessDetail, paymentDetails }, ref) => {
+    const currencyFormatter = useCurrencyPositionFormatter();
+    const wordFormatter = useNumberToWordFormatter();
     return (
       <div
         ref={ref}
@@ -59,30 +64,29 @@ const PreviewPdf = React.forwardRef(
               </HeadingLg>
               <div className="flex gap-2 items-center">
                 {businessDetail?.phone && (
-                  <BodyMd className="text-pdf-secondary font-normal">
-                    {businessDetail.phone || "phone"}
-                  </BodyMd>
+                  <>
+                    <BodyMd className="text-pdf-secondary font-normal">
+                      {businessDetail.phone || "phone"}
+                    </BodyMd>
+                    <span aria-hidden>
+                      <Ellipsis />
+                    </span>
+                  </>
                 )}
                 {businessDetail?.email && (
                   <>
-                    <span aria-hidden>
-                      <Ellipsis />
-                    </span>
-
                     <BodyMd className="text-pdf-secondary font-normal">
                       {businessDetail.email}
                     </BodyMd>
-                  </>
-                )}
-                {businessDetail?.address && (
-                  <>
                     <span aria-hidden>
                       <Ellipsis />
                     </span>
-                    <BodyMd className="text-pdf-secondary font-normal">
-                      {businessDetail.address}
-                    </BodyMd>
                   </>
+                )}
+                {businessDetail?.address && (
+                  <BodyMd className="text-pdf-secondary font-normal">
+                    {businessDetail.address}
+                  </BodyMd>
                 )}
               </div>
             </div>
@@ -106,7 +110,8 @@ const PreviewPdf = React.forwardRef(
         <div className="flex items-start justify-between">
           <div className="space-y-3">
             <InfoText
-              title="Paid From"
+              title={type === "Payment In" ? "Received From" : "Paid By"}
+              className="capitalize"
               value={paymentDetails?.party_details?.name}
             />
             <InfoText
@@ -142,7 +147,7 @@ const PreviewPdf = React.forwardRef(
           <div className="grow space-y-2">
             <HeadingMd className="text-pdf-default">Amount in Words</HeadingMd>
             <BodyMd className="text-pdf-default font-normal">
-              Twenty Three Thousand Seven Hundred and Fifty Rupees Only
+              {wordFormatter(paymentDetails?.total_amount ?? 0)}
             </BodyMd>
           </div>
           <div className="w-[352px] flex justify-between items-center">
@@ -150,7 +155,7 @@ const PreviewPdf = React.forwardRef(
               Total Amount
             </HeadingXl>
             <HeadingXl className="text-pdf-default leading-8">
-              Rs. {paymentDetails?.total_amount}
+              {currencyFormatter(paymentDetails?.total_amount ?? 0)}
             </HeadingXl>
           </div>
         </div>

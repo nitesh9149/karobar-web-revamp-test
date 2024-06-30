@@ -192,7 +192,9 @@ const PaymentSection = ({ type = "Payment In" }) => {
                     paymentsData?.map((payment) => (
                       <TableRow key={payment.idx}>
                         <TableCell>{payment.number.replace("/", "")}</TableCell>
-                        <TableCell>{payment?.party_details?.name}</TableCell>
+                        <TableCell className="capitalize">
+                          {payment?.party_details?.name}
+                        </TableCell>
                         <TableCell>
                           <Tooltip>
                             <TooltipTrigger>

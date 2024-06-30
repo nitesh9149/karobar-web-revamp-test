@@ -10,6 +10,9 @@ import { useReactToPrint } from "react-to-print";
 import { useRouter } from "next/router";
 import { useTransactionDetail } from "@/query-mutations/transactions";
 import { useBusinessDetail } from "@/query-mutations/business";
+import { getPrefixAndSerialNumber } from "./payment/prefix-form";
+import { ToWords } from "to-words";
+import { useNumberToWordFormatter } from "@/hooks/use-number-to-words-formatter";
 
 const PreviewInvoice = () => {
   const router = useRouter();
@@ -35,13 +38,17 @@ const PreviewInvoice = () => {
   const type =
     paymentDetails?.type === "payment-in" ? "Payment In" : "Payment Out";
 
+  const [prefix, serialNumber] = getPrefixAndSerialNumber(
+    paymentDetails?.number
+  );
+
   return (
     <>
       <div className="flex flex-col md:flex-row gap-y-4 items-start justify-between md:items-center px-4 md:px-6 py-6 bg-background">
         <div className="flex gap-1 items-center">
           <GoBackButton />
           <HeadingLg>
-            {type} #{paymentDetails?.idx}
+            {type} #{serialNumber}
           </HeadingLg>
         </div>
         <div className="flex items-center gap-3">
