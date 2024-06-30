@@ -7,7 +7,7 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "../ui/empty-state";
-import { PartiesCard, PartiesCardSkeleton } from "./parties-list";
+import { PartiesCard, PartiesCardSkeleton } from "./parties-card";
 import { HeadingLg } from "../ui/typography";
 import { SearchInput } from "../ui/input";
 import {
@@ -161,7 +161,7 @@ function BrowseParties() {
               ref={virtualizer.measureElement}
             >
               {isLoaderRow ? (
-                <PartiesCardSkeleton />
+                <PartiesCardSkeleton n={1} />
               ) : (
                 <PartiesCard
                   idx={party.idx}

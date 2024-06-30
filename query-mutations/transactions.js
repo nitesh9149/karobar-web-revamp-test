@@ -24,7 +24,7 @@ function useTransactions(params, options) {
   } = useBusiness();
   return useInfiniteQuery({
     initialPageParam: 1,
-    queryKey: ["transactions", "list", business.idx, params],
+    queryKey: ["transaction", "list", , "infinite", business.idx, params],
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },

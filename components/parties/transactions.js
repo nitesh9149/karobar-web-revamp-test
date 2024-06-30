@@ -30,8 +30,8 @@ import { useRouter } from "next/router";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { Empty, EmptyDescription, EmptyTitle } from "../ui/empty-state";
-import { useDebounce } from "@uidotdev/usehooks";
 import { useTransactions } from "@/query-mutations/transactions";
+import { useDebounce } from "@/hooks/use-debounce";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -43,8 +43,7 @@ export function Transactions() {
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [filterBy, setFilterBy] = useState(ALL_TRANSACTIONS);
 
-  // custom hooks
-  const debouncedQuery = useDebounce(query, 300);
+  const debouncedQuery = useDebounce(query);
   const currencyFormatter = useCurrencyPositionFormatter();
 
   const { data, isLoading } = useTransactions({
@@ -54,13 +53,14 @@ export function Transactions() {
     type: filterBy === ALL_TRANSACTIONS ? null : filterBy,
   });
 
+  const totalTransactionsCount = data?.pages?.[0]?.count;
   const transactions = data?.pages?.flatMap((page) => page.results) ?? [];
 
   return (
     <div className="pt-7">
       <div className="space-y-6">
         <div className="flex gap-3">
-          <HeadingLg>Transactions ({transactions.length})</HeadingLg>
+          <HeadingLg>Transactions ({totalTransactionsCount})</HeadingLg>
           <div className="flex-grow" />
           <ExpandableSearch value={query} onChange={setQuery} />
           <DropdownMenu>
@@ -216,23 +216,13 @@ const sortByOptions = [
 
 const filterByOptions = [
   { label: "All Transactions", value: ALL_TRANSACTIONS },
-  { label: "Opening Balance", value: "party-opening-balance" },
-  { label: "Account Opening Balance", value: "account-opening-balance" },
-  { label: "Opening Stock", value: "opening" },
-  { label: "Add Cash", value: "add-cash" },
-  { label: "Reduce Cash", value: "reduce-cash" },
-  { label: "Add Bank Money", value: "add-money" },
-  { label: "Reduce Bank Money", value: "reduce-money" },
-  { label: "Transfer Balance", value: "transfer-balance" },
+  { label: "Sale", value: "sale" },
+  { label: "Purchase", value: "purchase" },
   { label: "Payment In", value: "payment-in" },
   { label: "Payment Out", value: "payment-out" },
-  { label: "Income", value: "income" },
-  { label: "Expense", value: "expense" },
-  { label: "Sale Invoice", value: "sale" },
   { label: "Sales Return", value: "sale-return" },
-  { label: "Quotation", value: "estimate" },
-  { label: "Purchase", value: "purchase" },
   { label: "Purchase Return", value: "purchase-return" },
+  { label: "Quotation", value: "estimate" },
 ];
 
 const addTransactionOptions = [
