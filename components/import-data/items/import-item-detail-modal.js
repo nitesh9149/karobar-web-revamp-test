@@ -65,12 +65,20 @@ function ImportItemDetailForm({
         const backendToFrontEndMap = {
           name: "name",
           category: "itemCategory",
+          sales_price: "salesPrice",
+          purchase_price: "purchasePrice",
+          opening_stock: "openingStock",
+          low_stock: "lowStock",
         };
         for (let key of Object.keys(errorObj)) {
-          form.setError(backendToFrontEndMap[key], {
-            type: "custom",
-            message: errorObj[key][0],
-          });
+          form.setError(
+            backendToFrontEndMap[key],
+            {
+              type: "custom",
+              message: errorObj[key][0],
+            },
+            { shouldFocus: true }
+          );
         }
       } else {
         //since we have to set it to the table
@@ -93,6 +101,10 @@ function ImportItemDetailForm({
       const backendToFrontEndMap = {
         name: "name",
         category: "itemCategory",
+        sales_price: "salesPrice",
+        purchase_price: "purchasePrice",
+        low_stock: "lowStock",
+        opening_stock: "openingStock",
       };
       for (let key of Object.keys(errorObj)) {
         form.setError(
@@ -116,13 +128,23 @@ function ImportItemDetailForm({
     },
   });
   async function onSubmit(values) {
-    const { name, itemCategory, openingStock } = values;
+    const {
+      name,
+      itemCategory,
+      openingStock,
+      lowStock,
+      salesPrice,
+      purchasePrice,
+    } = values;
     checkItemMutation.mutate([
       {
         meta: { serial: null, batch: null },
         local_id: rowId,
         name,
         opening_stock: openingStock,
+        sales_price: salesPrice,
+        purchase_price: purchasePrice,
+        low_stock: lowStock,
         category: itemCategory,
       },
     ]);

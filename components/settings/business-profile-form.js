@@ -44,31 +44,47 @@ import {
   CommandList,
 } from "../ui/command";
 import { useUserCountry } from "@/hooks/use-user-country";
+import { useToast } from "@/hooks/use-toast";
+import { capitalize } from "lodash";
 
-const businessProfileSchema = z.object({
-  businessLogo: z.any(),
-  businessName: z
-    .string({ required_error: "Business Name is required" })
-    .min(3, { message: "Business Name must be at least 3 characters" }),
+const businessProfileSchema = z
+  .object({
+    businessLogo: z.any(),
+    businessName: z.string().min(1, { message: "Business Name is required" }),
+    businessEmail: z
+      .string()
+      .email("Please enter valid email address")
+      .optional()
+      .or(z.literal("")),
+    businessType: z.string().optional(),
+    businessContact: z.string().optional(),
+    businessCategory: z.string().optional(),
+    province: z.string().optional(),
+    municipality: z.string().optional(),
+    district: z.string().optional(),
+    street: z.string().optional(),
+    bankAccounts: z.string().optional(),
+    registrationNumber: z.object({
+      number: z.coerce.number(),
+      type: z.string(),
+    }),
+  })
+  .superRefine((val, ctx) => {
+    const addressFields = ["province", "district", "municipality"];
+    if (addressFields.some((field) => val[field])) {
+      addressFields.forEach((field) => {
+        const value = val[field];
 
-  businessEmail: z
-    .string()
-    .email("Please enter valid email address")
-    .optional()
-    .or(z.literal("")),
-  businessType: z.string().optional(),
-  businessContact: z.string().optional(),
-  businessCategory: z.string().optional(),
-  province: z.string().optional(),
-  municipality: z.string().optional(),
-  district: z.string().optional(),
-  street: z.string().optional(),
-  bankAccounts: z.string().optional(),
-  registrationNumber: z.object({
-    number: z.coerce.number(),
-    type: z.string(),
-  }),
-});
+        if (!value) {
+          ctx.addIssue({
+            path: [field],
+            code: z.ZodIssueCode.custom,
+            message: `Please Select ${capitalize(field)}`,
+          });
+        }
+      });
+    }
+  });
 
 export const BusinessProfileForm = ({ businessDetail }) => {
   const { mutate: updateBusinessFn, isPending } = useUpdateBusinessInfo({
@@ -79,10 +95,14 @@ export const BusinessProfileForm = ({ businessDetail }) => {
 
       const errorObject = response?.data?.detail;
       for (let key of Object.keys(errorObject)) {
-        form.setError(backEndToFrontendMap[key], {
-          type: "custom",
-          message: errorObject[key][0],
-        });
+        form.setError(
+          backEndToFrontendMap[key],
+          {
+            type: "custom",
+            message: errorObject[key][0],
+          },
+          { shouldFocus: true }
+        );
       }
     },
   });
@@ -123,7 +143,6 @@ export const BusinessProfileForm = ({ businessDetail }) => {
       municipality,
     } = values;
 
-    console.log({ values });
     const formData = new FormData();
 
     formData.append("name", businessName);
@@ -418,7 +437,7 @@ export const BusinessProfileForm = ({ businessDetail }) => {
 const SectionTitle = ({ title }) => {
   return (
     <div className="py-4">
-      <BodyMd weight="600">{title}</BodyMd>
+      <BodyMd className="font-semibold">{title}</BodyMd>
     </div>
   );
 };
@@ -429,7 +448,6 @@ const panTypes = [
 ];
 
 // ComboBox
-
 const ProvinceComboBox = forwardRef(function ({ value, onChange }, ref) {
   const country = useUserCountry();
   const [open, setOpen] = useState(false);
@@ -490,6 +508,7 @@ const DistrictComboBox = forwardRef(function (
   { province, value, onChange },
   ref
 ) {
+  const { toast } = useToast();
   const country = useUserCountry();
   const [open, setOpen] = useState(false);
 
@@ -506,15 +525,24 @@ const DistrictComboBox = forwardRef(function (
   const displayValue = data?.find(
     (district) => district.idx === value
   )?.english_name;
+
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover
+      open={open}
+      onOpenChange={(open) => {
+        if (province) {
+          setOpen(open);
+        } else {
+          toast({
+            title: "Please Select Province First",
+            intent: "destructiveOutline",
+          });
+        }
+      }}
+    >
       <PopoverTrigger asChild>
         <FormControl>
-          <ButtonAsInput
-            ref={ref}
-            readOnly={!province}
-            displayValue={displayValue}
-          >
+          <ButtonAsInput ref={ref} displayValue={displayValue}>
             {displayValue ?? "Select District"}
           </ButtonAsInput>
         </FormControl>
@@ -525,7 +553,7 @@ const DistrictComboBox = forwardRef(function (
         className="border border-border p-0"
       >
         <Command>
-          <CommandInput placeholder="Search District" />
+          <CommandInput onClick={() => {}} placeholder="Search District" />
           <CommandEmpty>No district found.</CommandEmpty>
           <CommandList>
             {data?.map((district) => {
@@ -557,6 +585,7 @@ const MunicipalityComboBox = forwardRef(function (
   { district, value, onChange },
   ref
 ) {
+  const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const { data } = useQuery({
     queryKey: ["municipality", "list", district],
@@ -570,14 +599,22 @@ const MunicipalityComboBox = forwardRef(function (
   )?.english_name;
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover
+      open={open}
+      onOpenChange={(open) => {
+        if (district) {
+          setOpen(open);
+        } else {
+          toast({
+            title: "Please Select District First",
+            intent: "destructiveOutline",
+          });
+        }
+      }}
+    >
       <PopoverTrigger asChild>
         <FormControl>
-          <ButtonAsInput
-            readOnly={!district}
-            ref={ref}
-            displayValue={displayValue}
-          >
+          <ButtonAsInput ref={ref} displayValue={displayValue}>
             {displayValue ?? "Select Municipality"}
           </ButtonAsInput>
         </FormControl>
