@@ -57,13 +57,15 @@ function useUpdateBusinessInfo({ onError }) {
 
 function useCreateBusiness({ onSuccess, onError, ...options } = {}) {
   const { user, setUserInfo } = useAuth();
+  const { setBusinessInfo } = useBusiness();
+
   return useMutation({
     mutationFn: createBusiness,
     onSuccess(data) {
-      setUserInfo({
-        ...user,
-        businesses: data.businesses,
-      });
+      const businesses = data.businesses;
+      const newlyCreatedBusiness = businesses[0];
+      setUserInfo({ ...user, businesses });
+      setBusinessInfo(newlyCreatedBusiness);
       onSuccess?.(data);
     },
     onError(error) {

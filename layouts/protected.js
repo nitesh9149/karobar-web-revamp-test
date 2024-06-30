@@ -34,7 +34,7 @@ function ProtectedLayout({ children }) {
     (!user && isUserLoading) ||
     (!featureSetting && !isChooseAccountPage && !isAccountSetupPage)
   ) {
-    return <RedirectLoader portal={false}>Setting up....</RedirectLoader>;
+    return <RedirectLoader portal={false}>Getting things ready</RedirectLoader>;
   }
 
   return (

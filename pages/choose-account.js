@@ -19,10 +19,6 @@ import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
 import { useBusiness } from "@/context/business";
 import { Fragment, useState } from "react";
 import { NextSeo } from "next-seo";
-import {
-  ButtonRadioGroup,
-  ButtonRadioItem,
-} from "@/components/ui/button-radio-group";
 import { PROFILE_TYPES } from "@/components/profile-type-radio-group";
 import { ProtectedLayoutWrapper } from "@/layouts/protected";
 
@@ -37,11 +33,11 @@ function ChooseAccountPage() {
       <NextSeo title="Choose Account" />
       <div
         className={cn(
-          "2xl:flex items-center justify-center relative bg-background md:bg-secondary p-10  px-6 scrollbar-thin h-full overflow-y-auto ",
+          "2xl:flex items-center justify-center relative bg-background md:bg-secondary py-10 px-6 scrollbar-thin h-full overflow-y-auto ",
           businesses.length <= 2 && "md:flex"
         )}
       >
-        <div className="md:p-12 mx-auto md:shadow-3 bg-background rounded-5  max-w-[550px] w-full">
+        <div className="md:p-12 mx-auto md:shadow-3 bg-background rounded-5 max-w-[550px] w-full">
           <div className="mb-16">
             <LightAndClassicModeImage>
               <Image
@@ -68,22 +64,18 @@ function ChooseAccountPage() {
             </BodyLg>
           </div>
 
-          <ButtonRadioGroup
-            value={account}
-            onValueChange={(data) => {
-              setAccount(data);
-              setBusinessInfo(data);
-            }}
-            className="flex flex-col gap-y-4 mt-8 pr-1 max-h-[485px] overflow-y-auto scrollbar-thin "
-          >
+          <div className="md:pl-12 md:-ml-12 py-1.5 flex flex-col gap-y-4 mt-8 pr-1 max-h-[485px] overflow-y-auto scrollbar-thin ">
             {businesses.map((business) => {
               const active = business.business.idx === account?.business?.idx;
               return (
-                <ButtonRadioItem
+                <Button
                   key={business.business.idx}
-                  value={business}
                   className="flex items-start p-4 rounded-5 justify-start gap-x-3"
                   intent={active ? "primaryAccentBordered" : "outline"}
+                  onClick={() => {
+                    setAccount(business);
+                    setBusinessInfo(business);
+                  }}
                 >
                   <Avatar
                     src={business.business.photo}
@@ -115,10 +107,10 @@ function ChooseAccountPage() {
                       ) : null}
                     </BodySm>
                   </div>
-                </ButtonRadioItem>
+                </Button>
               );
             })}
-          </ButtonRadioGroup>
+          </div>
 
           <LogoutAlertDialog>
             <Button

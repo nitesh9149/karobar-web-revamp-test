@@ -16,7 +16,7 @@ function LogoutAlertDialog({ children, onOpenChange }) {
   return (
     <Fragment>
       {(isPending || isSuccess) && (
-        <RedirectLoader>Logging out. Please Wait...</RedirectLoader>
+        <RedirectLoader>Logging out.</RedirectLoader>
       )}
 
       <AlertDialog
