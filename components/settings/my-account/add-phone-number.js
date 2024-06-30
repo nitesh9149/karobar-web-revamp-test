@@ -26,7 +26,7 @@ import { useToast } from "@/hooks/use-toast";
 import { REGION } from "@/config/region";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { capitalizeFirstWordInSentence } from "@/utils";
+import { capitalize } from "@/utils";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { PhoneNumberWithDialCode } from "@/components/phone-number-with-dial-code";
 
@@ -65,9 +65,8 @@ export const AddPhoneNumberForm = ({
       toast({
         intent: "destructiveOutline",
         title:
-          capitalizeFirstWordInSentence(
-            error?.response?.data?.detail?.phone_number?.[0]
-          ) ?? "Something went wrong!!",
+          capitalize(error?.response?.data?.detail?.phone_number?.[0]) ??
+          "Something went wrong!!",
       });
     }
   }

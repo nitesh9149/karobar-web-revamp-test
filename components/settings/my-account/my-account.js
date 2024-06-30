@@ -19,7 +19,7 @@ import { useAuth } from "@/context/auth";
 import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
 import { Dialog, DialogContentBasic } from "@/components/ui/dialog";
 import { OtpContainer } from "./otp-container";
-import { capitalizeFirstWordInSentence } from "@/utils";
+import { capitalize } from "@/utils";
 import { useUpdateUser } from "@/query-mutations/user";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { PhoneNumberWithDialCode } from "@/components/phone-number-with-dial-code";
@@ -64,7 +64,7 @@ const MyAccountForm = () => {
         let message = errorObj[key][0];
 
         if (backendToFrontEndMap[key] === backendToFrontEndMap.phone_number) {
-          message = capitalizeFirstWordInSentence(message);
+          message = capitalize(message);
         }
 
         form.setError(

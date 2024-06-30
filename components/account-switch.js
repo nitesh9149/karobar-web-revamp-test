@@ -35,10 +35,7 @@ import {
   SelectValue,
 } from "./ui/select";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
-
-function getFirstCharUpperCase(inputStr) {
-  return inputStr[0].toUpperCase();
-}
+import { getFirstCharUpperCase } from "@/utils";
 
 function AccountSwitch() {
   const { user } = useAuth();
