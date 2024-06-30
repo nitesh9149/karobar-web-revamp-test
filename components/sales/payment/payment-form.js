@@ -183,7 +183,7 @@ const PaymentForm = ({
       images,
     } = values;
     const formData = new FormData();
-    !isEditMode && formData.append("number", receiptNumber);
+    formData.append("number", receiptNumber);
     formData.append("date", formatISO(date));
     formData.append("party", party?.idx);
     formData.append("total_amount", totalAmount);
@@ -217,11 +217,10 @@ const PaymentForm = ({
                     <FormItem className="flex-col-reverse">
                       <FormMessage />
                       <FormControl>
-                        {isEditMode || field.value?.split("/")?.length > 1 ? (
+                        {field.value?.split("/")?.length > 1 ? (
                           <PrefixDialog
                             value={field.value}
                             onChange={field.onChange}
-                            isEditMode={isEditMode}
                             type={type}
                             showPrefixDialog={showPrefixDialog}
                             setShowPrefixDialog={setShowPrefixDialog}
@@ -237,17 +236,16 @@ const PaymentForm = ({
                       </FormControl>
                       <div className="flex items-center justify-between">
                         <FormLabel>Receipt No.</FormLabel>
-                        {!isEditMode &&
-                          field?.value?.split("/")?.length < 2 && (
-                            <PrefixDialog
-                              value={field.value}
-                              onChange={field.onChange}
-                              showAdd={true}
-                              type={type}
-                              showPrefixDialog={showPrefixDialog}
-                              setShowPrefixDialog={setShowPrefixDialog}
-                            />
-                          )}
+                        {field?.value?.split("/")?.length < 2 && (
+                          <PrefixDialog
+                            value={field.value}
+                            onChange={field.onChange}
+                            showAdd={true}
+                            type={type}
+                            showPrefixDialog={showPrefixDialog}
+                            setShowPrefixDialog={setShowPrefixDialog}
+                          />
+                        )}
                       </div>
                     </FormItem>
                   )}
@@ -380,7 +378,7 @@ const PaymentForm = ({
               intent="primary"
               type="submit"
             >
-              Save {type}
+              {isEditMode ? "Update" : "Save"} {type}
             </ButtonWithLoader>
           </DialogFooterBordered>
         </form>
@@ -412,7 +410,6 @@ const PrefixDialog = ({
   onChange,
   showPrefixDialog,
   setShowPrefixDialog,
-  isEditMode = false,
   type,
   showAdd = false,
 }) => {
@@ -428,8 +425,7 @@ const PrefixDialog = ({
           <ButtonAsInput
             intent="transparent"
             iconEnd={<ChevronRight />}
-            readOnly={isEditMode}
-            displayValue={!isEditMode}
+            displayValue
             type="button"
           >
             {value?.replace("/", "")}

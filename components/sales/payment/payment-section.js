@@ -375,7 +375,11 @@ const PaymentEmptySection = ({ type, paymentMethods }) => {
         </svg>
       </span>
       <div className="max-w-96">
-        <EmptyTitle>Add your first {type}</EmptyTitle>
+        <EmptyTitle>
+          {type === "Payment In"
+            ? "Add your first Payment In"
+            : "Record your Payment Out"}
+        </EmptyTitle>
         <EmptyDescription>
           Click on the Add {type} button and start managing your transactions.
         </EmptyDescription>
@@ -388,8 +392,8 @@ const PaymentEmptySection = ({ type, paymentMethods }) => {
 };
 
 const sortByOptions = [
-  { label: "Latest", value: "-date" },
-  { label: "Oldest", value: "date" },
+  { label: "Latest", value: "-created_on" },
+  { label: "Oldest", value: "created_on" },
   { label: "Amount: Low - High", value: "total_amount" },
   { label: "Amount: High - Low", value: "-total_amount" },
 ];

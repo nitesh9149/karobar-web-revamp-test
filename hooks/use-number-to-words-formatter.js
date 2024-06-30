@@ -1,25 +1,29 @@
 import { usePreferences } from "@/context/preference";
 import { numberFormats } from "@/config/region";
 import { ToWords } from "to-words";
+import { useDecimalPlaceFormatter } from "./use-decimal-place-formatter";
 
 export function useNumberToWordFormatter() {
-  const toWords = new ToWords({
-    localeCode: "en-US",
-    converterOptions: {
-      currency: true,
-    },
-  });
   const {
     preferences: { numberFormat },
   } = usePreferences();
 
+  const toWords = new ToWords({
+    localeCode: numberFormat === numberFormats.indian ? "en-IN" : "en-US",
+    converterOptions: {
+      currency: true,
+      ignoreDecimal: true,
+    },
+  });
+
+  //since amount could be round-off
+  const decimalFormatter = useDecimalPlaceFormatter();
+
   return (number) => {
-    if (!number || !typeof number !== "number") {
+    if (!number || isNaN(number)) {
       return "";
     }
-    // if (numberFormat === numberFormats.indian) {
-    //   return "indian";
-    // }
-    return toWords.convert(number);
+    const formattedNumber = decimalFormatter(parseFloat(number));
+    return toWords.convert(formattedNumber);
   };
 }
