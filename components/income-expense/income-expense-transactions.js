@@ -20,7 +20,7 @@ import {
   TableRow,
   TableSkeleton,
 } from "../ui/table";
-import { formatNumber } from "@/utils";
+import { formatDate, formatNumber } from "@/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { AddEditIncomeExpenseDialog } from "./add-edit-income-expense-dialog";
 import {
@@ -132,7 +132,17 @@ export function IncomeExpenseTransactions({ type = "expense" }) {
                       <TableRow key={expense.idx}>
                         <TableCell>{expense.number}</TableCell>
                         <TableCell>
-                          <DateTooltip date={expense.date} />
+                          <Tooltip>
+                            <TooltipTrigger>
+                              {formatDate(expense.date)}
+                            </TooltipTrigger>
+                            <TooltipContent
+                              title={formatDate(
+                                expense.date,
+                                "dd MMM yyyy h:mm a"
+                              )}
+                            />
+                          </Tooltip>
                         </TableCell>
                         <TableCell>{expense.from_account_name}</TableCell>
                         <TableCell>

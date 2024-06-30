@@ -81,7 +81,13 @@ const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
                         intent="transparent"
                         placeholder="Enter Prefix"
                         maxLength="120"
-                        {...field}
+                        value={field.value}
+                        onChange={(e) => {
+                          let text = e.target.value;
+                          // does not accept / and - charcters
+                          text = text.replace(/[\/-]/g, "");
+                          field.onChange(text);
+                        }}
                       />
                     </FormControl>
                     <FormMessage />
@@ -132,8 +138,8 @@ const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
 const prefixSchema = z
   .object({
     prefix: z.string().optional(),
-    startingSerialNumber: z.coerce
-      .number()
+    startingSerialNumber: z
+      .string()
       .min(1, { message: "Serial No is Required" }),
   })
   .refine(
