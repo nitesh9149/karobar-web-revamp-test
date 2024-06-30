@@ -143,7 +143,7 @@ const PreviewPdf = React.forwardRef(
           </div>
         </div>
         <div className="w-full h-[6px] bg-pdf-fill-primary" />
-        <div className="flex gap-8 items-center bg-surface">
+        <div className="flex gap-8 items-center">
           <div className="grow space-y-2">
             <HeadingMd className="text-pdf-default">Amount in Words</HeadingMd>
             <BodyMd className="text-pdf-default font-normal">

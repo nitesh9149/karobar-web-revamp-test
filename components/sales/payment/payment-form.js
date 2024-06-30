@@ -136,7 +136,17 @@ const PaymentForm = ({
         const newSerialNumber = incrementSerialNumber(
           form.getValues()?.receiptNumber
         );
-        form.reset({ receiptNumber: newSerialNumber });
+        form.reset({
+          receiptNumber: newSerialNumber,
+          totalAmount: "",
+          party: "",
+          note: "",
+          date: new Date(),
+          paymentMethod:
+            paymentMethods?.find(({ account_type }) => account_type === "cash")
+              ?.idx || "",
+          images: [null, null, null],
+        });
         return setSaveAndNewMode(false);
       }
       closeDialog();
