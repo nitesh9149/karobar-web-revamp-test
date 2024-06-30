@@ -6,6 +6,7 @@ import {
   EyeIcon,
   PlusIcon,
 } from "@/components/icons";
+import { LanguageSelect } from "@/components/language-select";
 import { Button, ButtonLink } from "@/components/ui/button";
 import {
   DropdownMenuContent,
@@ -49,6 +50,7 @@ import { cn } from "@/utils";
 import { DropdownMenu } from "@radix-ui/react-dropdown-menu";
 import { Slot } from "@radix-ui/react-slot";
 import Image from "next/image";
+import { useTranslation } from "react-i18next";
 
 function getFirstWord(inputStr) {
   return inputStr ? inputStr.split(" ")[0] : "";
@@ -56,7 +58,20 @@ function getFirstWord(inputStr) {
 
 export default function DashboardPage() {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [showAmount, toggleShowAmount] = useToggle(true);
+
+  return (
+    <Page>
+      <div className="flex items-start justify-between">
+        <div className="space-y-1.5">
+          <HeadingLg>{t("getStarted")}</HeadingLg>
+          <BodySm>{t("pleaseLoginToContinue")}</BodySm>
+        </div>
+        <LanguageSelect />
+      </div>
+    </Page>
+  );
 
   return (
     <Page>
