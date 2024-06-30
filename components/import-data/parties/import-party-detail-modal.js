@@ -111,6 +111,7 @@ function ImportPartyDetailForm({
       const backendToFrontEndMap = {
         name: "name",
         phone_number: "phoneNumber",
+        opening_balance: "openingBalance",
       };
       for (let key of Object.keys(errorObj)) {
         form.setError(
@@ -140,6 +141,7 @@ function ImportPartyDetailForm({
       name,
       //should pass "" instead of 0 to the backend
       phone_number: !phoneNumber ? "" : phoneNumber,
+      opening_balance: openingBalance,
     };
     //check if the party phone number or name already exists in database
     checkPartyMutation.mutate({
