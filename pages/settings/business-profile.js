@@ -9,6 +9,7 @@ import { NextSeo } from "next-seo";
 const BusinessProfilePage = () => {
   const { business } = useBusiness();
   const { data, isLoading } = useBusinessDetail();
+
   return (
     <Fragment>
       <NextSeo title="Business Profile" />

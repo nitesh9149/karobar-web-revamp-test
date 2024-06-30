@@ -11,7 +11,7 @@ export default function LoginPage() {
   }, []);
 
   return !isMounted ? (
-    <RedirectLoader portal={false}>Setting up Translations...</RedirectLoader>
+    <RedirectLoader portal={false}>Getting things ready</RedirectLoader>
   ) : (
     <Fragment>
       <NextSeo title="Login" />
