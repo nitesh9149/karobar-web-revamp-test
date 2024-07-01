@@ -144,9 +144,9 @@ function SupportMessageCard({
       </Dialog>
       <Dialog open={isImageModalOpen} onOpenChange={closeImageDialog}>
         <DialogContentBasic className="image-preview-dialog border-none bg-secondary w-[96dvw] sm:w-fit shadow-0 px-0">
-          <div className="flex gap-x-3 items-center justify-end w-full absolute -top-8">
+          {/* <div className="flex gap-x-3 items-center justify-end w-full absolute -top-8">
             <DialogCross className="text-icon-primary-on-bg-fill" />
-          </div>
+          </div> */}
           <Image
             alt="support message images"
             className="w-full sm:w-[500px] h-[500px] bg-secondary object-contain"
