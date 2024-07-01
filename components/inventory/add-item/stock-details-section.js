@@ -219,7 +219,7 @@ export const StockDetailsSection = ({
             name="asOfDate"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>As Of Date</FormLabel>
+                <FormLabel>As of Date</FormLabel>
                 <FormControl>
                   <DatePicker
                     date={field.value}
@@ -286,7 +286,6 @@ export const StockDetailsSection = ({
                         placeholder="Enter Stock Quantity"
                         value={value.stock}
                         className={selectedPrimaryUnit && "pr-16"}
-                        conversionRate={conversionRate}
                         onChange={(val) => onChange({ ...value, stock: val })}
                         endIcon={selectedPrimaryUnit && selectedPrimaryUnit}
                         {...rest}

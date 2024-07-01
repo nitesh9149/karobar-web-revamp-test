@@ -48,6 +48,11 @@ import {
   AddSerialNumberForm,
 } from "../add-serial-number-form";
 import Link from "next/link";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 export function ItemOperationDropdown({ item, type = "detailAction" }) {
   const {
@@ -95,13 +100,20 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
         <DropdownMenuTrigger asChild>
           {type === "tableAction" ? (
-            <IconButton
-              label="More Action"
-              intent="neutralSoft"
-              className="bg-transparent"
-            >
-              <VerticalDotIcon />
-            </IconButton>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <DropdownMenuTrigger asChild>
+                  <IconButton
+                    label="More Action"
+                    intent="neutralSoft"
+                    className="bg-transparent"
+                  >
+                    <VerticalDotIcon />
+                  </IconButton>
+                </DropdownMenuTrigger>
+              </TooltipTrigger>
+              <TooltipContent title="Actions" />
+            </Tooltip>
           ) : (
             <Button iconEnd={ChevronDown} intent="outline" size="2">
               Adjust Stock
