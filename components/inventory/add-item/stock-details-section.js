@@ -219,7 +219,7 @@ export const StockDetailsSection = ({
             name="asOfDate"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>As Of Date</FormLabel>
+                <FormLabel>As of Date</FormLabel>
                 <FormControl>
                   <DatePicker
                     date={field.value}
