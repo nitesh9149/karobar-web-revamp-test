@@ -172,7 +172,6 @@ export const BusinessProfileForm = ({ businessDetail }) => {
         })
       );
     }
-
     updateBusinessFn(formData);
   }
 
@@ -182,7 +181,7 @@ export const BusinessProfileForm = ({ businessDetail }) => {
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className="border border-soft px-6 bg-background max-w-[620px] rounded-4"
+        className="border border-soft px-6 bg-background rounded-4"
       >
         <SectionTitle title="Basic Information" />
         <div className="border-t border-soft -mx-6 p-6 space-y-6">
@@ -198,9 +197,7 @@ export const BusinessProfileForm = ({ businessDetail }) => {
                         placeholder="Upload Logo"
                         placeholderSource="/img/logo-placeholder.png"
                         value={value}
-                        onChange={(file) => {
-                          onChange(file);
-                        }}
+                        onChange={onChange}
                         type="file"
                         accept="image/*"
                       />
@@ -380,6 +377,7 @@ export const BusinessProfileForm = ({ businessDetail }) => {
                   <FormLabel>Pan/Vat Number</FormLabel>
                   <FormControl>
                     <InputwithDropdown
+                      options={panTypes}
                       value={value.number}
                       onChange={(e) =>
                         onChange({ ...value, number: e.target.value })
@@ -388,14 +386,13 @@ export const BusinessProfileForm = ({ businessDetail }) => {
                       onSelectChange={(data) =>
                         onChange({ number: "", type: data })
                       }
-                      options={panTypes}
                       className="pr-20"
-                      {...rest}
                       placeholder={
                         value.type === "vat"
                           ? "Please enter VAT"
                           : "Please enter PAN"
                       }
+                      {...rest}
                     />
                   </FormControl>
                   <FormMessage />
@@ -406,7 +403,7 @@ export const BusinessProfileForm = ({ businessDetail }) => {
             <FormField
               control={form.control}
               name="bankAccounts"
-              render={({ field }) => (
+              render={() => (
                 <FormItem>
                   <FormLabel>Bank Account</FormLabel>
                   <FormControl>
@@ -461,6 +458,7 @@ const ProvinceComboBox = forwardRef(function ({ value, onChange }, ref) {
   const displayValue = data?.find(
     (province) => province.idx === value
   )?.english_name;
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -484,6 +482,8 @@ const ProvinceComboBox = forwardRef(function ({ value, onChange }, ref) {
               return (
                 <CommandItem
                   key={province.idx}
+                  // we are using english_name as a value over here, so options are filtered
+                  // on the basis of english_name rather than on idx
                   value={province.english_name}
                   onSelect={() => {
                     onChange(isSelected ? "" : province.idx);
