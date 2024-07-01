@@ -12,7 +12,7 @@ import { GiftIcon, PdfIcon } from "../icons";
 import { SendReminderDropdown } from "./send-reminder-dropdown";
 import { Fragment } from "react";
 import { NextSeo } from "next-seo";
-import { getFirstLetterOfEveryWord } from "@/utils";
+import { getFirstCharUpperCase } from "@/utils";
 
 function PartyDetailInfo() {
   const router = useRouter();
@@ -24,8 +24,6 @@ function PartyDetailInfo() {
     error,
     isFetching,
   } = usePartyDetail(partyId);
-
-  console.log({ partyId, partyDetail, error, isFetching });
 
   const [balanceType, balanceLabel, balanceClassName] =
     getBalanceTypeAndClassName(partyDetail?.balance);
@@ -51,7 +49,7 @@ function PartyDetailInfo() {
               <Avatar
                 alt={`Profile Picture for ${partyDetail.name}`}
                 src={partyDetail.image}
-                fallback={getFirstLetterOfEveryWord(partyDetail.name)}
+                fallback={getFirstCharUpperCase(partyDetail.name)}
               />
               <div className="space-y-1.5">
                 <HeadingLg as="h3">{partyDetail.name}</HeadingLg>

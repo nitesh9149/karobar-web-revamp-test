@@ -95,13 +95,13 @@ function DialogContentBasic({
         <div className={cn("flex gap-x-3")}>
           {leadingNode}
           <DialogTitle>{title}</DialogTitle>
-          {hideCross ? null : !leadingNode && <DialogCross />}
         </div>
       )}
       {description && (
         <DialogDescription className="mt-2">{description}</DialogDescription>
       )}
       {children}
+      {hideCross ? null : !leadingNode && <DialogCross />}
     </DialogContentBase>
   );
 }
@@ -121,10 +121,10 @@ function DialogContentBordered({
           {leadingNode}
           <DialogTitle>{title}</DialogTitle>
           {trailingNode}
-          {!leadingNode && <DialogCross />}
         </div>
       )}
       <Slot className="pt-4">{children}</Slot>
+      {!leadingNode && <DialogCross />}
     </DialogContentBase>
   );
 }
@@ -138,9 +138,9 @@ function DialogFooterBordered({ className, ...props }) {
   );
 }
 
-function DialogCross({ className }) {
+function DialogCross() {
   return (
-    <DialogPrimitive.Close className="ml-auto flex items-center justify-center rounded-sm opacity-80  transition-opacity hover:opacity-100 outline-none focus-visible:ring-2 focus:ring-focus focus:ring-offset-2 focus:ring-offset-soft rounded-1 disabled:pointer-events-none">
+    <DialogPrimitive.Close className="absolute right-6 top-6 flex items-center justify-center rounded-sm opacity-80 transition-opacity hover:opacity-100 outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-soft disabled:pointer-events-none">
       <svg
         aria-hidden
         xmlns="http://www.w3.org/2000/svg"

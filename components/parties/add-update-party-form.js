@@ -16,6 +16,7 @@ import {
   ImageUpload,
   Input,
   InputwithIcons,
+  PhoneNumberInput,
 } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "../ui/label";
@@ -256,10 +257,9 @@ export const AddEditPartyForm = ({
                     <FormItem>
                       <FormLabel>Phone Number</FormLabel>
                       <FormControl>
-                        <Input
+                        <PhoneNumberInput
                           intent="transparent"
                           placeholder="Enter party phone no."
-                          type="number"
                           {...field}
                         />
                       </FormControl>

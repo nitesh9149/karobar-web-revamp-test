@@ -64,13 +64,6 @@ function getYoutubeIdFromEmbedLink(url) {
   return match && match[2].length === 11 ? match[2] : null;
 }
 
-function capitalizeFirstWordInSentence(inputStr) {
-  if (!inputStr) return inputStr;
-  const inputStrArr = inputStr.split(" ");
-  const firstWord = inputStrArr[0];
-  return capitalize(firstWord) + " " + inputStrArr.slice(1).join(" ");
-}
-
 function capitalize(word) {
   return word[0].toUpperCase() + word.substring(1);
 }
@@ -152,29 +145,6 @@ function snakeToCamelCase(obj) {
   return camelCaseObj;
 }
 
-function snakeToTitleCase(obj) {
-  if (typeof obj !== "object" || obj === null) {
-    return obj;
-  }
-
-  if (Array.isArray(obj)) {
-    return obj.map((element) => snakeToTitleCase(element));
-  }
-
-  const titleCaseObj = {};
-  for (const key in obj) {
-    if (Object.prototype.hasOwnProperty.call(obj, key)) {
-      // Convert key to Title Case
-      const titleCaseKey = key
-        .replace(/_/g, " ")
-        .replace(/\b\w/g, (char) => char.toUpperCase());
-      titleCaseObj[titleCaseKey] = snakeToTitleCase(obj[key]);
-    }
-  }
-
-  return titleCaseObj;
-}
-
 // calculation for due date distance and overdue
 function getDueDuration(date, dueDate) {
   let dueDistance = dueDate
@@ -235,6 +205,10 @@ function getLocaleTime(isoString) {
   }
 }
 
+function getFirstCharUpperCase(inputStr) {
+  return capitalize(inputStr[0]);
+}
+
 export {
   cn,
   sleep,
@@ -251,7 +225,6 @@ export {
   getFirstLetterOfEveryWord,
   copyText,
   snakeToCamelCase,
-  snakeToTitleCase,
   formatBackendDate,
   getImageWithPreviews,
   convertToFloat,
@@ -260,5 +233,5 @@ export {
   incrementSerialNumber,
   getUTCDateTime,
   getLocaleTime,
-  capitalizeFirstWordInSentence,
+  getFirstCharUpperCase,
 };

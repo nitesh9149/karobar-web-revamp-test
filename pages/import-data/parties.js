@@ -177,7 +177,7 @@ export default function ImportPartiesPage() {
     <Page>
       {!!data.length ? (
         <Fragment>
-          <PageHeader back title="Confirm Import Parties">
+          <PageHeader title="Confirm Import Parties">
             <PageActions>
               <ImportButton
                 type={PARTIES}
@@ -213,6 +213,7 @@ export default function ImportPartiesPage() {
                   deleteRow={deleteRow}
                   updateRow={updateRow}
                   data={partiesWithError}
+                  isError
                 />
               </TabsContent>
             </div>
@@ -220,7 +221,7 @@ export default function ImportPartiesPage() {
         </Fragment>
       ) : (
         <Fragment>
-          <PageHeader back title="Import Parties in 3 Steps" />
+          <PageHeader title="Import Parties in 3 Steps" />
           <div className="mt-6 grid md:grid-cols-2 gap-8">
             <ImportPartiesSteps />
             <CsvDropzone type={PARTIES} populate={populate} />
