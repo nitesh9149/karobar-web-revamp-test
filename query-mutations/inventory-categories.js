@@ -1,4 +1,3 @@
-import { useBusiness } from "@/context/business";
 import {
   createInventoryCategory,
   deleteInventoryCategory,

@@ -46,7 +46,7 @@ function CategoryDetailOverview() {
               </Fragment>
             )}
           </div>
-          <div className="flex items-start gap-2">
+          <div className="flex items-start gap-2 flex-shrink-0">
             <ButtonLink
               href="/inventory/add"
               disabled={isLoading}
