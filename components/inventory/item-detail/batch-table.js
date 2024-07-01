@@ -1,4 +1,4 @@
-import DateTooltip from "@/components/date-tooltip";
+import { DateTooltip } from "@/components/date-tooltip";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
