@@ -33,7 +33,6 @@ import {
 import RemarkHoverCard from "../remark-hover-card";
 import { DateTooltip } from "../date-tooltip";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { useDebounce } from "@uidotdev/usehooks";
 import { ExpandableSearch } from "../expandable-search";
 import {
   Empty,
@@ -48,10 +47,13 @@ import { useDeleteIncomeExpense } from "@/query-mutations/income-expense";
 import { useRouter } from "next/router";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { usePaymentAccounts } from "@/query-mutations/payment";
+import { useDebounce } from "@/hooks/use-debounce";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 export function IncomeExpenseTransactions({ type = "expense" }) {
   const [selectedSortBy, setSelectedSortBy] = useState("");
   const [search, setSearch] = useState("");
+  const currencyFormatter = useCurrencyPositionFormatter();
   const debouncedSearchValue = useDebounce(search, 200);
   const router = useRouter();
   const expenseCategoryId = router.query.id;
@@ -132,21 +134,11 @@ export function IncomeExpenseTransactions({ type = "expense" }) {
                       <TableRow key={expense.idx}>
                         <TableCell>{expense.number}</TableCell>
                         <TableCell>
-                          <Tooltip>
-                            <TooltipTrigger>
-                              {formatDate(expense.date)}
-                            </TooltipTrigger>
-                            <TooltipContent
-                              title={formatDate(
-                                expense.date,
-                                "dd MMM yyyy h:mm a"
-                              )}
-                            />
-                          </Tooltip>
+                          <DateTooltip date={expense.date} />
                         </TableCell>
                         <TableCell>{expense.from_account_name}</TableCell>
                         <TableCell>
-                          Rs. {formatNumber(Number(expense.total_amount))}
+                          {currencyFormatter(Number(expense.total_amount))}
                         </TableCell>
                         <TableCell>
                           <RemarkHoverCard

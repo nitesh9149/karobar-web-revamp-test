@@ -48,7 +48,7 @@ export const AddEditIncomeExpenseItem = ({
       )}
     >
       {fields.length > 0 && (
-        <Table className="border-none rounded-b-none">
+        <Table containerClassName="border-none rounded-b-none">
           <TableHeader>
             <TableRow>
               <TableHead className="border-r border-soft">Name</TableHead>

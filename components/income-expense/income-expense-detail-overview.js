@@ -32,8 +32,10 @@ import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { BodyMd, HeadingLg } from "@/components/ui/typography";
 import { usePaymentAccounts } from "@/query-mutations/payment";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 function IncomeExpenseDetailOverview({ type = "expense" }) {
   const [showCategoryDialog, setShowCategoryDialog] = useState(false);
+  const currencyFormatter = useCurrencyPositionFormatter();
   const router = useRouter();
   const expenseCategoryId = router.query.id;
   const { data: expenseCategoryDetail, isLoading } =
@@ -57,7 +59,7 @@ function IncomeExpenseDetailOverview({ type = "expense" }) {
               <Fragment>
                 <HeadingLg as="h3">{expenseCategoryDetail?.name}</HeadingLg>
                 <BodyMd className="text-default-secondary">
-                  Rs. {formatNumber(expenseCategoryDetail?.total_amount)}{" "}
+                  {currencyFormatter(expenseCategoryDetail?.total_amount)}{" "}
                 </BodyMd>
               </Fragment>
             ) : (
