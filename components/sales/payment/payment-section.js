@@ -27,7 +27,7 @@ import { HeadingLg } from "@/components/ui/typography";
 import { DateRangeFilter } from "@/components/date-range-filter";
 import { TransactionNotFoundSection } from "../transaction-not-found";
 import { useTransactions } from "@/query-mutations/transactions";
-import { formatBackendDate, formatDate } from "@/utils";
+import { formatBackendDate } from "@/utils";
 import { usePaymentAccounts } from "@/query-mutations/payment";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import {
@@ -49,6 +49,7 @@ import { PaymentActions } from "./payment-actions";
 import { AddPaymentDialog } from "./payment-dialogs";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { DateTooltip } from "@/components/date-tooltip";
 
 const PaymentSection = ({ type = "Payment In" }) => {
   const [search, setSearch] = useState("");
@@ -196,17 +197,7 @@ const PaymentSection = ({ type = "Payment In" }) => {
                           {payment?.party_details?.name}
                         </TableCell>
                         <TableCell>
-                          <Tooltip>
-                            <TooltipTrigger>
-                              {formatDate(payment.date)}
-                            </TooltipTrigger>
-                            <TooltipContent
-                              title={formatDate(
-                                payment.date,
-                                "dd MMM yyyy h:mm a"
-                              )}
-                            />
-                          </Tooltip>
+                          <DateTooltip date={date} />
                         </TableCell>
                         <TableCell>{payment.from_account_name}</TableCell>
                         <TableCell>
