@@ -24,7 +24,7 @@ function useTransactions(params, options) {
   } = useBusiness();
   return useInfiniteQuery({
     initialPageParam: 1,
-    queryKey: ["transaction", "list", , "infinite", business.idx, params],
+    queryKey: ["transaction", "list", "infinite", business.idx, params],
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
@@ -83,7 +83,7 @@ function useCreateOrUpdatePayment({
     mutationFn: isEditMode ? updatePayment(paymentId) : postPayment,
     onSuccess(data) {
       queryClient.invalidateQueries({
-        queryKey: ["transactions", "list", business.idx],
+        queryKey: ["transaction", "list", "infinite", business.idx],
       });
       queryClient.invalidateQueries({
         queryKey: ["serial", "numbers", business.idx],
@@ -129,7 +129,7 @@ function useDeletePayment(paymentId, { onSuccess, onError } = {}) {
     mutationFn: deletePayment(paymentId),
     onSuccess(data) {
       queryClient.invalidateQueries({
-        queryKey: ["transactions", "list", business.idx],
+        queryKey: ["transaction", "list", "infinite", business.idx],
       });
       onSuccess?.(data);
     },

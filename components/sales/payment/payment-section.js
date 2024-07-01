@@ -197,7 +197,7 @@ const PaymentSection = ({ type = "Payment In" }) => {
                           {payment?.party_details?.name}
                         </TableCell>
                         <TableCell>
-                          <DateTooltip date={date} />
+                          <DateTooltip date={payment.date} />
                         </TableCell>
                         <TableCell>{payment.from_account_name}</TableCell>
                         <TableCell>
