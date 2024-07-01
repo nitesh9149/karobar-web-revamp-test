@@ -14,6 +14,7 @@ import { useInventoryItemDetail } from "@/query-mutations/inventory";
 import { formatDate } from "date-fns";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { getFirstCharUpperCase } from "@/utils";
 
 function ItemDetailPage() {
   const router = useRouter();
@@ -32,7 +33,7 @@ function ItemDetailPage() {
               <Avatar
                 alt={itemDetail?.name}
                 src={itemDetail?.image_1}
-                fallback={itemDetail?.name?.split("")[0]?.toUpperCase()}
+                fallback={getFirstCharUpperCase(itemDetail?.name)}
               />
               <div className="space-y-1.5">
                 <HeadingLg className="capitalize">

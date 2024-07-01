@@ -50,6 +50,7 @@ import { ItemOperationDropdown } from "../item-detail/item-detail-operations";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { getFirstCharUpperCase } from "@/utils";
 
 export function ItemsTable() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -213,7 +214,7 @@ export function ItemsTable() {
                             alt={item?.name}
                           />
                           <AvatarFallback>
-                            {item?.name[0]?.toUpperCase()}
+                            {getFirstCharUpperCase(item?.name)}
                           </AvatarFallback>
                         </Avatar>
                         <BodySm className="max-w-32 truncate capitalize">
