@@ -1,6 +1,6 @@
 "use client";
 
-import DateTooltip from "@/components/date-tooltip";
+import { DateTooltip } from "@/components/date-tooltip";
 import { ExpandableSearch } from "@/components/expandable-search";
 import {
   Table,

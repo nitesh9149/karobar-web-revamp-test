@@ -74,7 +74,7 @@ function ImportPartyDetailForm({
         initialValues?.party_type === "customer" ||
         initialValues.party_type === "supplier"
           ? initialValues.party_type
-          : "",
+          : partyTypes[0].value,
       partyAddress: initialValues?.address?.toString() || "",
       openingBalance: initialValues?.opening_balance
         ? Math.abs(initialValues.opening_balance)
@@ -83,7 +83,7 @@ function ImportPartyDetailForm({
         initialValues?.balance_type === "receivable" ||
         initialValues.balance_type === "payable"
           ? initialValues.balance_type
-          : "",
+          : balanceTypes[0].value,
     },
   });
 

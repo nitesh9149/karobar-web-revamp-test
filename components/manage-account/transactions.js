@@ -36,7 +36,7 @@ import React, { useState } from "react";
 import RemarkHoverCard from "../remark-hover-card";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
-import DateTooltip from "../date-tooltip";
+import { DateTooltip } from "../date-tooltip";
 import { useDebounce } from "@/hooks/use-debounce";
 import { DateRangeFilter } from "../date-range-filter";
 import { format } from "date-fns";

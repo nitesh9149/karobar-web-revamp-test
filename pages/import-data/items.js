@@ -148,7 +148,7 @@ export default function ImportItemsPage() {
     <Page>
       {!!data.length ? (
         <Fragment>
-          <PageHeader back title="Confirm Import Items">
+          <PageHeader title="Confirm Import Items">
             <PageActions>
               <ImportButton
                 type={ITEMS}
@@ -184,6 +184,7 @@ export default function ImportItemsPage() {
                   data={itemsWithError}
                   deleteRow={deleteRow}
                   updateRow={updateRow}
+                  isError
                 />
               </TabsContent>
             </div>
@@ -191,7 +192,7 @@ export default function ImportItemsPage() {
         </Fragment>
       ) : (
         <Fragment>
-          <PageHeader back title="Import Items in 3 Steps" />
+          <PageHeader title="Import Items in 3 Steps" />
           <div className="mt-6 grid md:grid-cols-2 gap-8">
             <ImportItemsSteps />
             <CsvDropzone populate={populate} />

@@ -17,6 +17,7 @@ import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { ImportEmptySection } from "../import-empty-section";
 
 const partyColumnMap = {
   "Party Name": "name",
@@ -36,8 +37,8 @@ export const partyColumns = [
   "Address",
 ];
 
-function PartiesTable({ data, deleteRow, updateRow }) {
-  console.log("paryy-da", data);
+function PartiesTable({ data, deleteRow, updateRow, isError = false }) {
+  if (!data?.length) return <ImportEmptySection isError={isError} />;
   return (
     <Table>
       <TableHeader>

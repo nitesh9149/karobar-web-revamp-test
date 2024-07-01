@@ -3,34 +3,10 @@ import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { BodyMd, BodySm } from "../ui/typography";
 import { BrowseCard } from "../browse-card";
 import { useRouter } from "next/router";
-import { cn, getFirstLetterOfEveryWord } from "@/utils";
+import { cn, getFirstCharUpperCase } from "@/utils";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { Skeleton } from "../ui/skeleton";
 import { useInView } from "react-intersection-observer";
-
-function PartiesList({ children, hasNextPage, fetchNextPage }) {
-  const containerRef = useRef();
-  const { ref, inView } = useInView({
-    rootMargin: "0px 0px 200px 0px",
-    root: containerRef.current,
-  });
-
-  useEffect(() => {
-    if (hasNextPage && inView) {
-      fetchNextPage();
-    }
-  }, [fetchNextPage, hasNextPage, inView]);
-
-  return (
-    <ul
-      ref={containerRef}
-      className="mr-1 min-h-0 overflow-y-auto scrollbar-thin flex-1"
-    >
-      {children}
-      <div ref={ref} />
-    </ul>
-  );
-}
 
 function PartiesCard({ idx, name, image, balance, phoneNumber }) {
   const { query } = useRouter();
@@ -53,7 +29,7 @@ function PartiesCard({ idx, name, image, balance, phoneNumber }) {
         <div className="flex gap-3">
           <Avatar size="2">
             <AvatarImage src={image} alt={`Avatar for ${name}`} />
-            <AvatarFallback>{getFirstLetterOfEveryWord(name)}</AvatarFallback>
+            <AvatarFallback>{getFirstCharUpperCase(name)}</AvatarFallback>
           </Avatar>
 
           <div className="flex flex-col flex-grow gap-0.5">
@@ -83,8 +59,8 @@ function PartiesCard({ idx, name, image, balance, phoneNumber }) {
   );
 }
 
-function PartiesCardSkeleton() {
-  return [...Array(10).keys()].map((id) => (
+function PartiesCardSkeleton({ n = 10 }) {
+  return [...Array(n).keys()].map((id) => (
     <div key={id} className="py-4 px-6">
       <div className="flex gap-3">
         <Skeleton className="rounded-3 w-12 h-12" />
@@ -98,4 +74,4 @@ function PartiesCardSkeleton() {
   ));
 }
 
-export { PartiesList, PartiesCard, PartiesCardSkeleton };
+export { PartiesCard, PartiesCardSkeleton };

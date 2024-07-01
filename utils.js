@@ -32,12 +32,16 @@ function sleep(delay = 1000) {
   return new Promise((resolve) => setTimeout(resolve, delay));
 }
 
+// Will be removed
 function formatNumber(number) {
-  return new Intl.NumberFormat().format(number);
+  return "use formatter returned by useNumberFormatter";
+  // return new Intl.NumberFormat().format(number);
 }
 
+// Will be removed
 function formatDate(date, format = "yyyy MMM dd") {
-  return fd(date, format);
+  return "use formatter returned by useDateFormatter";
+  // return fd(date, format);
 }
 
 function formatBackendDate(date) {
@@ -62,13 +66,6 @@ function getYoutubeIdFromEmbedLink(url) {
   const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
   const match = url?.match(regExp);
   return match && match[2].length === 11 ? match[2] : null;
-}
-
-function capitalizeFirstWordInSentence(inputStr) {
-  if (!inputStr) return inputStr;
-  const inputStrArr = inputStr.split(" ");
-  const firstWord = inputStrArr[0];
-  return capitalize(firstWord) + " " + inputStrArr.slice(1).join(" ");
 }
 
 function capitalize(word) {
@@ -152,29 +149,6 @@ function snakeToCamelCase(obj) {
   return camelCaseObj;
 }
 
-function snakeToTitleCase(obj) {
-  if (typeof obj !== "object" || obj === null) {
-    return obj;
-  }
-
-  if (Array.isArray(obj)) {
-    return obj.map((element) => snakeToTitleCase(element));
-  }
-
-  const titleCaseObj = {};
-  for (const key in obj) {
-    if (Object.prototype.hasOwnProperty.call(obj, key)) {
-      // Convert key to Title Case
-      const titleCaseKey = key
-        .replace(/_/g, " ")
-        .replace(/\b\w/g, (char) => char.toUpperCase());
-      titleCaseObj[titleCaseKey] = snakeToTitleCase(obj[key]);
-    }
-  }
-
-  return titleCaseObj;
-}
-
 // calculation for due date distance and overdue
 function getDueDuration(date, dueDate) {
   let dueDistance = dueDate
@@ -235,6 +209,10 @@ function getLocaleTime(isoString) {
   }
 }
 
+function getFirstCharUpperCase(inputStr) {
+  return capitalize(inputStr[0]);
+}
+
 export {
   cn,
   sleep,
@@ -251,7 +229,6 @@ export {
   getFirstLetterOfEveryWord,
   copyText,
   snakeToCamelCase,
-  snakeToTitleCase,
   formatBackendDate,
   getImageWithPreviews,
   convertToFloat,
@@ -260,5 +237,5 @@ export {
   incrementSerialNumber,
   getUTCDateTime,
   getLocaleTime,
-  capitalizeFirstWordInSentence,
+  getFirstCharUpperCase,
 };
