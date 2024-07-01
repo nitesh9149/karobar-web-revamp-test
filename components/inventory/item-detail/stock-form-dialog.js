@@ -155,6 +155,8 @@ function StockForm({ type, item, onClose, ...props }) {
       ? watchQuantity?.stock
       : watchQuantity;
 
+  console.log("iini", form.getValues());
+
   return (
     <Form {...form}>
       <form {...props} onSubmit={form.handleSubmit(onSubmit)}>
@@ -190,8 +192,10 @@ function StockForm({ type, item, onClose, ...props }) {
                       <FormControl>
                         <PositiveDecimalInput
                           intent="transparent"
-                          value={field.value}
-                          onChange={field.onChange}
+                          value={field.value.stock}
+                          onChange={(value) =>
+                            field.onChange({ ...field.value, stock: value })
+                          }
                           className={item?.primary_unit_title && "pr-16"}
                           endIcon={
                             item?.primary_unit_title && item.primary_unit_title

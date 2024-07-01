@@ -212,9 +212,11 @@ export function ItemsTable() {
                             }
                             alt={item?.name}
                           />
-                          <AvatarFallback>{item?.name[0]}</AvatarFallback>
+                          <AvatarFallback>
+                            {item?.name[0]?.toUpperCase()}
+                          </AvatarFallback>
                         </Avatar>
-                        <BodySm className="max-w-32 truncate">
+                        <BodySm className="max-w-32 truncate capitalize">
                           {item?.name}
                         </BodySm>
                       </div>

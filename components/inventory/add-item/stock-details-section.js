@@ -286,7 +286,6 @@ export const StockDetailsSection = ({
                         placeholder="Enter Stock Quantity"
                         value={value.stock}
                         className={selectedPrimaryUnit && "pr-16"}
-                        conversionRate={conversionRate}
                         onChange={(val) => onChange({ ...value, stock: val })}
                         endIcon={selectedPrimaryUnit && selectedPrimaryUnit}
                         {...rest}

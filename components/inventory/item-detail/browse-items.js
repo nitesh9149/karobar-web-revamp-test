@@ -160,10 +160,10 @@ function Item({ idx, name, category_title, image_1 }) {
         <div className="flex gap-x-3">
           <Avatar className="w-12">
             <AvatarImage src={image_1} alt={name} />
-            <AvatarFallback>{name[0]}</AvatarFallback>
+            <AvatarFallback>{name[0]?.toUpperCase()}</AvatarFallback>
           </Avatar>
           <div className="flex flex-col gap-1">
-            <BodyMd>{name}</BodyMd>
+            <BodyMd className="capitalize">{name}</BodyMd>
             <BodySm>{category_title}</BodySm>
           </div>
         </div>

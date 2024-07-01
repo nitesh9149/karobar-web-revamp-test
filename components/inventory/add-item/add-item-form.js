@@ -38,6 +38,7 @@ import {
 } from "@/components/ui/select";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { ChevronDown } from "@/components/icons";
+import { useBusinessDetail } from "@/query-mutations/business";
 
 export const AddItemForm = ({
   isEditMode = false,
@@ -102,6 +103,9 @@ export const AddItemForm = ({
     },
   });
 
+  const { data: detaisl } = useBusinessDetail();
+  console.log("business-daetail", detaisl);
+
   const form = useForm({
     resolver: zodResolver(addInventoryFormSchema),
     defaultValues: {
@@ -122,19 +126,21 @@ export const AddItemForm = ({
       },
       taxRate: "",
       salesPrice: {
-        price: initialvalues?.sales_price || "",
+        price: parseFloat(initialvalues?.sales_price ?? 0),
         taxType:
           initialvalues?.sales_price_with_tax === true ? "with" : "without",
       },
       purchasePrice: {
-        price: initialvalues?.purchase_price || "",
+        price: parseFloat(initialvalues?.purchase_price ?? 0),
         taxType:
           initialvalues?.purchase_price_with_tax === true ? "with" : "without",
       },
-      secondaryUnitSalesPrice: initialvalues?.secondary_unit_sales_price || "",
-      mrpPrice: initialvalues?.market_price || "",
-      wholesaleQuantity: initialvalues?.wholesale_quantity || "",
-      wholesalePrice: initialvalues?.wholesale_price || "",
+      secondaryUnitSalesPrice: parseFloat(
+        initialvalues?.secondary_unit_sales_price ?? 0
+      ),
+      mrpPrice: parseFloat(initialvalues?.market_price ?? 0),
+      wholesaleQuantity: parseFloat(initialvalues?.wholesale_quantity ?? 0),
+      wholesalePrice: parseFloat(initialvalues?.wholesale_price ?? 0),
       code: initialvalues?.code || "",
       mfgDate: new Date(),
       expiryDate: new Date(),
@@ -148,11 +154,11 @@ export const AddItemForm = ({
           )
         : [null, null, null],
       openingStock: {
-        stock: initialvalues?.opening_stock || 0,
+        stock: parseFloat(initialvalues?.opening_stock ?? 0),
         type: "primary",
       },
       lowStockQuantity: {
-        stock: initialvalues?.low_stock || 0,
+        stock: parseFloat(initialvalues?.low_stock ?? 0),
         type: "primary",
       },
       lowStockAlert: false,
