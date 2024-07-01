@@ -38,13 +38,13 @@ import {
 } from "@/components/ui/select";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { ChevronDown } from "@/components/icons";
-import { useBusinessDetail } from "@/query-mutations/business";
 
 export const AddItemForm = ({
   isEditMode = false,
   initialvalues,
   settings,
   units,
+  taxOptions,
 }) => {
   const [currentTab, setCurrentTab] = useState("pricing");
   const router = useRouter();
@@ -103,9 +103,6 @@ export const AddItemForm = ({
     },
   });
 
-  const { data: detaisl } = useBusinessDetail();
-  console.log("business-daetail", detaisl);
-
   const form = useForm({
     resolver: zodResolver(addInventoryFormSchema),
     defaultValues: {
@@ -124,7 +121,7 @@ export const AddItemForm = ({
           ? initialvalues.conversion_rate
           : settings?.defaultUnit?.conversionRate || "",
       },
-      taxRate: "",
+      taxRate: initialvalues?.tax_rate ?? "",
       salesPrice: {
         price: parseFloat(initialvalues?.sales_price ?? 0),
         taxType:
@@ -379,11 +376,15 @@ export const AddItemForm = ({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent sameAsTriggerWidth>
-                        {taxTypes.map(({ label, value }) => (
-                          <SelectItemWithItemText key={value} value={value}>
-                            {label}
-                          </SelectItemWithItemText>
-                        ))}
+                        {taxOptions?.length < 1 ? (
+                          <span>No Results Found</span>
+                        ) : (
+                          taxOptions.map(({ label, value }) => (
+                            <SelectItemWithItemText key={value} value={value}>
+                              {label}
+                            </SelectItemWithItemText>
+                          ))
+                        )}
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -822,20 +823,6 @@ const addInventoryFormSchema = z.object({
   sac: z.string().optional(),
   serial: z.any().optional(),
 });
-
-const taxTypes = [
-  { label: "None", value: "0" },
-  // { label: "Exempt", value: "0" },
-  // { label: "VAT 0%", value: "0" },
-  { label: "VAT 13%", value: "13" },
-];
-
-const gstTypes = [
-  { label: "GST 1%", value: "1" },
-  { label: "GST 2%", value: "2" },
-  { label: "GST 3%", value: "3" },
-  { label: "GST 4%", value: "4" },
-];
 
 const itemTypes = [
   { label: "Product", value: "product" },

@@ -182,7 +182,7 @@ export function ItemsTable() {
                 <TableHead>Item Name</TableHead>
                 <TableHead>Type</TableHead>
                 <TableHead>Category</TableHead>
-                <TableHead>Item Code</TableHead>
+                {/* <TableHead>Item Code</TableHead> */}
                 <TableHead>Quantity</TableHead>
                 <TableHead>Sales Price</TableHead>
                 <TableHead>Purchase Price</TableHead>
@@ -225,7 +225,7 @@ export function ItemsTable() {
                     <TableCell>
                       {item?.category_title || TABLE_FALLBACK_TEXT}
                     </TableCell>
-                    <TableCell>{item?.code || TABLE_FALLBACK_TEXT}</TableCell>
+                    {/* <TableCell>{item?.code || TABLE_FALLBACK_TEXT}</TableCell> */}
                     <TableCell>
                       {item?.net_quantity > item?.low_stock ? (
                         <p>
