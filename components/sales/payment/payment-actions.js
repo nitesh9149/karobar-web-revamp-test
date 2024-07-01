@@ -42,6 +42,7 @@ export const PaymentActions = ({
   type = "Payment In",
   paymentDetails,
   isPdfActions = false,
+  disabled = false,
 }) => {
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -83,6 +84,7 @@ export const PaymentActions = ({
           <TooltipTrigger asChild>
             <DropdownMenuTrigger asChild>
               <IconButton
+                disabled={disabled}
                 label="payment actions"
                 intent={isPdfActions ? "neutralOutline" : "ghost"}
               >
