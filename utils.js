@@ -198,7 +198,7 @@ function getInvoiceStatus(totalAmount, usedAmount) {
 }
 
 function incrementSerialNumber(prevSerialNumber) {
-  if (!prevSerialNumber) return "";
+  if (!prevSerialNumber) return 1;
   const serialNumber = prevSerialNumber?.split("/");
   // If there is only one part, meaning no "/", just increment the number
   if (serialNumber.length === 1) {

@@ -46,27 +46,28 @@ const PreviewPdf = React.forwardRef(
     return (
       <div
         ref={ref}
-        className="w-[1150px] aspect-[0.907] space-y-11 bg-pdf-background p-12"
+        className="w-[1150px] aspect-[0.907] space-y-[44px] bg-pdf-background p-[48px]"
       >
         <div className="flex justify-between items-start">
-          <div className="flex gap-3 items-center">
+          <div className="flex gap-[12px] items-center">
             {businessDetail?.photo && (
-              <Avatar
-                src={businessDetail.photo}
-                alt={businessDetail?.name}
-                fallback={businessDetail?.name}
-                className="size-20"
-              />
+              <figure className="relative overflow-hidden size-[80px]">
+                <Image
+                  src={businessDetail.photo}
+                  alt={businessDetail?.name}
+                  fill
+                />
+              </figure>
             )}
-            <div className="space-y-2">
-              <HeadingLg className="font-semibold text-pdf-default">
+            <div className="space-y-[8px]">
+              <HeadingLg className="font-semibold text-pdf-default capitalize">
                 {businessDetail?.name}
               </HeadingLg>
-              <div className="flex gap-2 items-center">
-                {businessDetail?.phone && (
+              <div className="flex gap-[8px] items-center">
+                {businessDetail?.phone_number && (
                   <>
                     <BodyMd className="text-pdf-secondary font-normal">
-                      {businessDetail.phone || "phone"}
+                      {businessDetail.phone_number || "phone"}
                     </BodyMd>
                     <span aria-hidden>
                       <Ellipsis />
@@ -92,12 +93,10 @@ const PreviewPdf = React.forwardRef(
             </div>
           </div>
           {/* logo section */}
-          <div className="flex gap-2 items-center">
-            <Avatar
-              src="/img/logo.png"
-              alt="logo of karobar"
-              className="size-14"
-            />
+          <div className="flex gap-[8px] items-center">
+            <figure className="relative overflow-hidden size-[56px]">
+              <Image src="/img/logo.png" alt="logo of Karobar" fill />
+            </figure>
             <div className="space-y-[5px]">
               <BodyMd className="text-pdf-secondary font-normal">
                 Generated From
