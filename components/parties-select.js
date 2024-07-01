@@ -128,7 +128,7 @@ export const PartiesSelect = React.forwardRef(function PartiesSelect(
             </ComboboxItem>
           ))
         )}
-        {isFetchingNextPage && "Fetching Next Page"}
+        {isFetchingNextPage && <ComboboxLoader />}
       </ComboboxContent>
     </Combobox>
   );

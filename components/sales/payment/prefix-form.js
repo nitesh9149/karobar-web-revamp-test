@@ -34,6 +34,7 @@ const PrefixDialogContent = ({ title, leadingNode, children }) => {
 };
 
 const getPrefixAndSerialNumber = (receiptNum) => {
+  if (!receiptNum) return ["", ""];
   const prefixAndSerial = receiptNum?.split("/");
   const prefix = prefixAndSerial?.length > 1 ? prefixAndSerial[0] : "";
   const serialNumber =
@@ -73,15 +74,24 @@ const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
               <FormField
                 control={form.control}
                 name="prefix"
-                render={({ field }) => (
+                render={({ field: { value, onChange, ...rest } }) => (
                   <FormItem>
                     <FormLabel>Prefix</FormLabel>
+                    {console.log("predd")}
                     <FormControl>
                       <Input
                         intent="transparent"
                         placeholder="Enter Prefix"
                         maxLength="120"
-                        {...field}
+                        value={value}
+                        //as we send prefix/serial to backend, don't allow user to type "/"
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          if (!value.includes("/")) {
+                            onChange(value);
+                          }
+                        }}
+                        {...rest}
                       />
                     </FormControl>
                     <FormMessage />
@@ -145,4 +155,4 @@ const prefixSchema = z
     }
   );
 
-export { PrefixDialogContent, PrefixForm };
+export { PrefixDialogContent, PrefixForm, getPrefixAndSerialNumber };
