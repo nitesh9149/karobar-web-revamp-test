@@ -11,9 +11,23 @@ import {
   useAllInventoryUnits,
   useInventoryItemDetail,
 } from "@/query-mutations/inventory";
+import { NextSeo } from "next-seo";
 import { useRouter } from "next/router";
 import React from "react";
 import { useShallow } from "zustand/react/shallow";
+
+//convert to label, value format
+const transformTaxOptions = (data) => {
+  if (!data) return [];
+  return data.map((item) => {
+    const key = Object.keys(item)[0];
+    const value = item[key];
+    return {
+      label: value,
+      value: key,
+    };
+  });
+};
 
 const AddInventoryItemPage = () => {
   const router = useRouter();
@@ -21,43 +35,46 @@ const AddInventoryItemPage = () => {
   const { data: itemDetail, isLoading } = useInventoryItemDetail(itemId, {
     enabled: !!itemId,
   });
-  const { inventorySettings } = useFeatureSetting(
+  const { inventorySettings, taxRate } = useFeatureSetting(
     useShallow((state) => ({
       inventorySettings: state.inventorySettings,
+      taxRate: state.taxRate,
     }))
   );
-
-  console.log("inventory_sett", inventorySettings);
 
   const { data: units, isLoading: isUnitsLoading } = useAllInventoryUnits();
 
   return (
-    <Page className="md:py-6 max-w-[600px] m-auto">
-      <div className="flex items-center justify-between pb-9">
-        <div className="flex items-center gap-1">
-          <GoBackButton />
-          <HeadingLg>{itemId ? "Edit" : "Add New"} Item</HeadingLg>
+    <>
+      <NextSeo title={`${itemId ? "Update" : "Add"} Item`} />
+      <Page className="md:py-6 max-w-[600px] m-auto">
+        <div className="flex items-center justify-between pb-9">
+          <div className="flex items-center gap-1">
+            <GoBackButton />
+            <HeadingLg>{itemId ? "Edit" : "Add New"} Item</HeadingLg>
+          </div>
+          <IconButton
+            label="Go to Inventory Settings"
+            href="/settings/feature-settings/inventory"
+            size="2"
+            intent="neutralOutline"
+          >
+            <SettingsIcon />
+          </IconButton>
         </div>
-        <IconButton
-          label="Go to Inventory Settings"
-          href="/settings/feature-settings/inventory"
-          size="2"
-          intent="neutralOutline"
-        >
-          <SettingsIcon />
-        </IconButton>
-      </div>
-      {isLoading || isUnitsLoading ? (
-        <AddItemSkeleton />
-      ) : (
-        <AddItemForm
-          isEditMode={!!itemId}
-          initialvalues={itemDetail}
-          settings={inventorySettings}
-          units={units}
-        />
-      )}
-    </Page>
+        {isLoading || isUnitsLoading ? (
+          <AddItemSkeleton />
+        ) : (
+          <AddItemForm
+            isEditMode={!!itemId}
+            initialvalues={itemDetail}
+            settings={inventorySettings}
+            units={units}
+            taxOptions={transformTaxOptions(taxRate)}
+          />
+        )}
+      </Page>
+    </>
   );
 };
 

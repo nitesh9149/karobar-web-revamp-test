@@ -3,7 +3,7 @@ import { BodyMd } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import React from "react";
 
-function ItemDetailSection({ label, value, type = "normal" }) {
+function ItemDetailSection({ label, value }) {
   if (!value) return;
   return (
     <div className="p-4 flex items-center border-b border-inherit">
@@ -11,7 +11,7 @@ function ItemDetailSection({ label, value, type = "normal" }) {
         <span>{label}</span>
         <span>:</span>
       </BodyMd>
-      <BodyMd>{type === "money" ? `Rs. ${value}` : value}</BodyMd>
+      <BodyMd>{value}</BodyMd>
     </div>
   );
 }
@@ -27,12 +27,10 @@ export function ItemDetailTabbedView({ itemDetail }) {
         />
         <ItemDetailSection
           label="Wholesale Price"
-          type="money"
           value={currencyFormatter(itemDetail?.wholesale_price ?? 0)}
         />
         <ItemDetailSection
           label="MRP"
-          type="money"
           value={currencyFormatter(itemDetail?.market_price ?? 0)}
         />
         <ItemDetailSection

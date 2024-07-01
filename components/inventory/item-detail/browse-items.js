@@ -35,6 +35,7 @@ import {
 import Image from "next/image";
 import { ItemsCardList } from "./items-card-list";
 import { useDebounce } from "@/hooks/use-debounce";
+import { getFirstCharUpperCase } from "@/utils";
 
 export function BrowseItems() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -160,10 +161,10 @@ function Item({ idx, name, category_title, image_1 }) {
         <div className="flex gap-x-3">
           <Avatar className="w-12">
             <AvatarImage src={image_1} alt={name} />
-            <AvatarFallback>{name[0]}</AvatarFallback>
+            <AvatarFallback>{getFirstCharUpperCase(name)}</AvatarFallback>
           </Avatar>
           <div className="flex flex-col gap-1">
-            <BodyMd>{name}</BodyMd>
+            <BodyMd className="capitalize">{name}</BodyMd>
             <BodySm>{category_title}</BodySm>
           </div>
         </div>
