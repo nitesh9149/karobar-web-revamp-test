@@ -32,12 +32,16 @@ function sleep(delay = 1000) {
   return new Promise((resolve) => setTimeout(resolve, delay));
 }
 
+// Will be removed
 function formatNumber(number) {
-  return new Intl.NumberFormat().format(number);
+  return "use formatter returned by useNumberFormatter";
+  // return new Intl.NumberFormat().format(number);
 }
 
+// Will be removed
 function formatDate(date, format = "yyyy MMM dd") {
-  return fd(date, format);
+  return "use formatter returned by useDateFormatter";
+  // return fd(date, format);
 }
 
 function formatBackendDate(date) {
