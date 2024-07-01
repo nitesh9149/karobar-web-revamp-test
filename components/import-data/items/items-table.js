@@ -18,6 +18,7 @@ import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { ImportEmptySection } from "../import-empty-section";
 
 export const itemColumns = [
   "Item Name",
@@ -41,7 +42,9 @@ const itemColumnMap = {
   Remarks: "description",
 };
 
-function ItemsTable({ data, deleteRow, updateRow }) {
+function ItemsTable({ data, deleteRow, updateRow, isError }) {
+  if (!data?.length) return <ImportEmptySection isError={isError} />;
+
   return (
     <Table>
       <TableHeader>
