@@ -402,7 +402,11 @@ const paymentSchema = z
     receiptNumber: z.string().optional(),
     date: z.coerce.date().optional(),
     party: z.any().optional(),
-    totalAmount: z.coerce.number().min(0.1, { message: "Amount is Required" }),
+    totalAmount: z.coerce
+      .number({
+        invalid_type_error: "Amount must be a valid number",
+      })
+      .min(0.1, { message: "Amount is Required" }),
     paymentMethod: z.string().min(1, { message: "Payment Method is required" }),
     note: z.string().optional(),
     images: z.array(z.any()).optional(),
