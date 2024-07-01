@@ -6,19 +6,16 @@ import {
   IncomeExpenseForm,
 } from "./add-edit-income-expense-form";
 import { Button } from "../ui/button";
-import { ChevronLeft, EditIcon, PlusIcon } from "../icons";
+import { EditIcon, PlusIcon } from "../icons";
 import { IconButton } from "../ui/icon-button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { useToggle } from "@/hooks/use-toggle";
-import {
-  AddEditCategoryForm,
-  CategoryDialogContent,
-} from "./add-edit-income-expense-category-form";
 
 export const AddEditIncomeExpenseDialog = ({
   mode = "Add",
   expenseDetail,
   paymentMethods,
+  prevSerialNumber,
   category,
   type = "expense",
   isLoading,
@@ -57,6 +54,7 @@ export const AddEditIncomeExpenseDialog = ({
             mode={mode}
             type={type}
             expenseDetail={expenseDetail}
+            prevSerialNumber={prevSerialNumber}
             category={category}
             openCategoryDialog={openCategoryDialog}
             showPrefixDialog={showPrefixDialog}
