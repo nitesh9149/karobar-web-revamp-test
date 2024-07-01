@@ -1,7 +1,5 @@
 import Image from "next/image";
 import { ImportStep } from "../import-step";
-import { Button } from "../../ui/button";
-import { PlayIcon } from "../../icons";
 import { DownloadSampleButton } from "../download-sample-button";
 import { WatchVideoDialog } from "@/components/watch-video-dialog";
 

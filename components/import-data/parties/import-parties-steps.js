@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { ImportStep } from "../import-step";
 import { DownloadSampleButton } from "../download-sample-button";
-import { getYoutubeIdFromEmbedLink } from "@/utils";
 import { WatchVideoDialog } from "@/components/watch-video-dialog";
 
 function ImportPartiesSteps() {
