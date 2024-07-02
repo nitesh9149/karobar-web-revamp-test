@@ -43,6 +43,7 @@ export const ItemCategories = forwardRef(function (
   return (
     <Combobox
       value={value}
+      immediate
       disabled={createCategoryMutation.isPending}
       onChange={(value) => {
         onChange(value);
