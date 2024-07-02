@@ -8,7 +8,11 @@ import {
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import React, { useState } from "react";
-import { BalanceDialogContent, BalanceForm } from "./balance-form";
+import {
+  AddOrReduceBalanceForm,
+  BalanceDialogContent,
+  TransferBalanceForm,
+} from "./balance-form";
 import { IconButton } from "@/components/ui/icon-button";
 import {
   AlertDialog,
@@ -43,6 +47,7 @@ import {
   usePaymentAccountDetail,
 } from "@/query-mutations/payment";
 import { useTransactions } from "@/query-mutations/transactions";
+import { useToast } from "@/hooks/use-toast";
 
 export const AccountActions = ({ isDetailLoading, type }) => {
   return (
@@ -97,7 +102,6 @@ function AdjustBalanceDropdownMenu({ children }) {
         <Dialog
           open={addMoneyDialogOpen}
           onOpenChange={(open) => {
-            console.log({ open });
             setAddMoneyDialogOpen(open);
             handleDialogItemOpenChange(open);
           }}
@@ -112,13 +116,13 @@ function AdjustBalanceDropdownMenu({ children }) {
           </DialogTrigger>
 
           <BalanceDialogContent title="Adjust Balance">
-            <BalanceForm
+            <AddOrReduceBalanceForm
+              adjustBalanceType="add"
               afterSuccess={() => {
                 setDropdownOpen(false);
                 handleDialogItemOpenChange(false);
                 setAddMoneyDialogOpen(false);
               }}
-              adjustBalanceType="add"
             />
           </BalanceDialogContent>
         </Dialog>
@@ -142,13 +146,13 @@ function AdjustBalanceDropdownMenu({ children }) {
             </DropdownMenuItem>
           </DialogTrigger>
           <BalanceDialogContent title="Adjust Balance">
-            <BalanceForm
+            <AddOrReduceBalanceForm
+              adjustBalanceType="reduce"
               afterSuccess={() => {
                 setDropdownOpen(false);
                 handleDialogItemOpenChange(false);
                 setReduceMoneyDialogOpen(false);
               }}
-              adjustBalanceType="reduce"
             />
           </BalanceDialogContent>
         </Dialog>
@@ -165,19 +169,18 @@ function AdjustBalanceDropdownMenu({ children }) {
           <DialogTrigger asChild>
             <DropdownMenuItem onSelect={(event) => event.preventDefault()}>
               <DropdownMenuIcon>
-                <SwapIcon />
+                <SwapIcon className="rotate-90" />
               </DropdownMenuIcon>
               Transfer Money
             </DropdownMenuItem>
           </DialogTrigger>
           <BalanceDialogContent title="Transfer Balance">
-            <BalanceForm
+            <TransferBalanceForm
               afterSuccess={() => {
                 setDropdownOpen(false);
                 handleDialogItemOpenChange(false);
                 setTransferBalanceDialogOpen(false);
               }}
-              type="transfer"
             />
           </BalanceDialogContent>
         </Dialog>
@@ -209,28 +212,29 @@ function EditPaymentAccountDialog({ children }) {
 }
 
 function DeletePaymentAccountAlertDialog({ children }) {
+  const router = useRouter();
   const accountId = useRouter().query.id;
+  const { toast } = useToast();
+  const [open, setOpen] = useState(false);
 
   const { data, isLoading } = useTransactions(
-    {
-      from_account: accountId,
-    },
-    {
-      select: (data) => data.pages[0].count,
-    }
+    { from_account: accountId },
+    { select: (data) => data.pages[0].count }
   );
 
-  const [open, setOpen] = useState(false);
   const { mutate: deletePaymentAccountFn, isPending } = useDeletePaymentAccount(
     {
       onSuccess() {
+        toast({
+          title: "Account deleted successfully",
+        });
+        router.push("/manage-account");
         setOpen(false);
       },
     }
   );
 
   const isDeletable = data === 0;
-
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <Tooltip>

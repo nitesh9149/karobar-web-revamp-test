@@ -18,6 +18,22 @@ import {
 
 // queries
 
+function useInfiniteTransactions(params, options) {
+  const {
+    business: { business },
+  } = useBusiness();
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: ["transaction", "list", "infinite", business.idx, params],
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+    queryFn: getTransactionList(params),
+    placeholderData: keepPreviousData,
+    ...options,
+  });
+}
+
 function useTransactions(params, options) {
   const {
     business: { business },
@@ -159,6 +175,7 @@ function useDeleteTransactionPermanently({ onSuccess, onError } = {}) {
 }
 
 export {
+  useInfiniteTransactions,
   useTransactions,
   useDeletedTransactions,
   useTransactionDetail,

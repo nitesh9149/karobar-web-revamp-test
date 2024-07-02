@@ -47,50 +47,19 @@ const BalanceDialogContent = ({ title, children }) => {
   );
 };
 
-const adjustBalanceBackEndMap = {
-  add: "add-money",
-  reduce: "reduce-money",
-};
+const transferBalanceSchema = z.object({
+  transferFrom: z.string().min(1, { message: "Please choose an account" }),
+  transferTo: z.string().min(1, { message: "Please choose an account" }),
+  totalAmount: z.coerce
+    .number()
+    .gt(0, { message: "Total amount must be greater than 0" }),
+  date: z.coerce.date().optional(),
+  remarks: z.string().optional(),
+});
 
-const BalanceForm = ({
-  type = "adjust",
-  adjustBalanceType = "add",
-  afterSuccess,
-  ...props
-}) => {
+function TransferBalanceForm({ afterSuccess, ...props }) {
   const router = useRouter();
   const accountId = router.query.id;
-
-  const adjustBalanceMutation = useAdjustBalance({
-    onSuccess: () => {
-      afterSuccess();
-      toast({ title: "Balance Adjusted Successfully" });
-    },
-    onError: (error) => {
-      const errorObj = error?.response?.data?.detail;
-      const backEndFrontendMap = {
-        from_account: "transferFrom",
-        total_amount: "totalAmount",
-        date: "date",
-        remarks: "note",
-      };
-
-      const errorAssociatedToField = Object.keys(errorObj).includes(
-        Object.keys(backEndFrontendMap)
-      );
-
-      if (errorAssociatedToField) {
-        for (let key of Object.keys(errorObj)) {
-          form.setError(backEndFrontendMap[key], {
-            type: "server-validations",
-            message: errorObj[key][0],
-          });
-        }
-      } else {
-        toast({ intent: "destructiveOutline", title: "Something went wrong" });
-      }
-    },
-  });
 
   const transferBalanceMutation = useTransferBalance({
     onSuccess: () => {
@@ -100,7 +69,6 @@ const BalanceForm = ({
       });
     },
     onError: (error) => {
-      console.log({ error });
       const errorObj = error?.response?.data?.detail;
       const backEndFrontendMap = {
         from_account: "transferFrom",
@@ -128,10 +96,8 @@ const BalanceForm = ({
   });
 
   const form = useForm({
-    resolver: zodResolver(BalanceSchema),
+    resolver: zodResolver(transferBalanceSchema),
     defaultValues: {
-      type: type,
-      adjustBalanceType: adjustBalanceType,
       transferFrom: accountId,
       transferTo: "",
       totalAmount: 0,
@@ -141,86 +107,22 @@ const BalanceForm = ({
   });
 
   function onSubmit(values) {
-    let payload = {
+    transferBalanceMutation.mutate({
+      to_account: values.transferTo,
       from_account: values.transferFrom,
       total_amount: values.totalAmount,
       date: values.date ? format(new Date(values.date), "yyyy-MM-dd") : null,
-      remarks: values.note,
-    };
-
-    if (type === "transfer") {
-      transferBalanceMutation.mutate({
-        to_account: values.transferTo,
-        ...payload,
-      });
-    } else {
-      adjustBalanceMutation.mutate({
-        type: adjustBalanceBackEndMap[values.adjustBalanceType],
-        ...payload,
-      });
-    }
+      note: values.remarks,
+    });
   }
 
-  const [watchSelectType, transferFromAccount] = form.watch([
-    "adjustBalanceType",
-    "transferFrom",
-  ]);
-
-  console.log({ transferFromAccount });
   return (
     <>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
           <DialogContentBorderedScrollableArea>
             <div className="space-y-6">
-              {type !== "transfer" && (
-                <FormField
-                  control={form.control}
-                  name="adjustBalanceType"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Select Type</FormLabel>
-                      <ButtonRadioGroup
-                        value={field.value}
-                        onValueChange={field.onChange}
-                      >
-                        <ButtonRadioItem
-                          intent={
-                            field.value === "add"
-                              ? "primaryAccentBordered"
-                              : "neutralAccent"
-                          }
-                          iconStart={PlusIcon}
-                          size="2"
-                          value="add"
-                        >
-                          <PlusIcon />
-                          AddMoney
-                        </ButtonRadioItem>
-                        <ButtonRadioItem
-                          intent={
-                            field.value === "reduce"
-                              ? "secondaryAccentBordered"
-                              : "neutralAccent"
-                          }
-                          iconStart={MinusIcon}
-                          size="2"
-                          value="reduce"
-                        >
-                          <MinusIcon />
-                          Reduce Money
-                        </ButtonRadioItem>
-                      </ButtonRadioGroup>
-                    </FormItem>
-                  )}
-                />
-              )}
-              <div
-                className={cn(
-                  "grid grid-cols-1 md:grid-cols-2 gap-6",
-                  type === "adjust" && "md:grid-cols-1"
-                )}
-              >
+              <div className={cn("grid grid-cols-1 md:grid-cols-2 gap-6")}>
                 <FormField
                   control={form.control}
                   name="transferFrom"
@@ -228,7 +130,6 @@ const BalanceForm = ({
                     <FormItem>
                       <FormLabel>Transfer From</FormLabel>
                       <AccountSelect
-                        disabled
                         value={field.value}
                         onChange={field.onChange}
                       />
@@ -236,23 +137,22 @@ const BalanceForm = ({
                     </FormItem>
                   )}
                 />
-                {type !== "adjust" && (
-                  <FormField
-                    control={form.control}
-                    name="transferTo"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Transfer To</FormLabel>
-                        <AccountSelect
-                          value={field.value}
-                          disabledAccount={transferFromAccount}
-                          onChange={field.onChange}
-                        />
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                )}
+
+                <FormField
+                  control={form.control}
+                  name="transferTo"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Transfer To</FormLabel>
+                      <AccountSelect
+                        value={field.value}
+                        onChange={field.onChange}
+                        excludedAccountId={[accountId]}
+                      />
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <FormField
@@ -274,6 +174,7 @@ const BalanceForm = ({
                     </FormItem>
                   )}
                 />
+
                 <FormField
                   control={form.control}
                   name="date"
@@ -311,56 +212,240 @@ const BalanceForm = ({
               />
             </div>
           </DialogContentBorderedScrollableArea>
+
           <DialogFooterBordered>
             <DialogClose asChild>
               <Button intent="outline">Cancel</Button>
             </DialogClose>
             <ButtonWithLoader
               type="submit"
-              disabledAndLoading={
-                adjustBalanceMutation.isPending ||
-                transferBalanceMutation.isPending
-              }
-              intent={watchSelectType === "add" ? "primary" : "secondary"}
+              intent="primary"
+              disabledAndLoading={transferBalanceMutation.isPending}
             >
-              {type === "transfer"
-                ? "Transfer"
-                : watchSelectType === "add"
-                ? "Add"
-                : "Reduce"}{" "}
-              Money
+              Transfer Money
             </ButtonWithLoader>
           </DialogFooterBordered>
         </form>
       </Form>
     </>
   );
-};
+}
 
-const BalanceSchema = z
-  .object({
-    type: z.string(),
-    adjustBalanceType: z.string(),
-    transferFrom: z.string().min(1, { message: "Please choose an account" }),
-    transferTo: z.string().optional(),
-    totalAmount: z.coerce.number().optional(),
-    date: z.coerce.date().optional(),
-    remarks: z.string().optional(),
-  })
-  .refine(
-    (val) => {
-      if (val.type === "transfer" && val.transferTo === "") {
-        return false;
-      }
-      return true;
+const addReduceBalanceSchema = z.object({
+  adjustBalanceType: z.string(),
+  account: z.string().min(1, { message: "Please choose an account" }),
+  totalAmount: z.coerce
+    .number()
+    .gt(0, { message: "Total amount must be greater than 0" }),
+  date: z.coerce.date().optional(),
+  remarks: z.string().optional(),
+});
+
+function AddOrReduceBalanceForm({ adjustBalanceType, afterSuccess, ...props }) {
+  const router = useRouter();
+  const accountId = router.query.id;
+
+  const adjustBalanceMutation = useAdjustBalance({
+    onSuccess: () => {
+      afterSuccess();
+      toast({ title: "Balance Adjusted Successfully" });
     },
-    { message: "Please select an account", path: ["transferTo"] }
-  );
+    onError: (error) => {
+      const errorObj = error?.response?.data?.detail;
+      const backEndFrontendMap = {
+        from_account: "account",
+        total_amount: "totalAmount",
+        date: "date",
+        remarks: "note",
+      };
 
-function AccountSelect({ value, onChange, disabled, disabledAccount }) {
+      const errorAssociatedToField = Object.keys(errorObj).includes(
+        Object.keys(backEndFrontendMap)
+      );
+
+      if (errorAssociatedToField) {
+        for (let key of Object.keys(errorObj)) {
+          form.setError(backEndFrontendMap[key], {
+            type: "server-validations",
+            message: errorObj[key][0],
+          });
+        }
+      } else {
+        toast({ intent: "destructiveOutline", title: "Something went wrong" });
+      }
+    },
+  });
+
+  const form = useForm({
+    resolver: zodResolver(addReduceBalanceSchema),
+    defaultValues: {
+      adjustBalanceType: adjustBalanceType,
+      account: accountId,
+      transferTo: "",
+      totalAmount: 0,
+      date: new Date(),
+      remarks: "",
+    },
+  });
+
+  function onSubmit(values) {
+    const adjustBalanceBackEndMap = {
+      add: "add-money",
+      reduce: "reduce-money",
+    };
+
+    adjustBalanceMutation.mutate({
+      type: adjustBalanceBackEndMap[values.adjustBalanceType],
+      from_account: values.account,
+      total_amount: values.totalAmount,
+      date: values.date ? format(new Date(values.date), "yyyy-MM-dd") : null,
+      note: values.remarks,
+    });
+  }
+
+  const watchSelectType = form.watch("adjustBalanceType");
+  return (
+    <>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
+          <DialogContentBorderedScrollableArea>
+            <div className="space-y-6">
+              <FormField
+                control={form.control}
+                name="adjustBalanceType"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Select Type</FormLabel>
+                    <ButtonRadioGroup
+                      value={field.value}
+                      onValueChange={field.onChange}
+                    >
+                      <ButtonRadioItem
+                        intent={
+                          field.value === "add"
+                            ? "primaryAccentBordered"
+                            : "neutralAccent"
+                        }
+                        iconStart={PlusIcon}
+                        size="2"
+                        value="add"
+                      >
+                        <PlusIcon />
+                        Add Money
+                      </ButtonRadioItem>
+                      <ButtonRadioItem
+                        intent={
+                          field.value === "reduce"
+                            ? "secondaryAccentBordered"
+                            : "neutralAccent"
+                        }
+                        iconStart={MinusIcon}
+                        size="2"
+                        value="reduce"
+                      >
+                        <MinusIcon />
+                        Reduce Money
+                      </ButtonRadioItem>
+                    </ButtonRadioGroup>
+                  </FormItem>
+                )}
+              />
+
+              <div className="grid grid-cols-1 md:grid-cols-1 gap-6">
+                <FormField
+                  control={form.control}
+                  name="account"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Account</FormLabel>
+                      <AccountSelect
+                        value={field.value}
+                        onChange={field.onChange}
+                      />
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <FormField
+                  control={form.control}
+                  name="totalAmount"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Total Amount</FormLabel>
+                      <FormControl>
+                        <InputwithIcons
+                          type="number"
+                          startIcon="Rs."
+                          autoComplete="off"
+                          intent="transparent"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="date"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Date</FormLabel>
+                      <FormControl>
+                        <DatePicker
+                          date={field.value}
+                          setDate={field.onChange}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <FormField
+                control={form.control}
+                name="remarks"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Remarks</FormLabel>
+                    <FormControl>
+                      <Input
+                        intent="transparent"
+                        placeholder="Enter remarks here..."
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          </DialogContentBorderedScrollableArea>
+          <DialogFooterBordered>
+            <DialogClose asChild>
+              <Button intent="outline">Cancel</Button>
+            </DialogClose>
+            <ButtonWithLoader
+              type="submit"
+              disabledAndLoading={adjustBalanceMutation.isPending}
+              intent={watchSelectType === "add" ? "primary" : "secondary"}
+            >
+              {watchSelectType === "add" ? "Add" : "Reduce"} Money
+            </ButtonWithLoader>
+          </DialogFooterBordered>
+        </form>
+      </Form>
+    </>
+  );
+}
+
+function AccountSelect({ value, onChange, excludedAccountId = [] }) {
   const { data } = usePaymentAccounts();
   return (
-    <Select disabled={disabled} value={value} onValueChange={onChange}>
+    <Select value={value} onValueChange={onChange}>
       <FormControl>
         <SelectTrigger intent="transparent" size="2">
           <SelectValue placeholder="Select Account" />
@@ -368,12 +453,8 @@ function AccountSelect({ value, onChange, disabled, disabledAccount }) {
       </FormControl>
       <SelectContent sameAsTriggerWidth>
         {data?.map((account) => {
-          return (
-            <SelectItemWithItemText
-              disabled={disabledAccount === account.idx}
-              key={account.idx}
-              value={account.idx}
-            >
+          return excludedAccountId.includes(account.idx) ? null : (
+            <SelectItemWithItemText key={account.idx} value={account.idx}>
               {account.account_name}
             </SelectItemWithItemText>
           );
@@ -383,4 +464,4 @@ function AccountSelect({ value, onChange, disabled, disabledAccount }) {
   );
 }
 
-export { BalanceDialogContent, BalanceForm };
+export { BalanceDialogContent, AddOrReduceBalanceForm, TransferBalanceForm };

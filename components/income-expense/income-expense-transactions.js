@@ -30,7 +30,7 @@ import {
   AlertDialogFooter,
   AlertDialogTrigger,
 } from "../ui/alert-dialog";
-import RemarkHoverCard from "../remark-hover-card";
+import { RemarkHoverCard } from "../remark-hover-card";
 import { DateTooltip } from "../date-tooltip";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useDebounce } from "@uidotdev/usehooks";

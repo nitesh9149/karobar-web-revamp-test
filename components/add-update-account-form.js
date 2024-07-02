@@ -24,10 +24,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "./ui/select";
-import { useAuth } from "@/context/auth";
 import { Slot } from "@radix-ui/react-slot";
 import { useAddOrUpdatePaymentAccount } from "@/query-mutations/payment";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/context/auth";
 
 const AddUpdateAccountDialogContent = ({ mode = "add", children }) => {
   const editMode = mode === "edit";
@@ -50,18 +50,22 @@ const AddUpdateAccountForm = ({
   afterSuccess,
   ...props
 }) => {
-  const { user } = useAuth();
   const { toast } = useToast();
+  const { user } = useAuth();
 
   const { mutate, isPending } = useAddOrUpdatePaymentAccount({
     editMode,
     onSuccess() {
+      form.reset();
+      toast({
+        title: `Account ${editMode ? "updated" : "added"} successfully`,
+      });
       afterSuccess();
     },
     onError: (error) => {
       const errorObj = error?.response?.data?.detail;
-
       let backEndFrontendMap;
+
       if (accountType === AccountType.Enum.bank) {
         backEndFrontendMap = {
           account_name: "bankName",
@@ -96,51 +100,34 @@ const AddUpdateAccountForm = ({
   });
 
   const form = useForm({
-    resolver: zodResolver(addAccountSchema),
+    resolver: zodResolver(addOrUpdateAccountSchema),
     defaultValues: {
       accountType:
         detail?.account_type === AccountType.Enum.bank
           ? AccountType.Enum.bank
           : AccountType.Enum.wallet,
-
-      walletName: detail?.account_name ?? "",
-      bankName: detail?.account_name ?? "",
-
-      walletId: detail?.account_id ?? "",
-      accountNumber: detail?.account_id ?? "",
-
-      bankBalance: detail?.opening_balance ?? 0,
-      walletBalance: detail?.opening_balance ?? 0,
-
-      accountHolderName: detail?.account_holder ?? "",
+      accountName: detail?.account_name ?? "",
+      accountId: detail?.account_id ?? "",
+      balance: detail?.opening_balance ?? 0,
+      accountHolder: detail?.account_holder ?? "",
     },
   });
 
   function onSubmit(values) {
-    let payload = {};
-    const { accountType } = values;
+    const { accountType, accountName, accountId, balance, accountHolder } =
+      values;
 
-    if (accountType === AccountType.Enum.wallet) {
-      payload = {
-        account_type: AccountType.Enum.wallet,
-        account_name: values.walletName,
-        account_id: values.walletId,
-        opening_balance: values.walletBalance,
-        account_holder: user.fullName,
-      };
-    } else {
-      payload = {
-        account_type: AccountType.Enum.bank,
-        account_name: values.bankName,
-        account_id: values.accountNumber,
-        account_holder: values.accountHolderName,
-        opening_balance: values.bankBalance,
-      };
-    }
-    mutate(payload);
+    mutate({
+      account_type: accountType,
+      account_name: accountName,
+      account_id: accountId,
+      account_holder: accountHolder || user.fullName,
+      opening_balance: balance,
+    });
   }
 
   const accountType = form.watch("accountType");
+  const isAccountTypeWallet = accountType === AccountType.Enum.wallet;
 
   return (
     <>
@@ -154,7 +141,17 @@ const AddUpdateAccountForm = ({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Account Type</FormLabel>
-                    <Select value={field.value} onValueChange={field.onChange}>
+                    <Select
+                      value={field.value}
+                      onValueChange={(value) => {
+                        form.clearErrors();
+                        form.setValue("accountId", "");
+                        form.setValue("accountName", "");
+                        form.setValue("balance", 0);
+                        form.setValue("accountHolder", "");
+                        field.onChange(value);
+                      }}
+                    >
                       <FormControl>
                         <SelectTrigger size="2" intent="transparent">
                           <SelectValue placeholder="Select Account Type" />
@@ -173,138 +170,98 @@ const AddUpdateAccountForm = ({
                 )}
               />
 
-              {accountType === AccountType.Enum.wallet ? (
-                <>
-                  <FormField
-                    control={form.control}
-                    name="walletName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Wallet Name</FormLabel>
-                        <FormControl>
-                          <Input
-                            intent="transparent"
-                            placeholder="eg. Khalti"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="walletId"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Wallet ID</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="number"
-                            intent="transparent"
-                            placeholder="Enter Wallet ID"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="walletBalance"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Current Wallet Balance</FormLabel>
-                        <FormControl>
-                          <InputwithIcons
-                            type="number"
-                            intent="transparent"
-                            startIcon="Rs."
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </>
-              ) : (
-                <>
-                  <FormField
-                    control={form.control}
-                    name="bankName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Bank Name</FormLabel>
-                        <FormControl>
-                          <Input
-                            intent="transparent"
-                            placeholder="eg. NIC asia"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="accountHolderName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Account Holder Name</FormLabel>
-                        <FormControl>
-                          <Input
-                            intent="transparent"
-                            placeholder="Enter account holder name"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="accountNumber"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Account Number</FormLabel>
-                        <FormControl>
-                          <Input
-                            intent="transparent"
-                            type="number"
-                            placeholder="Enter account number"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="bankBalance"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Current Account Balance</FormLabel>
-                        <FormControl>
-                          <InputwithIcons
-                            type="number"
-                            intent="transparent"
-                            startIcon="Rs. "
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </>
+              <FormField
+                control={form.control}
+                name="accountName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>
+                      {isAccountTypeWallet ? "Wallet Name" : "Bank Name"}
+                    </FormLabel>
+                    <FormControl>
+                      <Input
+                        intent="transparent"
+                        placeholder={
+                          isAccountTypeWallet ? "eg. Khalti" : "eg. NIC asia"
+                        }
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {!isAccountTypeWallet && (
+                <FormField
+                  control={form.control}
+                  name="accountHolder"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Account Holder Name</FormLabel>
+                      <FormControl>
+                        <Input
+                          intent="transparent"
+                          placeholder="Enter account holder name"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
               )}
+
+              <FormField
+                control={form.control}
+                name="accountId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>
+                      {isAccountTypeWallet ? "Wallet ID" : "Account Number"}
+                    </FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        intent="transparent"
+                        placeholder={
+                          isAccountTypeWallet
+                            ? "Enter Wallet ID"
+                            : "Enter account number"
+                        }
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="balance"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>
+                      {isAccountTypeWallet
+                        ? "Current Wallet Balance"
+                        : "Current Account Balance"}
+                    </FormLabel>
+                    <FormControl>
+                      <InputwithIcons
+                        type="number"
+                        intent="transparent"
+                        startIcon="Rs."
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </div>
           </DialogContentBorderedScrollableArea>
+
           <DialogFooterBordered>
             <DialogClose asChild>
               <Button intent="outline">Cancel</Button>
@@ -323,24 +280,47 @@ const AddUpdateAccountForm = ({
   );
 };
 
-const addAccountSchema = z.discriminatedUnion("accountType", [
-  z.object({
-    accountType: AccountType.extract(["wallet"]),
-    walletName: z.string().min(1, { message: "Wallet Name is required" }),
-    walletId: z.string().min(1, { message: "Wallet Id is required" }),
-    walletBalance: z.coerce.number().optional(),
-    accountHolderName: z.string().optional(),
-  }),
-  z.object({
-    accountType: AccountType.extract(["bank"]),
-    bankName: z.string().min(1, { message: "Bank Name is required" }),
-    accountNumber: z.string().min(1, { message: "Account Number is required" }),
-    bankBalance: z.coerce.number().optional(),
-    accountHolderName: z
-      .string()
-      .min(1, { message: "Account holder Name is required" }),
-  }),
-]);
+const addOrUpdateAccountSchema = z
+  .object({
+    accountType: z.string(),
+    accountName: z.string().optional(),
+    accountId: z.string().optional(),
+    balance: z.coerce
+      .number()
+      .gt(0, { message: "Balance must be greater than zero" }),
+    accountHolder: z.string().optional(),
+  })
+  .superRefine((val, ctx) => {
+    const isAccountTypeWallet = val.accountType === "wallet";
+
+    if (!val.accountName) {
+      ctx.addIssue({
+        path: ["accountName"],
+        code: z.ZodIssueCode.custom,
+        message: isAccountTypeWallet
+          ? "Wallet Name is required"
+          : "Bank Name is required",
+      });
+    }
+
+    if (!val.accountId) {
+      ctx.addIssue({
+        path: ["accountId"],
+        code: z.ZodIssueCode.custom,
+        message: isAccountTypeWallet
+          ? "Wallet Id is required"
+          : "Account Number is required",
+      });
+    }
+
+    if (val.accountType === "bank" && !val.accountHolder) {
+      ctx.addIssue({
+        path: ["accountHolder"],
+        code: z.ZodIssueCode.custom,
+        message: "Please enter an account holder name",
+      });
+    }
+  });
 
 const accountTypes = [
   { label: "Wallet", value: AccountType.Enum.wallet },

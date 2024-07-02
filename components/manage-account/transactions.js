@@ -1,4 +1,4 @@
-import { UnfoldIcon } from "@/components/icons";
+import { NoResultsIcon, UnfoldIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -33,20 +33,18 @@ import { BodySm, BodyXs, HeadingSm } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useRouter } from "next/router";
 import React, { useState } from "react";
-import RemarkHoverCard from "../remark-hover-card";
+import { RemarkHoverCard } from "../remark-hover-card";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { DateTooltip } from "../date-tooltip";
 import { useDebounce } from "@/hooks/use-debounce";
 import { DateRangeFilter } from "../date-range-filter";
 import { format } from "date-fns";
-import { useTransactions } from "@/query-mutations/transactions";
+import { useInfiniteTransactions } from "@/query-mutations/transactions";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
 export function Transactions() {
   const accountId = useRouter().query.id;
-  const dateFormatter = useDateFormatter();
   const currencyFormatter = useCurrencyPositionFormatter();
 
   const [search, setSearch] = useState("");
@@ -59,7 +57,7 @@ export function Transactions() {
   const [transactionType, setTransactionType] = useState(ALL_TRANSACTIONS);
   const debouncedSearch = useDebounce(search);
 
-  const transactionsQuery = useTransactions({
+  const transactionsQuery = useInfiniteTransactions({
     from_account: accountId,
     search: debouncedSearch,
     ordering: sortBy,
@@ -72,12 +70,27 @@ export function Transactions() {
       : null,
   });
 
+  const totalTransactionsCount = transactionsQuery.data?.pages?.[0]?.count ?? 0;
   const transactions =
-    transactionsQuery?.data?.pages?.flatMap((page) => page.results) ?? [];
+    transactionsQuery.data?.pages?.flatMap((page) => page.results) ?? [];
 
-  return (
+  // If api call is made using default params then It would be true otherwise false
+  const isDefaultParams =
+    sortBy === sortByOptions[0].value &&
+    !selectedRange.from &&
+    !selectedRange.to &&
+    transactionType === ALL_TRANSACTIONS &&
+    debouncedSearch === "";
+
+  console.log({ rounding: currencyFormatter(100.55) });
+
+  return isDefaultParams &&
+    !transactionsQuery.isLoading &&
+    totalTransactionsCount === 0 ? (
+    <InitialTransactionEmptyView />
+  ) : (
     <div className="space-y-4">
-      <HeadingSm>Transactions Activity ({transactions.length ?? 0})</HeadingSm>
+      <HeadingSm>Transactions Activity ({totalTransactionsCount})</HeadingSm>
       <div className="flex flex-wrap gap-3">
         <div className="w-full sm:max-w-[220px]">
           <SearchInput
@@ -131,7 +144,13 @@ export function Transactions() {
       </div>
 
       {!transactionsQuery.isLoading && !transactions.length ? (
-        <TransactionEmptySection />
+        <Empty className="flex items-center flex-col max-w-[400px]">
+          <figure className="mb-2.5 mt-5">
+            <NoResultsIcon />
+          </figure>
+          <EmptyTitle>No Transactions Found</EmptyTitle>
+          <EmptyDescription>Try searching for other keywords</EmptyDescription>
+        </Empty>
       ) : (
         <Table>
           <TableHeader>
@@ -160,7 +179,7 @@ export function Transactions() {
                       </BodyXs>
                     </TableCell>
                     <TableCell>
-                      <DateTooltip date={dateFormatter(transaction.date)} />
+                      <DateTooltip date={transaction.date} />
                     </TableCell>
                     <TableCell>
                       {currencyFormatter(transaction.total_amount)}
@@ -192,7 +211,7 @@ export function Transactions() {
   );
 }
 
-const TransactionEmptySection = () => {
+function InitialTransactionEmptyView() {
   return (
     <Empty className="w-full h-full flex flex-col items-center justify-center gap-6 py-10">
       <span aria-hidden>
@@ -325,43 +344,35 @@ const TransactionEmptySection = () => {
       <div className="max-w-96">
         <EmptyTitle>No Transaction Found Yet!</EmptyTitle>
         <EmptyDescription>
-          There&apos;s no transactions to display at the moment. Let&apos;s get
-          started!{" "}
+          There are no transactions to display for this period.
         </EmptyDescription>
       </div>
     </Empty>
   );
-};
+}
 
 const transactionTypes = [
   { label: "All Transactions", value: ALL_TRANSACTIONS },
-  { label: "Opening Balance", value: "party-opening-balance" },
-  { label: "Account Opening Balance", value: "account-opening-balance" },
-  { label: "Opening Stock", value: "opening" },
-  { label: "Add Cash", value: "add-cash" },
-  { label: "Reduce Cash", value: "reduce-cash" },
-  { label: "Add Bank Money", value: "add-money" },
-  { label: "Reduce Bank Money", value: "reduce-money" },
-  { label: "Transfer Balance", value: "transfer-balance" },
+  { label: "Sales", value: "sale" },
+  { label: "Purchase", value: "purchase" },
   { label: "Payment In", value: "payment-in" },
   { label: "Payment Out", value: "payment-out" },
-  { label: "Income", value: "income" },
-  { label: "Expense", value: "expense" },
-  { label: "Sale Invoice", value: "sale" },
   { label: "Sales Return", value: "sale-return" },
-  { label: "Quotation", value: "estimate" },
-  { label: "Purchase", value: "purchase" },
   { label: "Purchase Return", value: "purchase-return" },
+  { label: "Expense", value: "expense" },
+  { label: "Add Money", value: "add-cash" },
+  { label: "Reduce Money", value: "reduce-cash" },
+  { label: "Transfer", value: "transfer-balance" },
 ];
 
 const sortByOptions = [
   {
     label: "Latest",
-    value: "date",
+    value: "-date",
   },
   {
     label: "Oldest",
-    value: "-date",
+    value: "date",
   },
   {
     label: "Amount: Low to High",
@@ -372,13 +383,3 @@ const sortByOptions = [
     value: "-amount",
   },
 ];
-
-async function fetchServerPage(limit, offset = 0) {
-  const rows = new Array(limit)
-    .fill(0)
-    .map((e, i) => `Async loaded row #${i + offset * limit}`);
-
-  await new Promise((r) => setTimeout(r, 500));
-
-  return { rows, nextOffset: offset + 1 };
-}
