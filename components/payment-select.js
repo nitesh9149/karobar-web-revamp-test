@@ -38,7 +38,7 @@ const PaymentSelect = React.forwardRef(
                     </span>
                     <BodySm
                       className={cn(
-                        "text-primary-hover ml-auto",
+                        "text-primary-hover ml-auto max-w-[70px] truncate",
                         net_amount < 0 && "text-secondary-hover"
                       )}
                     >

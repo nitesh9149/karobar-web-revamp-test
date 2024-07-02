@@ -23,7 +23,7 @@ function useLogout() {
       Cookies.remove(APPLOCK_STATUS);
 
       localStorage.removeItem("isMultiusersVideo");
-      router.push("/login?clientRedirect=true");
+      router.push("/login");
     },
     onError: (error) => {
       console.log({ error });

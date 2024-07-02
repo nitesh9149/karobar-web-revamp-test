@@ -54,7 +54,7 @@ export function IncomeExpenseTransactions({ type = "expense" }) {
   const [selectedSortBy, setSelectedSortBy] = useState("");
   const [search, setSearch] = useState("");
   const currencyFormatter = useCurrencyPositionFormatter();
-  const debouncedSearchValue = useDebounce(search, 200);
+  const debouncedSearchValue = useDebounce(search);
   const router = useRouter();
   const expenseCategoryId = router.query.id;
   const { data, isLoading, isFetchingNextPage, fetchNextPage, isFetching } =
@@ -132,7 +132,9 @@ export function IncomeExpenseTransactions({ type = "expense" }) {
                   {!isLoading ? (
                     incomeExpenseList?.map((expense) => (
                       <TableRow key={expense.idx}>
-                        <TableCell>{expense.number}</TableCell>
+                        <TableCell>
+                          {expense.number.replace(/\//g, "-")}
+                        </TableCell>
                         <TableCell>
                           <DateTooltip date={expense.date} />
                         </TableCell>

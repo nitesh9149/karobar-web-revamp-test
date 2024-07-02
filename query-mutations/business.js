@@ -37,19 +37,63 @@ function useBusinessList() {
 }
 
 // mutations
-
 function useUpdateBusinessInfo({ onError }) {
   const { toast } = useToast();
+  const { user, setUserInfo } = useAuth();
+  const { business, setBusinessInfo } = useBusiness();
+
   return useMutation({
     mutationFn: updateBusinessInfo,
     onSuccess(data) {
-      console.log({ data });
+      const fieldsStoredInBusinessAndUserBackEndToFrontEndMap = {
+        name: "name",
+        profile_type: "profileType",
+        photo: "photo",
+      };
+
+      const businessValueChanged = Object.entries(
+        fieldsStoredInBusinessAndUserBackEndToFrontEndMap
+      ).some(
+        ([backEndKey, frontEndKey]) =>
+          data[backEndKey] !== business.business[frontEndKey]
+      );
+
+      if (businessValueChanged) {
+        const updatedBusinessInfo = {
+          name: data.name,
+          profileType: data.profile_type,
+          photo: data.photo,
+        };
+
+        const newBusinesses = user.businesses.map((business) => {
+          if (business.business.idx === data.idx) {
+            return {
+              ...business,
+              business: { ...business.business, ...updatedBusinessInfo },
+            };
+          }
+          return business;
+        });
+
+        setUserInfo({
+          ...user,
+          businesses: newBusinesses,
+        });
+
+        setBusinessInfo({
+          ...business,
+          business: {
+            ...business.business,
+            ...updatedBusinessInfo,
+          },
+        });
+      }
       toast({
         title: "Business Info Updated Successfully",
       });
     },
+
     onError(error) {
-      console.log({ error });
       onError(error);
     },
   });
