@@ -173,6 +173,6 @@ DashboardLayoutWrapper(SupportMessages);
 
 const messageFilter = [
   { id: 1, title: "All Messages", value: "all" },
-  { id: 2, title: "Solved", value: "solved" },
-  { id: 3, title: "Pending", value: "pending" },
+  { id: 2, title: "Closed", value: "solved" },
+  { id: 3, title: "Open", value: "pending" },
 ];

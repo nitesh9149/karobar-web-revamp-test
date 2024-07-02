@@ -9,7 +9,7 @@ function ReportIssueCard() {
   return (
     <Card className="bg-secondary">
       <CardBody className="w-full">
-        <HeadingLg className="pb-3">Report an Issue?</HeadingLg>
+        <HeadingLg className="pb-3">Want to contact us?</HeadingLg>
         <BodyMd weight={"400"} className="text-default-secondary pb-5">
           We&apos;re here to help!
           <br /> Just let us know what you need.

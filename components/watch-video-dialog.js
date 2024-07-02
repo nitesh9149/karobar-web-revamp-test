@@ -24,7 +24,7 @@ function WatchVideoDialog({
         <Button
           iconStart={PlayIcon}
           iconStartClassName={iconStartClassName}
-          className={cn("px-0", className)}
+          className={cn("px-0 pb-0", className)}
           intent={intent}
           size={size}
         >

@@ -2,19 +2,20 @@ import * as React from "react";
 import Image from "next/image";
 import { Badge } from "../ui/badge";
 import { BodyLg, BodyMd, BodySm, BodyXs } from "../ui/typography";
-import { formatDate } from "@/utils";
+import { useDateFormatter } from "@/hooks/use-date-formatter";
 
 const SupportMessageDialog = React.forwardRef(
   (
-    { id, number, title, status, statusValue, desc, date, images, ...props },
+    { id, number, title, status, desc, date, images, ...props },
     ref
   ) => {
+    const dateFormatter = useDateFormatter();
     return (
       <button
         aria-label="support message card"
         {...props}
         ref={ref}
-        className="flex flex-col border border-border rounded-5 p-6 cursor-pointer hover:bg-secondary hover:border-hover"
+        className="block border border-border rounded-5 p-6 cursor-pointer hover:bg-secondary hover:border-hover"
       >
         <div className="flex items-center justify-between pb-1 w-full">
           <BodySm className="text-primary">#{number}</BodySm>
@@ -22,11 +23,11 @@ const SupportMessageDialog = React.forwardRef(
             <span className="!text-12 material-symbols-outlined filled-icon">
               {status === "pending" ? "update" : "check_circle"}
             </span>{" "}
-            {statusValue}
+            {getStatusTitle(status)}
           </Badge>
         </div>
         <BodyLg className="text-left font-medium">{title}</BodyLg>
-        <BodyMd className="py-3 text-default-secondary font-normal text-left">
+        <BodyMd className="my-3 text-default-secondary font-normal text-left line-clamp-3">
           {desc}
         </BodyMd>
         {images.length > 0 && (
@@ -35,10 +36,10 @@ const SupportMessageDialog = React.forwardRef(
               <Image
                 alt="support message images"
                 key={image}
-                className="rounded-2 w-8 h-8 object-contain"
+                className="rounded-2 w-11 h-11 object-contain"
                 src={image}
-                width={32}
-                height={32}
+                width={44}
+                height={44}
               />
             ))}
           </div>
@@ -46,7 +47,7 @@ const SupportMessageDialog = React.forwardRef(
         <ul className="flex items-center gap-1">
           <li>
             <BodyXs className="text-default-tertiary">
-              {formatDate(new Date(date))}
+              {dateFormatter(new Date(date))}
             </BodyXs>
           </li>
           <li>
@@ -69,4 +70,8 @@ const SupportMessageDialog = React.forwardRef(
 
 SupportMessageDialog.displayName = "SupportMessageDialog";
 
-export { SupportMessageDialog };
+function getStatusTitle(status) {
+  const statusTitle = status === "solved" ? "Closed" : "Open";
+  return statusTitle;
+}
+export { SupportMessageDialog, getStatusTitle };

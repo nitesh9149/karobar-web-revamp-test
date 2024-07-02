@@ -179,7 +179,7 @@ const PhoneNumberInput = React.forwardRef(
     const handleChange = (e) => {
       let text = e.target.value;
       // only accepts plus, dash and numbers and removes any other characters
-      text = text.replace(/[^\d+\-]/g, "");
+      text = text.replace(/[^\d+\-\s]/g, "");
       onChange(text);
     };
 
