@@ -27,6 +27,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useDebounce } from "@/hooks/use-debounce";
+import { Badge } from "@/components/ui/badge";
 
 export function ItemActivityTabbedView({ itemId }) {
   const [itemType, setItemType] = useState(itemTypeOptions[0].value);
@@ -117,13 +118,13 @@ export function ItemActivityTabbedView({ itemId }) {
                         </p>
                       </TableCell>
                       <TableCell>
-                        {/* <Badge
-                        // intent={
-                        //   id % 2 === 0 ? "primarySoft" : "secondarySoft"
-                        // }
+                        <Badge
+                          intent={
+                            quantity > 0 ? "primarySoft" : "secondarySoft"
+                          }
                         >
-                        </Badge> */}
-                        {TABLE_FALLBACK_TEXT}
+                          {quantity ?? TABLE_FALLBACK_TEXT}
+                        </Badge>
                       </TableCell>
                       <TableCell>
                         {note ? (

@@ -124,12 +124,12 @@ const stockOptions = [
     value: "all",
   },
   {
-    label: "Low Stock",
-    value: "low_stock",
-  },
-  {
     label: "In Stock",
     value: "in_stock",
+  },
+  {
+    label: "Low Stock",
+    value: "low_stock",
   },
   {
     label: "Out of Stock",

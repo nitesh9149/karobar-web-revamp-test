@@ -143,13 +143,7 @@ export const AddItemForm = ({
       expiryDate: new Date(),
       asOfDate: new Date(),
       description: initialvalues?.description || "",
-      images: isEditMode
-        ? getImageWithPreviews(
-            initialvalues.image_1,
-            initialvalues.image_2,
-            initialvalues.image_3
-          )
-        : [null, null, null],
+      images: isEditMode ? getImageWithPreviews(initialvalues.image_1) : [null],
       openingStock: {
         stock: parseFloat(initialvalues?.opening_stock ?? 0),
         type: "primary",
@@ -200,11 +194,6 @@ export const AddItemForm = ({
       taxRate,
       itemLocation,
     } = values;
-    if (!measuringUnit?.primaryUnit)
-      return toast({
-        intent: "destructiveOutline",
-        title: "Please select a primary unit",
-      });
     const meta = { batch: null, serial: null };
     const formData = new FormData();
     formData.append("name", name);
@@ -250,13 +239,11 @@ export const AddItemForm = ({
     formData.append("tax_rate", taxRate);
     formData.append("code", code);
     formData.append("description", description);
-    images.forEach((image, i) => {
-      if (image?.type) {
-        formData.append(`image_${i + 1}`, image);
-      } else if (!image) {
-        formData.append(`image_${i + 1}`, "");
-      }
-    });
+    if (images[0]?.type) {
+      formData.append(`image_${i + 1}`, images[0]);
+    } else if (!images[0]) {
+      formData.append(`image_${i + 1}`, "");
+    }
     createOrUpdateItemsMutation.mutate(formData);
   }
 
@@ -271,7 +258,7 @@ export const AddItemForm = ({
               <FormItem>
                 <FormLabel>Item Name</FormLabel>
                 <FormControl>
-                  <Input placeholder="eg Noodles" {...field} />
+                  <Input placeholder="eg. Noodles" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -614,7 +601,7 @@ export const AddItemForm = ({
                     )}
                   />
                 </div>
-                {watchWholesaleQuantity && (
+                {watchWholesaleQuantity ? (
                   <div className="flex gap-2 items-start text-16">
                     <span aria-hidden className="p-1">
                       <svg
@@ -635,7 +622,7 @@ export const AddItemForm = ({
                       {watchWholesaleQuantity} units or more.
                     </span>
                   </div>
-                )}
+                ) : null}
               </div>
             )}
           </TabsContent>
@@ -709,9 +696,10 @@ export const AddItemForm = ({
                 name="images"
                 render={({ field: { value, onChange } }) => (
                   <FormItem>
-                    <Label>Add Images</Label>
+                    <Label>Add Image</Label>
                     <MultiImageUpload
                       value={value}
+                      imageCount={1}
                       onChange={(value) => onChange(value)}
                     />
                   </FormItem>
