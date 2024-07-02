@@ -160,8 +160,8 @@ const PreviewPdf = React.forwardRef(
             </HeadingXl>
           </div>
         </div>
-        <div className="flex flex-col justify-center items-end py-6 space-y-2">
-          <figure className="w-[450px] h-[84px] relative overflow-hidden">
+        <div className="flex flex-col h-[160px] justify-center items-end py-[24px] space-y-[10px]">
+          <figure className="w-[200px] h-[200px] self-end relative overflow-hidden grid place-content-start">
             {businessDetail?.signature && (
               <Image
                 alt="authorized signature"
@@ -171,9 +171,9 @@ const PreviewPdf = React.forwardRef(
               />
             )}
           </figure>
-          <HeadingMd className="text-pdf-default">
+          <h2 className="text-18 font-semibold text-pdf-default">
             Authorized Signature
-          </HeadingMd>
+          </h2>
         </div>
       </div>
     );
