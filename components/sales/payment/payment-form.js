@@ -406,7 +406,7 @@ const paymentSchema = z
       .number({
         invalid_type_error: "Amount must be a valid number",
       })
-      .gt(0.1, { message: "Amount is Required" }),
+      .gt(0, { message: "Amount is Required" }),
     paymentMethod: z.string().min(1, { message: "Payment Method is required" }),
     note: z.string().optional(),
     images: z.array(z.any()).optional(),
