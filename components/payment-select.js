@@ -34,7 +34,7 @@ const PaymentSelect = React.forwardRef(
                 <SelectItem key={idx} value={idx}>
                   <SelectJustifyBetween>
                     <span className="max-w-[90px] truncate">
-                      <SelectItemText>{account_name}</SelectItemText>
+                      <SelectItemText>{account_name.split(' ')[0]}</SelectItemText>
                     </span>
                     <BodySm
                       className={cn(
