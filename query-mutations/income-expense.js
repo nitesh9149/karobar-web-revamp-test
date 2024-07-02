@@ -148,7 +148,7 @@ function useCreateOrUpdateIncomeExpense(
       mode === "Edit" ? updateIncomeExpense(expenseId) : createIncomeExpense,
     onSuccess(data) {
       queryClient.invalidateQueries({
-        queryKey: ["transactions"],
+        queryKey: ["transaction", "list", "infinite", business.idx],
       });
       queryClient.invalidateQueries({
         queryKey: ["expense-categories"],

@@ -6,29 +6,24 @@ import {
   IncomeExpenseForm,
 } from "./add-edit-income-expense-form";
 import { Button } from "../ui/button";
-import { ChevronLeft, EditIcon, PlusIcon } from "../icons";
+import { EditIcon, PlusIcon } from "../icons";
 import { IconButton } from "../ui/icon-button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { useToggle } from "@/hooks/use-toggle";
-import {
-  AddEditCategoryForm,
-  CategoryDialogContent,
-} from "./add-edit-income-expense-category-form";
 
 export const AddEditIncomeExpenseDialog = ({
   mode = "Add",
   expenseDetail,
   paymentMethods,
+  prevSerialNumber,
   category,
   type = "expense",
   isLoading,
 }) => {
   const [showExpenseDialog, setShowExpenseDialog] = useState(false);
   const [showPrefixDialog, togglePrefixDialog] = useToggle(false);
-  const [showCategoryDialog, setShowCategoryDialog] = useState(false);
   const openCategoryDialog = () => {
     setShowExpenseDialog(false);
-    setShowCategoryDialog(true);
   };
 
   const typeTitle = type === "income" ? "Income" : "Expense";
@@ -59,6 +54,7 @@ export const AddEditIncomeExpenseDialog = ({
             mode={mode}
             type={type}
             expenseDetail={expenseDetail}
+            prevSerialNumber={prevSerialNumber}
             category={category}
             openCategoryDialog={openCategoryDialog}
             showPrefixDialog={showPrefixDialog}
@@ -69,34 +65,6 @@ export const AddEditIncomeExpenseDialog = ({
             }}
           />
         </IncomeExpenseDialogContent>
-      </Dialog>
-      {/* this dialog will be inside select search expense category combo-box in future */}
-      <Dialog open={showCategoryDialog} onOpenChange={setShowCategoryDialog}>
-        <CategoryDialogContent
-          title="Add Expense Category"
-          leadingNode={
-            <IconButton
-              intent="ghost"
-              size="1"
-              label="Back to Expenses"
-              onClick={() => {
-                setShowExpenseDialog(true);
-                setShowCategoryDialog(false);
-              }}
-            >
-              <ChevronLeft />
-            </IconButton>
-          }
-        >
-          <AddEditCategoryForm
-            mode="add"
-            category={{ type: "expense" }}
-            onCategoryCreate={() => {
-              setShowCategoryDialog(false);
-              setShowExpenseDialog(true);
-            }}
-          />
-        </CategoryDialogContent>
       </Dialog>
     </>
   );

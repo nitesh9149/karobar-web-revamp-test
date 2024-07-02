@@ -77,19 +77,17 @@ const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
                 render={({ field: { value, onChange, ...rest } }) => (
                   <FormItem>
                     <FormLabel>Prefix</FormLabel>
-                    {console.log("predd")}
                     <FormControl>
                       <Input
                         intent="transparent"
                         placeholder="Enter Prefix"
                         maxLength="120"
                         value={value}
-                        //as we send prefix/serial to backend, don't allow user to type "/"
                         onChange={(e) => {
-                          const value = e.target.value;
-                          if (!value.includes("/")) {
-                            onChange(value);
-                          }
+                          let text = e.target.value;
+                          // does not accept / and - charcters
+                          text = text.replace(/[\/-]/g, "");
+                          onChange(text);
                         }}
                         {...rest}
                       />
@@ -142,8 +140,8 @@ const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
 const prefixSchema = z
   .object({
     prefix: z.string().optional(),
-    startingSerialNumber: z.coerce
-      .number()
+    startingSerialNumber: z
+      .string()
       .min(1, { message: "Serial No is Required" }),
   })
   .refine(
