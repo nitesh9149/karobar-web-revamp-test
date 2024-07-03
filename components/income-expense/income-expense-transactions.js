@@ -119,7 +119,7 @@ export function IncomeExpenseTransactions({ type = "expense" }) {
               >
                 <TableHeader>
                   <TableRow>
-                    <TableHead>{typeTitle} No</TableHead>
+                    <TableHead>{typeTitle} No.</TableHead>
                     <TableHead>Date</TableHead>
                     <TableHead>Payment Mode</TableHead>
                     <TableHead>Total Amount</TableHead>
@@ -227,7 +227,7 @@ const DeleteIncomeExpenseItem = ({ type, expenseIdx }) => {
     onSuccess() {
       toast({
         intent: "successOutline",
-        title: `${typeTitle} Deleted Successfullly!`,
+        title: `${typeTitle} deleted successfullly!`,
       });
       setShowDeleteExpenseDialog(false);
     },

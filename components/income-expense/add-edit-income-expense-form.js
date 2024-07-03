@@ -79,9 +79,6 @@ const IncomeExpenseForm = ({
       : null
   );
 
-  // const { data } = useSerialNumbers();
-  // const prevSerialNumber = data?.[type];
-
   const typeTitle = type === "income" ? "Income" : "Expense";
 
   const expenseSchema = z
@@ -165,8 +162,8 @@ const IncomeExpenseForm = ({
           intent: "successOutline",
           title:
             mode == "Add"
-              ? `${typeTitle} Added successfully`
-              : `${typeTitle} Updated successfully`,
+              ? `${typeTitle} added successfully`
+              : `${typeTitle} updated successfully`,
         });
       },
       onError: (error) => {

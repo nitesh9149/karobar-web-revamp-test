@@ -180,7 +180,7 @@ function useDeleteIncomeExpense({ onSuccess }) {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["expense-categories"] });
       queryClient.invalidateQueries({
-        queryKey: ["transactions", "list"],
+        queryKey: ["transaction", "list", "infinite"],
       });
       queryClient.invalidateQueries({ queryKey: ["expense-category-detail"] });
       queryClient.invalidateQueries({
