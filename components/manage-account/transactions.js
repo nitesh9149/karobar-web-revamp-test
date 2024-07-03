@@ -160,6 +160,7 @@ export function Transactions() {
               <TableHead>Total</TableHead>
               <TableHead>Balance</TableHead>
               <TableHead>Remarks</TableHead>
+              <TableHead>Action</TableHead>
             </TableRow>
           </TableHeader>
 
