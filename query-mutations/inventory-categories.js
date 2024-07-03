@@ -25,7 +25,7 @@ const inventoryCategoryKeys = {
   detail: (id) => [...inventoryCategoryKeys.details(), id],
 };
 
-function usePaginatedInventoryCategories({ params } = {}) {
+function useInfiniteInventoryCategories({ params } = {}) {
   return useInfiniteQuery({
     initialPageParam: 1,
     queryKey: inventoryCategoryKeys.infiniteLists(params),
@@ -86,7 +86,7 @@ function useDeleteInventoryCategory({ onSuccess }) {
 }
 
 export {
-  usePaginatedInventoryCategories,
+  useInfiniteInventoryCategories,
   useCreateOrUpdateInventoryCategory,
   useDeleteInventoryCategory,
   useInventoryCategoriesDetail,

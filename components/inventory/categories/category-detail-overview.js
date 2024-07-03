@@ -48,7 +48,7 @@ function CategoryDetailOverview() {
           </div>
           <div className="flex items-start gap-2 flex-shrink-0">
             <ButtonLink
-              href="/inventory/add"
+              href={`/inventory/add/?category=${inventoryCategoryId}`}
               disabled={isLoading}
               iconStart={PlusIcon}
               intent="outline"
