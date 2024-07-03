@@ -1,7 +1,6 @@
 import React, { Fragment, useState } from "react";
 import { NextSeo } from "next-seo";
 import { useRouter } from "next/router";
-import Error from "next/error";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatNumber } from "@/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -32,13 +31,17 @@ import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { BodyMd, HeadingLg } from "@/components/ui/typography";
 import { usePaymentAccounts } from "@/query-mutations/payment";
+
 function IncomeExpenseDetailOverview({ type = "expense" }) {
-  const [showCategoryDialog, setShowCategoryDialog] = useState(false);
   const router = useRouter();
+  const [showCategoryDialog, setShowCategoryDialog] = useState(false);
   const expenseCategoryId = router.query.id;
+
   const { data: expenseCategoryDetail, isLoading } =
     useIncomeExpenseCategoriesDetail(expenseCategoryId);
+
   const typeTitle = type === "income" ? "Income" : "Expense";
+
   const { data: paymentMethods } = usePaymentAccounts();
   return (
     <Fragment>
@@ -106,6 +109,7 @@ function IncomeExpenseDetailOverview({ type = "expense" }) {
                 />
               </CategoryDialogContent>
             </Dialog>
+
             <AddEditIncomeExpenseDialog
               type={type}
               paymentMethods={paymentMethods}
@@ -122,12 +126,14 @@ function IncomeExpenseDetailOverview({ type = "expense" }) {
     </Fragment>
   );
 }
+
 function DeleteCategoryModal({ type, isExpenseList, categoryIdx, isLoading }) {
   const [showDeleteCategoryDialog, setShowDeleteCategoryDialog] =
     useState(false);
   const typeTitle = type === "income" ? "Income" : "Expense";
   const router = useRouter();
   const { toast } = useToast();
+
   const { mutate, isPending } = useDeleteIncomeExpenseCategory({
     onSuccess: () => {
       toast({
@@ -143,9 +149,11 @@ function DeleteCategoryModal({ type, isExpenseList, categoryIdx, isLoading }) {
       });
     },
   });
+
   function deleteCategory() {
     mutate(categoryIdx);
   }
+
   return (
     <AlertDialog
       open={showDeleteCategoryDialog}

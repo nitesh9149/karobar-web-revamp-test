@@ -117,7 +117,7 @@ function AdjustBalanceDropdownMenu({ children }) {
 
           <BalanceDialogContent title="Adjust Balance">
             <AddOrReduceBalanceForm
-              adjustBalanceType="add"
+              adjustBalanceType="add-money"
               afterSuccess={() => {
                 setDropdownOpen(false);
                 handleDialogItemOpenChange(false);
@@ -147,7 +147,7 @@ function AdjustBalanceDropdownMenu({ children }) {
           </DialogTrigger>
           <BalanceDialogContent title="Adjust Balance">
             <AddOrReduceBalanceForm
-              adjustBalanceType="reduce"
+              adjustBalanceType="reduce-money"
               afterSuccess={() => {
                 setDropdownOpen(false);
                 handleDialogItemOpenChange(false);

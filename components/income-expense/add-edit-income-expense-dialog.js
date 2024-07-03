@@ -70,34 +70,6 @@ export const AddEditIncomeExpenseDialog = ({
           />
         </IncomeExpenseDialogContent>
       </Dialog>
-      {/* this dialog will be inside select search expense category combo-box in future */}
-      <Dialog open={showCategoryDialog} onOpenChange={setShowCategoryDialog}>
-        <CategoryDialogContent
-          title="Add Expense Category"
-          leadingNode={
-            <IconButton
-              intent="ghost"
-              size="1"
-              label="Back to Expenses"
-              onClick={() => {
-                setShowExpenseDialog(true);
-                setShowCategoryDialog(false);
-              }}
-            >
-              <ChevronLeft />
-            </IconButton>
-          }
-        >
-          <AddEditCategoryForm
-            mode="add"
-            category={{ type: "expense" }}
-            onCategoryCreate={() => {
-              setShowCategoryDialog(false);
-              setShowExpenseDialog(true);
-            }}
-          />
-        </CategoryDialogContent>
-      </Dialog>
     </>
   );
 };

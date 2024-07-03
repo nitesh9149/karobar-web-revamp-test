@@ -1,12 +1,14 @@
 import { useBusiness } from "@/context/business";
 import { deletePayment, postPayment, updatePayment } from "@/services/payments";
 import {
+  deleteTransaction,
   deleteTransactionPermanently,
   getDeletedTransactionList,
   getSerialNumbers,
   getTransactionDetail,
   getTransactionList,
   restoreTransaction,
+  updateTransaction,
 } from "@/services/transactions";
 import {
   keepPreviousData,
@@ -19,12 +21,9 @@ import {
 // queries
 
 function useInfiniteTransactions(params, options) {
-  const {
-    business: { business },
-  } = useBusiness();
   return useInfiniteQuery({
     initialPageParam: 1,
-    queryKey: ["transaction", "list", "infinite", business.idx, params],
+    queryKey: ["transaction", "list", "infinite", params],
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
@@ -157,14 +156,12 @@ function useDeletePayment(paymentId, { onSuccess, onError } = {}) {
 
 function useDeleteTransactionPermanently({ onSuccess, onError } = {}) {
   const queryClient = useQueryClient();
-  const {
-    business: { business },
-  } = useBusiness();
+
   return useMutation({
     mutationFn: deleteTransactionPermanently(),
     onSuccess(data) {
       queryClient.invalidateQueries({
-        queryKey: ["transactions", "list", "deleted", business.idx],
+        queryKey: ["transactions", "list", "deleted"],
       });
       onSuccess?.(data);
     },
@@ -174,9 +171,38 @@ function useDeleteTransactionPermanently({ onSuccess, onError } = {}) {
   });
 }
 
+function useDeleteTransaction({ onSuccess, ...rest } = {}) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteTransaction,
+    onSuccess: (data) => {
+      onSuccess?.(data);
+      queryClient.invalidateQueries({
+        queryKey: ["transaction", "list", "infinite"],
+      });
+    },
+    ...rest,
+  });
+}
+
+function useUpdateTransaction({ onSuccess, ...rest } = {}) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: updateTransaction,
+    onSuccess: (data) => {
+      onSuccess?.(data);
+      queryClient.invalidateQueries({
+        queryKey: ["transaction", "list", "infinite"],
+      });
+    },
+    ...rest,
+  });
+}
+
 export {
   useInfiniteTransactions,
   useTransactions,
+  useUpdateTransaction,
   useDeletedTransactions,
   useTransactionDetail,
   useSerialNumbers,
@@ -184,4 +210,5 @@ export {
   useDeletePayment,
   useRestoreTransaction,
   useDeleteTransactionPermanently,
+  useDeleteTransaction,
 };

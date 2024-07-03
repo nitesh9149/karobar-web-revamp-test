@@ -6,7 +6,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Input, InputwithIcons } from "@/components/ui/input";
+import { Input, PositiveDecimalInput } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
@@ -248,8 +248,7 @@ const AddUpdateAccountForm = ({
                         : "Current Account Balance"}
                     </FormLabel>
                     <FormControl>
-                      <InputwithIcons
-                        type="number"
+                      <PositiveDecimalInput
                         intent="transparent"
                         startIcon="Rs."
                         {...field}

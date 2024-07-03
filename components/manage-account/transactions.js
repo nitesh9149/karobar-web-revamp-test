@@ -32,7 +32,7 @@ import {
 import { BodySm, BodyXs, HeadingSm } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useRouter } from "next/router";
-import React, { useState } from "react";
+import React, { Fragment, useState } from "react";
 import { RemarkHoverCard } from "../remark-hover-card";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { DateTooltip } from "../date-tooltip";
@@ -40,12 +40,20 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { DateRangeFilter } from "../date-range-filter";
 import { format } from "date-fns";
 import { useInfiniteTransactions } from "@/query-mutations/transactions";
+import { Dialog } from "../ui/dialog";
+import {
+  AddOrReduceBalanceForm,
+  BalanceDialogContent,
+  TransferBalanceForm,
+} from "./balance-form";
+import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import { AddPaymentDialog } from "../sales/payment/payment-dialogs";
+import { reduce } from "lodash";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
 export function Transactions() {
   const accountId = useRouter().query.id;
-  const currencyFormatter = useCurrencyPositionFormatter();
 
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
@@ -82,133 +90,253 @@ export function Transactions() {
     transactionType === ALL_TRANSACTIONS &&
     debouncedSearch === "";
 
-  console.log({ rounding: currencyFormatter(100.55) });
+  const [tableRef, fetchMoreOnBottomReached] = useFetchNextDataOnBottomReached({
+    fetchNextPage: transactionsQuery.fetchNextPage,
+    isFetching: transactionsQuery.isFetching,
+    totalDbRowCount: totalTransactionsCount,
+    totalFetchedCount: transactions.length,
+  });
 
   return isDefaultParams &&
     !transactionsQuery.isLoading &&
     totalTransactionsCount === 0 ? (
     <InitialTransactionEmptyView />
   ) : (
-    <div className="space-y-4">
-      <HeadingSm>Transactions Activity ({totalTransactionsCount})</HeadingSm>
-      <div className="flex flex-wrap gap-3">
-        <div className="w-full sm:max-w-[220px]">
-          <SearchInput
-            value={search}
-            onValueChange={setSearch}
-            size="slim"
-            placeholder={`Search transaction...`}
+    <Fragment>
+      <div className="space-y-4">
+        <HeadingSm>Transactions Activity ({totalTransactionsCount})</HeadingSm>
+        <div className="flex flex-wrap gap-3">
+          <div className="w-full sm:max-w-[220px]">
+            <SearchInput
+              value={search}
+              onValueChange={setSearch}
+              size="slim"
+              placeholder={`Search transaction...`}
+            />
+          </div>
+
+          <Select value={transactionType} onValueChange={setTransactionType}>
+            <SelectTrigger intent="outline">
+              <SelectValue placeholder="Transactions" />
+            </SelectTrigger>
+            <SelectContent className="p-1">
+              {transactionTypes.map(({ label, value }) => (
+                <SelectItemWithItemText key={value} value={value}>
+                  {label}
+                </SelectItemWithItemText>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <DateRangeFilter
+            side="left"
+            selected={selectedRange}
+            onSelect={setSelectedRange}
           />
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                aria-description="Sort List Based on Given Options"
+                size="2"
+                intent="outline"
+                iconStart={UnfoldIcon}
+              >
+                Sort By
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuRadioGroup value={sortBy} onValueChange={setSortBy}>
+                {sortByOptions.map(({ label, value }) => (
+                  <DropdownMenuRadioItem key={value} value={value}>
+                    {label}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
 
-        <Select value={transactionType} onValueChange={setTransactionType}>
-          <SelectTrigger intent="outline">
-            <SelectValue placeholder="Transactions" />
-          </SelectTrigger>
-          <SelectContent className="p-1">
-            {transactionTypes.map(({ label, value }) => (
-              <SelectItemWithItemText key={value} value={value}>
-                {label}
-              </SelectItemWithItemText>
-            ))}
-          </SelectContent>
-        </Select>
+        {!transactionsQuery.isLoading && !transactions.length ? (
+          <Empty className="flex items-center flex-col max-w-[400px]">
+            <figure className="mb-2.5 mt-5">
+              <NoResultsIcon />
+            </figure>
+            <EmptyTitle>No Transactions Found</EmptyTitle>
+            <EmptyDescription>
+              Try searching for other keywords
+            </EmptyDescription>
+          </Empty>
+        ) : (
+          <Table
+            ref={tableRef}
+            onTableContainerScroll={fetchMoreOnBottomReached}
+            containerClassName="max-h-[450px]"
+          >
+            <TableHeader>
+              <TableRow>
+                <TableHead>Type</TableHead>
+                <TableHead>Date</TableHead>
+                <TableHead>Total</TableHead>
+                <TableHead>Balance</TableHead>
+                <TableHead>Remarks</TableHead>
+              </TableRow>
+            </TableHeader>
 
-        <DateRangeFilter
-          side="left"
-          selected={selectedRange}
-          onSelect={setSelectedRange}
-        />
-
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              aria-description="Sort List Based on Given Options"
-              size="2"
-              intent="outline"
-              iconStart={UnfoldIcon}
-            >
-              Sort By
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuRadioGroup value={sortBy} onValueChange={setSortBy}>
-              {sortByOptions.map(({ label, value }) => (
-                <DropdownMenuRadioItem key={value} value={value}>
-                  {label}
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
+            <TableBody>
+              {transactionsQuery.isLoading ? (
+                <TableSkeleton col={5} />
+              ) : (
+                transactions.map((transaction) => {
+                  return (
+                    <TransactionRow
+                      key={transaction.idx}
+                      transaction={transaction}
+                    />
+                  );
+                })
+              )}
+              {transactionsQuery.isFetchingNextPage && (
+                <TableSkeleton row={1} col={5} />
+              )}
+            </TableBody>
+          </Table>
+        )}
       </div>
+    </Fragment>
+  );
+}
 
-      {!transactionsQuery.isLoading && !transactions.length ? (
-        <Empty className="flex items-center flex-col max-w-[400px]">
-          <figure className="mb-2.5 mt-5">
-            <NoResultsIcon />
-          </figure>
-          <EmptyTitle>No Transactions Found</EmptyTitle>
-          <EmptyDescription>Try searching for other keywords</EmptyDescription>
-        </Empty>
-      ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Type</TableHead>
-              <TableHead>Date</TableHead>
-              <TableHead>Total</TableHead>
-              <TableHead>Balance</TableHead>
-              <TableHead>Remarks</TableHead>
-              <TableHead>Action</TableHead>
-            </TableRow>
-          </TableHeader>
+function TransactionRow({ transaction }) {
+  const [reduceMoneyDialogOpen, setReduceMoneyDialogOpen] = useState(false);
+  const [addMoneyDialogOpen, setAddMoneyDialogOpen] = useState(false);
+  const [transferBalanceDialogOpen, setTransferBalanceDialogOpen] =
+    useState(false);
+  const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
+    useState(false);
 
-          <TableBody>
-            {transactionsQuery.isLoading ? (
-              <TableSkeleton row={3} col={5} />
-            ) : (
-              transactions.map((transaction, idx) => {
-                return (
-                  <TableRow key={idx}>
-                    <TableCell className="flex flex-col gap-1">
-                      <BodySm className="text-default">
-                        {transaction.type_name} {`#${transaction.number}`}
-                      </BodySm>
-                      <BodyXs>
-                        {transaction.party_details?.name ?? TABLE_FALLBACK_TEXT}
-                      </BodyXs>
-                    </TableCell>
-                    <TableCell>
-                      <DateTooltip date={transaction.date} />
-                    </TableCell>
-                    <TableCell>
-                      {currencyFormatter(transaction.total_amount)}
-                    </TableCell>
-                    <TableCell
-                      className={
-                        transaction.balance_amount < 0
-                          ? "text-secondary-hover"
-                          : "text-primary-hover"
-                      }
-                    >
-                      {currencyFormatter(transaction.balance_amount)}
-                    </TableCell>
-                    <TableCell>
-                      {transaction?.note ? (
-                        <RemarkHoverCard remark={transaction?.note} />
-                      ) : (
-                        TABLE_FALLBACK_TEXT
-                      )}
-                    </TableCell>
-                  </TableRow>
-                );
-              })
-            )}
-          </TableBody>
-        </Table>
-      )}
-    </div>
+  const currencyFormatter = useCurrencyPositionFormatter();
+
+  return (
+    <Fragment>
+      <TableRow
+        className="cursor-pointer"
+        onClick={() => {
+          if (transaction.type === "reduce-money") {
+            setReduceMoneyDialogOpen(true);
+          } else if (transaction.type === "add-money") {
+            setAddMoneyDialogOpen(true);
+          } else if (transaction.type === "transfer-balance") {
+            setTransferBalanceDialogOpen(true);
+          }
+        }}
+      >
+        <TableCell className="flex flex-col gap-1">
+          <BodySm className="text-default">
+            {transaction.type_name} {`#${transaction.number}`}
+          </BodySm>
+          <BodyXs>
+            {["add-money", "reduce-money", "transfer-balance"].includes(
+              transaction.type
+            )
+              ? null
+              : transaction.party_details?.name ?? TABLE_FALLBACK_TEXT}
+          </BodyXs>
+        </TableCell>
+        <TableCell>
+          <DateTooltip date={transaction.date} />
+        </TableCell>
+        <TableCell>{currencyFormatter(transaction.total_amount)}</TableCell>
+        <TableCell
+          className={
+            transaction.balance_amount < 0
+              ? "text-secondary-hover"
+              : "text-primary-hover"
+          }
+        >
+          {currencyFormatter(transaction.balance_amount)}
+        </TableCell>
+        <TableCell>
+          {transaction?.note ? (
+            <RemarkHoverCard remark={transaction.note} />
+          ) : (
+            TABLE_FALLBACK_TEXT
+          )}
+        </TableCell>
+      </TableRow>
+
+      <Dialog
+        open={transferBalanceDialogOpen}
+        onOpenChange={setTransferBalanceDialogOpen}
+      >
+        <BalanceDialogContent
+          title="Transfer Balance"
+          hidden={deleteConfirmationDialogOpen}
+        >
+          <TransferBalanceForm
+            editMode
+            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
+            afterSuccess={() => setTransferBalanceDialogOpen(false)}
+            transactionIdx={transaction.idx}
+            defaultValues={{
+              transferFrom: transaction.from_account,
+              transferTo: transaction.to_account,
+              totalAmount: transaction.total_amount,
+              date: new Date(transaction.date),
+              remarks: transaction.note,
+            }}
+          />
+        </BalanceDialogContent>
+      </Dialog>
+
+      <Dialog
+        open={reduceMoneyDialogOpen}
+        onOpenChange={setReduceMoneyDialogOpen}
+      >
+        <BalanceDialogContent
+          hidden={deleteConfirmationDialogOpen}
+          title="Reduced Money Detail"
+        >
+          <AddOrReduceBalanceForm
+            editMode
+            transactionIdx={transaction.idx}
+            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
+            afterSuccess={() => setReduceMoneyDialogOpen(false)}
+            adjustBalanceType={transaction.type}
+            defaultValues={{
+              account: transaction.from_account,
+              totalAmount: transaction.total_amount,
+              date: new Date(transaction.date),
+              remarks: transaction.note,
+            }}
+          />
+        </BalanceDialogContent>
+      </Dialog>
+
+      <Dialog open={addMoneyDialogOpen} onOpenChange={setAddMoneyDialogOpen}>
+        <BalanceDialogContent
+          hidden={deleteConfirmationDialogOpen}
+          title="Added Money Detail"
+        >
+          <AddOrReduceBalanceForm
+            editMode
+            transactionIdx={transaction.idx}
+            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
+            afterSuccess={() => setAddMoneyDialogOpen(false)}
+            adjustBalanceType={transaction.type}
+            defaultValues={{
+              account: transaction.from_account,
+              totalAmount: transaction.total_amount,
+              date: new Date(transaction.date),
+              remarks: transaction.note,
+            }}
+          />
+        </BalanceDialogContent>
+      </Dialog>
+    </Fragment>
   );
 }
 
