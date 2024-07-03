@@ -118,7 +118,7 @@ export default function RemindersPage() {
                   <div className="flex items-center justify-center text-center h-[70vh]">
                     <EmptyResultState
                       imageSrc="/img/reminder.png"
-                      title="No any Upcoming Reminders."
+                      title="No any Upcoming Reminders"
                     />
                   </div>
                 )}
@@ -153,7 +153,7 @@ export default function RemindersPage() {
                   <div className="flex items-center justify-center text-center h-[70vh]">
                     <EmptyResultState
                       imageSrc="/img/reminder.png"
-                      title="No any Completed Reminders."
+                      title="No any Completed Reminders"
                     />
                   </div>
                 )}
