@@ -15,6 +15,7 @@ import { formatDate } from "date-fns";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { getFirstCharUpperCase } from "@/utils";
+import { ImagePreview } from "../../../components/image-preview";
 
 function ItemDetailPage() {
   const router = useRouter();
@@ -30,11 +31,14 @@ function ItemDetailPage() {
         <>
           <div className="flex items-start justify-between">
             <div className="flex gap-x-3">
-              <Avatar
-                alt={itemDetail?.name}
-                src={itemDetail?.image_1}
-                fallback={getFirstCharUpperCase(itemDetail?.name)}
-              />
+              <ImagePreview src={[itemDetail?.image_1]}>
+                <Avatar
+                  className="cursor-pointer"
+                  alt={itemDetail?.name}
+                  src={itemDetail?.image_1}
+                  fallback={getFirstCharUpperCase(itemDetail?.name)}
+                />
+              </ImagePreview>
               <div className="space-y-1.5">
                 <HeadingLg className="capitalize">
                   {itemDetail?.name}

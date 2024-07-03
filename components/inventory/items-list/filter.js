@@ -29,7 +29,7 @@ const CategorySelect = ({ value, onChange, intent = "fill" }) => {
   const { data: categoriesList } = useAllInventoryCategories();
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger intent={intent}>
+      <SelectTrigger intent={intent} className="flex-shrink-0">
         <SelectValue aria-label={value} placeholder="Category">
           {value === "all"
             ? "All Categories"
@@ -60,7 +60,7 @@ const CategorySelect = ({ value, onChange, intent = "fill" }) => {
 const StockSelect = ({ value, onChange, intent = "fill" }) => {
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger intent={intent}>
+      <SelectTrigger intent={intent} className="flex-shrink-0">
         <SelectValue placeholder="Stock">
           {stockOptions.find((option) => option.value === value)?.label}
         </SelectValue>
@@ -79,10 +79,8 @@ const StockSelect = ({ value, onChange, intent = "fill" }) => {
 const TypeFilter = ({ value, onChange, intent = "fill" }) => {
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger intent={intent}>
-        <SelectValue placeholder="Type">
-          {findLabelByValue(typeOptions, value)}
-        </SelectValue>
+      <SelectTrigger intent={intent} className="flex-shrink-0">
+        <SelectValue placeholder="Type" />
       </SelectTrigger>
       <SelectContent>
         {typeOptions.map(({ label, value }) => (

@@ -80,12 +80,13 @@ export function ItemActivityTabbedView({ itemId }) {
                 ({
                   idx,
                   type_title,
-                  unit_name,
+                  net_quantity,
                   quantity,
                   type,
                   date,
-                  primary_unit_title,
+                  unit_title,
                   note,
+                  low_stock,
                 }) => {
                   return (
                     <TableRow key={idx}>
@@ -113,17 +114,17 @@ export function ItemActivityTabbedView({ itemId }) {
                         >
                           <span>{type === "reduce" ? "-" : "+"}</span>
                           <span>
-                            {quantity} {primary_unit_title}
+                            {parseFloat(quantity ?? 0)} {unit_title}
                           </span>
                         </p>
                       </TableCell>
                       <TableCell>
                         <Badge
                           intent={
-                            quantity > 0 ? "primarySoft" : "secondarySoft"
+                            quantity > low_stock ? "primarySoft" : "errorSoft"
                           }
                         >
-                          {quantity ?? TABLE_FALLBACK_TEXT}
+                          {parseFloat(net_quantity ?? 0)} {unit_title}
                         </Badge>
                       </TableCell>
                       <TableCell>

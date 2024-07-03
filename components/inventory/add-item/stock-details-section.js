@@ -205,7 +205,7 @@ export const StockDetailsSection = ({
                       value={value.stock}
                       className={selectedPrimaryUnit && "pr-16"}
                       onChange={(val) => onChange({ ...value, stock: val })}
-                      endIcon={selectedPrimaryUnit && selectedPrimaryUnit}
+                      endIcon={selectedPrimaryUnit && `/${selectedPrimaryUnit}`}
                       {...rest}
                     />
                   </FormControl>
@@ -287,7 +287,9 @@ export const StockDetailsSection = ({
                         value={value.stock}
                         className={selectedPrimaryUnit && "pr-16"}
                         onChange={(val) => onChange({ ...value, stock: val })}
-                        endIcon={selectedPrimaryUnit && selectedPrimaryUnit}
+                        endIcon={
+                          selectedPrimaryUnit && `/${selectedPrimaryUnit}`
+                        }
                         {...rest}
                       />
                     </FormControl>

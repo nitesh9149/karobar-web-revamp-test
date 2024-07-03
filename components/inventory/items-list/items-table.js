@@ -1,6 +1,5 @@
 import React, { useState } from "react";
-import { UnfoldIcon, VerticalDotIcon } from "@/components/icons";
-import { IconButton } from "@/components/ui/icon-button";
+import { UnfoldIcon } from "@/components/icons";
 import {
   Table,
   TableBody,
@@ -12,7 +11,6 @@ import {
 } from "@/components/ui/table";
 import { BodySm } from "@/components/ui/typography";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { StockActions } from "./stock-actions";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useInventoryItems } from "@/query-mutations/inventory";
 import { SearchInput } from "@/components/ui/input";
@@ -51,6 +49,7 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { getFirstCharUpperCase } from "@/utils";
+import { ImagePreview } from "@/components/image-preview";
 
 export function ItemsTable() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -206,17 +205,14 @@ export function ItemsTable() {
                   >
                     <TableCell>
                       <div className="flex gap-3 items-center">
-                        <Avatar size="1">
-                          <AvatarImage
-                            src={
-                              item?.image_1 || item?.image_2 || item?.image_3
-                            }
-                            alt={item?.name}
-                          />
-                          <AvatarFallback>
-                            {getFirstCharUpperCase(item?.name)}
-                          </AvatarFallback>
-                        </Avatar>
+                        <ImagePreview src={[item?.image_1]}>
+                          <Avatar size="1">
+                            <AvatarImage src={item?.image_1} alt={item?.name} />
+                            <AvatarFallback>
+                              {getFirstCharUpperCase(item?.name)}
+                            </AvatarFallback>
+                          </Avatar>
+                        </ImagePreview>
                         <BodySm className="max-w-32 truncate capitalize">
                           {item?.name}
                         </BodySm>

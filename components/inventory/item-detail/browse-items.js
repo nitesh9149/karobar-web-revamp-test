@@ -36,6 +36,7 @@ import Image from "next/image";
 import { ItemsCardList } from "./items-card-list";
 import { useDebounce } from "@/hooks/use-debounce";
 import { getFirstCharUpperCase } from "@/utils";
+import { ImagePreview } from "@/components/image-preview";
 
 export function BrowseItems() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -92,7 +93,7 @@ export function BrowseItems() {
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
-          <div className="flex gap-2 flex-wrap">
+          <div className="flex justify-start flex-shrink-0 gap-2 overflow-x-auto scrollbar-thin pb-1">
             <CategorySelect
               value={category}
               onChange={(value) => setCategory(value)}
