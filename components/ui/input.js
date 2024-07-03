@@ -157,16 +157,22 @@ const PositiveDecimalInput = React.forwardRef(({ onChange, ...props }, ref) => {
     // Extract the part before and after the decimal point
     const parts = text.split(".");
 
+    if (parts.length > 2) {
+      // If there's more than one dot, keep only the first part and the first dot
+      text = parts[0] + "." + parts[1];
+    }
+
     // Ensure at most 8 digits before the decimal point
     if (parts[0].length > 8) {
       parts[0] = parts[0].substring(0, 8);
     }
 
     // Ensure exactly 2 digits after the decimal point
-    if (parts.length > 1) {
+    if (parts.length > 1 && parts[1].length > 2) {
       parts[1] = parts[1].substring(0, 2);
     }
-    onChange(parts.join("."));
+    text = parts.length > 1 ? parts[0] + "." + parts[1] : parts[0];
+    onChange(text);
   };
 
   return <InputwithIcons ref={ref} {...props} onChange={handleChange} />;
@@ -219,6 +225,7 @@ const InputwithIcons = React.forwardRef(
             className={cn(
               "text-16 py-2 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 ps-3 flex items-center",
               error && "text-icon-error",
+              typeof startIcon === "string" && "text-default",
               startIconClassName
             )}
           >
@@ -244,6 +251,7 @@ const InputwithIcons = React.forwardRef(
             className={cn(
               "text-16 py-2 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 end-0 pe-3 flex items-center",
               error && "text-icon-error",
+              typeof endIcon === "string" && "text-default",
               endIconClassName
             )}
           >
