@@ -4,6 +4,11 @@ import { GoBackButton } from "@/components/ui/go-back-button";
 import { IconButton } from "@/components/ui/icon-button";
 import { Page } from "@/components/ui/page";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { HeadingLg } from "@/components/ui/typography";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
@@ -53,14 +58,19 @@ const AddInventoryItemPage = () => {
             <GoBackButton />
             <HeadingLg>{itemId ? "Edit" : "Add New"} Item</HeadingLg>
           </div>
-          <IconButton
-            label="Go to Inventory Settings"
-            href="/settings/feature-settings/inventory"
-            size="2"
-            intent="neutralOutline"
-          >
-            <SettingsIcon />
-          </IconButton>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <IconButton
+                intent="neutralOutline"
+                href="/settings/feature-settings/inventory"
+                label="Go to Inventory Settings"
+                size="2"
+              >
+                <SettingsIcon />
+              </IconButton>
+            </TooltipTrigger>
+            <TooltipContent title="Inventory Settings" />
+          </Tooltip>
         </div>
         {isLoading || isUnitsLoading ? (
           <AddItemSkeleton />

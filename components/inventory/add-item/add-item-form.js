@@ -240,9 +240,9 @@ export const AddItemForm = ({
     formData.append("code", code);
     formData.append("description", description);
     if (images[0]?.type) {
-      formData.append(`image_${i + 1}`, images[0]);
+      formData.append(`image_1`, images[0]);
     } else if (!images[0]) {
-      formData.append(`image_${i + 1}`, "");
+      formData.append(`image_1`, "");
     }
     createOrUpdateItemsMutation.mutate(formData);
   }

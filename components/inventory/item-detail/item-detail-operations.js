@@ -445,8 +445,7 @@ export function ItemActionDropdown({ item }) {
 
             <AlertDialogContentBasic
               title="Delete Item?"
-              description="Are you sure you want to delete this item? There is no stock
-              available for this item."
+              description="Are you sure you want to delete this item? It will not be available in the inventory section after it is deleted."
               className="max-w-[432px]"
             >
               <AlertDialogFooter>
