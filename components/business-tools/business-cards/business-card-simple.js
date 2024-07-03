@@ -161,9 +161,9 @@ const BusinessCardSimple = React.forwardRef(({ formValues, color }, ref) => {
       <div className="bg-white h-full w-[172px] relative flex justify-center items-center">
         {imgPreview ? (
           <Image
-            className="z-50 mr-12 w-[120px] h-auto"
-            width={120}
-            height={40}
+            className="z-50 mr-12 w-[140px] h-auto"
+            width={140}
+            height={50}
             src={imgPreview}
             alt="business card logo"
           />
