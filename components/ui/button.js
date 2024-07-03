@@ -80,6 +80,7 @@ const Button = React.forwardRef(
       iconStartClassName,
       className,
       children,
+      readOnly,
       ...props
     },
     ref
@@ -96,8 +97,10 @@ const Button = React.forwardRef(
             size,
             disabled,
             className,
+            readOnly,
           })
         )}
+        readOnly={readOnly}
         {...props}
       >
         {IconStart && (
