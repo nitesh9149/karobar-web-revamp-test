@@ -34,7 +34,7 @@ export function BrowseAccounts() {
         <BodySm className="font-medium">Accounts</BodySm>
       </div>
 
-      <div className="min-h-0 mr-1 overflow-y-auto scrollbar-thin flex-grow">
+      <div className="min-h-0 overflow-y-auto scrollbar-thin flex-grow">
         {isLoading ? (
           <AccountCardSkeleton />
         ) : (

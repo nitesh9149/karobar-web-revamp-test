@@ -231,6 +231,12 @@ function DeletePaymentAccountAlertDialog({ children }) {
         router.push("/manage-account");
         setOpen(false);
       },
+      onError: (error) => {
+        toast({
+          intent: "destructiveOutline",
+          title: error?.response?.data?.detail ?? "Something went wrong!!",
+        });
+      },
     }
   );
 

@@ -19,11 +19,23 @@ import {
 } from "@tanstack/react-query";
 
 // queries
+const transactionKeys = {
+  all: ["business", "transaction"],
+
+  lists: () => [...transactionKeys.all, "list"],
+  infiniteLists: () => [...transactionKeys.lists(), "infinite"],
+
+  list: (filters) => [...transactionKeys.lists(), { filters }],
+  infiniteList: (filters) => [...transactionKeys.lists(), "infinite", filters],
+
+  details: () => [...transactionKeys.all, "detail"],
+  detail: (id) => [...transactionKeys.details(), id],
+};
 
 function useInfiniteTransactions(params, options) {
   return useInfiniteQuery({
     initialPageParam: 1,
-    queryKey: ["transaction", "list", "infinite", params],
+    queryKey: transactionKeys.infiniteList(params),
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
@@ -34,12 +46,9 @@ function useInfiniteTransactions(params, options) {
 }
 
 function useTransactions(params, options) {
-  const {
-    business: { business },
-  } = useBusiness();
   return useInfiniteQuery({
     initialPageParam: 1,
-    queryKey: ["transaction", "list", "infinite", business.idx, params],
+    queryKey: transactionKeys.infiniteList(params),
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
@@ -67,18 +76,15 @@ function useDeletedTransactions(params, options) {
 
 function useTransactionDetail(id, options) {
   return useQuery({
-    queryKey: ["transactions", "detail", id],
+    queryKey: transactionKeys.detail(id),
     queryFn: getTransactionDetail(id),
     ...options,
   });
 }
 
 function useSerialNumbers() {
-  const {
-    business: { business },
-  } = useBusiness();
   return useQuery({
-    queryKey: ["serial", "numbers", business.idx],
+    queryKey: ["serial", "numbers"],
     staleTime: Infinity,
     queryFn: getSerialNumbers,
   });
@@ -91,21 +97,20 @@ function useCreateOrUpdatePayment({
   onError,
 }) {
   const queryClient = useQueryClient();
-  const {
-    business: { business },
-  } = useBusiness();
   return useMutation({
     mutationFn: isEditMode ? updatePayment(paymentId) : postPayment,
     onSuccess(data) {
       queryClient.invalidateQueries({
-        queryKey: ["transaction", "list", "infinite", business.idx],
+        queryKey: transactionKeys.infiniteLists(),
       });
+
       queryClient.invalidateQueries({
-        queryKey: ["serial", "numbers", business.idx],
+        queryKey: ["serial", "numbers"],
       });
+
       if (isEditMode) {
         queryClient.invalidateQueries({
-          queryKey: ["transactions", "detail", paymentId],
+          queryKey: transactionKeys.detail(paymentId),
         });
       }
       onSuccess?.(data);
@@ -135,16 +140,14 @@ function useRestoreTransaction({ onSuccess, onError } = {}) {
   });
 }
 
+// Must be removed form here
 function useDeletePayment(paymentId, { onSuccess, onError } = {}) {
   const queryClient = useQueryClient();
-  const {
-    business: { business },
-  } = useBusiness();
   return useMutation({
     mutationFn: deletePayment(paymentId),
     onSuccess(data) {
       queryClient.invalidateQueries({
-        queryKey: ["transaction", "list", "infinite", business.idx],
+        queryKey: transactionKeys.infiniteLists(),
       });
       onSuccess?.(data);
     },
@@ -177,8 +180,9 @@ function useDeleteTransaction({ onSuccess, ...rest } = {}) {
     mutationFn: deleteTransaction,
     onSuccess: (data) => {
       onSuccess?.(data);
+
       queryClient.invalidateQueries({
-        queryKey: ["transaction", "list", "infinite"],
+        queryKey: transactionKeys.infiniteLists(),
       });
     },
     ...rest,
@@ -192,7 +196,7 @@ function useUpdateTransaction({ onSuccess, ...rest } = {}) {
     onSuccess: (data) => {
       onSuccess?.(data);
       queryClient.invalidateQueries({
-        queryKey: ["transaction", "list", "infinite"],
+        queryKey: transactionKeys.infiniteLists(),
       });
     },
     ...rest,
@@ -200,6 +204,7 @@ function useUpdateTransaction({ onSuccess, ...rest } = {}) {
 }
 
 export {
+  transactionKeys,
   useInfiniteTransactions,
   useTransactions,
   useUpdateTransaction,

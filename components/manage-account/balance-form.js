@@ -33,6 +33,7 @@ import {
 import { formatISO } from "date-fns";
 import { useRouter } from "next/router";
 import {
+  paymentAccountKeys,
   useAdjustBalance,
   usePaymentAccounts,
   useTransferBalance,
@@ -87,10 +88,10 @@ function TransferBalanceForm({
   const deleteTransactionMutation = useDeleteTransaction({
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["payment-account", "detail", accountId],
+        queryKey: paymentAccountKeys.detail(accountId),
       });
       queryClient.invalidateQueries({
-        queryKey: ["payment-account", "list"],
+        queryKey: paymentAccountKeys.lists(),
       });
       afterSuccess();
       toast({ title: "Transaction deleted successfully!!" });
@@ -100,10 +101,10 @@ function TransferBalanceForm({
   const updateTransactionMutation = useUpdateTransaction({
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["payment-account", "detail", accountId],
+        queryKey: paymentAccountKeys.detail(accountId),
       });
       queryClient.invalidateQueries({
-        queryKey: ["payment-account", "list"],
+        queryKey: paymentAccountKeys.lists(),
       });
       afterSuccess();
       toast({ title: "Transaction detail updated successfully" });
@@ -389,7 +390,6 @@ function AddOrReduceBalanceForm({
   setDeleteConfirmationDialogOpen = () => {},
   ...props
 }) {
-  console.log({ adjustBalanceType, defaultValues });
   const router = useRouter();
   const accountId = router.query.id;
   const [disableField, setDisableField] = useState(editMode);
@@ -398,10 +398,10 @@ function AddOrReduceBalanceForm({
   const deleteTransactionMutation = useDeleteTransaction({
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["payment-account", "detail", accountId],
+        queryKey: paymentAccountKeys.detail(accountId),
       });
       queryClient.invalidateQueries({
-        queryKey: ["payment-account", "list"],
+        queryKey: paymentAccountKeys.lists(),
       });
       afterSuccess();
       toast({ title: "Transaction deleted successfully!!" });
@@ -411,10 +411,10 @@ function AddOrReduceBalanceForm({
   const updateTransactionMutation = useUpdateTransaction({
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["payment-account", "detail", accountId],
+        queryKey: paymentAccountKeys.detail(accountId),
       });
       queryClient.invalidateQueries({
-        queryKey: ["payment-account", "list"],
+        queryKey: paymentAccountKeys.lists(),
       });
       afterSuccess();
       toast({ title: "Transaction detail updated successfully" });
