@@ -215,6 +215,7 @@ const InputwithIcons = React.forwardRef(
             className={cn(
               "text-16 py-2 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 ps-3 flex items-center",
               error && "text-icon-error",
+              typeof startIcon === "string" && "text-default",
               startIconClassName
             )}
           >
@@ -240,6 +241,7 @@ const InputwithIcons = React.forwardRef(
             className={cn(
               "text-16 py-2 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 end-0 pe-3 flex items-center",
               error && "text-icon-error",
+              typeof endIcon === "string" && "text-default",
               endIconClassName
             )}
           >

@@ -48,7 +48,7 @@ const PreviewPdf = React.forwardRef(
         ref={ref}
         className="w-[1150px] aspect-[0.907] space-y-[44px] bg-pdf-background p-[48px]"
       >
-        <div className="flex justify-between items-start">
+        <div className="flex justify-between items-center">
           <div className="flex gap-[12px] items-center">
             {businessDetail?.photo && (
               <figure className="relative overflow-hidden size-[80px]">
@@ -93,15 +93,17 @@ const PreviewPdf = React.forwardRef(
             </div>
           </div>
           {/* logo section */}
-          <div className="flex gap-[8px] items-center">
+          <div className="flex gap-[8px] items-center justify-center">
             <figure className="relative overflow-hidden size-[56px]">
               <Image src="/img/logo.png" alt="logo of Karobar" fill />
             </figure>
             <div className="space-y-[5px]">
-              <BodyMd className="text-pdf-secondary font-normal">
+              <h3 className="text-pdf-secondary text-16 font-normal">
                 Generated From
-              </BodyMd>
-              <HeadingLg className="text-pdf-default">Karobar App</HeadingLg>
+              </h3>
+              <h2 className="text-pdf-default text-20 font-semibold">
+                Karobar App
+              </h2>
             </div>
           </div>
         </div>
@@ -158,19 +160,20 @@ const PreviewPdf = React.forwardRef(
             </HeadingXl>
           </div>
         </div>
-        <div className="flex flex-col justify-center items-end py-6 space-y-2">
-          <figure className="w-[450px] h-[84px] relative overflow-hidden">
-            {paymentDetails?.authorizedSignature && (
+        <div className="flex flex-col h-[160px] justify-center items-end py-[24px] space-y-[10px]">
+          <figure className="w-[200px] h-[200px] self-end relative overflow-hidden grid place-content-start">
+            {businessDetail?.signature && (
               <Image
                 alt="authorized signature"
                 fill
-                src={paymentDetails.authorizedSignature}
+                style={{ objectFit: "contain" }}
+                src={businessDetail.signature}
               />
             )}
           </figure>
-          <HeadingMd className="text-pdf-default">
+          <h2 className="text-18 font-semibold text-pdf-default">
             Authorized Signature
-          </HeadingMd>
+          </h2>
         </div>
       </div>
     );

@@ -13,7 +13,7 @@ export function useCurrencyPositionFormatter() {
   return (number) => {
     let formattedStr = numberFormatter(decimalFormatter(+number));
     if (currencyPositions.start === currencyPosition) {
-      formattedStr = currency.code + " " + formattedStr;
+      formattedStr = currency.code + ". " + formattedStr;
     } else {
       formattedStr = formattedStr + " " + currency.code;
     }

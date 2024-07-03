@@ -20,7 +20,7 @@ import {
   TableRow,
   TableSkeleton,
 } from "../ui/table";
-import { formatNumber } from "@/utils";
+import { formatDate, formatNumber } from "@/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { AddEditIncomeExpenseDialog } from "./add-edit-income-expense-dialog";
 import {
@@ -33,7 +33,6 @@ import {
 import { RemarkHoverCard } from "../remark-hover-card";
 import { DateTooltip } from "../date-tooltip";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { useDebounce } from "@uidotdev/usehooks";
 import { ExpandableSearch } from "../expandable-search";
 import {
   Empty,
@@ -48,11 +47,14 @@ import { useDeleteIncomeExpense } from "@/query-mutations/income-expense";
 import { useRouter } from "next/router";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { usePaymentAccounts } from "@/query-mutations/payment";
+import { useDebounce } from "@/hooks/use-debounce";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 export function IncomeExpenseTransactions({ type = "expense" }) {
   const [selectedSortBy, setSelectedSortBy] = useState("");
   const [search, setSearch] = useState("");
-  const debouncedSearchValue = useDebounce(search, 200);
+  const currencyFormatter = useCurrencyPositionFormatter();
+  const debouncedSearchValue = useDebounce(search);
   const router = useRouter();
   const expenseCategoryId = router.query.id;
   const { data, isLoading, isFetchingNextPage, fetchNextPage, isFetching } =
@@ -130,13 +132,15 @@ export function IncomeExpenseTransactions({ type = "expense" }) {
                   {!isLoading ? (
                     incomeExpenseList?.map((expense) => (
                       <TableRow key={expense.idx}>
-                        <TableCell>{expense.number}</TableCell>
+                        <TableCell>
+                          {expense.number.replace(/\//g, "-")}
+                        </TableCell>
                         <TableCell>
                           <DateTooltip date={expense.date} />
                         </TableCell>
                         <TableCell>{expense.from_account_name}</TableCell>
                         <TableCell>
-                          Rs. {formatNumber(Number(expense.total_amount))}
+                          {currencyFormatter(Number(expense.total_amount))}
                         </TableCell>
                         <TableCell>
                           <RemarkHoverCard

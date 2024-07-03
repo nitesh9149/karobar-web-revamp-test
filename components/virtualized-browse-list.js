@@ -11,7 +11,7 @@ const VirtualizedBrowseList = forwardRef(
       <div
         ref={ref}
         className={cn(
-          "min-h-0 mr-1 overflow-y-auto scrollbar-thin flex-grow",
+          "min-h-0 overflow-y-auto scrollbar-thin flex-grow",
           className
         )}
         {...props}
