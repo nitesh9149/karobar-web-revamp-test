@@ -10,7 +10,7 @@ import {
 import { EmptyResultState } from "@/components/empty-result-state";
 import { useState } from "react";
 import { ContactSupportDialog } from "@/components/contact-support-dialog";
-import { SupportMessageCard } from "@/components/help-and-supports/support-message-card";
+import { SupportMessageDialog } from "@/components/help-and-supports/support-message-dialog";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
@@ -107,7 +107,7 @@ export default function SupportMessages() {
                   images,
                   remarks,
                 }) => (
-                  <SupportMessageCard
+                  <SupportMessageDialog
                     key={idx}
                     id={idx}
                     number={number}

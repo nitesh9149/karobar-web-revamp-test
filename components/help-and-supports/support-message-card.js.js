@@ -4,11 +4,8 @@ import { Badge } from "../ui/badge";
 import { BodyLg, BodyMd, BodySm, BodyXs } from "../ui/typography";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 
-const SupportMessageDialog = React.forwardRef(
-  (
-    { id, number, title, status, desc, date, images, ...props },
-    ref
-  ) => {
+const SupportMessageCard = React.forwardRef(
+  ({ id, number, title, status, desc, date, images, ...props }, ref) => {
     const dateFormatter = useDateFormatter();
     return (
       <button
@@ -33,14 +30,14 @@ const SupportMessageDialog = React.forwardRef(
         {images.length > 0 && (
           <div className="flex pb-3 gap-x-2">
             {images.map((image) => (
-              <Image
-                alt="support message images"
-                key={image}
-                className="rounded-2 w-11 h-11 object-contain"
-                src={image}
-                width={44}
-                height={44}
-              />
+              <figure key={image} className="relative w-11 h-11">
+                <Image
+                  alt="support message images"
+                  className="rounded-2 object-contain"
+                  src={image}
+                  fill
+                />
+              </figure>
             ))}
           </div>
         )}
@@ -68,10 +65,10 @@ const SupportMessageDialog = React.forwardRef(
   }
 );
 
-SupportMessageDialog.displayName = "SupportMessageDialog";
+SupportMessageCard.displayName = "SupportMessageCard";
 
 function getStatusTitle(status) {
   const statusTitle = status === "solved" ? "Closed" : "Open";
   return statusTitle;
 }
-export { SupportMessageDialog, getStatusTitle };
+export { SupportMessageCard, getStatusTitle };

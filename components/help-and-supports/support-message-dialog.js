@@ -8,9 +8,9 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import {
-  SupportMessageDialog,
+  SupportMessageCard,
   getStatusTitle,
-} from "@/components/help-and-supports/support-message-dialog.js";
+} from "@/components/help-and-supports/support-message-card.js.js";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "../ui/button";
 import { WhatsappIcon } from "../icons";
@@ -22,7 +22,7 @@ import Link from "next/link";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import VisuallyHidden from "../ui/visually-hidden";
 
-function SupportMessageCard({
+function SupportMessageDialog({
   id,
   number,
   title,
@@ -75,7 +75,7 @@ function SupportMessageCard({
         onOpenChange={setSupportMessageModalOpen}
       >
         <DialogTrigger asChild>
-          <SupportMessageDialog
+          <SupportMessageCard
             id={id}
             number={number}
             title={title}
@@ -205,4 +205,4 @@ function SupportMessageCard({
     </Fragment>
   );
 }
-export { SupportMessageCard };
+export { SupportMessageDialog };
