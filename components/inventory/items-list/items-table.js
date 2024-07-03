@@ -50,6 +50,7 @@ import { ItemOperationDropdown } from "../item-detail/item-detail-operations";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { getFirstCharUpperCase } from "@/utils";
 
 export function ItemsTable() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -182,7 +183,7 @@ export function ItemsTable() {
                 <TableHead>Item Name</TableHead>
                 <TableHead>Type</TableHead>
                 <TableHead>Category</TableHead>
-                <TableHead>Item Code</TableHead>
+                {/* <TableHead>Item Code</TableHead> */}
                 <TableHead>Quantity</TableHead>
                 <TableHead>Sales Price</TableHead>
                 <TableHead>Purchase Price</TableHead>
@@ -212,9 +213,11 @@ export function ItemsTable() {
                             }
                             alt={item?.name}
                           />
-                          <AvatarFallback>{item?.name[0]}</AvatarFallback>
+                          <AvatarFallback>
+                            {getFirstCharUpperCase(item?.name)}
+                          </AvatarFallback>
                         </Avatar>
-                        <BodySm className="max-w-32 truncate">
+                        <BodySm className="max-w-32 truncate capitalize">
                           {item?.name}
                         </BodySm>
                       </div>
@@ -223,7 +226,7 @@ export function ItemsTable() {
                     <TableCell>
                       {item?.category_title || TABLE_FALLBACK_TEXT}
                     </TableCell>
-                    <TableCell>{item?.code || TABLE_FALLBACK_TEXT}</TableCell>
+                    {/* <TableCell>{item?.code || TABLE_FALLBACK_TEXT}</TableCell> */}
                     <TableCell>
                       {item?.net_quantity > item?.low_stock ? (
                         <p>

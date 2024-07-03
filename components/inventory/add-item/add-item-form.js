@@ -44,6 +44,7 @@ export const AddItemForm = ({
   initialvalues,
   settings,
   units,
+  taxOptions,
 }) => {
   const [currentTab, setCurrentTab] = useState("pricing");
   const router = useRouter();
@@ -120,21 +121,23 @@ export const AddItemForm = ({
           ? initialvalues.conversion_rate
           : settings?.defaultUnit?.conversionRate || "",
       },
-      taxRate: "",
+      taxRate: initialvalues?.tax_rate ?? "",
       salesPrice: {
-        price: initialvalues?.sales_price || "",
+        price: parseFloat(initialvalues?.sales_price ?? 0),
         taxType:
           initialvalues?.sales_price_with_tax === true ? "with" : "without",
       },
       purchasePrice: {
-        price: initialvalues?.purchase_price || "",
+        price: parseFloat(initialvalues?.purchase_price ?? 0),
         taxType:
           initialvalues?.purchase_price_with_tax === true ? "with" : "without",
       },
-      secondaryUnitSalesPrice: initialvalues?.secondary_unit_sales_price || "",
-      mrpPrice: initialvalues?.market_price || "",
-      wholesaleQuantity: initialvalues?.wholesale_quantity || "",
-      wholesalePrice: initialvalues?.wholesale_price || "",
+      secondaryUnitSalesPrice: parseFloat(
+        initialvalues?.secondary_unit_sales_price ?? 0
+      ),
+      mrpPrice: parseFloat(initialvalues?.market_price ?? 0),
+      wholesaleQuantity: parseFloat(initialvalues?.wholesale_quantity ?? 0),
+      wholesalePrice: parseFloat(initialvalues?.wholesale_price ?? 0),
       code: initialvalues?.code || "",
       mfgDate: new Date(),
       expiryDate: new Date(),
@@ -148,11 +151,11 @@ export const AddItemForm = ({
           )
         : [null, null, null],
       openingStock: {
-        stock: initialvalues?.opening_stock || 0,
+        stock: parseFloat(initialvalues?.opening_stock ?? 0),
         type: "primary",
       },
       lowStockQuantity: {
-        stock: initialvalues?.low_stock || 0,
+        stock: parseFloat(initialvalues?.low_stock ?? 0),
         type: "primary",
       },
       lowStockAlert: false,
@@ -373,11 +376,15 @@ export const AddItemForm = ({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent sameAsTriggerWidth>
-                        {taxTypes.map(({ label, value }) => (
-                          <SelectItemWithItemText key={value} value={value}>
-                            {label}
-                          </SelectItemWithItemText>
-                        ))}
+                        {taxOptions?.length < 1 ? (
+                          <span>No Results Found</span>
+                        ) : (
+                          taxOptions.map(({ label, value }) => (
+                            <SelectItemWithItemText key={value} value={value}>
+                              {label}
+                            </SelectItemWithItemText>
+                          ))
+                        )}
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -816,20 +823,6 @@ const addInventoryFormSchema = z.object({
   sac: z.string().optional(),
   serial: z.any().optional(),
 });
-
-const taxTypes = [
-  { label: "None", value: "0" },
-  // { label: "Exempt", value: "0" },
-  // { label: "VAT 0%", value: "0" },
-  { label: "VAT 13%", value: "13" },
-];
-
-const gstTypes = [
-  { label: "GST 1%", value: "1" },
-  { label: "GST 2%", value: "2" },
-  { label: "GST 3%", value: "3" },
-  { label: "GST 4%", value: "4" },
-];
 
 const itemTypes = [
   { label: "Product", value: "product" },

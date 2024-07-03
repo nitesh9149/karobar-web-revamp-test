@@ -23,13 +23,13 @@ function BusinessProvider({ children, featureSetting, setFeatureSetting }) {
   const [business, setBusiness] = useState(() => {
     const businessIdx = Cookies.get(BUSINESS_IDX);
     const businesses = user.businesses;
-    console.log({ businessIdx, businesses });
     if (!businessIdx) return null;
     return businesses.find((business) => business.business.idx === businessIdx);
   });
 
   async function setBusinessInfo(data) {
     const formattedData = snakeToCamelCase(data);
+    console.log("inside setBusinessInfo", { formattedData });
 
     if (formattedData.business.idx !== business?.business.idx) {
       try {
@@ -42,6 +42,10 @@ function BusinessProvider({ children, featureSetting, setFeatureSetting }) {
         const formattedBusinessDetail = snakeToCamelCase(businessDetail);
 
         setFeatureSetting(formattedBusinessDetail.meta);
+        console.log(
+          "this value is being used to update business",
+          formattedData
+        );
         setBusiness(formattedData);
         setPrepareForBusinessSwitch(false);
         localStorage.removeItem(FEATURE_SETTING_KEY);
@@ -57,6 +61,8 @@ function BusinessProvider({ children, featureSetting, setFeatureSetting }) {
           title: "Failed to Switch Business",
         });
       }
+    } else {
+      setBusiness(formattedData);
     }
   }
 

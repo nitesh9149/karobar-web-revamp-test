@@ -41,7 +41,7 @@ const PreviewInvoice = () => {
         <div className="flex gap-1 items-center">
           <GoBackButton />
           <HeadingLg>
-            {type} #{paymentDetails?.idx}
+            {type} #{paymentDetails?.number?.split("/")}
           </HeadingLg>
         </div>
         <div className="flex items-center gap-3">
@@ -63,6 +63,7 @@ const PreviewInvoice = () => {
             Print PDF
           </Button>
           <PaymentActions
+            disabled={isLoading || isBusinessDetailLoading}
             type={type}
             isPdfActions={true}
             paymentDetails={paymentDetails}
@@ -71,7 +72,7 @@ const PreviewInvoice = () => {
       </div>
       <div className="bg-secondary py-8 px-4 md:px-6">
         {isLoading || isBusinessDetailLoading ? (
-          <div className="w-[1140px] my-12 aspect-[0.707] mx-auto bg-surface animate-pulse rounded-3"></div>
+          <div className="w-[1140px] aspect-[0.707] mx-auto bg-surface animate-pulse rounded-3"></div>
         ) : (
           <div className="w-[1150px] mx-auto flex justify-center rounded-3 bg-[#fff] overflow-hidden">
             <PreviewPdf

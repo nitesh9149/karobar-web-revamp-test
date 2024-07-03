@@ -27,7 +27,7 @@ import { HeadingLg } from "@/components/ui/typography";
 import { DateRangeFilter } from "@/components/date-range-filter";
 import { TransactionNotFoundSection } from "../transaction-not-found";
 import { useTransactions } from "@/query-mutations/transactions";
-import { formatBackendDate, formatDate } from "@/utils";
+import { formatBackendDate } from "@/utils";
 import { usePaymentAccounts } from "@/query-mutations/payment";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import {
@@ -49,6 +49,7 @@ import { PaymentActions } from "./payment-actions";
 import { AddPaymentDialog } from "./payment-dialogs";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { DateTooltip } from "@/components/date-tooltip";
 
 const PaymentSection = ({ type = "Payment In" }) => {
   const [search, setSearch] = useState("");
@@ -192,19 +193,11 @@ const PaymentSection = ({ type = "Payment In" }) => {
                     paymentsData?.map((payment) => (
                       <TableRow key={payment.idx}>
                         <TableCell>{payment.number.replace("/", "")}</TableCell>
-                        <TableCell>{payment?.party_details?.name}</TableCell>
+                        <TableCell className="capitalize">
+                          {payment?.party_details?.name}
+                        </TableCell>
                         <TableCell>
-                          <Tooltip>
-                            <TooltipTrigger>
-                              {formatDate(payment.date)}
-                            </TooltipTrigger>
-                            <TooltipContent
-                              title={formatDate(
-                                payment.date,
-                                "dd MMM yyyy h:mm a"
-                              )}
-                            />
-                          </Tooltip>
+                          <DateTooltip date={payment.date} />
                         </TableCell>
                         <TableCell>{payment.from_account_name}</TableCell>
                         <TableCell>
@@ -373,7 +366,11 @@ const PaymentEmptySection = ({ type, paymentMethods }) => {
         </svg>
       </span>
       <div className="max-w-96">
-        <EmptyTitle>Add your first {type}</EmptyTitle>
+        <EmptyTitle>
+          {type === "Payment In"
+            ? "Add your first Payment In"
+            : "Record your Payment Out"}
+        </EmptyTitle>
         <EmptyDescription>
           Click on the Add {type} button and start managing your transactions.
         </EmptyDescription>
@@ -386,8 +383,8 @@ const PaymentEmptySection = ({ type, paymentMethods }) => {
 };
 
 const sortByOptions = [
-  { label: "Latest", value: "-date" },
-  { label: "Oldest", value: "date" },
+  { label: "Latest", value: "-created_on" },
+  { label: "Oldest", value: "created_on" },
   { label: "Amount: Low - High", value: "total_amount" },
   { label: "Amount: High - Low", value: "-total_amount" },
 ];

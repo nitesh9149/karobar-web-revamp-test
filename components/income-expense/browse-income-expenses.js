@@ -2,7 +2,7 @@
 
 import { HeadingLg } from "../ui/typography";
 import { SearchInput } from "../ui/input";
-import { IncomeExpenseCard, IncomeExpenseList } from "./income-expense-card";
+import { IncomeExpenseCard } from "./income-expense-card";
 import { Button } from "../ui/button";
 import { Dialog, DialogTrigger } from "../ui/dialog";
 import { PlusIcon } from "../icons";
@@ -30,25 +30,19 @@ export function BrowseIncomeExpenses({ type = "expense" }) {
   const [showCategoryDialog, setShowCategoryDialog] = useState(false);
   const debouncedSearchValue = useDebounce(searchValue, 200);
   const parentRef = useRef();
-  const {
-    data: expenseCategories,
-    hasNextPage,
-    isFetchingNextPage,
-    fetchNextPage,
-    isLoading,
-  } = useIncomeExpenseCategories({
-    params: {
-      search: debouncedSearchValue,
-      type: type,
-    },
-  });
-  const filteredExpenseCategories =
-    expenseCategories?.pages.flatMap((page) => page.results) || [];
+  const { data, hasNextPage, isFetchingNextPage, fetchNextPage, isLoading } =
+    useIncomeExpenseCategories({
+      params: {
+        search: debouncedSearchValue,
+        type: type,
+      },
+    });
+  const expenseCategories = data?.pages.flatMap((page) => page.results) || [];
 
   const virtualizer = useVirtualizer({
     count: hasNextPage
-      ? filteredExpenseCategories.length + 1
-      : filteredExpenseCategories.length,
+      ? expenseCategories.length + 1
+      : expenseCategories.length,
     estimateSize: () => 64,
     getScrollElement: () => parentRef.current,
   });
@@ -57,7 +51,7 @@ export function BrowseIncomeExpenses({ type = "expense" }) {
 
   useFetchNextDataOnLastVirtualizedItem({
     items,
-    totalFetchedCount: filteredExpenseCategories.length,
+    totalFetchedCount: expenseCategories.length,
     hasNextPage,
     fetchNextPage,
     isFetchingNextPage,
@@ -71,8 +65,8 @@ export function BrowseIncomeExpenses({ type = "expense" }) {
         <div className="flex items-center justify-between">
           <HeadingLg>
             {typeTitle + "s"}{" "}
-            {expenseCategories?.pages[0].count > 0
-              ? `(${expenseCategories?.pages[0].count})`
+            {data?.pages[0].count > 0
+              ? `(${data?.pages[0].count})`
               : ""}
           </HeadingLg>
           <Dialog
@@ -114,8 +108,8 @@ export function BrowseIncomeExpenses({ type = "expense" }) {
       >
         {items.map((virtualRow) => {
           const isLoaderRow =
-            virtualRow.index > filteredExpenseCategories.length - 1;
-          const expenseCategories = filteredExpenseCategories[virtualRow.index];
+            virtualRow.index > expenseCategories.length - 1;
+          const expenseCategory = expenseCategories[virtualRow.index];
           return (
             <div
               key={isLoaderRow ? virtualRow.index : virtualRow.key}
@@ -126,11 +120,11 @@ export function BrowseIncomeExpenses({ type = "expense" }) {
                 <IncomeExpenseCardSkeleton />
               ) : (
                 <IncomeExpenseCard
-                  key={expenseCategories.idx}
-                  idx={expenseCategories.idx}
-                  name={expenseCategories.name}
-                  type={expenseCategories.type}
-                  totalAmount={expenseCategories.total_amount}
+                  key={expenseCategory.idx}
+                  idx={expenseCategory.idx}
+                  name={expenseCategory.name}
+                  type={expenseCategory.type}
+                  totalAmount={expenseCategory.total_amount}
                 />
               )}
             </div>

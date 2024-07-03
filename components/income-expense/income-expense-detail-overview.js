@@ -32,14 +32,19 @@ import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { BodyMd, HeadingLg } from "@/components/ui/typography";
 import { usePaymentAccounts } from "@/query-mutations/payment";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { useSerialNumbers } from "@/query-mutations/transactions";
 function IncomeExpenseDetailOverview({ type = "expense" }) {
   const [showCategoryDialog, setShowCategoryDialog] = useState(false);
+  const currencyFormatter = useCurrencyPositionFormatter();
   const router = useRouter();
   const expenseCategoryId = router.query.id;
   const { data: expenseCategoryDetail, isLoading } =
     useIncomeExpenseCategoriesDetail(expenseCategoryId);
   const typeTitle = type === "income" ? "Income" : "Expense";
   const { data: paymentMethods } = usePaymentAccounts();
+  const { data } = useSerialNumbers();
+  const prevSerialNumber = data?.[type];
   return (
     <Fragment>
       <NextSeo
@@ -57,7 +62,7 @@ function IncomeExpenseDetailOverview({ type = "expense" }) {
               <Fragment>
                 <HeadingLg as="h3">{expenseCategoryDetail?.name}</HeadingLg>
                 <BodyMd className="text-default-secondary">
-                  Rs. {formatNumber(expenseCategoryDetail?.total_amount)}{" "}
+                  {currencyFormatter(expenseCategoryDetail?.total_amount)}{" "}
                 </BodyMd>
               </Fragment>
             ) : (
@@ -109,6 +114,7 @@ function IncomeExpenseDetailOverview({ type = "expense" }) {
             <AddEditIncomeExpenseDialog
               type={type}
               paymentMethods={paymentMethods}
+              prevSerialNumber={prevSerialNumber}
               category={{
                 idx: expenseCategoryDetail?.idx,
                 name: expenseCategoryDetail?.name,

@@ -155,7 +155,7 @@ function CsvDropzone({ type, populate, maxRows = 500 }) {
             return {
               local_id: index,
               name: trimValue(data[columnMapping["Item Name"]]) || "",
-              category: trimValue(data[columnMapping["Category"]]) || "",
+              category: trimValue(data[columnMapping["Category"]]) || "General",
               sales_price: formatNumber(data[columnMapping["Sales Price"]]),
               purchase_price: formatNumber(
                 data[columnMapping["Purchase Price"]]

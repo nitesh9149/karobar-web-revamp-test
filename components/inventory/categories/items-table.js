@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/tooltip";
 import { useInventoryItems } from "@/query-mutations/inventory";
 import { useRouter } from "next/router";
+import { formatNumber, getFirstCharUpperCase } from "@/utils";
 import {
   Empty,
   EmptyDescription,
@@ -82,7 +83,9 @@ export function ItemsTable() {
                       src={item?.image_1 || item?.image_2 || item?.image_3}
                       alt={item?.name}
                     />
-                    <AvatarFallback>{item?.name[0]}</AvatarFallback>
+                    <AvatarFallback>
+                      {getFirstCharUpperCase(item?.name)}
+                    </AvatarFallback>
                   </Avatar>
                   <BodySm className="max-w-32 truncate">
                     {item?.name.charAt(0).toUpperCase() + item?.name.slice(1)}

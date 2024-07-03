@@ -34,6 +34,7 @@ const PrefixDialogContent = ({ title, leadingNode, children }) => {
 };
 
 const getPrefixAndSerialNumber = (receiptNum) => {
+  if (!receiptNum) return ["", ""];
   const prefixAndSerial = receiptNum?.split("/");
   const prefix = prefixAndSerial?.length > 1 ? prefixAndSerial[0] : "";
   const serialNumber =
@@ -73,7 +74,7 @@ const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
               <FormField
                 control={form.control}
                 name="prefix"
-                render={({ field }) => (
+                render={({ field: { value, onChange, ...rest } }) => (
                   <FormItem>
                     <FormLabel>Prefix</FormLabel>
                     <FormControl>
@@ -81,7 +82,14 @@ const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
                         intent="transparent"
                         placeholder="Enter Prefix"
                         maxLength="120"
-                        {...field}
+                        value={value}
+                        onChange={(e) => {
+                          let text = e.target.value;
+                          // does not accept / and - charcters
+                          text = text.replace(/[\/-]/g, "");
+                          onChange(text);
+                        }}
+                        {...rest}
                       />
                     </FormControl>
                     <FormMessage />
@@ -132,8 +140,8 @@ const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
 const prefixSchema = z
   .object({
     prefix: z.string().optional(),
-    startingSerialNumber: z.coerce
-      .number()
+    startingSerialNumber: z
+      .string()
       .min(1, { message: "Serial No is Required" }),
   })
   .refine(
@@ -145,4 +153,4 @@ const prefixSchema = z
     }
   );
 
-export { PrefixDialogContent, PrefixForm };
+export { PrefixDialogContent, PrefixForm, getPrefixAndSerialNumber };

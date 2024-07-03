@@ -136,7 +136,17 @@ const PaymentForm = ({
         const newSerialNumber = incrementSerialNumber(
           form.getValues()?.receiptNumber
         );
-        form.reset({ receiptNumber: newSerialNumber });
+        form.reset({
+          receiptNumber: newSerialNumber,
+          totalAmount: "",
+          party: "",
+          note: "",
+          date: new Date(),
+          paymentMethod:
+            paymentMethods?.find(({ account_type }) => account_type === "cash")
+              ?.idx || "",
+          images: [null, null, null],
+        });
         return setSaveAndNewMode(false);
       }
       closeDialog();
@@ -183,7 +193,7 @@ const PaymentForm = ({
       images,
     } = values;
     const formData = new FormData();
-    !isEditMode && formData.append("number", receiptNumber);
+    formData.append("number", receiptNumber);
     formData.append("date", formatISO(date));
     formData.append("party", party?.idx);
     formData.append("total_amount", totalAmount);
@@ -217,11 +227,10 @@ const PaymentForm = ({
                     <FormItem className="flex-col-reverse">
                       <FormMessage />
                       <FormControl>
-                        {isEditMode || field.value?.split("/")?.length > 1 ? (
+                        {field.value?.split("/")?.length > 1 ? (
                           <PrefixDialog
                             value={field.value}
                             onChange={field.onChange}
-                            isEditMode={isEditMode}
                             type={type}
                             showPrefixDialog={showPrefixDialog}
                             setShowPrefixDialog={setShowPrefixDialog}
@@ -237,17 +246,16 @@ const PaymentForm = ({
                       </FormControl>
                       <div className="flex items-center justify-between">
                         <FormLabel>Receipt No.</FormLabel>
-                        {!isEditMode &&
-                          field?.value?.split("/")?.length < 2 && (
-                            <PrefixDialog
-                              value={field.value}
-                              onChange={field.onChange}
-                              showAdd={true}
-                              type={type}
-                              showPrefixDialog={showPrefixDialog}
-                              setShowPrefixDialog={setShowPrefixDialog}
-                            />
-                          )}
+                        {field?.value?.split("/")?.length < 2 && (
+                          <PrefixDialog
+                            value={field.value}
+                            onChange={field.onChange}
+                            showAdd={true}
+                            type={type}
+                            showPrefixDialog={showPrefixDialog}
+                            setShowPrefixDialog={setShowPrefixDialog}
+                          />
+                        )}
                       </div>
                     </FormItem>
                   )}
@@ -380,7 +388,7 @@ const PaymentForm = ({
               intent="primary"
               type="submit"
             >
-              Save {type}
+              {isEditMode ? "Update" : "Save"} {type}
             </ButtonWithLoader>
           </DialogFooterBordered>
         </form>
@@ -394,7 +402,11 @@ const paymentSchema = z
     receiptNumber: z.string().optional(),
     date: z.coerce.date().optional(),
     party: z.any().optional(),
-    totalAmount: z.coerce.number().min(0.1, { message: "Amount is Required" }),
+    totalAmount: z.coerce
+      .number({
+        invalid_type_error: "Amount must be a valid number",
+      })
+      .gt(0, { message: "Amount is Required" }),
     paymentMethod: z.string().min(1, { message: "Payment Method is required" }),
     note: z.string().optional(),
     images: z.array(z.any()).optional(),
@@ -412,7 +424,6 @@ const PrefixDialog = ({
   onChange,
   showPrefixDialog,
   setShowPrefixDialog,
-  isEditMode = false,
   type,
   showAdd = false,
 }) => {
@@ -428,8 +439,7 @@ const PrefixDialog = ({
           <ButtonAsInput
             intent="transparent"
             iconEnd={<ChevronRight />}
-            readOnly={isEditMode}
-            displayValue={!isEditMode}
+            displayValue
             type="button"
           >
             {value?.replace("/", "")}
