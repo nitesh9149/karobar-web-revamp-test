@@ -51,7 +51,7 @@ const ACCOUNT_TYPE_ICON_OBJ = {
   ),
 };
 
-function AccountCardSkeleton({ row = 10 }) {
+function AccountCardSkeleton({ row = 5 }) {
   return [...Array(row).keys()].map((id) => (
     <div key={id} className="py-4 px-6">
       <div className="flex gap-3">
@@ -71,8 +71,8 @@ const AccountCard = forwardRef(function (
   ref
 ) {
   const router = useRouter();
-  const currencyFormatter = useCurrencyPositionFormatter();
   const active = router.query.id === id;
+  const currencyFormatter = useCurrencyPositionFormatter();
 
   return (
     <div ref={ref} className="flex flex-col" {...props}>
@@ -89,7 +89,7 @@ const AccountCard = forwardRef(function (
               balance < 0 ? "text-secondary-hover" : "text-primary-hover"
             )}
           >
-            {currencyFormatter(balance)}
+            {currencyFormatter(Math.abs(balance))}
           </BodyMd>
         </div>
       </BrowseCard>
@@ -99,19 +99,4 @@ const AccountCard = forwardRef(function (
 
 AccountCard.displayName = "AccountCard";
 
-const AccountList = forwardRef(function ({ children, className }, ref) {
-  return (
-    <div
-      ref={ref}
-      className={cn(
-        "mr-1 min-h-0 overflow-y-auto scrollbar-thin flex-1",
-        className
-      )}
-    >
-      {children}
-    </div>
-  );
-});
-
-AccountList.displayName = "AccountList";
-export { AccountList, AccountCard, ACCOUNT_TYPE_ICON_OBJ, AccountCardSkeleton };
+export { AccountCard, ACCOUNT_TYPE_ICON_OBJ, AccountCardSkeleton };

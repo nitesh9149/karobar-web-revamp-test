@@ -1694,7 +1694,7 @@ export function AlertCircleIcon() {
   );
 }
 
-export function SwapIcon() {
+export function SwapIcon(props) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -1702,6 +1702,7 @@ export function SwapIcon() {
       height="16"
       fill="none"
       viewBox="0 0 16 16"
+      {...props}
     >
       <mask
         id="mask0_5752_1007"
