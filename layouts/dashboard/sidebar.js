@@ -8,7 +8,7 @@ import {
   LightModeImage,
 } from "@/components/image-mode";
 import { AccountSwitch } from "@/components/account-switch";
-import { collectHref, getSettingLinks } from "../settings/sidebar";
+import { collectAllHrefs, getSettingLinks } from "../settings/sidebar";
 import { useBusiness as useSelectedBusiness } from "@/context/business";
 import { PROFILE_TYPES } from "@/components/profile-type-radio-group";
 import { REGION } from "@/config/region";
@@ -51,12 +51,12 @@ function Sidebar({
   text,
   className = "",
 }) {
-  const router = useRouter();
+  const { pathname } = useRouter();
   const { business } = useSelectedBusiness();
-  const [activeHref, setActiveHref] = useState(() => router.pathname);
+  const [activeHref, setActiveHref] = useState(() => pathname);
 
   const settingHrefs = useMemo(
-    () => collectHref(getSettingLinks(business.business)),
+    () => collectAllHrefs(getSettingLinks(business.business)),
     [business.business]
   );
 
@@ -83,6 +83,12 @@ function Sidebar({
   }
 
   useKeyPress("keydown", handleKeyPress);
+
+  useEffect(() => {
+    if (pathname) {
+      setActiveHref(pathname);
+    }
+  }, [pathname]);
 
   return (
     <MotionConfig
@@ -300,6 +306,7 @@ function SideBarItem({
                     key={option.title}
                     level={level + 1}
                     isSidebarOpen={isSidebarOpen}
+                    settingHrefs={settingHrefs}
                     activeHref={activeHref}
                     updateActiveHref={updateActiveHref}
                     {...option}

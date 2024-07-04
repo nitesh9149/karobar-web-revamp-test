@@ -46,15 +46,12 @@ import {
 import { useAuth } from "@/context/auth";
 import { useToggle } from "@/hooks/use-toggle";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { cn } from "@/utils";
+import { cn, getFirstCharUpperCase } from "@/utils";
 import { DropdownMenu } from "@radix-ui/react-dropdown-menu";
 import { Slot } from "@radix-ui/react-slot";
 import Image from "next/image";
+import Link from "next/link";
 import { useTranslation } from "react-i18next";
-
-function getFirstWord(inputStr) {
-  return inputStr ? inputStr.split(" ")[0] : "";
-}
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -70,13 +67,16 @@ export default function DashboardPage() {
         </div>
         <LanguageSelect />
       </div>
+      <div>
+        <Link href="/parties">Parties</Link>
+      </div>
     </Page>
   );
 
   return (
     <Page>
       <div className="gap-3 flex md:flex-row flex-col md:items-center">
-        <HeadingXl>Welcome {getFirstWord(user?.fullName)}!</HeadingXl>
+        <HeadingXl>Welcome {getFirstCharUpperCase(user?.fullName)}!</HeadingXl>
         <PageActions className="flex-row sm:ml-0 md:ml-auto">
           <Tooltip>
             <TooltipTrigger asChild>
