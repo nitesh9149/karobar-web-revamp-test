@@ -12,7 +12,7 @@ import React, { forwardRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { CaretRight } from "../icons";
-import { Button, ButtonAsInput, ButtonWithLoader } from "../ui/button";
+import { ButtonAsInput, ButtonLink, ButtonWithLoader } from "../ui/button";
 import { BodyMd } from "../ui/typography";
 import {
   Select,
@@ -120,7 +120,6 @@ export const BusinessProfileForm = ({ businessDetail }) => {
         number: businessDetail?.meta?.registration_detail?.number || "",
         type: businessDetail?.meta?.registration_detail?.type || "vat",
       },
-      bankAccounts: "",
     },
   });
 
@@ -172,6 +171,8 @@ export const BusinessProfileForm = ({ businessDetail }) => {
   }
 
   const [province, district] = form.watch(["province", "district"]);
+
+  const totalAccounts = businessDetail.total_accounts;
 
   return (
     <Form {...form}>
@@ -399,13 +400,15 @@ export const BusinessProfileForm = ({ businessDetail }) => {
                 <FormItem>
                   <FormLabel>Bank Account</FormLabel>
                   <FormControl>
-                    <Button
-                      className="justify-between text-primary"
-                      iconEnd={CaretRight}
+                    <ButtonLink
                       intent="outline"
+                      iconEnd={CaretRight}
+                      href="/manage-account"
+                      className="pl-3 justify-between text-primary"
                     >
-                      Add Bank Account
-                    </Button>
+                      {totalAccounts || "Add"} Bank Account
+                      {totalAccounts > 1 ? "s" : ""}
+                    </ButtonLink>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
