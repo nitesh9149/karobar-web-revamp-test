@@ -6,7 +6,12 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { ImageUpload, InputwithDropdown, Input } from "@/components/ui/input";
+import {
+  ImageUpload,
+  InputwithDropdown,
+  Input,
+  PhoneNumberInput,
+} from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { forwardRef, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -212,6 +217,7 @@ export const BusinessProfileForm = ({ businessDetail }) => {
                     <FormLabel>Business Name</FormLabel>
                     <FormControl>
                       <Input
+                        maxLength="100"
                         placeholder="Enter your Business Name"
                         {...field}
                       />
@@ -227,7 +233,7 @@ export const BusinessProfileForm = ({ businessDetail }) => {
                   <FormItem>
                     <FormLabel>Business Contact Number</FormLabel>
                     <FormControl>
-                      <Input
+                      <PhoneNumberInput
                         placeholder="Enter your Business Contact Number"
                         {...field}
                       />
@@ -377,7 +383,7 @@ export const BusinessProfileForm = ({ businessDetail }) => {
                       }
                       selectValue={value.type}
                       onSelectChange={(data) =>
-                        onChange({ number: "", type: data })
+                        onChange({ number: value.number, type: data })
                       }
                       className="pr-20"
                       placeholder={
@@ -406,7 +412,8 @@ export const BusinessProfileForm = ({ businessDetail }) => {
                       href="/manage-account"
                       className="pl-3 justify-between text-primary"
                     >
-                      {totalAccounts || "Add"} Bank Account
+                      {totalAccounts ? "Total" : ""} {totalAccounts || "Add"}{" "}
+                      Bank Account
                       {totalAccounts > 1 ? "s" : ""}
                     </ButtonLink>
                   </FormControl>
