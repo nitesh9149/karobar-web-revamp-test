@@ -125,7 +125,7 @@ const PaymentSection = ({ type = "Payment In" }) => {
                 >
                   <SelectValue placeholder="Payment Methods" />
                 </SelectTrigger>
-                <SelectContent className="p-1">
+                <SelectContent className="p-1 max-h-[200px]">
                   <SelectItemWithItemText value="all">
                     All Payment Modes
                   </SelectItemWithItemText>
