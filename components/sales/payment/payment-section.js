@@ -63,6 +63,7 @@ const PaymentSection = ({ type = "Payment In" }) => {
   const [selectedPaymentMode, setSelectedPaymentMode] = useState("all");
   const debouncedSearch = useDebounce(search);
   const { data: paymentMethods } = usePaymentAccounts();
+
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
     useTransactions({
       type: type === "Payment In" ? "payment-in" : "payment-out",

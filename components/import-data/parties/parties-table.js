@@ -114,25 +114,35 @@ const PartyRow = ({ row, updateRow, deleteRow }) => {
           );
         })}
         <TableCell>
-          <IconButton
-            label="Edit"
-            intent="neutralSoft"
-            className="bg-transparent"
-            onClick={() => setModalOpen(true)}
-          >
-            <EditIcon />
-          </IconButton>
-          <IconButton
-            label="Delete"
-            onClick={(e) => {
-              e.stopPropagation();
-              deleteRow(row.local_id);
-            }}
-            intent="neutralSoft"
-            className="bg-transparent hover:text-icon-error text-icon-error"
-          >
-            <TrashIcon />
-          </IconButton>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <IconButton
+                label="Edit"
+                intent="neutralSoft"
+                className="bg-transparent"
+                onClick={() => setModalOpen(true)}
+              >
+                <EditIcon />
+              </IconButton>
+            </TooltipTrigger>
+            <TooltipContent title="Edit Party" />
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <IconButton
+                label="Delete"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  deleteRow(row.local_id);
+                }}
+                intent="neutralSoft"
+                className="bg-transparent hover:text-icon-error text-icon-error"
+              >
+                <TrashIcon />
+              </IconButton>
+            </TooltipTrigger>
+            <TooltipContent title="Delete Party" />
+          </Tooltip>
         </TableCell>
       </TableRow>
       <Dialog open={isModalOpen} onOpenChange={setModalOpen}>

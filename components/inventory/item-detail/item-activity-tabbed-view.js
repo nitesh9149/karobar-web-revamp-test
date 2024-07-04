@@ -18,7 +18,7 @@ import { cn } from "@/utils";
 import Image from "next/image";
 import { useState } from "react";
 import { TableEmptySection } from "./table-empty";
-import RemarkHoverCard from "@/components/remark-hover-card";
+import { RemarkHoverCard } from "@/components/remark-hover-card";
 import {
   Select,
   SelectContent,

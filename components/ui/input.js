@@ -7,7 +7,6 @@ import {
   Select,
   SelectContent,
   SelectItemWithItemText,
-  SelectTrigger,
   SelectValue,
 } from "./select";
 import { FormControl } from "./form";
@@ -16,7 +15,6 @@ import { Button, buttonVariants } from "./button";
 import { formatDate, isBefore } from "date-fns";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import VisuallyHidden from "./visually-hidden";
-import { Slot, Slottable } from "@radix-ui/react-slot";
 import { useDropzone } from "react-dropzone";
 import { cva } from "class-variance-authority";
 
@@ -83,14 +81,7 @@ const Input = React.forwardRef(
 Input.displayName = "Input";
 
 const SearchInput = React.forwardRef(function SearchInput(
-  {
-    value,
-    onValueChange,
-    className,
-    isLoading = false,
-    placeholder = "Search",
-    ...props
-  },
+  { value, onValueChange, className, placeholder = "Search", ...props },
   ref
 ) {
   const handleInputChange = (event) => onValueChange(event.target.value);
@@ -98,7 +89,7 @@ const SearchInput = React.forwardRef(function SearchInput(
   return (
     <div className="relative flex-grow flex items-stretch">
       <div className="text-icon-icon pointer-events-none absolute inset-y-0 pl-3 left-0 flex items-center">
-        {isLoading ? ".." : <SearchIcon />}
+        <SearchIcon />
       </div>
       <Input
         ref={ref}
@@ -157,16 +148,22 @@ const PositiveDecimalInput = React.forwardRef(({ onChange, ...props }, ref) => {
     // Extract the part before and after the decimal point
     const parts = text.split(".");
 
+    if (parts.length > 2) {
+      // If there's more than one dot, keep only the first part and the first dot
+      text = parts[0] + "." + parts[1];
+    }
+
     // Ensure at most 8 digits before the decimal point
     if (parts[0].length > 8) {
       parts[0] = parts[0].substring(0, 8);
     }
 
     // Ensure exactly 2 digits after the decimal point
-    if (parts.length > 1) {
+    if (parts.length > 1 && parts[1].length > 2) {
       parts[1] = parts[1].substring(0, 2);
     }
-    onChange(parts.join("."));
+    text = parts.length > 1 ? parts[0] + "." + parts[1] : parts[0];
+    onChange(text);
   };
 
   return <InputwithIcons ref={ref} {...props} onChange={handleChange} />;
@@ -193,7 +190,6 @@ const PhoneNumberInput = React.forwardRef(
     );
   }
 );
-
 PhoneNumberInput.displayName = "PhoneNumberInput";
 
 const InputwithIcons = React.forwardRef(
@@ -245,7 +241,7 @@ const InputwithIcons = React.forwardRef(
             className={cn(
               "text-16 py-2 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 end-0 pe-3 flex items-center",
               error && "text-icon-error",
-              typeof startIcon === "string" && "text-default",
+              typeof endIcon === "string" && "text-default",
               endIconClassName
             )}
           >
@@ -397,58 +393,6 @@ const ImageUpload = ({
   );
 };
 
-const SelectInput = React.forwardRef(
-  (
-    {
-      className,
-      icon,
-      placeholder = "Select Value",
-      options = [],
-      value,
-      onChange,
-      ...props
-    },
-    ref
-  ) => {
-    // This will be removed in future. So don't use it
-    return null;
-    return (
-      <Select ref={ref} onValueChange={onChange} value={value}>
-        <FormControl>
-          <SelectTrigger
-            intent="outline"
-            size="2"
-            ref={ref}
-            className={cn(icon && "pl-10", className)}
-            {...props}
-          >
-            {icon && (
-              <span
-                aria-hidden
-                className={cn(
-                  "text-icon-icon hover:text-icon-hover absolute inset-y-0 left-0 pl-3 flex items-center"
-                )}
-              >
-                {icon}
-              </span>
-            )}
-            <SelectValue placeholder={placeholder} />
-          </SelectTrigger>
-        </FormControl>
-        <SelectContent sameAsTriggerWidth>
-          {options?.map(({ label, value }) => (
-            <SelectItemWithItemText key={value} value={value}>
-              {label}
-            </SelectItemWithItemText>
-          ))}
-        </SelectContent>
-      </Select>
-    );
-  }
-);
-
-SelectInput.displayName = "SelectInput";
-
 const DatePicker = React.forwardRef(
   (
     {
@@ -456,6 +400,7 @@ const DatePicker = React.forwardRef(
       readOnly,
       format = "yyyy-MM-dd",
       date,
+      disabled,
       setDate,
       prevDateDisabled = false,
     },
@@ -469,6 +414,7 @@ const DatePicker = React.forwardRef(
               iconEnd={CalendarIcon}
               intent="outline"
               readOnly={readOnly}
+              disabled={disabled}
               size="2"
               ref={ref}
               className={cn(
@@ -505,23 +451,6 @@ const DatePicker = React.forwardRef(
 
 DatePicker.displayName = "DatePicker";
 
-const InputWithSelect = React.forwardRef(({ children, ...props }, ref) => {
-  return (
-    <Slot>
-      <div className="relative">
-        <Slottable>
-          <Input ref={ref} {...props} />
-        </Slottable>
-        <div className="flex p-1 pl-0 items-center justify-center absolute right-0 top-0 inset-y-0">
-          {children}
-        </div>
-      </div>
-    </Slot>
-  );
-});
-
-InputWithSelect.displayName = "InputWithSelect";
-
 const TimePicker = React.forwardRef(
   (
     { intent, className, size, readOnly = false, error = false, ...props },
@@ -555,9 +484,7 @@ export {
   InputwithIcons,
   DatePicker,
   ImageUpload,
-  SelectInput,
   InputwithDropdown,
-  InputWithSelect,
   inputVariants,
   TimePicker,
   PositiveDecimalInput,
