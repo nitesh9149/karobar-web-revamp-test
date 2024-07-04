@@ -86,10 +86,12 @@ const SelectBusinessCard = ({ formValues, restoreToDefaultForm }) => {
       case 1:
         dynamicRef = simpleCardRef;
     }
+    let fileName = formValues.yourName + " Business Card";
+    fileName = fileName.split(" ").join("_");
     toPng(dynamicRef.current, { cacheBust: false })
       .then((dataUrl) => {
         const link = document.createElement("a");
-        link.download = "business-card.png";
+        link.download = `${fileName}.png`;
         link.href = dataUrl;
         link.click();
       })

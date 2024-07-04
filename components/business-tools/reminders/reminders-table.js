@@ -24,12 +24,10 @@ import {
 } from "@/components/ui/tooltip";
 import { AddEditReminderDialog } from "./add-edit-reminder-dialog";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
-import { formatDate } from "@/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useDeleteReminder } from "@/query-mutations/business-tools";
-import { useEffect, useRef } from "react";
-import { useInView } from "react-intersection-observer";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import { DateTooltip } from "@/components/date-tooltip";
 
 function RemindersTable({
   remindersList,
@@ -37,9 +35,8 @@ function RemindersTable({
   isFetching,
   fetchNextPage,
   isFetchingNextPage,
-  remindersCount
+  remindersCount,
 }) {
-
   const [tableContainerRef, fetchMoreOnBottomReached] =
     useFetchNextDataOnBottomReached({
       fetchNextPage,
@@ -47,7 +44,6 @@ function RemindersTable({
       totalFetchedCount: remindersList?.length,
       totalDbRowCount: remindersCount,
     });
-
   return (
     <Table
       ref={tableContainerRef}
@@ -89,7 +85,9 @@ function RemindersTable({
                   </div>
                 </TableCell>
                 <TableCell>{title}</TableCell>
-                <TableCell>{formatDate(datetime)}</TableCell>
+                <TableCell>
+                  <DateTooltip date={datetime} />
+                </TableCell>
                 <TableCell>
                   <Badge
                     intent={

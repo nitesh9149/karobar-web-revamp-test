@@ -40,7 +40,7 @@ function AddEditReminderForm({
       time: reminderDetail?.datetime
         ? getLocaleTime(reminderDetail?.datetime)
         : getLocaleTime(new Date()),
-      type: reminderDetail?.type || "",
+      type: reminderDetail?.type || "task",
       frequency: reminderDetail?.frequency || "once",
     },
   });

@@ -126,10 +126,8 @@ const PaymentForm = ({
         description: isEditMode
           ? `${partyName}'s ${type} has been updated.`
           : type === "Payment In"
-          ? `${partyName} has given Rs. ${currencyFormatter(
-              amount ?? 0
-            )} to you.`
-          : `You gave Rs. ${currencyFormatter(amount ?? 0)} to ${partyName}.`,
+          ? `${partyName} has given ${currencyFormatter(amount ?? 0)} to you.`
+          : `You gave ${currencyFormatter(amount ?? 0)} to ${partyName}.`,
       });
 
       if (isSaveAndNewMode) {
