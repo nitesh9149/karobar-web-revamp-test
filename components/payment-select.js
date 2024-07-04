@@ -24,7 +24,7 @@ const PaymentSelect = React.forwardRef(
               <SelectValue placeholder="Select Method" />
             </SelectTrigger>
           </FormControl>
-          <SelectContent sameAsTriggerWidth className="p-2">
+          <SelectContent sameAsTriggerWidth className="p-2 max-h-[200px]">
             {options?.length < 1 ? (
               <div className="text-14 text-default grid place-content-center">
                 No Results Found.
