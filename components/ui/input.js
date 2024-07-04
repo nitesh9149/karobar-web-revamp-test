@@ -19,7 +19,7 @@ import { useDropzone } from "react-dropzone";
 import { cva } from "class-variance-authority";
 
 const inputVariants = cva(
-  "flex items-center hover:border-hover hover:bg-secondary active:border-hover active:bg-secondary w-full rounded-4 border border-border   placeholder:text-default-tertiary text-default disabled:cursor-not-allowed disabled:bg-fill-primary-disabled disabled:placeholder:text-disabled disabled:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-soft focus-visible:ring-offset-2",
+  "flex items-center hover:border-hover hover:bg-secondary active:border-hover active:bg-secondary w-full rounded-4 border border-border   placeholder:text-default-tertiary text-default disabled:cursor-not-allowed disabled:bg-fill-primary-disabled disabled:placeholder:text-disabled disabled:text-disabled focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-soft focus:ring-offset-2",
   {
     variants: {
       size: {
@@ -105,7 +105,7 @@ const SearchInput = React.forwardRef(function SearchInput(
             event.stopPropagation();
             onValueChange("");
           }}
-          className="text-icon-icon outline-none focus-visible:ring-1 focus-visible:ring-focus flex items-center justify-center absolute inset-y-0 right-2"
+          className="text-icon-icon outline-none focus:ring-1 focus:ring-focus flex items-center justify-center absolute inset-y-0 right-2"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -176,7 +176,7 @@ const PhoneNumberInput = React.forwardRef(
     const handleChange = (e) => {
       let text = e.target.value;
       // only accepts plus, dash and numbers and removes any other characters
-      text = text.replace(/[^\d+\-]/g, "");
+      text = text.replace(/[^\d+\-\s]/g, "");
       onChange(text);
     };
 

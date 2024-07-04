@@ -4,7 +4,9 @@ import { useQuery } from "@tanstack/react-query";
 import { getYoutubeIdFromEmbedLink } from "@/utils";
 import { authAxios } from "@/lib/axios";
 import { Skeleton } from "../ui/skeleton";
+import { useDateFormatter } from "@/hooks/use-date-formatter";
 function ChangeLogList() {
+  const dateFormatter = useDateFormatter();
   const { data, isLoading } = useQuery({
     queryKey: ["change-logs"],
     queryFn: async function () {
@@ -25,7 +27,7 @@ function ChangeLogList() {
               </div>
               <div className="pb-6">
                 <BodySm className="text-primary pb-1">
-                  {new Date(list.date).toDateString()}
+                  {dateFormatter(new Date(list.date))}
                 </BodySm>
                 <HeadingMd weight={"600"} className="pb-3">
                   {list?.title}
