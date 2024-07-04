@@ -25,6 +25,10 @@ const GreetingCard = React.forwardRef(
       !formValues.businessName &&
       !formValues.contactNumber &&
       !formValues.businessAddress;
+
+    const hexColorPattern =
+      /^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$/;
+    color = hexColorPattern.test(color) ? color : "#3ab98d";
     return (
       <figure
         ref={ref}
@@ -32,27 +36,30 @@ const GreetingCard = React.forwardRef(
       >
         <div className="absolute w-full top-0 flex justify-between items-start z-10 py-3 px-3">
           {imgPreview ? (
-            <img width={70} height={70} alt="Business Logo" src={imgPreview} />
+            <img
+              className="w-[100px] h-auto"
+              alt="Business Logo"
+              src={imgPreview}
+            />
           ) : (
-            <div className="w-[70px] h-[70px]"></div>
+            <div className="w-[100px] h-[70px]"></div>
           )}
           {!hideKarobarLogo && (
-            <Image
-              alt="Logo for karobar"
-              width={130}
-              height={33}
-              className="object-contain"
-              src={REGION.logo.light}
-            />
+            <figure className="relative w-[120px] h-[33px]">
+              <Image
+                alt="Logo for karobar"
+                fill
+                quality={1}
+                className="object-contain"
+                src={REGION.logo.light}
+              />
+            </figure>
           )}
         </div>
         <img className="object-cover w-full h-full" src={image} />
         {frameNumber == 2 && (
           <div className="absolute bottom-0 w-full text-center">
-            <HeadingXl
-              style={{ color: color }}
-              className="pb-5 max-[600px]:text-20 max-[600px]:pb-4"
-            >
+            <HeadingXl style={{ color: color }} className="pb-4 text-20">
               {formValues?.businessName}
             </HeadingXl>
             {(formValues?.contactNumber || formValues?.businessAddress) && (
@@ -88,10 +95,10 @@ const GreetingCard = React.forwardRef(
           <div className="absolute bottom-0 w-full">
             {!isEmptyData && (
               <div
-                className="text-white py-[10px] sm:py-[14px] px-3 sm:px-[33px] flex flex-col"
+                className="text-white py-[10px] sm:py-[10px] px-3 sm:px-[25px] flex flex-col"
                 style={{ backgroundColor: color }}
               >
-                <HeadingXl className="text-white max-[600px]:text-20">
+                <HeadingXl className="text-white text-20">
                   {formValues?.businessName}
                 </HeadingXl>
                 <div className="flex items-center gap-x-1">
@@ -124,10 +131,7 @@ const GreetingCard = React.forwardRef(
         )}
         {frameNumber == 4 && (
           <div className="absolute bottom-0 w-full text-center">
-            <HeadingXl
-              style={{ color: color }}
-              className="pb-5 max-[600px]:text-20 max-[600px]:pb-4"
-            >
+            <HeadingXl style={{ color: color }} className="pb-4 text-20">
               {formValues?.businessName}
             </HeadingXl>
             {(formValues?.contactNumber || formValues?.businessAddress) && (
