@@ -28,12 +28,6 @@ export const RequestCallbackForm = () => {
   });
   const { toast } = useToast();
   const requestCallbackMutation = useRequestCallback({
-    onSuccess: () => {
-      toast({
-        intent: "successOutline",
-        title: "Request Submitted!",
-      });
-    },
     onError: (error) => {
       if (error?.response?.data?.detail) {
         toast({
@@ -67,13 +61,13 @@ export const RequestCallbackForm = () => {
         />
         <HeadingLg className="pb-1.5">
           {requestCallbackMutation.isSuccess
-            ? "Thank you for reaching out!"
+            ? "Thank you for your interest!"
             : "Need to talk in a call?"}
         </HeadingLg>
         <BodyMd className="text-default-secondary">
           {requestCallbackMutation.isSuccess
-            ? "Our team will get back to you promptly to address and resolve your concerns."
-            : "You can request a callback and our team will call you back soon."}
+            ? "Our team will reachout to you soon."
+            : "You can request a callback, and our team will contact you soon."}
         </BodyMd>
       </div>
       <Form {...form}>

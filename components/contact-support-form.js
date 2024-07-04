@@ -176,11 +176,11 @@ export const ContactSupportForm = () => {
             <div>
               <EmptyResultState
                 imageSrc="/img/submission.png"
-                title="Thank you for submission!"
+                title="Thank you for contacting us!"
                 description={
-                  "Ticket ID " +
-                  mutation?.data.number +
-                  " has been successfully assigned. We'll get back to you soon."
+                  "Your support ticket id is " +
+                  `#${mutation?.data.number}` +
+                  " and we will update you soon in the support inbox."
                 }
               ></EmptyResultState>
             </div>
@@ -207,7 +207,7 @@ export const ContactSupportForm = () => {
                 size="2"
                 href="/help-and-supports/support-messages"
               >
-                <span>View Support Messages</span>
+                <span>View Support Ticket</span>
               </ButtonLink>
             </DialogClose>
 
