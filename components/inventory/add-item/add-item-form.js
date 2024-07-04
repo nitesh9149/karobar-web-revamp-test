@@ -46,6 +46,7 @@ export const AddItemForm = ({
   units,
   taxOptions,
 }) => {
+  console.log("values", initialvalues);
   const [currentTab, setCurrentTab] = useState("pricing");
   const router = useRouter();
   const { toast } = useToast();
@@ -234,7 +235,7 @@ export const AddItemForm = ({
     formData.append("wholesale_quantity", convertToFloat(wholesaleQuantity));
     formData.append("primary_unit", measuringUnit?.primaryUnit || "");
     formData.append("secondary_unit", measuringUnit?.secondaryUnit || "");
-    formData.append("conversion_rate", measuringUnit?.conversionRate || 1);
+    formData.append("conversion_rate", measuringUnit?.conversionRate || "");
     formData.append("tax_rate", taxRate);
     formData.append("code", code);
     formData.append("description", description);

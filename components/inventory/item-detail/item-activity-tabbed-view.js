@@ -177,28 +177,6 @@ const itemTypeOptions = [
   },
 ];
 
-function ImageRow({ noOfPreviews = 3, images, className, ...props }) {
-  const totalImagesLeftAfterPreviews = images.length - noOfPreviews;
-  return (
-    <div className={cn("flex gap-1 ", className)} {...props}>
-      {images.slice(0, noOfPreviews).map((image, idx) => (
-        <figure
-          key={idx}
-          className="relative w-6 h-6 rounded-1 overflow-hidden"
-        >
-          {/* :TODO: fix alt tag */}
-          <Image alt="complete" fill className="object-cover" src={image} />
-        </figure>
-      ))}
-      <div className="bg-surface  flex items-center justify-center w-6 h-6 rounded-1">
-        <p className="font-medium text-12 text-default">
-          +{totalImagesLeftAfterPreviews}
-        </p>
-      </div>
-    </div>
-  );
-}
-
 const images = [
   "https://images.unsplash.com/photo-1522252234503-e356532cafd5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OHx8bWFjYm9va3xlbnwwfHwwfHx8MA%3D%3D",
   "https://images.unsplash.com/photo-1587654780291-39c9404d746b?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8bGVnb3xlbnwwfHwwfHx8MA%3D%3D",

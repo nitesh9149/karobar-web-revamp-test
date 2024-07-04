@@ -195,7 +195,7 @@ export function ItemsTable() {
                 <TableSkeleton col={8} />
               ) : (
                 allItems?.length > 0 &&
-                allItems.map((item) => (
+                allItems.map((item, i) => (
                   <TableRow
                     key={item.idx}
                     onClick={() =>
@@ -266,15 +266,16 @@ export function ItemsTable() {
                     </TableCell>
                     <TableCell>
                       <div className="gap-x-6 flex items-center">
-                        <p>
-                          {item?.stock_value
-                            ? currencyFormatter(item?.stock_value)
-                            : TABLE_FALLBACK_TEXT}
+                        <p className="min-w-[120px]">
+                          {currencyFormatter(item?.stock_value ?? 0)}
                         </p>
+                        <div onClick={(e) => e.stopPropagation()}>
+                          <ItemOperationDropdown
+                            type="tableAction"
+                            item={item}
+                          />
+                        </div>
                       </div>
-                    </TableCell>
-                    <TableCell onClick={(e) => e.stopPropagation()}>
-                      <ItemOperationDropdown type="tableAction" item={item} />
                     </TableCell>
                   </TableRow>
                 ))

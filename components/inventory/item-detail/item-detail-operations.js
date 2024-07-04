@@ -112,7 +112,7 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
                   </IconButton>
                 </DropdownMenuTrigger>
               </TooltipTrigger>
-              <TooltipContent title="Actions" />
+              <TooltipContent title="More Actions" />
             </Tooltip>
           ) : (
             <Button iconEnd={ChevronDown} intent="outline" size="2">

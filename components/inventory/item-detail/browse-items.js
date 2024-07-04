@@ -93,7 +93,7 @@ export function BrowseItems() {
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
-          <div className="flex justify-start flex-shrink-0 gap-2 overflow-x-auto scrollbar-thin pb-1">
+          <div className="flex -m-2 p-2 justify-start flex-shrink-0 gap-2 overflow-x-auto scrollbar-thin pb-2">
             <CategorySelect
               value={category}
               onChange={(value) => setCategory(value)}
@@ -154,16 +154,22 @@ function ItemsCardSkeleton() {
 }
 
 function Item({ idx, name, category_title, image_1 }) {
-  const { query } = useRouter();
-  const active = query.id === idx;
+  const router = useRouter();
+  const active = router.query.id === idx;
   return (
     <li className="flex flex-col">
-      <BrowseCard active={active} href={`/inventory/item-detail/${idx}`}>
+      <BrowseCard
+        active={active}
+        as="div"
+        onClick={() => router.push(`/inventory/item-detail/${idx}`)}
+      >
         <div className="flex gap-x-3">
-          <Avatar className="w-12">
-            <AvatarImage src={image_1} alt={name} />
-            <AvatarFallback>{getFirstCharUpperCase(name)}</AvatarFallback>
-          </Avatar>
+          <ImagePreview src={[image_1]}>
+            <Avatar className="w-12">
+              <AvatarImage src={image_1} alt={name} />
+              <AvatarFallback>{getFirstCharUpperCase(name)}</AvatarFallback>
+            </Avatar>
+          </ImagePreview>
           <div className="flex flex-col gap-1">
             <BodyMd className="capitalize">{name}</BodyMd>
             <BodySm>{category_title}</BodySm>
