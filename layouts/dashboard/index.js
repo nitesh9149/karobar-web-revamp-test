@@ -4,7 +4,7 @@ import { Header } from "./header";
 import { useBusiness } from "@/context/business";
 import { SIDEBAR_KEY } from "@/data/constants";
 import { parseBoolean } from "@/utils";
-import { collectHref, getSettingLinks } from "../settings/sidebar";
+import { collectAllHrefs, getSettingLinks } from "../settings/sidebar";
 import { useRouter } from "next/router";
 import { ProtectedLayout } from "../protected";
 import { ErrorBoundary } from "@/components/error-boundary";
@@ -19,7 +19,7 @@ function HeaderAndSidebar({ children }) {
   const { business, featureSetting } = useBusiness();
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
-    const settingHrefs = collectHref(
+    const settingHrefs = collectAllHrefs(
       getSettingLinks(business.business.profileType)
     );
     if (settingHrefs.includes(router.asPath)) return false;

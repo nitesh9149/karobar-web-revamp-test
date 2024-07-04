@@ -13,7 +13,7 @@ const BusinessProfilePage = () => {
       <NextSeo title="Business Profile" />
       <Page className="space-y-6">
         <PageHeader title="Business Profile" />
-        <div className="max-w-[620px] ">
+        <div className="md:max-w-[620px] ">
           {/* We don't want to show form with stale data if it is being fetched in the background */}
           {isLoading || isFetching ? (
             <Skeleton className="rounded-5 h-32" />
