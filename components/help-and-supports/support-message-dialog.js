@@ -7,10 +7,6 @@ import {
   DialogFooter,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import {
-  SupportMessageCard,
-  getStatusTitle,
-} from "@/components/help-and-supports/support-message-card.js.js";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "../ui/button";
 import { WhatsappIcon } from "../icons";
@@ -21,6 +17,7 @@ import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import Link from "next/link";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import VisuallyHidden from "../ui/visually-hidden";
+import { SupportMessageCard, getStatusTitle } from "./support-message-card";
 
 function SupportMessageDialog({
   id,

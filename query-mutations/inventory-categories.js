@@ -1,4 +1,3 @@
-import { useBusiness } from "@/context/business";
 import {
   createInventoryCategory,
   deleteInventoryCategory,
@@ -14,13 +13,22 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
-function usePaginatedInventoryCategories({ params } = {}) {
-  const {
-    business: { business },
-  } = useBusiness();
+const inventoryCategoryKeys = {
+  all: ["business", "inventory-category"],
+
+  lists: () => [...inventoryCategoryKeys.all, "list"],
+
+  infiniteList: () => [...inventoryCategoryKeys.lists(), "infinite"],
+  infiniteLists: (filters) => [...inventoryCategoryKeys.lists(), filters],
+
+  details: () => [...inventoryCategoryKeys.all, "detail"],
+  detail: (id) => [...inventoryCategoryKeys.details(), id],
+};
+
+function useInfiniteInventoryCategories({ params } = {}) {
   return useInfiniteQuery({
     initialPageParam: 1,
-    queryKey: ["paginated-inventory-categories", "list", business.idx, params],
+    queryKey: inventoryCategoryKeys.infiniteLists(params),
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
@@ -30,11 +38,8 @@ function usePaginatedInventoryCategories({ params } = {}) {
 }
 
 function useInventoryCategoriesDetail(idx) {
-  const {
-    business: { business },
-  } = useBusiness();
   return useQuery({
-    queryKey: ["inventory-category-detail", business.idx, idx],
+    queryKey: inventoryCategoryKeys.detail(idx),
     queryFn: getInventoryCategoriesDetail(idx),
   });
 }
@@ -46,21 +51,19 @@ function useCreateOrUpdateInventoryCategory({
   onError,
 }) {
   const queryClient = useQueryClient();
-  const {
-    business: { business },
-  } = useBusiness();
   return useMutation({
     mutationFn:
       mode === "edit" ? updateInventoryCategory : createInventoryCategory,
     onSuccess: (data) => {
       queryClient.invalidateQueries({
-        queryKey: ["paginated-inventory-categories"],
-        queryKey: ["inventory", "all", "categories", business.idx],
+        queryKey: inventoryCategoryKeys.lists(),
       });
+
       mode === "edit" &&
         queryClient.invalidateQueries({
-          queryKey: ["inventory-category-detail", business.idx, data.idx],
+          queryKey: inventoryCategoryKeys.detail(data.idx),
         });
+
       onSuccess?.(data);
     },
     onError: (error) => {
@@ -75,7 +78,7 @@ function useDeleteInventoryCategory({ onSuccess }) {
     mutationFn: deleteInventoryCategory,
     onSuccess: (data) => {
       queryClient.invalidateQueries({
-        queryKey: ["paginated-inventory-categories"],
+        queryKey: inventoryCategoryKeys.lists(),
       });
       onSuccess?.(data);
     },
@@ -83,7 +86,7 @@ function useDeleteInventoryCategory({ onSuccess }) {
 }
 
 export {
-  usePaginatedInventoryCategories,
+  useInfiniteInventoryCategories,
   useCreateOrUpdateInventoryCategory,
   useDeleteInventoryCategory,
   useInventoryCategoriesDetail,

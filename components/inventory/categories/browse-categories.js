@@ -3,7 +3,6 @@ import { SearchInput } from "@/components/ui/input";
 import { HeadingLg } from "@/components/ui/typography";
 import { CategoryCard, CategoryList } from "./category-card";
 import { AddCategoryDialog } from "./add-category-dialog";
-import { usePaginatedInventoryCategories } from "@/query-mutations/inventory-categories";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Empty,
@@ -13,33 +12,27 @@ import {
 } from "@/components/ui/empty-state";
 import Image from "next/image";
 import { useState } from "react";
-import { useDebounce } from "@uidotdev/usehooks";
+import { useDebounce } from "@/hooks/use-debounce";
+import { useInfiniteInventoryCategories } from "@/query-mutations/inventory-categories";
 
 export function BrowseCategories() {
   const [searchValue, setSearchValue] = useState("");
-  const debouncedSearchValue = useDebounce(searchValue, 200);
-  const {
-    data: inventoryCategories,
-    hasNextPage,
-    isLoading,
-    fetchNextPage,
-  } = usePaginatedInventoryCategories({
-    params: {
-      search: debouncedSearchValue,
-      page_size: 15,
-    },
-  });
-  const filteredInventoryCategories =
-    inventoryCategories?.pages.flatMap((page) => page.results) || [];
+  const debouncedSearchValue = useDebounce(searchValue);
+  const { data, hasNextPage, isLoading, fetchNextPage } =
+    useInfiniteInventoryCategories({
+      params: {
+        search: debouncedSearchValue,
+        page_size: 15,
+      },
+    });
+  const inventoryCategories = data?.pages.flatMap((page) => page.results) || [];
   return (
     <>
       <div className="px-6 pb-6 pt-7">
         <div className="flex items-center justify-between">
           <HeadingLg>
             Item Categories{" "}
-            {inventoryCategories?.pages[0].count > 0
-              ? `(${inventoryCategories?.pages[0].count})`
-              : ""}
+            {data?.pages[0].count > 0 ? `(${data?.pages[0].count})` : ""}
           </HeadingLg>
           <AddCategoryDialog />
         </div>
@@ -55,8 +48,8 @@ export function BrowseCategories() {
       <CategoryList fetchNextPage={fetchNextPage} hasNextPage={hasNextPage}>
         <>
           {!isLoading ? (
-            filteredInventoryCategories.length ? (
-              filteredInventoryCategories?.map(({ idx, name, total_items }) => (
+            inventoryCategories.length ? (
+              inventoryCategories?.map(({ idx, name, total_items }) => (
                 <CategoryCard
                   key={idx}
                   idx={idx}
