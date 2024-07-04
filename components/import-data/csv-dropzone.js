@@ -274,7 +274,7 @@ function CsvDropzone({ type, populate, maxRows = 500 }) {
             </svg>
             <BodyMd className="mb-2">
               <BodyMd as="span" className="font-medium">
-                Click to upload
+                Click to Upload
               </BodyMd>{" "}
               or drag and drop
             </BodyMd>

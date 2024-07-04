@@ -39,9 +39,9 @@ function FaqCategoriesListSection() {
   return (
     <>
       <header className="text-center pb-10">
-        <HeadingXl>How can we help you</HeadingXl>
+        <HeadingXl>Get Help and Support</HeadingXl>
         <BodyMd weight={"400"} className="text-default-secondary pb-4 pt-1">
-          Just pop your question below to get an answer or browse topics
+          We have following questions already answered which might help you
         </BodyMd>
         <div className="max-w-[350px] mx-auto">
           <SearchInput
@@ -63,7 +63,7 @@ function FaqCategoriesListSection() {
                 {faqsSearchList.map(({ question, answer, idx, video_link }) => (
                   <AccordionItem key={idx} value={idx}>
                     <AccordionTrigger>
-                      <HeadingMd className="py-4">{question}</HeadingMd>
+                      <HeadingMd className="py-4 font-medium">{question}</HeadingMd>
                     </AccordionTrigger>
                     <AccordionContent>
                       <BodyMd className="text-default-secondary" weight={"400"}>
@@ -71,7 +71,7 @@ function FaqCategoriesListSection() {
                       </BodyMd>
                       {video_link && (
                         <WatchVideoDialog
-                          className="mt-4"
+                          className="mt-2"
                           videoLabel="Watch Video"
                           linkEmbed={getYoutubeIdFromEmbedLink(video_link)}
                           title={question}
@@ -119,7 +119,7 @@ function FaqCategoriesListSection() {
                   >
                     <div className="border border-soft p-6 rounded-5 hover:bg-secondary hover:border-hover h-full">
                       <Image
-                        className="w-[36px] h-[36px] rounded-full object-contain"
+                        className="w-[36px] h-[36px] object-contain"
                         width={36}
                         height={36}
                         src={icon ? icon : "/img/logo-placeholder.png"}

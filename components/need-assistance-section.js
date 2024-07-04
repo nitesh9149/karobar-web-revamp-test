@@ -10,7 +10,8 @@ function NeedAssistanceSection() {
       <div>
         <HeadingLg className="pb-3">Need Assistance for any issue?</HeadingLg>
         <BodyMd weight={"400"} className="text-default-secondary pb-5">
-          Don&apos;t worry we&apos;re here for you
+          You can create a support ticket for any issues or enquiry and we will
+          get back to you soon
         </BodyMd>
         <div className="flex flex-wrap gap-3">
           <ContactSupportDialog>

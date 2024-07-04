@@ -28,9 +28,11 @@ import {
 import Image from "next/image";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 export function ItemsTable() {
   const router = useRouter();
+  const currencyFormatter = useCurrencyPositionFormatter();
   const categoryId = router.query.id;
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
     useInventoryItems({
@@ -85,7 +87,9 @@ export function ItemsTable() {
                       {getFirstCharUpperCase(item?.name)}
                     </AvatarFallback>
                   </Avatar>
-                  <BodySm className="max-w-32 truncate">{item?.name}</BodySm>
+                  <BodySm className="max-w-32 truncate">
+                    {item?.name.charAt(0).toUpperCase() + item?.name.slice(1)}
+                  </BodySm>
                 </div>
               </TableCell>
               <TableCell>{item?.item_type_title}</TableCell>
@@ -116,20 +120,20 @@ export function ItemsTable() {
               </TableCell>
               <TableCell>
                 {item?.sales_price
-                  ? `Rs. ${formatNumber(item.sales_price)}`
+                  ? currencyFormatter(item.sales_price)
                   : TABLE_FALLBACK_TEXT}
               </TableCell>
               <TableCell>
                 {" "}
                 {item?.purchase_price
-                  ? `Rs. ${formatNumber(item.purchase_price)}`
+                  ? currencyFormatter(item.purchase_price)
                   : TABLE_FALLBACK_TEXT}
               </TableCell>
               <TableCell>
                 <div className="gap-x-6 flex items-center">
                   <p>
                     {item?.stock_value
-                      ? `Rs. ${formatNumber(item.stock_value)}`
+                      ? currencyFormatter(item.stock_value)
                       : TABLE_FALLBACK_TEXT}
                   </p>
                 </div>

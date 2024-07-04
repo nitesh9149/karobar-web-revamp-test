@@ -27,8 +27,7 @@ function SendFeedbackDialog({ children }) {
           />
           <HeadingLg className="pb-1.5">Send us your feedback</HeadingLg>
           <BodyMd className="text-default-secondary">
-            Your suggestions will help us improve our app even more, please
-            provide us your feedback.
+            Your suggestions will help us improve our app even more.
           </BodyMd>
         </div>
         <FeedbackForm submitSuccess={submitSuccess} />
