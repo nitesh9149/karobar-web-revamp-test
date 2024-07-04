@@ -33,7 +33,7 @@ async function updatePaymentAccount({ accountId, ...payload }) {
 }
 
 async function deletePaymentAccount(accountId) {
-  const response = await authAxios.get(`/business-accounts/${accountId}/`);
+  const response = await authAxios.delete(`/business-accounts/${accountId}/`);
   return response.data;
 }
 

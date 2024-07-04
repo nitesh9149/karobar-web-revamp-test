@@ -46,7 +46,7 @@ function AccountDetailInfoWithActions() {
               isLoading && "animate-pulse"
             )}
           >
-            {currencyFormatter(data?.net_amount ?? 0)}
+            {currencyFormatter(Math.abs(data?.net_amount ?? 0))}
           </HeadingXl>
         </div>
 

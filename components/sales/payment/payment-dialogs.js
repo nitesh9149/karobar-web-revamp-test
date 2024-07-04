@@ -1,4 +1,3 @@
-"use client";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { PaymentDialogContent, PaymentForm } from "./payment-form";
 import { useSerialNumbers } from "@/query-mutations/transactions";
@@ -27,6 +26,7 @@ const AddPaymentDialog = ({
             Add {type}
           </Button>
         </DialogTrigger>
+
         <PaymentDialogContent title={`Add ${type}`}>
           <PaymentForm
             serialNumber={serialNumber}
