@@ -45,22 +45,21 @@ const GreetingCard = React.forwardRef(
             <div className="w-[100px] h-[70px]"></div>
           )}
           {!hideKarobarLogo && (
-            <Image
-              alt="Logo for karobar"
-              width={120}
-              height={33}
-              className="object-contain"
-              src={REGION.logo.light}
-            />
+            <figure className="relative w-[120px] h-[33px]">
+              <Image
+                alt="Logo for karobar"
+                fill
+                quality={1}
+                className="object-contain"
+                src={REGION.logo.light}
+              />
+            </figure>
           )}
         </div>
         <img className="object-cover w-full h-full" src={image} />
         {frameNumber == 2 && (
           <div className="absolute bottom-0 w-full text-center">
-            <HeadingXl
-              style={{ color: color }}
-              className="pb-4 text-20"
-            >
+            <HeadingXl style={{ color: color }} className="pb-4 text-20">
               {formValues?.businessName}
             </HeadingXl>
             {(formValues?.contactNumber || formValues?.businessAddress) && (
@@ -132,10 +131,7 @@ const GreetingCard = React.forwardRef(
         )}
         {frameNumber == 4 && (
           <div className="absolute bottom-0 w-full text-center">
-            <HeadingXl
-              style={{ color: color }}
-              className="pb-4 text-20"
-            >
+            <HeadingXl style={{ color: color }} className="pb-4 text-20">
               {formValues?.businessName}
             </HeadingXl>
             {(formValues?.contactNumber || formValues?.businessAddress) && (

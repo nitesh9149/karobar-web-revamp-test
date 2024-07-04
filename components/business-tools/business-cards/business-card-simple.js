@@ -160,13 +160,14 @@ const BusinessCardSimple = React.forwardRef(({ formValues, color }, ref) => {
       </div>
       <div className="bg-white h-full w-[172px] relative flex justify-center items-center">
         {imgPreview ? (
-          <Image
-            className="z-50 mr-12 w-[140px] h-auto"
-            width={140}
-            height={50}
-            src={imgPreview}
-            alt="business card logo"
-          />
+          <figure className="relative w-[140px] h-[100px] mr-12 z-50 ">
+            <Image
+              className="object-contain"
+              fill
+              src={imgPreview}
+              alt="business card logo"
+            />
+          </figure>
         ) : (
           <Heading2Xl className="z-50 mr-12" style={{ color: color }}>
             {getFirstLetterOfEveryWord(formValues?.businessName).toUpperCase()}
