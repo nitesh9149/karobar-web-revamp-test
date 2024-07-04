@@ -51,17 +51,27 @@ import {
 
 export const StockDetailsSection = ({
   control,
+  watch,
+  setValue,
   units,
   selectedPrimaryUnit,
   selectedSecondaryUnit,
 }) => {
+  const watchLowStock = watch("lowStockQuantity");
+  const watchOpeningStock = watch("openingStock");
   const [isAddSerialNumberDialogOpen, toggleSerialNumberDialog] = useToggle();
-  const [isStockAlert, toggleStockAlert] = useToggle();
+  const [isStockAlert, toggleStockAlert] = useToggle(!!watchLowStock.stock);
   const [isSerialTracking, toggleSerialTracking] = useToggle();
   const [isBatchTracking, toggleBatchTracking] = useToggle();
   const [isBatchCloseDialogOpen, toggleBatchCloseDialog] = useToggle();
   const [isSerialCloseDialogOpen, toggleSerialCloseDialog] = useToggle();
   const { primaryUnit, secondaryUnit, conversionRate } = units;
+
+  //if no opening stock, low stock alert should be disabled
+  const resetLowStock = () => {
+    toggleStockAlert();
+    setValue("lowStockQuantity", { stock: "", type: "primary" });
+  };
   return (
     <>
       {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -192,7 +202,12 @@ export const StockDetailsSection = ({
                 {primaryUnit && secondaryUnit ? (
                   <UnitsDropdownInput
                     value={value}
-                    onChange={onChange}
+                    onChange={(value) => {
+                      onChange(value);
+                      if (value?.stock === "") {
+                        resetLowStock();
+                      }
+                    }}
                     options={[
                       { label: selectedPrimaryUnit, value: "primary" },
                       { label: selectedSecondaryUnit, value: "secondary" },
@@ -204,7 +219,12 @@ export const StockDetailsSection = ({
                     <PositiveDecimalInput
                       value={value.stock}
                       className={selectedPrimaryUnit && "pr-16"}
-                      onChange={(val) => onChange({ ...value, stock: val })}
+                      onChange={(val) => {
+                        onChange({ ...value, stock: val });
+                        if (val === "") {
+                          resetLowStock();
+                        }
+                      }}
                       endIcon={selectedPrimaryUnit && `/${selectedPrimaryUnit}`}
                       {...rest}
                     />
@@ -257,6 +277,7 @@ export const StockDetailsSection = ({
           </div>
           <Switch
             aria-label="show Low Stock Alert"
+            disabled={!watchOpeningStock?.stock}
             checked={isStockAlert}
             onCheckedChange={toggleStockAlert}
           />

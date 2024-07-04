@@ -15,7 +15,6 @@ import { HeadingLg } from "@/components/ui/typography";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useInventoryTransactions } from "@/query-mutations/inventory";
 import { cn } from "@/utils";
-import Image from "next/image";
 import { useState } from "react";
 import { TableEmptySection } from "./table-empty";
 import { RemarkHoverCard } from "@/components/remark-hover-card";
@@ -28,8 +27,10 @@ import {
 } from "@/components/ui/select";
 import { useDebounce } from "@/hooks/use-debounce";
 import { Badge } from "@/components/ui/badge";
+import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 
 export function ItemActivityTabbedView({ itemId }) {
+  const quantityFormatter = useQuantityFormatter();
   const [itemType, setItemType] = useState(itemTypeOptions[0].value);
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search);
@@ -61,7 +62,7 @@ export function ItemActivityTabbedView({ itemId }) {
       {!isLoading && transactions?.count < 1 ? (
         <TableEmptySection title="Item Activity" />
       ) : (
-        <Table className="mt-7">
+        <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Type</TableHead>
@@ -114,7 +115,7 @@ export function ItemActivityTabbedView({ itemId }) {
                         >
                           <span>{type === "reduce" ? "-" : "+"}</span>
                           <span>
-                            {parseFloat(quantity ?? 0)} {unit_title}
+                            {quantityFormatter(quantity ?? 0)} {unit_title}
                           </span>
                         </p>
                       </TableCell>
@@ -124,7 +125,7 @@ export function ItemActivityTabbedView({ itemId }) {
                             quantity > low_stock ? "primarySoft" : "errorSoft"
                           }
                         >
-                          {parseFloat(net_quantity ?? 0)} {unit_title}
+                          {quantityFormatter(net_quantity ?? 0)} {unit_title}
                         </Badge>
                       </TableCell>
                       <TableCell>

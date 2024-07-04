@@ -45,8 +45,8 @@ export const AddItemForm = ({
   settings,
   units,
   taxOptions,
+  categoryId,
 }) => {
-  console.log("values", initialvalues);
   const [currentTab, setCurrentTab] = useState("pricing");
   const router = useRouter();
   const { toast } = useToast();
@@ -108,7 +108,7 @@ export const AddItemForm = ({
     resolver: zodResolver(addInventoryFormSchema),
     defaultValues: {
       name: initialvalues?.name || "",
-      category: initialvalues?.category || "",
+      category: initialvalues?.category || categoryId || "",
       itemLocation: initialvalues?.item_location || "",
       itemType: initialvalues?.item_type || itemTypes[0].value,
       measuringUnit: {
@@ -194,6 +194,12 @@ export const AddItemForm = ({
       taxRate,
       itemLocation,
     } = values;
+    if (parseFloat(lowStockQuantity.stock) > parseFloat(openingStock.stock)) {
+      return toast({
+        intent: "destructiveOutline",
+        title: "Opening Stock cannot be less than Low Stock",
+      });
+    }
     const meta = { batch: null, serial: null };
     const formData = new FormData();
     formData.append("name", name);
@@ -629,6 +635,8 @@ export const AddItemForm = ({
           <TabsContent value="stock" className="space-y-6">
             <StockDetailsSection
               control={form.control}
+              watch={form.watch}
+              setValue={form.setValue}
               units={watchMeasuringUnit}
               selectedPrimaryUnit={selectedPrimaryUnit}
               selectedSecondaryUnit={selectedSecondaryUnit}

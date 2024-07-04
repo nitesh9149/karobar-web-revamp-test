@@ -6,7 +6,6 @@ import { IconButton } from "@/components/ui/icon-button";
 import { SearchInput } from "@/components/ui/input";
 import { BodyMd, BodySm, HeadingLg } from "@/components/ui/typography";
 import { AddItemBtnGroup } from "./add-item-btn-group";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -35,8 +34,9 @@ import {
 import Image from "next/image";
 import { ItemsCardList } from "./items-card-list";
 import { useDebounce } from "@/hooks/use-debounce";
-import { getFirstCharUpperCase } from "@/utils";
+import { cn, getFirstCharUpperCase } from "@/utils";
 import { ImagePreview } from "@/components/image-preview";
+import Avatar from "@/components/avatar";
 
 export function BrowseItems() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -93,14 +93,14 @@ export function BrowseItems() {
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
-          <div className="flex -m-2 p-2 justify-start flex-shrink-0 gap-2 overflow-x-auto scrollbar-thin pb-2">
+          <FiltersWrapper>
             <CategorySelect
               value={category}
               onChange={(value) => setCategory(value)}
             />
             <StockSelect value={stock} onChange={(value) => setStock(value)} />
             <TypeFilter value={type} onChange={(value) => setType(value)} />
-          </div>
+          </FiltersWrapper>
         </div>
       </div>
       <ItemsCardList fetchNextPage={fetchNextPage} hasNextPage={hasNextPage}>
@@ -165,10 +165,11 @@ function Item({ idx, name, category_title, image_1 }) {
       >
         <div className="flex gap-x-3">
           <ImagePreview src={[image_1]}>
-            <Avatar className="w-12">
-              <AvatarImage src={image_1} alt={name} />
-              <AvatarFallback>{getFirstCharUpperCase(name)}</AvatarFallback>
-            </Avatar>
+            <Avatar
+              src={image_1}
+              alt={name}
+              fallback={getFirstCharUpperCase(name)}
+            />
           </ImagePreview>
           <div className="flex flex-col gap-1">
             <BodyMd className="capitalize">{name}</BodyMd>
@@ -177,5 +178,18 @@ function Item({ idx, name, category_title, image_1 }) {
         </div>
       </BrowseCard>
     </li>
+  );
+}
+
+export function FiltersWrapper({ children, className }) {
+  return (
+    <div
+      className={cn(
+        "flex -m-2 p-2 justify-start flex-shrink-0 gap-2 overflow-x-auto scrollbar-none",
+        className
+      )}
+    >
+      {children}
+    </div>
   );
 }

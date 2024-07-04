@@ -2,6 +2,7 @@ import { cn } from "@/utils";
 import FsLightbox from "fslightbox-react";
 import Image from "next/image";
 import React, { useState } from "react";
+import { createPortal } from "react-dom";
 
 const ImagePreview = ({ src = [], children }) => {
   const [toggler, setToggler] = useState(false);
@@ -15,9 +16,11 @@ const ImagePreview = ({ src = [], children }) => {
       >
         {children}
       </div>
-      {src.some(
-        (item) => item !== "" && item !== null && item !== undefined
-      ) && <FsLightbox toggler={toggler} sources={src} />}
+      {!!src[0] &&
+        createPortal(
+          <FsLightbox toggler={toggler} sources={src} />,
+          document.body
+        )}
     </>
   );
 };
@@ -73,15 +76,15 @@ function ImageGridWithPreviews({
           </div>
         )}
       </div>
-      {validFilteredImages.some(
-        (item) => item !== "" && item !== null && item !== undefined
-      ) && (
-        <FsLightbox
-          toggler={lightboxController.toggler}
-          sources={validFilteredImages}
-          slide={lightboxController.slide}
-        />
-      )}
+      {!!images[0] &&
+        createPortal(
+          <FsLightbox
+            toggler={lightboxController.toggler}
+            sources={validFilteredImages}
+            slide={lightboxController.slide}
+          />,
+          document.body
+        )}
     </>
   );
 }

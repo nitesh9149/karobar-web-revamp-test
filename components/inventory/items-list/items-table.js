@@ -50,6 +50,7 @@ import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { getFirstCharUpperCase } from "@/utils";
 import { ImagePreview } from "@/components/image-preview";
+import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 
 export function ItemsTable() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -60,6 +61,7 @@ export function ItemsTable() {
   const router = useRouter();
 
   const currencyFormatter = useCurrencyPositionFormatter();
+  const quantityFormatter = useQuantityFormatter();
 
   const debouncedSearch = useDebounce(searchTerm);
 
@@ -226,7 +228,8 @@ export function ItemsTable() {
                     <TableCell>
                       {item?.net_quantity > item?.low_stock ? (
                         <p>
-                          {item?.net_quantity} {item?.primary_unit_title}
+                          {quantityFormatter(item?.net_quantity ?? 0)}{" "}
+                          {item?.primary_unit_title}
                         </p>
                       ) : (
                         <Tooltip>
@@ -238,7 +241,8 @@ export function ItemsTable() {
                                   : "text-error"
                               }
                             >
-                              {item?.net_quantity} {item?.primary_unit_title}
+                              {quantityFormatter(item?.net_quantity ?? 0)}{" "}
+                              {item?.primary_unit_title}
                             </button>
                           </TooltipTrigger>
                           <TooltipContent

@@ -37,6 +37,7 @@ const transformTaxOptions = (data) => {
 const AddInventoryItemPage = () => {
   const router = useRouter();
   const itemId = router?.query?.id;
+  const categoryId = router?.query?.category;
   const { data: itemDetail, isLoading } = useInventoryItemDetail(itemId, {
     enabled: !!itemId,
   });
@@ -48,6 +49,8 @@ const AddInventoryItemPage = () => {
   );
 
   const { data: units, isLoading: isUnitsLoading } = useAllInventoryUnits();
+
+  console.log("cate", categoryId);
 
   return (
     <>
@@ -80,6 +83,7 @@ const AddInventoryItemPage = () => {
             initialvalues={itemDetail}
             settings={inventorySettings}
             units={units}
+            categoryId={categoryId}
             taxOptions={transformTaxOptions(taxRate)}
           />
         )}
