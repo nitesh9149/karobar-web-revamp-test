@@ -25,7 +25,7 @@ import {
 import { Badge } from "../ui/badge";
 import { ExpandableSearch } from "../expandable-search";
 import { DateTooltip } from "../date-tooltip";
-import RemarkHoverCard from "../remark-hover-card";
+import { RemarkHoverCard } from "../remark-hover-card";
 import { useRouter } from "next/router";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";

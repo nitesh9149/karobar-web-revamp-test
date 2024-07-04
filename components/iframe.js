@@ -5,7 +5,7 @@ function IFrameWithFallback({ linkEmbed, title }) {
   const [showVideo, setShowVideo] = useState(false);
   return (
     <iframe
-      className="w-full h-[604px] mt-8 rounded-5"
+      className="w-full h-[580px] mt-8 rounded-5"
       onLoad={() => {
         setShowVideo(true);
       }}

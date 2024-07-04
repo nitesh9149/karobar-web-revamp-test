@@ -1,4 +1,3 @@
-import { useBusiness } from "@/context/business";
 import {
   adjustBalance,
   createPaymentAccount,
@@ -17,21 +16,49 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useRouter } from "next/router";
+import { transactionKeys } from "./transactions";
+
+const paymentAccountKeys = {
+  all: ["business", "payment-account"],
+
+  lists: () => [...paymentAccountKeys.all, "list"],
+  infiniteLists: () => [...paymentAccountKeys.lists(), "infinite"],
+
+  list: (filters) => [...paymentAccountKeys.lists(), { filters }],
+  infiniteList: (filters) => [
+    ...paymentAccountKeys.lists(),
+    "infinite",
+    filters,
+  ],
+
+  details: () => [...paymentAccountKeys.all, "detail"],
+  detail: (id) => [...paymentAccountKeys.details(), id],
+};
 
 function usePaymentAccounts() {
-  const business = useBusiness();
   return useQuery({
-    queryKey: ["payment-account", "list", business.business.idx],
+    queryKey: paymentAccountKeys.lists(),
     queryFn: getPaymentAccounts,
     placeholderData: keepPreviousData,
   });
 }
 
-function usePaginatedPaymentAccounts() {
-  const business = useBusiness();
+function useInfinitePaymentAccounts() {
   return useInfiniteQuery({
     initialPageParam: 1,
-    queryKey: ["payment-account", "list", business.business.idx, "paginated"],
+    queryKey: paymentAccountKeys.infiniteLists(),
+    queryFn: getPaginatedPaymentAccounts,
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+    placeholderData: keepPreviousData,
+  });
+}
+
+function usePaginatedPaymentAccounts() {
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: paymentAccountKeys.infiniteLists(),
     queryFn: getPaginatedPaymentAccounts,
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
@@ -43,16 +70,14 @@ function usePaginatedPaymentAccounts() {
 function usePaymentAccountDetail() {
   const router = useRouter();
   const accountId = router.query.id;
-
   return useQuery({
-    queryKey: ["payment-account", "detail", accountId],
+    queryKey: paymentAccountKeys.detail(accountId),
     queryFn: () => getPaymentAccountDetail(accountId),
   });
 }
 
 function useAddOrUpdatePaymentAccount({ editMode, onSuccess, onError }) {
   const accountId = useRouter().query.id;
-  const business = useBusiness();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -67,24 +92,27 @@ function useAddOrUpdatePaymentAccount({ editMode, onSuccess, onError }) {
     },
 
     onSuccess(data) {
-      queryClient.invalidateQueries({
-        queryKey: ["payment-account", "list", business.business.idx],
-      });
+      queryClient.invalidateQueries({ queryKey: paymentAccountKeys.lists() });
       editMode &&
         queryClient.invalidateQueries({
-          queryKey: ["payment-account", "detail", accountId],
+          queryKey: paymentAccountKeys.detail(accountId),
         });
-
       onSuccess?.(data);
     },
   });
 }
 
 function useDeletePaymentAccount({ onSuccess, onError }) {
-  const accountId = useRouter().query.id;
+  const router = useRouter();
+  const accountId = router.query.id;
+  const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: () => deletePaymentAccount(accountId),
     onSuccess(data) {
+      queryClient.invalidateQueries({
+        queryKey: paymentAccountKeys.lists(),
+      });
       onSuccess?.(data);
     },
     onError(error) {
@@ -95,17 +123,19 @@ function useDeletePaymentAccount({ onSuccess, onError }) {
 
 function useAdjustBalance({ onSuccess, onError }) {
   const accountId = useRouter().query.id;
-  const business = useBusiness();
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: adjustBalance,
     onSuccess: (data) => {
       queryClient.invalidateQueries({
-        queryKey: ["payment-account", "detail", accountId],
+        queryKey: paymentAccountKeys.detail(accountId),
       });
       queryClient.invalidateQueries({
-        queryKey: ["payment-account", "list", business.business.idx],
+        queryKey: paymentAccountKeys.lists(),
+      });
+      queryClient.invalidateQueries({
+        queryKey: transactionKeys.lists(),
       });
       onSuccess?.(data);
     },
@@ -118,17 +148,19 @@ function useAdjustBalance({ onSuccess, onError }) {
 function useTransferBalance({ onSuccess, onError }) {
   const router = useRouter();
   const accountId = router.query.id;
-  const business = useBusiness();
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: transferBalance,
     onSuccess: (data) => {
       queryClient.invalidateQueries({
-        queryKey: ["payment-account", "detail", accountId],
+        queryKey: paymentAccountKeys.detail(accountId),
       });
       queryClient.invalidateQueries({
-        queryKey: ["payment-account", "list", business.business.idx],
+        queryKey: paymentAccountKeys.lists(),
+      });
+      queryClient.invalidateQueries({
+        queryKey: transactionKeys.lists(),
       });
       onSuccess?.(data);
     },
@@ -139,6 +171,7 @@ function useTransferBalance({ onSuccess, onError }) {
 }
 
 export {
+  paymentAccountKeys,
   usePaymentAccounts,
   usePaginatedPaymentAccounts,
   usePaymentAccountDetail,
@@ -146,4 +179,5 @@ export {
   useAdjustBalance,
   useTransferBalance,
   useAddOrUpdatePaymentAccount,
+  useInfinitePaymentAccounts,
 };

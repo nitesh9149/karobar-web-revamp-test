@@ -57,6 +57,21 @@ async function getSerialNumbers() {
   return response.data.meta;
 }
 
+async function updateTransaction({ idx, ...payload }) {
+  const response = await authAxios.patch(
+    `/business-accounts/transactions/${idx}/`,
+    payload
+  );
+  return response.data;
+}
+
+async function deleteTransaction(idx) {
+  const response = await authAxios.delete(
+    `/business-accounts/transactions/${idx}/`
+  );
+  return response.data;
+}
+
 export {
   getTransactionList,
   getTransactions,
@@ -65,4 +80,6 @@ export {
   getDeletedTransactionList,
   restoreTransaction,
   deleteTransactionPermanently,
+  updateTransaction,
+  deleteTransaction,
 };

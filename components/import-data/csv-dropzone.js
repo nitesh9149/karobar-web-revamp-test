@@ -127,7 +127,7 @@ function CsvDropzone({ type, populate, maxRows = 500 }) {
         if (type === PARTIES) {
           if (!partyColumns.every((column) => column in columnMapping)) {
             setLoading(false);
-            return setError("file-invalid-columns");
+            return setError("file-invalid-type");
           }
           const payload = sheetDataWithoutColumns.map((data, index) => {
             const balanceType = data[columnMapping["Receivable/Payable"]];
@@ -149,7 +149,7 @@ function CsvDropzone({ type, populate, maxRows = 500 }) {
         } else {
           if (!itemColumns.every((column) => column in columnMapping)) {
             setLoading(false);
-            return setError("file-invalid-columns");
+            return setError("file-invalid-type");
           }
           const payload = sheetDataWithoutColumns.map((data, index) => {
             return {
@@ -273,8 +273,8 @@ function CsvDropzone({ type, populate, maxRows = 500 }) {
               />
             </svg>
             <BodyMd className="mb-2">
-              <BodyMd as="span" weight="600">
-                Click to upload
+              <BodyMd as="span" className="font-medium">
+                Click to Upload
               </BodyMd>{" "}
               or drag and drop
             </BodyMd>

@@ -6,11 +6,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import {
-  ImageUpload,
-  InputwithIcons,
-  InputwithDropdown,
-} from "@/components/ui/input";
+import { ImageUpload, InputwithDropdown, Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { forwardRef, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -214,8 +210,7 @@ export const BusinessProfileForm = ({ businessDetail }) => {
                   <FormItem>
                     <FormLabel>Business Name</FormLabel>
                     <FormControl>
-                      <InputwithIcons
-                        aria-required
+                      <Input
                         placeholder="Enter your Business Name"
                         {...field}
                       />
@@ -231,7 +226,7 @@ export const BusinessProfileForm = ({ businessDetail }) => {
                   <FormItem>
                     <FormLabel>Business Contact Number</FormLabel>
                     <FormControl>
-                      <InputwithIcons
+                      <Input
                         placeholder="Enter your Business Contact Number"
                         {...field}
                       />
@@ -249,10 +244,7 @@ export const BusinessProfileForm = ({ businessDetail }) => {
               <FormItem>
                 <FormLabel>Business Email</FormLabel>
                 <FormControl>
-                  <InputwithIcons
-                    placeholder="Enter your Business Email"
-                    {...field}
-                  />
+                  <Input placeholder="Enter your Business Email" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -355,7 +347,7 @@ export const BusinessProfileForm = ({ businessDetail }) => {
                 <FormItem>
                   <FormLabel>Street Address</FormLabel>
                   <FormControl>
-                    <InputwithIcons
+                    <Input
                       placeholder="Enter the name of the Street"
                       {...field}
                     />

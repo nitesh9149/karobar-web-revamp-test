@@ -64,6 +64,8 @@ function FeatureSettingProvider({ featureSetting, children }) {
         ...featureSetting,
         ...persistedFeatureSetting,
       };
+
+      console.log({ initialFeatureSetting });
     }
     storeRef.current = createFeatureSettingsStore(featureSetting);
   }
