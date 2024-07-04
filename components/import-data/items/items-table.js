@@ -116,25 +116,35 @@ const ItemRow = ({ row, updateRow, deleteRow }) => {
           );
         })}
         <TableCell>
-          <IconButton
-            label="Edit Item"
-            intent="neutralSoft"
-            className="bg-transparent"
-            onClick={() => setModalOpen(true)}
-          >
-            <EditIcon />
-          </IconButton>
-          <IconButton
-            intent="neutralSoft"
-            label="Delete Item"
-            onClick={(e) => {
-              e.stopPropagation();
-              deleteRow(row.local_id);
-            }}
-            className="bg-transparent hover:text-icon-error text-icon-error"
-          >
-            <TrashIcon />
-          </IconButton>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <IconButton
+                label="Edit Item"
+                intent="neutralSoft"
+                className="bg-transparent"
+                onClick={() => setModalOpen(true)}
+              >
+                <EditIcon />
+              </IconButton>
+            </TooltipTrigger>
+            <TooltipContent title="Edit Item" />
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <IconButton
+                intent="neutralSoft"
+                label="Delete Item"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  deleteRow(row.local_id);
+                }}
+                className="bg-transparent hover:text-icon-error text-icon-error"
+              >
+                <TrashIcon />
+              </IconButton>
+            </TooltipTrigger>
+            <TooltipContent title="Delete Item" />
+          </Tooltip>
         </TableCell>
       </TableRow>
       <Dialog open={isModalOpen} onOpenChange={setModalOpen}>

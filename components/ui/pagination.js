@@ -30,12 +30,12 @@ const PaginationLink = ({ className, isActive, size = "2", ...props }) => (
   <Button
     aria-current={isActive ? "page" : undefined}
     {...props}
-    intent={isActive ? "outline" : "ghost"}
+    intent={isActive ? "primary" : "ghost"}
     size={size}
     className={cn(
       "w-[40px] h-[40px] border-soft text-default-secondary hover:text-primary hover:border hover:border-soft hover:bg-secondary",
       className,
-      isActive && "text-primary"
+      isActive && "text-white"
     )}
   />
 );

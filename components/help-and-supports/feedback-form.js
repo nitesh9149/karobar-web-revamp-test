@@ -6,8 +6,7 @@ import {
   FormLabel,
   FormMessage,
 } from "../ui/form";
-import { Button, ButtonWithLoader } from "../ui/button";
-import { Fragment, useState } from "react";
+import { ButtonWithLoader } from "../ui/button";
 import { Textarea } from "../ui/text-area";
 import { MultiImageUpload } from "../multi-image-upload";
 import { DialogFooter } from "../ui/dialog";
@@ -18,7 +17,6 @@ import { useToast } from "@/hooks/use-toast";
 import { useSendFeedback } from "@/query-mutations/support";
 
 export const FeedbackForm = ({ submitSuccess }) => {
-  const [viewImageUpload, setViewImageUpload] = useState(false);
   const form = useForm({
     resolver: zodResolver(callbackSchema),
     defaultValues: {
@@ -31,7 +29,7 @@ export const FeedbackForm = ({ submitSuccess }) => {
     onSuccess: () => {
       toast({
         intent: "successOutline",
-        title: "Feedback Submitted!",
+        title: "Thank you for sending us your feedback!",
       });
       submitSuccess();
     },
@@ -76,26 +74,13 @@ export const FeedbackForm = ({ submitSuccess }) => {
             </FormItem>
           )}
         />
-        {!viewImageUpload ? (
-          <Button
-            onClick={() => setViewImageUpload(true)}
-            intent="ghost"
-            className="text-primary font-normal p-0 hover:bg-transparent active:bg-transparent mt-4"
-          >
-            <Fragment>
-              <span className="material-symbols-outlined">
-                add_photo_alternate
-              </span>
-              Attach Screenshot
-            </Fragment>
-          </Button>
-        ) : (
-          <div className="mt-4">
+        <div className="mt-4">
             <FormField
               control={form.control}
               name="images"
               render={({ field: { value, onChange } }) => (
                 <FormItem>
+                  <FormLabel>Attach Images</FormLabel>
                   <MultiImageUpload
                     imageCount={3}
                     value={value}
@@ -105,7 +90,6 @@ export const FeedbackForm = ({ submitSuccess }) => {
               )}
             />
           </div>
-        )}
 
         <DialogFooter className="justify-center sm:justify-center md:justify-center">
           <ButtonWithLoader

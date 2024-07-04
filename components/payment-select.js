@@ -24,7 +24,7 @@ const PaymentSelect = React.forwardRef(
               <SelectValue placeholder="Select Method" />
             </SelectTrigger>
           </FormControl>
-          <SelectContent sameAsTriggerWidth className="p-2">
+          <SelectContent sameAsTriggerWidth className="p-2 max-h-[200px]">
             {options?.length < 1 ? (
               <div className="text-14 text-default grid place-content-center">
                 No Results Found.
@@ -34,7 +34,9 @@ const PaymentSelect = React.forwardRef(
                 <SelectItem key={idx} value={idx}>
                   <SelectJustifyBetween>
                     <span className="max-w-[90px] truncate">
-                      <SelectItemText>{account_name.split(' ')[0]}</SelectItemText>
+                      <SelectItemText>
+                        {account_name.split(" ")[0]}
+                      </SelectItemText>
                     </span>
                     <BodySm
                       className={cn(

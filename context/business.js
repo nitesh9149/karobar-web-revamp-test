@@ -29,7 +29,6 @@ function BusinessProvider({ children, featureSetting, setFeatureSetting }) {
 
   async function setBusinessInfo(data) {
     const formattedData = snakeToCamelCase(data);
-    console.log("inside setBusinessInfo", { formattedData });
 
     if (formattedData.business.idx !== business?.business.idx) {
       try {
@@ -40,12 +39,7 @@ function BusinessProvider({ children, featureSetting, setFeatureSetting }) {
         );
 
         const formattedBusinessDetail = snakeToCamelCase(businessDetail);
-
         setFeatureSetting(formattedBusinessDetail.meta);
-        console.log(
-          "this value is being used to update business",
-          formattedData
-        );
         setBusiness(formattedData);
         setPrepareForBusinessSwitch(false);
         localStorage.removeItem(FEATURE_SETTING_KEY);
