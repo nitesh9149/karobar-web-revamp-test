@@ -108,7 +108,7 @@ const AddUpdateAccountForm = ({
           : AccountType.Enum.wallet,
       accountName: detail?.account_name ?? "",
       accountId: detail?.account_id ?? "",
-      balance: detail?.opening_balance ?? 0,
+      balance: detail?.opening_balance ? Number(detail?.opening_balance) : "",
       accountHolder: detail?.account_holder ?? "",
     },
   });
@@ -147,7 +147,7 @@ const AddUpdateAccountForm = ({
                         form.clearErrors();
                         form.setValue("accountId", "");
                         form.setValue("accountName", "");
-                        form.setValue("balance", 0);
+                        form.setValue("balance", "");
                         form.setValue("accountHolder", "");
                         field.onChange(value);
                       }}
@@ -284,9 +284,7 @@ const addOrUpdateAccountSchema = z
     accountType: z.string(),
     accountName: z.string().optional(),
     accountId: z.string().optional(),
-    balance: z.coerce
-      .number()
-      .gt(0, { message: "Balance must be greater than zero" }),
+    balance: z.coerce.number().min(0, { message: "Please enter a balance" }),
     accountHolder: z.string().optional(),
   })
   .superRefine((val, ctx) => {
