@@ -49,10 +49,10 @@ function ImageGridWithPreviews({
     validFilteredImages.length - noOfPreviews;
   const previewImages = validFilteredImages.slice(0, noOfPreviews);
 
-  if (validFilteredImages?.length < 1) return;
+  if (validFilteredImages?.length === 0) return null;
 
   return (
-    <>
+    <div onClick={(e) => e.stopPropagation()}>
       <div className={cn("flex gap-1 ", className)} {...props}>
         {previewImages.map((image, idx) => (
           <figure
@@ -68,24 +68,30 @@ function ImageGridWithPreviews({
             />
           </figure>
         ))}
+
         {totalImagesLeftAfterPreviews > 0 && (
-          <div className="bg-surface  flex items-center justify-center w-6 h-6 rounded-1">
+          <div className="bg-surface flex items-center justify-center w-6 h-6 rounded-1">
             <p className="font-medium text-12 text-default">
               +{totalImagesLeftAfterPreviews}
             </p>
           </div>
         )}
       </div>
+
       {!!images[0] &&
         createPortal(
           <FsLightbox
+            type="image"
+            onClose={(instance) => {
+              console.log({ instance });
+            }}
             toggler={lightboxController.toggler}
             sources={validFilteredImages}
             slide={lightboxController.slide}
           />,
           document.body
         )}
-    </>
+    </div>
   );
 }
 
