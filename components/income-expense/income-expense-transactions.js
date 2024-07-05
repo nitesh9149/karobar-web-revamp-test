@@ -49,6 +49,7 @@ import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-
 import { usePaymentAccounts } from "@/query-mutations/payment";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { ImageGridWithPreviews } from "../image-preview";
 
 export function IncomeExpenseTransactions({ type = "expense" }) {
   const [selectedSortBy, setSelectedSortBy] = useState("");
@@ -133,7 +134,16 @@ export function IncomeExpenseTransactions({ type = "expense" }) {
                     incomeExpenseList?.map((expense) => (
                       <TableRow key={expense.idx}>
                         <TableCell>
-                          {expense.number.replace(/\//g, "-")}
+                          <div className="flex flex-col gap-1">
+                            {expense.number.replace(/\//g, "-")}
+                            <ImageGridWithPreviews
+                              images={[
+                                expense.image_1,
+                                expense.image_2,
+                                expense.image_3,
+                              ]}
+                            />
+                          </div>
                         </TableCell>
                         <TableCell>
                           <DateTooltip date={expense.date} />
@@ -227,7 +237,7 @@ const DeleteIncomeExpenseItem = ({ type, expenseIdx }) => {
     onSuccess() {
       toast({
         intent: "successOutline",
-        title: `${typeTitle} deleted successfullly!`,
+        title: `${typeTitle} moved to recycle bin successfully!`,
       });
       setShowDeleteExpenseDialog(false);
     },

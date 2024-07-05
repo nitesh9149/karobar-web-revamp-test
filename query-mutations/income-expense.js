@@ -22,25 +22,30 @@ import {
 } from "@tanstack/react-query";
 
 const incomeExpenseKeys = {
-  all: ["business", "income-expense"],
+  all: ["business", "transaction"],
 
   lists: () => [...incomeExpenseKeys.all, "list"],
   infiniteLists: () => [...incomeExpenseKeys.lists(), "infinite"],
   categoryLists: () => [...incomeExpenseKeys.all, "category", "list"],
-  infiniteCategoryLists: () => [...incomeExpenseKeys.categoryLists, "infinite"],
+  infiniteCategoryLists: () => [
+    ...incomeExpenseKeys.categoryLists(),
+    "infinite",
+  ],
   categoryDetails: () => [...incomeExpenseKeys.all, "category", "detail"],
 
   list: (filters) => [...incomeExpenseKeys.lists(), { filters }],
   infiniteList: (filters) => [
-    ...incomeExpenseKeys.lists(),
-    "infinite",
-    filters,
+    ...incomeExpenseKeys.infiniteLists(),
+    { filters },
   ],
   infiniteCategoryList: (filters) => [
     ...incomeExpenseKeys.infiniteCategoryLists(),
     filters,
   ],
   categoryDetail: (id) => [...incomeExpenseKeys.categoryDetails(), id],
+
+  details: () => [...incomeExpenseKeys.all, "detail"],
+  detail: (id) => [...incomeExpenseKeys.details(), id],
 };
 
 function useIncomeExpenseCategories({ params, options }) {
@@ -66,7 +71,7 @@ function useAllIncomeExpenseCategories({ params } = {}) {
 
 function useIncomeExpenseCategoriesDetail(idx) {
   return useQuery({
-    queryKey: incomeExpenseKeys.categoryDetail(id),
+    queryKey: incomeExpenseKeys.categoryDetail(idx),
     enabled: idx ? true : false,
     queryFn: getIncomeExpenseCategoriesDetail(idx),
   });
@@ -157,22 +162,22 @@ function useCreateOrUpdateIncomeExpense(
       mode === "Edit" ? updateIncomeExpense(expenseId) : createIncomeExpense,
     onSuccess(data) {
       queryClient.invalidateQueries({
-        queryKey: ["transaction", "list", "infinite", business.idx],
+        queryKey: incomeExpenseKeys.infiniteLists(),
       });
       queryClient.invalidateQueries({
-        queryKey: ["expense-categories"],
+        queryKey: incomeExpenseKeys.infiniteCategoryLists(),
       });
       queryClient.invalidateQueries({
-        queryKey: ["expense-category-detail"],
+        queryKey: incomeExpenseKeys.categoryDetails(),
       });
       queryClient.invalidateQueries({
-        queryKey: ["detail"],
+        queryKey: incomeExpenseKeys.detail(data?.idx),
       });
       queryClient.invalidateQueries({
         queryKey: ["serial", "numbers", business.idx],
       });
       queryClient.invalidateQueries({
-        queryKey: ["payment-account"],
+        queryKey: ["business", "payment-account", "list"],
       });
       onSuccess?.(data);
     },
@@ -187,13 +192,17 @@ function useDeleteIncomeExpense({ onSuccess }) {
   return useMutation({
     mutationFn: deleteIncomeExpense,
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["expense-categories"] });
       queryClient.invalidateQueries({
-        queryKey: ["transaction", "list", "infinite"],
+        queryKey: incomeExpenseKeys.infiniteCategoryLists(),
       });
-      queryClient.invalidateQueries({ queryKey: ["expense-category-detail"] });
       queryClient.invalidateQueries({
-        queryKey: ["payment-account"],
+        queryKey: incomeExpenseKeys.infiniteLists(),
+      });
+      queryClient.invalidateQueries({
+        queryKey: incomeExpenseKeys.categoryDetails(),
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["business", "payment-account", "list"],
       });
       onSuccess?.(data);
     },
