@@ -108,7 +108,9 @@ const AddUpdateAccountForm = ({
           : AccountType.Enum.wallet,
       accountName: detail?.account_name ?? "",
       accountId: detail?.account_id ?? "",
-      balance: detail?.opening_balance ? Number(detail?.opening_balance) : "",
+      balance: detail?.opening_balance
+        ? Math.abs(Number(detail?.opening_balance))
+        : "",
       accountHolder: detail?.account_holder ?? "",
     },
   });
