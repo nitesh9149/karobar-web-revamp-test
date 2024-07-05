@@ -2,6 +2,7 @@ import { Fragment, useEffect, useState } from "react";
 import { OnboardingFlow } from "@/components/login/onboarding-flow";
 import { NextSeo } from "next-seo";
 import { RedirectLoader } from "@/components/redirect-loader";
+import Cookies from "js-cookie";
 
 export default function LoginPage() {
   const [isMounted, setIsMounted] = useState(false);
