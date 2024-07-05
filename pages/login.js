@@ -2,11 +2,17 @@ import { Fragment, useEffect, useState } from "react";
 import { OnboardingFlow } from "@/components/login/onboarding-flow";
 import { NextSeo } from "next-seo";
 import { RedirectLoader } from "@/components/redirect-loader";
+import Cookies from "js-cookie";
+import { APPLOCK_STATUS, BUSINESS_IDX, TOKEN_KEY } from "@/data/constants";
 
 export default function LoginPage() {
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
+    Cookies.remove(BUSINESS_IDX);
+    Cookies.remove(TOKEN_KEY);
+    Cookies.remove(APPLOCK_STATUS);
+    localStorage.removeItem("isMultiusersVideo");
     setIsMounted(true);
   }, []);
 

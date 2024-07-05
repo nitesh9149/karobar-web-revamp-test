@@ -49,6 +49,11 @@ import {
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { AddPaymentDialog } from "../sales/payment/payment-dialogs";
 import { reduce } from "lodash";
+import { usePaymentAccounts } from "@/query-mutations/payment";
+import {
+  PaymentDialogContent,
+  PaymentForm,
+} from "../sales/payment/payment-form";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -208,8 +213,10 @@ export function Transactions() {
 }
 
 function TransactionRow({ transaction }) {
-  const [reduceMoneyDialogOpen, setReduceMoneyDialogOpen] = useState(false);
-  const [addMoneyDialogOpen, setAddMoneyDialogOpen] = useState(false);
+  const { data: paymentAccounts } = usePaymentAccounts();
+  const [paymentInOutDialogOpen, setPaymentInOutDialogOpen] = useState(false);
+  const [addReduceMoneyDialogOpen, setAddReduceMoneyDialogOpen] =
+    useState(false);
   const [transferBalanceDialogOpen, setTransferBalanceDialogOpen] =
     useState(false);
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
@@ -222,12 +229,18 @@ function TransactionRow({ transaction }) {
       <TableRow
         className="cursor-pointer"
         onClick={() => {
-          if (transaction.type === "reduce-money") {
-            setReduceMoneyDialogOpen(true);
-          } else if (transaction.type === "add-money") {
-            setAddMoneyDialogOpen(true);
+          if (
+            transaction.type === "reduce-money" ||
+            transaction.type === "add-money"
+          ) {
+            setAddReduceMoneyDialogOpen(true);
           } else if (transaction.type === "transfer-balance") {
             setTransferBalanceDialogOpen(true);
+          } else if (
+            transaction.type === "payment-in" ||
+            transaction.type === "payment-out"
+          ) {
+            setPaymentInOutDialogOpen(true);
           }
         }}
       >
@@ -235,13 +248,13 @@ function TransactionRow({ transaction }) {
           <BodySm className="text-default">
             {transaction.type_name} {`#${transaction.number}`}
           </BodySm>
-          <BodyXs>
-            {["add-money", "reduce-money", "transfer-balance"].includes(
-              transaction.type
-            )
-              ? null
-              : transaction.party_details?.name ?? TABLE_FALLBACK_TEXT}
-          </BodyXs>
+          {["add-money", "reduce-money", "transfer-balance"].includes(
+            transaction.type
+          ) ? null : (
+            <BodyXs>
+              {transaction.party_details?.name ?? TABLE_FALLBACK_TEXT}
+            </BodyXs>
+          )}
         </TableCell>
         <TableCell>
           <DateTooltip date={transaction.date} />
@@ -254,7 +267,7 @@ function TransactionRow({ transaction }) {
               : "text-primary-hover"
           }
         >
-          {currencyFormatter(transaction.balance_amount)}
+          {currencyFormatter(transaction.from_account_net_balance)}
         </TableCell>
         <TableCell>
           {transaction?.note ? (
@@ -265,77 +278,86 @@ function TransactionRow({ transaction }) {
         </TableCell>
       </TableRow>
 
-      <Dialog
-        open={transferBalanceDialogOpen}
-        onOpenChange={setTransferBalanceDialogOpen}
-      >
-        <BalanceDialogContent
-          title="Transfer Balance"
-          hidden={deleteConfirmationDialogOpen}
+      {transaction.type === "transfer-balance" && (
+        <Dialog
+          open={transferBalanceDialogOpen}
+          onOpenChange={setTransferBalanceDialogOpen}
         >
-          <TransferBalanceForm
-            editMode
-            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-            afterSuccess={() => setTransferBalanceDialogOpen(false)}
-            transactionIdx={transaction.idx}
-            defaultValues={{
-              transferFrom: transaction.from_account,
-              transferTo: transaction.to_account,
-              totalAmount: transaction.total_amount,
-              date: new Date(transaction.date),
-              remarks: transaction.note,
-            }}
-          />
-        </BalanceDialogContent>
-      </Dialog>
+          <BalanceDialogContent
+            title="Transfer Balance"
+            hidden={deleteConfirmationDialogOpen}
+          >
+            <TransferBalanceForm
+              editMode
+              deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+              setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
+              afterSuccess={() => setTransferBalanceDialogOpen(false)}
+              transactionIdx={transaction.idx}
+              defaultValues={{
+                transferFrom: transaction.from_account,
+                transferTo: transaction.to_account,
+                totalAmount: transaction.total_amount,
+                date: new Date(transaction.date),
+                remarks: transaction.note,
+              }}
+            />
+          </BalanceDialogContent>
+        </Dialog>
+      )}
 
-      <Dialog
-        open={reduceMoneyDialogOpen}
-        onOpenChange={setReduceMoneyDialogOpen}
-      >
-        <BalanceDialogContent
-          hidden={deleteConfirmationDialogOpen}
-          title="Reduced Money Detail"
+      {(transaction.type === "add-money" ||
+        transaction.type === "reduce-money") && (
+        <Dialog
+          open={addReduceMoneyDialogOpen}
+          onOpenChange={addReduceMoneyDialogOpen}
         >
-          <AddOrReduceBalanceForm
-            editMode
-            transactionIdx={transaction.idx}
-            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-            afterSuccess={() => setReduceMoneyDialogOpen(false)}
-            adjustBalanceType={transaction.type}
-            defaultValues={{
-              account: transaction.from_account,
-              totalAmount: transaction.total_amount,
-              date: new Date(transaction.date),
-              remarks: transaction.note,
-            }}
-          />
-        </BalanceDialogContent>
-      </Dialog>
+          <BalanceDialogContent
+            hidden={deleteConfirmationDialogOpen}
+            title={`${
+              transaction.type === "add-money" ? "Added" : "Reduced"
+            } Money Detail`}
+          >
+            <AddOrReduceBalanceForm
+              editMode
+              transactionIdx={transaction.idx}
+              deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+              setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
+              afterSuccess={() => setAddReduceMoneyDialogOpen(false)}
+              adjustBalanceType={transaction.type}
+              defaultValues={{
+                account: transaction.from_account,
+                totalAmount: transaction.total_amount,
+                date: new Date(transaction.date),
+                remarks: transaction.note,
+              }}
+            />
+          </BalanceDialogContent>
+        </Dialog>
+      )}
 
-      <Dialog open={addMoneyDialogOpen} onOpenChange={setAddMoneyDialogOpen}>
-        <BalanceDialogContent
-          hidden={deleteConfirmationDialogOpen}
-          title="Added Money Detail"
+      {(transaction.type === "payment-in" ||
+        transaction.type === "payment-out") && (
+        <Dialog
+          open={paymentInOutDialogOpen}
+          onOpenChange={setPaymentInOutDialogOpen}
         >
-          <AddOrReduceBalanceForm
-            editMode
-            transactionIdx={transaction.idx}
-            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-            afterSuccess={() => setAddMoneyDialogOpen(false)}
-            adjustBalanceType={transaction.type}
-            defaultValues={{
-              account: transaction.from_account,
-              totalAmount: transaction.total_amount,
-              date: new Date(transaction.date),
-              remarks: transaction.note,
-            }}
-          />
-        </BalanceDialogContent>
-      </Dialog>
+          <PaymentDialogContent
+            title={`Edit ${
+              transaction.type === "payment-in" ? "Payment In" : "Payment Out"
+            }`}
+          >
+            <PaymentForm
+              type={
+                transaction.type === "payment-in" ? "Payment In" : "Payment Out"
+              }
+              isEditMode={true}
+              paymentDetails={transaction}
+              paymentMethods={paymentAccounts}
+              closeDialog={() => setPaymentInOutDialogOpen(false)}
+            />
+          </PaymentDialogContent>
+        </Dialog>
+      )}
     </Fragment>
   );
 }
