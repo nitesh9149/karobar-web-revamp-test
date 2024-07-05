@@ -89,18 +89,18 @@ function SupportMessageDialog({
           {images.length > 0 && (
             <div className="flex pb-0 gap-x-2 pt-2">
               {images.map((image, index) => (
-                <Image
-                  key={image}
-                  onClick={() => {
-                    setIndex(index);
-                    openImageDialog();
-                  }}
-                  alt="support message images"
-                  className="rounded-2 w-13 h-13 cursor-pointer object-contain"
-                  src={image}
-                  width={52}
-                  height={52}
-                />
+                <figure key={image} className="relative w-[52px] h-[52px]">
+                  <Image
+                    onClick={() => {
+                      setIndex(index);
+                      openImageDialog();
+                    }}
+                    alt="support message images"
+                    className="rounded-2 w-13 h-13 cursor-pointer object-contain"
+                    src={image}
+                    fill
+                  />
+                </figure>
               ))}
             </div>
           )}
