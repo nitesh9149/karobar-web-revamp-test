@@ -32,6 +32,8 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { Empty, EmptyDescription, EmptyTitle } from "../ui/empty-state";
 import { useTransactions } from "@/query-mutations/transactions";
 import { useDebounce } from "@/hooks/use-debounce";
+import { ImageGridWithPreviews } from "../image-preview";
+import { getInvoiceStatus } from "@/utils";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -127,42 +129,67 @@ export function Transactions() {
                 transactions?.map(
                   ({
                     balance_amount,
+                    used_amount,
                     total_amount,
                     idx,
+                    type,
                     date,
                     note,
                     type_name,
-                  }) => (
-                    <TableRow key={idx}>
-                      <TableCell>{type_name}</TableCell>
-                      <TableCell>
-                        <DateTooltip date={new Date(date)} />
-                      </TableCell>
-                      <TableCell>
-                        {currencyFormatter(Math.abs(total_amount))}
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          intent={idx % 2 ? "primarySoft" : "secondarySoft"}
-                          size="2"
-                        >
-                          {idx % 2 ? "PAID" : "UNPAID"}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <p className="text-primary">
-                          {currencyFormatter(Math.abs(balance_amount))}
-                        </p>
-                      </TableCell>
-                      <TableCell>
-                        {note ? (
-                          <RemarkHoverCard remark={note} />
-                        ) : (
-                          TABLE_FALLBACK_TEXT
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  )
+                    image_1,
+                    image_2,
+                    image_3,
+                  }) => {
+                    const status = getInvoiceStatus(total_amount, used_amount);
+                    return (
+                      <TableRow key={idx}>
+                        <TableCell>
+                          <div className="flex flex-col gap-1">
+                            <span>{type_name}</span>
+                            <ImageGridWithPreviews
+                              images={[image_1, image_2, image_3]}
+                            />
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <DateTooltip date={new Date(date)} />
+                        </TableCell>
+                        <TableCell>
+                          {currencyFormatter(Math.abs(total_amount))}
+                        </TableCell>
+                        <TableCell>
+                          {type === "party-opening-balance" ? (
+                            TABLE_FALLBACK_TEXT
+                          ) : (
+                            <Badge
+                              size="2"
+                              intent={
+                                status === "PAID"
+                                  ? "primarySoft"
+                                  : status === "UNPAID"
+                                  ? "errorSoft"
+                                  : "cyanSoft"
+                              }
+                            >
+                              {status}
+                            </Badge>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <p className="text-primary">
+                            {currencyFormatter(Math.abs(balance_amount))}
+                          </p>
+                        </TableCell>
+                        <TableCell>
+                          {note ? (
+                            <RemarkHoverCard remark={note} />
+                          ) : (
+                            TABLE_FALLBACK_TEXT
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  }
                 )
               )}
             </TableBody>
