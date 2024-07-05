@@ -18,6 +18,7 @@ import { useEffect } from "react";
 export const AddEditIncomeExpenseItem = ({
   control,
   setValue,
+  disabled,
   clearErrors,
   expenseItems = [],
   type = "expense",
@@ -26,10 +27,12 @@ export const AddEditIncomeExpenseItem = ({
     name: "expenseItems",
     control: control,
   });
+
   let subtotal = expenseItems?.reduce(
     (total, curr) => total + Number(curr.quantity) * Number(curr.rate),
     0
   );
+
   useEffect(() => {
     if (subtotal) {
       setValue(
@@ -39,7 +42,9 @@ export const AddEditIncomeExpenseItem = ({
       clearErrors("totalAmount");
     }
   }, [subtotal, setValue, clearErrors]);
+
   const typeTitle = type === "income" ? "Income" : "Expense";
+
   return (
     <div
       className={cn(
@@ -64,6 +69,7 @@ export const AddEditIncomeExpenseItem = ({
                   name={`expenseItems.${index}.name`}
                   render={({ field }) => (
                     <IncomeExpenseInputCell
+                      disabled={disabled}
                       value={field.value}
                       onChange={field.onChange}
                       placeholder="Enter item name"
@@ -75,6 +81,7 @@ export const AddEditIncomeExpenseItem = ({
                   name={`expenseItems.${index}.quantity`}
                   render={({ field }) => (
                     <IncomeExpenseInputCell
+                      disabled={disabled}
                       className="w-[30%]"
                       value={field.value}
                       onChange={field.onChange}
@@ -87,6 +94,7 @@ export const AddEditIncomeExpenseItem = ({
                   name={`expenseItems.${index}.rate`}
                   render={({ field }) => (
                     <IncomeExpenseInputCell
+                      disabled={disabled}
                       value={field.value}
                       className="w-[28%]"
                       name="rate"
@@ -106,6 +114,7 @@ export const AddEditIncomeExpenseItem = ({
         </Table>
       )}
       <Button
+        disabled={disabled}
         intent="plain"
         iconStart={PlusIcon}
         onClick={() => append({ name: "", quantity: "", rate: "" })}

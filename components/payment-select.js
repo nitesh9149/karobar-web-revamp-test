@@ -14,13 +14,13 @@ import { cn } from "@/utils";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 const PaymentSelect = React.forwardRef(
-  ({ value, onChange, readOnly = false, options = [] }, ref) => {
+  ({ value, onChange, disabled, options = [] }, ref) => {
     const currencyFormatter = useCurrencyPositionFormatter();
     return (
       <>
         <Select ref={ref} value={value} onValueChange={onChange}>
           <FormControl>
-            <SelectTrigger intent="transparent" disabled={readOnly} size="2">
+            <SelectTrigger intent="transparent" disabled={disabled} size="2">
               <SelectValue placeholder="Select Method" />
             </SelectTrigger>
           </FormControl>

@@ -20,6 +20,8 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { paymentAccountKeys } from "./payment";
+import { transactionKeys } from "./transactions";
 
 function useIncomeExpenseCategories({ params, options }) {
   const {
@@ -179,13 +181,9 @@ function useDeleteIncomeExpense({ onSuccess }) {
     mutationFn: deleteIncomeExpense,
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["expense-categories"] });
-      queryClient.invalidateQueries({
-        queryKey: ["transactions", "list"],
-      });
+      queryClient.invalidateQueries({ queryKey: transactionKeys.lists() });
       queryClient.invalidateQueries({ queryKey: ["expense-category-detail"] });
-      queryClient.invalidateQueries({
-        queryKey: ["payment-account"],
-      });
+      queryClient.invalidateQueries({ queryKey: paymentAccountKeys.lists() });
       onSuccess?.(data);
     },
   });

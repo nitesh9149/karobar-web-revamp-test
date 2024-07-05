@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/form";
 import { DatePicker, Input, PositiveDecimalInput } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React, { useState } from "react";
+import React, { Fragment, useState } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import {
@@ -30,7 +30,12 @@ import { PartiesSelect } from "../../parties-select";
 import { PaymentSelect } from "@/components/payment-select";
 import { useToast } from "@/hooks/use-toast";
 import { formatISO } from "date-fns";
-import { ChevronLeft, ChevronRight } from "@/components/icons";
+import {
+  ChevronLeft,
+  ChevronRight,
+  FilledEditIcon,
+  FilledTrashIcon,
+} from "@/components/icons";
 import { PrefixDialogContent, PrefixForm } from "./prefix-form";
 import { IconButton } from "@/components/ui/icon-button";
 import { useCreateOrUpdatePayment } from "@/query-mutations/transactions";
@@ -38,6 +43,8 @@ import { Slot } from "@radix-ui/react-slot";
 import { cn, incrementSerialNumber } from "@/utils";
 import { BodySm } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { DeletePaymentAlertDialog } from "./payment-actions";
+import { AlertDialog } from "@/components/ui/alert-dialog";
 
 const PaymentDialogContent = ({ title, children, trailingNode, ...props }) => {
   const [showPrefixDialog, setShowPrefixDialog] = useState(false);
@@ -79,11 +86,18 @@ const PaymentForm = ({
   isEditMode = false,
   paymentMethods,
   showSaveAndNew = true,
+  initialDisableField,
+  deleteConfirmationDialogOpen,
+  setDeleteConfirmationDialogOpen,
   ...props
 }) => {
   const { toast } = useToast();
   const currencyFormatter = useCurrencyPositionFormatter();
   const [isSaveAndNewMode, setSaveAndNewMode] = useState(false);
+  const [disableField, setDisableField] = useState(
+    initialDisableField || false
+  );
+
   const form = useForm({
     resolver: zodResolver(paymentSchema),
     defaultValues: {
@@ -227,6 +241,7 @@ const PaymentForm = ({
                       <FormControl>
                         {field.value?.split("/")?.length > 1 ? (
                           <PrefixDialog
+                            disabled={disableField}
                             value={field.value}
                             onChange={field.onChange}
                             type={type}
@@ -237,6 +252,7 @@ const PaymentForm = ({
                           <Input
                             intent="transparent"
                             type="number"
+                            disabled={disableField}
                             placeholder="Enter receipt number"
                             {...field}
                           />
@@ -244,16 +260,18 @@ const PaymentForm = ({
                       </FormControl>
                       <div className="flex items-center justify-between">
                         <FormLabel>Receipt No.</FormLabel>
-                        {field?.value?.split("/")?.length < 2 && (
-                          <PrefixDialog
-                            value={field.value}
-                            onChange={field.onChange}
-                            showAdd={true}
-                            type={type}
-                            showPrefixDialog={showPrefixDialog}
-                            setShowPrefixDialog={setShowPrefixDialog}
-                          />
-                        )}
+                        {disableField
+                          ? null
+                          : field?.value?.split("/")?.length < 2 && (
+                              <PrefixDialog
+                                value={field.value}
+                                onChange={field.onChange}
+                                showAdd={true}
+                                type={type}
+                                showPrefixDialog={showPrefixDialog}
+                                setShowPrefixDialog={setShowPrefixDialog}
+                              />
+                            )}
                       </div>
                     </FormItem>
                   )}
@@ -264,7 +282,11 @@ const PaymentForm = ({
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Date</FormLabel>
-                      <DatePicker date={field.value} setDate={field.onChange} />
+                      <DatePicker
+                        disabled={disableField}
+                        date={field.value}
+                        setDate={field.onChange}
+                      />
                       <FormMessage />
                     </FormItem>
                   )}
@@ -284,6 +306,7 @@ const PaymentForm = ({
                       </div>
                       <PartiesSelect
                         {...field}
+                        disabled={disableField}
                         placeholder="Search for party"
                       />
                       <FormMessage />
@@ -304,6 +327,7 @@ const PaymentForm = ({
                       <FormControl>
                         <PositiveDecimalInput
                           intent="transparent"
+                          disabled={disableField}
                           startIcon="Rs."
                           {...field}
                         />
@@ -321,6 +345,7 @@ const PaymentForm = ({
                       <PaymentSelect
                         value={field.value}
                         options={paymentMethods}
+                        disabled={disableField}
                         onChange={(value) => field.onChange(value)}
                       />
                       <FormMessage />
@@ -340,6 +365,7 @@ const PaymentForm = ({
                         placeholder="Enter remarks here..."
                         value={field.value}
                         intent="transparent"
+                        disabled={disableField}
                         onChange={field.onChange}
                         {...field}
                       />
@@ -355,6 +381,7 @@ const PaymentForm = ({
                     <MultiImageUpload
                       imageCount={3}
                       value={value}
+                      disabled={disableField}
                       onChange={(files) => onChange(files)}
                     />
                   </FormItem>
@@ -363,31 +390,63 @@ const PaymentForm = ({
             </div>
           </DialogContentBorderedScrollableArea>
           <DialogFooterBordered>
-            {isEditMode ? (
-              <DialogClose asChild>
-                <Button intent="outline">Cancel</Button>
-              </DialogClose>
+            {disableField ? (
+              <Fragment>
+                <AlertDialog
+                  open={deleteConfirmationDialogOpen}
+                  onOpenChange={setDeleteConfirmationDialogOpen}
+                >
+                  <DeletePaymentAlertDialog
+                    type={type}
+                    idx={paymentDetails?.idx}
+                    afterSuccess={() => {
+                      console.log("called delete payment alert dialog");
+                      closeDialog();
+                    }}
+                  >
+                    <Button intent="outline" iconStart={FilledTrashIcon}>
+                      Delete
+                    </Button>
+                  </DeletePaymentAlertDialog>
+                </AlertDialog>
+
+                <Button
+                  iconStart={FilledEditIcon}
+                  onClick={() => setDisableField(false)}
+                >
+                  Edit Details
+                </Button>
+              </Fragment>
             ) : (
-              <ButtonWithLoader
-                onClick={() => setSaveAndNewMode(true)}
-                disabledAndLoading={
-                  isSaveAndNewMode && createOrUpdatePaymentMutation.isPending
-                }
-                type="submit"
-                intent="outline"
-              >
-                Save & New
-              </ButtonWithLoader>
+              <Fragment>
+                {isEditMode ? (
+                  <DialogClose asChild>
+                    <Button intent="outline">Cancel</Button>
+                  </DialogClose>
+                ) : (
+                  <ButtonWithLoader
+                    onClick={() => setSaveAndNewMode(true)}
+                    disabledAndLoading={
+                      isSaveAndNewMode &&
+                      createOrUpdatePaymentMutation.isPending
+                    }
+                    type="submit"
+                    intent="outline"
+                  >
+                    Save & New
+                  </ButtonWithLoader>
+                )}
+                <ButtonWithLoader
+                  disabledAndLoading={
+                    !isSaveAndNewMode && createOrUpdatePaymentMutation.isPending
+                  }
+                  intent="primary"
+                  type="submit"
+                >
+                  {isEditMode ? "Update" : "Save"} {type}
+                </ButtonWithLoader>
+              </Fragment>
             )}
-            <ButtonWithLoader
-              disabledAndLoading={
-                !isSaveAndNewMode && createOrUpdatePaymentMutation.isPending
-              }
-              intent="primary"
-              type="submit"
-            >
-              {isEditMode ? "Update" : "Save"} {type}
-            </ButtonWithLoader>
           </DialogFooterBordered>
         </form>
       </Form>
@@ -420,6 +479,7 @@ const paymentSchema = z
 const PrefixDialog = ({
   value,
   onChange,
+  disabled,
   showPrefixDialog,
   setShowPrefixDialog,
   type,
@@ -430,11 +490,17 @@ const PrefixDialog = ({
     <Dialog open={showPrefixDialog} onOpenChange={setShowPrefixDialog}>
       <DialogTrigger asChild>
         {showAdd ? (
-          <Button intent="plain" className="py-0 h-auto" size="2">
+          <Button
+            disabled={disabled}
+            intent="plain"
+            className="py-0 h-auto"
+            size="2"
+          >
             Add Prefix
           </Button>
         ) : (
           <ButtonAsInput
+            disabled={disabled}
             intent="transparent"
             iconEnd={<ChevronRight />}
             displayValue

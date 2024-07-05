@@ -22,7 +22,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 export const PartiesSelect = React.forwardRef(function PartiesSelect(
-  { value, onChange, placeholder = "Search for party", ...props },
+  { value, disabled, onChange, placeholder = "Search for party", ...props },
   ref
 ) {
   const currencyFormatter = useCurrencyPositionFormatter();
@@ -66,8 +66,8 @@ export const PartiesSelect = React.forwardRef(function PartiesSelect(
     <Combobox
       by="idx"
       immediate
+      disabled={disabled}
       value={value}
-      // disabled={createPartyMutation.isPending}
       onChange={(value, e) => {
         onChange(value);
         if (value?.idx === null) {
