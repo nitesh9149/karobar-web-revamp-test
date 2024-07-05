@@ -24,7 +24,6 @@ function SupportMessageDialog({
   number,
   title,
   status,
-  statusValue,
   desc,
   date,
   solvedDate,
@@ -77,7 +76,6 @@ function SupportMessageDialog({
             number={number}
             title={title}
             status={status}
-            statusValue={statusValue}
             desc={desc}
             date={date}
             images={images}
@@ -86,59 +84,57 @@ function SupportMessageDialog({
         <DialogContentBasic
           title={`${title} - #${number}`}
           description={desc}
-          className="max-w-[500px] items-start"
+          className="max-w-[500px] items-start max-h-screen overflow-y-auto scrollbar-none"
         >
-          <DialogContentBorderedScrollableArea className="pt-0 mt-0">
-            {images.length > 0 && (
-              <div className="flex pb-0 gap-x-2 pt-2">
-                {images.map((image, index) => (
-                  <Image
-                    key={image}
-                    onClick={() => {
-                      setIndex(index);
-                      openImageDialog();
-                    }}
-                    alt="support message images"
-                    className="rounded-2 w-13 h-13 cursor-pointer object-contain"
-                    src={image}
-                    width={52}
-                    height={52}
-                  />
-                ))}
+          {images.length > 0 && (
+            <div className="flex pb-0 gap-x-2 pt-2">
+              {images.map((image, index) => (
+                <Image
+                  key={image}
+                  onClick={() => {
+                    setIndex(index);
+                    openImageDialog();
+                  }}
+                  alt="support message images"
+                  className="rounded-2 w-13 h-13 cursor-pointer object-contain"
+                  src={image}
+                  width={52}
+                  height={52}
+                />
+              ))}
+            </div>
+          )}
+          <ul className="mt-6 border border-soft rounded-4">
+            <li className="flex p-4 border-b border-b-soft">
+              <div className="w-[120px] font-medium">Status: </div>
+              <div>
+                <Badge
+                  intent={status === "pending" ? "orangeSoft" : "primarySoft"}
+                >
+                  <span className="!text-12 material-symbols-outlined filled-icon">
+                    {status === "pending" ? "update" : "check_circle"}
+                  </span>{" "}
+                  {getStatusTitle(status)}
+                </Badge>
               </div>
-            )}
-            <ul className="mt-6 border border-soft rounded-4">
-              <li className="flex p-4 border-b border-b-soft">
-                <div className="w-[120px] font-medium">Status: </div>
-                <div>
-                  <Badge
-                    intent={status === "pending" ? "orangeSoft" : "primarySoft"}
-                  >
-                    <span className="!text-12 material-symbols-outlined filled-icon">
-                      {status === "pending" ? "update" : "check_circle"}
-                    </span>{" "}
-                    {getStatusTitle(status)}
-                  </Badge>
-                </div>
-              </li>
-              <li className="flex p-4 border-b border-b-soft">
-                <div className="w-[120px] font-medium">Issued Date:</div>
-                <div>{dateFormatter(new Date(date), { time: true })}</div>
-              </li>
-              <li className="flex p-4 border-b border-b-soft">
-                <div className="w-[120px] font-medium">Closed Date:</div>
-                <div>
-                  {status == "solved"
-                    ? dateFormatter(new Date(solvedDate), { time: true })
-                    : TABLE_FALLBACK_TEXT}
-                </div>
-              </li>
-              <li className="flex p-4">
-                <div className="w-[120px] font-medium">Remarks:</div>
-                <div>{remarks ? remarks : TABLE_FALLBACK_TEXT}</div>
-              </li>
-            </ul>
-          </DialogContentBorderedScrollableArea>
+            </li>
+            <li className="flex p-4 border-b border-b-soft">
+              <div className="w-[120px] font-medium">Issued Date:</div>
+              <div>{dateFormatter(new Date(date), { time: true })}</div>
+            </li>
+            <li className="flex p-4 border-b border-b-soft">
+              <div className="w-[120px] font-medium">Closed Date:</div>
+              <div>
+                {status == "solved"
+                  ? dateFormatter(new Date(solvedDate), { time: true })
+                  : TABLE_FALLBACK_TEXT}
+              </div>
+            </li>
+            <li className="flex p-4">
+              <div className="w-[120px] font-medium">Remarks:</div>
+              <div>{remarks ? remarks : TABLE_FALLBACK_TEXT}</div>
+            </li>
+          </ul>
 
           <DialogFooter>
             {/* <Link href="https://wa.me/9761812176" target="_blank">
