@@ -15,7 +15,11 @@ function FollowUsSection({ about }) {
                 intent="outline"
                 size="2"
                 target="_blank"
-                href={`https://${type}.com/${value}`}
+                href={
+                  type === "linkedin"
+                    ? `https://${type}.com/company/${value}`
+                    : `https://${type}.com/${value}`
+                }
                 iconStart={socialIcons[type]}
               >
                 {value}
