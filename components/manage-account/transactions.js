@@ -39,7 +39,10 @@ import { DateTooltip } from "../date-tooltip";
 import { useDebounce } from "@/hooks/use-debounce";
 import { DateRangeFilter } from "../date-range-filter";
 import { format } from "date-fns";
-import { useInfiniteTransactions } from "@/query-mutations/transactions";
+import {
+  useInfiniteTransactions,
+  useSerialNumbers,
+} from "@/query-mutations/transactions";
 import { Dialog } from "../ui/dialog";
 import {
   AddOrReduceBalanceForm,
@@ -53,6 +56,10 @@ import {
   PaymentForm,
 } from "../sales/payment/payment-form";
 import { ImageGridWithPreviews } from "../image-preview";
+import {
+  IncomeExpenseDialogContent,
+  IncomeExpenseForm,
+} from "../income-expense/add-edit-income-expense-form";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -212,8 +219,12 @@ export function Transactions() {
 }
 
 function TransactionRow({ transaction }) {
+  const { data } = useSerialNumbers();
   const { data: paymentAccounts } = usePaymentAccounts();
+
   const [paymentInOutDialogOpen, setPaymentInOutDialogOpen] = useState(false);
+  const [incomeExpenseDialogOpen, setIncomeExpenseDialogOpen] = useState(false);
+  const [showPrefixDialog, setShowPrefixDialog] = useState(false);
   const [addReduceMoneyDialogOpen, setAddReduceMoneyDialogOpen] =
     useState(false);
   const [transferBalanceDialogOpen, setTransferBalanceDialogOpen] =
@@ -240,6 +251,11 @@ function TransactionRow({ transaction }) {
             transaction.type === "payment-out"
           ) {
             setPaymentInOutDialogOpen(true);
+          } else if (
+            transaction.type === "income" ||
+            transaction.type === "expense"
+          ) {
+            setIncomeExpenseDialogOpen(true);
           }
         }}
       >
@@ -351,6 +367,7 @@ function TransactionRow({ transaction }) {
           onOpenChange={setPaymentInOutDialogOpen}
         >
           <PaymentDialogContent
+            hidden={deleteConfirmationDialogOpen}
             title={`Edit ${
               transaction.type === "payment-in" ? "Payment In" : "Payment Out"
             }`}
@@ -359,12 +376,50 @@ function TransactionRow({ transaction }) {
               type={
                 transaction.type === "payment-in" ? "Payment In" : "Payment Out"
               }
+              deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+              setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
               isEditMode={true}
+              initialDisableField={true}
               paymentDetails={transaction}
               paymentMethods={paymentAccounts}
               closeDialog={() => setPaymentInOutDialogOpen(false)}
             />
           </PaymentDialogContent>
+        </Dialog>
+      )}
+
+      {(transaction.type === "income" || transaction.type === "expense") && (
+        <Dialog
+          open={incomeExpenseDialogOpen}
+          onOpenChange={setIncomeExpenseDialogOpen}
+        >
+          <IncomeExpenseDialogContent
+            hidden={showPrefixDialog || deleteConfirmationDialogOpen}
+            title={`Edit ${
+              transaction.type === "income" ? "Income" : "Expense"
+            } (Under Construction)`}
+          >
+            <IncomeExpenseForm
+              mode="edit"
+              type={transaction.type}
+              expenseDetail={transaction}
+              deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+              setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
+              initialDisableField={true}
+              prevSerialNumber={data?.[transaction.type]}
+              category={{
+                idx: transaction.category,
+                name: transaction.category_name,
+                type: transaction.type,
+              }}
+              showPrefixDialog={showPrefixDialog}
+              togglePrefixDialog={setShowPrefixDialog}
+              paymentMethods={paymentAccounts}
+              onSaveExpense={() => {
+                setIncomeExpenseDialogOpen(false);
+              }}
+            />
+          </IncomeExpenseDialogContent>
         </Dialog>
       )}
     </Fragment>
