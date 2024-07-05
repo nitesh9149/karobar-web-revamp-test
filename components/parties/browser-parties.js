@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import Image from "next/image";
 import { AddPartyBtnGroup } from "./add-party-btn-group";
 import {
@@ -50,7 +50,7 @@ function BrowseParties() {
     usePartiesList({
       params: {
         search: debouncedQuery,
-        party_type: partyType,
+        party_type: partyType === "allParty" ? null : partyType,
         custom_ordering: sortBy,
         amount_type: paymentType === "allPayment" ? "" : paymentType,
       },
@@ -190,6 +190,9 @@ function PartyTypeFilter({ value, onValueChange }) {
         <SelectValue placeholder="Type" />
       </SelectTrigger>
       <SelectContent>
+        <SelectItemWithItemText value="allParty">
+          All Party
+        </SelectItemWithItemText>
         {partyTypes.map((partyType) => (
           <SelectItemWithItemText key={partyType.value} value={partyType.value}>
             {partyType.label}
@@ -222,7 +225,9 @@ function PartyCategorySelect({ value, onValueChange }) {
   );
   const partyCategoryQuery = usePartyCategories();
 
-  return partyCategory ? (
+  return partyCategory &&
+    !partyCategoryQuery.isLoading &&
+    partyCategory.data?.length > 0 ? (
     <Select value={value} onValueChange={onValueChange}>
       <SelectTrigger className="text-default-secondary">
         <SelectValue placeholder="Category" />
