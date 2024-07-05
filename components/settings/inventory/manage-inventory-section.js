@@ -135,7 +135,7 @@ export const ManageInventorySections = () => {
                     secondary_unit:
                       inventorySettings?.default_unit?.secondary_unit || "",
                     conversion_rate:
-                      inventorySettings?.default_unit?.conversion_rate || 1,
+                      inventorySettings?.default_unit?.conversion_rate || "",
                   },
                 };
                 updateInventorySetting(snakeToCamelCase(mutateData));
@@ -414,7 +414,7 @@ const DefaultUnitDialog = ({ units, mutate, updateSettings }) => {
         is_selected: true,
         primary_unit: primaryUnit || "",
         secondary_unit: secondaryUnit || "",
-        conversion_rate: conversionRate || 1,
+        conversion_rate: conversionRate || "",
       },
     };
     updateSettings(snakeToCamelCase(mutateData));

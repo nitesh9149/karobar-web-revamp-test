@@ -45,6 +45,7 @@ export const AddItemForm = ({
   settings,
   units,
   taxOptions,
+  categoryId,
 }) => {
   const [currentTab, setCurrentTab] = useState("pricing");
   const router = useRouter();
@@ -107,7 +108,7 @@ export const AddItemForm = ({
     resolver: zodResolver(addInventoryFormSchema),
     defaultValues: {
       name: initialvalues?.name || "",
-      category: initialvalues?.category || "",
+      category: initialvalues?.category || categoryId || "",
       itemLocation: initialvalues?.item_location || "",
       itemType: initialvalues?.item_type || itemTypes[0].value,
       measuringUnit: {
@@ -123,39 +124,32 @@ export const AddItemForm = ({
       },
       taxRate: initialvalues?.tax_rate ?? "",
       salesPrice: {
-        price: parseFloat(initialvalues?.sales_price ?? 0),
+        price: parseFloat(initialvalues?.sales_price) || "",
         taxType:
           initialvalues?.sales_price_with_tax === true ? "with" : "without",
       },
       purchasePrice: {
-        price: parseFloat(initialvalues?.purchase_price ?? 0),
+        price: parseFloat(initialvalues?.purchase_price) || "",
         taxType:
           initialvalues?.purchase_price_with_tax === true ? "with" : "without",
       },
-      secondaryUnitSalesPrice: parseFloat(
-        initialvalues?.secondary_unit_sales_price ?? 0
-      ),
-      mrpPrice: parseFloat(initialvalues?.market_price ?? 0),
-      wholesaleQuantity: parseFloat(initialvalues?.wholesale_quantity ?? 0),
-      wholesalePrice: parseFloat(initialvalues?.wholesale_price ?? 0),
+      secondaryUnitSalesPrice:
+        parseFloat(initialvalues?.secondary_unit_sales_price) || "",
+      mrpPrice: parseFloat(initialvalues?.market_price) || "",
+      wholesaleQuantity: parseFloat(initialvalues?.wholesale_quantity) || "",
+      wholesalePrice: parseFloat(initialvalues?.wholesale_price) || "",
       code: initialvalues?.code || "",
       mfgDate: new Date(),
       expiryDate: new Date(),
       asOfDate: new Date(),
       description: initialvalues?.description || "",
-      images: isEditMode
-        ? getImageWithPreviews(
-            initialvalues.image_1,
-            initialvalues.image_2,
-            initialvalues.image_3
-          )
-        : [null, null, null],
+      images: isEditMode ? getImageWithPreviews(initialvalues.image_1) : [null],
       openingStock: {
-        stock: parseFloat(initialvalues?.opening_stock ?? 0),
+        stock: parseFloat(initialvalues?.opening_stock) || "",
         type: "primary",
       },
       lowStockQuantity: {
-        stock: parseFloat(initialvalues?.low_stock ?? 0),
+        stock: parseFloat(initialvalues?.low_stock) || "",
         type: "primary",
       },
       lowStockAlert: false,
@@ -200,11 +194,12 @@ export const AddItemForm = ({
       taxRate,
       itemLocation,
     } = values;
-    if (!measuringUnit?.primaryUnit)
+    if (parseFloat(lowStockQuantity.stock) > parseFloat(openingStock.stock)) {
       return toast({
         intent: "destructiveOutline",
-        title: "Please select a primary unit",
+        title: "Opening Stock cannot be less than Low Stock",
       });
+    }
     const meta = { batch: null, serial: null };
     const formData = new FormData();
     formData.append("name", name);
@@ -246,17 +241,15 @@ export const AddItemForm = ({
     formData.append("wholesale_quantity", convertToFloat(wholesaleQuantity));
     formData.append("primary_unit", measuringUnit?.primaryUnit || "");
     formData.append("secondary_unit", measuringUnit?.secondaryUnit || "");
-    formData.append("conversion_rate", measuringUnit?.conversionRate || 1);
+    formData.append("conversion_rate", measuringUnit?.conversionRate || "");
     formData.append("tax_rate", taxRate);
     formData.append("code", code);
     formData.append("description", description);
-    images.forEach((image, i) => {
-      if (image?.type) {
-        formData.append(`image_${i + 1}`, image);
-      } else if (!image) {
-        formData.append(`image_${i + 1}`, "");
-      }
-    });
+    if (images[0]?.type) {
+      formData.append(`image_1`, images[0]);
+    } else if (!images[0]) {
+      formData.append(`image_1`, "");
+    }
     createOrUpdateItemsMutation.mutate(formData);
   }
 
@@ -271,7 +264,7 @@ export const AddItemForm = ({
               <FormItem>
                 <FormLabel>Item Name</FormLabel>
                 <FormControl>
-                  <Input placeholder="eg Noodles" {...field} />
+                  <Input placeholder="eg. Noodles" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -614,7 +607,7 @@ export const AddItemForm = ({
                     )}
                   />
                 </div>
-                {watchWholesaleQuantity && (
+                {watchWholesaleQuantity ? (
                   <div className="flex gap-2 items-start text-16">
                     <span aria-hidden className="p-1">
                       <svg
@@ -635,13 +628,15 @@ export const AddItemForm = ({
                       {watchWholesaleQuantity} units or more.
                     </span>
                   </div>
-                )}
+                ) : null}
               </div>
             )}
           </TabsContent>
           <TabsContent value="stock" className="space-y-6">
             <StockDetailsSection
               control={form.control}
+              watch={form.watch}
+              setValue={form.setValue}
               units={watchMeasuringUnit}
               selectedPrimaryUnit={selectedPrimaryUnit}
               selectedSecondaryUnit={selectedSecondaryUnit}
@@ -709,9 +704,10 @@ export const AddItemForm = ({
                 name="images"
                 render={({ field: { value, onChange } }) => (
                   <FormItem>
-                    <Label>Add Images</Label>
+                    <Label>Add Image</Label>
                     <MultiImageUpload
                       value={value}
+                      imageCount={1}
                       onChange={(value) => onChange(value)}
                     />
                   </FormItem>
