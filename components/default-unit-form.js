@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React, { useState } from "react";
+import React from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
@@ -53,7 +53,7 @@ const DefaultUnitForm = ({
     defaultValues: {
       primaryUnit: initialvalues?.primaryUnit || "",
       secondaryUnit: initialvalues?.secondaryUnit || "",
-      conversionRate: initialvalues?.conversionRate || 1,
+      conversionRate: initialvalues?.conversionRate || "",
     },
   });
 
@@ -165,7 +165,7 @@ const DefaultUnitForm = ({
                         <span>
                           1 {primaryShort}{" "}
                           <span className="text-default-secondary">
-                            = {field.value || 1}{" "}
+                            = {field.value || ""}{" "}
                             {watchSecondaryUnit ? secondaryShort : "?"}
                           </span>
                         </span>
@@ -232,18 +232,21 @@ const UnitSelect = ({
 
 const defaultUnitSchema = z
   .object({
-    primaryUnit: z.any(),
+    primaryUnit: z.string().min(1, { message: "Primary Unit is required" }),
     secondaryUnit: z.any().optional(),
-    conversionRate: z.coerce.number().optional(),
+    conversionRate: z.coerce
+      .number({ invalid_type_error: "Conversion Rate must be a valid number" })
+      .optional(),
   })
   .refine(
     (val) =>
-      val.primaryUnit !== undefined &&
-      val.primaryUnit !== null &&
-      val.primaryUnit !== "",
+      // Check if both primaryUnit and secondaryUnit are selected
+      val.primaryUnit === "" ||
+      val.secondaryUnit === "" ||
+      val.conversionRate >= 1,
     {
-      message: "Primary Unit is required",
-      path: ["primaryUnit"],
+      message: "Conversion Rate is required.",
+      path: ["conversionRate"],
     }
   );
 

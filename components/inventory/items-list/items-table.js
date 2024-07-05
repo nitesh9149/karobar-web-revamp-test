@@ -1,6 +1,5 @@
 import React, { useState } from "react";
-import { UnfoldIcon, VerticalDotIcon } from "@/components/icons";
-import { IconButton } from "@/components/ui/icon-button";
+import { UnfoldIcon } from "@/components/icons";
 import {
   Table,
   TableBody,
@@ -12,7 +11,6 @@ import {
 } from "@/components/ui/table";
 import { BodySm } from "@/components/ui/typography";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { StockActions } from "./stock-actions";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useInventoryItems } from "@/query-mutations/inventory";
 import { SearchInput } from "@/components/ui/input";
@@ -51,6 +49,8 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { getFirstCharUpperCase } from "@/utils";
+import { ImagePreview } from "@/components/image-preview";
+import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 
 export function ItemsTable() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -61,6 +61,7 @@ export function ItemsTable() {
   const router = useRouter();
 
   const currencyFormatter = useCurrencyPositionFormatter();
+  const quantityFormatter = useQuantityFormatter();
 
   const debouncedSearch = useDebounce(searchTerm);
 
@@ -196,7 +197,7 @@ export function ItemsTable() {
                 <TableSkeleton col={8} />
               ) : (
                 allItems?.length > 0 &&
-                allItems.map((item) => (
+                allItems.map((item, i) => (
                   <TableRow
                     key={item.idx}
                     onClick={() =>
@@ -206,17 +207,14 @@ export function ItemsTable() {
                   >
                     <TableCell>
                       <div className="flex gap-3 items-center">
-                        <Avatar size="1">
-                          <AvatarImage
-                            src={
-                              item?.image_1 || item?.image_2 || item?.image_3
-                            }
-                            alt={item?.name}
-                          />
-                          <AvatarFallback>
-                            {getFirstCharUpperCase(item?.name)}
-                          </AvatarFallback>
-                        </Avatar>
+                        <ImagePreview src={[item?.image_1]}>
+                          <Avatar size="1">
+                            <AvatarImage src={item?.image_1} alt={item?.name} />
+                            <AvatarFallback>
+                              {getFirstCharUpperCase(item?.name)}
+                            </AvatarFallback>
+                          </Avatar>
+                        </ImagePreview>
                         <BodySm className="max-w-32 truncate capitalize">
                           {item?.name}
                         </BodySm>
@@ -230,7 +228,8 @@ export function ItemsTable() {
                     <TableCell>
                       {item?.net_quantity > item?.low_stock ? (
                         <p>
-                          {item?.net_quantity} {item?.primary_unit_title}
+                          {quantityFormatter(item?.net_quantity ?? 0)}{" "}
+                          {item?.primary_unit_title}
                         </p>
                       ) : (
                         <Tooltip>
@@ -242,7 +241,8 @@ export function ItemsTable() {
                                   : "text-error"
                               }
                             >
-                              {item?.net_quantity} {item?.primary_unit_title}
+                              {quantityFormatter(item?.net_quantity ?? 0)}{" "}
+                              {item?.primary_unit_title}
                             </button>
                           </TooltipTrigger>
                           <TooltipContent
@@ -270,15 +270,16 @@ export function ItemsTable() {
                     </TableCell>
                     <TableCell>
                       <div className="gap-x-6 flex items-center">
-                        <p>
-                          {item?.stock_value
-                            ? currencyFormatter(item?.stock_value)
-                            : TABLE_FALLBACK_TEXT}
+                        <p className="min-w-[120px]">
+                          {currencyFormatter(item?.stock_value ?? 0)}
                         </p>
+                        <div onClick={(e) => e.stopPropagation()}>
+                          <ItemOperationDropdown
+                            type="tableAction"
+                            item={item}
+                          />
+                        </div>
                       </div>
-                    </TableCell>
-                    <TableCell onClick={(e) => e.stopPropagation()}>
-                      <ItemOperationDropdown type="tableAction" item={item} />
                     </TableCell>
                   </TableRow>
                 ))

@@ -15,7 +15,7 @@ import { useCreateOrUpdateInventoryCategory } from "@/query-mutations/inventory-
 import { useDebounce } from "@/hooks/use-debounce";
 
 export const ItemCategories = forwardRef(function (
-  { value, onChange, placeholder = "Enter Category", ...props },
+  { value, onChange, placeholder = "Select Category", ...props },
   ref
 ) {
   const [query, setQuery] = useState("");
