@@ -14,7 +14,7 @@ const SelectGreetingCard = React.forwardRef(
   ({ formValues, cardData, isLoading }, ref) => {
     const [selectedFrame, setSelectedFrame] = useState(1);
     const [toggleKarobarLogoHide, setToggleKarobarLogoHide] = useState(false);
-    let [index, setIndex] = useState(0);
+    let [index, setIndex] = useState(1);
     useEffect(() => {
       setSelectedFrame(index + 1);
     }, [index]);
@@ -195,10 +195,10 @@ const SelectGreetingCard = React.forwardRef(
           <MotionConfig
             transition={{ duration: 0.7, ease: [0.32, 0.72, 0, 1] }}
           >
-            <div className="relative w-full sm:w-[504px] overflow-hidden mb-6 mx-auto">
+            <div className="relative w-full sm:w-[500px] overflow-hidden mb-6 mx-auto shadow-2 rounded-4">
               <motion.div
                 animate={{ x: `-${index * 100}%` }}
-                className="flex gap-x-1"
+                className="flex"
               >
                 {frameOptions.map(({ id }, index) => (
                   <GreetingCard

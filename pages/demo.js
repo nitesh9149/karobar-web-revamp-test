@@ -52,7 +52,7 @@ export default function DemoPage() {
                 <FormItem>
                   <FormLabel>Input 1</FormLabel>
                   <FormControl>
-                    <select>
+                    <select readOnly>
                       <option>nice</option>
                     </select>
                   </FormControl>
