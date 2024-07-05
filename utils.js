@@ -44,6 +44,7 @@ function formatDate(date, format = "yyyy MMM dd") {
   // return fd(date, format);
 }
 
+// will be removed
 function formatBackendDate(date) {
   return date ? fd(new Date(date), "yyyy-MM-dd") : "";
 }

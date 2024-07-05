@@ -46,6 +46,7 @@ import {
 } from "../ui/command";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
+import { useToast } from "@/hooks/use-toast";
 
 const TO_GIVE = "To Give";
 const TO_RECIEVE = "To Recieve";
@@ -65,6 +66,7 @@ export const AddEditPartyForm = ({
   const router = useRouter();
   const partyId = router.query.id;
   const isEditMode = mode === "edit";
+  const { toast } = useToast();
 
   const { uploadPartyImage, partyCategory } = useFeatureSetting(
     useShallow((state) => ({
@@ -107,7 +109,14 @@ export const AddEditPartyForm = ({
 
   const createOrUpdateMutation = useCreateOrUpdateParty({
     mode,
-    onSuccess: () => {
+    onSuccess: (data) => {
+      toast({
+        title: `Party ${isEditMode ? "Updated" : "Added"} Successfully!`,
+        description: `${data.name} has been ${
+          isEditMode ? "updated Successfully!" : `added as a ${data.party_type}`
+        }`,
+      });
+
       if (saveAndAddNewMode) {
         form.reset();
         setSaveAndAddNewMode(false);
@@ -243,16 +252,6 @@ export const AddEditPartyForm = ({
                   control={form.control}
                   name="phoneNumber"
                   aria-required
-                  rules={{
-                    minLength: {
-                      value: 10,
-                      message: "Phone Number must be atleast 10 characters",
-                    },
-                    maxLength: {
-                      value: 14,
-                      message: "Phone Number cant be more than 14 characters",
-                    },
-                  }}
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Phone Number</FormLabel>
@@ -271,7 +270,6 @@ export const AddEditPartyForm = ({
                 {partyCategory && (
                   <FormField
                     control={form.control}
-                    rules={{ required: "Please Choose a Category" }}
                     name="partyCategory"
                     render={({ field }) => (
                       <FormItem>
@@ -319,7 +317,7 @@ export const AddEditPartyForm = ({
               </div>
             </div>
             <Tabs defaultValue="credit" className="w-full">
-              <TabsList aria-label="Info tabs" className="my-6">
+              <TabsList aria-label="Info tabs" className="mt-2 mb-8">
                 <TabsTrigger value="credit">Credit Info</TabsTrigger>
                 <TabsTrigger value="additional">Additional Info</TabsTrigger>
               </TabsList>

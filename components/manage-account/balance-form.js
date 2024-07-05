@@ -204,6 +204,8 @@ function TransferBalanceForm({
     deleteTransactionMutation.mutate(transactionIdx);
   }
 
+  const [transferFrom, transferTo] = form.watch(["transferFrom", "transferTo"]);
+
   return (
     <>
       <Form {...form}>
@@ -221,6 +223,7 @@ function TransferBalanceForm({
                         disabled={disableField}
                         value={field.value}
                         onChange={field.onChange}
+                        excludedAccountId={[transferTo]}
                       />
                       <FormMessage />
                     </FormItem>
@@ -237,7 +240,7 @@ function TransferBalanceForm({
                         disabled={disableField}
                         value={field.value}
                         onChange={field.onChange}
-                        excludedAccountId={[accountId]}
+                        excludedAccountId={[transferFrom]}
                       />
                       <FormMessage />
                     </FormItem>

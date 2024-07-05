@@ -303,7 +303,7 @@ const InputwithDropdown = React.forwardRef(
         >
           <SelectPrimitive.Trigger
             className={cn(
-              "absolute inset-y-1 end-1 bg-surface flex items-center justify-start gap-1 px-3 py-2 border border-border hover:bg-secondary text-default text-14 rounded-3 outline-none ring-offset-2 ring-offset-soft focus-visible:ring-2 focus-visible:ring-focus",
+              "absolute inset-y-1 end-1 bg-surface flex items-center justify-start gap-1 px-3 py-2 border border-border hover:bg-secondary text-default text-14 rounded-3 outline-none ring-offset-2 ring-offset-soft focus:ring-2 focus:ring-focus",
               selectClassName
             )}
           >
@@ -361,7 +361,7 @@ const ImageUpload = ({
     <div
       {...getRootProps()}
       className={cn(
-        "w-[110px] flex flex-col items-center gap-3 rounded-4 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-focus focus-visible:ring-offset-soft outline-none",
+        "w-[110px] flex flex-col items-center gap-3 rounded-4 focus:ring-2 focus:ring-offset-2 focus:ring-focus focus:ring-offset-soft outline-none",
         className
       )}
     >
