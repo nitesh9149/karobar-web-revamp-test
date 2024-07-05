@@ -26,7 +26,7 @@ function PartiesCard({ idx, name, image, balance, phoneNumber }) {
   return (
     <li className="flex flex-col">
       <BrowseCard active={active} href={`/parties/${idx}`}>
-        <div className="flex gap-3">
+        <div className="flex items-start gap-3">
           <Avatar size="2">
             <AvatarImage src={image} alt={`Avatar for ${name}`} />
             <AvatarFallback>{getFirstCharUpperCase(name)}</AvatarFallback>

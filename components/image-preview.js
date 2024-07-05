@@ -58,7 +58,7 @@ function ImageGridWithPreviews({
           <figure
             key={idx}
             onClick={() => openLightboxOnSlide(idx + 1)}
-            className="relative w-6 h-6 rounded-1 overflow-hidden"
+            className="cursor-pointer relative w-6 h-6 rounded-1 overflow-hidden"
           >
             <Image
               alt={`image_${idx + 1}`}
