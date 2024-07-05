@@ -12,8 +12,8 @@ import { usePaymentAccounts } from "@/query-mutations/payment";
 import { AccountCard, AccountCardSkeleton } from "./account-card";
 
 export function BrowseAccounts() {
-  const currencyFormatter = useCurrencyPositionFormatter();
   const { data, isLoading } = usePaymentAccounts();
+  const currencyFormatter = useCurrencyPositionFormatter();
 
   const totalBalance =
     data?.reduce((acc, account) => acc + account.net_amount, 0) ?? 0;
