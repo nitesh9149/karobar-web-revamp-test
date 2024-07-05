@@ -276,6 +276,7 @@ const IncomeExpenseForm = ({
                         ) : (
                           <Input
                             intent="transparent"
+                            type="number"
                             placeholder={`Enter ${type} number`}
                             readOnly={readOnlyMode}
                             {...field}
