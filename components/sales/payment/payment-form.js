@@ -126,10 +126,8 @@ const PaymentForm = ({
         description: isEditMode
           ? `${partyName}'s ${type} has been updated.`
           : type === "Payment In"
-          ? `${partyName} has given Rs. ${currencyFormatter(
-              amount ?? 0
-            )} to you.`
-          : `You gave Rs. ${currencyFormatter(amount ?? 0)} to ${partyName}.`,
+          ? `${partyName} has given ${currencyFormatter(amount ?? 0)} to you.`
+          : `You gave ${currencyFormatter(amount ?? 0)} to ${partyName}.`,
       });
 
       if (isSaveAndNewMode) {
@@ -402,7 +400,11 @@ const paymentSchema = z
     receiptNumber: z.string().optional(),
     date: z.coerce.date().optional(),
     party: z.any().optional(),
-    totalAmount: z.coerce.number().min(0.1, { message: "Amount is Required" }),
+    totalAmount: z.coerce
+      .number({
+        invalid_type_error: "Amount must be a valid number",
+      })
+      .gt(0, { message: "Amount is Required" }),
     paymentMethod: z.string().min(1, { message: "Payment Method is required" }),
     note: z.string().optional(),
     images: z.array(z.any()).optional(),

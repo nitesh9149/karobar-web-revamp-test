@@ -10,7 +10,7 @@ const SelectValue = SelectPrimitive.Value;
 const SelectItemText = SelectPrimitive.ItemText;
 
 const selectTriggerVariants = cva(
-  "group data-[placeholder]:text-default-secondary text-default flex items-center ring-offset-2 ring-offset-soft justify-between outline-none focus-visible:ring-2 focus-visible:ring-focus transition py-2 rounded-4 text-14 disabled:cursor-not-allowed disabled:text-disabled disabled:bg-surface-disabled",
+  "group data-[placeholder]:text-default-secondary text-default flex items-center ring-offset-2 ring-offset-soft justify-between outline-none focus:ring-2 focus:ring-focus transition py-2 rounded-4 text-14 disabled:cursor-not-allowed disabled:text-disabled disabled:bg-surface-disabled",
   {
     variants: {
       intent: {
@@ -121,9 +121,9 @@ const SelectContent = React.forwardRef(
       <SelectPrimitive.Content
         ref={ref}
         className={cn(
-          "relative z-50 p-2 max-h-96 overflow-x-hidden overflow-y-auto scrollbar-thin rounded-4 border bg-background border-border text-default shadow-5 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+          "relative z-50 p-2 max-h-56 overflow-x-hidden overflow-y-auto scrollbar-thin rounded-4 border bg-background border-border text-default shadow-5 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
           position === "popper" &&
-            "max-h-[var(--radix-select-content-available-height)] data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
+            "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
           className,
           sameAsTriggerWidth
             ? "w-[var(--radix-select-trigger-width)]"

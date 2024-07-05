@@ -6,7 +6,7 @@ import { Slot } from "@radix-ui/react-slot";
 import { inputVariants } from "./input";
 
 const buttonVariants = cva(
-  "inline-flex group relative rounded-4 outline-none gap-x-2 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-focus  focus-visible:ring-offset-soft  items-center justify-center disabled:cursor-not-allowed",
+  "inline-flex group relative rounded-4 outline-none gap-x-2 focus:ring-2 focus:ring-offset-2 focus:ring-focus  focus:ring-offset-soft  items-center justify-center disabled:cursor-not-allowed",
   {
     variants: {
       intent: {
@@ -80,6 +80,7 @@ const Button = React.forwardRef(
       iconStartClassName,
       className,
       children,
+      readOnly,
       ...props
     },
     ref
@@ -96,8 +97,10 @@ const Button = React.forwardRef(
             size,
             disabled,
             className,
+            readOnly,
           })
         )}
+        readOnly={readOnly}
         {...props}
       >
         {IconStart && (

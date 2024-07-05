@@ -44,7 +44,6 @@ function AccountSwitch() {
   const [accountSwitchOpen, setAccountSwitchOpen] = useState(false);
   const [openProfileTypeDialog, setOpenProfileTypeDialog] = useState(false);
   const businesses = user.businesses;
-  console.log("inside AccountSwitch", { business });
 
   return (
     <>

@@ -19,7 +19,6 @@ import {
 import { IconButton } from "@/components/ui/icon-button";
 import {
   Input,
-  InputWithSelect,
   InputwithIcons,
   PositiveDecimalInput,
   SearchInput,
@@ -55,6 +54,7 @@ import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 import { UnitsDropdownInput } from "../add-item/stock-details-section";
 import { useDebounce } from "@/hooks/use-debounce";
+import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 
 function StockDialogContent({ title, children }) {
   return (
@@ -91,6 +91,7 @@ const stockSchema = z
   );
 
 function StockForm({ type, item, onClose, ...props }) {
+  const quantityFormatter = useQuantityFormatter();
   const { toast } = useToast();
   const form = useForm({
     resolver: zodResolver(stockSchema),
@@ -155,8 +156,6 @@ function StockForm({ type, item, onClose, ...props }) {
       ? watchQuantity?.stock
       : watchQuantity;
 
-  console.log("iini", form.getValues());
-
   return (
     <Form {...form}>
       <form {...props} onSubmit={form.handleSubmit(onSubmit)}>
@@ -211,7 +210,8 @@ function StockForm({ type, item, onClose, ...props }) {
                 <p className="space-x-1">
                   <BodySm as="span">Current Stock:</BodySm>
                   <BodySm as="span" className="text-default font-medium">
-                    {item?.net_quantity ?? 0} {item?.primary_unit_title}
+                    {quantityFormatter(item?.net_quantity ?? 0)}{" "}
+                    {item?.primary_unit_title}
                   </BodySm>
                 </p>
                 {watchQuantity?.stock && (
@@ -219,14 +219,14 @@ function StockForm({ type, item, onClose, ...props }) {
                     <BodySm as="span">New Stock:</BodySm>
                     <BodySm as="span" className="text-default font-medium">
                       {type === "add"
-                        ? (
+                        ? quantityFormatter(
                             parseFloat(item?.net_quantity ?? 0) +
-                            parseFloat(newStock)
-                          ).toFixed(2)
-                        : (
+                              parseFloat(newStock)
+                          )
+                        : quantityFormatter(
                             parseFloat(item?.net_quantity ?? 0) -
-                            parseFloat(newStock)
-                          ).toFixed(2)}{" "}
+                              parseFloat(newStock)
+                          )}{" "}
                       {item?.primary_unit_title || ""}
                     </BodySm>
                   </p>

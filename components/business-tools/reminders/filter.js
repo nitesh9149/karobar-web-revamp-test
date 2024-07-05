@@ -28,7 +28,7 @@ function Filter({
             placeholder="Search reminder..."
           />
         </div>
-        <div className="flex flex-wrap gap-3 flex-1">
+        {/* <div className="flex flex-wrap gap-3 flex-1">
           <Select value={period} onValueChange={setPeriod}>
             <SelectTrigger intent="outline">
               <SelectValue placeholder="Reminder Period">
@@ -48,7 +48,7 @@ function Filter({
             selected={selectedDate}
             onSelect={setSelectedDate}
           />
-        </div>
+        </div> */}
       </div>
     </>
   );

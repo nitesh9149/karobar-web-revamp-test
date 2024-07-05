@@ -50,6 +50,7 @@ import { AddPaymentDialog } from "./payment-dialogs";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { DateTooltip } from "@/components/date-tooltip";
+import { ImageGridWithPreviews } from "@/components/image-preview";
 
 const PaymentSection = ({ type = "Payment In" }) => {
   const [search, setSearch] = useState("");
@@ -62,6 +63,7 @@ const PaymentSection = ({ type = "Payment In" }) => {
   const [selectedPaymentMode, setSelectedPaymentMode] = useState("all");
   const debouncedSearch = useDebounce(search);
   const { data: paymentMethods } = usePaymentAccounts();
+
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
     useTransactions({
       type: type === "Payment In" ? "payment-in" : "payment-out",
@@ -124,7 +126,7 @@ const PaymentSection = ({ type = "Payment In" }) => {
                 >
                   <SelectValue placeholder="Payment Methods" />
                 </SelectTrigger>
-                <SelectContent className="p-1">
+                <SelectContent className="p-1 max-h-[200px]">
                   <SelectItemWithItemText value="all">
                     All Payment Modes
                   </SelectItemWithItemText>
@@ -140,7 +142,6 @@ const PaymentSection = ({ type = "Payment In" }) => {
                 selected={selectedDate}
                 onSelect={setSelectedDate}
               />
-
               <div className="md:ml-auto">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -201,7 +202,6 @@ const PaymentSection = ({ type = "Payment In" }) => {
                         </TableCell>
                         <TableCell>{payment.from_account_name}</TableCell>
                         <TableCell>
-                          {/* Rs. {formatAmount(payment.total_amount)} */}
                           {currencyFormatter(payment.total_amount ?? 0)}
                         </TableCell>
                         <TableCell className="flex gap-2">

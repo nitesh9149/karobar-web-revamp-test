@@ -7,6 +7,10 @@ export default function LoginPage() {
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
+    Cookies.remove(BUSINESS_IDX);
+    Cookies.remove(TOKEN_KEY);
+    Cookies.remove(APPLOCK_STATUS);
+    localStorage.removeItem("isMultiusersVideo");
     setIsMounted(true);
   }, []);
 

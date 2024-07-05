@@ -8,7 +8,11 @@ import {
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import React, { useState } from "react";
-import { BalanceDialogContent, BalanceForm } from "./balance-form";
+import {
+  AddOrReduceBalanceForm,
+  BalanceDialogContent,
+  TransferBalanceForm,
+} from "./balance-form";
 import { IconButton } from "@/components/ui/icon-button";
 import {
   AlertDialog,
@@ -41,10 +45,12 @@ import { useRouter } from "next/router";
 import {
   useDeletePaymentAccount,
   usePaymentAccountDetail,
+  usePaymentAccounts,
 } from "@/query-mutations/payment";
 import { useTransactions } from "@/query-mutations/transactions";
+import { useToast } from "@/hooks/use-toast";
 
-export const AccountActions = ({ isDetailLoading, type }) => {
+const AccountActions = ({ isDetailLoading, type }) => {
   return (
     <div className="flex gap-2">
       {type !== AccountType.enum.cash && (
@@ -77,6 +83,8 @@ export const AccountActions = ({ isDetailLoading, type }) => {
 };
 
 function AdjustBalanceDropdownMenu({ children }) {
+  const { toast } = useToast();
+  const { data: paymentAccounts } = usePaymentAccounts();
   const [addMoneyDialogOpen, setAddMoneyDialogOpen] = useState(false);
   const [reduceMoneyDialogOpen, setReduceMoneyDialogOpen] = useState(false);
   const [transferBalanceDialogOpen, setTransferBalanceDialogOpen] =
@@ -97,7 +105,6 @@ function AdjustBalanceDropdownMenu({ children }) {
         <Dialog
           open={addMoneyDialogOpen}
           onOpenChange={(open) => {
-            console.log({ open });
             setAddMoneyDialogOpen(open);
             handleDialogItemOpenChange(open);
           }}
@@ -112,13 +119,13 @@ function AdjustBalanceDropdownMenu({ children }) {
           </DialogTrigger>
 
           <BalanceDialogContent title="Adjust Balance">
-            <BalanceForm
+            <AddOrReduceBalanceForm
+              adjustBalanceType="add-money"
               afterSuccess={() => {
                 setDropdownOpen(false);
                 handleDialogItemOpenChange(false);
                 setAddMoneyDialogOpen(false);
               }}
-              adjustBalanceType="add"
             />
           </BalanceDialogContent>
         </Dialog>
@@ -142,13 +149,13 @@ function AdjustBalanceDropdownMenu({ children }) {
             </DropdownMenuItem>
           </DialogTrigger>
           <BalanceDialogContent title="Adjust Balance">
-            <BalanceForm
+            <AddOrReduceBalanceForm
+              adjustBalanceType="reduce-money"
               afterSuccess={() => {
                 setDropdownOpen(false);
                 handleDialogItemOpenChange(false);
                 setReduceMoneyDialogOpen(false);
               }}
-              adjustBalanceType="reduce"
             />
           </BalanceDialogContent>
         </Dialog>
@@ -158,26 +165,40 @@ function AdjustBalanceDropdownMenu({ children }) {
         <Dialog
           open={transferBalanceDialogOpen}
           onOpenChange={(open) => {
-            setTransferBalanceDialogOpen(open);
-            handleDialogItemOpenChange(open);
+            if (paymentAccounts.length > 1) {
+              setTransferBalanceDialogOpen(open);
+              handleDialogItemOpenChange(open);
+            }
           }}
         >
           <DialogTrigger asChild>
-            <DropdownMenuItem onSelect={(event) => event.preventDefault()}>
+            <DropdownMenuItem
+              onSelect={(event) => {
+                if (paymentAccounts.length > 1) {
+                  event.preventDefault();
+                } else {
+                  toast({
+                    intent: "destructiveOutline",
+                    title: "Transfer Disabled",
+                    description:
+                      "You need to add another account to transfer money",
+                  });
+                }
+              }}
+            >
               <DropdownMenuIcon>
-                <SwapIcon />
+                <SwapIcon className="rotate-90" />
               </DropdownMenuIcon>
               Transfer Money
             </DropdownMenuItem>
           </DialogTrigger>
           <BalanceDialogContent title="Transfer Balance">
-            <BalanceForm
+            <TransferBalanceForm
               afterSuccess={() => {
                 setDropdownOpen(false);
                 handleDialogItemOpenChange(false);
                 setTransferBalanceDialogOpen(false);
               }}
-              type="transfer"
             />
           </BalanceDialogContent>
         </Dialog>
@@ -209,27 +230,39 @@ function EditPaymentAccountDialog({ children }) {
 }
 
 function DeletePaymentAccountAlertDialog({ children }) {
+  const router = useRouter();
   const accountId = useRouter().query.id;
-
-  const { data, isLoading } = useTransactions(
-    {
-      from_account: accountId,
-    },
-    {
-      select: (data) => data.pages[0].count,
-    }
-  );
-
+  const { toast } = useToast();
   const [open, setOpen] = useState(false);
+  const { data, isLoading } = useTransactions({ from_account: accountId });
+
   const { mutate: deletePaymentAccountFn, isPending } = useDeletePaymentAccount(
     {
       onSuccess() {
+        toast({
+          title: "Account deleted successfully",
+        });
+        router.push("/manage-account");
         setOpen(false);
+      },
+      onError: (error) => {
+        toast({
+          intent: "destructiveOutline",
+          title: error?.response?.data?.detail ?? "Something went wrong!!",
+        });
       },
     }
   );
 
-  const isDeletable = data === 0;
+  const transactions = data?.pages?.flatMap((page) => page.results) ?? [];
+
+  const isDeletable =
+    transactions.length === 0 ||
+    transactions.every((transaction) =>
+      ["reduce-money", "add-money", "account-opening-balance"].includes(
+        transaction.type
+      )
+    );
 
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
@@ -249,7 +282,7 @@ function DeletePaymentAccountAlertDialog({ children }) {
           description={
             isDeletable
               ? "Are you sure you want to delete this payment account? This action cannot be undone."
-              : "This account cannot be deleted as there is still transaction available. Please transfer or reduce the amount to zero before attempting to delete the account."
+              : "This account can't be deleted as there are still transactions associated with this account. Please transfer or remove the transactions in this account to delete it"
           }
         >
           <AlertDialogFooter>
@@ -274,3 +307,5 @@ function DeletePaymentAccountAlertDialog({ children }) {
     </AlertDialog>
   );
 }
+
+export { AccountActions };

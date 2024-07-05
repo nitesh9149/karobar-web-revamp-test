@@ -39,8 +39,7 @@ function ImportPartiesSteps() {
         <ImportStep
           className="max-w-[340px]"
           title="3. Confirm & Import"
-          description="When everything is ready to import you can start the import the process and your data will be imported shortly..
-"
+          description="When everything is ready to import you can start the import the process and your data will be imported shortly."
         />
       </ol>
     </div>

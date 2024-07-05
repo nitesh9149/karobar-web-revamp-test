@@ -15,7 +15,7 @@ function ItemsEmptySection() {
         <Image
           fill
           alt="No Items"
-          src="/img/no-parties.png"
+          src="/img/no-content.png"
           className="w-full h-full object-contain"
         />
       </figure>

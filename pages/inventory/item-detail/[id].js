@@ -11,16 +11,20 @@ import { BodyMd, BodySm, HeadingLg } from "@/components/ui/typography";
 import { ItemsLayoutWrapper } from "@/layouts/inventory/items";
 import { useRouter } from "next/router";
 import { useInventoryItemDetail } from "@/query-mutations/inventory";
-import { formatDate } from "date-fns";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { getFirstCharUpperCase } from "@/utils";
+import { ImagePreview } from "../../../components/image-preview";
+import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
+import { useDateFormatter } from "../../../hooks/use-date-formatter";
 
 function ItemDetailPage() {
   const router = useRouter();
   const itemId = router.query.id;
+  const dateFormatter = useDateFormatter();
   const { data: itemDetail, isLoading } = useInventoryItemDetail(itemId);
   const currencyFormatter = useCurrencyPositionFormatter();
+  const quantityFormatter = useQuantityFormatter();
 
   return (
     <Page>
@@ -30,19 +34,19 @@ function ItemDetailPage() {
         <>
           <div className="flex items-start justify-between">
             <div className="flex gap-x-3">
-              <Avatar
-                alt={itemDetail?.name}
-                src={itemDetail?.image_1}
-                fallback={getFirstCharUpperCase(itemDetail?.name)}
-              />
+              <ImagePreview src={[itemDetail?.image_1]}>
+                <Avatar
+                  className="cursor-pointer"
+                  alt={itemDetail?.name}
+                  src={itemDetail?.image_1}
+                  fallback={getFirstCharUpperCase(itemDetail?.name)}
+                />
+              </ImagePreview>
               <div className="space-y-1.5">
                 <HeadingLg className="capitalize">
                   {itemDetail?.name}
                   {itemDetail?.as_of_date
-                    ? ` (${formatDate(
-                        new Date(itemDetail.as_of_date),
-                        "yyyy"
-                      )})`
+                    ? ` (${dateFormatter(itemDetail?.as_of_date)})`
                     : null}
                 </HeadingLg>
                 <BodyMd className="text-default-secondary">
@@ -59,7 +63,7 @@ function ItemDetailPage() {
             <ul className="flex flex-wrap gap-x-14">
               <ItemInfo
                 label="Stock Quantity"
-                value={`${itemDetail?.net_quantity ?? 0} ${
+                value={`${quantityFormatter(itemDetail?.net_quantity ?? 0)} ${
                   itemDetail?.primary_unit_title
                 }`}
               />

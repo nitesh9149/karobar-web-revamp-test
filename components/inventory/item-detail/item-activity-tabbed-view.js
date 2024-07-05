@@ -15,10 +15,9 @@ import { HeadingLg } from "@/components/ui/typography";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useInventoryTransactions } from "@/query-mutations/inventory";
 import { cn } from "@/utils";
-import Image from "next/image";
 import { useState } from "react";
 import { TableEmptySection } from "./table-empty";
-import RemarkHoverCard from "@/components/remark-hover-card";
+import { RemarkHoverCard } from "@/components/remark-hover-card";
 import {
   Select,
   SelectContent,
@@ -27,8 +26,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useDebounce } from "@/hooks/use-debounce";
+import { Badge } from "@/components/ui/badge";
+import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 
 export function ItemActivityTabbedView({ itemId }) {
+  const quantityFormatter = useQuantityFormatter();
   const [itemType, setItemType] = useState(itemTypeOptions[0].value);
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search);
@@ -60,7 +62,7 @@ export function ItemActivityTabbedView({ itemId }) {
       {!isLoading && transactions?.count < 1 ? (
         <TableEmptySection title="Item Activity" />
       ) : (
-        <Table className="mt-7">
+        <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Type</TableHead>
@@ -79,12 +81,13 @@ export function ItemActivityTabbedView({ itemId }) {
                 ({
                   idx,
                   type_title,
-                  unit_name,
+                  net_quantity,
                   quantity,
                   type,
                   date,
-                  primary_unit_title,
+                  unit_title,
                   note,
+                  low_stock,
                 }) => {
                   return (
                     <TableRow key={idx}>
@@ -112,18 +115,18 @@ export function ItemActivityTabbedView({ itemId }) {
                         >
                           <span>{type === "reduce" ? "-" : "+"}</span>
                           <span>
-                            {quantity} {primary_unit_title}
+                            {quantityFormatter(quantity ?? 0)} {unit_title}
                           </span>
                         </p>
                       </TableCell>
                       <TableCell>
-                        {/* <Badge
-                        // intent={
-                        //   id % 2 === 0 ? "primarySoft" : "secondarySoft"
-                        // }
+                        <Badge
+                          intent={
+                            quantity > low_stock ? "primarySoft" : "errorSoft"
+                          }
                         >
-                        </Badge> */}
-                        {TABLE_FALLBACK_TEXT}
+                          {quantityFormatter(net_quantity ?? 0)} {unit_title}
+                        </Badge>
                       </TableCell>
                       <TableCell>
                         {note ? (
@@ -174,28 +177,6 @@ const itemTypeOptions = [
     value: "purchase_return",
   },
 ];
-
-function ImageRow({ noOfPreviews = 3, images, className, ...props }) {
-  const totalImagesLeftAfterPreviews = images.length - noOfPreviews;
-  return (
-    <div className={cn("flex gap-1 ", className)} {...props}>
-      {images.slice(0, noOfPreviews).map((image, idx) => (
-        <figure
-          key={idx}
-          className="relative w-6 h-6 rounded-1 overflow-hidden"
-        >
-          {/* :TODO: fix alt tag */}
-          <Image alt="complete" fill className="object-cover" src={image} />
-        </figure>
-      ))}
-      <div className="bg-surface  flex items-center justify-center w-6 h-6 rounded-1">
-        <p className="font-medium text-12 text-default">
-          +{totalImagesLeftAfterPreviews}
-        </p>
-      </div>
-    </div>
-  );
-}
 
 const images = [
   "https://images.unsplash.com/photo-1522252234503-e356532cafd5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OHx8bWFjYm9va3xlbnwwfHwwfHx8MA%3D%3D",

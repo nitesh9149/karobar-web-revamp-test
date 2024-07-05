@@ -28,17 +28,14 @@ import { MultiImageUpload } from "../multi-image-upload";
 import { AddEditIncomeExpenseItem } from "./add-edit-income-expense-item";
 import { PaymentSelect } from "../payment-select";
 import { useToast } from "@/hooks/use-toast";
-import { formatDate, incrementSerialNumber } from "@/utils";
+import { incrementSerialNumber } from "@/utils";
 import { useRouter } from "next/router";
-import { IncomeExpenseCategoryComboBox } from "../expense-category-combobox";
 import { PrefixDialogContent, PrefixForm } from "../sales/payment/prefix-form";
 import { IconButton } from "../ui/icon-button";
-import {
-  useSerialNumbers,
-  useTransactionDetail,
-} from "@/query-mutations/transactions";
+import { useTransactionDetail } from "@/query-mutations/transactions";
 import { useCreateOrUpdateIncomeExpense } from "@/query-mutations/income-expense";
 import { IncomeExpenseCategorySelect } from "../income-expense-category-select";
+import { formatISO } from "date-fns";
 
 const IncomeExpenseDialogContent = ({ title, children, ...props }) => {
   return (
@@ -53,6 +50,7 @@ const IncomeExpenseForm = ({
   type = "expense",
   readOnlyMode = false,
   expenseDetail = { image_1: null, image_2: null, image_3: null },
+  prevSerialNumber,
   category,
   paymentMethods,
   showPrefixDialog,
@@ -64,7 +62,7 @@ const IncomeExpenseForm = ({
 }) => {
   const router = useRouter();
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
-  const [serialNumber, setSerialNumber] = useState();
+  const [serialNumber, setSerialNumber] = useState(prevSerialNumber);
   const { toast } = useToast();
   const { data: expenseTransactionDetail } = useTransactionDetail(
     expenseDetail?.idx,
@@ -80,10 +78,12 @@ const IncomeExpenseForm = ({
         }
       : null
   );
-  const { data } = useSerialNumbers();
-  const prevSerialNumber = data?.[type];
+
+  // const { data } = useSerialNumbers();
+  // const prevSerialNumber = data?.[type];
 
   const typeTitle = type === "income" ? "Income" : "Expense";
+
   const expenseSchema = z
     .object({
       number: z.string().min(1, { message: `${typeTitle} No is required` }),
@@ -107,6 +107,7 @@ const IncomeExpenseForm = ({
       message: `${typeTitle} category is required`,
       path: ["category"],
     });
+
   const form = useForm({
     resolver: zodResolver(expenseSchema),
     defaultValues: {
@@ -120,6 +121,7 @@ const IncomeExpenseForm = ({
       expenseImages: expenseDetailImages,
     },
   });
+
   useEffect(() => {
     if (
       expenseTransactionDetail?.details?.meta.hasOwnProperty(
@@ -131,8 +133,10 @@ const IncomeExpenseForm = ({
         expenseTransactionDetail?.details?.meta.income_expense_title_breakdown
       );
     }
-    setSerialNumber(incrementSerialNumber(prevSerialNumber));
-    mode === "Add"
+    if (prevSerialNumber) {
+      setSerialNumber(incrementSerialNumber(prevSerialNumber));
+    }
+    mode === "Add" && serialNumber
       ? form.setValue("number", serialNumber)
       : form.setValue("number", expenseDetail?.number);
   }, [
@@ -144,6 +148,7 @@ const IncomeExpenseForm = ({
     mode,
     type,
   ]);
+
   const createOrUpdateExpenseMutation = useCreateOrUpdateIncomeExpense(
     expenseDetail?.idx,
     {
@@ -191,10 +196,7 @@ const IncomeExpenseForm = ({
     }
     let formData = new FormData();
     formData.append("number", data.number);
-    formData.append(
-      "date",
-      formatDate(new Date(data.date), "yyyy-MM-dd h:mm:ss")
-    );
+    formData.append("date", formatISO(new Date(data.date)));
     formData.append("type", type);
     formData.append("category", data.category.idx);
     formData.append("total_amount", data.totalAmount);

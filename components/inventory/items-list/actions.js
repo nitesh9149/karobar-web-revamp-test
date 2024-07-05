@@ -26,7 +26,7 @@ export function ItemListPageAction() {
               <SettingsIcon />
             </IconButton>
           </TooltipTrigger>
-          <TooltipContent title="Inventory Setting's" />
+          <TooltipContent title="Inventory Settings" />
         </Tooltip>
         <ButtonLink
           intent="outline"

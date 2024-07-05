@@ -8,15 +8,16 @@ import {
 } from "@/components/ui/form";
 import {
   ImageUpload,
-  InputwithIcons,
   InputwithDropdown,
+  Input,
+  PhoneNumberInput,
 } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { forwardRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { CaretRight } from "../icons";
-import { Button, ButtonAsInput, ButtonWithLoader } from "../ui/button";
+import { ButtonAsInput, ButtonLink, ButtonWithLoader } from "../ui/button";
 import { BodyMd } from "../ui/typography";
 import {
   Select,
@@ -124,7 +125,6 @@ export const BusinessProfileForm = ({ businessDetail }) => {
         number: businessDetail?.meta?.registration_detail?.number || "",
         type: businessDetail?.meta?.registration_detail?.type || "vat",
       },
-      bankAccounts: "",
     },
   });
 
@@ -177,6 +177,8 @@ export const BusinessProfileForm = ({ businessDetail }) => {
 
   const [province, district] = form.watch(["province", "district"]);
 
+  const totalAccounts = businessDetail.total_accounts;
+
   return (
     <Form {...form}>
       <form
@@ -214,8 +216,8 @@ export const BusinessProfileForm = ({ businessDetail }) => {
                   <FormItem>
                     <FormLabel>Business Name</FormLabel>
                     <FormControl>
-                      <InputwithIcons
-                        aria-required
+                      <Input
+                        maxLength="100"
                         placeholder="Enter your Business Name"
                         {...field}
                       />
@@ -231,7 +233,7 @@ export const BusinessProfileForm = ({ businessDetail }) => {
                   <FormItem>
                     <FormLabel>Business Contact Number</FormLabel>
                     <FormControl>
-                      <InputwithIcons
+                      <PhoneNumberInput
                         placeholder="Enter your Business Contact Number"
                         {...field}
                       />
@@ -249,10 +251,7 @@ export const BusinessProfileForm = ({ businessDetail }) => {
               <FormItem>
                 <FormLabel>Business Email</FormLabel>
                 <FormControl>
-                  <InputwithIcons
-                    placeholder="Enter your Business Email"
-                    {...field}
-                  />
+                  <Input placeholder="Enter your Business Email" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -355,7 +354,7 @@ export const BusinessProfileForm = ({ businessDetail }) => {
                 <FormItem>
                   <FormLabel>Street Address</FormLabel>
                   <FormControl>
-                    <InputwithIcons
+                    <Input
                       placeholder="Enter the name of the Street"
                       {...field}
                     />
@@ -384,7 +383,7 @@ export const BusinessProfileForm = ({ businessDetail }) => {
                       }
                       selectValue={value.type}
                       onSelectChange={(data) =>
-                        onChange({ number: "", type: data })
+                        onChange({ number: value.number, type: data })
                       }
                       className="pr-20"
                       placeholder={
@@ -407,13 +406,16 @@ export const BusinessProfileForm = ({ businessDetail }) => {
                 <FormItem>
                   <FormLabel>Bank Account</FormLabel>
                   <FormControl>
-                    <Button
-                      className="justify-between text-primary"
-                      iconEnd={CaretRight}
+                    <ButtonLink
                       intent="outline"
+                      iconEnd={CaretRight}
+                      href="/manage-account"
+                      className="pl-3 justify-between text-primary"
                     >
-                      Add Bank Account
-                    </Button>
+                      {totalAccounts ? "Total" : ""} {totalAccounts || "Add"}{" "}
+                      Bank Account
+                      {totalAccounts > 1 ? "s" : ""}
+                    </ButtonLink>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
