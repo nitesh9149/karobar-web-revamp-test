@@ -47,13 +47,12 @@ import {
   TransferBalanceForm,
 } from "./balance-form";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
-import { AddPaymentDialog } from "../sales/payment/payment-dialogs";
-import { reduce } from "lodash";
 import { usePaymentAccounts } from "@/query-mutations/payment";
 import {
   PaymentDialogContent,
   PaymentForm,
 } from "../sales/payment/payment-form";
+import { ImageGridWithPreviews } from "../image-preview";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -244,17 +243,27 @@ function TransactionRow({ transaction }) {
           }
         }}
       >
-        <TableCell className="flex flex-col gap-1">
-          <BodySm className="text-default">
-            {transaction.type_name} {`#${transaction.number}`}
-          </BodySm>
-          {["add-money", "reduce-money", "transfer-balance"].includes(
-            transaction.type
-          ) ? null : (
-            <BodyXs>
-              {transaction.party_details?.name ?? TABLE_FALLBACK_TEXT}
-            </BodyXs>
-          )}
+        <TableCell>
+          <div className="flex flex-col gap-1">
+            <BodySm className="text-default">
+              {transaction.type_name} {`#${transaction.number}`}
+            </BodySm>
+            {["add-money", "reduce-money", "transfer-balance"].includes(
+              transaction.type
+            ) ? null : (
+              <BodyXs>
+                {transaction.party_details?.name ?? TABLE_FALLBACK_TEXT}
+              </BodyXs>
+            )}
+
+            <ImageGridWithPreviews
+              images={[
+                transaction.image_1,
+                transaction.image_2,
+                transaction.image_3,
+              ]}
+            />
+          </div>
         </TableCell>
         <TableCell>
           <DateTooltip date={transaction.date} />
@@ -309,7 +318,7 @@ function TransactionRow({ transaction }) {
         transaction.type === "reduce-money") && (
         <Dialog
           open={addReduceMoneyDialogOpen}
-          onOpenChange={addReduceMoneyDialogOpen}
+          onOpenChange={setAddReduceMoneyDialogOpen}
         >
           <BalanceDialogContent
             hidden={deleteConfirmationDialogOpen}
@@ -326,7 +335,7 @@ function TransactionRow({ transaction }) {
               adjustBalanceType={transaction.type}
               defaultValues={{
                 account: transaction.from_account,
-                totalAmount: transaction.total_amount,
+                totalAmount: Math.abs(transaction.total_amount),
                 date: new Date(transaction.date),
                 remarks: transaction.note,
               }}
