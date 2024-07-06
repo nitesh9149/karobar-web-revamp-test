@@ -38,6 +38,8 @@ import {
 } from "@/components/ui/select";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { ChevronDown } from "@/components/icons";
+import { useFeatureSetting } from "@/context/feature-setting";
+import { useShallow } from "zustand/react/shallow";
 
 export const AddItemForm = ({
   isEditMode = false,
@@ -52,12 +54,19 @@ export const AddItemForm = ({
   const { toast } = useToast();
   const [isSaveAndNewMode, setSaveAndNewMode] = useState(false);
 
+  //for quantity related inputs, we access decimal places from inv settings
+  const { inventorySettings } = useFeatureSetting(
+    useShallow((state) => ({
+      inventorySettings: state.inventorySettings,
+    }))
+  );
+
   const createOrUpdateItemsMutation = useCreateOrUpdateInventoryItem({
     isEditMode,
     id: isEditMode ? initialvalues?.idx : null,
     onSuccess: () => {
       toast({
-        title: `Item ${isEditMode ? "Updated" : "Added"} Successfully`,
+        title: `Item ${isEditMode ? "updated" : "added"} successfully`,
       });
       if (isSaveAndNewMode) {
         form.reset();
@@ -81,7 +90,7 @@ export const AddItemForm = ({
         low_stock: "lowStockQuantity",
         wholesale_price: "wholesalePrice",
         wholesale_quantity: "wholesaleQuantity",
-        item_location: "itemLocation",
+        location: "itemLocation",
       };
       for (let key of Object.keys(errorObj)) {
         form.setError(
@@ -109,7 +118,7 @@ export const AddItemForm = ({
     defaultValues: {
       name: initialvalues?.name || "",
       category: initialvalues?.category || categoryId || "",
-      itemLocation: initialvalues?.item_location || "",
+      itemLocation: initialvalues?.location || "",
       itemType: initialvalues?.item_type || itemTypes[0].value,
       measuringUnit: {
         primaryUnit: isEditMode
@@ -204,21 +213,31 @@ export const AddItemForm = ({
     const formData = new FormData();
     formData.append("name", name);
     formData.append("category", category);
-    formData.append("item_location", itemLocation);
+    formData.append("location", itemLocation);
     formData.append("meta", JSON.stringify(meta));
     formData.append(
       "opening_stock",
       openingStock?.type === "secondary"
-        ? convertToFloat(openingStock?.stock / measuringUnit?.conversionRate)
-        : convertToFloat(openingStock?.stock || 0)
+        ? convertToFloat(
+            openingStock?.stock / measuringUnit?.conversionRate,
+            inventorySettings.decimalPlaces
+          )
+        : convertToFloat(
+            openingStock?.stock || 0,
+            inventorySettings.decimalPlaces
+          )
     );
     formData.append(
       "low_stock",
       lowStockQuantity?.type === "secondary"
         ? convertToFloat(
-            lowStockQuantity?.stock / measuringUnit?.conversionRate
+            lowStockQuantity?.stock / measuringUnit?.conversionRate,
+            inventorySettings.decimalPlaces
           )
-        : convertToFloat(lowStockQuantity?.stock || 0)
+        : convertToFloat(
+            lowStockQuantity?.stock || 0,
+            inventorySettings.decimalPlaces
+          )
     );
     formData.append("as_of_date", asOfDate);
     formData.append("item_type", itemType);

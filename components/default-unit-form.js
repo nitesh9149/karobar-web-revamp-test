@@ -141,7 +141,7 @@ const DefaultUnitForm = ({
                       <Input
                         type="number"
                         intent="transparent"
-                        placeholder="eg. 10"
+                        placeholder="eg. 1"
                         {...field}
                       />
                     </FormControl>

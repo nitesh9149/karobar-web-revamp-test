@@ -115,12 +115,20 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
               <TooltipContent title="More Actions" />
             </Tooltip>
           ) : (
-            <Button iconEnd={ChevronDown} intent="outline" size="2">
+            <Button
+              iconEnd={ChevronDown}
+              intent="outline"
+              // className="flex-shrink-0"
+              size="2"
+            >
               Adjust Stock
             </Button>
           )}
         </DropdownMenuTrigger>
         <DropdownMenuContent hidden={dialogOpen}>
+          {type === "tableAction" && (
+            <DropdownMenuLabel>Adjust Stock</DropdownMenuLabel>
+          )}
           <>
             <Dialog
               open={isAddStockDialogOpen}

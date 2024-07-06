@@ -48,6 +48,8 @@ import {
   SelectItemWithItemText,
   SelectValue,
 } from "@/components/ui/select";
+import { useFeatureSetting } from "@/context/feature-setting";
+import { useShallow } from "zustand/react/shallow";
 
 export const StockDetailsSection = ({
   control,
@@ -57,6 +59,13 @@ export const StockDetailsSection = ({
   selectedPrimaryUnit,
   selectedSecondaryUnit,
 }) => {
+  //for quantity related inputs, we access decimal places from inv settings
+  const { inventorySettings } = useFeatureSetting(
+    useShallow((state) => ({
+      inventorySettings: state.inventorySettings,
+    }))
+  );
+
   const watchLowStock = watch("lowStockQuantity");
   const watchOpeningStock = watch("openingStock");
   const [isAddSerialNumberDialogOpen, toggleSerialNumberDialog] = useToggle();
@@ -69,7 +78,9 @@ export const StockDetailsSection = ({
 
   //if no opening stock, low stock alert should be disabled
   const resetLowStock = () => {
-    toggleStockAlert();
+    if (isStockAlert) {
+      toggleStockAlert(false);
+    }
     setValue("lowStockQuantity", { stock: "", type: "primary" });
   };
   return (
@@ -201,6 +212,7 @@ export const StockDetailsSection = ({
                 <FormLabel>Opening Stock</FormLabel>
                 {primaryUnit && secondaryUnit ? (
                   <UnitsDropdownInput
+                    decimalPlaces={inventorySettings.decimalPlaces}
                     value={value}
                     onChange={(value) => {
                       onChange(value);
@@ -217,6 +229,7 @@ export const StockDetailsSection = ({
                 ) : (
                   <FormControl>
                     <PositiveDecimalInput
+                      decimalPlaces={inventorySettings.decimalPlaces}
                       value={value.stock}
                       className={selectedPrimaryUnit && "pr-16"}
                       onChange={(val) => {
@@ -293,6 +306,7 @@ export const StockDetailsSection = ({
                   <FormLabel>Low Stock Quantity</FormLabel>
                   {primaryUnit && secondaryUnit ? (
                     <UnitsDropdownInput
+                      decimalPlaces={inventorySettings.decimalPlaces}
                       value={value}
                       onChange={onChange}
                       conversionRate={conversionRate}
@@ -304,6 +318,7 @@ export const StockDetailsSection = ({
                   ) : (
                     <FormControl>
                       <PositiveDecimalInput
+                        decimalPlaces={inventorySettings.decimalPlaces}
                         placeholder="Enter Stock Quantity"
                         value={value.stock}
                         className={selectedPrimaryUnit && "pr-16"}
@@ -396,12 +411,14 @@ export const UnitsDropdownInput = ({
   options,
   placeholder,
   conversionRate,
+  decimalPlaces,
   ...props
 }) => {
   return (
     <div className="relative w-full">
       <FormControl>
         <PositiveDecimalInput
+          decimalPlaces={decimalPlaces}
           className="w-full pr-20"
           value={value.stock}
           onChange={(val) => onChange({ ...value, stock: val })}

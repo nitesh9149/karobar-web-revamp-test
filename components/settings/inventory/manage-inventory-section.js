@@ -388,7 +388,7 @@ export const DecimalPlacesSection = ({ value, onChange }) => {
       />
       <IconButton
         onClick={() => {
-          const value = quantity < 4 ? quantity + 1 : quantity;
+          const value = quantity < 3 ? quantity + 1 : quantity;
           setQuantity(value);
           onChange(value);
         }}
