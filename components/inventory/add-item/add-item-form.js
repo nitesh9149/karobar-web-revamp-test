@@ -615,9 +615,7 @@ export const AddItemForm = ({
                         <FormControl>
                           <PositiveDecimalInput
                             className={selectedPrimaryUnit && "pr-16"}
-                            endIcon={
-                              selectedPrimaryUnit && `/${selectedPrimaryUnit}`
-                            }
+                            endIcon={selectedPrimaryUnit && selectedPrimaryUnit}
                             {...field}
                           />
                         </FormControl>

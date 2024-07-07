@@ -57,10 +57,11 @@ export const PaymentActions = ({
   const router = useRouter();
   const { data: paymentMethods } = usePaymentAccounts();
   const deletePaymentMutation = useDeletePayment(paymentDetails?.idx, {
-    onSuccess: () => {
+    onSuccess: (response) => {
+      const message = response?.detail;
       isPdfActions && router.push("/sales/payment-in");
       toast({
-        title: `${type} moved to Recycle Bin`,
+        title: message || `${type} moved to recycle bin successfully`,
       });
       setShowDeleteDialog(false);
     },

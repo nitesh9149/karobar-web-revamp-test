@@ -157,11 +157,11 @@ const sortByOptions = [
   },
   {
     label: "Quantity: High to Low",
-    value: "quantity",
+    value: "-net_quantity__quantity",
   },
   {
     label: "Quantity: Low to High",
-    value: "-quantity",
+    value: "net_quantity__quantity",
   },
   {
     label: "Name: A to Z",
