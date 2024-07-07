@@ -7,7 +7,7 @@ import {
   DialogTrigger,
 } from "../ui/dialog";
 import { BodyMd, HeadingSm } from "../ui/typography";
-import { ChevronLeft, EditIcon } from "../icons";
+import { ArrowLeftIcon, EditIcon } from "../icons";
 import { Button } from "../ui/button";
 import { cn } from "@/utils";
 import {
@@ -156,7 +156,7 @@ const ViewPermissions = ({
                   setShowEditPermissionsDialog(false);
                 }}
               >
-                <ChevronLeft />
+                <ArrowLeftIcon />
               </IconButton>
             }
           >
