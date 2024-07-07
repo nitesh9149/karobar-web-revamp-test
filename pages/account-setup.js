@@ -15,8 +15,8 @@ function AccountSetupPage() {
       <NextSeo title="Account Setup" />
       <div
         className={cn(
-          "2xl:flex items-center justify-center relative bg-background md:bg-secondary p-10  px-6 scrollbar-thin h-full overflow-y-auto ",
-          profileType === PROFILE_TYPES.PERSONAL && step === 1 && "md:flex"
+          "2xl:grid place-items-center bg-background md:bg-secondary p-10  px-6 scrollbar-thin h-full overflow-y-auto ",
+          profileType === PROFILE_TYPES.PERSONAL && step === 1 && "md:grid"
         )}
       >
         {step === 0 ? (
