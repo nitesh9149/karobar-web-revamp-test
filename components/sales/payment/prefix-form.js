@@ -44,6 +44,7 @@ const getPrefixAndSerialNumber = (receiptNum) => {
 
 const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
   const [prefix, serialNumber] = getPrefixAndSerialNumber(value);
+  console.log("pre", value);
   const form = useForm({
     resolver: zodResolver(prefixSchema),
     defaultValues: {
