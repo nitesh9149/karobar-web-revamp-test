@@ -39,7 +39,7 @@ const AddCategoryForm = ({ afterSuccess, mode, idx, name, ...props }) => {
 
   const createOrUpdatePartyCategoryMutation = useCreateOrUpdatePartyCategory({
     mode,
-    onSuccess: (data) => {
+    onSuccess: () => {
       afterSuccess();
       toast({
         title: `Party Category ${
@@ -83,7 +83,7 @@ const AddCategoryForm = ({ afterSuccess, mode, idx, name, ...props }) => {
                 <FormControl>
                   <Input
                     intent="transparent"
-                    placeholder="Enter category Name"
+                    placeholder="Enter category name"
                     {...field}
                   />
                 </FormControl>
