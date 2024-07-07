@@ -37,6 +37,7 @@ export function ItemActivityTabbedView({ itemId }) {
   const { data: transactions, isLoading } = useInventoryTransactions(itemId, {
     q: debouncedSearch,
     type: itemType === "all" ? "" : itemType,
+    ordering: "date",
   });
 
   return (

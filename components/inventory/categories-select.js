@@ -19,7 +19,7 @@ export const ItemCategories = forwardRef(function (
   {
     value,
     onChange,
-    placeholder = "Select Category",
+    placeholder = "Category",
     type = "form",
     className,
     ...props
@@ -110,7 +110,7 @@ export const ItemCategories = forwardRef(function (
           <ComboboxEmpty />
         ) : (
           <>
-            {query === "" && (
+            {type === "filter" && query === "" && (
               <ComboboxItem value="all">All Categories</ComboboxItem>
             )}
             {categories?.map((category) => (

@@ -809,7 +809,9 @@ export const PricesDropdownInput = ({
 
 const addInventoryFormSchema = z.object({
   name: z.string().min(1, { message: "Item Name is required" }),
-  category: z.string().min(1, { message: "Category is Required" }),
+  category: z
+    .string({ invalid_type_error: "Category is Required" })
+    .min(1, { message: "Category is Required" }),
   itemType: z.string().optional(),
   itemLocation: z.string().optional(),
   measuringUnit: z.any().optional(),
