@@ -28,6 +28,8 @@ import {
 } from "./ui/select";
 import { cn } from "@/utils";
 import { useAllInventoryUnits } from "@/query-mutations/inventory";
+import { useFeatureSetting } from "@/context/feature-setting";
+import { useShallow } from "zustand/react/shallow";
 
 const DefaultUnitDialogContent = ({ title, children }) => {
   return (
@@ -47,6 +49,12 @@ const DefaultUnitForm = ({
   selectedSecondaryUnit = "",
   ...props
 }) => {
+  const { inventorySettings } = useFeatureSetting(
+    useShallow((state) => ({
+      inventorySettings: state.inventorySettings,
+    }))
+  );
+
   //to store short names of primary and secondary unit
   const form = useForm({
     resolver: zodResolver(defaultUnitSchema),
@@ -139,7 +147,7 @@ const DefaultUnitForm = ({
                     <FormLabel>Conversion Rate</FormLabel>
                     <FormControl>
                       <PositiveDecimalInput
-                        decimalPlaces={0}
+                        decimalPlaces={inventorySettings.decimalPlaces}
                         intent="transparent"
                         placeholder="eg. 1"
                         {...field}
