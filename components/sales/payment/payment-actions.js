@@ -170,10 +170,11 @@ export function DeletePaymentAlertDialog({
   const router = useRouter();
 
   const deletePaymentMutation = useDeletePayment(idx, {
-    onSuccess: () => {
+    onSuccess: (response) => {
       isPdfActions && router.push("/sales/payment-in");
+      const message = response?.detail;
       toast({
-        title: `${type} moved to Recycle Bin`,
+        title: message || `${type} moved to recycle bin successfully.`,
       });
       afterSuccess();
     },
