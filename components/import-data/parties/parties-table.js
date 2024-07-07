@@ -68,7 +68,7 @@ const PartyRow = ({ row, updateRow, deleteRow }) => {
   const [isModalOpen, setModalOpen] = useState(false);
   return (
     <>
-      <TableRow onClick={() => setModalOpen(true)}>
+      <TableRow className="cursor-pointer" onClick={() => setModalOpen(true)}>
         {partyColumns.map((column) => {
           const rowKey = partyColumnMap[column];
           const cell = row[rowKey];

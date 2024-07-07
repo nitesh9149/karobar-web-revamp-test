@@ -31,16 +31,18 @@ const PaymentSelect = React.forwardRef(
               </div>
             ) : (
               options.map(({ idx, account_name, net_amount }) => (
-                <SelectItem key={idx} value={idx}>
+                <SelectItem hideIcon key={idx} value={idx}>
                   <SelectJustifyBetween>
-                    <span className="max-w-[90px] truncate">
+                    <span className="max-w-[70px] truncate">
                       <SelectItemText>
-                        {account_name.split(" ")[0]}
+                        <span className="capitalize">
+                          {account_name.split(" ")[0]}
+                        </span>
                       </SelectItemText>
                     </span>
                     <BodySm
                       className={cn(
-                        "text-primary-hover ml-auto max-w-[70px] truncate",
+                        "text-primary-hover ml-auto max-w-[150px] truncate",
                         net_amount < 0 && "text-secondary-hover"
                       )}
                     >

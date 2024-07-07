@@ -7,6 +7,9 @@ import { Page, PageActions, PageHeader } from "@/components/ui/page";
 import { CsvDropzone } from "@/components/import-data/csv-dropzone";
 import { PARTIES, ImportButton } from "@/components/import-data/import-btn";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import { NextSeo } from "next-seo";
+import { HeadingLg } from "@/components/ui/typography";
+import { CancelEditDialog } from "@/components/import-data/cancel-edit-dialog";
 
 export const balanceTypes = ["receivable", "payable"];
 export const partyTypes = ["customer", "supplier"];
@@ -64,11 +67,9 @@ export default function ImportPartiesPage() {
         error = true;
         modifiedRow[column] = {
           type: "error",
-          title: cell ? "Error" : "Missing",
+          title: cell ? cell : "Missing",
           message: !cell
             ? missingErrorMessage[column]
-            : column === "party_type"
-            ? typeCastingErrorMessage["party_type"]
             : errorEntry[column]?.[0],
           [column]: modifiedRow[column],
         };
@@ -90,7 +91,7 @@ export default function ImportPartiesPage() {
           error = true;
           modifiedRow[column] = {
             type: "error",
-            title: "Error",
+            title: cell || "Error",
             message: alreadyExistErrorMessage[column],
             [column]: cell,
           };
@@ -101,7 +102,7 @@ export default function ImportPartiesPage() {
               error = true;
               modifiedRow[column] = {
                 type: "error",
-                title: "Error",
+                title: cell || "Error",
                 message: typeCastingErrorMessage[column],
                 [column]: cell,
               };
@@ -121,8 +122,10 @@ export default function ImportPartiesPage() {
           error = true;
           modifiedRow[column] = {
             type: "error",
-            title: "Error",
-            message: typeCastingErrorMessage[column],
+            title: cell || "Error",
+            message: cell
+              ? `"${cell}" is not a  valid choice.`
+              : typeCastingErrorMessage[column],
             [column]: cell,
           };
         }
@@ -174,61 +177,71 @@ export default function ImportPartiesPage() {
   }, []);
 
   return (
-    <Page>
-      {!!data.length ? (
-        <Fragment>
-          <PageHeader title="Confirm Import Parties">
-            <PageActions>
-              <ImportButton
-                type={PARTIES}
-                data={partiesToImport}
-                noOfImports={partiesToImport.length}
-                noOfErrors={partiesWithError.length}
-                populate={populate}
+    <>
+      <NextSeo title="Import Parties" />
+      <Page>
+        {!!data.length ? (
+          <Fragment>
+            <div className="gap-x-3 flex items-center">
+              <CancelEditDialog
+                onBack={() => {
+                  setData([]);
+                  setErrors([]);
+                }}
               />
-            </PageActions>
-          </PageHeader>
-          <Tabs className="mt-7" defaultValue={tabOptions[0].value}>
-            <TabsList>
-              {tabOptions.map(({ label, value }) => (
-                <TabsTrigger key={label} value={value}>
-                  {label} (
-                  {value === "partiesWithError"
-                    ? partiesWithError.length
-                    : partiesToImport.length}
-                  )
-                </TabsTrigger>
-              ))}
-            </TabsList>
-            <div className="mt-6 w-full">
-              <TabsContent value={tabOptions[0].value}>
-                <PartiesTable
-                  deleteRow={deleteRow}
-                  updateRow={updateRow}
+              <HeadingLg>Confirm Import Parties</HeadingLg>
+              <PageActions>
+                <ImportButton
+                  type={PARTIES}
                   data={partiesToImport}
+                  noOfImports={partiesToImport.length}
+                  noOfErrors={partiesWithError.length}
+                  populate={populate}
                 />
-              </TabsContent>
-              <TabsContent value={tabOptions[1].value}>
-                <PartiesTable
-                  deleteRow={deleteRow}
-                  updateRow={updateRow}
-                  data={partiesWithError}
-                  isError
-                />
-              </TabsContent>
+              </PageActions>
             </div>
-          </Tabs>
-        </Fragment>
-      ) : (
-        <Fragment>
-          <PageHeader title="Import Parties in 3 Steps" />
-          <div className="mt-6 grid md:grid-cols-2 gap-8">
-            <ImportPartiesSteps />
-            <CsvDropzone type={PARTIES} populate={populate} />
-          </div>
-        </Fragment>
-      )}
-    </Page>
+            <Tabs className="mt-7" defaultValue={tabOptions[0].value}>
+              <TabsList>
+                {tabOptions.map(({ label, value }) => (
+                  <TabsTrigger key={label} value={value}>
+                    {label} (
+                    {value === "partiesWithError"
+                      ? partiesWithError.length
+                      : partiesToImport.length}
+                    )
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+              <div className="mt-6 w-full">
+                <TabsContent value={tabOptions[0].value}>
+                  <PartiesTable
+                    deleteRow={deleteRow}
+                    updateRow={updateRow}
+                    data={partiesToImport}
+                  />
+                </TabsContent>
+                <TabsContent value={tabOptions[1].value}>
+                  <PartiesTable
+                    deleteRow={deleteRow}
+                    updateRow={updateRow}
+                    data={partiesWithError}
+                    isError
+                  />
+                </TabsContent>
+              </div>
+            </Tabs>
+          </Fragment>
+        ) : (
+          <Fragment>
+            <PageHeader title="Import Parties in 3 Steps" />
+            <div className="mt-6 grid md:grid-cols-2 gap-8">
+              <ImportPartiesSteps />
+              <CsvDropzone type={PARTIES} populate={populate} />
+            </div>
+          </Fragment>
+        )}
+      </Page>
+    </>
   );
 }
 

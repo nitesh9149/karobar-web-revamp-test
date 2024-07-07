@@ -124,7 +124,7 @@ function AlertDialogContentBasic({
         </AlertDialogDescription>
       )}
       {note && (
-        <AlertDialogDescription className="mt-2">{note}</AlertDialogDescription>
+        <AlertDialogDescription className>{note}</AlertDialogDescription>
       )}
       {children}
     </AlertDialogContentBase>
