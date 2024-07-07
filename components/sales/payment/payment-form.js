@@ -239,7 +239,7 @@ const PaymentForm = ({
                     <FormItem className="flex-col-reverse">
                       <FormMessage />
                       <FormControl>
-                        {field.value?.split("/")?.length > 1 ? (
+                        {field.value?.split("-")?.length > 1 ? (
                           <PrefixDialog
                             disabled={disableField}
                             value={field.value}
@@ -262,7 +262,7 @@ const PaymentForm = ({
                         <FormLabel>Receipt No.</FormLabel>
                         {disableField
                           ? null
-                          : field?.value?.split("/")?.length < 2 && (
+                          : field?.value?.split("-")?.length < 2 && (
                               <PrefixDialog
                                 value={field.value}
                                 onChange={field.onChange}
@@ -485,7 +485,7 @@ const PrefixDialog = ({
   type,
   showAdd = false,
 }) => {
-  const hasPrefix = value?.split("/")?.length > 1;
+  const hasPrefix = value?.split("-")?.length > 1;
   return (
     <Dialog open={showPrefixDialog} onOpenChange={setShowPrefixDialog}>
       <DialogTrigger asChild>
@@ -506,7 +506,7 @@ const PrefixDialog = ({
             displayValue
             type="button"
           >
-            {value?.replace("/", "")}
+            {value}
           </ButtonAsInput>
         )}
       </DialogTrigger>
