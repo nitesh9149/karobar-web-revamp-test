@@ -373,7 +373,7 @@ export const BusinessProfileForm = ({ businessDetail }) => {
               name="registrationNumber"
               render={({ field: { value, onChange, ...rest } }) => (
                 <FormItem>
-                  <FormLabel>Pan/Vat Number</FormLabel>
+                  <FormLabel>PAN/VAT Number</FormLabel>
                   <FormControl>
                     <InputwithDropdown
                       options={panTypes}
@@ -442,8 +442,8 @@ const SectionTitle = ({ title }) => {
 };
 
 const panTypes = [
-  { label: "Pan", value: "pan" },
-  { label: "Vat", value: "vat" },
+  { label: "PAN", value: "pan" },
+  { label: "VAT", value: "vat" },
 ];
 
 // ComboBox

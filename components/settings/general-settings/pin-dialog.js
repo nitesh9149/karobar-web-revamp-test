@@ -41,12 +41,9 @@ const ChangePinForm = ({ afterSuccess }) => {
   const createAppLockMutation = useCreateAppLock({
     onSuccess: (data) => {
       toast({
-        title: data?.detail,
+        title: "App Lock Pin Updated Successfully",
       });
       afterSuccess(data);
-    },
-    onError: (error) => {
-      console.log({ error });
     },
   });
 
@@ -119,10 +116,10 @@ const ChangePinForm = ({ afterSuccess }) => {
           </span>
           <BodyLg className="font-semibold">
             {step === 0
-              ? "Enter your pin to change pin"
+              ? "Enter App Lock Pin"
               : step === 1
-              ? "Create New Karobar Pin"
-              : "Confirm Your Karobar Pin"}
+              ? "Enter New App Lock Pin"
+              : "Confirm App Lock Pin"}
           </BodyLg>
         </div>
 
@@ -200,12 +197,8 @@ function CreatePinForm({ afterSuccess }) {
       });
 
       toast({
-        title: data?.detail ?? "Pin created successfully",
+        title: "App Lock Pin Added Successfully",
       });
-    },
-
-    onError: (error) => {
-      console.log({ error });
     },
   });
 
@@ -236,7 +229,7 @@ function CreatePinForm({ afterSuccess }) {
             <PinLockedIcon />
           </span>
           <BodyLg className="font-semibold">
-            {step === 0 ? "Create New Karobar Pin" : "Confirm Your Karobar Pin"}
+            {step === 0 ? "Enter New App Lock Pin" : "Confirm App Lock Pin"}
           </BodyLg>
         </div>
 

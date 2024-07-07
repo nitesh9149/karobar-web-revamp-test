@@ -39,8 +39,8 @@ function LoginSlider() {
 
   return (
     <div className="space-y-6">
-      <div className="flex gap-y-4 flex-col items-center">
-        <figure className="w-[510px] aspect-[1/0.69] relative ">
+      <div className="flex flex-col items-center">
+        <figure className="w-full aspect-[1/0.69] relative ">
           <Image
             unoptimized
             fill
