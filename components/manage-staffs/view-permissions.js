@@ -19,6 +19,8 @@ import { IconButton } from "../ui/icon-button";
 const ViewPermissionsDialogContent = ({
   title,
   leadingNode,
+  back,
+  onBackClick,
   children,
   ...props
 }) => {
@@ -27,6 +29,8 @@ const ViewPermissionsDialogContent = ({
       className="max-w-[1080px]"
       title={title}
       leadingNode={leadingNode}
+      back={back}
+      onBackClick={onBackClick}
       {...props}
     >
       {children}
@@ -148,17 +152,10 @@ const ViewPermissions = ({
           </DialogTrigger>
           <EditPermissionsDialogContent
             title={`${selectedRole.label}'s Permissions`}
-            leadingNode={
-              <IconButton
-                intent="ghost"
-                label="Back to Add Staff"
-                onClick={() => {
-                  setShowEditPermissionsDialog(false);
-                }}
-              >
-                <ArrowLeftIcon />
-              </IconButton>
-            }
+            back
+            onBackClick={() => {
+              setShowEditPermissionsDialog(false);
+            }}
           >
             <EditPermissionsForm
               role={selectedRole.value}

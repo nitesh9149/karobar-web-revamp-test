@@ -229,17 +229,10 @@ const AddStaffForm = ({
                     <ViewPermissionsDialogContent
                       title={`${selectedRole.label}'s Permissions`}
                       hidden={showEditPermissionsDialog}
-                      leadingNode={
-                        <IconButton
-                          onClick={() => {
-                            setShowViewPermissionsDialog(false);
-                          }}
-                          intent="ghost"
-                          label="Back to Add Staff"
-                        >
-                          <ArrowLeftIcon />
-                        </IconButton>
-                      }
+                      back
+                      onBackClick={() => {
+                        setShowViewPermissionsDialog(false);
+                      }}
                     >
                       <ViewPermissions
                         selectedRole={selectedRole}
