@@ -95,7 +95,7 @@ function OnboardingFlow() {
             </div>
           </div>
         </div>
-        <div className="md:flex items-center justify-center hidden bg-tertiary rounded-5 p-12">
+        <div className="md:block hidden bg-tertiary rounded-5 p-12">
           <LoginSlider />
         </div>
       </section>

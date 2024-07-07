@@ -326,11 +326,10 @@ function AppLockSection() {
       <CardWrapper>
         <CardBodyWrapper>
           <CardBody>
-            <BodyMd className="font-semibold">Lock Screen</BodyMd>
-            <BodySm id="pinDialog">Create new lock screen pin</BodySm>
+            <BodyMd className="font-semibold">App Lock</BodyMd>
+            <BodySm>Secure your business access with a lock screen</BodySm>
           </CardBody>
           <Switch
-            aria-label="Change Pin Section"
             checked={isAppLockEnabled}
             onCheckedChange={(value) => {
               if (value) {

@@ -124,7 +124,7 @@ function LockScreenPage() {
                 </span>
                 <div className="flex-col gap-y-3 flex items-center justify-center">
                   <BodyLg className="font-semibold">Dashboard Locked</BodyLg>
-                  <BodySm>Enter your pin to use Karobar Web.</BodySm>
+                  <BodySm>Enter your app lock pin</BodySm>
                 </div>
               </div>
 

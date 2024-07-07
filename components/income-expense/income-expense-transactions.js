@@ -57,8 +57,6 @@ function IncomeExpenseTransactions({ type = "expense" }) {
   const debouncedSearchValue = useDebounce(search);
   const expenseCategoryId = router.query.id;
   const { data: paymentMethods } = usePaymentAccounts();
-  const [deleteIncomeExpenseDialogOpen, setDeleteIncomeExpenseDialogOpen] =
-    useState(false);
 
   const { data, isLoading, isFetchingNextPage, fetchNextPage, isFetching } =
     useTransactions({
@@ -165,31 +163,11 @@ function IncomeExpenseTransactions({ type = "expense" }) {
                             }}
                             paymentMethods={paymentMethods}
                           />
-                          <AlertDialog
-                            open={deleteIncomeExpenseDialogOpen}
-                            onOpenChange={setDeleteIncomeExpenseDialogOpen}
-                          >
-                            <DeleteIncomeExpenseItem
-                              type={type}
-                              expenseIdx={expense.idx}
-                            >
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <AlertDialogTrigger asChild>
-                                    <IconButton
-                                      label={`Delete ${typeTitle} Item`}
-                                      intent="ghost"
-                                      className="text-icon-error hover:text-icon-error"
-                                      size="2"
-                                    >
-                                      <TrashIcon />
-                                    </IconButton>
-                                  </AlertDialogTrigger>
-                                </TooltipTrigger>
-                                <TooltipContent title="Delete Item" />
-                              </Tooltip>
-                            </DeleteIncomeExpenseItem>
-                          </AlertDialog>
+                          <DeleteOperation
+                            expenseIdx={expense.idx}
+                            type={type}
+                            typeTitle={typeTitle}
+                          />
                         </TableCell>
                       </TableRow>
                     ))
@@ -243,6 +221,34 @@ function IncomeExpenseTransactions({ type = "expense" }) {
         </div>
       )}
     </>
+  );
+}
+
+function DeleteOperation({ typeTitle, type, expenseIdx }) {
+  const [deleteIncomeExpenseDialogOpen, setDeleteIncomeExpenseDialogOpen] =
+    useState(false);
+  return (
+    <AlertDialog
+      open={deleteIncomeExpenseDialogOpen}
+      onOpenChange={setDeleteIncomeExpenseDialogOpen}
+    >
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <AlertDialogTrigger asChild>
+            <IconButton
+              label={`Delete ${typeTitle} Item`}
+              intent="ghost"
+              className="text-icon-error hover:text-icon-error"
+              size="2"
+            >
+              <TrashIcon />
+            </IconButton>
+          </AlertDialogTrigger>
+        </TooltipTrigger>
+        <TooltipContent title="Delete Item" />
+      </Tooltip>
+      <DeleteIncomeExpenseItem type={type} expenseIdx={expenseIdx} />
+    </AlertDialog>
   );
 }
 
