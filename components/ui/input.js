@@ -168,7 +168,6 @@ const PositiveDecimalInput = React.forwardRef(({ onChange, ...props }, ref) => {
 
   return <InputwithIcons ref={ref} {...props} onChange={handleChange} />;
 });
-
 PositiveDecimalInput.displayName = "PositiveDecimalInput";
 
 const PhoneNumberInput = React.forwardRef(
@@ -190,6 +189,7 @@ const PhoneNumberInput = React.forwardRef(
     );
   }
 );
+
 PhoneNumberInput.displayName = "PhoneNumberInput";
 
 const InputwithIcons = React.forwardRef(
