@@ -189,9 +189,9 @@ const BusinessCardStandard = React.forwardRef(
               </figure>
             ) : (
               <Heading2Xl className="z-50 mr-12" style={{ color: color }}>
-                {getFirstLetterOfEveryWord(
-                  formValues?.businessName
-                ).toUpperCase()}
+                {getFirstLetterOfEveryWord(formValues?.businessName)
+                  .slice(0, 4)
+                  .toUpperCase()}
               </Heading2Xl>
             )}
           </div>
