@@ -52,22 +52,24 @@ export default function SalesListPage() {
           >
             <SalesInvoicesPageAction />
           </ResponsivePageHeader>
-          <Filter
-            searchTerm={searchTerm}
-            setSearchTerm={setSearchTerm}
-            selectedDate={selectedDate}
-            setSelectedDate={setSelectedDate}
-            sortBy={sortBy}
-            setSortBy={setSortBy}
-            status={status}
-            setStatus={setStatus}
-          />
-          <SalesTable
-            salesList={salesList}
-            isLoading={isLoading}
-            hasNextPage={hasNextPage}
-            fetchNextPage={fetchNextPage}
-          />
+          <div className="space-y-4">
+            <Filter
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
+              selectedDate={selectedDate}
+              setSelectedDate={setSelectedDate}
+              sortBy={sortBy}
+              setSortBy={setSortBy}
+              status={status}
+              setStatus={setStatus}
+            />
+            <SalesTable
+              salesList={salesList}
+              isLoading={isLoading}
+              hasNextPage={hasNextPage}
+              fetchNextPage={fetchNextPage}
+            />
+          </div>
         </Page>
       ) : (
         <EmptyTransactionState

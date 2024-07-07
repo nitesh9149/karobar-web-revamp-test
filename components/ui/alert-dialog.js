@@ -43,7 +43,7 @@ const AlertDialogDescription = React.forwardRef(
   ({ className, ...props }, ref) => (
     <AlertDialogPrimitive.Description
       ref={ref}
-      className={cn("text-16 text-default-secondary font-normal", className)}
+      className={cn("text-16 text-default font-normal", className)}
       {...props}
     />
   )

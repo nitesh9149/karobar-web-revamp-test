@@ -57,22 +57,24 @@ export default function PurchaseListPage() {
           >
             <PurchasePageAction />
           </ResponsivePageHeader>
-          <Filter
-            searchTerm={searchTerm}
-            setSearchTerm={setSearchTerm}
-            selectedDate={selectedDate}
-            setSelectedDate={setSelectedDate}
-            sortBy={sortBy}
-            setSortBy={setSortBy}
-            status={status}
-            setStatus={setStatus}
-          />
-          <PurchaseTable
-            purchaseList={purchaseList}
-            isLoading={isLoading}
-            fetchNextPage={fetchNextPage}
-            hasNextPage={hasNextPage}
-          />
+          <div className="space-y-4">
+            <Filter
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
+              selectedDate={selectedDate}
+              setSelectedDate={setSelectedDate}
+              sortBy={sortBy}
+              setSortBy={setSortBy}
+              status={status}
+              setStatus={setStatus}
+            />
+            <PurchaseTable
+              purchaseList={purchaseList}
+              isLoading={isLoading}
+              fetchNextPage={fetchNextPage}
+              hasNextPage={hasNextPage}
+            />
+          </div>
         </Page>
       ) : (
         <EmptyTransactionState
