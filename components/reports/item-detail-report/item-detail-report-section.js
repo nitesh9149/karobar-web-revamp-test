@@ -78,10 +78,10 @@ const ItemDetailReportSection = () => {
             type="stock"
             description="Current Stock Quantity"
           />
-          <ReportCard amount="10,000" description="Stock Value" />
+          <ReportCard amount="100" description="Stock Value" />
         </ReportCardWrapper>
         {!item ? (
-          <NotFoundSection title="Select Item to View Report" />
+          <NotFoundSection type="items" title="Select Item to View Report" />
         ) : 1 === 1 ? (
           <Table>
             <TableHeader>
