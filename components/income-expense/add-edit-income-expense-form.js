@@ -170,10 +170,9 @@ const IncomeExpenseForm = ({
         }
         toast({
           intent: "successOutline",
-          title:
-            mode == "Add"
-              ? `${typeTitle} added successfully`
-              : `${typeTitle} updated successfully`,
+          title: `${typeTitle} ${
+            mode === "Edit" ? "updated" : "added"
+          } successfully`,
         });
       },
       onError: (error) => {
