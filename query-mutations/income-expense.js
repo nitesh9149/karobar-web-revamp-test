@@ -20,6 +20,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { paymentAccountKeys } from "./payment";
 
 const incomeExpenseKeys = {
   all: ["business", "transaction"],
@@ -174,11 +175,9 @@ function useCreateOrUpdateIncomeExpense(
         queryKey: incomeExpenseKeys.detail(data?.idx),
       });
       queryClient.invalidateQueries({
-        queryKey: ["serial", "numbers", business.idx],
+        queryKey: ["serial", "numbers"],
       });
-      queryClient.invalidateQueries({
-        queryKey: ["business", "payment-account", "list"],
-      });
+      queryClient.invalidateQueries({ queryKey: paymentAccountKeys.lists() });
       onSuccess?.(data);
     },
     onError: (error) => {
@@ -201,9 +200,7 @@ function useDeleteIncomeExpense({ onSuccess }) {
       queryClient.invalidateQueries({
         queryKey: incomeExpenseKeys.categoryDetails(),
       });
-      queryClient.invalidateQueries({
-        queryKey: ["business", "payment-account", "list"],
-      });
+      queryClient.invalidateQueries({ queryKey: paymentAccountKeys.lists() });
       onSuccess?.(data);
     },
   });
