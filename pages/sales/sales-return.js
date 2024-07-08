@@ -54,22 +54,24 @@ export default function SalesReturnPage() {
           >
             <SalesReturnPageAction />
           </ResponsivePageHeader>
-          <Filter
-            searchTerm={searchTerm}
-            setSearchTerm={setSearchTerm}
-            selectedDate={selectedDate}
-            setSelectedDate={setSelectedDate}
-            sortBy={sortBy}
-            setSortBy={setSortBy}
-            status={status}
-            setStatus={setStatus}
-          />
-          <SalesReturnTable
-            salesReturnList={salesReturnList}
-            isLoading={isLoading}
-            fetchNextPage={fetchNextPage}
-            hasNextPage={hasNextPage}
-          />
+          <div className="space-y-4">
+            <Filter
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
+              selectedDate={selectedDate}
+              setSelectedDate={setSelectedDate}
+              sortBy={sortBy}
+              setSortBy={setSortBy}
+              status={status}
+              setStatus={setStatus}
+            />
+            <SalesReturnTable
+              salesReturnList={salesReturnList}
+              isLoading={isLoading}
+              fetchNextPage={fetchNextPage}
+              hasNextPage={hasNextPage}
+            />
+          </div>
         </Page>
       ) : (
         <EmptyTransactionState
