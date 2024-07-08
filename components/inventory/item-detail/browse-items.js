@@ -37,7 +37,7 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { cn, getFirstCharUpperCase } from "@/utils";
 import { ImagePreview } from "@/components/image-preview";
 import Avatar from "@/components/avatar";
-import { ItemCategories } from "../categories-select";
+import { ItemCategoriesCombobox } from "../item-categories-combobox";
 
 export function BrowseItems() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -95,7 +95,7 @@ export function BrowseItems() {
             </DropdownMenu>
           </div>
           <FiltersWrapper>
-            <ItemCategories
+            <ItemCategoriesCombobox
               value={category}
               onChange={(value) => setCategory(value)}
               type="filter"

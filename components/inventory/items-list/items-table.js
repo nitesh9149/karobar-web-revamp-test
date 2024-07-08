@@ -51,7 +51,7 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { getFirstCharUpperCase } from "@/utils";
 import { ImagePreview } from "@/components/image-preview";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
-import { ItemCategories } from "../categories-select";
+import { ItemCategoriesCombobox } from "../item-categories-combobox";
 
 export function ItemsTable() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -119,7 +119,7 @@ export function ItemsTable() {
             />
           </div>
           <div className="flex flex-wrap gap-3 flex-1">
-            <ItemCategories
+            <ItemCategoriesCombobox
               value={category}
               onChange={(value) => setCategory(value)}
               type="filter"

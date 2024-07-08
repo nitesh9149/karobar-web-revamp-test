@@ -147,7 +147,7 @@ const DefaultUnitForm = ({
                     <FormLabel>Conversion Rate</FormLabel>
                     <FormControl>
                       <PositiveDecimalInput
-                        decimalPlaces={inventorySettings.decimalPlaces}
+                        decimalPlace={inventorySettings.decimalPlaces}
                         intent="transparent"
                         placeholder="eg. 1"
                         {...field}

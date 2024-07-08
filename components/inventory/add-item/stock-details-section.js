@@ -212,7 +212,7 @@ export const StockDetailsSection = ({
                 <FormLabel>Opening Stock</FormLabel>
                 {primaryUnit && secondaryUnit ? (
                   <UnitsDropdownInput
-                    decimalPlaces={inventorySettings.decimalPlaces}
+                    decimalPlace={inventorySettings.decimalPlaces}
                     value={value}
                     onChange={(value) => {
                       onChange(value);
@@ -229,7 +229,7 @@ export const StockDetailsSection = ({
                 ) : (
                   <FormControl>
                     <PositiveDecimalInput
-                      decimalPlaces={inventorySettings.decimalPlaces}
+                      decimalPlace={inventorySettings.decimalPlaces}
                       value={value.stock}
                       className={selectedPrimaryUnit && "pr-16"}
                       onChange={(val) => {
@@ -238,7 +238,7 @@ export const StockDetailsSection = ({
                           resetLowStock();
                         }
                       }}
-                      endIcon={selectedPrimaryUnit && selectedPrimaryUnit}
+                      endIcon={selectedPrimaryUnit}
                       {...rest}
                     />
                   </FormControl>
@@ -306,7 +306,7 @@ export const StockDetailsSection = ({
                   <FormLabel>Low Stock Quantity</FormLabel>
                   {primaryUnit && secondaryUnit ? (
                     <UnitsDropdownInput
-                      decimalPlaces={inventorySettings.decimalPlaces}
+                      decimalPlace={inventorySettings.decimalPlaces}
                       value={value}
                       onChange={onChange}
                       conversionRate={conversionRate}
@@ -318,12 +318,12 @@ export const StockDetailsSection = ({
                   ) : (
                     <FormControl>
                       <PositiveDecimalInput
-                        decimalPlaces={inventorySettings.decimalPlaces}
+                        decimalPlace={inventorySettings.decimalPlaces}
                         placeholder="Enter Stock Quantity"
                         value={value.stock}
                         className={selectedPrimaryUnit && "pr-16"}
                         onChange={(val) => onChange({ ...value, stock: val })}
-                        endIcon={selectedPrimaryUnit && selectedPrimaryUnit}
+                        endIcon={selectedPrimaryUnit}
                         {...rest}
                       />
                     </FormControl>
@@ -416,7 +416,7 @@ export const UnitsDropdownInput = ({
     <div className="relative w-full">
       <FormControl>
         <PositiveDecimalInput
-          decimalPlaces={decimalPlaces}
+          decimalPlace={decimalPlaces}
           className="w-full pr-20"
           value={value.stock}
           onChange={(val) => onChange({ ...value, stock: val })}

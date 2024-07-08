@@ -28,7 +28,6 @@ import { useState } from "react";
 import { useCreateOrUpdateInventoryItem } from "@/query-mutations/inventory";
 import { useRouter } from "next/router";
 import { useToast } from "@/hooks/use-toast";
-import { ItemCategories } from "../categories-select";
 import {
   Select,
   SelectContent,
@@ -40,6 +39,7 @@ import * as SelectPrimitive from "@radix-ui/react-select";
 import { ChevronDown } from "@/components/icons";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
+import { ItemCategoriesCombobox } from "../item-categories-combobox";
 
 export const AddItemForm = ({
   isEditMode = false,
@@ -295,7 +295,7 @@ export const AddItemForm = ({
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Item Category</FormLabel>
-                <ItemCategories {...field} />
+                <ItemCategoriesCombobox {...field} />
                 <FormMessage />
               </FormItem>
             )}
@@ -615,7 +615,7 @@ export const AddItemForm = ({
                         <FormControl>
                           <PositiveDecimalInput
                             className={selectedPrimaryUnit && "pr-16"}
-                            endIcon={selectedPrimaryUnit && selectedPrimaryUnit}
+                            endIcon={selectedPrimaryUnit}
                             {...field}
                           />
                         </FormControl>

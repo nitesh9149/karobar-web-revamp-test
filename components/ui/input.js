@@ -142,11 +142,11 @@ const SearchInput = React.forwardRef(function SearchInput(
 });
 
 const PositiveDecimalInput = React.forwardRef(
-  ({ onChange, decimalPlaces = 2, ...props }, ref) => {
+  ({ onChange, decimalPlace = 2, ...props }, ref) => {
     const handleChange = (e) => {
       let text = e.target.value;
       // Remove any non-digit or non-decimal characters, except the first decimal point
-      text = text.replace(decimalPlaces === 0 ? /[^\d]/g : /[^\d.]/g, "");
+      text = text.replace(decimalPlace === 0 ? /[^\d]/g : /[^\d.]/g, "");
 
       // Extract the part before and after the decimal point
       const parts = text.split(".");
@@ -161,9 +161,9 @@ const PositiveDecimalInput = React.forwardRef(
         parts[0] = parts[0].substring(0, 8);
       }
 
-      // Ensure exact decimalPlaces after the decimal point
-      if (parts.length > 1 && parts[1].length > decimalPlaces) {
-        parts[1] = parts[1].substring(0, decimalPlaces);
+      // Ensure exact decimalPlace after the decimal point
+      if (parts.length > 1 && parts[1].length > decimalPlace) {
+        parts[1] = parts[1].substring(0, decimalPlace);
       }
       text = parts.length > 1 ? parts[0] + "." + parts[1] : parts[0];
       onChange(text);

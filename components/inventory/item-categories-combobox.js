@@ -15,7 +15,7 @@ import { useCreateOrUpdateInventoryCategory } from "@/query-mutations/inventory-
 import { useDebounce } from "@/hooks/use-debounce";
 import { cn } from "@/utils";
 
-export const ItemCategories = forwardRef(function (
+export const ItemCategoriesCombobox = forwardRef(function (
   {
     value,
     onChange,
@@ -48,8 +48,6 @@ export const ItemCategories = forwardRef(function (
     },
   });
 
-  console.log("query", query, debouncedQuery);
-
   return (
     <Combobox
       value={value}
@@ -61,36 +59,24 @@ export const ItemCategories = forwardRef(function (
         }
       }}
     >
-      {type === "form" ? (
-        <FormControl>
-          <ComboboxInput
-            ref={ref}
-            intent="transparent"
-            placeholder={placeholder}
-            displayValue={(value) =>
-              categories?.find((cat) => cat.idx === value)?.name || query
-            }
-            onChange={(event) => setQuery(event.target.value)}
-            {...props}
-          />
-        </FormControl>
-      ) : (
-        <ComboboxInput
-          ref={ref}
-          intent="transparent"
-          size="slim"
-          className={cn("pr-8 max-w-[170px] hover:bg-transparent", className)}
-          placeholder={placeholder}
-          displayValue={(value) => {
-            const findLabel = categories?.find(
-              (cat) => cat.idx === value
-            )?.name;
-            return value === "all" ? "All Categories" : findLabel || query;
-          }}
-          onChange={(event) => setQuery(event.target.value)}
-          {...props}
-        />
-      )}
+      <ComboboxInput
+        ref={ref}
+        intent="transparent"
+        size={type === "filter" ? "slim" : "normal"}
+        className={cn(
+          type === "filter" && "pr-8 max-w-[170px] hover:bg-transparent",
+          className
+        )}
+        placeholder={placeholder}
+        displayValue={(value) => {
+          const findLabel = categories?.find((cat) => cat.idx === value)?.name;
+          return value === "all" && type === "filter"
+            ? "All Categories"
+            : findLabel || query;
+        }}
+        onChange={(event) => setQuery(event.target.value)}
+        {...props}
+      />
       <ComboboxContent
         anchor="bottom-start"
         sameAsInputWidth={type !== "filter"}
@@ -124,4 +110,4 @@ export const ItemCategories = forwardRef(function (
     </Combobox>
   );
 });
-ItemCategories.displayName = "ItemCategories";
+ItemCategoriesCombobox.displayName = "ItemCategoriesCombobox";

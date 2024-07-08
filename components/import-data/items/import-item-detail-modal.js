@@ -244,7 +244,7 @@ function ImportItemDetailForm({
                   <FormLabel>Opening Stock</FormLabel>
                   <FormControl>
                     <PositiveDecimalInput
-                      decimalPlaces={inventorySettings.decimalPlaces}
+                      decimalPlace={inventorySettings.decimalPlaces}
                       intent="transparent"
                       placeholder="Enter opening stock"
                       {...field}
@@ -263,7 +263,7 @@ function ImportItemDetailForm({
                   <FormLabel>Low Stock</FormLabel>
                   <FormControl>
                     <PositiveDecimalInput
-                      decimalPlaces={inventorySettings.decimalPlaces}
+                      decimalPlace={inventorySettings.decimalPlaces}
                       intent="transparent"
                       placeholder="Enter low stock"
                       {...field}

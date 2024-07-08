@@ -181,7 +181,7 @@ function StockForm({ type, item, onClose, ...props }) {
                     </FormLabel>
                     {item?.primary_unit && item?.secondary_unit ? (
                       <UnitsDropdownInput
-                        decimalPlaces={inventorySettings.decimalPlaces}
+                        decimalPlace={inventorySettings.decimalPlaces}
                         intent="transparent"
                         value={field.value}
                         onChange={field.onChange}
@@ -200,7 +200,7 @@ function StockForm({ type, item, onClose, ...props }) {
                     ) : (
                       <FormControl>
                         <PositiveDecimalInput
-                          decimalPlaces={inventorySettings.decimalPlaces}
+                          decimalPlace={inventorySettings.decimalPlaces}
                           intent="transparent"
                           value={field.value.stock}
                           onChange={(value) =>
@@ -255,7 +255,7 @@ function StockForm({ type, item, onClose, ...props }) {
                     </FormLabel>
                     <FormControl>
                       <PositiveDecimalInput
-                        decimalPlaces={inventorySettings.decimalPlaces}
+                        decimalPlace={inventorySettings.decimalPlaces}
                         intent="transparent"
                         startIcon="Rs."
                         {...field}
