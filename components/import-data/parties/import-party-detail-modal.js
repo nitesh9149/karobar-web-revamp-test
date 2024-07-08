@@ -315,9 +315,12 @@ function ImportPartyDetailForm({
 }
 
 const schema = z.object({
-  name: z.string().min(1, {
-    message: "Full Name is required",
-  }),
+  name: z
+    .string()
+    .min(1, {
+      message: "Full Name is required",
+    })
+    .max(100, { message: "Full Name cannot exceed 100 characters" }),
   phoneNumber: z.string().optional(),
   partyType: z.string().min(1, {
     message: "Party Type is required",

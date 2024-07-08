@@ -328,9 +328,12 @@ function ImportItemDetailForm({
 }
 
 const schema = z.object({
-  name: z.string().min(1, {
-    message: "Item name is required",
-  }),
+  name: z
+    .string()
+    .min(1, {
+      message: "Item name is required",
+    })
+    .max(100, { message: "Item Name cannot exceed 100 characters" }),
   itemCategory: z.string().min(1, { message: "Item Category is required" }),
   itemCode: z.coerce.string().optional(),
   salesPrice: z.coerce
