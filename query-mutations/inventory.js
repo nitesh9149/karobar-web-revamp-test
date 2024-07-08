@@ -87,6 +87,21 @@ function useInventoryTransactions(id, params) {
   });
 }
 
+function useInfiniteInventoryTransactions(id, params) {
+  const {
+    business: { business },
+  } = useBusiness();
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: ["inventory", "transactions", id, params, business.idx],
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+    queryFn: getInventoryTransactionList(id, params),
+    placeholderData: keepPreviousData,
+  });
+}
+
 function useInventoryBatches(params) {
   const {
     business: { business },
@@ -351,7 +366,7 @@ export {
   useInventoryItems,
   useAllInventoryCategories,
   useAllInventoryUnits,
-  useInventoryTransactions,
+  useInfiniteInventoryTransactions,
   useInventoryItemDetail,
   useCreateOrUpdateInventoryItem,
   useDeleteInventoryItem,
