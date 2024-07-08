@@ -17,6 +17,8 @@ import * as SelectPrimitive from "@radix-ui/react-select";
 import VisuallyHidden from "./visually-hidden";
 import { useDropzone } from "react-dropzone";
 import { cva } from "class-variance-authority";
+import { useFeatureSetting } from "@/context/feature-setting";
+import { useShallow } from "zustand/react/shallow";
 
 const inputVariants = cva(
   "flex items-center hover:border-hover hover:bg-secondary active:border-hover active:bg-secondary w-full rounded-4 border border-border   placeholder:text-default-tertiary text-default disabled:cursor-not-allowed disabled:bg-fill-primary-disabled disabled:placeholder:text-disabled disabled:text-disabled focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-soft focus:ring-offset-2",
@@ -139,35 +141,37 @@ const SearchInput = React.forwardRef(function SearchInput(
   );
 });
 
-const PositiveDecimalInput = React.forwardRef(({ onChange, ...props }, ref) => {
-  const handleChange = (e) => {
-    let text = e.target.value;
-    // Remove any non-digit or non-decimal characters, except the first decimal point
-    text = text.replace(/[^\d.]/g, "");
+const PositiveDecimalInput = React.forwardRef(
+  ({ onChange, decimalPlace = 2, ...props }, ref) => {
+    const handleChange = (e) => {
+      let text = e.target.value;
+      // Remove any non-digit or non-decimal characters, except the first decimal point
+      text = text.replace(decimalPlace === 0 ? /[^\d]/g : /[^\d.]/g, "");
 
-    // Extract the part before and after the decimal point
-    const parts = text.split(".");
+      // Extract the part before and after the decimal point
+      const parts = text.split(".");
 
-    if (parts.length > 2) {
-      // If there's more than one dot, keep only the first part and the first dot
-      text = parts[0] + "." + parts[1];
-    }
+      if (parts.length > 2) {
+        // If there's more than one dot, keep only the first part and the first dot
+        text = parts[0] + "." + parts[1];
+      }
 
-    // Ensure at most 8 digits before the decimal point
-    if (parts[0].length > 8) {
-      parts[0] = parts[0].substring(0, 8);
-    }
+      // Ensure at most 8 digits before the decimal point
+      if (parts[0].length > 8) {
+        parts[0] = parts[0].substring(0, 8);
+      }
 
-    // Ensure exactly 2 digits after the decimal point
-    if (parts.length > 1 && parts[1].length > 2) {
-      parts[1] = parts[1].substring(0, 2);
-    }
-    text = parts.length > 1 ? parts[0] + "." + parts[1] : parts[0];
-    onChange(text);
-  };
+      // Ensure exact decimalPlace after the decimal point
+      if (parts.length > 1 && parts[1].length > decimalPlace) {
+        parts[1] = parts[1].substring(0, decimalPlace);
+      }
+      text = parts.length > 1 ? parts[0] + "." + parts[1] : parts[0];
+      onChange(text);
+    };
 
-  return <InputwithIcons ref={ref} {...props} onChange={handleChange} />;
-});
+    return <InputwithIcons ref={ref} {...props} onChange={handleChange} />;
+  }
+);
 PositiveDecimalInput.displayName = "PositiveDecimalInput";
 
 const PhoneNumberInput = React.forwardRef(

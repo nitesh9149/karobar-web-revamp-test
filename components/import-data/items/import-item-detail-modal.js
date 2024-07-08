@@ -20,6 +20,8 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { getInitialValues } from "../parties/import-party-detail-modal";
 import { useItemBulkCreate } from "@/query-mutations/items";
+import { useFeatureSetting } from "@/context/feature-setting";
+import { useShallow } from "zustand/react/shallow";
 
 function ImportItemDetailModal({ children, ...props }) {
   return (
@@ -41,6 +43,14 @@ function ImportItemDetailForm({
   itemData,
 }) {
   const { toast } = useToast();
+
+  //for quantity related inputs, we access decimal places from inv settings
+  const { inventorySettings } = useFeatureSetting(
+    useShallow((state) => ({
+      inventorySettings: state.inventorySettings,
+    }))
+  );
+
   // Get initial values from itemData
   const initialValues = getInitialValues(itemData);
   const form = useForm({
@@ -234,6 +244,7 @@ function ImportItemDetailForm({
                   <FormLabel>Opening Stock</FormLabel>
                   <FormControl>
                     <PositiveDecimalInput
+                      decimalPlace={inventorySettings.decimalPlaces}
                       intent="transparent"
                       placeholder="Enter opening stock"
                       {...field}
@@ -252,6 +263,7 @@ function ImportItemDetailForm({
                   <FormLabel>Low Stock</FormLabel>
                   <FormControl>
                     <PositiveDecimalInput
+                      decimalPlace={inventorySettings.decimalPlaces}
                       intent="transparent"
                       placeholder="Enter low stock"
                       {...field}

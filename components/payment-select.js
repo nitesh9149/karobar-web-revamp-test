@@ -31,7 +31,7 @@ const PaymentSelect = React.forwardRef(
               </div>
             ) : (
               options.map(({ idx, account_name, net_amount }) => (
-                <SelectItem key={idx} value={idx}>
+                <SelectItem hideIcon key={idx} value={idx}>
                   <SelectJustifyBetween>
                     <span className="max-w-[90px] truncate">
                       <SelectItemText>

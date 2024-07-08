@@ -76,9 +76,10 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
   const [openDeleteItem, setOpenDeleteItem] = useState(false);
 
   const deleteItemMutation = useDeleteInventoryItem(item?.idx, {
-    onSuccess: () => {
+    onSuccess: (response) => {
+      const message = response?.detail;
       toast({
-        title: "Item moved to Recycle Bin",
+        title: message || "Item moved to recycle bin successfully.",
       });
       setOpenDeleteItem(false);
     },
@@ -115,12 +116,20 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
               <TooltipContent title="More Actions" />
             </Tooltip>
           ) : (
-            <Button iconEnd={ChevronDown} intent="outline" size="2">
+            <Button
+              iconEnd={ChevronDown}
+              intent="outline"
+              // className="flex-shrink-0"
+              size="2"
+            >
               Adjust Stock
             </Button>
           )}
         </DropdownMenuTrigger>
         <DropdownMenuContent hidden={dialogOpen}>
+          {type === "tableAction" && (
+            <DropdownMenuLabel>Adjust Stock</DropdownMenuLabel>
+          )}
           <>
             <Dialog
               open={isAddStockDialogOpen}
@@ -379,9 +388,10 @@ export function ItemActionDropdown({ item }) {
   const router = useRouter();
 
   const deleteItemMutation = useDeleteInventoryItem(item?.idx, {
-    onSuccess: () => {
+    onSuccess: (response) => {
+      const message = response?.detail;
       toast({
-        title: "Item moved to Recycle Bin",
+        title: message || "Item moved to recycle bin successfully.",
       });
       setDeleteDialogOpen(false);
       router.push("/inventory/item-detail");

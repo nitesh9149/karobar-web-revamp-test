@@ -153,15 +153,15 @@ const typeOptions = [
 const sortByOptions = [
   {
     label: "Latest",
-    value: "latest",
+    value: "-created_on",
   },
   {
     label: "Quantity: High to Low",
-    value: "quantity",
+    value: "-net_quantity__quantity",
   },
   {
     label: "Quantity: Low to High",
-    value: "-quantity",
+    value: "net_quantity__quantity",
   },
   {
     label: "Name: A to Z",
