@@ -17,6 +17,7 @@ import * as SelectPrimitive from "@radix-ui/react-select";
 import VisuallyHidden from "./visually-hidden";
 import { useDropzone } from "react-dropzone";
 import { cva } from "class-variance-authority";
+import { useDateFormatter } from "@/hooks/use-date-formatter";
 
 const inputVariants = cva(
   "flex items-center hover:border-hover hover:bg-secondary active:border-hover active:bg-secondary w-full rounded-4 border border-border   placeholder:text-default-tertiary text-default disabled:cursor-not-allowed disabled:bg-fill-primary-disabled disabled:placeholder:text-disabled disabled:text-disabled focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-soft focus:ring-offset-2",
@@ -399,7 +400,6 @@ const DatePicker = React.forwardRef(
   (
     {
       placeholder = "Pick a date",
-      format = "yyyy-MM-dd",
       date,
       disabled,
       setDate,
@@ -407,8 +407,10 @@ const DatePicker = React.forwardRef(
     },
     ref
   ) => {
+    const dateFormatter = useDateFormatter();
+    const [open, setOpen] = React.useState(false);
     return (
-      <Popover>
+      <Popover open={open} onOpenChange={setOpen}>
         <FormControl>
           <PopoverTrigger asChild>
             <ButtonAsInput
@@ -422,16 +424,20 @@ const DatePicker = React.forwardRef(
                 !date && "text-default-tertiary"
               )}
             >
-              {(date && formatDate(date, format)) || placeholder}
+              {(date && dateFormatter(date)) || placeholder}
             </ButtonAsInput>
           </PopoverTrigger>
         </FormControl>
+
         <PopoverContent className="w-auto p-0" sideOffset="1">
           <Calendar
             initialFocus
             mode="single"
             selected={date}
-            onSelect={setDate}
+            onSelect={(date) => {
+              setOpen(false);
+              setDate(date);
+            }}
             disabled={
               prevDateDisabled
                 ? (date) => {

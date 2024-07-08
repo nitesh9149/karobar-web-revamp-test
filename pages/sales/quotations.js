@@ -47,20 +47,22 @@ export default function QuotationListPage() {
           >
             <QuotationsPageAction />
           </ResponsivePageHeader>
-          <Filter
-            searchTerm={searchTerm}
-            setSearchTerm={setSearchTerm}
-            selectedDate={selectedDate}
-            setSelectedDate={setSelectedDate}
-            sortBy={sortBy}
-            setSortBy={setSortBy}
-          />
-          <QuotationTable
-            quotationList={quotationList}
-            isLoading={isLoading}
-            hasNextPage={hasNextPage}
-            fetchNextPage={fetchNextPage}
-          />
+          <div className="space-y-4">
+            <Filter
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
+              selectedDate={selectedDate}
+              setSelectedDate={setSelectedDate}
+              sortBy={sortBy}
+              setSortBy={setSortBy}
+            />
+            <QuotationTable
+              quotationList={quotationList}
+              isLoading={isLoading}
+              hasNextPage={hasNextPage}
+              fetchNextPage={fetchNextPage}
+            />
+          </div>
         </Page>
       ) : (
         <EmptyTransactionState

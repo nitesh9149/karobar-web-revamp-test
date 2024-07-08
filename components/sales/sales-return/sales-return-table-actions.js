@@ -29,7 +29,7 @@ function SalesReturnTableActions({ children }) {
           <DropdownMenuTrigger asChild>
             <TooltipTrigger asChild>{children}</TooltipTrigger>
           </DropdownMenuTrigger>
-          <TooltipContent title="More Action" />
+          <TooltipContent title="More Actions" />
         </Tooltip>
         <DropdownMenuContent align="end">
           <DropdownMenuItem>
@@ -58,7 +58,7 @@ function SalesReturnTableActions({ children }) {
         }}
       >
         <AlertDialogContentBasic
-          title="Delete Sale Return"
+          title="Delete Sale Return?"
           description="Are you sure you want to delete this transaction? The transaction
           cannot be recovered once it has been deleted."
           className="max-w-[432px]"

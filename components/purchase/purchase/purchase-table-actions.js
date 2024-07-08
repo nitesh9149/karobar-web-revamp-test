@@ -29,7 +29,7 @@ function PurchaseTableActions({ children }) {
           <DropdownMenuTrigger asChild>
             <TooltipTrigger asChild>{children}</TooltipTrigger>
           </DropdownMenuTrigger>
-          <TooltipContent title="More Action" />
+          <TooltipContent title="More Actions" />
         </Tooltip>
         <DropdownMenuContent align="end">
           <DropdownMenuItem>
@@ -58,7 +58,7 @@ function PurchaseTableActions({ children }) {
         }}
       >
         <AlertDialogContentBasic
-          title="Delete Purchase Bill"
+          title="Delete Purchase Bill?"
           description="Are you sure you want to delete this transaction? The transaction
           cannot be recovered once it has been deleted."
           className="max-w-[432px]"
