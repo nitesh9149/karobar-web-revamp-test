@@ -9,6 +9,8 @@ import { useItemBulkCreate } from "@/query-mutations/items";
 import { PARTIES } from "./import-btn";
 import { itemColumns } from "./items/items-table";
 import { partyColumns } from "./parties/parties-table";
+import { useFeatureSetting } from "@/context/feature-setting";
+import { useShallow } from "zustand/react/shallow";
 
 const customDropzoneMessage = {
   "file-invalid-type": {
@@ -55,6 +57,13 @@ const formatNumber = (num, size = 2) => {
 };
 
 function CsvDropzone({ type, populate, maxRows = 500 }) {
+  //for quantity related inputs, we access decimal places from inv settings
+  const { inventorySettings } = useFeatureSetting(
+    useShallow((state) => ({
+      inventorySettings: state.inventorySettings,
+    }))
+  );
+
   const [error, setError] = useState("");
   const [data, setData] = useState([]);
   const [isLoading, setLoading] = useState(false);
@@ -160,8 +169,14 @@ function CsvDropzone({ type, populate, maxRows = 500 }) {
               purchase_price: formatNumber(
                 data[columnMapping["Purchase Price"]]
               ),
-              opening_stock: formatNumber(data[columnMapping["Opening Stock"]]),
-              low_stock: formatNumber(data[columnMapping["Low Stock"]]),
+              opening_stock: formatNumber(
+                data[columnMapping["Opening Stock"]],
+                inventorySettings.decimalPlaces
+              ),
+              low_stock: formatNumber(
+                data[columnMapping["Low Stock"]],
+                inventorySettings.decimalPlaces
+              ),
               code: trimValue(data[columnMapping["Item Code"]]) || "",
               description: trimValue(data[columnMapping["Remarks"]] || ""),
             };

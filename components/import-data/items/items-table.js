@@ -19,6 +19,7 @@ import { useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { ImportEmptySection } from "../import-empty-section";
+import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 
 export const itemColumns = [
   "Item Name",
@@ -72,6 +73,7 @@ function ItemsTable({ data, deleteRow, updateRow, isError }) {
 const ItemRow = ({ row, updateRow, deleteRow }) => {
   const [isModalOpen, setModalOpen] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
+  const quantityFormatter = useQuantityFormatter();
   return (
     <>
       <TableRow onClick={() => setModalOpen(true)}>
@@ -109,6 +111,8 @@ const ItemRow = ({ row, updateRow, deleteRow }) => {
                 </Tooltip>
               ) : column === "Sales Price" || column === "Purchase Price" ? (
                 currencyFormatter(cell)
+              ) : column === "Opening Stock" || column === "Low Stock" ? (
+                quantityFormatter(cell)
               ) : (
                 cell || TABLE_FALLBACK_TEXT
               )}

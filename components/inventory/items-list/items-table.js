@@ -51,6 +51,7 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { getFirstCharUpperCase } from "@/utils";
 import { ImagePreview } from "@/components/image-preview";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
+import { ItemCategoriesCombobox } from "../item-categories-combobox";
 
 export function ItemsTable() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -118,10 +119,10 @@ export function ItemsTable() {
             />
           </div>
           <div className="flex flex-wrap gap-3 flex-1">
-            <CategorySelect
+            <ItemCategoriesCombobox
               value={category}
               onChange={(value) => setCategory(value)}
-              intent="outline"
+              type="filter"
             />
             <Select value={stock} onValueChange={setStock}>
               <SelectTrigger intent="outline">
@@ -184,7 +185,7 @@ export function ItemsTable() {
                 <TableHead>Item Name</TableHead>
                 <TableHead>Type</TableHead>
                 <TableHead>Category</TableHead>
-                {/* <TableHead>Item Code</TableHead> */}
+                <TableHead>Item Code</TableHead>
                 <TableHead>Quantity</TableHead>
                 <TableHead>Sales Price</TableHead>
                 <TableHead>Purchase Price</TableHead>
@@ -224,7 +225,7 @@ export function ItemsTable() {
                     <TableCell>
                       {item?.category_title || TABLE_FALLBACK_TEXT}
                     </TableCell>
-                    {/* <TableCell>{item?.code || TABLE_FALLBACK_TEXT}</TableCell> */}
+                    <TableCell>{item?.code || TABLE_FALLBACK_TEXT}</TableCell>
                     <TableCell>
                       {item?.net_quantity > item?.low_stock ? (
                         <p>
