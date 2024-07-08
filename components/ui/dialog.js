@@ -108,11 +108,17 @@ function DialogContentBasic({
   );
 }
 
+function DialogBack({ label = "Go Back", intent = "ghost", ...props }) {
+  return (
+    <IconButton label={label} intent={intent} {...props}>
+      <ArrowLeftIcon />
+    </IconButton>
+  );
+}
+
 function DialogContentBordered({
   leadingNode,
   trailingNode,
-  back,
-  onBackClick,
   children,
   className,
   title,
@@ -122,13 +128,7 @@ function DialogContentBordered({
     <DialogContentBase className={cn("px-6 pt-0 pb-4", className)} {...props}>
       {title && (
         <div className="-mx-6 px-6 gap-x-3 py-3.5 border-b border-soft flex items-center">
-          {back ? (
-            <IconButton onClick={onBackClick} intent="ghost" label="go back">
-              <ArrowLeftIcon />
-            </IconButton>
-          ) : (
-            leadingNode
-          )}
+          {leadingNode}
           <DialogTitle>{title}</DialogTitle>
           {trailingNode}
         </div>
@@ -213,6 +213,7 @@ export {
   DialogContentBordered,
   DialogFooterBordered,
   DialogCross,
+  DialogBack,
   DialogContent,
   DialogContentBorderedScrollableArea,
 };
