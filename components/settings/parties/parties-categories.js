@@ -57,17 +57,19 @@ export const PartiesCategories = () => {
       </div>
 
       {!isLoading && !partyCategories.length ? (
-        <Empty className="px-4 pt-10 pb-16 flex flex-col items-center justify-center">
+        <Empty className="max-w-[400px] px-4 pt-10 pb-16 flex flex-col items-center justify-center">
           <div className="px-10 py-9">
             <NoPartiesCreatedIcon />
           </div>
-          <EmptyTitle className="text-20 font-semibold">
-            No Parties Categories Created Yet.
-          </EmptyTitle>
-          <EmptyDescription>
-            Add Additional fields for item details and manage items easily on
-            inventory.
-          </EmptyDescription>
+          <div className="space-y-1.5">
+            <EmptyTitle className="text-20 font-semibold">
+              No Parties Category Created Yet!
+            </EmptyTitle>
+            <EmptyDescription>
+              Add Additional fields for item details and manage items easily on
+              inventory.
+            </EmptyDescription>
+          </div>
         </Empty>
       ) : (
         <Table>
@@ -106,7 +108,7 @@ const DeleteCategoryDialog = ({ idx }) => {
   const { mutate, isPending } = useDeletePartyCategory({
     onSuccess: () => {
       toast({
-        title: "Party Category deleted Successfully",
+        title: "Party category deleted successfully",
       });
       setOpen(false);
     },
@@ -126,7 +128,7 @@ const DeleteCategoryDialog = ({ idx }) => {
       <AlertDialogContentBasic
         className="lg:max-w-md"
         title="Delete Category"
-        description="Are you sure you want to delete the party Category?
+        description="Are you sure you want to delete the party category?
 "
       >
         <AlertDialogFooter>
@@ -176,8 +178,8 @@ const EditCategoryDialog = ({ name, idx }) => {
       </DialogTrigger>
       <CategoryDialogContent title="Edit Party Category">
         <AddCategoryForm
+          editMode
           idx={idx}
-          mode="edit"
           name={name}
           afterSuccess={() => setOpen(false)}
         />

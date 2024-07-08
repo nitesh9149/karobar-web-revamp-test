@@ -40,6 +40,18 @@ const partyKeys = {
   detail: (id) => [...partyKeys.details(), id],
 };
 
+function useInfinitePartiesList({ params } = {}) {
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: partyKeys.infiniteList(params),
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+    placeholderData: keepPreviousData,
+    queryFn: getPartiesList(params),
+  });
+}
+
 function usePartiesList({ params } = {}) {
   return useInfiniteQuery({
     initialPageParam: 1,
@@ -77,11 +89,10 @@ function usePartyCategories() {
 }
 
 // mutations
-
-function useCreateOrUpdatePartyCategory({ mode = "add", onSuccess, onError }) {
+function useCreateOrUpdatePartyCategory(editMode, { onSuccess, onError }) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: mode === "edit" ? updatePartyCategory : createPartyCategory,
+    mutationFn: editMode ? updatePartyCategory : createPartyCategory,
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: partyKeys.categoryLists() });
       onSuccess?.(data);
@@ -216,6 +227,7 @@ function usePartyBulkCreate({ saveData = false, onSuccess, onError } = {}) {
 export {
   usePartyDetail,
   usePartiesSelectList,
+  useInfinitePartiesList,
   usePartiesList,
   usePartyCategories,
   useCreateOrUpdatePartyCategory,
