@@ -141,7 +141,7 @@ const DeleteCategoryDialog = ({ idx }) => {
             onClick={() => mutate(idx)}
             disabledAndLoading={isPending}
           >
-            Yes Delete
+            Yes, Delete
           </ButtonWithLoader>
         </AlertDialogFooter>
       </AlertDialogContentBasic>

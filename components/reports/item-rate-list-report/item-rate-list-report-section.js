@@ -115,7 +115,7 @@ const ItemRateListReportSection = () => {
             </TableBody>
           </Table>
         ) : (
-          <NotFoundSection title="No Item Found" />
+          <NotFoundSection type="items" title="No Item Found" />
         )}
       </div>
     </div>

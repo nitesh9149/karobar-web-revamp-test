@@ -170,10 +170,9 @@ const IncomeExpenseForm = ({
         }
         toast({
           intent: "successOutline",
-          title:
-            mode == "Add"
-              ? `${typeTitle} Added successfully`
-              : `${typeTitle} Updated successfully`,
+          title: `${typeTitle} ${
+            mode === "Edit" ? "updated" : "added"
+          } successfully`,
         });
       },
       onError: (error) => {
@@ -250,7 +249,7 @@ const IncomeExpenseForm = ({
                       <FormMessage />
                       <FormControl>
                         {mode !== "Add" ||
-                        field.value?.split("/")?.length > 1 ? (
+                        field.value?.split("-")?.length > 1 ? (
                           <Dialog
                             open={showPrefixDialog}
                             onOpenChange={togglePrefixDialog}
@@ -264,7 +263,7 @@ const IncomeExpenseForm = ({
                                 type="button"
                                 containerClassname="truncate"
                               >
-                                {field.value?.replace("/", "")}
+                                {field.value?.replace("-", "")}
                               </ButtonAsInput>
                             </DialogTrigger>
                             <PrefixDialogContent
@@ -289,6 +288,7 @@ const IncomeExpenseForm = ({
                         ) : (
                           <Input
                             intent="transparent"
+                            type="number"
                             placeholder={`Enter ${type} number`}
                             disabled={disableField}
                             {...field}

@@ -154,7 +154,7 @@ const reportCards = [
         description: "View all of your daily transactions",
       },
       {
-        label: "All Transactions-report",
+        label: "All Transactions",
         value: "allTransactions",
         href: "/all-transactions",
         description: "View all party transactions in a given time",

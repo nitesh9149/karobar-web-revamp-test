@@ -12,6 +12,7 @@ import {
   SelectContent,
   SelectItem,
   SelectItemText,
+  SelectItemWithItemText,
   SelectJustifyBetween,
   SelectTrigger,
 } from "@/components/ui/select";
@@ -53,7 +54,6 @@ import {
   calendarTypes,
   currencyPositions,
   dateFormats,
-  decimalPlaces,
   numberFormats,
 } from "@/config/region";
 import { useAuth } from "@/context/auth";
@@ -64,14 +64,10 @@ const GeneralSettingsSection = () => {
   const { preferences, setPreferences } = usePreferences();
   const [currencyPopoverOpen, setCurrencyPopoverOpen] = useState(false);
 
-  const {
-    dateFormat,
-    currency,
-    calendarType,
-    numberFormat,
-    currencyPosition,
-    decimalPlace,
-  } = preferences;
+  const { dateFormat, currency, calendarType, numberFormat, currencyPosition } =
+    preferences;
+
+  console.log({ language });
 
   return (
     <div className="space-y-4 w-full lg:max-w-[620px]">
@@ -108,8 +104,8 @@ const GeneralSettingsSection = () => {
             <SelectValue />
           </SelectTrigger>
           <SelectContent className="min-w-60" align="end">
-            {REGION.languages?.map((language) => (
-              <SelectItem
+            {REGION.languages.map((language) => (
+              <SelectItemWithItemText
                 className="justify-between"
                 key={language.languageCode}
                 value={language}
@@ -118,9 +114,9 @@ const GeneralSettingsSection = () => {
                   <figure className="relative size-4 overflow-hidden">
                     <Image src={language.flag} alt={`${language.name}`} fill />
                   </figure>
-                  <SelectItemText>{language.name}</SelectItemText>
+                  <span>{language.name}</span>
                 </div>
-              </SelectItem>
+              </SelectItemWithItemText>
             ))}
           </SelectContent>
         </Select>
@@ -264,29 +260,7 @@ const GeneralSettingsSection = () => {
           />
         </CardBodyWrapper>
       </CardWrapper>
-      {/* DecimalPlacesCard */}
 
-      <Card>
-        <CardBody>
-          <BodyMd className="font-semibold">Decimal Places</BodyMd>
-          <BodySm id="decimalPlaces">
-            To adjust decimal places, choose from four preset options
-          </BodySm>
-        </CardBody>
-        <SettingsSelect
-          aria-label="Decimal Places"
-          aria-describedby="decimalPlaces"
-          value={decimalPlace}
-          onChange={(selectedDecimalPlace) => {
-            setPreferences({ decimalPlace: selectedDecimalPlace });
-          }}
-          options={Object.keys(decimalPlaces).map((key) => ({
-            label: key,
-            value: decimalPlaces[key],
-            info: decimalPlaces[key],
-          }))}
-        />
-      </Card>
       {/* Number Format Card */}
       <Card>
         <CardBody>
