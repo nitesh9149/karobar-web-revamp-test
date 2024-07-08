@@ -28,7 +28,7 @@ import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useToast } from "@/hooks/use-toast";
 import { useDeleteStaff } from "@/query-mutations/manage-staffs";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
-import { formatDate } from "date-fns";
+import { DateTooltip } from "../date-tooltip";
 
 export const StaffsTable = ({
   staffsList,
@@ -77,9 +77,7 @@ export const StaffsTable = ({
                 invitation_code,
               }) => (
                 <TableRow key={idx}>
-                  <TableCell className="max-w-[400px]">
-                    {name}
-                  </TableCell>
+                  <TableCell className="max-w-[400px]">{name}</TableCell>
                   <TableCell>{role_title}</TableCell>
                   <TableCell>
                     <div className="flex flex-col items-start gap-1.5">
@@ -112,9 +110,11 @@ export const StaffsTable = ({
                     </div>
                   </TableCell>
                   <TableCell>
-                    {joined_on
-                      ? formatDate(joined_on,"yyyy MMM dd")
-                      : TABLE_FALLBACK_TEXT}
+                    {joined_on ? (
+                      <DateTooltip date={joined_on} />
+                    ) : (
+                      TABLE_FALLBACK_TEXT
+                    )}
                   </TableCell>
                   <TableCell>
                     {role == "admin" ? (

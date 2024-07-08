@@ -47,6 +47,7 @@ import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-
 import { usePaymentAccounts } from "@/query-mutations/payment";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { ImageGridWithPreviews } from "../image-preview";
 
 function IncomeExpenseTransactions({ type = "expense" }) {
   const router = useRouter();
@@ -57,8 +58,6 @@ function IncomeExpenseTransactions({ type = "expense" }) {
   const debouncedSearchValue = useDebounce(search);
   const expenseCategoryId = router.query.id;
   const { data: paymentMethods } = usePaymentAccounts();
-  const [deleteIncomeExpenseDialogOpen, setDeleteIncomeExpenseDialogOpen] =
-    useState(false);
 
   const { data, isLoading, isFetchingNextPage, fetchNextPage, isFetching } =
     useTransactions({
@@ -125,7 +124,7 @@ function IncomeExpenseTransactions({ type = "expense" }) {
               >
                 <TableHeader>
                   <TableRow>
-                    <TableHead>{typeTitle} No</TableHead>
+                    <TableHead>{typeTitle} No.</TableHead>
                     <TableHead>Date</TableHead>
                     <TableHead>Payment Mode</TableHead>
                     <TableHead>Total Amount</TableHead>
@@ -139,7 +138,16 @@ function IncomeExpenseTransactions({ type = "expense" }) {
                     incomeExpenseList?.map((expense) => (
                       <TableRow key={expense.idx}>
                         <TableCell>
-                          {expense.number.replace(/\//g, "-")}
+                          <div className="flex flex-col gap-1">
+                            {expense.number}
+                            <ImageGridWithPreviews
+                              images={[
+                                expense.image_1,
+                                expense.image_2,
+                                expense.image_3,
+                              ]}
+                            />
+                          </div>
                         </TableCell>
                         <TableCell>
                           <DateTooltip date={expense.date} />
@@ -165,31 +173,11 @@ function IncomeExpenseTransactions({ type = "expense" }) {
                             }}
                             paymentMethods={paymentMethods}
                           />
-                          <AlertDialog
-                            open={deleteIncomeExpenseDialogOpen}
-                            onOpenChange={setDeleteIncomeExpenseDialogOpen}
-                          >
-                            <DeleteIncomeExpenseItem
-                              type={type}
-                              expenseIdx={expense.idx}
-                            >
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <AlertDialogTrigger asChild>
-                                    <IconButton
-                                      label={`Delete ${typeTitle} Item`}
-                                      intent="ghost"
-                                      className="text-icon-error hover:text-icon-error"
-                                      size="2"
-                                    >
-                                      <TrashIcon />
-                                    </IconButton>
-                                  </AlertDialogTrigger>
-                                </TooltipTrigger>
-                                <TooltipContent title="Delete Item" />
-                              </Tooltip>
-                            </DeleteIncomeExpenseItem>
-                          </AlertDialog>
+                          <DeleteOperation
+                            expenseIdx={expense.idx}
+                            type={type}
+                            typeTitle={typeTitle}
+                          />
                         </TableCell>
                       </TableRow>
                     ))
@@ -246,6 +234,34 @@ function IncomeExpenseTransactions({ type = "expense" }) {
   );
 }
 
+function DeleteOperation({ typeTitle, type, expenseIdx }) {
+  const [deleteIncomeExpenseDialogOpen, setDeleteIncomeExpenseDialogOpen] =
+    useState(false);
+  return (
+    <AlertDialog
+      open={deleteIncomeExpenseDialogOpen}
+      onOpenChange={setDeleteIncomeExpenseDialogOpen}
+    >
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <AlertDialogTrigger asChild>
+            <IconButton
+              label={`Delete ${typeTitle} Item`}
+              intent="ghost"
+              className="text-icon-error hover:text-icon-error"
+              size="2"
+            >
+              <TrashIcon />
+            </IconButton>
+          </AlertDialogTrigger>
+        </TooltipTrigger>
+        <TooltipContent title="Delete Item" />
+      </Tooltip>
+      <DeleteIncomeExpenseItem type={type} expenseIdx={expenseIdx} />
+    </AlertDialog>
+  );
+}
+
 const DeleteIncomeExpenseItem = ({ type, expenseIdx, afterSuccess }) => {
   const { toast } = useToast();
   const typeTitle = type === "income" ? "Income" : "Expense";
@@ -254,7 +270,7 @@ const DeleteIncomeExpenseItem = ({ type, expenseIdx, afterSuccess }) => {
     onSuccess() {
       toast({
         intent: "successOutline",
-        title: `${typeTitle} Deleted Successfullly!`,
+        title: `${typeTitle} moved to recycle bin successfully!`,
       });
       afterSuccess();
     },

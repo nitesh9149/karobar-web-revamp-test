@@ -34,7 +34,7 @@ import {
   ViewPermissionsDialogContent,
 } from "./view-permissions";
 import { IconButton } from "../ui/icon-button";
-import { ChevronLeft } from "../icons";
+import { ArrowLeftIcon } from "../icons";
 import { usePermissions } from "@/query-mutations/manage-staffs";
 import { rolePermissions } from "@/data/roles-permissions";
 import { STAFF_ROLES } from "@/data/constants";
@@ -229,17 +229,10 @@ const AddStaffForm = ({
                     <ViewPermissionsDialogContent
                       title={`${selectedRole.label}'s Permissions`}
                       hidden={showEditPermissionsDialog}
-                      leadingNode={
-                        <IconButton
-                          onClick={() => {
-                            setShowViewPermissionsDialog(false);
-                          }}
-                          intent="ghost"
-                          label="Back to Add Staff"
-                        >
-                          <ChevronLeft />
-                        </IconButton>
-                      }
+                      back
+                      onBackClick={() => {
+                        setShowViewPermissionsDialog(false);
+                      }}
                     >
                       <ViewPermissions
                         selectedRole={selectedRole}
@@ -274,18 +267,16 @@ const AddStaffForm = ({
   );
 };
 const roleTypes = [
-  { label: "Business Partner", value: "business_partner" },
+  { label: "Partner", value: "business_partner" },
   { label: "Manager", value: "manager" },
-  { label: "Inventory Manager", value: "inventory_manager" },
-  { label: "Entry Person", value: "entry_person" },
   { label: "Accountant", value: "accountant" },
   { label: "Sales Person", value: "sales_person" },
+  { label: "Stock Manager", value: "inventory_manager" },
+  { label: "Entry Person", value: "entry_person" },
 ];
 
 const AddStaffSchema = z.object({
-  name: z
-    .string({ required_error: "Staff Name is required" })
-    .min(3, { message: "Staff Name must be atleast 3 characters long" }),
+  name: z.string().min(1, { message: "Staff Name is required" }),
   role: z.string().optional(),
 });
 export { AddStaffDialogContent, AddStaffForm };

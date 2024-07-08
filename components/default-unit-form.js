@@ -6,7 +6,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+import { Input, PositiveDecimalInput } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React from "react";
 import { z } from "zod";
@@ -28,6 +28,8 @@ import {
 } from "./ui/select";
 import { cn } from "@/utils";
 import { useAllInventoryUnits } from "@/query-mutations/inventory";
+import { useFeatureSetting } from "@/context/feature-setting";
+import { useShallow } from "zustand/react/shallow";
 
 const DefaultUnitDialogContent = ({ title, children }) => {
   return (
@@ -47,6 +49,12 @@ const DefaultUnitForm = ({
   selectedSecondaryUnit = "",
   ...props
 }) => {
+  const { inventorySettings } = useFeatureSetting(
+    useShallow((state) => ({
+      inventorySettings: state.inventorySettings,
+    }))
+  );
+
   //to store short names of primary and secondary unit
   const form = useForm({
     resolver: zodResolver(defaultUnitSchema),
@@ -138,10 +146,10 @@ const DefaultUnitForm = ({
                   <FormItem>
                     <FormLabel>Conversion Rate</FormLabel>
                     <FormControl>
-                      <Input
-                        type="number"
+                      <PositiveDecimalInput
+                        decimalPlace={inventorySettings.decimalPlaces}
                         intent="transparent"
-                        placeholder="eg. 10"
+                        placeholder="eg. 1"
                         {...field}
                       />
                     </FormControl>

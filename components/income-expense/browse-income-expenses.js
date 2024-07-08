@@ -65,9 +65,7 @@ export function BrowseIncomeExpenses({ type = "expense" }) {
         <div className="flex items-center justify-between">
           <HeadingLg>
             {typeTitle + "s"}{" "}
-            {data?.pages[0].count > 0
-              ? `(${data?.pages[0].count})`
-              : ""}
+            {data?.pages[0].count > 0 ? `(${data?.pages[0].count})` : ""}
           </HeadingLg>
           <Dialog
             open={showCategoryDialog}
@@ -107,8 +105,7 @@ export function BrowseIncomeExpenses({ type = "expense" }) {
         empty={<NoCategoriesEmptyView />}
       >
         {items.map((virtualRow) => {
-          const isLoaderRow =
-            virtualRow.index > expenseCategories.length - 1;
+          const isLoaderRow = virtualRow.index > expenseCategories.length - 1;
           const expenseCategory = expenseCategories[virtualRow.index];
           return (
             <div

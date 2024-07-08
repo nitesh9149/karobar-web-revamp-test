@@ -22,13 +22,6 @@ const currencyPositions = {
   western: "End",
 };
 
-const decimalPlaces = {
-  0: "12",
-  1: "12.3",
-  2: "12.35",
-  3: "12.357",
-};
-
 const currencies = {
   npr: {
     code: "Rs",
@@ -107,18 +100,10 @@ const REGIONS = {
     currencyPosition: currencyPositions.start,
     calendarType: calendarTypes.ad,
     numberFormat: numberFormats.indian,
-    decimalPlace: decimalPlaces[0],
     dateFormat: dateFormats.yyyymmdd,
   },
 };
 
 const REGION = REGIONS[process.env.NEXT_PUBLIC_REGION];
 
-export {
-  REGION,
-  dateFormats,
-  calendarTypes,
-  numberFormats,
-  currencyPositions,
-  decimalPlaces,
-};
+export { REGION, dateFormats, calendarTypes, numberFormats, currencyPositions };
