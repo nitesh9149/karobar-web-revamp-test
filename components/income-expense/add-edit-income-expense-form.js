@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/button";
 import {
   Dialog,
+  DialogBack,
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
@@ -269,8 +270,9 @@ const IncomeExpenseForm = ({
                             </DialogTrigger>
                             <PrefixDialogContent
                               title={`Change Prefix`}
-                              back
-                              onBackClick={togglePrefixDialog}
+                              leadingNode={
+                                <DialogBack onClick={togglePrefixDialog} />
+                              }
                             >
                               <PrefixForm
                                 value={field.value}
@@ -314,8 +316,9 @@ const IncomeExpenseForm = ({
                                     ? `Change Prefix`
                                     : `Add Prefix`
                                 }
-                                back
-                                onBackClick={togglePrefixDialog}
+                                leadingNode={
+                                  <DialogBack onClick={togglePrefixDialog} />
+                                }
                               >
                                 <PrefixForm
                                   value={field.value}
