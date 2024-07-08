@@ -9,7 +9,14 @@ import {
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 import { IconButton } from "../ui/icon-button";
-import { ChevronDown, DownloadIcon, ImportIcon, PrintIcon } from "../icons";
+import {
+  ChevronDown,
+  DownloadIcon,
+  ExcelIcon,
+  ImportIcon,
+  PdfIcon,
+  PrintIcon,
+} from "../icons";
 
 const ReportSectionHeaders = ({
   title,
@@ -56,13 +63,13 @@ const ReportSectionHeaders = ({
             <DropdownMenuContent align="end">
               <DropdownMenuItem onClick={handleDownload}>
                 <DropdownMenuIcon>
-                  <ImportIcon />
+                  <PdfIcon />
                 </DropdownMenuIcon>
-                Download Pdf
+                Download PDF
               </DropdownMenuItem>
               <DropdownMenuItem onClick={handleExcel}>
                 <DropdownMenuIcon>
-                  <ImportIcon />
+                  <ExcelIcon />
                 </DropdownMenuIcon>
                 Download Excel
               </DropdownMenuItem>
