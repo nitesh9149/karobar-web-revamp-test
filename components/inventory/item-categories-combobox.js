@@ -96,9 +96,11 @@ export const ItemCategoriesCombobox = forwardRef(function (
           <ComboboxEmpty />
         ) : (
           <>
-            {type === "filter" && query === "" && (
-              <ComboboxItem value="all">All Categories</ComboboxItem>
-            )}
+            {type === "filter" &&
+              (query === "" ||
+                "allcategories".includes(
+                  query.split(" ").join("").toLowerCase()
+                )) && <ComboboxItem value="all">All Categories</ComboboxItem>}
             {categories?.map((category) => (
               <ComboboxItem key={category.idx} value={category.idx}>
                 {category.name}
