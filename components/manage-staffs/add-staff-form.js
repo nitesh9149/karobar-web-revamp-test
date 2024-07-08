@@ -267,18 +267,16 @@ const AddStaffForm = ({
   );
 };
 const roleTypes = [
-  { label: "Business Partner", value: "business_partner" },
+  { label: "Partner", value: "business_partner" },
   { label: "Manager", value: "manager" },
-  { label: "Inventory Manager", value: "inventory_manager" },
-  { label: "Entry Person", value: "entry_person" },
   { label: "Accountant", value: "accountant" },
   { label: "Sales Person", value: "sales_person" },
+  { label: "Stock Manager", value: "inventory_manager" },
+  { label: "Entry Person", value: "entry_person" },
 ];
 
 const AddStaffSchema = z.object({
-  name: z
-    .string({ required_error: "Staff Name is required" })
-    .min(3, { message: "Staff Name must be atleast 3 characters long" }),
+  name: z.string().min(1, { message: "Staff Name is required" }),
   role: z.string().optional(),
 });
 export { AddStaffDialogContent, AddStaffForm };

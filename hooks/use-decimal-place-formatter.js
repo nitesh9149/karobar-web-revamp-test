@@ -1,5 +1,5 @@
 export function useDecimalPlaceFormatter() {
   return (number) => {
-    return number.toFixed(2);
+    return Number(number.toFixed(2));
   };
 }

@@ -37,7 +37,7 @@ const PrefixDialogContent = ({ title, leadingNode,back, onBackClick, children })
 
 const getPrefixAndSerialNumber = (receiptNum) => {
   if (!receiptNum) return ["", ""];
-  const prefixAndSerial = receiptNum?.split("/");
+  const prefixAndSerial = receiptNum?.split("-");
   const prefix = prefixAndSerial?.length > 1 ? prefixAndSerial[0] : "";
   const serialNumber =
     prefixAndSerial?.length < 2 ? prefixAndSerial[0] : prefixAndSerial[1] || "";
@@ -46,6 +46,7 @@ const getPrefixAndSerialNumber = (receiptNum) => {
 
 const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
   const [prefix, serialNumber] = getPrefixAndSerialNumber(value);
+  console.log("pre", value);
   const form = useForm({
     resolver: zodResolver(prefixSchema),
     defaultValues: {
@@ -56,7 +57,7 @@ const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
 
   function onSubmit(values) {
     const { prefix, startingSerialNumber } = values;
-    onChange(`${prefix}/${startingSerialNumber}`);
+    onChange(`${prefix}-${startingSerialNumber}`);
     onClose();
   }
 

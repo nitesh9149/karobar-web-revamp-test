@@ -51,6 +51,7 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { DateTooltip } from "@/components/date-tooltip";
 import { ImageGridWithPreviews } from "@/components/image-preview";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 
 const PaymentSection = ({ type = "Payment In" }) => {
   const [search, setSearch] = useState("");
@@ -193,7 +194,9 @@ const PaymentSection = ({ type = "Payment In" }) => {
                   ) : (
                     paymentsData?.map((payment) => (
                       <TableRow key={payment.idx}>
-                        <TableCell>{payment.number.replace("/", "")}</TableCell>
+                        <TableCell>
+                          {payment?.number || TABLE_FALLBACK_TEXT}
+                        </TableCell>
                         <TableCell className="capitalize">
                           {payment?.party_details?.name}
                         </TableCell>
