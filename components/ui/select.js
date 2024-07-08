@@ -17,14 +17,12 @@ const selectTriggerVariants = cva(
         outline: "border-border border hover:border-hover",
         fill: "bg-surface hover:bg-surface-hover",
         ghost: "bg-transparent text-default",
-        // used inside forms
         form: "relative hover:bg-secondary active:border-hover active:bg-secondary bg-background focus:outline-none data-[placeholder]:text-default-tertiary text-default text-16 border-border border hover:border-hover",
-        //used inside forms inside dialogs
         transparent:
           "relative hover:bg-secondary active:border-hover active:bg-secondary bg-transparent focus:outline-none data-[placeholder]:text-default-tertiary text-default text-16 border-border border hover:border-hover",
       },
-      readOnly: {
-        true: "text-default hover:text-default bg-surface-disabled hover:bg-surface-disabled pointer-events-none",
+      disabled: {
+        true: "!text-default hover:text-default bg-surface-disabled hover:bg-surface-disabled pointer-events-none",
       },
       error: {
         true: "bg-surface-error hover:bg-surface-error border-error hover:border-error",
@@ -50,8 +48,8 @@ const SelectTrigger = React.forwardRef(
       startIcon,
       endIcon,
       size,
-      readOnly,
-      error,
+      disabled = false,
+      error = false,
       ...props
     },
     ref
@@ -63,10 +61,11 @@ const SelectTrigger = React.forwardRef(
           intent,
           size,
           error: !!error,
-          readOnly,
+          disabled,
           className: cn(startIcon && "pl-10", className),
         })
       )}
+      disabled={disabled}
       {...props}
     >
       {startIcon && (

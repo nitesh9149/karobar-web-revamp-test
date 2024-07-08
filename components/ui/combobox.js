@@ -7,7 +7,6 @@ import {
   ComboboxInput as ComboInput,
   Transition,
 } from "@headlessui/react";
-import { ChevronDown } from "../icons";
 import { cn } from "@/utils";
 import { inputVariants } from "./input";
 
@@ -20,18 +19,17 @@ const Combobox = React.forwardRef(({ className, ...props }, ref) => {
 Combobox.displayName = "Combobox";
 
 const ComboboxInput = React.forwardRef(
-  ({ size, error, readOnly, intent, className = "pr-8", ...props }, ref) => {
+  ({ size, error, disabled, intent, className = "pr-8", ...props }, ref) => {
     return (
       <div className="relative">
         <ComboInput
-          readOnly={readOnly}
           ref={ref}
           autoComplete="off"
           className={cn(
             inputVariants({
               size,
+              disabled,
               error: !!error,
-              readOnly,
               intent,
               className,
             })

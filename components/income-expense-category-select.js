@@ -68,7 +68,7 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
       by="idx"
       immediate
       value={value}
-      disabled={createCategoryMutation.isPending}
+      disabled={createCategoryMutation.isPending || disabled}
       onChange={(value, e) => {
         onChange(value);
         if (value?.idx === null) {
