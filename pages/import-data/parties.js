@@ -98,7 +98,6 @@ export default function ImportPartiesPage() {
         } else {
           if (column === "phone_number" && cell) {
             if (Number.isNaN(Number(cell))) {
-              console.log("cell_number", cell, row.local_id);
               error = true;
               modifiedRow[column] = {
                 type: "error",

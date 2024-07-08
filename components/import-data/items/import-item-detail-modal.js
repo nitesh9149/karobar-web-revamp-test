@@ -18,10 +18,14 @@ import { useToast } from "@/hooks/use-toast";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { getInitialValues } from "../parties/import-party-detail-modal";
+import {
+  getInitialValues,
+  transformErrors,
+} from "../parties/import-party-detail-modal";
 import { useItemBulkCreate } from "@/query-mutations/items";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
+import { useMemo } from "react";
 
 function ImportItemDetailModal({ children, ...props }) {
   return (
@@ -35,12 +39,22 @@ function ImportItemDetailModal({ children, ...props }) {
   );
 }
 
+const backendToFrontEndItemsMap = {
+  name: "name",
+  category: "itemCategory",
+  sales_price: "salesPrice",
+  purchase_price: "purchasePrice",
+  opening_stock: "openingStock",
+  low_stock: "lowStock",
+};
+
 function ImportItemDetailForm({
   afterSubmit,
   className,
   rowId,
   updateRow,
   itemData,
+  errors = {},
 }) {
   const { toast } = useToast();
 
@@ -51,9 +65,14 @@ function ImportItemDetailForm({
     }))
   );
 
+  const memoizedErrors = useMemo(() => {
+    return transformErrors(errors, backendToFrontEndItemsMap);
+  }, [errors]);
+
   // Get initial values from itemData
   const initialValues = getInitialValues(itemData);
   const form = useForm({
+    errors: memoizedErrors,
     resolver: zodResolver(schema),
     defaultValues: {
       name: initialValues?.name?.toString() || "",
@@ -72,17 +91,9 @@ function ImportItemDetailForm({
       //since error is provided in success status extracting error
       if (response?.detail?.errors?.length > 0) {
         const errorObj = response?.detail?.errors?.[0]?.[rowId];
-        const backendToFrontEndMap = {
-          name: "name",
-          category: "itemCategory",
-          sales_price: "salesPrice",
-          purchase_price: "purchasePrice",
-          opening_stock: "openingStock",
-          low_stock: "lowStock",
-        };
         for (let key of Object.keys(errorObj)) {
           form.setError(
-            backendToFrontEndMap[key],
+            backendToFrontEndItemsMap[key],
             {
               type: "custom",
               message: errorObj[key][0],

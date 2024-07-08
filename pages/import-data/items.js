@@ -196,6 +196,7 @@ export default function ImportItemsPage() {
                     data={itemsWithError}
                     deleteRow={deleteRow}
                     updateRow={updateRow}
+                    errors={errors}
                     isError
                   />
                 </TabsContent>

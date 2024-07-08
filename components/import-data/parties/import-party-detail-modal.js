@@ -56,6 +56,24 @@ const getInitialValues = (data) => {
   return initialValues;
 };
 
+const backendToFrontEndPartiesMap = {
+  name: "name",
+  phone_number: "phoneNumber",
+  opening_balance: "openingBalance",
+};
+
+export function transformErrors(errors, errorsMap) {
+  if (!errors) return {};
+  const result = {};
+  Object.keys(errors).forEach((key) => {
+    result[errorsMap[key]] = {
+      message: errors[key][0],
+      type: "custom",
+    };
+  });
+  return result;
+}
+
 function ImportPartyDetailForm({
   afterSubmit,
   className,
@@ -64,23 +82,13 @@ function ImportPartyDetailForm({
   updateRow,
   errors = {},
 }) {
-  console.log("errors", errors);
   const { toast } = useToast();
   // Get initial values from partyData
   const initialValues = getInitialValues(partyData);
 
   const memoizedErrors = useMemo(() => {
-    return {
-      name: {
-        message: "Amount is",
-        type: "custom",
-      },
-      note: {
-        message: "Party is",
-        type: "custom",
-      },
-    };
-  }, []);
+    return transformErrors(errors, backendToFrontEndPartiesMap);
+  }, [errors]);
 
   const form = useForm({
     errors: memoizedErrors,
@@ -105,8 +113,6 @@ function ImportPartyDetailForm({
     },
   });
 
-  console.log("rerender");
-
   const checkPartyMutation = useCreateOrUpdateParty({
     onSuccess: () => {
       //since we have to set it to the table
@@ -128,14 +134,9 @@ function ImportPartyDetailForm({
     },
     onError: ({ response }) => {
       const errorObj = response?.data?.detail;
-      const backendToFrontEndMap = {
-        name: "name",
-        phone_number: "phoneNumber",
-        opening_balance: "openingBalance",
-      };
       for (let key of Object.keys(errorObj)) {
         form.setError(
-          backendToFrontEndMap[key],
+          backendToFrontEndPartiesMap[key],
           {
             type: "custom",
             message: errorObj[key][0],

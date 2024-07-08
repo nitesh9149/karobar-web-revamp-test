@@ -58,6 +58,13 @@ const formatNumber = (num, size = 2) => {
 
 //maxrows is 501 since header is counted as a row
 function CsvDropzone({ type, populate, maxRows = 501 }) {
+  //for quantity related inputs, we access decimal places from inv settings
+  const { inventorySettings } = useFeatureSetting(
+    useShallow((state) => ({
+      inventorySettings: state.inventorySettings,
+    }))
+  );
+
   const [error, setError] = useState("");
   const [data, setData] = useState([]);
   const [isLoading, setLoading] = useState(false);

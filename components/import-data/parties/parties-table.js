@@ -65,11 +65,10 @@ function PartiesTable({ data, deleteRow, updateRow, errors, isError = false }) {
 }
 
 const PartyRow = ({ row, updateRow, deleteRow, errors }) => {
-  console.log("oerro-in-row", errors, row);
   const currencyFormatter = useCurrencyPositionFormatter();
   const [isModalOpen, setModalOpen] = useState(false);
-  const rowError = errors?.find((error) => error.local_id === row.local_id);
-  console.log("row-error", rowError);
+  const rowId = row.local_id.toString();
+  const rowError = errors?.find((error) => Object.keys(error)[0] === rowId);
   return (
     <>
       <TableRow className="cursor-pointer" onClick={() => setModalOpen(true)}>
@@ -155,7 +154,7 @@ const PartyRow = ({ row, updateRow, deleteRow, errors }) => {
             partyData={row}
             updateRow={updateRow}
             rowId={row.local_id}
-            errors={rowError}
+            errors={rowError ? rowError[rowId] : null}
             afterSubmit={() => setModalOpen(false)}
           />
         </ImportPartyDetailModal>

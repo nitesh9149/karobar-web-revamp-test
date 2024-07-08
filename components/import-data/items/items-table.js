@@ -43,9 +43,8 @@ const itemColumnMap = {
   Remarks: "description",
 };
 
-function ItemsTable({ data, deleteRow, updateRow, isError }) {
+function ItemsTable({ data, deleteRow, updateRow, isError, errors }) {
   if (!data?.length) return <ImportEmptySection isError={isError} />;
-
   return (
     <Table>
       <TableHeader>
@@ -61,6 +60,7 @@ function ItemsTable({ data, deleteRow, updateRow, isError }) {
           <ItemRow
             key={row.local_id}
             row={row}
+            errors={errors}
             updateRow={updateRow}
             deleteRow={deleteRow}
           />
@@ -70,10 +70,12 @@ function ItemsTable({ data, deleteRow, updateRow, isError }) {
   );
 }
 
-const ItemRow = ({ row, updateRow, deleteRow }) => {
+const ItemRow = ({ row, updateRow, errors, deleteRow }) => {
   const [isModalOpen, setModalOpen] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
   const quantityFormatter = useQuantityFormatter();
+  const rowId = row.local_id.toString();
+  const rowError = errors?.find((error) => Object.keys(error)[0] === rowId);
   return (
     <>
       <TableRow onClick={() => setModalOpen(true)}>
@@ -157,6 +159,7 @@ const ItemRow = ({ row, updateRow, deleteRow }) => {
             afterSubmit={() => setModalOpen(false)}
             rowId={row.local_id}
             itemData={row}
+            errors={rowError ? rowError[rowId] : null}
             updateRow={updateRow}
           />
         </ImportItemDetailModal>
