@@ -225,6 +225,7 @@ export default function ImportPartiesPage() {
                     deleteRow={deleteRow}
                     updateRow={updateRow}
                     data={partiesWithError}
+                    errors={errors}
                     isError
                   />
                 </TabsContent>

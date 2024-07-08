@@ -21,6 +21,7 @@ import { PositiveDecimalInput, Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { useCreateOrUpdateParty } from "@/query-mutations/parties";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -61,11 +62,28 @@ function ImportPartyDetailForm({
   partyData,
   rowId,
   updateRow,
+  errors = {},
 }) {
+  console.log("errors", errors);
   const { toast } = useToast();
   // Get initial values from partyData
   const initialValues = getInitialValues(partyData);
+
+  const memoizedErrors = useMemo(() => {
+    return {
+      name: {
+        message: "Amount is",
+        type: "custom",
+      },
+      note: {
+        message: "Party is",
+        type: "custom",
+      },
+    };
+  }, []);
+
   const form = useForm({
+    errors: memoizedErrors,
     resolver: zodResolver(schema),
     defaultValues: {
       name: initialValues?.name?.toString() || "",
@@ -86,6 +104,8 @@ function ImportPartyDetailForm({
           : balanceTypes[0].value,
     },
   });
+
+  console.log("rerender");
 
   const checkPartyMutation = useCreateOrUpdateParty({
     onSuccess: () => {
