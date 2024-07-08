@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/form";
 import { IconButton } from "@/components/ui/icon-button";
 import {
+  DatePicker,
   Input,
   InputwithIcons,
   PositiveDecimalInput,
@@ -271,7 +272,8 @@ function StockForm({ type, item, onClose, ...props }) {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Adjusted Date</FormLabel>
-                    <Popover>
+                    <DatePicker date={field.value} setDate={field.onChange} />
+                    {/* <Popover>
                       <PopoverTrigger asChild>
                         <FormControl>
                           <InputwithIcons
@@ -288,7 +290,7 @@ function StockForm({ type, item, onClose, ...props }) {
                           onSelect={field.onChange}
                         />
                       </PopoverContent>
-                    </Popover>
+                    </Popover> */}
                     <FormMessage />
                   </FormItem>
                 )}
