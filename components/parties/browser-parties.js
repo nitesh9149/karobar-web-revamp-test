@@ -241,7 +241,7 @@ function PartyCategorySelect({ value, onValueChange }) {
       </SelectTrigger>
       <SelectContent>
         <SelectItemWithItemText value={ALL_PARTY_CATEGORY}>
-          All Party Category
+          All Category
         </SelectItemWithItemText>
         {partyCategoryQuery?.data?.map(({ name, idx }) => (
           <SelectItemWithItemText key={idx} value={idx}>
