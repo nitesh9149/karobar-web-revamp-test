@@ -29,6 +29,7 @@ import {
 import { useInView } from "react-intersection-observer";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { DateTooltip } from "@/components/date-tooltip";
+import { viewDueAmountAndPeriod } from "../sales-invoices/sales-table";
 
 function SalesReturnTable({
   salesReturnList,
@@ -99,16 +100,7 @@ function SalesReturnTable({
                     </TableCell>
                     <TableCell>{currencyFormatter(total_amount)}</TableCell>
                     <TableCell>
-                      {Number(used_amount) ? (
-                        <Fragment>
-                          {currencyFormatter(Number(used_amount))}
-                          <BodyXs className="text-error-hover pt-[6px] font-medium">
-                            {getDueDuration(date, due_date)}
-                          </BodyXs>
-                        </Fragment>
-                      ) : (
-                        TABLE_FALLBACK_TEXT
-                      )}
+                      {viewDueAmountAndPeriod(used_amount, date, due_date)}
                     </TableCell>
                     <TableCell>
                       <div className="gap-x-6 flex items-center">
