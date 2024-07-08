@@ -3,6 +3,8 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import VisuallyHidden from "./visually-hidden";
 import { cn } from "@/utils";
 import { Slot } from "@radix-ui/react-slot";
+import { IconButton } from "./icon-button";
+import { ArrowLeftIcon } from "../icons";
 
 const Dialog = DialogPrimitive.Root;
 const DialogPortal = DialogPrimitive.Portal;
@@ -109,6 +111,8 @@ function DialogContentBasic({
 function DialogContentBordered({
   leadingNode,
   trailingNode,
+  back,
+  onBackClick,
   children,
   className,
   title,
@@ -118,7 +122,13 @@ function DialogContentBordered({
     <DialogContentBase className={cn("px-6 pt-0 pb-4", className)} {...props}>
       {title && (
         <div className="-mx-6 px-6 gap-x-3 py-3.5 border-b border-soft flex items-center">
-          {leadingNode}
+          {back ? (
+            <IconButton onClick={onBackClick} intent="ghost" label="go back">
+              <ArrowLeftIcon />
+            </IconButton>
+          ) : (
+            leadingNode
+          )}
           <DialogTitle>{title}</DialogTitle>
           {trailingNode}
         </div>

@@ -34,7 +34,7 @@ import {
   ViewPermissionsDialogContent,
 } from "./view-permissions";
 import { IconButton } from "../ui/icon-button";
-import { ChevronLeft } from "../icons";
+import { ArrowLeftIcon } from "../icons";
 import { usePermissions } from "@/query-mutations/manage-staffs";
 import { rolePermissions } from "@/data/roles-permissions";
 import { STAFF_ROLES } from "@/data/constants";
@@ -229,17 +229,10 @@ const AddStaffForm = ({
                     <ViewPermissionsDialogContent
                       title={`${selectedRole.label}'s Permissions`}
                       hidden={showEditPermissionsDialog}
-                      leadingNode={
-                        <IconButton
-                          onClick={() => {
-                            setShowViewPermissionsDialog(false);
-                          }}
-                          intent="ghost"
-                          label="Back to Add Staff"
-                        >
-                          <ChevronLeft />
-                        </IconButton>
-                      }
+                      back
+                      onBackClick={() => {
+                        setShowViewPermissionsDialog(false);
+                      }}
                     >
                       <ViewPermissions
                         selectedRole={selectedRole}
