@@ -88,7 +88,7 @@ export const AddEditPartyForm = ({
       phoneNumber: partyDetail?.phone_number || "",
       partyType: partyDetail?.party_type ?? "customer",
       paymentType: +partyDetail?.opening_balance > 0 ? TO_RECIEVE : TO_GIVE,
-      partyAddress: partyDetail?.meta?.address ?? "",
+      partyAddress: partyDetail?.address ?? "",
       partyEmail: partyDetail?.meta?.email ?? "",
       asOfDate: partyDetail?.opening_date
         ? new Date(partyDetail?.opening_date)
@@ -177,6 +177,7 @@ export const AddEditPartyForm = ({
     formData.append("name", fullName);
     phoneNumber && formData.append("phone_number", phoneNumber);
     formData.append("party_type", partyType);
+    formData.append("address", partyAddress);
     formData.append("opening_balance", debitOrCredit + openingBalance);
     asOfDate &&
       formData.append("opening_date", format(new Date(asOfDate), "yy-MM-dd"));
@@ -186,7 +187,7 @@ export const AddEditPartyForm = ({
       "meta",
       JSON.stringify({
         ...(partyEmail ? { email: partyEmail } : {}),
-        ...(partyAddress ? { address: partyAddress } : {}),
+        // ...(partyAddress ? { address: partyAddress } : {}),
         // custom_fields: addValueOnCustomFields,
       })
     );
