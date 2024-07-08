@@ -268,15 +268,8 @@ const IncomeExpenseForm = ({
                             </DialogTrigger>
                             <PrefixDialogContent
                               title={`Change Prefix`}
-                              leadingNode={
-                                <IconButton
-                                  intent="ghost"
-                                  label={`Back to ${typeTitle}`}
-                                  onClick={togglePrefixDialog}
-                                >
-                                  <ChevronLeft />
-                                </IconButton>
-                              }
+                              back
+                              onBackClick={togglePrefixDialog}
                             >
                               <PrefixForm
                                 value={field.value}
@@ -320,15 +313,8 @@ const IncomeExpenseForm = ({
                                     ? `Change Prefix`
                                     : `Add Prefix`
                                 }
-                                leadingNode={
-                                  <IconButton
-                                    intent="ghost"
-                                    label={`Back to ${typeTitle}`}
-                                    onClick={togglePrefixDialog}
-                                  >
-                                    <ChevronLeft />
-                                  </IconButton>
-                                }
+                                back
+                                onBackClick={togglePrefixDialog}
                               >
                                 <PrefixForm
                                   value={field.value}
