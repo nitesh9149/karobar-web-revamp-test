@@ -28,6 +28,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useDeleteReminder } from "@/query-mutations/business-tools";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { DateTooltip } from "@/components/date-tooltip";
+import { BodyXs } from "@/components/ui/typography";
+import { useDateFormatter } from "@/hooks/use-date-formatter";
 
 function RemindersTable({
   remindersList,
@@ -44,6 +46,7 @@ function RemindersTable({
       totalFetchedCount: remindersList?.length,
       totalDbRowCount: remindersCount,
     });
+  const dateFormatter = useDateFormatter();
   return (
     <Table
       ref={tableContainerRef}
@@ -86,7 +89,19 @@ function RemindersTable({
                 </TableCell>
                 <TableCell>{title}</TableCell>
                 <TableCell>
-                  <DateTooltip date={datetime} />
+                  <ul className="flex items-center gap-1">
+                    <li>{dateFormatter(new Date(datetime))}</li>
+                    <li>
+                      <span className="block w-1 h-1 rounded-full bg-surface-active"></span>
+                    </li>
+                    <li>
+                      {new Date(datetime).toLocaleString("en-US", {
+                        hour: "numeric",
+                        minute: "numeric",
+                        hour12: true,
+                      })}
+                    </li>
+                  </ul>
                 </TableCell>
                 <TableCell>
                   <Badge

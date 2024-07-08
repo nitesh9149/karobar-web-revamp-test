@@ -44,6 +44,7 @@ function formatDate(date, format = "yyyy MMM dd") {
   // return fd(date, format);
 }
 
+// will be removed
 function formatBackendDate(date) {
   return date ? fd(new Date(date), "yyyy-MM-dd") : "";
 }
@@ -173,7 +174,7 @@ function getInvoiceStatus(totalAmount, usedAmount) {
 
 function incrementSerialNumber(prevSerialNumber) {
   if (!prevSerialNumber) return "1";
-  const serialNumber = prevSerialNumber?.split("/");
+  const serialNumber = prevSerialNumber?.split("-");
   // If there is only one part, meaning no "/", just increment the number
   if (serialNumber.length === 1) {
     const number = parseInt(serialNumber[0]);
@@ -182,7 +183,7 @@ function incrementSerialNumber(prevSerialNumber) {
   // If there is a "/", increment the number after the "/"
   const number = parseInt(serialNumber[1]);
   serialNumber[1] = (number + 1).toString();
-  return serialNumber.join("/");
+  return serialNumber.join("-");
 }
 
 function getUTCDateTime(date, time) {

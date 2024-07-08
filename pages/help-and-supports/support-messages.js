@@ -100,7 +100,6 @@ export default function SupportMessages() {
                   number,
                   subject_title,
                   status,
-                  status_title,
                   message,
                   created_on,
                   modified_on,
@@ -113,7 +112,6 @@ export default function SupportMessages() {
                     number={number}
                     title={subject_title}
                     status={status}
-                    statusValue={status_title}
                     desc={message}
                     date={created_on}
                     solvedDate={modified_on}

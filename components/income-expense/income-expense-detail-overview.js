@@ -2,7 +2,6 @@ import React, { Fragment, useState } from "react";
 import { NextSeo } from "next-seo";
 import { useRouter } from "next/router";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatNumber } from "@/utils";
 import { useToast } from "@/hooks/use-toast";
 import {
   AddEditCategoryForm,
@@ -33,9 +32,10 @@ import { BodyMd, HeadingLg } from "@/components/ui/typography";
 import { usePaymentAccounts } from "@/query-mutations/payment";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useSerialNumbers } from "@/query-mutations/transactions";
+
 function IncomeExpenseDetailOverview({ type = "expense" }) {
-  const currencyFormatter = useCurrencyPositionFormatter();
   const router = useRouter();
+  const currencyFormatter = useCurrencyPositionFormatter();
   const [showCategoryDialog, setShowCategoryDialog] = useState(false);
   const expenseCategoryId = router.query.id;
 
@@ -142,7 +142,7 @@ function DeleteCategoryModal({ type, isExpenseList, categoryIdx, isLoading }) {
   const { mutate, isPending } = useDeleteIncomeExpenseCategory({
     onSuccess: () => {
       toast({
-        title: `${typeTitle} Category Deleted Successfullly`,
+        title: `${typeTitle} category deleted successfullly`,
       });
       setShowDeleteCategoryDialog(false);
       router.push(`/${type}`);

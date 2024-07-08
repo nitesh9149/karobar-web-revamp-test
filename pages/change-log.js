@@ -16,7 +16,7 @@ export default function ChangeLog() {
             <BodyMd className="text-default-secondary">
               Do you want to suggest new feature?{" "}
               <SendFeedbackDialog>
-                <Button className="p-0 underline font-normal" intent="link">
+                <Button className="p-0 font-normal" intent="link">
                   Submit Request
                 </Button>
               </SendFeedbackDialog>

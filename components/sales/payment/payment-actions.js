@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { Fragment, useState } from "react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -53,30 +53,7 @@ export const PaymentActions = ({
     handleDialogItemOpenChange,
   } = useDialogWithDropdown();
 
-  const { toast } = useToast();
-  const router = useRouter();
   const { data: paymentMethods } = usePaymentAccounts();
-  const deletePaymentMutation = useDeletePayment(paymentDetails?.idx, {
-    onSuccess: (response) => {
-      const message = response?.detail;
-      isPdfActions && router.push("/sales/payment-in");
-      toast({
-        title: message || `${type} moved to recycle bin successfully`,
-      });
-      setShowDeleteDialog(false);
-    },
-    onError: ({ response }) => {
-      const message =
-        response?.non_field_errors?.[0] ?? response?.field_errors?.[0];
-
-      if (message) {
-        toast({
-          intent: "destructiveOutline",
-          title: message || "Something went wrong",
-        });
-      }
-    },
-  });
 
   return (
     <div>
@@ -155,7 +132,14 @@ export const PaymentActions = ({
               handleDialogItemOpenChange(!showDeleteDialog);
             }}
           >
-            <AlertDialogTrigger asChild>
+            <DeletePaymentAlertDialog
+              type={type}
+              isPdfActions={isPdfActions}
+              idx={paymentDetails?.idx}
+              afterSuccess={() => {
+                setShowDeleteDialog(false);
+              }}
+            >
               <DropdownMenuItem
                 intent="error"
                 onSelect={(e) => {
@@ -167,32 +151,71 @@ export const PaymentActions = ({
                 </DropdownMenuIcon>
                 Delete {type}
               </DropdownMenuItem>
-            </AlertDialogTrigger>
-            <AlertDialogContentBasic
-              className="max-w-md"
-              title="Delete Transaction?"
-              description="Are you sure you want to delete this transaction? The transaction
-          cannot be recovered once it has been deleted."
-            >
-              <AlertDialogFooter>
-                <ButtonWithLoader
-                  disabledAndLoading={deletePaymentMutation.isPending}
-                  intent="outline"
-                  size="2"
-                  onClick={() => deletePaymentMutation.mutate()}
-                >
-                  Yes, Delete
-                </ButtonWithLoader>
-                <AlertDialogCancel asChild>
-                  <Button intent="danger" size="2">
-                    Cancel
-                  </Button>
-                </AlertDialogCancel>
-              </AlertDialogFooter>
-            </AlertDialogContentBasic>
+            </DeletePaymentAlertDialog>
           </AlertDialog>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
   );
 };
+
+export function DeletePaymentAlertDialog({
+  afterSuccess,
+  isPdfActions,
+  idx,
+  type,
+  children,
+}) {
+  const { toast } = useToast();
+  const router = useRouter();
+
+  const deletePaymentMutation = useDeletePayment(idx, {
+    onSuccess: (response) => {
+      isPdfActions && router.push("/sales/payment-in");
+      const message = response?.detail;
+      toast({
+        title: message || `${type} moved to recycle bin successfully.`,
+      });
+      afterSuccess();
+    },
+
+    onError: ({ response }) => {
+      const message =
+        response?.non_field_errors?.[0] ?? response?.field_errors?.[0];
+
+      if (message) {
+        toast({
+          intent: "destructiveOutline",
+          title: message || "Something went wrong",
+        });
+      }
+    },
+  });
+  return (
+    <Fragment>
+      <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
+      <AlertDialogContentBasic
+        className="max-w-md"
+        title="Delete Transaction?"
+        description="Are you sure you want to delete this transaction? The transaction
+          cannot be recovered once it has been deleted."
+      >
+        <AlertDialogFooter>
+          <ButtonWithLoader
+            disabledAndLoading={deletePaymentMutation.isPending}
+            intent="outline"
+            size="2"
+            onClick={() => deletePaymentMutation.mutate()}
+          >
+            Yes, Delete
+          </ButtonWithLoader>
+          <AlertDialogCancel asChild>
+            <Button intent="danger" size="2">
+              Cancel
+            </Button>
+          </AlertDialogCancel>
+        </AlertDialogFooter>
+      </AlertDialogContentBasic>
+    </Fragment>
+  );
+}

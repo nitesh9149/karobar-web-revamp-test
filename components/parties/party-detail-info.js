@@ -9,7 +9,6 @@ import { Button } from "../ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { IconButton } from "../ui/icon-button";
 import { GiftIcon, PdfIcon } from "../icons";
-import { SendReminderDropdown } from "./send-reminder-dropdown";
 import { Fragment } from "react";
 import { NextSeo } from "next-seo";
 import { getFirstCharUpperCase } from "@/utils";
@@ -18,12 +17,7 @@ function PartyDetailInfo() {
   const router = useRouter();
   const partyId = router.query.id;
   const currencyFormatter = useCurrencyPositionFormatter();
-  const {
-    data: partyDetail,
-    isLoading,
-    error,
-    isFetching,
-  } = usePartyDetail(partyId);
+  const { data: partyDetail, isLoading } = usePartyDetail(partyId);
 
   const [balanceType, balanceLabel, balanceClassName] =
     getBalanceTypeAndClassName(partyDetail?.balance);
@@ -81,7 +75,7 @@ function PartyDetailInfo() {
               </TooltipTrigger>
               <TooltipContent title="Party Report" />
             </Tooltip>
-            <SendReminderDropdown />
+            {/* <SendReminderDropdown /> */}
           </div>
         </div>
       )}

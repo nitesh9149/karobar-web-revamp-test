@@ -1,5 +1,4 @@
-"use client";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import { HeadingSm } from "../ui/typography";
 import { TrashIcon, UnfoldIcon } from "../icons";
 import { IconButton } from "../ui/icon-button";
@@ -20,7 +19,6 @@ import {
   TableRow,
   TableSkeleton,
 } from "../ui/table";
-import { formatDate, formatNumber } from "@/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { AddEditIncomeExpenseDialog } from "./add-edit-income-expense-dialog";
 import {
@@ -49,14 +47,18 @@ import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-
 import { usePaymentAccounts } from "@/query-mutations/payment";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { ImageGridWithPreviews } from "../image-preview";
 
-export function IncomeExpenseTransactions({ type = "expense" }) {
-  const [selectedSortBy, setSelectedSortBy] = useState("");
+function IncomeExpenseTransactions({ type = "expense" }) {
+  const router = useRouter();
+
   const [search, setSearch] = useState("");
+  const [selectedSortBy, setSelectedSortBy] = useState("");
   const currencyFormatter = useCurrencyPositionFormatter();
   const debouncedSearchValue = useDebounce(search);
-  const router = useRouter();
   const expenseCategoryId = router.query.id;
+  const { data: paymentMethods } = usePaymentAccounts();
+
   const { data, isLoading, isFetchingNextPage, fetchNextPage, isFetching } =
     useTransactions({
       type: type,
@@ -65,6 +67,7 @@ export function IncomeExpenseTransactions({ type = "expense" }) {
       search: debouncedSearchValue,
       page_size: 20,
     });
+
   const incomeExpenseList = data?.pages.flatMap((page) => page.results);
   const incomeExpenseCount = data?.pages?.[0]?.count ?? 0;
 
@@ -75,10 +78,12 @@ export function IncomeExpenseTransactions({ type = "expense" }) {
       totalFetchedCount: incomeExpenseList?.length,
       totalDbRowCount: incomeExpenseCount,
     });
+
   const typeTitle = type === "income" ? "Income" : "Expense";
-  const { data: paymentMethods } = usePaymentAccounts();
+
   const isInitialFetch =
     !isLoading && !incomeExpenseList.length && !debouncedSearchValue;
+
   return (
     <>
       {!isInitialFetch ? (
@@ -119,7 +124,7 @@ export function IncomeExpenseTransactions({ type = "expense" }) {
               >
                 <TableHeader>
                   <TableRow>
-                    <TableHead>{typeTitle} No</TableHead>
+                    <TableHead>{typeTitle} No.</TableHead>
                     <TableHead>Date</TableHead>
                     <TableHead>Payment Mode</TableHead>
                     <TableHead>Total Amount</TableHead>
@@ -133,7 +138,16 @@ export function IncomeExpenseTransactions({ type = "expense" }) {
                     incomeExpenseList?.map((expense) => (
                       <TableRow key={expense.idx}>
                         <TableCell>
-                          {expense.number.replace(/\//g, "-")}
+                          <div className="flex flex-col gap-1">
+                            {expense.number}
+                            <ImageGridWithPreviews
+                              images={[
+                                expense.image_1,
+                                expense.image_2,
+                                expense.image_3,
+                              ]}
+                            />
+                          </div>
                         </TableCell>
                         <TableCell>
                           <DateTooltip date={expense.date} />
@@ -159,9 +173,10 @@ export function IncomeExpenseTransactions({ type = "expense" }) {
                             }}
                             paymentMethods={paymentMethods}
                           />
-                          <DeleteIncomeExpenseItem
-                            type={type}
+                          <DeleteOperation
                             expenseIdx={expense.idx}
+                            type={type}
+                            typeTitle={typeTitle}
                           />
                         </TableCell>
                       </TableRow>
@@ -219,26 +234,13 @@ export function IncomeExpenseTransactions({ type = "expense" }) {
   );
 }
 
-const DeleteIncomeExpenseItem = ({ type, expenseIdx }) => {
-  const [showDeleteExpenseDialog, setShowDeleteExpenseDialog] = useState(false);
-  const { toast } = useToast();
-  const typeTitle = type === "income" ? "Income" : "Expense";
-  const { isPending, mutate } = useDeleteIncomeExpense({
-    onSuccess() {
-      toast({
-        intent: "successOutline",
-        title: `${typeTitle} Deleted Successfullly!`,
-      });
-      setShowDeleteExpenseDialog(false);
-    },
-  });
-  function deleteExpense() {
-    mutate(expenseIdx);
-  }
+function DeleteOperation({ typeTitle, type, expenseIdx }) {
+  const [deleteIncomeExpenseDialogOpen, setDeleteIncomeExpenseDialogOpen] =
+    useState(false);
   return (
     <AlertDialog
-      open={showDeleteExpenseDialog}
-      onOpenChange={setShowDeleteExpenseDialog}
+      open={deleteIncomeExpenseDialogOpen}
+      onOpenChange={setDeleteIncomeExpenseDialogOpen}
     >
       <Tooltip>
         <TooltipTrigger asChild>
@@ -255,28 +257,51 @@ const DeleteIncomeExpenseItem = ({ type, expenseIdx }) => {
         </TooltipTrigger>
         <TooltipContent title="Delete Item" />
       </Tooltip>
-      <AlertDialogContentBasic
-        className="lg:max-w-md"
-        title={`Delete ${typeTitle} Item`}
-        description={`Are you sure you want to delete the ${type} Item?`}
-      >
-        <AlertDialogFooter>
-          <AlertDialogCancel asChild>
-            <Button intent="outline" size="2">
-              Cancel
-            </Button>
-          </AlertDialogCancel>
-          <ButtonWithLoader
-            disabledAndLoading={isPending}
-            onClick={deleteExpense}
-            intent="danger"
-            size="2"
-          >
-            Yes, Delete
-          </ButtonWithLoader>
-        </AlertDialogFooter>
-      </AlertDialogContentBasic>
+      <DeleteIncomeExpenseItem type={type} expenseIdx={expenseIdx} />
     </AlertDialog>
+  );
+}
+
+const DeleteIncomeExpenseItem = ({ type, expenseIdx, afterSuccess }) => {
+  const { toast } = useToast();
+  const typeTitle = type === "income" ? "Income" : "Expense";
+
+  const { isPending, mutate } = useDeleteIncomeExpense({
+    onSuccess() {
+      toast({
+        intent: "successOutline",
+        title: `${typeTitle} moved to recycle bin successfully!`,
+      });
+      afterSuccess();
+    },
+  });
+
+  function deleteExpense() {
+    mutate(expenseIdx);
+  }
+
+  return (
+    <AlertDialogContentBasic
+      className="lg:max-w-md"
+      title={`Delete ${typeTitle} Item`}
+      description={`Are you sure you want to delete the ${type} Item?`}
+    >
+      <AlertDialogFooter>
+        <AlertDialogCancel asChild>
+          <Button intent="outline" size="2">
+            Cancel
+          </Button>
+        </AlertDialogCancel>
+        <ButtonWithLoader
+          disabledAndLoading={isPending}
+          onClick={deleteExpense}
+          intent="danger"
+          size="2"
+        >
+          Yes, Delete
+        </ButtonWithLoader>
+      </AlertDialogFooter>
+    </AlertDialogContentBasic>
   );
 };
 
@@ -298,3 +323,5 @@ const sortByOptions = [
     value: "-total_amount",
   },
 ];
+
+export { DeleteIncomeExpenseItem, IncomeExpenseTransactions };

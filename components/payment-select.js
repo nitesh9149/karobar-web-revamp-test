@@ -14,13 +14,13 @@ import { cn } from "@/utils";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 const PaymentSelect = React.forwardRef(
-  ({ value, onChange, readOnly = false, options = [] }, ref) => {
+  ({ value, onChange, disabled, options = [] }, ref) => {
     const currencyFormatter = useCurrencyPositionFormatter();
     return (
       <>
         <Select ref={ref} value={value} onValueChange={onChange}>
           <FormControl>
-            <SelectTrigger intent="transparent" disabled={readOnly} size="2">
+            <SelectTrigger intent="transparent" disabled={disabled} size="2">
               <SelectValue placeholder="Select Method" />
             </SelectTrigger>
           </FormControl>
@@ -40,7 +40,7 @@ const PaymentSelect = React.forwardRef(
                     </span>
                     <BodySm
                       className={cn(
-                        "text-primary-hover ml-auto max-w-[70px] truncate",
+                        "text-primary-hover ml-auto max-w-[120px] truncate",
                         net_amount < 0 && "text-secondary-hover"
                       )}
                     >

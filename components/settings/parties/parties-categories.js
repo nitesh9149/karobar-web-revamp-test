@@ -55,6 +55,7 @@ export const PartiesCategories = () => {
         </div>
         <AddCategoryDialog />
       </div>
+
       {!isLoading && !partyCategories.length ? (
         <Empty className="px-4 pt-10 pb-16 flex flex-col items-center justify-center">
           <div className="px-10 py-9">
@@ -140,7 +141,7 @@ const DeleteCategoryDialog = ({ idx }) => {
             onClick={() => mutate(idx)}
             disabledAndLoading={isPending}
           >
-            Yes Delete
+            Yes, Delete
           </ButtonWithLoader>
         </AlertDialogFooter>
       </AlertDialogContentBasic>

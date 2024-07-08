@@ -147,7 +147,7 @@ function useDeletePayment(paymentId, { onSuccess, onError } = {}) {
     mutationFn: deletePayment(paymentId),
     onSuccess(data) {
       queryClient.invalidateQueries({
-        queryKey: transactionKeys.infiniteLists(),
+        queryKey: transactionKeys.lists(),
       });
       onSuccess?.(data);
     },
