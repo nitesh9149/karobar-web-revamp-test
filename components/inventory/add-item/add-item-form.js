@@ -774,7 +774,7 @@ export const PricesDropdownInput = ({
     <div className="relative w-full">
       <FormControl>
         <PositiveDecimalInput
-          className="w-full pr-32"
+          className="w-full pr-28"
           startIcon="Rs. "
           value={value.price}
           onChange={(val) => onChange({ ...value, price: val })}
@@ -787,7 +787,7 @@ export const PricesDropdownInput = ({
         value={value.taxType}
         className="relative"
       >
-        <SelectPrimitive.Trigger className="absolute inset-y-1 end-1 bg-surface flex items-center justify-start gap-1 px-3 py-2 border border-border hover:bg-secondary text-default text-14 rounded-3 outline-none ring-offset-2 ring-offset-soft focus-visible:ring-2 focus-visible:ring-focus">
+        <SelectPrimitive.Trigger className="absolute inset-y-1 end-1 bg-surface flex items-center justify-start gap-1 px-1 py-2 border border-border hover:bg-secondary text-default text-14 rounded-3 outline-none ring-offset-2 ring-offset-soft focus-visible:ring-2 focus-visible:ring-focus">
           <SelectValue />
           <SelectPrimitive.Icon>
             <ChevronDown />
