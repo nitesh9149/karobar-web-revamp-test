@@ -29,7 +29,7 @@ import { useInView } from "react-intersection-observer";
 import { NoInvoiceEmptyView } from "@/components/no-invoice-empty-view";
 import { DateTooltip } from "@/components/date-tooltip";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { viewDueAmountAndPeriod } from "@/components/sales/sales-invoices/sales-table";
+import { ViewDueAmountAndPeriod } from "@/components/sales/sales-invoices/sales-table";
 
 function PurchaseTable({
   purchaseList,
@@ -100,7 +100,11 @@ function PurchaseTable({
                     </TableCell>
                     <TableCell>{currencyFormatter(total_amount)}</TableCell>
                     <TableCell>
-                      {viewDueAmountAndPeriod(used_amount, date, due_date)}
+                      <ViewDueAmountAndPeriod
+                        usedAmount={used_amount}
+                        date={date}
+                        dueDate={due_date}
+                      />
                     </TableCell>
                     <TableCell>
                       <div className="gap-x-6 flex items-center">

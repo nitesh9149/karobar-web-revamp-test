@@ -94,7 +94,11 @@ function SalesTable({ salesList, isLoading, hasNextPage, fetchNextPage }) {
                     </TableCell>
                     <TableCell>{currencyFormatter(total_amount)}</TableCell>
                     <TableCell>
-                      {viewDueAmountAndPeriod(used_amount, date, due_date)}
+                      <ViewDueAmountAndPeriod
+                        usedAmount={used_amount}
+                        date={date}
+                        dueDate={due_date}
+                      />
                     </TableCell>
                     <TableCell>
                       <div className="gap-x-6 flex items-center">
@@ -135,16 +139,16 @@ function SalesTable({ salesList, isLoading, hasNextPage, fetchNextPage }) {
   );
 }
 
-function viewDueAmountAndPeriod(used_amount, date, due_date) {
-  return Number(used_amount) ? (
+function ViewDueAmountAndPeriod({ usedAmount, date, dueDate }) {
+  return Number(usedAmount) ? (
     <Fragment>
-      {currencyFormatter(Number(used_amount))}
+      {currencyFormatter(Number(usedAmount))}
       <BodyXs className="text-error-hover pt-[6px] font-medium">
-        {getDueDuration(date, due_date)}
+        {getDueDuration(date, dueDate)}
       </BodyXs>
     </Fragment>
   ) : (
     TABLE_FALLBACK_TEXT
   );
 }
-export { SalesTable, viewDueAmountAndPeriod };
+export { SalesTable, ViewDueAmountAndPeriod };
