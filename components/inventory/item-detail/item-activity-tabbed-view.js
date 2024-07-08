@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/table";
 import { HeadingLg } from "@/components/ui/typography";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { useInventoryTransactions } from "@/query-mutations/inventory";
+import { useInfiniteInventoryTransactions } from "@/query-mutations/inventory";
 import { cn } from "@/utils";
 import { useState } from "react";
 import { TableEmptySection } from "./table-empty";
@@ -28,21 +28,40 @@ import {
 import { useDebounce } from "@/hooks/use-debounce";
 import { Badge } from "@/components/ui/badge";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
+import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 
 export function ItemActivityTabbedView({ itemId }) {
   const quantityFormatter = useQuantityFormatter();
   const [itemType, setItemType] = useState(itemTypeOptions[0].value);
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search);
-  const { data: transactions, isLoading } = useInventoryTransactions(itemId, {
+  const {
+    data: transactions,
+    isLoading,
+    fetchNextPage,
+    isFetching,
+    isFetchingNextPage,
+  } = useInfiniteInventoryTransactions(itemId, {
     q: debouncedSearch,
     type: itemType === "all" ? "" : itemType,
+    ordering: "date",
   });
+
+  const transactionsCount = transactions?.pages?.[0]?.count ?? 0;
+  const transactionsData = transactions?.pages.flatMap((page) => page.results);
+
+  const [tableContainerRef, fetchMoreOnBottomReached] =
+    useFetchNextDataOnBottomReached({
+      fetchNextPage,
+      isFetching,
+      totalFetchedCount: transactionsData?.length,
+      totalDbRowCount: transactionsCount,
+    });
 
   return (
     <div>
       <div className="flex items-center pb-6">
-        <HeadingLg>Item Activity ({transactions?.count ?? 0})</HeadingLg>
+        <HeadingLg>Item Activity ({transactionsCount ?? 0})</HeadingLg>
         <div className="ml-auto flex gap-x-3">
           <ExpandableSearch value={search} onChange={setSearch} />
           <Select value={itemType} onValueChange={setItemType}>
@@ -59,10 +78,14 @@ export function ItemActivityTabbedView({ itemId }) {
           </Select>
         </div>
       </div>
-      {!isLoading && transactions?.count < 1 ? (
+      {!isLoading && transactionsCount < 1 ? (
         <TableEmptySection title="Item Activity" />
       ) : (
-        <Table>
+        <Table
+          ref={tableContainerRef}
+          containerClassName="max-h-[450px] overflow-y-auto"
+          onTableContainerScroll={fetchMoreOnBottomReached}
+        >
           <TableHeader>
             <TableRow>
               <TableHead>Type</TableHead>
@@ -76,8 +99,7 @@ export function ItemActivityTabbedView({ itemId }) {
             {isLoading ? (
               <TableSkeleton col={5} />
             ) : (
-              transactions?.count > 0 &&
-              transactions?.results?.map(
+              transactionsData?.map(
                 ({
                   idx,
                   type_title,
@@ -140,6 +162,7 @@ export function ItemActivityTabbedView({ itemId }) {
                 }
               )
             )}
+            {isFetchingNextPage && <TableSkeleton row={10} col={6} />}
           </TableBody>
         </Table>
       )}

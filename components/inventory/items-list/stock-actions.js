@@ -53,9 +53,10 @@ export function StockActions({ children, item }) {
   const [openAddStock, setOpenAddStock] = useState(false);
 
   const deleteItemMutation = useDeleteInventoryItem(item?.idx, {
-    onSuccess: () => {
+    onSuccess: (response) => {
+      const message = response.detail;
       toast({
-        title: "Item moved to Recycle Bin",
+        title: message || "Item moved to recycle bin successfully",
       });
       setOpenDeleteItem(false);
     },

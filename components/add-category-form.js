@@ -21,39 +21,43 @@ import React from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-const CategoryDialogContent = ({ title, leadingNode, children }) => {
+const CategoryDialogContent = ({ title, children }) => {
   return (
-    <DialogContentBordered
-      className="max-w-[400px]"
-      title={title}
-      leadingNode={leadingNode}
-    >
+    <DialogContentBordered className="max-w-[400px]" title={title}>
       {children}
     </DialogContentBordered>
   );
 };
 
-const AddCategoryForm = ({ afterSuccess, mode, idx, name, ...props }) => {
+const AddCategoryForm = ({
+  idx,
+  name,
+  editMode = false,
+  afterSuccess,
+  ...props
+}) => {
   const { toast } = useToast();
-  const isEditMode = mode === "edit";
 
-  const createOrUpdatePartyCategoryMutation = useCreateOrUpdatePartyCategory({
-    mode,
-    onSuccess: () => {
-      afterSuccess();
-      toast({
-        title: `Party Category ${
-          isEditMode ? "Updated" : "Added"
-        } Successfully`,
-      });
-    },
-    onError: (error) => {
-      form.setError("name", {
-        message: error?.response?.data?.detail?.name?.[0],
-        type: "custom",
-      });
-    },
-  });
+  const createOrUpdatePartyCategoryMutation = useCreateOrUpdatePartyCategory(
+    editMode,
+    {
+      onSuccess: () => {
+        afterSuccess();
+        toast({
+          title: `Party category ${
+            editMode ? "updated" : "added"
+          } successfully`,
+        });
+      },
+
+      onError: (error) => {
+        form.setError("name", {
+          message: error?.response?.data?.detail?.name?.[0],
+          type: "custom",
+        });
+      },
+    }
+  );
 
   const form = useForm({
     resolver: zodResolver(categorySchema),
@@ -64,7 +68,8 @@ const AddCategoryForm = ({ afterSuccess, mode, idx, name, ...props }) => {
 
   function onSubmit(values) {
     const payload = { name: values.name };
-    if (isEditMode) {
+
+    if (editMode) {
       payload.idx = idx;
     }
     createOrUpdatePartyCategoryMutation.mutate(payload);
@@ -100,7 +105,7 @@ const AddCategoryForm = ({ afterSuccess, mode, idx, name, ...props }) => {
             type="submit"
             disabledAndLoading={createOrUpdatePartyCategoryMutation.isPending}
           >
-            {isEditMode ? "Update" : "Save"}
+            {editMode ? "Update" : "Save"}
           </ButtonWithLoader>
         </DialogFooterBordered>
       </form>
@@ -109,7 +114,7 @@ const AddCategoryForm = ({ afterSuccess, mode, idx, name, ...props }) => {
 };
 
 const categorySchema = z.object({
-  name: z.string().min(1, { message: "Category Name is required" }),
+  name: z.string().min(1, { message: "Category name is required" }),
 });
 
 export { CategoryDialogContent, AddCategoryForm };

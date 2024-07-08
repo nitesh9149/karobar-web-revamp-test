@@ -397,10 +397,10 @@ function TransactionRow({ transaction }) {
             hidden={showPrefixDialog || deleteConfirmationDialogOpen}
             title={`Edit ${
               transaction.type === "income" ? "Income" : "Expense"
-            } (Under Construction)`}
+            }`}
           >
             <IncomeExpenseForm
-              mode="edit"
+              mode="Edit"
               type={transaction.type}
               expenseDetail={transaction}
               deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}

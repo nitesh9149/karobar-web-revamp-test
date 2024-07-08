@@ -29,17 +29,17 @@ function getAllInventoryBatches(idx) {
 }
 
 function getInventoryTransactionList(id, params) {
-  console.log("fn", id, params);
-  return async () => {
+  return async ({ pageParam }) => {
     const response = await authAxios.get(
       `/inventory-items/${id}/transactions/`,
       {
-        params,
+        params: { page: pageParam, ...params },
       }
     );
     return response.data;
   };
 }
+
 function getInventoryBatchList(params) {
   return async () => {
     const response = await authAxios.get(`/inventory-batches/`, {

@@ -3,6 +3,8 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import VisuallyHidden from "./visually-hidden";
 import { cn } from "@/utils";
 import { Slot } from "@radix-ui/react-slot";
+import { IconButton } from "./icon-button";
+import { ArrowLeftIcon } from "../icons";
 
 const Dialog = DialogPrimitive.Root;
 const DialogPortal = DialogPrimitive.Portal;
@@ -106,6 +108,14 @@ function DialogContentBasic({
   );
 }
 
+function DialogBack({ label = "Go Back", intent = "ghost", ...props }) {
+  return (
+    <IconButton label={label} intent={intent} {...props}>
+      <ArrowLeftIcon />
+    </IconButton>
+  );
+}
+
 function DialogContentBordered({
   leadingNode,
   trailingNode,
@@ -203,6 +213,7 @@ export {
   DialogContentBordered,
   DialogFooterBordered,
   DialogCross,
+  DialogBack,
   DialogContent,
   DialogContentBorderedScrollableArea,
 };

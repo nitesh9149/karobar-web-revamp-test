@@ -55,6 +55,8 @@ import { z } from "zod";
 import { UnitsDropdownInput } from "../add-item/stock-details-section";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
+import { useFeatureSetting } from "@/context/feature-setting";
+import { useShallow } from "zustand/react/shallow";
 
 function StockDialogContent({ title, children }) {
   return (
@@ -91,6 +93,13 @@ const stockSchema = z
   );
 
 function StockForm({ type, item, onClose, ...props }) {
+  //for quantity related inputs, we access decimal places from inv settings
+  const { inventorySettings } = useFeatureSetting(
+    useShallow((state) => ({
+      inventorySettings: state.inventorySettings,
+    }))
+  );
+
   const quantityFormatter = useQuantityFormatter();
   const { toast } = useToast();
   const form = useForm({
@@ -172,6 +181,7 @@ function StockForm({ type, item, onClose, ...props }) {
                     </FormLabel>
                     {item?.primary_unit && item?.secondary_unit ? (
                       <UnitsDropdownInput
+                        decimalPlace={inventorySettings.decimalPlaces}
                         intent="transparent"
                         value={field.value}
                         onChange={field.onChange}
@@ -190,6 +200,7 @@ function StockForm({ type, item, onClose, ...props }) {
                     ) : (
                       <FormControl>
                         <PositiveDecimalInput
+                          decimalPlace={inventorySettings.decimalPlaces}
                           intent="transparent"
                           value={field.value.stock}
                           onChange={(value) =>
@@ -244,6 +255,7 @@ function StockForm({ type, item, onClose, ...props }) {
                     </FormLabel>
                     <FormControl>
                       <PositiveDecimalInput
+                        decimalPlace={inventorySettings.decimalPlaces}
                         intent="transparent"
                         startIcon="Rs."
                         {...field}

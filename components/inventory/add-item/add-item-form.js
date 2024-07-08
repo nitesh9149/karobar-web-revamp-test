@@ -28,7 +28,6 @@ import { useState } from "react";
 import { useCreateOrUpdateInventoryItem } from "@/query-mutations/inventory";
 import { useRouter } from "next/router";
 import { useToast } from "@/hooks/use-toast";
-import { ItemCategories } from "../categories-select";
 import {
   Select,
   SelectContent,
@@ -38,6 +37,9 @@ import {
 } from "@/components/ui/select";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { ChevronDown } from "@/components/icons";
+import { useFeatureSetting } from "@/context/feature-setting";
+import { useShallow } from "zustand/react/shallow";
+import { ItemCategoriesCombobox } from "../item-categories-combobox";
 
 export const AddItemForm = ({
   isEditMode = false,
@@ -52,12 +54,19 @@ export const AddItemForm = ({
   const { toast } = useToast();
   const [isSaveAndNewMode, setSaveAndNewMode] = useState(false);
 
+  //for quantity related inputs, we access decimal places from inv settings
+  const { inventorySettings } = useFeatureSetting(
+    useShallow((state) => ({
+      inventorySettings: state.inventorySettings,
+    }))
+  );
+
   const createOrUpdateItemsMutation = useCreateOrUpdateInventoryItem({
     isEditMode,
     id: isEditMode ? initialvalues?.idx : null,
     onSuccess: () => {
       toast({
-        title: `Item ${isEditMode ? "Updated" : "Added"} Successfully`,
+        title: `Item ${isEditMode ? "updated" : "added"} successfully`,
       });
       if (isSaveAndNewMode) {
         form.reset();
@@ -81,7 +90,7 @@ export const AddItemForm = ({
         low_stock: "lowStockQuantity",
         wholesale_price: "wholesalePrice",
         wholesale_quantity: "wholesaleQuantity",
-        item_location: "itemLocation",
+        location: "itemLocation",
       };
       for (let key of Object.keys(errorObj)) {
         form.setError(
@@ -109,7 +118,7 @@ export const AddItemForm = ({
     defaultValues: {
       name: initialvalues?.name || "",
       category: initialvalues?.category || categoryId || "",
-      itemLocation: initialvalues?.item_location || "",
+      itemLocation: initialvalues?.location || "",
       itemType: initialvalues?.item_type || itemTypes[0].value,
       measuringUnit: {
         primaryUnit: isEditMode
@@ -204,21 +213,31 @@ export const AddItemForm = ({
     const formData = new FormData();
     formData.append("name", name);
     formData.append("category", category);
-    formData.append("item_location", itemLocation);
+    formData.append("location", itemLocation);
     formData.append("meta", JSON.stringify(meta));
     formData.append(
       "opening_stock",
       openingStock?.type === "secondary"
-        ? convertToFloat(openingStock?.stock / measuringUnit?.conversionRate)
-        : convertToFloat(openingStock?.stock || 0)
+        ? convertToFloat(
+            openingStock?.stock / measuringUnit?.conversionRate,
+            inventorySettings.decimalPlaces
+          )
+        : convertToFloat(
+            openingStock?.stock || 0,
+            inventorySettings.decimalPlaces
+          )
     );
     formData.append(
       "low_stock",
       lowStockQuantity?.type === "secondary"
         ? convertToFloat(
-            lowStockQuantity?.stock / measuringUnit?.conversionRate
+            lowStockQuantity?.stock / measuringUnit?.conversionRate,
+            inventorySettings.decimalPlaces
           )
-        : convertToFloat(lowStockQuantity?.stock || 0)
+        : convertToFloat(
+            lowStockQuantity?.stock || 0,
+            inventorySettings.decimalPlaces
+          )
     );
     formData.append("as_of_date", asOfDate);
     formData.append("item_type", itemType);
@@ -276,7 +295,7 @@ export const AddItemForm = ({
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Item Category</FormLabel>
-                <ItemCategories {...field} />
+                <ItemCategoriesCombobox {...field} />
                 <FormMessage />
               </FormItem>
             )}
@@ -596,9 +615,7 @@ export const AddItemForm = ({
                         <FormControl>
                           <PositiveDecimalInput
                             className={selectedPrimaryUnit && "pr-16"}
-                            endIcon={
-                              selectedPrimaryUnit && `/${selectedPrimaryUnit}`
-                            }
+                            endIcon={selectedPrimaryUnit}
                             {...field}
                           />
                         </FormControl>
@@ -757,7 +774,7 @@ export const PricesDropdownInput = ({
     <div className="relative w-full">
       <FormControl>
         <PositiveDecimalInput
-          className="w-full pr-32"
+          className="w-full pr-28"
           startIcon="Rs. "
           value={value.price}
           onChange={(val) => onChange({ ...value, price: val })}
@@ -770,7 +787,7 @@ export const PricesDropdownInput = ({
         value={value.taxType}
         className="relative"
       >
-        <SelectPrimitive.Trigger className="absolute inset-y-1 end-1 bg-surface flex items-center justify-start gap-1 px-3 py-2 border border-border hover:bg-secondary text-default text-14 rounded-3 outline-none ring-offset-2 ring-offset-soft focus-visible:ring-2 focus-visible:ring-focus">
+        <SelectPrimitive.Trigger className="absolute inset-y-1 end-1 bg-surface flex items-center justify-start gap-1 px-1 py-2 border border-border hover:bg-secondary text-default text-14 rounded-3 outline-none ring-offset-2 ring-offset-soft focus-visible:ring-2 focus-visible:ring-focus">
           <SelectValue />
           <SelectPrimitive.Icon>
             <ChevronDown />
@@ -790,7 +807,9 @@ export const PricesDropdownInput = ({
 
 const addInventoryFormSchema = z.object({
   name: z.string().min(1, { message: "Item Name is required" }),
-  category: z.string().min(1, { message: "Category is Required" }),
+  category: z
+    .string({ invalid_type_error: "Category is Required" })
+    .min(1, { message: "Category is Required" }),
   itemType: z.string().optional(),
   itemLocation: z.string().optional(),
   measuringUnit: z.any().optional(),

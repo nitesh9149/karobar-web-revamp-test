@@ -45,16 +45,16 @@ function ItemDetailPage() {
               <div className="space-y-1.5">
                 <HeadingLg className="capitalize">
                   {itemDetail?.name}
-                  {itemDetail?.as_of_date
+                  {/* {itemDetail?.as_of_date
                     ? ` (${dateFormatter(itemDetail?.as_of_date)})`
-                    : null}
+                    : null} */}
                 </HeadingLg>
                 <BodyMd className="text-default-secondary">
                   {itemDetail?.category_title}
                 </BodyMd>
               </div>
             </div>
-            <div className="flex gap-x-2">
+            <div className="flex justify-between gap-2">
               <ItemOperationDropdown item={itemDetail} />
               <ItemActionDropdown item={itemDetail} />
             </div>

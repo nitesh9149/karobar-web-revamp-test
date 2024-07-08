@@ -11,7 +11,7 @@ import {
 } from "./select";
 import { FormControl } from "./form";
 import Image from "next/image";
-import { Button, buttonVariants } from "./button";
+import { ButtonAsInput, buttonVariants } from "./button";
 import { formatDate, isBefore } from "date-fns";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import VisuallyHidden from "./visually-hidden";
@@ -30,7 +30,7 @@ const inputVariants = cva(
       error: {
         true: "!bg-surface-error !border-error",
       },
-      readOnly: {
+      disabled: {
         true: "!bg-surface-disabled hover:!bg-surface-disabled !text-default pointer-events-none",
       },
       intent: {
@@ -52,7 +52,7 @@ const Input = React.forwardRef(
       className,
       type = "text",
       size,
-      readOnly = false,
+      disabled = false,
       error = false,
       ...props
     },
@@ -60,13 +60,13 @@ const Input = React.forwardRef(
   ) => {
     return (
       <input
-        readOnly={readOnly}
         type={type}
+        disabled={disabled}
         className={cn(
           inputVariants({
             error: !!error,
-            readOnly,
             intent,
+            disabled,
             size,
             className,
           })
@@ -139,35 +139,37 @@ const SearchInput = React.forwardRef(function SearchInput(
   );
 });
 
-const PositiveDecimalInput = React.forwardRef(({ onChange, ...props }, ref) => {
-  const handleChange = (e) => {
-    let text = e.target.value;
-    // Remove any non-digit or non-decimal characters, except the first decimal point
-    text = text.replace(/[^\d.]/g, "");
+const PositiveDecimalInput = React.forwardRef(
+  ({ onChange, decimalPlace = 2, ...props }, ref) => {
+    const handleChange = (e) => {
+      let text = e.target.value;
+      // Remove any non-digit or non-decimal characters, except the first decimal point
+      text = text.replace(decimalPlace === 0 ? /[^\d]/g : /[^\d.]/g, "");
 
-    // Extract the part before and after the decimal point
-    const parts = text.split(".");
+      // Extract the part before and after the decimal point
+      const parts = text.split(".");
 
-    if (parts.length > 2) {
-      // If there's more than one dot, keep only the first part and the first dot
-      text = parts[0] + "." + parts[1];
-    }
+      if (parts.length > 2) {
+        // If there's more than one dot, keep only the first part and the first dot
+        text = parts[0] + "." + parts[1];
+      }
 
-    // Ensure at most 8 digits before the decimal point
-    if (parts[0].length > 8) {
-      parts[0] = parts[0].substring(0, 8);
-    }
+      // Ensure at most 8 digits before the decimal point
+      if (parts[0].length > 8) {
+        parts[0] = parts[0].substring(0, 8);
+      }
 
-    // Ensure exactly 2 digits after the decimal point
-    if (parts.length > 1 && parts[1].length > 2) {
-      parts[1] = parts[1].substring(0, 2);
-    }
-    text = parts.length > 1 ? parts[0] + "." + parts[1] : parts[0];
-    onChange(text);
-  };
+      // Ensure exact decimalPlace after the decimal point
+      if (parts.length > 1 && parts[1].length > decimalPlace) {
+        parts[1] = parts[1].substring(0, decimalPlace);
+      }
+      text = parts.length > 1 ? parts[0] + "." + parts[1] : parts[0];
+      onChange(text);
+    };
 
-  return <InputwithIcons ref={ref} {...props} onChange={handleChange} />;
-});
+    return <InputwithIcons ref={ref} {...props} onChange={handleChange} />;
+  }
+);
 PositiveDecimalInput.displayName = "PositiveDecimalInput";
 
 const PhoneNumberInput = React.forwardRef(
@@ -397,7 +399,6 @@ const DatePicker = React.forwardRef(
   (
     {
       placeholder = "Pick a date",
-      readOnly,
       format = "yyyy-MM-dd",
       date,
       disabled,
@@ -410,28 +411,27 @@ const DatePicker = React.forwardRef(
       <Popover>
         <FormControl>
           <PopoverTrigger asChild>
-            <Button
-              iconEnd={CalendarIcon}
-              intent="outline"
-              readOnly={readOnly}
-              disabled={disabled}
-              size="2"
+            <ButtonAsInput
               ref={ref}
+              intent="transparent"
+              disabled={disabled}
+              displayValue={date}
+              iconEnd={CalendarIcon}
               className={cn(
                 "justify-between font-normal h-11 text-16",
                 !date && "text-default-tertiary"
               )}
             >
               {(date && formatDate(date, format)) || placeholder}
-            </Button>
+            </ButtonAsInput>
           </PopoverTrigger>
         </FormControl>
         <PopoverContent className="w-auto p-0" sideOffset="1">
           <Calendar
+            initialFocus
             mode="single"
             selected={date}
             onSelect={setDate}
-            initialFocus
             disabled={
               prevDateDisabled
                 ? (date) => {
@@ -452,18 +452,13 @@ const DatePicker = React.forwardRef(
 DatePicker.displayName = "DatePicker";
 
 const TimePicker = React.forwardRef(
-  (
-    { intent, className, size, readOnly = false, error = false, ...props },
-    ref
-  ) => {
+  ({ intent, className, size, error = false, ...props }, ref) => {
     return (
       <input
-        readOnly={readOnly}
         type="time"
         className={cn(
           inputVariants({
             error: !!error,
-            readOnly,
             intent,
             size,
             className,

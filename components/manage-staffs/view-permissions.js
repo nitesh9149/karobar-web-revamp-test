@@ -7,7 +7,7 @@ import {
   DialogTrigger,
 } from "../ui/dialog";
 import { BodyMd, HeadingSm } from "../ui/typography";
-import { ChevronLeft, EditIcon } from "../icons";
+import { ArrowLeftIcon, EditIcon } from "../icons";
 import { Button } from "../ui/button";
 import { cn } from "@/utils";
 import {
@@ -18,7 +18,8 @@ import { IconButton } from "../ui/icon-button";
 
 const ViewPermissionsDialogContent = ({
   title,
-  leadingNode,
+  back,
+  onBackClick,
   children,
   ...props
 }) => {
@@ -26,7 +27,8 @@ const ViewPermissionsDialogContent = ({
     <DialogContentBordered
       className="max-w-[1080px]"
       title={title}
-      leadingNode={leadingNode}
+      back={back}
+      onBackClick={onBackClick}
       {...props}
     >
       {children}
@@ -148,17 +150,10 @@ const ViewPermissions = ({
           </DialogTrigger>
           <EditPermissionsDialogContent
             title={`${selectedRole.label}'s Permissions`}
-            leadingNode={
-              <IconButton
-                intent="ghost"
-                label="Back to Add Staff"
-                onClick={() => {
-                  setShowEditPermissionsDialog(false);
-                }}
-              >
-                <ChevronLeft />
-              </IconButton>
-            }
+            back
+            onBackClick={() => {
+              setShowEditPermissionsDialog(false);
+            }}
           >
             <EditPermissionsForm
               role={selectedRole.value}

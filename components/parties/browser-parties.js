@@ -20,7 +20,7 @@ import {
 } from "../ui/dropdown-menu";
 import { IconButton } from "../ui/icon-button";
 import { FilterIcon, ManageCategoryIcon } from "../icons";
-import { Button } from "../ui/button";
+import { Button, ButtonLink } from "../ui/button";
 import {
   Select,
   SelectContent,
@@ -30,26 +30,33 @@ import {
   SelectValue,
 } from "../ui/select";
 import { cn } from "@/utils";
-import { usePartiesList, usePartyCategories } from "@/query-mutations/parties";
+import {
+  useInfinitePartiesList,
+  usePartiesList,
+  usePartyCategories,
+} from "@/query-mutations/parties";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useFetchNextDataOnLastVirtualizedItem } from "@/hooks/use-fetch-next-data-on-last-virtualized-item";
 import { VirtualizedBrowseList } from "../virtualized-browse-list";
 import { useFeatureSetting } from "@/context/feature-setting";
 
+const ALL_PARTY_CATEGORY = "allPartyCategory";
+
 function BrowseParties() {
   const [query, setQuery] = useState("");
   const [partyType, setPartyType] = useState("");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
-  const [partyCategory, setPartyCategory] = useState(undefined);
+  const [partyCategory, setPartyCategory] = useState(ALL_PARTY_CATEGORY);
   const [paymentType, setPaymentType] = useState(paymentOptions[0].value);
   const debouncedQuery = useDebounce(query);
   const scrollableContainerRef = useRef();
 
   const { data, hasNextPage, isLoading, fetchNextPage, isFetchingNextPage } =
-    usePartiesList({
+    useInfinitePartiesList({
       params: {
         search: debouncedQuery,
+        category: partyCategory === ALL_PARTY_CATEGORY ? null : partyCategory,
         party_type: partyType === "allParty" ? null : partyType,
         custom_ordering: sortBy,
         amount_type: paymentType === "allPayment" ? "" : paymentType,
@@ -81,12 +88,12 @@ function BrowseParties() {
 
   return (
     <>
-      <div className="px-6 pb-6 pt-7">
+      <div className="px-6 pt-7">
         <div className="flex items-center justify-between">
           <HeadingLg>Parties ({partiesCount})</HeadingLg>
           <AddPartyBtnGroup />
         </div>
-        <div className="flex flex-col gap-y-3">
+        <div className="flex flex-col ">
           <div className="flex items-center gap-2 mt-6">
             <SearchInput
               size="slim"
@@ -117,7 +124,7 @@ function BrowseParties() {
             </DropdownMenu>
           </div>
 
-          <div className="flex gap-x-2">
+          <div className="pb-6 pt-3 -mx-2 px-2 scrollbar-none overflow-x-scroll flex gap-x-2">
             <PartyTypeFilter
               value={partyType}
               onValueChange={handlePartyType}
@@ -220,33 +227,37 @@ function PartyTypeFilter({ value, onValueChange }) {
 }
 
 function PartyCategorySelect({ value, onValueChange }) {
+  const partyCategoryQuery = usePartyCategories();
   const partyCategory = useFeatureSetting(
     (state) => state.partySettings.partyCategory
   );
-  const partyCategoryQuery = usePartyCategories();
 
   return partyCategory &&
     !partyCategoryQuery.isLoading &&
-    partyCategory.data?.length > 0 ? (
+    partyCategoryQuery.data.length > 0 ? (
     <Select value={value} onValueChange={onValueChange}>
       <SelectTrigger className="text-default-secondary">
         <SelectValue placeholder="Category" />
       </SelectTrigger>
       <SelectContent>
+        <SelectItemWithItemText value={ALL_PARTY_CATEGORY}>
+          All Party Category
+        </SelectItemWithItemText>
         {partyCategoryQuery?.data?.map(({ name, idx }) => (
           <SelectItemWithItemText key={idx} value={idx}>
             {name}
           </SelectItemWithItemText>
         ))}
         <SelectSeparator />
-        <Button
+        <ButtonLink
           iconStart={ManageCategoryIcon}
           intent="outline"
+          href="/settings/feature-settings/parties/categories"
           size="2"
           className="w-full border-transparent"
         >
           Manage Category
-        </Button>
+        </ButtonLink>
       </SelectContent>
     </Select>
   ) : null;

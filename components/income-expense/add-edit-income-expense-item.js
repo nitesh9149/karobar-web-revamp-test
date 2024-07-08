@@ -14,6 +14,7 @@ import { useFieldArray } from "react-hook-form";
 import { FormField } from "../ui/form";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { useEffect } from "react";
+import { Input } from "../ui/input";
 
 export const AddEditIncomeExpenseItem = ({
   control,
@@ -48,7 +49,7 @@ export const AddEditIncomeExpenseItem = ({
   return (
     <div
       className={cn(
-        "border border-border rounded-4",
+        "overflow-hidden border border-border rounded-4",
         fields.length === 0 && "border-none"
       )}
     >
@@ -113,21 +114,24 @@ export const AddEditIncomeExpenseItem = ({
           </TableBody>
         </Table>
       )}
-      <Button
-        disabled={disabled}
-        intent="plain"
-        iconStart={PlusIcon}
-        onClick={() => append({ name: "", quantity: "", rate: "" })}
-        className="!p-3"
-      >
-        Add {typeTitle} Item
-      </Button>
+
+      {!disabled && (
+        <Button
+          intent="plain"
+          iconStart={PlusIcon}
+          onClick={() => append({ name: "", quantity: "", rate: "" })}
+          className="!p-3"
+        >
+          Add {typeTitle} Item
+        </Button>
+      )}
     </div>
   );
 };
 
 const IncomeExpenseInputCell = ({
   className,
+  disabled,
   name,
   onDeleteClick,
   onChange,
@@ -155,7 +159,8 @@ const IncomeExpenseInputCell = ({
           Rs.{" "}
         </span>
       )}
-      <input
+      <Input
+        disabled={disabled}
         onChange={
           name === "rate" || name === "quantity" ? handleChange : onChange
         }
@@ -165,21 +170,23 @@ const IncomeExpenseInputCell = ({
         )}
         {...props}
       />
-      {name === "rate" && (
-        <span
-          onClick={onDeleteClick}
-          className="absolute inset-y-0 right-3 text-icon-error hover:text-icon-error flex items-center cursor-pointer"
-        >
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <IconButton intent="ghost" size="1" label="Remove Item">
-                <TrashFillIcon />
-              </IconButton>
-            </TooltipTrigger>
-            <TooltipContent title="Remove Item" />
-          </Tooltip>
-        </span>
-      )}
+      {disabled
+        ? null
+        : name === "rate" && (
+            <span
+              onClick={onDeleteClick}
+              className="absolute inset-y-0 right-3 text-icon-error hover:text-icon-error flex items-center cursor-pointer"
+            >
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <IconButton intent="ghost" size="1" label="Remove Item">
+                    <TrashFillIcon />
+                  </IconButton>
+                </TooltipTrigger>
+                <TooltipContent title="Remove Item" />
+              </Tooltip>
+            </span>
+          )}
     </td>
   );
 };
