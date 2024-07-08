@@ -12,6 +12,7 @@ import React, { useState } from "react";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   Dialog,
+  DialogBack,
   DialogClose,
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
@@ -229,10 +230,13 @@ const AddStaffForm = ({
                     <ViewPermissionsDialogContent
                       title={`${selectedRole.label}'s Permissions`}
                       hidden={showEditPermissionsDialog}
-                      back
-                      onBackClick={() => {
-                        setShowViewPermissionsDialog(false);
-                      }}
+                      leadingNode={
+                        <DialogBack
+                          onClick={() => {
+                            setShowViewPermissionsDialog(false);
+                          }}
+                        />
+                      }
                     >
                       <ViewPermissions
                         selectedRole={selectedRole}
