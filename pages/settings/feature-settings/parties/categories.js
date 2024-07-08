@@ -4,7 +4,7 @@ import { SettingsLayoutWrapper } from "@/layouts/settings";
 
 const PartiesCategoriesPage = () => {
   return (
-    <Page className="px-8 max-w-[700px]">
+    <Page className="px-8 max-w-[620px]">
       <PartiesCategories />
     </Page>
   );
