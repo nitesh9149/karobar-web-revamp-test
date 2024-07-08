@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import {
   Dialog,
+  DialogBack,
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
@@ -18,8 +19,7 @@ import { IconButton } from "../ui/icon-button";
 
 const ViewPermissionsDialogContent = ({
   title,
-  back,
-  onBackClick,
+  leadingNode,
   children,
   ...props
 }) => {
@@ -27,8 +27,7 @@ const ViewPermissionsDialogContent = ({
     <DialogContentBordered
       className="max-w-[1080px]"
       title={title}
-      back={back}
-      onBackClick={onBackClick}
+      leadingNode={leadingNode}
       {...props}
     >
       {children}
@@ -150,10 +149,13 @@ const ViewPermissions = ({
           </DialogTrigger>
           <EditPermissionsDialogContent
             title={`${selectedRole.label}'s Permissions`}
-            back
-            onBackClick={() => {
-              setShowEditPermissionsDialog(false);
-            }}
+            leadingNode={
+              <DialogBack
+                onClick={() => {
+                  setShowEditPermissionsDialog(false);
+                }}
+              />
+            }
           >
             <EditPermissionsForm
               role={selectedRole.value}

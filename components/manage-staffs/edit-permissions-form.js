@@ -22,18 +22,12 @@ import { useToast } from "@/hooks/use-toast";
 import { rolePermissions } from "@/data/roles-permissions";
 import { STAFF_ROLES } from "@/data/constants";
 
-const EditPermissionsDialogContent = ({
-  title,
-  back,
-  onBackClick,
-  children,
-}) => {
+const EditPermissionsDialogContent = ({ title, leadingNode, children }) => {
   return (
     <DialogContentBordered
       className="max-w-[1080px]"
       title={title}
-      back={back}
-      onBackClick={onBackClick}
+      leadingNode={leadingNode}
     >
       {children}
     </DialogContentBordered>

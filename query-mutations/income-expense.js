@@ -150,14 +150,12 @@ function useDeleteIncomeExpenseCategory({ onSuccess, onError }) {
     },
   });
 }
+
 function useCreateOrUpdateIncomeExpense(
   expenseId,
   { mode = "Add", onSuccess, onError }
 ) {
   const queryClient = useQueryClient();
-  const {
-    business: { business },
-  } = useBusiness();
   return useMutation({
     mutationFn:
       mode === "Edit" ? updateIncomeExpense(expenseId) : createIncomeExpense,

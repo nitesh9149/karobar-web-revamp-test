@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/button";
 import {
   Dialog,
+  DialogBack,
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
@@ -74,6 +75,7 @@ const IncomeExpenseForm = ({
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
   const [serialNumber, setSerialNumber] = useState(prevSerialNumber);
   const { toast } = useToast();
+
   const { data: expenseTransactionDetail } = useTransactionDetail(
     expenseDetail?.idx,
     { enabled: expenseDetail?.idx ? true : false }
@@ -257,10 +259,10 @@ const IncomeExpenseForm = ({
                             <DialogTrigger asChild>
                               <ButtonAsInput
                                 intent="ghost"
-                                disabled={disableField}
+                                disabled={mode !== "Add" || disableField}
                                 iconEnd={<ChevronRight />}
-                                readOnly={mode !== "Add"}
                                 type="button"
+                                displayValue={field.value?.replace("-", "")}
                                 containerClassname="truncate"
                               >
                                 {field.value?.replace("-", "")}
@@ -268,8 +270,9 @@ const IncomeExpenseForm = ({
                             </DialogTrigger>
                             <PrefixDialogContent
                               title={`Change Prefix`}
-                              back
-                              onBackClick={togglePrefixDialog}
+                              leadingNode={
+                                <DialogBack onClick={togglePrefixDialog} />
+                              }
                             >
                               <PrefixForm
                                 value={field.value}
@@ -313,8 +316,9 @@ const IncomeExpenseForm = ({
                                     ? `Change Prefix`
                                     : `Add Prefix`
                                 }
-                                back
-                                onBackClick={togglePrefixDialog}
+                                leadingNode={
+                                  <DialogBack onClick={togglePrefixDialog} />
+                                }
                               >
                                 <PrefixForm
                                   value={field.value}
@@ -439,6 +443,7 @@ const IncomeExpenseForm = ({
                 render={({ field: { value, onChange } }) => (
                   <FormItem>
                     <MultiImageUpload
+                      disabled={disableField}
                       imageCount={3}
                       value={value}
                       onChange={onChange}

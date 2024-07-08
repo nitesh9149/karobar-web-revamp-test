@@ -11,14 +11,12 @@ import {
 } from "./select";
 import { FormControl } from "./form";
 import Image from "next/image";
-import { Button, buttonVariants } from "./button";
+import { ButtonAsInput, buttonVariants } from "./button";
 import { formatDate, isBefore } from "date-fns";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import VisuallyHidden from "./visually-hidden";
 import { useDropzone } from "react-dropzone";
 import { cva } from "class-variance-authority";
-import { useFeatureSetting } from "@/context/feature-setting";
-import { useShallow } from "zustand/react/shallow";
 
 const inputVariants = cva(
   "flex items-center hover:border-hover hover:bg-secondary active:border-hover active:bg-secondary w-full rounded-4 border border-border   placeholder:text-default-tertiary text-default disabled:cursor-not-allowed disabled:bg-fill-primary-disabled disabled:placeholder:text-disabled disabled:text-disabled focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-soft focus:ring-offset-2",
@@ -32,7 +30,7 @@ const inputVariants = cva(
       error: {
         true: "!bg-surface-error !border-error",
       },
-      readOnly: {
+      disabled: {
         true: "!bg-surface-disabled hover:!bg-surface-disabled !text-default pointer-events-none",
       },
       intent: {
@@ -54,7 +52,7 @@ const Input = React.forwardRef(
       className,
       type = "text",
       size,
-      readOnly = false,
+      disabled = false,
       error = false,
       ...props
     },
@@ -62,13 +60,13 @@ const Input = React.forwardRef(
   ) => {
     return (
       <input
-        readOnly={readOnly}
         type={type}
+        disabled={disabled}
         className={cn(
           inputVariants({
             error: !!error,
-            readOnly,
             intent,
+            disabled,
             size,
             className,
           })
@@ -401,7 +399,6 @@ const DatePicker = React.forwardRef(
   (
     {
       placeholder = "Pick a date",
-      readOnly,
       format = "yyyy-MM-dd",
       date,
       disabled,
@@ -414,28 +411,27 @@ const DatePicker = React.forwardRef(
       <Popover>
         <FormControl>
           <PopoverTrigger asChild>
-            <Button
-              iconEnd={CalendarIcon}
-              intent="outline"
-              readOnly={readOnly}
-              disabled={disabled}
-              size="2"
+            <ButtonAsInput
               ref={ref}
+              intent="transparent"
+              disabled={disabled}
+              displayValue={date}
+              iconEnd={CalendarIcon}
               className={cn(
                 "justify-between font-normal h-11 text-16",
                 !date && "text-default-tertiary"
               )}
             >
               {(date && formatDate(date, format)) || placeholder}
-            </Button>
+            </ButtonAsInput>
           </PopoverTrigger>
         </FormControl>
         <PopoverContent className="w-auto p-0" sideOffset="1">
           <Calendar
+            initialFocus
             mode="single"
             selected={date}
             onSelect={setDate}
-            initialFocus
             disabled={
               prevDateDisabled
                 ? (date) => {
@@ -456,18 +452,13 @@ const DatePicker = React.forwardRef(
 DatePicker.displayName = "DatePicker";
 
 const TimePicker = React.forwardRef(
-  (
-    { intent, className, size, readOnly = false, error = false, ...props },
-    ref
-  ) => {
+  ({ intent, className, size, error = false, ...props }, ref) => {
     return (
       <input
-        readOnly={readOnly}
         type="time"
         className={cn(
           inputVariants({
             error: !!error,
-            readOnly,
             intent,
             size,
             className,

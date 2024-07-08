@@ -80,7 +80,6 @@ const Button = React.forwardRef(
       iconStartClassName,
       className,
       children,
-      readOnly,
       ...props
     },
     ref
@@ -97,10 +96,8 @@ const Button = React.forwardRef(
             size,
             disabled,
             className,
-            readOnly,
           })
         )}
-        readOnly={readOnly}
         {...props}
       >
         {IconStart && (
@@ -203,9 +200,9 @@ const ButtonAsInput = React.forwardRef(
       displayValue,
       intent,
       error = false,
-      readOnly = false,
       children,
       size,
+      disabled,
       iconEnd,
       className,
       containerClassname,
@@ -216,12 +213,13 @@ const ButtonAsInput = React.forwardRef(
     return (
       <button
         ref={ref}
+        disabled={disabled}
         {...props}
         className={cn(
           inputVariants({
             error: !!error,
-            readOnly,
             size,
+            disabled,
             intent,
             className: cn("relative pr-10", startIcon && "pl-10", className),
           })

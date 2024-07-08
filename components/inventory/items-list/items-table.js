@@ -197,7 +197,7 @@ export function ItemsTable() {
                 <TableSkeleton col={8} />
               ) : (
                 allItems?.length > 0 &&
-                allItems.map((item, i) => (
+                allItems.map((item) => (
                   <TableRow
                     key={item.idx}
                     onClick={() =>
@@ -227,7 +227,7 @@ export function ItemsTable() {
                     <TableCell>{item?.code || TABLE_FALLBACK_TEXT}</TableCell>
                     <TableCell>
                       {item?.net_quantity > item?.low_stock ? (
-                        <p className="min-w-[150px]">
+                        <p className="text-nowrap">
                           {quantityFormatter(item?.net_quantity ?? 0)}{" "}
                           {item?.primary_unit_title}
                         </p>
@@ -269,8 +269,8 @@ export function ItemsTable() {
                         : TABLE_FALLBACK_TEXT}
                     </TableCell>
                     <TableCell>
-                      <div className="gap-x-6 flex items-center justify-between flex-shrink-0">
-                        <p className="flex-shrink-0">
+                      <div className="gap-x-6 flex items-center justify-between">
+                        <p className="text-nowrap">
                           {currencyFormatter(item?.stock_value ?? 0)}
                         </p>
                         <div onClick={(e) => e.stopPropagation()}>

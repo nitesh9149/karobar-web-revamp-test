@@ -21,13 +21,9 @@ import React from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-const CategoryDialogContent = ({ title, leadingNode, children }) => {
+const CategoryDialogContent = ({ title, children }) => {
   return (
-    <DialogContentBordered
-      className="max-w-[400px]"
-      title={title}
-      leadingNode={leadingNode}
-    >
+    <DialogContentBordered className="max-w-[400px]" title={title}>
       {children}
     </DialogContentBordered>
   );
