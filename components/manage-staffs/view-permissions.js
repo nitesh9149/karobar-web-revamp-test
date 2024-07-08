@@ -18,7 +18,6 @@ import { IconButton } from "../ui/icon-button";
 
 const ViewPermissionsDialogContent = ({
   title,
-  leadingNode,
   back,
   onBackClick,
   children,
@@ -28,7 +27,6 @@ const ViewPermissionsDialogContent = ({
     <DialogContentBordered
       className="max-w-[1080px]"
       title={title}
-      leadingNode={leadingNode}
       back={back}
       onBackClick={onBackClick}
       {...props}

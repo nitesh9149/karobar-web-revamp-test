@@ -21,14 +21,13 @@ import React from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-const PrefixDialogContent = ({ title, leadingNode,back, onBackClick, children }) => {
+const PrefixDialogContent = ({ title,back, onBackClick, children }) => {
   return (
     <DialogContentBordered
       className="max-w-[500px]"
       title={title}
       back={back}
       onBackClick={onBackClick}
-      leadingNode={leadingNode}
     >
       {children}
     </DialogContentBordered>

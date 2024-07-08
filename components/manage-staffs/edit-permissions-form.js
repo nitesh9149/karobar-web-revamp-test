@@ -24,7 +24,6 @@ import { STAFF_ROLES } from "@/data/constants";
 
 const EditPermissionsDialogContent = ({
   title,
-  leadingNode,
   back,
   onBackClick,
   children,
@@ -35,7 +34,6 @@ const EditPermissionsDialogContent = ({
       title={title}
       back={back}
       onBackClick={onBackClick}
-      leadingNode={leadingNode}
     >
       {children}
     </DialogContentBordered>
