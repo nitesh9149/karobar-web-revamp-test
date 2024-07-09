@@ -48,9 +48,7 @@ export const CancelEditDialog = ({ onBack }) => {
               Discard Changes
             </Button>
             <AlertDialogCancel asChild>
-              <Button size="2" intent="blue" className="bg-fill-info">
-                Continue Editing
-              </Button>
+              <Button size="2">Continue Editing</Button>
             </AlertDialogCancel>
           </AlertDialogFooter>
         </AlertDialogContentBasic>
