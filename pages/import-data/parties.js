@@ -39,8 +39,8 @@ const typeCastingErrorMessage = {
 };
 
 const alreadyExistErrorMessage = {
-  name: "Parties with same name Already Exist",
-  phone_number: "Parties with same number Already Exist",
+  name: "Party name already exists.",
+  phone_number: "Party phone number already exists.",
 };
 
 export default function ImportPartiesPage() {
