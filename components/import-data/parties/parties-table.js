@@ -18,6 +18,11 @@ import { useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { ImportEmptySection } from "../import-empty-section";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card";
 
 const partyColumnMap = {
   "Party Name": "name",
@@ -95,7 +100,9 @@ const PartyRow = ({ row, updateRow, deleteRow, errors }) => {
                           />
                         </svg>
                       </span>
-                      <span>{cell.title}</span>
+                      <span className="max-w-[200px] truncate">
+                        {cell.title}
+                      </span>
                     </button>
                   </TooltipTrigger>
                   <TooltipContent
@@ -104,6 +111,8 @@ const PartyRow = ({ row, updateRow, deleteRow, errors }) => {
                     title={cell.message}
                   />
                 </Tooltip>
+              ) : column === "Party Name" || column === "Address" ? (
+                <ImportDataHoverCard name={cell} />
               ) : column === "Opening Balance" ? (
                 currencyFormatter(Math.abs(cell))
               ) : column === "Receivable/Payable" ||
@@ -153,6 +162,7 @@ const PartyRow = ({ row, updateRow, deleteRow, errors }) => {
           <ImportPartyDetailForm
             partyData={row}
             updateRow={updateRow}
+            deleteRow={deleteRow}
             rowId={row.local_id}
             errors={rowError ? rowError[rowId] : null}
             afterSubmit={() => setModalOpen(false)}
@@ -160,6 +170,22 @@ const PartyRow = ({ row, updateRow, deleteRow, errors }) => {
         </ImportPartyDetailModal>
       </Dialog>
     </>
+  );
+};
+
+export const ImportDataHoverCard = ({ name }) => {
+  return (
+    <HoverCard>
+      <HoverCardTrigger className="inline-block max-w-[200px] truncate cursor-pointer">
+        {name}
+      </HoverCardTrigger>
+      <HoverCardContent
+        align="start"
+        className="break-all text-wrap max-w-[200px]"
+      >
+        {name}
+      </HoverCardContent>
+    </HoverCard>
   );
 };
 

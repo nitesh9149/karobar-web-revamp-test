@@ -140,19 +140,24 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
             return setError("file-invalid-type");
           }
           const payload = sheetDataWithoutColumns.map((data, index) => {
-            const balanceType = data[columnMapping["Receivable/Payable"]];
+            const balanceType = trimValue(
+              data[columnMapping["Receivable/Payable"]]?.toLowerCase() || ""
+            );
             const partyType =
               data[columnMapping["Customer/Supplier"]] || "customer";
+            const openingBalance = data[columnMapping["Opening Balance"]];
+            const adjustedOpeningBalance =
+              balanceType === "payable"
+                ? -Math.abs(openingBalance)
+                : openingBalance;
             return {
               local_id: index,
               name: trimValue(data[columnMapping["Party Name"]]),
               phone_number: trimValue(data[columnMapping["Phone Number"]]),
-              opening_balance: formatNumber(
-                data[columnMapping["Opening Balance"]]
-              ),
+              opening_balance: formatNumber(adjustedOpeningBalance),
               party_type: trimValue(partyType?.toLowerCase()),
               address: trimValue(data[columnMapping["Address"]]) || "",
-              balance_type: trimValue(balanceType?.toLowerCase() || ""),
+              balance_type: balanceType,
             };
           });
           setData(payload);
@@ -180,7 +185,7 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
                 inventorySettings.decimalPlaces
               ),
               code: trimValue(data[columnMapping["Item Code"]]) || "",
-              description: trimValue(data[columnMapping["Remarks"]] || ""),
+              description: trimValue(data[columnMapping["Description"]] || ""),
             };
           });
 

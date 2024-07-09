@@ -117,6 +117,7 @@ function StockForm({ type, item, onClose, ...props }) {
     id: item?.idx,
     onSuccess: () => {
       toast({
+        intent: type === "add" ? "successOutline" : "destructiveOutline",
         title: `Stock ${type === "add" ? "added" : "reduced"} successfully`,
       });
       onClose();
@@ -671,7 +672,10 @@ function SerialReduceStock({ className, item, onClose }) {
   const reduceSerialNumberMutation = useReduceSerialNumber({
     id: item?.idx,
     onSuccess: () => {
-      toast({ title: "Stock reduced successfully" });
+      toast({
+        intent: "destructiveOutline",
+        title: "Stock reduced successfully",
+      });
       onClose();
     },
     onError: ({ response }) => {

@@ -46,6 +46,7 @@ const backendToFrontEndItemsMap = {
   purchase_price: "purchasePrice",
   opening_stock: "openingStock",
   low_stock: "lowStock",
+  code: "itemCode",
 };
 
 function ImportItemDetailForm({
@@ -53,6 +54,7 @@ function ImportItemDetailForm({
   className,
   rowId,
   updateRow,
+  deleteRow,
   itemData,
   errors = {},
 }) {
@@ -81,7 +83,7 @@ function ImportItemDetailForm({
       itemCategory: initialValues?.category?.toString() || "",
       openingStock: initialValues?.opening_stock || 0,
       lowStock: initialValues?.low_stock || 0,
-      remarks: initialValues?.description?.toString() || "",
+      description: initialValues?.description?.toString() || "",
       itemCode: initialValues?.code?.toString() || "",
     },
   });
@@ -111,7 +113,7 @@ function ImportItemDetailForm({
           low_stock: form.getValues().lowStock || 0,
           opening_stock: form.getValues().openingStock || 0,
           code: form.getValues().itemCode,
-          description: form.getValues().remarks,
+          description: form.getValues().description,
         };
         updateRow(rowId, modifiedValues);
         afterSubmit();
@@ -156,6 +158,7 @@ function ImportItemDetailForm({
       lowStock,
       salesPrice,
       purchasePrice,
+      itemCode,
     } = values;
     checkItemMutation.mutate([
       {
@@ -167,6 +170,7 @@ function ImportItemDetailForm({
         purchase_price: purchasePrice,
         low_stock: lowStock,
         category: itemCategory,
+        code: itemCode,
       },
     ]);
   }
@@ -331,15 +335,15 @@ function ImportItemDetailForm({
             />
 
             <FormField
-              name="remarks"
+              name="description"
               control={form.control}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Remarks</FormLabel>
+                  <FormLabel>Description</FormLabel>
                   <FormControl>
                     <Input
                       intent="transparent"
-                      placeholder="Enter remarks"
+                      placeholder="Enter description"
                       {...field}
                     />
                   </FormControl>
@@ -351,6 +355,14 @@ function ImportItemDetailForm({
         </DialogContentBorderedScrollableArea>
 
         <DialogFooterBordered>
+          <DialogClose className="mr-auto">
+            <Button
+              intent="secondaryAccentBordered"
+              onClick={() => deleteRow(rowId)}
+            >
+              Delete
+            </Button>
+          </DialogClose>
           <DialogClose asChild>
             <Button intent="outline">Cancel</Button>
           </DialogClose>
@@ -399,7 +411,7 @@ const schema = z.object({
     })
     .min(0, { message: "Purchase price cannot be negative" })
     .optional(),
-  remarks: z.string().optional(),
+  description: z.string().optional(),
 });
 
 export { ImportItemDetailModal, ImportItemDetailForm };
