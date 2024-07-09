@@ -185,7 +185,7 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
                 inventorySettings.decimalPlaces
               ),
               code: trimValue(data[columnMapping["Item Code"]]) || "",
-              description: trimValue(data[columnMapping["Remarks"]] || ""),
+              description: trimValue(data[columnMapping["Description"]] || ""),
             };
           });
 
