@@ -10,8 +10,11 @@ import {
 import { BodySm } from "../ui/typography";
 import { formatDate, formatNumber } from "@/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
+import { DateTooltip } from "../date-tooltip";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 function PlanPurchasedTable({ planPurchased }) {
+  const currencyFormatter = useCurrencyPositionFormatter();
   return (
     <Table containerClassName="border-soft">
       <TableHeader>
@@ -27,16 +30,11 @@ function PlanPurchasedTable({ planPurchased }) {
             <TableRow key={idx}>
               <TableCell>{full_name}</TableCell>
               <TableCell>
-                <Tooltip>
-                  <TooltipTrigger>{formatDate(purchased_on)}</TooltipTrigger>
-                  <TooltipContent
-                    title={formatDate(purchased_on, "dd MMM yyyy h:mm a")}
-                  />
-                </Tooltip>
+                <DateTooltip date={purchased_on} />
               </TableCell>
               <TableCell>
                 <BodySm className="text-primary-hover">
-                  +Rs. {formatNumber(amount)}
+                  +{currencyFormatter(amount)}
                 </BodySm>
               </TableCell>
             </TableRow>

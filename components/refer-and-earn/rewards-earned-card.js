@@ -1,8 +1,10 @@
 import { formatNumber } from "@/utils";
 import { Skeleton } from "../ui/skeleton";
 import { BodySm, HeadingLg } from "../ui/typography";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 function TotalEarningsCard({ totalEarnings, isLoading }) {
+  const currencyFormatter = useCurrencyPositionFormatter();
   return (
     <div className="flex rounded-5 border border-soft gap-3 p-4">
       <CurrencyIcon />
@@ -11,7 +13,7 @@ function TotalEarningsCard({ totalEarnings, isLoading }) {
         {isLoading ? (
           <Skeleton className="h-[20px] w-[5rem] mt-1 rounded-5" />
         ) : (
-          <HeadingLg>Rs. {formatNumber(totalEarnings)}</HeadingLg>
+          <HeadingLg>{currencyFormatter(totalEarnings)}</HeadingLg>
         )}
       </div>
     </div>
@@ -48,6 +50,7 @@ function PlanPurchasedCard({ planPurchased, isLoading }) {
   );
 }
 function WithdrawalAmountCard({ withdrawalAmount, isLoading }) {
+  const currencyFormatter = useCurrencyPositionFormatter();
   return (
     <div className="flex rounded-5 border border-soft gap-3 p-4">
       <WithdrawnIcon />
@@ -56,7 +59,7 @@ function WithdrawalAmountCard({ withdrawalAmount, isLoading }) {
         {isLoading ? (
           <Skeleton className="h-[20px] w-[5rem] mt-1 rounded-5" />
         ) : (
-          <HeadingLg>Rs. {formatNumber(withdrawalAmount)}</HeadingLg>
+          <HeadingLg>{currencyFormatter(withdrawalAmount)}</HeadingLg>
         )}
       </div>
     </div>
