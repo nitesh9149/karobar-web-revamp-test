@@ -35,7 +35,7 @@ export const WatchVideo = ({ className }) => {
         </div>
         <CalloutActionWrapper>
           <WatchVideoDialog
-            className="px-3"
+            className="px-3 pb-2"
             intent="outline"
             size="2"
             iconStartClassName="!text-icon-primary group-hover:text-icon-primary"

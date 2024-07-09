@@ -99,6 +99,7 @@ function useTutorials(params = {}) {
   params.country = user?.country.code;
   params.platform = "web";
   params.language = "english";
+  params.ordering = "order";
   const {
     business: { business },
   } = useBusiness();
@@ -118,6 +119,7 @@ function useFeaturedTutorials(params = {}) {
   params.country = user?.country.code;
   params.platform = "web";
   params.language = "english";
+  params.ordering = "order";
   const {
     business: { business },
   } = useBusiness();
@@ -133,6 +135,7 @@ function useTutorialCategories(params = {}) {
   params.platform = "web";
   params.language = "english";
   params.page_size = 1000;
+  params.ordering = "order";
   const {
     business: { business },
   } = useBusiness();
