@@ -80,6 +80,7 @@ function ImportPartyDetailForm({
   partyData,
   rowId,
   updateRow,
+  deleteRow,
   errors = {},
 }) {
   const { toast } = useToast();
@@ -332,6 +333,14 @@ function ImportPartyDetailForm({
         </DialogContentBorderedScrollableArea>
 
         <DialogFooterBordered>
+          <DialogClose className="mr-auto">
+            <Button
+              intent="secondaryAccentBordered"
+              onClick={() => deleteRow(rowId)}
+            >
+              Delete
+            </Button>
+          </DialogClose>
           <DialogClose asChild>
             <Button intent="outline">Cancel</Button>
           </DialogClose>

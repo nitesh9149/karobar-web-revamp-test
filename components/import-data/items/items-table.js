@@ -20,6 +20,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { ImportEmptySection } from "../import-empty-section";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
+import { ImportDataHoverCard } from "../parties/parties-table";
 
 export const itemColumns = [
   "Item Name",
@@ -29,7 +30,7 @@ export const itemColumns = [
   "Opening Stock",
   "Low Stock",
   "Item Code",
-  "Remarks",
+  "Description",
 ];
 
 const itemColumnMap = {
@@ -40,7 +41,7 @@ const itemColumnMap = {
   "Opening Stock": "opening_stock",
   "Low Stock": "low_stock",
   "Item Code": "code",
-  Remarks: "description",
+  Description: "description",
 };
 
 function ItemsTable({ data, deleteRow, updateRow, isError, errors }) {
@@ -102,7 +103,9 @@ const ItemRow = ({ row, updateRow, errors, deleteRow }) => {
                           />
                         </svg>
                       </span>
-                      <span>{cell.title}</span>
+                      <span className="max-w-[200px] truncate">
+                        {cell.title}
+                      </span>
                     </button>
                   </TooltipTrigger>
                   <TooltipContent
@@ -111,6 +114,8 @@ const ItemRow = ({ row, updateRow, errors, deleteRow }) => {
                     title={cell.message}
                   />
                 </Tooltip>
+              ) : column === "Item Name" || column === "Description" ? (
+                <ImportDataHoverCard name={cell} />
               ) : column === "Sales Price" || column === "Purchase Price" ? (
                 currencyFormatter(cell)
               ) : column === "Opening Stock" || column === "Low Stock" ? (
@@ -161,6 +166,7 @@ const ItemRow = ({ row, updateRow, errors, deleteRow }) => {
             itemData={row}
             errors={rowError ? rowError[rowId] : null}
             updateRow={updateRow}
+            deleteRow={deleteRow}
           />
         </ImportItemDetailModal>
       </Dialog>

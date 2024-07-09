@@ -103,6 +103,7 @@ function ImportButton({ type, data, populate, noOfImports, noOfErrors }) {
           </Button>
         </AlertDialogTrigger>
         <AlertDialogContentBasic
+          hideCancel
           className="max-w-lg"
           title={`Confirm Import ${capitalize(type)}`}
           description={`
