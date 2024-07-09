@@ -128,6 +128,7 @@ const PaymentForm = ({
     },
   });
 
+  console.log("error", form.formState.errors);
   const createOrUpdatePaymentMutation = useCreateOrUpdatePayment({
     isEditMode,
     paymentId: isEditMode ? paymentDetails?.idx : null,

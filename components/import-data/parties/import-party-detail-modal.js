@@ -174,7 +174,7 @@ function ImportPartyDetailForm({
   return (
     <Form {...form}>
       <form
-        noValidate
+        autoComplete="off"
         className={className}
         onSubmit={form.handleSubmit(onSubmit)}
       >
@@ -183,14 +183,18 @@ function ImportPartyDetailForm({
             <FormField
               control={form.control}
               name="name"
-              render={({ field }) => (
+              render={({ field: { onChange, ...rest } }) => (
                 <FormItem>
                   <FormLabel>Full Name</FormLabel>
                   <FormControl>
                     <Input
                       intent="transparent"
                       placeholder="Enter the name of party"
-                      {...field}
+                      onChange={(e) => {
+                        onChange(e.target.value);
+                        form.clearErrors("name");
+                      }}
+                      {...rest}
                     />
                   </FormControl>
                   <FormMessage />
@@ -200,14 +204,18 @@ function ImportPartyDetailForm({
             <FormField
               control={form.control}
               name="phoneNumber"
-              render={({ field }) => (
+              render={({ field: { onChange, ...rest } }) => (
                 <FormItem>
                   <FormLabel>Phone Number</FormLabel>
                   <FormControl>
                     <Input
                       intent="transparent"
                       placeholder="Enter party phone no."
-                      {...field}
+                      onChange={(e) => {
+                        onChange(e.target.value);
+                        form.clearErrors("phoneNumber");
+                      }}
+                      {...rest}
                     />
                   </FormControl>
                   <FormMessage />
@@ -267,7 +275,7 @@ function ImportPartyDetailForm({
             <FormField
               control={form.control}
               name="openingBalance"
-              render={({ field }) => (
+              render={({ field: { onChange, ...rest } }) => (
                 <FormItem>
                   <FormLabel>Opening Balance</FormLabel>
                   <FormControl>
@@ -275,7 +283,11 @@ function ImportPartyDetailForm({
                       intent="transparent"
                       startIcon="Rs."
                       placeholder="Enter opening balance"
-                      {...field}
+                      onChange={(value) => {
+                        onChange(value);
+                        form.clearErrors("openingBalance");
+                      }}
+                      {...rest}
                     />
                   </FormControl>
                   <FormMessage />
