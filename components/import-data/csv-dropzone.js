@@ -140,12 +140,14 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
             return setError("file-invalid-type");
           }
           const payload = sheetDataWithoutColumns.map((data, index) => {
-            const balanceType = data[columnMapping["Receivable/Payable"]];
+            const balanceType = trimValue(
+              data[columnMapping["Receivable/Payable"]]?.toLowerCase() || ""
+            );
             const partyType =
               data[columnMapping["Customer/Supplier"]] || "customer";
             const openingBalance = data[columnMapping["Opening Balance"]];
             const adjustedOpeningBalance =
-              balanceType?.toLowerCase() === "payable"
+              balanceType === "payable"
                 ? -Math.abs(openingBalance)
                 : openingBalance;
             return {
@@ -155,7 +157,7 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
               opening_balance: formatNumber(adjustedOpeningBalance),
               party_type: trimValue(partyType?.toLowerCase()),
               address: trimValue(data[columnMapping["Address"]]) || "",
-              balance_type: trimValue(balanceType?.toLowerCase() || ""),
+              balance_type: balanceType,
             };
           });
           setData(payload);
