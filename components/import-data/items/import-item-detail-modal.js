@@ -173,20 +173,28 @@ function ImportItemDetailForm({
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className={className}>
+      <form
+        autoComplete="off"
+        onSubmit={form.handleSubmit(onSubmit)}
+        className={className}
+      >
         <DialogContentBorderedScrollableArea>
           <div className="grid md:grid-cols-2 grid-cols-1 gap-6">
             <FormField
               name="name"
               control={form.control}
-              render={({ field }) => (
+              render={({ field: { onChange, ...rest } }) => (
                 <FormItem>
                   <FormLabel>Item Name</FormLabel>
                   <FormControl>
                     <Input
                       intent="transparent"
                       placeholder="Enter item name"
-                      {...field}
+                      onChange={(e) => {
+                        onChange(e.target.value);
+                        form.clearErrors("name");
+                      }}
+                      {...rest}
                     />
                   </FormControl>
                   <FormMessage />
@@ -196,14 +204,18 @@ function ImportItemDetailForm({
             <FormField
               name="itemCategory"
               control={form.control}
-              render={({ field }) => (
+              render={({ field: { onChange, ...rest } }) => (
                 <FormItem>
                   <FormLabel>Item Category</FormLabel>
                   <FormControl>
                     <Input
                       intent="transparent"
                       placeholder="Enter item category name"
-                      {...field}
+                      onChange={(e) => {
+                        onChange(e.target.value);
+                        form.clearErrors("itemCategory");
+                      }}
+                      {...rest}
                     />
                   </FormControl>
                   <FormMessage />
@@ -213,7 +225,7 @@ function ImportItemDetailForm({
             <FormField
               name="salesPrice"
               control={form.control}
-              render={({ field }) => (
+              render={({ field: { onChange, ...rest } }) => (
                 <FormItem>
                   <FormLabel>Sales Price</FormLabel>
                   <FormControl>
@@ -221,7 +233,11 @@ function ImportItemDetailForm({
                       startIcon="Rs."
                       intent="transparent"
                       placeholder="Enter sales price"
-                      {...field}
+                      onChange={(value) => {
+                        onChange(value);
+                        form.clearErrors("salesPrice");
+                      }}
+                      {...rest}
                     />
                   </FormControl>
                   <FormMessage />
@@ -231,7 +247,7 @@ function ImportItemDetailForm({
             <FormField
               name="purchasePrice"
               control={form.control}
-              render={({ field }) => (
+              render={({ field: { onChange, ...rest } }) => (
                 <FormItem>
                   <FormLabel>Purchase Price</FormLabel>
                   <FormControl>
@@ -239,7 +255,11 @@ function ImportItemDetailForm({
                       startIcon="Rs."
                       intent="transparent"
                       placeholder="Enter purchase price"
-                      {...field}
+                      onChange={(value) => {
+                        onChange(value);
+                        form.clearErrors("purchasePrice");
+                      }}
+                      {...rest}
                     />
                   </FormControl>
                   <FormMessage />
@@ -250,7 +270,7 @@ function ImportItemDetailForm({
             <FormField
               name="openingStock"
               control={form.control}
-              render={({ field }) => (
+              render={({ field: { onChange, ...rest } }) => (
                 <FormItem>
                   <FormLabel>Opening Stock</FormLabel>
                   <FormControl>
@@ -258,7 +278,11 @@ function ImportItemDetailForm({
                       decimalPlace={inventorySettings.decimalPlaces}
                       intent="transparent"
                       placeholder="Enter opening stock"
-                      {...field}
+                      onChange={(value) => {
+                        onChange(value);
+                        form.clearErrors("openingStock");
+                      }}
+                      {...rest}
                     />
                   </FormControl>
                   <FormMessage />
@@ -269,7 +293,7 @@ function ImportItemDetailForm({
             <FormField
               name="lowStock"
               control={form.control}
-              render={({ field }) => (
+              render={({ field: { onChange, ...rest } }) => (
                 <FormItem>
                   <FormLabel>Low Stock</FormLabel>
                   <FormControl>
@@ -277,7 +301,11 @@ function ImportItemDetailForm({
                       decimalPlace={inventorySettings.decimalPlaces}
                       intent="transparent"
                       placeholder="Enter low stock"
-                      {...field}
+                      onChange={(value) => {
+                        onChange(value);
+                        form.clearErrors("lowStock");
+                      }}
+                      {...rest}
                     />
                   </FormControl>
                   <FormMessage />

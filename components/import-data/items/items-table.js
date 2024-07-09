@@ -78,7 +78,7 @@ const ItemRow = ({ row, updateRow, errors, deleteRow }) => {
   const rowError = errors?.find((error) => Object.keys(error)[0] === rowId);
   return (
     <>
-      <TableRow onClick={() => setModalOpen(true)}>
+      <TableRow className="cursor-pointer" onClick={() => setModalOpen(true)}>
         {itemColumns.map((column) => {
           const rowKey = itemColumnMap[column];
           const cell = row[rowKey];
