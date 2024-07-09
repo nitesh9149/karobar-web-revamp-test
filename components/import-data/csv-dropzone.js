@@ -143,13 +143,16 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
             const balanceType = data[columnMapping["Receivable/Payable"]];
             const partyType =
               data[columnMapping["Customer/Supplier"]] || "customer";
+            const openingBalance = data[columnMapping["Opening Balance"]];
+            const adjustedOpeningBalance =
+              balanceType?.toLowerCase() === "payable"
+                ? -Math.abs(openingBalance)
+                : openingBalance;
             return {
               local_id: index,
               name: trimValue(data[columnMapping["Party Name"]]),
               phone_number: trimValue(data[columnMapping["Phone Number"]]),
-              opening_balance: formatNumber(
-                data[columnMapping["Opening Balance"]]
-              ),
+              opening_balance: formatNumber(adjustedOpeningBalance),
               party_type: trimValue(partyType?.toLowerCase()),
               address: trimValue(data[columnMapping["Address"]]) || "",
               balance_type: trimValue(balanceType?.toLowerCase() || ""),
