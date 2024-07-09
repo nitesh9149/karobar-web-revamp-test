@@ -120,7 +120,7 @@ export const AddEditIncomeExpenseItem = ({
           intent="plain"
           iconStart={PlusIcon}
           onClick={() => append({ name: "", quantity: "", rate: "" })}
-          className="!p-3"
+          className="m-1 !p-2"
         >
           Add {typeTitle} Item
         </Button>
@@ -153,20 +153,22 @@ const IncomeExpenseInputCell = ({
     onChange(text);
   };
   return (
-    <td className={cn("relative p-0 h-12 border-soft border", className)}>
+    <td className={cn("relative p-0 h-12 border-soft border", className, disabled && "border-border")}>
       {name === "rate" && (
         <span className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
           Rs.{" "}
         </span>
       )}
-      <Input
+      <input
         disabled={disabled}
         onChange={
           name === "rate" || name === "quantity" ? handleChange : onChange
         }
         className={cn(
           "p-3 w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
-          name === "rate" && "px-10"
+          name === "rate" && "px-10",
+          disabled &&
+            "!bg-surface-disabled hover:!bg-surface-disabled !text-default pointer-events-none"
         )}
         {...props}
       />

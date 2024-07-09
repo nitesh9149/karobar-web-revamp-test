@@ -100,7 +100,7 @@ const IncomeExpenseForm = ({
       category: z.any().optional(),
       totalAmount: z.coerce
         .number()
-        .min(1, { message: "Total amount is required" }),
+        .gt(0, { message: "Total amount is required" }),
       paymentMethod: z.string().min(1, { message: "Method is required" }),
       expenseItems: z.array(
         z.object({
@@ -262,10 +262,10 @@ const IncomeExpenseForm = ({
                                 disabled={mode !== "Add" || disableField}
                                 iconEnd={<ChevronRight />}
                                 type="button"
-                                displayValue={field.value?.replace("-", "")}
+                                displayValue={field.value}
                                 containerClassname="truncate"
                               >
-                                {field.value?.replace("-", "")}
+                                {field.value}
                               </ButtonAsInput>
                             </DialogTrigger>
                             <PrefixDialogContent
@@ -296,7 +296,7 @@ const IncomeExpenseForm = ({
 
                         {!disableField &&
                           mode === "Add" &&
-                          field?.value?.split("/")?.length < 2 && (
+                          field?.value?.split("-")?.length < 2 && (
                             <Dialog
                               open={showPrefixDialog}
                               onOpenChange={togglePrefixDialog}
@@ -312,7 +312,7 @@ const IncomeExpenseForm = ({
                               </DialogTrigger>
                               <PrefixDialogContent
                                 title={
-                                  field.value?.split("/")?.length > 1
+                                  field.value?.split("-")?.length > 1
                                     ? `Change Prefix`
                                     : `Add Prefix`
                                 }

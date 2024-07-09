@@ -44,7 +44,6 @@ const getPrefixAndSerialNumber = (receiptNum) => {
 
 const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
   const [prefix, serialNumber] = getPrefixAndSerialNumber(value);
-  console.log("pre", value);
   const form = useForm({
     resolver: zodResolver(prefixSchema),
     defaultValues: {
@@ -87,7 +86,7 @@ const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
                         onChange={(e) => {
                           let text = e.target.value;
                           // does not accept / and - charcters
-                          text = text.replace(/[\/-]/g, "");
+                          text = text.replace(/-/g, "");
                           onChange(text);
                         }}
                         {...rest}
@@ -140,7 +139,7 @@ const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
 
 const prefixSchema = z
   .object({
-    prefix: z.string().optional(),
+    prefix: z.string().min(1, { message: "Prefix is Required" }),
     startingSerialNumber: z
       .string()
       .min(1, { message: "Serial No is Required" }),
