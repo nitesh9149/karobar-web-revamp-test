@@ -156,7 +156,10 @@ const SelectLabel = React.forwardRef(({ className, ...props }, ref) => (
 SelectLabel.displayName = SelectPrimitive.Label.displayName;
 
 const SelectItem = React.forwardRef(
-  ({ className, children, hideIcon = false, ...props }, ref) => (
+  (
+    { className, children, showCheckIcon = false, hideIcon = false, ...props },
+    ref
+  ) => (
     <SelectPrimitive.Item
       ref={ref}
       className={cn(

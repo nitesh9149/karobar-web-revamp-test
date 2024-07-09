@@ -1,14 +1,4 @@
 import React, { useState } from "react";
-import {
-  Dialog,
-  DialogFooter,
-  DialogTrigger,
-  DialogClose,
-  DialogDescription,
-  DialogTitle,
-  DialogContentBasic,
-  DialogContentBase,
-} from "../ui/dialog";
 import { ImportIcon, InfoCircledIcon } from "../icons";
 import { Button, ButtonLink, ButtonWithLoader } from "../ui/button";
 import { capitalize } from "@/utils";
@@ -16,6 +6,15 @@ import { usePartyBulkCreate } from "@/query-mutations/parties";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
 import { useItemBulkCreate } from "@/query-mutations/items";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContentBasic,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "../ui/alert-dialog";
 
 export const PARTIES = "parties";
 export const ITEMS = "items";
@@ -52,7 +51,7 @@ function ImportButton({ type, data, populate, noOfImports, noOfErrors }) {
 
   return (
     <>
-      <Dialog
+      <AlertDialog
         open={showSuccess}
         onOpenChange={() => {
           setShowSuccess(!showSuccess);
@@ -61,7 +60,7 @@ function ImportButton({ type, data, populate, noOfImports, noOfErrors }) {
           }
         }}
       >
-        <DialogContentBase className="text-center flex flex-col items-center max-w-md">
+        <AlertDialogContentBasic className="text-center flex flex-col items-center max-w-md">
           <figure className="mt-14 w-56 aspect-square overflow-hidden relative">
             <Image
               src="/img/import-success.png"
@@ -69,17 +68,17 @@ function ImportButton({ type, data, populate, noOfImports, noOfErrors }) {
               fill
             />
           </figure>
-          <DialogTitle className="mb-1.5 pr-0">
+          <AlertDialogTitle className="mb-1.5 pr-0">
             {`${noOfImports} ${
               type === PARTIES ? "Parties" : "items"
             } Imported  🎉`}
-          </DialogTitle>
-          <DialogDescription>
+          </AlertDialogTitle>
+          <AlertDialogDescription>
             Congratulations! Your
             {type === PARTIES ? " parties" : " items"} have been successfully
             imported. You&apos;re now ready to manage your data efficiently.
-          </DialogDescription>
-          <DialogFooter className="justify-center">
+          </AlertDialogDescription>
+          <AlertDialogFooter className="justify-center">
             {type === PARTIES && (
               <ButtonLink href="/parties" size="2">
                 Go to Parties
@@ -93,17 +92,17 @@ function ImportButton({ type, data, populate, noOfImports, noOfErrors }) {
             <ButtonLink href="/" size="2" intent="outline">
               Back to Dashboard
             </ButtonLink>
-          </DialogFooter>
-        </DialogContentBase>
-      </Dialog>
+          </AlertDialogFooter>
+        </AlertDialogContentBasic>
+      </AlertDialog>
 
-      <Dialog open={openUploadDialog} onOpenChange={setOpenUploadDialog}>
-        <DialogTrigger asChild>
+      <AlertDialog open={openUploadDialog} onOpenChange={setOpenUploadDialog}>
+        <AlertDialogTrigger asChild>
           <Button size="2" iconStart={ImportIcon}>
             Import {type === PARTIES ? "Parties" : "Items"}
           </Button>
-        </DialogTrigger>
-        <DialogContentBasic
+        </AlertDialogTrigger>
+        <AlertDialogContentBasic
           className="max-w-lg"
           title={`Confirm Import ${capitalize(type)}`}
           description={`
@@ -121,10 +120,18 @@ function ImportButton({ type, data, populate, noOfImports, noOfErrors }) {
               </span>
             </div>
           )}
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button intent="outline">Correct Errors</Button>
-            </DialogClose>
+          <AlertDialogFooter>
+            <AlertDialogCancel asChild>
+              <Button
+                intent="outline"
+                disabled={
+                  creatBulkPartyMutation.isPending ||
+                  createBulkItemMutation.isPending
+                }
+              >
+                {noOfErrors < 1 ? "Cancel" : "Correct Errors"}
+              </Button>
+            </AlertDialogCancel>
             <ButtonWithLoader
               disabledAndLoading={
                 creatBulkPartyMutation.isPending ||
@@ -138,11 +145,13 @@ function ImportButton({ type, data, populate, noOfImports, noOfErrors }) {
               }}
               intent="primary"
             >
-              Upload Anyway
+              {noOfErrors < 1
+                ? `Upload ${type === PARTIES ? "Parties" : "Items"}`
+                : "Upload Anyway"}
             </ButtonWithLoader>
-          </DialogFooter>
-        </DialogContentBasic>
-      </Dialog>
+          </AlertDialogFooter>
+        </AlertDialogContentBasic>
+      </AlertDialog>
     </>
   );
 }

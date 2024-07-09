@@ -16,7 +16,7 @@ function ImportPartiesSteps() {
               alt="Import Sample"
               fill
               className="object-cover"
-              src={"/img/sample-party-import.png"}
+              src={"/img/party-sample.png"}
             />
           </figure>
           <div className="flex md:flex-row flex-col gap-3 mt-4">

@@ -21,6 +21,7 @@ import { PositiveDecimalInput, Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { useCreateOrUpdateParty } from "@/query-mutations/parties";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -55,17 +56,42 @@ const getInitialValues = (data) => {
   return initialValues;
 };
 
+const backendToFrontEndPartiesMap = {
+  name: "name",
+  phone_number: "phoneNumber",
+  opening_balance: "openingBalance",
+};
+
+export function transformErrors(errors, errorsMap) {
+  if (!errors) return {};
+  const result = {};
+  Object.keys(errors).forEach((key) => {
+    result[errorsMap[key]] = {
+      message: errors[key][0],
+      type: "custom",
+    };
+  });
+  return result;
+}
+
 function ImportPartyDetailForm({
   afterSubmit,
   className,
   partyData,
   rowId,
   updateRow,
+  errors = {},
 }) {
   const { toast } = useToast();
   // Get initial values from partyData
   const initialValues = getInitialValues(partyData);
+
+  const memoizedErrors = useMemo(() => {
+    return transformErrors(errors, backendToFrontEndPartiesMap);
+  }, [errors]);
+
   const form = useForm({
+    errors: memoizedErrors,
     resolver: zodResolver(schema),
     defaultValues: {
       name: initialValues?.name?.toString() || "",
@@ -108,14 +134,9 @@ function ImportPartyDetailForm({
     },
     onError: ({ response }) => {
       const errorObj = response?.data?.detail;
-      const backendToFrontEndMap = {
-        name: "name",
-        phone_number: "phoneNumber",
-        opening_balance: "openingBalance",
-      };
       for (let key of Object.keys(errorObj)) {
         form.setError(
-          backendToFrontEndMap[key],
+          backendToFrontEndPartiesMap[key],
           {
             type: "custom",
             message: errorObj[key][0],
@@ -315,9 +336,12 @@ function ImportPartyDetailForm({
 }
 
 const schema = z.object({
-  name: z.string().min(1, {
-    message: "Full Name is required",
-  }),
+  name: z
+    .string()
+    .min(1, {
+      message: "Full Name is required",
+    })
+    .max(100, { message: "Full Name cannot exceed 100 characters" }),
   phoneNumber: z.string().optional(),
   partyType: z.string().min(1, {
     message: "Party Type is required",

@@ -37,7 +37,7 @@ export const partyColumns = [
   "Address",
 ];
 
-function PartiesTable({ data, deleteRow, updateRow, isError = false }) {
+function PartiesTable({ data, deleteRow, updateRow, errors, isError = false }) {
   if (!data?.length) return <ImportEmptySection isError={isError} />;
   return (
     <Table>
@@ -54,6 +54,7 @@ function PartiesTable({ data, deleteRow, updateRow, isError = false }) {
           <PartyRow
             key={row.local_id}
             row={row}
+            errors={errors}
             updateRow={updateRow}
             deleteRow={deleteRow}
           />
@@ -63,12 +64,14 @@ function PartiesTable({ data, deleteRow, updateRow, isError = false }) {
   );
 }
 
-const PartyRow = ({ row, updateRow, deleteRow }) => {
+const PartyRow = ({ row, updateRow, deleteRow, errors }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
   const [isModalOpen, setModalOpen] = useState(false);
+  const rowId = row.local_id.toString();
+  const rowError = errors?.find((error) => Object.keys(error)[0] === rowId);
   return (
     <>
-      <TableRow onClick={() => setModalOpen(true)}>
+      <TableRow className="cursor-pointer" onClick={() => setModalOpen(true)}>
         {partyColumns.map((column) => {
           const rowKey = partyColumnMap[column];
           const cell = row[rowKey];
@@ -151,6 +154,7 @@ const PartyRow = ({ row, updateRow, deleteRow }) => {
             partyData={row}
             updateRow={updateRow}
             rowId={row.local_id}
+            errors={rowError ? rowError[rowId] : null}
             afterSubmit={() => setModalOpen(false)}
           />
         </ImportPartyDetailModal>

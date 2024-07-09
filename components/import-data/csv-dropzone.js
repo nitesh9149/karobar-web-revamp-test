@@ -56,7 +56,8 @@ const formatNumber = (num, size = 2) => {
     : num;
 };
 
-function CsvDropzone({ type, populate, maxRows = 500 }) {
+//maxrows is 501 since header is counted as a row
+function CsvDropzone({ type, populate, maxRows = 501 }) {
   //for quantity related inputs, we access decimal places from inv settings
   const { inventorySettings } = useFeatureSetting(
     useShallow((state) => ({
@@ -140,7 +141,8 @@ function CsvDropzone({ type, populate, maxRows = 500 }) {
           }
           const payload = sheetDataWithoutColumns.map((data, index) => {
             const balanceType = data[columnMapping["Receivable/Payable"]];
-            const partyType = data[columnMapping["Customer/Supplier"]];
+            const partyType =
+              data[columnMapping["Customer/Supplier"]] || "customer";
             return {
               local_id: index,
               name: trimValue(data[columnMapping["Party Name"]]),
