@@ -11,7 +11,7 @@ function ImportPartiesSteps() {
           title="1. Download the file & Import Data"
           description=" Download our sample excel file and enter your data according to the file format."
         >
-          <figure className="relative aspect-[1/0.27]">
+          <figure className="relative aspect-[4.8]">
             <Image
               alt="Import Sample"
               fill
