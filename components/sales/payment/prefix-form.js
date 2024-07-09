@@ -139,7 +139,7 @@ const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
 
 const prefixSchema = z
   .object({
-    prefix: z.string().optional(),
+    prefix: z.string().min(1, { message: "Prefix is Required" }),
     startingSerialNumber: z
       .string()
       .min(1, { message: "Serial No is Required" }),

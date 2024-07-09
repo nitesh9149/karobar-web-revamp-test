@@ -185,7 +185,7 @@ function incrementSerialNumber(prevSerialNumber) {
     }
     return incrementedNumber;
   } else {
-    // If there is a "-", increment the number after the "/"
+    // If there is a "-", increment the number after the "-"
     const number = parseInt(serialNumber[1]);
     let incrementedNumber = (number + 1).toString();
     // Pad the incremented value with leading zeros to match the original length
