@@ -87,7 +87,7 @@ const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
                         onChange={(e) => {
                           let text = e.target.value;
                           // does not accept / and - charcters
-                          text = text.replace(/[\/-]/g, "");
+                          text = text.replace(/-/g, "");
                           onChange(text);
                         }}
                         {...rest}
