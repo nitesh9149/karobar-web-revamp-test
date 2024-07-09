@@ -100,7 +100,7 @@ const IncomeExpenseForm = ({
       category: z.any().optional(),
       totalAmount: z.coerce
         .number()
-        .min(1, { message: "Total amount is required" }),
+        .gt(0, { message: "Total amount is required" }),
       paymentMethod: z.string().min(1, { message: "Method is required" }),
       expenseItems: z.array(
         z.object({
