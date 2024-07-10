@@ -8,7 +8,6 @@ async function getTransactions(params) {
 
 function getTransactionList(params) {
   return async ({ pageParam }) => {
-    await sleep(5000);
     const response = await authAxios.get("/transactions/", {
       params: { page: pageParam, ...params },
     });
