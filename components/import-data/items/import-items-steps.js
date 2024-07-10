@@ -11,7 +11,7 @@ function ImportItemsSteps() {
           title="1. Download the file & Import Data"
           description="Download our sample excel file and enter your data according to the file format."
         >
-          <figure className="relative aspect-[8.4]">
+          <figure className="relative aspect-[6.4]">
             <Image
               alt="Import Sample"
               fill

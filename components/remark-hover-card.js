@@ -11,3 +11,14 @@ export function RemarkHoverCard({ remark }) {
     </HoverCard>
   );
 }
+
+export function NameHoverCard({ name }) {
+  return (
+    <HoverCard>
+      <HoverCardTrigger className="inline-block max-w-32 truncate">
+        {name}
+      </HoverCardTrigger>
+      <HoverCardContent>{name}</HoverCardContent>
+    </HoverCard>
+  );
+}

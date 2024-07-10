@@ -77,7 +77,7 @@ export default function ImportItemsPage() {
           message: `${column === "name" ? "Item Name" : "Category"} is Missing`,
           [column]: cell,
         };
-      } else if ((cell && column === "name") || column === "code") {
+      } else if ((cell && column === "name") || (cell && column === "code")) {
         const alreadyExist = cache[column].includes(cell);
         if (alreadyExist) {
           error = true;
