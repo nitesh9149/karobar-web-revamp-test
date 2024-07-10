@@ -112,7 +112,11 @@ const PartyRow = ({ row, updateRow, deleteRow, errors }) => {
                   />
                 </Tooltip>
               ) : column === "Party Name" || column === "Address" ? (
-                <ImportDataHoverCard name={cell} />
+                cell ? (
+                  <ImportDataHoverCard name={cell} />
+                ) : (
+                  TABLE_FALLBACK_TEXT
+                )
               ) : column === "Opening Balance" ? (
                 currencyFormatter(Math.abs(cell))
               ) : column === "Receivable/Payable" ||

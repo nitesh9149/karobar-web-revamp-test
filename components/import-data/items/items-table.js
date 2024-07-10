@@ -115,7 +115,11 @@ const ItemRow = ({ row, updateRow, errors, deleteRow }) => {
                   />
                 </Tooltip>
               ) : column === "Item Name" || column === "Description" ? (
-                <ImportDataHoverCard name={cell} />
+                cell ? (
+                  <ImportDataHoverCard name={cell} />
+                ) : (
+                  TABLE_FALLBACK_TEXT
+                )
               ) : column === "Sales Price" || column === "Purchase Price" ? (
                 currencyFormatter(cell)
               ) : column === "Opening Stock" || column === "Low Stock" ? (
