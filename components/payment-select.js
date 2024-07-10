@@ -30,13 +30,15 @@ const PaymentSelect = React.forwardRef(
                 No Results Found.
               </div>
             ) : (
-              options.map(({ idx, account_name, net_amount }) => (
+              options.map(({ idx, account_name, account_type, net_amount }) => (
                 <SelectItem hideIcon key={idx} value={idx}>
                   <SelectJustifyBetween>
                     <span className="max-w-[70px] truncate">
                       <SelectItemText>
                         <span className="capitalize">
-                          {account_name.split(" ")[0]}
+                          {account_type === "cash"
+                            ? account_name.split(" ")[0]
+                            : account_name}
                         </span>
                       </SelectItemText>
                     </span>
