@@ -1,12 +1,11 @@
-import React, { useEffect, useRef } from "react";
-import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import React from "react";
 import { BodyMd, BodySm } from "../ui/typography";
 import { BrowseCard } from "../browse-card";
 import { useRouter } from "next/router";
 import { cn, getFirstCharUpperCase } from "@/utils";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { Skeleton } from "../ui/skeleton";
-import { useInView } from "react-intersection-observer";
+import Avatar from "../avatar";
 
 function PartiesCard({ idx, name, image, balance, phoneNumber }) {
   const { query } = useRouter();
@@ -27,19 +26,27 @@ function PartiesCard({ idx, name, image, balance, phoneNumber }) {
     <li className="flex flex-col">
       <BrowseCard active={active} href={`/parties/${idx}`}>
         <div className="flex items-start gap-3">
-          <Avatar size="2">
-            <AvatarImage src={image} alt={`Avatar for ${name}`} />
-            <AvatarFallback>{getFirstCharUpperCase(name)}</AvatarFallback>
-          </Avatar>
+          <Avatar
+            size="2"
+            src={image}
+            alt={`Avatar for ${name}`}
+            className="flex-shrink-0"
+            fallback={getFirstCharUpperCase(name)}
+          />
 
           <div className="flex flex-col flex-grow gap-0.5">
-            <BodyMd className={cn(active ? "font-semibold" : "font-normal")}>
+            <BodyMd
+              className={cn(
+                "line-clamp-2",
+                active ? "font-semibold" : "font-normal"
+              )}
+            >
               {name}
             </BodyMd>
 
             <BodySm>{phoneNumber || "---"}</BodySm>
           </div>
-          <div className="flex text-right flex-col gap-0.5">
+          <div className="flex-shrink-0 flex text-right flex-col gap-0.5">
             <BodyMd className={cn("font-medium", balanceClassName)}>
               {currencyFormatter(Math.abs(balance))}
             </BodyMd>

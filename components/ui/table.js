@@ -12,7 +12,7 @@ const Table = React.forwardRef(
       ref={ref}
       onScroll={onTableContainerScroll}
       className={cn(
-        "border h-full border-border rounded-4 relative w-full overflow-x-auto scrollbar-thin",
+        "max-h-96 border h-full border-border rounded-4 relative w-full overflow-x-auto scrollbar-thin",
         containerClassName
       )}
     >
@@ -24,7 +24,11 @@ const Table = React.forwardRef(
 Table.displayName = "Table";
 
 const TableHeader = React.forwardRef(({ className, ...props }, ref) => (
-  <thead ref={ref} className={cn("sticky top-0 z-[1] bg-secondary", className)} {...props} />
+  <thead
+    ref={ref}
+    className={cn("sticky top-0 z-[1] bg-secondary", className)}
+    {...props}
+  />
 ));
 
 TableHeader.displayName = "TableHeader";
