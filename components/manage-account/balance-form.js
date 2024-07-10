@@ -69,7 +69,7 @@ const BalanceDialogContent = ({ title, children, ...props }) => {
 const transferBalanceSchema = z.object({
   transferFrom: z.string().min(1, { message: "Please choose an account" }),
   transferTo: z.string().min(1, { message: "Please choose an account" }),
-  totalAmount: z.coerce
+  totalAmount: z
     .number()
     .gt(0, { message: "Total amount must be greater than 0" }),
   date: z.coerce.date().optional(),
@@ -180,7 +180,7 @@ function TransferBalanceForm({
     defaultValues: {
       transferFrom: accountId,
       transferTo: "",
-      totalAmount: 0,
+      totalAmount: "",
       date: new Date(),
       remarks: "",
       ...defaultValues,
@@ -326,8 +326,8 @@ function TransferBalanceForm({
                     </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContentBasic
-                    title="Delete Reduced Money?"
-                    description="Are you sure you want to delete the reduced money from this Account?"
+                    title="Delete Transfer Balance Money?"
+                    description="Are you sure you want to delete the transfer balance money from this Account?"
                   >
                     <AlertDialogFooter>
                       <AlertDialogCancel asChild>
@@ -381,7 +381,7 @@ function TransferBalanceForm({
 const addReduceBalanceSchema = z.object({
   adjustBalanceType: z.string(),
   account: z.string().min(1, { message: "Please choose an account" }),
-  totalAmount: z.coerce
+  totalAmount: z
     .number()
     .gt(0, { message: "Total amount must be greater than 0" }),
   date: z.coerce.date().optional(),
@@ -490,7 +490,7 @@ function AddOrReduceBalanceForm({
       adjustBalanceType: adjustBalanceType,
       account: accountId,
       transferTo: "",
-      totalAmount: 0,
+      totalAmount: "",
       date: new Date(),
       remarks: "",
       ...defaultValues,
@@ -596,6 +596,7 @@ function AddOrReduceBalanceForm({
                       <FormLabel>Total Amount</FormLabel>
                       <FormControl>
                         <PositiveDecimalInput
+                          autoFocus
                           disabled={disableField}
                           startIcon="Rs."
                           autoComplete="off"
@@ -660,8 +661,12 @@ function AddOrReduceBalanceForm({
                     </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContentBasic
-                    title="Delete Reduced Money?"
-                    description="Are you sure you want to delete the reduced money from this Account?"
+                    title={`Delete ${
+                      adjustBalanceType === "reduce-money" ? "Reduced" : "Added"
+                    } Money?`}
+                    description={`Are you sure you want to delete the ${
+                      adjustBalanceType === "reduce-money" ? "reduced" : "added"
+                    } money from this Account?`}
                   >
                     <AlertDialogFooter>
                       <AlertDialogCancel asChild>

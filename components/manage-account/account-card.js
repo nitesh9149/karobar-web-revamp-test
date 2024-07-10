@@ -78,13 +78,20 @@ const AccountCard = forwardRef(function (
     <div ref={ref} className="flex flex-col" {...props}>
       <BrowseCard active={active} href={`/manage-account/${id}`}>
         <div className="flex gap-3 items-center flex-grow">
-          <span aria-hidden>{ACCOUNT_TYPE_ICON_OBJ[type]}</span>
-          <BodyMd className={cn(active ? "font-semibold" : "font-medium")}>
+          <span aria-hidden className="flex-shrink-0">
+            {ACCOUNT_TYPE_ICON_OBJ[type]}
+          </span>
+          <BodyMd
+            className={cn(
+              "line-clamp-2",
+              active ? "font-semibold" : "font-medium"
+            )}
+          >
             {title}
           </BodyMd>
           <BodyMd
             className={cn(
-              "ml-auto ",
+              "ml-auto flex-shrink-0",
               active ? "font-medium" : "font-normal",
               balance < 0 ? "text-secondary-hover" : "text-primary-hover"
             )}

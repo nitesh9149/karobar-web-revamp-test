@@ -47,7 +47,10 @@ import {
   usePaymentAccountDetail,
   usePaymentAccounts,
 } from "@/query-mutations/payment";
-import { useTransactions } from "@/query-mutations/transactions";
+import {
+  useInfiniteTransactions,
+  useTransactions,
+} from "@/query-mutations/transactions";
 import { useToast } from "@/hooks/use-toast";
 
 const AccountActions = ({ isDetailLoading, type }) => {
@@ -234,7 +237,9 @@ function DeletePaymentAccountAlertDialog({ children }) {
   const accountId = useRouter().query.id;
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
-  const { data, isLoading } = useTransactions({ from_account: accountId });
+  const { data, isLoading } = useInfiniteTransactions({
+    from_account: accountId,
+  });
 
   const { mutate: deletePaymentAccountFn, isPending } = useDeletePaymentAccount(
     {
@@ -259,11 +264,15 @@ function DeletePaymentAccountAlertDialog({ children }) {
   const isDeletable =
     transactions.length === 0 ||
     transactions.every((transaction) =>
-      ["reduce-money", "add-money", "account-opening-balance"].includes(
-        transaction.type
-      )
+      [
+        "transfer-balance",
+        "reduce-money",
+        "add-money",
+        "account-opening-balance",
+      ].includes(transaction.type)
     );
 
+  console.log({ transactions, isDeletable });
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <Tooltip>
