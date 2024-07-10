@@ -41,14 +41,16 @@ import { useFetchNextDataOnLastVirtualizedItem } from "@/hooks/use-fetch-next-da
 import { VirtualizedBrowseList } from "../virtualized-browse-list";
 import { useFeatureSetting } from "@/context/feature-setting";
 
+const ALL_PARTY_TYPE = "allParty";
 const ALL_PARTY_CATEGORY = "allPartyCategory";
+const ALL_PAYMENT = "allPayment";
 
 function BrowseParties() {
   const [query, setQuery] = useState("");
-  const [partyType, setPartyType] = useState("");
+  const [partyType, setPartyType] = useState(ALL_PARTY_TYPE);
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [partyCategory, setPartyCategory] = useState(ALL_PARTY_CATEGORY);
-  const [paymentType, setPaymentType] = useState(paymentOptions[0].value);
+  const [paymentType, setPaymentType] = useState(ALL_PAYMENT);
   const debouncedQuery = useDebounce(query);
   const scrollableContainerRef = useRef();
 
@@ -57,9 +59,9 @@ function BrowseParties() {
       params: {
         search: debouncedQuery,
         category: partyCategory === ALL_PARTY_CATEGORY ? null : partyCategory,
-        party_type: partyType === "allParty" ? null : partyType,
-        custom_ordering: sortBy,
-        amount_type: paymentType === "allPayment" ? "" : paymentType,
+        party_type: partyType === ALL_PARTY_TYPE ? null : partyType,
+        ordering: sortBy,
+        amount_type: paymentType === ALL_PAYMENT ? null : paymentType,
       },
     });
 
@@ -197,7 +199,7 @@ function PartyTypeFilter({ value, onValueChange }) {
         <SelectValue placeholder="Type" />
       </SelectTrigger>
       <SelectContent>
-        <SelectItemWithItemText value="allParty">
+        <SelectItemWithItemText value={ALL_PARTY_TYPE}>
           All Party
         </SelectItemWithItemText>
         {partyTypes.map((partyType) => (
@@ -291,11 +293,11 @@ const sortByOptions = [
   },
   {
     label: "Amount: High to Low",
-    value: "-amount",
+    value: "balance__amount",
   },
   {
     label: "Amount: Low to High",
-    value: "amount",
+    value: "-balance__amount",
   },
   {
     label: "Name: A to Z",
@@ -310,7 +312,7 @@ const sortByOptions = [
 const paymentOptions = [
   {
     label: "All Payment",
-    value: "allPayment",
+    value: ALL_PAYMENT,
   },
   {
     label: "To Recieve",

@@ -168,14 +168,13 @@ function useChangePartyShareCode(partyIdx, { onSuccess }) {
   });
 }
 
-function useCreateOrUpdateParty({ mode = "add", onSuccess, onError }) {
+function useCreateOrUpdateParty({ editMode, onSuccess, onError }) {
   const router = useRouter();
   const partyId = router.query.id;
   const queryClient = useQueryClient();
 
-  const isEditMode = mode === "edit";
   return useMutation({
-    mutationFn: isEditMode ? updateParty(partyId) : createParty,
+    mutationFn: editMode ? updateParty(partyId) : createParty,
     onSuccess(data) {
       queryClient.invalidateQueries({
         queryKey: partyKeys.lists(),

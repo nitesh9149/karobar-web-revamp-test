@@ -30,10 +30,11 @@ import { useRouter } from "next/router";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { Empty, EmptyDescription, EmptyTitle } from "../ui/empty-state";
-import { useTransactions } from "@/query-mutations/transactions";
+import { useInfiniteTransactions } from "@/query-mutations/transactions";
 import { useDebounce } from "@/hooks/use-debounce";
 import { ImageGridWithPreviews } from "../image-preview";
 import { getInvoiceStatus } from "@/utils";
+import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -48,15 +49,23 @@ export function Transactions() {
   const debouncedQuery = useDebounce(query);
   const currencyFormatter = useCurrencyPositionFormatter();
 
-  const { data, isLoading } = useTransactions({
-    search: debouncedQuery,
-    party: partyId,
-    ordering: sortBy,
-    type: filterBy === ALL_TRANSACTIONS ? null : filterBy,
-  });
+  const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
+    useInfiniteTransactions({
+      search: debouncedQuery,
+      party: partyId,
+      ordering: sortBy,
+      type: filterBy === ALL_TRANSACTIONS ? null : filterBy,
+    });
 
-  const totalTransactionsCount = data?.pages?.[0]?.count;
+  const totalTransactionsCount = data?.pages?.[0]?.count ?? 0;
   const transactions = data?.pages?.flatMap((page) => page.results) ?? [];
+
+  const [tableRef, fetchMoreOnBottomReached] = useFetchNextDataOnBottomReached({
+    fetchNextPage,
+    isFetching,
+    totalDbRowCount: totalTransactionsCount,
+    totalFetchedCount: transactions.length,
+  });
 
   return (
     <div className="pt-7">
@@ -111,7 +120,10 @@ export function Transactions() {
             </EmptyDescription>
           </Empty>
         ) : (
-          <Table>
+          <Table
+            ref={tableRef}
+            onTableContainerScroll={fetchMoreOnBottomReached}
+          >
             <TableHeader>
               <TableRow>
                 <TableHead>Type</TableHead>
@@ -128,7 +140,7 @@ export function Transactions() {
               ) : (
                 transactions?.map(
                   ({
-                    balance_amount,
+                    party_net_balance,
                     used_amount,
                     total_amount,
                     idx,
@@ -177,7 +189,7 @@ export function Transactions() {
                         </TableCell>
                         <TableCell>
                           <p className="text-primary">
-                            {currencyFormatter(Math.abs(balance_amount))}
+                            {currencyFormatter(Math.abs(party_net_balance))}
                           </p>
                         </TableCell>
                         <TableCell>
@@ -192,6 +204,7 @@ export function Transactions() {
                   }
                 )
               )}
+              {isFetchingNextPage && <TableSkeleton row={2} col={6} />}
             </TableBody>
           </Table>
         )}

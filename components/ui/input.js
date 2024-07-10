@@ -418,7 +418,7 @@ const DatePicker = React.forwardRef(
               intent="transparent"
               disabled={disabled}
               displayValue={date}
-              iconEnd={CalendarIcon}
+              iconEnd={<CalendarIcon />}
               className={cn(
                 "justify-between font-normal h-11 text-16",
                 !date && "text-default-tertiary"
