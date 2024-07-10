@@ -46,6 +46,8 @@ const DialogDescription = React.forwardRef(({ className, ...props }, ref) => (
 
 DialogDescription.displayName = DialogPrimitive.Description.displayName;
 
+const DialogContent = () => null;
+
 const DialogContentBase = React.forwardRef(
   ({ hidden, className, ...props }, ref) => (
     <DialogPortal>
@@ -210,5 +212,6 @@ export {
   DialogFooterBordered,
   DialogCross,
   DialogBack,
+  DialogContent,
   DialogContentBorderedScrollableArea,
 };

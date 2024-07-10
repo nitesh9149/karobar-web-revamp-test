@@ -530,23 +530,23 @@ export const AddEditPartyForm = ({
             <Fragment>
               <ButtonWithLoader
                 type="submit"
-                intent="outline"
-                onClick={() => setSaveAndAddNewMode(true)}
-                disabledAndLoading={
-                  saveAndAddNewMode && createOrUpdateMutation.isPending
-                }
-              >
-                Save & New
-              </ButtonWithLoader>
-
-              <ButtonWithLoader
-                type="submit"
                 onClick={() => setSaveAndAddNewMode(false)}
                 disabledAndLoading={
                   !saveAndAddNewMode && createOrUpdateMutation.isPending
                 }
               >
                 Save Party
+              </ButtonWithLoader>
+              <ButtonWithLoader
+                type="submit"
+                intent="outline"
+                className="-order-1"
+                onClick={() => setSaveAndAddNewMode(true)}
+                disabledAndLoading={
+                  saveAndAddNewMode && createOrUpdateMutation.isPending
+                }
+              >
+                Save & New
               </ButtonWithLoader>
             </Fragment>
           )}
