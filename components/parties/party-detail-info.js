@@ -63,10 +63,22 @@ function PartyDetailInfo() {
           </div>
 
           <div className="mt-4 flex gap-2.5">
-            <ManagePartyDropdownMenu settled={balanceType === "settled"} />
-            <Button iconStart={GiftIcon} intent="outline" size="2">
-              Invite {partyDetail.name}
-            </Button>
+            <ManagePartyDropdownMenu />
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button iconStart={GiftIcon} intent="outline" size="2">
+                  <span className="max-w-[200px] truncate">
+                    Invite {partyDetail.name}
+                  </span>
+                </Button>
+              </TooltipTrigger>
+
+              <TooltipContent
+                className="max-w-[250px]"
+                title={partyDetail.name}
+              />
+            </Tooltip>
+
             <Tooltip>
               <TooltipTrigger asChild>
                 <IconButton intent="neutralOutline">

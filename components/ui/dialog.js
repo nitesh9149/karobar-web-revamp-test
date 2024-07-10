@@ -20,13 +20,11 @@ const DialogOverlay = React.forwardRef(({ className, ...props }, ref) => {
     />
   );
 });
-
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
 const DialogHeader = ({ className, ...props }) => (
   <div className={cn("flex flex-col gap-2", className)} {...props} />
 );
-
 DialogHeader.displayName = "DialogHeader";
 
 const DialogTitle = React.forwardRef(({ className, ...props }, ref) => (
@@ -36,7 +34,6 @@ const DialogTitle = React.forwardRef(({ className, ...props }, ref) => (
     {...props}
   />
 ));
-
 DialogTitle.displayName = DialogPrimitive.Title.displayName;
 
 const DialogDescription = React.forwardRef(({ className, ...props }, ref) => (
@@ -46,9 +43,8 @@ const DialogDescription = React.forwardRef(({ className, ...props }, ref) => (
     {...props}
   />
 ));
-DialogDescription.displayName = DialogPrimitive.Description.displayName;
 
-const DialogContent = () => null;
+DialogDescription.displayName = DialogPrimitive.Description.displayName;
 
 const DialogContentBase = React.forwardRef(
   ({ hidden, className, ...props }, ref) => (
@@ -214,6 +210,5 @@ export {
   DialogFooterBordered,
   DialogCross,
   DialogBack,
-  DialogContent,
   DialogContentBorderedScrollableArea,
 };

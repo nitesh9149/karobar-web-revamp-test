@@ -196,12 +196,12 @@ ButtonLink.displayName = "ButtonLink";
 const ButtonAsInput = React.forwardRef(
   (
     {
-      startIcon,
       displayValue,
       intent,
       error = false,
       children,
       size,
+      startIcon,
       disabled,
       iconEnd,
       className,
