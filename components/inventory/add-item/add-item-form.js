@@ -651,6 +651,7 @@ export const AddItemForm = ({
           </TabsContent>
           <TabsContent value="stock" className="space-y-6">
             <StockDetailsSection
+              isEditMode={isEditMode}
               control={form.control}
               watch={form.watch}
               setValue={form.setValue}
@@ -733,9 +734,18 @@ export const AddItemForm = ({
             )}
           </TabsContent>
         </Tabs>
-
         <div className="border border-border"></div>
         <div className="flex justify-end gap-2">
+          <ButtonWithLoader
+            className="order-last"
+            disabledAndLoading={
+              !isSaveAndNewMode && createOrUpdateItemsMutation.isPending
+            }
+            type="submit"
+            size="2"
+          >
+            {isEditMode ? "Update" : "Add"} Item
+          </ButtonWithLoader>
           {!isEditMode && (
             <ButtonWithLoader
               disabledAndLoading={
@@ -749,15 +759,6 @@ export const AddItemForm = ({
               Save & New
             </ButtonWithLoader>
           )}
-          <ButtonWithLoader
-            disabledAndLoading={
-              !isSaveAndNewMode && createOrUpdateItemsMutation.isPending
-            }
-            type="submit"
-            size="2"
-          >
-            {isEditMode ? "Update" : "Add"} Item
-          </ButtonWithLoader>
         </div>
       </form>
     </Form>
