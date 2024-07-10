@@ -52,7 +52,7 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { DateTooltip } from "@/components/date-tooltip";
 import { ImageGridWithPreviews } from "@/components/image-preview";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { RemarkHoverCard } from "@/components/remark-hover-card";
+import { NameHoverCard, RemarkHoverCard } from "@/components/remark-hover-card";
 import { Dialog } from "@/components/ui/dialog";
 import { PaymentDialogContent, PaymentForm } from "./payment-form";
 
@@ -233,7 +233,11 @@ const PaymentRow = ({ payment, type, paymentMethods }) => {
           </div>
         </TableCell>
         <TableCell className="capitalize">
-          {payment?.party_details?.name}
+          {payment?.party_details?.name ? (
+            <NameHoverCard name={payment.party_details.name} />
+          ) : (
+            TABLE_FALLBACK_TEXT
+          )}
         </TableCell>
         <TableCell>
           <DateTooltip date={payment.date} />
