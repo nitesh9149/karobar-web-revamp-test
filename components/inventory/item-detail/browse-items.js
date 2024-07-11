@@ -169,6 +169,7 @@ function Item({ idx, name, category_title, image_1 }) {
         <div className="flex gap-x-3">
           <ImagePreview src={[image_1]}>
             <Avatar
+              size={2}
               src={image_1}
               alt={name}
               fallback={getFirstCharUpperCase(name)}

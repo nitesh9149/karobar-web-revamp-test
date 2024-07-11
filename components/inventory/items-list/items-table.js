@@ -106,7 +106,7 @@ export function ItemsTable() {
 
   return (
     <>
-      <PageHeader title="Items List">
+      <PageHeader title={`Items List (${itemsCount ?? 0})`}>
         <ItemListPageAction />
       </PageHeader>
       <div className="mt-8 mb-4">
@@ -178,7 +178,7 @@ export function ItemsTable() {
         {isLoading || itemsCount > 0 ? (
           <Table
             ref={tableContainerRef}
-            containerClassName="max-h-[450px] overflow-y-auto"
+            containerClassName="max-h-[780px] overflow-y-auto"
             onTableContainerScroll={fetchMoreOnBottomReached}
           >
             <TableHeader>
@@ -186,7 +186,7 @@ export function ItemsTable() {
                 <TableHead>Item Name</TableHead>
                 <TableHead>Type</TableHead>
                 <TableHead>Category</TableHead>
-                <TableHead>Item Code</TableHead>
+                {/* <TableHead>Item Code</TableHead> */}
                 <TableHead>Quantity</TableHead>
                 <TableHead>Sales Price</TableHead>
                 <TableHead>Purchase Price</TableHead>
@@ -207,7 +207,7 @@ export function ItemsTable() {
                     className="cursor-pointer"
                   >
                     <TableCell>
-                      <div className="flex gap-3 items-center">
+                      <div className="flex gap-3 items-center capitalize">
                         <ImagePreview src={[item?.image_1]}>
                           <Avatar size="1">
                             <AvatarImage src={item?.image_1} alt={item?.name} />
@@ -227,7 +227,7 @@ export function ItemsTable() {
                     <TableCell>
                       {item?.category_title || TABLE_FALLBACK_TEXT}
                     </TableCell>
-                    <TableCell>{item?.code || TABLE_FALLBACK_TEXT}</TableCell>
+                    {/* <TableCell>{item?.code || TABLE_FALLBACK_TEXT}</TableCell> */}
                     <TableCell>
                       {item?.net_quantity > item?.low_stock ? (
                         <p className="text-nowrap">

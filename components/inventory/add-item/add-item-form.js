@@ -72,6 +72,9 @@ export const AddItemForm = ({
         form.reset();
         return setSaveAndNewMode(false);
       }
+      if (isEditMode) {
+        return router.back();
+      }
       router.push("/inventory/items-list");
     },
     onError: ({ response }) => {
@@ -128,7 +131,7 @@ export const AddItemForm = ({
           ? initialvalues?.secondary_unit
           : settings?.defaultUnit?.secondaryUnit || "",
         conversionRate: isEditMode
-          ? initialvalues.conversion_rate
+          ? initialvalues?.conversion_rate
           : settings?.defaultUnit?.conversionRate || "",
       },
       taxRate: initialvalues?.tax_rate ?? "",
@@ -152,7 +155,9 @@ export const AddItemForm = ({
       expiryDate: new Date(),
       asOfDate: new Date(),
       description: initialvalues?.description || "",
-      images: isEditMode ? getImageWithPreviews(initialvalues.image_1) : [null],
+      images: isEditMode
+        ? getImageWithPreviews(initialvalues?.image_1)
+        : [null],
       openingStock: {
         stock: parseFloat(initialvalues?.opening_stock) || "",
         type: "primary",
