@@ -64,23 +64,12 @@ const AddUpdateAccountForm = ({
     },
     onError: (error) => {
       const errorObj = error?.response?.data?.detail;
-      let backEndFrontendMap;
-
-      if (accountType === AccountType.Enum.bank) {
-        backEndFrontendMap = {
-          account_name: "bankName",
-          account_id: "accountNumber",
-          account_holder: "accountHolderName",
-          opening_balance: "bankBalance",
-        };
-      } else if (accountType === AccountType.Enum.wallet) {
-        backEndFrontendMap = {
-          account_name: "walletName",
-          account_id: "walletId",
-          opening_balance: "walletBalance",
-          account_holder: "fullName",
-        };
-      }
+      const backEndFrontendMap = {
+        account_name: "accountName",
+        account_id: "accountId",
+        account_holder: "accountHolder",
+        opening_balance: "opening_balance",
+      };
 
       for (let key of Object.keys(errorObj)) {
         form.setError(backEndFrontendMap[key], {
@@ -103,9 +92,9 @@ const AddUpdateAccountForm = ({
     resolver: zodResolver(addOrUpdateAccountSchema),
     defaultValues: {
       accountType:
-        detail?.account_type === AccountType.Enum.bank
-          ? AccountType.Enum.bank
-          : AccountType.Enum.wallet,
+        detail?.account_type === AccountType.Enum.wallet
+          ? AccountType.Enum.wallet
+          : AccountType.Enum.bank,
       accountName: detail?.account_name ?? "",
       accountId: detail?.account_id ?? "",
       balance: detail?.opening_balance
@@ -124,7 +113,11 @@ const AddUpdateAccountForm = ({
       account_name: accountName,
       account_id: accountId,
       account_holder: accountHolder || user.fullName,
-      opening_balance: balance,
+      ...(editMode
+        ? {}
+        : {
+            opening_balance: balance,
+          }),
     });
   }
 
@@ -182,9 +175,10 @@ const AddUpdateAccountForm = ({
                     </FormLabel>
                     <FormControl>
                       <Input
+                        maxLength="100"
                         intent="transparent"
                         placeholder={
-                          isAccountTypeWallet ? "eg. Khalti" : "eg. NIC asia"
+                          isAccountTypeWallet ? "eg. Esewa" : "eg. NIC asia"
                         }
                         {...field}
                       />
@@ -238,28 +232,29 @@ const AddUpdateAccountForm = ({
                   </FormItem>
                 )}
               />
-
-              <FormField
-                control={form.control}
-                name="balance"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>
-                      {isAccountTypeWallet
-                        ? "Current Wallet Balance"
-                        : "Current Account Balance"}
-                    </FormLabel>
-                    <FormControl>
-                      <PositiveDecimalInput
-                        intent="transparent"
-                        startIcon="Rs."
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              {!editMode && (
+                <FormField
+                  control={form.control}
+                  name="balance"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        {isAccountTypeWallet
+                          ? "Current Wallet Balance"
+                          : "Current Account Balance"}
+                      </FormLabel>
+                      <FormControl>
+                        <PositiveDecimalInput
+                          intent="transparent"
+                          startIcon="Rs."
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
             </div>
           </DialogContentBorderedScrollableArea>
 

@@ -5,7 +5,7 @@ import { BodySm } from "./ui/typography";
 import { FormControl } from "./ui/form";
 import {
   useCreateOrUpdateParty,
-  usePartiesList,
+  useInfinitePartiesList,
 } from "@/query-mutations/parties";
 import {
   Combobox,
@@ -30,11 +30,12 @@ const PartiesSelect = React.forwardRef(function (
   const debouncedQuery = useDebounce(query);
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
-    usePartiesList({
+    useInfinitePartiesList({
       params: {
         search: debouncedQuery,
       },
     });
+
   const partiesCount = data?.pages?.[0]?.count ?? 0;
   const partiesData = data?.pages.flatMap((page) => page.results);
 

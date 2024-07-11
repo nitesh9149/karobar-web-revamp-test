@@ -8,7 +8,6 @@ import {
   deletePartyCategory,
   deletePartySettingCustomField,
   getPartiesList,
-  getPartiesSelectList,
   getPartyCategories,
   getPartyDetail,
   partyBulkCreate,
@@ -48,27 +47,15 @@ function useInfinitePartiesList({ params } = {}) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
     placeholderData: keepPreviousData,
-    queryFn: getPartiesList(params),
+    queryFn: ({ pageParam }) => getPartiesList({ page: pageParam, ...params }),
   });
 }
 
 function usePartiesList({ params } = {}) {
-  return useInfiniteQuery({
-    initialPageParam: 1,
-    queryKey: partyKeys.infiniteList(params),
-    getNextPageParam(lastPage, allPages) {
-      return lastPage.next ? allPages.length + 1 : undefined;
-    },
-    placeholderData: keepPreviousData,
-    queryFn: getPartiesList(params),
-  });
-}
-
-function usePartiesSelectList({ params } = {}) {
   return useQuery({
     queryKey: partyKeys.list(params),
+    queryFn: () => getPartiesList(params),
     placeholderData: keepPreviousData,
-    queryFn: getPartiesSelectList(params),
   });
 }
 
@@ -168,14 +155,13 @@ function useChangePartyShareCode(partyIdx, { onSuccess }) {
   });
 }
 
-function useCreateOrUpdateParty({ mode = "add", onSuccess, onError }) {
+function useCreateOrUpdateParty({ editMode, onSuccess, onError }) {
   const router = useRouter();
   const partyId = router.query.id;
   const queryClient = useQueryClient();
 
-  const isEditMode = mode === "edit";
   return useMutation({
-    mutationFn: isEditMode ? updateParty(partyId) : createParty,
+    mutationFn: editMode ? updateParty(partyId) : createParty,
     onSuccess(data) {
       queryClient.invalidateQueries({
         queryKey: partyKeys.lists(),
@@ -226,7 +212,6 @@ function usePartyBulkCreate({ saveData = false, onSuccess, onError } = {}) {
 
 export {
   usePartyDetail,
-  usePartiesSelectList,
   useInfinitePartiesList,
   usePartiesList,
   usePartyCategories,

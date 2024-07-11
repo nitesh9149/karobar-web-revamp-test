@@ -73,6 +73,7 @@ function usePaymentAccountDetail() {
   return useQuery({
     queryKey: paymentAccountKeys.detail(accountId),
     queryFn: () => getPaymentAccountDetail(accountId),
+    placeholderData: keepPreviousData,
   });
 }
 
