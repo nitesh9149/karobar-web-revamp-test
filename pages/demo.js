@@ -7,7 +7,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+import { DatePicker, Input } from "@/components/ui/input";
 import { Page, PageHeader } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -24,6 +24,7 @@ export default function DemoPage() {
     ),
     defaultValues: {
       amount: "",
+      date: new Date(),
     },
   });
 
@@ -35,6 +36,16 @@ export default function DemoPage() {
           className="py-6 space-y-6"
           onSubmit={form.handleSubmit((values) => console.log(values))}
         >
+          <FormField
+            control={form.control}
+            name="date"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Date</FormLabel>
+                <DatePicker date={field.value} setDate={field.onChange} />
+              </FormItem>
+            )}
+          />
           <FormField
             control={form.control}
             name="amount"

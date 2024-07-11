@@ -3,7 +3,13 @@ import { DayPicker } from "react-day-picker";
 import { cn } from "@/utils";
 import { buttonVariants } from "./button";
 
-function Calendar({ className, classNames, showOutsideDays = true, ...props }) {
+function Calendar({
+  className,
+  onSelect,
+  classNames,
+  showOutsideDays = true,
+  ...props
+}) {
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
@@ -11,6 +17,21 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }) {
         "p-3 w-[250px] bg-secondary  rounded-4 border border-border shadow-4 font-normal",
         className
       )}
+      onSelect={(date) => {
+        const currentDateAndTime = new Date();
+
+        const dateWithTimeAttached = new Date(
+          date.getFullYear(),
+          date.getMonth(),
+          date.getDate(),
+          currentDateAndTime.getHours(),
+          currentDateAndTime.getMinutes(),
+          currentDateAndTime.getSeconds(),
+          currentDateAndTime.getMilliseconds()
+        );
+
+        onSelect(dateWithTimeAttached);
+      }}
       classNames={{
         months: "flex flex-col space-y-4",
         month: "space-y-4",
