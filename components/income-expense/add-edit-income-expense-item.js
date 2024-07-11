@@ -1,4 +1,3 @@
-"use client";
 import { PlusIcon, TrashFillIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
@@ -14,7 +13,6 @@ import { useFieldArray } from "react-hook-form";
 import { FormField } from "../ui/form";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import React, { useEffect, useRef } from "react";
-import { Input } from "../ui/input";
 
 export const AddEditIncomeExpenseItem = ({
   control,
@@ -132,86 +130,85 @@ export const AddEditIncomeExpenseItem = ({
   );
 };
 
-const IncomeExpenseInputCell = 
-  (
-    {
-      className,
-      disabled,
-      name,
-      onDeleteClick,
-      decimalPlace = 2,
-      onChange,
-      ...props
+const IncomeExpenseInputCell = ({
+  className,
+  disabled,
+  name,
+  onDeleteClick,
+  decimalPlace = 2,
+  onChange,
+  ...props
+}) => {
+  const handleChange = (e) => {
+    let text = e.target.value;
+    // Remove any non-digit or non-decimal characters, except the first decimal point
+    text = text.replace(decimalPlace === 0 ? /[^\d]/g : /[^\d.]/g, "");
+
+    // Extract the part before and after the decimal point
+    const parts = text.split(".");
+
+    if (parts.length > 2) {
+      // If there's more than one dot, keep only the first part and the first dot
+      text = parts[0] + "." + parts[1];
     }
-  ) => {
-    const handleChange = (e) => {
-      let text = e.target.value;
-      // Remove any non-digit or non-decimal characters, except the first decimal point
-      text = text.replace(decimalPlace === 0 ? /[^\d]/g : /[^\d.]/g, "");
 
-      // Extract the part before and after the decimal point
-      const parts = text.split(".");
+    // Ensure at most 8 digits before the decimal point
+    if (parts[0].length > 8) {
+      parts[0] = parts[0].substring(0, 8);
+    }
 
-      if (parts.length > 2) {
-        // If there's more than one dot, keep only the first part and the first dot
-        text = parts[0] + "." + parts[1];
-      }
-
-      // Ensure at most 8 digits before the decimal point
-      if (parts[0].length > 8) {
-        parts[0] = parts[0].substring(0, 8);
-      }
-
-      // Ensure exact decimalPlace after the decimal point
-      if (parts.length > 1 && parts[1].length > decimalPlace) {
-        parts[1] = parts[1].substring(0, decimalPlace);
-      }
-      text = parts.length > 1 ? parts[0] + "." + parts[1] : parts[0];
-      onChange(text);
-    };
-    return (
-      <td
-        className={cn(
-          "relative p-0 h-12 border-soft border",
-          className,
-          disabled && "border-border"
-        )}
-      >
-        {name === "rate" && (
-          <span className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
-            Rs.{" "}
-          </span>
-        )}
-        <input
-          disabled={disabled}
-          onChange={
-            name === "rate" || name === "quantity" ? handleChange : onChange
-          }
-          className={cn(
-            "p-3 w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
-            name === "rate" && "px-10",
-            disabled &&
-              "!bg-surface-disabled hover:!bg-surface-disabled !text-default pointer-events-none"
-          )}
-          {...props}
-        />
-        {disabled
-          ? null
-          : name === "rate" && (
-              <span
-                onClick={onDeleteClick}
-                className="absolute inset-y-0 right-3 text-icon-error hover:text-icon-error flex items-center cursor-pointer"
-              >
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <IconButton intent="ghost" size="1" label="Remove Item">
-                      <TrashFillIcon />
-                    </IconButton>
-                  </TooltipTrigger>
-                  <TooltipContent title="Remove Item" />
-                </Tooltip>
-              </span>
-            )}
-      </td>
-    );
+    // Ensure exact decimalPlace after the decimal point
+    if (parts.length > 1 && parts[1].length > decimalPlace) {
+      parts[1] = parts[1].substring(0, decimalPlace);
+    }
+    text = parts.length > 1 ? parts[0] + "." + parts[1] : parts[0];
+    onChange(text);
   };
+
+  return (
+    <td
+      className={cn(
+        "relative p-0 h-12 border-soft border",
+        className,
+        disabled && "border-border"
+      )}
+    >
+      {name === "rate" && (
+        <span className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
+          Rs.{" "}
+        </span>
+      )}
+
+      <input
+        disabled={disabled}
+        onChange={
+          name === "rate" || name === "quantity" ? handleChange : onChange
+        }
+        className={cn(
+          "p-3 w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
+          name === "rate" && "px-10",
+          disabled &&
+            "!bg-surface-disabled hover:!bg-surface-disabled !text-default pointer-events-none"
+        )}
+        {...props}
+      />
+      {disabled
+        ? null
+        : name === "rate" && (
+            <span
+              onClick={onDeleteClick}
+              className="absolute inset-y-0 right-3 text-icon-error hover:text-icon-error flex items-center cursor-pointer"
+            >
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <IconButton intent="ghost" size="1" label="Remove Item">
+                    <TrashFillIcon />
+                  </IconButton>
+                </TooltipTrigger>
+                <TooltipContent title="Remove Item" />
+              </Tooltip>
+            </span>
+          )}
+    </td>
+  );
+};
