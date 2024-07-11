@@ -87,9 +87,23 @@ export function ItemsTable() {
                       {getFirstCharUpperCase(item?.name)}
                     </AvatarFallback>
                   </Avatar>
-                  <BodySm className="max-w-32 truncate">
-                    {item?.name.charAt(0).toUpperCase() + item?.name.slice(1)}
-                  </BodySm>
+                  <Tooltip>
+                    <TooltipTrigger>
+                      <BodySm className="max-w-32 text-left truncate">
+                        {item?.name.charAt(0).toUpperCase() +
+                          item?.name.slice(1)}
+                      </BodySm>
+                    </TooltipTrigger>
+
+                    {item?.name.length > 17 && (
+                      <TooltipContent
+                        side="right"
+                        sideOffset={10}
+                        title={item?.name}
+                        className="max-w-[250px]"
+                      />
+                    )}
+                  </Tooltip>
                 </div>
               </TableCell>
               <TableCell>{item?.item_type_title}</TableCell>
