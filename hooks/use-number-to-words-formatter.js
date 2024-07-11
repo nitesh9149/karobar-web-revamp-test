@@ -12,7 +12,7 @@ export function useNumberToWordFormatter() {
     localeCode: numberFormat === numberFormats.indian ? "en-IN" : "en-US",
     converterOptions: {
       currency: true,
-      ignoreDecimal: true,
+      ignoreDecimal: false,
     },
   });
 

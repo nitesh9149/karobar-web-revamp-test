@@ -80,6 +80,7 @@ const PartiesCombobox = React.forwardRef(function (
         <ComboboxInput
           ref={ref}
           intent="transparent"
+          autoFocus={autoFocus}
           placeholder={placeholder}
           disabled={disabled}
           displayValue={(val) => val?.name}
