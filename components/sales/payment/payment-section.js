@@ -54,6 +54,7 @@ import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { NameHoverCard, RemarkHoverCard } from "@/components/remark-hover-card";
 import { Dialog } from "@/components/ui/dialog";
 import { PaymentDialogContent, PaymentForm } from "./payment-form";
+import { ImageGridWithPreviews } from "@/components/image-preview";
 
 const PaymentSection = ({ type = "Payment In" }) => {
   const [search, setSearch] = useState("");
