@@ -50,28 +50,10 @@ import { cn, getFirstCharUpperCase } from "@/utils";
 import { DropdownMenu } from "@radix-ui/react-dropdown-menu";
 import { Slot } from "@radix-ui/react-slot";
 import Image from "next/image";
-import Link from "next/link";
-import { useTranslation } from "react-i18next";
 
 export default function DashboardPage() {
   const { user } = useAuth();
-  const { t } = useTranslation();
   const [showAmount, toggleShowAmount] = useToggle(true);
-
-  return (
-    <Page>
-      <div className="flex items-start justify-between">
-        <div className="space-y-1.5">
-          <HeadingLg>{t("getStarted")}</HeadingLg>
-          <BodySm>{t("pleaseLoginToContinue")}</BodySm>
-        </div>
-        <LanguageSelect />
-      </div>
-      <div>
-        <Link href="/parties">Parties</Link>
-      </div>
-    </Page>
-  );
 
   return (
     <Page>
