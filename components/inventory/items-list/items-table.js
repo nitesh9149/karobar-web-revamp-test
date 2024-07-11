@@ -52,7 +52,7 @@ import { getFirstCharUpperCase } from "@/utils";
 import { ImagePreview } from "@/components/image-preview";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { ItemCategoriesCombobox } from "../item-categories-combobox";
-import { NameHoverCard } from "@/components/remark-hover-card";
+import { NameHoverCard } from "@/components/hover-cards";
 
 export function ItemsTable() {
   const [searchTerm, setSearchTerm] = useState("");

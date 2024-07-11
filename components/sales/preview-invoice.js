@@ -41,7 +41,7 @@ const PreviewInvoice = () => {
         <div className="flex gap-1 items-center">
           <GoBackButton />
           <HeadingLg>
-            {type} #{paymentDetails?.number?.split("/")}
+            {type} #{paymentDetails?.number}
           </HeadingLg>
         </div>
         <div className="flex items-center gap-3">

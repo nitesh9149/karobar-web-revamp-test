@@ -17,7 +17,7 @@ import { useInfiniteInventoryTransactions } from "@/query-mutations/inventory";
 import { cn } from "@/utils";
 import { useState } from "react";
 import { TableEmptySection } from "./table-empty";
-import { RemarkHoverCard } from "@/components/remark-hover-card";
+import { RemarkHoverCard } from "@/components/hover-cards";
 import {
   Select,
   SelectContent,

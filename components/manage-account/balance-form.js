@@ -69,7 +69,7 @@ const BalanceDialogContent = ({ title, children, ...props }) => {
 const transferBalanceSchema = z.object({
   transferFrom: z.string().min(1, { message: "Please choose an account" }),
   transferTo: z.string().min(1, { message: "Please choose an account" }),
-  totalAmount: z
+  totalAmount: z.coerce
     .number()
     .gt(0, { message: "Total amount must be greater than 0" }),
   date: z.coerce.date().optional(),
