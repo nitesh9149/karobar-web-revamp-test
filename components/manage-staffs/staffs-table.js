@@ -29,6 +29,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useDeleteStaff } from "@/query-mutations/manage-staffs";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { DateTooltip } from "../date-tooltip";
+import { rolePermissions } from "@/data/roles-permissions";
 
 export const StaffsTable = ({
   staffsList,
@@ -72,6 +73,7 @@ export const StaffsTable = ({
                 role,
                 role_title,
                 status,
+                meta,
                 status_title,
                 joined_on,
                 invitation_code,
@@ -124,7 +126,13 @@ export const StaffsTable = ({
                     ) : (
                       <div className="flex gap-2 items-center">
                         <ManageStaffsDialogs
-                          staffDetails={{ idx: idx, name: name, role: role }}
+                          staffDetails={{
+                            idx: idx,
+                            name: name,
+                            role: role,
+                            staffPermissions: meta?.permissions,
+                          }}
+                          rolePermissions={{ ...rolePermissions }}
                         />
                         <RemoveStaffDialog
                           idx={idx}

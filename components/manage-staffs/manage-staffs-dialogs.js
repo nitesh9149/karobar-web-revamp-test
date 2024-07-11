@@ -7,13 +7,17 @@ import { IconButton } from "../ui/icon-button";
 import { AddStaffDialogContent, AddStaffForm } from "./add-staff-form";
 import { Button } from "../ui/button";
 import { InviteLink, InviteLinkDialogContent } from "./invite-link-dialog";
-export const ManageStaffsDialogs = ({ staffDetails = null, mode = "edit" }) => {
+export const ManageStaffsDialogs = ({
+  staffDetails = null,
+  rolePermissions,
+  mode = "edit",
+}) => {
   const [showAddStaffDialog, setShowAddStaffDialog] = useState(false);
   const [showViewPermissionsDialog, setShowViewPermissionsDialog] =
     useState(false);
   const [showInviteLinkDialog, setShowInviteLinkDialog] = useState(false);
   const [invitationContent, setInvitationContent] = useState("");
-  
+
   return (
     <>
       <Dialog open={showAddStaffDialog} onOpenChange={setShowAddStaffDialog}>
@@ -41,6 +45,7 @@ export const ManageStaffsDialogs = ({ staffDetails = null, mode = "edit" }) => {
         >
           <AddStaffForm
             staffDetails={staffDetails}
+            rolePermissions={rolePermissions}
             mode={mode}
             onSuccessfullCreate={(invitationContent) => {
               setShowAddStaffDialog(false);
@@ -68,4 +73,3 @@ export const ManageStaffsDialogs = ({ staffDetails = null, mode = "edit" }) => {
     </>
   );
 };
-

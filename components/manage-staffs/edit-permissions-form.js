@@ -19,8 +19,6 @@ import {
 import { Checkbox } from "../ui/checkbox";
 import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
-import { rolePermissions } from "@/data/roles-permissions";
-import { STAFF_ROLES } from "@/data/constants";
 
 const EditPermissionsDialogContent = ({ title, leadingNode, children }) => {
   return (
@@ -38,6 +36,7 @@ const EditPermissionsForm = ({
   role,
   rolePermissionsList,
   permissionsList,
+  setRolePermissionValues,
   savePermission,
   ...props
 }) => {
@@ -61,11 +60,7 @@ const EditPermissionsForm = ({
     },
   });
   const onSubmit = (values) => {
-    let getRolePermissions = localStorage.getItem(STAFF_ROLES)
-      ? JSON.parse(localStorage.getItem(STAFF_ROLES))
-      : rolePermissions;
-    getRolePermissions[role] = values.permissionsCategory.flat();
-    localStorage.setItem(STAFF_ROLES, JSON.stringify(getRolePermissions));
+    setRolePermissionValues(values.permissionsCategory.flat());
     toast({ title: "Permissions updated successfully!" });
   };
 
