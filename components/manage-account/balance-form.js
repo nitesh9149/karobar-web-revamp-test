@@ -69,7 +69,7 @@ const BalanceDialogContent = ({ title, children, ...props }) => {
 const transferBalanceSchema = z.object({
   transferFrom: z.string().min(1, { message: "Please choose an account" }),
   transferTo: z.string().min(1, { message: "Please choose an account" }),
-  totalAmount: z
+  totalAmount: z.coerce
     .number()
     .gt(0, { message: "Total amount must be greater than 0" }),
   date: z.coerce.date().optional(),
@@ -316,12 +316,22 @@ function TransferBalanceForm({
           <DialogFooterBordered>
             {disableField ? (
               <Fragment>
+                <Button
+                  iconStart={FilledEditIcon}
+                  onClick={() => setDisableField(false)}
+                >
+                  Edit Details
+                </Button>
                 <AlertDialog
                   open={deleteConfirmationDialogOpen}
                   onOpenChange={setDeleteConfirmationDialogOpen}
                 >
                   <AlertDialogTrigger asChild>
-                    <Button iconStart={FilledTrashIcon} intent="outline">
+                    <Button
+                      className="-order-last"
+                      iconStart={FilledTrashIcon}
+                      intent="outline"
+                    >
                       Delete
                     </Button>
                   </AlertDialogTrigger>
@@ -346,13 +356,6 @@ function TransferBalanceForm({
                     </AlertDialogFooter>
                   </AlertDialogContentBasic>
                 </AlertDialog>
-
-                <Button
-                  iconStart={FilledEditIcon}
-                  onClick={() => setDisableField(false)}
-                >
-                  Edit Details
-                </Button>
               </Fragment>
             ) : (
               <Fragment>
@@ -381,7 +384,7 @@ function TransferBalanceForm({
 const addReduceBalanceSchema = z.object({
   adjustBalanceType: z.string(),
   account: z.string().min(1, { message: "Please choose an account" }),
-  totalAmount: z
+  totalAmount: z.coerce
     .number()
     .gt(0, { message: "Total amount must be greater than 0" }),
   date: z.coerce.date().optional(),
@@ -651,12 +654,23 @@ function AddOrReduceBalanceForm({
           <DialogFooterBordered>
             {disableField ? (
               <Fragment>
+                <Button
+                  iconStart={FilledEditIcon}
+                  onClick={() => setDisableField(false)}
+                >
+                  Edit Details
+                </Button>
+
                 <AlertDialog
                   open={deleteConfirmationDialogOpen}
                   onOpenChange={setDeleteConfirmationDialogOpen}
                 >
                   <AlertDialogTrigger asChild>
-                    <Button iconStart={FilledTrashIcon} intent="outline">
+                    <Button
+                      className="-order-last"
+                      iconStart={FilledTrashIcon}
+                      intent="outline"
+                    >
                       Delete
                     </Button>
                   </AlertDialogTrigger>
@@ -685,12 +699,6 @@ function AddOrReduceBalanceForm({
                     </AlertDialogFooter>
                   </AlertDialogContentBasic>
                 </AlertDialog>
-                <Button
-                  iconStart={FilledEditIcon}
-                  onClick={() => setDisableField(false)}
-                >
-                  Edit Details
-                </Button>
               </Fragment>
             ) : (
               <Fragment>

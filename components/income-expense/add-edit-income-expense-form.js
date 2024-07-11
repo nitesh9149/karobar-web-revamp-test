@@ -456,12 +456,22 @@ const IncomeExpenseForm = ({
           <DialogFooterBordered>
             {disableField ? (
               <Fragment>
+                <Button
+                  iconStart={FilledEditIcon}
+                  onClick={() => setDisableField(false)}
+                >
+                  Edit Details
+                </Button>
                 <AlertDialog
                   open={deleteConfirmationDialogOpen}
                   onOpenChange={setDeleteConfirmationDialogOpen}
                 >
                   <AlertDialogTrigger asChild>
-                    <Button intent="outline" iconStart={FilledTrashIcon}>
+                    <Button
+                      className="-order-last"
+                      intent="outline"
+                      iconStart={FilledTrashIcon}
+                    >
                       Delete
                     </Button>
                   </AlertDialogTrigger>
@@ -473,13 +483,6 @@ const IncomeExpenseForm = ({
                     }}
                   />
                 </AlertDialog>
-
-                <Button
-                  iconStart={FilledEditIcon}
-                  onClick={() => setDisableField(false)}
-                >
-                  Edit Details
-                </Button>
               </Fragment>
             ) : (
               <Fragment>
