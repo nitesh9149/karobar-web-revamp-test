@@ -34,7 +34,9 @@ function CategoryDetailOverview() {
           <div className="space-y-1.5">
             {!isLoading ? (
               <Fragment>
-                <HeadingLg as="h3">{categoryDetail?.name}</HeadingLg>
+                <HeadingLg className="break-all" as="h3">
+                  {categoryDetail?.name}
+                </HeadingLg>
                 <BodyMd className="text-default-secondary">
                   {categoryDetail?.total_items} Items
                 </BodyMd>
