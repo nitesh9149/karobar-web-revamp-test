@@ -54,8 +54,8 @@ function useInfinitePartiesList({ params } = {}) {
 function usePartiesList({ params } = {}) {
   return useQuery({
     queryKey: partyKeys.list(params),
-    placeholderData: keepPreviousData,
     queryFn: () => getPartiesList(params),
+    placeholderData: keepPreviousData,
   });
 }
 

@@ -31,9 +31,8 @@ import {
 } from "../ui/select";
 import { cn } from "@/utils";
 import {
-  useInfinitePartiesList,
-  usePartiesList,
   usePartyCategories,
+  useInfinitePartiesList,
 } from "@/query-mutations/parties";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useVirtualizer } from "@tanstack/react-virtual";

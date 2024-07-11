@@ -1,6 +1,6 @@
 import { useDebounce } from "@uidotdev/usehooks";
 import { forwardRef, useState } from "react";
-import { usePartiesList } from "@/query-mutations/parties";
+import { useInfinitePartiesList } from "@/query-mutations/parties";
 import { FormControl } from "@/components/ui/form";
 import {
   Combobox,
@@ -15,11 +15,12 @@ export const PartiesComboBox = forwardRef(function (
 ) {
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebounce(query, 300);
-  const { data, hasNextPage, isLoading, fetchNextPage } = usePartiesList({
-    params: {
-      search: debouncedQuery,
-    },
-  });
+  const { data, hasNextPage, isLoading, fetchNextPage } =
+    useInfinitePartiesList({
+      params: {
+        search: debouncedQuery,
+      },
+    });
 
   const parties = data?.pages.flatMap((page) => page.results);
 
