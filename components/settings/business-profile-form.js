@@ -70,6 +70,7 @@ const businessProfileSchema = z
       type: z.string(),
     }),
   })
+
   .superRefine((val, ctx) => {
     const addressFields = ["province", "district", "municipality"];
     if (addressFields.some((field) => val[field])) {
@@ -166,7 +167,7 @@ export const BusinessProfileForm = ({ businessDetail }) => {
         "meta",
         JSON.stringify({
           registration_detail: {
-            number: registrationNumber.number,
+            number: String(registrationNumber.number),
             type: registrationNumber.type,
           },
         })
@@ -175,10 +176,9 @@ export const BusinessProfileForm = ({ businessDetail }) => {
     updateBusinessFn(formData);
   }
 
+  console.log("form.formState", form.formState.errors, form.getValues());
   const [province, district] = form.watch(["province", "district"]);
-
   const totalAccounts = businessDetail.total_accounts;
-
   return (
     <Form {...form}>
       <form

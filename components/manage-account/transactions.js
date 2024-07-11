@@ -32,7 +32,7 @@ import {
 import { BodySm, BodyXs, HeadingSm } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useRouter } from "next/router";
-import React, { Fragment, useState } from "react";
+import React, { Fragment, useEffect, useState } from "react";
 import { RemarkHoverCard } from "../remark-hover-card";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { DateTooltip } from "../date-tooltip";
@@ -60,10 +60,11 @@ import {
   IncomeExpenseDialogContent,
   IncomeExpenseForm,
 } from "../income-expense/add-edit-income-expense-form";
+import { formatBackendDate } from "@/utils";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
-export function Transactions() {
+function Transactions() {
   const accountId = useRouter().query.id;
 
   const [search, setSearch] = useState("");
@@ -82,11 +83,9 @@ export function Transactions() {
     ordering: sortBy,
     type: transactionType === ALL_TRANSACTIONS ? null : transactionType,
     start_date: selectedRange.from
-      ? format(new Date(selectedRange.from), "yyyy-MM-dd")
+      ? formatBackendDate(selectedRange.from)
       : null,
-    end_date: selectedRange.to
-      ? format(new Date(selectedRange.to), "yyyy-MM-dd")
-      : null,
+    end_date: selectedRange.to ? formatBackendDate(selectedRange.to) : null,
   });
 
   const totalTransactionsCount = transactionsQuery.data?.pages?.[0]?.count ?? 0;
@@ -234,6 +233,12 @@ function TransactionRow({ transaction }) {
 
   const currencyFormatter = useCurrencyPositionFormatter();
 
+  const transactionTypes = [
+    "account-opening-balance",
+    "add-money",
+    "reduce-money",
+    "transfer-balance",
+  ];
   return (
     <Fragment>
       <TableRow
@@ -262,11 +267,12 @@ function TransactionRow({ transaction }) {
         <TableCell>
           <div className="flex flex-col gap-1">
             <BodySm className="text-default">
-              {transaction.type_name} {`#${transaction.number}`}
+              {transaction.type_name}{" "}
+              {transactionTypes.includes(transaction.type)
+                ? null
+                : `#${transaction.number}`}
             </BodySm>
-            {["add-money", "reduce-money", "transfer-balance"].includes(
-              transaction.type
-            ) ? null : (
+            {transactionTypes.includes(transaction.type) ? null : (
               <BodyXs>
                 {transaction.party_details?.name ?? TABLE_FALLBACK_TEXT}
               </BodyXs>
@@ -287,12 +293,12 @@ function TransactionRow({ transaction }) {
         <TableCell>{currencyFormatter(transaction.total_amount)}</TableCell>
         <TableCell
           className={
-            transaction.balance_amount < 0
-              ? "text-secondary-hover"
+            transaction.from_account_net_balance < 0
+              ? "text-error-hover"
               : "text-primary-hover"
           }
         >
-          {currencyFormatter(transaction.from_account_net_balance)}
+          {currencyFormatter(Math.abs(transaction.from_account_net_balance))}
         </TableCell>
         <TableCell>
           {transaction?.note ? (
@@ -591,10 +597,12 @@ const sortByOptions = [
   },
   {
     label: "Amount: Low to High",
-    value: "amount",
+    value: "total_amount",
   },
   {
     label: "Amount: High to Low",
-    value: "-amount",
+    value: "-total_amount",
   },
 ];
+
+export { Transactions };

@@ -1,7 +1,7 @@
 import React, { Fragment } from "react";
 import { BrowseParties } from "@/components/parties/browser-parties";
 import { DashboardLayout } from "./dashboard";
-import { usePartiesList } from "@/query-mutations/parties";
+import { useInfinitePartiesList } from "@/query-mutations/parties";
 import {
   Empty,
   EmptyDescription,
@@ -20,7 +20,7 @@ import {
 } from "./browse-and-detail";
 
 function PartiesLayout({ children }) {
-  const partyListQuery = usePartiesList();
+  const partyListQuery = useInfinitePartiesList();
   const parties = partyListQuery?.data?.pages?.flatMap((page) => page.results);
   const noPartiesOnInitialFetch = !partyListQuery?.isLoading && !parties.length;
   return (

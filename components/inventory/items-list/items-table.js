@@ -52,6 +52,7 @@ import { getFirstCharUpperCase } from "@/utils";
 import { ImagePreview } from "@/components/image-preview";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { ItemCategoriesCombobox } from "../item-categories-combobox";
+import { NameHoverCard } from "@/components/remark-hover-card";
 
 export function ItemsTable() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -215,9 +216,11 @@ export function ItemsTable() {
                             </AvatarFallback>
                           </Avatar>
                         </ImagePreview>
-                        <BodySm className="max-w-32 truncate capitalize">
-                          {item?.name}
-                        </BodySm>
+                        {item?.name ? (
+                          <NameHoverCard name={item.name} />
+                        ) : (
+                          TABLE_FALLBACK_TEXT
+                        )}
                       </div>
                     </TableCell>
                     <TableCell>{item?.item_type_title}</TableCell>

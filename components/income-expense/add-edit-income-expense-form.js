@@ -121,7 +121,7 @@ const IncomeExpenseForm = ({
     resolver: zodResolver(expenseSchema),
     defaultValues: {
       number: serialNumber || "",
-      date: expenseDetail?.date || new Date(),
+      date: expenseDetail?.date ? new Date(expenseDetail?.date) : new Date(),
       category: category || "",
       totalAmount: Number(expenseDetail?.total_amount) || "",
       paymentMethod: expenseDetail?.from_account || paymentMethods[0]?.idx,
@@ -130,7 +130,6 @@ const IncomeExpenseForm = ({
       expenseImages: expenseDetailImages,
     },
   });
-
   useEffect(() => {
     if (
       expenseTransactionDetail?.details?.meta.hasOwnProperty(
@@ -188,7 +187,6 @@ const IncomeExpenseForm = ({
       },
     }
   );
-
   function onSubmit(data) {
     let expenseItemsError = false;
     data.expenseItems.forEach((element) => {
@@ -456,12 +454,22 @@ const IncomeExpenseForm = ({
           <DialogFooterBordered>
             {disableField ? (
               <Fragment>
+                <Button
+                  iconStart={FilledEditIcon}
+                  onClick={() => setDisableField(false)}
+                >
+                  Edit Details
+                </Button>
                 <AlertDialog
                   open={deleteConfirmationDialogOpen}
                   onOpenChange={setDeleteConfirmationDialogOpen}
                 >
                   <AlertDialogTrigger asChild>
-                    <Button intent="outline" iconStart={FilledTrashIcon}>
+                    <Button
+                      className="-order-last"
+                      intent="outline"
+                      iconStart={FilledTrashIcon}
+                    >
                       Delete
                     </Button>
                   </AlertDialogTrigger>
@@ -473,13 +481,6 @@ const IncomeExpenseForm = ({
                     }}
                   />
                 </AlertDialog>
-
-                <Button
-                  iconStart={FilledEditIcon}
-                  onClick={() => setDisableField(false)}
-                >
-                  Edit Details
-                </Button>
               </Fragment>
             ) : (
               <Fragment>

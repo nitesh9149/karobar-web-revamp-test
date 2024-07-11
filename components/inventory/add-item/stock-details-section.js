@@ -55,6 +55,7 @@ export const StockDetailsSection = ({
   control,
   watch,
   setValue,
+  isEditMode,
   units,
   selectedPrimaryUnit,
   selectedSecondaryUnit,
@@ -210,7 +211,7 @@ export const StockDetailsSection = ({
             render={({ field: { value, onChange, ...rest } }) => (
               <FormItem>
                 <FormLabel>Opening Stock</FormLabel>
-                {primaryUnit && secondaryUnit ? (
+                {primaryUnit && secondaryUnit && !isEditMode ? (
                   <UnitsDropdownInput
                     decimalPlace={inventorySettings.decimalPlaces}
                     value={value}
@@ -229,6 +230,7 @@ export const StockDetailsSection = ({
                 ) : (
                   <FormControl>
                     <PositiveDecimalInput
+                      disabled={isEditMode}
                       decimalPlace={inventorySettings.decimalPlaces}
                       value={value.stock}
                       className={selectedPrimaryUnit && "pr-16"}
@@ -255,6 +257,7 @@ export const StockDetailsSection = ({
                 <FormLabel>As of Date</FormLabel>
                 <FormControl>
                   <DatePicker
+                    disabled={isEditMode}
                     date={field.value}
                     setDate={(value) => field.onChange(value)}
                     {...field}

@@ -180,7 +180,7 @@ function TransferBalanceForm({
     defaultValues: {
       transferFrom: accountId,
       transferTo: "",
-      totalAmount: 0,
+      totalAmount: "",
       date: new Date(),
       remarks: "",
       ...defaultValues,
@@ -316,18 +316,28 @@ function TransferBalanceForm({
           <DialogFooterBordered>
             {disableField ? (
               <Fragment>
+                <Button
+                  iconStart={FilledEditIcon}
+                  onClick={() => setDisableField(false)}
+                >
+                  Edit Details
+                </Button>
                 <AlertDialog
                   open={deleteConfirmationDialogOpen}
                   onOpenChange={setDeleteConfirmationDialogOpen}
                 >
                   <AlertDialogTrigger asChild>
-                    <Button iconStart={FilledTrashIcon} intent="outline">
+                    <Button
+                      className="-order-last"
+                      iconStart={FilledTrashIcon}
+                      intent="outline"
+                    >
                       Delete
                     </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContentBasic
-                    title="Delete Reduced Money?"
-                    description="Are you sure you want to delete the reduced money from this Account?"
+                    title="Delete Transfer Balance Money?"
+                    description="Are you sure you want to delete the transfer balance money from this Account?"
                   >
                     <AlertDialogFooter>
                       <AlertDialogCancel asChild>
@@ -346,13 +356,6 @@ function TransferBalanceForm({
                     </AlertDialogFooter>
                   </AlertDialogContentBasic>
                 </AlertDialog>
-
-                <Button
-                  iconStart={FilledEditIcon}
-                  onClick={() => setDisableField(false)}
-                >
-                  Edit Details
-                </Button>
               </Fragment>
             ) : (
               <Fragment>
@@ -490,7 +493,7 @@ function AddOrReduceBalanceForm({
       adjustBalanceType: adjustBalanceType,
       account: accountId,
       transferTo: "",
-      totalAmount: 0,
+      totalAmount: "",
       date: new Date(),
       remarks: "",
       ...defaultValues,
@@ -596,6 +599,7 @@ function AddOrReduceBalanceForm({
                       <FormLabel>Total Amount</FormLabel>
                       <FormControl>
                         <PositiveDecimalInput
+                          autoFocus
                           disabled={disableField}
                           startIcon="Rs."
                           autoComplete="off"
@@ -650,18 +654,33 @@ function AddOrReduceBalanceForm({
           <DialogFooterBordered>
             {disableField ? (
               <Fragment>
+                <Button
+                  iconStart={FilledEditIcon}
+                  onClick={() => setDisableField(false)}
+                >
+                  Edit Details
+                </Button>
+
                 <AlertDialog
                   open={deleteConfirmationDialogOpen}
                   onOpenChange={setDeleteConfirmationDialogOpen}
                 >
                   <AlertDialogTrigger asChild>
-                    <Button iconStart={FilledTrashIcon} intent="outline">
+                    <Button
+                      className="-order-last"
+                      iconStart={FilledTrashIcon}
+                      intent="outline"
+                    >
                       Delete
                     </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContentBasic
-                    title="Delete Reduced Money?"
-                    description="Are you sure you want to delete the reduced money from this Account?"
+                    title={`Delete ${
+                      adjustBalanceType === "reduce-money" ? "Reduced" : "Added"
+                    } Money?`}
+                    description={`Are you sure you want to delete the ${
+                      adjustBalanceType === "reduce-money" ? "reduced" : "added"
+                    } money from this Account?`}
                   >
                     <AlertDialogFooter>
                       <AlertDialogCancel asChild>
@@ -680,12 +699,6 @@ function AddOrReduceBalanceForm({
                     </AlertDialogFooter>
                   </AlertDialogContentBasic>
                 </AlertDialog>
-                <Button
-                  iconStart={FilledEditIcon}
-                  onClick={() => setDisableField(false)}
-                >
-                  Edit Details
-                </Button>
               </Fragment>
             ) : (
               <Fragment>

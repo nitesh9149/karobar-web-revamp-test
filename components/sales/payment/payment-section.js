@@ -50,7 +50,6 @@ import { AddPaymentDialog } from "./payment-dialogs";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { DateTooltip } from "@/components/date-tooltip";
-import { ImageGridWithPreviews } from "@/components/image-preview";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { NameHoverCard, RemarkHoverCard } from "@/components/remark-hover-card";
 import { Dialog } from "@/components/ui/dialog";
