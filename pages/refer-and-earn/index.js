@@ -8,6 +8,7 @@ import { RewardsEarnedSection } from "@/components/refer-and-earn/rewards-earned
 
 export default function ReferAndEarnPage() {
   const { data, isLoading } = useReferAndEarn();
+  console.log("data", data);
   return (
     <Page>
       <PageHeader title="Refer & Earn" />
