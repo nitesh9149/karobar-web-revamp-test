@@ -393,6 +393,12 @@ const PaymentForm = ({
           <DialogFooterBordered>
             {disableField ? (
               <Fragment>
+                <Button
+                  iconStart={FilledEditIcon}
+                  onClick={() => setDisableField(false)}
+                >
+                  Edit Details
+                </Button>
                 <AlertDialog
                   open={deleteConfirmationDialogOpen}
                   onOpenChange={setDeleteConfirmationDialogOpen}
@@ -401,22 +407,18 @@ const PaymentForm = ({
                     type={type}
                     idx={paymentDetails?.idx}
                     afterSuccess={() => {
-                      console.log("called delete payment alert dialog");
                       closeDialog();
                     }}
                   >
-                    <Button intent="outline" iconStart={FilledTrashIcon}>
+                    <Button
+                      className="-order-last"
+                      intent="outline"
+                      iconStart={FilledTrashIcon}
+                    >
                       Delete
                     </Button>
                   </DeletePaymentAlertDialog>
                 </AlertDialog>
-
-                <Button
-                  iconStart={FilledEditIcon}
-                  onClick={() => setDisableField(false)}
-                >
-                  Edit Details
-                </Button>
               </Fragment>
             ) : (
               <Fragment>

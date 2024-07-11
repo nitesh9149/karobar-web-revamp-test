@@ -1,4 +1,3 @@
-"use client";
 import { PlusIcon, TrashFillIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
@@ -13,8 +12,7 @@ import { cn } from "@/utils";
 import { useFieldArray } from "react-hook-form";
 import { FormField } from "../ui/form";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
-import { useEffect } from "react";
-import { Input } from "../ui/input";
+import React, { useEffect, useRef } from "react";
 
 export const AddEditIncomeExpenseItem = ({
   control,
@@ -24,25 +22,25 @@ export const AddEditIncomeExpenseItem = ({
   expenseItems = [],
   type = "expense",
 }) => {
+  const addItemRef = useRef();
   const { fields, append, remove } = useFieldArray({
     name: "expenseItems",
     control: control,
   });
-
   let subtotal = expenseItems?.reduce(
     (total, curr) => total + Number(curr.quantity) * Number(curr.rate),
     0
   );
 
   useEffect(() => {
-    if (subtotal) {
+    if (subtotal || expenseItems?.length > 0) {
       setValue(
         "totalAmount",
         subtotal.toString().includes(".") ? subtotal.toFixed(2) : subtotal
       );
       clearErrors("totalAmount");
     }
-  }, [subtotal, setValue, clearErrors]);
+  }, [subtotal, setValue, clearErrors, expenseItems?.length]);
 
   const typeTitle = type === "income" ? "Income" : "Expense";
 
@@ -73,6 +71,7 @@ export const AddEditIncomeExpenseItem = ({
                       disabled={disabled}
                       value={field.value}
                       onChange={field.onChange}
+                      autoFocus
                       placeholder="Enter item name"
                     />
                   )}
@@ -102,6 +101,7 @@ export const AddEditIncomeExpenseItem = ({
                       onChange={field.onChange}
                       onDeleteClick={() => {
                         remove(index);
+                        addItemRef.current.focus();
                         if (expenseItems?.length == 1) {
                           setValue("totalAmount", "");
                         }
@@ -117,6 +117,7 @@ export const AddEditIncomeExpenseItem = ({
 
       {!disabled && (
         <Button
+          ref={addItemRef}
           intent="plain"
           iconStart={PlusIcon}
           onClick={() => append({ name: "", quantity: "", rate: "" })}
@@ -134,31 +135,50 @@ const IncomeExpenseInputCell = ({
   disabled,
   name,
   onDeleteClick,
+  decimalPlace = 2,
   onChange,
   ...props
 }) => {
   const handleChange = (e) => {
     let text = e.target.value;
     // Remove any non-digit or non-decimal characters, except the first decimal point
-    text = text.replace(/[^\d.]/g, "");
-    // Ensure no more than one decimal point
+    text = text.replace(decimalPlace === 0 ? /[^\d]/g : /[^\d.]/g, "");
+
+    // Extract the part before and after the decimal point
     const parts = text.split(".");
+
     if (parts.length > 2) {
-      text = parts[0] + "." + parts.slice(1).join("");
+      // If there's more than one dot, keep only the first part and the first dot
+      text = parts[0] + "." + parts[1];
     }
-    // Limit decimal places to two
-    if (parts.length === 2 && parts[1].length > 2) {
-      text = `${parts[0]}.${parts[1].slice(0, 2)}`;
+
+    // Ensure at most 8 digits before the decimal point
+    if (parts[0].length > 8) {
+      parts[0] = parts[0].substring(0, 8);
     }
+
+    // Ensure exact decimalPlace after the decimal point
+    if (parts.length > 1 && parts[1].length > decimalPlace) {
+      parts[1] = parts[1].substring(0, decimalPlace);
+    }
+    text = parts.length > 1 ? parts[0] + "." + parts[1] : parts[0];
     onChange(text);
   };
+
   return (
-    <td className={cn("relative p-0 h-12 border-soft border", className, disabled && "border-border")}>
+    <td
+      className={cn(
+        "relative p-0 h-12 border-soft border",
+        className,
+        disabled && "border-border"
+      )}
+    >
       {name === "rate" && (
         <span className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
           Rs.{" "}
         </span>
       )}
+
       <input
         disabled={disabled}
         onChange={
