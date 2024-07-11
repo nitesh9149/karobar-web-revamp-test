@@ -8,7 +8,6 @@ import {
   deletePartyCategory,
   deletePartySettingCustomField,
   getPartiesList,
-  getPartiesSelectList,
   getPartyCategories,
   getPartyDetail,
   partyBulkCreate,
@@ -48,27 +47,15 @@ function useInfinitePartiesList({ params } = {}) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
     placeholderData: keepPreviousData,
-    queryFn: getPartiesList(params),
+    queryFn: ({ pageParam }) => getPartiesList({ page: pageParam, ...params }),
   });
 }
 
 function usePartiesList({ params } = {}) {
-  return useInfiniteQuery({
-    initialPageParam: 1,
-    queryKey: partyKeys.infiniteList(params),
-    getNextPageParam(lastPage, allPages) {
-      return lastPage.next ? allPages.length + 1 : undefined;
-    },
-    placeholderData: keepPreviousData,
-    queryFn: getPartiesList(params),
-  });
-}
-
-function usePartiesSelectList({ params } = {}) {
   return useQuery({
     queryKey: partyKeys.list(params),
     placeholderData: keepPreviousData,
-    queryFn: getPartiesSelectList(params),
+    queryFn: () => getPartiesList(params),
   });
 }
 
@@ -225,7 +212,6 @@ function usePartyBulkCreate({ saveData = false, onSuccess, onError } = {}) {
 
 export {
   usePartyDetail,
-  usePartiesSelectList,
   useInfinitePartiesList,
   usePartiesList,
   usePartyCategories,
