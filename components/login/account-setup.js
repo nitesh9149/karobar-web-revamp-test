@@ -20,7 +20,7 @@ import { businessTypes } from "@/data/business";
 import { RedirectLoader } from "../redirect-loader";
 import { useAuth } from "@/context/auth";
 import { useRouter } from "next/router";
-import { CountrySelect, useCountryList } from "./country-select";
+import { CountrySelect } from "./country-select";
 import { PROFILE_TYPES } from "../profile-type-radio-group";
 import { ArrowLeftIcon } from "../icons";
 import { REGION } from "@/config/region";
@@ -35,11 +35,9 @@ function AccountSetup({ profileType, stepBack }) {
   const { toast } = useToast();
   const { user, setUserInfo } = useAuth();
   const { setBusinessInfo } = useBusiness();
-  const { data: countries } = useCountryList();
-
-  const countryIdx = countries?.find(
+  const countryCode = REGION.countries.find(
     (country) => country.code === user.country?.code
-  )?.idx;
+  )?.code;
 
   const { mutate: accountSetupFn, isSuccess, isPending } = useCreateBusiness();
 
@@ -63,7 +61,7 @@ function AccountSetup({ profileType, stepBack }) {
       // select will always be a falsy value.
       // So we are using countryIdx as a fallback
       // value
-      country: country || countryIdx,
+      country: country || countryCode,
       profile_type: profileType,
       meta: {
         user_full_name: name,
