@@ -33,7 +33,7 @@ import { BodySm, BodyXs, HeadingSm } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useRouter } from "next/router";
 import React, { Fragment, useEffect, useState } from "react";
-import { RemarkHoverCard } from "../remark-hover-card";
+import { RemarkHoverCard } from "../hover-cards";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { DateTooltip } from "../date-tooltip";
 import { useDebounce } from "@/hooks/use-debounce";

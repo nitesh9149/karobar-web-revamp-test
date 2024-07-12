@@ -1,8 +1,6 @@
 import React, { Fragment, useCallback, useState } from "react";
 import { Dialog, DialogBack, DialogContentBasic } from "./ui/dialog";
 import { AddPhoneNumberForm } from "./settings/my-account/add-phone-number";
-import { IconButton } from "./ui/icon-button";
-import { ChevronLeft } from "./icons";
 import { OtpContainer } from "./settings/my-account/otp-container";
 import { useUserCountry } from "@/hooks/use-user-country";
 
