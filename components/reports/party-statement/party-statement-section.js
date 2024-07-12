@@ -26,7 +26,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { formatDate } from "@/utils";
-import { PartiesSelect } from "@/components/parties-select";
+import { PartiesCombobox } from "@/components/parties-combobox";
 
 const PartyStatementSection = () => {
   const [selectedParty, setSelectedParty] = useState("");
@@ -42,7 +42,7 @@ const PartyStatementSection = () => {
       <div className="space-y-4">
         <ReportSectionHeaders title="Party Statement Report" />
         <div className="flex items-start justify-start flex-wrap gap-3">
-          <PartiesSelect
+          <PartiesCombobox
             intent="outline"
             className="w-full sm:max-w-80"
             size="1"

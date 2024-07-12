@@ -107,7 +107,10 @@ function StockForm({ type, item, onClose, ...props }) {
     resolver: zodResolver(stockSchema),
     defaultValues: {
       quantity: { stock: "", type: "primary" },
-      rate: "",
+      rate:
+        type === "add"
+          ? parseFloat(item?.purchase_price)
+          : parseFloat(item?.sales_price),
       date: new Date(),
       note: "",
     },
