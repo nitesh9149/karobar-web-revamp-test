@@ -57,7 +57,7 @@ const AddStaffDialogContent = ({ title, leadingNode, children, ...props }) => {
 };
 
 const AddStaffForm = ({
-  mode = "edit",
+  isEditMode,
   staffDetails,
   rolePermissions,
   onSuccessfullCreate,
@@ -68,9 +68,11 @@ const AddStaffForm = ({
   const { toast } = useToast();
   const [showEditPermissionsDialog, setShowEditPermissionsDialog] =
     useState(false);
+
   const [rolePermissionValues, setRolePermissionValues] = useState(
     staffDetails?.staffPermissions || rolePermissions[roleTypes[0].value]
   );
+
   const form = useForm({
     resolver: zodResolver(AddStaffSchema),
     defaultValues: {
@@ -82,28 +84,27 @@ const AddStaffForm = ({
   let selectedRole = roleTypes.find(
     (element) => element.value == form.watch().role
   );
-  if (mode === "edit") {
-    rolePermissions[selectedRole?.value] = staffDetails?.staffPermissions;
-  } else {
-    rolePermissions[selectedRole?.value] = rolesP[selectedRole?.value];
-  }
+  rolePermissions[selectedRole?.value] = isEditMode
+    ? staffDetails?.staffPermissions
+    : rolesP[selectedRole?.value];
+
   const permissions = usePermissions();
+
   let permissionsList = permissions?.data;
+
   const createOrUpdateStaffMutation = useCreateOrUpdateStaff({
-    mode,
+    isEditMode,
     onSuccess: (data) => {
       toast({
-        intent: "successOutline",
-        title:
-          mode == "add"
-            ? "Staff Added Successfullly!"
-            : "Staff Updated Successfullly!",
+        title: !isEditMode
+          ? "Staff Added Successfullly!"
+          : "Staff Updated Successfullly!",
       });
-      if (mode == "add") {
+      if (!isEditMode) {
         form.reset();
       }
       onSuccessfullCreate(
-        mode == "add"
+        !isEditMode
           ? {
               invitationCode: data.invitation_code,
               name: data.name,
@@ -118,13 +119,15 @@ const AddStaffForm = ({
       });
     },
   });
+
   function onSubmit(data) {
     data.permissions = rolePermissionValues;
-    if (mode === "edit") {
+    if (isEditMode) {
       data.idx = staffDetails?.idx;
     }
     createOrUpdateStaffMutation.mutate(data);
   }
+
   return (
     <>
       <Form {...form}>
@@ -272,7 +275,7 @@ const AddStaffForm = ({
               intent="primary"
               type="submit"
             >
-              {mode === "add" ? "Add" : "Update"} Staff
+              {!isEditMode ? "Add" : "Update"} Staff
             </ButtonWithLoader>
           </DialogFooterBordered>
         </form>

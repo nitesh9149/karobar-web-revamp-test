@@ -126,6 +126,7 @@ export const StaffsTable = ({
                     ) : (
                       <div className="flex gap-2 items-center">
                         <ManageStaffsDialogs
+                          isEditMode={true}
                           staffDetails={{
                             idx: idx,
                             name: name,

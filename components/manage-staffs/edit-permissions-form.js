@@ -44,6 +44,7 @@ const EditPermissionsForm = ({
   const permissionsCategory = permissionsList.map((element) => {
     return element.permissions;
   });
+
   let defaultPermissionCategory = [];
   for (let i = 0; i < permissionsCategory.length; i++) {
     let list = [];
@@ -54,11 +55,13 @@ const EditPermissionsForm = ({
     }
     defaultPermissionCategory.push(list);
   }
+
   const form = useForm({
     defaultValues: {
       permissionsCategory: defaultPermissionCategory,
     },
   });
+  
   const onSubmit = (values) => {
     setRolePermissionValues(values.permissionsCategory.flat());
     toast({ title: "Permissions updated successfully!" });

@@ -10,7 +10,7 @@ import { InviteLink, InviteLinkDialogContent } from "./invite-link-dialog";
 export const ManageStaffsDialogs = ({
   staffDetails = null,
   rolePermissions,
-  mode = "edit",
+  isEditMode = false,
 }) => {
   const [showAddStaffDialog, setShowAddStaffDialog] = useState(false);
   const [showViewPermissionsDialog, setShowViewPermissionsDialog] =
@@ -21,7 +21,7 @@ export const ManageStaffsDialogs = ({
   return (
     <>
       <Dialog open={showAddStaffDialog} onOpenChange={setShowAddStaffDialog}>
-        {mode === "add" ? (
+        {!isEditMode ? (
           <DialogTrigger asChild>
             <Button size="2" iconStart={PlusIcon}>
               Add New Staff
@@ -41,12 +41,12 @@ export const ManageStaffsDialogs = ({
         )}
         <AddStaffDialogContent
           hidden={showViewPermissionsDialog}
-          title={mode === "add" ? "Add New Staff" : "Edit Staff Details"}
+          title={!isEditMode ? "Add New Staff" : "Edit Staff Details"}
         >
           <AddStaffForm
             staffDetails={staffDetails}
             rolePermissions={rolePermissions}
-            mode={mode}
+            isEditMode={isEditMode}
             onSuccessfullCreate={(invitationContent) => {
               setShowAddStaffDialog(false);
               if (invitationContent) {

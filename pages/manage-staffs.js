@@ -4,7 +4,7 @@ import { WatchVideo } from "@/components/manage-staffs/watch-video";
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
 import { rolePermissions } from "@/data/roles-permissions";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { usePaginatedStaffs } from "@/query-mutations/manage-staffs";
+import { useInfiniteStaffs } from "@/query-mutations/manage-staffs";
 import { NextSeo } from "next-seo";
 
 const ManageStaffsPage = () => {
@@ -15,7 +15,7 @@ const ManageStaffsPage = () => {
     fetchNextPage,
     isFetching,
     isFetchingNextPage,
-  } = usePaginatedStaffs();
+  } = useInfiniteStaffs();
   const staffList = data?.pages.flatMap((page) => page.results);
   const staffsCount = data?.pages?.[0]?.count ?? 0;
 
@@ -30,7 +30,7 @@ const ManageStaffsPage = () => {
         >
           <PageActions>
             <ManageStaffsDialogs
-              mode="add"
+              isEditMode={false}
               rolePermissions={{ ...rolePermissions }}
             />
           </PageActions>
