@@ -360,7 +360,7 @@ const InventorySettingsCard = ({
 };
 
 export const DecimalPlacesSection = ({ value, onChange }) => {
-  const [quantity, setQuantity] = useState(value || 1);
+  const [quantity, setQuantity] = useState(value ?? 1);
   return (
     <div className="flex items-center gap-2">
       <IconButton

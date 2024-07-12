@@ -54,13 +54,13 @@ function ItemDetailPage() {
                 </BodyMd>
               </div>
             </div>
-            <div className="flex justify-between gap-2">
+            <div className="flex justify-between gap-2 flex-shrink-0">
               <ItemOperationDropdown item={itemDetail} />
               <ItemActionDropdown item={itemDetail} />
             </div>
           </div>
           <div className="mt-6">
-            <ul className="flex flex-wrap gap-x-14">
+            <ul className="flex flex-wrap gap-x-14 gap-y-4">
               <ItemInfo
                 label="Stock Quantity"
                 value={`${quantityFormatter(itemDetail?.net_quantity ?? 0)} ${

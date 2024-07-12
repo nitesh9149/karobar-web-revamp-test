@@ -26,7 +26,6 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { MultiImageUpload } from "../../multi-image-upload";
-import { PartiesSelect } from "../../parties-select";
 import { PaymentSelect } from "@/components/payment-select";
 import { useToast } from "@/hooks/use-toast";
 import { formatISO } from "date-fns";
@@ -45,6 +44,7 @@ import { BodySm } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { DeletePaymentAlertDialog } from "./payment-actions";
 import { AlertDialog } from "@/components/ui/alert-dialog";
+import { PartiesCombobox } from "@/components/parties-combobox";
 
 const PaymentDialogContent = ({ title, children, trailingNode, ...props }) => {
   const [showPrefixDialog, setShowPrefixDialog] = useState(false);
@@ -305,8 +305,9 @@ const PaymentForm = ({
                           <AmountIndicator value={field.value?.balance} />
                         )}
                       </div>
-                      <PartiesSelect
+                      <PartiesCombobox
                         {...field}
+                        autoFocus
                         disabled={disableField}
                         placeholder="Search for party"
                       />
@@ -422,6 +423,15 @@ const PaymentForm = ({
               </Fragment>
             ) : (
               <Fragment>
+                <ButtonWithLoader
+                  disabledAndLoading={
+                    !isSaveAndNewMode && createOrUpdatePaymentMutation.isPending
+                  }
+                  intent="primary"
+                  type="submit"
+                >
+                  {isEditMode ? "Update" : "Save"} {type}
+                </ButtonWithLoader>
                 {isEditMode ? (
                   <DialogClose asChild>
                     <Button intent="outline">Cancel</Button>
@@ -434,20 +444,12 @@ const PaymentForm = ({
                       createOrUpdatePaymentMutation.isPending
                     }
                     type="submit"
+                    className="-order-1"
                     intent="outline"
                   >
                     Save & New
                   </ButtonWithLoader>
                 )}
-                <ButtonWithLoader
-                  disabledAndLoading={
-                    !isSaveAndNewMode && createOrUpdatePaymentMutation.isPending
-                  }
-                  intent="primary"
-                  type="submit"
-                >
-                  {isEditMode ? "Update" : "Save"} {type}
-                </ButtonWithLoader>
               </Fragment>
             )}
           </DialogFooterBordered>

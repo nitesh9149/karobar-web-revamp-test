@@ -28,7 +28,7 @@ import {
   AlertDialogFooter,
   AlertDialogTrigger,
 } from "../ui/alert-dialog";
-import { RemarkHoverCard } from "../remark-hover-card";
+import { RemarkHoverCard } from "../hover-cards";
 import { DateTooltip } from "../date-tooltip";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { ExpandableSearch } from "../expandable-search";

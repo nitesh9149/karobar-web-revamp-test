@@ -1,5 +1,4 @@
 import { forwardRef, useState } from "react";
-import { FormControl } from "../ui/form";
 import {
   Combobox,
   ComboboxContent,
@@ -53,6 +52,12 @@ export const ItemCategoriesCombobox = forwardRef(function (
       value={value}
       immediate
       onChange={(value) => {
+        if (query?.length > 100) {
+          return toast({
+            intent: "destructiveOutline",
+            title: "Category should not exceed 100 characters.",
+          });
+        }
         onChange(value);
         if (value?.idx === null) {
           createCategoryMutation.mutate({ name: query });
@@ -64,7 +69,8 @@ export const ItemCategoriesCombobox = forwardRef(function (
         intent="transparent"
         size={type === "filter" ? "slim" : "normal"}
         className={cn(
-          type === "filter" && "pr-8 max-w-[170px] hover:bg-transparent",
+          "pr-8",
+          type === "filter" && "max-w-[170px] hover:bg-transparent",
           className
         )}
         placeholder={placeholder}

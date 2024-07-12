@@ -178,7 +178,7 @@ const AddUpdateAccountForm = ({
                         maxLength="100"
                         intent="transparent"
                         placeholder={
-                          isAccountTypeWallet ? "eg. Esewa" : "eg. NIC asia"
+                          isAccountTypeWallet ? "eg. eSewa" : "eg. NIC asia"
                         }
                         {...field}
                       />

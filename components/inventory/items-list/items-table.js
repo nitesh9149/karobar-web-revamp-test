@@ -48,11 +48,11 @@ import { ItemOperationDropdown } from "../item-detail/item-detail-operations";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { getFirstCharUpperCase } from "@/utils";
+import { cn, getFirstCharUpperCase } from "@/utils";
 import { ImagePreview } from "@/components/image-preview";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { ItemCategoriesCombobox } from "../item-categories-combobox";
-import { NameHoverCard } from "@/components/remark-hover-card";
+import { TextHoverCard } from "@/components/hover-cards";
 
 export function ItemsTable() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -106,7 +106,7 @@ export function ItemsTable() {
 
   return (
     <>
-      <PageHeader title="Items List">
+      <PageHeader title={`Items List (${itemsCount ?? 0})`}>
         <ItemListPageAction />
       </PageHeader>
       <div className="mt-8 mb-4">
@@ -178,7 +178,7 @@ export function ItemsTable() {
         {isLoading || itemsCount > 0 ? (
           <Table
             ref={tableContainerRef}
-            containerClassName="max-h-[450px] overflow-y-auto"
+            containerClassName="max-h-[700px] overflow-y-auto"
             onTableContainerScroll={fetchMoreOnBottomReached}
           >
             <TableHeader>
@@ -207,7 +207,7 @@ export function ItemsTable() {
                     className="cursor-pointer"
                   >
                     <TableCell>
-                      <div className="flex gap-3 items-center">
+                      <div className="flex gap-3 items-center capitalize">
                         <ImagePreview src={[item?.image_1]}>
                           <Avatar size="1">
                             <AvatarImage src={item?.image_1} alt={item?.name} />
@@ -217,15 +217,21 @@ export function ItemsTable() {
                           </Avatar>
                         </ImagePreview>
                         {item?.name ? (
-                          <NameHoverCard name={item.name} />
+                          <TextHoverCard text={item.name} />
                         ) : (
                           TABLE_FALLBACK_TEXT
                         )}
                       </div>
                     </TableCell>
-                    <TableCell>{item?.item_type_title}</TableCell>
+                    <TableCell className="min-w-24">
+                      {item?.item_type_title}
+                    </TableCell>
                     <TableCell>
-                      {item?.category_title || TABLE_FALLBACK_TEXT}
+                      {item?.category_title ? (
+                        <TextHoverCard text={item.category_title} />
+                      ) : (
+                        TABLE_FALLBACK_TEXT
+                      )}
                     </TableCell>
                     <TableCell>{item?.code || TABLE_FALLBACK_TEXT}</TableCell>
                     <TableCell>
@@ -238,11 +244,12 @@ export function ItemsTable() {
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <button
-                              className={
+                              className={cn(
+                                "text-nowrap",
                                 item?.net_quantity > 0
                                   ? "text-orange"
                                   : "text-error"
-                              }
+                              )}
                             >
                               {quantityFormatter(item?.net_quantity ?? 0)}{" "}
                               {item?.primary_unit_title}

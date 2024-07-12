@@ -176,7 +176,6 @@ export const BusinessProfileForm = ({ businessDetail }) => {
     updateBusinessFn(formData);
   }
 
-  console.log("form.formState", form.formState.errors, form.getValues());
   const [province, district] = form.watch(["province", "district"]);
   const totalAccounts = businessDetail.total_accounts;
   return (
@@ -441,11 +440,6 @@ const SectionTitle = ({ title }) => {
   );
 };
 
-const panTypes = [
-  { label: "PAN", value: "pan" },
-  { label: "VAT", value: "vat" },
-];
-
 // ComboBox
 const ProvinceComboBox = forwardRef(function ({ value, onChange }, ref) {
   const country = useUserCountry();
@@ -654,3 +648,9 @@ const MunicipalityComboBox = forwardRef(function (
 });
 
 MunicipalityComboBox.displayName = "MunicipalityComboBox";
+
+// datas
+const panTypes = [
+  { label: "PAN", value: "pan" },
+  { label: "VAT", value: "vat" },
+];

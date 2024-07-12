@@ -21,8 +21,15 @@ import { PlusIcon } from "./icons";
 import { useToast } from "@/hooks/use-toast";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
-const PartiesSelect = React.forwardRef(function (
-  { value, disabled, onChange, placeholder = "Search for party", ...props },
+const PartiesCombobox = React.forwardRef(function (
+  {
+    value,
+    disabled,
+    onChange,
+    placeholder = "Search for party",
+    autoFocus = false,
+    ...props
+  },
   ref
 ) {
   const currencyFormatter = useCurrencyPositionFormatter();
@@ -80,6 +87,7 @@ const PartiesSelect = React.forwardRef(function (
         <ComboboxInput
           ref={ref}
           intent="transparent"
+          autoFocus={autoFocus}
           placeholder={placeholder}
           disabled={disabled}
           displayValue={(val) => val?.name}
@@ -136,6 +144,6 @@ const PartiesSelect = React.forwardRef(function (
   );
 });
 
-PartiesSelect.displayName = "PartiesSelect";
+PartiesCombobox.displayName = "PartiesCombobox";
 
-export { PartiesSelect };
+export { PartiesCombobox };

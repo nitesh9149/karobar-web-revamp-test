@@ -40,6 +40,7 @@ import { ChevronDown } from "@/components/icons";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
 import { ItemCategoriesCombobox } from "../item-categories-combobox";
+import { RedirectLoader } from "@/components/redirect-loader";
 
 export const AddItemForm = ({
   isEditMode = false,
@@ -49,6 +50,7 @@ export const AddItemForm = ({
   taxOptions,
   categoryId,
 }) => {
+  console.log("categoryId", categoryId);
   const [currentTab, setCurrentTab] = useState("pricing");
   const router = useRouter();
   const { toast } = useToast();
@@ -71,6 +73,9 @@ export const AddItemForm = ({
       if (isSaveAndNewMode) {
         form.reset();
         return setSaveAndNewMode(false);
+      }
+      if (isEditMode) {
+        return router.back();
       }
       router.push("/inventory/items-list");
     },
@@ -128,7 +133,7 @@ export const AddItemForm = ({
           ? initialvalues?.secondary_unit
           : settings?.defaultUnit?.secondaryUnit || "",
         conversionRate: isEditMode
-          ? initialvalues.conversion_rate
+          ? initialvalues?.conversion_rate
           : settings?.defaultUnit?.conversionRate || "",
       },
       taxRate: initialvalues?.tax_rate ?? "",
@@ -152,7 +157,9 @@ export const AddItemForm = ({
       expiryDate: new Date(),
       asOfDate: new Date(),
       description: initialvalues?.description || "",
-      images: isEditMode ? getImageWithPreviews(initialvalues.image_1) : [null],
+      images: isEditMode
+        ? getImageWithPreviews(initialvalues?.image_1)
+        : [null],
       openingStock: {
         stock: parseFloat(initialvalues?.opening_stock) || "",
         type: "primary",
@@ -300,7 +307,6 @@ export const AddItemForm = ({
               </FormItem>
             )}
           />
-
           <FormField
             control={form.control}
             name="itemType"

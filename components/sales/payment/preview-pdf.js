@@ -125,10 +125,7 @@ const PreviewPdf = React.forwardRef(
             />
           </div>
           <div className="space-y-3">
-            <InfoText
-              title="Voucher No"
-              value={paymentDetails?.number?.replace("/", "")}
-            />
+            <InfoText title="Voucher No" value={paymentDetails?.number} />
             <InfoText
               title="Date"
               value={

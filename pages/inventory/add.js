@@ -13,6 +13,7 @@ import { HeadingLg } from "@/components/ui/typography";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import {
+  useAllInventoryCategories,
   useAllInventoryUnits,
   useInventoryItemDetail,
 } from "@/query-mutations/inventory";
@@ -49,8 +50,13 @@ const AddInventoryItemPage = () => {
   );
 
   const { data: units, isLoading: isUnitsLoading } = useAllInventoryUnits();
+  const { data: categories, loading: isCategoriesLoading } =
+    useAllInventoryCategories();
 
-  console.log("cate", categoryId);
+  //when add mode, general is selected by default
+  const generalCategoryId = categories?.find(
+    (category) => category?.name?.toLowerCase() === "general"
+  )?.idx;
 
   return (
     <>
@@ -75,7 +81,7 @@ const AddInventoryItemPage = () => {
             <TooltipContent title="Inventory Settings" />
           </Tooltip>
         </div>
-        {isLoading || isUnitsLoading ? (
+        {isLoading || isUnitsLoading || isCategoriesLoading ? (
           <AddItemSkeleton />
         ) : (
           <AddItemForm
@@ -83,7 +89,7 @@ const AddInventoryItemPage = () => {
             initialvalues={itemDetail}
             settings={inventorySettings}
             units={units}
-            categoryId={categoryId}
+            categoryId={categoryId || generalCategoryId}
             taxOptions={transformTaxOptions(taxRate)}
           />
         )}
