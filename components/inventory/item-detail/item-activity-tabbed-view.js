@@ -17,7 +17,7 @@ import { useInfiniteInventoryTransactions } from "@/query-mutations/inventory";
 import { cn } from "@/utils";
 import { useState } from "react";
 import { TableEmptySection } from "./table-empty";
-import { RemarkHoverCard } from "@/components/remark-hover-card";
+import { RemarkHoverCard } from "@/components/hover-cards";
 import {
   Select,
   SelectContent,
@@ -83,7 +83,7 @@ export function ItemActivityTabbedView({ itemId }) {
       ) : (
         <Table
           ref={tableContainerRef}
-          containerClassName="max-h-[450px] overflow-y-auto"
+          containerClassName="max-h-[650px] overflow-y-auto"
           onTableContainerScroll={fetchMoreOnBottomReached}
         >
           <TableHeader>
@@ -113,7 +113,7 @@ export function ItemActivityTabbedView({ itemId }) {
                 }) => {
                   return (
                     <TableRow key={idx}>
-                      <TableCell>
+                      <TableCell className="min-w-28">
                         <div>
                           <h3>{type_title}</h3>
                           {/* {isEven ? (
@@ -123,10 +123,10 @@ export function ItemActivityTabbedView({ itemId }) {
                       )} */}
                         </div>
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="min-w-28">
                         <DateTooltip date={date} />
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="min-w-28">
                         <p
                           className={cn(
                             "capitalize text-14 font-medium",
@@ -141,7 +141,7 @@ export function ItemActivityTabbedView({ itemId }) {
                           </span>
                         </p>
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="min-w-28">
                         <Badge
                           intent={
                             quantity > low_stock ? "primarySoft" : "errorSoft"
@@ -152,7 +152,7 @@ export function ItemActivityTabbedView({ itemId }) {
                       </TableCell>
                       <TableCell>
                         {note ? (
-                          <RemarkHoverCard remark={note} />
+                          <RemarkHoverCard className="max-w-40" remark={note} />
                         ) : (
                           TABLE_FALLBACK_TEXT
                         )}
