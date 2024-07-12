@@ -50,7 +50,6 @@ export const AddItemForm = ({
   taxOptions,
   categoryId,
 }) => {
-  console.log("categoryId", categoryId);
   const [currentTab, setCurrentTab] = useState("pricing");
   const router = useRouter();
   const { toast } = useToast();
@@ -74,10 +73,7 @@ export const AddItemForm = ({
         form.reset();
         return setSaveAndNewMode(false);
       }
-      if (isEditMode) {
-        return router.back();
-      }
-      router.push("/inventory/items-list");
+      router.back();
     },
     onError: ({ response }) => {
       const errorObj = response?.data?.detail;

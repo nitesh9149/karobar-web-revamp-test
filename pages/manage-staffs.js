@@ -2,14 +2,23 @@ import { ManageStaffsDialogs } from "@/components/manage-staffs/manage-staffs-di
 import { StaffsTable } from "@/components/manage-staffs/staffs-table";
 import { WatchVideo } from "@/components/manage-staffs/watch-video";
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
+import { rolePermissions } from "@/data/roles-permissions";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { usePaginatedStaffs } from "@/query-mutations/manage-staffs";
+import { useInfiniteStaffs } from "@/query-mutations/manage-staffs";
 import { NextSeo } from "next-seo";
 
 const ManageStaffsPage = () => {
-  const { data, isLoading, hasNextPage, fetchNextPage, isFetching, isFetchingNextPage } = usePaginatedStaffs();
+  const {
+    data,
+    isLoading,
+    hasNextPage,
+    fetchNextPage,
+    isFetching,
+    isFetchingNextPage,
+  } = useInfiniteStaffs();
   const staffList = data?.pages.flatMap((page) => page.results);
   const staffsCount = data?.pages?.[0]?.count ?? 0;
+
   return (
     <>
       <NextSeo title="Manage Staffs" />
@@ -20,7 +29,10 @@ const ManageStaffsPage = () => {
           }`}
         >
           <PageActions>
-            <ManageStaffsDialogs mode="add" />
+            <ManageStaffsDialogs
+              isEditMode={false}
+              rolePermissions={{ ...rolePermissions }}
+            />
           </PageActions>
         </PageHeader>
         <div className="pt-10">
