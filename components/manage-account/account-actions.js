@@ -222,7 +222,7 @@ function EditPaymentAccountDialog({ children }) {
         </TooltipTrigger>
         <TooltipContent title="Edit Account" />
       </Tooltip>
-      <AddUpdateAccountDialogContent mode="edit">
+      <AddUpdateAccountDialogContent editMode>
         <AddUpdateAccountForm
           detail={paymentAccountDetailQuery?.data}
           afterSuccess={() => setIsAccountDialogOpen(false)}

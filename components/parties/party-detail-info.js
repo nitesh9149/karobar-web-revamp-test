@@ -64,7 +64,7 @@ function PartyDetailInfo() {
           </div>
 
           <div className="mt-4 flex gap-2.5">
-            <ManagePartyDropdownMenu />
+            <ManagePartyDropdownMenu canDelete={partyDetail?.can_delete} />
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button iconStart={GiftIcon} intent="outline" size="2">

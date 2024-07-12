@@ -272,11 +272,11 @@ function TransactionRow({ transaction }) {
                 ? null
                 : `#${transaction.number}`}
             </BodySm>
-            {transactionTypes.includes(transaction.type) ? null : (
+            {transaction.party_details?.name ? (
               <BodyXs>
                 {transaction.party_details?.name ?? TABLE_FALLBACK_TEXT}
               </BodyXs>
-            )}
+            ) : null}
 
             <ImageGridWithPreviews
               images={[
@@ -576,13 +576,14 @@ const transactionTypes = [
   { label: "All Transactions", value: ALL_TRANSACTIONS },
   { label: "Sales", value: "sale" },
   { label: "Purchase", value: "purchase" },
+  { label: "Income", value: "income" },
   { label: "Payment In", value: "payment-in" },
   { label: "Payment Out", value: "payment-out" },
   { label: "Sales Return", value: "sale-return" },
   { label: "Purchase Return", value: "purchase-return" },
   { label: "Expense", value: "expense" },
-  { label: "Add Money", value: "add-cash" },
-  { label: "Reduce Money", value: "reduce-cash" },
+  { label: "Add Money", value: "add-money" },
+  { label: "Reduce Money", value: "reduce-money" },
   { label: "Transfer", value: "transfer-balance" },
 ];
 
