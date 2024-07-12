@@ -7,17 +7,21 @@ import { IconButton } from "../ui/icon-button";
 import { AddStaffDialogContent, AddStaffForm } from "./add-staff-form";
 import { Button } from "../ui/button";
 import { InviteLink, InviteLinkDialogContent } from "./invite-link-dialog";
-export const ManageStaffsDialogs = ({ staffDetails = null, mode = "edit" }) => {
+export const ManageStaffsDialogs = ({
+  staffDetails = null,
+  rolePermissions,
+  isEditMode = false,
+}) => {
   const [showAddStaffDialog, setShowAddStaffDialog] = useState(false);
   const [showViewPermissionsDialog, setShowViewPermissionsDialog] =
     useState(false);
   const [showInviteLinkDialog, setShowInviteLinkDialog] = useState(false);
   const [invitationContent, setInvitationContent] = useState("");
-  
+
   return (
     <>
       <Dialog open={showAddStaffDialog} onOpenChange={setShowAddStaffDialog}>
-        {mode === "add" ? (
+        {!isEditMode ? (
           <DialogTrigger asChild>
             <Button size="2" iconStart={PlusIcon}>
               Add New Staff
@@ -37,11 +41,12 @@ export const ManageStaffsDialogs = ({ staffDetails = null, mode = "edit" }) => {
         )}
         <AddStaffDialogContent
           hidden={showViewPermissionsDialog}
-          title={mode === "add" ? "Add New Staff" : "Edit Staff Details"}
+          title={!isEditMode ? "Add New Staff" : "Edit Staff Details"}
         >
           <AddStaffForm
             staffDetails={staffDetails}
-            mode={mode}
+            rolePermissions={rolePermissions}
+            isEditMode={isEditMode}
             onSuccessfullCreate={(invitationContent) => {
               setShowAddStaffDialog(false);
               if (invitationContent) {
@@ -68,4 +73,3 @@ export const ManageStaffsDialogs = ({ staffDetails = null, mode = "edit" }) => {
     </>
   );
 };
-
