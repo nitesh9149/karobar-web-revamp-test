@@ -14,7 +14,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
-function usePaginatedStaffs() {
+function useInfiniteStaffs() {
   const {
     business: { business },
   } = useBusiness();
@@ -39,10 +39,10 @@ function usePermissions() {
   });
 }
 
-function useCreateOrUpdateStaff({ mode = "add", onSuccess, onError }) {
+function useCreateOrUpdateStaff({ isEditMode = false, onSuccess, onError }) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: mode === "edit" ? updateStaff : createStaff,
+    mutationFn: isEditMode ? updateStaff : createStaff,
     onSuccess(data) {
       queryClient.invalidateQueries({ queryKey: ["staffs"] });
       onSuccess?.(data);
@@ -66,7 +66,7 @@ function useDeleteStaff({ onSuccess }) {
 
 export {
   useCreateOrUpdateStaff,
-  usePaginatedStaffs,
+  useInfiniteStaffs,
   usePermissions,
   useDeleteStaff,
 };
