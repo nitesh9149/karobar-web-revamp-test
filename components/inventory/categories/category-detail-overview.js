@@ -9,8 +9,9 @@ import Error from "next/error";
 import { Fragment } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { NextSeo } from "next-seo";
+import { ExpandableSearch } from "@/components/expandable-search";
 
-function CategoryDetailOverview() {
+function CategoryDetailOverview({ search, setSearch }) {
   const router = useRouter();
   const inventoryCategoryId = router.query.id;
 
@@ -34,7 +35,9 @@ function CategoryDetailOverview() {
           <div className="space-y-1.5">
             {!isLoading ? (
               <Fragment>
-                <HeadingLg as="h3">{categoryDetail?.name}</HeadingLg>
+                <HeadingLg className="break-all" as="h3">
+                  {categoryDetail?.name}
+                </HeadingLg>
                 <BodyMd className="text-default-secondary">
                   {categoryDetail?.total_items} Items
                 </BodyMd>
@@ -47,6 +50,7 @@ function CategoryDetailOverview() {
             )}
           </div>
           <div className="flex items-start gap-2 flex-shrink-0">
+            <ExpandableSearch value={search} onChange={setSearch} />
             <ButtonLink
               href={`/inventory/add/?category=${inventoryCategoryId}`}
               disabled={isLoading}
