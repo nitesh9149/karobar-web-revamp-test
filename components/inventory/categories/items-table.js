@@ -29,16 +29,21 @@ import Image from "next/image";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { useDebounce } from "@/hooks/use-debounce";
 
-export function ItemsTable() {
+export function ItemsTable({ search }) {
   const router = useRouter();
+  const debouncedSearch = useDebounce(search);
   const currencyFormatter = useCurrencyPositionFormatter();
   const categoryId = router.query.id;
+
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
     useInventoryItems({
       category: categoryId,
       page_size: 20,
+      search: debouncedSearch,
     });
+
   const itemsList = data?.pages.flatMap((page) => page.results);
   const itemsCount = data?.pages?.[0]?.count ?? 0;
   const [tableContainerRef, fetchMoreOnBottomReached] =
@@ -178,8 +183,8 @@ function EmptyItemsTable() {
         <EmptyHeader>
           <EmptyTitle>No Items Found</EmptyTitle>
           <EmptyDescription>
-            To add items to this category, click on the &apos;Add New Item&apos;
-            button.
+            Please search with different keywords or create new items to this
+            category
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
