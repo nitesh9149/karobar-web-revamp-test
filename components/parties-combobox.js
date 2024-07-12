@@ -22,7 +22,14 @@ import { useToast } from "@/hooks/use-toast";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 const PartiesCombobox = React.forwardRef(function (
-  { value, disabled, onChange, placeholder = "Search for party", ...props },
+  {
+    value,
+    disabled,
+    onChange,
+    placeholder = "Search for party",
+    autoFocus = false,
+    ...props
+  },
   ref
 ) {
   const currencyFormatter = useCurrencyPositionFormatter();

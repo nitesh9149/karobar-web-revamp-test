@@ -44,7 +44,7 @@ import { BodySm } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { DeletePaymentAlertDialog } from "./payment-actions";
 import { AlertDialog } from "@/components/ui/alert-dialog";
-import { PartiesComboBox } from "./parties-combobox";
+import { PartiesCombobox } from "@/components/parties-combobox";
 
 const PaymentDialogContent = ({ title, children, trailingNode, ...props }) => {
   const [showPrefixDialog, setShowPrefixDialog] = useState(false);
@@ -305,7 +305,7 @@ const PaymentForm = ({
                           <AmountIndicator value={field.value?.balance} />
                         )}
                       </div>
-                      <PartiesComboBox
+                      <PartiesCombobox
                         {...field}
                         autoFocus
                         disabled={disableField}

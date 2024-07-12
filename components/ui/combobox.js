@@ -84,7 +84,7 @@ const ComboboxContent = React.forwardRef(
         anchor={portal === false ? undefined : anchor}
         portal={portal}
         className={cn(
-          "z-10 p-2 rounded-4 border bg-background [--anchor-max-height:384px] [--anchor-gap:8px]  scrollbar-thin overflow-y-auto  border-border text-default shadow-5",
+          "z-10 p-2 rounded-4 border bg-background [--anchor-max-height:200px] [--anchor-gap:8px]  scrollbar-thin overflow-y-auto  border-border text-default shadow-5",
           sameAsInputWidth ? "w-[var(--input-width)]" : "min-w-[12rem]",
           portal === false && "absolute mt-2 ",
           className

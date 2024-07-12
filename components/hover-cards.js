@@ -1,10 +1,13 @@
 import React from "react";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "./ui/hover-card";
+import { cn } from "@/utils";
 
-export function RemarkHoverCard({ remark }) {
+export function RemarkHoverCard({ remark, className }) {
   return (
     <HoverCard>
-      <HoverCardTrigger className="inline-block max-w-32 truncate">
+      <HoverCardTrigger
+        className={cn("inline-block max-w-32 truncate", className)}
+      >
         {remark}
       </HoverCardTrigger>
       <HoverCardContent>{remark}</HoverCardContent>
@@ -12,13 +15,15 @@ export function RemarkHoverCard({ remark }) {
   );
 }
 
-export function NameHoverCard({ name }) {
+export function TextHoverCard({ text, className }) {
   return (
     <HoverCard>
-      <HoverCardTrigger className="inline-block max-w-32 truncate">
-        {name}
+      <HoverCardTrigger
+        className={cn("inline-block max-w-32 truncate", className)}
+      >
+        {text}
       </HoverCardTrigger>
-      <HoverCardContent>{name}</HoverCardContent>
+      <HoverCardContent>{text}</HoverCardContent>
     </HoverCard>
   );
 }

@@ -40,6 +40,7 @@ import { ChevronDown } from "@/components/icons";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
 import { ItemCategoriesCombobox } from "../item-categories-combobox";
+import { RedirectLoader } from "@/components/redirect-loader";
 
 export const AddItemForm = ({
   isEditMode = false,
@@ -49,6 +50,7 @@ export const AddItemForm = ({
   taxOptions,
   categoryId,
 }) => {
+  console.log("categoryId", categoryId);
   const [currentTab, setCurrentTab] = useState("pricing");
   const router = useRouter();
   const { toast } = useToast();
@@ -305,7 +307,6 @@ export const AddItemForm = ({
               </FormItem>
             )}
           />
-
           <FormField
             control={form.control}
             name="itemType"

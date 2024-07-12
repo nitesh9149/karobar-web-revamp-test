@@ -8,10 +8,14 @@ import {
 } from "@/components/ui/form";
 import { Input, PositiveDecimalInput } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React from "react";
+import React, { forwardRef, useState } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
-import { Button, ButtonWithLoader } from "@/components/ui/button";
+import {
+  Button,
+  ButtonAsInput,
+  ButtonWithLoader,
+} from "@/components/ui/button";
 import {
   DialogClose,
   DialogContentBordered,
@@ -30,6 +34,23 @@ import { cn } from "@/utils";
 import { useAllInventoryUnits } from "@/query-mutations/inventory";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxLoader,
+} from "./ui/combobox";
+import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
+import {
+  Command,
+  CommandEmpty,
+  CommandInput,
+  CommandItem,
+  CommandItemIndicator,
+  CommandList,
+} from "./ui/command";
 
 const DefaultUnitDialogContent = ({ title, children }) => {
   return (
@@ -104,7 +125,7 @@ const DefaultUnitForm = ({
                   <FormItem>
                     <FormLabel>Primary Unit</FormLabel>
                     <FormControl>
-                      <UnitSelect
+                      <UnitsComboBox
                         value={field.value}
                         onChange={(value) => field.onChange(value)}
                         units={units}
@@ -125,7 +146,7 @@ const DefaultUnitForm = ({
                   <FormItem>
                     <FormLabel>Secondary Unit</FormLabel>
                     <FormControl>
-                      <UnitSelect
+                      <UnitsComboBox
                         value={field.value}
                         onChange={(value) => field.onChange(value)}
                         units={units}
@@ -202,41 +223,65 @@ const DefaultUnitForm = ({
   );
 };
 
-const UnitSelect = ({
-  value,
-  onChange,
-  placeholder,
-  disabledUnit = "",
-  className,
-  units,
-  ...props
-}) => {
-  const filteredUnits = units?.filter(({ idx }) => disabledUnit !== idx);
+const UnitsComboBox = forwardRef(function (
+  { value, onChange, units, placeholder, disabledUnit },
+  ref
+) {
+  const [open, setOpen] = useState(false);
+  const filteredUnits = units?.filter((unit) => unit.idx !== disabledUnit);
+  const displayValue = filteredUnits?.find((unit) => unit.idx === value);
+
   return (
-    <Select onValueChange={onChange} value={value}>
-      <FormControl>
-        <SelectTrigger
-          intent="transparent"
-          size="2"
-          className={cn(className)}
-          {...props}
-        >
-          <SelectValue placeholder={placeholder} />
-        </SelectTrigger>
-      </FormControl>
-      <SelectContent sameAsTriggerWidth className="max-h-40">
-        {filteredUnits?.map(({ name, idx, short }) => (
-          <SelectItem key={idx} value={idx}>
-            <SelectItemText>
-              <span>{name}</span>
-              <span className="ml-0.5">({short})</span>
-            </SelectItemText>
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <FormControl>
+          <ButtonAsInput
+            intent="transparent"
+            ref={ref}
+            displayValue={displayValue}
+            containerClassname="max-w-10/11 truncate"
+          >
+            {displayValue
+              ? `${displayValue?.name} (${displayValue?.short})`
+              : placeholder}
+          </ButtonAsInput>
+        </FormControl>
+      </PopoverTrigger>
+      <PopoverContent
+        portal={false}
+        sameAsTriggerWidth
+        className="border border-border p-0"
+      >
+        <Command>
+          <CommandInput placeholder="Search Units" />
+          <CommandEmpty>No unit found.</CommandEmpty>
+          <CommandList>
+            {filteredUnits?.map((unit) => {
+              const isSelected = unit.idx === value;
+              return (
+                <CommandItem
+                  key={unit.idx}
+                  value={unit.name}
+                  onSelect={() => {
+                    onChange(isSelected ? "" : unit.idx);
+                    setOpen(false);
+                  }}
+                >
+                  <CommandItemIndicator isSelected={isSelected} />
+                  <span className="break-all">
+                    {unit?.name} ({unit?.short})
+                  </span>
+                </CommandItem>
+              );
+            })}
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
   );
-};
+});
+
+UnitsComboBox.displayName = "UnitsComboBox";
 
 const defaultUnitSchema = z
   .object({

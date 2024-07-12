@@ -48,11 +48,11 @@ import { ItemOperationDropdown } from "../item-detail/item-detail-operations";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { getFirstCharUpperCase } from "@/utils";
+import { cn, getFirstCharUpperCase } from "@/utils";
 import { ImagePreview } from "@/components/image-preview";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { ItemCategoriesCombobox } from "../item-categories-combobox";
-import { NameHoverCard } from "@/components/hover-cards";
+import { TextHoverCard } from "@/components/hover-cards";
 
 export function ItemsTable() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -178,7 +178,7 @@ export function ItemsTable() {
         {isLoading || itemsCount > 0 ? (
           <Table
             ref={tableContainerRef}
-            containerClassName="max-h-[780px] overflow-y-auto"
+            containerClassName="max-h-[700px] overflow-y-auto"
             onTableContainerScroll={fetchMoreOnBottomReached}
           >
             <TableHeader>
@@ -186,7 +186,7 @@ export function ItemsTable() {
                 <TableHead>Item Name</TableHead>
                 <TableHead>Type</TableHead>
                 <TableHead>Category</TableHead>
-                {/* <TableHead>Item Code</TableHead> */}
+                <TableHead>Item Code</TableHead>
                 <TableHead>Quantity</TableHead>
                 <TableHead>Sales Price</TableHead>
                 <TableHead>Purchase Price</TableHead>
@@ -217,17 +217,23 @@ export function ItemsTable() {
                           </Avatar>
                         </ImagePreview>
                         {item?.name ? (
-                          <NameHoverCard name={item.name} />
+                          <TextHoverCard text={item.name} />
                         ) : (
                           TABLE_FALLBACK_TEXT
                         )}
                       </div>
                     </TableCell>
-                    <TableCell>{item?.item_type_title}</TableCell>
-                    <TableCell>
-                      {item?.category_title || TABLE_FALLBACK_TEXT}
+                    <TableCell className="min-w-24">
+                      {item?.item_type_title}
                     </TableCell>
-                    {/* <TableCell>{item?.code || TABLE_FALLBACK_TEXT}</TableCell> */}
+                    <TableCell>
+                      {item?.category_title ? (
+                        <TextHoverCard text={item.category_title} />
+                      ) : (
+                        TABLE_FALLBACK_TEXT
+                      )}
+                    </TableCell>
+                    <TableCell>{item?.code || TABLE_FALLBACK_TEXT}</TableCell>
                     <TableCell>
                       {item?.net_quantity > item?.low_stock ? (
                         <p className="text-nowrap">
@@ -238,11 +244,12 @@ export function ItemsTable() {
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <button
-                              className={
+                              className={cn(
+                                "text-nowrap",
                                 item?.net_quantity > 0
                                   ? "text-orange"
                                   : "text-error"
-                              }
+                              )}
                             >
                               {quantityFormatter(item?.net_quantity ?? 0)}{" "}
                               {item?.primary_unit_title}
