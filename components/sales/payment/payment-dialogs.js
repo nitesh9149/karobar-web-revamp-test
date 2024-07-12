@@ -12,7 +12,7 @@ const AddPaymentDialog = ({
   paymentDetails,
   paymentMethods,
 }) => {
-  const [showPaymentDialog, setShowPaymentDialog] = useState();
+  const [showPaymentDialog, setShowPaymentDialog] = useState(false);
   const { data } = useSerialNumbers();
   const prevSerialNumber =
     data?.[type === "Payment In" ? "payment-in" : "payment-out"] || "";

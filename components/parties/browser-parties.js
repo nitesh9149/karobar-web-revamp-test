@@ -1,4 +1,4 @@
-import { Fragment, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { AddPartyBtnGroup } from "./add-party-btn-group";
 import {
@@ -292,11 +292,11 @@ const sortByOptions = [
   },
   {
     label: "Amount: High to Low",
-    value: "balance__amount",
+    value: "-abs_amount",
   },
   {
     label: "Amount: Low to High",
-    value: "-balance__amount",
+    value: "abs_amount",
   },
   {
     label: "Name: A to Z",

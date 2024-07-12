@@ -29,9 +29,9 @@ function ManagePartyDropdownMenu() {
     handleDialogItemOpenChange,
     setDropdownOpen,
   } = useDialogWithDropdown();
-
   const [deletePartyDialogOpen, setDeletePartyDialogOpen] = useState(false);
   const onDropdownSelect = (e) => e.preventDefault();
+
   return (
     <Fragment>
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
@@ -138,6 +138,7 @@ function DeletePartyAlertDialog({ afterSuccess }) {
 //       router.replace("/parties");
 //     },
 //   });
+
 //   return (
 //     <AlertDialogContentBasic
 //       title={settled ? "Delete Party?" : "Cannot Delete This Party"}
