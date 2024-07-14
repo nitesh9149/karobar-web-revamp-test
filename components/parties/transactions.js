@@ -1,5 +1,5 @@
 import React, { Fragment, useState } from "react";
-import { HeadingLg } from "../ui/typography";
+import { BodySm, HeadingLg } from "../ui/typography";
 import { NoResultsIcon, PlusIcon, UnfoldIcon } from "../icons";
 import {
   DropdownMenu,
@@ -44,6 +44,7 @@ import {
   PaymentForm,
 } from "../sales/payment/payment-form";
 import { usePaymentAccounts } from "@/query-mutations/payment";
+import { usePartyDetail } from "@/query-mutations/parties";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -174,6 +175,7 @@ function PartyTransactionRow({ transaction }) {
     party_net_balance,
     used_amount,
     total_amount,
+    number,
     type,
     date,
     note,
@@ -184,8 +186,15 @@ function PartyTransactionRow({ transaction }) {
   } = transaction;
 
   const status = getInvoiceStatus(total_amount, used_amount);
+  const isPartyOpeningBalance = type === "party-opening-balance";
 
-  const isPartyOpeningBalance = transaction.type === "party-opening-balance";
+  const transactionTypes = [
+    "account-opening-balance",
+    "add-money",
+    "reduce-money",
+    "transfer-balance",
+  ];
+
   return (
     <Fragment>
       <TableRow
@@ -197,7 +206,10 @@ function PartyTransactionRow({ transaction }) {
       >
         <TableCell>
           <div className="flex flex-col gap-1">
-            <span>{type_name}</span>
+            <BodySm>
+              {type_name}{" "}
+              {transactionTypes.includes(type) ? null : `#${number}`}
+            </BodySm>
             <ImageGridWithPreviews images={[image_1, image_2, image_3]} />
           </div>
         </TableCell>
@@ -206,7 +218,9 @@ function PartyTransactionRow({ transaction }) {
         </TableCell>
         <TableCell>{currencyFormatter(Math.abs(total_amount))}</TableCell>
         <TableCell>
-          {type === "party-opening-balance" ? (
+          {type === "party-opening-balance" ||
+          type === "payment-in" ||
+          type === "payment-out" ? (
             TABLE_FALLBACK_TEXT
           ) : (
             <Badge
@@ -215,18 +229,20 @@ function PartyTransactionRow({ transaction }) {
                 status === "PAID"
                   ? "primarySoft"
                   : status === "UNPAID"
-                  ? "errorSoft"
-                  : "cyanSoft"
+                    ? "errorSoft"
+                    : "cyanSoft"
               }
             >
               {status}
             </Badge>
           )}
         </TableCell>
-        <TableCell>
-          <p className="text-primary">
-            {currencyFormatter(Math.abs(party_net_balance))}
-          </p>
+        <TableCell
+          className={
+            party_net_balance < 0 ? "text-error-hover" : "text-primary-hover"
+          }
+        >
+          {currencyFormatter(Math.abs(party_net_balance))}
         </TableCell>
         <TableCell>
           {note ? <RemarkHoverCard remark={note} /> : TABLE_FALLBACK_TEXT}
@@ -265,6 +281,10 @@ function AddTransactionDropdownMenu() {
   const [paymentInDialogOpen, setPaymentInDialogOpen] = useState(false);
   const [paymentOutDialogOpen, setPaymentOutDialogOpen] = useState(false);
 
+  const router = useRouter();
+  const partyId = router.query.id;
+  const { data: partyDetails } = usePartyDetail(partyId);
+
   return (
     <Fragment>
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
@@ -281,11 +301,25 @@ function AddTransactionDropdownMenu() {
             type="Payment In"
             open={paymentInDialogOpen}
             setOpen={setPaymentInDialogOpen}
+            paymentDetails={{
+              party: partyDetails?.idx,
+              party_details: {
+                name: partyDetails?.name,
+                balance: partyDetails?.balance || 0,
+              },
+            }}
             setDropdownOpen={setDropdownOpen}
           />
 
           <PaymentInOutDropdownMenuItem
             type="Payment Out"
+            paymentDetails={{
+              party: partyDetails?.idx,
+              party_details: {
+                name: partyDetails?.name,
+                balance: partyDetails?.balance || 0,
+              },
+            }}
             open={paymentOutDialogOpen}
             setOpen={setPaymentOutDialogOpen}
             setDropdownOpen={setDropdownOpen}
@@ -301,6 +335,7 @@ function PaymentInOutDropdownMenuItem({
   open,
   setOpen,
   setDropdownOpen,
+  paymentDetails,
 }) {
   const { data: paymentAccounts } = usePaymentAccounts();
   const { data } = useSerialNumbers();
@@ -386,9 +421,10 @@ function PaymentInOutDropdownMenuItem({
         <PaymentForm
           serialNumber={serialNumber}
           type={type}
+          paymentDetails={paymentDetails}
           paymentMethods={paymentAccounts}
           closeDialog={() => {
-            setDialogOpen(false);
+            setOpen(false);
             setDropdownOpen(false);
           }}
         />

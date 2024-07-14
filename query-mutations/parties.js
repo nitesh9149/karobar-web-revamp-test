@@ -24,7 +24,7 @@ import {
 } from "@tanstack/react-query";
 import { useRouter } from "next/router";
 
-const partyKeys = {
+export const partyKeys = {
   all: ["business", "party"],
 
   lists: () => [...partyKeys.all, "list"],
