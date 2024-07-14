@@ -251,7 +251,7 @@ const PaymentRow = ({ payment, type, paymentMethods }) => {
             TABLE_FALLBACK_TEXT
           )}
         </TableCell>
-        <TableCell className="flex gap-2" onClick={(e) => e.stopPropagation}>
+        <TableCell className="flex gap-2" onClick={(e) => e.stopPropagation()}>
           <Tooltip>
             <TooltipTrigger asChild>
               <IconButton
