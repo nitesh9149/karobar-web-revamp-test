@@ -258,79 +258,6 @@ const InputwithIcons = React.forwardRef(
 
 InputwithIcons.displayName = "InputwithIcons";
 
-const InputwithDropdown = React.forwardRef(
-  (
-    {
-      className,
-      startIcon,
-      value,
-      onChange,
-      selectValue,
-      onSelectChange,
-      options,
-      selectClassName,
-      placeholder = "",
-      error,
-      ...props
-    },
-    ref
-  ) => {
-    return (
-      <div className="relative w-full">
-        {startIcon && (
-          <span
-            aria-hidden
-            className={cn(
-              "text-16 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 ps-3 flex items-center",
-              error && "text-icon-error"
-            )}
-          >
-            {startIcon}
-          </span>
-        )}
-        <FormControl>
-          <Input
-            ref={ref}
-            className={cn("w-full pr-10", startIcon && "pl-10", className)}
-            error={error}
-            value={value}
-            onChange={onChange}
-            placeholder={placeholder}
-            {...props}
-          />
-        </FormControl>
-        <Select
-          onValueChange={onSelectChange}
-          value={selectValue}
-          className="relative"
-        >
-          <SelectPrimitive.Trigger
-            className={cn(
-              "absolute inset-y-1 end-1 bg-surface flex items-center justify-start gap-1 px-3 py-2 border border-border hover:bg-secondary text-default text-14 rounded-3 outline-none ring-offset-2 ring-offset-soft focus:ring-2 focus:ring-focus",
-              selectClassName
-            )}
-          >
-            <SelectValue />
-            <SelectPrimitive.Icon>
-              <ChevronDown />
-            </SelectPrimitive.Icon>
-          </SelectPrimitive.Trigger>
-
-          <SelectContent align="end">
-            {options?.map(({ label, value }) => (
-              <SelectItemWithItemText key={value} value={value}>
-                {label}
-              </SelectItemWithItemText>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-    );
-  }
-);
-
-InputwithDropdown.displayName = "InputwithDropdown";
-
 const ImageUpload = ({
   className,
   value,
@@ -495,7 +422,6 @@ export {
   InputwithIcons,
   DatePicker,
   ImageUpload,
-  InputwithDropdown,
   inputVariants,
   TimePicker,
   PositiveDecimalInput,
