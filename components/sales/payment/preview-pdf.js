@@ -45,6 +45,7 @@ const PreviewPdf = React.forwardRef(
     const wordFormatter = useNumberToWordFormatter();
     return (
       <div
+        id="report"
         ref={ref}
         className="w-[1150px] aspect-[0.907] space-y-[44px] bg-pdf-background p-[48px]"
       >
@@ -142,15 +143,15 @@ const PreviewPdf = React.forwardRef(
         </div>
         <div className="w-full h-[6px] bg-pdf-fill-primary" />
         <div className="flex gap-8 items-center">
-          <div className="grow space-y-2">
+          <div className="w-[60%] space-y-2 ">
             <HeadingMd className="text-pdf-default">Amount in Words</HeadingMd>
             <BodyMd className="text-pdf-default font-normal">
               {wordFormatter(paymentDetails?.total_amount ?? 0)}
             </BodyMd>
           </div>
-          <div className="w-[352px] flex justify-between items-center">
+          <div className="w-[40%] flex justify-between items-center">
             <HeadingXl className="text-pdf-default leading-8">
-              Total Amount
+              Total Amount:
             </HeadingXl>
             <HeadingXl className="text-pdf-default leading-8">
               {currencyFormatter(paymentDetails?.total_amount ?? 0)}
