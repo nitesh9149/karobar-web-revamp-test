@@ -34,7 +34,11 @@ function AccountDetailInfoWithActions() {
           )}
         </div>
         <div className="flex-shrink-0">
-          <AccountActions isDetailLoading={isLoading} type={type} />
+          <AccountActions
+            type={type}
+            isDetailLoading={isLoading}
+            canDelete={data?.can_delete}
+          />
         </div>
       </div>
       <div className="w-full flex items-center justify-between">

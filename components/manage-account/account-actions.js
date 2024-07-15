@@ -19,7 +19,6 @@ import {
   AlertDialogCancel,
   AlertDialogContentBasic,
   AlertDialogFooter,
-  AlertDialogLoader,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import {
@@ -47,13 +46,9 @@ import {
   usePaymentAccountDetail,
   usePaymentAccounts,
 } from "@/query-mutations/payment";
-import {
-  useInfiniteTransactions,
-  useTransactions,
-} from "@/query-mutations/transactions";
 import { useToast } from "@/hooks/use-toast";
 
-const AccountActions = ({ isDetailLoading, type }) => {
+const AccountActions = ({ canDelete, isDetailLoading, type }) => {
   return (
     <div className="flex gap-2">
       {type !== AccountType.enum.cash && (
@@ -64,7 +59,7 @@ const AccountActions = ({ isDetailLoading, type }) => {
             </IconButton>
           </EditPaymentAccountDialog>
 
-          <DeletePaymentAccountAlertDialog>
+          <DeletePaymentAccountAlertDialog canDelete={canDelete}>
             <IconButton
               disabled={isDetailLoading}
               intent="neutralOutline"
@@ -232,14 +227,10 @@ function EditPaymentAccountDialog({ children }) {
   );
 }
 
-function DeletePaymentAccountAlertDialog({ children }) {
+function DeletePaymentAccountAlertDialog({ canDelete, children }) {
   const router = useRouter();
-  const accountId = useRouter().query.id;
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
-  const { data, isLoading } = useInfiniteTransactions({
-    from_account: accountId,
-  });
 
   const { mutate: deletePaymentAccountFn, isPending } = useDeletePaymentAccount(
     {
@@ -259,20 +250,6 @@ function DeletePaymentAccountAlertDialog({ children }) {
     }
   );
 
-  const transactions = data?.pages?.flatMap((page) => page.results) ?? [];
-
-  const isDeletable =
-    transactions.length === 0 ||
-    transactions.every((transaction) =>
-      [
-        "transfer-balance",
-        "reduce-money",
-        "add-money",
-        "account-opening-balance",
-      ].includes(transaction.type)
-    );
-
-  console.log({ transactions, isDeletable });
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <Tooltip>
@@ -281,38 +258,34 @@ function DeletePaymentAccountAlertDialog({ children }) {
         </TooltipTrigger>
         <TooltipContent title="Delete Account" />
       </Tooltip>
-      {isLoading ? (
-        <AlertDialogLoader>Checking Account. Please wait...</AlertDialogLoader>
-      ) : (
-        <AlertDialogContentBasic
-          title={
-            isDeletable ? "Delete Payment Account" : "Unable to Delete Account"
-          }
-          description={
-            isDeletable
-              ? "Are you sure you want to delete this payment account? This action cannot be undone."
-              : "This account can't be deleted as there are still transactions associated with this account. Please transfer or remove the transactions in this account to delete it"
-          }
-        >
-          <AlertDialogFooter>
-            <AlertDialogCancel asChild>
-              <Button intent="outline" size="2">
-                {isDeletable ? "No, Keep" : "Ok, Got it"}
-              </Button>
-            </AlertDialogCancel>
-            {isDeletable && (
-              <ButtonWithLoader
-                size="2"
-                intent="danger"
-                disabledAndLoading={isPending}
-                onClick={() => deletePaymentAccountFn()}
-              >
-                Yes, Delete
-              </ButtonWithLoader>
-            )}
-          </AlertDialogFooter>
-        </AlertDialogContentBasic>
-      )}
+      <AlertDialogContentBasic
+        title={
+          canDelete ? "Delete Payment Account" : "Unable to Delete Account"
+        }
+        description={
+          canDelete
+            ? "Are you sure you want to delete this payment account? This action cannot be undone."
+            : "This account can't be deleted as there are still transactions associated with this account. Please transfer or remove the transactions in this account to delete it"
+        }
+      >
+        <AlertDialogFooter>
+          <AlertDialogCancel asChild>
+            <Button intent="outline" size="2">
+              {canDelete ? "No, Keep" : "Ok, Got it"}
+            </Button>
+          </AlertDialogCancel>
+          {canDelete && (
+            <ButtonWithLoader
+              size="2"
+              intent="danger"
+              disabledAndLoading={isPending}
+              onClick={() => deletePaymentAccountFn()}
+            >
+              Yes, Delete
+            </ButtonWithLoader>
+          )}
+        </AlertDialogFooter>
+      </AlertDialogContentBasic>
     </AlertDialog>
   );
 }
