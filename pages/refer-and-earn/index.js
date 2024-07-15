@@ -8,11 +8,36 @@ import { RewardsEarnedSection } from "@/components/refer-and-earn/rewards-earned
 
 export default function ReferAndEarnPage() {
   const { data, isLoading } = useReferAndEarn();
-  console.log("data", data);
+  const discountPercentage = data?.discount_percentage || "";
+  const commissionPercentage = data?.commission_percentage || "";
+  const howItWorksList = [
+    {
+      id: 1,
+      title: "Share your invite code",
+      subtitle: "Invite your friends with your referral link",
+      Icon: <ShareIcon />,
+    },
+    {
+      id: 2,
+      title: `Friend gets ${Number(discountPercentage)}% off Each`,
+      subtitle: "When they download the app & subscribe to the plan",
+      Icon: <RewardIcon />,
+    },
+    {
+      id: 3,
+      title: `You earn ${Number(commissionPercentage)}% commission on referral`,
+      subtitle: "When friend buys any subscription of the app",
+      Icon: <EarnIcon />,
+    },
+  ];
   return (
     <Page>
       <PageHeader title="Refer & Earn" />
-      <ReferralLinkSection code={data?.code} />
+      <ReferralLinkSection
+        code={data?.code}
+        commissionPercentage={commissionPercentage}
+        discountPercentage={discountPercentage}
+      />
       <RewardsEarnedSection
         totalEarnings={data?.total_earnings}
         friendsJoined={data?.friends_joined}
@@ -47,27 +72,6 @@ export default function ReferAndEarnPage() {
 
 DashboardLayoutWrapper(ReferAndEarnPage);
 
-const howItWorksList = [
-  {
-    id: 1,
-    title: "Share Your Invite Code",
-    subtitle: "Invite your friends with your referral link",
-    Icon: <ShareIcon />,
-  },
-  {
-    id: 2,
-    title: "Your friends get 10% off Each",
-    subtitle: "Your friend downloads the app & subscribe to the plan",
-    Icon: <RewardIcon />,
-  },
-  {
-    id: 3,
-    title: "You get  percentage of each Refferal",
-    subtitle:
-      "You get 20% of the plan purchase and your friend also gets 15% discount",
-    Icon: <EarnIcon />,
-  },
-];
 function ShareIcon() {
   return (
     <svg
