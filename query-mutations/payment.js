@@ -78,7 +78,9 @@ function usePaymentAccountDetail() {
 }
 
 function useAddOrUpdatePaymentAccount({ editMode, onSuccess, onError }) {
-  const accountId = useRouter().query.id;
+  const router = useRouter();
+  const accountId = router.query.id;
+
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -93,11 +95,14 @@ function useAddOrUpdatePaymentAccount({ editMode, onSuccess, onError }) {
     },
 
     onSuccess(data) {
-      queryClient.invalidateQueries({ queryKey: paymentAccountKeys.lists() });
-      editMode &&
+      if (editMode) {
         queryClient.invalidateQueries({
           queryKey: paymentAccountKeys.detail(accountId),
         });
+      } else {
+        router.push(`/manage-account/${data.idx}`);
+      }
+      queryClient.invalidateQueries({ queryKey: paymentAccountKeys.lists() });
       onSuccess?.(data);
     },
   });

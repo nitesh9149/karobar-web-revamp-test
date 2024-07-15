@@ -19,8 +19,9 @@ function PartyDetailInfo() {
   const currencyFormatter = useCurrencyPositionFormatter();
   const { data: partyDetail, isLoading } = usePartyDetail(partyId);
 
-  const [balanceType, balanceLabel, balanceClassName] =
-    getBalanceTypeAndClassName(partyDetail?.balance);
+  const [balanceLabel, balanceClassName] = getBalanceTypeAndClassName(
+    partyDetail?.balance
+  );
 
   return (
     <Fragment>
@@ -63,7 +64,7 @@ function PartyDetailInfo() {
           </div>
 
           <div className="mt-4 flex gap-2.5">
-            <ManagePartyDropdownMenu />
+            <ManagePartyDropdownMenu canDelete={partyDetail?.can_delete} />
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button iconStart={GiftIcon} intent="outline" size="2">
@@ -87,6 +88,7 @@ function PartyDetailInfo() {
               </TooltipTrigger>
               <TooltipContent title="Party Report" />
             </Tooltip>
+
             {/* <SendReminderDropdown /> */}
           </div>
         </div>
@@ -114,7 +116,7 @@ function getBalanceTypeAndClassName(balance) {
       ? "Settled"
       : "settled";
 
-  return [balanceType, balanceLabel, balanceClassName];
+  return [balanceLabel, balanceClassName];
 }
 
 export { PartyDetailInfo };

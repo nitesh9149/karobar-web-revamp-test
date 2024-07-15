@@ -51,10 +51,10 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { DateTooltip } from "@/components/date-tooltip";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { NameHoverCard, RemarkHoverCard } from "@/components/remark-hover-card";
 import { Dialog } from "@/components/ui/dialog";
 import { PaymentDialogContent, PaymentForm } from "./payment-form";
 import { ImageGridWithPreviews } from "@/components/image-preview";
+import { TextHoverCard, RemarkHoverCard } from "@/components/hover-cards";
 
 const PaymentSection = ({ type = "Payment In" }) => {
   const [search, setSearch] = useState("");
@@ -234,7 +234,7 @@ const PaymentRow = ({ payment, type, paymentMethods }) => {
         </TableCell>
         <TableCell className="capitalize">
           {payment?.party_details?.name ? (
-            <NameHoverCard name={payment.party_details.name} />
+            <TextHoverCard text={payment.party_details.name} />
           ) : (
             TABLE_FALLBACK_TEXT
           )}
@@ -251,7 +251,7 @@ const PaymentRow = ({ payment, type, paymentMethods }) => {
             TABLE_FALLBACK_TEXT
           )}
         </TableCell>
-        <TableCell className="flex gap-2" onClick={(e) => e.stopPropagation}>
+        <TableCell className="flex gap-2" onClick={(e) => e.stopPropagation()}>
           <Tooltip>
             <TooltipTrigger asChild>
               <IconButton

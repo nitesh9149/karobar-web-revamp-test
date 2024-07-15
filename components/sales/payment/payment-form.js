@@ -1,4 +1,3 @@
-"use client";
 import {
   Form,
   FormControl,
@@ -26,7 +25,6 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { MultiImageUpload } from "../../multi-image-upload";
-import { PartiesSelect } from "../../parties-select";
 import { PaymentSelect } from "@/components/payment-select";
 import { useToast } from "@/hooks/use-toast";
 import { formatISO } from "date-fns";
@@ -45,6 +43,7 @@ import { BodySm } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { DeletePaymentAlertDialog } from "./payment-actions";
 import { AlertDialog } from "@/components/ui/alert-dialog";
+import { PartiesCombobox } from "@/components/parties-combobox";
 
 const PaymentDialogContent = ({ title, children, trailingNode, ...props }) => {
   const [showPrefixDialog, setShowPrefixDialog] = useState(false);
@@ -103,11 +102,11 @@ const PaymentForm = ({
     defaultValues: {
       receiptNumber: isEditMode ? paymentDetails?.number : serialNumber || "",
       date: paymentDetails?.date || new Date(),
-      party: isEditMode
+      party: paymentDetails?.party
         ? {
-            idx: paymentDetails?.party,
-            name: paymentDetails?.party_details?.name,
-            balance: paymentDetails?.party_details?.balance || 0,
+            idx: paymentDetails.party,
+            name: paymentDetails.party_details?.name,
+            balance: paymentDetails.party_details?.balance || 0,
           }
         : "",
       totalAmount: isEditMode
@@ -128,7 +127,6 @@ const PaymentForm = ({
     },
   });
 
-  console.log("error", form.formState.errors);
   const createOrUpdatePaymentMutation = useCreateOrUpdatePayment({
     isEditMode,
     paymentId: isEditMode ? paymentDetails?.idx : null,
@@ -141,8 +139,8 @@ const PaymentForm = ({
         description: isEditMode
           ? `${partyName}'s ${type} has been updated.`
           : type === "Payment In"
-          ? `${partyName} has given ${currencyFormatter(amount ?? 0)} to you.`
-          : `You gave ${currencyFormatter(amount ?? 0)} to ${partyName}.`,
+            ? `${partyName} has given ${currencyFormatter(amount ?? 0)} to you.`
+            : `You gave ${currencyFormatter(amount ?? 0)} to ${partyName}.`,
       });
 
       if (isSaveAndNewMode) {
@@ -205,6 +203,7 @@ const PaymentForm = ({
       note,
       images,
     } = values;
+
     const formData = new FormData();
     formData.append("number", receiptNumber);
     formData.append("date", formatISO(date));
@@ -216,6 +215,7 @@ const PaymentForm = ({
       "type",
       type === "Payment In" ? "payment-in" : "payment-out"
     );
+
     images.forEach((image, i) => {
       if (image?.type) {
         formData.append(`image_${i + 1}`, image);
@@ -305,7 +305,7 @@ const PaymentForm = ({
                           <AmountIndicator value={field.value?.balance} />
                         )}
                       </div>
-                      <PartiesSelect
+                      <PartiesCombobox
                         {...field}
                         autoFocus
                         disabled={disableField}

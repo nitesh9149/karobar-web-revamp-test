@@ -17,6 +17,8 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { partyKeys } from "./parties";
+import { useRouter } from "next/router";
 
 // queries
 const transactionKeys = {
@@ -96,14 +98,16 @@ function useCreateOrUpdatePayment({
   onSuccess,
   onError,
 }) {
+  const router = useRouter();
   const queryClient = useQueryClient();
+  const partyId = router.query.id;
   return useMutation({
     mutationFn: isEditMode ? updatePayment(paymentId) : postPayment,
     onSuccess(data) {
-      queryClient.invalidateQueries({
-        queryKey: transactionKeys.infiniteLists(),
-      });
-
+      queryClient.invalidateQueries({ queryKey: partyKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: transactionKeys.lists() });
+      partyId &&
+        queryClient.invalidateQueries({ queryKey: partyKeys.detail(partyId) });
       queryClient.invalidateQueries({
         queryKey: ["serial", "numbers"],
       });
@@ -142,13 +146,15 @@ function useRestoreTransaction({ onSuccess, onError } = {}) {
 
 // Must be removed form here
 function useDeletePayment(paymentId, { onSuccess, onError } = {}) {
+  const router = useRouter();
   const queryClient = useQueryClient();
+  const partyId = router.query.id;
   return useMutation({
     mutationFn: deletePayment(paymentId),
     onSuccess(data) {
-      queryClient.invalidateQueries({
-        queryKey: transactionKeys.lists(),
-      });
+      queryClient.invalidateQueries({ queryKey: partyKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: transactionKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: partyKeys.detail(partyId) });
       onSuccess?.(data);
     },
     onError(errorResponse) {

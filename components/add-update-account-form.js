@@ -29,8 +29,9 @@ import { useAddOrUpdatePaymentAccount } from "@/query-mutations/payment";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/context/auth";
 
-const AddUpdateAccountDialogContent = ({ mode = "add", children }) => {
-  const editMode = mode === "edit";
+const AccountType = z.enum(["cash", "wallet", "bank"]);
+
+const AddUpdateAccountDialogContent = ({ editMode = false, children }) => {
   return (
     <DialogContentBordered
       className="max-w-[500px]"
@@ -41,10 +42,8 @@ const AddUpdateAccountDialogContent = ({ mode = "add", children }) => {
   );
 };
 
-const AccountType = z.enum(["cash", "wallet", "bank"]);
-
 const AddUpdateAccountForm = ({
-  editMode,
+  editMode = false,
   type,
   detail,
   afterSuccess,
@@ -175,10 +174,10 @@ const AddUpdateAccountForm = ({
                     </FormLabel>
                     <FormControl>
                       <Input
-                        maxLength="100"
+                        maxLength="50"
                         intent="transparent"
                         placeholder={
-                          isAccountTypeWallet ? "eg. Esewa" : "eg. NIC asia"
+                          isAccountTypeWallet ? "eg. eSewa" : "eg. NIC asia"
                         }
                         {...field}
                       />

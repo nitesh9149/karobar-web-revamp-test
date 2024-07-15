@@ -21,7 +21,7 @@ import { PlusIcon } from "./icons";
 import { useToast } from "@/hooks/use-toast";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
-const PartiesSelect = React.forwardRef(function (
+const PartiesCombobox = React.forwardRef(function (
   {
     value,
     disabled,
@@ -144,6 +144,6 @@ const PartiesSelect = React.forwardRef(function (
   );
 });
 
-PartiesSelect.displayName = "PartiesSelect";
+PartiesCombobox.displayName = "PartiesCombobox";
 
-export { PartiesSelect };
+export { PartiesCombobox };
