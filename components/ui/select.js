@@ -1,8 +1,8 @@
 import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
-
 import { cn } from "@/utils";
 import { cva } from "class-variance-authority";
+import * as ScrollAreaPrimitive from "@radix-ui/react-scroll-area";
 
 const Select = SelectPrimitive.Root;
 const SelectGroup = SelectPrimitive.Group;
@@ -108,7 +108,9 @@ const SelectContent = React.forwardRef(
   (
     {
       className,
-      sameAsTriggerWidth,
+      sameAsTriggerWidth = false,
+      occupyAvailableHeight = false,
+      fixedContent,
       children,
       align = "end",
       position = "popper",
@@ -120,21 +122,46 @@ const SelectContent = React.forwardRef(
       <SelectPrimitive.Content
         ref={ref}
         className={cn(
-          "relative z-50 p-2 max-h-56 overflow-x-hidden overflow-y-auto scrollbar-thin rounded-4 border bg-background border-border text-default shadow-5 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+          "relative z-50 rounded-4 border bg-background border-border text-default shadow-5 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
           position === "popper" &&
             "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
-          className,
           sameAsTriggerWidth
             ? "w-[var(--radix-select-trigger-width)]"
-            : "min-w-[12rem]"
+            : "min-w-[12rem]",
+          className
         )}
         align={align}
         position={position}
         {...props}
       >
-        <SelectPrimitive.Viewport className={cn("p-1")}>
-          {children}
-        </SelectPrimitive.Viewport>
+        <ScrollAreaPrimitive.Root className="w-full h-full" type="auto">
+          <SelectPrimitive.Viewport
+            asChild
+            className={cn(
+              "p-2",
+              fixedContent && "pb-0",
+              occupyAvailableHeight
+                ? "max-h-[var(--radix-select-content-available-height)]"
+                : "max-h-56"
+            )}
+          >
+            <ScrollAreaPrimitive.Viewport
+              style={{ overflowY: undefined }}
+              className="w-full h-full"
+            >
+              {children}
+            </ScrollAreaPrimitive.Viewport>
+          </SelectPrimitive.Viewport>
+
+          <ScrollAreaPrimitive.Scrollbar
+            orientation="vertical"
+            style={{ boxSizing: "unset" }}
+            className="w-1 py-1.5 px-0.5"
+          >
+            <ScrollAreaPrimitive.Thumb className="rounded-2 bg-thumb" />
+          </ScrollAreaPrimitive.Scrollbar>
+        </ScrollAreaPrimitive.Root>
+        {fixedContent}
       </SelectPrimitive.Content>
     </SelectPrimitive.Portal>
   )

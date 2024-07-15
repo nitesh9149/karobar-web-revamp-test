@@ -36,6 +36,7 @@ import {
 } from "./ui/select";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import { getFirstCharUpperCase } from "@/utils";
+import { useUserCountry } from "@/hooks/use-user-country";
 
 function AccountSwitch() {
   const { user } = useAuth();
@@ -50,6 +51,7 @@ function AccountSwitch() {
       <Select
         value={business}
         open={accountSwitchOpen}
+        // open
         onValueChange={(businessIdx) => {
           const business = businesses.find(
             (business) => business.business.idx === businessIdx
@@ -93,68 +95,74 @@ function AccountSwitch() {
             ) : null}
           </SelectValue>
         </SelectTrigger>
-        <SelectContent className="px-0" sameAsTriggerWidth>
-          <div className="px-2 w-full max-h-60 overflow-y-auto scrollbar-thin">
-            {businesses?.map(
-              ({ business: { idx, name, photo, profileType } }) => (
-                <SelectItem key={idx} hideIcon className="px-2" value={idx}>
-                  <div className="flex items-start gap-2">
-                    <div className="flex-shrink-0 relative w-10 h-10 rounded-full overflow-hidden">
-                      {photo ? (
-                        <figure className="bg-secondary w-full h-full">
-                          <Image
-                            fill
-                            src={photo}
-                            alt={name}
-                            className="object-cover"
-                          />
-                        </figure>
-                      ) : (
-                        <Avatar
-                          fallback={getFirstCharUpperCase(name)}
-                          className="h-full w-full"
+        <SelectContent
+          className="px-0"
+          sameAsTriggerWidth
+          occupyAvailableHeight
+          collisionPadding={{ bottom: 100 }}
+          fixedContent={
+            <div className="pb-2">
+              <SelectSeparator />
+              <div className="flex px-2 items-center justify-center">
+                <Button
+                  onClick={() => {
+                    setOpenProfileTypeDialog(true);
+                    setAccountSwitchOpen(false);
+                  }}
+                  intent="ghost"
+                  className="w-full text-14"
+                  iconStart={PlusIcon}
+                >
+                  Create New Profile
+                </Button>
+              </div>
+            </div>
+          }
+        >
+          {businesses?.map(
+            ({ business: { idx, name, photo, profileType } }) => (
+              <SelectItem key={idx} hideIcon className="px-2" value={idx}>
+                <div className="flex items-start gap-2">
+                  <div className="flex-shrink-0 relative w-10 h-10 rounded-full overflow-hidden">
+                    {photo ? (
+                      <figure className="bg-secondary w-full h-full">
+                        <Image
+                          fill
+                          src={photo}
+                          alt={name}
+                          className="object-cover"
+                        />
+                      </figure>
+                    ) : (
+                      <Avatar
+                        fallback={getFirstCharUpperCase(name)}
+                        className="h-full w-full"
+                      />
+                    )}
+                  </div>
+                  <div>
+                    <Tooltip>
+                      <TooltipTrigger>
+                        <BodySm as="h3" className="text-left line-clamp-2">
+                          {name}
+                        </BodySm>
+                      </TooltipTrigger>
+
+                      {name.length > 50 && (
+                        <TooltipContent
+                          side="right"
+                          sideOffset={10}
+                          title={name}
+                          className="max-w-[250px]"
                         />
                       )}
-                    </div>
-                    <div>
-                      <Tooltip>
-                        <TooltipTrigger>
-                          <BodySm as="h3" className="text-left line-clamp-2">
-                            {name}
-                          </BodySm>
-                        </TooltipTrigger>
-
-                        {name.length > 50 && (
-                          <TooltipContent
-                            side="right"
-                            sideOffset={10}
-                            title={name}
-                            className="max-w-[250px]"
-                          />
-                        )}
-                      </Tooltip>
-                      <BodyXs className="capitalize">{profileType}</BodyXs>
-                    </div>
+                    </Tooltip>
+                    <BodyXs className="capitalize">{profileType}</BodyXs>
                   </div>
-                </SelectItem>
-              )
-            )}
-          </div>
-
-          <SelectSeparator />
-          <div className="flex px-2 items-center justify-center">
-            <Button
-              onClick={() => {
-                setOpenProfileTypeDialog(true);
-                setAccountSwitchOpen(false);
-              }}
-              intent="ghost"
-              className="w-full text-14"
-              iconStart={PlusIcon}
-            >
-              Create New Profile
-            </Button>
-          </div>
+                </div>
+              </SelectItem>
+            )
+          )}
         </SelectContent>
       </Select>
 
@@ -179,12 +187,14 @@ function CreateAccountFlow({
 
   function handleFormSubmit(event) {
     event.preventDefault();
+
     if (!profileType) {
       return toast({
         intent: "destructiveOutline",
         title: "Please choose a profile type",
       });
     }
+
     setOpenProfileTypeDialog(false);
     if (profileType === PROFILE_TYPES.BUSINESS) {
       setOpenBusinessAccountDialog(true);
@@ -245,6 +255,7 @@ function CreateAccountFlow({
           </AddBusinessForm>
         </DialogContentBasic>
       </Dialog>
+
       {/* personal account creation */}
       <Dialog
         open={openPersonalAccountDialog}
@@ -278,6 +289,8 @@ function CreateAccountFlow({
 
 function AddPersonalForm({ children, onSuccess }) {
   const { toast } = useToast();
+  const userCountry = useUserCountry();
+
   const form = useForm({
     resolver: zodResolver(personalSchema),
     defaultValues: { name: "" },
@@ -295,7 +308,11 @@ function AddPersonalForm({ children, onSuccess }) {
   });
 
   function onSubmit(values) {
-    mutate({ name: values.name, profile_type: PROFILE_TYPES.PERSONAL });
+    mutate({
+      name: values.name,
+      profile_type: PROFILE_TYPES.PERSONAL,
+      country: userCountry.code,
+    });
   }
 
   return (
@@ -338,6 +355,7 @@ function AddPersonalForm({ children, onSuccess }) {
 
 function AddBusinessForm({ children, className, onSuccess }) {
   const { toast } = useToast();
+  const userCountry = useUserCountry();
 
   const { mutate, isPending } = useCreateBusiness({
     onSuccess: () => {
@@ -364,6 +382,7 @@ function AddBusinessForm({ children, className, onSuccess }) {
       name: values.businessName,
       category: values.businessCategory,
       profile_type: PROFILE_TYPES.BUSINESS,
+      country: userCountry.code,
     });
   }
 
@@ -455,8 +474,6 @@ const personalSchema = z.object({
   name: z.string().trim().min(1, { message: "Please enter your name" }),
 });
 
-export { AccountSwitch };
-
 function UnfoldIcon() {
   return (
     <svg
@@ -487,3 +504,5 @@ function UnfoldIcon() {
     </svg>
   );
 }
+
+export { AccountSwitch };
