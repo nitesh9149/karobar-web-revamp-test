@@ -33,7 +33,7 @@ const PreviewInvoice = () => {
     print: async (printIframe) => {
       const element = printIframe.contentWindow.document.body;
       // Note: Make canvas width same as report width
-      const canvas = await html2canvas(element, { width: 1150 });
+      const canvas = await html2canvas(element, { width: 1150, scale: 2 });
       const imageData = canvas.toDataURL("image/png");
       setImageUrl(imageData);
     },
@@ -47,7 +47,7 @@ const PreviewInvoice = () => {
     print: async (printIframe) => {
       const element = printIframe.contentWindow.document.body;
       // Note: Make canvas width same as report width
-      const canvas = await html2canvas(element, { width: 1150 });
+      const canvas = await html2canvas(element, { width: 1150, scale: 2 });
       const imageData = canvas.toDataURL("image/png");
 
       const pdf = new jsPDF("p", "mm", "a4");
