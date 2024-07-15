@@ -177,7 +177,8 @@ export const AddEditPartyForm = ({
     phoneNumber && formData.append("phone_number", phoneNumber);
     formData.append("party_type", partyType);
     formData.append("address", partyAddress);
-    formData.append("opening_balance", debitOrCredit + (openingBalance || 0));
+    !editMode &&
+      formData.append("opening_balance", debitOrCredit + (openingBalance || 0));
     asOfDate && formData.append("opening_date", formatISO(asOfDate));
     formData.append("share_link", true);
 
@@ -196,7 +197,6 @@ export const AddEditPartyForm = ({
   // const customFields = partySettings.customFields;
 
   const { setFocus } = form;
-
   // Input's have to registered first, Only then we can use setFocus
   //  to focus a particular input. For further information
   //  see the following discussions
@@ -331,60 +331,63 @@ export const AddEditPartyForm = ({
               </TabsList>
               <TabsContent value="credit">
                 <div className="w-full md:max-w-[600px] grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <div className="flex flex-col gap-3">
-                    <FormField
-                      control={form.control}
-                      name="openingBalance"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Opening Balance</FormLabel>
-                          <FormControl>
-                            <PositiveDecimalInput
-                              startIcon="Rs."
-                              intent="transparent"
-                              placeholder="eg. 0"
-                              {...field}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="paymentType"
-                      render={({ field }) => {
-                        return (
+                  {!editMode && (
+                    <div className="flex flex-col gap-3">
+                      <FormField
+                        control={form.control}
+                        name="openingBalance"
+                        render={({ field }) => (
                           <FormItem>
-                            <Label id="paymentTypeDesc" className="sr-only">
-                              Payment Type
-                            </Label>
-                            <ButtonRadioGroup
-                              value={field.value}
-                              aria-labelledby="paymentTypeDesc"
-                              onValueChange={field.onChange}
-                            >
-                              {paymentTypes.map(({ label, value }) => (
-                                <ButtonRadioItem
-                                  intent={
-                                    field.value === value
-                                      ? "primaryAccentBordered"
-                                      : "neutralAccent"
-                                  }
-                                  size="2"
-                                  key={value}
-                                  value={value}
-                                >
-                                  {label}
-                                </ButtonRadioItem>
-                              ))}
-                            </ButtonRadioGroup>
+                            <FormLabel>Opening Balance</FormLabel>
+                            <FormControl>
+                              <PositiveDecimalInput
+                                startIcon="Rs."
+                                intent="transparent"
+                                placeholder="eg. 0"
+                                {...field}
+                              />
+                            </FormControl>
                             <FormMessage />
                           </FormItem>
-                        );
-                      }}
-                    />
-                  </div>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="paymentType"
+                        render={({ field }) => {
+                          return (
+                            <FormItem>
+                              <Label id="paymentTypeDesc" className="sr-only">
+                                Payment Type
+                              </Label>
+                              <ButtonRadioGroup
+                                value={field.value}
+                                aria-labelledby="paymentTypeDesc"
+                                onValueChange={field.onChange}
+                              >
+                                {paymentTypes.map(({ label, value }) => (
+                                  <ButtonRadioItem
+                                    intent={
+                                      field.value === value
+                                        ? "primaryAccentBordered"
+                                        : "neutralAccent"
+                                    }
+                                    size="2"
+                                    key={value}
+                                    value={value}
+                                  >
+                                    {label}
+                                  </ButtonRadioItem>
+                                ))}
+                              </ButtonRadioGroup>
+                              <FormMessage />
+                            </FormItem>
+                          );
+                        }}
+                      />
+                    </div>
+                  )}
+
                   <FormField
                     control={form.control}
                     name="asOfDate"

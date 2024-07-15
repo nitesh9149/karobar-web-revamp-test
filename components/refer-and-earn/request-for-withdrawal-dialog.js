@@ -27,9 +27,9 @@ const RequestForWithdrawalDialog = React.forwardRef((props, ref) => {
   function submitSuccess() {
     setRequestWithdrawalModalOpen(false);
     setRequestSuccessModalOpen(true);
-    setTimeout(() => {
-      setRequestSuccessModalOpen(false);
-    }, 2000);
+    // setTimeout(() => {
+    //   setRequestSuccessModalOpen(false);
+    // }, 2000);
   }
   return (
     <>

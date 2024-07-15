@@ -41,7 +41,6 @@ import {
   paymentAccountKeys,
   useAdjustBalance,
   usePaymentAccounts,
-  useTransferBalance,
 } from "@/query-mutations/payment";
 import { toast } from "@/hooks/use-toast";
 import { Fragment, useState } from "react";
@@ -141,7 +140,7 @@ function TransferBalanceForm({
     },
   });
 
-  const transferBalanceMutation = useTransferBalance({
+  const adjustBalanceMutation = useAdjustBalance({
     onSuccess: () => {
       afterSuccess();
       toast({
@@ -201,7 +200,7 @@ function TransferBalanceForm({
     if (editMode) {
       updateTransactionMutation.mutate({ ...payload, idx: transactionIdx });
     } else {
-      transferBalanceMutation.mutate(payload);
+      adjustBalanceMutation.mutate({ type: "transfer-balance", ...payload });
     }
   }
 
@@ -366,7 +365,7 @@ function TransferBalanceForm({
                 <ButtonWithLoader
                   type="submit"
                   disabledAndLoading={
-                    transferBalanceMutation.isPending ||
+                    adjustBalanceMutation.isPending ||
                     updateTransactionMutation.isPending
                   }
                 >
@@ -501,21 +500,22 @@ function AddOrReduceBalanceForm({
   });
 
   function onSubmit(values) {
+    let payload = {
+      from_account: values.account,
+      total_amount: values.totalAmount,
+      date: values.date ? formatISO(new Date(values.date)) : null,
+      note: values.remarks,
+    };
+
     if (editMode && !disableField) {
       updateTransactionMutation.mutate({
         idx: transactionIdx,
-        from_account: values.account,
-        total_amount: values.totalAmount,
-        date: values.date ? formatISO(new Date(values.date)) : null,
-        note: values.remarks,
+        ...payload,
       });
     } else {
       adjustBalanceMutation.mutate({
         type: values.adjustBalanceType,
-        from_account: values.account,
-        total_amount: values.totalAmount,
-        date: values.date ? formatISO(new Date(values.date)) : null,
-        note: values.remarks,
+        ...payload,
       });
     }
   }
