@@ -188,8 +188,8 @@ function PartyTransactionRow({ transaction }) {
   const status = getInvoiceStatus(total_amount, used_amount);
   const isPartyOpeningBalance = type === "party-opening-balance";
 
-  const transactionTypes = [
-    "account-opening-balance",
+  const transactionTypesWithoutUserAddedSerialNumber = [
+    "party-opening-balance",
     "add-money",
     "reduce-money",
     "transfer-balance",
@@ -208,7 +208,9 @@ function PartyTransactionRow({ transaction }) {
           <div className="flex flex-col gap-1">
             <BodySm>
               {type_name}{" "}
-              {transactionTypes.includes(type) ? null : `#${number}`}
+              {transactionTypesWithoutUserAddedSerialNumber.includes(type)
+                ? null
+                : `#${number}`}
             </BodySm>
             <ImageGridWithPreviews images={[image_1, image_2, image_3]} />
           </div>
@@ -229,8 +231,8 @@ function PartyTransactionRow({ transaction }) {
                 status === "PAID"
                   ? "primarySoft"
                   : status === "UNPAID"
-                    ? "errorSoft"
-                    : "cyanSoft"
+                  ? "errorSoft"
+                  : "cyanSoft"
               }
             >
               {status}
