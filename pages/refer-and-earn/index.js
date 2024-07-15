@@ -19,7 +19,7 @@ export default function ReferAndEarnPage() {
     },
     {
       id: 2,
-      title: `Friend gets ${Number(discountPercentage)}% off Each`,
+      title: `Friend gets ${Number(discountPercentage)}% off subscription`,
       subtitle: "When they download the app & subscribe to the plan",
       Icon: <RewardIcon />,
     },
