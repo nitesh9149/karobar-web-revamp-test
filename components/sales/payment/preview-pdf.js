@@ -1,4 +1,3 @@
-import Avatar from "@/components/avatar";
 import {
   BodyMd,
   Heading2Xl,
@@ -7,9 +6,9 @@ import {
   HeadingXl,
 } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useNumberToWordFormatter } from "@/hooks/use-number-to-words-formatter";
 import { cn } from "@/utils";
-import { format } from "date-fns";
 import Image from "next/image";
 import React from "react";
 
@@ -26,38 +25,29 @@ const InfoText = ({ title, value, className }) => {
 };
 
 const Ellipsis = () => {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="4"
-      height="4"
-      viewBox="0 0 4 4"
-      fill="none"
-    >
-      <circle cx="2" cy="2" r="2" fill="#C3C3C3" />
-    </svg>
-  );
+  return <span className="text-[#C3C3C3]">•</span>;
 };
 
 const PreviewPdf = React.forwardRef(
   ({ type, businessDetail, paymentDetails }, ref) => {
     const currencyFormatter = useCurrencyPositionFormatter();
     const wordFormatter = useNumberToWordFormatter();
+    const dateFormatter = useDateFormatter();
     return (
       <div
+        id="report"
         ref={ref}
         className="w-[1150px] aspect-[0.907] space-y-[44px] bg-pdf-background p-[48px]"
       >
         <div className="flex justify-between items-center">
           <div className="flex gap-[12px] items-center">
             {businessDetail?.photo && (
-              <figure className="relative overflow-hidden size-[80px]">
-                <Image
-                  src={businessDetail.photo}
-                  alt={businessDetail?.name}
-                  fill
-                />
-              </figure>
+              <Image
+                src={businessDetail.photo}
+                alt={businessDetail?.name}
+                width={80}
+                height={80}
+              />
             )}
             <div className="space-y-[8px]">
               <HeadingLg className="font-semibold text-pdf-default capitalize">
@@ -65,38 +55,42 @@ const PreviewPdf = React.forwardRef(
               </HeadingLg>
               <div className="flex gap-[8px] items-center">
                 {businessDetail?.phone_number && (
-                  <>
-                    <BodyMd className="text-pdf-secondary font-normal">
-                      {businessDetail.phone_number || "phone"}
-                    </BodyMd>
-                    <span aria-hidden>
-                      <Ellipsis />
-                    </span>
-                  </>
+                  <BodyMd className="text-pdf-secondary font-normal">
+                    {businessDetail.phone_number || "phone"}
+                  </BodyMd>
                 )}
                 {businessDetail?.email && (
                   <>
-                    <BodyMd className="text-pdf-secondary font-normal">
-                      {businessDetail.email}
-                    </BodyMd>
                     <span aria-hidden>
                       <Ellipsis />
                     </span>
+                    <BodyMd className="text-pdf-secondary font-normal">
+                      {businessDetail.email}
+                    </BodyMd>
                   </>
                 )}
                 {businessDetail?.address && (
-                  <BodyMd className="text-pdf-secondary font-normal">
-                    {businessDetail.address}
-                  </BodyMd>
+                  <>
+                    <span aria-hidden>
+                      <Ellipsis />
+                    </span>
+                    <BodyMd className="text-pdf-secondary font-normal">
+                      {businessDetail.address}
+                    </BodyMd>
+                  </>
                 )}
               </div>
             </div>
           </div>
           {/* logo section */}
           <div className="flex gap-[8px] items-center justify-center">
-            <figure className="relative overflow-hidden size-[56px]">
-              <Image src="/img/logo.png" alt="logo of Karobar" fill />
-            </figure>
+            <Image
+              unoptimized
+              src="/img/logo.png"
+              alt="logo of Karobar"
+              width={56}
+              height={56}
+            />
             <div className="space-y-[5px]">
               <h3 className="text-pdf-secondary text-16 font-normal">
                 Generated From
@@ -129,9 +123,7 @@ const PreviewPdf = React.forwardRef(
             <InfoText
               title="Date"
               value={
-                paymentDetails?.date
-                  ? format(paymentDetails.date, "MMMM dd,yyyy")
-                  : ""
+                paymentDetails?.date ? dateFormatter(paymentDetails.date) : ""
               }
             />
             <InfoText
@@ -142,15 +134,15 @@ const PreviewPdf = React.forwardRef(
         </div>
         <div className="w-full h-[6px] bg-pdf-fill-primary" />
         <div className="flex gap-8 items-center">
-          <div className="grow space-y-2">
+          <div className="w-[60%] space-y-2 ">
             <HeadingMd className="text-pdf-default">Amount in Words</HeadingMd>
             <BodyMd className="text-pdf-default font-normal">
               {wordFormatter(paymentDetails?.total_amount ?? 0)}
             </BodyMd>
           </div>
-          <div className="w-[352px] flex justify-between items-center">
+          <div className="w-[40%] flex justify-between items-center">
             <HeadingXl className="text-pdf-default leading-8">
-              Total Amount
+              Total Amount:
             </HeadingXl>
             <HeadingXl className="text-pdf-default leading-8">
               {currencyFormatter(paymentDetails?.total_amount ?? 0)}
@@ -158,16 +150,15 @@ const PreviewPdf = React.forwardRef(
           </div>
         </div>
         <div className="flex flex-col h-[160px] justify-center items-end py-[24px] space-y-[10px]">
-          <figure className="w-[200px] h-[200px] self-end relative overflow-hidden grid place-content-start">
-            {businessDetail?.signature && (
-              <Image
-                alt="authorized signature"
-                fill
-                style={{ objectFit: "contain" }}
-                src={businessDetail.signature}
-              />
-            )}
-          </figure>
+          {businessDetail?.signature && (
+            <Image
+              width={200}
+              height={200}
+              alt="authorized signature"
+              // style={{ objectFit: "contain" }}
+              src={businessDetail.signature}
+            />
+          )}
           <h2 className="text-18 font-semibold text-pdf-default">
             Authorized Signature
           </h2>
