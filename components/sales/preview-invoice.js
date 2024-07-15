@@ -12,6 +12,7 @@ import { useBusinessDetail } from "@/query-mutations/business";
 import Image from "next/image";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
+import { RedirectLoader } from "../redirect-loader";
 
 const PreviewInvoice = () => {
   const router = useRouter();
@@ -33,32 +34,24 @@ const PreviewInvoice = () => {
     print: async (printIframe) => {
       const element = printIframe.contentWindow.document.body;
       // Note: Make canvas width same as report width
-      const canvas = await html2canvas(element, { width: 1150, scale: 2 });
+      const canvas = await html2canvas(element, { width: 1150, scale: 5 });
       const imageData = canvas.toDataURL("image/png");
       setImageUrl(imageData);
     },
   });
 
-  const handleDownload = useReactToPrint({
-    content: () => targetRef.current,
-    onAfterPrint: () => {
-      setDownloadMode(null);
-    },
-    print: async (printIframe) => {
-      const element = printIframe.contentWindow.document.body;
-      // Note: Make canvas width same as report width
-      const canvas = await html2canvas(element, { width: 1150, scale: 2 });
-      const imageData = canvas.toDataURL("image/png");
+  const handleDownload = () => {
+    const canvasWidth = 2300;
+    const canvasHeight = 2536;
+    const pdf = new jsPDF("p", "mm", "a4");
 
-      const pdf = new jsPDF("p", "mm", "a4");
+    const pdfWidth = pdf.internal.pageSize.getWidth();
+    const pdfHeight = (canvasHeight * pdfWidth) / canvasWidth;
 
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-
-      pdf.addImage(imageData, "PNG", 0, 0, pdfWidth, pdfHeight);
-      pdf.save(`${paymentDetails?.party_details?.name || ""}-payments.pdf`);
-    },
-  });
+    pdf.addImage(imageUrl, "PNG", 0, 0, pdfWidth, pdfHeight);
+    pdf.save(`${paymentDetails?.party_details?.name || ""}-payments.pdf`);
+    setIsPdfLoading(false);
+  };
 
   const type =
     paymentDetails?.type === "payment-in" ? "Payment In" : "Payment Out";
@@ -80,7 +73,7 @@ const PreviewInvoice = () => {
         </div>
         <div className="flex items-center gap-3">
           <Button
-            disabled={isLoading || isBusinessDetailLoading}
+            disabled={isLoading || isBusinessDetailLoading || !imageUrl}
             size="2"
             iconStart={DownloadIcon}
             onClick={handleDownload}
@@ -88,7 +81,7 @@ const PreviewInvoice = () => {
             Download PDF
           </Button>
           <Button
-            disabled={isLoading || isBusinessDetailLoading}
+            disabled={isLoading || isBusinessDetailLoading || !imageUrl}
             onClick={handlePrint}
             size="2"
             intent="outline"
