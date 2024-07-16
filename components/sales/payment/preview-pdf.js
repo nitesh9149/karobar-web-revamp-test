@@ -19,7 +19,7 @@ const InfoText = ({ title, value, className }) => {
       <BodyMd className="text-pdf-secondary w-[120px] font-normal">
         {title}:
       </BodyMd>
-      <BodyMd className="text-pdf-default font-medium max-w-[270px]">
+      <BodyMd className="text-pdf-default font-medium w-[270px]">
         {value}
       </BodyMd>
     </div>
@@ -144,7 +144,7 @@ const PreviewPdf = React.forwardRef(
           </div>
           <div className="w-2/5 flex justify-between items-start">
             <HeadingXl className="text-pdf-default leading-8">
-              Total Amount:
+              Total Amount
             </HeadingXl>
             <HeadingXl className="text-pdf-default leading-8">
               {currencyFormatter(paymentDetails?.total_amount ?? 0)}
