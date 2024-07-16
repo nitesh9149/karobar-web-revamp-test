@@ -15,11 +15,13 @@ import React from "react";
 const InfoText = ({ title, value, className }) => {
   if (!value) return null;
   return (
-    <div className={cn("flex items-center gap-4", className)}>
+    <div className={cn("flex items-start gap-4", className)}>
       <BodyMd className="text-pdf-secondary w-[120px] font-normal">
         {title}:
       </BodyMd>
-      <BodyMd className="text-pdf-default font-medium">{value}</BodyMd>
+      <BodyMd className="text-pdf-default font-medium max-w-[320px]">
+        {value}
+      </BodyMd>
     </div>
   );
 };
@@ -149,6 +151,14 @@ const PreviewPdf = React.forwardRef(
             </HeadingXl>
           </div>
         </div>
+        {paymentDetails?.note && (
+          <div className="space-y-2 ">
+            <HeadingMd className="text-pdf-default">Remarks</HeadingMd>
+            <BodyMd className="text-pdf-default font-normal">
+              {paymentDetails.note}
+            </BodyMd>
+          </div>
+        )}
         <div className="flex flex-col h-[160px] justify-center items-end py-[24px] space-y-[10px]">
           {businessDetail?.signature && (
             <Image
