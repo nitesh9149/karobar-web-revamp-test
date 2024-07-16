@@ -307,7 +307,7 @@ const PaymentForm = ({
                       </div>
                       <PartiesCombobox
                         {...field}
-                        autoFocus
+                        autoFocus={!isEditMode}
                         disabled={disableField}
                         placeholder="Search for party"
                       />
@@ -434,7 +434,9 @@ const PaymentForm = ({
                 </ButtonWithLoader>
                 {isEditMode ? (
                   <DialogClose asChild>
-                    <Button intent="outline">Cancel</Button>
+                    <Button className="-order-1" intent="outline">
+                      Cancel
+                    </Button>
                   </DialogClose>
                 ) : (
                   <ButtonWithLoader

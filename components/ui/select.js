@@ -79,7 +79,7 @@ const SelectTrigger = React.forwardRef(
           {startIcon}
         </span>
       )}
-      {children}
+      <span className="truncate">{children}</span>
       <SelectPrimitive.Icon className="text-icon-icon hover:text-icon-hover ml-3 group-disabled:text-icon-disabled">
         {endIcon ?? (
           <svg

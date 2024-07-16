@@ -15,11 +15,13 @@ import React from "react";
 const InfoText = ({ title, value, className }) => {
   if (!value) return null;
   return (
-    <div className={cn("flex items-center gap-4", className)}>
+    <div className={cn("flex items-start gap-4", className)}>
       <BodyMd className="text-pdf-secondary w-[120px] font-normal">
         {title}:
       </BodyMd>
-      <BodyMd className="text-pdf-default font-medium">{value}</BodyMd>
+      <BodyMd className="text-pdf-default font-medium w-[270px]">
+        {value}
+      </BodyMd>
     </div>
   );
 };
@@ -86,19 +88,19 @@ const PreviewPdf = React.forwardRef(
           <div className="flex gap-[8px] items-center justify-center">
             <Image
               unoptimized
-              src="/img/logo.png"
+              src="/img/report-branding.png"
               alt="logo of Karobar"
-              width={56}
-              height={56}
+              width={188}
+              height={58}
             />
-            <div className="space-y-[5px]">
+            {/* <div className="space-y-[5px]">
               <h3 className="text-pdf-secondary text-16 font-normal">
                 Generated From
               </h3>
               <h2 className="text-pdf-default text-20 font-semibold">
                 Karobar App
               </h2>
-            </div>
+            </div> */}
           </div>
         </div>
         <Heading2Xl className="text-center text-pdf-default">{type}</Heading2Xl>
@@ -133,22 +135,30 @@ const PreviewPdf = React.forwardRef(
           </div>
         </div>
         <div className="w-full h-[6px] bg-pdf-fill-primary" />
-        <div className="flex gap-8 items-center">
-          <div className="w-[60%] space-y-2 ">
+        <div className="flex gap-8 items-start">
+          <div className="w-3/5 space-y-2 ">
             <HeadingMd className="text-pdf-default">Amount in Words</HeadingMd>
             <BodyMd className="text-pdf-default font-normal">
               {wordFormatter(paymentDetails?.total_amount ?? 0)}
             </BodyMd>
           </div>
-          <div className="w-[40%] flex justify-between items-center">
+          <div className="w-2/5 flex justify-between items-start">
             <HeadingXl className="text-pdf-default leading-8">
-              Total Amount:
+              Total Amount
             </HeadingXl>
             <HeadingXl className="text-pdf-default leading-8">
               {currencyFormatter(paymentDetails?.total_amount ?? 0)}
             </HeadingXl>
           </div>
         </div>
+        {paymentDetails?.note && (
+          <div className="space-y-2 w-3/5">
+            <HeadingMd className="text-pdf-default">Remarks</HeadingMd>
+            <BodyMd className="text-pdf-default font-normal">
+              {paymentDetails.note}
+            </BodyMd>
+          </div>
+        )}
         <div className="flex flex-col h-[160px] justify-center items-end py-[24px] space-y-[10px]">
           {businessDetail?.signature && (
             <Image

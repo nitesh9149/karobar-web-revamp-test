@@ -12,7 +12,6 @@ import { useBusinessDetail } from "@/query-mutations/business";
 import Image from "next/image";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
-import { RedirectLoader } from "../redirect-loader";
 
 const PreviewInvoice = () => {
   const router = useRouter();
@@ -50,7 +49,6 @@ const PreviewInvoice = () => {
 
     pdf.addImage(imageUrl, "PNG", 0, 0, pdfWidth, pdfHeight);
     pdf.save(`${paymentDetails?.party_details?.name || ""}-payments.pdf`);
-    setIsPdfLoading(false);
   };
 
   const type =
@@ -58,6 +56,7 @@ const PreviewInvoice = () => {
 
   useEffect(() => {
     if (targetRef.current) {
+      console.log("tr", targetRef.current);
       setImage();
     }
   }, [targetRef, setImage]);
@@ -106,14 +105,16 @@ const PreviewInvoice = () => {
           </div>
         )}
       </div>
-      <div className="hidden">
-        <PreviewPdf
-          ref={targetRef}
-          type={type}
-          businessDetail={businessDetail}
-          paymentDetails={paymentDetails}
-        />
-      </div>
+      {!isLoading && !isBusinessDetailLoading && (
+        <div className="hidden">
+          <PreviewPdf
+            ref={targetRef}
+            type={type}
+            businessDetail={businessDetail}
+            paymentDetails={paymentDetails}
+          />
+        </div>
+      )}
     </>
   );
 };

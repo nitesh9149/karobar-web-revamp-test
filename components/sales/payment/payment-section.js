@@ -126,10 +126,11 @@ const PaymentSection = ({ type = "Payment In" }) => {
                   aria-description="Filter List Based on Payment Mode"
                   intent="outline"
                   size="1"
+                  className="max-w-[200px]"
                 >
                   <SelectValue placeholder="Payment Methods" />
                 </SelectTrigger>
-                <SelectContent className="p-1 max-h-[200px]">
+                <SelectContent className="p-1 max-h-[200px] max-w-[250px]">
                   <SelectItemWithItemText value="all">
                     All Payment Modes
                   </SelectItemWithItemText>
@@ -242,7 +243,13 @@ const PaymentRow = ({ payment, type, paymentMethods }) => {
         <TableCell>
           <DateTooltip date={payment.date} />
         </TableCell>
-        <TableCell>{payment.from_account_name}</TableCell>
+        <TableCell>
+          {payment?.from_account_name ? (
+            <TextHoverCard text={payment.from_account_name} />
+          ) : (
+            TABLE_FALLBACK_TEXT
+          )}
+        </TableCell>
         <TableCell>{currencyFormatter(payment.total_amount ?? 0)}</TableCell>
         <TableCell>
           {payment?.note ? (
