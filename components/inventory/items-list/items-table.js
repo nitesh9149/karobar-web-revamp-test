@@ -51,7 +51,6 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { cn, getFirstCharUpperCase } from "@/utils";
 import { ImagePreview } from "@/components/image-preview";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
-import { ItemCategoriesCombobox } from "../item-categories-combobox";
 import { TextHoverCard } from "@/components/hover-cards";
 
 export function ItemsTable() {
@@ -120,10 +119,10 @@ export function ItemsTable() {
             />
           </div>
           <div className="flex flex-wrap gap-3 flex-1">
-            <ItemCategoriesCombobox
+            <CategorySelect
               value={category}
               onChange={(value) => setCategory(value)}
-              type="filter"
+              placeholder="All Categories"
             />
             <Select value={stock} onValueChange={setStock}>
               <SelectTrigger intent="outline">
@@ -217,7 +216,10 @@ export function ItemsTable() {
                           </Avatar>
                         </ImagePreview>
                         {item?.name ? (
-                          <TextHoverCard text={item.name} />
+                          <TextHoverCard
+                            className="max-w-40"
+                            text={item.name}
+                          />
                         ) : (
                           TABLE_FALLBACK_TEXT
                         )}
@@ -233,7 +235,13 @@ export function ItemsTable() {
                         TABLE_FALLBACK_TEXT
                       )}
                     </TableCell>
-                    <TableCell>{item?.code || TABLE_FALLBACK_TEXT}</TableCell>
+                    <TableCell className="min-w-0">
+                      {item?.code ? (
+                        <TextHoverCard className="max-w-24" text={item.code} />
+                      ) : (
+                        TABLE_FALLBACK_TEXT
+                      )}
+                    </TableCell>
                     <TableCell>
                       {item?.net_quantity > item?.low_stock ? (
                         <p className="text-nowrap">
@@ -279,7 +287,7 @@ export function ItemsTable() {
                         : TABLE_FALLBACK_TEXT}
                     </TableCell>
                     <TableCell>
-                      <div className="gap-x-6 flex items-center justify-between">
+                      <div className="gap-x-3 flex items-center justify-between">
                         <p className="text-nowrap">
                           {currencyFormatter(item?.stock_value ?? 0)}
                         </p>

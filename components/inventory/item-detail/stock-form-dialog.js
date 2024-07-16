@@ -93,7 +93,7 @@ const stockSchema = z
     }
   );
 
-function StockForm({ type, item, onClose, ...props }) {
+function StockForm({ type, item, isEditMode, onClose, ...props }) {
   //for quantity related inputs, we access decimal places from inv settings
   const { inventorySettings } = useFeatureSetting(
     useShallow((state) => ({
