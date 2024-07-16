@@ -151,31 +151,6 @@ function useAdjustBalance({ onSuccess, onError }) {
   });
 }
 
-function useTransferBalance({ onSuccess, onError }) {
-  const router = useRouter();
-  const accountId = router.query.id;
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: transferBalance,
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({
-        queryKey: paymentAccountKeys.detail(accountId),
-      });
-      queryClient.invalidateQueries({
-        queryKey: paymentAccountKeys.lists(),
-      });
-      queryClient.invalidateQueries({
-        queryKey: transactionKeys.lists(),
-      });
-      onSuccess?.(data);
-    },
-    onError: (error) => {
-      onError?.(error);
-    },
-  });
-}
-
 export {
   paymentAccountKeys,
   usePaymentAccounts,
@@ -183,7 +158,6 @@ export {
   usePaymentAccountDetail,
   useDeletePaymentAccount,
   useAdjustBalance,
-  useTransferBalance,
   useAddOrUpdatePaymentAccount,
   useInfinitePaymentAccounts,
 };

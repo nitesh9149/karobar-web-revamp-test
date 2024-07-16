@@ -9,7 +9,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import { BodyMd, HeadingLg, HeadingMd } from "./ui/typography";
 
-export function KeyboardShortCutsPopover() {
+function KeyboardShortCutsPopover() {
   return (
     <Popover>
       <Tooltip>
@@ -49,10 +49,9 @@ export function KeyboardShortCutsPopover() {
       </Tooltip>
 
       <PopoverContent
-        align="end"
-        sideOffset="3"
-        alignOffset={-40}
-        //TODO: find solution without using the important;
+        align="start"
+        sideOffset={30}
+        collisionPadding={15}
         occupyAvailableHeight
         className="w-fit data-[state=closed]:!fade-out-100 data-[state=open]:!fade-in-100 data-[side=bottom]:!slide-in-from-top-0 data-[side=bottom]:!slide-in-from-right  data-[state=closed]:!slide-out-to-right data-[state=closed]:!zoom-out-100 data-[state=open]:!zoom-in-100 sm:w-[400px] bg-background overflow-y-auto scrollbar-none"
       >
@@ -94,7 +93,7 @@ export function KeyboardShortCutsPopover() {
         <div>
           <HeadingMd className="pb-2">For Adding Data</HeadingMd>
           <ul className="border-b-[1px] border-border pb-4 mb-4">
-            {keyList.addingData.map(({ label, key }) => (
+            {keyboardShortcutList.addingData.map(({ label, key }) => (
               <li key={key} className="flex justify-between gap-x-2 px-2 py-2">
                 <BodyMd>{label}</BodyMd>
                 <BodyMd className="text-default-secondary">{key}</BodyMd>
@@ -103,7 +102,7 @@ export function KeyboardShortCutsPopover() {
           </ul>
           <HeadingMd className="pb-2">For Going to Pages</HeadingMd>
           <ul className="border-b-[1px] border-border pb-4 mb-4">
-            {keyList.toPages.map(({ label, key }) => (
+            {keyboardShortcutList.toPages.map(({ label, key }) => (
               <li key={key} className="flex justify-between gap-x-2 px-2 py-2">
                 <BodyMd>{label}</BodyMd>
                 <BodyMd className="text-default-secondary">{key}</BodyMd>
@@ -112,7 +111,7 @@ export function KeyboardShortCutsPopover() {
           </ul>
           <HeadingMd className="pb-2">Navigation</HeadingMd>
           <ul>
-            {keyList.navigation.map(({ label, key }) => (
+            {keyboardShortcutList.navigation.map(({ label, key }) => (
               <li key={key} className="flex justify-between gap-x-2 px-2 py-2">
                 <BodyMd>{label}</BodyMd>
                 <BodyMd className="text-default-secondary">{key}</BodyMd>
@@ -124,7 +123,8 @@ export function KeyboardShortCutsPopover() {
     </Popover>
   );
 }
-const keyList = {
+
+const keyboardShortcutList = {
   addingData: [
     { label: "Sales Invoice", key: "Alt + S" },
     { label: "Purchase Invoice", key: "Alt + P" },
@@ -158,3 +158,5 @@ const keyList = {
     { label: "Keyboard Shortcuts", key: "Alt + X" },
   ],
 };
+
+export { KeyboardShortCutsPopover };
