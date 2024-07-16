@@ -27,6 +27,7 @@ const PartiesCombobox = React.forwardRef(function (
     disabled,
     onChange,
     placeholder = "Search for party",
+    contentClassname,
     autoFocus = false,
     ...props
   },
@@ -69,7 +70,6 @@ const PartiesCombobox = React.forwardRef(function (
       });
     },
   });
-
   return (
     <Combobox
       by="idx"
@@ -96,12 +96,14 @@ const PartiesCombobox = React.forwardRef(function (
         />
       </FormControl>
       <ComboboxContent
-        sameAsInputWidth
         portal={false}
         onScroll={fetchMoreOnBottomReached}
         ref={selectContainerRef}
         afterLeave={() => setQuery("")}
-        className="!max-h-[200px] overflow-y-auto scrollbar-thin z-50 w-full"
+        className={cn(
+          "!max-h-[200px] overflow-y-auto scrollbar-thin z-50 w-full",
+          contentClassname
+        )}
       >
         {query.length > 0 && partiesCount < 1 ? (
           <ComboboxItem value={{ idx: null, name: debouncedQuery, balance: 0 }}>

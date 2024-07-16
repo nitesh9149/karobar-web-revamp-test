@@ -48,7 +48,7 @@ function SalesTable({ salesList, isLoading, hasNextPage, fetchNextPage }) {
   return (
     <>
       {salesList?.length || isLoading ? (
-        <Table ref={containerRef} className="mt-4">
+        <Table ref={containerRef}>
           <TableHeader className="sticky top-0 z-10">
             <TableRow>
               <TableHead>Invoice No.</TableHead>

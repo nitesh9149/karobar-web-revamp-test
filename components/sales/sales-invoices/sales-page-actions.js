@@ -1,6 +1,6 @@
 "use client";
 import { PlusIcon, SettingsIcon } from "@/components/icons";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { PageActions } from "@/components/ui/page";
 import {
@@ -21,9 +21,14 @@ function SalesInvoicesPageAction() {
           </TooltipTrigger>
           <TooltipContent title="Transaction Settings" />
         </Tooltip>
-        <Button className="w-full" size="2" iconStart={PlusIcon}>
+        <ButtonLink
+          href="/sales/create-sales"
+          className="w-full"
+          size="2"
+          iconStart={PlusIcon}
+        >
           Create Sales Invoice
-        </Button>
+        </ButtonLink>
       </PageActions>
     </>
   );
