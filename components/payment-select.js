@@ -35,7 +35,7 @@ const PaymentSelect = React.forwardRef(
                   <SelectJustifyBetween>
                     <span className="max-w-[70px] truncate">
                       <SelectItemText>
-                        <span className="capitalize">
+                        <span>
                           {account_type === "cash"
                             ? account_name.split(" ")[0]
                             : account_name}
