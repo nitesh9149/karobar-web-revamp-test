@@ -1,4 +1,10 @@
-import { CalendarIcon, PlusIcon, TrashIcon } from "@/components/icons";
+import {
+  CalendarIcon,
+  FilledEditIcon,
+  FilledTrashIcon,
+  PlusIcon,
+  TrashIcon,
+} from "@/components/icons";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -58,10 +64,17 @@ import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
 import { UnitsDropdownInput } from "../add-item/low-stock-section";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContentBasic,
+  AlertDialogFooter,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
-function StockDialogContent({ title, children }) {
+function StockDialogContent({ title, children, ...props }) {
   return (
-    <DialogContentBordered className="max-w-[34rem]" title={title}>
+    <DialogContentBordered className="max-w-[34rem]" title={title} {...props}>
       {children}
     </DialogContentBordered>
   );
@@ -93,7 +106,16 @@ const stockSchema = z
     }
   );
 
-function StockForm({ type, item, isEditMode, onClose, ...props }) {
+function StockForm({
+  type,
+  item,
+  isEditMode = false,
+  deleteConfirmationDialogOpen,
+  setDeleteConfirmationDialogOpen,
+  onClose,
+  initialValues,
+  ...props
+}) {
   //for quantity related inputs, we access decimal places from inv settings
   const { inventorySettings } = useFeatureSetting(
     useShallow((state) => ({
@@ -101,18 +123,22 @@ function StockForm({ type, item, isEditMode, onClose, ...props }) {
     }))
   );
 
+  const [disableField, setDisableField] = useState(isEditMode);
+
   const quantityFormatter = useQuantityFormatter();
   const { toast } = useToast();
+  console.log({ initialValues });
   const form = useForm({
     resolver: zodResolver(stockSchema),
     defaultValues: {
-      quantity: { stock: "", type: "primary" },
-      rate:
-        type === "add"
-          ? parseFloat(item?.purchase_price)
-          : parseFloat(item?.sales_price),
-      date: new Date(),
-      note: "",
+      quantity: { stock: initialValues?.net_quantity || "", type: "primary" },
+      rate: isEditMode
+        ? type === "add"
+          ? parseFloat(item?.purchase_price) || 0
+          : parseFloat(item?.sales_price) || 0
+        : parseFloat(initialValues?.rate || 0),
+      date: initialValues?.date || new Date(),
+      note: initialValues?.note || "",
     },
   });
 
@@ -170,6 +196,8 @@ function StockForm({ type, item, isEditMode, onClose, ...props }) {
       ? watchQuantity?.stock
       : watchQuantity;
 
+  console.log({ item });
+
   return (
     <Form {...form}>
       <form {...props} onSubmit={form.handleSubmit(onSubmit)}>
@@ -181,10 +209,13 @@ function StockForm({ type, item, isEditMode, onClose, ...props }) {
                 name="quantity"
                 render={({ field }) => (
                   <FormItem>
+                    {console.log("fid", field.value)}
                     <FormLabel className="capitalize">
                       Quantity to {type}
                     </FormLabel>
-                    {item?.primary_unit && item?.secondary_unit ? (
+                    {item?.primary_unit &&
+                    item?.secondary_unit &&
+                    !disableField ? (
                       <UnitsDropdownInput
                         decimalPlace={inventorySettings.decimalPlaces}
                         intent="transparent"
@@ -207,6 +238,7 @@ function StockForm({ type, item, isEditMode, onClose, ...props }) {
                         <PositiveDecimalInput
                           decimalPlace={inventorySettings.decimalPlaces}
                           intent="transparent"
+                          disabled={disableField}
                           value={field.value.stock}
                           onChange={(value) =>
                             field.onChange({ ...field.value, stock: value })
@@ -263,6 +295,7 @@ function StockForm({ type, item, isEditMode, onClose, ...props }) {
                         decimalPlace={inventorySettings.decimalPlaces}
                         intent="transparent"
                         startIcon="Rs."
+                        disabled={disableField}
                         {...field}
                       />
                     </FormControl>
@@ -276,42 +309,27 @@ function StockForm({ type, item, isEditMode, onClose, ...props }) {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Adjusted Date</FormLabel>
-                    <DatePicker date={field.value} setDate={field.onChange} />
-                    {/* <Popover>
-                      <PopoverTrigger asChild>
-                        <FormControl>
-                          <InputwithIcons
-                            intent="transparent"
-                            value={format(field.value, "PPP")}
-                            endIcon={<CalendarIcon />}
-                          />
-                        </FormControl>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0">
-                        <Calendar
-                          mode="single"
-                          selected={field.value}
-                          onSelect={field.onChange}
-                        />
-                      </PopoverContent>
-                    </Popover> */}
+                    <DatePicker
+                      date={field.value}
+                      disabled={disableField}
+                      setDate={field.onChange}
+                    />
                     <FormMessage />
                   </FormItem>
                 )}
               />
             </div>
-
             <FormField
               name="note"
               control={form.control}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel>Remarks</FormLabel>
                   <FormControl>
-                    <Textarea
-                      placeholder="Write Description here..."
-                      className="max-h-56"
+                    <Input
+                      placeholder="Write remarks here..."
                       intent="transparent"
+                      disabled={disableField}
                       {...field}
                     />
                   </FormControl>
@@ -321,19 +339,69 @@ function StockForm({ type, item, isEditMode, onClose, ...props }) {
             />
           </div>
         </DialogContentBorderedScrollableArea>
-
         <DialogFooterBordered>
-          <DialogClose asChild>
-            <Button intent="outline">Cancel</Button>
-          </DialogClose>
-          <ButtonWithLoader
-            disabledAndLoading={addReduceMutation.isPending}
-            type="submit"
-            className="capitalize"
-            intent={type === "reduce" ? "secondary" : "primary"}
-          >
-            {type} Stock
-          </ButtonWithLoader>
+          {disableField ? (
+            <>
+              <AlertDialog
+                open={deleteConfirmationDialogOpen}
+                onOpenChange={setDeleteConfirmationDialogOpen}
+              >
+                <AlertDialogTrigger asChild>
+                  <Button
+                    className="-order-last"
+                    iconStart={FilledTrashIcon}
+                    intent="outline"
+                  >
+                    Delete
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContentBasic
+                  title={`Delete ${
+                    type === "add" ? "Added" : "Reduced"
+                  } Stock?`}
+                  description={`Are you sure you want to delete the ${
+                    type === "add" ? "added" : "reduced"
+                  } stock from this item?`}
+                >
+                  <AlertDialogFooter>
+                    <AlertDialogCancel asChild>
+                      <Button intent="outline" size="2">
+                        No, Keep
+                      </Button>
+                    </AlertDialogCancel>
+                    <ButtonWithLoader
+                      size="2"
+                      intent="danger"
+                      // onClick={handleDeleteTransaction}
+                      // disabledAndLoading={deleteTransactionMutation.isPending}
+                    >
+                      Yes, Delete
+                    </ButtonWithLoader>
+                  </AlertDialogFooter>
+                </AlertDialogContentBasic>
+              </AlertDialog>
+              <Button
+                iconStart={FilledEditIcon}
+                onClick={() => setDisableField(false)}
+              >
+                Edit Stock
+              </Button>
+            </>
+          ) : (
+            <>
+              <DialogClose asChild>
+                <Button intent="outline">Cancel</Button>
+              </DialogClose>
+              <ButtonWithLoader
+                disabledAndLoading={addReduceMutation.isPending}
+                type="submit"
+                className="capitalize"
+                intent={type === "reduce" ? "secondary" : "primary"}
+              >
+                {isEditMode ? "Update" : type} Stock
+              </ButtonWithLoader>
+            </>
+          )}
         </DialogFooterBordered>
       </form>
     </Form>

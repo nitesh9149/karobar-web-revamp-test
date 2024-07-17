@@ -360,10 +360,10 @@ export const AddItemForm = ({
             <div
               className={cn(
                 "w-full grid content-stretch grid-cols-1 gap-6",
-                watchItemType === "product" && "md:grid-cols-2"
+                watchItemType === "product" && !isEditMode && "md:grid-cols-2"
               )}
             >
-              {watchItemType === "product" && (
+              {watchItemType === "product" && !isEditMode && (
                 <FormField
                   control={form.control}
                   name="openingStock"
@@ -371,8 +371,7 @@ export const AddItemForm = ({
                     <FormItem>
                       <FormLabel>Opening Stock</FormLabel>
                       {watchMeasuringUnit?.primaryUnit &&
-                      watchMeasuringUnit?.secondaryUnit &&
-                      !isEditMode ? (
+                      watchMeasuringUnit?.secondaryUnit ? (
                         <UnitsDropdownInput
                           decimalPlace={inventorySettings.decimalPlaces}
                           value={value}
@@ -394,7 +393,6 @@ export const AddItemForm = ({
                       ) : (
                         <FormControl>
                           <PositiveDecimalInput
-                            disabled={isEditMode}
                             decimalPlace={inventorySettings.decimalPlaces}
                             value={value.stock}
                             className={selectedPrimaryUnit && "pr-16"}

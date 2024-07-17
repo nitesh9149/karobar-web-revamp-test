@@ -30,8 +30,10 @@ import { Badge } from "@/components/ui/badge";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { ImageGridWithPreviews } from "@/components/image-preview";
+import { StockDialogContent, StockForm } from "./stock-form-dialog";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 
-export function ItemActivityTabbedView({ itemId }) {
+export function ItemActivityTabbedView({ item }) {
   const [itemType, setItemType] = useState(itemTypeOptions[0].value);
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search);
@@ -41,7 +43,7 @@ export function ItemActivityTabbedView({ itemId }) {
     fetchNextPage,
     isFetching,
     isFetchingNextPage,
-  } = useInfiniteInventoryTransactions(itemId, {
+  } = useInfiniteInventoryTransactions(item?.idx, {
     q: debouncedSearch,
     type: itemType === "all" ? "" : itemType,
     ordering: "date",
@@ -104,6 +106,7 @@ export function ItemActivityTabbedView({ itemId }) {
                   <TransactionRow
                     key={transaction.idx}
                     transaction={transaction}
+                    item={item}
                   />
                 );
               })
@@ -116,66 +119,91 @@ export function ItemActivityTabbedView({ itemId }) {
   );
 }
 
-const TransactionRow = ({ transaction }) => {
+const TransactionRow = ({ transaction, item }) => {
   const quantityFormatter = useQuantityFormatter();
-
+  const [isAddReduceStockDialogOpen, setAddStockDialogOpen] = useState(false);
+  const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
+    useState(false);
   return (
-    <TableRow>
-      <TableCell className="min-w-28">
-        <div className="space-y-1">
-          <h3>{transaction.type_title}</h3>
-          {transaction?.image_1 ||
-            transaction?.image_2 ||
-            (transaction?.image_3 && (
-              <ImageGridWithPreviews
-                images={[
-                  transaction?.image_1,
-                  transaction?.image_2,
-                  transaction?.image_3,
-                ]}
-              />
-            ))}
-        </div>
-      </TableCell>
-      <TableCell className="min-w-28">
-        <DateTooltip date={transaction.date} />
-      </TableCell>
-      <TableCell className="min-w-28">
-        <p
-          className={cn(
-            "capitalize text-14 font-medium",
-            transaction?.type === "reduce"
-              ? "text-secondary-hover"
-              : "text-primary-hover"
-          )}
-        >
-          <span>{transaction?.type === "reduce" ? "-" : "+"}</span>
-          <span>
-            {quantityFormatter(transaction?.quantity ?? 0)}{" "}
+    <>
+      <TableRow
+        className="cursor-pointer"
+        onClick={() => setAddStockDialogOpen(true)}
+      >
+        <TableCell className="min-w-28">
+          <div className="space-y-1">
+            <h3>{transaction.type_title}</h3>
+            {transaction?.image_1 ||
+              transaction?.image_2 ||
+              (transaction?.image_3 && (
+                <ImageGridWithPreviews
+                  images={[
+                    transaction?.image_1,
+                    transaction?.image_2,
+                    transaction?.image_3,
+                  ]}
+                />
+              ))}
+          </div>
+        </TableCell>
+        <TableCell className="min-w-28">
+          <DateTooltip date={transaction.date} />
+        </TableCell>
+        <TableCell className="min-w-28">
+          <p
+            className={cn(
+              "capitalize text-14 font-medium",
+              transaction?.type === "reduce"
+                ? "text-secondary-hover"
+                : "text-primary-hover"
+            )}
+          >
+            <span>{transaction?.type === "reduce" ? "-" : "+"}</span>
+            <span>
+              {quantityFormatter(transaction?.quantity ?? 0)}{" "}
+              {transaction?.unit_title}
+            </span>
+          </p>
+        </TableCell>
+        <TableCell className="min-w-28">
+          <Badge
+            intent={
+              transaction?.quantity > transaction?.low_stock
+                ? "primarySoft"
+                : "errorSoft"
+            }
+          >
+            {quantityFormatter(transaction?.net_quantity ?? 0)}{" "}
             {transaction?.unit_title}
-          </span>
-        </p>
-      </TableCell>
-      <TableCell className="min-w-28">
-        <Badge
-          intent={
-            transaction?.quantity > transaction?.low_stock
-              ? "primarySoft"
-              : "errorSoft"
-          }
+          </Badge>
+        </TableCell>
+        <TableCell>
+          {transaction?.note ? (
+            <RemarkHoverCard className="max-w-40" remark={transaction.note} />
+          ) : (
+            TABLE_FALLBACK_TEXT
+          )}
+        </TableCell>
+      </TableRow>
+      <Dialog
+        open={isAddReduceStockDialogOpen}
+        onOpenChange={setAddStockDialogOpen}
+      >
+        <StockDialogContent
+          title="Edit Stock"
+          hidden={deleteConfirmationDialogOpen}
         >
-          {quantityFormatter(transaction?.net_quantity ?? 0)}{" "}
-          {transaction?.unit_title}
-        </Badge>
-      </TableCell>
-      <TableCell>
-        {transaction?.note ? (
-          <RemarkHoverCard className="max-w-40" remark={transaction.note} />
-        ) : (
-          TABLE_FALLBACK_TEXT
-        )}
-      </TableCell>
-    </TableRow>
+          <StockForm
+            type={transaction.type}
+            isEditMode
+            item={item}
+            initialValues={transaction}
+            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
+          />
+        </StockDialogContent>
+      </Dialog>
+    </>
   );
 };
 

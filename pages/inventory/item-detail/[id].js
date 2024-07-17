@@ -103,7 +103,7 @@ function ItemDetailPage() {
               <ItemBatchesTabbedView item={itemDetail} />
             </TabsContent> */}
             <TabsContent value="activity">
-              <ItemActivityTabbedView itemId={itemId} />
+              <ItemActivityTabbedView item={itemDetail} />
             </TabsContent>
             <TabsContent value="detail">
               <ItemDetailTabbedView itemDetail={itemDetail} />
