@@ -5,6 +5,7 @@ import {
   deleteInventoryItem,
   deleteInventorySerialNumber,
   deleteItemPermanently,
+  deleteItemTransaction,
   getAllInventoryBatches,
   getAllInventoryCategories,
   getAllInventoryUnits,
@@ -19,6 +20,7 @@ import {
   restoreItem,
   updateInventoryBatches,
   updateInventoryItem,
+  updateItemStock,
   updateSerialNumber,
 } from "@/services/inventory";
 import {
@@ -73,17 +75,6 @@ function useAllInventoryBatches(idx) {
   return useQuery({
     queryKey: ["inventory", "all", "batch", business.idx],
     queryFn: getAllInventoryBatches(idx),
-  });
-}
-
-function useInventoryTransactions(id, params) {
-  console.log("query", id);
-  const {
-    business: { business },
-  } = useBusiness();
-  return useQuery({
-    queryKey: ["inventory", "transactions", id, params, business.idx],
-    queryFn: getInventoryTransactionList(id, params),
   });
 }
 
@@ -164,13 +155,13 @@ function useCheckItemError({ onSuccess, onError }) {
   });
 }
 
-function useAddReduceStock({ id, onSuccess, onError }) {
+function useAddReduceStock({ id, isEditMode = false, onSuccess, onError }) {
   const queryClient = useQueryClient();
   const {
     business: { business },
   } = useBusiness();
   return useMutation({
-    mutationFn: addReduceStock(id),
+    mutationFn: isEditMode ? updateItemStock : addReduceStock(id),
     onSuccess(data) {
       queryClient.invalidateQueries({
         queryKey: ["inventory", "items", "list", business.idx],
@@ -185,6 +176,25 @@ function useAddReduceStock({ id, onSuccess, onError }) {
     },
     onError(errorResponse) {
       onError(errorResponse);
+    },
+  });
+}
+
+function useDeleteItemTransaction({ itemId, onSuccess, onError } = {}) {
+  const queryClient = useQueryClient();
+  const {
+    business: { business },
+  } = useBusiness();
+  return useMutation({
+    mutationFn: deleteItemTransaction,
+    onSuccess(data) {
+      queryClient.invalidateQueries({
+        queryKey: ["inventory", "transactions", itemId, business.idx],
+      });
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError?.(errorResponse);
     },
   });
 }
@@ -382,4 +392,5 @@ export {
   useDeletedItems,
   useRestoreItem,
   useDeleteItemPermanently,
+  useDeleteItemTransaction,
 };

@@ -100,7 +100,7 @@ const PreviewInvoice = () => {
         {isLoading || isBusinessDetailLoading || !imageUrl ? (
           <div className="w-full md:w-[55%] aspect-[0.9] mx-auto bg-surface animate-pulse rounded-3"></div>
         ) : (
-          <div className="w-full md:w-[55%] aspect-[0.9] mx-auto flex justify-center rounded-3 bg-[#fff] relative overflow-hidden">
+          <div className="w-full md:w-[55%] aspect-[0.9] mx-auto flex justify-center bg-surface rounded-3 relative overflow-hidden">
             <Image src={imageUrl} alt="payment-image" fill />
           </div>
         )}
