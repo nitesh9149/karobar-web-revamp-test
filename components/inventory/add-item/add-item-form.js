@@ -61,8 +61,7 @@ export const AddItemForm = ({
   );
 
   const createOrUpdateItemsMutation = useCreateOrUpdateInventoryItem({
-    isEditMode,
-    id: isEditMode ? initialvalues?.idx : null,
+    idx: isEditMode ? initialvalues?.idx : null,
     onSuccess: () => {
       toast({
         title: `Item ${isEditMode ? "updated" : "added"} successfully`,

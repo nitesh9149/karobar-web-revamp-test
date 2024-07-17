@@ -12,7 +12,7 @@ import {
 import { BodySm } from "@/components/ui/typography";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useInventoryItems } from "@/query-mutations/inventory";
+import { useInfiniteInventoryList } from "@/query-mutations/inventory";
 import { SearchInput } from "@/components/ui/input";
 import {
   Select,
@@ -72,7 +72,7 @@ export function ItemsTable() {
     fetchNextPage,
     isFetching,
     isFetchingNextPage,
-  } = useInventoryItems({
+  } = useInfiniteInventoryList({
     search: debouncedSearch,
     category: category === "all" ? "" : category,
     item_type: type === "all" ? "" : type,

@@ -52,7 +52,7 @@ export function StockActions({ children, item }) {
   const [openReduceStock, setOpenReduceStock] = useState(false);
   const [openAddStock, setOpenAddStock] = useState(false);
 
-  const deleteItemMutation = useDeleteInventoryItem(item?.idx, {
+  const deleteItemMutation = useDeleteInventoryItem({
     onSuccess: (response) => {
       const message = response.detail;
       toast({
@@ -193,7 +193,7 @@ export function StockActions({ children, item }) {
                   </AlertDialogCancel>
                   <ButtonWithLoader
                     disabledAndLoading={deleteItemMutation.isPending}
-                    onClick={() => deleteItemMutation.mutate()}
+                    onClick={() => deleteItemMutation.mutate(item.idx)}
                     size="2"
                     intent="secondary"
                   >
