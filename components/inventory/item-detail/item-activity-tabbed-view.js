@@ -29,9 +29,9 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { Badge } from "@/components/ui/badge";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import { ImageGridWithPreviews } from "@/components/image-preview";
 
 export function ItemActivityTabbedView({ itemId }) {
-  const quantityFormatter = useQuantityFormatter();
   const [itemType, setItemType] = useState(itemTypeOptions[0].value);
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search);
@@ -99,68 +99,14 @@ export function ItemActivityTabbedView({ itemId }) {
             {isLoading ? (
               <TableSkeleton col={5} />
             ) : (
-              transactionsData?.map(
-                ({
-                  idx,
-                  type_title,
-                  net_quantity,
-                  quantity,
-                  type,
-                  date,
-                  unit_title,
-                  note,
-                  low_stock,
-                }) => {
-                  return (
-                    <TableRow key={idx}>
-                      <TableCell className="min-w-28">
-                        <div>
-                          <h3>{type_title}</h3>
-                          {/* {isEven ? (
-                        <BodyXs className="mt-1">Hari Basnet</BodyXs>
-                      ) : (
-                        <ImageRow images={images} className="mt-1.5" />
-                      )} */}
-                        </div>
-                      </TableCell>
-                      <TableCell className="min-w-28">
-                        <DateTooltip date={date} />
-                      </TableCell>
-                      <TableCell className="min-w-28">
-                        <p
-                          className={cn(
-                            "capitalize text-14 font-medium",
-                            type === "reduce"
-                              ? "text-secondary-hover"
-                              : "text-primary-hover"
-                          )}
-                        >
-                          <span>{type === "reduce" ? "-" : "+"}</span>
-                          <span>
-                            {quantityFormatter(quantity ?? 0)} {unit_title}
-                          </span>
-                        </p>
-                      </TableCell>
-                      <TableCell className="min-w-28">
-                        <Badge
-                          intent={
-                            quantity > low_stock ? "primarySoft" : "errorSoft"
-                          }
-                        >
-                          {quantityFormatter(net_quantity ?? 0)} {unit_title}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        {note ? (
-                          <RemarkHoverCard className="max-w-40" remark={note} />
-                        ) : (
-                          TABLE_FALLBACK_TEXT
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  );
-                }
-              )
+              transactionsData?.map((transaction) => {
+                return (
+                  <TransactionRow
+                    key={transaction.idx}
+                    transaction={transaction}
+                  />
+                );
+              })
             )}
             {isFetchingNextPage && <TableSkeleton row={10} col={6} />}
           </TableBody>
@@ -169,6 +115,69 @@ export function ItemActivityTabbedView({ itemId }) {
     </div>
   );
 }
+
+const TransactionRow = ({ transaction }) => {
+  const quantityFormatter = useQuantityFormatter();
+
+  return (
+    <TableRow>
+      <TableCell className="min-w-28">
+        <div className="space-y-1">
+          <h3>{transaction.type_title}</h3>
+          {transaction?.image_1 ||
+            transaction?.image_2 ||
+            (transaction?.image_3 && (
+              <ImageGridWithPreviews
+                images={[
+                  transaction?.image_1,
+                  transaction?.image_2,
+                  transaction?.image_3,
+                ]}
+              />
+            ))}
+        </div>
+      </TableCell>
+      <TableCell className="min-w-28">
+        <DateTooltip date={transaction.date} />
+      </TableCell>
+      <TableCell className="min-w-28">
+        <p
+          className={cn(
+            "capitalize text-14 font-medium",
+            transaction?.type === "reduce"
+              ? "text-secondary-hover"
+              : "text-primary-hover"
+          )}
+        >
+          <span>{transaction?.type === "reduce" ? "-" : "+"}</span>
+          <span>
+            {quantityFormatter(transaction?.quantity ?? 0)}{" "}
+            {transaction?.unit_title}
+          </span>
+        </p>
+      </TableCell>
+      <TableCell className="min-w-28">
+        <Badge
+          intent={
+            transaction?.quantity > transaction?.low_stock
+              ? "primarySoft"
+              : "errorSoft"
+          }
+        >
+          {quantityFormatter(transaction?.net_quantity ?? 0)}{" "}
+          {transaction?.unit_title}
+        </Badge>
+      </TableCell>
+      <TableCell>
+        {transaction?.note ? (
+          <RemarkHoverCard className="max-w-40" remark={transaction.note} />
+        ) : (
+          TABLE_FALLBACK_TEXT
+        )}
+      </TableCell>
+    </TableRow>
+  );
+};
 
 const itemTypeOptions = [
   {

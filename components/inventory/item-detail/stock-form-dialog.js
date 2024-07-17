@@ -53,11 +53,11 @@ import { format } from "date-fns";
 import { Fragment, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
-import { UnitsDropdownInput } from "../add-item/stock-details-section";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
+import { UnitsDropdownInput } from "../add-item/low-stock-section";
 
 function StockDialogContent({ title, children }) {
   return (
