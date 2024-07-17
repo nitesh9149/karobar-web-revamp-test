@@ -1,7 +1,7 @@
 import { AlertIcon, PinLockedIcon } from "@/components/icons";
 import {
-  DarkAndClassicModeImage,
-  LightModeImage,
+  DarkModeImage,
+  LightAndClassicModeImage,
 } from "@/components/image-mode";
 import { RedirectLoader } from "@/components/redirect-loader";
 import { ButtonWithLoader } from "@/components/ui/button";
@@ -94,23 +94,23 @@ function LockScreenPage() {
       <div className="p-4 bg-secondary h-full flex items-center justify-center scrollbar-thin overflow-y-auto">
         <div className="flex-grow max-w-md space-y-12">
           <div className="flex items-center justify-center">
-            <LightModeImage>
+            <LightAndClassicModeImage>
               <Image
                 alt="Logo for karobar"
                 width={132}
                 height={24}
                 src={REGION.logo.light}
               />
-            </LightModeImage>
+            </LightAndClassicModeImage>
 
-            <DarkAndClassicModeImage>
+            <DarkModeImage>
               <Image
                 alt="Logo for karobar"
                 width={132}
                 height={24}
                 src={REGION.logo.dark}
               />
-            </DarkAndClassicModeImage>
+            </DarkModeImage>
           </div>
 
           <form
@@ -155,6 +155,7 @@ function LockScreenPage() {
               <ButtonWithLoader
                 type="submit"
                 className="w-[80%]"
+                disabled={pin.length !== maxOtpLength}
                 disabledAndLoading={isPending}
               >
                 Unlock
