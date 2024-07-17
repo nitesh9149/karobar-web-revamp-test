@@ -20,7 +20,7 @@ import {
   restoreItem,
   updateInventoryBatches,
   updateInventoryItem,
-  UpdateItemStock,
+  updateItemStock,
   updateSerialNumber,
 } from "@/services/inventory";
 import {
@@ -161,7 +161,7 @@ function useAddReduceStock({ id, isEditMode = false, onSuccess, onError }) {
     business: { business },
   } = useBusiness();
   return useMutation({
-    mutationFn: isEditMode ? UpdateItemStock : addReduceStock(id),
+    mutationFn: isEditMode ? updateItemStock : addReduceStock(id),
     onSuccess(data) {
       queryClient.invalidateQueries({
         queryKey: ["inventory", "items", "list", business.idx],

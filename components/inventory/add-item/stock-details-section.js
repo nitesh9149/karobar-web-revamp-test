@@ -212,7 +212,7 @@ export const StockDetailsSection = ({
               <FormItem>
                 <FormLabel>Opening Stock</FormLabel>
                 {primaryUnit && secondaryUnit && !isEditMode ? (
-                  <UnitsDropdownInput
+                  <UnitsInputWIthSelect
                     decimalPlace={inventorySettings.decimalPlaces}
                     value={value}
                     onChange={(value) => {
@@ -308,7 +308,7 @@ export const StockDetailsSection = ({
                 <FormItem className="self-stretch">
                   <FormLabel>Low Stock Quantity</FormLabel>
                   {primaryUnit && secondaryUnit ? (
-                    <UnitsDropdownInput
+                    <UnitsInputWIthSelect
                       decimalPlace={inventorySettings.decimalPlaces}
                       value={value}
                       onChange={onChange}
@@ -406,7 +406,7 @@ const TrackingCard = ({ checked, onChange, title, info = "info" }) => {
   );
 };
 
-export const UnitsDropdownInput = ({
+export const UnitsInputWIthSelect = ({
   value,
   onChange,
   options,

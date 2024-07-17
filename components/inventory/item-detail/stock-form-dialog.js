@@ -64,7 +64,7 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
-import { UnitsDropdownInput } from "../add-item/low-stock-section";
+import { UnitsInputWIthSelect } from "../add-item/low-stock-section";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -239,12 +239,12 @@ function StockForm({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className="capitalize">
-                      Quantity to {type}
+                      {isEditMode ? "Quantity" : `Quantity to ${type}`}
                     </FormLabel>
                     {item?.primary_unit &&
                     item?.secondary_unit &&
                     !disableField ? (
-                      <UnitsDropdownInput
+                      <UnitsInputWIthSelect
                         decimalPlace={inventorySettings.decimalPlaces}
                         intent="transparent"
                         value={field.value}

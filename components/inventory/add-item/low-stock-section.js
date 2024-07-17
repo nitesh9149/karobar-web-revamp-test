@@ -86,7 +86,7 @@ const LowStockSection = ({
               <FormItem className="self-stretch">
                 <FormLabel>Low Stock Quantity</FormLabel>
                 {primaryUnit && secondaryUnit ? (
-                  <UnitsDropdownInput
+                  <UnitsInputWIthSelect
                     decimalPlace={decimalPlaces}
                     value={value}
                     onChange={onChange}
@@ -119,7 +119,7 @@ const LowStockSection = ({
   );
 };
 
-const UnitsDropdownInput = ({
+const UnitsInputWIthSelect = ({
   value,
   onChange,
   options,
@@ -163,4 +163,4 @@ const UnitsDropdownInput = ({
   );
 };
 
-export { LowStockSection, UnitsDropdownInput };
+export { LowStockSection, UnitsInputWIthSelect };

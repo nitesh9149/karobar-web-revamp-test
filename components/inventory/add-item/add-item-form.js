@@ -39,7 +39,7 @@ import { ChevronDown } from "@/components/icons";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
 import { ItemCategoriesCombobox } from "../item-categories-combobox";
-import { LowStockSection, UnitsDropdownInput } from "./low-stock-section";
+import { LowStockSection, UnitsInputWIthSelect } from "./low-stock-section";
 
 export const AddItemForm = ({
   isEditMode = false,
@@ -372,7 +372,7 @@ export const AddItemForm = ({
                       <FormLabel>Opening Stock</FormLabel>
                       {watchMeasuringUnit?.primaryUnit &&
                       watchMeasuringUnit?.secondaryUnit ? (
-                        <UnitsDropdownInput
+                        <UnitsInputWIthSelect
                           decimalPlace={inventorySettings.decimalPlaces}
                           value={value}
                           onChange={(value) => {

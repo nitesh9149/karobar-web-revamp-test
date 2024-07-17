@@ -94,7 +94,7 @@ function addReduceStock(id) {
   };
 }
 
-async function UpdateItemStock({ id, ...payload }) {
+async function updateItemStock({ id, ...payload }) {
   const response = await authAxios.patch(
     `/inventory-items/transactions/${id}/`,
     payload
@@ -212,5 +212,5 @@ export {
   restoreItem,
   deleteItemPermanently,
   deleteItemTransaction,
-  UpdateItemStock,
+  updateItemStock,
 };
