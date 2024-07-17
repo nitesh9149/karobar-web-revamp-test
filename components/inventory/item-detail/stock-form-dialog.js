@@ -149,7 +149,7 @@ function StockForm({
   });
 
   const deleteTransactionMutation = useDeleteItemTransaction({
-    itemId: item?.idx,
+    itemId: item.idx,
     onSuccess: () => {
       onDeleteSuccess();
       toast({ title: "Transaction deleted successfully." });

@@ -189,7 +189,7 @@ function useDeleteItemTransaction({ itemId, onSuccess, onError } = {}) {
     mutationFn: deleteItemTransaction,
     onSuccess(data) {
       queryClient.invalidateQueries({
-        queryKey: ["inventory", "transactions", itemId, business.idx],
+        queryKey: ["inventory", "transactions", itemId],
       });
       onSuccess?.(data);
     },
