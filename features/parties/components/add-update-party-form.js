@@ -13,29 +13,30 @@ import {
 } from "@/components/ui/form";
 import {
   DatePicker,
-  ImageUpload,
   Input,
   PhoneNumberInput,
   PositiveDecimalInput,
 } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Label } from "../ui/label";
-import { ButtonRadioGroup, ButtonRadioItem } from "../ui/button-radio-group";
+import { Label } from "@/components/ui/label";
+import {
+  ButtonRadioGroup,
+  ButtonRadioItem,
+} from "@/components/ui/button-radio-group";
 import {
   DialogClose,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
-} from "../ui/dialog";
-import {
-  useCreateOrUpdateParty,
-  usePartyCategories,
-  usePartyDetail,
-} from "@/query-mutations/parties";
+} from "@/components/ui/dialog";
 import { Fragment, forwardRef, useEffect, useState } from "react";
 import { formatISO } from "date-fns";
 import { useRouter } from "next/router";
 import { useForm } from "react-hook-form";
-import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import {
   Command,
   CommandEmpty,
@@ -43,10 +44,16 @@ import {
   CommandItem,
   CommandItemIndicator,
   CommandList,
-} from "../ui/command";
+} from "@/components/ui/command";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
 import { useToast } from "@/hooks/use-toast";
+import {
+  usePartyDetail,
+  usePartyCategories,
+  useCreateOrUpdateParty,
+} from "../queries-mutations";
+import { ImageUpload } from "@/components/image-upload";
 
 const TO_GIVE = "To Give";
 const TO_RECIEVE = "To Recieve";

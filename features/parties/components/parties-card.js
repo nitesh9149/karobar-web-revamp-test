@@ -1,11 +1,11 @@
 import React from "react";
-import { BodyMd, BodySm } from "../ui/typography";
-import { BrowseCard } from "../browse-card";
+import { BodyMd, BodySm } from "@/components/ui/typography";
 import { useRouter } from "next/router";
 import { cn, getFirstCharUpperCase } from "@/utils";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { Skeleton } from "../ui/skeleton";
-import Avatar from "../avatar";
+import { Skeleton } from "@/components/ui/skeleton";
+import Avatar from "@/components/avatar";
+import { BrowseCard } from "@/components/browse-card";
 
 function PartiesCard({ idx, name, image, balance, phoneNumber }) {
   const { query } = useRouter();
