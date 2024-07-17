@@ -21,10 +21,11 @@ import { useDateFormatter } from "../../../hooks/use-date-formatter";
 function ItemDetailPage() {
   const router = useRouter();
   const itemId = router.query.id;
-  const dateFormatter = useDateFormatter();
   const { data: itemDetail, isLoading } = useInventoryItemDetail(itemId);
   const currencyFormatter = useCurrencyPositionFormatter();
   const quantityFormatter = useQuantityFormatter();
+
+  console.log("item", itemId, itemDetail);
 
   return (
     <Page>

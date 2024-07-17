@@ -31,9 +31,12 @@ import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { ImageGridWithPreviews } from "@/components/image-preview";
 import { StockDialogContent, StockForm } from "./stock-form-dialog";
-import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog } from "@/components/ui/dialog";
+import { useRouter } from "next/router";
 
 export function ItemActivityTabbedView({ item }) {
+  const router = useRouter();
+  const itemId = router.query.id;
   const [itemType, setItemType] = useState(itemTypeOptions[0].value);
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search);
@@ -43,7 +46,7 @@ export function ItemActivityTabbedView({ item }) {
     fetchNextPage,
     isFetching,
     isFetchingNextPage,
-  } = useInfiniteInventoryTransactions(item?.idx, {
+  } = useInfiniteInventoryTransactions(itemId, {
     q: debouncedSearch,
     type: itemType === "all" ? "" : itemType,
     ordering: "date",
@@ -124,6 +127,11 @@ const TransactionRow = ({ transaction, item }) => {
   const [isAddReduceStockDialogOpen, setAddStockDialogOpen] = useState(false);
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
     useState(false);
+
+  const onDeleteSuccess = () => {
+    setAddStockDialogOpen(false);
+    setDeleteConfirmationDialogOpen(false);
+  };
   return (
     <>
       <TableRow
@@ -197,7 +205,9 @@ const TransactionRow = ({ transaction, item }) => {
             type={transaction.type}
             isEditMode
             item={item}
+            onDeleteSuccess={onDeleteSuccess}
             initialValues={transaction}
+            onClose={() => setAddStockDialogOpen(false)}
             deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
             setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
           />

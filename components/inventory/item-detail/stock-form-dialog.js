@@ -49,6 +49,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   useAddReduceStock,
   useAllInventoryBatches,
+  useDeleteItemTransaction,
   useInventorySerialNumbers,
   useReduceSerialNumber,
   useUpdateBatch,
@@ -114,6 +115,7 @@ function StockForm({
   setDeleteConfirmationDialogOpen,
   onClose,
   initialValues,
+  onDeleteSuccess,
   ...props
 }) {
   //for quantity related inputs, we access decimal places from inv settings
@@ -127,11 +129,15 @@ function StockForm({
 
   const quantityFormatter = useQuantityFormatter();
   const { toast } = useToast();
-  console.log({ initialValues });
   const form = useForm({
     resolver: zodResolver(stockSchema),
     defaultValues: {
-      quantity: { stock: initialValues?.net_quantity || "", type: "primary" },
+      quantity: {
+        stock: initialValues?.quantity
+          ? parseFloat(initialValues.quantity)
+          : "",
+        type: "primary",
+      },
       rate: isEditMode
         ? type === "add"
           ? parseFloat(item?.purchase_price) || 0
@@ -142,12 +148,33 @@ function StockForm({
     },
   });
 
+  const deleteTransactionMutation = useDeleteItemTransaction({
+    itemId: item?.idx,
+    onSuccess: () => {
+      onDeleteSuccess();
+      toast({ title: "Transaction deleted successfully." });
+    },
+    onError: ({ response }) => {
+      const message =
+        response?.non_field_errors?.[0] ?? response?.field_errors?.[0];
+      if (message) {
+        toast({
+          intent: "destructiveOutline",
+          title: message || "Something went wrong",
+        });
+      }
+    },
+  });
+
   const addReduceMutation = useAddReduceStock({
+    isEditMode,
     id: item?.idx,
     onSuccess: () => {
       toast({
         intent: type === "add" ? "successOutline" : "destructiveOutline",
-        title: `Stock ${type === "add" ? "added" : "reduced"} successfully`,
+        title: `Stock ${
+          isEditMode ? "Updated" : type === "add" ? "added" : "reduced"
+        } successfully`,
       });
       onClose();
     },
@@ -178,13 +205,17 @@ function StockForm({
       quantity?.type === "secondary"
         ? quantity?.stock / item?.conversion_rate || 1
         : quantity?.stock;
-    addReduceMutation.mutate({
+    const payload = {
       rate: convertToFloat(rate),
       note,
       date,
       quantity: convertToFloat(convertedQuantity),
       type,
-    });
+    };
+    if (isEditMode) {
+      return addReduceMutation.mutate({ id: initialValues.idx, ...payload });
+    }
+    addReduceMutation.mutate(payload);
   }
 
   const watchQuantity = form.watch("quantity");
@@ -195,8 +226,6 @@ function StockForm({
       : watchQuantity?.type === "primary"
       ? watchQuantity?.stock
       : watchQuantity;
-
-  console.log({ item });
 
   return (
     <Form {...form}>
@@ -209,7 +238,6 @@ function StockForm({
                 name="quantity"
                 render={({ field }) => (
                   <FormItem>
-                    {console.log("fid", field.value)}
                     <FormLabel className="capitalize">
                       Quantity to {type}
                     </FormLabel>
@@ -372,8 +400,10 @@ function StockForm({
                     <ButtonWithLoader
                       size="2"
                       intent="danger"
-                      // onClick={handleDeleteTransaction}
-                      // disabledAndLoading={deleteTransactionMutation.isPending}
+                      onClick={() =>
+                        deleteTransactionMutation.mutate(initialValues.idx)
+                      }
+                      disabledAndLoading={deleteTransactionMutation.isPending}
                     >
                       Yes, Delete
                     </ButtonWithLoader>
