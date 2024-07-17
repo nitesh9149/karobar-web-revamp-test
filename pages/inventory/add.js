@@ -61,7 +61,7 @@ const AddInventoryItemPage = () => {
   return (
     <>
       <NextSeo title={`${itemId ? "Update" : "Add"} Item`} />
-      <Page className="md:py-6 max-w-[600px] m-auto">
+      <div className="max-w-[600px] m-auto py-4 md:py-6">
         <div className="flex items-center justify-between pb-9">
           <div className="flex items-center gap-1">
             <GoBackButton />
@@ -93,7 +93,7 @@ const AddInventoryItemPage = () => {
             taxOptions={transformTaxOptions(taxRate)}
           />
         )}
-      </Page>
+      </div>
     </>
   );
 };

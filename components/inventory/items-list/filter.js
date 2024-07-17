@@ -1,7 +1,21 @@
+import { ButtonAsInput } from "@/components/ui/button";
+import {
+  Command,
+  CommandEmpty,
+  CommandInput,
+  CommandItem,
+  CommandItemIndicator,
+  CommandList,
+} from "@/components/ui/command";
 import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
 } from "@/components/ui/dropdown-menu";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import {
   Select,
   SelectContent,
@@ -11,7 +25,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useAllInventoryCategories } from "@/query-mutations/inventory";
-import { findLabelByValue } from "@/utils";
+import { cn } from "@/utils";
+import { useState } from "react";
 
 const SortByOptions = ({ value, onChange }) => {
   return (
@@ -25,35 +40,101 @@ const SortByOptions = ({ value, onChange }) => {
   );
 };
 
-const CategorySelect = ({ value, onChange, intent = "fill" }) => {
-  const { data: categoriesList } = useAllInventoryCategories();
+// const CategorySelect = ({ value, onChange, intent = "fill" }) => {
+//   const { data: categoriesList } = useAllInventoryCategories();
+//   return (
+//     <Select value={value} onValueChange={onChange}>
+//       <SelectTrigger intent={intent} className="flex-shrink-0">
+//         <SelectValue aria-label={value} placeholder="Category">
+//           {value === "all"
+//             ? "All Categories"
+//             : categoriesList?.find((c) => c.idx === value)?.name}
+//         </SelectValue>
+//       </SelectTrigger>
+//       <SelectContent className="min-w-[230px]">
+//         <SelectItem value="all">All Categories</SelectItem>
+//         {categoriesList?.map(({ idx, name }) => (
+//           <SelectItem key={idx} value={idx}>
+//             {name}
+//           </SelectItem>
+//         ))}
+//         {/* <SelectSeparator />
+//         <Link className="flex items-center gap-x-2 py-2" href="/">
+//           <span className="text-icon-active">
+//             <ManageCategoryIcon />
+//           </span>
+//           <BodySm as="span" className="font-medium text-14 text-default">
+//             Manage Categories
+//           </BodySm>
+//         </Link> */}
+//       </SelectContent>
+//     </Select>
+//   );
+// };
+
+const CategorySelect = ({
+  value,
+  onChange,
+  placeholder,
+  intent = "transparent",
+  className,
+}) => {
+  const { data: categories } = useAllInventoryCategories();
+  const [open, setOpen] = useState(false);
+  const displayValue = categories?.find((option) => option.idx === value)?.name;
   return (
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger intent={intent} className="flex-shrink-0">
-        <SelectValue aria-label={value} placeholder="Category">
-          {value === "all"
-            ? "All Categories"
-            : categoriesList?.find((c) => c.idx === value)?.name}
-        </SelectValue>
-      </SelectTrigger>
-      <SelectContent className="min-w-[230px]">
-        <SelectItem value="all">All Categories</SelectItem>
-        {categoriesList?.map(({ idx, name }) => (
-          <SelectItem key={idx} value={idx}>
-            {name}
-          </SelectItem>
-        ))}
-        {/* <SelectSeparator />
-        <Link className="flex items-center gap-x-2 py-2" href="/">
-          <span className="text-icon-active">
-            <ManageCategoryIcon />
-          </span>
-          <BodySm as="span" className="font-medium text-14 text-default">
-            Manage Categories
-          </BodySm>
-        </Link> */}
-      </SelectContent>
-    </Select>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <ButtonAsInput
+          intent={intent}
+          displayValue={displayValue || value === "all"}
+          size="slim"
+          containerClassname="truncate"
+          className={cn("max-w-[150px] hover:bg-transparent", className)}
+        >
+          {value === "all" ? "All Categories" : displayValue || placeholder}
+        </ButtonAsInput>
+      </PopoverTrigger>
+      <PopoverContent
+        portal={false}
+        sameAsTriggerWidth
+        align="start"
+        className="border border-border p-0 min-w-[300px]"
+      >
+        <Command>
+          <CommandInput placeholder="Search Category" />
+          <CommandEmpty>No category found.</CommandEmpty>
+          <CommandList>
+            <CommandItem
+              value="all"
+              onSelect={() => {
+                onChange(value === "all" ? "" : "all");
+                setOpen(false);
+              }}
+            >
+              <CommandItemIndicator isSelected={value === "all"} />
+              <span className="break-all">All Categories</span>
+            </CommandItem>
+            {categories?.map((option) => {
+              const isSelected = option.idx === value;
+              return (
+                <CommandItem
+                  key={option.idx}
+                  value={option.name}
+                  onSelect={() => {
+                    onChange(isSelected ? "" : option.idx);
+                    setOpen(false);
+                  }}
+                >
+                  <CommandItemIndicator isSelected={isSelected} />
+                  <span className="break-all">{option?.name}</span>
+                </CommandItem>
+              );
+            })}
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
   );
 };
 
