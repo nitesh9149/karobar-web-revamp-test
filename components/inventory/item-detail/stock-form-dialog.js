@@ -290,7 +290,7 @@ function StockForm({
                     {item?.primary_unit_title}
                   </BodySm>
                 </p>
-                {watchQuantity?.stock && (
+                {watchQuantity?.stock && !isEditMode && (
                   <p className="space-x-1">
                     <BodySm as="span">New Stock:</BodySm>
                     <BodySm as="span" className="text-default font-medium">
