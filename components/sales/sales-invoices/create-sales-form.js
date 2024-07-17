@@ -97,7 +97,7 @@ function CreateSalesForm({ readOnlyMode = false }) {
 
   const totalAmountSum =
     Number(form.watch("totalAmount")) - Number(form.watch("receivedAmount"));
-    
+
   const subtotal = form
     .watch("invoiceItems")
     ?.reduce((total, curr) => total + Number(curr.amount), 0);
@@ -126,7 +126,8 @@ function CreateSalesForm({ readOnlyMode = false }) {
       taxAmount: taxAmount.toFixed(2),
     });
 
-    const total = subtotal - discountAmount + taxAmount + roundOffValue;
+    const total =
+      subtotal - discountAmount + taxAmount + charges + roundOffValue;
 
     form.setValue("totalAmount", total.toFixed(2));
   }, [charges, subtotal, discountPercent, taxPercent, roundOffValue, form]);
