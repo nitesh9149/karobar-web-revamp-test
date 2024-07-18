@@ -240,10 +240,10 @@ const itemTypeOptions = [
   },
   {
     label: "Sales Return",
-    value: "sale_return",
+    value: "sale-return",
   },
   {
     label: "Purchase Return",
-    value: "purchase_return",
+    value: "purchase-return",
   },
 ];

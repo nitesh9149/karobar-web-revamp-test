@@ -226,7 +226,7 @@ const typeOptions = [
     value: "product",
   },
   {
-    label: "Services",
+    label: "Service",
     value: "service",
   },
 ];
