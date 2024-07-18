@@ -168,7 +168,7 @@ function StockForm({
 
   const addReduceMutation = useAddReduceStock({
     isEditMode,
-    id: item?.idx,
+    idx: item?.idx,
     onSuccess: () => {
       toast({
         intent: type === "add" ? "successOutline" : "destructiveOutline",

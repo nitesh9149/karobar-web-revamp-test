@@ -22,7 +22,7 @@ import {
   stockOptions,
   typeOptions,
 } from "../items-list/filter";
-import { useInventoryItems } from "@/query-mutations/inventory";
+import { useInfiniteInventoryList } from "@/query-mutations/inventory";
 import { useRouter } from "next/router";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -54,7 +54,7 @@ export function BrowseItems() {
     isLoading,
     fetchNextPage,
     isFetchingNextPage,
-  } = useInventoryItems({
+  } = useInfiniteInventoryList({
     search: debouncedSearch,
     category: category === "all" ? "" : category,
     item_type: type === "all" ? "" : type,

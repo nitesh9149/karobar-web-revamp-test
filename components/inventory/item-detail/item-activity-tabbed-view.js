@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/table";
 import { HeadingLg } from "@/components/ui/typography";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { useInfiniteInventoryTransactions } from "@/query-mutations/inventory";
+import { useInfiniteInventoryTransactionList } from "@/query-mutations/inventory";
 import { cn } from "@/utils";
 import { useState } from "react";
 import { TableEmptySection } from "./table-empty";
@@ -46,7 +46,8 @@ export function ItemActivityTabbedView({ item }) {
     fetchNextPage,
     isFetching,
     isFetchingNextPage,
-  } = useInfiniteInventoryTransactions(itemId, {
+  } = useInfiniteInventoryTransactionList({
+    idx: itemId,
     q: debouncedSearch,
     type: itemType === "all" ? "" : itemType,
     ordering: "date",

@@ -75,7 +75,7 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
   const { toast } = useToast();
   const [openDeleteItem, setOpenDeleteItem] = useState(false);
 
-  const deleteItemMutation = useDeleteInventoryItem(item?.idx, {
+  const deleteItemMutation = useDeleteInventoryItem({
     onSuccess: (response) => {
       const message = response?.detail;
       toast({
@@ -359,7 +359,7 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
                       </AlertDialogCancel>
                       <ButtonWithLoader
                         disabledAndLoading={deleteItemMutation.isPending}
-                        onClick={() => deleteItemMutation.mutate()}
+                        onClick={() => deleteItemMutation.mutate(item.idx)}
                         size="2"
                         intent="secondary"
                       >
@@ -392,7 +392,7 @@ export function ItemActionDropdown({ item }) {
   const [isDeleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const router = useRouter();
 
-  const deleteItemMutation = useDeleteInventoryItem(item?.idx, {
+  const deleteItemMutation = useDeleteInventoryItem({
     onSuccess: (response) => {
       const message = response?.detail;
       toast({
@@ -471,7 +471,7 @@ export function ItemActionDropdown({ item }) {
                 </AlertDialogCancel>
                 <ButtonWithLoader
                   disabledAndLoading={deleteItemMutation.isPending}
-                  onClick={() => deleteItemMutation.mutate()}
+                  onClick={() => deleteItemMutation.mutate(item.idx)}
                   size="2"
                   intent="secondary"
                 >
