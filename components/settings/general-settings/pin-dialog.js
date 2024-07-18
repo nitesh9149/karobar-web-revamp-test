@@ -16,6 +16,7 @@ import {
 import {
   useCreateAppLock,
   useDisableAppLock,
+  useEncryptData,
   useUnlockAppLock,
 } from "@/query-mutations/user";
 import { useToast } from "@/hooks/use-toast";
@@ -39,11 +40,11 @@ const ChangePinForm = ({ afterSuccess }) => {
   const [confirmNewPin, setConfirmNewPin] = useState("");
 
   const createAppLockMutation = useCreateAppLock({
-    onSuccess: (data) => {
+    onSuccess: () => {
+      afterSuccess();
       toast({
         title: "App Lock Pin Updated Successfully",
       });
-      afterSuccess(data);
     },
   });
 
@@ -181,24 +182,29 @@ function CreatePinForm({ afterSuccess }) {
   const [confirmPin, setConfirmPin] = useState("");
   const { user, setUserInfo } = useAuth();
 
-  const { mutate: createAppLock, isPending } = useCreateAppLock({
-    onSuccess: (data) => {
-      console.log({ data });
-      afterSuccess(data);
-      setUserInfo({
-        ...user,
-        meta: {
-          ...user.meta,
-          userSettings: {
-            ...user.meta.userSettings,
-            appLockEnabled: true,
+  const { mutate: encryptDataFn, isPending: isEncryptingDataPending } =
+    useEncryptData({
+      onSuccess: () => {
+        afterSuccess();
+        setUserInfo({
+          ...user,
+          meta: {
+            ...user.meta,
+            userSettings: {
+              ...user.meta.userSettings,
+              appLockEnabled: true,
+            },
           },
-        },
-      });
+        });
+        toast({
+          title: "App Lock Pin Added Successfully",
+        });
+      },
+    });
 
-      toast({
-        title: "App Lock Pin Added Successfully",
-      });
+  const { mutate: createAppLock, isPending } = useCreateAppLock({
+    onSuccess: () => {
+      encryptDataFn({ unlocked: true });
     },
   });
 
@@ -271,7 +277,7 @@ function CreatePinForm({ afterSuccess }) {
         ) : (
           <ButtonWithLoader
             type="submit"
-            disabledAndLoading={isPending}
+            disabledAndLoading={isPending || isEncryptingDataPending}
             disabled={confirmPin.length !== maxOtpLength}
           >
             Confirm
