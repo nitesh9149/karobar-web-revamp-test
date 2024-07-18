@@ -1,14 +1,14 @@
 import React from "react";
-import { ChevronDown, ImportIcon, PlusIcon } from "../icons";
-import { IconButton } from "../ui/icon-button";
+import { ChevronDown, ImportIcon, PlusIcon } from "@/components/icons";
+import { IconButton } from "@/components/ui/icon-button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuIcon,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "../ui/dropdown-menu";
-import { Button } from "../ui/button";
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
 import { AddEditPartyWithCustomField } from "./add-edit-party-with-custom-field";
 import { useRouter } from "next/router";
 

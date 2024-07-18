@@ -6,7 +6,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { ImageUpload, Input, PhoneNumberInput } from "@/components/ui/input";
+import { Input, PhoneNumberInput } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { forwardRef, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -42,6 +42,7 @@ import {
 import { useUserCountry } from "@/hooks/use-user-country";
 import { useToast } from "@/hooks/use-toast";
 import { capitalize } from "@/utils";
+import { ImageUpload } from "../image-upload";
 
 const businessProfileSchema = z
   .object({
@@ -145,9 +146,11 @@ export const BusinessProfileForm = ({ businessDetail }) => {
     businessEmail && formData.append("email", businessEmail);
     formData.append("category", businessCategory);
     formData.append("business_type", businessType);
-    businessLogo &&
-      typeof businessLogo !== "string" &&
-      formData.append("photo", businessLogo);
+    // In formData in order to pass null we need to use empty string
+    // null -> "null"
+    // "" -> null
+    typeof businessLogo !== "string" &&
+      formData.append("photo", businessLogo ?? "");
     formData.append("idx", businessDetail.idx);
 
     // location

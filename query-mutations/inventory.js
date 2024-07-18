@@ -182,14 +182,17 @@ function useAddReduceStock({ id, isEditMode = false, onSuccess, onError }) {
 
 function useDeleteItemTransaction({ itemId, onSuccess, onError } = {}) {
   const queryClient = useQueryClient();
-  const {
-    business: { business },
-  } = useBusiness();
   return useMutation({
     mutationFn: deleteItemTransaction,
     onSuccess(data) {
       queryClient.invalidateQueries({
-        queryKey: ["inventory", "transactions", itemId, business.idx],
+        queryKey: ["inventory", "items", "list"],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["inventory", "transactions", itemId],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["inventory", "item", "detail", itemId],
       });
       onSuccess?.(data);
     },

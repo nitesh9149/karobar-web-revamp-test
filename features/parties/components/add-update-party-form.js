@@ -13,29 +13,30 @@ import {
 } from "@/components/ui/form";
 import {
   DatePicker,
-  ImageUpload,
   Input,
   PhoneNumberInput,
   PositiveDecimalInput,
 } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Label } from "../ui/label";
-import { ButtonRadioGroup, ButtonRadioItem } from "../ui/button-radio-group";
+import { Label } from "@/components/ui/label";
+import {
+  ButtonRadioGroup,
+  ButtonRadioItem,
+} from "@/components/ui/button-radio-group";
 import {
   DialogClose,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
-} from "../ui/dialog";
-import {
-  useCreateOrUpdateParty,
-  usePartyCategories,
-  usePartyDetail,
-} from "@/query-mutations/parties";
+} from "@/components/ui/dialog";
 import { Fragment, forwardRef, useEffect, useState } from "react";
 import { formatISO } from "date-fns";
 import { useRouter } from "next/router";
 import { useForm } from "react-hook-form";
-import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import {
   Command,
   CommandEmpty,
@@ -43,10 +44,16 @@ import {
   CommandItem,
   CommandItemIndicator,
   CommandList,
-} from "../ui/command";
+} from "@/components/ui/command";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
 import { useToast } from "@/hooks/use-toast";
+import {
+  usePartyDetail,
+  usePartyCategories,
+  useCreateOrUpdateParty,
+} from "../queries-mutations";
+import { ImageUpload } from "@/components/image-upload";
 
 const TO_GIVE = "To Give";
 const TO_RECIEVE = "To Recieve";
@@ -166,11 +173,9 @@ export const AddEditPartyForm = ({
     const debitOrCredit =
       paymentType === TO_GIVE ? "-" : paymentType === TO_RECIEVE ? "+" : null;
 
-    ((editMode && (uploadPartyImage || partyDetail?.image)) ||
-      uploadPartyImage) &&
-      userImage &&
+    ((editMode && partyDetail?.image) || uploadPartyImage) &&
       typeof userImage !== "string" &&
-      formData.append("image", userImage);
+      formData.append("image", userImage ?? "");
 
     partyCategory && formData.append("category", partyCategory);
     formData.append("name", fullName);
@@ -207,14 +212,16 @@ export const AddEditPartyForm = ({
     }
   }, [setFocus, saveAndAddNewMode]);
 
+  // {(editMode && (uploadPartyImage || partyDetail?.image)) ||
+  // uploadPartyImage ? (
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
         <DialogContentBorderedScrollableArea>
           <div className="space-y-6">
             <div className="flex flex-col md:flex-row items-center md:items-start self-stretch gap-7">
-              {(editMode && (uploadPartyImage || partyDetail?.image)) ||
-              uploadPartyImage ? (
+              {(editMode && partyDetail?.image) || uploadPartyImage ? (
                 <FormField
                   control={form.control}
                   name="userImage"

@@ -1,6 +1,6 @@
 import React, { Fragment, useState } from "react";
-import { BodySm, HeadingLg } from "../ui/typography";
-import { NoResultsIcon, PlusIcon, UnfoldIcon } from "../icons";
+import { BodySm, HeadingLg } from "@/components/ui/typography";
+import { NoResultsIcon, PlusIcon, UnfoldIcon } from "@/components/icons";
 import {
   DropdownMenu,
   DropdownMenuIcon,
@@ -11,8 +11,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuRadioItem,
   DropdownMenuRadioGroup,
-} from "../ui/dropdown-menu";
-import { Button } from "../ui/button";
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -21,37 +21,40 @@ import {
   TableHeader,
   TableRow,
   TableSkeleton,
-} from "../ui/table";
-import { Badge } from "../ui/badge";
-import { ExpandableSearch } from "../expandable-search";
-import { DateTooltip } from "../date-tooltip";
-import { RemarkHoverCard } from "../hover-cards";
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { ExpandableSearch } from "@/components/expandable-search";
+import { DateTooltip } from "@/components/date-tooltip";
+import { RemarkHoverCard } from "@/components/hover-cards";
 import { useRouter } from "next/router";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { Empty, EmptyDescription, EmptyTitle } from "../ui/empty-state";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyTitle,
+} from "@/components/ui/empty-state";
 import {
   useInfiniteTransactions,
   useSerialNumbers,
 } from "@/query-mutations/transactions";
 import { useDebounce } from "@/hooks/use-debounce";
-import { ImageGridWithPreviews } from "../image-preview";
 import { cn, getInvoiceStatus, incrementSerialNumber } from "@/utils";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
-import { Dialog, DialogTrigger } from "../ui/dialog";
-import {
-  PaymentDialogContent,
-  PaymentForm,
-} from "../sales/payment/payment-form";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { usePaymentAccounts } from "@/query-mutations/payment";
-import { usePartyDetail } from "@/query-mutations/parties";
+import { ImageGridWithPreviews } from "@/components/image-preview";
+import { usePartyDetail } from "../queries-mutations";
+import {
+  PaymentForm,
+  PaymentDialogContent,
+} from "@/components/sales/payment/payment-form";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
-function Transactions() {
+function PartiesRelatedTransactions() {
   const router = useRouter();
   const partyId = router.query.id;
-
   const [query, setQuery] = useState("");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [filterBy, setFilterBy] = useState(ALL_TRANSACTIONS);
@@ -435,7 +438,7 @@ function PaymentInOutDropdownMenuItem({
   );
 }
 
-export { Transactions };
+export { PartiesRelatedTransactions };
 
 // datas
 const sortByOptions = [
