@@ -25,8 +25,6 @@ function ItemDetailPage() {
   const currencyFormatter = useCurrencyPositionFormatter();
   const quantityFormatter = useQuantityFormatter();
 
-  console.log("item", itemId, itemDetail);
-
   return (
     <Page>
       {isLoading ? (
@@ -72,10 +70,12 @@ function ItemDetailPage() {
                 label="Sales Price"
                 value={currencyFormatter(itemDetail?.sales_price ?? 0)}
               />
-              <ItemInfo
-                label="Purchase Price"
-                value={currencyFormatter(itemDetail?.purchase_price ?? 0)}
-              />
+              {itemDetail?.item_type === "product" && (
+                <ItemInfo
+                  label="Purchase Price"
+                  value={currencyFormatter(itemDetail?.purchase_price ?? 0)}
+                />
+              )}
               <ItemInfo
                 label="Stock Value"
                 value={currencyFormatter(itemDetail?.stock_value ?? 0)}
