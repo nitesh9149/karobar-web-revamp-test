@@ -123,9 +123,7 @@ const CustomFieldItem = ({
         <Icon />
       </span>
       <CardBody>
-        <BodyMd weight="500" className="capitalize">
-          {fieldName}
-        </BodyMd>
+        <BodyMd className="font-medium capitalize">{fieldName}</BodyMd>
         <BodySm className="text-12 font-medium capitalize">{fieldType}</BodySm>
       </CardBody>
       <span className="flex gap-4 items-center">

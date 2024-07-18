@@ -171,9 +171,7 @@ const MyAccountForm = () => {
           onSubmit={form.handleSubmit(onSubmit)}
           className="bg-background border border-soft rounded-4"
         >
-          <BodyMd weight="600" className="py-4 px-6">
-            Basic Information
-          </BodyMd>
+          <BodyMd className="font-semibold py-4 px-6">Basic Information</BodyMd>
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_110px] gap-8 p-6 border-t border-soft">
             <div className="lg:order-last">
               <FormField

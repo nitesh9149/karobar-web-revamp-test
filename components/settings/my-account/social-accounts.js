@@ -27,7 +27,7 @@ export const SocialAccounts = () => {
 
   return (
     <div className="w-full border border-soft rounded-4 bg-background overflow-hidden">
-      <BodyMd weight="600" className="border-b border-soft py-4 px-6">
+      <BodyMd className="font-semibold border-b border-soft py-4 px-6">
         Link Account
       </BodyMd>
       <ul className="[&>*:last-child]:border-none">
