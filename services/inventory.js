@@ -155,30 +155,24 @@ function updateInventoryBatches(id) {
 }
 
 //recycle bin
-function getDeletedItemsList(params) {
-  return async ({ pageParam }) => {
-    const response = await authAxios.get("/inventory-items/deleted-items/", {
-      params,
-    });
-    return response.data;
-  };
+async function getDeletedItemsList(params) {
+  const response = await authAxios.get("/inventory-items/deleted-items/", {
+    params,
+  });
+  return response.data;
 }
 
-function restoreItem() {
-  return async (id) => {
-    const response = await authAxios.get(`/inventory-items/${id}/restore/`);
-    return response.data;
-  };
+async function restoreItem(idx) {
+  const response = await authAxios.get(`/inventory-items/${idx}/restore/`);
+  return response.data;
 }
 
-function deleteItemPermanently() {
-  return async (params) => {
-    const response = await authAxios.post(
-      `/inventory-items/delete-permanently/`,
-      { ...params }
-    );
-    return response.data;
-  };
+async function deleteItemPermanently(params) {
+  const response = await authAxios.post(
+    `/inventory-items/delete-permanently/`,
+    { ...params }
+  );
+  return response.data;
 }
 
 export {

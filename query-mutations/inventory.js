@@ -34,30 +34,25 @@ export const inventoryKeys = {
   all: ["business", "inventory"],
 
   lists: () => [...inventoryKeys.all, "list"],
-  deletedLists: (filters) => [
-    ...inventoryKeys.lists(),
-    "deleted",
-    "list",
-    { filters },
-  ],
+  deletedLists: () => [...inventoryKeys.all, "deleted", "list"],
   infiniteLists: () => [...inventoryKeys.lists(), "infinite"],
-  infiniteTransactionLists: () => [
-    ...inventoryKeys.lists(),
-    "infinite",
-    "transaction",
-  ],
+
   categoryLists: () => [...inventoryKeys.all, "category", "list"],
   unitLists: () => [...inventoryKeys.all, "unit", "list"],
 
   list: (filters) => [...inventoryKeys.lists(), { filters }],
   infiniteList: (filters) => [...inventoryKeys.lists(), "infinite", filters],
+
   infiniteTransactionList: (filters) => [
-    ...inventoryKeys.lists(),
+    ...inventoryKeys.all,
     "infinite",
+    "transactions",
     filters,
   ],
+
   categoryList: (filters) => [...inventoryKeys.categoryLists(), filters],
-  unitList: (filters) => [...inventoryKeys.categoryLists(), filters],
+  unitList: (filters) => [...inventoryKeys.unitLists(), filters],
+  deletedList: (filters) => [...inventoryKeys.deletedLists(), filters],
 
   details: () => [...inventoryKeys.all, "detail"],
   detail: (id) => [...inventoryKeys.details(), id],
@@ -156,7 +151,7 @@ function useUpdateItemStock({ idx, onSuccess, onError }) {
     mutationFn: updateItemStock,
     onSuccess(data) {
       queryClient.invalidateQueries({
-        queryKey: inventoryKeys.infiniteList(),
+        queryKey: inventoryKeys.lists(),
       });
       queryClient.invalidateQueries({
         queryKey: inventoryKeys.detail(idx),
@@ -174,14 +169,11 @@ function useUpdateItemStock({ idx, onSuccess, onError }) {
 
 function useAddReduceStock({ idx, isEditMode = false, onSuccess, onError }) {
   const queryClient = useQueryClient();
-  const {
-    business: { business },
-  } = useBusiness();
   return useMutation({
     mutationFn: isEditMode ? updateItemStock : addReduceStock(idx),
     onSuccess(data) {
       queryClient.invalidateQueries({
-        queryKey: inventoryKeys.infiniteList(),
+        queryKey: inventoryKeys.lists(),
       });
       queryClient.invalidateQueries({
         queryKey: inventoryKeys.infiniteTransactionList({ idx }),
@@ -205,6 +197,9 @@ function useDeleteItemTransaction({ itemId, onSuccess, onError } = {}) {
       queryClient.invalidateQueries({
         queryKey: inventoryKeys.infiniteTransactionList({ idx: itemId }),
       });
+      queryClient.invalidateQueries({
+        queryKey: inventoryKeys.detail(itemId),
+      });
       onSuccess?.(data);
     },
     onError(errorResponse) {
@@ -215,16 +210,14 @@ function useDeleteItemTransaction({ itemId, onSuccess, onError } = {}) {
 
 //recycle bin
 function useDeletedItems(params, options) {
-  const {
-    business: { business },
-  } = useBusiness();
   return useInfiniteQuery({
     initialPageParam: 1,
-    queryKey: ["inventory", "list", "deleted", business.idx, params],
+    queryKey: inventoryKeys.deletedLists(params),
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
-    queryFn: getDeletedItemsList(params),
+    queryFn: ({ pageParam }) =>
+      getDeletedItemsList({ page: pageParam, ...params }),
     placeholderData: keepPreviousData,
     ...options,
   });
@@ -232,14 +225,11 @@ function useDeletedItems(params, options) {
 
 function useRestoreItem({ onSuccess, onError } = {}) {
   const queryClient = useQueryClient();
-  const {
-    business: { business },
-  } = useBusiness();
   return useMutation({
-    mutationFn: restoreItem(),
+    mutationFn: restoreItem,
     onSuccess(data) {
       queryClient.invalidateQueries({
-        queryKey: ["inventory", "list", "deleted", business.idx],
+        queryKey: inventoryKeys.deletedList(),
       });
       onSuccess?.(data);
     },
@@ -251,14 +241,11 @@ function useRestoreItem({ onSuccess, onError } = {}) {
 
 function useDeleteItemPermanently({ onSuccess, onError } = {}) {
   const queryClient = useQueryClient();
-  const {
-    business: { business },
-  } = useBusiness();
   return useMutation({
-    mutationFn: deleteItemPermanently(),
+    mutationFn: deleteItemPermanently,
     onSuccess(data) {
       queryClient.invalidateQueries({
-        queryKey: ["inventory", "list", "deleted", business.idx],
+        queryKey: inventoryKeys.deletedList(),
       });
       onSuccess?.(data);
     },
