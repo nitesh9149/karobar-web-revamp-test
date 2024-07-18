@@ -127,7 +127,7 @@ const MyAccountForm = () => {
   function onSubmit(values) {
     const { photo, fullName, email, phoneNumber } = values;
     const formData = new FormData();
-    typeof photo !== "string" && formData.append("photo", photo);
+    typeof photo !== "string" && formData.append("photo", photo ?? "");
     formData.append("email", email);
     formData.append("country", country.code);
     allowPhoneNumberChange && formData.append("phone_number", phoneNumber);

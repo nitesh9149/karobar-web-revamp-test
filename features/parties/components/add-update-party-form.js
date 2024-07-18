@@ -173,11 +173,9 @@ export const AddEditPartyForm = ({
     const debitOrCredit =
       paymentType === TO_GIVE ? "-" : paymentType === TO_RECIEVE ? "+" : null;
 
-    ((editMode && (uploadPartyImage || partyDetail?.image)) ||
-      uploadPartyImage) &&
-      userImage &&
+    ((editMode && partyDetail?.image) || uploadPartyImage) &&
       typeof userImage !== "string" &&
-      formData.append("image", userImage);
+      formData.append("image", userImage ?? "");
 
     partyCategory && formData.append("category", partyCategory);
     formData.append("name", fullName);
@@ -214,14 +212,16 @@ export const AddEditPartyForm = ({
     }
   }, [setFocus, saveAndAddNewMode]);
 
+  // {(editMode && (uploadPartyImage || partyDetail?.image)) ||
+  // uploadPartyImage ? (
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
         <DialogContentBorderedScrollableArea>
           <div className="space-y-6">
             <div className="flex flex-col md:flex-row items-center md:items-start self-stretch gap-7">
-              {(editMode && (uploadPartyImage || partyDetail?.image)) ||
-              uploadPartyImage ? (
+              {(editMode && partyDetail?.image) || uploadPartyImage ? (
                 <FormField
                   control={form.control}
                   name="userImage"
