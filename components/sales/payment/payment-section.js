@@ -194,7 +194,7 @@ const PaymentSection = ({ type = "Payment In" }) => {
                 </TableHeader>
                 <TableBody>
                   {isLoading ? (
-                    <TableSkeleton col={6} />
+                    <TableSkeleton col={7} />
                   ) : (
                     paymentsData?.map((payment) => (
                       <PaymentRow
@@ -205,7 +205,7 @@ const PaymentSection = ({ type = "Payment In" }) => {
                       />
                     ))
                   )}
-                  {isFetchingNextPage && <TableSkeleton row={10} col={6} />}
+                  {isFetchingNextPage && <TableSkeleton row={10} col={7} />}
                 </TableBody>
               </Table>
             )}

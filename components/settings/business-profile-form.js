@@ -146,9 +146,11 @@ export const BusinessProfileForm = ({ businessDetail }) => {
     businessEmail && formData.append("email", businessEmail);
     formData.append("category", businessCategory);
     formData.append("business_type", businessType);
-    businessLogo &&
-      typeof businessLogo !== "string" &&
-      formData.append("photo", businessLogo);
+    // In formData in order to pass null we need to use empty string
+    // null -> "null"
+    // "" -> null
+    typeof businessLogo !== "string" &&
+      formData.append("photo", businessLogo ?? "");
     formData.append("idx", businessDetail.idx);
 
     // location
