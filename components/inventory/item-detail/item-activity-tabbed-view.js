@@ -96,13 +96,13 @@ export function ItemActivityTabbedView({ item }) {
               <TableHead>Type</TableHead>
               <TableHead>Date</TableHead>
               <TableHead>Change</TableHead>
-              <TableHead>Quantity</TableHead>
+              {item?.item_type === "product" && <TableHead>Quantity</TableHead>}
               <TableHead>Remarks</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading ? (
-              <TableSkeleton col={5} />
+              <TableSkeleton col={item?.item_type === "product" ? 5 : 4} />
             ) : (
               transactionsData?.map((transaction) => {
                 return (
@@ -114,7 +114,9 @@ export function ItemActivityTabbedView({ item }) {
                 );
               })
             )}
-            {isFetchingNextPage && <TableSkeleton row={10} col={6} />}
+            {isFetchingNextPage && (
+              <TableSkeleton col={item?.item_type === "product" ? 5 : 4} />
+            )}
           </TableBody>
         </Table>
       )}
@@ -173,18 +175,20 @@ const TransactionRow = ({ transaction, item }) => {
             </span>
           </p>
         </TableCell>
-        <TableCell className="min-w-28">
-          <Badge
-            intent={
-              transaction?.quantity > transaction?.low_stock
-                ? "primarySoft"
-                : "errorSoft"
-            }
-          >
-            {quantityFormatter(transaction?.net_quantity ?? 0)}{" "}
-            {transaction?.unit_title}
-          </Badge>
-        </TableCell>
+        {item?.item_type === "product" && (
+          <TableCell className="min-w-28">
+            <Badge
+              intent={
+                transaction?.quantity > transaction?.low_stock
+                  ? "primarySoft"
+                  : "errorSoft"
+              }
+            >
+              {quantityFormatter(transaction?.net_quantity ?? 0)}{" "}
+              {transaction?.unit_title}
+            </Badge>
+          </TableCell>
+        )}
         <TableCell>
           {transaction?.note ? (
             <RemarkHoverCard className="max-w-40" remark={transaction.note} />
