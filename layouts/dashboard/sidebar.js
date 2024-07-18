@@ -582,7 +582,7 @@ const getSidebarOptions = (accountType) => {
                 },
                 {
                   title: "Payment In",
-                  href: "/sales/payment-in",
+                  href: "/payment-in",
                 },
 
                 {
@@ -665,7 +665,7 @@ const getSidebarOptions = (accountType) => {
                 },
                 {
                   title: "Payment Out",
-                  href: "/purchase/payment-out",
+                  href: "/payment-out",
                 },
                 {
                   title: "Purchase Return",
