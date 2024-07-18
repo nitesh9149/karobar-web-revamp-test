@@ -14,13 +14,13 @@ import {
   AlertDialogFooter,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Button, ButtonWithLoader } from "../ui/button";
-import { EditIcon, ManagePartyIcon, TrashIcon } from "../icons";
-import { useDeleteParty } from "@/query-mutations/parties";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
+import { EditIcon, ManagePartyIcon, TrashIcon } from "@/components/icons";
 import { useRouter } from "next/router";
 import { Fragment, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { AddEditPartyWithCustomField } from "./add-edit-party-with-custom-field";
+import { useDeleteParty } from "../queries-mutations";
 
 function ManagePartyDropdownMenu({ canDelete = false }) {
   const {
@@ -31,7 +31,6 @@ function ManagePartyDropdownMenu({ canDelete = false }) {
   } = useDialogWithDropdown();
   const [deletePartyDialogOpen, setDeletePartyDialogOpen] = useState(false);
   const onDropdownSelect = (e) => e.preventDefault();
-
   return (
     <Fragment>
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
@@ -80,48 +79,6 @@ function ManagePartyDropdownMenu({ canDelete = false }) {
     </Fragment>
   );
 }
-
-// function DeletePartyAlertDialog({ afterSuccess }) {
-//   const { toast } = useToast();
-//   const router = useRouter();
-//   const partyId = router.query.id;
-
-//   const { isPending, mutate: deletePartyFn } = useDeleteParty({
-//     onSuccess(data) {
-//       toast({
-//         title: data.detail,
-//       });
-//       afterSuccess();
-//       // we want to restrict user from going to the delete party
-//       // So replace the current history
-//       router.replace("/parties");
-//     },
-//   });
-
-//   return (
-//     <AlertDialogContentBasic
-//       title="Delete Party?"
-//       description="Are you sure you want to delete this party?"
-//     >
-//       <AlertDialogFooter>
-//         <AlertDialogCancel asChild>
-//           <Button size="2" intent="outline">
-//             No, Keep
-//           </Button>
-//         </AlertDialogCancel>
-
-//         <ButtonWithLoader
-//           size="2"
-//           intent="danger"
-//           disabledAndLoading={isPending}
-//           onClick={() => deletePartyFn(partyId)}
-//         >
-//           Yes, Delete
-//         </ButtonWithLoader>
-//       </AlertDialogFooter>
-//     </AlertDialogContentBasic>
-//   );
-// }
 
 function DeletePartyAlertDialog({ canDelete, afterSuccess }) {
   const { toast } = useToast();

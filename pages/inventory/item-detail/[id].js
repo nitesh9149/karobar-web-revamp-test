@@ -21,7 +21,6 @@ import { useDateFormatter } from "../../../hooks/use-date-formatter";
 function ItemDetailPage() {
   const router = useRouter();
   const itemId = router.query.id;
-  const dateFormatter = useDateFormatter();
   const { data: itemDetail, isLoading } = useInventoryItemDetail(itemId);
   const currencyFormatter = useCurrencyPositionFormatter();
   const quantityFormatter = useQuantityFormatter();
@@ -71,10 +70,12 @@ function ItemDetailPage() {
                 label="Sales Price"
                 value={currencyFormatter(itemDetail?.sales_price ?? 0)}
               />
-              <ItemInfo
-                label="Purchase Price"
-                value={currencyFormatter(itemDetail?.purchase_price ?? 0)}
-              />
+              {itemDetail?.item_type === "product" && (
+                <ItemInfo
+                  label="Purchase Price"
+                  value={currencyFormatter(itemDetail?.purchase_price ?? 0)}
+                />
+              )}
               <ItemInfo
                 label="Stock Value"
                 value={currencyFormatter(itemDetail?.stock_value ?? 0)}
@@ -103,7 +104,7 @@ function ItemDetailPage() {
               <ItemBatchesTabbedView item={itemDetail} />
             </TabsContent> */}
             <TabsContent value="activity">
-              <ItemActivityTabbedView itemId={itemId} />
+              <ItemActivityTabbedView item={itemDetail} />
             </TabsContent>
             <TabsContent value="detail">
               <ItemDetailTabbedView itemDetail={itemDetail} />

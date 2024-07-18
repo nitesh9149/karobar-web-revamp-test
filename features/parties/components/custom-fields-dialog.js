@@ -1,11 +1,8 @@
 import React, { useState } from "react";
 import { PlusIcon } from "@/components/icons";
-import {
-  CustomFieldDialogContent,
-  CustomFieldForm,
-} from "@/components/parties/custom-field-form";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import { CustomFieldDialogContent, CustomFieldForm } from "./custom-field-form";
 
 export const CustomFieldsOpenDialog = () => {
   const [isCustomFieldDialogOpen, setCustomFieldDialogOpen] = useState(false);

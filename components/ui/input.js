@@ -3,19 +3,10 @@ import { cn } from "@/utils";
 import { CalendarIcon, SearchIcon, ChevronDown } from "../icons";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover.js";
 import { Calendar } from "./calendar";
-import {
-  Select,
-  SelectContent,
-  SelectItemWithItemText,
-  SelectValue,
-} from "./select";
 import { FormControl } from "./form";
-import Image from "next/image";
-import { ButtonAsInput, buttonVariants } from "./button";
-import { formatDate, isBefore } from "date-fns";
-import * as SelectPrimitive from "@radix-ui/react-select";
+import { ButtonAsInput } from "./button";
+import { isBefore } from "date-fns";
 import VisuallyHidden from "./visually-hidden";
-import { useDropzone } from "react-dropzone";
 import { cva } from "class-variance-authority";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 
@@ -258,71 +249,6 @@ const InputwithIcons = React.forwardRef(
 
 InputwithIcons.displayName = "InputwithIcons";
 
-const ImageUpload = ({
-  className,
-  value,
-  onChange,
-  placeholder = "Choose File",
-  placeholderSource = "/img/avatar.png",
-}) => {
-  const onDrop = React.useCallback(
-    (acceptedFiles) => {
-      const file = acceptedFiles[0];
-      const uploadedFile = Object.assign(file, {
-        key: `${file.name}-${Date.now()}`,
-        preview: URL.createObjectURL(file),
-      });
-      onChange(uploadedFile);
-    },
-    [onChange]
-  );
-
-  const { getRootProps, getInputProps } = useDropzone({
-    accept: {
-      "image/*": [".jpeg", ".jpg", ".png"],
-    },
-    multiple: false,
-    maxSize: 1024 * 1024 * 5,
-    maxFiles: 1,
-    onDrop,
-  });
-
-  return (
-    <div
-      {...getRootProps()}
-      className={cn(
-        "w-[110px] flex flex-col items-center gap-3 rounded-4 focus:ring-2 focus:ring-offset-2 focus:ring-focus focus:ring-offset-soft outline-none",
-        className
-      )}
-    >
-      <input {...getInputProps()} />
-      <figure className="relative w-full aspect-square rounded-4 overflow-hidden">
-        <Image
-          src={
-            typeof value === "string" && value !== ""
-              ? value
-              : value?.preview || placeholderSource
-          }
-          alt={`preview of ${value?.name}`}
-          fill
-          onLoad={() => {
-            URL.revokeObjectURL(value?.preview);
-          }}
-          className="object-cover"
-        />
-      </figure>
-      <span
-        className={cn(
-          buttonVariants({ intent: "outline", size: "2" }),
-          "cursor-pointer w-full px-0"
-        )}
-      >
-        {placeholder}
-      </span>
-    </div>
-  );
-};
-
 const DatePicker = React.forwardRef(
   (
     {
@@ -421,7 +347,6 @@ export {
   SearchInput,
   InputwithIcons,
   DatePicker,
-  ImageUpload,
   inputVariants,
   TimePicker,
   PositiveDecimalInput,

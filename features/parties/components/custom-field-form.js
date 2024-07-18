@@ -13,14 +13,17 @@ import { z } from "zod";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useForm } from "react-hook-form";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
-import { ButtonRadioGroup, ButtonRadioItem } from "../ui/button-radio-group";
+import {
+  ButtonRadioGroup,
+  ButtonRadioItem,
+} from "@/components/ui/button-radio-group";
 import {
   DialogClose,
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
-} from "../ui/dialog";
-import { useUpdatePartySettings } from "@/query-mutations/parties";
+} from "@/components/ui/dialog";
+import { useUpdatePartySettings } from "../queries-mutations";
 
 const CustomFieldDialogContent = ({ title, leadingNode, children }) => {
   return (

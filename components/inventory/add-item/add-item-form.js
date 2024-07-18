@@ -21,7 +21,6 @@ import {
   ButtonRadioItem,
 } from "@/components/ui/button-radio-group";
 import { z } from "zod";
-import { StockDetailsSection } from "./stock-details-section";
 import { cn, convertToFloat, getImageWithPreviews } from "@/utils";
 import { MeasuringUnitSection } from "./measuring-unit-section";
 import { useState } from "react";
@@ -40,7 +39,7 @@ import { ChevronDown } from "@/components/icons";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
 import { ItemCategoriesCombobox } from "../item-categories-combobox";
-import { RedirectLoader } from "@/components/redirect-loader";
+import { LowStockSection, UnitsInputWIthSelect } from "./low-stock-section";
 
 export const AddItemForm = ({
   isEditMode = false,
@@ -50,7 +49,6 @@ export const AddItemForm = ({
   taxOptions,
   categoryId,
 }) => {
-  const [currentTab, setCurrentTab] = useState("pricing");
   const router = useRouter();
   const { toast } = useToast();
   const [isSaveAndNewMode, setSaveAndNewMode] = useState(false);
@@ -220,7 +218,9 @@ export const AddItemForm = ({
     formData.append("meta", JSON.stringify(meta));
     formData.append(
       "opening_stock",
-      openingStock?.type === "secondary"
+      itemType === "service"
+        ? 0
+        : openingStock?.type === "secondary"
         ? convertToFloat(
             openingStock?.stock / measuringUnit?.conversionRate,
             inventorySettings.decimalPlaces
@@ -232,7 +232,9 @@ export const AddItemForm = ({
     );
     formData.append(
       "low_stock",
-      lowStockQuantity?.type === "secondary"
+      itemType === "service"
+        ? 0
+        : lowStockQuantity?.type === "secondary"
         ? convertToFloat(
             lowStockQuantity?.stock / measuringUnit?.conversionRate,
             inventorySettings.decimalPlaces
@@ -246,7 +248,10 @@ export const AddItemForm = ({
     formData.append("item_type", itemType);
     formData.append("sales_price", convertToFloat(salesPrice?.price));
     formData.append("market_price", convertToFloat(mrpPrice));
-    formData.append("purchase_price", convertToFloat(purchasePrice?.price));
+    formData.append(
+      "purchase_price",
+      itemType === "product" ? convertToFloat(purchasePrice?.price) : 0
+    );
     formData.append(
       "secondary_unit_sales_price",
       convertToFloat(secondaryUnitSalesPrice)
@@ -277,7 +282,7 @@ export const AddItemForm = ({
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 mb-24">
         <div className="space-y-6">
           <FormField
             control={form.control}
@@ -292,90 +297,144 @@ export const AddItemForm = ({
               </FormItem>
             )}
           />
-          <FormField
-            control={form.control}
-            name="category"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Item Category</FormLabel>
-                <ItemCategoriesCombobox {...field} />
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="itemType"
-            render={({ field }) => (
-              <FormItem>
-                <Label id="itemTypeDesc">Item Type</Label>
-                <ButtonRadioGroup
-                  value={field.value}
-                  aria-labelledby="itemTypeDesc"
-                  onValueChange={field.onChange}
-                >
-                  <ButtonRadioItem
-                    intent={
-                      field.value === "product"
-                        ? "primaryAccentBordered"
-                        : "neutralAccent"
-                    }
-                    size="2"
-                    value="product"
-                  >
-                    Product
-                  </ButtonRadioItem>
-                  <ButtonRadioItem
-                    intent={
-                      field.value === "service"
-                        ? "primaryAccentBordered"
-                        : "neutralAccent"
-                    }
-                    size="2"
-                    value="service"
-                    onClick={() => {
-                      currentTab === "stock" ? setCurrentTab("pricing") : null;
-                    }}
-                  >
-                    Service
-                  </ButtonRadioItem>
-                </ButtonRadioGroup>
-              </FormItem>
-            )}
-          />
-        </div>
-
-        <Tabs
-          value={currentTab}
-          onValueChange={setCurrentTab}
-          className="w-full"
-        >
-          <TabsList aria-label="Pricing tab" className="my-5">
-            <TabsTrigger value="pricing">Pricing Info</TabsTrigger>
-            {watchItemType === "product" && (
-              <TabsTrigger value="stock">Stock Details</TabsTrigger>
-            )}
-            <TabsTrigger value="others">Others</TabsTrigger>
-          </TabsList>
-          <TabsContent value="pricing" className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormField
               control={form.control}
-              name="measuringUnit"
+              name="category"
               render={({ field }) => (
                 <FormItem>
-                  <Label>Measuring Unit</Label>
-                  <MeasuringUnitSection
-                    value={field.value}
-                    type={watchItemType}
-                    selectedPrimaryUnit={selectedPrimaryUnit}
-                    selectedSecondaryUnit={selectedSecondaryUnit}
-                    onChange={(value) => {
-                      field.onChange(value);
-                    }}
-                  />
+                  <FormLabel>Item Category</FormLabel>
+                  <ItemCategoriesCombobox {...field} />
+                  <FormMessage />
                 </FormItem>
               )}
             />
+            <FormField
+              control={form.control}
+              name="itemType"
+              render={({ field }) => (
+                <FormItem>
+                  <Label id="itemTypeDesc">Item Type</Label>
+                  <ButtonRadioGroup
+                    value={field.value}
+                    aria-labelledby="itemTypeDesc"
+                    onValueChange={field.onChange}
+                  >
+                    <ButtonRadioItem
+                      intent={
+                        field.value === "product"
+                          ? "primaryAccentBordered"
+                          : "neutralAccent"
+                      }
+                      size="2"
+                      value="product"
+                    >
+                      Product
+                    </ButtonRadioItem>
+                    <ButtonRadioItem
+                      intent={
+                        field.value === "service"
+                          ? "primaryAccentBordered"
+                          : "neutralAccent"
+                      }
+                      size="2"
+                      value="service"
+                      onClick={() => {
+                        form.setValue("openingStock", {
+                          stock: "",
+                          type: "primary",
+                        });
+                        form.setValue("lowStockQuantity", {
+                          stock: "",
+                          type: "primary",
+                        });
+                      }}
+                    >
+                      Service
+                    </ButtonRadioItem>
+                  </ButtonRadioGroup>
+                </FormItem>
+              )}
+            />
+          </div>
+        </div>
+        <Tabs defaultValue="stock" className="w-full">
+          <TabsList aria-label="Pricing tab" className="my-5">
+            <TabsTrigger value="stock">Stock Details</TabsTrigger>
+            <TabsTrigger value="others">Others</TabsTrigger>
+          </TabsList>
+          <TabsContent value="stock" className="space-y-6">
+            <div
+              className={cn(
+                "w-full grid content-stretch grid-cols-1 gap-6",
+                watchItemType === "product" && !isEditMode && "md:grid-cols-2"
+              )}
+            >
+              {watchItemType === "product" && !isEditMode && (
+                <FormField
+                  control={form.control}
+                  name="openingStock"
+                  render={({ field: { value, onChange, ...rest } }) => (
+                    <FormItem>
+                      <FormLabel>Opening Stock</FormLabel>
+                      {watchMeasuringUnit?.primaryUnit &&
+                      watchMeasuringUnit?.secondaryUnit ? (
+                        <UnitsInputWIthSelect
+                          decimalPlace={inventorySettings.decimalPlaces}
+                          value={value}
+                          onChange={(value) => {
+                            onChange(value);
+                            if (value?.stock === "") {
+                              resetLowStock();
+                            }
+                          }}
+                          options={[
+                            { label: selectedPrimaryUnit, value: "primary" },
+                            {
+                              label: selectedSecondaryUnit,
+                              value: "secondary",
+                            },
+                          ]}
+                          conversionRate={watchMeasuringUnit?.conversionRate}
+                        />
+                      ) : (
+                        <FormControl>
+                          <PositiveDecimalInput
+                            decimalPlace={inventorySettings.decimalPlaces}
+                            value={value.stock}
+                            className={selectedPrimaryUnit && "pr-16"}
+                            onChange={(val) => {
+                              onChange({ ...value, stock: val });
+                            }}
+                            endIcon={selectedPrimaryUnit}
+                            {...rest}
+                          />
+                        </FormControl>
+                      )}
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
+              <FormField
+                control={form.control}
+                name="measuringUnit"
+                render={({ field }) => (
+                  <FormItem>
+                    <Label>Measuring Unit</Label>
+                    <MeasuringUnitSection
+                      value={field.value}
+                      type={watchItemType}
+                      selectedPrimaryUnit={selectedPrimaryUnit}
+                      selectedSecondaryUnit={selectedSecondaryUnit}
+                      onChange={(value) => {
+                        field.onChange(value);
+                      }}
+                    />
+                  </FormItem>
+                )}
+              />
+            </div>
             {settings?.itemWiseTax && (
               <FormField
                 control={form.control}
@@ -650,17 +709,16 @@ export const AddItemForm = ({
                 ) : null}
               </div>
             )}
-          </TabsContent>
-          <TabsContent value="stock" className="space-y-6">
-            <StockDetailsSection
-              isEditMode={isEditMode}
-              control={form.control}
-              watch={form.watch}
-              setValue={form.setValue}
-              units={watchMeasuringUnit}
-              selectedPrimaryUnit={selectedPrimaryUnit}
-              selectedSecondaryUnit={selectedSecondaryUnit}
-            />
+            {watchItemType === "product" && (
+              <LowStockSection
+                isEditMode={isEditMode}
+                form={form}
+                decimalPlaces={inventorySettings.decimalPlaces}
+                units={watchMeasuringUnit}
+                selectedPrimaryUnit={selectedPrimaryUnit}
+                selectedSecondaryUnit={selectedSecondaryUnit}
+              />
+            )}
           </TabsContent>
           <TabsContent value="others" className="space-y-6">
             <FormField
@@ -736,31 +794,35 @@ export const AddItemForm = ({
             )}
           </TabsContent>
         </Tabs>
-        <div className="border border-border"></div>
-        <div className="flex justify-end gap-2">
-          <ButtonWithLoader
-            className="order-last"
-            disabledAndLoading={
-              !isSaveAndNewMode && createOrUpdateItemsMutation.isPending
-            }
-            type="submit"
-            size="2"
-          >
-            {isEditMode ? "Update" : "Add"} Item
-          </ButtonWithLoader>
-          {!isEditMode && (
-            <ButtonWithLoader
-              disabledAndLoading={
-                isSaveAndNewMode && createOrUpdateItemsMutation.isPending
-              }
-              type="submit"
-              intent="outline"
-              size="2"
-              onClick={() => setSaveAndNewMode(true)}
-            >
-              Save & New
-            </ButtonWithLoader>
-          )}
+        <div className="w-full fixed bottom-0">
+          <div className="space-y-8 bg-[#fff] w-full md:w-[600px]">
+            <div className="border border-border"></div>
+            <div className="flex justify-end gap-2 pb-6">
+              <ButtonWithLoader
+                className="order-last"
+                disabledAndLoading={
+                  !isSaveAndNewMode && createOrUpdateItemsMutation.isPending
+                }
+                type="submit"
+                size="2"
+              >
+                {isEditMode ? "Update" : "Add"} Item
+              </ButtonWithLoader>
+              {!isEditMode && (
+                <ButtonWithLoader
+                  disabledAndLoading={
+                    isSaveAndNewMode && createOrUpdateItemsMutation.isPending
+                  }
+                  type="submit"
+                  intent="outline"
+                  size="2"
+                  onClick={() => setSaveAndNewMode(true)}
+                >
+                  Save & New
+                </ButtonWithLoader>
+              )}
+            </div>
+          </div>
         </div>
       </form>
     </Form>
