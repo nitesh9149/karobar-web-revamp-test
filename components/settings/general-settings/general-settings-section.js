@@ -67,8 +67,6 @@ const GeneralSettingsSection = () => {
   const { dateFormat, currency, calendarType, numberFormat, currencyPosition } =
     preferences;
 
-  console.log({ language });
-
   return (
     <div className="space-y-4 w-full lg:max-w-[620px]">
       <CardWrapper className="flex-col gap-4">

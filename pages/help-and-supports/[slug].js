@@ -50,7 +50,9 @@ export default function HelpAndSupportsDetailPage() {
                     {data?.faqs.map(({ question, answer, idx, video_link }) => (
                       <AccordionItem key={idx} value={idx}>
                         <AccordionTrigger>
-                          <HeadingMd className="py-4 font-medium">{question}</HeadingMd>
+                          <HeadingMd className="py-4 font-medium">
+                            {question}
+                          </HeadingMd>
                         </AccordionTrigger>
                         <AccordionContent>
                           <BodyMd

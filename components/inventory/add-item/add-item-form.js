@@ -61,8 +61,7 @@ export const AddItemForm = ({
   );
 
   const createOrUpdateItemsMutation = useCreateOrUpdateInventoryItem({
-    isEditMode,
-    id: isEditMode ? initialvalues?.idx : null,
+    idx: isEditMode ? initialvalues?.idx : null,
     onSuccess: () => {
       toast({
         title: `Item ${isEditMode ? "updated" : "added"} successfully`,
@@ -218,7 +217,9 @@ export const AddItemForm = ({
     formData.append("meta", JSON.stringify(meta));
     formData.append(
       "opening_stock",
-      openingStock?.type === "secondary"
+      itemType === "service"
+        ? 0
+        : openingStock?.type === "secondary"
         ? convertToFloat(
             openingStock?.stock / measuringUnit?.conversionRate,
             inventorySettings.decimalPlaces
@@ -230,7 +231,9 @@ export const AddItemForm = ({
     );
     formData.append(
       "low_stock",
-      lowStockQuantity?.type === "secondary"
+      itemType === "service"
+        ? 0
+        : lowStockQuantity?.type === "secondary"
         ? convertToFloat(
             lowStockQuantity?.stock / measuringUnit?.conversionRate,
             inventorySettings.decimalPlaces
@@ -244,7 +247,10 @@ export const AddItemForm = ({
     formData.append("item_type", itemType);
     formData.append("sales_price", convertToFloat(salesPrice?.price));
     formData.append("market_price", convertToFloat(mrpPrice));
-    formData.append("purchase_price", convertToFloat(purchasePrice?.price));
+    formData.append(
+      "purchase_price",
+      itemType === "product" ? convertToFloat(purchasePrice?.price) : 0
+    );
     formData.append(
       "secondary_unit_sales_price",
       convertToFloat(secondaryUnitSalesPrice)
@@ -702,15 +708,16 @@ export const AddItemForm = ({
                 ) : null}
               </div>
             )}
-
-            <LowStockSection
-              isEditMode={isEditMode}
-              form={form}
-              decimalPlaces={inventorySettings.decimalPlaces}
-              units={watchMeasuringUnit}
-              selectedPrimaryUnit={selectedPrimaryUnit}
-              selectedSecondaryUnit={selectedSecondaryUnit}
-            />
+            {watchItemType === "product" && (
+              <LowStockSection
+                isEditMode={isEditMode}
+                form={form}
+                decimalPlaces={inventorySettings.decimalPlaces}
+                units={watchMeasuringUnit}
+                selectedPrimaryUnit={selectedPrimaryUnit}
+                selectedSecondaryUnit={selectedSecondaryUnit}
+              />
+            )}
           </TabsContent>
           <TabsContent value="others" className="space-y-6">
             <FormField

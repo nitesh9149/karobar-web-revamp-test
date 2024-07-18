@@ -1,4 +1,4 @@
-import { InfoIcon } from "@/components/icons";
+import { CaretRight, InfoIcon } from "@/components/icons";
 import { Card, CardBody } from "@/components/ui/card";
 import { IconButton } from "@/components/ui/icon-button";
 import { Switch } from "@/components/ui/switch";
@@ -44,6 +44,35 @@ export const ManageTransactionsSection = () => {
             </Card>
           )
         )}
+        {transactionSettings.enableIncomeTransaction && (
+          <Card
+            href="/settings/feature-settings/transactions/manage-income-categories"
+            className="flex-row items-center"
+          >
+            <CardBody>
+              <BodyMd className="font-semibold">
+                Manage Income Categories
+              </BodyMd>
+            </CardBody>
+
+            <IconButton label="Manage Invoice Styles" intent="ghost">
+              <CaretRight />
+            </IconButton>
+          </Card>
+        )}
+
+        <Card
+          href="/settings/feature-settings/transactions/manage-expense-categories"
+          className="flex-row items-center"
+        >
+          <CardBody>
+            <BodyMd className="font-semibold">Manage Expense Categories</BodyMd>
+          </CardBody>
+
+          <IconButton label="Manage Invoice Styles" intent="ghost">
+            <CaretRight />
+          </IconButton>
+        </Card>
       </div>
       <div className="space-y-2">
         <BodyMd className="font-medium text-default-tertiary">

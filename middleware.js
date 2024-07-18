@@ -19,6 +19,7 @@ export async function middleware(req) {
   });
 
   const user = await response?.json();
+  const appLockEnabled = user?.meta?.user_settings?.app_lock_enabled;
 
   const isSettingUpAccount = Boolean(user?.idx && !user?.businesses?.length);
   const isAuthenticated = Boolean(user?.idx && user?.businesses?.length);
@@ -66,9 +67,13 @@ export async function middleware(req) {
     ? jose.decodeJwt(encryptedAppLockStatus)
     : null;
 
+  if (!appLockEnabled && isAppLockPage) {
+    return NextResponse.redirect(new URL("/", req.url));
+  }
+
   if (
     business &&
-    user?.meta?.user_settings?.app_lock_enabled &&
+    appLockEnabled &&
     !decryptedAppLockStatus?.unlocked &&
     !isAppLockPage
   ) {
@@ -78,7 +83,7 @@ export async function middleware(req) {
   if (
     isAppLockPage &&
     business &&
-    user?.meta?.user_settings?.app_lock_enabled &&
+    appLockEnabled &&
     decryptedAppLockStatus?.unlocked
   ) {
     return NextResponse.redirect(new URL("/", req.url));

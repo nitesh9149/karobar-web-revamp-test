@@ -168,7 +168,7 @@ function StockForm({
 
   const addReduceMutation = useAddReduceStock({
     isEditMode,
-    id: item?.idx,
+    idx: item?.idx,
     onSuccess: () => {
       toast({
         intent: type === "add" ? "successOutline" : "destructiveOutline",
@@ -684,17 +684,13 @@ function SerialAddStock({ className }) {
         <div>
           <div className="mb-4 rounded-4 px-4 py-3 space-y-4 bg-tertiary">
             <div className="flex items-center justify-between">
-              <BodyMd weight="400" className="text-default-secondary">
-                Current Stock
-              </BodyMd>
-              <BodyMd weight="500">{currentStock} Pcs</BodyMd>
+              <BodyMd className="text-default-secondary">Current Stock</BodyMd>
+              <BodyMd className="font-medium">{currentStock} Pcs</BodyMd>
             </div>
             {currentStock !== currentStock + fields.length && (
               <div className="flex items-center justify-between">
-                <BodyMd weight="400" className="text-default-secondary">
-                  New Stock
-                </BodyMd>
-                <BodyMd className="text-primary" weight="500">
+                <BodyMd className="text-default-secondary">New Stock</BodyMd>
+                <BodyMd className="text-primary font-medium">
                   {currentStock + fields.length} Pcs
                 </BodyMd>
               </div>
@@ -801,10 +797,8 @@ function SerialReduceStock({ className, item, onClose }) {
   return (
     <form onSubmit={onsubmit} className={className}>
       <div className="flex bg-tertiary rounded-4 px-4 py-3 items-center justify-between">
-        <BodyMd weight="400" className="text-default-secondary">
-          Current Stock
-        </BodyMd>
-        <BodyMd weight="500">7 Pcs</BodyMd>
+        <BodyMd className="text-default-secondary">Current Stock</BodyMd>
+        <BodyMd className="font-medium">7 Pcs</BodyMd>
       </div>
       <div className="mt-4">
         {!debouncedSearch && serialNums?.count < 1 ? (

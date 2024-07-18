@@ -16,7 +16,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useInventoryItems } from "@/query-mutations/inventory";
+import { useInfiniteInventoryList } from "@/query-mutations/inventory";
 import { useRouter } from "next/router";
 import { formatNumber, getFirstCharUpperCase } from "@/utils";
 import {
@@ -38,7 +38,7 @@ export function ItemsTable({ search }) {
   const categoryId = router.query.id;
 
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
-    useInventoryItems({
+    useInfiniteInventoryList({
       category: categoryId,
       page_size: 20,
       search: debouncedSearch,

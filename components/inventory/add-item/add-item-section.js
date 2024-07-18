@@ -40,7 +40,7 @@ export const AddItemSection = () => {
             <HeadingLg className="pb-1.5">
               Ready to Add Your Products?
             </HeadingLg>
-            <BodyMd weight="400" className="text-default-secondary">
+            <BodyMd className="text-default-secondary">
               You can do it by typing it manually.
             </BodyMd>
             <DialogFooter className="pt-6 gap-3">

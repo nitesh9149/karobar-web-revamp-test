@@ -67,7 +67,7 @@ export const ManageInventorySections = () => {
           className="flex-row items-center"
         >
           <CardBody>
-            <BodyMd weight="500">Manage Custom Fields</BodyMd>{" "}
+            <BodyMd className="font-medium">Manage Custom Fields</BodyMd>{" "}
             <BodySm id="manageCustomFields" className="text-12 font-medium">
               Manage Custom Fields for inventory-related information
             </BodySm>
@@ -181,7 +181,9 @@ export const ManageInventorySections = () => {
         <BodyMd className="font-medium text-default-tertiary">Others</BodyMd>
         <Card className="lg:flex-col lg:items-start">
           <div className="flex items-center gap-2">
-            <BodyMd weight="500">Stock Value Calculation Using</BodyMd>
+            <BodyMd className="font-medium">
+              Stock Value Calculation Using
+            </BodyMd>
             <Tooltip>
               <TooltipTrigger asChild>
                 <IconButton intent="ghost" size="1">
@@ -239,7 +241,7 @@ export const TrackingSection = () => {
   const [serialNumber, setSerialNumber] = useState("");
   return (
     <div className="space-y-2">
-      <BodyMd weight="500" className="text-default-tertiary">
+      <BodyMd className="text-default-tertiary font-medium">
         Inventory Tracking By
       </BodyMd>
       <div className="space-y-4">
