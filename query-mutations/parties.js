@@ -124,7 +124,6 @@ function useDeletePartySettingsCustomField({ onSuccess }) {
   return useMutation({
     mutationFn: deletePartySettingCustomField(business.idx),
     onSuccess: (data) => {
-      console.log("inside useDeletePartyCustomField", { data });
       queryClient.invalidateQueries({
         queryKey: ["party", "settings", business.idx],
       });

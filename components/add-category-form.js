@@ -87,6 +87,7 @@ const AddCategoryForm = ({
                 <FormLabel>Category Name</FormLabel>
                 <FormControl>
                   <Input
+                    maxLength="100"
                     intent="transparent"
                     placeholder="Enter category name"
                     {...field}

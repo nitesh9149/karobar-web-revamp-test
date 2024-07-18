@@ -1,4 +1,4 @@
-import { PartiesCategories } from "@/components/settings/parties/parties-categories";
+import { PartiesCategories } from "@/features/parties/components/parties-categories";
 import { Page } from "@/components/ui/page";
 import { SettingsLayoutWrapper } from "@/layouts/settings";
 

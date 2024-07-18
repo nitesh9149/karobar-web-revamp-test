@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { Dialog, DialogContentBordered, DialogTrigger } from "../ui/dialog";
+import {
+  Dialog,
+  DialogContentBordered,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { AddEditPartyForm } from "./add-update-party-form";
 
 function AddEditPartyWithCustomField({

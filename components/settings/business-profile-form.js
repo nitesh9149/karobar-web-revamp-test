@@ -6,7 +6,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { ImageUpload, Input, PhoneNumberInput } from "@/components/ui/input";
+import { Input, PhoneNumberInput } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { forwardRef, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -42,6 +42,7 @@ import {
 import { useUserCountry } from "@/hooks/use-user-country";
 import { useToast } from "@/hooks/use-toast";
 import { capitalize } from "@/utils";
+import { ImageUpload } from "../image-upload";
 
 const businessProfileSchema = z
   .object({
