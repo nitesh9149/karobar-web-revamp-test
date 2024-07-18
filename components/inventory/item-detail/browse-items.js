@@ -95,10 +95,9 @@ export function BrowseItems() {
             </DropdownMenu>
           </div>
           <FiltersWrapper>
-            <ItemCategoriesCombobox
+            <CategorySelect
               value={category}
               onChange={(value) => setCategory(value)}
-              type="filter"
               className="bg-surface hover:bg-surface-hover border-0"
             />
             <StockSelect value={stock} onChange={(value) => setStock(value)} />

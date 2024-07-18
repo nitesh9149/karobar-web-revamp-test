@@ -5,31 +5,31 @@ import {
   DropdownMenuIcon,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "../ui/dropdown-menu";
-import { Button, ButtonWithLoader } from "../ui/button";
+} from "@/components/ui/dropdown-menu";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   ReminderIcon,
   SMSIcon,
   SendNotificationIcon,
   ShareIcon,
   WhatsAppIcon,
-} from "../icons";
+} from "@/components/icons";
 import {
   Dialog,
   DialogContentBasic,
   DialogFooter,
   DialogTrigger,
-} from "../ui/dialog";
-import { Input } from "../ui/input";
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { writeToClipboard } from "@/utils";
 import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
 import { useRouter } from "next/router";
+import { useToast } from "@/hooks/use-toast";
 import {
   useChangePartyShareCode,
-  useCreateOrUpdateParty,
   usePartyDetail,
+  useCreateOrUpdateParty,
 } from "@/query-mutations/parties";
-import { useToast } from "@/hooks/use-toast";
 
 function SendReminderDropdown() {
   const {

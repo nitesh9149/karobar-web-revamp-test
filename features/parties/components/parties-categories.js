@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { GoBackButton } from "../../ui/go-back-button";
-import { HeadingLg } from "../../ui/typography";
-import { Button, ButtonWithLoader } from "../../ui/button";
+import { GoBackButton } from "@/components/ui/go-back-button";
+import { HeadingLg } from "@/components/ui/typography";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -10,14 +10,14 @@ import {
   TableHeader,
   TableRow,
   TableSkeleton,
-} from "../../ui/table";
-import { IconButton } from "../../ui/icon-button";
+} from "@/components/ui/table";
+import { IconButton } from "@/components/ui/icon-button";
 import {
   EditIcon,
   NoPartiesCreatedIcon,
   PlusIcon,
   TrashIcon,
-} from "../../icons";
+} from "@/components/icons";
 import {
   AlertDialog,
   AlertDialogCancel,

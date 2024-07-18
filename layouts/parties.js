@@ -1,7 +1,5 @@
 import React, { Fragment } from "react";
-import { BrowseParties } from "@/components/parties/browser-parties";
 import { DashboardLayout } from "./dashboard";
-import { useInfinitePartiesList } from "@/query-mutations/parties";
 import {
   Empty,
   EmptyDescription,
@@ -11,13 +9,15 @@ import {
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ImportIcon, PlusIcon } from "@/components/icons";
 import Image from "next/image";
-import { AddEditPartyWithCustomField } from "@/components/parties/add-edit-party-with-custom-field";
 import { ProtectedLayout } from "./protected";
 import {
   BrowseAndDetailLayout,
   BrowseView,
   DetailView,
 } from "./browse-and-detail";
+import { BrowseParties } from "@/features/parties/components/browser-parties";
+import { useInfinitePartiesList } from "@/features/parties/queries-mutations";
+import { AddEditPartyWithCustomField } from "@/features/parties/components/add-edit-party-with-custom-field";
 
 function PartiesLayout({ children }) {
   const partyListQuery = useInfinitePartiesList();

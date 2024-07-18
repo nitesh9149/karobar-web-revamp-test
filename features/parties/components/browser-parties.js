@@ -1,15 +1,9 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import { AddPartyBtnGroup } from "./add-party-btn-group";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-} from "../ui/empty-state";
 import { PartiesCard, PartiesCardSkeleton } from "./parties-card";
-import { HeadingLg } from "../ui/typography";
-import { SearchInput } from "../ui/input";
+import { HeadingLg } from "@/components/ui/typography";
+import { SearchInput } from "@/components/ui/input";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,10 +11,10 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from "../ui/dropdown-menu";
-import { IconButton } from "../ui/icon-button";
-import { FilterIcon, ManageCategoryIcon } from "../icons";
-import { Button, ButtonLink } from "../ui/button";
+} from "@/components/ui/dropdown-menu";
+import { IconButton } from "@/components/ui/icon-button";
+import { FilterIcon, ManageCategoryIcon } from "@/components/icons";
+import { Button, ButtonLink } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -28,17 +22,21 @@ import {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
-} from "../ui/select";
+} from "@/components/ui/select";
 import { cn } from "@/utils";
-import {
-  usePartyCategories,
-  useInfinitePartiesList,
-} from "@/query-mutations/parties";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useFetchNextDataOnLastVirtualizedItem } from "@/hooks/use-fetch-next-data-on-last-virtualized-item";
-import { VirtualizedBrowseList } from "../virtualized-browse-list";
 import { useFeatureSetting } from "@/context/feature-setting";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/components/ui/empty-state";
+import { VirtualizedBrowseList } from "@/components/virtualized-browse-list";
+import { usePartyCategories } from "../queries-mutations";
+import { useInfinitePartiesList } from "@/query-mutations/parties";
 
 const ALL_PARTY_TYPE = "allParty";
 const ALL_PARTY_CATEGORY = "allPartyCategory";
@@ -237,10 +235,10 @@ function PartyCategorySelect({ value, onValueChange }) {
     !partyCategoryQuery.isLoading &&
     partyCategoryQuery.data.length > 0 ? (
     <Select value={value} onValueChange={onValueChange}>
-      <SelectTrigger className="text-default-secondary">
+      <SelectTrigger className="max-w-[200px] text-default-secondary">
         <SelectValue placeholder="Category" />
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent className="max-w-[300px]">
         <SelectItemWithItemText value={ALL_PARTY_CATEGORY}>
           All Category
         </SelectItemWithItemText>

@@ -94,11 +94,26 @@ function addReduceStock(id) {
   };
 }
 
+async function updateItemStock({ id, ...payload }) {
+  const response = await authAxios.patch(
+    `/inventory-items/transactions/${id}/`,
+    payload
+  );
+  return response.data;
+}
+
 function deleteInventoryItem(id) {
   return async () => {
     const response = await authAxios.delete(`/inventory-items/${id}/`);
     return response.data;
   };
+}
+
+async function deleteItemTransaction(idx) {
+  const response = await authAxios.delete(
+    `/inventory-items/transactions/${idx}/`
+  );
+  return response.data;
 }
 
 //serial numbers
@@ -196,4 +211,6 @@ export {
   getDeletedItemsList,
   restoreItem,
   deleteItemPermanently,
+  deleteItemTransaction,
+  updateItemStock,
 };
