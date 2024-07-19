@@ -511,6 +511,7 @@ const PrefixDialog = ({
             intent="transparent"
             iconEnd={<ChevronRight />}
             displayValue
+            containerClassname="truncate"
             type="button"
           >
             {value}
