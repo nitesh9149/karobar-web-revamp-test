@@ -191,7 +191,7 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
                   />
                 </StockDialogContent>
               </Dialog>
-              <DropdownMenuSeparator />
+              {type === "tableAction" && <DropdownMenuSeparator />}
             </>
           )}
           {/* {item?.tracking_type === "batch" && (
