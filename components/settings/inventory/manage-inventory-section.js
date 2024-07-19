@@ -62,7 +62,7 @@ export const ManageInventorySections = () => {
     <>
       <div className="space-y-4 w-full">
         <Card
-          // href="/settings/feature-settings/inventory/category"
+          href="/settings/feature-settings/inventory/categories"
           className="flex-row items-center cursor-pointer"
         >
           <CardBody>
