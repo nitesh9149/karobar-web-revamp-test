@@ -262,7 +262,7 @@ const PaymentRow = ({ payment, type, paymentMethods }) => {
           <Tooltip>
             <TooltipTrigger asChild>
               <IconButton
-                href={`/sales/preview-invoice?paymentId=${payment.idx}`}
+                href={`/payment-invoice?paymentId=${payment.idx}`}
                 intent="ghost"
               >
                 <PdfIcon />

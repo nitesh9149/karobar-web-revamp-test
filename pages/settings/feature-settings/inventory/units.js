@@ -1,8 +1,8 @@
 import { UnitsTable } from "@/components/inventory/units/units-table";
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
-import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { AddEditUnitDailog } from "@/components/inventory/units/add-edit-unit-dailog";
 import { NextSeo } from "next-seo";
+import { SettingsLayoutWrapper } from "@/layouts/settings";
 
 export const metadata = {
   title: "All Measuring Units",
@@ -26,4 +26,4 @@ export default function UnitsListPage() {
   );
 }
 
-DashboardLayoutWrapper(UnitsListPage);
+SettingsLayoutWrapper(UnitsListPage);
