@@ -15,7 +15,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { BodyMd } from "@/components/ui/typography";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { PositiveDecimalInput } from "@/components/ui/input";
 import {
   Select,
@@ -32,16 +32,9 @@ const LowStockSection = ({
   selectedPrimaryUnit,
   selectedSecondaryUnit,
 }) => {
-  const watchOpeningStock = form.watch("openingStock")?.stock;
   const watchLowStock = form.watch("lowStockQuantity")?.stock;
   const [isLowStockAlert, setLowStockAlert] = useState(!!watchLowStock);
   const { primaryUnit, secondaryUnit, conversionRate } = units;
-
-  useEffect(() => {
-    if (!watchOpeningStock) {
-      setLowStockAlert(false);
-    }
-  }, [watchOpeningStock]);
 
   return (
     <FormField
@@ -72,7 +65,6 @@ const LowStockSection = ({
             </div>
             <Switch
               aria-label="show Low Stock Alert"
-              disabled={!watchOpeningStock}
               checked={isLowStockAlert}
               onCheckedChange={(checked) => {
                 setLowStockAlert(checked);

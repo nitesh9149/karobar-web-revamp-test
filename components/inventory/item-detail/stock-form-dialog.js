@@ -96,16 +96,10 @@ const stockSchema = z
     date: z.coerce.date(),
     note: z.string().optional(),
   })
-  .refine(
-    (val) =>
-      val.quantity?.stock !== undefined &&
-      val.quantity?.stock !== null &&
-      val.quantity?.stock !== "",
-    {
-      message: "Stock Quantity is required",
-      path: ["quantity"],
-    }
-  );
+  .refine((val) => val.quantity?.stock >= 1, {
+    message: "Stock Quantity is required",
+    path: ["quantity"],
+  });
 
 function StockForm({
   type,
@@ -790,7 +784,6 @@ function SerialReduceStock({ className, item, onClose }) {
 
   function onsubmit(e) {
     e.preventDefault();
-    console.log(reduceNums);
     reduceSerialNumberMutation.mutate({ serial_number_idxs: reduceNums });
   }
 
