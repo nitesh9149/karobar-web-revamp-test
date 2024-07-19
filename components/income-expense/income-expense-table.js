@@ -184,7 +184,7 @@ const DeleteIncomeExpenseItem = ({ type, expenseIdx, afterSuccess }) => {
     onSuccess() {
       toast({
         intent: "successOutline",
-        title: `${typeTitle} moved to recycle bin successfully!`,
+        title: `${typeTitle} deleted successfully!`,
       });
       afterSuccess();
     },
