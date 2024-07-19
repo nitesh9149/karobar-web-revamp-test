@@ -61,25 +61,42 @@ export const ManageInventorySections = () => {
   return (
     <>
       <div className="space-y-4 w-full">
-        {/* custom field card */}
-        {/* <Card
-          href="/inventorySettings/feature-inventorySettings/inventory/custom-fields"
-          className="flex-row items-center"
+        <Card
+          // href="/settings/feature-settings/inventory/category"
+          className="flex-row items-center cursor-pointer"
         >
           <CardBody>
-            <BodyMd className="font-medium">Manage Custom Fields</BodyMd>{" "}
-            <BodySm id="manageCustomFields" className="text-12 font-medium">
-              Manage Custom Fields for inventory-related information
+            <BodyMd className="font-semibold">Manage Item Category</BodyMd>
+            <BodySm id="manageItemCategory">
+              Manage Item Category for inventory-related information
             </BodySm>
           </CardBody>
           <IconButton
-            label="Manage Custom Fields"
-            aria-describedby="manageCustomFields"
+            label="Manage Item Category"
+            aria-describedby="manageItemCategory"
             intent="ghost"
           >
             <CaretRight />
           </IconButton>
-        </Card> */}
+        </Card>
+        <Card
+          href="/settings/feature-settings/inventory/units"
+          className="flex-row items-center cursor-pointer"
+        >
+          <CardBody>
+            <BodyMd className="font-semibold">Manage Item Units</BodyMd>
+            <BodySm id="manageItemUnits">
+              Manage Item Units for inventory-related information
+            </BodySm>
+          </CardBody>
+          <IconButton
+            label="Manage Item Units"
+            aria-describedby="manageItemUnits"
+            intent="ghost"
+          >
+            <CaretRight />
+          </IconButton>
+        </Card>
         <Card className="flex-row items-center">
           <CardBody>
             <BodyMd id="inventoryImageLabel" className="font-semibold">

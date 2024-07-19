@@ -85,7 +85,7 @@ function ImportButton({ type, data, populate, noOfImports, noOfErrors }) {
               </ButtonLink>
             )}
             {type === ITEMS && (
-              <ButtonLink href="/inventory/items-list" size="2">
+              <ButtonLink href="/inventory" size="2">
                 Go to Inventory
               </ButtonLink>
             )}
