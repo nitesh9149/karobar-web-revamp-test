@@ -507,12 +507,12 @@ const getSidebarOptions = (accountType) => {
                   href: "/inventory/items-list",
                 },
                 {
-                  title: "Units",
-                  href: "/inventory/units",
-                },
-                {
                   title: "Categories",
                   href: "/inventory/categories",
+                },
+                {
+                  title: "Units",
+                  href: "/inventory/units",
                 },
               ],
             },
@@ -577,24 +577,21 @@ const getSidebarOptions = (accountType) => {
               },
               categories: [
                 {
-                  title: "Payment In",
-                  href: "/sales/payment-in",
-                },
-                {
-                  title: "Payment Out",
-                  href: "/sales/payment-out",
-                },
-                {
                   title: "Sales Invoices",
                   href: "/sales/sales-invoices",
                 },
                 {
-                  title: "Sales Return",
-                  href: "/sales/sales-return",
+                  title: "Payment In",
+                  href: "/payment-in",
                 },
+
                 {
                   title: "Quotations",
                   href: "/sales/quotations",
+                },
+                {
+                  title: "Sales Return",
+                  href: "/sales/sales-return",
                 },
               ],
             },
@@ -667,6 +664,10 @@ const getSidebarOptions = (accountType) => {
                   href: "/purchase/purchase",
                 },
                 {
+                  title: "Payment Out",
+                  href: "/payment-out",
+                },
+                {
                   title: "Purchase Return",
                   href: "/purchase/purchase-return",
                 },
@@ -732,7 +733,7 @@ const getSidebarOptions = (accountType) => {
           href: "/expense",
         },
         {
-          title: "Income",
+          title: "Other Income",
           Icon({ useFill }) {
             return useFill ? (
               <svg

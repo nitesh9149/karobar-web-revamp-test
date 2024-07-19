@@ -5,7 +5,7 @@ import { BodySm } from "./ui/typography";
 import { FormControl } from "./ui/form";
 import {
   useCreateOrUpdateParty,
-  usePartiesList,
+  useInfinitePartiesList,
 } from "@/query-mutations/parties";
 import {
   Combobox,
@@ -21,8 +21,15 @@ import { PlusIcon } from "./icons";
 import { useToast } from "@/hooks/use-toast";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
-const PartiesSelect = React.forwardRef(function (
-  { value, disabled, onChange, placeholder = "Search for party", ...props },
+const PartiesCombobox = React.forwardRef(function (
+  {
+    value,
+    disabled,
+    onChange,
+    placeholder = "Search for party",
+    autoFocus = false,
+    ...props
+  },
   ref
 ) {
   const currencyFormatter = useCurrencyPositionFormatter();
@@ -30,11 +37,12 @@ const PartiesSelect = React.forwardRef(function (
   const debouncedQuery = useDebounce(query);
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
-    usePartiesList({
+    useInfinitePartiesList({
       params: {
         search: debouncedQuery,
       },
     });
+
   const partiesCount = data?.pages?.[0]?.count ?? 0;
   const partiesData = data?.pages.flatMap((page) => page.results);
 
@@ -79,6 +87,7 @@ const PartiesSelect = React.forwardRef(function (
         <ComboboxInput
           ref={ref}
           intent="transparent"
+          autoFocus={autoFocus}
           placeholder={placeholder}
           disabled={disabled}
           displayValue={(val) => val?.name}
@@ -135,6 +144,6 @@ const PartiesSelect = React.forwardRef(function (
   );
 });
 
-PartiesSelect.displayName = "PartiesSelect";
+PartiesCombobox.displayName = "PartiesCombobox";
 
-export { PartiesSelect };
+export { PartiesCombobox };

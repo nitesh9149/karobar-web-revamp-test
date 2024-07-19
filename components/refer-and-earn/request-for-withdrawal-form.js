@@ -125,6 +125,7 @@ function RequestForWithdrawalForm({ submitSuccess }) {
                   <Input
                     intent="transparent"
                     placeholder="eg. Ram Karki"
+                    maxLength={50}
                     {...field}
                   />
                 </FormControl>

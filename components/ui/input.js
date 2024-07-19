@@ -3,19 +3,10 @@ import { cn } from "@/utils";
 import { CalendarIcon, SearchIcon, ChevronDown } from "../icons";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover.js";
 import { Calendar } from "./calendar";
-import {
-  Select,
-  SelectContent,
-  SelectItemWithItemText,
-  SelectValue,
-} from "./select";
 import { FormControl } from "./form";
-import Image from "next/image";
-import { ButtonAsInput, buttonVariants } from "./button";
-import { formatDate, isBefore } from "date-fns";
-import * as SelectPrimitive from "@radix-ui/react-select";
+import { ButtonAsInput } from "./button";
+import { isBefore } from "date-fns";
 import VisuallyHidden from "./visually-hidden";
-import { useDropzone } from "react-dropzone";
 import { cva } from "class-variance-authority";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 
@@ -258,144 +249,6 @@ const InputwithIcons = React.forwardRef(
 
 InputwithIcons.displayName = "InputwithIcons";
 
-const InputwithDropdown = React.forwardRef(
-  (
-    {
-      className,
-      startIcon,
-      value,
-      onChange,
-      selectValue,
-      onSelectChange,
-      options,
-      selectClassName,
-      placeholder = "",
-      error,
-      ...props
-    },
-    ref
-  ) => {
-    return (
-      <div className="relative w-full">
-        {startIcon && (
-          <span
-            aria-hidden
-            className={cn(
-              "text-16 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 ps-3 flex items-center",
-              error && "text-icon-error"
-            )}
-          >
-            {startIcon}
-          </span>
-        )}
-        <FormControl>
-          <Input
-            ref={ref}
-            className={cn("w-full pr-10", startIcon && "pl-10", className)}
-            error={error}
-            value={value}
-            onChange={onChange}
-            placeholder={placeholder}
-            {...props}
-          />
-        </FormControl>
-        <Select
-          onValueChange={onSelectChange}
-          value={selectValue}
-          className="relative"
-        >
-          <SelectPrimitive.Trigger
-            className={cn(
-              "absolute inset-y-1 end-1 bg-surface flex items-center justify-start gap-1 px-3 py-2 border border-border hover:bg-secondary text-default text-14 rounded-3 outline-none ring-offset-2 ring-offset-soft focus:ring-2 focus:ring-focus",
-              selectClassName
-            )}
-          >
-            <SelectValue />
-            <SelectPrimitive.Icon>
-              <ChevronDown />
-            </SelectPrimitive.Icon>
-          </SelectPrimitive.Trigger>
-
-          <SelectContent align="end">
-            {options?.map(({ label, value }) => (
-              <SelectItemWithItemText key={value} value={value}>
-                {label}
-              </SelectItemWithItemText>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-    );
-  }
-);
-
-InputwithDropdown.displayName = "InputwithDropdown";
-
-const ImageUpload = ({
-  className,
-  value,
-  onChange,
-  placeholder = "Choose File",
-  placeholderSource = "/img/avatar.png",
-}) => {
-  const onDrop = React.useCallback(
-    (acceptedFiles) => {
-      const file = acceptedFiles[0];
-      const uploadedFile = Object.assign(file, {
-        key: `${file.name}-${Date.now()}`,
-        preview: URL.createObjectURL(file),
-      });
-      onChange(uploadedFile);
-    },
-    [onChange]
-  );
-
-  const { getRootProps, getInputProps } = useDropzone({
-    accept: {
-      "image/*": [".jpeg", ".jpg", ".png"],
-    },
-    multiple: false,
-    maxSize: 1024 * 1024 * 5,
-    maxFiles: 1,
-    onDrop,
-  });
-
-  return (
-    <div
-      {...getRootProps()}
-      className={cn(
-        "w-[110px] flex flex-col items-center gap-3 rounded-4 focus:ring-2 focus:ring-offset-2 focus:ring-focus focus:ring-offset-soft outline-none",
-        className
-      )}
-    >
-      <input {...getInputProps()} />
-      <figure className="relative w-full aspect-square rounded-4 overflow-hidden">
-        <Image
-          src={
-            typeof value === "string" && value !== ""
-              ? value
-              : value?.preview || placeholderSource
-          }
-          alt={`preview of ${value?.name}`}
-          fill
-          onLoad={() => {
-            URL.revokeObjectURL(value?.preview);
-          }}
-          className="object-cover"
-        />
-      </figure>
-      <span
-        className={cn(
-          buttonVariants({ intent: "outline", size: "2" }),
-          "cursor-pointer w-full px-0"
-        )}
-      >
-        {placeholder}
-      </span>
-    </div>
-  );
-};
-
 const DatePicker = React.forwardRef(
   (
     {
@@ -418,7 +271,7 @@ const DatePicker = React.forwardRef(
               intent="transparent"
               disabled={disabled}
               displayValue={date}
-              iconEnd={CalendarIcon}
+              iconEnd={<CalendarIcon />}
               className={cn(
                 "justify-between font-normal h-11 text-16",
                 !date && "text-default-tertiary"
@@ -436,7 +289,17 @@ const DatePicker = React.forwardRef(
             selected={date}
             onSelect={(date) => {
               setOpen(false);
-              setDate(date);
+              const currentDateAndTime = new Date();
+              const dateWithTimeAttached = new Date(
+                date.getFullYear(),
+                date.getMonth(),
+                date.getDate(),
+                currentDateAndTime.getHours(),
+                currentDateAndTime.getMinutes(),
+                currentDateAndTime.getSeconds(),
+                currentDateAndTime.getMilliseconds()
+              );
+              setDate(dateWithTimeAttached);
             }}
             disabled={
               prevDateDisabled
@@ -484,8 +347,6 @@ export {
   SearchInput,
   InputwithIcons,
   DatePicker,
-  ImageUpload,
-  InputwithDropdown,
   inputVariants,
   TimePicker,
   PositiveDecimalInput,

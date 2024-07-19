@@ -100,7 +100,7 @@ const IncomeExpenseForm = ({
       category: z.any().optional(),
       totalAmount: z.coerce
         .number()
-        .min(1, { message: "Total amount is required" }),
+        .gt(0, { message: "Total amount is required" }),
       paymentMethod: z.string().min(1, { message: "Method is required" }),
       expenseItems: z.array(
         z.object({
@@ -121,7 +121,7 @@ const IncomeExpenseForm = ({
     resolver: zodResolver(expenseSchema),
     defaultValues: {
       number: serialNumber || "",
-      date: expenseDetail?.date || new Date(),
+      date: expenseDetail?.date ? new Date(expenseDetail?.date) : new Date(),
       category: category || "",
       totalAmount: Number(expenseDetail?.total_amount) || "",
       paymentMethod: expenseDetail?.from_account || paymentMethods[0]?.idx,
@@ -130,7 +130,6 @@ const IncomeExpenseForm = ({
       expenseImages: expenseDetailImages,
     },
   });
-
   useEffect(() => {
     if (
       expenseTransactionDetail?.details?.meta.hasOwnProperty(
@@ -188,7 +187,6 @@ const IncomeExpenseForm = ({
       },
     }
   );
-
   function onSubmit(data) {
     let expenseItemsError = false;
     data.expenseItems.forEach((element) => {
@@ -262,10 +260,10 @@ const IncomeExpenseForm = ({
                                 disabled={mode !== "Add" || disableField}
                                 iconEnd={<ChevronRight />}
                                 type="button"
-                                displayValue={field.value?.replace("-", "")}
+                                displayValue={field.value}
                                 containerClassname="truncate"
                               >
-                                {field.value?.replace("-", "")}
+                                {field.value}
                               </ButtonAsInput>
                             </DialogTrigger>
                             <PrefixDialogContent
@@ -296,7 +294,7 @@ const IncomeExpenseForm = ({
 
                         {!disableField &&
                           mode === "Add" &&
-                          field?.value?.split("/")?.length < 2 && (
+                          field?.value?.split("-")?.length < 2 && (
                             <Dialog
                               open={showPrefixDialog}
                               onOpenChange={togglePrefixDialog}
@@ -312,7 +310,7 @@ const IncomeExpenseForm = ({
                               </DialogTrigger>
                               <PrefixDialogContent
                                 title={
-                                  field.value?.split("/")?.length > 1
+                                  field.value?.split("-")?.length > 1
                                     ? `Change Prefix`
                                     : `Add Prefix`
                                 }
@@ -456,12 +454,22 @@ const IncomeExpenseForm = ({
           <DialogFooterBordered>
             {disableField ? (
               <Fragment>
+                <Button
+                  iconStart={FilledEditIcon}
+                  onClick={() => setDisableField(false)}
+                >
+                  Edit Details
+                </Button>
                 <AlertDialog
                   open={deleteConfirmationDialogOpen}
                   onOpenChange={setDeleteConfirmationDialogOpen}
                 >
                   <AlertDialogTrigger asChild>
-                    <Button intent="outline" iconStart={FilledTrashIcon}>
+                    <Button
+                      className="-order-last"
+                      intent="outline"
+                      iconStart={FilledTrashIcon}
+                    >
                       Delete
                     </Button>
                   </AlertDialogTrigger>
@@ -473,13 +481,6 @@ const IncomeExpenseForm = ({
                     }}
                   />
                 </AlertDialog>
-
-                <Button
-                  iconStart={FilledEditIcon}
-                  onClick={() => setDisableField(false)}
-                >
-                  Edit Details
-                </Button>
               </Fragment>
             ) : (
               <Fragment>

@@ -6,12 +6,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import {
-  ImageUpload,
-  InputwithDropdown,
-  Input,
-  PhoneNumberInput,
-} from "@/components/ui/input";
+import { Input, PhoneNumberInput } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { forwardRef, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -46,7 +41,8 @@ import {
 } from "../ui/command";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { useToast } from "@/hooks/use-toast";
-import { capitalize } from "lodash";
+import { capitalize } from "@/utils";
+import { ImageUpload } from "../image-upload";
 
 const businessProfileSchema = z
   .object({
@@ -65,11 +61,10 @@ const businessProfileSchema = z
     district: z.string().optional(),
     street: z.string().optional(),
     bankAccounts: z.string().optional(),
-    registrationNumber: z.object({
-      number: z.coerce.number(),
-      type: z.string(),
-    }),
+    registrationType: z.string().optional(),
+    registrationNumber: z.coerce.number().optional(),
   })
+
   .superRefine((val, ctx) => {
     const addressFields = ["province", "district", "municipality"];
     if (addressFields.some((field) => val[field])) {
@@ -121,10 +116,10 @@ export const BusinessProfileForm = ({ businessDetail }) => {
       municipality: businessDetail.municipality || "",
       district: businessDetail.district || "",
       street: businessDetail.address || "",
-      registrationNumber: {
-        number: businessDetail?.meta?.registration_detail?.number || "",
-        type: businessDetail?.meta?.registration_detail?.type || "vat",
-      },
+      registrationNumber:
+        businessDetail?.meta?.registration_detail?.number || "",
+      registrationType:
+        businessDetail?.meta?.registration_detail?.type || "vat",
     },
   });
 
@@ -139,6 +134,7 @@ export const BusinessProfileForm = ({ businessDetail }) => {
       province,
       district,
       registrationNumber,
+      registrationType,
       street,
       municipality,
     } = values;
@@ -150,9 +146,11 @@ export const BusinessProfileForm = ({ businessDetail }) => {
     businessEmail && formData.append("email", businessEmail);
     formData.append("category", businessCategory);
     formData.append("business_type", businessType);
-    businessLogo &&
-      typeof businessLogo !== "string" &&
-      formData.append("photo", businessLogo);
+    // In formData in order to pass null we need to use empty string
+    // null -> "null"
+    // "" -> null
+    typeof businessLogo !== "string" &&
+      formData.append("photo", businessLogo ?? "");
     formData.append("idx", businessDetail.idx);
 
     // location
@@ -161,24 +159,28 @@ export const BusinessProfileForm = ({ businessDetail }) => {
     formData.append("municipality", municipality);
     formData.append("address", street);
 
-    if (registrationNumber.type && registrationNumber.number) {
-      formData.append(
-        "meta",
-        JSON.stringify({
-          registration_detail: {
-            number: registrationNumber.number,
-            type: registrationNumber.type,
-          },
-        })
-      );
-    }
+    console.log({ registrationNumber, registrationType });
+
+    formData.append(
+      "meta",
+      JSON.stringify({
+        registration_detail: {
+          number: registrationNumber ? String(registrationNumber) : "",
+          type: registrationType,
+        },
+      })
+    );
+
     updateBusinessFn(formData);
   }
 
-  const [province, district] = form.watch(["province", "district"]);
+  const [province, district, registrationType] = form.watch([
+    "province",
+    "district",
+    "registrationType",
+  ]);
 
   const totalAccounts = businessDetail.total_accounts;
-
   return (
     <Form {...form}>
       <form
@@ -371,29 +373,43 @@ export const BusinessProfileForm = ({ businessDetail }) => {
             <FormField
               control={form.control}
               name="registrationNumber"
-              render={({ field: { value, onChange, ...rest } }) => (
+              render={({ field }) => (
                 <FormItem>
                   <FormLabel>PAN/VAT Number</FormLabel>
-                  <FormControl>
-                    <InputwithDropdown
-                      options={panTypes}
-                      value={value.number}
-                      onChange={(e) =>
-                        onChange({ ...value, number: e.target.value })
-                      }
-                      selectValue={value.type}
-                      onSelectChange={(data) =>
-                        onChange({ number: value.number, type: data })
-                      }
-                      className="pr-20"
-                      placeholder={
-                        value.type === "vat"
-                          ? "Please enter VAT"
-                          : "Please enter PAN"
-                      }
-                      {...rest}
+                  <div className="relative">
+                    <FormControl>
+                      <Input
+                        type="number"
+                        className="pr-24"
+                        placeholder={`Please enter ${
+                          registrationType === "vat" ? "VAT" : "PAN"
+                        }`}
+                        {...field}
+                      />
+                    </FormControl>
+
+                    <FormField
+                      control={form.control}
+                      name="registrationType"
+                      render={({ field }) => (
+                        <Select
+                          value={field.value}
+                          onValueChange={field.onChange}
+                        >
+                          <SelectTrigger className="absolute inset-y-1 end-1 bg-surface flex items-center justify-start gap-1 px-3 py-2 border border-border hover:bg-secondary text-default text-14 rounded-3">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent align="end">
+                            {panTypes.map(({ label, value }) => (
+                              <SelectItemWithItemText key={value} value={value}>
+                                {label}
+                              </SelectItemWithItemText>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
                     />
-                  </FormControl>
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}
@@ -440,11 +456,6 @@ const SectionTitle = ({ title }) => {
     </div>
   );
 };
-
-const panTypes = [
-  { label: "PAN", value: "pan" },
-  { label: "VAT", value: "vat" },
-];
 
 // ComboBox
 const ProvinceComboBox = forwardRef(function ({ value, onChange }, ref) {
@@ -654,3 +665,8 @@ const MunicipalityComboBox = forwardRef(function (
 });
 
 MunicipalityComboBox.displayName = "MunicipalityComboBox";
+
+const panTypes = [
+  { label: "PAN", value: "pan" },
+  { label: "VAT", value: "vat" },
+];

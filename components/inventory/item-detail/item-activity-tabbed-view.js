@@ -13,11 +13,11 @@ import {
 } from "@/components/ui/table";
 import { HeadingLg } from "@/components/ui/typography";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { useInfiniteInventoryTransactions } from "@/query-mutations/inventory";
+import { useInfiniteInventoryTransactionList } from "@/query-mutations/inventory";
 import { cn } from "@/utils";
 import { useState } from "react";
 import { TableEmptySection } from "./table-empty";
-import { RemarkHoverCard } from "@/components/remark-hover-card";
+import { RemarkHoverCard } from "@/components/hover-cards";
 import {
   Select,
   SelectContent,
@@ -29,9 +29,14 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { Badge } from "@/components/ui/badge";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import { ImageGridWithPreviews } from "@/components/image-preview";
+import { StockDialogContent, StockForm } from "./stock-form-dialog";
+import { Dialog } from "@/components/ui/dialog";
+import { useRouter } from "next/router";
 
-export function ItemActivityTabbedView({ itemId }) {
-  const quantityFormatter = useQuantityFormatter();
+export function ItemActivityTabbedView({ item }) {
+  const router = useRouter();
+  const itemId = router.query.id;
   const [itemType, setItemType] = useState(itemTypeOptions[0].value);
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search);
@@ -41,7 +46,8 @@ export function ItemActivityTabbedView({ itemId }) {
     fetchNextPage,
     isFetching,
     isFetchingNextPage,
-  } = useInfiniteInventoryTransactions(itemId, {
+  } = useInfiniteInventoryTransactionList({
+    idx: itemId,
     q: debouncedSearch,
     type: itemType === "all" ? "" : itemType,
     ordering: "date",
@@ -83,7 +89,7 @@ export function ItemActivityTabbedView({ itemId }) {
       ) : (
         <Table
           ref={tableContainerRef}
-          containerClassName="max-h-[450px] overflow-y-auto"
+          containerClassName="max-h-[650px] overflow-y-auto"
           onTableContainerScroll={fetchMoreOnBottomReached}
         >
           <TableHeader>
@@ -91,84 +97,130 @@ export function ItemActivityTabbedView({ itemId }) {
               <TableHead>Type</TableHead>
               <TableHead>Date</TableHead>
               <TableHead>Change</TableHead>
-              <TableHead>Quantity</TableHead>
+              {item?.item_type === "product" && <TableHead>Quantity</TableHead>}
               <TableHead>Remarks</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading ? (
-              <TableSkeleton col={5} />
+              <TableSkeleton col={item?.item_type === "product" ? 5 : 4} />
             ) : (
-              transactionsData?.map(
-                ({
-                  idx,
-                  type_title,
-                  net_quantity,
-                  quantity,
-                  type,
-                  date,
-                  unit_title,
-                  note,
-                  low_stock,
-                }) => {
-                  return (
-                    <TableRow key={idx}>
-                      <TableCell>
-                        <div>
-                          <h3>{type_title}</h3>
-                          {/* {isEven ? (
-                        <BodyXs className="mt-1">Hari Basnet</BodyXs>
-                      ) : (
-                        <ImageRow images={images} className="mt-1.5" />
-                      )} */}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <DateTooltip date={date} />
-                      </TableCell>
-                      <TableCell>
-                        <p
-                          className={cn(
-                            "capitalize text-14 font-medium",
-                            type === "reduce"
-                              ? "text-secondary-hover"
-                              : "text-primary-hover"
-                          )}
-                        >
-                          <span>{type === "reduce" ? "-" : "+"}</span>
-                          <span>
-                            {quantityFormatter(quantity ?? 0)} {unit_title}
-                          </span>
-                        </p>
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          intent={
-                            quantity > low_stock ? "primarySoft" : "errorSoft"
-                          }
-                        >
-                          {quantityFormatter(net_quantity ?? 0)} {unit_title}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        {note ? (
-                          <RemarkHoverCard remark={note} />
-                        ) : (
-                          TABLE_FALLBACK_TEXT
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  );
-                }
-              )
+              transactionsData?.map((transaction) => {
+                return (
+                  <TransactionRow
+                    key={transaction.idx}
+                    transaction={transaction}
+                    item={item}
+                  />
+                );
+              })
             )}
-            {isFetchingNextPage && <TableSkeleton row={10} col={6} />}
+            {isFetchingNextPage && (
+              <TableSkeleton col={item?.item_type === "product" ? 5 : 4} />
+            )}
           </TableBody>
         </Table>
       )}
     </div>
   );
 }
+
+const TransactionRow = ({ transaction, item }) => {
+  const quantityFormatter = useQuantityFormatter();
+  const [isAddReduceStockDialogOpen, setAddStockDialogOpen] = useState(false);
+  const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
+    useState(false);
+
+  const onDeleteSuccess = () => {
+    setAddStockDialogOpen(false);
+    setDeleteConfirmationDialogOpen(false);
+  };
+  return (
+    <>
+      <TableRow
+        className="cursor-pointer"
+        onClick={() => setAddStockDialogOpen(true)}
+      >
+        <TableCell className="min-w-28">
+          <div className="space-y-1">
+            <h3>{transaction.type_title}</h3>
+            {transaction?.image_1 ||
+              transaction?.image_2 ||
+              (transaction?.image_3 && (
+                <ImageGridWithPreviews
+                  images={[
+                    transaction?.image_1,
+                    transaction?.image_2,
+                    transaction?.image_3,
+                  ]}
+                />
+              ))}
+          </div>
+        </TableCell>
+        <TableCell className="min-w-28">
+          <DateTooltip date={transaction.date} />
+        </TableCell>
+        <TableCell className="min-w-28">
+          <p
+            className={cn(
+              "capitalize text-14 font-medium",
+              transaction?.type === "reduce"
+                ? "text-secondary-hover"
+                : "text-primary-hover"
+            )}
+          >
+            <span>{transaction?.type === "reduce" ? "-" : "+"}</span>
+            <span>
+              {quantityFormatter(transaction?.quantity ?? 0)}{" "}
+              {transaction?.unit_title}
+            </span>
+          </p>
+        </TableCell>
+        {item?.item_type === "product" && (
+          <TableCell className="min-w-28">
+            <Badge
+              intent={
+                transaction?.quantity > transaction?.low_stock
+                  ? "primarySoft"
+                  : "errorSoft"
+              }
+            >
+              {quantityFormatter(transaction?.net_quantity ?? 0)}{" "}
+              {transaction?.unit_title}
+            </Badge>
+          </TableCell>
+        )}
+        <TableCell>
+          {transaction?.note ? (
+            <RemarkHoverCard className="max-w-40" remark={transaction.note} />
+          ) : (
+            TABLE_FALLBACK_TEXT
+          )}
+        </TableCell>
+      </TableRow>
+      <Dialog
+        open={isAddReduceStockDialogOpen}
+        onOpenChange={setAddStockDialogOpen}
+      >
+        <StockDialogContent
+          title="Edit Stock"
+          hidden={deleteConfirmationDialogOpen}
+        >
+          <StockForm
+            type={transaction.type}
+            isEditMode
+            item={item}
+            onDeleteSuccess={onDeleteSuccess}
+            initialValues={transaction}
+            onClose={() => setAddStockDialogOpen(false)}
+            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
+          />
+        </StockDialogContent>
+      </Dialog>
+    </>
+  );
+};
 
 const itemTypeOptions = [
   {
@@ -177,7 +229,7 @@ const itemTypeOptions = [
   },
   {
     label: "Sales",
-    value: "sales",
+    value: "sale",
   },
   {
     label: "Purchase",
@@ -193,21 +245,10 @@ const itemTypeOptions = [
   },
   {
     label: "Sales Return",
-    value: "sales_return",
+    value: "sale-return",
   },
   {
     label: "Purchase Return",
-    value: "purchase_return",
+    value: "purchase-return",
   },
-];
-
-const images = [
-  "https://images.unsplash.com/photo-1522252234503-e356532cafd5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OHx8bWFjYm9va3xlbnwwfHwwfHx8MA%3D%3D",
-  "https://images.unsplash.com/photo-1587654780291-39c9404d746b?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8bGVnb3xlbnwwfHwwfHx8MA%3D%3D",
-  "https://images.unsplash.com/photo-1522252234503-e356532cafd5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OHx8bWFjYm9va3xlbnwwfHwwfHx8MA%3D%3D",
-  "https://images.unsplash.com/photo-1587654780291-39c9404d746b?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8bGVnb3xlbnwwfHwwfHx8MA%3D%3D",
-  "https://images.unsplash.com/photo-1522252234503-e356532cafd5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OHx8bWFjYm9va3xlbnwwfHwwfHx8MA%3D%3D",
-  "https://images.unsplash.com/photo-1587654780291-39c9404d746b?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8bGVnb3xlbnwwfHwwfHx8MA%3D%3D",
-  "https://images.unsplash.com/photo-1522252234503-e356532cafd5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OHx8bWFjYm9va3xlbnwwfHwwfHx8MA%3D%3D",
-  "https://images.unsplash.com/photo-1587654780291-39c9404d746b?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8bGVnb3xlbnwwfHwwfHx8MA%3D%3D",
 ];

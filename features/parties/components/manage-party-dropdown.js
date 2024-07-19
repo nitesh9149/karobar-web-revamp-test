@@ -14,37 +14,28 @@ import {
   AlertDialogFooter,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Button, ButtonWithLoader } from "../ui/button";
-import { EditIcon, ManagePartyIcon, TrashIcon } from "../icons";
-import { useDeleteParty } from "@/query-mutations/parties";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
+import { EditIcon, ManagePartyIcon, TrashIcon } from "@/components/icons";
 import { useRouter } from "next/router";
 import { Fragment, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { AddEditPartyWithCustomField } from "./add-edit-party-with-custom-field";
+import { useDeleteParty } from "../queries-mutations";
 
-function ManagePartyDropdownMenu({ settled }) {
+function ManagePartyDropdownMenu({ canDelete = false }) {
   const {
     dialogOpen,
     dropdownOpen,
     handleDialogItemOpenChange,
     setDropdownOpen,
   } = useDialogWithDropdown();
-
   const [deletePartyDialogOpen, setDeletePartyDialogOpen] = useState(false);
   const onDropdownSelect = (e) => e.preventDefault();
-  console.log({ dialogOpen, dropdownOpen });
   return (
     <Fragment>
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
         <DropdownMenuTrigger asChild>
-          <Button
-            onClick={() => {
-              console.log("is this clicked");
-            }}
-            iconStart={ManagePartyIcon}
-            intent="outline"
-            size="2"
-          >
+          <Button iconStart={ManagePartyIcon} intent="outline" size="2">
             Manage Party
           </Button>
         </DropdownMenuTrigger>
@@ -52,7 +43,7 @@ function ManagePartyDropdownMenu({ settled }) {
           <DropdownMenuLabel>Manage Party</DropdownMenuLabel>
 
           <AddEditPartyWithCustomField
-            mode="edit"
+            editMode
             onOpenChange={handleDialogItemOpenChange}
           >
             <DropdownMenuItem onSelect={onDropdownSelect}>
@@ -79,7 +70,7 @@ function ManagePartyDropdownMenu({ settled }) {
               </DropdownMenuItem>
             </AlertDialogTrigger>
             <DeletePartyAlertDialog
-              settled={settled}
+              canDelete={canDelete}
               afterSuccess={() => setDeletePartyDialogOpen(false)}
             />
           </AlertDialog>
@@ -89,7 +80,7 @@ function ManagePartyDropdownMenu({ settled }) {
   );
 }
 
-function DeletePartyAlertDialog({ settled, afterSuccess }) {
+function DeletePartyAlertDialog({ canDelete, afterSuccess }) {
   const { toast } = useToast();
   const router = useRouter();
   const partyId = router.query.id;
@@ -105,11 +96,12 @@ function DeletePartyAlertDialog({ settled, afterSuccess }) {
       router.replace("/parties");
     },
   });
+
   return (
     <AlertDialogContentBasic
-      title={settled ? "Delete Party?" : "Cannot Delete This Party"}
+      title={canDelete ? "Delete Party?" : "Cannot Delete This Party"}
       description={
-        settled
+        canDelete
           ? "Are you sure you want to delete this party?"
           : "You can't delete this party because there are transactions linked to it. Please remove or settle the transactions before deleting the party."
       }
@@ -117,11 +109,11 @@ function DeletePartyAlertDialog({ settled, afterSuccess }) {
       <AlertDialogFooter>
         <AlertDialogCancel asChild>
           <Button size="2" intent="outline">
-            {settled ? "No, Keep" : "Okay, Got It"}
+            {canDelete ? "No, Keep" : "Okay, Got It"}
           </Button>
         </AlertDialogCancel>
 
-        {settled && (
+        {canDelete && (
           <ButtonWithLoader
             size="2"
             intent="danger"

@@ -22,7 +22,7 @@ import {
   stockOptions,
   typeOptions,
 } from "../items-list/filter";
-import { useInventoryItems } from "@/query-mutations/inventory";
+import { useInfiniteInventoryList } from "@/query-mutations/inventory";
 import { useRouter } from "next/router";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -54,7 +54,7 @@ export function BrowseItems() {
     isLoading,
     fetchNextPage,
     isFetchingNextPage,
-  } = useInventoryItems({
+  } = useInfiniteInventoryList({
     search: debouncedSearch,
     category: category === "all" ? "" : category,
     item_type: type === "all" ? "" : type,
@@ -95,10 +95,9 @@ export function BrowseItems() {
             </DropdownMenu>
           </div>
           <FiltersWrapper>
-            <ItemCategoriesCombobox
+            <CategorySelect
               value={category}
               onChange={(value) => setCategory(value)}
-              type="filter"
               className="bg-surface hover:bg-surface-hover border-0"
             />
             <StockSelect value={stock} onChange={(value) => setStock(value)} />
@@ -169,6 +168,7 @@ function Item({ idx, name, category_title, image_1 }) {
         <div className="flex gap-x-3">
           <ImagePreview src={[image_1]}>
             <Avatar
+              size={2}
               src={image_1}
               alt={name}
               fallback={getFirstCharUpperCase(name)}

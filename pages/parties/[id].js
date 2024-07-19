@@ -1,12 +1,12 @@
 import { PartiesLayoutWrapper } from "@/layouts/parties";
-import { Transactions } from "@/components/parties/transactions";
-import { PartyDetailInfo } from "@/components/parties/party-detail-info";
+import { PartyDetailInfo } from "@/features/parties/components/party-detail-info";
+import { PartiesRelatedTransactions } from "@/features/parties/components/parties-related-transactions";
 
 export default function PartyDetailPage() {
   return (
     <section className="p-6 bg-background">
       <PartyDetailInfo />
-      <Transactions />
+      <PartiesRelatedTransactions />
     </section>
   );
 }

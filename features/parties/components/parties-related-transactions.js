@@ -1,6 +1,6 @@
-import React, { useState } from "react";
-import { HeadingLg } from "../ui/typography";
-import { NoResultsIcon, PlusIcon, UnfoldIcon } from "../icons";
+import React, { Fragment, useState } from "react";
+import { BodySm, HeadingLg } from "@/components/ui/typography";
+import { NoResultsIcon, PlusIcon, UnfoldIcon } from "@/components/icons";
 import {
   DropdownMenu,
   DropdownMenuIcon,
@@ -11,8 +11,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuRadioItem,
   DropdownMenuRadioGroup,
-} from "../ui/dropdown-menu";
-import { Button } from "../ui/button";
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -21,42 +21,63 @@ import {
   TableHeader,
   TableRow,
   TableSkeleton,
-} from "../ui/table";
-import { Badge } from "../ui/badge";
-import { ExpandableSearch } from "../expandable-search";
-import { DateTooltip } from "../date-tooltip";
-import { RemarkHoverCard } from "../remark-hover-card";
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { ExpandableSearch } from "@/components/expandable-search";
+import { DateTooltip } from "@/components/date-tooltip";
+import { RemarkHoverCard } from "@/components/hover-cards";
 import { useRouter } from "next/router";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { Empty, EmptyDescription, EmptyTitle } from "../ui/empty-state";
-import { useTransactions } from "@/query-mutations/transactions";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyTitle,
+} from "@/components/ui/empty-state";
+import {
+  useInfiniteTransactions,
+  useSerialNumbers,
+} from "@/query-mutations/transactions";
 import { useDebounce } from "@/hooks/use-debounce";
-import { ImageGridWithPreviews } from "../image-preview";
-import { getInvoiceStatus } from "@/utils";
+import { cn, getInvoiceStatus, incrementSerialNumber } from "@/utils";
+import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import { usePaymentAccounts } from "@/query-mutations/payment";
+import { ImageGridWithPreviews } from "@/components/image-preview";
+import { usePartyDetail } from "../queries-mutations";
+import {
+  PaymentForm,
+  PaymentDialogContent,
+} from "@/components/sales/payment/payment-form";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
-export function Transactions() {
+function PartiesRelatedTransactions() {
   const router = useRouter();
   const partyId = router.query.id;
-
   const [query, setQuery] = useState("");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [filterBy, setFilterBy] = useState(ALL_TRANSACTIONS);
 
   const debouncedQuery = useDebounce(query);
-  const currencyFormatter = useCurrencyPositionFormatter();
 
-  const { data, isLoading } = useTransactions({
-    search: debouncedQuery,
-    party: partyId,
-    ordering: sortBy,
-    type: filterBy === ALL_TRANSACTIONS ? null : filterBy,
-  });
+  const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
+    useInfiniteTransactions({
+      search: debouncedQuery,
+      party: partyId,
+      ordering: sortBy,
+      type: filterBy === ALL_TRANSACTIONS ? null : filterBy,
+    });
 
-  const totalTransactionsCount = data?.pages?.[0]?.count;
+  const totalTransactionsCount = data?.pages?.[0]?.count ?? 0;
   const transactions = data?.pages?.flatMap((page) => page.results) ?? [];
+
+  const [tableRef, fetchMoreOnBottomReached] = useFetchNextDataOnBottomReached({
+    fetchNextPage,
+    isFetching,
+    totalDbRowCount: totalTransactionsCount,
+    totalFetchedCount: transactions.length,
+  });
 
   return (
     <div className="pt-7">
@@ -111,7 +132,10 @@ export function Transactions() {
             </EmptyDescription>
           </Empty>
         ) : (
-          <Table>
+          <Table
+            ref={tableRef}
+            onTableContainerScroll={fetchMoreOnBottomReached}
+          >
             <TableHeader>
               <TableRow>
                 <TableHead>Type</TableHead>
@@ -126,72 +150,14 @@ export function Transactions() {
               {isLoading ? (
                 <TableSkeleton col={6} />
               ) : (
-                transactions?.map(
-                  ({
-                    balance_amount,
-                    used_amount,
-                    total_amount,
-                    idx,
-                    type,
-                    date,
-                    note,
-                    type_name,
-                    image_1,
-                    image_2,
-                    image_3,
-                  }) => {
-                    const status = getInvoiceStatus(total_amount, used_amount);
-                    return (
-                      <TableRow key={idx}>
-                        <TableCell>
-                          <div className="flex flex-col gap-1">
-                            <span>{type_name}</span>
-                            <ImageGridWithPreviews
-                              images={[image_1, image_2, image_3]}
-                            />
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <DateTooltip date={new Date(date)} />
-                        </TableCell>
-                        <TableCell>
-                          {currencyFormatter(Math.abs(total_amount))}
-                        </TableCell>
-                        <TableCell>
-                          {type === "party-opening-balance" ? (
-                            TABLE_FALLBACK_TEXT
-                          ) : (
-                            <Badge
-                              size="2"
-                              intent={
-                                status === "PAID"
-                                  ? "primarySoft"
-                                  : status === "UNPAID"
-                                  ? "errorSoft"
-                                  : "cyanSoft"
-                              }
-                            >
-                              {status}
-                            </Badge>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          <p className="text-primary">
-                            {currencyFormatter(Math.abs(balance_amount))}
-                          </p>
-                        </TableCell>
-                        <TableCell>
-                          {note ? (
-                            <RemarkHoverCard remark={note} />
-                          ) : (
-                            TABLE_FALLBACK_TEXT
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    );
-                  }
-                )
+                transactions?.map((transaction) => (
+                  <PartyTransactionRow
+                    key={transaction.idx}
+                    transaction={transaction}
+                  />
+                ))
               )}
+              {isFetchingNextPage && <TableSkeleton row={2} col={6} />}
             </TableBody>
           </Table>
         )}
@@ -200,28 +166,281 @@ export function Transactions() {
   );
 }
 
-function AddTransactionDropdownMenu() {
+function PartyTransactionRow({ transaction }) {
+  const { data: paymentAccounts } = usePaymentAccounts();
+  const [open, setOpen] = useState(false);
+  const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
+    useState(false);
+
+  const currencyFormatter = useCurrencyPositionFormatter();
+
+  const {
+    party_net_balance,
+    used_amount,
+    total_amount,
+    number,
+    type,
+    date,
+    note,
+    type_name,
+    image_1,
+    image_2,
+    image_3,
+  } = transaction;
+
+  const status = getInvoiceStatus(total_amount, used_amount);
+  const isPartyOpeningBalance = type === "party-opening-balance";
+
+  const transactionTypesWithoutUserAddedSerialNumber = [
+    "party-opening-balance",
+    "add-money",
+    "reduce-money",
+    "transfer-balance",
+  ];
+
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button iconStart={PlusIcon} size="2">
-          Add Transaction
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {addTransactionOptions.map(({ label, value, Icon }) => (
-          <DropdownMenuItem key={value}>
-            <DropdownMenuIcon>
-              <Icon />
-            </DropdownMenuIcon>
-            {label}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <Fragment>
+      <TableRow
+        className={cn(!isPartyOpeningBalance && "cursor-pointer")}
+        onClick={() => {
+          if (isPartyOpeningBalance) return;
+          setOpen(true);
+        }}
+      >
+        <TableCell>
+          <div className="flex flex-col gap-1">
+            <BodySm>
+              {type_name}{" "}
+              {transactionTypesWithoutUserAddedSerialNumber.includes(type)
+                ? null
+                : `#${number}`}
+            </BodySm>
+            <ImageGridWithPreviews images={[image_1, image_2, image_3]} />
+          </div>
+        </TableCell>
+        <TableCell>
+          <DateTooltip date={new Date(date)} />
+        </TableCell>
+        <TableCell>{currencyFormatter(Math.abs(total_amount))}</TableCell>
+        <TableCell>
+          {type === "party-opening-balance" ||
+          type === "payment-in" ||
+          type === "payment-out" ? (
+            TABLE_FALLBACK_TEXT
+          ) : (
+            <Badge
+              size="2"
+              intent={
+                status === "PAID"
+                  ? "primarySoft"
+                  : status === "UNPAID"
+                  ? "errorSoft"
+                  : "cyanSoft"
+              }
+            >
+              {status}
+            </Badge>
+          )}
+        </TableCell>
+        <TableCell
+          className={
+            party_net_balance < 0 ? "text-error-hover" : "text-primary-hover"
+          }
+        >
+          {currencyFormatter(Math.abs(party_net_balance))}
+        </TableCell>
+        <TableCell>
+          {note ? <RemarkHoverCard remark={note} /> : TABLE_FALLBACK_TEXT}
+        </TableCell>
+      </TableRow>
+
+      {["payment-in", "payment-out"].includes(transaction.type) && (
+        <Dialog open={open} onOpenChange={setOpen}>
+          <PaymentDialogContent
+            hidden={deleteConfirmationDialogOpen}
+            title={`Edit ${
+              transaction.type === "payment-in" ? "Payment In" : "Payment Out"
+            }`}
+          >
+            <PaymentForm
+              type={
+                transaction.type === "payment-in" ? "Payment In" : "Payment Out"
+              }
+              deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+              setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
+              isEditMode={true}
+              initialDisableField={true}
+              paymentDetails={transaction}
+              paymentMethods={paymentAccounts}
+              closeDialog={() => setOpen(false)}
+            />
+          </PaymentDialogContent>
+        </Dialog>
+      )}
+    </Fragment>
   );
 }
 
+function AddTransactionDropdownMenu() {
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [paymentInDialogOpen, setPaymentInDialogOpen] = useState(false);
+  const [paymentOutDialogOpen, setPaymentOutDialogOpen] = useState(false);
+
+  const router = useRouter();
+  const partyId = router.query.id;
+  const { data: partyDetails } = usePartyDetail(partyId);
+
+  return (
+    <Fragment>
+      <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
+        <DropdownMenuTrigger asChild>
+          <Button iconStart={PlusIcon} size="2">
+            Add Transaction
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          hidden={paymentInDialogOpen || paymentOutDialogOpen}
+          align="end"
+        >
+          <PaymentInOutDropdownMenuItem
+            type="Payment In"
+            open={paymentInDialogOpen}
+            setOpen={setPaymentInDialogOpen}
+            paymentDetails={{
+              party: partyDetails?.idx,
+              party_details: {
+                name: partyDetails?.name,
+                balance: partyDetails?.balance || 0,
+              },
+            }}
+            setDropdownOpen={setDropdownOpen}
+          />
+
+          <PaymentInOutDropdownMenuItem
+            type="Payment Out"
+            paymentDetails={{
+              party: partyDetails?.idx,
+              party_details: {
+                name: partyDetails?.name,
+                balance: partyDetails?.balance || 0,
+              },
+            }}
+            open={paymentOutDialogOpen}
+            setOpen={setPaymentOutDialogOpen}
+            setDropdownOpen={setDropdownOpen}
+          />
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </Fragment>
+  );
+}
+
+function PaymentInOutDropdownMenuItem({
+  type,
+  open,
+  setOpen,
+  setDropdownOpen,
+  paymentDetails,
+}) {
+  const { data: paymentAccounts } = usePaymentAccounts();
+  const { data } = useSerialNumbers();
+  const prevSerialNumber =
+    data?.[type === "Payment In" ? "payment-in" : "payment-out"] || "";
+  const serialNumber = incrementSerialNumber(prevSerialNumber);
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(open) => {
+        if (open === false) {
+          setDropdownOpen(false);
+        }
+        setOpen(open);
+      }}
+    >
+      <DialogTrigger asChild>
+        <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+          <DropdownMenuIcon>
+            {type === "Payment In" ? (
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                fill="none"
+                viewBox="0 0 16 16"
+              >
+                <path fill="currentColor" d="M11.84 1.87v5.12-5.12z"></path>
+                <path
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="1.5"
+                  d="M11.84 1.87v5.12M13.889 4.941L11.84 6.99 9.792 4.941"
+                ></path>
+                <path
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="1.5"
+                  d="M7.091 2.541h-2.93a2.56 2.56 0 00-2.56 2.56v6.4a2.56 2.56 0 002.56 2.56h7.68a2.56 2.56 0 002.56-2.56V8.896"
+                ></path>
+                <path
+                  stroke="currentcolor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="1.5"
+                  d="M1.6 6.38h2.157a1.92 1.92 0 110 3.84H1.6"
+                ></path>
+              </svg>
+            ) : (
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                fill="none"
+                viewBox="0 0 16 16"
+              >
+                <path fill="#65636D" d="M11.84 6.99V1.87v5.12z"></path>
+                <path
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="1.5"
+                  d="M11.84 6.99V1.87M9.792 3.917l2.049-2.048 2.048 2.048M7.091 2.541h-2.93a2.56 2.56 0 00-2.56 2.56v6.4a2.56 2.56 0 002.56 2.56h7.68a2.56 2.56 0 002.56-2.56V8.896"
+                ></path>
+                <path
+                  stroke="currentcolor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="1.5"
+                  d="M1.6 6.38h2.157a1.92 1.92 0 110 3.84H1.6"
+                ></path>
+              </svg>
+            )}
+          </DropdownMenuIcon>
+          {type}
+        </DropdownMenuItem>
+      </DialogTrigger>
+
+      <PaymentDialogContent title={`Add ${type}`}>
+        <PaymentForm
+          serialNumber={serialNumber}
+          type={type}
+          paymentDetails={paymentDetails}
+          paymentMethods={paymentAccounts}
+          closeDialog={() => {
+            setOpen(false);
+            setDropdownOpen(false);
+          }}
+        />
+      </PaymentDialogContent>
+    </Dialog>
+  );
+}
+
+export { PartiesRelatedTransactions };
+
+// datas
 const sortByOptions = [
   {
     label: "Latest",
@@ -321,7 +540,7 @@ const addTransactionOptions = [
   },
   {
     label: "Payment In",
-    value: "payment_in",
+    value: "payment-in",
 
     Icon() {
       return (
@@ -360,7 +579,7 @@ const addTransactionOptions = [
   },
   {
     label: "Payment Out",
-    value: "payment_out",
+    value: "payment-out",
 
     Icon() {
       return (

@@ -7,20 +7,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
-import { useQuery } from "@tanstack/react-query";
-import { getCountriesList } from "@/services/country";
-
-function useCountryList() {
-  return useQuery({
-    queryKey: ["country", "list"],
-    staleTime: Infinity,
-    queryFn: getCountriesList,
-  });
-}
+import { REGION } from "@/config/region";
 
 const CountrySelect = forwardRef(({ value, onChange }, ref) => {
-  const { data } = useCountryList();
-
+  console.log({ REGION });
   return (
     <Select value={value} onValueChange={onChange}>
       <FormControl>
@@ -29,8 +19,8 @@ const CountrySelect = forwardRef(({ value, onChange }, ref) => {
         </SelectTrigger>
       </FormControl>
       <SelectContent sameAsTriggerWidth>
-        {data?.map(({ name, idx }) => (
-          <SelectItemWithItemText key={idx} value={idx}>
+        {REGION.countries.map(({ name, code }) => (
+          <SelectItemWithItemText key={code} value={code}>
             {name}
           </SelectItemWithItemText>
         ))}
@@ -41,4 +31,4 @@ const CountrySelect = forwardRef(({ value, onChange }, ref) => {
 
 CountrySelect.displayName = "CountySelect";
 
-export { CountrySelect, useCountryList };
+export { CountrySelect };

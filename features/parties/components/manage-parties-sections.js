@@ -1,8 +1,8 @@
 import React from "react";
-import { BodyMd, BodySm } from "../../ui/typography";
-import { CaretRight } from "../../icons";
-import { Switch } from "../../ui/switch";
-import { ButtonLink } from "../../ui/button";
+import { BodyMd, BodySm } from "@/components/ui/typography";
+import { CaretRight } from "@/components/icons";
+import { Switch } from "@/components/ui/switch";
+import { ButtonLink } from "@/components/ui/button";
 import {
   Card,
   CardBody,

@@ -13,6 +13,7 @@ import { formatDate } from "@/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { useToast } from "@/hooks/use-toast";
 import { useSendReminder } from "@/query-mutations/refer-and-earn";
+import { DateTooltip } from "../date-tooltip";
 
 function FriendsJoinedTable({ friendsJoined, isLoading }) {
   const { toast } = useToast();
@@ -50,12 +51,7 @@ function FriendsJoinedTable({ friendsJoined, isLoading }) {
               <TableRow key={idx}>
                 <TableCell>{full_name}</TableCell>
                 <TableCell>
-                  <Tooltip>
-                    <TooltipTrigger>{formatDate(joined_on)}</TooltipTrigger>
-                    <TooltipContent
-                      title={formatDate(joined_on, "dd MMM yyyy h:mm a")}
-                    />
-                  </Tooltip>
+                  <DateTooltip date={joined_on} />
                 </TableCell>
                 <TableCell>
                   <Button

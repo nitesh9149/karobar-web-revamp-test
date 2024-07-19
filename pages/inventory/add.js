@@ -13,6 +13,7 @@ import { HeadingLg } from "@/components/ui/typography";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import {
+  useAllInventoryCategories,
   useAllInventoryUnits,
   useInventoryItemDetail,
 } from "@/query-mutations/inventory";
@@ -49,14 +50,19 @@ const AddInventoryItemPage = () => {
   );
 
   const { data: units, isLoading: isUnitsLoading } = useAllInventoryUnits();
+  const { data: categories, loading: isCategoriesLoading } =
+    useAllInventoryCategories();
 
-  console.log("cate", categoryId);
+  //when add mode, general is selected by default
+  const generalCategoryId = categories?.find(
+    (category) => category?.name?.toLowerCase() === "general"
+  )?.idx;
 
   return (
     <>
       <NextSeo title={`${itemId ? "Update" : "Add"} Item`} />
-      <Page className="md:py-6 max-w-[600px] m-auto">
-        <div className="flex items-center justify-between pb-9">
+      <div className="max-w-[600px] m-auto py-4 md:py-6">
+        <div className="flex items-center justify-between pb-6">
           <div className="flex items-center gap-1">
             <GoBackButton />
             <HeadingLg>{itemId ? "Edit" : "Add New"} Item</HeadingLg>
@@ -75,7 +81,7 @@ const AddInventoryItemPage = () => {
             <TooltipContent title="Inventory Settings" />
           </Tooltip>
         </div>
-        {isLoading || isUnitsLoading ? (
+        {isLoading || isUnitsLoading || isCategoriesLoading ? (
           <AddItemSkeleton />
         ) : (
           <AddItemForm
@@ -83,11 +89,11 @@ const AddInventoryItemPage = () => {
             initialvalues={itemDetail}
             settings={inventorySettings}
             units={units}
-            categoryId={categoryId}
+            categoryId={categoryId || generalCategoryId}
             taxOptions={transformTaxOptions(taxRate)}
           />
         )}
-      </Page>
+      </div>
     </>
   );
 };

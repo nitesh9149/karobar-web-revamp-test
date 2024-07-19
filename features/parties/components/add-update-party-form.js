@@ -13,29 +13,30 @@ import {
 } from "@/components/ui/form";
 import {
   DatePicker,
-  ImageUpload,
   Input,
-  InputwithIcons,
   PhoneNumberInput,
+  PositiveDecimalInput,
 } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Label } from "../ui/label";
-import { ButtonRadioGroup, ButtonRadioItem } from "../ui/button-radio-group";
+import { Label } from "@/components/ui/label";
+import {
+  ButtonRadioGroup,
+  ButtonRadioItem,
+} from "@/components/ui/button-radio-group";
 import {
   DialogClose,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
-} from "../ui/dialog";
-import {
-  useCreateOrUpdateParty,
-  usePartyCategories,
-  usePartyDetail,
-} from "@/query-mutations/parties";
-import { Fragment, forwardRef, useState } from "react";
-import { format } from "date-fns";
+} from "@/components/ui/dialog";
+import { Fragment, forwardRef, useEffect, useState } from "react";
+import { formatISO } from "date-fns";
 import { useRouter } from "next/router";
 import { useForm } from "react-hook-form";
-import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import {
   Command,
   CommandEmpty,
@@ -43,10 +44,16 @@ import {
   CommandItem,
   CommandItemIndicator,
   CommandList,
-} from "../ui/command";
+} from "@/components/ui/command";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
 import { useToast } from "@/hooks/use-toast";
+import {
+  usePartyDetail,
+  usePartyCategories,
+  useCreateOrUpdateParty,
+} from "../queries-mutations";
+import { ImageUpload } from "@/components/image-upload";
 
 const TO_GIVE = "To Give";
 const TO_RECIEVE = "To Recieve";
@@ -57,7 +64,7 @@ export const paymentTypes = [
 ];
 
 export const AddEditPartyForm = ({
-  mode = "add",
+  editMode,
   customFieldDialogOpen,
   setCustomFieldDialogOpen,
   afterSuccess,
@@ -65,7 +72,6 @@ export const AddEditPartyForm = ({
 }) => {
   const router = useRouter();
   const partyId = router.query.id;
-  const isEditMode = mode === "edit";
   const { toast } = useToast();
 
   const { uploadPartyImage, partyCategory } = useFeatureSetting(
@@ -75,9 +81,9 @@ export const AddEditPartyForm = ({
     }))
   );
 
-  const partyDetailQuery = usePartyDetail(partyId, { enabled: isEditMode });
+  const partyDetailQuery = usePartyDetail(partyId, { enabled: editMode });
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
-  const partyDetail = isEditMode ? partyDetailQuery?.data : undefined;
+  const partyDetail = editMode ? partyDetailQuery?.data : undefined;
   const partySpecificCustomFields = partyDetail?.meta?.custom_fields;
 
   const form = useForm({
@@ -92,13 +98,13 @@ export const AddEditPartyForm = ({
       partyEmail: partyDetail?.meta?.email ?? "",
       asOfDate: partyDetail?.opening_date
         ? new Date(partyDetail?.opening_date)
-        : "",
+        : new Date(),
       openingBalance: partyDetail?.opening_balance
         ? partyDetail.opening_balance < 0
           ? +partyDetail.opening_balance.toString().slice(1)
           : +partyDetail.opening_balance
-        : 0,
-      ...(isEditMode
+        : "",
+      ...(editMode
         ? partySpecificCustomFields?.reduce((acc, curr) => {
             acc[curr.field_name] = curr.field_value;
             return acc;
@@ -108,15 +114,14 @@ export const AddEditPartyForm = ({
   });
 
   const createOrUpdateMutation = useCreateOrUpdateParty({
-    mode,
+    editMode,
     onSuccess: (data) => {
       toast({
-        title: `Party ${isEditMode ? "Updated" : "Added"} Successfully!`,
+        title: `Party ${editMode ? "updated" : "added"} successfully!`,
         description: `${data.name} has been ${
-          isEditMode ? "updated Successfully!" : `added as a ${data.party_type}`
+          editMode ? "updated successfully!" : `added as a ${data.party_type}`
         }`,
       });
-
       if (saveAndAddNewMode) {
         form.reset();
         setSaveAndAddNewMode(false);
@@ -124,6 +129,7 @@ export const AddEditPartyForm = ({
         afterSuccess();
       }
     },
+
     onError: (error) => {
       const errorObj = error?.response?.data?.detail;
       const backEndFrontendMap = {
@@ -167,20 +173,18 @@ export const AddEditPartyForm = ({
     const debitOrCredit =
       paymentType === TO_GIVE ? "-" : paymentType === TO_RECIEVE ? "+" : null;
 
-    ((isEditMode && (uploadPartyImage || partyDetail?.image)) ||
-      uploadPartyImage) &&
-      userImage &&
+    ((editMode && partyDetail?.image) || uploadPartyImage) &&
       typeof userImage !== "string" &&
-      formData.append("image", userImage);
+      formData.append("image", userImage ?? "");
 
     partyCategory && formData.append("category", partyCategory);
     formData.append("name", fullName);
     phoneNumber && formData.append("phone_number", phoneNumber);
     formData.append("party_type", partyType);
     formData.append("address", partyAddress);
-    formData.append("opening_balance", debitOrCredit + openingBalance);
-    asOfDate &&
-      formData.append("opening_date", format(new Date(asOfDate), "yy-MM-dd"));
+    !editMode &&
+      formData.append("opening_balance", debitOrCredit + (openingBalance || 0));
+    asOfDate && formData.append("opening_date", formatISO(asOfDate));
     formData.append("share_link", true);
 
     formData.append(
@@ -192,10 +196,24 @@ export const AddEditPartyForm = ({
       })
     );
 
-    createOrUpdateMutation.mutate(isEditMode ? formData : { formData });
+    createOrUpdateMutation.mutate(editMode ? formData : { formData });
   }
 
   // const customFields = partySettings.customFields;
+
+  const { setFocus } = form;
+  // Input's have to registered first, Only then we can use setFocus
+  //  to focus a particular input. For further information
+  //  see the following discussions
+  // https://github.com/orgs/react-hook-form/discussions/9707
+  useEffect(() => {
+    if (!saveAndAddNewMode) {
+      setFocus("fullName");
+    }
+  }, [setFocus, saveAndAddNewMode]);
+
+  // {(editMode && (uploadPartyImage || partyDetail?.image)) ||
+  // uploadPartyImage ? (
 
   return (
     <Form {...form}>
@@ -203,8 +221,7 @@ export const AddEditPartyForm = ({
         <DialogContentBorderedScrollableArea>
           <div className="space-y-6">
             <div className="flex flex-col md:flex-row items-center md:items-start self-stretch gap-7">
-              {(isEditMode && (uploadPartyImage || partyDetail?.image)) ||
-              uploadPartyImage ? (
+              {(editMode && partyDetail?.image) || uploadPartyImage ? (
                 <FormField
                   control={form.control}
                   name="userImage"
@@ -213,9 +230,7 @@ export const AddEditPartyForm = ({
                       <FormControl>
                         <ImageUpload
                           value={value}
-                          onChange={(file) => {
-                            onChange(file);
-                          }}
+                          onChange={(file) => onChange(file)}
                           type="file"
                           accept="image/*"
                         />
@@ -230,15 +245,15 @@ export const AddEditPartyForm = ({
                   control={form.control}
                   name="fullName"
                   rules={{
-                    required: "Full Name is required",
+                    required: "Full name is required",
                   }}
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Full Name*</FormLabel>
-
                       <FormControl>
                         <Input
-                          maxLength="300"
+                          autoFocus
+                          maxLength="100"
                           intent="transparent"
                           placeholder="Enter the name of party"
                           {...field}
@@ -293,7 +308,6 @@ export const AddEditPartyForm = ({
                       <Label id="partyTypeDesc">Party Type</Label>
                       <ButtonRadioGroup
                         value={field.value}
-                        aria-labelledby="partyTypeDesc"
                         onValueChange={field.onChange}
                       >
                         {partyTypes.map(({ label, value }) => (
@@ -324,68 +338,63 @@ export const AddEditPartyForm = ({
               </TabsList>
               <TabsContent value="credit">
                 <div className="w-full md:max-w-[600px] grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <div className="flex flex-col gap-3">
-                    <FormField
-                      control={form.control}
-                      defaultValue=""
-                      name="openingBalance"
-                      rules={{
-                        valueAsNumber: true,
-                      }}
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Opening Balance</FormLabel>
-                          <FormControl>
-                            <InputwithIcons
-                              intent="transparent"
-                              startIcon={
-                                <span className="text-16 text-default">
-                                  Rs.
-                                </span>
-                              }
-                              type="number"
-                              {...field}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="paymentType"
-                      render={({ field }) => {
-                        return (
+                  {!editMode && (
+                    <div className="flex flex-col gap-3">
+                      <FormField
+                        control={form.control}
+                        name="openingBalance"
+                        render={({ field }) => (
                           <FormItem>
-                            <Label id="paymentTypeDesc" className="sr-only">
-                              Payment Type
-                            </Label>
-                            <ButtonRadioGroup
-                              value={field.value}
-                              aria-labelledby="paymentTypeDesc"
-                              onValueChange={field.onChange}
-                            >
-                              {paymentTypes.map(({ label, value }) => (
-                                <ButtonRadioItem
-                                  intent={
-                                    field.value === value
-                                      ? "primaryAccentBordered"
-                                      : "neutralAccent"
-                                  }
-                                  size="2"
-                                  key={value}
-                                  value={value}
-                                >
-                                  {label}
-                                </ButtonRadioItem>
-                              ))}
-                            </ButtonRadioGroup>
+                            <FormLabel>Opening Balance</FormLabel>
+                            <FormControl>
+                              <PositiveDecimalInput
+                                startIcon="Rs."
+                                intent="transparent"
+                                placeholder="eg. 0"
+                                {...field}
+                              />
+                            </FormControl>
                             <FormMessage />
                           </FormItem>
-                        );
-                      }}
-                    />
-                  </div>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="paymentType"
+                        render={({ field }) => {
+                          return (
+                            <FormItem>
+                              <Label id="paymentTypeDesc" className="sr-only">
+                                Payment Type
+                              </Label>
+                              <ButtonRadioGroup
+                                value={field.value}
+                                aria-labelledby="paymentTypeDesc"
+                                onValueChange={field.onChange}
+                              >
+                                {paymentTypes.map(({ label, value }) => (
+                                  <ButtonRadioItem
+                                    intent={
+                                      field.value === value
+                                        ? "primaryAccentBordered"
+                                        : "neutralAccent"
+                                    }
+                                    size="2"
+                                    key={value}
+                                    value={value}
+                                  >
+                                    {label}
+                                  </ButtonRadioItem>
+                                ))}
+                              </ButtonRadioGroup>
+                              <FormMessage />
+                            </FormItem>
+                          );
+                        }}
+                      />
+                    </div>
+                  )}
+
                   <FormField
                     control={form.control}
                     name="asOfDate"
@@ -445,7 +454,7 @@ export const AddEditPartyForm = ({
                     )}
                   />
 
-                  {/* {(isEditMode ? partySpecificCustomFields : customFields)?.map(
+                  {/* {(editMode ? partySpecificCustomFields : customFields)?.map(
                     ({ idx, field_name, field_type }) => {
                       return (
                         <FormField
@@ -514,7 +523,7 @@ export const AddEditPartyForm = ({
           </div>
         </DialogContentBorderedScrollableArea>
         <DialogFooterBordered>
-          {mode === "edit" ? (
+          {editMode ? (
             <Fragment>
               <DialogClose asChild>
                 <Button intent="outline">Cancel</Button>
@@ -530,16 +539,6 @@ export const AddEditPartyForm = ({
           ) : (
             <Fragment>
               <ButtonWithLoader
-                intent="outline"
-                type="submit"
-                onClick={() => setSaveAndAddNewMode(true)}
-                disabledAndLoading={
-                  saveAndAddNewMode && createOrUpdateMutation.isPending
-                }
-              >
-                Save & New
-              </ButtonWithLoader>
-              <ButtonWithLoader
                 type="submit"
                 onClick={() => setSaveAndAddNewMode(false)}
                 disabledAndLoading={
@@ -547,6 +546,17 @@ export const AddEditPartyForm = ({
                 }
               >
                 Save Party
+              </ButtonWithLoader>
+              <ButtonWithLoader
+                type="submit"
+                intent="outline"
+                className="-order-1"
+                onClick={() => setSaveAndAddNewMode(true)}
+                disabledAndLoading={
+                  saveAndAddNewMode && createOrUpdateMutation.isPending
+                }
+              >
+                Save & New
               </ButtonWithLoader>
             </Fragment>
           )}

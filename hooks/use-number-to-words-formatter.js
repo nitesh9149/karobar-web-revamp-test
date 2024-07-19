@@ -8,11 +8,30 @@ export function useNumberToWordFormatter() {
     preferences: { numberFormat },
   } = usePreferences();
 
+  const isIndianFormat = numberFormat === numberFormats.indian;
+
   const toWords = new ToWords({
-    localeCode: numberFormat === numberFormats.indian ? "en-IN" : "en-US",
+    localeCode: isIndianFormat ? "en-IN" : "en-US",
     converterOptions: {
       currency: true,
-      ignoreDecimal: true,
+      ignoreDecimal: false,
+      currencyOptions: isIndianFormat
+        ? {
+            name: "Rupee",
+            plural: "Rupees",
+            fractionalUnit: {
+              name: "Paisa",
+              plural: "Paisa",
+            },
+          }
+        : {
+            name: "Dollar",
+            plural: "Dollars",
+            fractionalUnit: {
+              name: "cent",
+              plural: "cents",
+            },
+          },
     },
   });
 

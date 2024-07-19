@@ -319,14 +319,18 @@ function ImportItemDetailForm({
             <FormField
               name="itemCode"
               control={form.control}
-              render={({ field }) => (
+              render={({ field: { onChange, ...rest } }) => (
                 <FormItem>
                   <FormLabel>Item Code</FormLabel>
                   <FormControl>
                     <Input
                       intent="transparent"
                       placeholder="Enter Item Code"
-                      {...field}
+                      onChange={(e) => {
+                        onChange(e.target.value);
+                        form.clearErrors("itemCode");
+                      }}
+                      {...rest}
                     />
                   </FormControl>
                   <FormMessage />

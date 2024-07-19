@@ -21,6 +21,8 @@ import {
 import Image from "next/image";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useDebounce } from "@/hooks/use-debounce";
+import { TextHoverCard } from "@/components/hover-cards";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 
 export function UnitsTable() {
   const [search, setSearch] = useState("");
@@ -73,7 +75,13 @@ export function UnitsTable() {
                 unitsList.map(({ idx, name, short }) => {
                   return (
                     <TableRow key={idx}>
-                      <TableCell>{name}</TableCell>
+                      <TableCell>
+                        {name ? (
+                          <TextHoverCard text={name} />
+                        ) : (
+                          TABLE_FALLBACK_TEXT
+                        )}
+                      </TableCell>
                       <TableCell>{short}</TableCell>
                       <TableCell>
                         <div className="flex justify-end">

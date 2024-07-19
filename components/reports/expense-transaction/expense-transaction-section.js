@@ -25,7 +25,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { RemarkHoverCard } from "@/components/remark-hover-card";
+import { RemarkHoverCard } from "@/components/hover-cards";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { format, formatDate } from "date-fns";
 import {

@@ -21,7 +21,6 @@ import { useDateFormatter } from "../../../hooks/use-date-formatter";
 function ItemDetailPage() {
   const router = useRouter();
   const itemId = router.query.id;
-  const dateFormatter = useDateFormatter();
   const { data: itemDetail, isLoading } = useInventoryItemDetail(itemId);
   const currencyFormatter = useCurrencyPositionFormatter();
   const quantityFormatter = useQuantityFormatter();
@@ -54,31 +53,37 @@ function ItemDetailPage() {
                 </BodyMd>
               </div>
             </div>
-            <div className="flex justify-between gap-2">
+            <div className="flex justify-between gap-2 flex-shrink-0">
               <ItemOperationDropdown item={itemDetail} />
               <ItemActionDropdown item={itemDetail} />
             </div>
           </div>
           <div className="mt-6">
-            <ul className="flex flex-wrap gap-x-14">
-              <ItemInfo
-                label="Stock Quantity"
-                value={`${quantityFormatter(itemDetail?.net_quantity ?? 0)} ${
-                  itemDetail?.primary_unit_title
-                }`}
-              />
+            <ul className="flex flex-wrap gap-x-14 gap-y-4">
+              {itemDetail?.item_type === "product" && (
+                <ItemInfo
+                  label="Stock Quantity"
+                  value={`${quantityFormatter(itemDetail?.net_quantity ?? 0)} ${
+                    itemDetail?.primary_unit_title
+                  }`}
+                />
+              )}
               <ItemInfo
                 label="Sales Price"
                 value={currencyFormatter(itemDetail?.sales_price ?? 0)}
               />
-              <ItemInfo
-                label="Purchase Price"
-                value={currencyFormatter(itemDetail?.purchase_price ?? 0)}
-              />
-              <ItemInfo
-                label="Stock Value"
-                value={currencyFormatter(itemDetail?.stock_value ?? 0)}
-              />
+              {itemDetail?.item_type === "product" && (
+                <>
+                  <ItemInfo
+                    label="Purchase Price"
+                    value={currencyFormatter(itemDetail?.purchase_price ?? 0)}
+                  />
+                  <ItemInfo
+                    label="Stock Value"
+                    value={currencyFormatter(itemDetail?.stock_value ?? 0)}
+                  />
+                </>
+              )}
             </ul>
           </div>
         </>
@@ -103,7 +108,7 @@ function ItemDetailPage() {
               <ItemBatchesTabbedView item={itemDetail} />
             </TabsContent> */}
             <TabsContent value="activity">
-              <ItemActivityTabbedView itemId={itemId} />
+              <ItemActivityTabbedView item={itemDetail} />
             </TabsContent>
             <TabsContent value="detail">
               <ItemDetailTabbedView itemDetail={itemDetail} />
@@ -141,7 +146,7 @@ function ItemInfo({ label, value }) {
   return (
     <li className="space-y-1">
       <BodySm>{label}</BodySm>
-      <BodyMd weight="500">{value}</BodyMd>
+      <BodyMd className="font-medium">{value}</BodyMd>
     </li>
   );
 }

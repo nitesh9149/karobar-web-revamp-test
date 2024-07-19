@@ -17,7 +17,7 @@ function AccountDetailInfoWithActions() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex gap-3 items-start justify-between">
         <div className="flex items-center gap-3">
           <span
             className={cn(
@@ -33,7 +33,13 @@ function AccountDetailInfoWithActions() {
             <HeadingLg as="h3">{data?.account_name}</HeadingLg>
           )}
         </div>
-        <AccountActions isDetailLoading={isLoading} type={type} />
+        <div className="flex-shrink-0">
+          <AccountActions
+            type={type}
+            isDetailLoading={isLoading}
+            canDelete={data?.can_delete}
+          />
+        </div>
       </div>
       <div className="w-full flex items-center justify-between">
         <div className="space-y-1.5">

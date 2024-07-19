@@ -12,7 +12,7 @@ import {
 import { BodySm } from "@/components/ui/typography";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useInventoryItems } from "@/query-mutations/inventory";
+import { useInfiniteInventoryList } from "@/query-mutations/inventory";
 import { SearchInput } from "@/components/ui/input";
 import {
   Select,
@@ -48,10 +48,10 @@ import { ItemOperationDropdown } from "../item-detail/item-detail-operations";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { getFirstCharUpperCase } from "@/utils";
+import { cn, getFirstCharUpperCase } from "@/utils";
 import { ImagePreview } from "@/components/image-preview";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
-import { ItemCategoriesCombobox } from "../item-categories-combobox";
+import { TextHoverCard } from "@/components/hover-cards";
 
 export function ItemsTable() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -72,7 +72,7 @@ export function ItemsTable() {
     fetchNextPage,
     isFetching,
     isFetchingNextPage,
-  } = useInventoryItems({
+  } = useInfiniteInventoryList({
     search: debouncedSearch,
     category: category === "all" ? "" : category,
     item_type: type === "all" ? "" : type,
@@ -105,7 +105,7 @@ export function ItemsTable() {
 
   return (
     <>
-      <PageHeader title="Items List">
+      <PageHeader title={`Items List (${itemsCount ?? 0})`}>
         <ItemListPageAction />
       </PageHeader>
       <div className="mt-8 mb-4">
@@ -119,10 +119,10 @@ export function ItemsTable() {
             />
           </div>
           <div className="flex flex-wrap gap-3 flex-1">
-            <ItemCategoriesCombobox
+            <CategorySelect
               value={category}
               onChange={(value) => setCategory(value)}
-              type="filter"
+              placeholder="All Categories"
             />
             <Select value={stock} onValueChange={setStock}>
               <SelectTrigger intent="outline">
@@ -177,7 +177,7 @@ export function ItemsTable() {
         {isLoading || itemsCount > 0 ? (
           <Table
             ref={tableContainerRef}
-            containerClassName="max-h-[450px] overflow-y-auto"
+            containerClassName="max-h-[700px] overflow-y-auto"
             onTableContainerScroll={fetchMoreOnBottomReached}
           >
             <TableHeader>
@@ -206,7 +206,7 @@ export function ItemsTable() {
                     className="cursor-pointer"
                   >
                     <TableCell>
-                      <div className="flex gap-3 items-center">
+                      <div className="flex gap-3 items-center capitalize">
                         <ImagePreview src={[item?.image_1]}>
                           <Avatar size="1">
                             <AvatarImage src={item?.image_1} alt={item?.name} />
@@ -215,18 +215,37 @@ export function ItemsTable() {
                             </AvatarFallback>
                           </Avatar>
                         </ImagePreview>
-                        <BodySm className="max-w-32 truncate capitalize">
-                          {item?.name}
-                        </BodySm>
+                        {item?.name ? (
+                          <TextHoverCard
+                            className="max-w-40"
+                            text={item.name}
+                          />
+                        ) : (
+                          TABLE_FALLBACK_TEXT
+                        )}
                       </div>
                     </TableCell>
-                    <TableCell>{item?.item_type_title}</TableCell>
-                    <TableCell>
-                      {item?.category_title || TABLE_FALLBACK_TEXT}
+                    <TableCell className="min-w-24">
+                      {item?.item_type_title}
                     </TableCell>
-                    <TableCell>{item?.code || TABLE_FALLBACK_TEXT}</TableCell>
                     <TableCell>
-                      {item?.net_quantity > item?.low_stock ? (
+                      {item?.category_title ? (
+                        <TextHoverCard text={item.category_title} />
+                      ) : (
+                        TABLE_FALLBACK_TEXT
+                      )}
+                    </TableCell>
+                    <TableCell className="min-w-0">
+                      {item?.code ? (
+                        <TextHoverCard className="max-w-24" text={item.code} />
+                      ) : (
+                        TABLE_FALLBACK_TEXT
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      {item?.item_type === "service" ? (
+                        TABLE_FALLBACK_TEXT
+                      ) : item?.net_quantity > item?.low_stock ? (
                         <p className="text-nowrap">
                           {quantityFormatter(item?.net_quantity ?? 0)}{" "}
                           {item?.primary_unit_title}
@@ -235,11 +254,12 @@ export function ItemsTable() {
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <button
-                              className={
+                              className={cn(
+                                "text-nowrap",
                                 item?.net_quantity > 0
                                   ? "text-orange"
                                   : "text-error"
-                              }
+                              )}
                             >
                               {quantityFormatter(item?.net_quantity ?? 0)}{" "}
                               {item?.primary_unit_title}
@@ -264,14 +284,16 @@ export function ItemsTable() {
                         : TABLE_FALLBACK_TEXT}
                     </TableCell>
                     <TableCell>
-                      {item?.purchase_price
+                      {item?.purchase_price && item?.item_type === "product"
                         ? currencyFormatter(item.purchase_price)
                         : TABLE_FALLBACK_TEXT}
                     </TableCell>
                     <TableCell>
-                      <div className="gap-x-6 flex items-center justify-between">
+                      <div className="gap-x-3 flex items-center justify-between">
                         <p className="text-nowrap">
-                          {currencyFormatter(item?.stock_value ?? 0)}
+                          {item?.item_type === "product"
+                            ? currencyFormatter(item?.stock_value ?? 0)
+                            : TABLE_FALLBACK_TEXT}
                         </p>
                         <div onClick={(e) => e.stopPropagation()}>
                           <ItemOperationDropdown

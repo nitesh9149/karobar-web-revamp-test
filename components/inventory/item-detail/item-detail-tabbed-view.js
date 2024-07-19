@@ -3,21 +3,21 @@ import { BodyMd } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import React from "react";
 
-function ItemDetailSection({ label, value }) {
-  if (!value) return;
+function ItemDetailSection({ label, value, type }) {
+  const currencyFormatter = useCurrencyPositionFormatter();
+  if (!value || value == 0) return;
   return (
     <div className="p-4 flex items-center border-b border-inherit">
       <BodyMd className="flex-shrink-0 basis-[150px] text-default-secondary">
         <span>{label}</span>
         <span>:</span>
       </BodyMd>
-      <BodyMd>{value}</BodyMd>
+      <BodyMd>{type === "cash" ? currencyFormatter(value) : value}</BodyMd>
     </div>
   );
 }
 
 export function ItemDetailTabbedView({ itemDetail }) {
-  const currencyFormatter = useCurrencyPositionFormatter();
   return (
     <div>
       <div className="border rounded-3 overflow-hidden [&>*:last-child]:border-b-0  border-soft">
@@ -26,12 +26,14 @@ export function ItemDetailTabbedView({ itemDetail }) {
           value={itemDetail?.item_type_title}
         />
         <ItemDetailSection
+          type="cash"
           label="Wholesale Price"
-          value={currencyFormatter(itemDetail?.wholesale_price ?? 0)}
+          value={itemDetail?.wholesale_price}
         />
         <ItemDetailSection
+          type="cash"
           label="MRP"
-          value={currencyFormatter(itemDetail?.market_price ?? 0)}
+          value={itemDetail?.market_price}
         />
         <ItemDetailSection
           label="Primary Unit"

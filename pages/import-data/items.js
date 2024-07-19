@@ -22,14 +22,14 @@ const tabOptions = [
 ];
 
 const alreadyExistErrorMessage = {
-  name: "Items with the same name Already Exist.",
-  //because there is no api to test it, removed for now
-  // code: "Item's with the same code Already Exist",
+  name: "Item name already exists.",
+  code: "Item code already exists.",
 };
 
 const missingErrorMessage = {
   name: "Item Name is Missing.",
   category: "Category Name is Missing.",
+  code: "Item Code is Missing.",
 };
 
 const typeCastingErrorMessage = {
@@ -77,7 +77,7 @@ export default function ImportItemsPage() {
           message: `${column === "name" ? "Item Name" : "Category"} is Missing`,
           [column]: cell,
         };
-      } else if (cell && column === "name") {
+      } else if ((cell && column === "name") || (cell && column === "code")) {
         const alreadyExist = cache[column].includes(cell);
         if (alreadyExist) {
           error = true;

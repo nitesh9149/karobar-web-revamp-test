@@ -50,8 +50,11 @@ import { AddPaymentDialog } from "./payment-dialogs";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { DateTooltip } from "@/components/date-tooltip";
-import { ImageGridWithPreviews } from "@/components/image-preview";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { Dialog } from "@/components/ui/dialog";
+import { PaymentDialogContent, PaymentForm } from "./payment-form";
+import { ImageGridWithPreviews } from "@/components/image-preview";
+import { TextHoverCard, RemarkHoverCard } from "@/components/hover-cards";
 
 const PaymentSection = ({ type = "Payment In" }) => {
   const [search, setSearch] = useState("");
@@ -60,7 +63,6 @@ const PaymentSection = ({ type = "Payment In" }) => {
     from: undefined,
     to: undefined,
   });
-  const currencyFormatter = useCurrencyPositionFormatter();
   const [selectedPaymentMode, setSelectedPaymentMode] = useState("all");
   const debouncedSearch = useDebounce(search);
   const { data: paymentMethods } = usePaymentAccounts();
@@ -124,10 +126,11 @@ const PaymentSection = ({ type = "Payment In" }) => {
                   aria-description="Filter List Based on Payment Mode"
                   intent="outline"
                   size="1"
+                  className="max-w-[200px]"
                 >
                   <SelectValue placeholder="Payment Methods" />
                 </SelectTrigger>
-                <SelectContent className="p-1 max-h-[200px]">
+                <SelectContent className="max-w-[250px]">
                   <SelectItemWithItemText value="all">
                     All Payment Modes
                   </SelectItemWithItemText>
@@ -185,55 +188,104 @@ const PaymentSection = ({ type = "Payment In" }) => {
                     <TableHead>Date</TableHead>
                     <TableHead>Payment Mode</TableHead>
                     <TableHead>Amount</TableHead>
+                    <TableHead>Remarks</TableHead>
                     <TableHead>Action</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {isLoading ? (
-                    <TableSkeleton col={6} />
+                    <TableSkeleton col={7} />
                   ) : (
                     paymentsData?.map((payment) => (
-                      <TableRow key={payment.idx}>
-                        <TableCell>
-                          {payment?.number || TABLE_FALLBACK_TEXT}
-                        </TableCell>
-                        <TableCell className="capitalize">
-                          {payment?.party_details?.name}
-                        </TableCell>
-                        <TableCell>
-                          <DateTooltip date={payment.date} />
-                        </TableCell>
-                        <TableCell>{payment.from_account_name}</TableCell>
-                        <TableCell>
-                          {currencyFormatter(payment.total_amount ?? 0)}
-                        </TableCell>
-                        <TableCell className="flex gap-2">
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <IconButton
-                                href={`/sales/preview-invoice?paymentId=${payment.idx}`}
-                                intent="ghost"
-                              >
-                                <PdfIcon />
-                              </IconButton>
-                            </TooltipTrigger>
-                            <TooltipContent title="Preview Receipt" />
-                          </Tooltip>
-                          <PaymentActions
-                            type={type}
-                            paymentDetails={payment}
-                          />
-                        </TableCell>
-                      </TableRow>
+                      <PaymentRow
+                        payment={payment}
+                        key={payment.idx}
+                        type={type}
+                        paymentMethods={paymentMethods}
+                      />
                     ))
                   )}
-                  {isFetchingNextPage && <TableSkeleton row={10} col={6} />}
+                  {isFetchingNextPage && <TableSkeleton row={10} col={7} />}
                 </TableBody>
               </Table>
             )}
           </div>
         </div>
       )}
+    </>
+  );
+};
+
+const PaymentRow = ({ payment, type, paymentMethods }) => {
+  const currencyFormatter = useCurrencyPositionFormatter();
+  const [isPaymentDialogOpen, setIsPaymentDialogOpen] = useState(false);
+  return (
+    <>
+      <TableRow
+        className="cursor-pointer"
+        onClick={() => setIsPaymentDialogOpen(true)}
+      >
+        <TableCell>
+          <div className="space-y-1">
+            {payment?.number || TABLE_FALLBACK_TEXT}
+            <ImageGridWithPreviews
+              images={[payment?.image_1, payment?.image_2, payment?.image_3]}
+            />
+          </div>
+        </TableCell>
+        <TableCell className="capitalize">
+          {payment?.party_details?.name ? (
+            <TextHoverCard text={payment.party_details.name} />
+          ) : (
+            TABLE_FALLBACK_TEXT
+          )}
+        </TableCell>
+        <TableCell>
+          <DateTooltip date={payment.date} />
+        </TableCell>
+        <TableCell>
+          {payment?.from_account_name ? (
+            <TextHoverCard text={payment.from_account_name} />
+          ) : (
+            TABLE_FALLBACK_TEXT
+          )}
+        </TableCell>
+        <TableCell>{currencyFormatter(payment.total_amount ?? 0)}</TableCell>
+        <TableCell>
+          {payment?.note ? (
+            <RemarkHoverCard remark={payment.note} />
+          ) : (
+            TABLE_FALLBACK_TEXT
+          )}
+        </TableCell>
+        <TableCell className="flex gap-2" onClick={(e) => e.stopPropagation()}>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <IconButton
+                href={`/sales/preview-invoice?paymentId=${payment.idx}`}
+                intent="ghost"
+              >
+                <PdfIcon />
+              </IconButton>
+            </TooltipTrigger>
+            <TooltipContent title="Preview Receipt" />
+          </Tooltip>
+          <PaymentActions type={type} paymentDetails={payment} />
+        </TableCell>
+      </TableRow>
+      <Dialog open={isPaymentDialogOpen} onOpenChange={setIsPaymentDialogOpen}>
+        <PaymentDialogContent title={`Edit ${type}`}>
+          <PaymentForm
+            type={type}
+            isEditMode
+            paymentDetails={payment}
+            paymentMethods={paymentMethods}
+            closeDialog={() => {
+              setIsPaymentDialogOpen(false);
+            }}
+          />
+        </PaymentDialogContent>
+      </Dialog>
     </>
   );
 };
@@ -386,8 +438,8 @@ const PaymentEmptySection = ({ type, paymentMethods }) => {
 };
 
 const sortByOptions = [
-  { label: "Latest", value: "-created_on" },
-  { label: "Oldest", value: "created_on" },
+  { label: "Latest", value: "-date" },
+  { label: "Oldest", value: "date" },
   { label: "Amount: Low - High", value: "total_amount" },
   { label: "Amount: High - Low", value: "-total_amount" },
 ];

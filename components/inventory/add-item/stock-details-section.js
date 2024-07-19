@@ -55,6 +55,7 @@ export const StockDetailsSection = ({
   control,
   watch,
   setValue,
+  isEditMode,
   units,
   selectedPrimaryUnit,
   selectedSecondaryUnit,
@@ -175,7 +176,7 @@ export const StockDetailsSection = ({
                 <DialogTrigger asChild>
                   <Card className="cursor-pointer flex-row items-center">
                     <CardBody>
-                      <BodyMd weight="600">Opening Stock</BodyMd>
+                      <BodyMd className="font-semibold">Opening Stock</BodyMd>
                       <BodySm id="stockDesc">
                         Add serial numbers of opening stocks
                       </BodySm>
@@ -210,8 +211,8 @@ export const StockDetailsSection = ({
             render={({ field: { value, onChange, ...rest } }) => (
               <FormItem>
                 <FormLabel>Opening Stock</FormLabel>
-                {primaryUnit && secondaryUnit ? (
-                  <UnitsDropdownInput
+                {primaryUnit && secondaryUnit && !isEditMode ? (
+                  <UnitsInputWIthSelect
                     decimalPlace={inventorySettings.decimalPlaces}
                     value={value}
                     onChange={(value) => {
@@ -229,6 +230,7 @@ export const StockDetailsSection = ({
                 ) : (
                   <FormControl>
                     <PositiveDecimalInput
+                      disabled={isEditMode}
                       decimalPlace={inventorySettings.decimalPlaces}
                       value={value.stock}
                       className={selectedPrimaryUnit && "pr-16"}
@@ -255,6 +257,7 @@ export const StockDetailsSection = ({
                 <FormLabel>As of Date</FormLabel>
                 <FormControl>
                   <DatePicker
+                    disabled={isEditMode}
                     date={field.value}
                     setDate={(value) => field.onChange(value)}
                     {...field}
@@ -273,7 +276,7 @@ export const StockDetailsSection = ({
               <span className="p-1">
                 <BellIcon />
               </span>
-              <BodyMd weight="600">Low Stock Alert</BodyMd>
+              <BodyMd className="font-semibold">Low Stock Alert</BodyMd>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <IconButton intent="ghost" size="1">
@@ -305,7 +308,7 @@ export const StockDetailsSection = ({
                 <FormItem className="self-stretch">
                   <FormLabel>Low Stock Quantity</FormLabel>
                   {primaryUnit && secondaryUnit ? (
-                    <UnitsDropdownInput
+                    <UnitsInputWIthSelect
                       decimalPlace={inventorySettings.decimalPlaces}
                       value={value}
                       onChange={onChange}
@@ -403,7 +406,7 @@ const TrackingCard = ({ checked, onChange, title, info = "info" }) => {
   );
 };
 
-export const UnitsDropdownInput = ({
+export const UnitsInputWIthSelect = ({
   value,
   onChange,
   options,
