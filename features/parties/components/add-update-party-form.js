@@ -212,9 +212,6 @@ export const AddEditPartyForm = ({
     }
   }, [setFocus, saveAndAddNewMode]);
 
-  // {(editMode && (uploadPartyImage || partyDetail?.image)) ||
-  // uploadPartyImage ? (
-
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
@@ -331,14 +328,21 @@ export const AddEditPartyForm = ({
                 />
               </div>
             </div>
-            <Tabs defaultValue="credit" className="w-full">
+
+            <Tabs
+              className="w-full"
+              defaultValue={editMode ? "additional" : "credit"}
+            >
               <TabsList aria-label="Info tabs" className="mt-2 mb-8">
-                <TabsTrigger value="credit">Credit Info</TabsTrigger>
+                {!editMode && (
+                  <TabsTrigger value="credit">Credit Info</TabsTrigger>
+                )}
                 <TabsTrigger value="additional">Additional Info</TabsTrigger>
               </TabsList>
-              <TabsContent value="credit">
-                <div className="w-full md:max-w-[600px] grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  {!editMode && (
+
+              {!editMode && (
+                <TabsContent value="credit">
+                  <div className="w-full md:max-w-[600px] grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <div className="flex flex-col gap-3">
                       <FormField
                         control={form.control}
@@ -393,24 +397,25 @@ export const AddEditPartyForm = ({
                         }}
                       />
                     </div>
-                  )}
 
-                  <FormField
-                    control={form.control}
-                    name="asOfDate"
-                    render={({ field }) => (
-                      <FormItem className="bg-sidebar-neutral-5">
-                        <FormLabel>As of Date</FormLabel>
-                        <DatePicker
-                          date={field.value}
-                          setDate={field.onChange}
-                        />
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-              </TabsContent>
+                    <FormField
+                      control={form.control}
+                      name="asOfDate"
+                      render={({ field }) => (
+                        <FormItem className="bg-sidebar-neutral-5">
+                          <FormLabel>As of Date</FormLabel>
+                          <DatePicker
+                            date={field.value}
+                            setDate={field.onChange}
+                          />
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </TabsContent>
+              )}
+
               <TabsContent value="additional">
                 <div className="w-full md:max-w-[600px] grid grid-cols-1 lg:grid-cols-2 gap-6 mb-4">
                   <FormField
