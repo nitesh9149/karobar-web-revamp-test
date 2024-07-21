@@ -84,9 +84,10 @@ export default function ImportPartiesPage() {
             [column]: cell,
           };
         }
-        //if phone_number exists, or name check if they are duplicated
-      } else if ((column === "phone_number" && cell) || column === "name") {
+        //if phone_number or name exists,check if they are duplicated
+      } else if (column === "name" || (column === "phone_number" && cell)) {
         const alreadyExist = cache[column].includes(cell);
+        console.log("c", column, cell, alreadyExist);
         if (alreadyExist) {
           error = true;
           modifiedRow[column] = {
@@ -96,19 +97,18 @@ export default function ImportPartiesPage() {
             [column]: cell,
           };
         } else {
-          if (column === "phone_number" && cell) {
-            if (Number.isNaN(Number(cell))) {
-              error = true;
-              modifiedRow[column] = {
-                type: "error",
-                title: cell || "Error",
-                message: typeCastingErrorMessage[column],
-                [column]: cell,
-              };
-            } else {
-              cache[column].push(cell);
-            }
-          }
+          console.log({ cell });
+          cache[column].push(cell);
+        }
+      } else if (column === "phone_number" && cell) {
+        if (Number.isNaN(Number(cell))) {
+          error = true;
+          modifiedRow[column] = {
+            type: "error",
+            title: cell || "Error",
+            message: typeCastingErrorMessage[column],
+            [column]: cell,
+          };
         }
       } else if (column === "party_type" || column === "balance_type") {
         if (
