@@ -230,6 +230,7 @@ export const AddEditPartyForm = ({
                           onChange={(file) => onChange(file)}
                           type="file"
                           accept="image/*"
+                          btnClassName="bg-transparent"
                         />
                       </FormControl>
                     </FormItem>

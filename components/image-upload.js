@@ -7,6 +7,7 @@ import { TrashIcon } from "./icons";
 
 const ImageUpload = ({
   className,
+  btnClassName,
   value,
   onChange,
   placeholderSource = "/img/avatar.png",
@@ -92,7 +93,8 @@ const ImageUpload = ({
         }}
         className={cn(
           "rounded-4 border text-14 border-border bg-background cursor-pointer w-full px-0",
-          image ? "text-error" : "text-default"
+          image ? "text-error" : "text-default",
+          btnClassName
         )}
       >
         {image ? "Remove" : "Upload Photo"}

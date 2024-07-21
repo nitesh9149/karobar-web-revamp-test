@@ -62,7 +62,9 @@ const PartiesCombobox = React.forwardRef(function (
       onChange(response);
     },
     onError: ({ response }) => {
-      const errorMessage = response?.data?.detail;
+      const errorMessage =
+        response?.data?.detail?.non_field_errors?.[0] ??
+        response?.data?.detail?.field_errors?.[0];
       return toast({
         intent: "destructiveOutline",
         title: errorMessage || "Something went wrong",
@@ -76,7 +78,13 @@ const PartiesCombobox = React.forwardRef(function (
       immediate
       disabled={disabled}
       value={value}
-      onChange={(value, e) => {
+      onChange={(value) => {
+        if (query?.length > 100) {
+          return toast({
+            title: "Party Name cannot be more than 100 characters",
+            intent: "destructiveOutline",
+          });
+        }
         onChange(value);
         if (value?.idx === null) {
           createPartyMutation.mutate({ formData: { name: query } });

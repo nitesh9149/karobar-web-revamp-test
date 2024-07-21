@@ -26,7 +26,7 @@ const customDropzoneMessage = {
   "file-too-large": {
     title: "Import Limit Exceeded",
     description:
-      " It seems like the number of entries in your file exceeds your maximum limit for a single import. Please upload 500 items for each upload & try again.",
+      " It seems like the number of entries in your file exceeds your maximum limit for a single import. Please upload a file smaller than 1MB or with 500 or less items for each upload & try again.",
   },
   "file-empty": {
     title: "Empty File",
@@ -202,7 +202,7 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
   const { getRootProps, getInputProps } = useDropzone({
     onDrop,
     maxFiles: 1,
-    maxSize: 10485760,
+    maxSize: 1048576,
     accept: {
       "text/csv": [".csv", ".xlsx"],
     },
