@@ -78,7 +78,8 @@ export default function ImportItemsPage() {
           [column]: cell,
         };
       } else if ((cell && column === "name") || (cell && column === "code")) {
-        const alreadyExist = cache[column].includes(cell);
+        const trimmedCell = cell?.toString().toLowerCase().replace(/\s+/g, "");
+        const alreadyExist = cache[column].includes(trimmedCell);
         if (alreadyExist) {
           error = true;
           modifiedRow[column] = {
@@ -88,7 +89,7 @@ export default function ImportItemsPage() {
             [column]: cell,
           };
         } else {
-          cache[column].push(cell);
+          cache[column].push(trimmedCell);
         }
       } else if (
         column === "sales_price" ||
