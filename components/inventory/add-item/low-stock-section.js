@@ -111,16 +111,19 @@ const LowStockSection = ({
   );
 };
 
-const UnitsInputWIthSelect = ({
-  value,
-  onChange,
-  options,
-  placeholder,
-  conversionRate,
-  decimalPlaces,
-  ...props
-}) => {
-  return (
+const UnitsInputWIthSelect = React.forwardRef(
+  (
+    {
+      value,
+      onChange,
+      options,
+      placeholder,
+      conversionRate,
+      decimalPlaces,
+      ...props
+    },
+    ref
+  ) => (
     <div className="relative w-full">
       <FormControl>
         <PositiveDecimalInput
@@ -129,6 +132,7 @@ const UnitsInputWIthSelect = ({
           value={value.stock}
           onChange={(val) => onChange({ ...value, stock: val })}
           placeholder={placeholder}
+          ref={ref}
           {...props}
         />
       </FormControl>
@@ -152,7 +156,8 @@ const UnitsInputWIthSelect = ({
         </SelectContent>
       </Select>
     </div>
-  );
-};
+  )
+);
+UnitsInputWIthSelect.displayName = "UnitsInputWIthSelect";
 
 export { LowStockSection, UnitsInputWIthSelect };

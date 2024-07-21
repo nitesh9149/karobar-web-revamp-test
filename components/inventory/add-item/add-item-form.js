@@ -389,6 +389,7 @@ export const AddItemForm = ({
                             },
                           ]}
                           conversionRate={watchMeasuringUnit?.conversionRate}
+                          {...rest}
                         />
                       ) : (
                         <FormControl>
