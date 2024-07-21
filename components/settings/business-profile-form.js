@@ -159,14 +159,12 @@ export const BusinessProfileForm = ({ businessDetail }) => {
     formData.append("municipality", municipality);
     formData.append("address", street);
 
-    console.log({ registrationNumber, registrationType });
-
     formData.append(
       "meta",
       JSON.stringify({
         registration_detail: {
           number: registrationNumber ? String(registrationNumber) : "",
-          type: registrationType,
+          type: "",
         },
       })
     );
@@ -180,7 +178,9 @@ export const BusinessProfileForm = ({ businessDetail }) => {
     "registrationType",
   ]);
 
-  const totalAccounts = businessDetail.total_accounts;
+  // There will always be a cash payment account, So we need to exclude that
+  const totalAccounts = businessDetail?.total_accounts - 1;
+
   return (
     <Form {...form}>
       <form
@@ -375,41 +375,14 @@ export const BusinessProfileForm = ({ businessDetail }) => {
               name="registrationNumber"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>PAN/VAT Number</FormLabel>
-                  <div className="relative">
-                    <FormControl>
-                      <Input
-                        type="number"
-                        className="pr-24"
-                        placeholder={`Please enter ${
-                          registrationType === "vat" ? "VAT" : "PAN"
-                        }`}
-                        {...field}
-                      />
-                    </FormControl>
-
-                    <FormField
-                      control={form.control}
-                      name="registrationType"
-                      render={({ field }) => (
-                        <Select
-                          value={field.value}
-                          onValueChange={field.onChange}
-                        >
-                          <SelectTrigger className="absolute inset-y-1 end-1 bg-surface flex items-center justify-start gap-1 px-3 py-2 border border-border hover:bg-secondary text-default text-14 rounded-3">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent align="end">
-                            {panTypes.map(({ label, value }) => (
-                              <SelectItemWithItemText key={value} value={value}>
-                                {label}
-                              </SelectItemWithItemText>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      )}
+                  <FormLabel>Registration Number</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      placeholder="Enter registration number"
+                      {...field}
                     />
-                  </div>
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
