@@ -77,7 +77,7 @@ CommandGroup.displayName = CommandPrimitive.Group.displayName;
 const CommandSeparator = React.forwardRef(({ className, ...props }, ref) => (
   <CommandPrimitive.Separator
     ref={ref}
-    className={cn("w-full h-[px] border-t border-soft", className)}
+    className={cn("h-px w-[90%] mx-auto bg-surface-separator", className)}
     {...props}
   />
 ));

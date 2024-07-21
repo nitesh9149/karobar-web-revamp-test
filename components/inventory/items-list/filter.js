@@ -1,4 +1,5 @@
-import { ButtonAsInput } from "@/components/ui/button";
+import { ManageCategoryIcon } from "@/components/icons";
+import { ButtonAsInput, ButtonLink } from "@/components/ui/button";
 import {
   Command,
   CommandEmpty,
@@ -6,6 +7,7 @@ import {
   CommandItem,
   CommandItemIndicator,
   CommandList,
+  CommandSeparator,
 } from "@/components/ui/command";
 import {
   DropdownMenuRadioGroup,
@@ -99,7 +101,7 @@ const CategorySelect = ({
         portal={false}
         sameAsTriggerWidth
         align="start"
-        className="border border-border p-0 min-w-[300px]"
+        className="border border-border p-0 min-w-[250px]"
       >
         <Command>
           <CommandInput placeholder="Search Category" />
@@ -132,7 +134,18 @@ const CategorySelect = ({
               );
             })}
           </CommandList>
+          <div className="h-px w-[90%] mx-auto bg-surface-separator" />
+          <ButtonLink
+            iconStart={ManageCategoryIcon}
+            intent="outline"
+            href="/settings/feature-settings/inventory/categories"
+            size="2"
+            className="w-full border-transparent"
+          >
+            Manage Category
+          </ButtonLink>
         </Command>
+        {/* <SelectSeparator /> */}
       </PopoverContent>
     </Popover>
   );
