@@ -301,7 +301,7 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
               or drag and drop
             </BodyMd>
             <BodySm>
-              Only excel file upto 500 entries & 10MB is supported.
+              Only excel file upto 500 entries & 1MB is supported.
             </BodySm>
           </>
         )}
