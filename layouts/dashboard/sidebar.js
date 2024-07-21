@@ -720,7 +720,7 @@ const getSidebarOptions = (accountType) => {
           href: "/expense",
         },
         {
-          title: "Other Income",
+          title: isPersonalAccount ? "Income" : "Other Income",
           Icon({ useFill }) {
             return useFill ? (
               <svg

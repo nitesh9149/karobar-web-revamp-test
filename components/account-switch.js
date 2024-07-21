@@ -51,7 +51,6 @@ function AccountSwitch() {
       <Select
         value={business}
         open={accountSwitchOpen}
-        // open
         onValueChange={(businessIdx) => {
           const business = businesses.find(
             (business) => business.business.idx === businessIdx

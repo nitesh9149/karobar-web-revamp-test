@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import Image from "next/image";
 import { AddPartyBtnGroup } from "./add-party-btn-group";
 import { PartiesCard, PartiesCardSkeleton } from "./parties-card";
@@ -238,7 +238,23 @@ function PartyCategorySelect({ value, onValueChange }) {
       <SelectTrigger className="max-w-[200px] text-default-secondary">
         <SelectValue placeholder="Category" />
       </SelectTrigger>
-      <SelectContent className="max-w-[300px]">
+      <SelectContent
+        fixedContent={
+          <div className="pb-2">
+            <SelectSeparator />
+            <ButtonLink
+              iconStart={ManageCategoryIcon}
+              intent="outline"
+              href="/settings/feature-settings/parties/categories"
+              size="2"
+              className="w-full border-transparent"
+            >
+              Manage Category
+            </ButtonLink>
+          </div>
+        }
+        className="max-w-[300px]"
+      >
         <SelectItemWithItemText value={ALL_PARTY_CATEGORY}>
           All Category
         </SelectItemWithItemText>
@@ -247,16 +263,6 @@ function PartyCategorySelect({ value, onValueChange }) {
             {name}
           </SelectItemWithItemText>
         ))}
-        <SelectSeparator />
-        <ButtonLink
-          iconStart={ManageCategoryIcon}
-          intent="outline"
-          href="/settings/feature-settings/parties/categories"
-          size="2"
-          className="w-full border-transparent"
-        >
-          Manage Category
-        </ButtonLink>
       </SelectContent>
     </Select>
   ) : null;

@@ -38,7 +38,6 @@ import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { DateTooltip } from "../date-tooltip";
 import { useDebounce } from "@/hooks/use-debounce";
 import { DateRangeFilter } from "../date-range-filter";
-import { format } from "date-fns";
 import {
   useInfiniteTransactions,
   useSerialNumbers,
@@ -327,7 +326,7 @@ function TransactionRow({ transaction }) {
               defaultValues={{
                 transferFrom: transaction.from_account,
                 transferTo: transaction.to_account,
-                totalAmount: transaction.total_amount,
+                totalAmount: Number(transaction.total_amount),
                 date: new Date(transaction.date),
                 remarks: transaction.note,
               }}

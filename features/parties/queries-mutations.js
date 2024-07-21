@@ -72,6 +72,8 @@ function usePartyCategories() {
   return useQuery({
     queryKey: partyKeys.categoryList(),
     queryFn: getPartyCategories,
+    staleTime: Infinity,
+    placeholderData: keepPreviousData,
   });
 }
 
