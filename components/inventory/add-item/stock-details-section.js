@@ -317,6 +317,7 @@ export const StockDetailsSection = ({
                         { label: selectedPrimaryUnit, value: "primary" },
                         { label: selectedSecondaryUnit, value: "secondary" },
                       ]}
+                      {...rest}
                     />
                   ) : (
                     <FormControl>

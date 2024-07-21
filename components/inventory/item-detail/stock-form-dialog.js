@@ -214,6 +214,7 @@ function StockForm({
 
   const watchQuantity = form.watch("quantity");
 
+  console.log({ watchQuantity });
   const newStock =
     watchQuantity?.type === "secondary"
       ? watchQuantity?.stock / (item?.conversion_rate || 1)
@@ -230,7 +231,7 @@ function StockForm({
               <FormField
                 control={form.control}
                 name="quantity"
-                render={({ field }) => (
+                render={({ field: { value, onChange, ...rest } }) => (
                   <FormItem>
                     <FormLabel className="capitalize">
                       {isEditMode ? "Quantity" : `Quantity to ${type}`}
@@ -241,8 +242,8 @@ function StockForm({
                       <UnitsInputWIthSelect
                         decimalPlace={inventorySettings.decimalPlaces}
                         intent="transparent"
-                        value={field.value}
-                        onChange={field.onChange}
+                        value={value}
+                        onChange={onChange}
                         conversionRate={item?.conversion_rate || 1}
                         options={[
                           {
@@ -254,6 +255,7 @@ function StockForm({
                             label: item?.secondary_unit_title,
                           },
                         ]}
+                        {...rest}
                       />
                     ) : (
                       <FormControl>
@@ -261,14 +263,13 @@ function StockForm({
                           decimalPlace={inventorySettings.decimalPlaces}
                           intent="transparent"
                           disabled={disableField}
-                          value={field.value.stock}
-                          onChange={(value) =>
-                            field.onChange({ ...field.value, stock: value })
-                          }
+                          value={value.stock}
+                          onChange={(val) => onChange({ ...value, stock: val })}
                           className={item?.primary_unit_title && "pr-16"}
                           endIcon={
                             item?.primary_unit_title && item.primary_unit_title
                           }
+                          {...rest}
                         />
                       </FormControl>
                     )}
