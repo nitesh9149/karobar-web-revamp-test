@@ -42,7 +42,7 @@ const MyAccountForm = () => {
           ...user,
           fullName: data.full_name,
           email: data.email,
-          ...(data.photo ? { photo: data.photo } : {}),
+          photo: data?.photo || null,
           phoneNumber: data.phone_number,
         });
 
