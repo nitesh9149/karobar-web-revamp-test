@@ -12,6 +12,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { inventoryKeys } from "./inventory";
 
 const inventoryCategoryKeys = {
   all: ["business", "inventory-category"],
@@ -46,23 +47,17 @@ function useInventoryCategoriesDetail(idx) {
 
 // mutations
 function useCreateOrUpdateInventoryCategory({
-  mode = "add",
+  isEditMode,
   onSuccess,
   onError,
 }) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn:
-      mode === "edit" ? updateInventoryCategory : createInventoryCategory,
+    mutationFn: isEditMode ? updateInventoryCategory : createInventoryCategory,
     onSuccess: (data) => {
       queryClient.invalidateQueries({
-        queryKey: inventoryCategoryKeys.lists(),
+        queryKey: inventoryKeys.categoryLists(),
       });
-
-      mode === "edit" &&
-        queryClient.invalidateQueries({
-          queryKey: inventoryCategoryKeys.detail(data.idx),
-        });
 
       onSuccess?.(data);
     },
@@ -72,15 +67,18 @@ function useCreateOrUpdateInventoryCategory({
   });
 }
 
-function useDeleteInventoryCategory({ onSuccess }) {
+function useDeleteInventoryCategory({ onSuccess, onError }) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: deleteInventoryCategory,
     onSuccess: (data) => {
       queryClient.invalidateQueries({
-        queryKey: inventoryCategoryKeys.lists(),
+        queryKey: inventoryKeys.categoryLists(),
       });
       onSuccess?.(data);
+    },
+    onError: (error) => {
+      onError?.(error);
     },
   });
 }
