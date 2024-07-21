@@ -88,6 +88,7 @@ const PaymentForm = ({
   initialDisableField,
   deleteConfirmationDialogOpen,
   setDeleteConfirmationDialogOpen,
+  removeSaveAndNew,
   ...props
 }) => {
   const { toast } = useToast();
@@ -438,7 +439,7 @@ const PaymentForm = ({
                       Cancel
                     </Button>
                   </DialogClose>
-                ) : (
+                ) : !removeSaveAndNew ? (
                   <ButtonWithLoader
                     onClick={() => setSaveAndNewMode(true)}
                     disabledAndLoading={
@@ -451,7 +452,7 @@ const PaymentForm = ({
                   >
                     Save & New
                   </ButtonWithLoader>
-                )}
+                ) : null}
               </Fragment>
             )}
           </DialogFooterBordered>
