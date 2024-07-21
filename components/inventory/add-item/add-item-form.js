@@ -53,6 +53,8 @@ export const AddItemForm = ({
   const { toast } = useToast();
   const [isSaveAndNewMode, setSaveAndNewMode] = useState(false);
 
+  const [currentTab, setCurrentTab] = useState("stock");
+
   //for quantity related inputs, we access decimal places from inv settings
   const { inventorySettings } = useFeatureSetting(
     useShallow((state) => ({
@@ -91,8 +93,15 @@ export const AddItemForm = ({
         location: "itemLocation",
       };
       for (let key of Object.keys(errorObj)) {
+        let mappedErrorKey = backendToFrontEndMap[key];
+        //if error is in others section, we set tab to others section else to stock detail section
+        if (mappedErrorKey === "code" || mappedErrorKey === "itemLocation") {
+          setCurrentTab("others");
+        } else {
+          setCurrentTab("stock");
+        }
         form.setError(
-          backendToFrontEndMap[key],
+          mappedErrorKey,
           {
             type: "custom",
             message: errorObj[key][0],
@@ -351,7 +360,11 @@ export const AddItemForm = ({
             />
           </div>
         </div>
-        <Tabs defaultValue="stock" className="w-full">
+        <Tabs
+          value={currentTab}
+          onValueChange={setCurrentTab}
+          className="w-full"
+        >
           <TabsList className="my-4">
             <TabsTrigger value="stock">Stock Details</TabsTrigger>
             <TabsTrigger value="others">Others</TabsTrigger>
