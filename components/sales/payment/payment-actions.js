@@ -1,4 +1,3 @@
-"use client";
 import React, { Fragment, useState } from "react";
 import {
   DropdownMenu,
@@ -34,12 +33,17 @@ import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/router";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
-import { PaymentDialogContent, PaymentForm } from "./payment-form";
+import {
+  PAYMENT_TYPE,
+  PAYMENT_TYPE_TITLE,
+  PaymentDialogContent,
+  PaymentForm,
+} from "./payment-form";
 import { useDeletePayment } from "@/query-mutations/transactions";
 import { usePaymentAccounts } from "@/query-mutations/payment";
 
-export const PaymentActions = ({
-  type = "Payment In",
+const PaymentActions = ({
+  type = PAYMENT_TYPE.paymentIn,
   paymentDetails,
   isPdfActions = false,
   disabled = false,
@@ -54,7 +58,6 @@ export const PaymentActions = ({
   } = useDialogWithDropdown();
 
   const { data: paymentMethods } = usePaymentAccounts();
-
   return (
     <div>
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
@@ -112,10 +115,9 @@ export const PaymentActions = ({
                 </>
               </DropdownMenuItem>
             </DialogTrigger>
-            <PaymentDialogContent title={`Edit ${type}`}>
+
+            <PaymentDialogContent type={type} isEditMode>
               <PaymentForm
-                type={type}
-                isEditMode={true}
                 paymentDetails={paymentDetails}
                 paymentMethods={paymentMethods}
                 closeDialog={() => {
@@ -174,7 +176,9 @@ export function DeletePaymentAlertDialog({
       isPdfActions && router.push("/payment-in");
       const message = response?.detail;
       toast({
-        title: message || `${type} moved to recycle bin successfully.`,
+        title:
+          message ||
+          `${PAYMENT_TYPE_TITLE[type]} moved to recycle bin successfully.`,
       });
       afterSuccess();
     },
@@ -219,3 +223,5 @@ export function DeletePaymentAlertDialog({
     </Fragment>
   );
 }
+
+export { PaymentActions };

@@ -48,6 +48,7 @@ import { usePartyDetail } from "../queries-mutations";
 import {
   PaymentForm,
   PaymentDialogContent,
+  PAYMENT_TYPE,
 } from "@/components/sales/payment/payment-form";
 
 const ALL_TRANSACTIONS = "all_transactions";
@@ -56,8 +57,8 @@ function PartiesRelatedTransactions() {
   const router = useRouter();
   const partyId = router.query.id;
   const [query, setQuery] = useState("");
-  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [filterBy, setFilterBy] = useState(ALL_TRANSACTIONS);
+  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
 
   const debouncedQuery = useDebounce(query);
 
@@ -167,11 +168,11 @@ function PartiesRelatedTransactions() {
 }
 
 function PartyTransactionRow({ transaction }) {
-  const { data: paymentAccounts } = usePaymentAccounts();
   const [open, setOpen] = useState(false);
+  const { data: paymentAccounts } = usePaymentAccounts();
+  const currencyFormatter = useCurrencyPositionFormatter();
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
     useState(false);
-  const currencyFormatter = useCurrencyPositionFormatter();
 
   const {
     party_net_balance,
@@ -188,6 +189,7 @@ function PartyTransactionRow({ transaction }) {
   } = transaction;
 
   const status = getInvoiceStatus(total_amount, used_amount);
+
   const isPartyOpeningBalance = type === "party-opening-balance";
 
   const transactionTypesWithoutUserAddedSerialNumber = [
@@ -221,6 +223,7 @@ function PartyTransactionRow({ transaction }) {
           <DateTooltip date={new Date(date)} />
         </TableCell>
         <TableCell>{currencyFormatter(Math.abs(total_amount))}</TableCell>
+
         <TableCell>
           {type === "party-opening-balance" ||
           type === "payment-in" ||
@@ -256,22 +259,17 @@ function PartyTransactionRow({ transaction }) {
       {["payment-in", "payment-out"].includes(transaction.type) && (
         <Dialog open={open} onOpenChange={setOpen}>
           <PaymentDialogContent
+            isEditMode
+            type={transaction.type}
             hidden={deleteConfirmationDialogOpen}
-            title={`Edit ${
-              transaction.type === "payment-in" ? "Payment In" : "Payment Out"
-            }`}
           >
             <PaymentForm
-              type={
-                transaction.type === "payment-in" ? "Payment In" : "Payment Out"
-              }
-              deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-              setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-              isEditMode={true}
               initialDisableField={true}
               paymentDetails={transaction}
               paymentMethods={paymentAccounts}
               closeDialog={() => setOpen(false)}
+              deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+              setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
             />
           </PaymentDialogContent>
         </Dialog>
@@ -302,7 +300,7 @@ function AddTransactionDropdownMenu() {
           align="end"
         >
           <PaymentInOutDropdownMenuItem
-            type="Payment In"
+            type={PAYMENT_TYPE.paymentIn}
             open={paymentInDialogOpen}
             setOpen={setPaymentInDialogOpen}
             paymentDetails={{
@@ -316,7 +314,7 @@ function AddTransactionDropdownMenu() {
           />
 
           <PaymentInOutDropdownMenuItem
-            type="Payment Out"
+            type={PAYMENT_TYPE.paymentOut}
             paymentDetails={{
               party: partyDetails?.idx,
               party_details: {

@@ -1,5 +1,9 @@
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
-import { PaymentDialogContent, PaymentForm } from "./payment-form";
+import {
+  PAYMENT_TYPE_TITLE,
+  PaymentDialogContent,
+  PaymentForm,
+} from "./payment-form";
 import { useSerialNumbers } from "@/query-mutations/transactions";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -7,16 +11,14 @@ import { PlusIcon } from "@/components/icons";
 import { incrementSerialNumber } from "@/utils";
 
 const AddPaymentDialog = ({
-  mode = "Add",
-  type = "Payment In",
+  type,
   paymentDetails,
   paymentMethods,
   removeSaveAndNew = false,
 }) => {
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);
   const { data } = useSerialNumbers();
-  const prevSerialNumber =
-    data?.[type === "Payment In" ? "payment-in" : "payment-out"] || "";
+  const prevSerialNumber = data?.[type] || "";
   const serialNumber = incrementSerialNumber(prevSerialNumber);
 
   return (
@@ -24,16 +26,14 @@ const AddPaymentDialog = ({
       <Dialog open={showPaymentDialog} onOpenChange={setShowPaymentDialog}>
         <DialogTrigger asChild>
           <Button size="2" iconStart={PlusIcon}>
-            Add {type}
+            Add {PAYMENT_TYPE_TITLE[type]}
           </Button>
         </DialogTrigger>
 
-        <PaymentDialogContent title={`Add ${type}`}>
+        <PaymentDialogContent type={type}>
           <PaymentForm
             serialNumber={serialNumber}
-            type={type}
-            mode={mode}
-            paymentDetails={mode === "Add" ? null : paymentDetails}
+            paymentDetails={paymentDetails || null}
             paymentMethods={paymentMethods}
             closeDialog={() => setShowPaymentDialog(false)}
             removeSaveAndNew={removeSaveAndNew}
