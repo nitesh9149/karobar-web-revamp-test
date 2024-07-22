@@ -68,10 +68,10 @@ function usePartyDetail(idx, options) {
   });
 }
 
-function usePartyCategories() {
+function usePartyCategories(params) {
   return useQuery({
-    queryKey: partyKeys.categoryList(),
-    queryFn: getPartyCategories,
+    queryKey: partyKeys.categoryList(params),
+    queryFn: () => getPartyCategories(params),
     staleTime: Infinity,
     placeholderData: keepPreviousData,
   });

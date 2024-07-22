@@ -171,7 +171,6 @@ function PartyTransactionRow({ transaction }) {
   const [open, setOpen] = useState(false);
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
     useState(false);
-
   const currencyFormatter = useCurrencyPositionFormatter();
 
   const {
