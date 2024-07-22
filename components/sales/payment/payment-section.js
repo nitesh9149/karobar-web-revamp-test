@@ -430,7 +430,11 @@ const PaymentEmptySection = ({ type, paymentMethods }) => {
           Click on the Add {type} button and start managing your transactions.
         </EmptyDescription>
         <EmptyFooter>
-          <AddPaymentDialog type={type} paymentMethods={paymentMethods} />
+          <AddPaymentDialog
+            type={type}
+            removeSaveAndNew
+            paymentMethods={paymentMethods}
+          />
         </EmptyFooter>
       </div>
     </Empty>

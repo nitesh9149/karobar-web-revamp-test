@@ -333,7 +333,7 @@ function ImportPartyDetailForm({
         </DialogContentBorderedScrollableArea>
 
         <DialogFooterBordered>
-          <DialogClose className="mr-auto">
+          <DialogClose asChild className="mr-auto">
             <Button
               intent="secondaryAccentBordered"
               onClick={() => deleteRow(rowId)}

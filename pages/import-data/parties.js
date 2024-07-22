@@ -85,9 +85,12 @@ export default function ImportPartiesPage() {
           };
         }
         //if phone_number or name exists,check if they are duplicated
-      } else if (column === "name" || (column === "phone_number" && cell)) {
-        const alreadyExist = cache[column].includes(cell);
-        console.log("c", column, cell, alreadyExist);
+      } else if (
+        (cell && column === "name") ||
+        (column === "phone_number" && cell)
+      ) {
+        const trimmedCell = cell.toString().toLowerCase().replace(/\s+/g, "");
+        const alreadyExist = cache[column].includes(trimmedCell);
         if (alreadyExist) {
           error = true;
           modifiedRow[column] = {
@@ -97,8 +100,7 @@ export default function ImportPartiesPage() {
             [column]: cell,
           };
         } else {
-          console.log({ cell });
-          cache[column].push(cell);
+          cache[column].push(trimmedCell);
         }
       } else if (column === "phone_number" && cell) {
         if (Number.isNaN(Number(cell))) {

@@ -30,8 +30,8 @@ function getPartyDetail(idx) {
   };
 }
 
-async function getPartyCategories() {
-  const response = await authAxios.get("/party-categories/");
+async function getPartyCategories(params) {
+  const response = await authAxios.get("/party-categories/", { params });
   return response.data;
 }
 

@@ -11,6 +11,7 @@ const AddPaymentDialog = ({
   type = "Payment In",
   paymentDetails,
   paymentMethods,
+  removeSaveAndNew = false,
 }) => {
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);
   const { data } = useSerialNumbers();
@@ -35,6 +36,7 @@ const AddPaymentDialog = ({
             paymentDetails={mode === "Add" ? null : paymentDetails}
             paymentMethods={paymentMethods}
             closeDialog={() => setShowPaymentDialog(false)}
+            removeSaveAndNew={removeSaveAndNew}
           />
         </PaymentDialogContent>
       </Dialog>

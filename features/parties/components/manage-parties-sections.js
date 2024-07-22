@@ -78,7 +78,7 @@ const ManagePartiesSections = () => {
                 className="p-0"
                 href="/settings/feature-settings/parties/categories"
               >
-                Manage Parties
+                Manage Party Categories
               </ButtonLink>
               <IconButton
                 size="3"

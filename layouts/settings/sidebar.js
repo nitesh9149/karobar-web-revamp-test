@@ -84,7 +84,7 @@ function SettingSidebarItem({
         {Icon && (
           <span
             aria-hidden
-            className={cn(isActive ? "text-icon-icon" : "text-icon-active")}
+            className={cn(isActive ? "text-icon-active" : "text-icon-icon")}
           >
             <Icon useFill={isActive} />
           </span>
