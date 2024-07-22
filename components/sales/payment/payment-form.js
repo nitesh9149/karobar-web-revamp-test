@@ -93,19 +93,17 @@ const PaymentForm = ({
   isEditMode = false,
   serialNumber,
   initialDisableField,
+  removeSaveAndNew = false,
 
   paymentDetails,
   paymentMethods,
 
   closeDialog,
-
   showPrefixDialog,
   setShowPrefixDialog,
-
   deleteConfirmationDialogOpen,
   setDeleteConfirmationDialogOpen,
 
-  removeSaveAndNew = false,
   ...props
 }) => {
   const { toast } = useToast();

@@ -5,16 +5,16 @@ import { AddCategoryDialog } from "@/components/inventory/categories/add-categor
 import { CategoriesTableSection } from "@/components/inventory/categories/manage-categories-table-section";
 
 export const metadata = {
-  title: "Manage Items Categories",
+  title: "Manage Item Categories",
 };
 
 export default function ManageItemCategories() {
   return (
     <>
-      <NextSeo title="Manage Items Categories" />
+      <NextSeo title="Manage Item Categories" />
       <Page className="px-8">
         <div className="max-w-[620px] space-y-4">
-          <ResponsivePageHeader back title="Manage Items Categories">
+          <ResponsivePageHeader back title="Manage Item Categories">
             <AddCategoryDialog isEditMode={false} />
           </ResponsivePageHeader>
           <CategoriesTableSection />

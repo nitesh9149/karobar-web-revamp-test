@@ -133,10 +133,10 @@ function StockForm({
         type: "primary",
       },
       rate: isEditMode
-        ? type === "add"
-          ? parseFloat(item?.purchase_price) || 0
-          : parseFloat(item?.sales_price) || 0
-        : parseFloat(initialValues?.rate || 0),
+        ? parseFloat(initialValues?.rate || 0)
+        : type === "add"
+        ? parseFloat(item?.purchase_price) || 0
+        : parseFloat(item?.sales_price) || 0,
       date: initialValues?.date || new Date(),
       note: initialValues?.note || "",
     },

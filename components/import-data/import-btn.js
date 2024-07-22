@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { ImportIcon, InfoCircledIcon } from "../icons";
 import { Button, ButtonLink, ButtonWithLoader } from "../ui/button";
 import { capitalize } from "@/utils";
-import { usePartyBulkCreate } from "@/query-mutations/parties";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
 import { useItemBulkCreate } from "@/query-mutations/items";
@@ -15,6 +14,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "../ui/alert-dialog";
+import { usePartyBulkCreate } from "@/features/parties/queries-mutations";
 
 export const PARTIES = "parties";
 export const ITEMS = "items";

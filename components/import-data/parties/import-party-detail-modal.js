@@ -18,8 +18,8 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { PositiveDecimalInput, Input } from "@/components/ui/input";
+import { useCreateOrUpdateParty } from "@/features/parties/queries-mutations";
 import { useToast } from "@/hooks/use-toast";
-import { useCreateOrUpdateParty } from "@/query-mutations/parties";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMemo } from "react";
 import { useForm } from "react-hook-form";
