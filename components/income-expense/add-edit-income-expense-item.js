@@ -27,6 +27,7 @@ export const AddEditIncomeExpenseItem = ({
     name: "expenseItems",
     control: control,
   });
+
   let subtotal = expenseItems?.reduce(
     (total, curr) => total + Number(curr.quantity) * Number(curr.rate),
     0
@@ -43,7 +44,6 @@ export const AddEditIncomeExpenseItem = ({
   }, [subtotal, setValue, clearErrors, expenseItems?.length]);
 
   const typeTitle = type === "income" ? "Income" : "Expense";
-
   return (
     <div
       className={cn(

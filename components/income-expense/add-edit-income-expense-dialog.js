@@ -13,6 +13,7 @@ import { useToggle } from "@/hooks/use-toggle";
 
 export const AddEditIncomeExpenseDialog = ({
   mode = "Add",
+  isDisableSaveAndAddnew = false,
   expenseDetail,
   paymentMethods,
   prevSerialNumber,
@@ -52,6 +53,7 @@ export const AddEditIncomeExpenseDialog = ({
           <IncomeExpenseForm
             mode={mode}
             type={type}
+            isDisableSaveAndAddnew={isDisableSaveAndAddnew}
             expenseDetail={expenseDetail}
             prevSerialNumber={prevSerialNumber}
             category={category}

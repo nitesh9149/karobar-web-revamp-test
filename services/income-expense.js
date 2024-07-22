@@ -10,11 +10,11 @@ function getIncomeExpenseCategories(params) {
 }
 
 function getAllIncomeExpenseCategories(params) {
-  return async ({ pageParam }) => {
+  return async () => {
     const response = await authAxios.get(
       "/income-expense-categories/search-categories/",
       {
-        params: { page: pageParam, ...params },
+        params,
       }
     );
     return response.data;

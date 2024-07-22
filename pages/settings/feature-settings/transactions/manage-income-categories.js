@@ -18,7 +18,7 @@ const ManageIncomeCategories = () => {
       <NextSeo title="Manage Income Categories" />
       <Page className="bg-secondary px-8">
         <section className="max-w-[640px] space-y-4">
-          <ResponsivePageHeader back title="Manage Income Category">
+          <ResponsivePageHeader back title="Manage Income Categories">
             <Dialog
               open={showCategoryDialog}
               onOpenChange={setShowCategoryDialog}

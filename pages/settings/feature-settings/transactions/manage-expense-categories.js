@@ -18,7 +18,7 @@ const ManageExpenseCategories = () => {
       <NextSeo title="Manage Expense Categories" />
       <Page className="bg-secondary px-8">
         <section className="max-w-[620px] space-y-4">
-          <ResponsivePageHeader back title="Manage Expense Category">
+          <ResponsivePageHeader back title="Manage Expense Categories">
             <Dialog
               open={showCategoryDialog}
               onOpenChange={setShowCategoryDialog}

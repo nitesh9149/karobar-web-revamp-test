@@ -66,13 +66,13 @@ export const ManageInventorySections = () => {
           className="flex-row items-center cursor-pointer"
         >
           <CardBody>
-            <BodyMd className="font-semibold">Manage Item Category</BodyMd>
+            <BodyMd className="font-semibold">Manage Item Categories</BodyMd>
             <BodySm id="manageItemCategory">
-              Manage Item Category for inventory-related information
+              Manage Item Categories for inventory-related information
             </BodySm>
           </CardBody>
           <IconButton
-            label="Manage Item Category"
+            label="Manage Item Categories"
             aria-describedby="manageItemCategory"
             intent="ghost"
           >

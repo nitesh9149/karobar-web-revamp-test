@@ -35,42 +35,27 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useToast } from "@/hooks/use-toast";
 import {
+  useAllIncomeExpenseCategories,
   useDeleteIncomeExpenseCategory,
-  useIncomeExpenseCategories,
 } from "@/query-mutations/income-expense";
 import Image from "next/image";
 import { useState } from "react";
 
 function ManageIncomeExpenseCategoriesTable({ type, debouncedSearch }) {
-  const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
-    useIncomeExpenseCategories({
-      params: {
-        search: debouncedSearch,
-        type: type,
-      },
-    });
+  const { data, isLoading } = useAllIncomeExpenseCategories({
+    params: {
+      search: debouncedSearch,
+      type: type,
+    },
+  });
   const currencyFormatter = useCurrencyPositionFormatter();
-  const categoriesCount = data?.pages?.[0]?.count ?? 0;
-  const categoriesList = data?.pages.flatMap((page) => page.results) || [];
-
-  const [tableContainerRef, fetchMoreOnBottomReached] =
-    useFetchNextDataOnBottomReached({
-      fetchNextPage,
-      isFetching,
-      totalFetchedCount: categoriesList?.length,
-      totalDbRowCount: categoriesCount,
-    });
+  const categoriesList = data || [];
   return (
     <>
       {isLoading || categoriesList?.length > 0 ? (
-        <Table
-          ref={tableContainerRef}
-          containerClassName="max-h-[450px] overflow-y-auto"
-          onTableContainerScroll={fetchMoreOnBottomReached}
-        >
+        <Table containerClassName="max-h-[450px] overflow-y-auto">
           <TableHeader>
             <TableRow>
               <TableHead>Category Name</TableHead>
@@ -115,7 +100,6 @@ function ManageIncomeExpenseCategoriesTable({ type, debouncedSearch }) {
                 }
               )
             )}
-            {isFetchingNextPage && <TableSkeleton row={10} col={3} />}
           </TableBody>
         </Table>
       ) : (
