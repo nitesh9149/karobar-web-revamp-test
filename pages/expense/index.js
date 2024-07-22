@@ -35,7 +35,8 @@ export default function ExpensesPage() {
   const debouncedSearchValue = useDebounce(searchTerm);
   const { data: paymentMethods } = usePaymentAccounts();
   const { data: serialNumbers } = useSerialNumbers();
-  const prevSerialNumber = serialNumbers?.["expense"];
+  const prevSerialNumber =
+    serialNumbers?.["expense"] === 0 ? "0" : serialNumbers?.["expense"];
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
     useTransactions({
       type: "expense",
@@ -118,6 +119,7 @@ export default function ExpensesPage() {
             </EmptyHeader>
             <EmptyFooter>
               <AddEditIncomeExpenseDialog
+                isDisableSaveAndAddnew={true}
                 type="expense"
                 paymentMethods={paymentMethods}
                 prevSerialNumber={prevSerialNumber}

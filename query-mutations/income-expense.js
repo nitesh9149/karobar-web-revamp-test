@@ -39,6 +39,10 @@ const incomeExpenseKeys = {
     ...incomeExpenseKeys.infiniteLists(),
     { filters },
   ],
+  categoryList: (filters) => [
+    ...incomeExpenseKeys.categoryLists(),
+    { filters },
+  ],
   infiniteCategoryList: (filters) => [
     ...incomeExpenseKeys.infiniteCategoryLists(),
     filters,
@@ -64,7 +68,7 @@ function useIncomeExpenseCategories({ params, options }) {
 
 function useAllIncomeExpenseCategories({ params } = {}) {
   return useQuery({
-    queryKey: incomeExpenseKeys.categoryLists(),
+    queryKey: incomeExpenseKeys.categoryList(params),
     placeholderData: keepPreviousData,
     queryFn: getAllIncomeExpenseCategories(params),
   });
@@ -120,12 +124,8 @@ function useCreateOrUpdateIncomeExpenseCategory({
         : createIncomeExpenseCategory,
     onSuccess: (data) => {
       queryClient.invalidateQueries({
-        queryKey: incomeExpenseKeys.infiniteCategoryLists(),
+        queryKey: incomeExpenseKeys.categoryLists(),
       });
-      mode === "edit" &&
-        queryClient.invalidateQueries({
-          queryKey: incomeExpenseKeys.categoryDetail(data?.idx),
-        });
       onSuccess?.(data);
     },
 
@@ -141,7 +141,7 @@ function useDeleteIncomeExpenseCategory({ onSuccess, onError }) {
     mutationFn: deleteIncomeExpenseCategory,
     onSuccess: (data) => {
       queryClient.invalidateQueries({
-        queryKey: incomeExpenseKeys.infiniteCategoryLists(),
+        queryKey: incomeExpenseKeys.categoryLists(),
       });
       onSuccess?.(data);
     },
@@ -164,15 +164,6 @@ function useCreateOrUpdateIncomeExpense(
         queryKey: incomeExpenseKeys.infiniteLists(),
       });
       queryClient.invalidateQueries({
-        queryKey: incomeExpenseKeys.infiniteCategoryLists(),
-      });
-      queryClient.invalidateQueries({
-        queryKey: incomeExpenseKeys.categoryDetails(),
-      });
-      queryClient.invalidateQueries({
-        queryKey: incomeExpenseKeys.detail(data?.idx),
-      });
-      queryClient.invalidateQueries({
         queryKey: ["serial", "numbers"],
       });
       queryClient.invalidateQueries({ queryKey: paymentAccountKeys.lists() });
@@ -190,13 +181,7 @@ function useDeleteIncomeExpense({ onSuccess }) {
     mutationFn: deleteIncomeExpense,
     onSuccess: (data) => {
       queryClient.invalidateQueries({
-        queryKey: incomeExpenseKeys.infiniteCategoryLists(),
-      });
-      queryClient.invalidateQueries({
         queryKey: incomeExpenseKeys.infiniteLists(),
-      });
-      queryClient.invalidateQueries({
-        queryKey: incomeExpenseKeys.categoryDetails(),
       });
       queryClient.invalidateQueries({ queryKey: paymentAccountKeys.lists() });
       onSuccess?.(data);

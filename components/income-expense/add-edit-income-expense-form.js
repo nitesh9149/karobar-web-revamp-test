@@ -56,11 +56,12 @@ const IncomeExpenseDialogContent = ({ title, children, ...props }) => {
 const IncomeExpenseForm = ({
   mode,
   type = "expense",
+  isDisableSaveAndAddnew,
   readOnlyMode = false,
   expenseDetail = { image_1: null, image_2: null, image_3: null },
   prevSerialNumber,
   category,
-  paymentMethods,
+  paymentMethods = [],
   showPrefixDialog,
   togglePrefixDialog,
   openCategoryDialog,
@@ -162,13 +163,25 @@ const IncomeExpenseForm = ({
     {
       mode,
       onSuccess: (data) => {
-        form.reset();
         if (saveAndAddNewMode) {
           setSaveAndAddNewMode(false);
           setSerialNumber(incrementSerialNumber(data.number));
         } else {
           onSaveExpense();
         }
+        const resetValues = {
+          number: serialNumber,
+          date: new Date(),
+          category: "",
+          totalAmount: "",
+          paymentMethod: paymentMethods[0]?.idx,
+          note: "",
+          expenseItems: form.watch("expenseItems").length
+            ? [{ name: "", quantity: "", rate: "" }]
+            : [],
+          expenseImages: [null, null, null],
+        };
+        form.reset(resetValues);
         toast({
           intent: "successOutline",
           title: `${typeTitle} ${
@@ -484,7 +497,7 @@ const IncomeExpenseForm = ({
               </Fragment>
             ) : (
               <Fragment>
-                {mode == "Add" && (
+                {mode == "Add" && !isDisableSaveAndAddnew && (
                   <ButtonWithLoader
                     disabledAndLoading={
                       saveAndAddNewMode &&
