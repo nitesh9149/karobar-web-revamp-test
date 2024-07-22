@@ -84,7 +84,6 @@ const PaymentForm = ({
   serialNumber,
   isEditMode = false,
   paymentMethods,
-  showSaveAndNew = true,
   initialDisableField,
   deleteConfirmationDialogOpen,
   setDeleteConfirmationDialogOpen,

@@ -1,17 +1,16 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef } from "react";
 import { PreviewPdf } from "./payment/preview-pdf";
 import { Button } from "../ui/button";
 import { DownloadIcon, PrintIcon } from "../icons";
 import { HeadingLg } from "../ui/typography";
 import { GoBackButton } from "../ui/go-back-button";
 import { PaymentActions } from "./payment/payment-actions";
-import { useReactToPrint } from "react-to-print";
 import { useRouter } from "next/router";
 import { useTransactionDetail } from "@/query-mutations/transactions";
 import { useBusinessDetail } from "@/query-mutations/business";
 import Image from "next/image";
-import html2canvas from "html2canvas";
-import jsPDF from "jspdf";
+import { PreviewPaymentPdf } from "./payment/preview-payment-pdf";
+import { PDFViewer } from "@react-pdf/renderer";
 
 const PreviewInvoice = () => {
   const router = useRouter();
@@ -22,44 +21,8 @@ const PreviewInvoice = () => {
 
   const targetRef = useRef();
 
-  const [imageUrl, setImageUrl] = useState("");
-
-  const handlePrint = useReactToPrint({
-    content: () => targetRef.current,
-  });
-
-  const setImage = useReactToPrint({
-    content: () => targetRef.current,
-    print: async (printIframe) => {
-      const element = printIframe.contentWindow.document.body;
-      // Note: Make canvas width same as report width
-      const canvas = await html2canvas(element, { width: 1150, scale: 5 });
-      const imageData = canvas.toDataURL("image/png");
-      setImageUrl(imageData);
-    },
-  });
-
-  const handleDownload = () => {
-    const canvasWidth = 2300;
-    const canvasHeight = 2536;
-    const pdf = new jsPDF("p", "mm", "a4");
-
-    const pdfWidth = pdf.internal.pageSize.getWidth();
-    const pdfHeight = (canvasHeight * pdfWidth) / canvasWidth;
-
-    pdf.addImage(imageUrl, "PNG", 0, 0, pdfWidth, pdfHeight);
-    pdf.save(`${paymentDetails?.party_details?.name || ""}-payments.pdf`);
-  };
-
   const type =
     paymentDetails?.type === "payment-in" ? "Payment In" : "Payment Out";
-
-  useEffect(() => {
-    if (targetRef.current) {
-      console.log("tr", targetRef.current);
-      setImage();
-    }
-  }, [targetRef, setImage]);
 
   return (
     <>
@@ -72,16 +35,16 @@ const PreviewInvoice = () => {
         </div>
         <div className="flex items-center gap-3">
           <Button
-            disabled={isLoading || isBusinessDetailLoading || !imageUrl}
+            disabled={isLoading || isBusinessDetailLoading}
             size="2"
             iconStart={DownloadIcon}
-            onClick={handleDownload}
+            // onClick={handleDownload}
           >
             Download PDF
           </Button>
           <Button
-            disabled={isLoading || isBusinessDetailLoading || !imageUrl}
-            onClick={handlePrint}
+            disabled={isLoading || isBusinessDetailLoading}
+            // onClick={handlePrint}
             size="2"
             intent="outline"
             iconStart={PrintIcon}
@@ -96,7 +59,13 @@ const PreviewInvoice = () => {
           />
         </div>
       </div>
-      <div className="bg-secondary py-8 px-4 md:px-6">
+      <PDFViewer style={{ width: 610, margin: "auto", height: 900 }}>
+        <PreviewPaymentPdf
+          businessDetail={businessDetail}
+          paymentDetails={paymentDetails}
+        />
+      </PDFViewer>
+      {/* <div className="bg-secondary py-8 px-4 md:px-6">
         {isLoading || isBusinessDetailLoading || !imageUrl ? (
           <div className="w-full md:w-[55%] aspect-[0.9] mx-auto bg-surface animate-pulse rounded-3"></div>
         ) : (
@@ -104,17 +73,7 @@ const PreviewInvoice = () => {
             <Image src={imageUrl} alt="payment-image" fill />
           </div>
         )}
-      </div>
-      {!isLoading && !isBusinessDetailLoading && (
-        <div className="hidden">
-          <PreviewPdf
-            ref={targetRef}
-            type={type}
-            businessDetail={businessDetail}
-            paymentDetails={paymentDetails}
-          />
-        </div>
-      )}
+      </div> */}
     </>
   );
 };
