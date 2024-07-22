@@ -4,13 +4,13 @@ import { useDropzone } from "react-dropzone";
 import { cn } from "@/utils";
 import { BodyMd, BodySm } from "../ui/typography";
 import { Button } from "../ui/button";
-import { usePartyBulkCreate } from "@/query-mutations/parties";
 import { useItemBulkCreate } from "@/query-mutations/items";
 import { PARTIES } from "./import-btn";
 import { itemColumns } from "./items/items-table";
 import { partyColumns } from "./parties/parties-table";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
+import { usePartyBulkCreate } from "@/features/parties/queries-mutations";
 
 const customDropzoneMessage = {
   "file-invalid-type": {
