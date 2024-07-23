@@ -167,8 +167,8 @@ function getInvoiceStatus(totalAmount, usedAmount) {
     Number(totalAmount) > 0 && Number(usedAmount) == 0
       ? "UNPAID"
       : Number(totalAmount) == Number(usedAmount)
-        ? "PAID"
-        : "PARTIAL";
+      ? "PAID"
+      : "PARTIAL";
   return status;
 }
 
