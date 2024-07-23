@@ -38,10 +38,6 @@ import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { DateTooltip } from "../date-tooltip";
 import { useDebounce } from "@/hooks/use-debounce";
 import { DateRangeFilter } from "../date-range-filter";
-import {
-  useInfiniteTransactions,
-  useSerialNumbers,
-} from "@/query-mutations/transactions";
 import { Dialog } from "../ui/dialog";
 import {
   AddOrReduceBalanceForm,
@@ -49,7 +45,6 @@ import {
   TransferBalanceForm,
 } from "./balance-form";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
-import { usePaymentAccounts } from "@/query-mutations/payment";
 import {
   PAYMENT_TYPE,
   PaymentDialogContent,
@@ -61,6 +56,11 @@ import {
   IncomeExpenseForm,
 } from "../income-expense/add-edit-income-expense-form";
 import { formatBackendDate } from "@/utils";
+import {
+  useSerialNumbers,
+  useInfiniteTransactions,
+} from "@/features/transaction/queries-mutations";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 
 const ALL_TRANSACTIONS = "all_transactions";
 

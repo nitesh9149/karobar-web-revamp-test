@@ -34,15 +34,10 @@ import {
   EmptyDescription,
   EmptyTitle,
 } from "@/components/ui/empty-state";
-import {
-  useInfiniteTransactions,
-  useSerialNumbers,
-} from "@/query-mutations/transactions";
 import { useDebounce } from "@/hooks/use-debounce";
 import { cn, getInvoiceStatus, incrementSerialNumber } from "@/utils";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
-import { usePaymentAccounts } from "@/query-mutations/payment";
 import { ImageGridWithPreviews } from "@/components/image-preview";
 import { usePartyDetail } from "../queries-mutations";
 import {
@@ -51,6 +46,11 @@ import {
   PAYMENT_TYPE,
   PAYMENT_TYPE_TITLE,
 } from "@/components/sales/payment/payment-form";
+import {
+  useInfiniteTransactions,
+  useSerialNumbers,
+} from "@/features/transaction/queries-mutations";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 
 const ALL_TRANSACTIONS = "all_transactions";
 

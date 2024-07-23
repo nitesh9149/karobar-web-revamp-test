@@ -41,12 +41,12 @@ import {
   AddUpdateAccountForm,
 } from "../add-update-account-form";
 import { useRouter } from "next/router";
-import {
-  useDeletePaymentAccount,
-  usePaymentAccountDetail,
-  usePaymentAccounts,
-} from "@/query-mutations/payment";
 import { useToast } from "@/hooks/use-toast";
+import {
+  usePaymentAccounts,
+  usePaymentAccountDetail,
+  useDeletePaymentAccount,
+} from "@/features/payment-accounts/queries-mutations";
 
 const AccountActions = ({ canDelete, isDetailLoading, type }) => {
   return (

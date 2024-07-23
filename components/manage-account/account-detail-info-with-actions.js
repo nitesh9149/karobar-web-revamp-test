@@ -2,13 +2,13 @@ import React from "react";
 import { BodyMd, HeadingLg, HeadingXl } from "../ui/typography";
 import { AccountActions } from "./account-actions";
 import { Button } from "../ui/button";
-import { usePaymentAccountDetail } from "@/query-mutations/payment";
 import { ACCOUNT_TYPE_ICON_OBJ } from "./account-card";
 import { cn } from "@/utils";
 import { PdfIcon } from "../icons";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { AccountType } from "../add-update-account-form";
 import { Skeleton } from "../ui/skeleton";
+import { usePaymentAccountDetail } from "@/features/payment-accounts/queries-mutations";
 
 function AccountDetailInfoWithActions() {
   const { data, isLoading } = usePaymentAccountDetail();

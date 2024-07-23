@@ -11,14 +11,13 @@ import {
   getDeletedTransactionList,
   getSerialNumbers,
   getTransactionDetail,
-  getTransactionList,
   getTransactions,
   restoreTransaction,
   updateTransaction,
 } from "./services";
 import { useBusiness } from "@/context/business";
 import { partyKeys } from "../parties/queries-mutations";
-import { paymentAccountKeys } from "@/query-mutations/payment";
+import { paymentAccountKeys } from "../payment-accounts/queries-mutations";
 
 // queries
 const transactionKeys = {
