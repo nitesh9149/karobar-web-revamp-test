@@ -10,9 +10,9 @@ import {
   CardWrapper,
 } from "@/components/ui/card";
 import { IconButton } from "@/components/ui/icon-button";
-import { useUpdatePartySettings } from "@/query-mutations/parties";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
+import { useUpdatePartySettings } from "../queries-mutations";
 
 const ManagePartiesSections = () => {
   const { mutate } = useUpdatePartySettings();
