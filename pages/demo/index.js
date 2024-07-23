@@ -1,36 +1,43 @@
-import React, { useState } from "react";
-import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import { ImageUpload } from "@/components/image-upload";
 import {
-  Combobox,
-  ComboboxContent,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxLoader,
-} from "@/components/ui/combobox";
-import {
-  useCreateOrUpdatePartyCategory,
-  usePartyCategories,
-} from "@/features/parties/queries-mutations";
-import { Page } from "@/components/ui/page";
-import { PlusIcon } from "@/components/icons";
-import { useDebounce } from "@/hooks/use-debounce";
-import {
-  Dialog,
-  DialogContentBasic,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormMessage,
+} from "@/components/ui/form";
+import React from "react";
+import { useForm } from "react-hook-form";
 
-function DemoIndexPage() {
+export default function DemoPage() {
+  const form = useForm({
+    defaultValues: {
+      photo: null,
+    },
+  });
+
+  function onSubmit(values) {
+    console.log([values]);
+  }
+
   return (
-    <Page>
-      <Dialog>
-        <DialogTrigger>Trigger</DialogTrigger>
-
-        <DialogContentBasic></DialogContentBasic>
-      </Dialog>
-    </Page>
+    <div>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)}>
+          <FormField
+            name="photo"
+            control={form.control}
+            render={({ field }) => (
+              <FormItem>
+                <FormControl>
+                  <ImageUpload />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </form>
+      </Form>
+    </div>
   );
 }
-
-DashboardLayoutWrapper(DemoIndexPage);
-export default DemoIndexPage;
