@@ -107,7 +107,8 @@ const PaymentForm = ({
   ...props
 }) => {
   const { toast } = useToast();
-  const isPaymentIn = type === PAYMENT_TYPE_TITLE[PAYMENT_TYPE.paymentIn];
+  const isPaymentIn = type === PAYMENT_TYPE.paymentIn;
+
   const currencyFormatter = useCurrencyPositionFormatter();
   const [isSaveAndNewMode, setSaveAndNewMode] = useState(false);
 
