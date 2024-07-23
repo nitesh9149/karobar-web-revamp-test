@@ -33,7 +33,6 @@ import {
   ButtonRadioItem,
 } from "../ui/button-radio-group";
 import { businessTypes } from "@/data/business";
-import { sleep } from "@/utils";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
 

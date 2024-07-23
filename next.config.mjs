@@ -5,6 +5,7 @@ const nextConfig = {
   /**
    * Critical: prevents "ESM packages (pdfjs-dist/build/pdf.worker.min.mjs) need to be imported." error
    */
+
   experimental: {
     esmExternals: "loose",
     webpack: (config) => {
@@ -19,7 +20,6 @@ const nextConfig = {
   },
   images: {
     unoptimized: true,
-
     remotePatterns: [
       {
         protocol: "https",

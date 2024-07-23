@@ -49,6 +49,7 @@ import {
   PaymentForm,
   PaymentDialogContent,
   PAYMENT_TYPE,
+  PAYMENT_TYPE_TITLE,
 } from "@/components/sales/payment/payment-form";
 
 const ALL_TRANSACTIONS = "all_transactions";
@@ -339,10 +340,10 @@ function PaymentInOutDropdownMenuItem({
   setDropdownOpen,
   paymentDetails,
 }) {
-  const { data: paymentAccounts } = usePaymentAccounts();
   const { data } = useSerialNumbers();
-  const prevSerialNumber =
-    data?.[type === "Payment In" ? "payment-in" : "payment-out"] || "";
+  const { data: paymentAccounts } = usePaymentAccounts();
+
+  const prevSerialNumber = data?.[type] || "";
   const serialNumber = incrementSerialNumber(prevSerialNumber);
 
   return (
@@ -358,7 +359,7 @@ function PaymentInOutDropdownMenuItem({
       <DialogTrigger asChild>
         <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
           <DropdownMenuIcon>
-            {type === "Payment In" ? (
+            {type === PAYMENT_TYPE.paymentIn ? (
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="16"
@@ -415,11 +416,11 @@ function PaymentInOutDropdownMenuItem({
               </svg>
             )}
           </DropdownMenuIcon>
-          {type}
+          {PAYMENT_TYPE_TITLE[type]}
         </DropdownMenuItem>
       </DialogTrigger>
 
-      <PaymentDialogContent title={`Add ${type}`}>
+      <PaymentDialogContent title={`Add ${PAYMENT_TYPE_TITLE[type]}`}>
         <PaymentForm
           serialNumber={serialNumber}
           type={type}
