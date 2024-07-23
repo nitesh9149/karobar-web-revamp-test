@@ -214,7 +214,7 @@ const SignatureSection = () => {
 const PreviewPaymentPdf = ({ businessDetail, paymentDetails }) => {
   return (
     <Document>
-      <Page size="a5" style={pdfStyle.page}>
+      <Page size="a4" style={pdfStyle.page}>
         <HeaderSection businessDetail={businessDetail} />
         <Text style={pdfStyle.title}>{type}</Text>
         <PaymentDetailSection paymentDetails={paymentDetails} />
