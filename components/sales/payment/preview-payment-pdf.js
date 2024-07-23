@@ -1,3 +1,5 @@
+import { PreferencesProvider } from "@/context/preference";
+import { useDateFormatter } from "@/hooks/use-date-formatter";
 import {
   Document,
   Page,
@@ -64,11 +66,18 @@ const Ellipsis = () => {
 const InfoText = ({ label, value }) => {
   if (!value) return null;
   return (
-    <View style={{ ...pdfStyle.flexRow, gap: 6, width: 130 }}>
+    <View style={{ ...pdfStyle.flexRow, gap: 6 }}>
       <Text style={{ ...pdfStyle.bodyMd, width: 55, flexShrink: 0 }}>
         {label}:
       </Text>
-      <Text style={{ ...pdfStyle.bodyMd, font: "medium", color: "#211f26" }}>
+      <Text
+        style={{
+          ...pdfStyle.bodyMd,
+          font: "medium",
+          color: "#211f26",
+          width: 100,
+        }}
+      >
         {value}
       </Text>
     </View>
@@ -78,9 +87,10 @@ const InfoText = ({ label, value }) => {
 const type = "Payment In";
 
 const PaymentDetailSection = ({ paymentDetails }) => {
+  const dateFormatter = useDateFormatter();
   return (
     <View style={pdfStyle.justifyBetween}>
-      <View style={{ ...pdfStyle.flexCol, gap: 6 }}>
+      <View style={{ ...pdfStyle.flexCol, alignItems: "flex-start", gap: 6 }}>
         <InfoText
           label={type === "Payment In" ? "Received From" : "Paid By"}
           value={paymentDetails?.party_details?.name}
@@ -94,13 +104,19 @@ const PaymentDetailSection = ({ paymentDetails }) => {
           value={paymentDetails?.party_details?.address}
         />
       </View>
-      <View style={{ ...pdfStyle.flexCol, gap: 6 }}>
+      <View style={{ ...pdfStyle.flexCol, alignItems: "flex-start", gap: 6 }}>
         <InfoText label="Voucher No" value={paymentDetails?.number} />
-        <InfoText label="Date" value={paymentDetails?.date} />
+        <InfoText
+          label="Date"
+          value={
+            paymentDetails?.date
+              ? dateFormatter(new Date(paymentDetails.date))
+              : null
+          }
+        />
         <InfoText
           label="Payment Mode"
-          //   value={paymentDetails?.from_account_name}
-          value="thisis sdask logng lpausk jasdjasd sdja jasjdj adusadjas jkdassdjak"
+          value={paymentDetails?.from_account_name}
         />
       </View>
     </View>
@@ -185,7 +201,7 @@ const RemarksSection = ({ paymentDetails }) => {
   );
 };
 
-const SignatureSection = () => {
+const SignatureSection = ({ businessDetail }) => {
   return (
     <View
       style={{
@@ -198,13 +214,13 @@ const SignatureSection = () => {
       }}
     >
       <View style={pdfStyle.signature}>
-        {/* {paymentDetails?.signature && (
+        {businessDetail?.signature && (
           <Image
             alt="business signature"
             style={pdfStyle.signature}
             src={paymentDetails.signature}
           />
-        )} */}
+        )}
       </View>
       <Text style={pdfStyle.headingMd}>Authorized Signature</Text>
     </View>
@@ -212,17 +228,20 @@ const SignatureSection = () => {
 };
 
 const PreviewPaymentPdf = ({ businessDetail, paymentDetails }) => {
+  console.log("rere", paymentDetails);
   return (
     <Document>
-      <Page size="a4" style={pdfStyle.page}>
-        <HeaderSection businessDetail={businessDetail} />
-        <Text style={pdfStyle.title}>{type}</Text>
-        <PaymentDetailSection paymentDetails={paymentDetails} />
-        <View style={{ height: 2.5, backgroundColor: "#3AB98D" }} />
-        <AmountDetailSection paymentDetails={paymentDetails} />
-        <RemarksSection paymentDetails={paymentDetails} />
-        <SignatureSection />
-      </Page>
+      <PreferencesProvider>
+        <Page size="a4" style={pdfStyle.page}>
+          <HeaderSection businessDetail={businessDetail} />
+          <Text style={pdfStyle.title}>{type}</Text>
+          <PaymentDetailSection paymentDetails={paymentDetails} />
+          <View style={{ height: 2.5, backgroundColor: "#3AB98D" }} />
+          <AmountDetailSection paymentDetails={paymentDetails} />
+          <RemarksSection paymentDetails={paymentDetails} />
+          <SignatureSection businessDetail={businessDetail} />
+        </Page>
+      </PreferencesProvider>
     </Document>
   );
 };

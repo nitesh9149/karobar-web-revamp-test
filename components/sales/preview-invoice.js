@@ -7,41 +7,53 @@ import { PaymentActions } from "./payment/payment-actions";
 import { useRouter } from "next/router";
 import { useTransactionDetail } from "@/query-mutations/transactions";
 import { useBusinessDetail } from "@/query-mutations/business";
-import { PreviewPdf } from "./payment/preview-pdf";
-import { useReactToPrint } from "react-to-print";
-import jsPDF from "jspdf";
-import html2canvas from "html2canvas";
+import { usePDF } from "@react-pdf/renderer";
+import { PreviewPaymentPdf } from "./payment/preview-payment-pdf";
+import dynamic from "next/dynamic";
+import "react-pdf/dist/Page/AnnotationLayer.css";
+import "react-pdf/dist/Page/TextLayer.css";
+import { PAYMENT_TYPE_TITLE } from "./payment/payment-form";
+
+const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
+  ssr: false,
+});
 
 const PreviewInvoice = () => {
   const router = useRouter();
   const { paymentId } = router.query;
   const { data: paymentDetails, isLoading } = useTransactionDetail(paymentId);
-
   const { data: businessDetail, isBusinessDetailLoading } = useBusinessDetail();
 
   const targetRef = useRef(null);
 
-  const handlePrint = useReactToPrint({
-    content: () => targetRef.current,
+  const [instance] = usePDF({
+    document: (
+      <PreviewPaymentPdf
+        businessDetail={businessDetail}
+        paymentDetails={paymentDetails}
+      />
+    ),
   });
 
-  const handleDownload = async () => {
-    const canvas = await html2canvas(targetRef.current, {
-      width: 595,
-      scale: 2,
-    });
-    const imageData = canvas.toDataURL("image/png");
-    const pdf = new jsPDF("p", "mm", "a4");
-
-    const pdfWidth = pdf.internal.pageSize.getWidth();
-    const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-
-    pdf.addImage(imageData, "PNG", 0, 0, pdfWidth, pdfHeight);
-    pdf.save(`${paymentDetails?.party_details?.name || ""}-payments.pdf`);
+  const handlePDFDownload = () => {
+    const link = document.createElement("a");
+    link.setAttribute("download", "test.pdf");
+    link.href = instance.url;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
-  const type =
-    paymentDetails?.type === "payment-in" ? "Payment In" : "Payment Out";
+  const handlePrint = () => {
+    const iframe = targetRef.current;
+    iframe.src = instance.url;
+    iframe.onload = () => {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+    };
+  };
+
+  console.log("payment-deta", paymentDetails);
 
   return (
     <div>
@@ -49,7 +61,7 @@ const PreviewInvoice = () => {
         <div className="flex gap-1 items-center">
           <GoBackButton />
           <HeadingLg>
-            {type} #{paymentDetails?.number}
+            {PAYMENT_TYPE_TITLE[paymentDetails?.type]} #{paymentDetails?.number}
           </HeadingLg>
         </div>
         <div className="flex items-center gap-3">
@@ -57,37 +69,41 @@ const PreviewInvoice = () => {
             disabled={isLoading || isBusinessDetailLoading}
             size="2"
             iconStart={DownloadIcon}
-            onClick={handleDownload}
+            onClick={handlePDFDownload}
           >
             Download PDF
           </Button>
           <Button
             disabled={isLoading || isBusinessDetailLoading}
-            onClick={handlePrint}
             size="2"
             intent="outline"
             iconStart={PrintIcon}
+            onClick={handlePrint}
           >
             Print PDF
           </Button>
           <PaymentActions
             disabled={isLoading || isBusinessDetailLoading}
-            type={type}
+            type={paymentDetails?.type}
             isPdfActions={true}
             paymentDetails={paymentDetails}
           />
         </div>
       </div>
+      <iframe ref={targetRef} className="hidden" />
       <div className="w-[600px] aspect-[0.7] mx-auto pt-6">
-        {isLoading || isBusinessDetailLoading ? (
+        {isLoading || isBusinessDetailLoading || instance.loading ? (
           <div className="mx-auto bg-surface animate-pulse rounded-3"></div>
         ) : (
           <div className="aspect-[0.7] mx-auto flex justify-center rounded-3 relative overflow-hidden">
-            <PreviewPdf
-              ref={targetRef}
-              businessDetail={businessDetail}
-              paymentDetails={paymentDetails}
-            />
+            {instance?.url && !instance.loading && (
+              <DynamicPdfViewer
+                url={instance.url}
+                loading={
+                  <div className="w-[600px] aspect-[0.7] mx-auto bg-surface animate-pulse rounded-3" />
+                }
+              />
+            )}
           </div>
         )}
       </div>
