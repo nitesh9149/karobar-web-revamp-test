@@ -18,9 +18,15 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL(
   import.meta.url
 ).toString();
 
-const PdfViewer = ({ url, pageNumber = 1, pageLoading, ...props }) => {
+const PdfViewer = ({
+  url,
+  pageNumber = 1,
+  loading = false,
+  pageLoading,
+  ...props
+}) => {
   return (
-    <Document file={url} {...props}>
+    <Document file={url} loading={loading} {...props}>
       <Page pageNumber={pageNumber} loading={pageLoading} />
     </Document>
   );

@@ -81,9 +81,6 @@ const PreviewInvoice = ({ businessDetail, paymentDetails }) => {
           <div className="aspect-[0.7] mx-auto flex justify-center rounded-3 relative overflow-hidden">
             <DynamicPdfViewer
               url={instance.url}
-              loading={
-                <div className="w-[600px] aspect-[0.7] mx-auto bg-surface animate-pulse rounded-3" />
-              }
               pageLoading={
                 <div className="w-[600px] aspect-[0.7] mx-auto bg-surface animate-pulse rounded-3" />
               }
