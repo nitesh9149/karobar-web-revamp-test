@@ -44,9 +44,6 @@ const ImageUpload = ({
     multiple: false,
     maxSize: 1024 * 1024 * 5,
     maxFiles: 1,
-    onError: (error) => {
-      console.log({ error });
-    },
     onDrop,
   });
 

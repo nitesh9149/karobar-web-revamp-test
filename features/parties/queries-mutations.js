@@ -126,7 +126,6 @@ function useDeletePartySettingsCustomField({ onSuccess }) {
   return useMutation({
     mutationFn: deletePartySettingCustomField(business.idx),
     onSuccess: (data) => {
-      console.log("inside useDeletePartyCustomField", { data });
       queryClient.invalidateQueries({
         queryKey: ["party", "settings", business.idx],
       });
@@ -135,9 +134,7 @@ function useDeletePartySettingsCustomField({ onSuccess }) {
         title: "Party Category deleted Successfully",
       });
     },
-    onError: (error) => {
-      console.log("inside useDeletePartyCustomField", { error });
-    },
+    onError: (error) => {},
   });
 }
 

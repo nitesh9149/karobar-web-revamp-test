@@ -2,6 +2,11 @@ import clsx from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 import { formatDate as fd } from "date-fns/format";
 import { formatDistance } from "date-fns";
+import _debounce from "lodash/debounce";
+
+function debounce(fn, wait = 300, options) {
+  return _debounce(fn, wait, options);
+}
 
 const customTwMerge = extendTailwindMerge({
   extend: {
@@ -228,6 +233,7 @@ function getFirstCharUpperCase(inputStr) {
 export {
   cn,
   sleep,
+  debounce,
   parseBoolean,
   formatNumber,
   formatDate,

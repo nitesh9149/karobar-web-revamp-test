@@ -12,7 +12,6 @@ import {
 import React from "react";
 
 export default function BatchTable({ isLoading, batches }) {
-  console.log("batches", batches?.results);
   return (
     <Table>
       <TableHeader>

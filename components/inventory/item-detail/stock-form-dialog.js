@@ -214,7 +214,6 @@ function StockForm({
 
   const watchQuantity = form.watch("quantity");
 
-  console.log({ watchQuantity });
   const newStock =
     watchQuantity?.type === "secondary"
       ? watchQuantity?.stock / (item?.conversion_rate || 1)
@@ -508,7 +507,6 @@ function BatchStockForm({ type, onClose, itemId, currentStock, ...props }) {
 
   const { data: batches, isLoading: isBatchesLoading } =
     useAllInventoryBatches(itemId);
-  console.log("bat", batches);
 
   return (
     <Form {...form}>

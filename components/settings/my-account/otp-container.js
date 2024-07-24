@@ -23,7 +23,6 @@ export const OtpContainer = ({ afterSuccess, phoneNumber }) => {
   const { mutate: otpLoginFn, isPending } = useMutation({
     mutationFn: otpLogin,
     onSuccess(data) {
-      console.log({ data });
       setUserInfo({
         ...user,
         phoneNumber,

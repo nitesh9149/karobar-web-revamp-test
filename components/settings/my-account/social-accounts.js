@@ -137,7 +137,6 @@ function UnlinkSocialAccountAlertDialog({ type }) {
       });
     } catch (error) {
       setIsUnlinking(false);
-      console.log({ error });
       toast({
         intent: "destructiveOutline",
         title:
@@ -221,7 +220,6 @@ function GoogleConnectBtn() {
           title: "Account Linked Successfully",
         });
       } catch (error) {
-        console.log({ error });
         setLoading(false);
         const message = error?.response?.data?.detail || "Something went wrong";
         toast({

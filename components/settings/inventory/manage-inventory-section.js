@@ -1,4 +1,3 @@
-"use client";
 import React, { useState } from "react";
 import { BodyMd, BodySm } from "../../ui/typography";
 import { CaretRight, InfoIcon, MinusIcon, PlusIcon } from "../../icons";
@@ -42,21 +41,19 @@ import {
 } from "@/components/ui/select";
 import { SerialNumberForm } from "./serial-number-form";
 import { useUpdateInventorySettings } from "@/query-mutations/inventory-settings";
-import { debounce } from "lodash";
 import { useShallow } from "zustand/react/shallow";
 import { useFeatureSetting } from "@/context/feature-setting";
-import { snakeToCamelCase } from "@/utils";
+import { debounce, snakeToCamelCase } from "@/utils";
 
 export const ManageInventorySections = () => {
   const { mutate } = useUpdateInventorySettings();
+
   const { updateInventorySetting, inventorySettings } = useFeatureSetting(
     useShallow((state) => ({
       inventorySettings: state.inventorySettings,
       updateInventorySetting: state.updateInventorySetting,
     }))
   );
-
-  const [stockCalculatedBy, setStockCalcultedBy] = useState();
 
   return (
     <>
@@ -67,15 +64,12 @@ export const ManageInventorySections = () => {
         >
           <CardBody>
             <BodyMd className="font-semibold">Manage Item Categories</BodyMd>
-            <BodySm id="manageItemCategory">
+
+            <BodySm>
               Manage Item Categories for inventory-related information
             </BodySm>
           </CardBody>
-          <IconButton
-            label="Manage Item Categories"
-            aria-describedby="manageItemCategory"
-            intent="ghost"
-          >
+          <IconButton label="Manage Item Categories" intent="ghost">
             <CaretRight />
           </IconButton>
         </Card>
@@ -85,35 +79,23 @@ export const ManageInventorySections = () => {
         >
           <CardBody>
             <BodyMd className="font-semibold">Manage Item Units</BodyMd>
-            <BodySm id="manageItemUnits">
-              Manage Item Units for inventory-related information
-            </BodySm>
+            <BodySm>Manage Item Units for inventory-related information</BodySm>
           </CardBody>
-          <IconButton
-            label="Manage Item Units"
-            aria-describedby="manageItemUnits"
-            intent="ghost"
-          >
+          <IconButton intent="ghost" label="Manage Item Units">
             <CaretRight />
           </IconButton>
         </Card>
         <Card className="flex-row items-center">
           <CardBody>
-            <BodyMd id="inventoryImageLabel" className="font-semibold">
-              Upload Item Image
-            </BodyMd>
-            <BodySm id="inventoryImageDesc">
-              Enable item image uploads to recognize item easily
-            </BodySm>
+            <BodyMd className="font-semibold">Upload Item Image</BodyMd>
+            <BodySm>Enable item image uploads to recognize item easily</BodySm>
           </CardBody>
           <Switch
-            aria-labelledby="inventoryImageLabel"
-            aria-describedby="inventoryImageDesc"
             defaultChecked={inventorySettings.uploadImageItem}
             onCheckedChange={debounce((checked) => {
               updateInventorySetting({ uploadImageItem: checked });
               mutate({ meta: { upload_image_item: checked } });
-            }, 300)}
+            })}
           />
         </Card>
       </div>
@@ -137,11 +119,11 @@ export const ManageInventorySections = () => {
               </div>
             );
           })}
+
           <div className="space-y-3 py-5">
             <InventorySettingsCard
               title="Default Unit"
               info="If your inventory items majorly have the same unit, you can enable it to set the default primary & secondary unit for all new items so that you don't have to add the item unit again. You also can change the unit of the items which doesn't need to have this default unit too."
-              aria-label="Show Set Default Unit Section"
               checked={inventorySettings?.defaultUnit?.isSelected || false}
               onChange={(checked) => {
                 const mutateData = {
@@ -161,6 +143,7 @@ export const ManageInventorySections = () => {
                 });
               }}
             />
+
             {inventorySettings?.defaultUnit?.isSelected && (
               <DefaultUnitDialog
                 units={inventorySettings.defaultUnit}
@@ -189,7 +172,7 @@ export const ManageInventorySections = () => {
               onChange={debounce((value) => {
                 updateInventorySetting({ decimalPlaces: value });
                 mutate({ meta: { decimal_places: value } });
-              }, 300)}
+              })}
             />
           </div>
         </div>
@@ -217,7 +200,7 @@ export const ManageInventorySections = () => {
             onValueChange={debounce((value) => {
               updateInventorySetting({ stockValueCalculationBy: value });
               mutate({ meta: { stock_value_calculation_by: value } });
-            }, 300)}
+            })}
           >
             <ButtonRadioItem
               size="2"

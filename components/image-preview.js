@@ -82,9 +82,6 @@ function ImageGridWithPreviews({
         createPortal(
           <FsLightbox
             type="image"
-            onClose={(instance) => {
-              console.log({ instance });
-            }}
             toggler={lightboxController.toggler}
             sources={validFilteredImages}
             slide={lightboxController.slide}

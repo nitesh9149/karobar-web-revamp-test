@@ -488,9 +488,6 @@ const IncomeExpenseForm = ({
                   <DeleteIncomeExpenseItem
                     type={type}
                     expenseIdx={expenseDetail?.idx}
-                    afterSuccess={() => {
-                      console.log("after success invokedddd!!");
-                    }}
                   />
                 </AlertDialog>
               </Fragment>

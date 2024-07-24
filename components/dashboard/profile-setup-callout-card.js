@@ -84,14 +84,11 @@ function MultiStepBusinessForm({ afterSubmit }) {
 
   async function onSubmit(values) {
     try {
-      console.log("is this called");
       afterSubmit();
 
       toast({
         title: "Business Info Updated Successfully",
       });
-
-      console.log({ values });
     } catch (error) {}
   }
 
