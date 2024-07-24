@@ -54,7 +54,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
         onChange(value);
         if (value?.idx === null) {
           openAddnewItem(value?.name);
-        } else {
+        } else if (value) {
           fillBillingItem(value);
         }
       }}
@@ -83,7 +83,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
         {items?.length ? (
           <>
             <ComboboxItem className="border-b border-disabled rounded-none">
-              <div className="grid grid-cols-5 gap-x-3">
+              <div className="grid grid-cols-5 gap-x-3 w-full">
                 <BodyXs className="col-span-2 font-medium text-default-secondary">
                   Item Name
                 </BodyXs>

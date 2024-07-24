@@ -6,6 +6,7 @@ export const AddNewItemDialog = ({
   showItemDialog,
   setShowItemDialog,
   settings,
+  responseData
 }) => {
   return (
     <>
@@ -14,6 +15,10 @@ export const AddNewItemDialog = ({
           <AddnewItemForm
             initialvalues={{ name: itemName }}
             settings={settings}
+            onSuccessForm={(data) => {
+              setShowItemDialog(false);
+              responseData(data)
+            }}
           />
         </AddNewItemDialogContent>
       </Dialog>

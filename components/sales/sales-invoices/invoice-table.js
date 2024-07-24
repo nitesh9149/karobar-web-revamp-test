@@ -1,4 +1,4 @@
-import { PlusIcon, TrashFillIcon } from "@/components/icons";
+import { PlusIcon } from "@/components/icons";
 
 import { Button } from "@/components/ui/button";
 
@@ -14,36 +14,30 @@ import {
 import { BodySm } from "@/components/ui/typography";
 import { useFieldArray } from "react-hook-form";
 import { Fragment } from "react";
-import { useInventorySettings } from "@/query-mutations/inventory-settings";
 import { InvoiceTableRow } from "./invoice-table-row";
-import { sub } from "date-fns";
-import { formatNumber } from "@/utils";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
 
-function InvoiceTable({ control, form }) {
+function InvoiceTable({ form, inventorySettings, taxRate }) {
   const currencyFormatter = useCurrencyPositionFormatter();
   const { fields, append, remove, update } = useFieldArray({
     name: "invoiceItems",
-    control: control,
+    control: form.control,
   });
-
-  const { inventorySettings, taxRate } = useFeatureSetting(
-    useShallow((state) => ({
-      inventorySettings: state.inventorySettings,
-      taxRate: state.taxRate,
-    }))
-  );
 
   const subtotal = form
     .watch("invoiceItems")
     ?.reduce((total, curr) => total + Number(curr.amount), 0);
-    
+
   const totalTaxAmount = form
     .watch("invoiceItems")
     ?.reduce((total, curr) => total + Number(curr.taxAmount), 0);
-    
+
+  const totalDiscountAmount = form
+    .watch("invoiceItems")
+    ?.reduce((total, curr) => total + Number(curr.discountAmount), 0);
+
   return (
     <>
       <div className="border border-border rounded-4 overflow-hidden">
@@ -53,6 +47,9 @@ function InvoiceTable({ control, form }) {
               <TableHead className="border-r border-soft">Name</TableHead>
               <TableHead className="border-r border-soft">Quantity</TableHead>
               <TableHead className="border-r border-soft">Rate</TableHead>
+              {inventorySettings?.itemWiseDiscount && (
+                <TableHead className="border-r border-soft">Discount</TableHead>
+              )}
               {inventorySettings?.itemWiseTax && (
                 <TableHead className="border-r border-soft">Tax</TableHead>
               )}
@@ -63,8 +60,9 @@ function InvoiceTable({ control, form }) {
             {fields.map((field, index) => (
               <InvoiceTableRow
                 key={field.id}
-                control={control}
+                control={form.control}
                 settings={inventorySettings}
+                taxRate={taxRate}
                 field={field}
                 index={index}
                 form={form}
@@ -83,6 +81,8 @@ function InvoiceTable({ control, form }) {
                       name: "",
                       quantity: "",
                       rate: "",
+                      discountPercent: "",
+                      discountAmount: "",
                       taxPercent: "",
                       taxAmount: "",
                       amount: "",
@@ -93,38 +93,33 @@ function InvoiceTable({ control, form }) {
                   Add Billing Item
                 </Button>
               </TableCell>
-              {inventorySettings?.itemWiseTax ? (
-                <Fragment>
-                  <TableCell></TableCell>
-                  <TableCell className="py-0 bg-secondary border-l border-soft">
+              <Fragment>
+                <TableCell></TableCell>
+                <TableCell className="py-0 bg-secondary border-l border-soft">
+                  <BodySm className="font-medium text-default">
+                    Sub Total
+                  </BodySm>
+                </TableCell>
+                {inventorySettings?.itemWiseDiscount && (
+                  <TableCell className="bg-secondary py-0">
                     <BodySm className="font-medium text-default">
-                      Sub Total
+                      {currencyFormatter(totalDiscountAmount)}
                     </BodySm>
                   </TableCell>
+                )}
+                {inventorySettings?.itemWiseTax && (
                   <TableCell className="bg-secondary py-0">
                     <BodySm className="font-medium text-default">
                       {currencyFormatter(totalTaxAmount)}
                     </BodySm>
                   </TableCell>
-                  <TableCell className="py-0 bg-secondary">
-                    <BodySm className="font-medium text-default">
-                      {currencyFormatter(subtotal)}
-                    </BodySm>
-                  </TableCell>
-                </Fragment>
-              ) : (
-                <Fragment>
-                  <TableCell className="py-0 bg-secondary border-l border-soft">
-                    <BodySm className="font-medium">Sub Total</BodySm>
-                  </TableCell>
-                  <TableCell className="bg-secondary"></TableCell>
-                  <TableCell className="py-0 bg-secondary">
-                    <BodySm className="font-medium">
-                      {currencyFormatter(subtotal)}
-                    </BodySm>
-                  </TableCell>
-                </Fragment>
-              )}
+                )}
+                <TableCell className="py-0 bg-secondary">
+                  <BodySm className="font-medium text-default">
+                    {currencyFormatter(subtotal)}
+                  </BodySm>
+                </TableCell>
+              </Fragment>
             </TableRow>
           </TableBody>
         </Table>

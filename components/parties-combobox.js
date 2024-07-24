@@ -24,6 +24,7 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 const PartiesCombobox = React.forwardRef(function (
   {
     value,
+    viewOnCashItem = false,
     disabled,
     onChange,
     placeholder = "Search for party",
@@ -117,28 +118,44 @@ const PartiesCombobox = React.forwardRef(function (
         ) : partiesCount < 1 ? (
           <ComboboxEmpty />
         ) : (
-          partiesData?.map((party) => (
-            <ComboboxItem key={party.idx} value={party}>
-              <div className="flex justify-start gap-2 items-center">
-                <Image
-                  src={party?.image || "/img/avatar.png"}
-                  alt={`avatar of ${party.name}`}
-                  width={24}
-                  height={24}
-                  className="rounded-3"
-                />
-                {party.name}
-              </div>
-              <BodySm
-                className={cn(
-                  "text-primary-hover ml-auto text-nowrap",
-                  party.balance < 0 && "text-secondary-hover"
-                )}
-              >
-                {currencyFormatter(Math.abs(party?.balance ?? 0))}
-              </BodySm>
-            </ComboboxItem>
-          ))
+          <>
+            {viewOnCashItem && (
+              <ComboboxItem value={{ idx: "cash", name: "Cash Sales" }}>
+                <div className="flex justify-start gap-2 items-center">
+                  <Image
+                    src="/img/cash-sale.png"
+                    alt="cash sale"
+                    width={24}
+                    height={24}
+                    className="rounded-3"
+                  />
+                  <BodySm className="text-default">Cash Sales</BodySm>
+                </div>
+              </ComboboxItem>
+            )}
+            {partiesData?.map((party) => (
+              <ComboboxItem key={party.idx} value={party}>
+                <div className="flex justify-start gap-2 items-center">
+                  <Image
+                    src={party?.image || "/img/avatar.png"}
+                    alt={`avatar of ${party.name}`}
+                    width={24}
+                    height={24}
+                    className="rounded-3"
+                  />
+                  {party.name}
+                </div>
+                <BodySm
+                  className={cn(
+                    "text-primary-hover ml-auto text-nowrap",
+                    party.balance < 0 && "text-secondary-hover"
+                  )}
+                >
+                  {currencyFormatter(Math.abs(party?.balance ?? 0))}
+                </BodySm>
+              </ComboboxItem>
+            ))}
+          </>
         )}
         {isFetchingNextPage && <ComboboxLoader />}
       </ComboboxContent>

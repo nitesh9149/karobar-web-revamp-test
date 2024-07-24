@@ -1,5 +1,5 @@
 import { SettingsIcon } from "@/components/icons";
-import { CreateSalesForm } from "@/components/sales/sales-invoices/create-sales-form";
+import { CreateEditSalesForm } from "@/components/sales/sales-invoices/create-edit-sales-form";
 import { IconButton } from "@/components/ui/icon-button";
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
 import {
@@ -8,9 +8,12 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { InvoiceLayoutWrapper } from "@/layouts/dashboard";
+import { useSerialNumbers } from "@/query-mutations/transactions";
 import { NextSeo } from "next-seo";
 
 export default function CreateSalesPage() {
+  const { data } = useSerialNumbers();
+  const prevSerialNumber = data?.["sale"];
   return (
     <>
       <NextSeo title="Create Sales Invoice" />
@@ -28,7 +31,11 @@ export default function CreateSalesPage() {
           </PageActions>
         </PageHeader>
         <div className="min-h-16 mt-7 mb-8">
-          <CreateSalesForm />
+          <CreateEditSalesForm
+            type="sale"
+            editMode={false}
+            prevSerialNumber={prevSerialNumber}
+          />
         </div>
       </Page>
     </>

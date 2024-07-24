@@ -33,12 +33,7 @@ const ComboboxInput = React.forwardRef(
     ref
   ) => {
     return (
-      <div
-        className={cn(
-          "relative",
-          isInvoiceInput && "p-0 h-12 border-soft border border-r-0"
-        )}
-      >
+      <div className={cn("relative", isInvoiceInput && "h-[47px]")}>
         <ComboInput
           ref={ref}
           autoComplete="off"

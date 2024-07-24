@@ -20,8 +20,10 @@ import {
   AlertDialogContentBasic,
   AlertDialogFooter,
 } from "@/components/ui/alert-dialog";
-function SalesTableActions({ children }) {
+import { useRouter } from "next/router";
+function SalesTableActions({ children, idx }) {
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
+  const router = useRouter();
   return (
     <>
       <DropdownMenu>
@@ -32,7 +34,9 @@ function SalesTableActions({ children }) {
           <TooltipContent title="More Actions" />
         </Tooltip>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem>
+          <DropdownMenuItem
+            onSelect={() => router.push("/sales-invoices/" + idx)}
+          >
             <DropdownMenuIcon>
               <EditIcon />
             </DropdownMenuIcon>

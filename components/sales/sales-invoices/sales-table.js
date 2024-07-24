@@ -71,10 +71,15 @@ function SalesTable({ salesList, isLoading, hasNextPage, fetchNextPage }) {
                   total_amount,
                   used_amount,
                   due_date,
+                  from_account_name,
                 }) => (
                   <TableRow key={idx}>
                     <TableCell>{number}</TableCell>
-                    <TableCell>{party_details?.name}</TableCell>
+                    <TableCell>
+                      {party_details?.name
+                        ? party_details?.name
+                        : "On " + from_account_name}
+                    </TableCell>
                     <TableCell>
                       <DateTooltip date={date} />
                     </TableCell>
@@ -110,7 +115,7 @@ function SalesTable({ salesList, isLoading, hasNextPage, fetchNextPage }) {
                           </TooltipTrigger>
                           <TooltipContent title="Preview Invoice" />
                         </Tooltip>
-                        <SalesTableActions>
+                        <SalesTableActions idx={idx}>
                           <IconButton
                             label="More Actions"
                             intent="neutralSoft"
@@ -140,6 +145,7 @@ function SalesTable({ salesList, isLoading, hasNextPage, fetchNextPage }) {
 }
 
 function ViewDueAmountAndPeriod({ usedAmount, date, dueDate }) {
+  const currencyFormatter = useCurrencyPositionFormatter();
   return Number(usedAmount) ? (
     <Fragment>
       {currencyFormatter(Number(usedAmount))}
@@ -151,4 +157,5 @@ function ViewDueAmountAndPeriod({ usedAmount, date, dueDate }) {
     TABLE_FALLBACK_TEXT
   );
 }
+
 export { SalesTable, ViewDueAmountAndPeriod };

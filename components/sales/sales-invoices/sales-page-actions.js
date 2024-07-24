@@ -22,7 +22,7 @@ function SalesInvoicesPageAction() {
           <TooltipContent title="Transaction Settings" />
         </Tooltip>
         <ButtonLink
-          href="/sales/create-sales"
+          href="/sales-invoices/create-sales"
           className="w-full"
           size="2"
           iconStart={PlusIcon}
