@@ -2,12 +2,6 @@
 
 const nextConfig = {
   transpilePackages: ["geist"],
-  /**
-   * Critical: prevents "ESM packages (pdfjs-dist/build/pdf.worker.min.mjs) need to be imported." error
-   */
-  experimental: {
-    esmExternals: "loose",
-  },
   images: {
     remotePatterns: [
       {

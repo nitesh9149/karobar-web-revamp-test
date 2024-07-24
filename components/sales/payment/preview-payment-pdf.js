@@ -1,4 +1,5 @@
 import { PreferencesProvider } from "@/context/preference";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useNumberToWordFormatter } from "@/hooks/use-number-to-words-formatter";
 import {
@@ -8,7 +9,10 @@ import {
   Text,
   View,
   Image,
+  Circle,
+  Svg,
 } from "@react-pdf/renderer";
+import { PAYMENT_TYPE_TITLE } from "./payment-form";
 
 const pdfStyleFn = () => {
   //page size will be checked and scale will be set accordingly.
@@ -29,7 +33,11 @@ const pdfStyleFn = () => {
     },
     businessLogo: { width: 34 * scale, height: 34 * scale, borderRadius: 4 },
     karobarLogo: { width: 78 * scale, height: 24 * scale },
-    signature: { width: 100 * scale, height: 100 * scale },
+    signature: {
+      width: 80 * scale,
+      height: 50 * scale,
+      objectFit: "contain",
+    },
     justifyBetween: {
       display: "flex",
       flexDirection: "row",
@@ -39,12 +47,13 @@ const pdfStyleFn = () => {
     flexCol: {
       display: "flex",
       flexDirection: "column",
+      gap: 4 * scale,
     },
     flexRow: {
       display: "flex",
       flexDirection: "row",
       alignItems: "center",
-      gap: 6,
+      gap: 6 * scale,
     },
     headingXl: {
       fontSize: 10 * scale,
@@ -66,51 +75,57 @@ const pdfStyleFn = () => {
 };
 
 const Ellipsis = () => {
-  return <span className="text-[#C3C3C3]">•</span>;
+  return (
+    <Svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="2"
+      height="3"
+      viewBox="0 0 2 3"
+      fill="none"
+    >
+      <Circle cx="0.92582" cy="1.59364" r="0.841683" fill="#C3C3C3" />
+    </Svg>
+  );
 };
 
 const InfoText = ({ label, value }) => {
   const pdfStyle = pdfStyleFn();
-  const scale = 1.2;
+  const scale = 1.4;
   if (!value) return null;
   return (
     <View
       style={{
         ...pdfStyle.flexRow,
         justifyContent: "flex-start",
-        gap: 6,
-        maxWidth: "70%",
       }}
     >
-      <Text style={{ ...pdfStyle.bodyMd, width: 55 * scale, flexShrink: 0 }}>
+      <Text style={{ ...pdfStyle.bodyMd, width: 50 * scale, flexShrink: 0 }}>
         {label}:
       </Text>
       <Text
         style={{
           ...pdfStyle.bodyMd,
           font: "medium",
-          backgroundColor: "red",
           color: "#211f26",
-          wordWrap: "break-word",
+          textTransform: "capitalize",
+          width: 72 * scale,
         }}
       >
-        {value} hasndsndhsadsadhsanda jsadasjdjas jkasdjasdkjsa
+        {value}
       </Text>
     </View>
   );
 };
 
-const type = "Payment In";
-
 const PaymentDetailSection = ({ paymentDetails, pdfStyle }) => {
   const dateFormatter = useDateFormatter();
   return (
-    <View style={pdfStyle.justifyBetween}>
-      <View
-        style={{ ...pdfStyle.flexCol, alignItems: "flex-start", gap: 6 * 1.5 }}
-      >
+    <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}>
+      <View style={pdfStyle.flexCol}>
         <InfoText
-          label={type === "Payment In" ? "Received From" : "Paid By"}
+          label={
+            paymentDetails?.type === "payment-in" ? "Received From" : "Paid By"
+          }
           value={paymentDetails?.party_details?.name}
         />
         <InfoText
@@ -122,9 +137,7 @@ const PaymentDetailSection = ({ paymentDetails, pdfStyle }) => {
           value={paymentDetails?.party_details?.address}
         />
       </View>
-      <View
-        style={{ ...pdfStyle.flexCol, alignItems: "flex-start", gap: 6 * 1.5 }}
-      >
+      <View style={pdfStyle.flexCol}>
         <InfoText label="Voucher No" value={paymentDetails?.number} />
         <InfoText
           label="Date"
@@ -146,7 +159,7 @@ const PaymentDetailSection = ({ paymentDetails, pdfStyle }) => {
 const HeaderSection = ({ businessDetail, pdfStyle }) => {
   return (
     <View style={{ ...pdfStyle.justifyBetween }}>
-      <View style={{ ...pdfStyle.flexRow, gap: 6 }}>
+      <View style={{ ...pdfStyle.flexRow }}>
         {businessDetail?.photo && (
           <Image
             style={pdfStyle.businessLogo}
@@ -154,9 +167,9 @@ const HeaderSection = ({ businessDetail, pdfStyle }) => {
             alt={businessDetail?.name}
           />
         )}
-        <View style={{ ...pdfStyle.flexCol, gap: 4 }}>
+        <View style={{ ...pdfStyle.flexCol }}>
           <Text style={pdfStyle.headingLg}>{businessDetail?.name}</Text>
-          <View style={pdfStyle.flexRow}>
+          <View style={{ ...pdfStyle.flexRow, flexWrap: "wrap" }}>
             {businessDetail?.phone_number && (
               <>
                 <Text style={pdfStyle.bodyMd}>
@@ -167,12 +180,16 @@ const HeaderSection = ({ businessDetail, pdfStyle }) => {
             )}
             {businessDetail?.email && (
               <>
-                <Text style={pdfStyle.bodyMd}>{businessDetail.email}</Text>
+                <Text style={pdfStyle.bodyMd}>
+                  {businessDetail.email}@gmail.com
+                </Text>
                 <Ellipsis />
               </>
             )}
             {businessDetail?.address && (
-              <Text style={pdfStyle.bodyMd}>{businessDetail.address}</Text>
+              <Text style={pdfStyle.bodyMd}>
+                {businessDetail.address},Nepal ponox
+              </Text>
             )}
           </View>
         </View>
@@ -190,9 +207,10 @@ const HeaderSection = ({ businessDetail, pdfStyle }) => {
 
 const AmountDetailSection = ({ paymentDetails, pdfStyle }) => {
   const numberToWordFormatter = useNumberToWordFormatter();
+  const currencyFormatter = useCurrencyPositionFormatter();
   return (
     <View style={{ ...pdfStyle.justifyBetween, alignItems: "start" }}>
-      <View style={{ ...pdfStyle.flexCol, gap: 4, width: "60%" }}>
+      <View style={{ ...pdfStyle.flexCol, width: "58%" }}>
         <Text style={pdfStyle.headingMd}>Amount in Words</Text>
         <Text style={pdfStyle.bodyMd}>
           {numberToWordFormatter(paymentDetails?.total_amount ?? 0)}
@@ -201,13 +219,13 @@ const AmountDetailSection = ({ paymentDetails, pdfStyle }) => {
       <View
         style={{
           ...pdfStyle.justifyBetween,
-          width: "38%",
+          width: "41%",
           alignItems: "start",
         }}
       >
-        <Text style={pdfStyle.headingXl}>Total Amount:</Text>
+        <Text style={pdfStyle.headingXl}>Total Amount</Text>
         <Text style={pdfStyle.headingXl}>
-          Rs. {paymentDetails?.total_amount}
+          {currencyFormatter(paymentDetails?.total_amount ?? 0)}
         </Text>
       </View>
     </View>
@@ -217,7 +235,7 @@ const AmountDetailSection = ({ paymentDetails, pdfStyle }) => {
 const RemarksSection = ({ paymentDetails, pdfStyle }) => {
   if (!paymentDetails?.note) return null;
   return (
-    <View style={{ ...pdfStyle.flexCol, gap: 4, width: "58%" }}>
+    <View style={{ ...pdfStyle.flexCol, width: "58%" }}>
       <Text style={pdfStyle.headingMd}>Remarks</Text>
       <Text style={pdfStyle.bodyMd}>{paymentDetails?.note}</Text>
     </View>
@@ -228,10 +246,8 @@ const SignatureSection = ({ businessDetail, pdfStyle }) => {
   return (
     <View
       style={{
-        display: "flex",
-        flexDirection: "column",
+        ...pdfStyle.flexCol,
         alignItems: "flex-end",
-        gap: 4,
         marginTop: 12,
         alignSelf: "flex-end",
       }}
@@ -251,14 +267,15 @@ const SignatureSection = ({ businessDetail, pdfStyle }) => {
 };
 
 const PreviewPaymentPdf = ({ businessDetail, paymentDetails }) => {
-  console.log("pay", paymentDetails?.total_amount ?? 0);
   const pdfStyle = pdfStyleFn();
   return (
     <Document>
       <PreferencesProvider>
-        <Page size="a4" style={pdfStyle.page}>
+        <Page size="A4" style={pdfStyle.page}>
           <HeaderSection businessDetail={businessDetail} pdfStyle={pdfStyle} />
-          <Text style={pdfStyle.title}>{type}</Text>
+          <Text style={pdfStyle.title}>
+            {PAYMENT_TYPE_TITLE[paymentDetails?.type]}
+          </Text>
           <PaymentDetailSection
             paymentDetails={paymentDetails}
             pdfStyle={pdfStyle}
