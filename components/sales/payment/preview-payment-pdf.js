@@ -13,7 +13,7 @@ import {
 const pdfStyleFn = () => {
   //page size will be checked and scale will be set accordingly.
   //example for A4 pages 1.2
-  const scale = 1.2;
+  const scale = 1.5;
   return StyleSheet.create({
     page: {
       display: "flex",
@@ -74,7 +74,14 @@ const InfoText = ({ label, value }) => {
   const scale = 1.2;
   if (!value) return null;
   return (
-    <View style={{ ...pdfStyle.flexRow, justifyContent: "flex-start", gap: 6 }}>
+    <View
+      style={{
+        ...pdfStyle.flexRow,
+        justifyContent: "flex-start",
+        gap: 6,
+        maxWidth: "70%",
+      }}
+    >
       <Text style={{ ...pdfStyle.bodyMd, width: 55 * scale, flexShrink: 0 }}>
         {label}:
       </Text>
@@ -82,11 +89,12 @@ const InfoText = ({ label, value }) => {
         style={{
           ...pdfStyle.bodyMd,
           font: "medium",
+          backgroundColor: "red",
           color: "#211f26",
-          width: 60 * scale,
+          wordWrap: "break-word",
         }}
       >
-        {value}
+        {value} hasndsndhsadsadhsanda jsadasjdjas jkasdjasdkjsa
       </Text>
     </View>
   );
@@ -98,7 +106,9 @@ const PaymentDetailSection = ({ paymentDetails, pdfStyle }) => {
   const dateFormatter = useDateFormatter();
   return (
     <View style={pdfStyle.justifyBetween}>
-      <View style={{ ...pdfStyle.flexCol, alignItems: "flex-start", gap: 6 }}>
+      <View
+        style={{ ...pdfStyle.flexCol, alignItems: "flex-start", gap: 6 * 1.5 }}
+      >
         <InfoText
           label={type === "Payment In" ? "Received From" : "Paid By"}
           value={paymentDetails?.party_details?.name}
@@ -112,7 +122,9 @@ const PaymentDetailSection = ({ paymentDetails, pdfStyle }) => {
           value={paymentDetails?.party_details?.address}
         />
       </View>
-      <View style={{ ...pdfStyle.flexCol, alignItems: "flex-start", gap: 6 }}>
+      <View
+        style={{ ...pdfStyle.flexCol, alignItems: "flex-start", gap: 6 * 1.5 }}
+      >
         <InfoText label="Voucher No" value={paymentDetails?.number} />
         <InfoText
           label="Date"
@@ -229,7 +241,7 @@ const SignatureSection = ({ businessDetail, pdfStyle }) => {
           <Image
             alt="business signature"
             style={pdfStyle.signature}
-            src={paymentDetails.signature}
+            src={businessDetail.signature}
           />
         )}
       </View>
@@ -239,6 +251,7 @@ const SignatureSection = ({ businessDetail, pdfStyle }) => {
 };
 
 const PreviewPaymentPdf = ({ businessDetail, paymentDetails }) => {
+  console.log("pay", paymentDetails?.total_amount ?? 0);
   const pdfStyle = pdfStyleFn();
   return (
     <Document>

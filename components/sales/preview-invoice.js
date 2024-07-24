@@ -1,10 +1,10 @@
-import React, { useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import { Button } from "../ui/button";
 import { DownloadIcon, PrintIcon } from "../icons";
 import { HeadingLg } from "../ui/typography";
 import { GoBackButton } from "../ui/go-back-button";
 import { PaymentActions } from "./payment/payment-actions";
-import { usePDF } from "@react-pdf/renderer";
+import { BlobProvider, PDFViewer, usePDF } from "@react-pdf/renderer";
 import { PreviewPaymentPdf } from "./payment/preview-payment-pdf";
 import dynamic from "next/dynamic";
 import "react-pdf/dist/Page/AnnotationLayer.css";
@@ -18,7 +18,7 @@ const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
 const PreviewInvoice = ({ businessDetail, paymentDetails }) => {
   const targetRef = useRef(null);
 
-  const [instance] = usePDF({
+  const [instance, updateInstance] = usePDF({
     document: (
       <PreviewPaymentPdf
         businessDetail={businessDetail}
@@ -44,6 +44,15 @@ const PreviewInvoice = ({ businessDetail, paymentDetails }) => {
       iframe.contentWindow.print();
     };
   };
+
+  useEffect(() => {
+    updateInstance(
+      <PreviewPaymentPdf
+        businessDetail={businessDetail}
+        paymentDetails={paymentDetails}
+      />
+    );
+  });
 
   return (
     <div>
@@ -74,17 +83,12 @@ const PreviewInvoice = ({ businessDetail, paymentDetails }) => {
         </div>
       </div>
       <iframe ref={targetRef} className="hidden" />
-      <div className="w-[600px] aspect-[0.7] mx-auto pt-6">
+      <div className="w-[595px] h-[842px] mx-auto pt-6">
         {instance.loading || !instance?.url ? (
-          <div className="w-[600px] aspect-[0.7] mx-auto bg-surface animate-pulse rounded-3"></div>
+          <div className="w-[595px] h-[842px] mx-auto bg-surface animate-pulse rounded-3"></div>
         ) : (
-          <div className="aspect-[0.7] mx-auto flex justify-center rounded-3 relative overflow-hidden">
-            <DynamicPdfViewer
-              url={instance.url}
-              pageLoading={
-                <div className="w-[600px] aspect-[0.7] mx-auto bg-surface animate-pulse rounded-3" />
-              }
-            />
+          <div className="w-[595px] h-[842px] mx-auto flex justify-center rounded-3 bg-surface relative overflow-hidden">
+            <DynamicPdfViewer url={instance.url} pageLoading={false} />
           </div>
         )}
       </div>
