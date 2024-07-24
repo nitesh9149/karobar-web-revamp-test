@@ -1,5 +1,6 @@
 import { PreferencesProvider } from "@/context/preference";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
+import { useNumberToWordFormatter } from "@/hooks/use-number-to-words-formatter";
 import {
   Document,
   Page,
@@ -9,65 +10,72 @@ import {
   Image,
 } from "@react-pdf/renderer";
 
-const pdfStyle = StyleSheet.create({
-  page: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 18.5,
-    padding: 16,
-  },
-  title: {
-    fontSize: 14,
-    fontWeight: "bold",
-    color: "#211f26",
-    textAlign: "center",
-  },
-  businessLogo: { width: 34, height: 34, borderRadius: 4 },
-  karobarLogo: { width: 78, height: 24 },
-  signature: { width: 100, height: 100 },
-  justifyBetween: {
-    display: "flex",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  flexCol: {
-    display: "flex",
-    flexDirection: "column",
-  },
-  flexRow: {
-    display: "flex",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  headingXl: {
-    fontSize: 10,
-    fontWeight: "bold",
-    color: "#211f26",
-  },
-  headingLg: { fontSize: 12, font: "semibold", color: "#211f26" },
-  headingMd: {
-    fontSize: 8,
-    fontWeight: "semibold",
-    color: "#211f26",
-  },
-  bodyMd: {
-    fontSize: 6,
-    fontWeight: "normal",
-    color: "#65636d",
-  },
-});
+const pdfStyleFn = () => {
+  //page size will be checked and scale will be set accordingly.
+  //example for A4 pages 1.2
+  const scale = 1.2;
+  return StyleSheet.create({
+    page: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 18.5 * scale,
+      padding: 16 * scale,
+    },
+    title: {
+      fontSize: 14 * scale,
+      fontWeight: "bold",
+      color: "#211f26",
+      textAlign: "center",
+    },
+    businessLogo: { width: 34 * scale, height: 34 * scale, borderRadius: 4 },
+    karobarLogo: { width: 78 * scale, height: 24 * scale },
+    signature: { width: 100 * scale, height: 100 * scale },
+    justifyBetween: {
+      display: "flex",
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+    },
+    flexCol: {
+      display: "flex",
+      flexDirection: "column",
+    },
+    flexRow: {
+      display: "flex",
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+    },
+    headingXl: {
+      fontSize: 10 * scale,
+      fontWeight: "bold",
+      color: "#211f26",
+    },
+    headingLg: { fontSize: 12 * scale, font: "semibold", color: "#211f26" },
+    headingMd: {
+      fontSize: 8 * scale,
+      fontWeight: "semibold",
+      color: "#211f26",
+    },
+    bodyMd: {
+      fontSize: 6 * scale,
+      fontWeight: "normal",
+      color: "#65636d",
+    },
+  });
+};
 
 const Ellipsis = () => {
   return <span className="text-[#C3C3C3]">•</span>;
 };
 
 const InfoText = ({ label, value }) => {
+  const pdfStyle = pdfStyleFn();
+  const scale = 1.2;
   if (!value) return null;
   return (
-    <View style={{ ...pdfStyle.flexRow, gap: 6 }}>
-      <Text style={{ ...pdfStyle.bodyMd, width: 55, flexShrink: 0 }}>
+    <View style={{ ...pdfStyle.flexRow, justifyContent: "flex-start", gap: 6 }}>
+      <Text style={{ ...pdfStyle.bodyMd, width: 55 * scale, flexShrink: 0 }}>
         {label}:
       </Text>
       <Text
@@ -75,7 +83,7 @@ const InfoText = ({ label, value }) => {
           ...pdfStyle.bodyMd,
           font: "medium",
           color: "#211f26",
-          width: 100,
+          width: 60 * scale,
         }}
       >
         {value}
@@ -86,7 +94,7 @@ const InfoText = ({ label, value }) => {
 
 const type = "Payment In";
 
-const PaymentDetailSection = ({ paymentDetails }) => {
+const PaymentDetailSection = ({ paymentDetails, pdfStyle }) => {
   const dateFormatter = useDateFormatter();
   return (
     <View style={pdfStyle.justifyBetween}>
@@ -123,7 +131,7 @@ const PaymentDetailSection = ({ paymentDetails }) => {
   );
 };
 
-const HeaderSection = ({ businessDetail }) => {
+const HeaderSection = ({ businessDetail, pdfStyle }) => {
   return (
     <View style={{ ...pdfStyle.justifyBetween }}>
       <View style={{ ...pdfStyle.flexRow, gap: 6 }}>
@@ -168,12 +176,15 @@ const HeaderSection = ({ businessDetail }) => {
   );
 };
 
-const AmountDetailSection = ({ paymentDetails }) => {
+const AmountDetailSection = ({ paymentDetails, pdfStyle }) => {
+  const numberToWordFormatter = useNumberToWordFormatter();
   return (
     <View style={{ ...pdfStyle.justifyBetween, alignItems: "start" }}>
       <View style={{ ...pdfStyle.flexCol, gap: 4, width: "60%" }}>
         <Text style={pdfStyle.headingMd}>Amount in Words</Text>
-        <Text style={pdfStyle.bodyMd}>{paymentDetails?.amount_in_words}</Text>
+        <Text style={pdfStyle.bodyMd}>
+          {numberToWordFormatter(paymentDetails?.total_amount ?? 0)}
+        </Text>
       </View>
       <View
         style={{
@@ -191,7 +202,7 @@ const AmountDetailSection = ({ paymentDetails }) => {
   );
 };
 
-const RemarksSection = ({ paymentDetails }) => {
+const RemarksSection = ({ paymentDetails, pdfStyle }) => {
   if (!paymentDetails?.note) return null;
   return (
     <View style={{ ...pdfStyle.flexCol, gap: 4, width: "58%" }}>
@@ -201,7 +212,7 @@ const RemarksSection = ({ paymentDetails }) => {
   );
 };
 
-const SignatureSection = ({ businessDetail }) => {
+const SignatureSection = ({ businessDetail, pdfStyle }) => {
   return (
     <View
       style={{
@@ -228,18 +239,27 @@ const SignatureSection = ({ businessDetail }) => {
 };
 
 const PreviewPaymentPdf = ({ businessDetail, paymentDetails }) => {
-  console.log("rere", paymentDetails);
+  const pdfStyle = pdfStyleFn();
   return (
     <Document>
       <PreferencesProvider>
         <Page size="a4" style={pdfStyle.page}>
-          <HeaderSection businessDetail={businessDetail} />
+          <HeaderSection businessDetail={businessDetail} pdfStyle={pdfStyle} />
           <Text style={pdfStyle.title}>{type}</Text>
-          <PaymentDetailSection paymentDetails={paymentDetails} />
+          <PaymentDetailSection
+            paymentDetails={paymentDetails}
+            pdfStyle={pdfStyle}
+          />
           <View style={{ height: 2.5, backgroundColor: "#3AB98D" }} />
-          <AmountDetailSection paymentDetails={paymentDetails} />
-          <RemarksSection paymentDetails={paymentDetails} />
-          <SignatureSection businessDetail={businessDetail} />
+          <AmountDetailSection
+            paymentDetails={paymentDetails}
+            pdfStyle={pdfStyle}
+          />
+          <RemarksSection paymentDetails={paymentDetails} pdfStyle={pdfStyle} />
+          <SignatureSection
+            businessDetail={businessDetail}
+            pdfStyle={pdfStyle}
+          />
         </Page>
       </PreferencesProvider>
     </Document>
