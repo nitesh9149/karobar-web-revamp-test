@@ -5,8 +5,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { HeadingLg } from "@/components/ui/typography";
 import { GoBackButton } from "@/components/ui/go-back-button";
 import { useBusiness } from "@/context/business";
-import { PROFILE_TYPES } from "@/components/profile-type-radio-group";
 import { useRouter } from "next/router";
+import { PROFILE_TYPES } from "@/data/constants";
 
 const SIDEBAR_WIDTH = 260;
 

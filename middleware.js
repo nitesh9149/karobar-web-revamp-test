@@ -1,7 +1,11 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { APPLOCK_STATUS, BUSINESS_IDX, TOKEN_KEY } from "./data/constants";
-import { PROFILE_TYPES } from "./components/profile-type-radio-group";
+import {
+  APPLOCK_STATUS,
+  BUSINESS_IDX,
+  PROFILE_TYPES,
+  TOKEN_KEY,
+} from "./data/constants";
 import * as jose from "jose";
 
 export async function middleware(req) {
@@ -12,8 +16,7 @@ export async function middleware(req) {
   const businessIdx = cookies().get(BUSINESS_IDX)?.value;
   const encryptedAppLockStatus = cookies().get(APPLOCK_STATUS)?.value;
 
-  // middleware will not run often So there will be no any issue for fetching
-  // user
+  // middleware will not run often So there will be no any issue for fetching user
   const response = await fetch(process.env.NEXT_PUBLIC_API_URL + "/user/", {
     headers: { Authorization: `Token ${token}` },
   });
