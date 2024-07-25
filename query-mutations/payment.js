@@ -6,7 +6,7 @@ import {
   getPaymentAccountDetail,
   getPaymentAccounts,
   updatePaymentAccount,
-} from "@/services/payment";
+} from "@/services/payments";
 import {
   keepPreviousData,
   useInfiniteQuery,
