@@ -21,7 +21,6 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAuth } from "@/context/auth";
 import { ProfileTypeRadioGroup } from "./profile-type-radio-group";
-import { useCreateBusiness } from "@/query-mutations/business";
 import { BusinessCategoryComboBox } from "./business-category-combobox";
 import {
   Select,
@@ -35,6 +34,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import { getFirstCharUpperCase } from "@/utils";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { PROFILE_TYPES } from "@/data/constants";
+import { useCreateBusiness } from "@/features/business/queries-mutations";
 
 function AccountSwitch() {
   const { user } = useAuth();

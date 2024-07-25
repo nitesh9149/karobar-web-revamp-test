@@ -1,4 +1,4 @@
-import { useBusinessCategories } from "@/query-mutations/business";
+import { useBusinessCategories } from "@/features/business/queries-mutations";
 import { ButtonAsInput } from "./ui/button";
 import {
   Command,

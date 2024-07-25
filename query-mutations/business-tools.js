@@ -28,6 +28,7 @@ function useGreetingCards({ params } = {}) {
     placeholderData: keepPreviousData,
   });
 }
+
 function useGreetingCardsDetail(slug) {
   return useQuery({
     queryKey: ["greeting-cards-detail", slug],

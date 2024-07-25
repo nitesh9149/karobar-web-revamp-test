@@ -24,10 +24,10 @@ import { CountrySelect } from "./country-select";
 import { ArrowLeftIcon } from "../icons";
 import { REGION } from "@/config/region";
 import { BusinessCategoryComboBox } from "../business-category-combobox";
-import { useCreateBusiness } from "@/query-mutations/business";
 import Cookies from "js-cookie";
 import { BUSINESS_IDX, PROFILE_TYPES } from "@/data/constants";
 import { useBusiness } from "@/context/business";
+import { useCreateBusiness } from "@/features/business/queries-mutations";
 
 function AccountSetup({ profileType, stepBack }) {
   const router = useRouter();

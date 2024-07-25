@@ -2,8 +2,8 @@ import { BusinessForm } from "@/components/business-tools/business-cards/busines
 import { SelectBusinessCard } from "@/components/business-tools/business-cards/select-business-card";
 import { Page, PageHeader } from "@/components/ui/page";
 import { useAuth } from "@/context/auth";
+import { useBusinessDetail } from "@/features/business/queries-mutations";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { useBusinessDetail } from "@/query-mutations/business";
 import { NextSeo } from "next-seo";
 import { useState } from "react";
 

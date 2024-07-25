@@ -6,7 +6,7 @@ import {
   getBusinessCategories,
   getBusinessDetail,
   updateBusinessInfo,
-} from "@/services/business";
+} from "./services";
 import { useQuery, useMutation } from "@tanstack/react-query";
 
 const businessKeys = {

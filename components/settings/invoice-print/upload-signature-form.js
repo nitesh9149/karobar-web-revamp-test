@@ -18,8 +18,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { AuthorizedSignature } from "../my-account/authorized-signature";
-import { useUpdateBusinessInfo } from "@/query-mutations/business";
 import { useBusiness } from "@/context/business";
+import { useUpdateBusinessInfo } from "@/features/business/queries-mutations";
 
 const UploadSignatureDialogContent = ({ title, children, ...props }) => {
   return (
