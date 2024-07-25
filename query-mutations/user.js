@@ -56,7 +56,7 @@ function useCreateAppLock({ onSuccess, onError }) {
   });
 }
 
-function useUnlockAppLock({ onSuccess, onError }) {
+function useUnlockAppLock({ onSuccess, onError } = {}) {
   return useMutation({
     mutationFn: unlockAppLock,
     onSuccess: (data) => {

@@ -83,6 +83,14 @@ export async function middleware(req) {
     return NextResponse.redirect(new URL("/lock", req.url));
   }
 
+  console.log({
+    isAppLockPage,
+    business: Boolean(business),
+    appLockEnabled,
+    decryptedAppLockStatus,
+    unlocked: decryptedAppLockStatus?.unlocked,
+  });
+
   if (
     isAppLockPage &&
     business &&
