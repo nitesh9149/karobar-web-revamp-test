@@ -17,8 +17,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { partyKeys } from "./parties";
-import { useRouter } from "next/router";
+import { useInvalidateAllQueriesRelatedToTransaction } from "@/features/transaction/queries-mutations";
 
 // queries
 const transactionKeys = {
@@ -98,20 +97,15 @@ function useCreateOrUpdatePayment({
   onSuccess,
   onError,
 }) {
-  const router = useRouter();
+  const invalidateQueriesRelatedToTransaction =
+    useInvalidateAllQueriesRelatedToTransaction();
   const queryClient = useQueryClient();
-  const partyId = router.query.id;
+
   return useMutation({
     mutationFn: isEditMode ? updatePayment(paymentId) : postPayment,
     onSuccess(data) {
-      queryClient.invalidateQueries({ queryKey: partyKeys.lists() });
-      queryClient.invalidateQueries({ queryKey: transactionKeys.lists() });
-      partyId &&
-        queryClient.invalidateQueries({ queryKey: partyKeys.detail(partyId) });
-      queryClient.invalidateQueries({
-        queryKey: ["serial", "numbers"],
-      });
-
+      invalidateQueriesRelatedToTransaction();
+      queryClient.invalidateQueries({ queryKey: ["serial", "numbers"] });
       if (isEditMode) {
         queryClient.invalidateQueries({
           queryKey: transactionKeys.detail(paymentId),
@@ -146,15 +140,12 @@ function useRestoreTransaction({ onSuccess, onError } = {}) {
 
 // Must be removed form here
 function useDeletePayment(paymentId, { onSuccess, onError } = {}) {
-  const router = useRouter();
-  const queryClient = useQueryClient();
-  const partyId = router.query.id;
+  const invalidate = useInvalidateAllQueriesRelatedToTransaction();
+
   return useMutation({
     mutationFn: deletePayment(paymentId),
     onSuccess(data) {
-      queryClient.invalidateQueries({ queryKey: partyKeys.lists() });
-      queryClient.invalidateQueries({ queryKey: transactionKeys.lists() });
-      queryClient.invalidateQueries({ queryKey: partyKeys.detail(partyId) });
+      invalidate();
       onSuccess?.(data);
     },
     onError(errorResponse) {

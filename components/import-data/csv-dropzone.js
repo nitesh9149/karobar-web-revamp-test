@@ -4,13 +4,13 @@ import { useDropzone } from "react-dropzone";
 import { cn } from "@/utils";
 import { BodyMd, BodySm } from "../ui/typography";
 import { Button } from "../ui/button";
-import { usePartyBulkCreate } from "@/query-mutations/parties";
 import { useItemBulkCreate } from "@/query-mutations/items";
 import { PARTIES } from "./import-btn";
 import { itemColumns } from "./items/items-table";
 import { partyColumns } from "./parties/parties-table";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
+import { usePartyBulkCreate } from "@/features/parties/queries-mutations";
 
 const customDropzoneMessage = {
   "file-invalid-type": {
@@ -26,7 +26,7 @@ const customDropzoneMessage = {
   "file-too-large": {
     title: "Import Limit Exceeded",
     description:
-      " It seems like the number of entries in your file exceeds your maximum limit for a single import. Please upload 500 items for each upload & try again.",
+      " It seems like the number of entries in your file exceeds your maximum limit for a single import. Please upload a file smaller than 1MB or with 500 or less items for each upload & try again.",
   },
   "file-empty": {
     title: "Empty File",
@@ -202,7 +202,7 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
   const { getRootProps, getInputProps } = useDropzone({
     onDrop,
     maxFiles: 1,
-    maxSize: 10485760,
+    maxSize: 1048576,
     accept: {
       "text/csv": [".csv", ".xlsx"],
     },
@@ -301,7 +301,7 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
               or drag and drop
             </BodyMd>
             <BodySm>
-              Only excel file upto 500 entries & 10MB is supported.
+              Only excel file upto 500 entries & 1MB is supported.
             </BodySm>
           </>
         )}

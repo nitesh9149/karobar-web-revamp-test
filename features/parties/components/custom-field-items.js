@@ -24,10 +24,6 @@ import {
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { GoBackButton } from "@/components/ui/go-back-button";
 import { CustomFieldsOpenDialog } from "./custom-fields-dialog";
-import {
-  useDeletePartySettingsCustomField,
-  useUpdatePartySettings,
-} from "@/query-mutations/parties";
 import { Switch } from "@/components/ui/switch";
 import { debounce } from "lodash";
 import {
@@ -36,6 +32,10 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useFeatureSetting } from "@/context/feature-setting";
+import {
+  useDeletePartySettingsCustomField,
+  useUpdatePartySettings,
+} from "../queries-mutations";
 
 const IconTypes = {
   text: TextFieldsIcon,

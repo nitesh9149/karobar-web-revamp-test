@@ -305,8 +305,6 @@ const HeaderSection = ({ type, filterObj, categoryName, totalAmount }) => {
     isReportsLoading,
   ]);
 
-  console.log("repos", reports);
-
   return (
     <>
       {reports?.length > 0 && (

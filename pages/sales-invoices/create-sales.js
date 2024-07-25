@@ -7,8 +7,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 import { InvoiceLayoutWrapper } from "@/layouts/dashboard";
-import { useSerialNumbers } from "@/query-mutations/transactions";
 import { NextSeo } from "next-seo";
 
 export default function CreateSalesPage() {

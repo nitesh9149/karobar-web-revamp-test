@@ -53,6 +53,8 @@ export const AddItemForm = ({
   const { toast } = useToast();
   const [isSaveAndNewMode, setSaveAndNewMode] = useState(false);
 
+  const [currentTab, setCurrentTab] = useState("stock");
+
   //for quantity related inputs, we access decimal places from inv settings
   const { inventorySettings } = useFeatureSetting(
     useShallow((state) => ({
@@ -61,8 +63,7 @@ export const AddItemForm = ({
   );
 
   const createOrUpdateItemsMutation = useCreateOrUpdateInventoryItem({
-    isEditMode,
-    id: isEditMode ? initialvalues?.idx : null,
+    idx: isEditMode ? initialvalues?.idx : null,
     onSuccess: () => {
       toast({
         title: `Item ${isEditMode ? "updated" : "added"} successfully`,
@@ -92,8 +93,15 @@ export const AddItemForm = ({
         location: "itemLocation",
       };
       for (let key of Object.keys(errorObj)) {
+        let mappedErrorKey = backendToFrontEndMap[key];
+        //if error is in others section, we set tab to others section else to stock detail section
+        if (mappedErrorKey === "code" || mappedErrorKey === "itemLocation") {
+          setCurrentTab("others");
+        } else {
+          setCurrentTab("stock");
+        }
         form.setError(
-          backendToFrontEndMap[key],
+          mappedErrorKey,
           {
             type: "custom",
             message: errorObj[key][0],
@@ -204,12 +212,6 @@ export const AddItemForm = ({
       taxRate,
       itemLocation,
     } = values;
-    if (parseFloat(lowStockQuantity.stock) > parseFloat(openingStock.stock)) {
-      return toast({
-        intent: "destructiveOutline",
-        title: "Opening Stock cannot be less than Low Stock",
-      });
-    }
     const meta = { batch: null, serial: null };
     const formData = new FormData();
     formData.append("name", name);
@@ -282,7 +284,7 @@ export const AddItemForm = ({
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 mb-24">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="mb-16">
         <div className="space-y-6">
           <FormField
             control={form.control}
@@ -358,8 +360,12 @@ export const AddItemForm = ({
             />
           </div>
         </div>
-        <Tabs defaultValue="stock" className="w-full">
-          <TabsList aria-label="Pricing tab" className="my-5">
+        <Tabs
+          value={currentTab}
+          onValueChange={setCurrentTab}
+          className="w-full"
+        >
+          <TabsList className="my-4">
             <TabsTrigger value="stock">Stock Details</TabsTrigger>
             <TabsTrigger value="others">Others</TabsTrigger>
           </TabsList>
@@ -396,6 +402,7 @@ export const AddItemForm = ({
                             },
                           ]}
                           conversionRate={watchMeasuringUnit?.conversionRate}
+                          {...rest}
                         />
                       ) : (
                         <FormControl>
@@ -795,9 +802,9 @@ export const AddItemForm = ({
           </TabsContent>
         </Tabs>
         <div className="w-full fixed bottom-0">
-          <div className="space-y-8 bg-[#fff] w-full md:w-[600px]">
+          <div className="space-y-4 bg-background w-full md:w-[600px]">
             <div className="border border-border"></div>
-            <div className="flex justify-end gap-2 pb-6">
+            <div className="flex justify-end gap-2 pb-4">
               <ButtonWithLoader
                 className="order-last"
                 disabledAndLoading={

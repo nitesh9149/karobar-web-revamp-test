@@ -1,31 +1,45 @@
 import Image from "next/image";
 import { useCallback } from "react";
-import { useDropzone } from "react-dropzone";
+import { useDropzone, ErrorCode } from "react-dropzone";
 import { Button } from "./ui/button";
 import { cn } from "@/utils";
 import { TrashIcon } from "./icons";
+import { toast } from "@/hooks/use-toast";
 
 const ImageUpload = ({
   className,
+  btnClassName,
   value,
   onChange,
   placeholderSource = "/img/avatar.png",
 }) => {
   const onDrop = useCallback(
-    (acceptedFiles) => {
-      const file = acceptedFiles[0];
-      const uploadedFile = Object.assign(file, {
-        key: `${file.name}-${Date.now()}`,
-        preview: URL.createObjectURL(file),
-      });
-      onChange(uploadedFile);
+    (acceptedFiles, fileRejections) => {
+      if (fileRejections.length > 0) {
+        const error = fileRejections[0].errors[0];
+        if (error.code === ErrorCode.FileInvalidType) {
+          toast({
+            intent: "destructiveOutline",
+            title: "Please upload jpg, jpeg or png image only",
+          });
+        }
+      } else {
+        const file = acceptedFiles[0];
+        const uploadedFile = Object.assign(file, {
+          key: `${file.name}-${Date.now()}`,
+          preview: URL.createObjectURL(file),
+        });
+        onChange(uploadedFile);
+      }
     },
     [onChange]
   );
 
   const { getRootProps, getInputProps, open } = useDropzone({
     accept: {
-      "image/*": [".jpeg", ".jpg", ".png"],
+      "image/png": [".png"],
+      "image/jpeg": [".jpeg"],
+      "image/jpg": [".jpg"],
     },
     multiple: false,
     maxSize: 1024 * 1024 * 5,
@@ -92,7 +106,8 @@ const ImageUpload = ({
         }}
         className={cn(
           "rounded-4 border text-14 border-border bg-background cursor-pointer w-full px-0",
-          image ? "text-error" : "text-default"
+          image ? "text-error" : "text-default",
+          btnClassName
         )}
       >
         {image ? "Remove" : "Upload Photo"}

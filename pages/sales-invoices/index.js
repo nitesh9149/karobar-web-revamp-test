@@ -8,10 +8,10 @@ import {
 import { SalesTable } from "@/components/sales/sales-invoices/sales-table";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { useTransactions } from "@/query-mutations/transactions";
 import { formatBackendDate } from "@/utils";
 import { useDebounce } from "@uidotdev/usehooks";
 import React, { useState } from "react";
+import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 
 export default function SalesListPage() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -22,7 +22,7 @@ export default function SalesListPage() {
     range: undefined,
   });
   const debouncedSearchValue = useDebounce(searchTerm);
-  const { data, isLoading, hasNextPage, fetchNextPage } = useTransactions({
+  const { data, isLoading, hasNextPage, fetchNextPage } = useInfiniteTransactions({
     type: "sale",
     page_size: 15,
     search: debouncedSearchValue,

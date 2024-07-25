@@ -27,9 +27,9 @@ import { useRouter } from "next/router";
 import { useToast } from "@/hooks/use-toast";
 import {
   useChangePartyShareCode,
-  usePartyDetail,
   useCreateOrUpdateParty,
-} from "@/query-mutations/parties";
+  usePartyDetail,
+} from "../queries-mutations";
 
 function SendReminderDropdown() {
   const {

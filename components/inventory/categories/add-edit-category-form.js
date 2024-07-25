@@ -33,12 +33,16 @@ const CategoryDialogContent = ({ title, leadingNode, children }) => {
   );
 };
 
-const AddEditCategoryForm = ({ afterSuccess, mode, category, ...props }) => {
+const AddEditCategoryForm = ({
+  afterSuccess,
+  isEditMode,
+  category,
+  ...props
+}) => {
   const { toast } = useToast();
-  const isEditMode = mode === "edit";
 
   const createOrUpdateCategoryMutation = useCreateOrUpdateInventoryCategory({
-    mode,
+    isEditMode,
     onSuccess: (data) => {
       afterSuccess();
       toast({

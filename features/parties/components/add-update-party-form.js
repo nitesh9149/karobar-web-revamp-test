@@ -1,8 +1,4 @@
-import {
-  Button,
-  ButtonAsInput,
-  ButtonWithLoader,
-} from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -32,19 +28,6 @@ import { Fragment, forwardRef, useEffect, useState } from "react";
 import { formatISO } from "date-fns";
 import { useRouter } from "next/router";
 import { useForm } from "react-hook-form";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import {
-  Command,
-  CommandEmpty,
-  CommandInput,
-  CommandItem,
-  CommandItemIndicator,
-  CommandList,
-} from "@/components/ui/command";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
 import { useToast } from "@/hooks/use-toast";
@@ -52,18 +35,28 @@ import {
   usePartyDetail,
   usePartyCategories,
   useCreateOrUpdateParty,
+  useCreateOrUpdatePartyCategory,
 } from "../queries-mutations";
 import { ImageUpload } from "@/components/image-upload";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxLoader,
+} from "@/components/ui/combobox";
+import { useDebounce } from "@/hooks/use-debounce";
+import { PlusIcon } from "@/components/icons";
 
 const TO_GIVE = "To Give";
 const TO_RECIEVE = "To Recieve";
 
-export const paymentTypes = [
+const paymentTypes = [
   { label: "To Give", value: TO_GIVE },
   { label: "To Receive", value: TO_RECIEVE },
 ];
 
-export const AddEditPartyForm = ({
+const AddEditPartyForm = ({
   editMode,
   customFieldDialogOpen,
   setCustomFieldDialogOpen,
@@ -177,7 +170,7 @@ export const AddEditPartyForm = ({
       typeof userImage !== "string" &&
       formData.append("image", userImage ?? "");
 
-    partyCategory && formData.append("category", partyCategory);
+    formData.append("category", partyCategory ?? "");
     formData.append("name", fullName);
     phoneNumber && formData.append("phone_number", phoneNumber);
     formData.append("party_type", partyType);
@@ -212,9 +205,6 @@ export const AddEditPartyForm = ({
     }
   }, [setFocus, saveAndAddNewMode]);
 
-  // {(editMode && (uploadPartyImage || partyDetail?.image)) ||
-  // uploadPartyImage ? (
-
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
@@ -233,6 +223,7 @@ export const AddEditPartyForm = ({
                           onChange={(file) => onChange(file)}
                           type="file"
                           accept="image/*"
+                          btnClassName="bg-transparent"
                         />
                       </FormControl>
                     </FormItem>
@@ -290,7 +281,7 @@ export const AddEditPartyForm = ({
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Party Category</FormLabel>
-                        <PartyCategoryComboBox
+                        <PartyCategoryCombobox
                           value={field.value}
                           onChange={field.onChange}
                         />
@@ -331,14 +322,21 @@ export const AddEditPartyForm = ({
                 />
               </div>
             </div>
-            <Tabs defaultValue="credit" className="w-full">
+
+            <Tabs
+              className="w-full"
+              defaultValue={editMode ? "additional" : "credit"}
+            >
               <TabsList aria-label="Info tabs" className="mt-2 mb-8">
-                <TabsTrigger value="credit">Credit Info</TabsTrigger>
+                {!editMode && (
+                  <TabsTrigger value="credit">Credit Info</TabsTrigger>
+                )}
                 <TabsTrigger value="additional">Additional Info</TabsTrigger>
               </TabsList>
-              <TabsContent value="credit">
-                <div className="w-full md:max-w-[600px] grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  {!editMode && (
+
+              {!editMode && (
+                <TabsContent value="credit">
+                  <div className="w-full md:max-w-[600px] grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <div className="flex flex-col gap-3">
                       <FormField
                         control={form.control}
@@ -393,24 +391,25 @@ export const AddEditPartyForm = ({
                         }}
                       />
                     </div>
-                  )}
 
-                  <FormField
-                    control={form.control}
-                    name="asOfDate"
-                    render={({ field }) => (
-                      <FormItem className="bg-sidebar-neutral-5">
-                        <FormLabel>As of Date</FormLabel>
-                        <DatePicker
-                          date={field.value}
-                          setDate={field.onChange}
-                        />
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-              </TabsContent>
+                    <FormField
+                      control={form.control}
+                      name="asOfDate"
+                      render={({ field }) => (
+                        <FormItem className="bg-sidebar-neutral-5">
+                          <FormLabel>As of Date</FormLabel>
+                          <DatePicker
+                            date={field.value}
+                            setDate={field.onChange}
+                          />
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </TabsContent>
+              )}
+
               <TabsContent value="additional">
                 <div className="w-full md:max-w-[600px] grid grid-cols-1 lg:grid-cols-2 gap-6 mb-4">
                   <FormField
@@ -566,63 +565,86 @@ export const AddEditPartyForm = ({
   );
 };
 
-const PartyCategoryComboBox = forwardRef(({ value, onChange }, ref) => {
-  const [open, setOpen] = useState(false);
-  const partyCategoriesQuery = usePartyCategories();
+// Right now, It is meant to be used only within dialog
+const PartyCategoryCombobox = forwardRef(function (
+  { value, onChange },
+  inputRef
+) {
+  const [query, setQuery] = useState("");
+  const debouncedQuery = useDebounce(query);
 
-  const displayValue = partyCategoriesQuery?.data?.find(
-    (partyCategory) => partyCategory.idx === value
-  )?.name;
+  const { data: partyCategories, isLoading } = usePartyCategories({
+    search: debouncedQuery,
+  });
+
+  const { mutate: createPartyCategoryMutateFn } =
+    useCreateOrUpdatePartyCategory(false, {
+      onSuccess: (data) => {
+        onChange(data.idx);
+      },
+      onError: (error) => {
+        const message =
+          error?.response?.data?.detail?.name?.[0] || "Something went wrong";
+        toast({ title: message, intent: "destructiveOutline" });
+      },
+    });
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <FormControl>
-          <ButtonAsInput
-            ref={ref}
-            displayValue={displayValue}
-            intent="transparent"
-          >
-            {displayValue ?? "Select Party Category"}
-          </ButtonAsInput>
-        </FormControl>
-      </PopoverTrigger>
+    <Combobox
+      immediate
+      value={value}
+      onChange={(newValue) => {
+        const createNewEntry = newValue?.idx === null;
+        if (createNewEntry) {
+          createPartyCategoryMutateFn({ name: query });
+        }
+        onChange(newValue === value || createNewEntry ? null : newValue);
+      }}
+    >
+      <ComboboxInput
+        ref={inputRef}
+        intent="transparent"
+        placeholder="Search party category..."
+        onChange={(event) => setQuery(event.target.value)}
+        displayValue={(value) => {
+          return partyCategories?.find(
+            (partyCategory) => partyCategory.idx === value
+          )?.name;
+        }}
+      />
 
-      <PopoverContent
+      <ComboboxContent
         portal={false}
-        sameAsTriggerWidth
-        className="border border-border p-0"
+        sameAsInputWidth
+        afterLeave={() => setQuery("")}
+        className="max-h-[200px]"
       >
-        <Command>
-          <CommandInput placeholder="Search Party Category" />
-          <CommandEmpty>No Party Category Found</CommandEmpty>
-          <CommandList>
-            {partyCategoriesQuery?.data?.map((partyCategory) => {
-              const isSelected = partyCategory.idx === value;
-              return (
-                <CommandItem
-                  key={partyCategory.idx}
-                  value={partyCategory.name}
-                  onSelect={() => {
-                    setOpen(false);
-                    onChange(isSelected ? "" : partyCategory.idx);
-                  }}
-                >
-                  <CommandItemIndicator />
-                  {partyCategory.name}
-                </CommandItem>
-              );
-            })}
-          </CommandList>
-        </Command>
-      </PopoverContent>
-    </Popover>
+        {query.length > 0 && !partyCategories?.length ? (
+          <ComboboxItem value={{ idx: null, name: query }}>
+            <span className="mr-2">
+              <PlusIcon />
+            </span>
+            Add {query} to Categories
+          </ComboboxItem>
+        ) : isLoading ? (
+          <ComboboxLoader />
+        ) : (
+          partyCategories?.map((partyCategory) => (
+            <ComboboxItem key={partyCategory.idx} value={partyCategory.idx}>
+              {partyCategory.name}
+            </ComboboxItem>
+          ))
+        )}
+      </ComboboxContent>
+    </Combobox>
   );
 });
 
-PartyCategoryComboBox.displayName = "PartyCategoryComboBox";
+PartyCategoryCombobox.displayName = "PartyCategoryComboBox";
 
-export const partyTypes = [
+const partyTypes = [
   { label: "Customer", value: "customer" },
   { label: "Supplier", value: "supplier" },
 ];
+
+export { partyTypes, paymentTypes, AddEditPartyForm };

@@ -12,6 +12,7 @@ import { FormControl } from "./ui/form";
 import { BodySm } from "./ui/typography";
 import { cn } from "@/utils";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "./ui/hover-card";
 
 const PaymentSelect = React.forwardRef(
   ({ value, onChange, disabled, options = [] }, ref) => {
@@ -33,15 +34,16 @@ const PaymentSelect = React.forwardRef(
               options.map(({ idx, account_name, account_type, net_amount }) => (
                 <SelectItem hideIcon key={idx} value={idx}>
                   <SelectJustifyBetween>
-                    <span className="max-w-[70px] truncate">
-                      <SelectItemText>
-                        <span>
+                    <HoverCard>
+                      <HoverCardTrigger className="inline-block max-w-[70px] truncate">
+                        <SelectItemText>
                           {account_type === "cash"
                             ? account_name.split(" ")[0]
                             : account_name}
-                        </span>
-                      </SelectItemText>
-                    </span>
+                        </SelectItemText>
+                      </HoverCardTrigger>
+                      <HoverCardContent>{account_name}</HoverCardContent>
+                    </HoverCard>
                     <BodySm
                       className={cn(
                         "text-primary-hover ml-auto max-w-[150px] truncate",

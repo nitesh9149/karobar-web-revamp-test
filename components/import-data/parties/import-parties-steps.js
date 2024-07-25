@@ -34,7 +34,7 @@ function ImportPartiesSteps() {
         <ImportStep
           className="max-w-[340px]"
           title="2. Review & Adjust Data"
-          description="Review and adjust mappings before proceeding with the import."
+          description="Review the data to be imported from the app. If there are any errors, you can fix it from the app itself and make your data ready to import."
         />
         <ImportStep
           className="max-w-[340px]"

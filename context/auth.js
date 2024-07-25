@@ -36,7 +36,6 @@ function AuthProvider({ children }) {
         })
         .catch((error) => {
           setIsUserLoading(false);
-          console.log({ error });
         });
     }
   }, []);

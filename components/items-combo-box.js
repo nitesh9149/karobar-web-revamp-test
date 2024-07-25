@@ -10,7 +10,10 @@ import { BodySm, BodyXs } from "./ui/typography";
 import { formatNumber } from "@/utils";
 import { useInView } from "react-intersection-observer";
 import { useDebounce } from "@/hooks/use-debounce";
-import { useInventoryItems } from "@/query-mutations/inventory";
+import {
+  useInfiniteInventoryList,
+  useInfiniteInventoryTransactionList,
+} from "@/query-mutations/inventory";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { PlusIcon } from "./icons";
@@ -33,7 +36,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
   const currencyFormatter = useCurrencyPositionFormatter();
   const debouncedQuery = useDebounce(query, 200);
   const { data, isFetchingNextPage, fetchNextPage, isFetching } =
-    useInventoryItems({
+    useInfiniteInventoryList({
       search: debouncedQuery,
     });
 

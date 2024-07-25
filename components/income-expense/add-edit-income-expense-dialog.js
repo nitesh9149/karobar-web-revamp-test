@@ -13,12 +13,12 @@ import { useToggle } from "@/hooks/use-toggle";
 
 export const AddEditIncomeExpenseDialog = ({
   mode = "Add",
+  isDisableSaveAndAddnew = false,
   expenseDetail,
   paymentMethods,
   prevSerialNumber,
   category,
   type = "expense",
-  isLoading,
 }) => {
   const [showExpenseDialog, setShowExpenseDialog] = useState(false);
   const [showPrefixDialog, togglePrefixDialog] = useToggle(false);
@@ -33,7 +33,7 @@ export const AddEditIncomeExpenseDialog = ({
         <Tooltip>
           <DialogTrigger asChild>
             {mode === "Add" ? (
-              <Button disabled={isLoading} iconStart={PlusIcon} size="2">
+              <Button iconStart={PlusIcon} size="2">
                 Add New {typeTitle}
               </Button>
             ) : (
@@ -53,6 +53,7 @@ export const AddEditIncomeExpenseDialog = ({
           <IncomeExpenseForm
             mode={mode}
             type={type}
+            isDisableSaveAndAddnew={isDisableSaveAndAddnew}
             expenseDetail={expenseDetail}
             prevSerialNumber={prevSerialNumber}
             category={category}

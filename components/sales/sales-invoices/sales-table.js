@@ -18,17 +18,14 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Badge } from "@/components/ui/badge";
-import { SalesActions, SalesTableActions } from "./sales-table-actions";
+import { SalesTableActions } from "./sales-table-actions";
 import {
-  formatDate,
-  formatNumber,
   getDueDuration,
   getInvoiceStatus,
 } from "@/utils";
 import { NoInvoiceEmptyView } from "@/components/no-invoice-empty-view";
 import { useInView } from "react-intersection-observer";
 import { DateTooltip } from "@/components/date-tooltip";
-import { useReduceSerialNumber } from "@/query-mutations/inventory";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 function SalesTable({ salesList, isLoading, hasNextPage, fetchNextPage }) {

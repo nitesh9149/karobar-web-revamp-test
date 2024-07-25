@@ -20,10 +20,11 @@ import { IconButton } from "@/components/ui/icon-button";
 import { useEffect, useState } from "react";
 
 const InvoiceTableRow = ({
-  control,
   settings,
+  field,
   taxRate,
   form,
+  editMode,
   index,
   remove,
 }) => {
@@ -60,6 +61,21 @@ const InvoiceTableRow = ({
           discountAmount.toFixed(2)
         );
       }
+
+      if (editMode) {
+        const units = [];
+        if (field?.name.primary_unit_title) {
+          units.push({ title: field?.name.primary_unit_title, value: 1 });
+        }
+        if (field?.name.secondary_unit_title) {
+          units.push({
+            title: field?.name.secondary_unit_title,
+            value: field?.name.conversion_rate,
+          });
+        }
+        setUnits(units);
+      }
+      
       form.setValue(`invoiceItems.${index}.taxAmount`, taxAmount.toFixed(2));
       form.setValue(`invoiceItems.${index}.amount`, amount.toFixed(2));
     }
@@ -72,13 +88,15 @@ const InvoiceTableRow = ({
     index,
     isdiscountAmountFocused,
     isAmountFocused,
+    field,
+    editMode,
   ]);
 
   return (
     <>
       <TableRow className="border-none">
         <FormField
-          control={control}
+          control={form.control}
           name={`invoiceItems.${index}.name`}
           render={({ field }) => (
             <td className="relative p-0 h-12 border-soft border">
@@ -96,7 +114,6 @@ const InvoiceTableRow = ({
                     setItemName(name);
                   }}
                   fillBillingItem={(data) => {
-                    console.log("billing item", data);
                     form.setValue(`invoiceItems.${index}.quantity`, 1);
                     form.setValue(
                       `invoiceItems.${index}.rate`,
@@ -125,7 +142,7 @@ const InvoiceTableRow = ({
           )}
         />
         <FormField
-          control={control}
+          control={form.control}
           name={`invoiceItems.${index}.quantity`}
           render={({ field }) => {
             return (
@@ -151,7 +168,7 @@ const InvoiceTableRow = ({
           }}
         />
         <FormField
-          control={control}
+          control={form.control}
           name={`invoiceItems.${index}.rate`}
           render={({ field }) => {
             return (
@@ -169,7 +186,7 @@ const InvoiceTableRow = ({
           <td className="relative p-0 h-12 border-soft border">
             <div className="flex h-full">
               <FormField
-                control={control}
+                control={form.control}
                 name={`invoiceItems.${index}.discountPercent`}
                 render={({ field }) => (
                   <DiscountCell
@@ -182,7 +199,7 @@ const InvoiceTableRow = ({
                 )}
               />
               <FormField
-                control={control}
+                control={form.control}
                 name={`invoiceItems.${index}.discountAmount`}
                 render={({ field }) => (
                   <DiscountCell
@@ -215,7 +232,7 @@ const InvoiceTableRow = ({
         )}
         {settings?.itemWiseTax && (
           <FormField
-            control={control}
+            control={form.control}
             name={`invoiceItems.${index}.taxPercent`}
             render={({ field }) => {
               return (
@@ -243,7 +260,7 @@ const InvoiceTableRow = ({
           />
         )}
         <FormField
-          control={control}
+          control={form.control}
           name={`invoiceItems.${index}.amount`}
           render={({ field }) => {
             const handleAmountChange = (value) => {
@@ -296,7 +313,12 @@ const InvoiceTableRow = ({
                 onChange={(value) => {
                   handleAmountChange(value);
                 }}
-                onDeleteClick={() => remove(index)}
+                onDeleteClick={() => {
+                  remove(index);
+                  if (index == 0) {
+                    form.setValue("totalAmount", "");
+                  }
+                }}
               />
             );
           }}

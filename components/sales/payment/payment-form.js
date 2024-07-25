@@ -38,24 +38,47 @@ import { PrefixDialogContent, PrefixForm } from "./prefix-form";
 import { IconButton } from "@/components/ui/icon-button";
 import { useCreateOrUpdatePayment } from "@/query-mutations/transactions";
 import { Slot } from "@radix-ui/react-slot";
-import { cn, incrementSerialNumber } from "@/utils";
+import { cn, getImageWithPreviews, incrementSerialNumber } from "@/utils";
 import { BodySm } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { DeletePaymentAlertDialog } from "./payment-actions";
 import { AlertDialog } from "@/components/ui/alert-dialog";
 import { PartiesCombobox } from "@/components/parties-combobox";
 
-const PaymentDialogContent = ({ title, children, trailingNode, ...props }) => {
+const PAYMENT_TYPE = {
+  paymentIn: "payment-in",
+  paymentOut: "payment-out",
+};
+
+// payment types get's mapped to the title that is to be displayed in UI
+const PAYMENT_TYPE_TITLE = {
+  "payment-in": "Payment In",
+  "payment-out": "Payment Out",
+};
+
+const PaymentDialogContent = ({
+  type,
+  title,
+  isEditMode = false,
+  children,
+  trailingNode,
+  ...props
+}) => {
   const [showPrefixDialog, setShowPrefixDialog] = useState(false);
+
   return (
     <DialogContentBordered
       className="max-w-[550px]"
-      title={title}
+      title={
+        title || `${isEditMode ? "Edit" : "Add"} ${PAYMENT_TYPE_TITLE[type]}`
+      }
       hidden={showPrefixDialog}
       trailingNode={trailingNode}
       {...props}
     >
       <Slot
+        type={type}
+        isEditMode={isEditMode}
         showPrefixDialog={showPrefixDialog}
         setShowPrefixDialog={setShowPrefixDialog}
       >
@@ -65,34 +88,30 @@ const PaymentDialogContent = ({ title, children, trailingNode, ...props }) => {
   );
 };
 
-const getImageWithPreviews = (...args) => {
-  return args.map((image, i) => {
-    if (image) {
-      return { id: `image_${i}`, preview: image };
-    } else {
-      return null;
-    }
-  });
-};
-
 const PaymentForm = ({
   type,
+  isEditMode = false,
+  serialNumber,
+  initialDisableField,
+  removeSaveAndNew = false,
+
   paymentDetails,
+  paymentMethods,
+
   closeDialog,
   showPrefixDialog,
   setShowPrefixDialog,
-  serialNumber,
-  isEditMode = false,
-  paymentMethods,
-  showSaveAndNew = true,
-  initialDisableField,
   deleteConfirmationDialogOpen,
   setDeleteConfirmationDialogOpen,
+
   ...props
 }) => {
   const { toast } = useToast();
+  const isPaymentIn = type === PAYMENT_TYPE.paymentIn;
+
   const currencyFormatter = useCurrencyPositionFormatter();
   const [isSaveAndNewMode, setSaveAndNewMode] = useState(false);
+
   const [disableField, setDisableField] = useState(
     initialDisableField || false
   );
@@ -134,11 +153,13 @@ const PaymentForm = ({
       const partyName = form.getValues()?.party?.name;
       const amount = form.getValues()?.totalAmount;
       toast({
-        intent: type === "Payment In" ? "successOutline" : "destructiveOutline",
-        title: `${type} ${isEditMode ? "Updated" : "Recorded"} Successfully!`,
+        intent: isPaymentIn ? "successOutline" : "destructiveOutline",
+        title: `${PAYMENT_TYPE_TITLE[type]} ${
+          isEditMode ? "updated" : "recorded"
+        } successfully!`,
         description: isEditMode
-          ? `${partyName}'s ${type} has been updated.`
-          : type === "Payment In"
+          ? `${partyName}'s ${PAYMENT_TYPE_TITLE[type]} has been updated.`
+          : isPaymentIn
           ? `${partyName} has given ${currencyFormatter(amount ?? 0)} to you.`
           : `You gave ${currencyFormatter(amount ?? 0)} to ${partyName}.`,
       });
@@ -158,12 +179,16 @@ const PaymentForm = ({
               ?.idx || "",
           images: [null, null, null],
         });
-        return setSaveAndNewMode(false);
+        setSaveAndNewMode(false);
+        return;
       }
+
       closeDialog();
     },
+
     onError: ({ response }) => {
       const errorObj = response?.data?.detail;
+
       const backendToFrontEndMap = {
         number: "receiptNumber",
         date: "date",
@@ -172,6 +197,7 @@ const PaymentForm = ({
         from_account: "paymentMethod",
         note: "note",
       };
+
       for (let key of Object.keys(errorObj)) {
         form.setError(
           backendToFrontEndMap[key],
@@ -182,8 +208,10 @@ const PaymentForm = ({
           { shouldFocus: true }
         );
       }
+
       const message =
         errorObj?.non_field_errors?.[0] ?? errorObj?.field_errors?.[0];
+
       if (message) {
         toast({
           intent: "destructiveOutline",
@@ -211,10 +239,7 @@ const PaymentForm = ({
     formData.append("total_amount", totalAmount);
     formData.append("from_account", paymentMethod);
     formData.append("note", note);
-    formData.append(
-      "type",
-      type === "Payment In" ? "payment-in" : "payment-out"
-    );
+    formData.append("type", type);
 
     images.forEach((image, i) => {
       if (image?.type) {
@@ -223,6 +248,7 @@ const PaymentForm = ({
         formData.append(`image_${i + 1}`, "");
       }
     });
+
     createOrUpdatePaymentMutation.mutate(formData);
   }
 
@@ -324,7 +350,7 @@ const PaymentForm = ({
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        {type === "Payment In" ? "Received" : "Paid"} Amount
+                        {isPaymentIn ? "Received" : "Paid"} Amount
                       </FormLabel>
                       <FormControl>
                         <PositiveDecimalInput
@@ -424,13 +450,13 @@ const PaymentForm = ({
             ) : (
               <Fragment>
                 <ButtonWithLoader
+                  type="submit"
+                  intent="primary"
                   disabledAndLoading={
                     !isSaveAndNewMode && createOrUpdatePaymentMutation.isPending
                   }
-                  intent="primary"
-                  type="submit"
                 >
-                  {isEditMode ? "Update" : "Save"} {type}
+                  {isEditMode ? "Update" : "Save"} {PAYMENT_TYPE_TITLE[type]}
                 </ButtonWithLoader>
                 {isEditMode ? (
                   <DialogClose asChild>
@@ -438,7 +464,7 @@ const PaymentForm = ({
                       Cancel
                     </Button>
                   </DialogClose>
-                ) : (
+                ) : !removeSaveAndNew ? (
                   <ButtonWithLoader
                     onClick={() => setSaveAndNewMode(true)}
                     disabledAndLoading={
@@ -451,7 +477,7 @@ const PaymentForm = ({
                   >
                     Save & New
                   </ButtonWithLoader>
-                )}
+                ) : null}
               </Fragment>
             )}
           </DialogFooterBordered>
@@ -511,6 +537,7 @@ const PrefixDialog = ({
             intent="transparent"
             iconEnd={<ChevronRight />}
             displayValue
+            containerClassname="truncate"
             type="button"
           >
             {value}
@@ -548,4 +575,4 @@ const AmountIndicator = ({ value }) => {
   );
 };
 
-export { PaymentDialogContent, PaymentForm };
+export { PAYMENT_TYPE, PAYMENT_TYPE_TITLE, PaymentDialogContent, PaymentForm };

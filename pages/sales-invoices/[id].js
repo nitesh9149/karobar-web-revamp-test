@@ -16,11 +16,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useSerialNumbers, useTransactionDetail } from "@/features/transaction/queries-mutations";
 import { InvoiceLayoutWrapper } from "@/layouts/dashboard";
-import {
-  useSerialNumbers,
-  useTransactionDetail,
-} from "@/query-mutations/transactions";
 import { NextSeo } from "next-seo";
 import { useRouter } from "next/router";
 
@@ -57,7 +54,7 @@ export default function CreateSalesPage() {
               prevSerialNumber={prevSerialNumber}
               transactionDetail={transactionDetail}
               showDiscountSection={
-                Number(transactionDetail?.details.discount_percent) >= 0
+                Number(transactionDetail?.details.discount_percent) > 0
                   ? true
                   : false
               }

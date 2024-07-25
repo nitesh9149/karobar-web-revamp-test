@@ -12,7 +12,7 @@ import {
 import { BodySm } from "@/components/ui/typography";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useInventoryItems } from "@/query-mutations/inventory";
+import { useInfiniteInventoryList } from "@/query-mutations/inventory";
 import { SearchInput } from "@/components/ui/input";
 import {
   Select,
@@ -72,7 +72,7 @@ export function ItemsTable() {
     fetchNextPage,
     isFetching,
     isFetchingNextPage,
-  } = useInventoryItems({
+  } = useInfiniteInventoryList({
     search: debouncedSearch,
     category: category === "all" ? "" : category,
     item_type: type === "all" ? "" : type,
@@ -243,7 +243,9 @@ export function ItemsTable() {
                       )}
                     </TableCell>
                     <TableCell>
-                      {item?.net_quantity > item?.low_stock ? (
+                      {item?.item_type === "service" ? (
+                        TABLE_FALLBACK_TEXT
+                      ) : item?.net_quantity > item?.low_stock ? (
                         <p className="text-nowrap">
                           {quantityFormatter(item?.net_quantity ?? 0)}{" "}
                           {item?.primary_unit_title}
@@ -282,14 +284,16 @@ export function ItemsTable() {
                         : TABLE_FALLBACK_TEXT}
                     </TableCell>
                     <TableCell>
-                      {item?.purchase_price
+                      {item?.purchase_price && item?.item_type === "product"
                         ? currencyFormatter(item.purchase_price)
                         : TABLE_FALLBACK_TEXT}
                     </TableCell>
                     <TableCell>
                       <div className="gap-x-3 flex items-center justify-between">
                         <p className="text-nowrap">
-                          {currencyFormatter(item?.stock_value ?? 0)}
+                          {item?.item_type === "product"
+                            ? currencyFormatter(item?.stock_value ?? 0)
+                            : TABLE_FALLBACK_TEXT}
                         </p>
                         <div onClick={(e) => e.stopPropagation()}>
                           <ItemOperationDropdown

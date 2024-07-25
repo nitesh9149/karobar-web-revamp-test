@@ -41,7 +41,6 @@ import { BodyMd, BodySm } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { cn, incrementSerialNumber } from "@/utils";
 import { PaymentSelect } from "@/components/payment-select";
-import { usePaymentAccounts } from "@/query-mutations/payment";
 import { MultiImageUpload } from "@/components/multi-image-upload";
 import {
   DropdownMenu,
@@ -65,11 +64,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { useToggle } from "@/hooks/use-toggle";
-import { formatISO } from "date-fns";
+import { addDays, differenceInDays, formatISO } from "date-fns";
 import { useCreateOrUpdateSales } from "@/query-mutations/sales";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
 import { useRouter } from "next/router";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 
 function CreateEditSalesForm({
   type,
@@ -89,16 +89,20 @@ function CreateEditSalesForm({
   const [receiveChecked, setReceiveChecked] = useState(false);
   const [showPrefixDialog, togglePrefixDialog] = useToggle(false);
   const [isDiscountAmountFocused, setIsDiscountAmountFocused] = useState(false);
+
   const { toast } = useToast();
   const router = useRouter();
-  const { inventorySettings, taxRate } = useFeatureSetting(
+
+  const { inventorySettings, taxRate, transactionSettings } = useFeatureSetting(
     useShallow((state) => ({
       inventorySettings: state.inventorySettings,
       taxRate: state.taxRate,
+      transactionSettings: state.transactionSettings,
     }))
   );
 
   const imagesFieldName = ["image_1", "image_2", "image_3"];
+
   const transactionImages = imagesFieldName.map((fieldName) =>
     transactionDetail?.[fieldName]
       ? {
@@ -108,6 +112,34 @@ function CreateEditSalesForm({
       : null
   );
   const additionalCharges = transactionDetail?.details.meta.additional_charges;
+
+  const invoiceItemsDetail = transactionDetail?.items.map((item) => {
+    const obj = {
+      name: {
+        idx: item.item,
+        name: item.item_name,
+        sales_price: item.rate,
+        primary_unit_title: item.primary_unit_title,
+        secondary_unit_title: item.secondary_unit_title,
+        conversion_rate: item.conversion_rate,
+      },
+      quantity: Number(item.quantity),
+      rate: Number(item.rate),
+      discountPercent: item.discount_percent.toString(),
+      discountAmount: "",
+      taxPercent: item.tax_percent,
+      taxAmount: "",
+      amount: "",
+    };
+    return obj;
+  });
+
+  const daysInDueDate = transactionDetail?.due_date
+    ? differenceInDays(
+        new Date(transactionDetail?.due_date),
+        new Date(transactionDetail?.date)
+      ).toString()
+    : "none";
 
   const defaultValues = {
     party: transactionDetail?.party
@@ -123,7 +155,7 @@ function CreateEditSalesForm({
     date: transactionDetail?.date
       ? new Date(transactionDetail?.date)
       : new Date(),
-    invoiceItems: [
+    invoiceItems: invoiceItemsDetail || [
       {
         name: "",
         quantity: "",
@@ -153,7 +185,7 @@ function CreateEditSalesForm({
     roundOff: Number(transactionDetail?.details.round_off) || 0,
     receivedAmount: transactionDetail?.used_amount || "",
     paymentMode: transactionDetail?.from_account || "",
-    dueDate: "",
+    dueDate: daysInDueDate,
     images: transactionImages,
   };
 
@@ -161,11 +193,11 @@ function CreateEditSalesForm({
     resolver: zodResolver(invoiceSchema),
     defaultValues: defaultValues,
   });
+
   const { fields, append, remove } = useFieldArray({
     name: "charges",
     control: form.control,
   });
-  console.log("form", form.watch(), editMode);
 
   const { data: paymentMethods } = usePaymentAccounts();
 
@@ -192,7 +224,9 @@ function CreateEditSalesForm({
   const discountPercent = form.watch("discount").discountPercent || 0;
 
   const taxPercent = form.watch("tax").taxPercent;
+
   const roundOffValue = form.watch("roundOff");
+
   const charges = form
     .watch("charges")
     ?.reduce((total, curr) => total + Number(curr.charge), 0);
@@ -225,6 +259,7 @@ function CreateEditSalesForm({
       subtotal - discountAmount + taxAmount + charges + roundOffValue;
     if (subtotal) {
       subtotal && form.setValue("totalAmount", Number(total).toFixed(2));
+      form.clearErrors("totalAmount");
     }
   }, [
     charges,
@@ -256,7 +291,6 @@ function CreateEditSalesForm({
       });
     },
     onError: (error) => {
-      console.log("err", error);
       toast({
         intent: "destructiveOutline",
         title: error?.response?.data?.detail || "Something Went Wrong",
@@ -265,24 +299,12 @@ function CreateEditSalesForm({
   });
 
   function onSubmit(data) {
-    let isBillingItemsError = false;
     const isBillingItems = data.invoiceItems.filter(
       (element) => element.rate || element.quantity || element.item_name
     );
-    isBillingItems.forEach((element) => {
-      if (!element.name || !Number(element.quantity)) {
-        isBillingItemsError = true;
-      }
-    });
-    if (isBillingItemsError) {
-      toast({
-        intent: "destructiveOutline",
-        title: "Please fill billing details",
-      });
-      return;
-    }
-    console.log("vals", data);
+
     const additionalCharges = data?.charges;
+
     const billingItems = data?.invoiceItems?.map((obj) => {
       const { name, rate, quantity, taxPercent, discountPercent } = obj;
       return {
@@ -294,7 +316,7 @@ function CreateEditSalesForm({
         discount_percent: discountPercent || 0,
       };
     });
-    console.log("charges", additionalCharges);
+
     let formData = new FormData();
     formData.append("type", type);
     formData.append("number", data.invoiceNumber);
@@ -304,23 +326,46 @@ function CreateEditSalesForm({
     formData.append("note", data.remarks);
     formData.append("total_amount", data.totalAmount);
     formData.append("used_amount", data.receivedAmount);
+
+    const dueDate = addDays(new Date(), Number(data.dueDate));
+    
     formData.append(
       "meta",
       JSON.stringify({
         details: {
-          tax_percent: data.tax.taxPercent === "None" ? 0 : data.tax.taxPercent,
+          ...(data.tax.taxPercent !== "None" && {
+            tax_percent: data.tax.taxPercent,
+          }),
           discount_percent: data.discount.discountPercent,
-          // due_date: formatISO(new Date()),
           round_off: data.roundOff,
           additional_charges: additionalCharges,
+          ...(!isNaN(Number(data.dueDate)) && {
+            due_date: formatISO(new Date(dueDate)),
+          }),
         },
         billing_items: isBillingItems.length ? billingItems : [],
       })
     );
-    for (const value of formData.values()) {
-      console.log("formdata", value);
+
+    data.images.forEach((image, i) => {
+      if (!editMode) {
+        image?.type && formData.append(`image_${i + 1}`, image);
+      } else {
+        if (!image) {
+          formData.append(`image_${i + 1}`, "");
+        } else {
+          image?.type && formData.append(`image_${i + 1}`, image);
+        }
+      }
+    });
+    if (data.receivedAmount > data.totalAmount) {
+      toast({
+        intent: "destructiveOutline",
+        title: "Please enter valid amount",
+      });
+    } else {
+      createOrUpdateSalesMutation.mutate(formData);
     }
-    createOrUpdateSalesMutation.mutate(formData);
   }
   return (
     <Form {...form}>
@@ -455,8 +500,10 @@ function CreateEditSalesForm({
           <div className="mb-8">
             <InvoiceTable
               form={form}
+              editMode={editMode}
               inventorySettings={inventorySettings}
               taxRate={transformTaxOptions(taxRate)}
+              itemsDetail={transactionDetail?.items}
             />
           </div>
           <div className="flex justify-between flex-wrap gap-6 items-start">
@@ -782,16 +829,17 @@ function CreateEditSalesForm({
                         Add Tax
                       </Button>
                     )}
-                    {!fields.length && (
-                      <Button
-                        onClick={() => append({ title: "", charge: "" })}
-                        iconStart={PlusIcon}
-                        className="flex-shrink-0 p-0"
-                        intent="plain"
-                      >
-                        Add Charges
-                      </Button>
-                    )}
+                    {!fields.length &&
+                      transactionSettings.enableAdditionalCharges && (
+                        <Button
+                          onClick={() => append({ title: "", charge: "" })}
+                          iconStart={PlusIcon}
+                          className="flex-shrink-0 p-0"
+                          intent="plain"
+                        >
+                          Add Charges
+                        </Button>
+                      )}
                     {fields.length > 0 && (
                       <Button
                         onClick={() => append({ title: "", charge: "" })}
@@ -802,7 +850,7 @@ function CreateEditSalesForm({
                         Add More Charges
                       </Button>
                     )}
-                    {!showRoundoff && (
+                    {!showRoundoff && transactionSettings.enableRoundOff && (
                       <Button
                         onClick={() => {
                           setShowRoundoff(true);

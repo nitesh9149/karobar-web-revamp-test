@@ -1,4 +1,3 @@
-"use client";
 import { PdfIcon, UnfoldIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
@@ -52,11 +51,15 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { DateTooltip } from "@/components/date-tooltip";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { Dialog } from "@/components/ui/dialog";
-import { PaymentDialogContent, PaymentForm } from "./payment-form";
+import {
+  PAYMENT_TYPE_TITLE,
+  PaymentDialogContent,
+  PaymentForm,
+} from "./payment-form";
 import { ImageGridWithPreviews } from "@/components/image-preview";
 import { TextHoverCard, RemarkHoverCard } from "@/components/hover-cards";
 
-const PaymentSection = ({ type = "Payment In" }) => {
+const PaymentSection = ({ type }) => {
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [selectedDate, setSelectedDate] = useState({
@@ -69,7 +72,7 @@ const PaymentSection = ({ type = "Payment In" }) => {
 
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
     useTransactions({
-      type: type === "Payment In" ? "payment-in" : "payment-out",
+      type,
       search: debouncedSearch,
       ordering: sortBy,
       from_account: selectedPaymentMode === "all" ? null : selectedPaymentMode,
@@ -104,7 +107,7 @@ const PaymentSection = ({ type = "Payment In" }) => {
         <div className="h-full pb-6">
           <div className="flex flex-col sm:flex-row justify-start sm:justify-between items=start sm:items-center pb-6 gap-y-2">
             <HeadingLg>
-              {type} ({paymentsCount})
+              {PAYMENT_TYPE_TITLE[type]} ({paymentsCount})
             </HeadingLg>
             <AddPaymentDialog type={type} paymentMethods={paymentMethods} />
           </div>
@@ -194,7 +197,7 @@ const PaymentSection = ({ type = "Payment In" }) => {
                 </TableHeader>
                 <TableBody>
                   {isLoading ? (
-                    <TableSkeleton col={6} />
+                    <TableSkeleton col={7} />
                   ) : (
                     paymentsData?.map((payment) => (
                       <PaymentRow
@@ -205,7 +208,7 @@ const PaymentSection = ({ type = "Payment In" }) => {
                       />
                     ))
                   )}
-                  {isFetchingNextPage && <TableSkeleton row={10} col={6} />}
+                  {isFetchingNextPage && <TableSkeleton row={10} col={7} />}
                 </TableBody>
               </Table>
             )}
@@ -262,7 +265,7 @@ const PaymentRow = ({ payment, type, paymentMethods }) => {
           <Tooltip>
             <TooltipTrigger asChild>
               <IconButton
-                href={`/sales/preview-invoice?paymentId=${payment.idx}`}
+                href={`/payment-invoice?paymentId=${payment.idx}`}
                 intent="ghost"
               >
                 <PdfIcon />
@@ -273,11 +276,10 @@ const PaymentRow = ({ payment, type, paymentMethods }) => {
           <PaymentActions type={type} paymentDetails={payment} />
         </TableCell>
       </TableRow>
+
       <Dialog open={isPaymentDialogOpen} onOpenChange={setIsPaymentDialogOpen}>
-        <PaymentDialogContent title={`Edit ${type}`}>
+        <PaymentDialogContent type={type} isEditMode>
           <PaymentForm
-            type={type}
-            isEditMode
             paymentDetails={payment}
             paymentMethods={paymentMethods}
             closeDialog={() => {
@@ -427,10 +429,15 @@ const PaymentEmptySection = ({ type, paymentMethods }) => {
             : "Record your Payment Out"}
         </EmptyTitle>
         <EmptyDescription>
-          Click on the Add {type} button and start managing your transactions.
+          Click on the Add {PAYMENT_TYPE_TITLE[type]} button and start managing
+          your transactions.
         </EmptyDescription>
         <EmptyFooter>
-          <AddPaymentDialog type={type} paymentMethods={paymentMethods} />
+          <AddPaymentDialog
+            type={type}
+            removeSaveAndNew
+            paymentMethods={paymentMethods}
+          />
         </EmptyFooter>
       </div>
     </Empty>

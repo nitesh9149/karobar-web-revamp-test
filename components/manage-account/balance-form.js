@@ -37,11 +37,6 @@ import {
 } from "../ui/select";
 import { formatISO } from "date-fns";
 import { useRouter } from "next/router";
-import {
-  paymentAccountKeys,
-  useAdjustBalance,
-  usePaymentAccounts,
-} from "@/query-mutations/payment";
 import { toast } from "@/hooks/use-toast";
 import { Fragment, useState } from "react";
 import {
@@ -51,11 +46,16 @@ import {
   AlertDialogFooter,
   AlertDialogTrigger,
 } from "../ui/alert-dialog";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   useDeleteTransaction,
   useUpdateTransaction,
-} from "@/query-mutations/transactions";
-import { useQueryClient } from "@tanstack/react-query";
+} from "@/features/transaction/queries-mutations";
+import {
+  useAdjustBalance,
+  usePaymentAccounts,
+  paymentAccountKeys,
+} from "@/features/payment-accounts/queries-mutations";
 
 const BalanceDialogContent = ({ title, children, ...props }) => {
   return (

@@ -21,8 +21,6 @@ export function ScanQrCode({ id, afterSuccess, updateId }) {
       );
 
       ws.addEventListener("open", (...args) => {
-        console.log("open", args);
-
         ws.send(
           JSON.stringify({
             type: "get_uuid",

@@ -501,20 +501,7 @@ const getSidebarOptions = (accountType) => {
                     </g>
                   </svg>
                 ),
-              categories: [
-                {
-                  title: "Items List",
-                  href: "/inventory/items-list",
-                },
-                {
-                  title: "Categories",
-                  href: "/inventory/categories",
-                },
-                {
-                  title: "Units",
-                  href: "/inventory/units",
-                },
-              ],
+              href: "/inventory",
             },
         isPersonalAccount
           ? null
@@ -733,7 +720,7 @@ const getSidebarOptions = (accountType) => {
           href: "/expense",
         },
         {
-          title: "Other Income",
+          title: isPersonalAccount ? "Income" : "Other Income",
           Icon({ useFill }) {
             return useFill ? (
               <svg

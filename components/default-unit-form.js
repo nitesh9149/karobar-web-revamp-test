@@ -171,6 +171,7 @@ const DefaultUnitForm = ({
                         decimalPlace={inventorySettings.decimalPlaces}
                         intent="transparent"
                         placeholder="eg. 1"
+                        disabled={!watchPrimaryUnit || !watchSecondaryUnit}
                         {...field}
                       />
                     </FormControl>

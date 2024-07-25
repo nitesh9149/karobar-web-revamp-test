@@ -96,16 +96,10 @@ const stockSchema = z
     date: z.coerce.date(),
     note: z.string().optional(),
   })
-  .refine(
-    (val) =>
-      val.quantity?.stock !== undefined &&
-      val.quantity?.stock !== null &&
-      val.quantity?.stock !== "",
-    {
-      message: "Stock Quantity is required",
-      path: ["quantity"],
-    }
-  );
+  .refine((val) => val.quantity?.stock >= 1, {
+    message: "Stock Quantity is required",
+    path: ["quantity"],
+  });
 
 function StockForm({
   type,
@@ -139,10 +133,10 @@ function StockForm({
         type: "primary",
       },
       rate: isEditMode
-        ? type === "add"
-          ? parseFloat(item?.purchase_price) || 0
-          : parseFloat(item?.sales_price) || 0
-        : parseFloat(initialValues?.rate || 0),
+        ? parseFloat(initialValues?.rate || 0)
+        : type === "add"
+        ? parseFloat(item?.purchase_price) || 0
+        : parseFloat(item?.sales_price) || 0,
       date: initialValues?.date || new Date(),
       note: initialValues?.note || "",
     },
@@ -168,7 +162,7 @@ function StockForm({
 
   const addReduceMutation = useAddReduceStock({
     isEditMode,
-    id: item?.idx,
+    idx: item?.idx,
     onSuccess: () => {
       toast({
         intent: type === "add" ? "successOutline" : "destructiveOutline",
@@ -236,7 +230,7 @@ function StockForm({
               <FormField
                 control={form.control}
                 name="quantity"
-                render={({ field }) => (
+                render={({ field: { value, onChange, ...rest } }) => (
                   <FormItem>
                     <FormLabel className="capitalize">
                       {isEditMode ? "Quantity" : `Quantity to ${type}`}
@@ -247,8 +241,8 @@ function StockForm({
                       <UnitsInputWIthSelect
                         decimalPlace={inventorySettings.decimalPlaces}
                         intent="transparent"
-                        value={field.value}
-                        onChange={field.onChange}
+                        value={value}
+                        onChange={onChange}
                         conversionRate={item?.conversion_rate || 1}
                         options={[
                           {
@@ -260,6 +254,7 @@ function StockForm({
                             label: item?.secondary_unit_title,
                           },
                         ]}
+                        {...rest}
                       />
                     ) : (
                       <FormControl>
@@ -267,14 +262,13 @@ function StockForm({
                           decimalPlace={inventorySettings.decimalPlaces}
                           intent="transparent"
                           disabled={disableField}
-                          value={field.value.stock}
-                          onChange={(value) =>
-                            field.onChange({ ...field.value, stock: value })
-                          }
+                          value={value.stock}
+                          onChange={(val) => onChange({ ...value, stock: val })}
                           className={item?.primary_unit_title && "pr-16"}
                           endIcon={
                             item?.primary_unit_title && item.primary_unit_title
                           }
+                          {...rest}
                         />
                       </FormControl>
                     )}
@@ -513,7 +507,6 @@ function BatchStockForm({ type, onClose, itemId, currentStock, ...props }) {
 
   const { data: batches, isLoading: isBatchesLoading } =
     useAllInventoryBatches(itemId);
-  console.log("bat", batches);
 
   return (
     <Form {...form}>
@@ -684,17 +677,13 @@ function SerialAddStock({ className }) {
         <div>
           <div className="mb-4 rounded-4 px-4 py-3 space-y-4 bg-tertiary">
             <div className="flex items-center justify-between">
-              <BodyMd weight="400" className="text-default-secondary">
-                Current Stock
-              </BodyMd>
-              <BodyMd weight="500">{currentStock} Pcs</BodyMd>
+              <BodyMd className="text-default-secondary">Current Stock</BodyMd>
+              <BodyMd className="font-medium">{currentStock} Pcs</BodyMd>
             </div>
             {currentStock !== currentStock + fields.length && (
               <div className="flex items-center justify-between">
-                <BodyMd weight="400" className="text-default-secondary">
-                  New Stock
-                </BodyMd>
-                <BodyMd className="text-primary" weight="500">
+                <BodyMd className="text-default-secondary">New Stock</BodyMd>
+                <BodyMd className="text-primary font-medium">
                   {currentStock + fields.length} Pcs
                 </BodyMd>
               </div>
@@ -794,17 +783,14 @@ function SerialReduceStock({ className, item, onClose }) {
 
   function onsubmit(e) {
     e.preventDefault();
-    console.log(reduceNums);
     reduceSerialNumberMutation.mutate({ serial_number_idxs: reduceNums });
   }
 
   return (
     <form onSubmit={onsubmit} className={className}>
       <div className="flex bg-tertiary rounded-4 px-4 py-3 items-center justify-between">
-        <BodyMd weight="400" className="text-default-secondary">
-          Current Stock
-        </BodyMd>
-        <BodyMd weight="500">7 Pcs</BodyMd>
+        <BodyMd className="text-default-secondary">Current Stock</BodyMd>
+        <BodyMd className="font-medium">7 Pcs</BodyMd>
       </div>
       <div className="mt-4">
         {!debouncedSearch && serialNums?.count < 1 ? (

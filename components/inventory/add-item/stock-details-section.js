@@ -176,7 +176,7 @@ export const StockDetailsSection = ({
                 <DialogTrigger asChild>
                   <Card className="cursor-pointer flex-row items-center">
                     <CardBody>
-                      <BodyMd weight="600">Opening Stock</BodyMd>
+                      <BodyMd className="font-semibold">Opening Stock</BodyMd>
                       <BodySm id="stockDesc">
                         Add serial numbers of opening stocks
                       </BodySm>
@@ -276,7 +276,7 @@ export const StockDetailsSection = ({
               <span className="p-1">
                 <BellIcon />
               </span>
-              <BodyMd weight="600">Low Stock Alert</BodyMd>
+              <BodyMd className="font-semibold">Low Stock Alert</BodyMd>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <IconButton intent="ghost" size="1">
@@ -317,6 +317,7 @@ export const StockDetailsSection = ({
                         { label: selectedPrimaryUnit, value: "primary" },
                         { label: selectedSecondaryUnit, value: "secondary" },
                       ]}
+                      {...rest}
                     />
                   ) : (
                     <FormControl>

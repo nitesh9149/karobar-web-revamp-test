@@ -8,8 +8,8 @@ import {
   AddUpdateAccountDialogContent,
   AddUpdateAccountForm,
 } from "../add-update-account-form";
-import { usePaymentAccounts } from "@/query-mutations/payment";
 import { AccountCard, AccountCardSkeleton } from "./account-card";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 
 export function BrowseAccounts() {
   const { data, isLoading } = usePaymentAccounts();

@@ -1,7 +1,5 @@
 import { PlusIcon } from "@/components/icons";
-
 import { Button } from "@/components/ui/button";
-
 import {
   Table,
   TableBody,
@@ -10,17 +8,16 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-
 import { BodySm } from "@/components/ui/typography";
 import { useFieldArray } from "react-hook-form";
 import { Fragment } from "react";
 import { InvoiceTableRow } from "./invoice-table-row";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { useFeatureSetting } from "@/context/feature-setting";
-import { useShallow } from "zustand/react/shallow";
 
-function InvoiceTable({ form, inventorySettings, taxRate }) {
+function InvoiceTable({ form, inventorySettings, taxRate, editMode }) {
+
   const currencyFormatter = useCurrencyPositionFormatter();
+  
   const { fields, append, remove, update } = useFieldArray({
     name: "invoiceItems",
     control: form.control,
@@ -37,6 +34,7 @@ function InvoiceTable({ form, inventorySettings, taxRate }) {
   const totalDiscountAmount = form
     .watch("invoiceItems")
     ?.reduce((total, curr) => total + Number(curr.discountAmount), 0);
+
 
   return (
     <>
@@ -60,13 +58,12 @@ function InvoiceTable({ form, inventorySettings, taxRate }) {
             {fields.map((field, index) => (
               <InvoiceTableRow
                 key={field.id}
-                control={form.control}
+                editMode={editMode}
                 settings={inventorySettings}
                 taxRate={taxRate}
                 field={field}
                 index={index}
                 form={form}
-                item={form.watch("invoiceItems")[index]}
                 remove={remove}
                 update={update}
               />

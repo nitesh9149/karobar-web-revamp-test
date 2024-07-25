@@ -1,12 +1,8 @@
 import React, { useState } from "react";
 import { cn } from "@/utils";
 import Image from "next/image";
-import { BodySm } from "./ui/typography";
-import { FormControl } from "./ui/form";
-import {
-  useCreateOrUpdateParty,
-  useInfinitePartiesList,
-} from "@/query-mutations/parties";
+import { BodySm } from "@/components/ui/typography";
+import { FormControl } from "@/components/ui/form";
 import {
   Combobox,
   ComboboxContent,
@@ -14,12 +10,16 @@ import {
   ComboboxInput,
   ComboboxItem,
   ComboboxLoader,
-} from "./ui/combobox";
+} from "@/components/ui/combobox";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { PlusIcon } from "./icons";
 import { useToast } from "@/hooks/use-toast";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import {
+  useCreateOrUpdateParty,
+  useInfinitePartiesList,
+} from "@/features/parties/queries-mutations";
 
 const PartiesCombobox = React.forwardRef(function (
   {
@@ -34,15 +34,15 @@ const PartiesCombobox = React.forwardRef(function (
   },
   ref
 ) {
-  const currencyFormatter = useCurrencyPositionFormatter();
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebounce(query);
+  const currencyFormatter = useCurrencyPositionFormatter();
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
     useInfinitePartiesList({
-      params: {
-        search: debouncedQuery,
-      },
+      params: { search: debouncedQuery },
+      staleTime: Infinity,
+      refetchOnMount: "always",
     });
 
   const partiesCount = data?.pages?.[0]?.count ?? 0;
@@ -64,7 +64,9 @@ const PartiesCombobox = React.forwardRef(function (
       onChange(response);
     },
     onError: ({ response }) => {
-      const errorMessage = response?.data?.detail;
+      const errorMessage =
+        response?.data?.detail?.non_field_errors?.[0] ??
+        response?.data?.detail?.field_errors?.[0];
       return toast({
         intent: "destructiveOutline",
         title: errorMessage || "Something went wrong",
@@ -77,7 +79,13 @@ const PartiesCombobox = React.forwardRef(function (
       immediate
       disabled={disabled}
       value={value}
-      onChange={(value, e) => {
+      onChange={(value) => {
+        if (query?.length > 100) {
+          return toast({
+            title: "Party Name cannot be more than 100 characters",
+            intent: "destructiveOutline",
+          });
+        }
         onChange(value);
         if (value?.idx === null) {
           createPartyMutation.mutate({ formData: { name: query } });

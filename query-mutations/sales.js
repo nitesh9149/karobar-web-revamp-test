@@ -1,7 +1,8 @@
-import { createSales, updateSales } from "@/services/sales";
+import { createSales, deleteSales, updateSales } from "@/services/sales";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/router";
-import { transactionKeys } from "./transactions";
+import { paymentAccountKeys } from "@/features/payment-accounts/queries-mutations";
+import { transactionKeys } from "@/features/transaction/queries-mutations";
 
 function useCreateOrUpdateSales({ editMode, onSuccess, onError }) {
   const router = useRouter();
@@ -28,4 +29,18 @@ function useCreateOrUpdateSales({ editMode, onSuccess, onError }) {
     },
   });
 }
-export { useCreateOrUpdateSales };
+
+function useDeleteSales({ onSuccess }) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteSales,
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({
+        queryKey: transactionKeys.infiniteLists(),
+      });
+      queryClient.invalidateQueries({ queryKey: paymentAccountKeys.lists() });
+      onSuccess?.(data);
+    },
+  });
+}
+export { useCreateOrUpdateSales, useDeleteSales };

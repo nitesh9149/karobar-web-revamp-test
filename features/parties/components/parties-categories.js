@@ -29,23 +29,33 @@ import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import {
   Empty,
   EmptyDescription,
+  EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty-state";
 import {
   AddCategoryForm,
   CategoryDialogContent,
 } from "@/components/add-category-form";
+import { useToast } from "@/hooks/use-toast";
+import { useNumberFormatter } from "@/hooks/use-number-formatter";
+import { SearchInput } from "@/components/ui/input";
+import { useDebounce } from "@/hooks/use-debounce";
+import Image from "next/image";
 import {
   useDeletePartyCategory,
   usePartyCategories,
-} from "@/query-mutations/parties";
-import { useToast } from "@/hooks/use-toast";
-import { useNumberFormatter } from "@/hooks/use-number-formatter";
+} from "../queries-mutations";
 
 export const PartiesCategories = () => {
+  const [query, setQuery] = useState("");
+  const debouncedQuery = useDebounce(query);
   const numberFormatter = useNumberFormatter();
-  const { data: partyCategories, isLoading } = usePartyCategories();
 
+  const { data: partyCategories, isLoading } = usePartyCategories({
+    search: debouncedQuery,
+  });
+
+  const isInitialParams = debouncedQuery === "";
   return (
     <div className="w-full">
       <div className="flex flex-col items-start md:items-center md:flex-row justify-between mb-6 gap-y-4">
@@ -56,7 +66,7 @@ export const PartiesCategories = () => {
         <AddCategoryDialog />
       </div>
 
-      {!isLoading && !partyCategories.length ? (
+      {isInitialParams && !isLoading && !partyCategories.length ? (
         <Empty className="max-w-[400px] px-4 pt-10 pb-16 flex flex-col items-center justify-center">
           <div className="px-10 py-9">
             <NoPartiesCreatedIcon />
@@ -66,37 +76,67 @@ export const PartiesCategories = () => {
               No Parties Category Created Yet!
             </EmptyTitle>
             <EmptyDescription>
-              Add Additional fields for item details and manage items easily on
-              inventory.
+              Group parties under various categories to find them easily
             </EmptyDescription>
           </div>
         </Empty>
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Category Name</TableHead>
-              <TableHead>Total Parties</TableHead>
-              <TableHead>Action</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              <TableSkeleton col={3} />
-            ) : (
-              partyCategories.map(({ total_parties, idx, name }) => (
-                <TableRow key={idx}>
-                  <TableCell>{name}</TableCell>
-                  <TableCell>{numberFormatter(total_parties)}</TableCell>
-                  <TableCell className="gap-3">
-                    <EditCategoryDialog name={name} idx={idx} />
-                    <DeleteCategoryDialog idx={idx} />
-                  </TableCell>
+        <div className="space-y-4">
+          <SearchInput
+            size="slim"
+            value={query}
+            onValueChange={setQuery}
+            placeholder="Search party category..."
+          />
+
+          {partyCategories?.length > 0 ? (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Category Name</TableHead>
+                  <TableHead>Total Parties</TableHead>
+                  <TableHead>Action</TableHead>
                 </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
+              </TableHeader>
+              <TableBody>
+                {isLoading ? (
+                  <TableSkeleton col={3} />
+                ) : (
+                  partyCategories?.map(({ total_parties, idx, name }) => (
+                    <TableRow key={idx}>
+                      <TableCell>{name}</TableCell>
+                      <TableCell>{numberFormatter(total_parties)}</TableCell>
+                      <TableCell className="gap-3">
+                        <EditCategoryDialog name={name} idx={idx} />
+                        <DeleteCategoryDialog idx={idx} />
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          ) : (
+            <div className="h-full grid place-content-center">
+              <Empty>
+                <figure className="w-[226px] aspect-square  mx-auto relative">
+                  <Image
+                    fill
+                    className="object-cover"
+                    src="/img/empty-list.webp"
+                    alt="Image for Empty List"
+                  />
+                </figure>
+                <EmptyHeader className="max-w-[400px] px-3">
+                  <EmptyTitle>No Category Found</EmptyTitle>
+                  <EmptyDescription>
+                    Please search different category name or create new
+                    category.
+                  </EmptyDescription>
+                </EmptyHeader>
+              </Empty>
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

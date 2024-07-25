@@ -28,7 +28,6 @@ export const SerialNumberForm = ({ number, onChange }) => {
   });
 
   function onSubmit(values) {
-    console.log(values);
     onChange(values.serialNumber);
   }
 

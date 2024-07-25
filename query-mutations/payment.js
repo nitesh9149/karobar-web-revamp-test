@@ -5,7 +5,6 @@ import {
   getPaginatedPaymentAccounts,
   getPaymentAccountDetail,
   getPaymentAccounts,
-  transferBalance,
   updatePaymentAccount,
 } from "@/services/payment";
 import {

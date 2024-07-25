@@ -34,21 +34,23 @@ import {
   EmptyDescription,
   EmptyTitle,
 } from "@/components/ui/empty-state";
-import {
-  useInfiniteTransactions,
-  useSerialNumbers,
-} from "@/query-mutations/transactions";
 import { useDebounce } from "@/hooks/use-debounce";
 import { cn, getInvoiceStatus, incrementSerialNumber } from "@/utils";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
-import { usePaymentAccounts } from "@/query-mutations/payment";
 import { ImageGridWithPreviews } from "@/components/image-preview";
 import { usePartyDetail } from "../queries-mutations";
 import {
   PaymentForm,
   PaymentDialogContent,
+  PAYMENT_TYPE,
+  PAYMENT_TYPE_TITLE,
 } from "@/components/sales/payment/payment-form";
+import {
+  useInfiniteTransactions,
+  useSerialNumbers,
+} from "@/features/transaction/queries-mutations";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -56,8 +58,8 @@ function PartiesRelatedTransactions() {
   const router = useRouter();
   const partyId = router.query.id;
   const [query, setQuery] = useState("");
-  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [filterBy, setFilterBy] = useState(ALL_TRANSACTIONS);
+  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
 
   const debouncedQuery = useDebounce(query);
 
@@ -167,12 +169,11 @@ function PartiesRelatedTransactions() {
 }
 
 function PartyTransactionRow({ transaction }) {
-  const { data: paymentAccounts } = usePaymentAccounts();
   const [open, setOpen] = useState(false);
+  const { data: paymentAccounts } = usePaymentAccounts();
+  const currencyFormatter = useCurrencyPositionFormatter();
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
     useState(false);
-
-  const currencyFormatter = useCurrencyPositionFormatter();
 
   const {
     party_net_balance,
@@ -189,6 +190,7 @@ function PartyTransactionRow({ transaction }) {
   } = transaction;
 
   const status = getInvoiceStatus(total_amount, used_amount);
+
   const isPartyOpeningBalance = type === "party-opening-balance";
 
   const transactionTypesWithoutUserAddedSerialNumber = [
@@ -222,6 +224,7 @@ function PartyTransactionRow({ transaction }) {
           <DateTooltip date={new Date(date)} />
         </TableCell>
         <TableCell>{currencyFormatter(Math.abs(total_amount))}</TableCell>
+
         <TableCell>
           {type === "party-opening-balance" ||
           type === "payment-in" ||
@@ -257,22 +260,17 @@ function PartyTransactionRow({ transaction }) {
       {["payment-in", "payment-out"].includes(transaction.type) && (
         <Dialog open={open} onOpenChange={setOpen}>
           <PaymentDialogContent
+            isEditMode
+            type={transaction.type}
             hidden={deleteConfirmationDialogOpen}
-            title={`Edit ${
-              transaction.type === "payment-in" ? "Payment In" : "Payment Out"
-            }`}
           >
             <PaymentForm
-              type={
-                transaction.type === "payment-in" ? "Payment In" : "Payment Out"
-              }
-              deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-              setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-              isEditMode={true}
               initialDisableField={true}
               paymentDetails={transaction}
               paymentMethods={paymentAccounts}
               closeDialog={() => setOpen(false)}
+              deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+              setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
             />
           </PaymentDialogContent>
         </Dialog>
@@ -303,7 +301,7 @@ function AddTransactionDropdownMenu() {
           align="end"
         >
           <PaymentInOutDropdownMenuItem
-            type="Payment In"
+            type={PAYMENT_TYPE.paymentIn}
             open={paymentInDialogOpen}
             setOpen={setPaymentInDialogOpen}
             paymentDetails={{
@@ -317,7 +315,7 @@ function AddTransactionDropdownMenu() {
           />
 
           <PaymentInOutDropdownMenuItem
-            type="Payment Out"
+            type={PAYMENT_TYPE.paymentOut}
             paymentDetails={{
               party: partyDetails?.idx,
               party_details: {
@@ -342,10 +340,10 @@ function PaymentInOutDropdownMenuItem({
   setDropdownOpen,
   paymentDetails,
 }) {
-  const { data: paymentAccounts } = usePaymentAccounts();
   const { data } = useSerialNumbers();
-  const prevSerialNumber =
-    data?.[type === "Payment In" ? "payment-in" : "payment-out"] || "";
+  const { data: paymentAccounts } = usePaymentAccounts();
+
+  const prevSerialNumber = data?.[type] || "";
   const serialNumber = incrementSerialNumber(prevSerialNumber);
 
   return (
@@ -361,7 +359,7 @@ function PaymentInOutDropdownMenuItem({
       <DialogTrigger asChild>
         <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
           <DropdownMenuIcon>
-            {type === "Payment In" ? (
+            {type === PAYMENT_TYPE.paymentIn ? (
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="16"
@@ -418,11 +416,11 @@ function PaymentInOutDropdownMenuItem({
               </svg>
             )}
           </DropdownMenuIcon>
-          {type}
+          {PAYMENT_TYPE_TITLE[type]}
         </DropdownMenuItem>
       </DialogTrigger>
 
-      <PaymentDialogContent title={`Add ${type}`}>
+      <PaymentDialogContent title={`Add ${PAYMENT_TYPE_TITLE[type]}`}>
         <PaymentForm
           serialNumber={serialNumber}
           type={type}

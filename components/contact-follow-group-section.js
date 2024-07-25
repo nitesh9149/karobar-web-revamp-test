@@ -6,7 +6,6 @@ import { useContactInfo } from "@/query-mutations/support";
 
 function ContactFollowGroupSection() {
   const { data } = useContactInfo();
-  console.log("Data", data);
   return (
     <Fragment>
       {data?.contacts.length > 0 && (

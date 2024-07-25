@@ -35,7 +35,6 @@ export default function CustomUpload() {
     setSelectedFile(null);
     setPreview(null);
   };
-  console.log(selectedFile);
   return (
     <div className="flex items-center gap-2">
       {preview && (

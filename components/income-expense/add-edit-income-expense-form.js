@@ -36,7 +36,6 @@ import { PaymentSelect } from "../payment-select";
 import { useToast } from "@/hooks/use-toast";
 import { incrementSerialNumber } from "@/utils";
 import { PrefixDialogContent, PrefixForm } from "../sales/payment/prefix-form";
-import { IconButton } from "../ui/icon-button";
 import { useTransactionDetail } from "@/query-mutations/transactions";
 import { useCreateOrUpdateIncomeExpense } from "@/query-mutations/income-expense";
 import { IncomeExpenseCategorySelect } from "../income-expense-category-select";
@@ -56,11 +55,12 @@ const IncomeExpenseDialogContent = ({ title, children, ...props }) => {
 const IncomeExpenseForm = ({
   mode,
   type = "expense",
+  isDisableSaveAndAddnew,
   readOnlyMode = false,
   expenseDetail = { image_1: null, image_2: null, image_3: null },
   prevSerialNumber,
   category,
-  paymentMethods,
+  paymentMethods = [],
   showPrefixDialog,
   togglePrefixDialog,
   openCategoryDialog,
@@ -162,13 +162,25 @@ const IncomeExpenseForm = ({
     {
       mode,
       onSuccess: (data) => {
-        form.reset();
         if (saveAndAddNewMode) {
           setSaveAndAddNewMode(false);
           setSerialNumber(incrementSerialNumber(data.number));
         } else {
           onSaveExpense();
         }
+        const resetValues = {
+          number: serialNumber,
+          date: new Date(),
+          category: "",
+          totalAmount: "",
+          paymentMethod: paymentMethods[0]?.idx,
+          note: "",
+          expenseItems: form.watch("expenseItems").length
+            ? [{ name: "", quantity: "", rate: "" }]
+            : [],
+          expenseImages: [null, null, null],
+        };
+        form.reset(resetValues);
         toast({
           intent: "successOutline",
           title: `${typeTitle} ${
@@ -476,15 +488,12 @@ const IncomeExpenseForm = ({
                   <DeleteIncomeExpenseItem
                     type={type}
                     expenseIdx={expenseDetail?.idx}
-                    afterSuccess={() => {
-                      console.log("after success invokedddd!!");
-                    }}
                   />
                 </AlertDialog>
               </Fragment>
             ) : (
               <Fragment>
-                {mode == "Add" && (
+                {mode == "Add" && !isDisableSaveAndAddnew && (
                   <ButtonWithLoader
                     disabledAndLoading={
                       saveAndAddNewMode &&

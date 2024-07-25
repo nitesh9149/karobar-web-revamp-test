@@ -12,4 +12,9 @@ function updateSales(idx) {
   };
 }
 
-export { createSales, updateSales };
+async function deleteSales(idx) {
+  const response = await authAxios.delete(`/sales/${idx}/`);
+  return response.data;
+}
+
+export { createSales, updateSales, deleteSales };

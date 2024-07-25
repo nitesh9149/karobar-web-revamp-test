@@ -60,26 +60,30 @@ function ItemDetailPage() {
           </div>
           <div className="mt-6">
             <ul className="flex flex-wrap gap-x-14 gap-y-4">
-              <ItemInfo
-                label="Stock Quantity"
-                value={`${quantityFormatter(itemDetail?.net_quantity ?? 0)} ${
-                  itemDetail?.primary_unit_title
-                }`}
-              />
+              {itemDetail?.item_type === "product" && (
+                <ItemInfo
+                  label="Stock Quantity"
+                  value={`${quantityFormatter(itemDetail?.net_quantity ?? 0)} ${
+                    itemDetail?.primary_unit_title
+                  }`}
+                />
+              )}
               <ItemInfo
                 label="Sales Price"
                 value={currencyFormatter(itemDetail?.sales_price ?? 0)}
               />
               {itemDetail?.item_type === "product" && (
-                <ItemInfo
-                  label="Purchase Price"
-                  value={currencyFormatter(itemDetail?.purchase_price ?? 0)}
-                />
+                <>
+                  <ItemInfo
+                    label="Purchase Price"
+                    value={currencyFormatter(itemDetail?.purchase_price ?? 0)}
+                  />
+                  <ItemInfo
+                    label="Stock Value"
+                    value={currencyFormatter(itemDetail?.stock_value ?? 0)}
+                  />
+                </>
               )}
-              <ItemInfo
-                label="Stock Value"
-                value={currencyFormatter(itemDetail?.stock_value ?? 0)}
-              />
             </ul>
           </div>
         </>
@@ -142,7 +146,7 @@ function ItemInfo({ label, value }) {
   return (
     <li className="space-y-1">
       <BodySm>{label}</BodySm>
-      <BodyMd weight="500">{value}</BodyMd>
+      <BodyMd className="font-medium">{value}</BodyMd>
     </li>
   );
 }

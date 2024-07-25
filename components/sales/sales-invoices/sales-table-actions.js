@@ -12,7 +12,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { useState } from "react";
 import {
   AlertDialog,
@@ -21,9 +21,26 @@ import {
   AlertDialogFooter,
 } from "@/components/ui/alert-dialog";
 import { useRouter } from "next/router";
+import { useDeleteSales } from "@/query-mutations/sales";
+import { useToast } from "@/hooks/use-toast";
 function SalesTableActions({ children, idx }) {
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const router = useRouter();
+  const { toast } = useToast();
+
+  const { isPending, mutate } = useDeleteSales({
+    onSuccess() {
+      toast({
+        intent: "successOutline",
+        title: `Sales deleted successfully!`,
+      });
+      setOpenDeleteModal(false);
+    },
+  });
+
+  function deleteSales() {
+    mutate(idx);
+  }
   return (
     <>
       <DropdownMenu>
@@ -68,9 +85,14 @@ function SalesTableActions({ children, idx }) {
           className="max-w-[432px]"
         >
           <AlertDialogFooter>
-            <Button size="2" intent="outline">
+            <ButtonWithLoader
+              disabledAndLoading={isPending}
+              onClick={deleteSales}
+              size="2"
+              intent="outline"
+            >
               Yes, Delete
-            </Button>
+            </ButtonWithLoader>
             <AlertDialogCancel asChild>
               <Button size="2" intent="danger">
                 Cancel

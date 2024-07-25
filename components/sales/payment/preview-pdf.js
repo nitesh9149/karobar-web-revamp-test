@@ -1,10 +1,3 @@
-import {
-  BodyMd,
-  Heading2Xl,
-  HeadingLg,
-  HeadingMd,
-  HeadingXl,
-} from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useNumberToWordFormatter } from "@/hooks/use-number-to-words-formatter";
@@ -12,22 +5,52 @@ import { cn } from "@/utils";
 import Image from "next/image";
 import React from "react";
 
+const ReportBodyMd = ({ children, className }) => {
+  return (
+    <h3 className={cn("text-pdf-secondary text-[6px]", className)}>
+      {children}
+    </h3>
+  );
+};
+
+const ReportHeadingXl = ({ children, className }) => {
+  return (
+    <h3 className={cn("text-[10px] font-bold text-pdf-default", className)}>
+      {children}
+    </h3>
+  );
+};
+
+const ReportHeadingLg = ({ children, className }) => {
+  return (
+    <h4 className={cn("text-12 font-semibold text-pdf-default", className)}>
+      {children}
+    </h4>
+  );
+};
+
+const ReportHeadingMd = ({ children, className }) => {
+  return (
+    <h4 className={cn("text-[8px] font-semibold text-pdf-default", className)}>
+      {children}
+    </h4>
+  );
+};
+
 const InfoText = ({ title, value, className }) => {
   if (!value) return null;
   return (
-    <div className={cn("flex items-start gap-4", className)}>
-      <BodyMd className="text-pdf-secondary w-[120px] font-normal">
-        {title}:
-      </BodyMd>
-      <BodyMd className="text-pdf-default font-medium w-[270px]">
+    <div className={cn("flex items-start gap-1.5 w-[130px]", className)}>
+      <ReportBodyMd className="w-[55px] font-normal">{title}:</ReportBodyMd>
+      <ReportBodyMd className="text-pdf-default font-medium">
         {value}
-      </BodyMd>
+      </ReportBodyMd>
     </div>
   );
 };
 
 const Ellipsis = () => {
-  return <span className="text-[#C3C3C3]">•</span>;
+  return <div className="text-[#C3C3C3] text-[6px]">•</div>;
 };
 
 const PreviewPdf = React.forwardRef(
@@ -36,39 +59,35 @@ const PreviewPdf = React.forwardRef(
     const wordFormatter = useNumberToWordFormatter();
     const dateFormatter = useDateFormatter();
     return (
-      <div
-        id="report"
-        ref={ref}
-        className="w-[1150px] aspect-[0.907] space-y-[44px] bg-pdf-background p-[48px]"
-      >
+      <div ref={ref} className="w-full space-y-4 bg-pdf-background p-4">
         <div className="flex justify-between items-center">
-          <div className="flex gap-[12px] items-center">
-            {businessDetail?.photo && (
-              <Image
-                src={businessDetail.photo}
-                alt={businessDetail?.name}
-                width={80}
-                height={80}
-              />
-            )}
-            <div className="space-y-[8px]">
-              <HeadingLg className="font-semibold text-pdf-default capitalize">
+          <div className="flex gap-1.5">
+            <figure className="size-[34px] relative overflow-hidden">
+              {businessDetail?.photo && (
+                <Image
+                  src={businessDetail.photo}
+                  alt={businessDetail?.name}
+                  fill
+                  className="flex-shrink-0"
+                />
+              )}
+            </figure>
+            <div className="flex flex-col justify-center gap-1">
+              <ReportHeadingLg className="capitalize">
                 {businessDetail?.name}
-              </HeadingLg>
-              <div className="flex gap-[8px] items-center">
+              </ReportHeadingLg>
+              <div className="flex gap-1 items-start">
                 {businessDetail?.phone_number && (
-                  <BodyMd className="text-pdf-secondary font-normal">
+                  <ReportBodyMd>
                     {businessDetail.phone_number || "phone"}
-                  </BodyMd>
+                  </ReportBodyMd>
                 )}
                 {businessDetail?.email && (
                   <>
                     <span aria-hidden>
                       <Ellipsis />
                     </span>
-                    <BodyMd className="text-pdf-secondary font-normal">
-                      {businessDetail.email}
-                    </BodyMd>
+                    <ReportBodyMd>{businessDetail.email}</ReportBodyMd>
                   </>
                 )}
                 {businessDetail?.address && (
@@ -76,36 +95,26 @@ const PreviewPdf = React.forwardRef(
                     <span aria-hidden>
                       <Ellipsis />
                     </span>
-                    <BodyMd className="text-pdf-secondary font-normal">
-                      {businessDetail.address}
-                    </BodyMd>
+                    <ReportBodyMd>{businessDetail.address}</ReportBodyMd>
                   </>
                 )}
               </div>
             </div>
           </div>
           {/* logo section */}
-          <div className="flex gap-[8px] items-center justify-center">
-            <Image
-              unoptimized
-              src="/img/report-branding.png"
-              alt="logo of Karobar"
-              width={188}
-              height={58}
-            />
-            {/* <div className="space-y-[5px]">
-              <h3 className="text-pdf-secondary text-16 font-normal">
-                Generated From
-              </h3>
-              <h2 className="text-pdf-default text-20 font-semibold">
-                Karobar App
-              </h2>
-            </div> */}
-          </div>
+          <Image
+            unoptimized
+            src="/img/report-branding.png"
+            alt="logo of Karobar"
+            width={78}
+            height={24}
+          />
         </div>
-        <Heading2Xl className="text-center text-pdf-default">{type}</Heading2Xl>
+        <h1 className="text-center text-14 font-bold text-pdf-default">
+          {type}
+        </h1>
         <div className="flex items-start justify-between">
-          <div className="space-y-3">
+          <div className="space-y-1.5">
             <InfoText
               title={type === "Payment In" ? "Received From" : "Paid By"}
               className="capitalize"
@@ -120,7 +129,7 @@ const PreviewPdf = React.forwardRef(
               value={paymentDetails?.party_details?.address}
             />
           </div>
-          <div className="space-y-3">
+          <div className="space-y-1.5">
             <InfoText title="Voucher No" value={paymentDetails?.number} />
             <InfoText
               title="Date"
@@ -134,29 +143,27 @@ const PreviewPdf = React.forwardRef(
             />
           </div>
         </div>
-        <div className="w-full h-[6px] bg-pdf-fill-primary" />
+        <div className="w-full h-[3px] bg-pdf-fill-primary" />
         <div className="flex gap-8 items-start">
-          <div className="w-3/5 space-y-2 ">
-            <HeadingMd className="text-pdf-default">Amount in Words</HeadingMd>
-            <BodyMd className="text-pdf-default font-normal">
+          <div className="w-[58%] space-y-1">
+            <ReportHeadingMd>Amount in Words</ReportHeadingMd>
+            <ReportBodyMd className="text-pdf-default font-normal">
               {wordFormatter(paymentDetails?.total_amount ?? 0)}
-            </BodyMd>
+            </ReportBodyMd>
           </div>
-          <div className="w-2/5 flex justify-between items-start">
-            <HeadingXl className="text-pdf-default leading-8">
-              Total Amount
-            </HeadingXl>
-            <HeadingXl className="text-pdf-default leading-8">
+          <div className="w-[38%] flex justify-between items-start">
+            <ReportHeadingXl>Total Amount</ReportHeadingXl>
+            <ReportHeadingXl>
               {currencyFormatter(paymentDetails?.total_amount ?? 0)}
-            </HeadingXl>
+            </ReportHeadingXl>
           </div>
         </div>
         {paymentDetails?.note && (
-          <div className="space-y-2 w-3/5">
-            <HeadingMd className="text-pdf-default">Remarks</HeadingMd>
-            <BodyMd className="text-pdf-default font-normal">
+          <div className="space-y-1 w-[48%]">
+            <ReportHeadingMd>Remarks</ReportHeadingMd>
+            <ReportBodyMd className="text-pdf-default font-normal">
               {paymentDetails.note}
-            </BodyMd>
+            </ReportBodyMd>
           </div>
         )}
         <div className="flex flex-col h-[160px] justify-center items-end py-[24px] space-y-[10px]">
@@ -169,9 +176,7 @@ const PreviewPdf = React.forwardRef(
               src={businessDetail.signature}
             />
           )}
-          <h2 className="text-18 font-semibold text-pdf-default">
-            Authorized Signature
-          </h2>
+          <ReportHeadingMd>Authorized Signature</ReportHeadingMd>
         </div>
       </div>
     );
