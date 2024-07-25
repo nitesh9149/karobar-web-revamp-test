@@ -39,7 +39,7 @@ export default function DemoPage() {
         value={value}
         onValueChange={(newValue) => {
           setValue(newValue);
-          debounceUpdater();
+          debouncedHandler();
         }}
       >
         {types.map((type) => {

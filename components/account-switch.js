@@ -20,10 +20,7 @@ import { useBusiness } from "@/context/business";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAuth } from "@/context/auth";
-import {
-  PROFILE_TYPES,
-  ProfileTypeRadioGroup,
-} from "./profile-type-radio-group";
+import { ProfileTypeRadioGroup } from "./profile-type-radio-group";
 import { useCreateBusiness } from "@/query-mutations/business";
 import { BusinessCategoryComboBox } from "./business-category-combobox";
 import {
@@ -37,6 +34,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import { getFirstCharUpperCase } from "@/utils";
 import { useUserCountry } from "@/hooks/use-user-country";
+import { PROFILE_TYPES } from "@/data/constants";
 
 function AccountSwitch() {
   const { user } = useAuth();
