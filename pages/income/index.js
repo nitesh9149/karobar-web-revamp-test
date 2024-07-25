@@ -14,11 +14,13 @@ import { Filter, sortByOptions } from "@/components/income-expense/filter";
 import { IncomeExpenseTable } from "@/components/income-expense/income-expense-table";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useDebounce } from "@/hooks/use-debounce";
-import { useTransactions } from "@/query-mutations/transactions";
 import { formatBackendDate } from "@/utils";
-import { usePaymentAccounts } from "@/query-mutations/payment";
-import { useSerialNumbers } from "@/query-mutations/transactions";
 import { AddEditIncomeExpenseDialog } from "@/components/income-expense/add-edit-income-expense-dialog";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import {
+  useInfiniteTransactions,
+  useSerialNumbers,
+} from "@/features/transaction/queries-mutations";
 
 export default function IncomesPage() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -31,9 +33,10 @@ export default function IncomesPage() {
   const debouncedSearchValue = useDebounce(searchTerm);
   const { data: paymentMethods } = usePaymentAccounts();
   const { data: serialNumbers } = useSerialNumbers();
-  const prevSerialNumber = serialNumbers?.["income"];
+  const prevSerialNumber =
+    serialNumbers?.["income"] === 0 ? "0" : serialNumbers?.["income"];
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
-    useTransactions({
+    useInfiniteTransactions({
       type: "income",
       page_size: 15,
       search: debouncedSearchValue,

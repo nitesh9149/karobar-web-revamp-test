@@ -29,9 +29,9 @@ import {
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { BodyMd, HeadingLg } from "@/components/ui/typography";
-import { usePaymentAccounts } from "@/query-mutations/payment";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { useSerialNumbers } from "@/query-mutations/transactions";
+import { useSerialNumbers } from "@/features/transaction/queries-mutations";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 
 function IncomeExpenseDetailOverview({ type = "expense" }) {
   const router = useRouter();

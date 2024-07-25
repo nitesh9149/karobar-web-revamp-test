@@ -1,5 +1,3 @@
-"use client";
-
 import { HeadingLg } from "../ui/typography";
 import { SearchInput } from "../ui/input";
 import { IncomeExpenseCard } from "./income-expense-card";
@@ -8,7 +6,6 @@ import { Dialog, DialogTrigger } from "../ui/dialog";
 import { PlusIcon } from "../icons";
 import { useIncomeExpenseCategories } from "@/query-mutations/income-expense";
 import { useRef, useState } from "react";
-import { useDebounce } from "@uidotdev/usehooks";
 import { Skeleton } from "../ui/skeleton";
 import {
   AddEditCategoryForm,
@@ -24,6 +21,7 @@ import Image from "next/image";
 import { VirtualizedBrowseList } from "../virtualized-browse-list";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useFetchNextDataOnLastVirtualizedItem } from "@/hooks/use-fetch-next-data-on-last-virtualized-item";
+import { useDebounce } from "@/hooks/use-debounce";
 
 export function BrowseIncomeExpenses({ type = "expense" }) {
   const [searchValue, setSearchValue] = useState("");

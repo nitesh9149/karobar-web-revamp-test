@@ -40,14 +40,14 @@ import {
 } from "../ui/empty-state";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
-import { useTransactions } from "@/query-mutations/transactions";
 import { useDeleteIncomeExpense } from "@/query-mutations/income-expense";
 import { useRouter } from "next/router";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
-import { usePaymentAccounts } from "@/query-mutations/payment";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { ImageGridWithPreviews } from "../image-preview";
+import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 
 function IncomeExpenseTransactions({ type = "expense" }) {
   const router = useRouter();
@@ -60,7 +60,7 @@ function IncomeExpenseTransactions({ type = "expense" }) {
   const { data: paymentMethods } = usePaymentAccounts();
 
   const { data, isLoading, isFetchingNextPage, fetchNextPage, isFetching } =
-    useTransactions({
+    useInfiniteTransactions({
       type: type,
       category: expenseCategoryId,
       ordering: selectedSortBy,
