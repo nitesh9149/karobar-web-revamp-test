@@ -36,7 +36,6 @@ import {
 } from "@/components/icons";
 import { PrefixDialogContent, PrefixForm } from "./prefix-form";
 import { IconButton } from "@/components/ui/icon-button";
-import { useCreateOrUpdatePayment } from "@/query-mutations/transactions";
 import { Slot } from "@radix-ui/react-slot";
 import { cn, getImageWithPreviews, incrementSerialNumber } from "@/utils";
 import { BodySm } from "@/components/ui/typography";
@@ -44,6 +43,7 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { DeletePaymentAlertDialog } from "./payment-actions";
 import { AlertDialog } from "@/components/ui/alert-dialog";
 import { PartiesCombobox } from "@/components/parties-combobox";
+import { useCreateOrUpdatePayment } from "@/features/payment/queries-mutations";
 
 const PAYMENT_TYPE = {
   paymentIn: "payment-in",

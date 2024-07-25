@@ -25,9 +25,7 @@ import React, { useState } from "react";
 import { HeadingLg } from "@/components/ui/typography";
 import { DateRangeFilter } from "@/components/date-range-filter";
 import { TransactionNotFoundSection } from "../transaction-not-found";
-import { useTransactions } from "@/query-mutations/transactions";
 import { formatBackendDate } from "@/utils";
-import { usePaymentAccounts } from "@/query-mutations/payment";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import {
   Table,
@@ -58,6 +56,8 @@ import {
 } from "./payment-form";
 import { ImageGridWithPreviews } from "@/components/image-preview";
 import { TextHoverCard, RemarkHoverCard } from "@/components/hover-cards";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 
 const PaymentSection = ({ type }) => {
   const [search, setSearch] = useState("");
@@ -71,7 +71,7 @@ const PaymentSection = ({ type }) => {
   const { data: paymentMethods } = usePaymentAccounts();
 
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
-    useTransactions({
+    useInfiniteTransactions({
       type,
       search: debouncedSearch,
       ordering: sortBy,
