@@ -1,4 +1,6 @@
 import { useBusiness } from "@/context/business";
+import { paymentAccountKeys } from "@/features/payment-accounts/queries-mutations";
+import { transactionKeys } from "@/features/transaction/queries-mutations";
 import {
   createIncomeExpense,
   createIncomeExpenseCategory,
@@ -20,7 +22,6 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { paymentAccountKeys } from "./payment";
 
 const incomeExpenseKeys = {
   all: ["business", "transaction"],
@@ -163,8 +164,9 @@ function useCreateOrUpdateIncomeExpense(
       queryClient.invalidateQueries({
         queryKey: incomeExpenseKeys.infiniteLists(),
       });
+
       queryClient.invalidateQueries({
-        queryKey: ["serial", "numbers"],
+        queryKey: transactionKeys.serialNumbers(),
       });
       queryClient.invalidateQueries({ queryKey: paymentAccountKeys.lists() });
       onSuccess?.(data);

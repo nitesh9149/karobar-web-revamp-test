@@ -1,5 +1,10 @@
 import { authAxios } from "@/lib/axios";
 
+
+async function getPaymentAccounts() {
+  const response = await authAxios.get("/business-accounts/search-accounts/");
+  return response.data;
+}
 async function postPayment(formData) {
   const response = await authAxios.post(`/payments/`, formData);
   return response.data;
@@ -19,4 +24,4 @@ function deletePayment(id) {
   };
 }
 
-export { postPayment, updatePayment, deletePayment };
+export { postPayment, updatePayment, deletePayment, getPaymentAccounts };
