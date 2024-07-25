@@ -23,6 +23,7 @@ import { useToast } from "@/hooks/use-toast";
 import Cookies from "js-cookie";
 import { APPLOCK_STATUS } from "@/data/constants";
 import { useAuth } from "@/context/auth";
+import { cn } from "@/utils";
 
 const maxOtpLength = 4;
 
@@ -126,6 +127,7 @@ const ChangePinForm = ({ afterSuccess }) => {
               } else if (value.length === maxOtpLength) {
                 const isMatch = newPin === value;
                 if (!isMatch) {
+                  setConfirmNewPin("");
                   toast({
                     title: "Pin doesn't match",
                     intent: "destructiveOutline",
@@ -147,12 +149,26 @@ const ChangePinForm = ({ afterSuccess }) => {
         </div>
       </div>
 
-      <DialogFooter className="sm:justify-center pb-0 pt-4">
-        <DialogClose asChild>
-          <Button aria-label="Close Pin Dialog" intent="outline">
-            Cancel
+      <DialogFooter
+        className={cn(
+          "pb-0 pt-4",
+          step === 0 ? "sm:justify-between" : "sm:justify-center "
+        )}
+      >
+        {step === 0 ? (
+          <Button
+            intent="none"
+            onClick={() => setStep(1)}
+            className="text-default underline text-14"
+          >
+            Reset Pin?
           </Button>
-        </DialogClose>
+        ) : (
+          <DialogClose asChild>
+            <Button intent="outline">Cancel</Button>
+          </DialogClose>
+        )}
+
         {step === 0 || step === 1 ? (
           <ButtonWithLoader
             type="submit"
@@ -242,6 +258,7 @@ function CreatePinForm({ afterSuccess }) {
                   // At this point the value that is being passed is of confirmPin
                   const isMatch = pin === value;
                   if (!isMatch) {
+                    setConfirmPin("");
                     toast({
                       title: "Pin doesn't match",
                       intent: "destructiveOutline",
@@ -253,8 +270,6 @@ function CreatePinForm({ afterSuccess }) {
                   }
                 }
               }
-
-              step === 0 ? setPin : setConfirmPin;
             }}
           >
             <InputOTPGroup>
@@ -363,7 +378,7 @@ function DisablePinForm({ afterSuccess }) {
           disabled={pin.length !== maxOtpLength}
           disabledAndLoading={isPending}
         >
-          Disable Lock
+          Disable App Lock
         </ButtonWithLoader>
       </DialogFooter>
     </form>

@@ -3,8 +3,9 @@ import {
   DarkModeImage,
   LightAndClassicModeImage,
 } from "@/components/image-mode";
+import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
 import { RedirectLoader } from "@/components/redirect-loader";
-import { ButtonWithLoader } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   InputOTP,
   InputOTPGroup,
@@ -140,6 +141,14 @@ function LockScreenPage() {
               >
                 Unlock
               </ButtonWithLoader>
+              <LogoutAlertDialog>
+                <Button
+                  intent="none"
+                  className="mt-8 p-0 text-error text-14 underline"
+                >
+                  Logout
+                </Button>
+              </LogoutAlertDialog>
             </div>
           </form>
         </div>
