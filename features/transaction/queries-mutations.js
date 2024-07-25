@@ -26,6 +26,8 @@ const transactionKeys = {
   lists: () => [...transactionKeys.all, "list"],
   infiniteLists: () => [...transactionKeys.lists(), "infinite"],
 
+  serialNumbers: () => [...transactionKeys.all, "serial", "numbers"],
+
   list: (filters) => [...transactionKeys.lists(), { filters }],
   infiniteList: (filters) => [...transactionKeys.lists(), "infinite", filters],
 
@@ -72,8 +74,7 @@ function useTransactionDetail(id, options) {
 
 function useSerialNumbers() {
   return useQuery({
-    queryKey: ["serial", "numbers"],
-    staleTime: Infinity,
+    queryKey: transactionKeys.serialNumbers(),
     queryFn: getSerialNumbers,
   });
 }
@@ -137,6 +138,9 @@ function useUpdateTransaction({ onSuccess, ...rest } = {}) {
       onSuccess?.(data);
       queryClient.invalidateQueries({
         queryKey: transactionKeys.infiniteLists(),
+      });
+      queryClient.invalidateQueries({
+        queryKey: transactionKeys.serialNumbers(),
       });
     },
     ...rest,
