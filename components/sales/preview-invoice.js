@@ -9,9 +9,9 @@ import { PreviewPaymentPdf } from "./payment/preview-payment-pdf";
 import dynamic from "next/dynamic";
 import { PAYMENT_TYPE_TITLE } from "./payment/payment-form";
 import { useRouter } from "next/router";
+import { Skeleton } from "../ui/skeleton";
 import { useTransactionDetail } from "@/features/transaction/queries-mutations";
 import { useBusinessDetail } from "@/query-mutations/business";
-import { Skeleton } from "../ui/skeleton";
 
 const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
   ssr: false,

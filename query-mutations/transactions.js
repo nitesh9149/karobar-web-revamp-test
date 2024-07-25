@@ -85,7 +85,7 @@ function useTransactionDetail(id, options) {
 
 function useSerialNumbers() {
   return useQuery({
-    queryKey: ["serial", "numbers"],
+    queryKey: ["business", "transaction", "serial", "numbers"],
     staleTime: Infinity,
     queryFn: getSerialNumbers,
   });
@@ -105,7 +105,9 @@ function useCreateOrUpdatePayment({
     mutationFn: isEditMode ? updatePayment(paymentId) : postPayment,
     onSuccess(data) {
       invalidateQueriesRelatedToTransaction();
-      queryClient.invalidateQueries({ queryKey: ["serial", "numbers"] });
+      queryClient.invalidateQueries({
+        queryKey: ["business", "transaction", "serial", "numbers"],
+      });
       if (isEditMode) {
         queryClient.invalidateQueries({
           queryKey: transactionKeys.detail(paymentId),

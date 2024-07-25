@@ -39,8 +39,8 @@ import {
   PaymentDialogContent,
   PaymentForm,
 } from "./payment-form";
-import { useDeletePayment } from "@/query-mutations/transactions";
-import { usePaymentAccounts } from "@/query-mutations/payment";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import { useDeletePayment } from "@/features/payment/queries-mutations";
 
 const PaymentActions = ({
   type = PAYMENT_TYPE.paymentIn,
