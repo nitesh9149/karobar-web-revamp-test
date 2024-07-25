@@ -7,10 +7,10 @@ import {
 import { SalesReturnPageAction } from "@/components/sales/sales-return/sales-return-page-actions";
 import { SalesReturnTable } from "@/components/sales/sales-return/sales-return-table";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
+import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
+import { useDebounce } from "@/hooks/use-debounce";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { useTransactions } from "@/query-mutations/transactions";
 import { formatBackendDate } from "@/utils";
-import { useDebounce } from "@uidotdev/usehooks";
 import { useState } from "react";
 
 export default function SalesReturnPage() {
@@ -21,16 +21,19 @@ export default function SalesReturnPage() {
     from: undefined,
     range: undefined,
   });
+
   const debouncedSearchValue = useDebounce(searchTerm);
-  const { data, isLoading, hasNextPage, fetchNextPage } = useTransactions({
-    type: "sale-return",
-    page_size: 15,
-    search: debouncedSearchValue,
-    start_date: formatBackendDate(selectedDate?.from),
-    end_date: formatBackendDate(selectedDate?.to),
-    ordering: sortBy,
-    invoice_status: status === statusOptions[0].value ? "" : status,
-  });
+
+  const { data, isLoading, hasNextPage, fetchNextPage } =
+    useInfiniteTransactions({
+      type: "sale-return",
+      page_size: 15,
+      search: debouncedSearchValue,
+      start_date: formatBackendDate(selectedDate?.from),
+      end_date: formatBackendDate(selectedDate?.to),
+      ordering: sortBy,
+      invoice_status: status === statusOptions[0].value ? "" : status,
+    });
   const salesReturnList = data?.pages.flatMap((page) => page.results);
   const salesReturnCount = data?.pages?.[0]?.count ?? 0;
 

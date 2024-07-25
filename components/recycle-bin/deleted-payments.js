@@ -41,11 +41,6 @@ import {
   AlertDialogFooter,
   AlertDialogTrigger,
 } from "../ui/alert-dialog";
-import {
-  useDeleteTransactionPermanently,
-  useDeletedTransactions,
-  useRestoreTransaction,
-} from "@/query-mutations/transactions";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { RecycleBinEmptySection } from "./empty-section";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
@@ -53,6 +48,11 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { useToast } from "@/hooks/use-toast";
 import { IconButton } from "../ui/icon-button";
 import { DeletedPaymentDetail } from "./deleted-payment-detail";
+import {
+  useDeletedTransactions,
+  useDeleteTransactionPermanently,
+  useRestoreTransaction,
+} from "@/features/transaction/queries-mutations";
 
 export const DeletedPayments = () => {
   const [selectedFilter, setSelectedFilter] = useState(paymentTypes[0].value);

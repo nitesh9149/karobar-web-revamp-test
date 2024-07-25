@@ -1,13 +1,13 @@
 import { useAuth } from "@/context/auth";
 import { useBusiness } from "@/context/business";
 import { useToast } from "@/hooks/use-toast";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import {
   createBusiness,
   getBusinessCategories,
   getBusinessDetail,
   updateBusinessInfo,
 } from "./services";
-import { useQuery, useMutation } from "@tanstack/react-query";
 
 const businessKeys = {
   all: ["user", "business"],

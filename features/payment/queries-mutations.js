@@ -1,9 +1,9 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { deletePayment, postPayment, updatePayment } from "./services";
 import {
   transactionKeys,
   useInvalidateAllQueriesRelatedToTransaction,
 } from "../transaction/queries-mutations";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 function useDeletePayment(paymentId, { onSuccess, onError } = {}) {
   const invalidate = useInvalidateAllQueriesRelatedToTransaction();

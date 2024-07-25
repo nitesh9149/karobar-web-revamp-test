@@ -30,7 +30,6 @@ import { Button, ButtonWithLoader } from "../ui/button";
 import { ImageGridWithPreviews } from "../image-preview";
 import { RemarkHoverCard } from "../hover-cards";
 import { AddEditIncomeExpenseDialog } from "./add-edit-income-expense-dialog";
-import { usePaymentAccounts } from "@/query-mutations/payment";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useToast } from "@/hooks/use-toast";
 import { useDeleteIncomeExpense } from "@/query-mutations/income-expense";
@@ -41,6 +40,7 @@ import {
   EmptyTitle,
 } from "../ui/empty-state";
 import Image from "next/image";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 
 function IncomeExpenseTable({
   type = "expense",
