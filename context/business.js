@@ -47,7 +47,7 @@ function BusinessProvider({ children, featureSetting, setFeatureSetting }) {
         router.push("/");
 
         // This removes all the cached queries data for previously selected business
-        queryClient.removeQueries({ queryKey: ["business", "party"] });
+        queryClient.removeQueries({ queryKey: ["business"] });
       } catch (error) {
         setPrepareForBusinessSwitch(false);
         toast({
