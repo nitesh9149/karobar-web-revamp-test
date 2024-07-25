@@ -25,9 +25,9 @@ import {
   SelectValue,
 } from "./ui/select";
 import { Slot } from "@radix-ui/react-slot";
-import { useAddOrUpdatePaymentAccount } from "@/query-mutations/payment";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/context/auth";
+import { useAddOrUpdatePaymentAccount } from "@/features/payment-accounts/queries-mutations";
 
 const AccountType = z.enum(["cash", "wallet", "bank"]);
 

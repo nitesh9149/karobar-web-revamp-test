@@ -35,8 +35,10 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty-state";
 import { VirtualizedBrowseList } from "@/components/virtualized-browse-list";
-import { usePartyCategories } from "../queries-mutations";
-import { useInfinitePartiesList } from "@/query-mutations/parties";
+import {
+  useInfinitePartiesList,
+  usePartyCategories,
+} from "../queries-mutations";
 
 const ALL_PARTY_TYPE = "allParty";
 const ALL_PARTY_CATEGORY = "allPartyCategory";

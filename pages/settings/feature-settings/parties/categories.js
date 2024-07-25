@@ -1,6 +1,6 @@
-import { PartiesCategories } from "@/features/parties/components/parties-categories";
 import { Page } from "@/components/ui/page";
 import { SettingsLayoutWrapper } from "@/layouts/settings";
+import { PartiesCategories } from "@/features/parties/components/parties-categories";
 
 const PartiesCategoriesPage = () => {
   return (

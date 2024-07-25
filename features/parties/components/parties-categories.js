@@ -36,15 +36,15 @@ import {
   AddCategoryForm,
   CategoryDialogContent,
 } from "@/components/add-category-form";
-import {
-  useDeletePartyCategory,
-  usePartyCategories,
-} from "@/query-mutations/parties";
 import { useToast } from "@/hooks/use-toast";
 import { useNumberFormatter } from "@/hooks/use-number-formatter";
 import { SearchInput } from "@/components/ui/input";
 import { useDebounce } from "@/hooks/use-debounce";
 import Image from "next/image";
+import {
+  useDeletePartyCategory,
+  usePartyCategories,
+} from "../queries-mutations";
 
 export const PartiesCategories = () => {
   const [query, setQuery] = useState("");

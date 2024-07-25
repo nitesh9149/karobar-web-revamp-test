@@ -10,9 +10,10 @@ import {
   CardWrapper,
 } from "@/components/ui/card";
 import { IconButton } from "@/components/ui/icon-button";
-import { useUpdatePartySettings } from "@/query-mutations/parties";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
+import { useUpdatePartySettings } from "../queries-mutations";
+import { debounce } from "@/utils";
 
 const ManagePartiesSections = () => {
   const { mutate } = useUpdatePartySettings();
@@ -51,20 +52,17 @@ const ManagePartiesSections = () => {
         <div className="w-full flex items-center justify-between">
           <CardBody>
             <BodyMd className="font-medium">Party Category</BodyMd>
-            <BodySm id="partyCategory" className="text-12 font-medium">
+            <BodySm className="text-12 font-medium">
               Enable Party Category to effortlessly manage parties.
             </BodySm>
           </CardBody>
+
           <Switch
-            aria-label="Party Category"
-            aria-describedby="partyCategory"
             defaultChecked={partyCategory}
-            onCheckedChange={(checked) => {
-              updatePartySetting({
-                partyCategory: checked,
-              });
+            onCheckedChange={debounce((checked) => {
+              updatePartySetting({ partyCategory: checked });
               mutate({ meta: { party_category: checked } });
-            }}
+            })}
           />
         </div>
 
@@ -83,8 +81,6 @@ const ManagePartiesSections = () => {
               <IconButton
                 size="3"
                 intent="ghost"
-                aria-label="Manage Parties"
-                aria-describedby="partyCategory"
                 href="/settings/feature-settings/parties/categories"
               >
                 <CaretRight />
@@ -104,12 +100,12 @@ const ManagePartiesSections = () => {
 
         <Switch
           defaultChecked={uploadPartyImage}
-          onCheckedChange={(checked) => {
+          onCheckedChange={debounce((checked) => {
             updatePartySetting({
               uploadPartyImage: checked,
             });
             mutate({ meta: { upload_party_image: checked } });
-          }}
+          })}
         />
       </Card>
     </div>

@@ -14,8 +14,8 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { useCreateOrUpdatePartyCategory } from "@/features/parties/queries-mutations";
 import { useToast } from "@/hooks/use-toast";
-import { useCreateOrUpdatePartyCategory } from "@/query-mutations/parties";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React from "react";
 import { useForm } from "react-hook-form";

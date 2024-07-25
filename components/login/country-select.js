@@ -10,7 +10,6 @@ import {
 import { REGION } from "@/config/region";
 
 const CountrySelect = forwardRef(({ value, onChange }, ref) => {
-  console.log({ REGION });
   return (
     <Select value={value} onValueChange={onChange}>
       <FormControl>

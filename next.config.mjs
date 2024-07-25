@@ -3,6 +3,7 @@
 const nextConfig = {
   transpilePackages: ["geist"],
   images: {
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: "https",

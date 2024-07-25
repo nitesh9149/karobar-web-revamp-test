@@ -594,11 +594,11 @@ const PartyCategoryCombobox = forwardRef(function (
       immediate
       value={value}
       onChange={(newValue) => {
-        if (!newValue) {
+        const createNewEntry = newValue?.idx === null;
+        if (createNewEntry) {
           createPartyCategoryMutateFn({ name: query });
-        } else {
-          onChange(value === newValue ? null : newValue);
         }
+        onChange(newValue === value || createNewEntry ? null : newValue);
       }}
     >
       <ComboboxInput
@@ -620,7 +620,7 @@ const PartyCategoryCombobox = forwardRef(function (
         className="max-h-[200px]"
       >
         {query.length > 0 && !partyCategories?.length ? (
-          <ComboboxItem value={null}>
+          <ComboboxItem value={{ idx: null, name: query }}>
             <span className="mr-2">
               <PlusIcon />
             </span>

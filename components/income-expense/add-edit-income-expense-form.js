@@ -36,7 +36,6 @@ import { PaymentSelect } from "../payment-select";
 import { useToast } from "@/hooks/use-toast";
 import { incrementSerialNumber } from "@/utils";
 import { PrefixDialogContent, PrefixForm } from "../sales/payment/prefix-form";
-import { IconButton } from "../ui/icon-button";
 import { useTransactionDetail } from "@/query-mutations/transactions";
 import { useCreateOrUpdateIncomeExpense } from "@/query-mutations/income-expense";
 import { IncomeExpenseCategorySelect } from "../income-expense-category-select";
@@ -489,9 +488,6 @@ const IncomeExpenseForm = ({
                   <DeleteIncomeExpenseItem
                     type={type}
                     expenseIdx={expenseDetail?.idx}
-                    afterSuccess={() => {
-                      console.log("after success invokedddd!!");
-                    }}
                   />
                 </AlertDialog>
               </Fragment>
