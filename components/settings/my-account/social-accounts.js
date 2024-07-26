@@ -114,14 +114,20 @@ function UnableToUnLinkSocialAccountAlertDialog() {
 function UnlinkSocialAccountAlertDialog({ type }) {
   const { toast } = useToast();
   const { user, setUserInfo } = useAuth();
+
   const unlinkSocialAccountMutation = useUnlinkSocialAccount({
     onSuccess() {
+      const unlinkedSocialAccount = user.socialAccounts.find(
+        (socialAccount) => socialAccount.provider === type
+      );
+
       const updatedSocialAccounts = user.socialAccounts.filter(
         (socialAccount) => socialAccount.provider !== type
       );
 
       setUserInfo({
         ...user,
+        email: user.email === unlinkedSocialAccount.email ? "" : user.email,
         socialAccounts: updatedSocialAccounts,
       });
 
@@ -203,9 +209,12 @@ function GoogleConnectBtn() {
 
   const loginViaGoogleMutation = useLoginViaGoogle({
     onSuccess(data) {
+      const socialAccount = data.social_accounts[0];
+
       setUserInfo({
         ...user,
-        socialAccounts: user.socialAccounts.concat(data.social_accounts[0]),
+        email: user.email || socialAccount.email,
+        socialAccounts: user.socialAccounts.concat(socialAccount),
       });
 
       toast({
