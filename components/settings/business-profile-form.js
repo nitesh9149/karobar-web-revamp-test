@@ -370,7 +370,6 @@ export const BusinessProfileForm = ({ businessDetail }) => {
                   <FormLabel>Registration Number</FormLabel>
                   <FormControl>
                     <Input placeholder="Enter registration number" {...field} />
-                    FormControl{" "}
                   </FormControl>
                   <FormMessage />
                 </FormItem>
