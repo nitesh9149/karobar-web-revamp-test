@@ -61,8 +61,7 @@ const businessProfileSchema = z
     district: z.string().optional(),
     street: z.string().optional(),
     bankAccounts: z.string().optional(),
-    registrationType: z.string().optional(),
-    registrationNumber: z.coerce.number().optional(),
+    registrationNumber: z.string().optional(),
   })
 
   .superRefine((val, ctx) => {
@@ -118,8 +117,6 @@ export const BusinessProfileForm = ({ businessDetail }) => {
       street: businessDetail.address || "",
       registrationNumber:
         businessDetail?.meta?.registration_detail?.number || "",
-      registrationType:
-        businessDetail?.meta?.registration_detail?.type || "vat",
     },
   });
 
@@ -134,7 +131,6 @@ export const BusinessProfileForm = ({ businessDetail }) => {
       province,
       district,
       registrationNumber,
-      registrationType,
       street,
       municipality,
     } = values;
@@ -172,11 +168,7 @@ export const BusinessProfileForm = ({ businessDetail }) => {
     updateBusinessFn(formData);
   }
 
-  const [province, district, registrationType] = form.watch([
-    "province",
-    "district",
-    "registrationType",
-  ]);
+  const [province, district] = form.watch(["province", "district"]);
 
   // There will always be a cash payment account, So we need to exclude that
   const totalAccounts = businessDetail?.total_accounts - 1;
@@ -377,11 +369,8 @@ export const BusinessProfileForm = ({ businessDetail }) => {
                 <FormItem>
                   <FormLabel>Registration Number</FormLabel>
                   <FormControl>
-                    <Input
-                      type="number"
-                      placeholder="Enter registration number"
-                      {...field}
-                    />
+                    <Input placeholder="Enter registration number" {...field} />
+                    FormControl{" "}
                   </FormControl>
                   <FormMessage />
                 </FormItem>
