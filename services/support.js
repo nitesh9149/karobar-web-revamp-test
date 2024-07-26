@@ -26,7 +26,7 @@ function getFaqCategoryDetail(idx, params) {
 }
 function getTickets(params) {
   return async () => {
-    const response = await authAxios.get("/support/tickets/", {
+    const response = await authAxios.get("/support-tickets/", {
       params: { ...params },
     });
     return response.data;
@@ -40,12 +40,18 @@ function getContactInfo(params) {
     return response.data;
   };
 }
+
+async function createTicket(payload) {
+  const response = await authAxios.post("/support-tickets/", payload);
+  return response.data;
+}
+
 async function sendFeedback(payload) {
   const response = await authAxios.post("/support/feedbacks/", payload);
   return response.data;
 }
 async function requestCallback(payload) {
-  const response = await authAxios.post("/support/callback-requests/", payload);
+  const response = await authAxios.post("/callback-requests/", payload);
   return response.data;
 }
 
@@ -60,7 +66,7 @@ function getTutorials(params) {
 function getFeaturedTutorials(params) {
   return async () => {
     const response = await authAxios.get("/support/tutorials/featured/", {
-      params: {...params },
+      params: { ...params },
     });
     return response.data;
   };
@@ -85,6 +91,7 @@ export {
   sendFeedback,
   requestCallback,
   getContactInfo,
+  createTicket,
   getTutorials,
   getTutorialCategories,
   getFeaturedTutorials
