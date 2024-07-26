@@ -3,8 +3,8 @@ import { Page, PageHeader } from "@/components/ui/page";
 import { SettingsLayoutWrapper } from "@/layouts/settings";
 import { ManageInvoiceSettingsSection } from "@/components/settings/invoice-print/manage-invoice-settings";
 import { Skeleton } from "@/components/ui/skeleton";
-import { usePaymentAccounts } from "@/query-mutations/payment";
 import { NextSeo } from "next-seo";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 
 const InvoicePrintSettingsPage = () => {
   const { data: paymentMethods, isLoading } = usePaymentAccounts();

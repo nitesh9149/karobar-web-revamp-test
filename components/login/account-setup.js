@@ -21,14 +21,13 @@ import { RedirectLoader } from "../redirect-loader";
 import { useAuth } from "@/context/auth";
 import { useRouter } from "next/router";
 import { CountrySelect } from "./country-select";
-import { PROFILE_TYPES } from "../profile-type-radio-group";
 import { ArrowLeftIcon } from "../icons";
 import { REGION } from "@/config/region";
 import { BusinessCategoryComboBox } from "../business-category-combobox";
-import { useCreateBusiness } from "@/query-mutations/business";
 import Cookies from "js-cookie";
-import { BUSINESS_IDX } from "@/data/constants";
+import { BUSINESS_IDX, PROFILE_TYPES } from "@/data/constants";
 import { useBusiness } from "@/context/business";
+import { useCreateBusiness } from "@/features/business/queries-mutations";
 
 function AccountSetup({ profileType, stepBack }) {
   const router = useRouter();

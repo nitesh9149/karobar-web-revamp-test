@@ -18,11 +18,10 @@ import {
 import { IncomeExpenseTable } from "@/components/income-expense/income-expense-table";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useDebounce } from "@/hooks/use-debounce";
-import { useTransactions } from "@/query-mutations/transactions";
 import { formatBackendDate } from "@/utils";
-import { usePaymentAccounts } from "@/query-mutations/payment";
-import { useSerialNumbers } from "@/query-mutations/transactions";
 import { AddEditIncomeExpenseDialog } from "@/components/income-expense/add-edit-income-expense-dialog";
+import { useInfiniteTransactions, useSerialNumbers } from "@/features/transaction/queries-mutations";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 
 export default function ExpensesPage() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -38,7 +37,7 @@ export default function ExpensesPage() {
   const prevSerialNumber =
     serialNumbers?.["expense"] === 0 ? "0" : serialNumbers?.["expense"];
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
-    useTransactions({
+    useInfiniteTransactions({
       type: "expense",
       page_size: 15,
       search: debouncedSearchValue,

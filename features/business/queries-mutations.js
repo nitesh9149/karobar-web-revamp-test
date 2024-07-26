@@ -1,19 +1,32 @@
 import { useAuth } from "@/context/auth";
 import { useBusiness } from "@/context/business";
 import { useToast } from "@/hooks/use-toast";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import {
   createBusiness,
   getBusinessCategories,
   getBusinessDetail,
-  getBusinessList,
   updateBusinessInfo,
-} from "@/services/business";
-import { useQuery, useMutation } from "@tanstack/react-query";
+} from "./services";
 
-// query
+const businessKeys = {
+  all: ["user", "business"],
+
+  lists: () => [...businessKeys.all, "list"],
+  infiniteLists: () => [...businessKeys.lists(), "infinite"],
+  categoryLists: () => [...businessKeys.all, "category", "list"],
+
+  list: (filters) => [...businessKeys.lists(), { filters }],
+  infiniteList: (filters) => [...businessKeys.lists(), "infinite", filters],
+  categoryList: (filters) => [...businessKeys.categoryLists(), filters],
+
+  details: () => [...businessKeys.all, "detail"],
+  detail: (id) => [...businessKeys.details(), id],
+};
+
 function useBusinessCategories() {
   return useQuery({
-    queryKey: ["business", "categories", "list"],
+    queryKey: businessKeys.categoryLists(),
     queryFn: getBusinessCategories,
   });
 }
@@ -23,16 +36,8 @@ function useBusinessDetail() {
     business: { business },
   } = useBusiness();
   return useQuery({
-    queryKey: ["business", "detail", business.idx],
+    queryKey: businessKeys.detail(business.idx),
     queryFn: () => getBusinessDetail(business.idx),
-  });
-}
-
-function useBusinessList() {
-  return useQuery({
-    queryKey: ["business", "list"],
-    queryFn: getBusinessList,
-    staleTime: Infinity,
   });
 }
 
@@ -88,6 +93,7 @@ function useUpdateBusinessInfo({ onError }) {
           },
         });
       }
+
       toast({
         title: "Business Info Updated Successfully",
       });
@@ -122,7 +128,6 @@ function useCreateBusiness({ onSuccess, onError, ...options } = {}) {
 export {
   useCreateBusiness,
   useBusinessCategories,
-  useBusinessList,
   useBusinessDetail,
   useUpdateBusinessInfo,
 };

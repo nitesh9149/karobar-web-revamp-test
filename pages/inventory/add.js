@@ -24,15 +24,14 @@ import { useShallow } from "zustand/react/shallow";
 
 //convert to label, value format
 const transformTaxOptions = (data) => {
-  if (!data) return [];
-  return data.map((item) => {
-    const key = Object.keys(item)[0];
-    const value = item[key];
-    return {
-      label: value,
-      value: key,
-    };
-  });
+  if (!data || Object.keys(data).length === 0) return []; // Handle empty data case
+
+  const convertedTaxOptions = Object.entries(data).map(([key, value]) => ({
+    label: value,
+    value: key,
+  }));
+
+  return convertedTaxOptions;
 };
 
 const AddInventoryItemPage = () => {

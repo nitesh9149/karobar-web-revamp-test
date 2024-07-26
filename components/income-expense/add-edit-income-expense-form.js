@@ -36,13 +36,13 @@ import { PaymentSelect } from "../payment-select";
 import { useToast } from "@/hooks/use-toast";
 import { incrementSerialNumber } from "@/utils";
 import { PrefixDialogContent, PrefixForm } from "../sales/payment/prefix-form";
-import { useTransactionDetail } from "@/query-mutations/transactions";
 import { useCreateOrUpdateIncomeExpense } from "@/query-mutations/income-expense";
 import { IncomeExpenseCategorySelect } from "../income-expense-category-select";
 import { formatISO } from "date-fns";
 import { DeleteIncomeExpenseItem } from "./income-expense-transactions";
 import { AlertDialog } from "../ui/alert-dialog";
 import { AlertDialogTrigger } from "@radix-ui/react-alert-dialog";
+import { useTransactionDetail } from "@/features/transaction/queries-mutations";
 
 const IncomeExpenseDialogContent = ({ title, children, ...props }) => {
   return (

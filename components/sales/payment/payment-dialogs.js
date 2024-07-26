@@ -4,11 +4,11 @@ import {
   PaymentDialogContent,
   PaymentForm,
 } from "./payment-form";
-import { useSerialNumbers } from "@/query-mutations/transactions";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
 import { incrementSerialNumber } from "@/utils";
+import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 
 const AddPaymentDialog = ({
   type,

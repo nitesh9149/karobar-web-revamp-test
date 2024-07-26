@@ -9,9 +9,9 @@ import { SalesTable } from "@/components/sales/sales-invoices/sales-table";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { formatBackendDate } from "@/utils";
-import { useDebounce } from "@uidotdev/usehooks";
 import React, { useState } from "react";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
+import { useDebounce } from "@/hooks/use-debounce";
 
 export default function SalesListPage() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -22,15 +22,16 @@ export default function SalesListPage() {
     range: undefined,
   });
   const debouncedSearchValue = useDebounce(searchTerm);
-  const { data, isLoading, hasNextPage, fetchNextPage } = useInfiniteTransactions({
-    type: "sale",
-    page_size: 15,
-    search: debouncedSearchValue,
-    start_date: formatBackendDate(selectedDate?.from),
-    end_date: formatBackendDate(selectedDate?.to),
-    ordering: sortBy,
-    invoice_status: status === statusOptions[0].value ? "" : status,
-  });
+  const { data, isLoading, hasNextPage, fetchNextPage } =
+    useInfiniteTransactions({
+      type: "sale",
+      page_size: 15,
+      search: debouncedSearchValue,
+      start_date: formatBackendDate(selectedDate?.from),
+      end_date: formatBackendDate(selectedDate?.to),
+      ordering: sortBy,
+      invoice_status: status === statusOptions[0].value ? "" : status,
+    });
   const salesList = data?.pages.flatMap((page) => page.results);
   const salesCount = data?.pages?.[0]?.count ?? 0;
   const isInitialFetch =

@@ -6,8 +6,8 @@ import { InputwithIcons } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/text-area";
 import VisuallyHidden from "@/components/ui/visually-hidden";
+import { useBusinessDetail } from "@/features/business/queries-mutations";
 import { useToast } from "@/hooks/use-toast";
-import { useBusinessDetail } from "@/query-mutations/business";
 import { writeToClipboard } from "@/utils";
 import { useEffect } from "react";
 

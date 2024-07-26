@@ -9,13 +9,13 @@ import {
 } from "@/components/image-mode";
 import { AccountSwitch } from "@/components/account-switch";
 import { collectAllHrefs, getSettingLinks } from "../settings/sidebar";
-import { useBusiness as useSelectedBusiness } from "@/context/business";
-import { PROFILE_TYPES } from "@/components/profile-type-radio-group";
+import { useBusiness } from "@/context/business";
 import { REGION } from "@/config/region";
 import { useRouter } from "next/router";
 import { cn } from "@/utils";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { PROFILE_TYPES } from "@/data/constants";
 
 const SIDEBAR_WIDTH = 260;
 const SETTINGS_LABEL = "Settings";
@@ -52,7 +52,7 @@ function Sidebar({
   className = "",
 }) {
   const { pathname } = useRouter();
-  const { business } = useSelectedBusiness();
+  const { business } = useBusiness();
   const [activeHref, setActiveHref] = useState(() => pathname);
 
   const settingHrefs = useMemo(

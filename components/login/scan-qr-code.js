@@ -7,10 +7,12 @@ import { useAuth } from "@/context/auth";
 import { useRouter } from "next/router";
 import Cookies from "js-cookie";
 import { BUSINESS_IDX } from "@/data/constants";
+import { useEncryptData } from "@/query-mutations/user";
 
 export function ScanQrCode({ id, afterSuccess, updateId }) {
   const router = useRouter();
   const { setUserInfo } = useAuth();
+  const { mutate: encryptDataFn } = useEncryptData();
 
   useEffect(() => {
     let ws;
@@ -45,11 +47,7 @@ export function ScanQrCode({ id, afterSuccess, updateId }) {
       });
     }
 
-    return () => {
-      console.log("clean up for socket1");
-      // close's the connection
-      ws && ws.close();
-    };
+    return () => ws && ws.close();
   }, [id, updateId]);
 
   useEffect(() => {
@@ -66,18 +64,26 @@ export function ScanQrCode({ id, afterSuccess, updateId }) {
             headers: { Authorization: `Token ${token}` },
           });
 
-          setUserInfo({ ...data, token });
-          afterSuccess();
+          encryptDataFn(
+            {
+              unlocked: true,
+            },
+            {
+              onSuccess() {
+                setUserInfo({ ...data, token });
+                afterSuccess();
 
-          console.log({ data });
-          if (data.businesses.length === 1) {
-            Cookies.set(BUSINESS_IDX, data.businesses[0].business.idx, {
-              expires: 30,
-            });
-            router.push("/");
-          } else {
-            router.push("/choose-account");
-          }
+                if (data.businesses.length === 1) {
+                  Cookies.set(BUSINESS_IDX, data.businesses[0].business.idx, {
+                    expires: 30,
+                  });
+                  router.push("/");
+                } else {
+                  router.push("/choose-account");
+                }
+              },
+            }
+          );
         }
       });
 
@@ -100,7 +106,7 @@ export function ScanQrCode({ id, afterSuccess, updateId }) {
         ws.close();
       };
     }
-  }, [afterSuccess, id, router, setUserInfo]);
+  }, [afterSuccess, encryptDataFn, id, router, setUserInfo]);
 
   return (
     <Fragment>

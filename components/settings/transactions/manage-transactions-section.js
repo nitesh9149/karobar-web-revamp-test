@@ -8,12 +8,12 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { BodyMd, BodySm } from "@/components/ui/typography";
-import { useUpdateTransactionSettings } from "@/query-mutations/transaction-settings";
 import { debounce } from "lodash";
 import React from "react";
 import { DecimalPlacesSection } from "../inventory/manage-inventory-section";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
+import { useUpdateTransactionSettings } from "@/query-mutations/transaction-settings";
 
 export const ManageTransactionsSection = () => {
   const { mutate } = useUpdateTransactionSettings();

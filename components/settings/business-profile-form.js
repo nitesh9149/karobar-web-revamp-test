@@ -28,7 +28,6 @@ import {
   getMunicipalities,
   getProvinces,
 } from "@/services/country";
-import { useUpdateBusinessInfo } from "@/query-mutations/business";
 import { BusinessCategoryComboBox } from "../business-category-combobox";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import {
@@ -43,6 +42,7 @@ import { useUserCountry } from "@/hooks/use-user-country";
 import { useToast } from "@/hooks/use-toast";
 import { capitalize } from "@/utils";
 import { ImageUpload } from "../image-upload";
+import { useUpdateBusinessInfo } from "@/features/business/queries-mutations";
 
 const businessProfileSchema = z
   .object({

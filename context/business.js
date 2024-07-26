@@ -3,11 +3,11 @@ import { useAuth } from "./auth";
 import Cookies from "js-cookie";
 import { BUSINESS_IDX, FEATURE_SETTING_KEY } from "@/data/constants";
 import { snakeToCamelCase } from "@/utils";
-import { getBusinessDetail } from "@/services/business";
 import { useToast } from "@/hooks/use-toast";
 import { RedirectLoader } from "@/components/redirect-loader";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/router";
+import { getBusinessDetail } from "@/features/business/services";
 
 const BusinessContext = createContext(null);
 
@@ -47,7 +47,7 @@ function BusinessProvider({ children, featureSetting, setFeatureSetting }) {
         router.push("/");
 
         // This removes all the cached queries data for previously selected business
-        queryClient.removeQueries({ queryKey: ["business", "party"] });
+        queryClient.removeQueries({ queryKey: ["business"] });
       } catch (error) {
         setPrepareForBusinessSwitch(false);
         toast({

@@ -1,14 +1,10 @@
+import { PROFILE_TYPES } from "@/data/constants";
 import {
   ButtonRadioGroup,
   ButtonRadioIndicator,
   ButtonRadioItem,
 } from "./ui/button-radio-group";
 import { BodyMd, BodySm } from "./ui/typography";
-
-export const PROFILE_TYPES = {
-  PERSONAL: "personal",
-  BUSINESS: "business",
-};
 
 function ProfileTypeRadioGroup({ value, onValueChange }) {
   return (

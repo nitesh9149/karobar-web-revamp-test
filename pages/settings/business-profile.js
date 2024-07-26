@@ -2,9 +2,9 @@ import React, { Fragment } from "react";
 import { BusinessProfileForm } from "@/components/settings/business-profile-form";
 import { Page, PageHeader } from "@/components/ui/page";
 import { SettingsLayoutWrapper } from "@/layouts/settings";
-import { useBusinessDetail } from "@/query-mutations/business";
 import { NextSeo } from "next-seo";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useBusinessDetail } from "@/features/business/queries-mutations";
 
 const BusinessProfilePage = () => {
   const { data, isLoading, isFetching } = useBusinessDetail();

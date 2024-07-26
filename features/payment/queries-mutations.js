@@ -1,9 +1,9 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { deletePayment, postPayment, updatePayment } from "./services";
 import {
   transactionKeys,
   useInvalidateAllQueriesRelatedToTransaction,
 } from "../transaction/queries-mutations";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 function useDeletePayment(paymentId, { onSuccess, onError } = {}) {
   const invalidate = useInvalidateAllQueriesRelatedToTransaction();
@@ -34,7 +34,9 @@ function useCreateOrUpdatePayment({
     mutationFn: isEditMode ? updatePayment(paymentId) : postPayment,
     onSuccess(data) {
       invalidateQueriesRelatedToTransaction();
-      queryClient.invalidateQueries({ queryKey: ["serial", "numbers"] });
+      queryClient.invalidateQueries({
+        queryKey: transactionKeys.serialNumbers(),
+      });
       if (isEditMode) {
         queryClient.invalidateQueries({
           queryKey: transactionKeys.detail(paymentId),

@@ -19,8 +19,8 @@ import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
 import { useBusiness } from "@/context/business";
 import { Fragment, useState } from "react";
 import { NextSeo } from "next-seo";
-import { PROFILE_TYPES } from "@/components/profile-type-radio-group";
 import { ProtectedLayoutWrapper } from "@/layouts/protected";
+import { PROFILE_TYPES } from "@/data/constants";
 
 function ChooseAccountPage() {
   const { user } = useAuth();

@@ -2,9 +2,9 @@ import { Fragment, useState } from "react";
 import { AccountSetup } from "@/components/login/account-setup";
 import { SelectProfileType } from "@/components/login/select-profile-type";
 import { cn } from "@/utils";
-import { PROFILE_TYPES } from "@/components/profile-type-radio-group";
 import { NextSeo } from "next-seo";
 import { ProtectedLayoutWrapper } from "@/layouts/protected";
+import { PROFILE_TYPES } from "@/data/constants";
 
 function AccountSetupPage() {
   const [step, setStep] = useState(0);

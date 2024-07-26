@@ -9,7 +9,6 @@ import {
   TableRow,
   TableSkeleton,
 } from "@/components/ui/table";
-import { BodySm } from "@/components/ui/typography";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useInfiniteInventoryList } from "@/query-mutations/inventory";

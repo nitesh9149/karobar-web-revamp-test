@@ -18,7 +18,7 @@ function useCreateOrUpdateSales({ editMode, onSuccess, onError }) {
 
     onSuccess(data) {
       queryClient.invalidateQueries({
-        queryKey: ["serial", "numbers"],
+        queryKey: transactionKeys.serialNumbers(),
       });
       if (editMode) {
         queryClient.invalidateQueries({

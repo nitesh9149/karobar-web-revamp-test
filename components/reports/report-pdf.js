@@ -1,8 +1,8 @@
 import React from "react";
 import Avatar from "../avatar";
 import { cn } from "@/utils";
-import { useBusinessDetail } from "@/query-mutations/business";
 import { format } from "date-fns";
+import { useBusinessDetail } from "@/features/business/queries-mutations";
 
 const ReportPDFWrapper = React.forwardRef(
   ({ className, children, infoSection }, ref) => {
