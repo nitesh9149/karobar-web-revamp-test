@@ -180,16 +180,12 @@ const HeaderSection = ({ businessDetail, pdfStyle }) => {
             )}
             {businessDetail?.email && (
               <>
-                <Text style={pdfStyle.bodyMd}>
-                  {businessDetail.email}@gmail.com
-                </Text>
+                <Text style={pdfStyle.bodyMd}>{businessDetail.email}</Text>
                 <Ellipsis />
               </>
             )}
             {businessDetail?.address && (
-              <Text style={pdfStyle.bodyMd}>
-                {businessDetail.address},Nepal ponox
-              </Text>
+              <Text style={pdfStyle.bodyMd}>{businessDetail.address}</Text>
             )}
           </View>
         </View>
