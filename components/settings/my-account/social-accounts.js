@@ -12,13 +12,13 @@ import {
   AlertDialogTrigger,
 } from "../../ui/alert-dialog";
 import { cn } from "@/utils";
-import { unlinkSocialAccount } from "@/services/user";
 import { toast, useToast } from "@/hooks/use-toast";
 import { useGoogleLogin } from "@react-oauth/google";
 import { OS_TYPES, useOsMatch } from "@/hooks/use-os";
 import { PhoneNumberVerificationDialog } from "@/components/phone-number-verification-dialog";
 import { useAuth } from "@/context/auth";
-import { authAxios } from "@/lib/axios";
+import { useLoginViaGoogle } from "@/query-mutations/auth";
+import { useUnlinkSocialAccount } from "@/query-mutations/user";
 
 export const SocialAccounts = () => {
   const { user } = useAuth();
@@ -35,6 +35,7 @@ export const SocialAccounts = () => {
           const account = connectedAccounts.find(
             (account) => account.provider === type
           );
+
           return (
             <SocialItem key={type} type={type} icon={icon} account={account}>
               <SocialAccountStatus type={type} account={account} />
@@ -113,30 +114,22 @@ function UnableToUnLinkSocialAccountAlertDialog() {
 function UnlinkSocialAccountAlertDialog({ type }) {
   const { toast } = useToast();
   const { user, setUserInfo } = useAuth();
-  const [isUnlinking, setIsUnlinking] = useState(false);
-
-  async function handleUnLink() {
-    try {
-      setIsUnlinking(true);
+  const unlinkSocialAccountMutation = useUnlinkSocialAccount({
+    onSuccess() {
       const updatedSocialAccounts = user.socialAccounts.filter(
         (socialAccount) => socialAccount.provider !== type
       );
-
-      await unlinkSocialAccount({
-        provider: type,
-      });
 
       setUserInfo({
         ...user,
         socialAccounts: updatedSocialAccounts,
       });
 
-      setIsUnlinking(false);
       toast({
         title: "Unlinked Successfully",
       });
-    } catch (error) {
-      setIsUnlinking(false);
+    },
+    onError(error) {
       toast({
         intent: "destructiveOutline",
         title:
@@ -144,7 +137,13 @@ function UnlinkSocialAccountAlertDialog({ type }) {
           error?.response?.data?.message ||
           "Something went wrong",
       });
-    }
+    },
+  });
+
+  function handleUnLink() {
+    unlinkSocialAccountMutation.mutate({
+      provider: type,
+    });
   }
 
   return (
@@ -160,11 +159,11 @@ function UnlinkSocialAccountAlertDialog({ type }) {
       >
         <AlertDialogFooter>
           <ButtonWithLoader
+            size="2"
             intent="outline"
             className="text-error"
-            size="2"
-            disabledAndLoading={isUnlinking}
             onClick={() => handleUnLink()}
+            disabledAndLoading={unlinkSocialAccountMutation.isPending}
           >
             Unlink Account
           </ButtonWithLoader>
@@ -201,32 +200,33 @@ const SocialItem = ({ type, account, icon: Icon, children, className }) => {
 
 function GoogleConnectBtn() {
   const { user, setUserInfo } = useAuth();
-  const [loading, setLoading] = useState(false);
+
+  const loginViaGoogleMutation = useLoginViaGoogle({
+    onSuccess(data) {
+      setUserInfo({
+        ...user,
+        socialAccounts: user.socialAccounts.concat(data.social_accounts[0]),
+      });
+
+      toast({
+        title: "Account Linked Successfully",
+      });
+    },
+
+    onError(error) {
+      const message = error?.response?.data?.detail || "Something went wrong";
+      toast({
+        intent: "destructiveOutline",
+        title: message,
+      });
+    },
+  });
 
   const connectGoogle = useGoogleLogin({
     onSuccess: async (credentials) => {
-      try {
-        setLoading(true);
-        const { data } = await authAxios.post("/oauth/google/", {
-          access_token: credentials.access_token,
-        });
-
-        setUserInfo({
-          ...user,
-          socialAccounts: user.socialAccounts.concat(data.social_accounts[0]),
-        });
-        setLoading(false);
-        toast({
-          title: "Account Linked Successfully",
-        });
-      } catch (error) {
-        setLoading(false);
-        const message = error?.response?.data?.detail || "Something went wrong";
-        toast({
-          intent: "destructiveOutline",
-          title: message,
-        });
-      }
+      loginViaGoogleMutation.mutate({
+        access_token: credentials.access_token,
+      });
     },
   });
 
@@ -235,8 +235,8 @@ function GoogleConnectBtn() {
       intent="plain"
       iconStart={LinkIcon}
       className="!bg-transparent"
-      disabledAndLoading={loading}
       onClick={() => connectGoogle()}
+      disabledAndLoading={loginViaGoogleMutation.isPending}
     >
       Connect
     </ButtonWithLoader>

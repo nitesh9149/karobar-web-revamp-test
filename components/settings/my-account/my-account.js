@@ -135,11 +135,13 @@ const MyAccountForm = () => {
     updateUser(formData);
   }
 
+  const { setValue } = form;
   const phoneNumber = form.watch("phoneNumber");
 
   useEffect(() => {
-    form.setValue("phoneNumber", user.phoneNumber ?? "");
-  }, [form, user.phoneNumber]);
+    setValue("phoneNumber", user.phoneNumber ?? "");
+    setValue("email", user.email ?? "");
+  }, [setValue, user.email, user.phoneNumber]);
 
   return (
     <Fragment>

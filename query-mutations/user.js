@@ -3,6 +3,7 @@ import {
   createAppLock,
   disableAppLock,
   handleLogout,
+  unlinkSocialAccount,
   unlockAppLock,
   updateUserInfo,
 } from "@/services/user";
@@ -96,6 +97,13 @@ function useEncryptData({ onSuccess } = {}) {
   });
 }
 
+function useUnlinkSocialAccount(options) {
+  return useMutation({
+    mutationFn: unlinkSocialAccount,
+    ...options,
+  });
+}
+
 export {
   useEncryptData,
   useUpdateUser,
@@ -103,4 +111,5 @@ export {
   useCreateAppLock,
   useDisableAppLock,
   useUnlockAppLock,
+  useUnlinkSocialAccount,
 };
