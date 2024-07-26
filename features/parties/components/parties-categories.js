@@ -95,7 +95,7 @@ export const PartiesCategories = () => {
                 <TableRow>
                   <TableHead>Category Name</TableHead>
                   <TableHead>Total Parties</TableHead>
-                  <TableHead>Action</TableHead>
+                  <TableHead action>Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -106,7 +106,8 @@ export const PartiesCategories = () => {
                     <TableRow key={idx}>
                       <TableCell>{name}</TableCell>
                       <TableCell>{numberFormatter(total_parties)}</TableCell>
-                      <TableCell className="gap-3">
+
+                      <TableCell action className="gap-3">
                         <EditCategoryDialog name={name} idx={idx} />
                         <DeleteCategoryDialog idx={idx} />
                       </TableCell>
