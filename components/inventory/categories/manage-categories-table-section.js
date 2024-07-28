@@ -68,7 +68,7 @@ export function CategoriesTableSection() {
               <TableRow>
                 <TableHead>Category Name</TableHead>
                 <TableHead>Total Items</TableHead>
-                <TableHead className="text-right">Action</TableHead>
+                <TableHead action>Action</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -86,8 +86,8 @@ export function CategoriesTableSection() {
                         )}
                       </TableCell>
                       <TableCell>{total_items}</TableCell>
-                      <TableCell>
-                        <div className="flex justify-end">
+                      <TableCell action>
+                        <div className="flex">
                           <AddCategoryDialog
                             isEditMode={true}
                             category={{ idx, name, total_items }}

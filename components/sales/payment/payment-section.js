@@ -118,7 +118,9 @@ const PaymentSection = ({ type }) => {
                   value={search}
                   onValueChange={(value) => setSearch(value)}
                   size="slim"
-                  placeholder={`Search ${type.toLowerCase()} ...`}
+                  placeholder={`Search ${PAYMENT_TYPE_TITLE[
+                    type
+                  ].toLowerCase()} ...`}
                 />
               </div>
               <Select

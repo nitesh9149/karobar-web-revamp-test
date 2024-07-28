@@ -14,7 +14,7 @@ export default function UnitsListPage() {
       <NextSeo title="Measuring Unit" />
       <Page className="h-full">
         <div className="max-w-[620px] h-full">
-          <PageHeader title="All Measuring Units">
+          <PageHeader back title="All Measuring Units">
             <PageActions>
               <AddEditUnitDailog />
             </PageActions>

@@ -35,7 +35,12 @@ const PreviewInvoice = () => {
 
   const handlePDFDownload = () => {
     const link = document.createElement("a");
-    link.setAttribute("download", "test.pdf");
+    link.setAttribute(
+      "download",
+      `${paymentDetails.party_details.name} ${
+        PAYMENT_TYPE_TITLE[paymentDetails.type]
+      }.pdf`
+    );
     link.href = instance.url;
     document.body.appendChild(link);
     link.click();

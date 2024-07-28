@@ -1,6 +1,7 @@
 import { useAuth } from "@/context/auth";
 import { useBusiness } from "@/context/business";
 import {
+  createTicket,
   getContactInfo,
   getFaqCategoryDetail,
   getFaqs,
@@ -146,6 +147,21 @@ function useTutorialCategories(params = {}) {
 }
 
 // mutations
+
+function useCreateTicket({ onSuccess, onError }) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: createTicket,
+    onSuccess(data) {
+      onSuccess?.(data);
+      queryClient.invalidateQueries({ queryKey: ["tickets"] });
+    },
+    onError(errorResponse) {
+      onError(errorResponse);
+    },
+  });
+}
+
 function useSendFeedback({ onSuccess, onError }) {
   return useMutation({
     mutationFn: sendFeedback,
@@ -173,6 +189,7 @@ export {
   useFaqsCategories,
   useFaqCategoryDetail,
   useTickets,
+  useCreateTicket,
   useSendFeedback,
   useRequestCallback,
   useContactInfo,

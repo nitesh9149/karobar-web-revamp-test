@@ -63,29 +63,35 @@ const TableRow = React.forwardRef(({ className, ...props }, ref) => (
 
 TableRow.displayName = "TableRow";
 
-const TableHead = React.forwardRef(({ className, ...props }, ref) => (
-  <th
-    ref={ref}
-    className={cn(
-      "h-11 text-default-secondary text-nowrap p-3 text-left font-medium",
-      className
-    )}
-    {...props}
-  />
-));
+const TableHead = React.forwardRef(
+  ({ className, action = false, ...props }, ref) => (
+    <th
+      ref={ref}
+      className={cn(
+        "h-11 text-default-secondary text-nowrap p-3 text-left font-medium",
+        action && "w-[120px]",
+        className
+      )}
+      {...props}
+    />
+  )
+);
 
 TableHead.displayName = "TableHead";
 
-const TableCell = React.forwardRef(({ className, ...props }, ref) => (
-  <td
-    ref={ref}
-    className={cn(
-      "min-w-[150px] px-3 py-4 text-14 font-normal text-default",
-      className
-    )}
-    {...props}
-  />
-));
+const TableCell = React.forwardRef(
+  ({ className, action = false, ...props }, ref) => (
+    <td
+      ref={ref}
+      className={cn(
+        "min-w-[150px] px-3 py-4 text-14 font-normal text-default",
+        action && "min-w-[120px] px-1",
+        className
+      )}
+      {...props}
+    />
+  )
+);
 
 TableCell.displayName = "TableCell";
 
@@ -103,7 +109,7 @@ function TableSkeleton({ col, row = 10 }) {
   return [...Array(row).keys()].map((id) => (
     <TableRow key={id}>
       {[...Array(col).keys()].map((id) => (
-        <TableCell key={id}>
+        <TableCell className="min-w-0" key={id}>
           <Skeleton className="w-full h-3.5" />
         </TableCell>
       ))}
