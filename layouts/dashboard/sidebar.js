@@ -565,7 +565,7 @@ const getSidebarOptions = (accountType) => {
               categories: [
                 {
                   title: "Sales Invoices",
-                  href: "/sales/sales-invoices",
+                  href: "/sales-invoices",
                 },
                 {
                   title: "Payment In",

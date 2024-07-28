@@ -1,0 +1,86 @@
+import { EmptyTransactionState } from "@/components/empty-transaction-state";
+import { SalesInvoicesPageAction } from "@/components/sales/sales-invoices/sales-page-actions";
+import {
+  Filter,
+  sortByOptions,
+  statusOptions,
+} from "@/components/sales/sales-invoices/filter";
+import { SalesTable } from "@/components/sales/sales-invoices/sales-table";
+import { Page, ResponsivePageHeader } from "@/components/ui/page";
+import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import { formatBackendDate } from "@/utils";
+import React, { useState } from "react";
+import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
+import { useDebounce } from "@/hooks/use-debounce";
+
+export default function SalesListPage() {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
+  const [status, setStatus] = useState(statusOptions[0].value);
+  const [selectedDate, setSelectedDate] = useState({
+    from: undefined,
+    range: undefined,
+  });
+  const debouncedSearchValue = useDebounce(searchTerm);
+  const { data, isLoading, hasNextPage, fetchNextPage } =
+    useInfiniteTransactions({
+      type: "sale",
+      page_size: 15,
+      search: debouncedSearchValue,
+      start_date: formatBackendDate(selectedDate?.from),
+      end_date: formatBackendDate(selectedDate?.to),
+      ordering: sortBy,
+      invoice_status: status === statusOptions[0].value ? "" : status,
+    });
+  const salesList = data?.pages.flatMap((page) => page.results);
+  const salesCount = data?.pages?.[0]?.count ?? 0;
+  const isInitialFetch =
+    !isLoading &&
+    !salesList.length &&
+    !debouncedSearchValue &&
+    sortBy === sortByOptions[0].value &&
+    status === statusOptions[0].value &&
+    !selectedDate.from &&
+    !selectedDate.to;
+  return (
+    <>
+      {!isInitialFetch ? (
+        <Page>
+          <ResponsivePageHeader
+            title={`Sales Invoices ${
+              salesCount > 0 ? "(" + salesCount + ")" : ""
+            }`}
+          >
+            <SalesInvoicesPageAction />
+          </ResponsivePageHeader>
+          <div className="space-y-4">
+            <Filter
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
+              selectedDate={selectedDate}
+              setSelectedDate={setSelectedDate}
+              sortBy={sortBy}
+              setSortBy={setSortBy}
+              status={status}
+              setStatus={setStatus}
+            />
+            <SalesTable
+              salesList={salesList}
+              isLoading={isLoading}
+              hasNextPage={hasNextPage}
+              fetchNextPage={fetchNextPage}
+            />
+          </div>
+        </Page>
+      ) : (
+        <EmptyTransactionState
+          title="Create Your First Sales Invoice"
+          description="Click on the create sales invoice button and start managing your sales invoices."
+          linkTitle="Create Sales Invoice"
+        />
+      )}
+    </>
+  );
+}
+
+DashboardLayoutWrapper(SalesListPage);

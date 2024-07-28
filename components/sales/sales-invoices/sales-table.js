@@ -104,7 +104,11 @@ function SalesTable({ salesList, isLoading, hasNextPage, fetchNextPage }) {
                       <div className="gap-x-6 flex items-center">
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <IconButton label="More Actions" intent="ghost">
+                            <IconButton
+                              href={`/sales-invoices/preview-invoice/?invoiceId=${idx}`}
+                              label="More Actions"
+                              intent="ghost"
+                            >
                               <PdfIcon />
                             </IconButton>
                           </TooltipTrigger>
@@ -140,6 +144,7 @@ function SalesTable({ salesList, isLoading, hasNextPage, fetchNextPage }) {
 }
 
 function ViewDueAmountAndPeriod({ usedAmount, date, dueDate }) {
+  const currencyFormatter = useCurrencyPositionFormatter();
   return Number(usedAmount) ? (
     <Fragment>
       {currencyFormatter(Number(usedAmount))}
