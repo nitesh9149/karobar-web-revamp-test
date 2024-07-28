@@ -12,16 +12,19 @@ import { cn } from "@/utils";
 import { useFieldArray } from "react-hook-form";
 import { FormField } from "../ui/form";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 export const AddEditIncomeExpenseItem = ({
   control,
   setValue,
   disabled,
   clearErrors,
+  mode,
   expenseItems = [],
   type = "expense",
 }) => {
+  const [autoFocusItems, setAutoFocusItems] = useState(true);
+
   const addItemRef = useRef();
   const { fields, append, remove } = useFieldArray({
     name: "expenseItems",
@@ -34,6 +37,9 @@ export const AddEditIncomeExpenseItem = ({
   );
 
   useEffect(() => {
+    if (mode == "Edit") {
+      setAutoFocusItems(false);
+    }
     if (subtotal || expenseItems?.length > 0) {
       setValue(
         "totalAmount",
@@ -41,7 +47,7 @@ export const AddEditIncomeExpenseItem = ({
       );
       clearErrors("totalAmount");
     }
-  }, [subtotal, setValue, clearErrors, expenseItems?.length]);
+  }, [subtotal, setValue, clearErrors, expenseItems?.length, mode]);
 
   const typeTitle = type === "income" ? "Income" : "Expense";
   return (
@@ -71,7 +77,7 @@ export const AddEditIncomeExpenseItem = ({
                       disabled={disabled}
                       value={field.value}
                       onChange={field.onChange}
-                      autoFocus
+                      autoFocus={autoFocusItems}
                       placeholder="Enter item name"
                     />
                   )}
@@ -82,7 +88,7 @@ export const AddEditIncomeExpenseItem = ({
                   render={({ field }) => (
                     <IncomeExpenseInputCell
                       disabled={disabled}
-                      className="w-[30%]"
+                      className="w-[20%]"
                       value={field.value}
                       onChange={field.onChange}
                       name="quantity"
@@ -96,7 +102,7 @@ export const AddEditIncomeExpenseItem = ({
                     <IncomeExpenseInputCell
                       disabled={disabled}
                       value={field.value}
-                      className="w-[28%]"
+                      className="w-[30%]"
                       name="rate"
                       onChange={field.onChange}
                       onDeleteClick={() => {
@@ -120,8 +126,11 @@ export const AddEditIncomeExpenseItem = ({
           ref={addItemRef}
           intent="plain"
           iconStart={PlusIcon}
-          onClick={() => append({ name: "", quantity: "", rate: "" })}
-          className="m-1 !p-2"
+          onClick={() => {
+            setAutoFocusItems(true);
+            append({ name: "", quantity: "", rate: "" });
+          }}
+          className={cn("m-1 p-0", expenseItems?.length && "p-2")}
         >
           Add {typeTitle} Item
         </Button>

@@ -28,7 +28,7 @@ import {
 } from "../ui/alert-dialog";
 import { Button, ButtonWithLoader } from "../ui/button";
 import { ImageGridWithPreviews } from "../image-preview";
-import { RemarkHoverCard } from "../hover-cards";
+import { RemarkHoverCard, TextHoverCard } from "../hover-cards";
 import { AddEditIncomeExpenseDialog } from "./add-edit-income-expense-dialog";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useToast } from "@/hooks/use-toast";
@@ -41,6 +41,12 @@ import {
 } from "../ui/empty-state";
 import Image from "next/image";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import { Dialog } from "../ui/dialog";
+import {
+  IncomeExpenseDialogContent,
+  IncomeExpenseForm,
+} from "./add-edit-income-expense-form";
+import { useToggle } from "@/hooks/use-toggle";
 
 function IncomeExpenseTable({
   type = "expense",
@@ -51,10 +57,6 @@ function IncomeExpenseTable({
   fetchNextPage,
   isFetchingNextPage,
 }) {
-  const { data: paymentMethods } = usePaymentAccounts();
-
-  const currencyFormatter = useCurrencyPositionFormatter();
-
   const [tableContainerRef, fetchMoreOnBottomReached] =
     useFetchNextDataOnBottomReached({
       fetchNextPage,
@@ -69,12 +71,12 @@ function IncomeExpenseTable({
       {incomeExpenseList?.length || isLoading ? (
         <Table
           ref={tableContainerRef}
-          containerClassName="max-h-[calc(100vh-10.5rem)] overflow-y-auto"
+          containerClassName="max-h-[calc(100vh-15rem)] overflow-y-auto"
           onTableContainerScroll={fetchMoreOnBottomReached}
         >
           <TableHeader>
             <TableRow>
-              <TableHead>{typeTitle} No.</TableHead>
+              <TableHead>{type === "expense" ? "Exp" : "Inc"} No.</TableHead>
               <TableHead>Category</TableHead>
               <TableHead>Date</TableHead>
               <TableHead>Payment Mode</TableHead>
@@ -87,51 +89,12 @@ function IncomeExpenseTable({
           <TableBody>
             {!isLoading ? (
               incomeExpenseList?.map((expense) => (
-                <TableRow key={expense.idx}>
-                  <TableCell>
-                    <div className="flex flex-col gap-1">
-                      {expense.number}
-                      <ImageGridWithPreviews
-                        images={[
-                          expense.image_1,
-                          expense.image_2,
-                          expense.image_3,
-                        ]}
-                      />
-                    </div>
-                  </TableCell>
-                  <TableCell>{expense.category_name}</TableCell>
-                  <TableCell>
-                    <DateTooltip date={expense.date} />
-                  </TableCell>
-                  <TableCell>{expense.from_account_name}</TableCell>
-                  <TableCell>
-                    {currencyFormatter(Number(expense.total_amount))}
-                  </TableCell>
-                  <TableCell>
-                    <RemarkHoverCard
-                      remark={expense.note || TABLE_FALLBACK_TEXT}
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <AddEditIncomeExpenseDialog
-                      type={type}
-                      mode="Edit"
-                      expenseDetail={expense}
-                      category={{
-                        idx: expense?.category,
-                        name: expense?.category_name,
-                        type: type,
-                      }}
-                      paymentMethods={paymentMethods}
-                    />
-                    <DeleteOperation
-                      expenseIdx={expense.idx}
-                      type={type}
-                      typeTitle={typeTitle}
-                    />
-                  </TableCell>
-                </TableRow>
+                <IncomeExpenseTableRow
+                  key={expense.idx}
+                  expense={expense}
+                  type={type}
+                  typeTitle={typeTitle}
+                />
               ))
             ) : (
               <TableSkeleton col={6} row={20} />
@@ -160,6 +123,7 @@ function DeleteOperation({ typeTitle, type, expenseIdx }) {
         <TooltipTrigger asChild>
           <AlertDialogTrigger asChild>
             <IconButton
+              onClick={(e) => e.stopPropagation()}
               label={`Delete ${typeTitle} Item`}
               intent="ghost"
               className="text-icon-error hover:text-icon-error"
@@ -216,6 +180,93 @@ const DeleteIncomeExpenseItem = ({ type, expenseIdx, afterSuccess }) => {
         </ButtonWithLoader>
       </AlertDialogFooter>
     </AlertDialogContentBasic>
+  );
+};
+
+const IncomeExpenseTableRow = ({ expense, type, typeTitle, mode }) => {
+  const [showExpenseDialog, setShowExpenseDialog] = useState(false);
+  const [showPrefixDialog, togglePrefixDialog] = useToggle(false);
+  const openCategoryDialog = () => {
+    setShowExpenseDialog(false);
+  };
+  const { data: paymentMethods } = usePaymentAccounts();
+
+  const currencyFormatter = useCurrencyPositionFormatter();
+  return (
+    <>
+      <TableRow
+        className="cursor-pointer"
+        onClick={() => setShowExpenseDialog(true)}
+      >
+        <TableCell className="min-w-[80px]">
+          <div className="flex flex-col gap-1">
+            {expense.number}
+            <ImageGridWithPreviews
+              images={[expense.image_1, expense.image_2, expense.image_3]}
+            />
+          </div>
+        </TableCell>
+        <TableCell>{expense.category_name}</TableCell>
+        <TableCell>
+          <DateTooltip date={expense.date} />
+        </TableCell>
+
+        <TableCell>
+          {" "}
+          {expense?.from_account_name ? (
+            <TextHoverCard text={expense.from_account_name} />
+          ) : (
+            TABLE_FALLBACK_TEXT
+          )}
+        </TableCell>
+        <TableCell>{currencyFormatter(Number(expense.total_amount))}</TableCell>
+        <TableCell className="min-w-[180px]">
+          <RemarkHoverCard remark={expense.note || TABLE_FALLBACK_TEXT} />
+        </TableCell>
+        <TableCell onClick={(e) => e.stopPropagation()}>
+          <AddEditIncomeExpenseDialog
+            type={type}
+            mode="Edit"
+            expenseDetail={expense}
+            category={{
+              idx: expense?.category,
+              name: expense?.category_name,
+              type: type,
+            }}
+            paymentMethods={paymentMethods}
+          />
+          <DeleteOperation
+            expenseIdx={expense.idx}
+            type={type}
+            typeTitle={typeTitle}
+          />
+        </TableCell>
+      </TableRow>
+      <Dialog open={showExpenseDialog} onOpenChange={setShowExpenseDialog}>
+        <IncomeExpenseDialogContent
+          hidden={showPrefixDialog}
+          title={mode == "Add" ? `Add ${typeTitle}` : `Edit ${typeTitle}`}
+        >
+          <IncomeExpenseForm
+            mode="Edit"
+            type={type}
+            expenseDetail={expense}
+            category={{
+              idx: expense?.category,
+              name: expense?.category_name,
+              type: type,
+            }}
+            openCategoryDialog={openCategoryDialog}
+            showPrefixDialog={showPrefixDialog}
+            togglePrefixDialog={togglePrefixDialog}
+            paymentMethods={paymentMethods}
+            onSaveExpense={() => {
+              setShowExpenseDialog(false);
+            }}
+          />
+        </IncomeExpenseDialogContent>
+      </Dialog>
+    </>
   );
 };
 

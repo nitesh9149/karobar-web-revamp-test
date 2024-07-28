@@ -260,8 +260,7 @@ const IncomeExpenseForm = ({
                     <FormItem className="flex-col-reverse justify-end">
                       <FormMessage />
                       <FormControl>
-                        {mode !== "Add" ||
-                        field.value?.split("-")?.length > 1 ? (
+                        {field.value?.split("-")?.length > 1 ? (
                           <Dialog
                             open={showPrefixDialog}
                             onOpenChange={togglePrefixDialog}
@@ -269,7 +268,8 @@ const IncomeExpenseForm = ({
                             <DialogTrigger asChild>
                               <ButtonAsInput
                                 intent="ghost"
-                                disabled={mode !== "Add" || disableField}
+                                disabled={disableField}
+                                autoFocus={mode === "Edit"}
                                 iconEnd={<ChevronRight />}
                                 type="button"
                                 displayValue={field.value}
@@ -292,9 +292,8 @@ const IncomeExpenseForm = ({
                             </PrefixDialogContent>
                           </Dialog>
                         ) : (
-                          <Input
+                          <PositiveDecimalInput
                             intent="transparent"
-                            type="number"
                             placeholder={`Enter ${type} number`}
                             disabled={disableField}
                             {...field}
@@ -305,7 +304,6 @@ const IncomeExpenseForm = ({
                         <FormLabel>{typeTitle} No.</FormLabel>
 
                         {!disableField &&
-                          mode === "Add" &&
                           field?.value?.split("-")?.length < 2 && (
                             <Dialog
                               open={showPrefixDialog}
@@ -370,6 +368,7 @@ const IncomeExpenseForm = ({
                     <IncomeExpenseCategorySelect
                       {...field}
                       disabled={disableField}
+                      autoFocus={mode === "Add"}
                       type={type}
                       placeholder="Search for category"
                     />
@@ -377,16 +376,15 @@ const IncomeExpenseForm = ({
                   </FormItem>
                 )}
               />
-              <div className="w-full border border-soft" />
               <AddEditIncomeExpenseItem
                 disabled={disableField}
+                mode={mode}
                 expenseItems={form.watch("expenseItems")}
                 control={form.control}
                 setValue={form.setValue}
                 clearErrors={form.clearErrors}
                 type={type}
               />
-              <div className="w-full border border-soft" />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <FormField
                   control={form.control}
@@ -493,21 +491,6 @@ const IncomeExpenseForm = ({
               </Fragment>
             ) : (
               <Fragment>
-                {mode == "Add" && !isDisableSaveAndAddnew && (
-                  <ButtonWithLoader
-                    disabledAndLoading={
-                      saveAndAddNewMode &&
-                      createOrUpdateExpenseMutation?.isPending
-                    }
-                    onClick={() => {
-                      setSaveAndAddNewMode(true);
-                    }}
-                    type="submit"
-                    intent="outline"
-                  >
-                    Save & Add New
-                  </ButtonWithLoader>
-                )}
                 <ButtonWithLoader
                   disabledAndLoading={
                     !saveAndAddNewMode &&
@@ -521,6 +504,22 @@ const IncomeExpenseForm = ({
                 >
                   {mode == "Add" ? `Save ${typeTitle}` : `Update ${typeTitle}`}
                 </ButtonWithLoader>
+                {mode == "Add" && !isDisableSaveAndAddnew && (
+                  <ButtonWithLoader
+                    disabledAndLoading={
+                      saveAndAddNewMode &&
+                      createOrUpdateExpenseMutation?.isPending
+                    }
+                    onClick={() => {
+                      setSaveAndAddNewMode(true);
+                    }}
+                    className="-order-1"
+                    type="submit"
+                    intent="outline"
+                  >
+                    Save & Add New
+                  </ButtonWithLoader>
+                )}
               </Fragment>
             )}
           </DialogFooterBordered>
