@@ -77,30 +77,17 @@ const LowStockSection = ({
               <CardSeparator />
               <FormItem className="self-stretch">
                 <FormLabel>Low Stock Quantity</FormLabel>
-                {primaryUnit && secondaryUnit ? (
-                  <UnitsInputWIthSelect
+                <FormControl>
+                  <PositiveDecimalInput
                     decimalPlace={decimalPlaces}
-                    value={value}
-                    onChange={onChange}
-                    conversionRate={conversionRate}
-                    options={[
-                      { label: selectedPrimaryUnit, value: "primary" },
-                      { label: selectedSecondaryUnit, value: "secondary" },
-                    ]}
+                    placeholder="Enter Stock Quantity"
+                    value={value.stock}
+                    className={selectedPrimaryUnit && "pr-16"}
+                    onChange={(val) => onChange({ ...value, stock: val })}
+                    endIcon={selectedPrimaryUnit}
+                    {...rest}
                   />
-                ) : (
-                  <FormControl>
-                    <PositiveDecimalInput
-                      decimalPlace={decimalPlaces}
-                      placeholder="Enter Stock Quantity"
-                      value={value.stock}
-                      className={selectedPrimaryUnit && "pr-16"}
-                      onChange={(val) => onChange({ ...value, stock: val })}
-                      endIcon={selectedPrimaryUnit}
-                      {...rest}
-                    />
-                  </FormControl>
-                )}
+                </FormControl>
                 <FormMessage />
               </FormItem>
             </>
