@@ -299,12 +299,7 @@ export const AddItemForm = ({
               </FormItem>
             )}
           />
-          <div
-            className={cn(
-              "grid grid-cols-1 md:grid-cols-2 gap-6",
-              isEditMode && "md:grid-cols-1"
-            )}
-          >
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormField
               control={form.control}
               name="category"
@@ -316,55 +311,55 @@ export const AddItemForm = ({
                 </FormItem>
               )}
             />
-            {!isEditMode && (
-              <FormField
-                control={form.control}
-                name="itemType"
-                render={({ field }) => (
-                  <FormItem>
-                    <Label id="itemTypeDesc">Item Type</Label>
-                    <ButtonRadioGroup
-                      value={field.value}
-                      aria-labelledby="itemTypeDesc"
-                      onValueChange={field.onChange}
+            <FormField
+              control={form.control}
+              name="itemType"
+              render={({ field }) => (
+                <FormItem>
+                  <Label id="itemTypeDesc">Item Type</Label>
+                  <ButtonRadioGroup
+                    value={field.value}
+                    aria-labelledby="itemTypeDesc"
+                    onValueChange={field.onChange}
+                  >
+                    <ButtonRadioItem
+                      intent={
+                        field.value === "product"
+                          ? "primaryAccentBordered"
+                          : "neutralAccent"
+                      }
+                      size="2"
+                      value="product"
+                      className={isEditMode && "data-[state=unchecked]:hidden"}
                     >
-                      <ButtonRadioItem
-                        intent={
-                          field.value === "product"
-                            ? "primaryAccentBordered"
-                            : "neutralAccent"
-                        }
-                        size="2"
-                        value="product"
-                      >
-                        Product
-                      </ButtonRadioItem>
-                      <ButtonRadioItem
-                        intent={
-                          field.value === "service"
-                            ? "primaryAccentBordered"
-                            : "neutralAccent"
-                        }
-                        size="2"
-                        value="service"
-                        onClick={() => {
-                          form.setValue("openingStock", {
-                            stock: "",
-                            type: "primary",
-                          });
-                          form.setValue("lowStockQuantity", {
-                            stock: "",
-                            type: "primary",
-                          });
-                        }}
-                      >
-                        Service
-                      </ButtonRadioItem>
-                    </ButtonRadioGroup>
-                  </FormItem>
-                )}
-              />
-            )}
+                      Product
+                    </ButtonRadioItem>
+                    <ButtonRadioItem
+                      intent={
+                        field.value === "service"
+                          ? "primaryAccentBordered"
+                          : "neutralAccent"
+                      }
+                      size="2"
+                      value="service"
+                      className={isEditMode && "data-[state=unchecked]:hidden"}
+                      onClick={() => {
+                        form.setValue("openingStock", {
+                          stock: "",
+                          type: "primary",
+                        });
+                        form.setValue("lowStockQuantity", {
+                          stock: "",
+                          type: "primary",
+                        });
+                      }}
+                    >
+                      Service
+                    </ButtonRadioItem>
+                  </ButtonRadioGroup>
+                </FormItem>
+              )}
+            />
           </div>
         </div>
         <Tabs
