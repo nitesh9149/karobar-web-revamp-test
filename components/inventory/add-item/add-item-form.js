@@ -95,7 +95,11 @@ export const AddItemForm = ({
       for (let key of Object.keys(errorObj)) {
         let mappedErrorKey = backendToFrontEndMap[key];
         //if error is in others section, we set tab to others section else to stock detail section
-        if (mappedErrorKey === "code" || mappedErrorKey === "itemLocation") {
+        if (
+          mappedErrorKey === "code" ||
+          mappedErrorKey === "itemLocation" ||
+          mappedErrorKey === "description"
+        ) {
           setCurrentTab("others");
         } else {
           setCurrentTab("stock");
@@ -545,28 +549,29 @@ export const AddItemForm = ({
                 />
               )}
             </div>
-            {watchMeasuringUnit?.secondaryUnit && (
-              <FormField
-                control={form.control}
-                name="secondaryUnitSalesPrice"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Sales Price for Secondary Unit</FormLabel>
-                    <FormControl>
-                      <PositiveDecimalInput
-                        startIcon="Rs. "
-                        className={selectedSecondaryUnit && "pr-16"}
-                        endIcon={
-                          selectedSecondaryUnit && `/${selectedSecondaryUnit}`
-                        }
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}
+            {watchMeasuringUnit?.secondaryUnit &&
+              watchItemType === "product" && (
+                <FormField
+                  control={form.control}
+                  name="secondaryUnitSalesPrice"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Sales Price for Secondary Unit</FormLabel>
+                      <FormControl>
+                        <PositiveDecimalInput
+                          startIcon="Rs. "
+                          className={selectedSecondaryUnit && "pr-16"}
+                          endIcon={
+                            selectedSecondaryUnit && `/${selectedSecondaryUnit}`
+                          }
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
             {/* commented out for later use */}
             {/* <div className="grid grid-cols1 md:grid-cols-2 gap-6">
               {watchItemType === "product" ? (
@@ -631,7 +636,7 @@ export const AddItemForm = ({
                 )}
               />
             </div> */}
-            {settings?.mrp && (
+            {settings?.mrp && watchItemType === "product" && (
               <FormField
                 control={form.control}
                 name="mrpPrice"
@@ -653,7 +658,7 @@ export const AddItemForm = ({
                 )}
               />
             )}
-            {settings?.wholesalePrice && (
+            {settings?.wholesalePrice && watchItemType === "product" && (
               <div className="space-y-2">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <FormField
