@@ -330,6 +330,7 @@ export const AddItemForm = ({
                       }
                       size="2"
                       value="product"
+                      className={isEditMode && "data-[state=unchecked]:hidden"}
                     >
                       Product
                     </ButtonRadioItem>
@@ -341,6 +342,7 @@ export const AddItemForm = ({
                       }
                       size="2"
                       value="service"
+                      className={isEditMode && "data-[state=unchecked]:hidden"}
                       onClick={() => {
                         form.setValue("openingStock", {
                           stock: "",
