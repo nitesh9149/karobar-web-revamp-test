@@ -65,7 +65,7 @@ export function UnitsTable() {
               <TableRow>
                 <TableHead>Unit Name</TableHead>
                 <TableHead>Short Unit Name</TableHead>
-                <TableHead className="mr-auto">Action</TableHead>
+                <TableHead action>Action</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -84,7 +84,7 @@ export function UnitsTable() {
                       </TableCell>
                       <TableCell>{short || TABLE_FALLBACK_TEXT}</TableCell>
                       {/* changed to reflect UI */}
-                      <TableCell className="min-w-0 w-[90px] pl-1">
+                      <TableCell action>
                         <div className="flex gap-2">
                           <AddEditUnitDailog
                             isEditMode={true}

@@ -109,7 +109,7 @@ function TableSkeleton({ col, row = 10 }) {
   return [...Array(row).keys()].map((id) => (
     <TableRow key={id}>
       {[...Array(col).keys()].map((id) => (
-        <TableCell key={id}>
+        <TableCell className="min-w-0" key={id}>
           <Skeleton className="w-full h-3.5" />
         </TableCell>
       ))}
