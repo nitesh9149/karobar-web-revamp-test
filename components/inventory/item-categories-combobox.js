@@ -90,7 +90,7 @@ export const ItemCategoriesCombobox = forwardRef(function (
         portal={portal}
         className={cn(
           "!max-h-[280px] z-10",
-          type === "filter" && "!max-w-[300px]"
+          type === "filter" && "max-w-[300px]"
         )}
         afterLeave={() => setQuery("")}
       >

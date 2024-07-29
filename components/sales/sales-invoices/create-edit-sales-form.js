@@ -95,9 +95,16 @@ function CreateEditSalesForm({
 
   const { inventorySettings, taxRate, transactionSettings } = useFeatureSetting(
     useShallow((state) => ({
-      inventorySettings: state.inventorySettings,
+      inventorySettings: {
+        itemWiseDiscount: state.inventorySettings.itemWiseDiscount,
+        itemWiseTax: state.inventorySettings.itemWiseTax,
+      },
       taxRate: state.taxRate,
-      transactionSettings: state.transactionSettings,
+      transactionSettings: {
+        enableAdditionalCharges:
+          state.transactionSettings.enableAdditionalCharges,
+        enableRoundOff: state.transactionSettings.enableRoundOff,
+      },
     }))
   );
 
@@ -111,6 +118,7 @@ function CreateEditSalesForm({
         }
       : null
   );
+  
   const additionalCharges = transactionDetail?.details.meta.additional_charges;
 
   const invoiceItemsDetail = transactionDetail?.items.map((item) => {
@@ -328,7 +336,7 @@ function CreateEditSalesForm({
     formData.append("used_amount", data.receivedAmount);
 
     const dueDate = addDays(new Date(), Number(data.dueDate));
-    
+
     formData.append(
       "meta",
       JSON.stringify({
@@ -502,7 +510,7 @@ function CreateEditSalesForm({
               form={form}
               editMode={editMode}
               inventorySettings={inventorySettings}
-              taxRate={transformTaxOptions(taxRate)}
+              taxRate={taxRate}
               itemsDetail={transactionDetail?.items}
             />
           </div>
@@ -666,16 +674,14 @@ function CreateEditSalesForm({
                                     </SelectTrigger>
                                   </FormControl>
                                   <SelectContent>
-                                    {transformTaxOptions(taxRate).map(
-                                      ({ label, value }) => (
-                                        <SelectItemWithItemText
-                                          key={value}
-                                          value={value}
-                                        >
-                                          {label}
-                                        </SelectItemWithItemText>
-                                      )
-                                    )}
+                                    {taxRate.map((item) => (
+                                      <SelectItemWithItemText
+                                        key={Object.keys(item)[0]}
+                                        value={Object.keys(item)[0]}
+                                      >
+                                        {item[Object.keys(item)[0]]}
+                                      </SelectItemWithItemText>
+                                    ))}
                                   </SelectContent>
                                 </Select>
                                 <PositiveDecimalInput
@@ -1063,18 +1069,6 @@ function CreateEditSalesForm({
     </Form>
   );
 }
-//convert to label, value format
-const transformTaxOptions = (data) => {
-  if (!data) return [];
-  return data.map((item) => {
-    const key = Object.keys(item)[0];
-    const value = item[key];
-    return {
-      label: value,
-      value: key,
-    };
-  });
-};
 const AmountIndicator = ({ value }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
   return (

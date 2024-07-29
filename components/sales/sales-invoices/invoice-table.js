@@ -15,26 +15,28 @@ import { InvoiceTableRow } from "./invoice-table-row";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 function InvoiceTable({ form, inventorySettings, taxRate, editMode }) {
-
   const currencyFormatter = useCurrencyPositionFormatter();
-  
+
   const { fields, append, remove, update } = useFieldArray({
     name: "invoiceItems",
     control: form.control,
   });
 
-  const subtotal = form
+  const { subtotal, totalTaxAmount, totalDiscountAmount } = form
     .watch("invoiceItems")
-    ?.reduce((total, curr) => total + Number(curr.amount), 0);
-
-  const totalTaxAmount = form
-    .watch("invoiceItems")
-    ?.reduce((total, curr) => total + Number(curr.taxAmount), 0);
-
-  const totalDiscountAmount = form
-    .watch("invoiceItems")
-    ?.reduce((total, curr) => total + Number(curr.discountAmount), 0);
-
+    ?.reduce(
+      (total, curr) => ({
+        subtotal: total.subtotal + Number(curr.amount),
+        totalTaxAmount: total.totalTaxAmount + Number(curr.taxAmount),
+        totalDiscountAmount:
+          total.totalDiscountAmount + Number(curr.discountAmount),
+      }),
+      {
+        subtotal: 0,
+        totalTaxAmount: 0,
+        totalDiscountAmount: 0,
+      }
+    );
 
   return (
     <>
@@ -85,7 +87,7 @@ function InvoiceTable({ form, inventorySettings, taxRate, editMode }) {
                       amount: "",
                     })
                   }
-                  className="!p-3"
+                  className="p-3"
                 >
                   Add Billing Item
                 </Button>

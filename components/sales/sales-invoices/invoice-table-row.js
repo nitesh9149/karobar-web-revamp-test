@@ -75,7 +75,7 @@ const InvoiceTableRow = ({
         }
         setUnits(units);
       }
-      
+
       form.setValue(`invoiceItems.${index}.taxAmount`, taxAmount.toFixed(2));
       form.setValue(`invoiceItems.${index}.amount`, amount.toFixed(2));
     }
@@ -415,9 +415,12 @@ const InvoiceInputCell = ({
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  {taxRate?.map(({ label, value }) => (
-                    <SelectItemWithItemText key={value} value={value}>
-                      {label}
+                  {taxRate?.map((item) => (
+                    <SelectItemWithItemText
+                      key={Object.keys(item)[0]}
+                      value={Object.keys(item)[0]}
+                    >
+                      {item[Object.keys(item)[0]]}
                     </SelectItemWithItemText>
                   ))}
                 </SelectContent>
