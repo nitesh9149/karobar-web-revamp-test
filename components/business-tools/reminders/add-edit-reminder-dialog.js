@@ -1,4 +1,3 @@
-"use client";
 import {
   Dialog,
   DialogContentBordered,
@@ -14,6 +13,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { IconButton } from "@/components/ui/icon-button";
+
 function AddEditReminderDialog({ mode = "Add", reminderIdx, reminderDetail }) {
   const [addEditReminderModalOpen, setAddEditReminderModalOpen] =
     useState(false);

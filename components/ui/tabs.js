@@ -1,4 +1,3 @@
-"use client";
 import * as React from "react";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
 import { cn } from "@/utils";
@@ -19,12 +18,13 @@ const TabsList = React.forwardRef(({ className, ...props }, ref) => (
 TabsList.displayName = TabsPrimitive.List.displayName;
 
 const TabsTrigger = React.forwardRef(
-  ({ children, className, ...props }, ref) => {
+  ({ children, error, className, ...props }, ref) => {
     return (
       <TabsPrimitive.Trigger
         ref={ref}
         className={cn(
           "group inline-flex relative after:contents-[''] after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5  after:bg-transparent  data-[state=active]:after:bg-fill-primary items-center justify-start whitespace-nowrap px-3.5 py-2 text-16 text-default-secondary disabled:pointer-events-none disabled:opacity-50 data-[state=active]:font-medium data-[state=active]:text-primary",
+          error && "data-[state=active]:text-error text-error",
           className
         )}
         {...props}

@@ -12,7 +12,7 @@ const Table = React.forwardRef(
       ref={ref}
       onScroll={onTableContainerScroll}
       className={cn(
-        "max-h-96 border h-full border-border rounded-4 relative w-full overflow-x-auto scrollbar-thin",
+        "max-h-[500px] border h-full border-border rounded-4 relative w-full overflow-x-auto scrollbar-thin",
         containerClassName
       )}
     >
@@ -84,7 +84,7 @@ const TableCell = React.forwardRef(
     <td
       ref={ref}
       className={cn(
-        "min-w-[150px] px-3 py-4 text-14 font-normal text-default",
+        "min-w-[150px] md:min-w-0 px-3 py-4 text-14 font-normal text-default",
         action && "min-w-[120px] px-1",
         className
       )}
