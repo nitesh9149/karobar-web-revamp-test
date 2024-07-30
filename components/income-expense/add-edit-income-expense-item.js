@@ -32,19 +32,20 @@ export const AddEditIncomeExpenseItem = ({
     (total, curr) => total + Number(curr.quantity) * Number(curr.rate),
     0
   );
+  const { setValue, clearErrors } = form;
 
   useEffect(() => {
     if (!editMode) {
       setAutoFocusItems(false);
     }
     if (subtotal || expenseItems?.length > 0) {
-      form.setValue(
+      setValue(
         "totalAmount",
         subtotal.toString().includes(".") ? subtotal.toFixed(2) : subtotal
       );
-      form.clearErrors("totalAmount");
+      clearErrors("totalAmount");
     }
-  }, [subtotal, form, expenseItems, editMode]);
+  }, [subtotal, setValue, clearErrors, expenseItems, editMode]);
 
   const typeTitle = type === "income" ? "Income" : "Expense";
   return (
@@ -106,7 +107,7 @@ export const AddEditIncomeExpenseItem = ({
                         remove(index);
                         addItemRef.current.focus();
                         if (expenseItems?.length == 1) {
-                          form.setValue("totalAmount", "");
+                          setValue("totalAmount", "");
                         }
                       }}
                     />
