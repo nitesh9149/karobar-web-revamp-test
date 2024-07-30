@@ -24,7 +24,7 @@ import {
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
 } from "@/components/ui/dialog";
-import { Fragment, forwardRef, useEffect, useState } from "react";
+import { Fragment, forwardRef, useEffect, useRef, useState } from "react";
 import { formatISO } from "date-fns";
 import { useRouter } from "next/router";
 import { useForm } from "react-hook-form";
@@ -86,6 +86,8 @@ const AddEditPartyForm = ({
   const partyId = router.query.id;
   const { toast } = useToast();
 
+  const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
+
   const { uploadPartyImage, partyCategory } = useFeatureSetting(
     useShallow((state) => ({
       uploadPartyImage: state.partySettings.uploadPartyImage,
@@ -94,7 +96,6 @@ const AddEditPartyForm = ({
   );
 
   const partyDetailQuery = usePartyDetail(partyId, { enabled: editMode });
-  const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
   const partyDetail = editMode ? partyDetailQuery?.data : undefined;
   const partySpecificCustomFields = partyDetail?.meta?.custom_fields;
 
@@ -135,9 +136,9 @@ const AddEditPartyForm = ({
           editMode ? "updated successfully!" : `added as a ${data.party_type}`
         }`,
       });
+
       if (saveAndAddNewMode) {
         form.reset();
-        setSaveAndAddNewMode(false);
       } else {
         afterSuccess();
       }
@@ -216,15 +217,12 @@ const AddEditPartyForm = ({
   // const customFields = partySettings.customFields;
 
   const { setFocus } = form;
-  // Input's have to registered first, Only then we can use setFocus
-  //  to focus a particular input. For further information
-  //  see the following discussions
-  // https://github.com/orgs/react-hook-form/discussions/9707
+
   useEffect(() => {
-    if (!saveAndAddNewMode) {
+    if (saveAndAddNewMode && createOrUpdateMutation.isSuccess) {
       setFocus("fullName");
     }
-  }, [setFocus, saveAndAddNewMode]);
+  }, [createOrUpdateMutation.isSuccess, setFocus, saveAndAddNewMode]);
 
   const hasErrorInAdditionalFieldsTab = form.formState.errors.partyEmail;
 
@@ -258,22 +256,24 @@ const AddEditPartyForm = ({
                 <FormField
                   control={form.control}
                   name="fullName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Full Name*</FormLabel>
-                      <FormControl>
-                        <Input
-                          autoFocus
-                          maxLength="100"
-                          intent="transparent"
-                          placeholder="Enter the name of party"
-                          {...field}
-                        />
-                      </FormControl>
+                  render={({ field }) => {
+                    return (
+                      <FormItem>
+                        <FormLabel>Full Name*</FormLabel>
+                        <FormControl>
+                          <Input
+                            autoFocus
+                            maxLength="100"
+                            intent="transparent"
+                            placeholder="Enter the name of party"
+                            {...field}
+                          />
+                        </FormControl>
 
-                      <FormMessage />
-                    </FormItem>
-                  )}
+                        <FormMessage />
+                      </FormItem>
+                    );
+                  }}
                 />
                 <FormField
                   control={form.control}
@@ -568,7 +568,9 @@ const AddEditPartyForm = ({
             <Fragment>
               <ButtonWithLoader
                 type="submit"
-                onClick={() => setSaveAndAddNewMode(false)}
+                onClick={() => {
+                  setSaveAndAddNewMode(false);
+                }}
                 disabledAndLoading={
                   !saveAndAddNewMode && createOrUpdateMutation.isPending
                 }
@@ -579,7 +581,9 @@ const AddEditPartyForm = ({
                 type="submit"
                 intent="outline"
                 className="-order-1"
-                onClick={() => setSaveAndAddNewMode(true)}
+                onClick={() => {
+                  setSaveAndAddNewMode(true);
+                }}
                 disabledAndLoading={
                   saveAndAddNewMode && createOrUpdateMutation.isPending
                 }
