@@ -37,9 +37,9 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { cn, getFirstCharUpperCase } from "@/utils";
 import { ImagePreview } from "@/components/image-preview";
 import Avatar from "@/components/avatar";
-import { ItemCategoriesCombobox } from "../item-categories-combobox";
 
 export function BrowseItems() {
+  const router = useRouter();
   const [searchTerm, setSearchTerm] = useState("");
   const [category, setCategory] = useState("all");
   const [type, setType] = useState(typeOptions[0].value);
@@ -67,7 +67,29 @@ export function BrowseItems() {
     <>
       <div className="p-6">
         <div className="flex gap-x-2 items-center">
-          <GoBackButton />
+          <IconButton
+            label="Go Back"
+            size="2"
+            onClick={() => router.push("/inventory")}
+            intent="neutralSoft"
+            className="bg-transparent"
+          >
+            <svg
+              className="text-icon-icon"
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              fill="none"
+              viewBox="0 0 20 20"
+            >
+              <path
+                fill="currentColor"
+                fillRule="evenodd"
+                d="M16.75 10a.75.75 0 01-.75.75H6.31l2.72 2.72a.75.75 0 01-1.06 1.06l-4-4a.75.75 0 010-1.06l4-4a.75.75 0 011.06 1.06L6.31 9.25H16a.75.75 0 01.75.75z"
+                clipRule="evenodd"
+              ></path>
+            </svg>
+          </IconButton>{" "}
           <HeadingLg>Items ({items?.pages[0]?.count})</HeadingLg>
           <AddItemBtnGroup />
         </div>
@@ -99,6 +121,7 @@ export function BrowseItems() {
               value={category}
               onChange={(value) => setCategory(value)}
               className="bg-surface hover:bg-surface-hover border-0"
+              placeholder="All Categories"
             />
             <StockSelect value={stock} onChange={(value) => setStock(value)} />
             <TypeFilter value={type} onChange={(value) => setType(value)} />
