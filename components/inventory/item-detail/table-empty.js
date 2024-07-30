@@ -7,7 +7,10 @@ import {
 import Image from "next/image";
 import React from "react";
 
-export const TableEmptySection = ({ title = "Serial" }) => {
+export const TableEmptySection = ({
+  title = "Serial",
+  hideDescription = false,
+}) => {
   return (
     <div className="h-full grid place-content-center">
       <Empty>
@@ -21,9 +24,11 @@ export const TableEmptySection = ({ title = "Serial" }) => {
         </figure>
         <EmptyHeader className="max-w-[400px] px-3">
           <EmptyTitle>No {title} Found</EmptyTitle>
-          <EmptyDescription>
-            To add items, click on the &apos;Add New Item&apos; button.
-          </EmptyDescription>
+          {!hideDescription && (
+            <EmptyDescription>
+              Please search different item name or create a new item.
+            </EmptyDescription>
+          )}
         </EmptyHeader>
       </Empty>
     </div>
