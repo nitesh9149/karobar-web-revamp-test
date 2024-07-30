@@ -97,9 +97,9 @@ function IncomeExpenseTable({
                 />
               ))
             ) : (
-              <TableSkeleton col={6} row={20} />
+              <TableSkeleton col={7} row={20} />
             )}
-            {isFetchingNextPage && <TableSkeleton row={5} col={6} />}
+            {isFetchingNextPage && <TableSkeleton row={5} col={7} />}
           </TableBody>
         </Table>
       ) : (
@@ -226,7 +226,7 @@ const IncomeExpenseTableRow = ({ expense, type, typeTitle, mode }) => {
         <TableCell onClick={(e) => e.stopPropagation()}>
           <AddEditIncomeExpenseDialog
             type={type}
-            mode="Edit"
+            editMode={true}
             expenseDetail={expense}
             category={{
               idx: expense?.category,

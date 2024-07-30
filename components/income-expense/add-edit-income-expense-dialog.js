@@ -12,7 +12,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { useToggle } from "@/hooks/use-toggle";
 
 export const AddEditIncomeExpenseDialog = ({
-  mode = "Add",
+  editMode = false,
   isDisableSaveAndAddnew = false,
   expenseDetail,
   paymentMethods,
@@ -32,7 +32,7 @@ export const AddEditIncomeExpenseDialog = ({
       <Dialog open={showExpenseDialog} onOpenChange={setShowExpenseDialog}>
         <Tooltip>
           <DialogTrigger asChild>
-            {mode === "Add" ? (
+            {!editMode ? (
               <Button iconStart={PlusIcon} size="2">
                 Add New {typeTitle}
               </Button>
@@ -48,10 +48,10 @@ export const AddEditIncomeExpenseDialog = ({
         </Tooltip>
         <IncomeExpenseDialogContent
           hidden={showPrefixDialog}
-          title={mode == "Add" ? `Add ${typeTitle}` : `Edit ${typeTitle}`}
+          title={!editMode ? `Add ${typeTitle}` : `Edit ${typeTitle}`}
         >
           <IncomeExpenseForm
-            mode={mode}
+            editMode={editMode}
             type={type}
             isDisableSaveAndAddnew={isDisableSaveAndAddnew}
             expenseDetail={expenseDetail}

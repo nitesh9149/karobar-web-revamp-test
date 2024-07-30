@@ -15,20 +15,17 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import React, { useEffect, useRef, useState } from "react";
 
 export const AddEditIncomeExpenseItem = ({
-  control,
-  setValue,
   disabled,
-  clearErrors,
-  mode,
-  expenseItems = [],
+  editMode = false,
+  form,
   type = "expense",
 }) => {
   const [autoFocusItems, setAutoFocusItems] = useState(true);
-
+  const expenseItems = form.watch("expenseItems");
   const addItemRef = useRef();
   const { fields, append, remove } = useFieldArray({
     name: "expenseItems",
-    control: control,
+    control: form.control,
   });
 
   let subtotal = expenseItems?.reduce(
@@ -37,17 +34,17 @@ export const AddEditIncomeExpenseItem = ({
   );
 
   useEffect(() => {
-    if (mode == "Edit") {
+    if (!editMode) {
       setAutoFocusItems(false);
     }
     if (subtotal || expenseItems?.length > 0) {
-      setValue(
+      form.setValue(
         "totalAmount",
         subtotal.toString().includes(".") ? subtotal.toFixed(2) : subtotal
       );
-      clearErrors("totalAmount");
+      form.clearErrors("totalAmount");
     }
-  }, [subtotal, setValue, clearErrors, expenseItems?.length, mode]);
+  }, [subtotal, form, expenseItems, editMode]);
 
   const typeTitle = type === "income" ? "Income" : "Expense";
   return (
@@ -70,7 +67,7 @@ export const AddEditIncomeExpenseItem = ({
             {fields.map((field, index) => (
               <TableRow key={field.id}>
                 <FormField
-                  control={control}
+                  control={form.control}
                   name={`expenseItems.${index}.name`}
                   render={({ field }) => (
                     <IncomeExpenseInputCell
@@ -83,7 +80,7 @@ export const AddEditIncomeExpenseItem = ({
                   )}
                 />
                 <FormField
-                  control={control}
+                  control={form.control}
                   name={`expenseItems.${index}.quantity`}
                   render={({ field }) => (
                     <IncomeExpenseInputCell
@@ -96,7 +93,7 @@ export const AddEditIncomeExpenseItem = ({
                   )}
                 />
                 <FormField
-                  control={control}
+                  control={form.control}
                   name={`expenseItems.${index}.rate`}
                   render={({ field }) => (
                     <IncomeExpenseInputCell
@@ -109,7 +106,7 @@ export const AddEditIncomeExpenseItem = ({
                         remove(index);
                         addItemRef.current.focus();
                         if (expenseItems?.length == 1) {
-                          setValue("totalAmount", "");
+                          form.setValue("totalAmount", "");
                         }
                       }}
                     />

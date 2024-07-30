@@ -53,7 +53,7 @@ const IncomeExpenseDialogContent = ({ title, children, ...props }) => {
 };
 
 const IncomeExpenseForm = ({
-  mode,
+  editMode = false,
   type = "expense",
   isDisableSaveAndAddnew,
   readOnlyMode = false,
@@ -144,7 +144,7 @@ const IncomeExpenseForm = ({
     if (prevSerialNumber) {
       setSerialNumber(incrementSerialNumber(prevSerialNumber));
     }
-    mode === "Add" && serialNumber
+    !editMode && serialNumber
       ? form.setValue("number", serialNumber)
       : form.setValue("number", expenseDetail?.number);
   }, [
@@ -153,14 +153,14 @@ const IncomeExpenseForm = ({
     prevSerialNumber,
     serialNumber,
     expenseDetail?.number,
-    mode,
+    editMode,
     type,
   ]);
 
   const createOrUpdateExpenseMutation = useCreateOrUpdateIncomeExpense(
     expenseDetail?.idx,
     {
-      mode,
+      editMode,
       onSuccess: (data) => {
         if (saveAndAddNewMode) {
           setSaveAndAddNewMode(false);
@@ -183,9 +183,7 @@ const IncomeExpenseForm = ({
         form.reset(resetValues);
         toast({
           intent: "successOutline",
-          title: `${typeTitle} ${
-            mode === "Edit" ? "updated" : "added"
-          } successfully`,
+          title: `${typeTitle} ${editMode ? "updated" : "added"} successfully`,
         });
       },
       onError: (error) => {
@@ -222,7 +220,7 @@ const IncomeExpenseForm = ({
     formData.append("note", data.note);
     formData.append("from_account", data.paymentMethod);
     data.expenseImages.forEach((image, i) => {
-      if (mode == "Add") {
+      if (!editMode) {
         image?.type && formData.append(`image_${i + 1}`, image);
       } else {
         if (!image) {
@@ -269,7 +267,7 @@ const IncomeExpenseForm = ({
                               <ButtonAsInput
                                 intent="ghost"
                                 disabled={disableField}
-                                autoFocus={mode === "Edit"}
+                                autoFocus={editMode}
                                 iconEnd={<ChevronRight />}
                                 type="button"
                                 displayValue={field.value}
@@ -368,7 +366,7 @@ const IncomeExpenseForm = ({
                     <IncomeExpenseCategorySelect
                       {...field}
                       disabled={disableField}
-                      autoFocus={mode === "Add"}
+                      autoFocus={!editMode}
                       type={type}
                       placeholder="Search for category"
                     />
@@ -378,11 +376,8 @@ const IncomeExpenseForm = ({
               />
               <AddEditIncomeExpenseItem
                 disabled={disableField}
-                mode={mode}
-                expenseItems={form.watch("expenseItems")}
-                control={form.control}
-                setValue={form.setValue}
-                clearErrors={form.clearErrors}
+                editMode={editMode}
+                form={form}
                 type={type}
               />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -502,9 +497,9 @@ const IncomeExpenseForm = ({
                   intent="primary"
                   type="submit"
                 >
-                  {mode == "Add" ? `Save ${typeTitle}` : `Update ${typeTitle}`}
+                  {!editMode ? `Save ${typeTitle}` : `Update ${typeTitle}`}
                 </ButtonWithLoader>
-                {mode == "Add" && !isDisableSaveAndAddnew && (
+                {!editMode && !isDisableSaveAndAddnew && (
                   <ButtonWithLoader
                     disabledAndLoading={
                       saveAndAddNewMode &&
