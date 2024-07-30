@@ -11,6 +11,7 @@ import { Skeleton } from "../ui/skeleton";
 import { useTransactionDetail } from "@/features/transaction/queries-mutations";
 import { useBusinessDetail } from "@/features/business/queries-mutations";
 import { PreviewInvoicePdf } from "./preview-invoice-sales-purchase-pdf";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 
 const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
   ssr: false,
@@ -19,15 +20,25 @@ const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
 const PreviewInvoice = () => {
   const router = useRouter();
   const { invoiceId } = router.query;
-  console.log("invoice", invoiceId);
+
   const { data: invoiceDetails, isLoading } = useTransactionDetail(invoiceId);
+
   const { data: businessDetail, isBusinessDetailLoading } = useBusinessDetail();
+
+  const { data: paymentAccounts } = usePaymentAccounts();
+
+  const accountDetail = paymentAccounts?.find(
+    (account) =>
+      account.idx == businessDetail?.meta?.invoice_settings?.default_account
+  );
+
   const targetRef = useRef(null);
   const [instance, updateInstance] = usePDF({
     document: (
       <PreviewInvoicePdf
         businessDetail={businessDetail}
         invoiceDetails={invoiceDetails}
+        accountDetail={accountDetail}
       />
     ),
   });
@@ -56,6 +67,7 @@ const PreviewInvoice = () => {
       <PreviewInvoicePdf
         businessDetail={businessDetail}
         invoiceDetails={invoiceDetails}
+        accountDetail={accountDetail}
       />
     );
   });

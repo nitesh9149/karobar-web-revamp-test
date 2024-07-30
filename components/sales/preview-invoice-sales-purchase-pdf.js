@@ -1,3 +1,4 @@
+import { useFeatureSetting } from "@/context/feature-setting";
 import { PreferencesProvider } from "@/context/preference";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
@@ -11,11 +12,10 @@ import {
   Image,
   Circle,
   Svg,
-  PDFViewer,
 } from "@react-pdf/renderer";
-import { Fragment } from "react";
 
 const scale = 1.5;
+
 const pdfStyleFn = () => {
   //page size will be checked and scale will be set accordingly.
   //example for A4 pages 1.2
@@ -72,6 +72,11 @@ const pdfStyleFn = () => {
       fontWeight: "normal",
       color: "#65636d",
     },
+    bodyBoldMd: {
+      fontSize: 6 * scale,
+      fontWeight: "semibold",
+      color: "#211f26",
+    },
   });
 };
 
@@ -120,10 +125,17 @@ const InfoText = ({ label, value }) => {
 
 const InvoiceDetailsection = ({ invoiceDetails, pdfStyle }) => {
   const dateFormatter = useDateFormatter();
+  console.log("invoicedetails",invoiceDetails)
   return (
     <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}>
       <View style={pdfStyle.flexCol}>
-        <InfoText label="Party" value={invoiceDetails?.party_details?.name} />
+        <InfoText
+          label="Party"
+          value={
+            invoiceDetails?.party_details?.name ||
+            `On ${invoiceDetails?.from_account_name}`
+          }
+        />
         <InfoText
           label="Phone No"
           value={invoiceDetails?.party_details?.phone_number}
@@ -184,16 +196,12 @@ const HeaderSection = ({ businessDetail, pdfStyle }) => {
             )}
             {businessDetail?.email && (
               <>
-                <Text style={pdfStyle.bodyMd}>
-                  {businessDetail.email}@gmail.com
-                </Text>
+                <Text style={pdfStyle.bodyMd}>{businessDetail.email}</Text>
                 <Ellipsis />
               </>
             )}
             {businessDetail?.address && (
-              <Text style={pdfStyle.bodyMd}>
-                {businessDetail.address},Nepal ponox
-              </Text>
+              <Text style={pdfStyle.bodyMd}>{businessDetail.address}</Text>
             )}
           </View>
         </View>
@@ -211,7 +219,6 @@ const HeaderSection = ({ businessDetail, pdfStyle }) => {
 
 const AmountDetailSection = ({ invoiceDetails, pdfStyle }) => {
   const numberToWordFormatter = useNumberToWordFormatter();
-  const currencyFormatter = useCurrencyPositionFormatter();
   return (
     <View style={{ ...pdfStyle.justifyBetween, alignItems: "start" }}>
       <View style={{ ...pdfStyle.flexCol, width: "58%" }}>
@@ -220,28 +227,150 @@ const AmountDetailSection = ({ invoiceDetails, pdfStyle }) => {
           {numberToWordFormatter(invoiceDetails?.total_amount ?? 0)}
         </Text>
       </View>
-      <View
-        style={{
-          ...pdfStyle.justifyBetween,
-          width: "41%",
-          alignItems: "start",
-        }}
-      >
-        <Text style={pdfStyle.headingXl}>Total Amount</Text>
-        <Text style={pdfStyle.headingXl}>
-          {currencyFormatter(invoiceDetails?.total_amount ?? 0)}
+    </View>
+  );
+};
+
+const RemarksSection = ({ businessDetail, pdfStyle }) => {
+  if (!businessDetail?.meta?.invoice_settings?.terms_and_conditions)
+    return null;
+  return (
+    <View style={{ ...pdfStyle.flexCol, width: "58%" }}>
+      <Text style={pdfStyle.headingMd}>Terms &amp; Conditions</Text>
+      <Text style={pdfStyle.bodyMd}>
+        {businessDetail?.meta?.invoice_settings?.terms_and_conditions}
+      </Text>
+    </View>
+  );
+};
+
+const BankDetailSection = ({ accountDetail, pdfStyle }) => {
+  return (
+    <View style={pdfStyle.flexCol}>
+      <Text style={pdfStyle.headingMd}>Bank Details</Text>
+      <View style={pdfStyle.flexRow}>
+        <Text style={{ ...pdfStyle.bodyMd, width: "70px" }}>Bank Name:</Text>
+        <Text style={pdfStyle.bodyBoldMd}>{accountDetail?.account_name}</Text>
+      </View>
+      <View style={pdfStyle.flexRow}>
+        <Text style={{ ...pdfStyle.bodyMd, width: "70px" }}>Account Name:</Text>
+        <Text style={pdfStyle.bodyBoldMd}>{accountDetail?.account_holder}</Text>
+      </View>
+      <View style={pdfStyle.flexRow}>
+        <Text style={{ ...pdfStyle.bodyMd, width: "70px" }}>
+          Account Number:
         </Text>
+        <Text style={pdfStyle.bodyBoldMd}>{accountDetail?.account_id}</Text>
       </View>
     </View>
   );
 };
 
-const RemarksSection = ({ invoiceDetails, pdfStyle }) => {
-  if (!invoiceDetails?.note) return null;
+const BillingDetailSection = ({ invoiceDetails, pdfStyle }) => {
+  const currencyFormatter = useCurrencyPositionFormatter();
+  const billingItems = invoiceDetails?.items;
+  const additionalCharges = invoiceDetails?.details.meta.additional_charges;
+  const totalCharges = additionalCharges?.reduce(
+    (total, curr) => total + Number(curr.charge),
+    0
+  );
+  const roundOff = Number(invoiceDetails?.details.round_off);
+  const receivedAmount = Number(invoiceDetails?.used_amount);
+  let subtotal = 0;
+  for (let i = 0; i < billingItems?.length; i++) {
+    const normalAmount =
+      Number(billingItems[i].quantity) * Number(billingItems[i].rate);
+    const discountAmount =
+      (normalAmount * Number(billingItems[i].discount_percent)) / 100;
+    const discountedAmount = normalAmount - discountAmount;
+    const taxAmount =
+      (discountedAmount * Number(billingItems[i].tax_percent)) / 100;
+    const itemTotal = normalAmount - discountAmount + taxAmount;
+    subtotal = subtotal + itemTotal;
+  }
+  const discountAmount =
+    subtotal * (Number(invoiceDetails?.details.discount_percent) / 100);
+  const discountedAmount = subtotal - discountAmount;
+  const taxAmount =
+    discountedAmount * (Number(invoiceDetails?.details.tax_percent) / 100);
+  const totalAmount =
+    subtotal - discountAmount + taxAmount + totalCharges + roundOff;
+  const amountDue = totalAmount - receivedAmount;
   return (
-    <View style={{ ...pdfStyle.flexCol, width: "58%" }}>
-      <Text style={pdfStyle.headingMd}>Remarks</Text>
-      <Text style={pdfStyle.bodyMd}>{invoiceDetails?.note}</Text>
+    <View style={{ ...pdfStyle.flexCol, rowGap: 6 * scale }}>
+      <View style={pdfStyle.flexRow}>
+        <Text style={{ ...pdfStyle.bodyMd, width: "90px" }}>Sub Total:</Text>
+        <Text style={pdfStyle.bodyBoldMd}>{currencyFormatter(subtotal)}</Text>
+      </View>
+      {Number(invoiceDetails?.details.discount_percent) && (
+        <View style={pdfStyle.flexRow}>
+          <Text style={{ ...pdfStyle.bodyMd, width: "90px" }}>
+            Discount({Number(invoiceDetails?.details.discount_percent)}%):
+          </Text>
+          <Text style={pdfStyle.bodyBoldMd}>
+            {currencyFormatter(discountAmount)}
+          </Text>
+        </View>
+      )}
+      {Number(invoiceDetails?.details.tax_percent) && (
+        <View style={pdfStyle.flexRow}>
+          <Text style={{ ...pdfStyle.bodyMd, width: "90px" }}>
+            Tax({Number(invoiceDetails?.details.tax_percent)}%):
+          </Text>
+          <Text style={pdfStyle.bodyBoldMd}>
+            {currencyFormatter(taxAmount)}
+          </Text>
+        </View>
+      )}
+      {additionalCharges?.map((charge, i) => (
+        <View key={i} style={pdfStyle.flexRow}>
+          <Text style={{ ...pdfStyle.bodyBoldMd, width: "90px" }}>
+            {charge.title}
+          </Text>
+          <Text style={pdfStyle.bodyBoldMd}>
+            {currencyFormatter(charge.charge)}
+          </Text>
+        </View>
+      ))}
+      {roundOff && (
+        <View style={pdfStyle.flexRow}>
+          <Text style={{ ...pdfStyle.bodyMd, width: "90px" }}>Round Off:</Text>
+          <Text style={pdfStyle.bodyBoldMd}>{currencyFormatter(roundOff)}</Text>
+        </View>
+      )}
+
+      <View style={pdfStyle.flexRow}>
+        <Text style={{ ...pdfStyle.bodyMd, width: "90px" }}>Total Amount:</Text>
+        <Text style={pdfStyle.bodyBoldMd}>
+          {currencyFormatter(totalAmount)}
+        </Text>
+      </View>
+      {receivedAmount && (
+        <View style={pdfStyle.flexRow}>
+          <Text style={{ ...pdfStyle.bodyMd, width: "90px" }}>
+            Received Amount:
+          </Text>
+          <Text style={pdfStyle.bodyBoldMd}>
+            {currencyFormatter(receivedAmount)}
+          </Text>
+        </View>
+      )}
+      {receivedAmount && (
+        <View
+          style={{
+            ...pdfStyle.flexRow,
+            borderTop: "1px dotted #C3C3C3",
+            borderBottom: "1px dotted #C3C3C3",
+            paddingTop: 4,
+            paddingBottom: 4,
+          }}
+        >
+          <Text style={{ ...pdfStyle.headingMd, width: "90px" }}>
+            Amount Due:
+          </Text>
+          <Text style={pdfStyle.headingMd}>{currencyFormatter(amountDue)}</Text>
+        </View>
+      )}
     </View>
   );
 };
@@ -270,9 +399,12 @@ const SignatureSection = ({ businessDetail, pdfStyle }) => {
   );
 };
 
-const PreviewInvoicePdf = ({ businessDetail, invoiceDetails }) => {
+const PreviewInvoicePdf = ({
+  businessDetail,
+  invoiceDetails,
+  accountDetail,
+}) => {
   const pdfStyle = pdfStyleFn();
-  console.log("details", invoiceDetails);
   return (
     <Document>
       <PreferencesProvider>
@@ -285,16 +417,33 @@ const PreviewInvoicePdf = ({ businessDetail, invoiceDetails }) => {
             invoiceDetails={invoiceDetails}
             pdfStyle={pdfStyle}
           />
-          <InvoiceTable data={data} />
-          <AmountDetailSection
-            invoiceDetails={invoiceDetails}
-            pdfStyle={pdfStyle}
-          />
-          <RemarksSection invoiceDetails={invoiceDetails} pdfStyle={pdfStyle} />
-          <SignatureSection
-            businessDetail={businessDetail}
-            pdfStyle={pdfStyle}
-          />
+          <InvoiceTable billingItems={invoiceDetails?.items} />
+          <View style={{ ...pdfStyle.justifyBetween }}>
+            <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
+              <AmountDetailSection
+                invoiceDetails={invoiceDetails}
+                pdfStyle={pdfStyle}
+              />
+              <RemarksSection
+                businessDetail={businessDetail}
+                pdfStyle={pdfStyle}
+              />
+              <BankDetailSection
+                accountDetail={accountDetail}
+                pdfStyle={pdfStyle}
+              />
+            </View>
+            <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
+              <BillingDetailSection
+                invoiceDetails={invoiceDetails}
+                pdfStyle={pdfStyle}
+              />
+              <SignatureSection
+                businessDetail={businessDetail}
+                pdfStyle={pdfStyle}
+              />
+            </View>
+          </View>
         </Page>
       </PreferencesProvider>
     </Document>
@@ -305,34 +454,32 @@ const INVOICE_TYPE_TITLE = {
   sale: "Sales Invoice",
   "sale-return": "Sales Return",
 };
-const data = [
-  {
-    firstName: "hari",
-    lastName: "kumar",
-    startDate: "2021",
-    endDate: "2023",
-    days: "3",
-    info: "dljasdka jdlajd jaldkjladlaj dlaj",
-  },
-];
 const tableStyles = StyleSheet.create({
   table: {
     width: "100%",
+    border: "1px solid #E6E3E9",
   },
   row: {
     display: "flex",
     flexDirection: "row",
     borderTop: "1px solid #EEE",
-    paddingTop: 8,
-    paddingBottom: 8,
   },
   header: {
     borderTop: "none",
     backgroundColor: "#3AB98D",
   },
+  bodyMd: {
+    fontSize: 6 * scale,
+    fontWeight: "normal",
+    color: "#211F26",
+  },
   paddingLeftRight: {
     paddingLeft: 8,
     paddingRight: 8,
+  },
+  paddingTopBottom: {
+    paddingTop: 8,
+    paddingBottom: 8,
   },
   white: {
     color: "#FFFFFF",
@@ -344,8 +491,12 @@ const tableStyles = StyleSheet.create({
     color: "#FFFFFF",
   },
   // So Declarative and unDRY 👌
+  colNum: {
+    width: "5%",
+    borderRight: "1px solid #E6E3E9",
+  },
   col1: {
-    width: "27%",
+    width: "20%",
 
     borderRight: "1px solid #E6E3E9",
   },
@@ -358,111 +509,198 @@ const tableStyles = StyleSheet.create({
     borderRight: "1px solid #E6E3E9",
   },
   col4: {
-    width: "20%",
+    width: "15%",
     borderRight: "1px solid #E6E3E9",
   },
   col5: {
-    width: "27%",
+    width: "15%",
+    borderRight: "1px solid #E6E3E9",
+  },
+  col6: {
+    width: "15%",
   },
 });
 
-function InvoiceTable({ data }) {
+function InvoiceTable({ billingItems }) {
   const pdfStyle = pdfStyleFn();
+  const currencyFormatter = useCurrencyPositionFormatter();
   return (
     <View style={tableStyles.table}>
       <View style={[tableStyles.row, tableStyles.bold, tableStyles.header]}>
+        <View style={tableStyles.colNum}>
+          <Text
+            style={[
+              pdfStyle.bodyMd,
+              tableStyles.white,
+              tableStyles.paddingLeftRight,
+              tableStyles.paddingTopBottom,
+            ]}
+          >
+            S.N
+          </Text>
+        </View>
         <View style={tableStyles.col1}>
           <Text
             style={[
               pdfStyle.bodyMd,
               tableStyles.white,
               tableStyles.paddingLeftRight,
+              tableStyles.paddingTopBottom,
             ]}
           >
             Name
           </Text>
         </View>
-        <View style={tableStyles.col1}>
+        <View style={tableStyles.col2}>
           <Text
             style={[
               pdfStyle.bodyMd,
               tableStyles.white,
               tableStyles.paddingLeftRight,
+              tableStyles.paddingTopBottom,
             ]}
           >
             Quantity
           </Text>
         </View>
-        <View style={tableStyles.col1}>
+        <View style={tableStyles.col3}>
           <Text
             style={[
               pdfStyle.bodyMd,
               tableStyles.white,
               tableStyles.paddingLeftRight,
+              tableStyles.paddingTopBottom,
             ]}
           >
             Rate
           </Text>
         </View>
-        <View style={tableStyles.col1}>
+        <View style={tableStyles.col4}>
           <Text
             style={[
               pdfStyle.bodyMd,
               tableStyles.white,
               tableStyles.paddingLeftRight,
+              tableStyles.paddingTopBottom,
             ]}
           >
             Discount
           </Text>
         </View>
-        <View style={tableStyles.col1}>
+        <View style={tableStyles.col5}>
           <Text
             style={[
               pdfStyle.bodyMd,
               tableStyles.white,
               tableStyles.paddingLeftRight,
+              tableStyles.paddingTopBottom,
             ]}
           >
             Tax
           </Text>
         </View>
-        <View style={tableStyles.col1}>
+        <View style={tableStyles.col6}>
           <Text
             style={[
               pdfStyle.bodyMd,
               tableStyles.white,
               tableStyles.paddingLeftRight,
+              tableStyles.paddingTopBottom,
             ]}
           >
             Amount
           </Text>
         </View>
       </View>
-      {data.map((row, i) => (
-        <View key={i} style={tableStyles.row} wrap={false}>
-          <Text style={tableStyles.col1}>
-            <Text style={tableStyles.bold}>{row.lastName}</Text>,{" "}
-            {row.firstName}
-          </Text>
-          <Text style={tableStyles.col2}>{row.startDate}</Text>
-          <Text style={tableStyles.col3}>{row.endDate}</Text>
-          <Text style={tableStyles.col4}>
-            <Text style={tableStyles.bold}>{row.days}</Text>
-          </Text>
-          <Text style={tableStyles.col5}>{row.info}</Text>
-        </View>
-      ))}
+      {billingItems?.map((row, i) => {
+        const normalAmount = Number(row.quantity) * Number(row.rate);
+        const discountAmount =
+          (normalAmount * Number(row.discount_percent)) / 100;
+        const discountedAmount = normalAmount - discountAmount;
+        const taxAmount = (discountedAmount * Number(row.tax_percent)) / 100;
+        const itemTotal = normalAmount - discountAmount + taxAmount;
+        return (
+          <View key={i} style={tableStyles.row}>
+            <Text
+              style={[
+                tableStyles.colNum,
+                tableStyles.bodyMd,
+                tableStyles.paddingLeftRight,
+                tableStyles.paddingTopBottom,
+              ]}
+            >
+              {i + 1}
+            </Text>
+            <Text
+              style={[
+                tableStyles.col1,
+                tableStyles.bodyMd,
+                tableStyles.paddingLeftRight,
+                tableStyles.paddingTopBottom,
+              ]}
+            >
+              {row.item_name}
+            </Text>
+            <Text
+              style={[
+                tableStyles.col2,
+                tableStyles.bodyMd,
+                tableStyles.paddingLeftRight,
+                tableStyles.paddingTopBottom,
+              ]}
+            >
+              {Number(row.quantity)} {row.primary_unit_title}
+            </Text>
+            <Text
+              style={[
+                tableStyles.col3,
+                tableStyles.bodyMd,
+                tableStyles.paddingLeftRight,
+                tableStyles.paddingTopBottom,
+              ]}
+            >
+              {currencyFormatter(row.rate)}
+            </Text>
+            <Text
+              style={[
+                tableStyles.col4,
+                tableStyles.bodyMd,
+                tableStyles.paddingLeftRight,
+                tableStyles.paddingTopBottom,
+              ]}
+            >
+              {currencyFormatter(discountAmount)}{" "}
+              <Text style={{ color: "#65636D", fontSize: 5 * scale }}>
+                ({row.discount_percent}%)
+              </Text>
+            </Text>
+            <Text
+              style={[
+                tableStyles.col5,
+                tableStyles.bodyMd,
+                tableStyles.paddingLeftRight,
+                tableStyles.paddingTopBottom,
+              ]}
+            >
+              {currencyFormatter(taxAmount)}{" "}
+              <Text style={{ color: "#65636D", fontSize: 5 * scale }}>
+                ({Number(row.tax_percent)}%)
+              </Text>
+            </Text>
+            <Text
+              style={[
+                tableStyles.col6,
+                tableStyles.bodyMd,
+                tableStyles.paddingLeftRight,
+                tableStyles.paddingTopBottom,
+              ]}
+            >
+              {currencyFormatter(itemTotal)}
+            </Text>
+          </View>
+        );
+      })}
     </View>
   );
 }
-function TableRow({ items }) {
-  const rows = items.map((item) => (
-    <View style={styles.row} key={item.sr.toString()}>
-      <Text style={styles.description}>{item.desc}</Text>
-      <Text style={styles.xyz}>{item.xyz}</Text>
-    </View>
-  ));
-  return <Fragment>{rows}</Fragment>;
-}
-
 export { PreviewInvoicePdf };
