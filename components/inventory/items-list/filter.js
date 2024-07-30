@@ -100,7 +100,7 @@ const CategorySelect = ({
       <PopoverContent
         sameAsTriggerWidth
         align="start"
-        className="border border-border p-0 min-w-[250px]"
+        className="border bg-background border-border p-0 min-w-[250px]"
       >
         <Command>
           <CommandInput placeholder="Search Category" />
