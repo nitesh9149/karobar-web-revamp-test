@@ -65,7 +65,8 @@ export const MultiImageUpload = ({
   const { getRootProps, getInputProps, rootRef } = useDropzone({
     disabled,
     accept: {
-      "image/*": [".jpeg", ".jpg", ".png"],
+      "image/jpeg": [".jpeg", ".jpg"],
+      "image/png": [".png"],
     },
     maxSize: 1024 * 1024 * 2,
     onDrop,

@@ -119,39 +119,11 @@ export const ManageInventorySections = () => {
               </div>
             );
           })}
-
-          <div className="space-y-3 py-5">
-            <InventorySettingsCard
-              title="Default Unit"
-              info="If your inventory items majorly have the same unit, you can enable it to set the default primary & secondary unit for all new items so that you don't have to add the item unit again. You also can change the unit of the items which doesn't need to have this default unit too."
-              checked={inventorySettings?.defaultUnit?.isSelected || false}
-              onChange={(checked) => {
-                const mutateData = {
-                  default_unit: {
-                    is_selected: checked,
-                    primary_unit:
-                      inventorySettings?.default_unit?.primary_unit || "",
-                    secondary_unit:
-                      inventorySettings?.default_unit?.secondary_unit || "",
-                    conversion_rate:
-                      inventorySettings?.default_unit?.conversion_rate || "",
-                  },
-                };
-                updateInventorySetting(snakeToCamelCase(mutateData));
-                mutate({
-                  meta: mutateData,
-                });
-              }}
-            />
-
-            {inventorySettings?.defaultUnit?.isSelected && (
-              <DefaultUnitDialog
-                units={inventorySettings.defaultUnit}
-                mutate={mutate}
-                updateSettings={updateInventorySetting}
-              />
-            )}
-          </div>
+          <DefaultUnitSection
+            inventorySettings={inventorySettings}
+            updateInventorySetting={updateInventorySetting}
+            mutate={mutate}
+          />
           <div className="flex flex-col md:flex-row items-start justify-between gap-y-2 md:items-center py-5">
             <div className="flex items-center gap-2">
               <BodyMd id="quantityDesc">Quantity (Upto Decimal Places)</BodyMd>
@@ -406,8 +378,15 @@ export const DecimalPlacesSection = ({ value, onChange }) => {
   );
 };
 
-const DefaultUnitDialog = ({ units, mutate, updateSettings }) => {
+const DefaultUnitSection = ({
+  updateInventorySetting,
+  inventorySettings,
+  mutate,
+}) => {
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [isDefaultUnitSelected, setIsDefaultUnitSelected] = useState(
+    !!inventorySettings?.defaultUnit?.isSelected
+  );
 
   const onSubmit = (values) => {
     const { primaryUnit, secondaryUnit, conversionRate } = values;
@@ -419,7 +398,7 @@ const DefaultUnitDialog = ({ units, mutate, updateSettings }) => {
         conversion_rate: conversionRate || "",
       },
     };
-    updateSettings(snakeToCamelCase(mutateData));
+    updateInventorySetting(snakeToCamelCase(mutateData));
     mutate({
       meta: mutateData,
     });
@@ -427,23 +406,55 @@ const DefaultUnitDialog = ({ units, mutate, updateSettings }) => {
   };
 
   return (
-    <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-      <DialogTrigger asChild>
-        <Button intent="plain" className="px-0">
-          Set Default Unit
-        </Button>
-      </DialogTrigger>
-      <DefaultUnitDialogContent title="Set Default Unit">
-        <DefaultUnitForm
-          initialvalues={{
-            primaryUnit: units?.primaryUnit,
-            secondaryUnit: units?.secondaryUnit,
-            conversionRate: units?.conversionRate,
+    <>
+      <div className="space-y-3 py-5">
+        <InventorySettingsCard
+          title="Default Unit"
+          info="If your inventory items majorly have the same unit, you can enable it to set the default primary & secondary unit for all new items so that you don't have to add the item unit again. You also can change the unit of the items which doesn't need to have this default unit too."
+          checked={isDefaultUnitSelected}
+          onChange={(checked) => {
+            setIsDefaultUnitSelected(checked);
+            if (checked) {
+              setDialogOpen(true);
+            }
+            const mutateData = {
+              default_unit: {
+                is_selected: checked,
+                primary_unit:
+                  inventorySettings?.default_unit?.primary_unit || "",
+                secondary_unit:
+                  inventorySettings?.default_unit?.secondary_unit || "",
+                conversion_rate:
+                  inventorySettings?.default_unit?.conversion_rate || "",
+              },
+            };
+            updateInventorySetting(snakeToCamelCase(mutateData));
+            mutate({
+              meta: mutateData,
+            });
           }}
-          action={onSubmit}
         />
-      </DefaultUnitDialogContent>
-    </Dialog>
+      </div>
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogTrigger asChild>
+          {isDefaultUnitSelected && (
+            <Button intent="plain" className="px-0">
+              Set Default Unit
+            </Button>
+          )}
+        </DialogTrigger>
+        <DefaultUnitDialogContent title="Set Default Unit">
+          <DefaultUnitForm
+            initialvalues={{
+              primaryUnit: inventorySettings?.defaultUnit?.primaryUnit,
+              secondaryUnit: inventorySettings?.defaultUnit?.secondaryUnit,
+              conversionRate: inventorySettings?.defaultUnit?.conversionRate,
+            }}
+            action={onSubmit}
+          />
+        </DefaultUnitDialogContent>
+      </Dialog>
+    </>
   );
 };
 

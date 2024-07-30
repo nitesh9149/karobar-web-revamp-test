@@ -180,7 +180,8 @@ const TransactionRow = ({ transaction, item }) => {
           <TableCell className="min-w-28">
             <Badge
               intent={
-                transaction?.quantity > transaction?.low_stock
+                transaction?.net_quantity > transaction?.low_stock &&
+                transaction?.net_quantity > 0
                   ? "primarySoft"
                   : "errorSoft"
               }
