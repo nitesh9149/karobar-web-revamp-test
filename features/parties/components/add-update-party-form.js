@@ -24,7 +24,7 @@ import {
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
 } from "@/components/ui/dialog";
-import { Fragment, forwardRef, useRef, useState } from "react";
+import { Fragment, forwardRef, useEffect, useRef, useState } from "react";
 import { formatISO } from "date-fns";
 import { useRouter } from "next/router";
 import { useForm } from "react-hook-form";
@@ -86,8 +86,7 @@ const AddEditPartyForm = ({
   const partyId = router.query.id;
   const { toast } = useToast();
 
-  const partyFullNameInputRef = useRef(null);
-  const saveAndAddNewModeRef = useRef(false);
+  const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
 
   const { uploadPartyImage, partyCategory } = useFeatureSetting(
     useShallow((state) => ({
@@ -138,14 +137,8 @@ const AddEditPartyForm = ({
         }`,
       });
 
-      if (saveAndAddNewModeRef.current) {
-        // Input's have to registered first, Only then we can use setFocus
-        //  to focus a particular input. For further information
-        //  see the following discussions
-        // https://github.com/orgs/react-hook-form/discussions/9707
+      if (saveAndAddNewMode) {
         form.reset();
-        saveAndAddNewModeRef.current = false;
-        partyFullNameInputRef.current?.focus();
       } else {
         afterSuccess();
       }
@@ -223,15 +216,16 @@ const AddEditPartyForm = ({
 
   // const customFields = partySettings.customFields;
 
-  // Alternative Approach for focusing fullName after reset
-  // useEffect(() => {
-  //   if (createOrUpdateMutation.isSuccess && saveAndAddNewModeRef.current) {
-  //     setFocus("fullName");
-  //     saveAndAddNewModeRef.current = false;
-  //   }
-  // }, [createOrUpdateMutation.isSuccess, setFocus]);
+  const { setFocus } = form;
+
+  useEffect(() => {
+    if (saveAndAddNewMode && createOrUpdateMutation.isSuccess) {
+      setFocus("fullName");
+    }
+  }, [createOrUpdateMutation.isSuccess, setFocus, saveAndAddNewMode]);
 
   const hasErrorInAdditionalFieldsTab = form.formState.errors.partyEmail;
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
@@ -273,10 +267,6 @@ const AddEditPartyForm = ({
                             intent="transparent"
                             placeholder="Enter the name of party"
                             {...field}
-                            ref={(node) => {
-                              partyFullNameInputRef.current = node;
-                              field.ref(node);
-                            }}
                           />
                         </FormControl>
 
@@ -579,12 +569,10 @@ const AddEditPartyForm = ({
               <ButtonWithLoader
                 type="submit"
                 onClick={() => {
-                  console.log("this get's called???");
-                  saveAndAddNewModeRef.current = false;
+                  setSaveAndAddNewMode(false);
                 }}
                 disabledAndLoading={
-                  !saveAndAddNewModeRef.current &&
-                  createOrUpdateMutation.isPending
+                  !saveAndAddNewMode && createOrUpdateMutation.isPending
                 }
               >
                 Save Party
@@ -594,11 +582,10 @@ const AddEditPartyForm = ({
                 intent="outline"
                 className="-order-1"
                 onClick={() => {
-                  saveAndAddNewModeRef.current = true;
+                  setSaveAndAddNewMode(true);
                 }}
                 disabledAndLoading={
-                  saveAndAddNewModeRef.current &&
-                  createOrUpdateMutation.isPending
+                  saveAndAddNewMode && createOrUpdateMutation.isPending
                 }
               >
                 Save & New
