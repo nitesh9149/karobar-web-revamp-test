@@ -164,7 +164,7 @@ function IncomeExpenseTransactions({ type = "expense" }) {
                         <TableCell>
                           <AddEditIncomeExpenseDialog
                             type={type}
-                            mode="Edit"
+                            editMode={true}
                             expenseDetail={expense}
                             category={{
                               idx: expense?.category,

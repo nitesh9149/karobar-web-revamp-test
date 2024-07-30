@@ -15,7 +15,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+import { Input, PositiveDecimalInput } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React from "react";
 import { useForm } from "react-hook-form";
@@ -53,7 +53,19 @@ const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
   });
 
   function onSubmit(values) {
-    const { prefix, startingSerialNumber } = values;
+    let { prefix, startingSerialNumber } = values;
+    prefix = prefix.trim();
+    if (!prefix) {
+      form.setError(
+        "prefix",
+        {
+          type: "custom",
+          message: "Prefix is Required",
+        },
+        { shouldFocus: true }
+      );
+      return;
+    }
     onChange(`${prefix}-${startingSerialNumber}`);
     onClose();
   }
@@ -103,8 +115,7 @@ const PrefixForm = ({ mode = "Add", value, onChange, onClose, ...props }) => {
                   <FormItem>
                     <FormLabel>Starting Serial Number</FormLabel>
                     <FormControl>
-                      <Input
-                        type="number"
+                      <PositiveDecimalInput
                         intent="transparent"
                         placeholder="Enter Serial Number"
                         {...field}
