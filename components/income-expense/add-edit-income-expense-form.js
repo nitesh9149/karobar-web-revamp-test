@@ -11,31 +11,18 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import React, { Fragment, useEffect, useState } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
-  Button,
-  ButtonAsInput,
-  ButtonWithLoader,
-} from "@/components/ui/button";
-import {
-  Dialog,
-  DialogBack,
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
-  DialogTrigger,
 } from "@/components/ui/dialog";
-import {
-  ChevronLeft,
-  ChevronRight,
-  FilledEditIcon,
-  FilledTrashIcon,
-} from "@/components/icons";
+import { FilledEditIcon, FilledTrashIcon } from "@/components/icons";
 import { MultiImageUpload } from "../multi-image-upload";
 import { AddEditIncomeExpenseItem } from "./add-edit-income-expense-item";
 import { PaymentSelect } from "../payment-select";
 import { useToast } from "@/hooks/use-toast";
-import { incrementSerialNumber } from "@/utils";
-import { PrefixDialogContent, PrefixForm } from "../sales/payment/prefix-form";
+import { extractSerialNumber } from "@/utils";
 import { useCreateOrUpdateIncomeExpense } from "@/query-mutations/income-expense";
 import { IncomeExpenseCategorySelect } from "../income-expense-category-select";
 import { formatISO } from "date-fns";
@@ -43,6 +30,7 @@ import { DeleteIncomeExpenseItem } from "./income-expense-transactions";
 import { AlertDialog } from "../ui/alert-dialog";
 import { AlertDialogTrigger } from "@radix-ui/react-alert-dialog";
 import { useTransactionDetail } from "@/features/transaction/queries-mutations";
+import { PrefixAndSerialInput } from "../prefix-and-serial-input";
 
 const IncomeExpenseDialogContent = ({ title, children, ...props }) => {
   return (
@@ -73,7 +61,6 @@ const IncomeExpenseForm = ({
 }) => {
   const [disableField, setDisableField] = useState(initialDisableField);
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
-  const [serialNumber, setSerialNumber] = useState(prevSerialNumber);
   const { toast } = useToast();
 
   const { data: expenseTransactionDetail } = useTransactionDetail(
@@ -95,7 +82,12 @@ const IncomeExpenseForm = ({
 
   const expenseSchema = z
     .object({
-      number: z.string().min(1, { message: `${typeTitle} No is required` }),
+      number: z
+        .object({
+          prefix: z.string().optional(),
+          serialNumber: z.coerce.number().optional(),
+        })
+        .optional(),
       date: z.coerce.date(),
       category: z.any().optional(),
       totalAmount: z.coerce
@@ -115,12 +107,18 @@ const IncomeExpenseForm = ({
     .refine((val) => val?.category?.idx, {
       message: `${typeTitle} category is required`,
       path: ["category"],
+    })
+    .refine((val) => val.number.serialNumber, {
+      message: `${typeTitle} No is required`,
+      path: ["number"],
     });
 
   const form = useForm({
     resolver: zodResolver(expenseSchema),
     defaultValues: {
-      number: serialNumber || "",
+      number: editMode
+        ? extractSerialNumber(expenseDetail?.number, false)
+        : prevSerialNumber,
       date: expenseDetail?.date ? new Date(expenseDetail?.date) : new Date(),
       category: category || "",
       totalAmount: Number(expenseDetail?.total_amount) || "",
@@ -141,21 +139,7 @@ const IncomeExpenseForm = ({
         expenseTransactionDetail?.details?.meta.income_expense_title_breakdown
       );
     }
-    if (prevSerialNumber) {
-      setSerialNumber(incrementSerialNumber(prevSerialNumber));
-    }
-    !editMode && serialNumber
-      ? form.setValue("number", serialNumber)
-      : form.setValue("number", expenseDetail?.number);
-  }, [
-    expenseTransactionDetail,
-    form,
-    prevSerialNumber,
-    serialNumber,
-    expenseDetail?.number,
-    editMode,
-    type,
-  ]);
+  }, [expenseTransactionDetail, form, expenseDetail?.number, editMode, type]);
 
   const createOrUpdateExpenseMutation = useCreateOrUpdateIncomeExpense(
     expenseDetail?.idx,
@@ -164,23 +148,25 @@ const IncomeExpenseForm = ({
       onSuccess: (data) => {
         if (saveAndAddNewMode) {
           setSaveAndAddNewMode(false);
-          setSerialNumber(incrementSerialNumber(data.number));
+          const newSerialNumber = extractSerialNumber(form.getValues()?.number);
+          const resetValues = {
+            number: newSerialNumber,
+            date: new Date(),
+            category: "",
+            totalAmount: "",
+            paymentMethod: paymentMethods[0]?.idx,
+            note: "",
+            expenseItems: form.watch("expenseItems").length
+              ? [{ name: "", quantity: "", rate: "" }]
+              : [],
+            expenseImages: [null, null, null],
+          };
+          form.reset(resetValues);
         } else {
+          form.reset();
           onSaveExpense();
         }
-        const resetValues = {
-          number: serialNumber,
-          date: new Date(),
-          category: "",
-          totalAmount: "",
-          paymentMethod: paymentMethods[0]?.idx,
-          note: "",
-          expenseItems: form.watch("expenseItems").length
-            ? [{ name: "", quantity: "", rate: "" }]
-            : [],
-          expenseImages: [null, null, null],
-        };
-        form.reset(resetValues);
+
         toast({
           intent: "successOutline",
           title: `${typeTitle} ${editMode ? "updated" : "added"} successfully`,
@@ -211,8 +197,12 @@ const IncomeExpenseForm = ({
       });
       return;
     }
+    const concatenatedSerialNumber =
+      data.number.prefix === "None"
+        ? data.number.serialNumber
+        : `${data.number.prefix}-${data.number.serialNumber}`;
     let formData = new FormData();
-    formData.append("number", data.number);
+    formData.append("number", concatenatedSerialNumber);
     formData.append("date", formatISO(new Date(data.date)));
     formData.append("type", type);
     formData.append("category", data.category.idx);
@@ -258,11 +248,10 @@ const IncomeExpenseForm = ({
                     <FormItem>
                       <FormLabel>{typeTitle} No.</FormLabel>
                       <FormControl>
-                        <PositiveDecimalInput
-                          intent="transparent"
-                          placeholder={`Enter ${type} number`}
-                          disabled={disableField}
+                        <PrefixAndSerialInput
                           {...field}
+                          type={type}
+                          showSelect={false}
                         />
                       </FormControl>
                       <FormMessage />
