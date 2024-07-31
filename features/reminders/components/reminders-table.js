@@ -85,7 +85,7 @@ function RemindersTable({
                     {type_title}
                   </div>
                 </TableCell>
-                <TableCell>{title}</TableCell>
+                <TableCell className="max-w-[15rem]">{title}</TableCell>
                 <TableCell>
                   <ul className="flex items-center gap-1">
                     <li>{dateFormatter(new Date(datetime))}</li>

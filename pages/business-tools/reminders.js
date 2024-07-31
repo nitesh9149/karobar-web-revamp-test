@@ -34,8 +34,8 @@ export default function RemindersPage() {
       page_size: 15,
       search: debouncedSearchValue,
       frequency: period,
-      start_date: formatBackendDate(selectedDate.from),
-      end_date: formatBackendDate(selectedDate.to),
+      start_date: selectedDate.from ? selectedDate.from.toISOString() : "",
+      end_date: selectedDate.to ? selectedDate.to.toISOString() : "",
       completed: currentTab == "completed",
     });
 
