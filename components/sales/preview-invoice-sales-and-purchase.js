@@ -10,7 +10,10 @@ import { useRouter } from "next/router";
 import { Skeleton } from "../ui/skeleton";
 import { useTransactionDetail } from "@/features/transaction/queries-mutations";
 import { useBusinessDetail } from "@/features/business/queries-mutations";
-import { PreviewInvoicePdf } from "./preview-invoice-sales-purchase-pdf";
+import {
+  CompactPreviewInvoicePdf,
+  StandardPreviewInvoicePdf,
+} from "./preview-invoice-sales-purchase-pdf";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 
 const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
@@ -35,7 +38,7 @@ const PreviewInvoice = () => {
   const targetRef = useRef(null);
   const [instance, updateInstance] = usePDF({
     document: (
-      <PreviewInvoicePdf
+      <StandardPreviewInvoicePdf
         businessDetail={businessDetail}
         invoiceDetails={invoiceDetails}
         accountDetail={accountDetail}
@@ -64,7 +67,7 @@ const PreviewInvoice = () => {
   //update instance every time invoiceDetails changes which rerenders pdf comp.
   useEffect(() => {
     updateInstance(
-      <PreviewInvoicePdf
+      <StandardPreviewInvoicePdf
         businessDetail={businessDetail}
         invoiceDetails={invoiceDetails}
         accountDetail={accountDetail}

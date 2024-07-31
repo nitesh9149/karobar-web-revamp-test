@@ -122,53 +122,131 @@ const InfoText = ({ label, value }) => {
     </View>
   );
 };
-
-const InvoiceDetailsection = ({ invoiceDetails, pdfStyle }) => {
-  const dateFormatter = useDateFormatter();
-  console.log("invoicedetails",invoiceDetails)
+const InfoTextCompact = ({ label, value }) => {
+  const pdfStyle = pdfStyleFn();
+  if (!value) return null;
   return (
-    <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}>
-      <View style={pdfStyle.flexCol}>
-        <InfoText
-          label="Party"
-          value={
-            invoiceDetails?.party_details?.name ||
-            `On ${invoiceDetails?.from_account_name}`
-          }
-        />
-        <InfoText
-          label="Phone No"
-          value={invoiceDetails?.party_details?.phone_number}
-        />
-        <InfoText
-          label="Address"
-          value={invoiceDetails?.party_details?.address}
-        />
-      </View>
-      <View style={pdfStyle.flexCol}>
-        <InfoText label="Invoice No" value={invoiceDetails?.number} />
-        <InfoText
-          label="Invoice Date"
-          value={
-            invoiceDetails?.date
-              ? dateFormatter(new Date(invoiceDetails.date))
-              : null
-          }
-        />
-        <InfoText
-          label="Payment Mode"
-          value={invoiceDetails?.from_account_name}
-        />
-        <InfoText
-          label="Due Date"
-          value={
-            invoiceDetails?.due_date
-              ? dateFormatter(new Date(invoiceDetails.due_date))
-              : null
-          }
-        />
-      </View>
+    <View
+      style={{
+        ...pdfStyle.flexRow,
+        justifyContent: "flex-start",
+        width: "33%",
+      }}
+    >
+      <Text style={{ ...pdfStyle.bodyMd, flexShrink: 0 }}>{label}:</Text>
+      <Text
+        style={{
+          ...pdfStyle.bodyMd,
+          font: "medium",
+          color: "#211f26",
+          textTransform: "capitalize",
+        }}
+      >
+        {value}
+      </Text>
     </View>
+  );
+};
+
+const InvoiceDetailsection = ({
+  invoiceDetails,
+  pdfStyle,
+  type = "standard",
+}) => {
+  const dateFormatter = useDateFormatter();
+  return (
+    <>
+      {type === "standard" && (
+        <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}>
+          <View style={pdfStyle.flexCol}>
+            <InfoText
+              label="Party"
+              value={
+                invoiceDetails?.party_details?.name ||
+                `On ${invoiceDetails?.from_account_name}`
+              }
+            />
+            <InfoText
+              label="Phone No"
+              value={invoiceDetails?.party_details?.phone_number}
+            />
+            <InfoText
+              label="Address"
+              value={invoiceDetails?.party_details?.address}
+            />
+          </View>
+          <View style={pdfStyle.flexCol}>
+            <InfoText label="Invoice No" value={invoiceDetails?.number} />
+            <InfoText
+              label="Invoice Date"
+              value={
+                invoiceDetails?.date
+                  ? dateFormatter(new Date(invoiceDetails.date))
+                  : null
+              }
+            />
+            <InfoText
+              label="Payment Mode"
+              value={invoiceDetails?.from_account_name}
+            />
+            <InfoText
+              label="Due Date"
+              value={
+                invoiceDetails?.due_date
+                  ? dateFormatter(new Date(invoiceDetails.due_date))
+                  : null
+              }
+            />
+          </View>
+        </View>
+      )}
+      {type === "compact" && (
+        <View
+          style={{
+            ...pdfStyle.justifyBetween,
+            flexWrap: "wrap",
+            rowGap: 4 * scale,
+          }}
+        >
+          <InfoTextCompact
+            label="Party"
+            value={
+              invoiceDetails?.party_details?.name ||
+              `On ${invoiceDetails?.from_account_name}`
+            }
+          />
+          <InfoTextCompact
+            label="Phone No"
+            value={invoiceDetails?.party_details?.phone_number}
+          />
+          <InfoTextCompact
+            label="Address"
+            value={invoiceDetails?.party_details?.address}
+          />
+          <InfoTextCompact label="Invoice No" value={invoiceDetails?.number} />
+          <InfoTextCompact
+            label="Invoice Date"
+            value={
+              invoiceDetails?.date
+                ? dateFormatter(new Date(invoiceDetails.date))
+                : null
+            }
+          />
+          <InfoTextCompact
+            label="Payment Mode"
+            value={invoiceDetails?.from_account_name}
+          />
+          <InfoTextCompact
+            label="Due Date"
+            value={
+              invoiceDetails?.due_date
+                ? dateFormatter(new Date(invoiceDetails.due_date))
+                : null
+            }
+          />
+        </View>
+      )}
+    </>
   );
 };
 
@@ -220,8 +298,8 @@ const HeaderSection = ({ businessDetail, pdfStyle }) => {
 const AmountDetailSection = ({ invoiceDetails, pdfStyle }) => {
   const numberToWordFormatter = useNumberToWordFormatter();
   return (
-    <View style={{ ...pdfStyle.justifyBetween, alignItems: "start" }}>
-      <View style={{ ...pdfStyle.flexCol, width: "58%" }}>
+    <View style={{ ...pdfStyle.justifyBetween }}>
+      <View style={{ ...pdfStyle.flexCol }}>
         <Text style={pdfStyle.headingMd}>Amount in Words</Text>
         <Text style={pdfStyle.bodyMd}>
           {numberToWordFormatter(invoiceDetails?.total_amount ?? 0)}
@@ -266,7 +344,27 @@ const BankDetailSection = ({ accountDetail, pdfStyle }) => {
   );
 };
 
-const BillingDetailSection = ({ invoiceDetails, pdfStyle }) => {
+const BillingDetailSection = ({
+  invoiceDetails,
+  pdfStyle,
+  type = "standard",
+}) => {
+  const amountDueStyle =
+    type === "standard"
+      ? {
+          ...pdfStyle.flexRow,
+          borderTop: "1px dotted #C3C3C3",
+          borderBottom: "1px dotted #C3C3C3",
+          paddingTop: 4,
+          paddingBottom: 4,
+        }
+      : {
+          ...pdfStyle.flexRow,
+        };
+  const amountDueTextStyle =
+    type === "standard"
+      ? { ...pdfStyle.headingMd, width: "90px" }
+      : { ...pdfStyle.bodyBoldMd, width: "90px" };
   const currencyFormatter = useCurrencyPositionFormatter();
   const billingItems = invoiceDetails?.items;
   const additionalCharges = invoiceDetails?.details.meta.additional_charges;
@@ -356,19 +454,15 @@ const BillingDetailSection = ({ invoiceDetails, pdfStyle }) => {
         </View>
       )}
       {receivedAmount && (
-        <View
-          style={{
-            ...pdfStyle.flexRow,
-            borderTop: "1px dotted #C3C3C3",
-            borderBottom: "1px dotted #C3C3C3",
-            paddingTop: 4,
-            paddingBottom: 4,
-          }}
-        >
-          <Text style={{ ...pdfStyle.headingMd, width: "90px" }}>
-            Amount Due:
+        <View style={amountDueStyle}>
+          <Text style={amountDueTextStyle}>Amount Due:</Text>
+          <Text
+            style={
+              type === "standard" ? pdfStyle.headingMd : pdfStyle.bodyBoldMd
+            }
+          >
+            {currencyFormatter(amountDue)}
           </Text>
-          <Text style={pdfStyle.headingMd}>{currencyFormatter(amountDue)}</Text>
         </View>
       )}
     </View>
@@ -399,7 +493,7 @@ const SignatureSection = ({ businessDetail, pdfStyle }) => {
   );
 };
 
-const PreviewInvoicePdf = ({
+const StandardPreviewInvoicePdf = ({
   businessDetail,
   invoiceDetails,
   accountDetail,
@@ -414,11 +508,14 @@ const PreviewInvoicePdf = ({
             {INVOICE_TYPE_TITLE[invoiceDetails?.type]}
           </Text>
           <InvoiceDetailsection
+            type="standard"
             invoiceDetails={invoiceDetails}
             pdfStyle={pdfStyle}
           />
-          <InvoiceTable billingItems={invoiceDetails?.items} />
-          <View style={{ ...pdfStyle.justifyBetween }}>
+          <InvoiceTable type="standard" billingItems={invoiceDetails?.items} />
+          <View
+            style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}
+          >
             <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
               <AmountDetailSection
                 invoiceDetails={invoiceDetails}
@@ -437,6 +534,62 @@ const PreviewInvoicePdf = ({
               <BillingDetailSection
                 invoiceDetails={invoiceDetails}
                 pdfStyle={pdfStyle}
+                type="standard"
+              />
+              <SignatureSection
+                businessDetail={businessDetail}
+                pdfStyle={pdfStyle}
+              />
+            </View>
+          </View>
+        </Page>
+      </PreferencesProvider>
+    </Document>
+  );
+};
+
+const CompactPreviewInvoicePdf = ({
+  businessDetail,
+  invoiceDetails,
+  accountDetail,
+}) => {
+  const pdfStyle = pdfStyleFn();
+  return (
+    <Document>
+      <PreferencesProvider>
+        <Page size="A4" style={{ ...pdfStyle.page, gap: 8 * scale }}>
+          <HeaderSection businessDetail={businessDetail} pdfStyle={pdfStyle} />
+          <Text style={{ ...pdfStyle.title, fontSize: 10 * scale }}>
+            {INVOICE_TYPE_TITLE[invoiceDetails?.type]}
+          </Text>
+          <InvoiceDetailsection
+            type="compact"
+            invoiceDetails={invoiceDetails}
+            pdfStyle={pdfStyle}
+          />
+          <InvoiceTable type="compact" billingItems={invoiceDetails?.items} />
+          <View
+            style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}
+          >
+            <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
+              <AmountDetailSection
+                invoiceDetails={invoiceDetails}
+                pdfStyle={pdfStyle}
+              />
+              <RemarksSection
+                businessDetail={businessDetail}
+                pdfStyle={pdfStyle}
+              />
+              <BankDetailSection
+                accountDetail={accountDetail}
+                pdfStyle={pdfStyle}
+              />
+            </View>
+            <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
+              <BillingDetailSection
+                invoiceDetails={invoiceDetails}
+                pdfStyle={pdfStyle}
+                type="compact"
               />
               <SignatureSection
                 businessDetail={businessDetail}
@@ -467,6 +620,11 @@ const tableStyles = StyleSheet.create({
   header: {
     borderTop: "none",
     backgroundColor: "#3AB98D",
+  },
+  compactHeader: {
+    borderTop: "none",
+    color: "#211F26",
+    backgroundColor: "#FAF9FB",
   },
   bodyMd: {
     fontSize: 6 * scale,
@@ -521,95 +679,51 @@ const tableStyles = StyleSheet.create({
   },
 });
 
-function InvoiceTable({ billingItems }) {
+const TableHeaderText = ({ label, type }) => {
   const pdfStyle = pdfStyleFn();
+  const textStyle =
+    type == "standard"
+      ? [
+          { ...pdfStyle.bodyMd, color: "#FFFFFF" },
+          tableStyles.paddingLeftRight,
+          tableStyles.paddingTopBottom,
+          ,
+        ]
+      : [
+          pdfStyle.bodyBoldMd,
+          tableStyles.paddingLeftRight,
+          tableStyles.paddingTopBottom,
+        ];
+  return <Text style={textStyle}>{label}</Text>;
+};
+
+function InvoiceTable({ billingItems, type = "standard" }) {
   const currencyFormatter = useCurrencyPositionFormatter();
+  const headerStyle =
+    type === "standard" ? tableStyles.header : tableStyles.compactHeader;
   return (
     <View style={tableStyles.table}>
-      <View style={[tableStyles.row, tableStyles.bold, tableStyles.header]}>
+      <View style={[tableStyles.row, headerStyle]}>
         <View style={tableStyles.colNum}>
-          <Text
-            style={[
-              pdfStyle.bodyMd,
-              tableStyles.white,
-              tableStyles.paddingLeftRight,
-              tableStyles.paddingTopBottom,
-            ]}
-          >
-            S.N
-          </Text>
+          <TableHeaderText label="S.N" type={type} />
         </View>
         <View style={tableStyles.col1}>
-          <Text
-            style={[
-              pdfStyle.bodyMd,
-              tableStyles.white,
-              tableStyles.paddingLeftRight,
-              tableStyles.paddingTopBottom,
-            ]}
-          >
-            Name
-          </Text>
+          <TableHeaderText label="Name" type={type} />
         </View>
         <View style={tableStyles.col2}>
-          <Text
-            style={[
-              pdfStyle.bodyMd,
-              tableStyles.white,
-              tableStyles.paddingLeftRight,
-              tableStyles.paddingTopBottom,
-            ]}
-          >
-            Quantity
-          </Text>
+          <TableHeaderText label="Quantity" type={type} />
         </View>
         <View style={tableStyles.col3}>
-          <Text
-            style={[
-              pdfStyle.bodyMd,
-              tableStyles.white,
-              tableStyles.paddingLeftRight,
-              tableStyles.paddingTopBottom,
-            ]}
-          >
-            Rate
-          </Text>
+          <TableHeaderText label="Rate" type={type} />
         </View>
         <View style={tableStyles.col4}>
-          <Text
-            style={[
-              pdfStyle.bodyMd,
-              tableStyles.white,
-              tableStyles.paddingLeftRight,
-              tableStyles.paddingTopBottom,
-            ]}
-          >
-            Discount
-          </Text>
+          <TableHeaderText label="Discount" type={type} />
         </View>
         <View style={tableStyles.col5}>
-          <Text
-            style={[
-              pdfStyle.bodyMd,
-              tableStyles.white,
-              tableStyles.paddingLeftRight,
-              tableStyles.paddingTopBottom,
-            ]}
-          >
-            Tax
-          </Text>
+          <TableHeaderText label="Tax" type={type} />
         </View>
         <View style={tableStyles.col6}>
-          <Text
-            style={[
-              pdfStyle.bodyMd,
-              tableStyles.white,
-              tableStyles.paddingLeftRight,
-              tableStyles.paddingTopBottom,
-            ]}
-          >
-            Amount
-          </Text>
+          <TableHeaderText label="Amount" type={type} />
         </View>
       </View>
       {billingItems?.map((row, i) => {
@@ -703,4 +817,4 @@ function InvoiceTable({ billingItems }) {
     </View>
   );
 }
-export { PreviewInvoicePdf };
+export { StandardPreviewInvoicePdf, CompactPreviewInvoicePdf };
