@@ -15,7 +15,10 @@ function SalesInvoicesPageAction() {
       <PageActions className="max-[600px]:ml-auto max-[600px]:flex-row-reverse max-[600px]:flex-grow flex-row">
         <Tooltip>
           <TooltipTrigger asChild>
-            <IconButton intent="neutralOutline">
+            <IconButton
+              href="/settings/feature-settings/transactions"
+              intent="neutralOutline"
+            >
               <SettingsIcon />
             </IconButton>
           </TooltipTrigger>
