@@ -193,7 +193,7 @@ const AddEditPartyForm = ({
 
     formData.append("category", partyCategory ?? "");
     formData.append("name", fullName);
-    phoneNumber && formData.append("phone_number", phoneNumber);
+    formData.append("phone_number", phoneNumber);
     formData.append("party_type", partyType);
     formData.append("email", partyEmail);
     formData.append("address", partyAddress);
