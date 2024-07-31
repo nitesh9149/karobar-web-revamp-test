@@ -136,7 +136,7 @@ const AddnewItemForm = ({
     const meta = { batch: null, serial: null };
     const formData = new FormData();
     formData.append("name", name);
-    formData.append("category", category);
+    formData.append("category", category?.idx);
     formData.append("meta", JSON.stringify(meta));
     formData.append("item_type", itemType);
     formData.append("sales_price", convertToFloat(salesPrice?.price));
