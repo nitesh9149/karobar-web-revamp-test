@@ -216,6 +216,7 @@ function extractPrefixOptions(data) {
 }
 
 function getFirstCharUpperCase(inputStr) {
+  if (!inputStr) return "";
   return capitalize(inputStr[0]);
 }
 
