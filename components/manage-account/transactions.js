@@ -373,6 +373,7 @@ function TransactionRow({ transaction }) {
     "reduce-money",
     "transfer-balance",
   ];
+
   return (
     <Fragment>
       <TableRow
