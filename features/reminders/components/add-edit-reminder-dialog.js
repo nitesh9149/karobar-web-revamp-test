@@ -6,13 +6,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { EditIcon, PlusIcon } from "@/components/icons";
-import { AddEditReminderForm } from "./add-edit-reminder-form";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { IconButton } from "@/components/ui/icon-button";
+import { AddEditReminderForm } from "./add-edit-reminder-form";
 
 function AddEditReminderDialog({ mode = "Add", reminderIdx, reminderDetail }) {
   const [addEditReminderModalOpen, setAddEditReminderModalOpen] =
