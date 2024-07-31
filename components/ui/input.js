@@ -4,11 +4,18 @@ import { CalendarIcon, SearchIcon, ChevronDown } from "../icons";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover.js";
 import { Calendar } from "./calendar";
 import { FormControl } from "./form";
-import { ButtonAsInput } from "./button";
+import { Button, ButtonAsInput } from "./button";
 import { isBefore } from "date-fns";
 import VisuallyHidden from "./visually-hidden";
 import { cva } from "class-variance-authority";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./select";
 
 const inputVariants = cva(
   "flex items-center hover:border-hover hover:bg-secondary active:border-hover active:bg-secondary w-full rounded-4 border border-border   placeholder:text-default-tertiary text-default disabled:cursor-not-allowed disabled:bg-fill-primary-disabled disabled:placeholder:text-disabled disabled:text-disabled focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-soft focus:ring-offset-2",
@@ -342,6 +349,50 @@ const TimePicker = React.forwardRef(
 
 TimePicker.displayName = "TimePicker";
 
+const PrefixAndSerialInput = React.forwardRef(
+  ({ value, onChange, placeholder = "Inva" }, ref) => {
+    return (
+      <div className="relative w-full">
+        <div className="absolute inset-y-0 left-0 flex items-center">
+          <Select
+            value={value?.prefix}
+            onValueChange={(val) => onChange({ ...value, prefix: val })}
+          >
+            <SelectTrigger
+              intent="transparent"
+              endIconClassName="ml-1"
+              className="w-20 border-l-0 border-y-0 rounded-r-none hover:bg-transparent"
+            >
+              <SelectValue placeholder={placeholder} />
+            </SelectTrigger>
+            <SelectContent align="start" sideOffset={4}>
+              {demoOptions.map((option) => (
+                <SelectItem value={option} key={option}>
+                  {option}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <FormControl>
+          <Input
+            ref={ref}
+            className="pl-24"
+            type="number"
+            value={value?.serialNumber}
+            onValueChange={(e) =>
+              onChange({ ...value, serialNumber: e.target.value })
+            }
+          />
+        </FormControl>
+      </div>
+    );
+  }
+);
+const demoOptions = ["Inv", "num"];
+
+PrefixAndSerialInput.displayName = PrefixAndSerialInput;
+
 export {
   Input,
   SearchInput,
@@ -351,4 +402,5 @@ export {
   TimePicker,
   PositiveDecimalInput,
   PhoneNumberInput,
+  PrefixAndSerialInput,
 };
