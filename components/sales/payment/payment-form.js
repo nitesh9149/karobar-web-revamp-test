@@ -6,7 +6,12 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { DatePicker, Input, PositiveDecimalInput } from "@/components/ui/input";
+import {
+  DatePicker,
+  Input,
+  PositiveDecimalInput,
+  PrefixAndSerialInput,
+} from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { Fragment, useState } from "react";
 import { z } from "zod";
@@ -37,7 +42,12 @@ import {
 import { PrefixDialogContent, PrefixForm } from "./prefix-form";
 import { IconButton } from "@/components/ui/icon-button";
 import { Slot } from "@radix-ui/react-slot";
-import { cn, getImageWithPreviews, incrementSerialNumber } from "@/utils";
+import {
+  cn,
+  extractSerialNumber,
+  getImageWithPreviews,
+  incrementSerialNumber,
+} from "@/utils";
 import { BodySm } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { DeletePaymentAlertDialog } from "./payment-actions";
@@ -119,7 +129,9 @@ const PaymentForm = ({
   const form = useForm({
     resolver: zodResolver(paymentSchema),
     defaultValues: {
-      receiptNumber: isEditMode ? paymentDetails?.number : serialNumber || "",
+      receiptNumber: isEditMode
+        ? extractSerialNumber(paymentDetails?.number, false)
+        : serialNumber,
       date: paymentDetails?.date || new Date(),
       party: paymentDetails?.party
         ? {
@@ -165,7 +177,7 @@ const PaymentForm = ({
       });
 
       if (isSaveAndNewMode) {
-        const newSerialNumber = incrementSerialNumber(
+        const newSerialNumber = extractSerialNumber(
           form.getValues()?.receiptNumber
         );
         form.reset({
@@ -231,9 +243,11 @@ const PaymentForm = ({
       note,
       images,
     } = values;
-
+    const concatenatedSerialNumber = receiptNumber?.serial
+      ? `${receiptNumber.prefix}-${receiptNumber.serialNumber}`
+      : receiptNumber.serialNumber;
     const formData = new FormData();
-    formData.append("number", receiptNumber);
+    formData.append("number", concatenatedSerialNumber);
     formData.append("date", formatISO(date));
     formData.append("party", party?.idx);
     formData.append("total_amount", totalAmount);
@@ -262,47 +276,19 @@ const PaymentForm = ({
                 <FormField
                   control={form.control}
                   name="receiptNumber"
-                  render={({ field }) => (
+                  render={({ field: { value, onChange, ...rest } }) => (
                     <FormItem className="flex-col-reverse">
+                      <PrefixAndSerialInput
+                        value={value}
+                        onChange={(v) => onChange(v)}
+                        {...rest}
+                        type={type}
+                      />
                       <FormMessage />
-                      <FormControl>
-                        {field.value?.split("-")?.length > 1 ? (
-                          <PrefixDialog
-                            disabled={disableField}
-                            value={field.value}
-                            onChange={field.onChange}
-                            type={type}
-                            showPrefixDialog={showPrefixDialog}
-                            setShowPrefixDialog={setShowPrefixDialog}
-                          />
-                        ) : (
-                          <Input
-                            intent="transparent"
-                            type="number"
-                            disabled={disableField}
-                            placeholder="Enter receipt number"
-                            {...field}
-                          />
-                        )}
-                      </FormControl>
-                      <div className="flex items-center justify-between">
-                        <FormLabel>Receipt No.</FormLabel>
-                        {disableField
-                          ? null
-                          : field?.value?.split("-")?.length < 2 && (
-                              <PrefixDialog
-                                value={field.value}
-                                onChange={field.onChange}
-                                showAdd={true}
-                                type={type}
-                                showPrefixDialog={showPrefixDialog}
-                                setShowPrefixDialog={setShowPrefixDialog}
-                              />
-                            )}
-                      </div>
                     </FormItem>
                   )}
                 />
+
                 <FormField
                   control={form.control}
                   name="date"
@@ -489,7 +475,12 @@ const PaymentForm = ({
 
 const paymentSchema = z
   .object({
-    receiptNumber: z.string().optional(),
+    receiptNumber: z
+      .object({
+        prefix: z.string().optional(),
+        serialNumber: z.coerce.number().optional(),
+      })
+      .optional(),
     date: z.coerce.date().optional(),
     party: z.any().optional(),
     totalAmount: z.coerce
@@ -506,6 +497,16 @@ const paymentSchema = z
     {
       message: "Party is required",
       path: ["party"],
+    }
+  )
+  .refine(
+    (val) =>
+      val.receiptNumber.serialNumber !== undefined &&
+      val.receiptNumber.serialNumber !== null &&
+      val.receiptNumber.serialNumber !== "",
+    {
+      message: "Receipt Number is required",
+      path: ["receiptNumber"],
     }
   );
 

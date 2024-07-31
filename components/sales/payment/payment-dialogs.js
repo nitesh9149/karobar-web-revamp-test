@@ -7,7 +7,7 @@ import {
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
-import { incrementSerialNumber } from "@/utils";
+import { extractSerialNumber } from "@/utils";
 import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 
 const AddPaymentDialog = ({
@@ -18,8 +18,8 @@ const AddPaymentDialog = ({
 }) => {
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);
   const { data } = useSerialNumbers();
-  const prevSerialNumber = data?.[type] || "";
-  const serialNumber = incrementSerialNumber(prevSerialNumber);
+  const prevSerialNumber = data?.[type][0];
+  const serialNumber = extractSerialNumber(prevSerialNumber);
 
   return (
     <>
