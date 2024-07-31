@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { Fragment, useState } from "react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,7 +9,6 @@ import {
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   ReminderIcon,
-  SMSIcon,
   SendNotificationIcon,
   ShareIcon,
   WhatsAppIcon,
@@ -17,12 +16,12 @@ import {
 import {
   Dialog,
   DialogContentBasic,
+  DialogContentBordered,
   DialogFooter,
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { writeToClipboard } from "@/utils";
-import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
 import { useRouter } from "next/router";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -30,57 +29,150 @@ import {
   useCreateOrUpdateParty,
   usePartyDetail,
 } from "../queries-mutations";
+import { PARTY_STATUS } from "../constants";
+import { useBusiness } from "@/context/business";
+import { useDateFormatter } from "@/hooks/use-date-formatter";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { useBusinessDetail } from "@/features/business/queries-mutations";
+import { AddEditReminderForm } from "@/components/business-tools/reminders/add-edit-reminder-form";
+import { getPartyStatus } from "../utils";
 
-function SendReminderDropdown() {
-  const {
-    dropdownOpen,
-    dialogOpen,
-    setDropdownOpen,
-    handleDialogItemOpenChange,
-  } = useDialogWithDropdown();
+const WHATS_APP_LINE_BREAK = "%0a";
+
+function SendReminderDropdown({ name, phoneNumber, balance = 0 }) {
+  const { toast } = useToast();
+  const { business } = useBusiness();
+  const { data: businessDetail } = useBusinessDetail();
+
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [reminderDialogOpen, setReminderDialogOpen] = useState(false);
+  const [shareTransactionLinkDialogOpen, setShareTransactionLinkDialogOpen] =
+    useState(false);
+
+  const dateFormatter = useDateFormatter();
+  const currencyFormatter = useCurrencyPositionFormatter();
+
+  const balanceType = getPartyStatus(balance);
+  const businessName = business.business.name;
+  const currentDate = dateFormatter(Date.now());
+  const formattedBalance = currencyFormatter(balance);
+
+  const businessAddress = businessDetail?.address;
+
+  let composedMessage;
+  let reminderTitle;
+
+  if (balanceType === PARTY_STATUS.settled) {
+    composedMessage = `Dear ${name}, our payment balance is now settled as on ${currentDate} ${WHATS_APP_LINE_BREAK}Thank you!${WHATS_APP_LINE_BREAK}${businessName}${WHATS_APP_LINE_BREAK}${businessAddress}`;
+    reminderTitle = "";
+  } else if (balanceType === PARTY_STATUS.recieve) {
+    reminderTitle = `Collect ${formattedBalance} from ${name}`;
+    composedMessage = `Dear ${name}, you have ${formattedBalance} left to pay as on ${currentDate} ${WHATS_APP_LINE_BREAK}Thank you!${WHATS_APP_LINE_BREAK}${businessName}${WHATS_APP_LINE_BREAK}${businessAddress}`;
+  } else if (balanceType === PARTY_STATUS.give) {
+    reminderTitle = `Pay ${formattedBalance} to ${name}`;
+    composedMessage = `Dear ${name}, I have ${formattedBalance} left to pay as on ${currentDate} ${WHATS_APP_LINE_BREAK}Thank you!${WHATS_APP_LINE_BREAK}${businessName}${WHATS_APP_LINE_BREAK}${businessAddress}`;
+  }
 
   return (
-    <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
-      <DropdownMenuTrigger className="ml-auto" asChild>
-        <Button size="2" intent="outline" iconStart={SendNotificationIcon}>
-          Send Reminder
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent hidden={dialogOpen}>
-        <DropdownMenuItem>
-          <DropdownMenuIcon>
-            <SMSIcon />
-          </DropdownMenuIcon>
-          Send SMS
-        </DropdownMenuItem>
-        <DropdownMenuItem>
-          <DropdownMenuIcon>
-            <WhatsAppIcon />
-          </DropdownMenuIcon>
-          WhatsApp
-        </DropdownMenuItem>
-        <DropdownMenuItem>
-          <DropdownMenuIcon>
-            <ReminderIcon />
-          </DropdownMenuIcon>
-          Set Reminder
-        </DropdownMenuItem>
-        <Dialog onOpenChange={handleDialogItemOpenChange}>
-          <DialogTrigger asChild>
-            <DropdownMenuItem
-              onSelect={(event) => event.preventDefault()}
-              className="text-primary font-medium"
+    <Fragment>
+      <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
+        <DropdownMenuTrigger className="ml-auto" asChild>
+          <Button size="2" intent="outline" iconStart={SendNotificationIcon}>
+            Send Reminder
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          hidden={reminderDialogOpen || shareTransactionLinkDialogOpen}
+        >
+          <DropdownMenuItem
+            onSelect={() => {
+              if (!phoneNumber) {
+                toast({
+                  intent: "destructiveOutline",
+                  title:
+                    "Please add party phone number to send Whatsapp message",
+                });
+                return;
+              }
+
+              // open in new tab
+              window.open(
+                `https://api.whatsapp.com/send/?phone=${phoneNumber}&text=${composedMessage}`,
+                "_blank"
+              );
+            }}
+          >
+            <DropdownMenuIcon>
+              <WhatsAppIcon />
+            </DropdownMenuIcon>
+            WhatsApp
+          </DropdownMenuItem>
+
+          <Dialog
+            open={reminderDialogOpen}
+            onOpenChange={(open) => {
+              if (open === false) {
+                setDropdownOpen(false);
+              }
+              setReminderDialogOpen(open);
+            }}
+          >
+            <DialogTrigger asChild>
+              <DropdownMenuItem
+                onSelect={(event) => {
+                  event.preventDefault();
+                }}
+              >
+                <DropdownMenuIcon>
+                  <ReminderIcon />
+                </DropdownMenuIcon>
+                Set Reminder
+              </DropdownMenuItem>
+            </DialogTrigger>
+
+            <DialogContentBordered
+              className="max-w-[600px]"
+              title="Add New Reminder"
             >
-              <DropdownMenuIcon className="text-icon-primary">
-                <ShareIcon />
-              </DropdownMenuIcon>
-              Share Transaction Link
-            </DropdownMenuItem>
-          </DialogTrigger>
-          <ShareTransactionLinkDialog />
-        </Dialog>
-      </DropdownMenuContent>
-    </DropdownMenu>
+              <div>
+                <AddEditReminderForm
+                  mode="Add"
+                  reminderDetail={{ title: reminderTitle, type: "payment" }}
+                  onSaveReminder={() => {
+                    setDropdownOpen(false);
+                    setReminderDialogOpen(false);
+                  }}
+                />
+              </div>
+            </DialogContentBordered>
+          </Dialog>
+
+          <Dialog
+            open={shareTransactionLinkDialogOpen}
+            onOpenChange={(open) => {
+              if (open === false) {
+                setDropdownOpen(false);
+              }
+
+              setShareTransactionLinkDialogOpen(open);
+            }}
+          >
+            <DialogTrigger asChild>
+              <DropdownMenuItem
+                onSelect={(event) => event.preventDefault()}
+                className="text-primary font-medium"
+              >
+                <DropdownMenuIcon className="text-icon-primary">
+                  <ShareIcon />
+                </DropdownMenuIcon>
+                Share Transaction Link
+              </DropdownMenuItem>
+            </DialogTrigger>
+            <ShareTransactionLinkDialog />
+          </Dialog>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </Fragment>
   );
 }
 
@@ -94,7 +186,7 @@ function ShareTransactionLinkDialog() {
   const [shareCode, setShareCode] = useState(partyDetail.share_code);
 
   const updatePartyMutation = useCreateOrUpdateParty({
-    mode: "edit",
+    editMode: true,
     onSuccess: (data) => {
       const shareLink = data.share_link;
       toast({

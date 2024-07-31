@@ -24,7 +24,7 @@ import {
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
 } from "@/components/ui/dialog";
-import { Fragment, forwardRef, useEffect, useState } from "react";
+import { Fragment, forwardRef, useEffect, useRef, useState } from "react";
 import { formatISO } from "date-fns";
 import { useRouter } from "next/router";
 import { useForm } from "react-hook-form";
@@ -47,14 +47,33 @@ import {
 } from "@/components/ui/combobox";
 import { useDebounce } from "@/hooks/use-debounce";
 import { PlusIcon } from "@/components/icons";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
 
 const TO_GIVE = "To Give";
 const TO_RECIEVE = "To Recieve";
+const CUSTOMER = "customer";
+const SUPPLIER = "supplier";
+
+const partyTypes = [
+  { label: "Customer", value: CUSTOMER },
+  { label: "Supplier", value: SUPPLIER },
+];
 
 const paymentTypes = [
-  { label: "To Give", value: TO_GIVE },
   { label: "To Receive", value: TO_RECIEVE },
+  { label: "To Give", value: TO_GIVE },
 ];
+
+const partySchema = z
+  .object({
+    fullName: z.string().min(1, { message: "Full name is required" }),
+    partyEmail: z.union([
+      z.literal(""),
+      z.string().email({ message: "Please enter a valid email address" }),
+    ]),
+  })
+  .passthrough();
 
 const AddEditPartyForm = ({
   editMode,
@@ -67,6 +86,8 @@ const AddEditPartyForm = ({
   const partyId = router.query.id;
   const { toast } = useToast();
 
+  const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
+
   const { uploadPartyImage, partyCategory } = useFeatureSetting(
     useShallow((state) => ({
       uploadPartyImage: state.partySettings.uploadPartyImage,
@@ -75,18 +96,18 @@ const AddEditPartyForm = ({
   );
 
   const partyDetailQuery = usePartyDetail(partyId, { enabled: editMode });
-  const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
   const partyDetail = editMode ? partyDetailQuery?.data : undefined;
   const partySpecificCustomFields = partyDetail?.meta?.custom_fields;
 
   const form = useForm({
+    resolver: zodResolver(partySchema),
     defaultValues: {
       fullName: partyDetail?.name || "",
       userImage: partyDetail?.image || null,
       partyCategory: partyDetail?.category || null,
       phoneNumber: partyDetail?.phone_number || "",
-      partyType: partyDetail?.party_type ?? "customer",
-      paymentType: +partyDetail?.opening_balance > 0 ? TO_RECIEVE : TO_GIVE,
+      partyType: partyDetail?.party_type ?? CUSTOMER,
+      paymentType: +partyDetail?.opening_balance < 0 ? TO_GIVE : TO_RECIEVE,
       partyAddress: partyDetail?.address ?? "",
       partyEmail: partyDetail?.meta?.email ?? "",
       asOfDate: partyDetail?.opening_date
@@ -115,9 +136,9 @@ const AddEditPartyForm = ({
           editMode ? "updated successfully!" : `added as a ${data.party_type}`
         }`,
       });
+
       if (saveAndAddNewMode) {
         form.reset();
-        setSaveAndAddNewMode(false);
       } else {
         afterSuccess();
       }
@@ -174,20 +195,21 @@ const AddEditPartyForm = ({
     formData.append("name", fullName);
     phoneNumber && formData.append("phone_number", phoneNumber);
     formData.append("party_type", partyType);
+    formData.append("email", partyEmail);
     formData.append("address", partyAddress);
     !editMode &&
       formData.append("opening_balance", debitOrCredit + (openingBalance || 0));
     asOfDate && formData.append("opening_date", formatISO(asOfDate));
     formData.append("share_link", true);
 
-    formData.append(
-      "meta",
-      JSON.stringify({
-        ...(partyEmail ? { email: partyEmail } : {}),
-        // ...(partyAddress ? { address: partyAddress } : {}),
-        // custom_fields: addValueOnCustomFields,
-      })
-    );
+    // formData.append(
+    //   "meta",
+    //   JSON.stringify({
+    //     ...(partyEmail ? { email: partyEmail } : {}),
+    //     ...(partyAddress ? { address: partyAddress } : {}),
+    //     custom_fields: addValueOnCustomFields,
+    //   })
+    // );
 
     createOrUpdateMutation.mutate(editMode ? formData : { formData });
   }
@@ -195,15 +217,14 @@ const AddEditPartyForm = ({
   // const customFields = partySettings.customFields;
 
   const { setFocus } = form;
-  // Input's have to registered first, Only then we can use setFocus
-  //  to focus a particular input. For further information
-  //  see the following discussions
-  // https://github.com/orgs/react-hook-form/discussions/9707
+
   useEffect(() => {
-    if (!saveAndAddNewMode) {
+    if (saveAndAddNewMode && createOrUpdateMutation.isSuccess) {
       setFocus("fullName");
     }
-  }, [setFocus, saveAndAddNewMode]);
+  }, [createOrUpdateMutation.isSuccess, setFocus, saveAndAddNewMode]);
+
+  const hasErrorInAdditionalFieldsTab = form.formState.errors.partyEmail;
 
   return (
     <Form {...form}>
@@ -235,25 +256,24 @@ const AddEditPartyForm = ({
                 <FormField
                   control={form.control}
                   name="fullName"
-                  rules={{
-                    required: "Full name is required",
-                  }}
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Full Name*</FormLabel>
-                      <FormControl>
-                        <Input
-                          autoFocus
-                          maxLength="100"
-                          intent="transparent"
-                          placeholder="Enter the name of party"
-                          {...field}
-                        />
-                      </FormControl>
+                  render={({ field }) => {
+                    return (
+                      <FormItem>
+                        <FormLabel>Full Name*</FormLabel>
+                        <FormControl>
+                          <Input
+                            autoFocus
+                            maxLength="100"
+                            intent="transparent"
+                            placeholder="Enter the name of party"
+                            {...field}
+                          />
+                        </FormControl>
 
-                      <FormMessage />
-                    </FormItem>
-                  )}
+                        <FormMessage />
+                      </FormItem>
+                    );
+                  }}
                 />
                 <FormField
                   control={form.control}
@@ -296,10 +316,21 @@ const AddEditPartyForm = ({
                   name="partyType"
                   render={({ field }) => (
                     <FormItem>
-                      <Label id="partyTypeDesc">Party Type</Label>
+                      <Label>Party Type</Label>
                       <ButtonRadioGroup
                         value={field.value}
-                        onValueChange={field.onChange}
+                        onValueChange={(value) => {
+                          const partyTypeMappingsToPaymentType = {
+                            [CUSTOMER]: TO_RECIEVE,
+                            [SUPPLIER]: TO_GIVE,
+                          };
+
+                          field.onChange(value);
+                          form.setValue(
+                            "paymentType",
+                            partyTypeMappingsToPaymentType[value]
+                          );
+                        }}
                       >
                         {partyTypes.map(({ label, value }) => (
                           <ButtonRadioItem
@@ -327,11 +358,17 @@ const AddEditPartyForm = ({
               className="w-full"
               defaultValue={editMode ? "additional" : "credit"}
             >
-              <TabsList aria-label="Info tabs" className="mt-2 mb-8">
+              <TabsList className="mt-2 mb-8">
                 {!editMode && (
                   <TabsTrigger value="credit">Credit Info</TabsTrigger>
                 )}
-                <TabsTrigger value="additional">Additional Info</TabsTrigger>
+
+                <TabsTrigger
+                  value="additional"
+                  error={Boolean(hasErrorInAdditionalFieldsTab)}
+                >
+                  Additional Info
+                </TabsTrigger>
               </TabsList>
 
               {!editMode && (
@@ -362,24 +399,21 @@ const AddEditPartyForm = ({
                         render={({ field }) => {
                           return (
                             <FormItem>
-                              <Label id="paymentTypeDesc" className="sr-only">
-                                Payment Type
-                              </Label>
+                              <Label className="sr-only">Payment Type</Label>
                               <ButtonRadioGroup
                                 value={field.value}
-                                aria-labelledby="paymentTypeDesc"
                                 onValueChange={field.onChange}
                               >
                                 {paymentTypes.map(({ label, value }) => (
                                   <ButtonRadioItem
+                                    size="2"
+                                    key={value}
+                                    value={value}
                                     intent={
                                       field.value === value
                                         ? "primaryAccentBordered"
                                         : "neutralAccent"
                                     }
-                                    size="2"
-                                    key={value}
-                                    value={value}
                                   >
                                     {label}
                                   </ButtonRadioItem>
@@ -417,10 +451,11 @@ const AddEditPartyForm = ({
                     name="partyAddress"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Party&apos;s Address</FormLabel>
+                        <FormLabel>Address</FormLabel>
                         <FormControl>
                           <Input
                             intent="transparent"
+                            maxLength="100"
                             placeholder="Enter party's address"
                             {...field}
                           />
@@ -430,17 +465,11 @@ const AddEditPartyForm = ({
                     )}
                   />
                   <FormField
-                    control={form.control}
                     name="partyEmail"
-                    rules={{
-                      pattern: {
-                        value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,4}$/i,
-                        message: "Please enter a valid email address",
-                      },
-                    }}
+                    control={form.control}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Party&apos;s Email</FormLabel>
+                        <FormLabel>Email</FormLabel>
                         <FormControl>
                           <Input
                             intent="transparent"
@@ -539,7 +568,9 @@ const AddEditPartyForm = ({
             <Fragment>
               <ButtonWithLoader
                 type="submit"
-                onClick={() => setSaveAndAddNewMode(false)}
+                onClick={() => {
+                  setSaveAndAddNewMode(false);
+                }}
                 disabledAndLoading={
                   !saveAndAddNewMode && createOrUpdateMutation.isPending
                 }
@@ -550,7 +581,9 @@ const AddEditPartyForm = ({
                 type="submit"
                 intent="outline"
                 className="-order-1"
-                onClick={() => setSaveAndAddNewMode(true)}
+                onClick={() => {
+                  setSaveAndAddNewMode(true);
+                }}
                 disabledAndLoading={
                   saveAndAddNewMode && createOrUpdateMutation.isPending
                 }
@@ -641,10 +674,5 @@ const PartyCategoryCombobox = forwardRef(function (
 });
 
 PartyCategoryCombobox.displayName = "PartyCategoryComboBox";
-
-const partyTypes = [
-  { label: "Customer", value: "customer" },
-  { label: "Supplier", value: "supplier" },
-];
 
 export { partyTypes, paymentTypes, AddEditPartyForm };

@@ -16,7 +16,6 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { getFirstCharUpperCase } from "@/utils";
 import { ImagePreview } from "../../../components/image-preview";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
-import { useDateFormatter } from "../../../hooks/use-date-formatter";
 
 function ItemDetailPage() {
   const router = useRouter();

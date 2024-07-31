@@ -30,7 +30,6 @@ const LowStockSection = ({
   decimalPlaces,
   units,
   selectedPrimaryUnit,
-  selectedSecondaryUnit,
 }) => {
   const watchLowStock = form.watch("lowStockQuantity")?.stock;
   const [isLowStockAlert, setLowStockAlert] = useState(!!watchLowStock);
@@ -41,9 +40,12 @@ const LowStockSection = ({
       control={form.control}
       name="lowStockQuantity"
       render={({ field: { value, onChange, ...rest } }) => (
-        <Card className="border-border md:flex-col space-y-6">
+        <Card className="border-border md:flex-col space-y-4">
           <div className="w-full flex justify-between items-center">
-            <div className="flex flex-col gap-1 justify-center">
+            <div
+              onClick={() => setLowStockAlert((prev) => !prev)}
+              className="flex flex-col gap-1 justify-center cursor-pointer"
+            >
               <div className="flex items-center gap-2">
                 <span className="p-1">
                   <BellIcon />

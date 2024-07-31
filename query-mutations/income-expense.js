@@ -154,12 +154,11 @@ function useDeleteIncomeExpenseCategory({ onSuccess, onError }) {
 
 function useCreateOrUpdateIncomeExpense(
   expenseId,
-  { mode = "Add", onSuccess, onError }
+  { editMode = false, onSuccess, onError }
 ) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn:
-      mode === "Edit" ? updateIncomeExpense(expenseId) : createIncomeExpense,
+    mutationFn: editMode ? updateIncomeExpense(expenseId) : createIncomeExpense,
     onSuccess(data) {
       queryClient.invalidateQueries({
         queryKey: incomeExpenseKeys.infiniteLists(),
