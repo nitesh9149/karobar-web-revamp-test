@@ -34,8 +34,8 @@ import { useBusiness } from "@/context/business";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useBusinessDetail } from "@/features/business/queries-mutations";
-import { AddEditReminderForm } from "@/components/business-tools/reminders/add-edit-reminder-form";
 import { getPartyStatus } from "../utils";
+import { AddEditReminderForm } from "@/features/reminders/components/add-edit-reminder-form";
 
 const WHATS_APP_LINE_BREAK = "%0a";
 
