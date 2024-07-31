@@ -565,7 +565,7 @@ const getSidebarOptions = (accountType) => {
               categories: [
                 {
                   title: "Sales Invoices",
-                  href: "/sales/sales-invoices",
+                  href: "/sales-invoices",
                 },
                 {
                   title: "Payment In",
@@ -574,11 +574,11 @@ const getSidebarOptions = (accountType) => {
 
                 {
                   title: "Quotations",
-                  href: "/sales/quotations",
+                  href: "/quotations",
                 },
                 {
                   title: "Sales Return",
-                  href: "/sales/sales-return",
+                  href: "/sales-return",
                 },
               ],
             },
@@ -648,7 +648,7 @@ const getSidebarOptions = (accountType) => {
               categories: [
                 {
                   title: "Purchase",
-                  href: "/purchase/purchase",
+                  href: "/purchase",
                 },
                 {
                   title: "Payment Out",
@@ -656,7 +656,7 @@ const getSidebarOptions = (accountType) => {
                 },
                 {
                   title: "Purchase Return",
-                  href: "/purchase/purchase-return",
+                  href: "/purchase-return",
                 },
               ],
             },

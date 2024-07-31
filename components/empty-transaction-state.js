@@ -1,5 +1,5 @@
 import { PlusIcon } from "@/components/icons";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import {
   Empty,
   EmptyDescription,
@@ -8,7 +8,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty-state";
 import Image from "next/image";
-function EmptyTransactionState({ title, description, linkTitle }) {
+function EmptyTransactionState({ title, description, linkTitle, link }) {
   return (
     <section className="h-full grid place-items-center">
       <Empty className="max-w-[400px]">
@@ -26,7 +26,9 @@ function EmptyTransactionState({ title, description, linkTitle }) {
           <EmptyDescription>{description}</EmptyDescription>
         </EmptyHeader>
         <EmptyFooter>
-          <Button iconStart={PlusIcon}>{linkTitle}</Button>
+          <ButtonLink iconStart={PlusIcon} href={link}>
+            {linkTitle}
+          </ButtonLink>
         </EmptyFooter>
       </Empty>
     </section>

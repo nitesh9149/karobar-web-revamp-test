@@ -9,18 +9,18 @@ import { Sidebar } from "./sidebar";
 import { Header } from "./header";
 import { useBusiness } from "@/context/business";
 import { SIDEBAR_KEY } from "@/data/constants";
-import { parseBoolean } from "@/utils";
+import { cn, parseBoolean } from "@/utils";
 import { collectAllHrefs, getSettingLinks } from "../settings/sidebar";
 import { useRouter } from "next/router";
 import { ProtectedLayout } from "../protected";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { FeatureSettingProvider } from "@/context/feature-setting";
 
-function DashboardLayout({ children }) {
-  return <HeaderAndSidebar>{children}</HeaderAndSidebar>;
+function DashboardLayout({ children, className }) {
+  return <HeaderAndSidebar className={className}>{children}</HeaderAndSidebar>;
 }
 
-function HeaderAndSidebar({ children }) {
+function HeaderAndSidebar({ children, className }) {
   const router = useRouter();
   const containerRef = useRef();
   const { business, featureSetting } = useBusiness();
@@ -98,5 +98,12 @@ function DashboardLayoutWrapper(component) {
     </ProtectedLayout>
   );
 }
+function InvoiceLayoutWrapper(component) {
+  component.getLayout = (page) => (
+    <ProtectedLayout>
+      <DashboardLayout className="bg-secondary">{page}</DashboardLayout>
+    </ProtectedLayout>
+  );
+}
 
-export { DashboardLayout, DashboardLayoutWrapper };
+export { DashboardLayout, DashboardLayoutWrapper, InvoiceLayoutWrapper };
