@@ -118,7 +118,7 @@ function CreateEditSalesForm({
         }
       : null
   );
-  
+
   const additionalCharges = transactionDetail?.details.meta.additional_charges;
 
   const invoiceItemsDetail = transactionDetail?.items.map((item) => {
@@ -408,83 +408,17 @@ function CreateEditSalesForm({
                 control={form.control}
                 name="invoiceNumber"
                 render={({ field }) => (
-                  <FormItem className="flex-col-reverse">
-                    <FormMessage />
+                  <FormItem>
+                    <FormLabel>Invoice No.</FormLabel>
                     <FormControl>
-                      {editMode || field.value?.split("-")?.length > 1 ? (
-                        <Dialog
-                          open={showPrefixDialog}
-                          onOpenChange={togglePrefixDialog}
-                        >
-                          <DialogTrigger asChild>
-                            <ButtonAsInput
-                              intent="ghost"
-                              disabled={editMode}
-                              iconEnd={<ChevronRight />}
-                              type="button"
-                              displayValue={field.value}
-                              containerClassname="truncate"
-                            >
-                              {field.value}
-                            </ButtonAsInput>
-                          </DialogTrigger>
-                          <PrefixDialogContent
-                            title={`Change Prefix`}
-                            leadingNode={
-                              <DialogBack onClick={togglePrefixDialog} />
-                            }
-                          >
-                            <PrefixForm
-                              value={field.value}
-                              onClose={togglePrefixDialog}
-                              onChange={(value) => field.onChange(value)}
-                            />
-                          </PrefixDialogContent>
-                        </Dialog>
-                      ) : (
-                        <Input
-                          intent="transparent"
-                          type="number"
-                          placeholder={`Enter invoice no.`}
-                          {...field}
-                        />
-                      )}
+                      <Input
+                        intent="transparent"
+                        type="number"
+                        placeholder={`Enter invoice no.`}
+                        {...field}
+                      />
                     </FormControl>
-                    <div className="flex items-center justify-between">
-                      <FormLabel>Invoice No.</FormLabel>
-                      {!editMode && field?.value?.split("-")?.length < 2 && (
-                        <Dialog
-                          open={showPrefixDialog}
-                          onOpenChange={togglePrefixDialog}
-                        >
-                          <DialogTrigger asChild>
-                            <Button
-                              intent="plain"
-                              className="py-0 h-auto"
-                              size="2"
-                            >
-                              Add Prefix
-                            </Button>
-                          </DialogTrigger>
-                          <PrefixDialogContent
-                            title={
-                              field.value?.split("-")?.length > 1
-                                ? `Change Prefix`
-                                : `Add Prefix`
-                            }
-                            leadingNode={
-                              <DialogBack onClick={togglePrefixDialog} />
-                            }
-                          >
-                            <PrefixForm
-                              value={field.value}
-                              onClose={togglePrefixDialog}
-                              onChange={(value) => field.onChange(value)}
-                            />
-                          </PrefixDialogContent>
-                        </Dialog>
-                      )}
-                    </div>
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -938,7 +872,9 @@ function CreateEditSalesForm({
                       </BodyMd>
                       <BodyMd className="font-medium text-secondary-hover">
                         Rs.{" "}
-                        {Number(watchTotalAmount) - Number(watchreceivedAmount)}
+                        {(
+                          Number(watchTotalAmount) - Number(watchreceivedAmount)
+                        ).toFixed(2)}
                       </BodyMd>
                     </>
                   )}

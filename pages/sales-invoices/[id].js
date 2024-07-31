@@ -16,14 +16,17 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useSerialNumbers, useTransactionDetail } from "@/features/transaction/queries-mutations";
+import {
+  useSerialNumbers,
+  useTransactionDetail,
+} from "@/features/transaction/queries-mutations";
 import { InvoiceLayoutWrapper } from "@/layouts/dashboard";
 import { NextSeo } from "next-seo";
 import { useRouter } from "next/router";
 
 export default function CreateSalesPage() {
   const { data } = useSerialNumbers();
-  const prevSerialNumber = data?.["sale"];
+  const prevSerialNumber = data?.["sale"][0]?.last_number;
   const router = useRouter();
   const { data: transactionDetail, isLoading } = useTransactionDetail(
     router.query.id
