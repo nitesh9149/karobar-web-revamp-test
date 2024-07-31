@@ -72,10 +72,11 @@ function useTransactionDetail(id, options) {
   });
 }
 
-function useSerialNumbers() {
+function useSerialNumbers(options) {
   return useQuery({
     queryKey: transactionKeys.serialNumbers(),
     queryFn: getSerialNumbers,
+    ...options,
   });
 }
 
