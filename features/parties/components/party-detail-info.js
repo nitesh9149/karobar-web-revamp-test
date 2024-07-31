@@ -63,7 +63,7 @@ function PartyDetailInfo() {
               <div className="space-y-1.5">
                 <HeadingLg as="h3">{partyDetail.name}</HeadingLg>
                 <BodyMd className="text-default-secondary">
-                  {partyDetail.phone_number ?? "---"}
+                  {partyDetail.phone_number || "---"}
                 </BodyMd>
               </div>
             </div>

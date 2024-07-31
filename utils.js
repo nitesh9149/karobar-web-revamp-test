@@ -187,13 +187,17 @@ function extractSerialNumber(serialNum, increment = true) {
       return { prefix: "None", serialNumber: splitSerial[0] };
     }
   }
-  // get the latest serial number/prefix
-  const prevSerialNumber = serialNum?.[0];
+  // get the latest serial number/prefix and check if object or array
+  const prevSerialNumber = Array.isArray(serialNum)
+    ? serialNum?.[0]
+    : serialNum;
   if (!prevSerialNumber) return { prefix: "None", serialNumber: 1 };
   const incrementedSerialNumber = {
     prefix: prevSerialNumber.prefix || "None",
     serialNumber: increment
-      ? Number(prevSerialNumber.last_number) + 1
+      ? Number(
+          prevSerialNumber?.last_number || prevSerialNumber?.serialNumber
+        ) + 1
       : Number(prevSerialNumber),
   };
   return incrementedSerialNumber;
