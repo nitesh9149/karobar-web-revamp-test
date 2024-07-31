@@ -19,6 +19,7 @@ export const ItemCategoriesCombobox = forwardRef(function (
     value,
     onChange,
     placeholder = "Category",
+    portal = true,
     type = "form",
     className,
     ...props
@@ -88,7 +89,11 @@ export const ItemCategoriesCombobox = forwardRef(function (
       <ComboboxContent
         anchor="bottom-start"
         sameAsInputWidth={type !== "filter"}
-        className={cn("!max-h-[280px]", type === "filter" && "!max-w-[300px]")}
+        portal={portal}
+        className={cn(
+          "!max-h-[280px] z-10",
+          type === "filter" && "max-w-[300px]"
+        )}
         afterLeave={() => setQuery("")}
       >
         {type === "form" && query.length > 0 && categories?.length < 1 ? (
