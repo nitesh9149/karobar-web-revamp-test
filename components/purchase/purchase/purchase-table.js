@@ -54,7 +54,7 @@ function PurchaseTable({
   return (
     <>
       {purchaseList?.length || isLoading ? (
-        <Table ref={containerRef} className="mt-4">
+        <Table ref={containerRef}>
           <TableHeader className="sticky top-0 z-10">
             <TableRow>
               <TableHead>Bill No.</TableHead>
