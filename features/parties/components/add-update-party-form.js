@@ -109,7 +109,7 @@ const AddEditPartyForm = ({
       partyType: partyDetail?.party_type ?? CUSTOMER,
       paymentType: +partyDetail?.opening_balance < 0 ? TO_GIVE : TO_RECIEVE,
       partyAddress: partyDetail?.address ?? "",
-      partyEmail: partyDetail?.meta?.email ?? "",
+      partyEmail: partyDetail?.email ?? "",
       asOfDate: partyDetail?.opening_date
         ? new Date(partyDetail?.opening_date)
         : new Date(),
@@ -472,6 +472,7 @@ const AddEditPartyForm = ({
                         <FormLabel>Email</FormLabel>
                         <FormControl>
                           <Input
+                            maxLength="254"
                             intent="transparent"
                             placeholder="Enter party's email"
                             {...field}
