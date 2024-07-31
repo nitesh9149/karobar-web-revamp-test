@@ -3,49 +3,25 @@ import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import {
   AddUpdateAccountDialogContent,
   AddUpdateAccountForm,
 } from "../add-update-account-form";
-import { usePaginatedPaymentAccounts } from "@/query-mutations/payment";
 import { AccountCard, AccountCardSkeleton } from "./account-card";
-import { useVirtualizer } from "@tanstack/react-virtual";
-import { VirtualizedBrowseList } from "../virtualized-browse-list";
-import { useFetchNextDataOnLastVirtualizedItem } from "@/hooks/use-fetch-next-data-on-last-virtualized-item";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 
 export function BrowseAccounts() {
-  const parentRef = useRef();
+  const { data, isLoading } = usePaymentAccounts();
   const currencyFormatter = useCurrencyPositionFormatter();
 
-  const { data, hasNextPage, isFetchingNextPage, fetchNextPage, isLoading } =
-    usePaginatedPaymentAccounts();
-
-  const paymentAccounts = data?.pages?.flatMap((page) => page.results) ?? [];
-
-  const virtualizer = useVirtualizer({
-    count: hasNextPage ? paymentAccounts.length + 1 : paymentAccounts.length,
-    estimateSize: () => 64,
-    getScrollElement: () => parentRef.current,
-  });
-
-  const items = virtualizer.getVirtualItems();
-
-  useFetchNextDataOnLastVirtualizedItem({
-    items,
-    totalFetchedCount: paymentAccounts.length,
-    hasNextPage,
-    fetchNextPage,
-    isFetchingNextPage,
-  });
-
   const totalBalance =
-    paymentAccounts.reduce((acc, account) => acc + account.net_amount, 0) ?? 0;
+    data?.reduce((acc, account) => acc + account.net_amount, 0) ?? 0;
 
   return (
     <>
       <div className="flex items-center justify-between p-6">
-        <HeadingLg>Manage Accounts ({paymentAccounts.length})</HeadingLg>
+        <HeadingLg>Manage Accounts ({data?.length ?? 0})</HeadingLg>
         <AddAccountDialog />
       </div>
       <div className="py-4 px-6 flex items-center justify-between border-y border-y-border">
@@ -58,36 +34,21 @@ export function BrowseAccounts() {
         <BodySm className="font-medium">Accounts</BodySm>
       </div>
 
-      <VirtualizedBrowseList
-        ref={parentRef}
-        isLoading={isLoading}
-        loader={<AccountCardSkeleton />}
-        virtualizer={virtualizer}
-      >
-        {items.map((virtualRow) => {
-          const isLoaderRow = virtualRow.index > paymentAccounts.length - 1;
-          const paymentAccount = paymentAccounts[virtualRow.index];
-          return (
-            <div
-              key={isLoaderRow ? virtualRow.index : virtualRow.key}
-              data-index={virtualRow.index}
-              ref={virtualizer.measureElement}
-            >
-              {isLoaderRow ? (
-                <AccountCardSkeleton />
-              ) : (
-                <AccountCard
-                  key={paymentAccount.idx}
-                  id={paymentAccount.idx}
-                  type={paymentAccount.account_type}
-                  title={paymentAccount.account_name}
-                  balance={paymentAccount.net_amount}
-                />
-              )}
-            </div>
-          );
-        })}
-      </VirtualizedBrowseList>
+      <div className="min-h-0 overflow-y-auto scrollbar-thin flex-grow">
+        {isLoading ? (
+          <AccountCardSkeleton />
+        ) : (
+          data?.map((paymentAccount) => (
+            <AccountCard
+              key={paymentAccount.idx}
+              id={paymentAccount.idx}
+              type={paymentAccount.account_type}
+              title={paymentAccount.account_name}
+              balance={paymentAccount.net_amount}
+            />
+          ))
+        )}
+      </div>
     </>
   );
 }

@@ -16,9 +16,9 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useInventoryItems } from "@/query-mutations/inventory";
+import { useInfiniteInventoryList } from "@/query-mutations/inventory";
 import { useRouter } from "next/router";
-import { formatNumber } from "@/utils";
+import { formatNumber, getFirstCharUpperCase } from "@/utils";
 import {
   Empty,
   EmptyDescription,
@@ -28,15 +28,22 @@ import {
 import Image from "next/image";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { useDebounce } from "@/hooks/use-debounce";
 
-export function ItemsTable() {
+export function ItemsTable({ search }) {
   const router = useRouter();
+  const debouncedSearch = useDebounce(search);
+  const currencyFormatter = useCurrencyPositionFormatter();
   const categoryId = router.query.id;
+
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
-    useInventoryItems({
+    useInfiniteInventoryList({
       category: categoryId,
       page_size: 20,
+      search: debouncedSearch,
     });
+
   const itemsList = data?.pages.flatMap((page) => page.results);
   const itemsCount = data?.pages?.[0]?.count ?? 0;
   const [tableContainerRef, fetchMoreOnBottomReached] =
@@ -81,9 +88,27 @@ export function ItemsTable() {
                       src={item?.image_1 || item?.image_2 || item?.image_3}
                       alt={item?.name}
                     />
-                    <AvatarFallback>{item?.name[0]}</AvatarFallback>
+                    <AvatarFallback>
+                      {getFirstCharUpperCase(item?.name)}
+                    </AvatarFallback>
                   </Avatar>
-                  <BodySm className="max-w-32 truncate">{item?.name}</BodySm>
+                  <Tooltip>
+                    <TooltipTrigger>
+                      <BodySm className="max-w-32 text-left truncate">
+                        {item?.name.charAt(0).toUpperCase() +
+                          item?.name.slice(1)}
+                      </BodySm>
+                    </TooltipTrigger>
+
+                    {item?.name.length > 17 && (
+                      <TooltipContent
+                        side="right"
+                        sideOffset={10}
+                        title={item?.name}
+                        className="max-w-[250px]"
+                      />
+                    )}
+                  </Tooltip>
                 </div>
               </TableCell>
               <TableCell>{item?.item_type_title}</TableCell>
@@ -114,20 +139,20 @@ export function ItemsTable() {
               </TableCell>
               <TableCell>
                 {item?.sales_price
-                  ? `Rs. ${formatNumber(item.sales_price)}`
+                  ? currencyFormatter(item.sales_price)
                   : TABLE_FALLBACK_TEXT}
               </TableCell>
               <TableCell>
                 {" "}
                 {item?.purchase_price
-                  ? `Rs. ${formatNumber(item.purchase_price)}`
+                  ? currencyFormatter(item.purchase_price)
                   : TABLE_FALLBACK_TEXT}
               </TableCell>
               <TableCell>
                 <div className="gap-x-6 flex items-center">
                   <p>
                     {item?.stock_value
-                      ? `Rs. ${formatNumber(item.stock_value)}`
+                      ? currencyFormatter(item.stock_value)
                       : TABLE_FALLBACK_TEXT}
                   </p>
                 </div>
@@ -158,8 +183,8 @@ function EmptyItemsTable() {
         <EmptyHeader>
           <EmptyTitle>No Items Found</EmptyTitle>
           <EmptyDescription>
-            To add items to this category, click on the &apos;Add New Item&apos;
-            button.
+            Please search with different keywords or create new items to this
+            category
           </EmptyDescription>
         </EmptyHeader>
       </Empty>

@@ -1,18 +1,18 @@
 import Link from "next/link";
 import { cn } from "@/utils";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { HeadingLg } from "@/components/ui/typography";
 import { GoBackButton } from "@/components/ui/go-back-button";
-import { usePathname } from "next/navigation";
-import { useBusiness as useSelectedBusiness } from "@/context/business";
-import { PROFILE_TYPES } from "@/components/profile-type-radio-group";
+import { useBusiness } from "@/context/business";
+import { useRouter } from "next/router";
+import { PROFILE_TYPES } from "@/data/constants";
 
 const SIDEBAR_WIDTH = 260;
 
 function Sidebar() {
-  const pathname = usePathname();
-  const { business } = useSelectedBusiness();
+  const { pathname } = useRouter();
+  const { business } = useBusiness();
   const [activeHref, setActiveHref] = useState(pathname);
 
   function updateActiveHref(href, isExpandable) {
@@ -21,6 +21,12 @@ function Sidebar() {
       return href;
     });
   }
+
+  useEffect(() => {
+    if (pathname) {
+      setActiveHref(pathname);
+    }
+  }, [pathname]);
 
   return (
     <aside
@@ -78,7 +84,7 @@ function SettingSidebarItem({
         {Icon && (
           <span
             aria-hidden
-            className={cn(isActive ? "text-icon-icon" : "text-icon-active")}
+            className={cn(isActive ? "text-icon-active" : "text-icon-icon")}
           >
             <Icon useFill={isActive} />
           </span>
@@ -435,19 +441,23 @@ const getSettingLinks = (business) => {
   ];
 };
 
-function collectHref(settingLinks) {
-  const settingHrefs = [];
+function collectAllHrefs(links) {
+  const collectedHrefs = [];
 
-  settingLinks.forEach((setting) => {
-    if (!setting) return;
-    if (setting.href) {
-      settingHrefs.push(setting.href);
-    } else {
-      collectHref(setting.categories);
-    }
-  });
+  function recursivelyCollectHrefs(links) {
+    links.forEach((link) => {
+      if (!link) return;
+      if (link.href) {
+        collectedHrefs.push(link.href);
+      } else {
+        recursivelyCollectHrefs(link.categories);
+      }
+    });
+  }
 
-  return settingHrefs;
+  recursivelyCollectHrefs(links);
+
+  return collectedHrefs;
 }
 
-export { Sidebar, collectHref, getSettingLinks };
+export { Sidebar, collectAllHrefs, getSettingLinks };

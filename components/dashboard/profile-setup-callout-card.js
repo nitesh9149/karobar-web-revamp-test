@@ -33,7 +33,6 @@ import {
   ButtonRadioItem,
 } from "../ui/button-radio-group";
 import { businessTypes } from "@/data/business";
-import { sleep } from "@/utils";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
 
@@ -85,14 +84,11 @@ function MultiStepBusinessForm({ afterSubmit }) {
 
   async function onSubmit(values) {
     try {
-      console.log("is this called");
       afterSubmit();
 
       toast({
         title: "Business Info Updated Successfully",
       });
-
-      console.log({ values });
     } catch (error) {}
   }
 

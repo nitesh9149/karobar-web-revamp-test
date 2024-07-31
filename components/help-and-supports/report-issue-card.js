@@ -1,4 +1,4 @@
-"use client"
+"use client";
 import { Button, ButtonLink } from "../ui/button";
 import { BodyMd, HeadingLg } from "../ui/typography";
 import { ChevronRight } from "../icons";
@@ -9,10 +9,10 @@ function ReportIssueCard() {
   return (
     <Card className="bg-secondary">
       <CardBody className="w-full">
-        <HeadingLg className="pb-3">Report an Issue?</HeadingLg>
-        <BodyMd weight={"400"} className="text-default-secondary pb-5">
-          We&apos;re here to help!
-          <br /> Just let us know what you need.
+        <HeadingLg className="pb-3">Want to contact us?</HeadingLg>
+        <BodyMd className="text-default-secondary pb-5 font-normal">
+          You can create a support ticket for any issues or enquiry and we will
+          get back to you soon
         </BodyMd>
         <div className="flex flex-wrap gap-3 w-full">
           <ContactSupportDialog>

@@ -80,7 +80,9 @@ export const ReportsSection = () => {
                           className="group space-y-2 bg-background hover:bg-secondary p-4 rounded-5 border border-soft"
                         >
                           <div className="flex justify-between gap-2 items-center">
-                            <BodyMd weight="500">{card.label}</BodyMd>
+                            <BodyMd className="font-medium">
+                              {card.label}
+                            </BodyMd>
                             {/* need to discuss */}
                             {/* <Button
                               intent="plain"
@@ -154,7 +156,7 @@ const reportCards = [
         description: "View all of your daily transactions",
       },
       {
-        label: "All Transactions-report",
+        label: "All Transactions",
         value: "allTransactions",
         href: "/all-transactions",
         description: "View all party transactions in a given time",

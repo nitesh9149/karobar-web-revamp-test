@@ -1,0 +1,377 @@
+import { useRef, useState } from "react";
+import Image from "next/image";
+import { AddPartyBtnGroup } from "./add-party-btn-group";
+import { PartiesCard, PartiesCardSkeleton } from "./parties-card";
+import { HeadingLg } from "@/components/ui/typography";
+import { SearchInput } from "@/components/ui/input";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { IconButton } from "@/components/ui/icon-button";
+import { FilterIcon, ManageCategoryIcon } from "@/components/icons";
+import { Button, ButtonLink } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItemWithItemText,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { cn } from "@/utils";
+import { useDebounce } from "@/hooks/use-debounce";
+import { useVirtualizer } from "@tanstack/react-virtual";
+import { useFetchNextDataOnLastVirtualizedItem } from "@/hooks/use-fetch-next-data-on-last-virtualized-item";
+import { useFeatureSetting } from "@/context/feature-setting";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/components/ui/empty-state";
+import { VirtualizedBrowseList } from "@/components/virtualized-browse-list";
+import {
+  useInfinitePartiesList,
+  usePartyCategories,
+} from "../queries-mutations";
+
+const ALL_PARTY_TYPE = "allParty";
+const ALL_PARTY_CATEGORY = "allPartyCategory";
+const ALL_PAYMENT = "allPayment";
+
+function BrowseParties() {
+  const [query, setQuery] = useState("");
+  const [partyType, setPartyType] = useState(ALL_PARTY_TYPE);
+  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
+  const [partyCategory, setPartyCategory] = useState(ALL_PARTY_CATEGORY);
+  const [paymentType, setPaymentType] = useState(ALL_PAYMENT);
+  const debouncedQuery = useDebounce(query);
+  const scrollableContainerRef = useRef();
+
+  const { data, hasNextPage, isLoading, fetchNextPage, isFetchingNextPage } =
+    useInfinitePartiesList({
+      params: {
+        search: debouncedQuery,
+        category: partyCategory === ALL_PARTY_CATEGORY ? null : partyCategory,
+        party_type: partyType === ALL_PARTY_TYPE ? null : partyType,
+        ordering: sortBy,
+        amount_type: paymentType === ALL_PAYMENT ? null : paymentType,
+      },
+    });
+
+  function handlePartyType(value) {
+    setPartyType((prevType) => (prevType === value ? undefined : value));
+  }
+
+  const partiesCount = data?.pages?.[0]?.count ?? 0;
+  const parties = data?.pages.flatMap((page) => page.results) ?? [];
+
+  const virtualizer = useVirtualizer({
+    count: hasNextPage ? parties.length + 1 : parties.length,
+    getScrollElement: () => scrollableContainerRef.current,
+    estimateSize: () => 80,
+  });
+
+  const items = virtualizer.getVirtualItems();
+
+  useFetchNextDataOnLastVirtualizedItem({
+    items,
+    fetchNextPage,
+    totalFetchedCount: parties.length,
+    hasNextPage,
+    isFetchingNextPage,
+  });
+
+  return (
+    <>
+      <div className="px-6 pt-7">
+        <div className="flex items-center justify-between">
+          <HeadingLg>Parties ({partiesCount})</HeadingLg>
+          <AddPartyBtnGroup />
+        </div>
+        <div className="flex flex-col ">
+          <div className="flex items-center gap-2 mt-6">
+            <SearchInput
+              size="slim"
+              value={query}
+              onValueChange={setQuery}
+              placeholder="Search parties..."
+            />
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <IconButton intent="neutralOutline" size="2" label="Filter">
+                  <FilterIcon />
+                </IconButton>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuLabel>Sort By</DropdownMenuLabel>
+                <DropdownMenuRadioGroup
+                  value={sortBy}
+                  onValueChange={setSortBy}
+                >
+                  {sortByOptions.map(({ label, value }) => (
+                    <DropdownMenuRadioItem key={value} value={value}>
+                      {label}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+
+          <div className="pb-6 pt-3 -mx-2 px-2 scrollbar-none overflow-x-scroll flex gap-x-2">
+            <PartyTypeFilter
+              value={partyType}
+              onValueChange={handlePartyType}
+            />
+
+            <Select value={paymentType} onValueChange={setPaymentType}>
+              <SelectTrigger className="text-default-secondary">
+                <SelectValue placeholder="Payment" />
+              </SelectTrigger>
+              <SelectContent>
+                {paymentOptions.map(({ label, value }) => (
+                  <SelectItemWithItemText key={value} value={value}>
+                    {label}
+                  </SelectItemWithItemText>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <PartyCategorySelect
+              value={partyCategory}
+              onValueChange={setPartyCategory}
+            />
+          </div>
+        </div>
+      </div>
+
+      <VirtualizedBrowseList
+        ref={scrollableContainerRef}
+        empty={<NoPartiesEmptyView />}
+        isLoading={isLoading}
+        loader={<PartiesCardSkeleton />}
+        virtualizer={virtualizer}
+      >
+        {items.map((virtualRow) => {
+          const isLoaderRow = virtualRow.index > parties.length - 1;
+          const party = parties[virtualRow.index];
+          return (
+            <div
+              key={isLoaderRow ? virtualRow.index : virtualRow.key}
+              data-index={virtualRow.index}
+              ref={virtualizer.measureElement}
+            >
+              {isLoaderRow ? (
+                <PartiesCardSkeleton n={1} />
+              ) : (
+                <PartiesCard
+                  idx={party.idx}
+                  name={party.name}
+                  image={party.image}
+                  balance={party.balance}
+                  phoneNumber={party.phone_number}
+                />
+              )}
+            </div>
+          );
+        })}
+      </VirtualizedBrowseList>
+    </>
+  );
+}
+
+function PartyTypeFilter({ value, onValueChange }) {
+  const partyCategory = useFeatureSetting(
+    (state) => state.partySettings.partyCategory
+  );
+
+  return partyCategory ? (
+    <Select value={value} onValueChange={onValueChange}>
+      <SelectTrigger className="text-default-secondary">
+        <SelectValue placeholder="Type" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItemWithItemText value={ALL_PARTY_TYPE}>
+          All Party
+        </SelectItemWithItemText>
+        {partyTypes.map((partyType) => (
+          <SelectItemWithItemText key={partyType.value} value={partyType.value}>
+            {partyType.label}
+          </SelectItemWithItemText>
+        ))}
+      </SelectContent>
+    </Select>
+  ) : (
+    partyTypes.map((partyType) => {
+      const isSelected = partyType.value === value;
+      return (
+        <Button
+          key={partyType.value}
+          intent={isSelected ? "primary" : "neutralAccent"}
+          size="2"
+          className={cn("font-normal", !isSelected && "text-default-secondary")}
+          onClick={() => onValueChange(partyType.value)}
+          iconEnd={isSelected ? PartyTypeSelectedIcon : null}
+        >
+          {partyType.label}
+        </Button>
+      );
+    })
+  );
+}
+
+function PartyCategorySelect({ value, onValueChange }) {
+  const partyCategoryQuery = usePartyCategories();
+  const partyCategory = useFeatureSetting(
+    (state) => state.partySettings.partyCategory
+  );
+
+  return partyCategory &&
+    !partyCategoryQuery.isLoading &&
+    partyCategoryQuery.data.length > 0 ? (
+    <Select value={value} onValueChange={onValueChange}>
+      <SelectTrigger className="max-w-[200px] text-default-secondary">
+        <SelectValue placeholder="Category" />
+      </SelectTrigger>
+      <SelectContent
+        fixedContent={
+          <div className="pb-2">
+            <SelectSeparator />
+            <ButtonLink
+              iconStart={ManageCategoryIcon}
+              intent="outline"
+              href="/settings/feature-settings/parties/categories"
+              size="2"
+              className="w-full border-transparent"
+            >
+              Manage Category
+            </ButtonLink>
+          </div>
+        }
+        className="max-w-[300px]"
+      >
+        <SelectItemWithItemText value={ALL_PARTY_CATEGORY}>
+          All Category
+        </SelectItemWithItemText>
+        {partyCategoryQuery?.data?.map(({ name, idx }) => (
+          <SelectItemWithItemText key={idx} value={idx}>
+            {name}
+          </SelectItemWithItemText>
+        ))}
+      </SelectContent>
+    </Select>
+  ) : null;
+}
+
+function NoPartiesEmptyView() {
+  return (
+    <Empty className="max-w-[356px]">
+      <figure className="w-full max-w-[226px] aspect-square  mx-auto relative">
+        <Image
+          fill
+          className="object-cover"
+          src="/img/empty-list.webp"
+          alt="Image for Empty List"
+        />
+      </figure>
+      <EmptyHeader>
+        <EmptyTitle>No Parties Data Found</EmptyTitle>
+        <EmptyDescription>
+          Please search different party name or create new party.
+        </EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+  );
+}
+
+const sortByOptions = [
+  {
+    label: "Latest",
+    value: "",
+  },
+  {
+    label: "Amount: High to Low",
+    value: "-abs_amount",
+  },
+  {
+    label: "Amount: Low to High",
+    value: "abs_amount",
+  },
+  {
+    label: "Name: A to Z",
+    value: "name",
+  },
+  {
+    label: "Name: Z to A",
+    value: "-name",
+  },
+];
+
+const paymentOptions = [
+  {
+    label: "All Payment",
+    value: ALL_PAYMENT,
+  },
+  {
+    label: "To Recieve",
+    value: "receivable",
+  },
+  {
+    label: "To Give",
+    value: "payable",
+  },
+  {
+    label: "Settled",
+    value: "settled",
+  },
+];
+
+const partyTypes = [
+  {
+    label: "Customer",
+    value: "customer",
+  },
+  {
+    label: "Supplier",
+    value: "supplier",
+  },
+];
+
+function PartyTypeSelectedIcon() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="16"
+      height="16"
+      fill="none"
+      viewBox="0 0 16 16"
+    >
+      <mask
+        id="mask0_2094_33761"
+        style={{ maskType: "alpha" }}
+        width="16"
+        height="16"
+        x="0"
+        y="0"
+        maskUnits="userSpaceOnUse"
+      >
+        <path fill="#D9D9D9" d="M0 0H16V16H0z"></path>
+      </mask>
+      <g mask="url(#mask0_2094_33761)">
+        <path
+          fill="#fff"
+          d="M8 8.933l-1.933 1.934a.632.632 0 01-.467.183.632.632 0 01-.467-.183.632.632 0 01-.183-.467c0-.189.061-.345.183-.467L7.067 8 5.133 6.083a.632.632 0 01-.183-.466c0-.19.061-.345.183-.467a.632.632 0 01.467-.183c.189 0 .344.06.467.183L8 7.083 9.917 5.15a.632.632 0 01.466-.183c.19 0 .345.06.467.183.133.133.2.292.2.475a.596.596 0 01-.2.458L8.917 8l1.933 1.933a.632.632 0 01.183.467.632.632 0 01-.183.467.65.65 0 01-.475.2.596.596 0 01-.458-.2L8 8.933z"
+        ></path>
+      </g>
+    </svg>
+  );
+}
+
+export { BrowseParties };

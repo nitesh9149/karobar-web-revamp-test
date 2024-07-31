@@ -1,0 +1,175 @@
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import {
+  deleteTransaction,
+  deleteTransactionPermanently,
+  getDeletedTransactionList,
+  getSerialNumbers,
+  getTransactionDetail,
+  getTransactions,
+  restoreTransaction,
+  updateTransaction,
+} from "./services";
+import { useBusiness } from "@/context/business";
+import { partyKeys } from "../parties/queries-mutations";
+import { paymentAccountKeys } from "../payment-accounts/queries-mutations";
+
+// queries
+const transactionKeys = {
+  all: ["business", "transaction"],
+
+  lists: () => [...transactionKeys.all, "list"],
+  infiniteLists: () => [...transactionKeys.lists(), "infinite"],
+
+  serialNumbers: () => [...transactionKeys.all, "serial", "numbers"],
+
+  list: (filters) => [...transactionKeys.lists(), { filters }],
+  infiniteList: (filters) => [...transactionKeys.lists(), "infinite", filters],
+
+  details: () => [...transactionKeys.all, "detail"],
+  detail: (id) => [...transactionKeys.details(), id],
+};
+
+function useInfiniteTransactions(params, options) {
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: transactionKeys.infiniteList(params),
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+    queryFn: ({ pageParam }) => getTransactions({ page: pageParam, ...params }),
+    placeholderData: keepPreviousData,
+    ...options,
+  });
+}
+
+function useDeletedTransactions(params, options) {
+  const {
+    business: { business },
+  } = useBusiness();
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: ["transactions", "list", "deleted", business.idx, params],
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+    queryFn: getDeletedTransactionList(params),
+    placeholderData: keepPreviousData,
+    ...options,
+  });
+}
+
+function useTransactionDetail(id, options) {
+  return useQuery({
+    queryKey: transactionKeys.detail(id),
+    queryFn: getTransactionDetail(id),
+    ...options,
+  });
+}
+
+function useSerialNumbers() {
+  return useQuery({
+    queryKey: transactionKeys.serialNumbers(),
+    queryFn: getSerialNumbers,
+  });
+}
+
+function useRestoreTransaction({ onSuccess, onError } = {}) {
+  const queryClient = useQueryClient();
+  const {
+    business: { business },
+  } = useBusiness();
+  return useMutation({
+    mutationFn: restoreTransaction(),
+    onSuccess(data) {
+      queryClient.invalidateQueries({
+        queryKey: ["transactions", "list", "deleted", business.idx],
+      });
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError?.(errorResponse);
+    },
+  });
+}
+
+function useDeleteTransactionPermanently({ onSuccess, onError } = {}) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: deleteTransactionPermanently(),
+    onSuccess(data) {
+      queryClient.invalidateQueries({
+        queryKey: ["transactions", "list", "deleted"],
+      });
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError?.(errorResponse);
+    },
+  });
+}
+
+function useDeleteTransaction({ onSuccess, ...rest } = {}) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteTransaction,
+    onSuccess: (data) => {
+      onSuccess?.(data);
+
+      queryClient.invalidateQueries({
+        queryKey: transactionKeys.infiniteLists(),
+      });
+    },
+    ...rest,
+  });
+}
+
+function useUpdateTransaction({ onSuccess, ...rest } = {}) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: updateTransaction,
+    onSuccess: (data) => {
+      onSuccess?.(data);
+      queryClient.invalidateQueries({
+        queryKey: transactionKeys.infiniteLists(),
+      });
+      queryClient.invalidateQueries({
+        queryKey: transactionKeys.serialNumbers(),
+      });
+    },
+    ...rest,
+  });
+}
+
+function useInvalidateAllQueriesRelatedToTransaction() {
+  const queryClient = useQueryClient();
+
+  return () => {
+    queryClient.invalidateQueries({ queryKey: partyKeys.lists() });
+    queryClient.invalidateQueries({ queryKey: partyKeys.details() });
+
+    queryClient.invalidateQueries({ queryKey: paymentAccountKeys.lists() });
+    queryClient.invalidateQueries({ queryKey: paymentAccountKeys.details() });
+
+    queryClient.invalidateQueries({ queryKey: transactionKeys.lists() });
+  };
+}
+
+export {
+  transactionKeys,
+  useInfiniteTransactions,
+  useUpdateTransaction,
+  useDeletedTransactions,
+  useTransactionDetail,
+  useSerialNumbers,
+  useRestoreTransaction,
+  useDeleteTransactionPermanently,
+  useDeleteTransaction,
+  useInvalidateAllQueriesRelatedToTransaction,
+};

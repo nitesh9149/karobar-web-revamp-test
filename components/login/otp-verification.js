@@ -16,6 +16,7 @@ import { BUSINESS_IDX } from "@/data/constants";
 import { ResendOtp } from "../resend-otp";
 import { useOtpLogin } from "@/query-mutations/auth";
 import { useTranslation } from "react-i18next";
+import { useEncryptData } from "@/query-mutations/user";
 
 const maxOtpLength = 6;
 
@@ -24,8 +25,9 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
   const { toast } = useToast();
   const { setUserInfo } = useAuth();
   const [otp, setOtp] = useState("");
-
   const { t } = useTranslation();
+
+  const encryptDataMutation = useEncryptData();
 
   const {
     mutate: otpLoginFn,
@@ -33,32 +35,38 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
     isPending,
   } = useOtpLogin({
     onSuccess: (data) => {
-      if (data?.businesses?.length) {
-        if (Cookies.get(BUSINESS_IDX)) {
-          router.push("/");
-        } else if (data.businesses.length === 1) {
-          Cookies.set(BUSINESS_IDX, data.businesses[0].business.idx, {
-            expires: 30,
-          });
-          router.push("/");
-        } else {
-          router.push("/choose-account");
+      encryptDataMutation.mutate(
+        { unlocked: true },
+        {
+          onSuccess: () => {
+            if (data?.businesses?.length) {
+              if (Cookies.get(BUSINESS_IDX)) {
+                router.push("/");
+              } else if (data.businesses.length === 1) {
+                Cookies.set(BUSINESS_IDX, data.businesses[0].business.idx);
+                router.push("/");
+              } else {
+                router.push("/choose-account");
+              }
+            } else {
+              router.push("/account-setup");
+              toast({ title: data.detail || "Otp verified Successfully" });
+            }
+            setUserInfo(data);
+            setOtp("");
+          },
         }
-      } else {
-        router.push("/account-setup");
-        toast({ title: data.detail || "Otp verified Successfully" });
-      }
-      setUserInfo(data);
-      setOtp("");
+      );
     },
+
     onError(error) {
+      const errorObj = error?.response?.data?.detail;
       setOtp("");
       toast({
         intent: "destructiveOutline",
         title:
-          error?.response?.data?.detail?.phone_number?.[0] ||
-          error?.response?.data?.detail?.otp?.[0] ||
-          error?.response?.data?.detail ||
+          errorObj.phone_number?.[0] ||
+          errorObj?.otp?.[0] ||
           error?.message ||
           "Something Went Wrong",
       });
@@ -157,10 +165,11 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
             >
               Back
             </Button>
+
             <ButtonWithLoader
               size="2"
               type="submit"
-              disabledAndLoading={isPending}
+              disabledAndLoading={isPending || encryptDataMutation.isPending}
             >
               Verify Code
             </ButtonWithLoader>

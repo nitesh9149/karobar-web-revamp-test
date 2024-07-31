@@ -18,6 +18,9 @@ import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { ImportEmptySection } from "../import-empty-section";
+import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
+import { ImportDataHoverCard } from "../parties/parties-table";
 
 export const itemColumns = [
   "Item Name",
@@ -27,7 +30,7 @@ export const itemColumns = [
   "Opening Stock",
   "Low Stock",
   "Item Code",
-  "Remarks",
+  "Description",
 ];
 
 const itemColumnMap = {
@@ -38,10 +41,11 @@ const itemColumnMap = {
   "Opening Stock": "opening_stock",
   "Low Stock": "low_stock",
   "Item Code": "code",
-  Remarks: "description",
+  Description: "description",
 };
 
-function ItemsTable({ data, deleteRow, updateRow }) {
+function ItemsTable({ data, deleteRow, updateRow, isError, errors }) {
+  if (!data?.length) return <ImportEmptySection isError={isError} />;
   return (
     <Table>
       <TableHeader>
@@ -57,6 +61,7 @@ function ItemsTable({ data, deleteRow, updateRow }) {
           <ItemRow
             key={row.local_id}
             row={row}
+            errors={errors}
             updateRow={updateRow}
             deleteRow={deleteRow}
           />
@@ -66,12 +71,15 @@ function ItemsTable({ data, deleteRow, updateRow }) {
   );
 }
 
-const ItemRow = ({ row, updateRow, deleteRow }) => {
+const ItemRow = ({ row, updateRow, errors, deleteRow }) => {
   const [isModalOpen, setModalOpen] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
+  const quantityFormatter = useQuantityFormatter();
+  const rowId = row.local_id.toString();
+  const rowError = errors?.find((error) => Object.keys(error)[0] === rowId);
   return (
     <>
-      <TableRow onClick={() => setModalOpen(true)}>
+      <TableRow className="cursor-pointer" onClick={() => setModalOpen(true)}>
         {itemColumns.map((column) => {
           const rowKey = itemColumnMap[column];
           const cell = row[rowKey];
@@ -95,7 +103,9 @@ const ItemRow = ({ row, updateRow, deleteRow }) => {
                           />
                         </svg>
                       </span>
-                      <span>{cell.title}</span>
+                      <span className="max-w-[200px] truncate">
+                        {cell.title}
+                      </span>
                     </button>
                   </TooltipTrigger>
                   <TooltipContent
@@ -104,8 +114,16 @@ const ItemRow = ({ row, updateRow, deleteRow }) => {
                     title={cell.message}
                   />
                 </Tooltip>
+              ) : column === "Item Name" || column === "Description" ? (
+                cell ? (
+                  <ImportDataHoverCard name={cell} />
+                ) : (
+                  TABLE_FALLBACK_TEXT
+                )
               ) : column === "Sales Price" || column === "Purchase Price" ? (
                 currencyFormatter(cell)
+              ) : column === "Opening Stock" || column === "Low Stock" ? (
+                quantityFormatter(cell)
               ) : (
                 cell || TABLE_FALLBACK_TEXT
               )}
@@ -113,25 +131,35 @@ const ItemRow = ({ row, updateRow, deleteRow }) => {
           );
         })}
         <TableCell>
-          <IconButton
-            label="Edit Item"
-            intent="neutralSoft"
-            className="bg-transparent"
-            onClick={() => setModalOpen(true)}
-          >
-            <EditIcon />
-          </IconButton>
-          <IconButton
-            intent="neutralSoft"
-            label="Delete Item"
-            onClick={(e) => {
-              e.stopPropagation();
-              deleteRow(row.local_id);
-            }}
-            className="bg-transparent hover:text-icon-error text-icon-error"
-          >
-            <TrashIcon />
-          </IconButton>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <IconButton
+                label="Edit Item"
+                intent="neutralSoft"
+                className="bg-transparent"
+                onClick={() => setModalOpen(true)}
+              >
+                <EditIcon />
+              </IconButton>
+            </TooltipTrigger>
+            <TooltipContent title="Edit Item" />
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <IconButton
+                intent="neutralSoft"
+                label="Delete Item"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  deleteRow(row.local_id);
+                }}
+                className="bg-transparent hover:text-icon-error text-icon-error"
+              >
+                <TrashIcon />
+              </IconButton>
+            </TooltipTrigger>
+            <TooltipContent title="Delete Item" />
+          </Tooltip>
         </TableCell>
       </TableRow>
       <Dialog open={isModalOpen} onOpenChange={setModalOpen}>
@@ -140,7 +168,9 @@ const ItemRow = ({ row, updateRow, deleteRow }) => {
             afterSubmit={() => setModalOpen(false)}
             rowId={row.local_id}
             itemData={row}
+            errors={rowError ? rowError[rowId] : null}
             updateRow={updateRow}
+            deleteRow={deleteRow}
           />
         </ImportItemDetailModal>
       </Dialog>

@@ -21,14 +21,12 @@ import {
   ButtonRadioItem,
 } from "@/components/ui/button-radio-group";
 import { z } from "zod";
-import { StockDetailsSection } from "./stock-details-section";
 import { cn, convertToFloat, getImageWithPreviews } from "@/utils";
 import { MeasuringUnitSection } from "./measuring-unit-section";
 import { useState } from "react";
 import { useCreateOrUpdateInventoryItem } from "@/query-mutations/inventory";
 import { useRouter } from "next/router";
 import { useToast } from "@/hooks/use-toast";
-import { ItemCategories } from "../categories-select";
 import {
   Select,
   SelectContent,
@@ -38,30 +36,43 @@ import {
 } from "@/components/ui/select";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { ChevronDown } from "@/components/icons";
+import { useFeatureSetting } from "@/context/feature-setting";
+import { useShallow } from "zustand/react/shallow";
+import { ItemCategoriesCombobox } from "../item-categories-combobox";
+import { LowStockSection, UnitsInputWIthSelect } from "./low-stock-section";
 
 export const AddItemForm = ({
   isEditMode = false,
   initialvalues,
   settings,
   units,
+  taxOptions,
+  selectedCategory,
 }) => {
-  const [currentTab, setCurrentTab] = useState("pricing");
   const router = useRouter();
   const { toast } = useToast();
   const [isSaveAndNewMode, setSaveAndNewMode] = useState(false);
 
+  const [currentTab, setCurrentTab] = useState("stock");
+
+  //for quantity related inputs, we access decimal places from inv settings
+  const { inventorySettings } = useFeatureSetting(
+    useShallow((state) => ({
+      inventorySettings: state.inventorySettings,
+    }))
+  );
+
   const createOrUpdateItemsMutation = useCreateOrUpdateInventoryItem({
-    isEditMode,
-    id: isEditMode ? initialvalues?.idx : null,
+    idx: isEditMode ? initialvalues?.idx : null,
     onSuccess: () => {
       toast({
-        title: `Item ${isEditMode ? "Updated" : "Added"} Successfully`,
+        title: `Item ${isEditMode ? "updated" : "added"} successfully`,
       });
       if (isSaveAndNewMode) {
         form.reset();
         return setSaveAndNewMode(false);
       }
-      router.push("/inventory/items-list");
+      router.back();
     },
     onError: ({ response }) => {
       const errorObj = response?.data?.detail;
@@ -79,11 +90,22 @@ export const AddItemForm = ({
         low_stock: "lowStockQuantity",
         wholesale_price: "wholesalePrice",
         wholesale_quantity: "wholesaleQuantity",
-        item_location: "itemLocation",
+        location: "itemLocation",
       };
       for (let key of Object.keys(errorObj)) {
+        let mappedErrorKey = backendToFrontEndMap[key];
+        //if error is in others section, we set tab to others section else to stock detail section
+        if (
+          mappedErrorKey === "code" ||
+          mappedErrorKey === "itemLocation" ||
+          mappedErrorKey === "description"
+        ) {
+          setCurrentTab("others");
+        } else {
+          setCurrentTab("stock");
+        }
         form.setError(
-          backendToFrontEndMap[key],
+          mappedErrorKey,
           {
             type: "custom",
             message: errorObj[key][0],
@@ -106,8 +128,8 @@ export const AddItemForm = ({
     resolver: zodResolver(addInventoryFormSchema),
     defaultValues: {
       name: initialvalues?.name || "",
-      category: initialvalues?.category || "",
-      itemLocation: initialvalues?.item_location || "",
+      category: selectedCategory || "",
+      itemLocation: initialvalues?.location || "",
       itemType: initialvalues?.item_type || itemTypes[0].value,
       measuringUnit: {
         primaryUnit: isEditMode
@@ -117,42 +139,39 @@ export const AddItemForm = ({
           ? initialvalues?.secondary_unit
           : settings?.defaultUnit?.secondaryUnit || "",
         conversionRate: isEditMode
-          ? initialvalues.conversion_rate
+          ? initialvalues?.conversion_rate
           : settings?.defaultUnit?.conversionRate || "",
       },
-      taxRate: "",
+      taxRate: initialvalues?.tax_rate ?? "",
       salesPrice: {
-        price: initialvalues?.sales_price || "",
+        price: parseFloat(initialvalues?.sales_price) || "",
         taxType:
           initialvalues?.sales_price_with_tax === true ? "with" : "without",
       },
       purchasePrice: {
-        price: initialvalues?.purchase_price || "",
+        price: parseFloat(initialvalues?.purchase_price) || "",
         taxType:
           initialvalues?.purchase_price_with_tax === true ? "with" : "without",
       },
-      secondaryUnitSalesPrice: initialvalues?.secondary_unit_sales_price || "",
-      mrpPrice: initialvalues?.market_price || "",
-      wholesaleQuantity: initialvalues?.wholesale_quantity || "",
-      wholesalePrice: initialvalues?.wholesale_price || "",
+      secondaryUnitSalesPrice:
+        parseFloat(initialvalues?.secondary_unit_sales_price) || "",
+      mrpPrice: parseFloat(initialvalues?.market_price) || "",
+      wholesaleQuantity: parseFloat(initialvalues?.wholesale_quantity) || "",
+      wholesalePrice: parseFloat(initialvalues?.wholesale_price) || "",
       code: initialvalues?.code || "",
       mfgDate: new Date(),
       expiryDate: new Date(),
       asOfDate: new Date(),
       description: initialvalues?.description || "",
       images: isEditMode
-        ? getImageWithPreviews(
-            initialvalues.image_1,
-            initialvalues.image_2,
-            initialvalues.image_3
-          )
-        : [null, null, null],
+        ? getImageWithPreviews(initialvalues?.image_1)
+        : [null],
       openingStock: {
-        stock: initialvalues?.opening_stock || 0,
+        stock: parseFloat(initialvalues?.opening_stock) || "",
         type: "primary",
       },
       lowStockQuantity: {
-        stock: initialvalues?.low_stock || 0,
+        stock: parseFloat(initialvalues?.low_stock) || "",
         type: "primary",
       },
       lowStockAlert: false,
@@ -197,36 +216,48 @@ export const AddItemForm = ({
       taxRate,
       itemLocation,
     } = values;
-    if (!measuringUnit?.primaryUnit)
-      return toast({
-        intent: "destructiveOutline",
-        title: "Please select a primary unit",
-      });
     const meta = { batch: null, serial: null };
     const formData = new FormData();
     formData.append("name", name);
-    formData.append("category", category);
-    formData.append("item_location", itemLocation);
+    formData.append("category", category?.idx);
+    formData.append("location", itemLocation);
     formData.append("meta", JSON.stringify(meta));
     formData.append(
       "opening_stock",
-      openingStock?.type === "secondary"
-        ? convertToFloat(openingStock?.stock / measuringUnit?.conversionRate)
-        : convertToFloat(openingStock?.stock || 0)
+      itemType === "service"
+        ? 0
+        : openingStock?.type === "secondary"
+        ? convertToFloat(
+            openingStock?.stock / measuringUnit?.conversionRate,
+            inventorySettings.decimalPlaces
+          )
+        : convertToFloat(
+            openingStock?.stock || 0,
+            inventorySettings.decimalPlaces
+          )
     );
     formData.append(
       "low_stock",
-      lowStockQuantity?.type === "secondary"
+      itemType === "service"
+        ? 0
+        : lowStockQuantity?.type === "secondary"
         ? convertToFloat(
-            lowStockQuantity?.stock / measuringUnit?.conversionRate
+            lowStockQuantity?.stock / measuringUnit?.conversionRate,
+            inventorySettings.decimalPlaces
           )
-        : convertToFloat(lowStockQuantity?.stock || 0)
+        : convertToFloat(
+            lowStockQuantity?.stock || 0,
+            inventorySettings.decimalPlaces
+          )
     );
     formData.append("as_of_date", asOfDate);
     formData.append("item_type", itemType);
     formData.append("sales_price", convertToFloat(salesPrice?.price));
     formData.append("market_price", convertToFloat(mrpPrice));
-    formData.append("purchase_price", convertToFloat(purchasePrice?.price));
+    formData.append(
+      "purchase_price",
+      itemType === "product" ? convertToFloat(purchasePrice?.price) : 0
+    );
     formData.append(
       "secondary_unit_sales_price",
       convertToFloat(secondaryUnitSalesPrice)
@@ -243,23 +274,25 @@ export const AddItemForm = ({
     formData.append("wholesale_quantity", convertToFloat(wholesaleQuantity));
     formData.append("primary_unit", measuringUnit?.primaryUnit || "");
     formData.append("secondary_unit", measuringUnit?.secondaryUnit || "");
-    formData.append("conversion_rate", measuringUnit?.conversionRate || 1);
+    formData.append("conversion_rate", measuringUnit?.conversionRate || "");
     formData.append("tax_rate", taxRate);
     formData.append("code", code);
     formData.append("description", description);
-    images.forEach((image, i) => {
-      if (image?.type) {
-        formData.append(`image_${i + 1}`, image);
-      } else if (!image) {
-        formData.append(`image_${i + 1}`, "");
-      }
-    });
+    if (images[0]?.type) {
+      formData.append(`image_1`, images[0]);
+    } else if (!images[0]) {
+      formData.append(`image_1`, "");
+    }
     createOrUpdateItemsMutation.mutate(formData);
   }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+      <form
+        autoComplete="off"
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="mb-16"
+      >
         <div className="space-y-6">
           <FormField
             control={form.control}
@@ -268,97 +301,163 @@ export const AddItemForm = ({
               <FormItem>
                 <FormLabel>Item Name</FormLabel>
                 <FormControl>
-                  <Input placeholder="eg Noodles" {...field} />
+                  <Input
+                    autoFocus={!isEditMode}
+                    placeholder="eg. Noodles"
+                    {...field}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
-          <FormField
-            control={form.control}
-            name="category"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Item Category</FormLabel>
-                <ItemCategories {...field} />
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="itemType"
-            render={({ field }) => (
-              <FormItem>
-                <Label id="itemTypeDesc">Item Type</Label>
-                <ButtonRadioGroup
-                  value={field.value}
-                  aria-labelledby="itemTypeDesc"
-                  onValueChange={field.onChange}
-                >
-                  <ButtonRadioItem
-                    intent={
-                      field.value === "product"
-                        ? "primaryAccentBordered"
-                        : "neutralAccent"
-                    }
-                    size="2"
-                    value="product"
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <FormField
+              control={form.control}
+              name="category"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Item Category</FormLabel>
+                  <FormControl>
+                    <ItemCategoriesCombobox {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="itemType"
+              render={({ field }) => (
+                <FormItem>
+                  <Label id="itemTypeDesc">Item Type</Label>
+                  <ButtonRadioGroup
+                    value={field.value}
+                    aria-labelledby="itemTypeDesc"
+                    onValueChange={field.onChange}
                   >
-                    Product
-                  </ButtonRadioItem>
-                  <ButtonRadioItem
-                    intent={
-                      field.value === "service"
-                        ? "primaryAccentBordered"
-                        : "neutralAccent"
-                    }
-                    size="2"
-                    value="service"
-                    onClick={() => {
-                      currentTab === "stock" ? setCurrentTab("pricing") : null;
-                    }}
-                  >
-                    Service
-                  </ButtonRadioItem>
-                </ButtonRadioGroup>
-              </FormItem>
-            )}
-          />
+                    <ButtonRadioItem
+                      intent={
+                        field.value === "product"
+                          ? "primaryAccentBordered"
+                          : "neutralAccent"
+                      }
+                      size="2"
+                      value="product"
+                      className={isEditMode && "data-[state=unchecked]:hidden"}
+                    >
+                      Product
+                    </ButtonRadioItem>
+                    <ButtonRadioItem
+                      intent={
+                        field.value === "service"
+                          ? "primaryAccentBordered"
+                          : "neutralAccent"
+                      }
+                      size="2"
+                      value="service"
+                      className={isEditMode && "data-[state=unchecked]:hidden"}
+                      onClick={() => {
+                        form.setValue("openingStock", {
+                          stock: "",
+                          type: "primary",
+                        });
+                        form.setValue("lowStockQuantity", {
+                          stock: "",
+                          type: "primary",
+                        });
+                      }}
+                    >
+                      Service
+                    </ButtonRadioItem>
+                  </ButtonRadioGroup>
+                </FormItem>
+              )}
+            />
+          </div>
         </div>
-
         <Tabs
           value={currentTab}
           onValueChange={setCurrentTab}
           className="w-full"
         >
-          <TabsList aria-label="Pricing tab" className="my-5">
-            <TabsTrigger value="pricing">Pricing Info</TabsTrigger>
-            {watchItemType === "product" && (
-              <TabsTrigger value="stock">Stock Details</TabsTrigger>
-            )}
+          <TabsList className="my-4">
+            <TabsTrigger value="stock">Stock Details</TabsTrigger>
             <TabsTrigger value="others">Others</TabsTrigger>
           </TabsList>
-          <TabsContent value="pricing" className="space-y-6">
-            <FormField
-              control={form.control}
-              name="measuringUnit"
-              render={({ field }) => (
-                <FormItem>
-                  <Label>Measuring Unit</Label>
-                  <MeasuringUnitSection
-                    value={field.value}
-                    type={watchItemType}
-                    selectedPrimaryUnit={selectedPrimaryUnit}
-                    selectedSecondaryUnit={selectedSecondaryUnit}
-                    onChange={(value) => {
-                      field.onChange(value);
-                    }}
-                  />
-                </FormItem>
+          <TabsContent value="stock" className="space-y-6">
+            <div
+              className={cn(
+                "w-full grid content-stretch grid-cols-1 gap-6",
+                watchItemType === "product" && !isEditMode && "md:grid-cols-2"
               )}
-            />
+            >
+              {watchItemType === "product" && !isEditMode && (
+                <FormField
+                  control={form.control}
+                  name="openingStock"
+                  render={({ field: { value, onChange, ...rest } }) => (
+                    <FormItem>
+                      <FormLabel>Opening Stock</FormLabel>
+                      {watchMeasuringUnit?.primaryUnit &&
+                      watchMeasuringUnit?.secondaryUnit ? (
+                        <UnitsInputWIthSelect
+                          decimalPlace={inventorySettings.decimalPlaces}
+                          value={value}
+                          onChange={(value) => {
+                            onChange(value);
+                            if (value?.stock === "") {
+                              resetLowStock();
+                            }
+                          }}
+                          options={[
+                            { label: selectedPrimaryUnit, value: "primary" },
+                            {
+                              label: selectedSecondaryUnit,
+                              value: "secondary",
+                            },
+                          ]}
+                          conversionRate={watchMeasuringUnit?.conversionRate}
+                          {...rest}
+                        />
+                      ) : (
+                        <FormControl>
+                          <PositiveDecimalInput
+                            decimalPlace={inventorySettings.decimalPlaces}
+                            value={value.stock}
+                            className={selectedPrimaryUnit && "pr-16"}
+                            onChange={(val) => {
+                              onChange({ ...value, stock: val });
+                            }}
+                            endIcon={selectedPrimaryUnit}
+                            {...rest}
+                          />
+                        </FormControl>
+                      )}
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
+              <FormField
+                control={form.control}
+                name="measuringUnit"
+                render={({ field }) => (
+                  <FormItem>
+                    <Label>Measuring Unit</Label>
+                    <MeasuringUnitSection
+                      value={field.value}
+                      type={watchItemType}
+                      selectedPrimaryUnit={selectedPrimaryUnit}
+                      selectedSecondaryUnit={selectedSecondaryUnit}
+                      onChange={(value) => {
+                        field.onChange(value);
+                      }}
+                    />
+                  </FormItem>
+                )}
+              />
+            </div>
             {settings?.itemWiseTax && (
               <FormField
                 control={form.control}
@@ -373,11 +472,15 @@ export const AddItemForm = ({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent sameAsTriggerWidth>
-                        {taxTypes.map(({ label, value }) => (
-                          <SelectItemWithItemText key={value} value={value}>
-                            {label}
-                          </SelectItemWithItemText>
-                        ))}
+                        {taxOptions?.length < 1 ? (
+                          <span>No Results Found</span>
+                        ) : (
+                          taxOptions.map(({ label, value }) => (
+                            <SelectItemWithItemText key={value} value={value}>
+                              {label}
+                            </SelectItemWithItemText>
+                          ))
+                        )}
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -456,28 +559,29 @@ export const AddItemForm = ({
                 />
               )}
             </div>
-            {watchMeasuringUnit?.secondaryUnit && (
-              <FormField
-                control={form.control}
-                name="secondaryUnitSalesPrice"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Sales Price for Secondary Unit</FormLabel>
-                    <FormControl>
-                      <PositiveDecimalInput
-                        startIcon="Rs. "
-                        className={selectedSecondaryUnit && "pr-16"}
-                        endIcon={
-                          selectedSecondaryUnit && `/${selectedSecondaryUnit}`
-                        }
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}
+            {watchMeasuringUnit?.secondaryUnit &&
+              watchItemType === "product" && (
+                <FormField
+                  control={form.control}
+                  name="secondaryUnitSalesPrice"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Sales Price for Secondary Unit</FormLabel>
+                      <FormControl>
+                        <PositiveDecimalInput
+                          startIcon="Rs. "
+                          className={selectedSecondaryUnit && "pr-16"}
+                          endIcon={
+                            selectedSecondaryUnit && `/${selectedSecondaryUnit}`
+                          }
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
             {/* commented out for later use */}
             {/* <div className="grid grid-cols1 md:grid-cols-2 gap-6">
               {watchItemType === "product" ? (
@@ -542,7 +646,7 @@ export const AddItemForm = ({
                 )}
               />
             </div> */}
-            {settings?.mrp && (
+            {settings?.mrp && watchItemType === "product" && (
               <FormField
                 control={form.control}
                 name="mrpPrice"
@@ -564,7 +668,7 @@ export const AddItemForm = ({
                 )}
               />
             )}
-            {settings?.wholesalePrice && (
+            {settings?.wholesalePrice && watchItemType === "product" && (
               <div className="space-y-2">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <FormField
@@ -596,9 +700,7 @@ export const AddItemForm = ({
                         <FormControl>
                           <PositiveDecimalInput
                             className={selectedPrimaryUnit && "pr-16"}
-                            endIcon={
-                              selectedPrimaryUnit && `/${selectedPrimaryUnit}`
-                            }
+                            endIcon={selectedPrimaryUnit}
                             {...field}
                           />
                         </FormControl>
@@ -607,7 +709,7 @@ export const AddItemForm = ({
                     )}
                   />
                 </div>
-                {watchWholesaleQuantity && (
+                {watchWholesaleQuantity ? (
                   <div className="flex gap-2 items-start text-16">
                     <span aria-hidden className="p-1">
                       <svg
@@ -628,17 +730,19 @@ export const AddItemForm = ({
                       {watchWholesaleQuantity} units or more.
                     </span>
                   </div>
-                )}
+                ) : null}
               </div>
             )}
-          </TabsContent>
-          <TabsContent value="stock" className="space-y-6">
-            <StockDetailsSection
-              control={form.control}
-              units={watchMeasuringUnit}
-              selectedPrimaryUnit={selectedPrimaryUnit}
-              selectedSecondaryUnit={selectedSecondaryUnit}
-            />
+            {watchItemType === "product" && (
+              <LowStockSection
+                isEditMode={isEditMode}
+                form={form}
+                decimalPlaces={inventorySettings.decimalPlaces}
+                units={watchMeasuringUnit}
+                selectedPrimaryUnit={selectedPrimaryUnit}
+                selectedSecondaryUnit={selectedSecondaryUnit}
+              />
+            )}
           </TabsContent>
           <TabsContent value="others" className="space-y-6">
             <FormField
@@ -702,9 +806,10 @@ export const AddItemForm = ({
                 name="images"
                 render={({ field: { value, onChange } }) => (
                   <FormItem>
-                    <Label>Add Images</Label>
+                    <Label>Add Image</Label>
                     <MultiImageUpload
                       value={value}
+                      imageCount={1}
                       onChange={(value) => onChange(value)}
                     />
                   </FormItem>
@@ -713,31 +818,35 @@ export const AddItemForm = ({
             )}
           </TabsContent>
         </Tabs>
-
-        <div className="border border-border"></div>
-        <div className="flex justify-end gap-2">
-          {!isEditMode && (
-            <ButtonWithLoader
-              disabledAndLoading={
-                isSaveAndNewMode && createOrUpdateItemsMutation.isPending
-              }
-              type="submit"
-              intent="outline"
-              size="2"
-              onClick={() => setSaveAndNewMode(true)}
-            >
-              Save & New
-            </ButtonWithLoader>
-          )}
-          <ButtonWithLoader
-            disabledAndLoading={
-              !isSaveAndNewMode && createOrUpdateItemsMutation.isPending
-            }
-            type="submit"
-            size="2"
-          >
-            {isEditMode ? "Update" : "Add"} Item
-          </ButtonWithLoader>
+        <div className="w-full fixed bottom-0">
+          <div className="space-y-4 bg-background w-full md:w-[600px]">
+            <div className="border border-soft"></div>
+            <div className="flex justify-end gap-2 pb-4">
+              <ButtonWithLoader
+                className="order-last"
+                disabledAndLoading={
+                  !isSaveAndNewMode && createOrUpdateItemsMutation.isPending
+                }
+                type="submit"
+                size="2"
+              >
+                {isEditMode ? "Update" : "Add"} Item
+              </ButtonWithLoader>
+              {!isEditMode && (
+                <ButtonWithLoader
+                  disabledAndLoading={
+                    isSaveAndNewMode && createOrUpdateItemsMutation.isPending
+                  }
+                  type="submit"
+                  intent="outline"
+                  size="2"
+                  onClick={() => setSaveAndNewMode(true)}
+                >
+                  Save & New
+                </ButtonWithLoader>
+              )}
+            </div>
+          </div>
         </div>
       </form>
     </Form>
@@ -754,7 +863,7 @@ export const PricesDropdownInput = ({
     <div className="relative w-full">
       <FormControl>
         <PositiveDecimalInput
-          className="w-full pr-32"
+          className="w-full pr-28"
           startIcon="Rs. "
           value={value.price}
           onChange={(val) => onChange({ ...value, price: val })}
@@ -767,7 +876,7 @@ export const PricesDropdownInput = ({
         value={value.taxType}
         className="relative"
       >
-        <SelectPrimitive.Trigger className="absolute inset-y-1 end-1 bg-surface flex items-center justify-start gap-1 px-3 py-2 border border-border hover:bg-secondary text-default text-14 rounded-3 outline-none ring-offset-2 ring-offset-soft focus-visible:ring-2 focus-visible:ring-focus">
+        <SelectPrimitive.Trigger className="absolute inset-y-1 end-1 bg-surface flex items-center justify-start gap-1 px-1 py-2 border border-border hover:bg-secondary text-default text-14 rounded-3 outline-none ring-offset-2 ring-offset-soft focus-visible:ring-2 focus-visible:ring-focus">
           <SelectValue />
           <SelectPrimitive.Icon>
             <ChevronDown />
@@ -785,51 +894,50 @@ export const PricesDropdownInput = ({
   );
 };
 
-const addInventoryFormSchema = z.object({
-  name: z.string().min(1, { message: "Item Name is required" }),
-  category: z.string().min(1, { message: "Category is Required" }),
-  itemType: z.string().optional(),
-  itemLocation: z.string().optional(),
-  measuringUnit: z.any().optional(),
-  taxRate: z.string().optional(),
-  salesPrice: z.any().optional(),
-  purchasePrice: z.any().optional(),
-  secondaryUnitSalesPrice: z.coerce.number().optional(),
-  mrpPrice: z.coerce.number().optional(),
-  wholesalePrice: z.coerce.number().optional(),
-  wholesaleQuantity: z.coerce.number().optional(),
-  code: z.string().optional(),
-  description: z.string().optional(),
-  images: z.array(z.any()).optional(),
-  openingStock: z.any().optional(),
-  lowStockAlert: z.boolean().default(false),
-  lowStockQuantity: z.any().optional(),
-  asOfDate: z.coerce
-    .date()
-    .optional()
-    .default(() => new Date()),
-  batchName: z.string().optional(),
-  mfgDate: z.coerce.date(),
-  expiryDate: z.coerce.date(),
-  hsn: z.coerce.number().optional(),
-  gst: z.string().optional(),
-  sac: z.string().optional(),
-  serial: z.any().optional(),
-});
-
-const taxTypes = [
-  { label: "None", value: "0" },
-  // { label: "Exempt", value: "0" },
-  // { label: "VAT 0%", value: "0" },
-  { label: "VAT 13%", value: "13" },
-];
-
-const gstTypes = [
-  { label: "GST 1%", value: "1" },
-  { label: "GST 2%", value: "2" },
-  { label: "GST 3%", value: "3" },
-  { label: "GST 4%", value: "4" },
-];
+const addInventoryFormSchema = z
+  .object({
+    name: z.string().min(1, { message: "Item Name is required" }),
+    category: z.any().optional(),
+    // { invalid_type_error: "Category is Required" })
+    // .min(1, { message: "Category is Required" }),
+    itemType: z.string().optional(),
+    itemLocation: z.string().optional(),
+    measuringUnit: z.any().optional(),
+    taxRate: z.string().optional(),
+    salesPrice: z.any().optional(),
+    purchasePrice: z.any().optional(),
+    secondaryUnitSalesPrice: z.coerce.number().optional(),
+    mrpPrice: z.coerce.number().optional(),
+    wholesalePrice: z.coerce.number().optional(),
+    wholesaleQuantity: z.coerce.number().optional(),
+    code: z.string().optional(),
+    description: z.string().optional(),
+    images: z.array(z.any()).optional(),
+    openingStock: z.any().optional(),
+    lowStockAlert: z.boolean().default(false),
+    lowStockQuantity: z.any().optional(),
+    asOfDate: z.coerce
+      .date()
+      .optional()
+      .default(() => new Date()),
+    batchName: z.string().optional(),
+    mfgDate: z.coerce.date(),
+    expiryDate: z.coerce.date(),
+    hsn: z.coerce.number().optional(),
+    gst: z.string().optional(),
+    sac: z.string().optional(),
+    serial: z.any().optional(),
+  })
+  .refine(
+    (val) =>
+      val.category !== "" &&
+      val.category !== null &&
+      val.category !== undefined,
+    {
+      message: "Category is required.",
+      path: ["category"],
+    }
+  );
 
 const itemTypes = [
   { label: "Product", value: "product" },

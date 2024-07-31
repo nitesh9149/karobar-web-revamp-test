@@ -1,10 +1,11 @@
 import { AlertIcon, PinLockedIcon } from "@/components/icons";
 import {
-  DarkAndClassicModeImage,
-  LightModeImage,
+  DarkModeImage,
+  LightAndClassicModeImage,
 } from "@/components/image-mode";
+import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
 import { RedirectLoader } from "@/components/redirect-loader";
-import { ButtonWithLoader } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   InputOTP,
   InputOTPGroup,
@@ -12,13 +13,9 @@ import {
 } from "@/components/ui/input-otp";
 import { BodyLg, BodySm } from "@/components/ui/typography";
 import { REGION } from "@/config/region";
-import { APPLOCK_STATUS } from "@/data/constants";
 import { useToast } from "@/hooks/use-toast";
 import { ProtectedLayoutWrapper } from "@/layouts/protected";
-import { useUnlockAppLock } from "@/query-mutations/user";
-import { useMutation } from "@tanstack/react-query";
-import axios from "axios";
-import Cookies from "js-cookie";
+import { useEncryptData, useUnlockAppLock } from "@/query-mutations/user";
 import { NextSeo } from "next-seo";
 import Image from "next/image";
 import { useRouter } from "next/router";
@@ -26,29 +23,13 @@ import React, { Fragment, useEffect, useState } from "react";
 
 const maxOtpLength = 4;
 
-function useEncryptData(options) {
-  return useMutation({
-    mutationFn: async (data) => {
-      const response = await axios.post(
-        `${window.location.origin}/api/encrypt`,
-        data
-      );
-      return response.data;
-    },
-    ...options,
-  });
-}
-
 function LockScreenPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [pin, setPin] = useState("");
 
   const encryptDataMutation = useEncryptData({
-    onSuccess: (data) => {
-      Cookies.set(APPLOCK_STATUS, data.encrypted);
-      router.push("/");
-    },
+    onSuccess: () => router.push("/"),
   });
 
   const {
@@ -94,23 +75,23 @@ function LockScreenPage() {
       <div className="p-4 bg-secondary h-full flex items-center justify-center scrollbar-thin overflow-y-auto">
         <div className="flex-grow max-w-md space-y-12">
           <div className="flex items-center justify-center">
-            <LightModeImage>
+            <LightAndClassicModeImage>
               <Image
                 alt="Logo for karobar"
                 width={132}
                 height={24}
                 src={REGION.logo.light}
               />
-            </LightModeImage>
+            </LightAndClassicModeImage>
 
-            <DarkAndClassicModeImage>
+            <DarkModeImage>
               <Image
                 alt="Logo for karobar"
                 width={132}
                 height={24}
                 src={REGION.logo.dark}
               />
-            </DarkAndClassicModeImage>
+            </DarkModeImage>
           </div>
 
           <form
@@ -124,7 +105,7 @@ function LockScreenPage() {
                 </span>
                 <div className="flex-col gap-y-3 flex items-center justify-center">
                   <BodyLg className="font-semibold">Dashboard Locked</BodyLg>
-                  <BodySm>Enter your pin to use Karobar Web.</BodySm>
+                  <BodySm>Enter your app lock pin</BodySm>
                 </div>
               </div>
 
@@ -155,10 +136,19 @@ function LockScreenPage() {
               <ButtonWithLoader
                 type="submit"
                 className="w-[80%]"
+                disabled={pin.length !== maxOtpLength}
                 disabledAndLoading={isPending}
               >
                 Unlock
               </ButtonWithLoader>
+              <LogoutAlertDialog>
+                <Button
+                  intent="none"
+                  className="mt-8 p-0 text-error text-14 underline"
+                >
+                  Logout
+                </Button>
+              </LogoutAlertDialog>
             </div>
           </form>
         </div>

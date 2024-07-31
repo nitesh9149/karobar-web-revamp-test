@@ -12,8 +12,11 @@ import { BodySm } from "../ui/typography";
 import { Badge } from "../ui/badge";
 import { formatDate, formatNumber } from "@/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
+import { DateTooltip } from "../date-tooltip";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 function WithdrawalHistoryTable({ withdrawalList, isLoading }) {
+  const currencyFormatter = useCurrencyPositionFormatter();
   return (
     <Table containerClassName="border-soft">
       <TableHeader>
@@ -62,12 +65,7 @@ function WithdrawalHistoryTable({ withdrawalList, isLoading }) {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Tooltip>
-                      <TooltipTrigger>{formatDate(created_on)}</TooltipTrigger>
-                      <TooltipContent
-                        title={formatDate(created_on, "dd MMM yyyy h:mm a")}
-                      />
-                    </Tooltip>
+                    <DateTooltip date={created_on} />
                   </TableCell>
                   <TableCell>
                     <Badge
@@ -82,7 +80,7 @@ function WithdrawalHistoryTable({ withdrawalList, isLoading }) {
                       {status_title}
                     </Badge>
                   </TableCell>
-                  <TableCell>Rs. {formatNumber(Number(amount))}</TableCell>
+                  <TableCell>{currencyFormatter(Number(amount))}</TableCell>
                 </TableRow>
               );
             }

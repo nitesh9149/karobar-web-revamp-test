@@ -1,4 +1,4 @@
-import DateTooltip from "@/components/date-tooltip";
+import { DateTooltip } from "@/components/date-tooltip";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -12,7 +12,6 @@ import {
 import React from "react";
 
 export default function BatchTable({ isLoading, batches }) {
-  console.log("batches", batches?.results);
   return (
     <Table>
       <TableHeader>

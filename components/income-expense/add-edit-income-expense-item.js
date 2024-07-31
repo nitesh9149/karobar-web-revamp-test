@@ -1,4 +1,3 @@
-"use client";
 import { PlusIcon, TrashFillIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
@@ -13,42 +12,51 @@ import { cn } from "@/utils";
 import { useFieldArray } from "react-hook-form";
 import { FormField } from "../ui/form";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
-import { useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 export const AddEditIncomeExpenseItem = ({
-  control,
-  setValue,
-  clearErrors,
-  expenseItems = [],
+  disabled,
+  editMode = false,
+  form,
   type = "expense",
 }) => {
+  const [autoFocusItems, setAutoFocusItems] = useState(true);
+  const expenseItems = form.watch("expenseItems");
+  const addItemRef = useRef();
   const { fields, append, remove } = useFieldArray({
     name: "expenseItems",
-    control: control,
+    control: form.control,
   });
+
   let subtotal = expenseItems?.reduce(
     (total, curr) => total + Number(curr.quantity) * Number(curr.rate),
     0
   );
+  const { setValue, clearErrors } = form;
+
   useEffect(() => {
-    if (subtotal) {
+    if (!editMode) {
+      setAutoFocusItems(false);
+    }
+    if (subtotal || expenseItems?.length > 0) {
       setValue(
         "totalAmount",
         subtotal.toString().includes(".") ? subtotal.toFixed(2) : subtotal
       );
       clearErrors("totalAmount");
     }
-  }, [subtotal, setValue, clearErrors]);
+  }, [subtotal, setValue, clearErrors, expenseItems, editMode]);
+
   const typeTitle = type === "income" ? "Income" : "Expense";
   return (
     <div
       className={cn(
-        "border border-border rounded-4",
+        "overflow-hidden border border-border rounded-4",
         fields.length === 0 && "border-none"
       )}
     >
       {fields.length > 0 && (
-        <Table className="border-none rounded-b-none">
+        <Table containerClassName="border-none rounded-b-none">
           <TableHeader>
             <TableRow>
               <TableHead className="border-r border-soft">Name</TableHead>
@@ -60,22 +68,25 @@ export const AddEditIncomeExpenseItem = ({
             {fields.map((field, index) => (
               <TableRow key={field.id}>
                 <FormField
-                  control={control}
+                  control={form.control}
                   name={`expenseItems.${index}.name`}
                   render={({ field }) => (
                     <IncomeExpenseInputCell
+                      disabled={disabled}
                       value={field.value}
                       onChange={field.onChange}
+                      autoFocus={autoFocusItems}
                       placeholder="Enter item name"
                     />
                   )}
                 />
                 <FormField
-                  control={control}
+                  control={form.control}
                   name={`expenseItems.${index}.quantity`}
                   render={({ field }) => (
                     <IncomeExpenseInputCell
-                      className="w-[30%]"
+                      disabled={disabled}
+                      className="w-[20%]"
                       value={field.value}
                       onChange={field.onChange}
                       name="quantity"
@@ -83,16 +94,18 @@ export const AddEditIncomeExpenseItem = ({
                   )}
                 />
                 <FormField
-                  control={control}
+                  control={form.control}
                   name={`expenseItems.${index}.rate`}
                   render={({ field }) => (
                     <IncomeExpenseInputCell
+                      disabled={disabled}
                       value={field.value}
-                      className="w-[28%]"
+                      className="w-[30%]"
                       name="rate"
                       onChange={field.onChange}
                       onDeleteClick={() => {
                         remove(index);
+                        addItemRef.current.focus();
                         if (expenseItems?.length == 1) {
                           setValue("totalAmount", "");
                         }
@@ -105,72 +118,104 @@ export const AddEditIncomeExpenseItem = ({
           </TableBody>
         </Table>
       )}
-      <Button
-        intent="plain"
-        iconStart={PlusIcon}
-        onClick={() => append({ name: "", quantity: "", rate: "" })}
-        className="!p-3"
-      >
-        Add {typeTitle} Item
-      </Button>
+
+      {!disabled && (
+        <Button
+          ref={addItemRef}
+          intent="plain"
+          iconStart={PlusIcon}
+          onClick={() => {
+            setAutoFocusItems(true);
+            append({ name: "", quantity: "", rate: "" });
+          }}
+          className={cn("m-1 p-0", expenseItems?.length && "p-2")}
+        >
+          Add {typeTitle} Item
+        </Button>
+      )}
     </div>
   );
 };
 
 const IncomeExpenseInputCell = ({
   className,
+  disabled,
   name,
   onDeleteClick,
+  decimalPlace = 2,
   onChange,
   ...props
 }) => {
   const handleChange = (e) => {
     let text = e.target.value;
     // Remove any non-digit or non-decimal characters, except the first decimal point
-    text = text.replace(/[^\d.]/g, "");
-    // Ensure no more than one decimal point
+    text = text.replace(decimalPlace === 0 ? /[^\d]/g : /[^\d.]/g, "");
+
+    // Extract the part before and after the decimal point
     const parts = text.split(".");
+
     if (parts.length > 2) {
-      text = parts[0] + "." + parts.slice(1).join("");
+      // If there's more than one dot, keep only the first part and the first dot
+      text = parts[0] + "." + parts[1];
     }
-    // Limit decimal places to two
-    if (parts.length === 2 && parts[1].length > 2) {
-      text = `${parts[0]}.${parts[1].slice(0, 2)}`;
+
+    // Ensure at most 8 digits before the decimal point
+    if (parts[0].length > 8) {
+      parts[0] = parts[0].substring(0, 8);
     }
+
+    // Ensure exact decimalPlace after the decimal point
+    if (parts.length > 1 && parts[1].length > decimalPlace) {
+      parts[1] = parts[1].substring(0, decimalPlace);
+    }
+    text = parts.length > 1 ? parts[0] + "." + parts[1] : parts[0];
     onChange(text);
   };
+
   return (
-    <td className={cn("relative p-0 h-12 border-soft border", className)}>
+    <td
+      className={cn(
+        "relative p-0 h-12 border-soft border",
+        className,
+        disabled && "border-border"
+      )}
+    >
       {name === "rate" && (
         <span className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
           Rs.{" "}
         </span>
       )}
+
       <input
+        disabled={disabled}
         onChange={
           name === "rate" || name === "quantity" ? handleChange : onChange
         }
         className={cn(
           "p-3 w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
-          name === "rate" && "px-10"
+          name === "rate" && "px-10",
+          disabled &&
+            "!bg-surface-disabled hover:!bg-surface-disabled !text-default pointer-events-none"
         )}
         {...props}
       />
-      {name === "rate" && (
-        <span
-          onClick={onDeleteClick}
-          className="absolute inset-y-0 right-3 text-icon-error hover:text-icon-error flex items-center cursor-pointer"
-        >
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <IconButton intent="ghost" size="1" label="Remove Item">
-                <TrashFillIcon />
-              </IconButton>
-            </TooltipTrigger>
-            <TooltipContent title="Remove Item" />
-          </Tooltip>
-        </span>
-      )}
+      {disabled
+        ? null
+        : name === "rate" && (
+            <span
+              onClick={onDeleteClick}
+              className="absolute inset-y-0 right-3 text-icon-error hover:text-icon-error flex items-center cursor-pointer"
+            >
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <IconButton intent="ghost" size="1" label="Remove Item">
+                    <TrashFillIcon />
+                  </IconButton>
+                </TooltipTrigger>
+                <TooltipContent title="Remove Item" />
+              </Tooltip>
+            </span>
+          )}
     </td>
   );
 };

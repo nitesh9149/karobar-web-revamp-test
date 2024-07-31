@@ -2,11 +2,11 @@ import { useAuth } from "@/context/auth";
 import { BusinessProvider } from "@/context/business";
 import { RedirectLoader } from "@/components/redirect-loader";
 import { useEffect, useState } from "react";
-import { getBusinessDetail } from "@/services/business";
 import Cookies from "js-cookie";
 import { BUSINESS_IDX } from "@/data/constants";
 import { snakeToCamelCase } from "@/utils";
 import { useRouter } from "next/router";
+import { getBusinessDetail } from "@/features/business/services";
 
 function ProtectedLayout({ children }) {
   const router = useRouter();
@@ -34,7 +34,7 @@ function ProtectedLayout({ children }) {
     (!user && isUserLoading) ||
     (!featureSetting && !isChooseAccountPage && !isAccountSetupPage)
   ) {
-    return <RedirectLoader portal={false}>Setting up....</RedirectLoader>;
+    return <RedirectLoader portal={false}>Getting things ready</RedirectLoader>;
   }
 
   return (

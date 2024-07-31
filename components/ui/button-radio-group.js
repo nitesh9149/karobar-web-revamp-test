@@ -1,7 +1,5 @@
-"use client";
 import * as React from "react";
 import * as RadioGroup from "@radix-ui/react-radio-group";
-
 import { buttonVariants } from "./button";
 import { cn } from "@/utils";
 

@@ -1,7 +1,11 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { APPLOCK_STATUS, BUSINESS_IDX, TOKEN_KEY } from "./data/constants";
-import { PROFILE_TYPES } from "./components/profile-type-radio-group";
+import {
+  APPLOCK_STATUS,
+  BUSINESS_IDX,
+  PROFILE_TYPES,
+  TOKEN_KEY,
+} from "./data/constants";
 import * as jose from "jose";
 
 export async function middleware(req) {
@@ -12,13 +16,13 @@ export async function middleware(req) {
   const businessIdx = cookies().get(BUSINESS_IDX)?.value;
   const encryptedAppLockStatus = cookies().get(APPLOCK_STATUS)?.value;
 
-  // middleware will not run often So there will be no any issue for fetching
-  // user
+  // middleware will not run often So there will be no any issue for fetching user
   const response = await fetch(process.env.NEXT_PUBLIC_API_URL + "/user/", {
     headers: { Authorization: `Token ${token}` },
   });
 
   const user = await response?.json();
+  const appLockEnabled = user?.meta?.user_settings?.app_lock_enabled;
 
   const isSettingUpAccount = Boolean(user?.idx && !user?.businesses?.length);
   const isAuthenticated = Boolean(user?.idx && user?.businesses?.length);
@@ -66,9 +70,13 @@ export async function middleware(req) {
     ? jose.decodeJwt(encryptedAppLockStatus)
     : null;
 
+  if (!appLockEnabled && isAppLockPage) {
+    return NextResponse.redirect(new URL("/", req.url));
+  }
+
   if (
     business &&
-    user?.meta?.user_settings?.app_lock_enabled &&
+    appLockEnabled &&
     !decryptedAppLockStatus?.unlocked &&
     !isAppLockPage
   ) {
@@ -78,7 +86,7 @@ export async function middleware(req) {
   if (
     isAppLockPage &&
     business &&
-    user?.meta?.user_settings?.app_lock_enabled &&
+    appLockEnabled &&
     decryptedAppLockStatus?.unlocked
   ) {
     return NextResponse.redirect(new URL("/", req.url));

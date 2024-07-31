@@ -3,6 +3,7 @@ import { BodyMd, BodySm } from "@/components/ui/typography";
 import { BrowseCard } from "@/components/browse-card";
 import { useRouter } from "next/router";
 import { useInView } from "react-intersection-observer";
+import { cn } from "@/utils";
 
 export function CategoryCard({ idx, name, totalItems }) {
   const router = useRouter();
@@ -11,7 +12,12 @@ export function CategoryCard({ idx, name, totalItems }) {
     <li className="flex flex-col">
       <BrowseCard active={active} href={`/inventory/categories/${idx}`}>
         <div className="flex flex-col gap-0.5 flex-grow">
-          <BodyMd className={active ? "font-semibold" : "font-normal"}>
+          <BodyMd
+            className={cn(
+              "break-all",
+              active ? "font-semibold" : "font-normal"
+            )}
+          >
             {name}
           </BodyMd>
           <BodySm>{totalItems} Items</BodySm>

@@ -48,20 +48,42 @@ import {
   SelectItemWithItemText,
   SelectValue,
 } from "@/components/ui/select";
+import { useFeatureSetting } from "@/context/feature-setting";
+import { useShallow } from "zustand/react/shallow";
 
 export const StockDetailsSection = ({
   control,
+  watch,
+  setValue,
+  isEditMode,
   units,
   selectedPrimaryUnit,
   selectedSecondaryUnit,
 }) => {
+  //for quantity related inputs, we access decimal places from inv settings
+  const { inventorySettings } = useFeatureSetting(
+    useShallow((state) => ({
+      inventorySettings: state.inventorySettings,
+    }))
+  );
+
+  const watchLowStock = watch("lowStockQuantity");
+  const watchOpeningStock = watch("openingStock");
   const [isAddSerialNumberDialogOpen, toggleSerialNumberDialog] = useToggle();
-  const [isStockAlert, toggleStockAlert] = useToggle();
+  const [isStockAlert, toggleStockAlert] = useToggle(!!watchLowStock.stock);
   const [isSerialTracking, toggleSerialTracking] = useToggle();
   const [isBatchTracking, toggleBatchTracking] = useToggle();
   const [isBatchCloseDialogOpen, toggleBatchCloseDialog] = useToggle();
   const [isSerialCloseDialogOpen, toggleSerialCloseDialog] = useToggle();
   const { primaryUnit, secondaryUnit, conversionRate } = units;
+
+  //if no opening stock, low stock alert should be disabled
+  const resetLowStock = () => {
+    if (isStockAlert) {
+      toggleStockAlert(false);
+    }
+    setValue("lowStockQuantity", { stock: "", type: "primary" });
+  };
   return (
     <>
       {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -154,7 +176,7 @@ export const StockDetailsSection = ({
                 <DialogTrigger asChild>
                   <Card className="cursor-pointer flex-row items-center">
                     <CardBody>
-                      <BodyMd weight="600">Opening Stock</BodyMd>
+                      <BodyMd className="font-semibold">Opening Stock</BodyMd>
                       <BodySm id="stockDesc">
                         Add serial numbers of opening stocks
                       </BodySm>
@@ -189,10 +211,16 @@ export const StockDetailsSection = ({
             render={({ field: { value, onChange, ...rest } }) => (
               <FormItem>
                 <FormLabel>Opening Stock</FormLabel>
-                {primaryUnit && secondaryUnit ? (
-                  <UnitsDropdownInput
+                {primaryUnit && secondaryUnit && !isEditMode ? (
+                  <UnitsInputWIthSelect
+                    decimalPlace={inventorySettings.decimalPlaces}
                     value={value}
-                    onChange={onChange}
+                    onChange={(value) => {
+                      onChange(value);
+                      if (value?.stock === "") {
+                        resetLowStock();
+                      }
+                    }}
                     options={[
                       { label: selectedPrimaryUnit, value: "primary" },
                       { label: selectedSecondaryUnit, value: "secondary" },
@@ -202,10 +230,17 @@ export const StockDetailsSection = ({
                 ) : (
                   <FormControl>
                     <PositiveDecimalInput
+                      disabled={isEditMode}
+                      decimalPlace={inventorySettings.decimalPlaces}
                       value={value.stock}
                       className={selectedPrimaryUnit && "pr-16"}
-                      onChange={(val) => onChange({ ...value, stock: val })}
-                      endIcon={selectedPrimaryUnit && selectedPrimaryUnit}
+                      onChange={(val) => {
+                        onChange({ ...value, stock: val });
+                        if (val === "") {
+                          resetLowStock();
+                        }
+                      }}
+                      endIcon={selectedPrimaryUnit}
                       {...rest}
                     />
                   </FormControl>
@@ -219,9 +254,10 @@ export const StockDetailsSection = ({
             name="asOfDate"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>As Of Date</FormLabel>
+                <FormLabel>As of Date</FormLabel>
                 <FormControl>
                   <DatePicker
+                    disabled={isEditMode}
                     date={field.value}
                     setDate={(value) => field.onChange(value)}
                     {...field}
@@ -240,7 +276,7 @@ export const StockDetailsSection = ({
               <span className="p-1">
                 <BellIcon />
               </span>
-              <BodyMd weight="600">Low Stock Alert</BodyMd>
+              <BodyMd className="font-semibold">Low Stock Alert</BodyMd>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <IconButton intent="ghost" size="1">
@@ -257,6 +293,7 @@ export const StockDetailsSection = ({
           </div>
           <Switch
             aria-label="show Low Stock Alert"
+            disabled={!watchOpeningStock?.stock}
             checked={isStockAlert}
             onCheckedChange={toggleStockAlert}
           />
@@ -271,7 +308,8 @@ export const StockDetailsSection = ({
                 <FormItem className="self-stretch">
                   <FormLabel>Low Stock Quantity</FormLabel>
                   {primaryUnit && secondaryUnit ? (
-                    <UnitsDropdownInput
+                    <UnitsInputWIthSelect
+                      decimalPlace={inventorySettings.decimalPlaces}
                       value={value}
                       onChange={onChange}
                       conversionRate={conversionRate}
@@ -279,16 +317,17 @@ export const StockDetailsSection = ({
                         { label: selectedPrimaryUnit, value: "primary" },
                         { label: selectedSecondaryUnit, value: "secondary" },
                       ]}
+                      {...rest}
                     />
                   ) : (
                     <FormControl>
                       <PositiveDecimalInput
+                        decimalPlace={inventorySettings.decimalPlaces}
                         placeholder="Enter Stock Quantity"
                         value={value.stock}
                         className={selectedPrimaryUnit && "pr-16"}
-                        conversionRate={conversionRate}
                         onChange={(val) => onChange({ ...value, stock: val })}
-                        endIcon={selectedPrimaryUnit && selectedPrimaryUnit}
+                        endIcon={selectedPrimaryUnit}
                         {...rest}
                       />
                     </FormControl>
@@ -368,18 +407,20 @@ const TrackingCard = ({ checked, onChange, title, info = "info" }) => {
   );
 };
 
-export const UnitsDropdownInput = ({
+export const UnitsInputWIthSelect = ({
   value,
   onChange,
   options,
   placeholder,
   conversionRate,
+  decimalPlaces,
   ...props
 }) => {
   return (
     <div className="relative w-full">
       <FormControl>
         <PositiveDecimalInput
+          decimalPlace={decimalPlaces}
           className="w-full pr-20"
           value={value.stock}
           onChange={(val) => onChange({ ...value, stock: val })}

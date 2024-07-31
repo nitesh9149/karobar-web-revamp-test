@@ -21,7 +21,8 @@ import { QuotationTableActions } from "./quotation-table-actions";
 import { useInView } from "react-intersection-observer";
 import { formatDate, formatNumber } from "@/utils";
 import { NoInvoiceEmptyView } from "@/components/no-invoice-empty-view";
-
+import { DateTooltip } from "@/components/date-tooltip";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 function QuotationTable({
   quotationList,
@@ -30,11 +31,13 @@ function QuotationTable({
   fetchNextPage,
 }) {
   const containerRef = useRef();
-  
+
   const { ref, inView } = useInView({
     rootMargin: "0px 0px 200px 0px",
     root: containerRef.current,
   });
+
+  const currencyFormatter = useCurrencyPositionFormatter();
 
   useEffect(() => {
     if (hasNextPage && inView) {
@@ -70,10 +73,16 @@ function QuotationTable({
                   <TableRow key={idx}>
                     <TableCell>{number}</TableCell>
                     <TableCell>{party_details?.name}</TableCell>
-                    <TableCell>{formatDate(date)}</TableCell>
-                    <TableCell>{formatNumber(total_amount)}</TableCell>
                     <TableCell>
-                      {due_date ? formatDate(due_date) : TABLE_FALLBACK_TEXT}
+                      <DateTooltip date={date} />
+                    </TableCell>
+                    <TableCell>{currencyFormatter(total_amount)}</TableCell>
+                    <TableCell>
+                      {due_date ? (
+                        <DateTooltip date={due_date} />
+                      ) : (
+                        TABLE_FALLBACK_TEXT
+                      )}
                     </TableCell>
                     <TableCell>
                       <div className="gap-x-6 flex items-center">
@@ -87,7 +96,7 @@ function QuotationTable({
                         </Button>
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <IconButton label="More Action" intent="ghost">
+                            <IconButton label="More Actions" intent="ghost">
                               <PdfIcon />
                             </IconButton>
                           </TooltipTrigger>
@@ -95,7 +104,7 @@ function QuotationTable({
                         </Tooltip>
                         <QuotationTableActions>
                           <IconButton
-                            label="More Action"
+                            label="More Actions"
                             intent="neutralSoft"
                             className="bg-transparent"
                           >
@@ -110,7 +119,7 @@ function QuotationTable({
             ) : (
               <TableSkeleton col={7} row={20} />
             )}
-             <TableRow ref={ref} />
+            <TableRow ref={ref} />
           </TableBody>
         </Table>
       ) : (

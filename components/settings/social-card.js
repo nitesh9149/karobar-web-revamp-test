@@ -36,7 +36,7 @@ const SocialCardBody = ({ className, children }) => {
 };
 
 const SocialCardTitle = ({ className, children }) => {
-  <BodyMd weight="500" className={cn("text-left", className)}>
+  <BodyMd className={cn("font-medium text-left", className)}>
     {children}
   </BodyMd>;
 };

@@ -1,4 +1,6 @@
 import { useBusiness } from "@/context/business";
+import { paymentAccountKeys } from "@/features/payment-accounts/queries-mutations";
+import { transactionKeys } from "@/features/transaction/queries-mutations";
 import {
   createIncomeExpense,
   createIncomeExpenseCategory,
@@ -21,13 +23,41 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
+const incomeExpenseKeys = {
+  all: ["business", "transaction"],
+
+  lists: () => [...incomeExpenseKeys.all, "list"],
+  infiniteLists: () => [...incomeExpenseKeys.lists(), "infinite"],
+  categoryLists: () => [...incomeExpenseKeys.all, "category", "list"],
+  infiniteCategoryLists: () => [
+    ...incomeExpenseKeys.categoryLists(),
+    "infinite",
+  ],
+  categoryDetails: () => [...incomeExpenseKeys.all, "category", "detail"],
+
+  list: (filters) => [...incomeExpenseKeys.lists(), { filters }],
+  infiniteList: (filters) => [
+    ...incomeExpenseKeys.infiniteLists(),
+    { filters },
+  ],
+  categoryList: (filters) => [
+    ...incomeExpenseKeys.categoryLists(),
+    { filters },
+  ],
+  infiniteCategoryList: (filters) => [
+    ...incomeExpenseKeys.infiniteCategoryLists(),
+    filters,
+  ],
+  categoryDetail: (id) => [...incomeExpenseKeys.categoryDetails(), id],
+
+  details: () => [...incomeExpenseKeys.all, "detail"],
+  detail: (id) => [...incomeExpenseKeys.details(), id],
+};
+
 function useIncomeExpenseCategories({ params, options }) {
-  const {
-    business: { business },
-  } = useBusiness();
   return useInfiniteQuery({
     initialPageParam: 1,
-    queryKey: ["expense-categories", "list", business.idx, params],
+    queryKey: incomeExpenseKeys.infiniteCategoryList(params),
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
@@ -38,33 +68,24 @@ function useIncomeExpenseCategories({ params, options }) {
 }
 
 function useAllIncomeExpenseCategories({ params } = {}) {
-  const {
-    business: { business },
-  } = useBusiness();
   return useQuery({
-    queryKey: ["expense-categories", "all", business.idx, params],
+    queryKey: incomeExpenseKeys.categoryList(params),
     placeholderData: keepPreviousData,
     queryFn: getAllIncomeExpenseCategories(params),
   });
 }
 
 function useIncomeExpenseCategoriesDetail(idx) {
-  const {
-    business: { business },
-  } = useBusiness();
   return useQuery({
-    queryKey: ["expense-category-detail", business.idx, idx],
+    queryKey: incomeExpenseKeys.categoryDetail(idx),
     enabled: idx ? true : false,
     queryFn: getIncomeExpenseCategoriesDetail(idx),
   });
 }
 function useIncomeExpenseTransactions({ params, options }) {
-  const {
-    business: { business },
-  } = useBusiness();
   return useInfiniteQuery({
     initialPageParam: 1,
-    queryKey: ["income-expense-transactions", "list", business.idx, params],
+    queryKey: incomeExpenseKeys.infiniteList(params),
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
@@ -97,9 +118,6 @@ function useCreateOrUpdateIncomeExpenseCategory({
   onError,
 }) {
   const queryClient = useQueryClient();
-  const {
-    business: { business },
-  } = useBusiness();
   return useMutation({
     mutationFn:
       mode === "edit"
@@ -107,12 +125,8 @@ function useCreateOrUpdateIncomeExpenseCategory({
         : createIncomeExpenseCategory,
     onSuccess: (data) => {
       queryClient.invalidateQueries({
-        queryKey: ["expense-categories"],
+        queryKey: incomeExpenseKeys.categoryLists(),
       });
-      mode === "edit" &&
-        queryClient.invalidateQueries({
-          queryKey: ["expense-category-detail", business.idx, data.idx],
-        });
       onSuccess?.(data);
     },
 
@@ -127,7 +141,9 @@ function useDeleteIncomeExpenseCategory({ onSuccess, onError }) {
   return useMutation({
     mutationFn: deleteIncomeExpenseCategory,
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["expense-categories"] });
+      queryClient.invalidateQueries({
+        queryKey: incomeExpenseKeys.categoryLists(),
+      });
       onSuccess?.(data);
     },
     onError(errorResponse) {
@@ -135,36 +151,23 @@ function useDeleteIncomeExpenseCategory({ onSuccess, onError }) {
     },
   });
 }
+
 function useCreateOrUpdateIncomeExpense(
   expenseId,
-  { mode = "Add", onSuccess, onError }
+  { editMode = false, onSuccess, onError }
 ) {
   const queryClient = useQueryClient();
-  const {
-    business: { business },
-  } = useBusiness();
   return useMutation({
-    mutationFn:
-      mode === "Edit" ? updateIncomeExpense(expenseId) : createIncomeExpense,
+    mutationFn: editMode ? updateIncomeExpense(expenseId) : createIncomeExpense,
     onSuccess(data) {
       queryClient.invalidateQueries({
-        queryKey: ["transactions"],
+        queryKey: incomeExpenseKeys.infiniteLists(),
       });
+
       queryClient.invalidateQueries({
-        queryKey: ["expense-categories"],
+        queryKey: transactionKeys.serialNumbers(),
       });
-      queryClient.invalidateQueries({
-        queryKey: ["expense-category-detail"],
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["detail"],
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["serial", "numbers", business.idx],
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["payment-account"],
-      });
+      queryClient.invalidateQueries({ queryKey: paymentAccountKeys.lists() });
       onSuccess?.(data);
     },
     onError: (error) => {
@@ -178,14 +181,10 @@ function useDeleteIncomeExpense({ onSuccess }) {
   return useMutation({
     mutationFn: deleteIncomeExpense,
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["expense-categories"] });
       queryClient.invalidateQueries({
-        queryKey: ["transactions", "list"],
+        queryKey: incomeExpenseKeys.infiniteLists(),
       });
-      queryClient.invalidateQueries({ queryKey: ["expense-category-detail"] });
-      queryClient.invalidateQueries({
-        queryKey: ["payment-account"],
-      });
+      queryClient.invalidateQueries({ queryKey: paymentAccountKeys.lists() });
       onSuccess?.(data);
     },
   });

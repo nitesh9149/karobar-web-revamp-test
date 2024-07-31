@@ -20,18 +20,6 @@ const Command = React.forwardRef(({ className, ...props }, ref) => (
 
 Command.displayName = CommandPrimitive.displayName;
 
-const CommandDialog = ({ children, ...props }) => {
-  return (
-    <Dialog {...props}>
-      <DialogContent className="overflow-hidden p-0">
-        <Command className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-default-tertiary [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-group]]:px-2 [&_[cmdk-input-wrapper]_svg]:h-5 [&_[cmdk-input-wrapper]_svg]:w-5 [&_[cmdk-input]]:h-12 [&_[cmdk-item]]:px-2 [&_[cmdk-item]]:py-3 [&_[cmdk-item]_svg]:h-5 [&_[cmdk-item]_svg]:w-5">
-          {children}
-        </Command>
-      </DialogContent>
-    </Dialog>
-  );
-};
-
 const CommandInput = React.forwardRef(({ className, ...props }, ref) => (
   <div className="w-full relative" cmdk-input-wrapper="">
     <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-icon-icon hover:text-icon-hover">
@@ -89,7 +77,7 @@ CommandGroup.displayName = CommandPrimitive.Group.displayName;
 const CommandSeparator = React.forwardRef(({ className, ...props }, ref) => (
   <CommandPrimitive.Separator
     ref={ref}
-    className={cn("w-full h-[px] border-t border-soft", className)}
+    className={cn("h-px w-[90%] mx-auto bg-surface-separator", className)}
     {...props}
   />
 ));
@@ -141,7 +129,6 @@ CommandItemIndicator.displayName = "CommandItemIndicator";
 
 export {
   Command,
-  CommandDialog,
   CommandInput,
   CommandList,
   CommandEmpty,

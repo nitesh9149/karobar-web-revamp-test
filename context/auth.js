@@ -1,7 +1,3 @@
-import { TOKEN_KEY } from "@/data/constants";
-import { authAxios } from "@/lib/axios";
-import { snakeToCamelCase } from "@/utils";
-import Cookies from "js-cookie";
 import {
   createContext,
   useCallback,
@@ -9,6 +5,10 @@ import {
   useEffect,
   useState,
 } from "react";
+import { TOKEN_KEY } from "@/data/constants";
+import { authAxios } from "@/lib/axios";
+import { snakeToCamelCase } from "@/utils";
+import Cookies from "js-cookie";
 
 const AuthContext = createContext(null);
 
@@ -36,7 +36,6 @@ function AuthProvider({ children }) {
         })
         .catch((error) => {
           setIsUserLoading(false);
-          console.log({ error });
         });
     }
   }, []);

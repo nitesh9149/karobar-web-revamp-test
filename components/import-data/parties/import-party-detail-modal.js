@@ -18,9 +18,10 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { PositiveDecimalInput, Input } from "@/components/ui/input";
+import { useCreateOrUpdateParty } from "@/features/parties/queries-mutations";
 import { useToast } from "@/hooks/use-toast";
-import { useCreateOrUpdateParty } from "@/query-mutations/parties";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -55,17 +56,43 @@ const getInitialValues = (data) => {
   return initialValues;
 };
 
+const backendToFrontEndPartiesMap = {
+  name: "name",
+  phone_number: "phoneNumber",
+  opening_balance: "openingBalance",
+};
+
+export function transformErrors(errors, errorsMap) {
+  if (!errors) return {};
+  const result = {};
+  Object.keys(errors).forEach((key) => {
+    result[errorsMap[key]] = {
+      message: errors[key][0],
+      type: "custom",
+    };
+  });
+  return result;
+}
+
 function ImportPartyDetailForm({
   afterSubmit,
   className,
   partyData,
   rowId,
   updateRow,
+  deleteRow,
+  errors = {},
 }) {
   const { toast } = useToast();
   // Get initial values from partyData
   const initialValues = getInitialValues(partyData);
+
+  const memoizedErrors = useMemo(() => {
+    return transformErrors(errors, backendToFrontEndPartiesMap);
+  }, [errors]);
+
   const form = useForm({
+    errors: memoizedErrors,
     resolver: zodResolver(schema),
     defaultValues: {
       name: initialValues?.name?.toString() || "",
@@ -74,7 +101,7 @@ function ImportPartyDetailForm({
         initialValues?.party_type === "customer" ||
         initialValues.party_type === "supplier"
           ? initialValues.party_type
-          : "",
+          : partyTypes[0].value,
       partyAddress: initialValues?.address?.toString() || "",
       openingBalance: initialValues?.opening_balance
         ? Math.abs(initialValues.opening_balance)
@@ -83,7 +110,7 @@ function ImportPartyDetailForm({
         initialValues?.balance_type === "receivable" ||
         initialValues.balance_type === "payable"
           ? initialValues.balance_type
-          : "",
+          : balanceTypes[0].value,
     },
   });
 
@@ -108,14 +135,9 @@ function ImportPartyDetailForm({
     },
     onError: ({ response }) => {
       const errorObj = response?.data?.detail;
-      const backendToFrontEndMap = {
-        name: "name",
-        phone_number: "phoneNumber",
-        opening_balance: "openingBalance",
-      };
       for (let key of Object.keys(errorObj)) {
         form.setError(
-          backendToFrontEndMap[key],
+          backendToFrontEndPartiesMap[key],
           {
             type: "custom",
             message: errorObj[key][0],
@@ -153,7 +175,7 @@ function ImportPartyDetailForm({
   return (
     <Form {...form}>
       <form
-        noValidate
+        autoComplete="off"
         className={className}
         onSubmit={form.handleSubmit(onSubmit)}
       >
@@ -162,14 +184,18 @@ function ImportPartyDetailForm({
             <FormField
               control={form.control}
               name="name"
-              render={({ field }) => (
+              render={({ field: { onChange, ...rest } }) => (
                 <FormItem>
                   <FormLabel>Full Name</FormLabel>
                   <FormControl>
                     <Input
                       intent="transparent"
                       placeholder="Enter the name of party"
-                      {...field}
+                      onChange={(e) => {
+                        onChange(e.target.value);
+                        form.clearErrors("name");
+                      }}
+                      {...rest}
                     />
                   </FormControl>
                   <FormMessage />
@@ -179,14 +205,18 @@ function ImportPartyDetailForm({
             <FormField
               control={form.control}
               name="phoneNumber"
-              render={({ field }) => (
+              render={({ field: { onChange, ...rest } }) => (
                 <FormItem>
                   <FormLabel>Phone Number</FormLabel>
                   <FormControl>
                     <Input
                       intent="transparent"
                       placeholder="Enter party phone no."
-                      {...field}
+                      onChange={(e) => {
+                        onChange(e.target.value);
+                        form.clearErrors("phoneNumber");
+                      }}
+                      {...rest}
                     />
                   </FormControl>
                   <FormMessage />
@@ -246,7 +276,7 @@ function ImportPartyDetailForm({
             <FormField
               control={form.control}
               name="openingBalance"
-              render={({ field }) => (
+              render={({ field: { onChange, ...rest } }) => (
                 <FormItem>
                   <FormLabel>Opening Balance</FormLabel>
                   <FormControl>
@@ -254,7 +284,11 @@ function ImportPartyDetailForm({
                       intent="transparent"
                       startIcon="Rs."
                       placeholder="Enter opening balance"
-                      {...field}
+                      onChange={(value) => {
+                        onChange(value);
+                        form.clearErrors("openingBalance");
+                      }}
+                      {...rest}
                     />
                   </FormControl>
                   <FormMessage />
@@ -299,6 +333,14 @@ function ImportPartyDetailForm({
         </DialogContentBorderedScrollableArea>
 
         <DialogFooterBordered>
+          <DialogClose asChild className="mr-auto">
+            <Button
+              intent="secondaryAccentBordered"
+              onClick={() => deleteRow(rowId)}
+            >
+              Delete
+            </Button>
+          </DialogClose>
           <DialogClose asChild>
             <Button intent="outline">Cancel</Button>
           </DialogClose>
@@ -315,9 +357,12 @@ function ImportPartyDetailForm({
 }
 
 const schema = z.object({
-  name: z.string().min(1, {
-    message: "Full Name is required",
-  }),
+  name: z
+    .string()
+    .min(1, {
+      message: "Full Name is required",
+    })
+    .max(100, { message: "Full Name cannot exceed 100 characters" }),
   phoneNumber: z.string().optional(),
   partyType: z.string().min(1, {
     message: "Party Type is required",

@@ -3,10 +3,12 @@ import {
   createAppLock,
   disableAppLock,
   handleLogout,
+  unlinkSocialAccount,
   unlockAppLock,
   updateUserInfo,
 } from "@/services/user";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import axios from "axios";
 import Cookies from "js-cookie";
 import { useRouter } from "next/router";
 
@@ -42,6 +44,7 @@ function useUpdateUser({ onSuccess, onError } = {}) {
     },
   });
 }
+
 function useCreateAppLock({ onSuccess, onError }) {
   return useMutation({
     mutationFn: createAppLock,
@@ -54,7 +57,7 @@ function useCreateAppLock({ onSuccess, onError }) {
   });
 }
 
-function useUnlockAppLock({ onSuccess, onError }) {
+function useUnlockAppLock({ onSuccess, onError } = {}) {
   return useMutation({
     mutationFn: unlockAppLock,
     onSuccess: (data) => {
@@ -78,10 +81,35 @@ function useDisableAppLock({ onSuccess, onError }) {
   });
 }
 
+function useEncryptData({ onSuccess } = {}) {
+  return useMutation({
+    mutationFn: async (data) => {
+      const response = await axios.post(
+        `${window.location.origin}/api/encrypt`,
+        data
+      );
+      return response.data;
+    },
+    onSuccess: (data) => {
+      Cookies.set(APPLOCK_STATUS, data.encrypted);
+      onSuccess?.(data);
+    },
+  });
+}
+
+function useUnlinkSocialAccount(options) {
+  return useMutation({
+    mutationFn: unlinkSocialAccount,
+    ...options,
+  });
+}
+
 export {
+  useEncryptData,
   useUpdateUser,
   useLogout,
   useCreateAppLock,
   useDisableAppLock,
   useUnlockAppLock,
+  useUnlinkSocialAccount,
 };

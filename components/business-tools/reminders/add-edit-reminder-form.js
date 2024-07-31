@@ -40,10 +40,11 @@ function AddEditReminderForm({
       time: reminderDetail?.datetime
         ? getLocaleTime(reminderDetail?.datetime)
         : getLocaleTime(new Date()),
-      type: reminderDetail?.type || "",
+      type: reminderDetail?.type || "task",
       frequency: reminderDetail?.frequency || "once",
     },
   });
+
   const { toast } = useToast();
   const createOrEditReminderMutation = useCreateOrEditReminder({
     mode,
@@ -225,11 +226,13 @@ const schema = z.object({
   type: z.string().min(1, { message: "Reminder type is required" }),
   frequency: z.string().min(1, { message: "Period is required" }),
 });
+
 const reminderTypes = [
   { label: "Payment Reminder", value: "payment" },
   { label: "Event Reminder", value: "event" },
   { label: "Task Reminder", value: "task" },
 ];
+
 const reminderPeriods = [
   { label: "One Time", value: "once" },
   // { label: "Daily", value: "daily" },

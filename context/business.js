@@ -3,11 +3,11 @@ import { useAuth } from "./auth";
 import Cookies from "js-cookie";
 import { BUSINESS_IDX, FEATURE_SETTING_KEY } from "@/data/constants";
 import { snakeToCamelCase } from "@/utils";
-import { getBusinessDetail } from "@/services/business";
 import { useToast } from "@/hooks/use-toast";
 import { RedirectLoader } from "@/components/redirect-loader";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/router";
+import { getBusinessDetail } from "@/features/business/services";
 
 const BusinessContext = createContext(null);
 
@@ -23,7 +23,6 @@ function BusinessProvider({ children, featureSetting, setFeatureSetting }) {
   const [business, setBusiness] = useState(() => {
     const businessIdx = Cookies.get(BUSINESS_IDX);
     const businesses = user.businesses;
-    console.log({ businessIdx, businesses });
     if (!businessIdx) return null;
     return businesses.find((business) => business.business.idx === businessIdx);
   });
@@ -40,7 +39,6 @@ function BusinessProvider({ children, featureSetting, setFeatureSetting }) {
         );
 
         const formattedBusinessDetail = snakeToCamelCase(businessDetail);
-
         setFeatureSetting(formattedBusinessDetail.meta);
         setBusiness(formattedData);
         setPrepareForBusinessSwitch(false);
@@ -49,7 +47,7 @@ function BusinessProvider({ children, featureSetting, setFeatureSetting }) {
         router.push("/");
 
         // This removes all the cached queries data for previously selected business
-        queryClient.removeQueries({ queryKey: ["business", "party"] });
+        queryClient.removeQueries({ queryKey: ["business"] });
       } catch (error) {
         setPrepareForBusinessSwitch(false);
         toast({
@@ -57,6 +55,8 @@ function BusinessProvider({ children, featureSetting, setFeatureSetting }) {
           title: "Failed to Switch Business",
         });
       }
+    } else {
+      setBusiness(formattedData);
     }
   }
 

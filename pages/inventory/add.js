@@ -4,60 +4,104 @@ import { GoBackButton } from "@/components/ui/go-back-button";
 import { IconButton } from "@/components/ui/icon-button";
 import { Page } from "@/components/ui/page";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { HeadingLg } from "@/components/ui/typography";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import {
+  useAllInventoryCategories,
   useAllInventoryUnits,
   useInventoryItemDetail,
 } from "@/query-mutations/inventory";
+import { NextSeo } from "next-seo";
 import { useRouter } from "next/router";
 import React from "react";
 import { useShallow } from "zustand/react/shallow";
 
+//convert to label, value format
+const transformTaxOptions = (data) => {
+  if (!data || Object.keys(data).length === 0) return []; // Handle empty data case
+
+  const convertedTaxOptions = Object.entries(data).map(([key, value]) => ({
+    label: value,
+    value: key,
+  }));
+
+  return convertedTaxOptions;
+};
+
 const AddInventoryItemPage = () => {
   const router = useRouter();
   const itemId = router?.query?.id;
+  const categoryId = router?.query?.category;
   const { data: itemDetail, isLoading } = useInventoryItemDetail(itemId, {
     enabled: !!itemId,
   });
-  const { inventorySettings } = useFeatureSetting(
+  const { inventorySettings, taxRate } = useFeatureSetting(
     useShallow((state) => ({
       inventorySettings: state.inventorySettings,
+      taxRate: state.taxRate,
     }))
   );
 
-  console.log("inventory_sett", inventorySettings);
-
   const { data: units, isLoading: isUnitsLoading } = useAllInventoryUnits();
+  const { data: categories, loading: isCategoriesLoading } =
+    useAllInventoryCategories();
+
+  //when add mode, general is selected by default
+  const selectedCategory = categories?.find((category) => {
+    if (categoryId) {
+      return category.idx === categoryId;
+    } else if (itemDetail) {
+      return category.idx === itemDetail.category;
+    } else {
+      return (
+        category?.name?.toLowerCase().trim().split(" ").join("") === "general"
+      );
+    }
+  });
 
   return (
-    <Page className="md:py-6 max-w-[600px] m-auto">
-      <div className="flex items-center justify-between pb-9">
-        <div className="flex items-center gap-1">
-          <GoBackButton />
-          <HeadingLg>{itemId ? "Edit" : "Add New"} Item</HeadingLg>
+    <>
+      <NextSeo title={`${itemId ? "Update" : "Add"} Item`} />
+      <div className="max-w-[600px] m-auto py-4 md:py-6">
+        <div className="flex items-center justify-between pb-6">
+          <div className="flex items-center gap-1">
+            <GoBackButton />
+            <HeadingLg>{itemId ? "Edit" : "Add New"} Item</HeadingLg>
+          </div>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <IconButton
+                intent="neutralOutline"
+                href="/settings/feature-settings/inventory"
+                label="Go to Inventory Settings"
+                size="2"
+              >
+                <SettingsIcon />
+              </IconButton>
+            </TooltipTrigger>
+            <TooltipContent title="Inventory Settings" />
+          </Tooltip>
         </div>
-        <IconButton
-          label="Go to Inventory Settings"
-          href="/settings/feature-settings/inventory"
-          size="2"
-          intent="neutralOutline"
-        >
-          <SettingsIcon />
-        </IconButton>
+        {isLoading || isUnitsLoading || isCategoriesLoading ? (
+          <AddItemSkeleton />
+        ) : (
+          <AddItemForm
+            isEditMode={!!itemId}
+            initialvalues={itemDetail}
+            settings={inventorySettings}
+            units={units}
+            selectedCategory={selectedCategory}
+            taxOptions={transformTaxOptions(taxRate)}
+          />
+        )}
       </div>
-      {isLoading || isUnitsLoading ? (
-        <AddItemSkeleton />
-      ) : (
-        <AddItemForm
-          isEditMode={!!itemId}
-          initialvalues={itemDetail}
-          settings={inventorySettings}
-          units={units}
-        />
-      )}
-    </Page>
+    </>
   );
 };
 

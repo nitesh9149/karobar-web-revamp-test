@@ -4,11 +4,13 @@ import { useDropzone } from "react-dropzone";
 import { cn } from "@/utils";
 import { BodyMd, BodySm } from "../ui/typography";
 import { Button } from "../ui/button";
-import { usePartyBulkCreate } from "@/query-mutations/parties";
 import { useItemBulkCreate } from "@/query-mutations/items";
 import { PARTIES } from "./import-btn";
 import { itemColumns } from "./items/items-table";
 import { partyColumns } from "./parties/parties-table";
+import { useFeatureSetting } from "@/context/feature-setting";
+import { useShallow } from "zustand/react/shallow";
+import { usePartyBulkCreate } from "@/features/parties/queries-mutations";
 
 const customDropzoneMessage = {
   "file-invalid-type": {
@@ -24,7 +26,7 @@ const customDropzoneMessage = {
   "file-too-large": {
     title: "Import Limit Exceeded",
     description:
-      " It seems like the number of entries in your file exceeds your maximum limit for a single import. Please upload 500 items for each upload & try again.",
+      " It seems like the number of entries in your file exceeds your maximum limit for a single import. Please upload a file smaller than 1MB or with 500 or less items for each upload & try again.",
   },
   "file-empty": {
     title: "Empty File",
@@ -54,7 +56,15 @@ const formatNumber = (num, size = 2) => {
     : num;
 };
 
-function CsvDropzone({ type, populate, maxRows = 500 }) {
+//maxrows is 501 since header is counted as a row
+function CsvDropzone({ type, populate, maxRows = 501 }) {
+  //for quantity related inputs, we access decimal places from inv settings
+  const { inventorySettings } = useFeatureSetting(
+    useShallow((state) => ({
+      inventorySettings: state.inventorySettings,
+    }))
+  );
+
   const [error, setError] = useState("");
   const [data, setData] = useState([]);
   const [isLoading, setLoading] = useState(false);
@@ -127,21 +137,27 @@ function CsvDropzone({ type, populate, maxRows = 500 }) {
         if (type === PARTIES) {
           if (!partyColumns.every((column) => column in columnMapping)) {
             setLoading(false);
-            return setError("file-invalid-columns");
+            return setError("file-invalid-type");
           }
           const payload = sheetDataWithoutColumns.map((data, index) => {
-            const balanceType = data[columnMapping["Receivable/Payable"]];
-            const partyType = data[columnMapping["Customer/Supplier"]];
+            const balanceType = trimValue(
+              data[columnMapping["Receivable/Payable"]]?.toLowerCase() || ""
+            );
+            const partyType =
+              data[columnMapping["Customer/Supplier"]] || "customer";
+            const openingBalance = data[columnMapping["Opening Balance"]];
+            const adjustedOpeningBalance =
+              balanceType === "payable"
+                ? -Math.abs(openingBalance)
+                : openingBalance;
             return {
               local_id: index,
               name: trimValue(data[columnMapping["Party Name"]]),
               phone_number: trimValue(data[columnMapping["Phone Number"]]),
-              opening_balance: formatNumber(
-                data[columnMapping["Opening Balance"]]
-              ),
+              opening_balance: formatNumber(adjustedOpeningBalance),
               party_type: trimValue(partyType?.toLowerCase()),
               address: trimValue(data[columnMapping["Address"]]) || "",
-              balance_type: trimValue(balanceType?.toLowerCase() || ""),
+              balance_type: balanceType,
             };
           });
           setData(payload);
@@ -149,21 +165,27 @@ function CsvDropzone({ type, populate, maxRows = 500 }) {
         } else {
           if (!itemColumns.every((column) => column in columnMapping)) {
             setLoading(false);
-            return setError("file-invalid-columns");
+            return setError("file-invalid-type");
           }
           const payload = sheetDataWithoutColumns.map((data, index) => {
             return {
               local_id: index,
               name: trimValue(data[columnMapping["Item Name"]]) || "",
-              category: trimValue(data[columnMapping["Category"]]) || "",
+              category: trimValue(data[columnMapping["Category"]]) || "General",
               sales_price: formatNumber(data[columnMapping["Sales Price"]]),
               purchase_price: formatNumber(
                 data[columnMapping["Purchase Price"]]
               ),
-              opening_stock: formatNumber(data[columnMapping["Opening Stock"]]),
-              low_stock: formatNumber(data[columnMapping["Low Stock"]]),
+              opening_stock: formatNumber(
+                data[columnMapping["Opening Stock"]],
+                inventorySettings.decimalPlaces
+              ),
+              low_stock: formatNumber(
+                data[columnMapping["Low Stock"]],
+                inventorySettings.decimalPlaces
+              ),
               code: trimValue(data[columnMapping["Item Code"]]) || "",
-              description: trimValue(data[columnMapping["Remarks"]] || ""),
+              description: trimValue(data[columnMapping["Description"]] || ""),
             };
           });
 
@@ -180,7 +202,7 @@ function CsvDropzone({ type, populate, maxRows = 500 }) {
   const { getRootProps, getInputProps } = useDropzone({
     onDrop,
     maxFiles: 1,
-    maxSize: 10485760,
+    maxSize: 1048576,
     accept: {
       "text/csv": [".csv", ".xlsx"],
     },
@@ -273,13 +295,13 @@ function CsvDropzone({ type, populate, maxRows = 500 }) {
               />
             </svg>
             <BodyMd className="mb-2">
-              <BodyMd as="span" weight="600">
-                Click to upload
+              <BodyMd as="span" className="font-medium">
+                Click to Upload
               </BodyMd>{" "}
               or drag and drop
             </BodyMd>
             <BodySm>
-              Only excel file upto 500 entries & 10MB is supported.
+              Only excel file upto 500 entries & 1MB is supported.
             </BodySm>
           </>
         )}

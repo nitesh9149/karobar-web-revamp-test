@@ -1,10 +1,10 @@
 import { useBusiness } from "@/context/business";
 import {
   addReduceStock,
-  checkItemError,
   deleteInventoryItem,
   deleteInventorySerialNumber,
   deleteItemPermanently,
+  deleteItemTransaction,
   getAllInventoryBatches,
   getAllInventoryCategories,
   getAllInventoryUnits,
@@ -14,11 +14,12 @@ import {
   getInventoryItemList,
   getInventorySerialNumberList,
   getInventoryTransactionList,
-  postInventoryItem,
+  createInventoryItem,
   reduceSerialNumber,
   restoreItem,
   updateInventoryBatches,
   updateInventoryItem,
+  updateItemStock,
   updateSerialNumber,
 } from "@/services/inventory";
 import {
@@ -29,43 +30,232 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
+export const inventoryKeys = {
+  all: ["business", "inventory"],
+
+  lists: () => [...inventoryKeys.all, "list"],
+  deletedLists: () => [...inventoryKeys.all, "deleted", "list"],
+  infiniteLists: () => [...inventoryKeys.lists(), "infinite"],
+
+  categoryLists: () => [...inventoryKeys.all, "category", "list"],
+  unitLists: () => [...inventoryKeys.all, "unit", "list"],
+
+  list: (filters) => [...inventoryKeys.lists(), { filters }],
+  infiniteList: (filters) => [...inventoryKeys.lists(), "infinite", filters],
+
+  infiniteTransactionList: (filters) => [
+    ...inventoryKeys.all,
+    "infinite",
+    "transactions",
+    filters,
+  ],
+
+  categoryList: (filters) => [...inventoryKeys.categoryLists(), filters],
+  unitList: (filters) => [...inventoryKeys.unitLists(), filters],
+  deletedList: (filters) => [...inventoryKeys.deletedLists(), filters],
+
+  details: () => [...inventoryKeys.all, "detail"],
+  detail: (id) => [...inventoryKeys.details(), id],
+};
+
 // queries
-function useInventoryItems(params) {
-  const {
-    business: { business },
-  } = useBusiness();
+function useInfiniteInventoryList(params) {
   return useInfiniteQuery({
     initialPageParam: 1,
-    queryKey: ["inventory", "items", "list", business.idx, params],
+    queryKey: inventoryKeys.infiniteList(params),
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
-    queryFn: getInventoryItemList(params),
     placeholderData: keepPreviousData,
+    queryFn: ({ pageParam }) =>
+      getInventoryItemList({ page: pageParam, ...params }),
   });
 }
 
-function useAllInventoryCategories(params) {
-  const {
-    business: { business },
-  } = useBusiness();
+function useInventoryItemDetail(idx, options) {
   return useQuery({
-    queryKey: ["inventory", "all", "categories", business.idx, params],
+    queryKey: inventoryKeys.detail(idx),
+    queryFn: getInventoryItemDetail(idx),
+    ...options,
+  });
+}
+
+function useCreateOrUpdateInventoryItem({ idx, onSuccess, onError }) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: idx ? updateInventoryItem(idx) : createInventoryItem,
+    onSuccess(data) {
+      queryClient.invalidateQueries({
+        queryKey: inventoryKeys.lists(),
+      });
+      idx &&
+        queryClient.invalidateQueries({
+          queryKey: inventoryKeys.detail(idx),
+        });
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError(errorResponse);
+    },
+  });
+}
+
+function useDeleteInventoryItem({ onSuccess, onError }) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteInventoryItem,
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: inventoryKeys.lists() });
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError?.(errorResponse);
+    },
+  });
+}
+
+//all-inventory-categories
+function useAllInventoryCategories(params) {
+  return useQuery({
+    queryKey: inventoryKeys.categoryList(params),
     queryFn: getAllInventoryCategories(params),
     placeholderData: keepPreviousData,
   });
 }
 
+//all-inventory-units
 function useAllInventoryUnits() {
-  const {
-    business: { business },
-  } = useBusiness();
   return useQuery({
-    queryKey: ["inventory", "all", "units", business.idx],
-    queryFn: getAllInventoryUnits(),
+    queryKey: inventoryKeys.unitList(),
+    queryFn: getAllInventoryUnits,
   });
 }
 
+//inventory item transaction
+function useInfiniteInventoryTransactionList(params) {
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: inventoryKeys.infiniteTransactionList(params),
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+    queryFn: ({ pageParam }) =>
+      getInventoryTransactionList({ page: pageParam, ...params }),
+    placeholderData: keepPreviousData,
+  });
+}
+
+function useUpdateItemStock({ idx, onSuccess, onError }) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: updateItemStock,
+    onSuccess(data) {
+      queryClient.invalidateQueries({
+        queryKey: inventoryKeys.lists(),
+      });
+      queryClient.invalidateQueries({
+        queryKey: inventoryKeys.detail(idx),
+      });
+      queryClient.invalidateQueries({
+        queryKey: inventoryKeys.infiniteTransactionList({ idx }),
+      });
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError(errorResponse);
+    },
+  });
+}
+
+function useAddReduceStock({ idx, isEditMode = false, onSuccess, onError }) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: isEditMode ? updateItemStock : addReduceStock(idx),
+    onSuccess(data) {
+      queryClient.invalidateQueries({
+        queryKey: inventoryKeys.lists(),
+      });
+      queryClient.invalidateQueries({
+        queryKey: inventoryKeys.infiniteTransactionList({ idx }),
+      });
+      queryClient.invalidateQueries({
+        queryKey: inventoryKeys.detail(idx),
+      });
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError(errorResponse);
+    },
+  });
+}
+
+function useDeleteItemTransaction({ itemId, onSuccess, onError } = {}) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteItemTransaction,
+    onSuccess(data) {
+      queryClient.invalidateQueries({
+        queryKey: inventoryKeys.infiniteTransactionList({ idx: itemId }),
+      });
+      queryClient.invalidateQueries({
+        queryKey: inventoryKeys.detail(itemId),
+      });
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError?.(errorResponse);
+    },
+  });
+}
+
+//recycle bin
+function useDeletedItems(params, options) {
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: inventoryKeys.deletedLists(params),
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+    queryFn: ({ pageParam }) =>
+      getDeletedItemsList({ page: pageParam, ...params }),
+    placeholderData: keepPreviousData,
+    ...options,
+  });
+}
+
+function useRestoreItem({ onSuccess, onError } = {}) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: restoreItem,
+    onSuccess(data) {
+      queryClient.invalidateQueries({
+        queryKey: inventoryKeys.deletedList(),
+      });
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError?.(errorResponse);
+    },
+  });
+}
+
+function useDeleteItemPermanently({ onSuccess, onError } = {}) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteItemPermanently,
+    onSuccess(data) {
+      queryClient.invalidateQueries({
+        queryKey: inventoryKeys.deletedList(),
+      });
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError?.(errorResponse);
+    },
+  });
+}
+
+//inventory batches
 function useAllInventoryBatches(idx) {
   const {
     business: { business },
@@ -73,17 +263,6 @@ function useAllInventoryBatches(idx) {
   return useQuery({
     queryKey: ["inventory", "all", "batch", business.idx],
     queryFn: getAllInventoryBatches(idx),
-  });
-}
-
-function useInventoryTransactions(id, params) {
-  console.log("query", id);
-  const {
-    business: { business },
-  } = useBusiness();
-  return useQuery({
-    queryKey: ["inventory", "transactions", id, params, business.idx],
-    queryFn: getInventoryTransactionList(id, params),
   });
 }
 
@@ -97,98 +276,21 @@ function useInventoryBatches(params) {
   });
 }
 
-function useInventoryItemDetail(id, options) {
-  const {
-    business: { business },
-  } = useBusiness();
-  return useQuery({
-    queryKey: ["inventory", "item", "detail", id, business.idx],
-    queryFn: getInventoryItemDetail(id),
-    ...options,
-  });
-}
-
-function useCreateOrUpdateInventoryItem({
-  id,
-  isEditMode = false,
-  onSuccess,
-  onError,
-}) {
+function useUpdateBatch({ id, itemId, onSuccess, onError }) {
   const queryClient = useQueryClient();
   const {
     business: { business },
   } = useBusiness();
   return useMutation({
-    mutationFn: isEditMode ? updateInventoryItem(id) : postInventoryItem,
+    mutationFn: updateInventoryBatches(id),
     onSuccess(data) {
       queryClient.invalidateQueries({
-        queryKey: ["inventory", "items", "list", business.idx],
-      });
-      if (isEditMode) {
-        queryClient.invalidateQueries({
-          queryKey: ["inventory", "item", "detail", id, business.idx],
-        });
-      }
-      onSuccess?.(data);
-    },
-    onError(errorResponse) {
-      onError(errorResponse);
-    },
-  });
-}
-
-function useCheckItemError({ onSuccess, onError }) {
-  return useMutation({
-    mutationFn: checkItemError,
-    onSuccess(data) {
-      onSuccess?.(data);
-    },
-    onError(errorResponse) {
-      onError(errorResponse);
-    },
-  });
-}
-
-function useAddReduceStock({ id, onSuccess, onError }) {
-  const queryClient = useQueryClient();
-  const {
-    business: { business },
-  } = useBusiness();
-  return useMutation({
-    mutationFn: addReduceStock(id),
-    onSuccess(data) {
-      queryClient.invalidateQueries({
-        queryKey: ["inventory", "items", "list", business.idx],
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["inventory", "transactions", id],
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["inventory", "item", "detail", id],
+        queryKey: ["inventory", "batches", itemId, business.idx],
       });
       onSuccess?.(data);
     },
     onError(errorResponse) {
       onError(errorResponse);
-    },
-  });
-}
-
-function useDeleteInventoryItem(id, { onSuccess, onError } = {}) {
-  const queryClient = useQueryClient();
-  const {
-    business: { business },
-  } = useBusiness();
-  return useMutation({
-    mutationFn: deleteInventoryItem(id),
-    onSuccess(data) {
-      queryClient.invalidateQueries({
-        queryKey: ["inventory", "items", "list", business.idx],
-      });
-      onSuccess?.(data);
-    },
-    onError(errorResponse) {
-      onError?.(errorResponse);
     },
   });
 }
@@ -273,98 +375,25 @@ function useDeleteInventorySerialNumber(
   });
 }
 
-function useUpdateBatch({ id, itemId, onSuccess, onError }) {
-  const queryClient = useQueryClient();
-  const {
-    business: { business },
-  } = useBusiness();
-  return useMutation({
-    mutationFn: updateInventoryBatches(id),
-    onSuccess(data) {
-      queryClient.invalidateQueries({
-        queryKey: ["inventory", "batches", itemId, business.idx],
-      });
-      onSuccess?.(data);
-    },
-    onError(errorResponse) {
-      onError(errorResponse);
-    },
-  });
-}
-
-//recycle bin
-function useDeletedItems(params, options) {
-  const {
-    business: { business },
-  } = useBusiness();
-  return useInfiniteQuery({
-    initialPageParam: 1,
-    queryKey: ["inventory", "list", "deleted", business.idx, params],
-    getNextPageParam(lastPage, allPages) {
-      return lastPage.next ? allPages.length + 1 : undefined;
-    },
-    queryFn: getDeletedItemsList(params),
-    placeholderData: keepPreviousData,
-    ...options,
-  });
-}
-
-function useRestoreItem({ onSuccess, onError } = {}) {
-  const queryClient = useQueryClient();
-  const {
-    business: { business },
-  } = useBusiness();
-  return useMutation({
-    mutationFn: restoreItem(),
-    onSuccess(data) {
-      queryClient.invalidateQueries({
-        queryKey: ["inventory", "list", "deleted", business.idx],
-      });
-      onSuccess?.(data);
-    },
-    onError(errorResponse) {
-      onError?.(errorResponse);
-    },
-  });
-}
-
-function useDeleteItemPermanently({ onSuccess, onError } = {}) {
-  const queryClient = useQueryClient();
-  const {
-    business: { business },
-  } = useBusiness();
-  return useMutation({
-    mutationFn: deleteItemPermanently(),
-    onSuccess(data) {
-      queryClient.invalidateQueries({
-        queryKey: ["inventory", "list", "deleted", business.idx],
-      });
-      onSuccess?.(data);
-    },
-    onError(errorResponse) {
-      onError?.(errorResponse);
-    },
-  });
-}
-
 export {
-  useInventoryItems,
+  useInfiniteInventoryList,
   useAllInventoryCategories,
   useAllInventoryUnits,
-  useInventoryTransactions,
+  useInfiniteInventoryTransactionList,
   useInventoryItemDetail,
   useCreateOrUpdateInventoryItem,
   useDeleteInventoryItem,
   useInventorySerialNumbers,
   useAddReduceStock,
+  useUpdateItemStock,
   useUpdateSerialNumber,
   useReduceSerialNumber,
   useDeleteInventorySerialNumber,
   useInventoryBatches,
   useUpdateBatch,
   useAllInventoryBatches,
-  useCheckItemError,
   useDeletedItems,
   useRestoreItem,
   useDeleteItemPermanently,
+  useDeleteItemTransaction,
 };

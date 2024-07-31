@@ -1,10 +1,13 @@
+import { CancelEditDialog } from "@/components/import-data/cancel-edit-dialog";
 import { CsvDropzone } from "@/components/import-data/csv-dropzone";
 import { ImportButton, ITEMS } from "@/components/import-data/import-btn";
 import { ImportItemsSteps } from "@/components/import-data/items/import-items-steps";
 import { ItemsTable } from "@/components/import-data/items/items-table";
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { HeadingLg } from "@/components/ui/typography";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import { NextSeo } from "next-seo";
 import { Fragment, useCallback, useState } from "react";
 
 const tabOptions = [
@@ -19,14 +22,14 @@ const tabOptions = [
 ];
 
 const alreadyExistErrorMessage = {
-  name: "Items with the same name Already Exist.",
-  //because there is no api to test it, removed for now
-  // code: "Item's with the same code Already Exist",
+  name: "Item name already exists.",
+  code: "Item code already exists.",
 };
 
 const missingErrorMessage = {
   name: "Item Name is Missing.",
   category: "Category Name is Missing.",
+  code: "Item Code is Missing.",
 };
 
 const typeCastingErrorMessage = {
@@ -60,7 +63,7 @@ export default function ImportItemsPage() {
         error = true;
         modifiedRow[column] = {
           type: "error",
-          title: cell ? "Error" : "Missing",
+          title: cell ? cell : "Missing",
           message: !cell
             ? missingErrorMessage[column]
             : errorEntry[column]?.[0],
@@ -74,18 +77,19 @@ export default function ImportItemsPage() {
           message: `${column === "name" ? "Item Name" : "Category"} is Missing`,
           [column]: cell,
         };
-      } else if (cell && column === "name") {
-        const alreadyExist = cache[column].includes(cell);
+      } else if ((cell && column === "name") || (cell && column === "code")) {
+        const trimmedCell = cell?.toString().toLowerCase().replace(/\s+/g, "");
+        const alreadyExist = cache[column].includes(trimmedCell);
         if (alreadyExist) {
           error = true;
           modifiedRow[column] = {
             type: "error",
-            title: "Error",
+            title: cell || "Error",
             message: alreadyExistErrorMessage[column],
             [column]: cell,
           };
         } else {
-          cache[column].push(cell);
+          cache[column].push(trimmedCell);
         }
       } else if (
         column === "sales_price" ||
@@ -97,7 +101,7 @@ export default function ImportItemsPage() {
           error = true;
           modifiedRow[column] = {
             type: "error",
-            title: "Error",
+            title: cell || "Error",
             message: typeCastingErrorMessage[column],
             [column]: cell,
           };
@@ -105,7 +109,7 @@ export default function ImportItemsPage() {
           error = true;
           modifiedRow[column] = {
             type: "error",
-            title: "Error",
+            title: cell || "Error",
             message: "This field cannot be negative.",
             [column]: cell,
           };
@@ -145,60 +149,72 @@ export default function ImportItemsPage() {
   }, []);
 
   return (
-    <Page>
-      {!!data.length ? (
-        <Fragment>
-          <PageHeader back title="Confirm Import Items">
-            <PageActions>
-              <ImportButton
-                type={ITEMS}
-                data={itemsToImport}
-                noOfImports={itemsToImport.length}
-                noOfErrors={itemsWithError.length}
-                populate={populate}
+    <>
+      <NextSeo title="Import Items" />
+      <Page>
+        {!!data.length ? (
+          <Fragment>
+            <div className="gap-x-3 flex items-center">
+              <CancelEditDialog
+                onBack={() => {
+                  setData([]);
+                  setErrors([]);
+                }}
               />
-            </PageActions>
-          </PageHeader>
-          <Tabs className="mt-7" defaultValue={tabOptions[0].value}>
-            <TabsList>
-              {tabOptions.map(({ label, value }) => (
-                <TabsTrigger key={value} value={value}>
-                  {label} (
-                  {value === "itemsWithError"
-                    ? itemsWithError.length
-                    : itemsToImport.length}
-                  )
-                </TabsTrigger>
-              ))}
-            </TabsList>
-            <div className="mt-6">
-              <TabsContent value={tabOptions[0].value}>
-                <ItemsTable
+              <HeadingLg>Confirm Import Items</HeadingLg>
+              <PageActions>
+                <ImportButton
+                  type={ITEMS}
                   data={itemsToImport}
-                  deleteRow={deleteRow}
-                  updateRow={updateRow}
+                  noOfImports={itemsToImport.length}
+                  noOfErrors={itemsWithError.length}
+                  populate={populate}
                 />
-              </TabsContent>
-              <TabsContent value={tabOptions[1].value}>
-                <ItemsTable
-                  data={itemsWithError}
-                  deleteRow={deleteRow}
-                  updateRow={updateRow}
-                />
-              </TabsContent>
+              </PageActions>
             </div>
-          </Tabs>
-        </Fragment>
-      ) : (
-        <Fragment>
-          <PageHeader back title="Import Items in 3 Steps" />
-          <div className="mt-6 grid md:grid-cols-2 gap-8">
-            <ImportItemsSteps />
-            <CsvDropzone populate={populate} />
-          </div>
-        </Fragment>
-      )}
-    </Page>
+            <Tabs className="mt-7" defaultValue={tabOptions[0].value}>
+              <TabsList>
+                {tabOptions.map(({ label, value }) => (
+                  <TabsTrigger key={value} value={value}>
+                    {label} (
+                    {value === "itemsWithError"
+                      ? itemsWithError.length
+                      : itemsToImport.length}
+                    )
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+              <div className="mt-6">
+                <TabsContent value={tabOptions[0].value}>
+                  <ItemsTable
+                    data={itemsToImport}
+                    deleteRow={deleteRow}
+                    updateRow={updateRow}
+                  />
+                </TabsContent>
+                <TabsContent value={tabOptions[1].value}>
+                  <ItemsTable
+                    data={itemsWithError}
+                    deleteRow={deleteRow}
+                    updateRow={updateRow}
+                    errors={errors}
+                    isError
+                  />
+                </TabsContent>
+              </div>
+            </Tabs>
+          </Fragment>
+        ) : (
+          <Fragment>
+            <PageHeader title="Import Items in 3 Steps" />
+            <div className="mt-6 grid md:grid-cols-2 gap-8">
+              <ImportItemsSteps />
+              <CsvDropzone populate={populate} />
+            </div>
+          </Fragment>
+        )}
+      </Page>
+    </>
   );
 }
 

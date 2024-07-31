@@ -33,12 +33,16 @@ const CategoryDialogContent = ({ title, leadingNode, children }) => {
   );
 };
 
-const AddEditCategoryForm = ({ afterSuccess, mode, category, ...props }) => {
+const AddEditCategoryForm = ({
+  afterSuccess,
+  isEditMode,
+  category,
+  ...props
+}) => {
   const { toast } = useToast();
-  const isEditMode = mode === "edit";
 
   const createOrUpdateCategoryMutation = useCreateOrUpdateInventoryCategory({
-    mode,
+    isEditMode,
     onSuccess: (data) => {
       afterSuccess();
       toast({
@@ -81,7 +85,7 @@ const AddEditCategoryForm = ({ afterSuccess, mode, category, ...props }) => {
                 <FormControl>
                   <Input
                     intent="transparent"
-                    placeholder="Enter category Name"
+                    placeholder="Enter category name"
                     {...field}
                   />
                 </FormControl>
@@ -107,7 +111,7 @@ const AddEditCategoryForm = ({ afterSuccess, mode, category, ...props }) => {
 };
 
 const categorySchema = z.object({
-  name: z.string().min(1, { message: "Category Name is required" }),
+  name: z.string().min(1, { message: "Category name is required" }),
 });
 
 export { CategoryDialogContent, AddEditCategoryForm };

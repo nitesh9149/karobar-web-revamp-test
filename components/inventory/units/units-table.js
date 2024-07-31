@@ -21,6 +21,8 @@ import {
 import Image from "next/image";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useDebounce } from "@/hooks/use-debounce";
+import { TextHoverCard } from "@/components/hover-cards";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 
 export function UnitsTable() {
   const [search, setSearch] = useState("");
@@ -63,7 +65,7 @@ export function UnitsTable() {
               <TableRow>
                 <TableHead>Unit Name</TableHead>
                 <TableHead>Short Unit Name</TableHead>
-                <TableHead className="text-right">Action</TableHead>
+                <TableHead action>Action</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -73,10 +75,17 @@ export function UnitsTable() {
                 unitsList.map(({ idx, name, short }) => {
                   return (
                     <TableRow key={idx}>
-                      <TableCell>{name}</TableCell>
-                      <TableCell>{short}</TableCell>
-                      <TableCell>
-                        <div className="flex justify-end">
+                      <TableCell className="max-w-[250px]">
+                        {name ? (
+                          <TextHoverCard className="max-w-full" text={name} />
+                        ) : (
+                          TABLE_FALLBACK_TEXT
+                        )}
+                      </TableCell>
+                      <TableCell>{short || TABLE_FALLBACK_TEXT}</TableCell>
+                      {/* changed to reflect UI */}
+                      <TableCell action>
+                        <div className="flex gap-2">
                           <AddEditUnitDailog
                             isEditMode={true}
                             unitDetails={{ idx, name, short }}

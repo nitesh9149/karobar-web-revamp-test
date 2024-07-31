@@ -17,6 +17,12 @@ import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { ImportEmptySection } from "../import-empty-section";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card";
 
 const partyColumnMap = {
   "Party Name": "name",
@@ -36,8 +42,8 @@ export const partyColumns = [
   "Address",
 ];
 
-function PartiesTable({ data, deleteRow, updateRow }) {
-  console.log("paryy-da", data);
+function PartiesTable({ data, deleteRow, updateRow, errors, isError = false }) {
+  if (!data?.length) return <ImportEmptySection isError={isError} />;
   return (
     <Table>
       <TableHeader>
@@ -53,6 +59,7 @@ function PartiesTable({ data, deleteRow, updateRow }) {
           <PartyRow
             key={row.local_id}
             row={row}
+            errors={errors}
             updateRow={updateRow}
             deleteRow={deleteRow}
           />
@@ -62,12 +69,14 @@ function PartiesTable({ data, deleteRow, updateRow }) {
   );
 }
 
-const PartyRow = ({ row, updateRow, deleteRow }) => {
+const PartyRow = ({ row, updateRow, deleteRow, errors }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
   const [isModalOpen, setModalOpen] = useState(false);
+  const rowId = row.local_id.toString();
+  const rowError = errors?.find((error) => Object.keys(error)[0] === rowId);
   return (
     <>
-      <TableRow onClick={() => setModalOpen(true)}>
+      <TableRow className="cursor-pointer" onClick={() => setModalOpen(true)}>
         {partyColumns.map((column) => {
           const rowKey = partyColumnMap[column];
           const cell = row[rowKey];
@@ -91,7 +100,9 @@ const PartyRow = ({ row, updateRow, deleteRow }) => {
                           />
                         </svg>
                       </span>
-                      <span>{cell.title}</span>
+                      <span className="max-w-[200px] truncate">
+                        {cell.title}
+                      </span>
                     </button>
                   </TooltipTrigger>
                   <TooltipContent
@@ -100,6 +111,12 @@ const PartyRow = ({ row, updateRow, deleteRow }) => {
                     title={cell.message}
                   />
                 </Tooltip>
+              ) : column === "Party Name" || column === "Address" ? (
+                cell ? (
+                  <ImportDataHoverCard name={cell} />
+                ) : (
+                  TABLE_FALLBACK_TEXT
+                )
               ) : column === "Opening Balance" ? (
                 currencyFormatter(Math.abs(cell))
               ) : column === "Receivable/Payable" ||
@@ -113,25 +130,35 @@ const PartyRow = ({ row, updateRow, deleteRow }) => {
           );
         })}
         <TableCell>
-          <IconButton
-            label="Edit"
-            intent="neutralSoft"
-            className="bg-transparent"
-            onClick={() => setModalOpen(true)}
-          >
-            <EditIcon />
-          </IconButton>
-          <IconButton
-            label="Delete"
-            onClick={(e) => {
-              e.stopPropagation();
-              deleteRow(row.local_id);
-            }}
-            intent="neutralSoft"
-            className="bg-transparent hover:text-icon-error text-icon-error"
-          >
-            <TrashIcon />
-          </IconButton>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <IconButton
+                label="Edit"
+                intent="neutralSoft"
+                className="bg-transparent"
+                onClick={() => setModalOpen(true)}
+              >
+                <EditIcon />
+              </IconButton>
+            </TooltipTrigger>
+            <TooltipContent title="Edit Party" />
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <IconButton
+                label="Delete"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  deleteRow(row.local_id);
+                }}
+                intent="neutralSoft"
+                className="bg-transparent hover:text-icon-error text-icon-error"
+              >
+                <TrashIcon />
+              </IconButton>
+            </TooltipTrigger>
+            <TooltipContent title="Delete Party" />
+          </Tooltip>
         </TableCell>
       </TableRow>
       <Dialog open={isModalOpen} onOpenChange={setModalOpen}>
@@ -139,12 +166,30 @@ const PartyRow = ({ row, updateRow, deleteRow }) => {
           <ImportPartyDetailForm
             partyData={row}
             updateRow={updateRow}
+            deleteRow={deleteRow}
             rowId={row.local_id}
+            errors={rowError ? rowError[rowId] : null}
             afterSubmit={() => setModalOpen(false)}
           />
         </ImportPartyDetailModal>
       </Dialog>
     </>
+  );
+};
+
+export const ImportDataHoverCard = ({ name }) => {
+  return (
+    <HoverCard>
+      <HoverCardTrigger className="inline-block max-w-[200px] truncate cursor-pointer">
+        {name}
+      </HoverCardTrigger>
+      <HoverCardContent
+        align="start"
+        className="break-all text-wrap max-w-[200px]"
+      >
+        {name}
+      </HoverCardContent>
+    </HoverCard>
   );
 };
 

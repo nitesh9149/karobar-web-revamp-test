@@ -20,26 +20,23 @@ import { businessTypes } from "@/data/business";
 import { RedirectLoader } from "../redirect-loader";
 import { useAuth } from "@/context/auth";
 import { useRouter } from "next/router";
-import { CountrySelect, useCountryList } from "./country-select";
-import { PROFILE_TYPES } from "../profile-type-radio-group";
+import { CountrySelect } from "./country-select";
 import { ArrowLeftIcon } from "../icons";
 import { REGION } from "@/config/region";
 import { BusinessCategoryComboBox } from "../business-category-combobox";
-import { useCreateBusiness } from "@/query-mutations/business";
 import Cookies from "js-cookie";
-import { BUSINESS_IDX } from "@/data/constants";
+import { BUSINESS_IDX, PROFILE_TYPES } from "@/data/constants";
 import { useBusiness } from "@/context/business";
+import { useCreateBusiness } from "@/features/business/queries-mutations";
 
 function AccountSetup({ profileType, stepBack }) {
   const router = useRouter();
   const { toast } = useToast();
   const { user, setUserInfo } = useAuth();
   const { setBusinessInfo } = useBusiness();
-  const { data: countries } = useCountryList();
-
-  const countryIdx = countries?.find(
+  const countryCode = REGION.countries.find(
     (country) => country.code === user.country?.code
-  )?.idx;
+  )?.code;
 
   const { mutate: accountSetupFn, isSuccess, isPending } = useCreateBusiness();
 
@@ -63,7 +60,7 @@ function AccountSetup({ profileType, stepBack }) {
       // select will always be a falsy value.
       // So we are using countryIdx as a fallback
       // value
-      country: country || countryIdx,
+      country: country || countryCode,
       profile_type: profileType,
       meta: {
         user_full_name: name,
@@ -121,6 +118,7 @@ function AccountSetup({ profileType, stepBack }) {
   return (
     <>
       {isSuccess && <RedirectLoader />}
+
       <div className="md:p-12 mx-auto md:shadow-3 bg-background rounded-5 max-w-[550px] w-full">
         <div className="mb-16">
           <LightAndClassicModeImage>

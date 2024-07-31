@@ -51,46 +51,27 @@ function HeadingSm({ as: Tag = "h2", className, ...props }) {
   );
 }
 
-function BodyLg({ weight = "500", as: Tag = "h3", className, ...props }) {
-  const weightClassName = {
-    400: "font-normal",
-    500: "font-medium",
-    600: "font-semibold",
-    700: "font-bold",
-  };
-
-  if (!Object.keys(weightClassName).includes(weight))
-    throw new Error("Specified weight is not available as an option");
+function BodyLg({ weight, as: Tag = "h3", className, ...props }) {
+  if (process.env.NODE_ENV === "development" && weight) {
+    throw new Error("weight prop is not supported. Please use className");
+  }
 
   return (
     <Tag
-      className={cn("text-18 text-default", weightClassName[weight], className)}
+      className={cn("font-bold text-18 text-default", className)}
       {...props}
     />
   );
 }
 
-function BodyMd({ weight = "400", as: Tag = "h3", className, ...props }) {
-  // We have already exposed className, so there is no need of defining a weight prop
-  // Please refactor the code where you have used weight
-
-  // const weightClassName = {
-  //   400: "font-normal",
-  //   500: "font-medium",
-  //   600: "font-semibold",
-  //   700: "font-bold",
-  // };
-
-  // if (!Object.keys(weightClassName).includes(weight))
-  //   throw new Error("Specified weight is not available as an option");
+function BodyMd({ weight, as: Tag = "h3", className, ...props }) {
+  if (process.env.NODE_ENV === "development" && weight) {
+    throw new Error("weight prop is not supported. Please use className");
+  }
 
   return (
     <Tag
-      className={cn(
-        "text-16 text-default",
-        // weightClassName[weight]
-        className
-      )}
+      className={cn("text-16 text-default font-normal", className)}
       {...props}
     />
   );

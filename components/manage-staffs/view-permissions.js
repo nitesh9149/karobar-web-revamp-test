@@ -1,13 +1,15 @@
 import React, { useState } from "react";
 import {
   Dialog,
+  DialogBack,
+  DialogClose,
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
   DialogTrigger,
 } from "../ui/dialog";
 import { BodyMd, HeadingSm } from "../ui/typography";
-import { ChevronLeft, EditIcon } from "../icons";
+import { ArrowLeftIcon, CheckIcon, EditIcon } from "../icons";
 import { Button } from "../ui/button";
 import { cn } from "@/utils";
 import {
@@ -38,6 +40,7 @@ const ViewPermissions = ({
   selectedRole,
   rolePermissionsList,
   permissionsList,
+  setRolePermissionValues,
   showEditPermissionsDialog,
   setShowEditPermissionsDialog,
   ...props
@@ -149,27 +152,27 @@ const ViewPermissions = ({
           <EditPermissionsDialogContent
             title={`${selectedRole.label}'s Permissions`}
             leadingNode={
-              <IconButton
-                intent="ghost"
-                label="Back to Add Staff"
+              <DialogBack
                 onClick={() => {
                   setShowEditPermissionsDialog(false);
                 }}
-              >
-                <ChevronLeft />
-              </IconButton>
+              />
             }
           >
             <EditPermissionsForm
               role={selectedRole.value}
               rolePermissionsList={rolePermissionsList}
               permissionsList={permissionsList}
+              setRolePermissionValues={setRolePermissionValues}
               savePermission={() => {
                 setShowEditPermissionsDialog(false);
               }}
             />
           </EditPermissionsDialogContent>
         </Dialog>
+        <DialogClose>
+          <Button iconStart={CheckIcon}>Done</Button>
+        </DialogClose>
       </DialogFooterBordered>
     </div>
   );

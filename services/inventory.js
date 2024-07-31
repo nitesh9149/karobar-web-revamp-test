@@ -1,12 +1,35 @@
 import { authAxios } from "@/lib/axios";
 
-function getInventoryItemList(params) {
-  return async ({ pageParam }) => {
-    const response = await authAxios.get("/inventory-items/", {
-      params: { page: pageParam, ...params },
-    });
+async function getInventoryItemList(params) {
+  const response = await authAxios.get("/inventory-items/", { params });
+  return response.data;
+}
+
+function getInventoryItemDetail(idx) {
+  return async () => {
+    const response = await authAxios.get(`/inventory-items/${idx}/`);
     return response.data;
   };
+}
+
+async function createInventoryItem(formData) {
+  const response = await authAxios.post(`/inventory-items/`, formData);
+  return response.data;
+}
+
+function updateInventoryItem(idx) {
+  return async (formData) => {
+    const response = await authAxios.patch(
+      `/inventory-items/${idx}/`,
+      formData
+    );
+    return response.data;
+  };
+}
+
+async function deleteInventoryItem(idx) {
+  const response = await authAxios.delete(`/inventory-items/${idx}/`);
+  return response.data;
 }
 
 function getAllInventoryCategories(params) {
@@ -28,18 +51,16 @@ function getAllInventoryBatches(idx) {
   };
 }
 
-function getInventoryTransactionList(id, params) {
-  console.log("fn", id, params);
-  return async () => {
-    const response = await authAxios.get(
-      `/inventory-items/${id}/transactions/`,
-      {
-        params,
-      }
-    );
-    return response.data;
-  };
+async function getInventoryTransactionList({ idx, ...params }) {
+  const response = await authAxios.get(
+    `/inventory-items/${idx}/transactions/`,
+    {
+      params,
+    }
+  );
+  return response.data;
 }
+
 function getInventoryBatchList(params) {
   return async () => {
     const response = await authAxios.get(`/inventory-batches/`, {
@@ -49,24 +70,8 @@ function getInventoryBatchList(params) {
   };
 }
 
-function getAllInventoryUnits(params) {
-  return async () => {
-    const response = await authAxios.get("/inventory-units/search-units/", {
-      params,
-    });
-    return response.data;
-  };
-}
-
-function getInventoryItemDetail(id) {
-  return async () => {
-    const response = await authAxios.get(`/inventory-items/${id}/`);
-    return response.data;
-  };
-}
-
-async function postInventoryItem(formData) {
-  const response = await authAxios.post(`/inventory-items/`, formData);
+async function getAllInventoryUnits() {
+  const response = await authAxios.get("/inventory-units/search-units/");
   return response.data;
 }
 
@@ -75,13 +80,6 @@ async function checkItemError(formData) {
     params: { check_input_error: true },
   });
   return response.data;
-}
-
-function updateInventoryItem(id) {
-  return async (formData) => {
-    const response = await authAxios.patch(`/inventory-items/${id}/`, formData);
-    return response.data;
-  };
 }
 
 function addReduceStock(id) {
@@ -94,11 +92,19 @@ function addReduceStock(id) {
   };
 }
 
-function deleteInventoryItem(id) {
-  return async () => {
-    const response = await authAxios.delete(`/inventory-items/${id}/`);
-    return response.data;
-  };
+async function updateItemStock({ id, ...payload }) {
+  const response = await authAxios.patch(
+    `/inventory-items/transactions/${id}/`,
+    payload
+  );
+  return response.data;
+}
+
+async function deleteItemTransaction(idx) {
+  const response = await authAxios.delete(
+    `/inventory-items/transactions/${idx}/`
+  );
+  return response.data;
 }
 
 //serial numbers
@@ -149,30 +155,24 @@ function updateInventoryBatches(id) {
 }
 
 //recycle bin
-function getDeletedItemsList(params) {
-  return async ({ pageParam }) => {
-    const response = await authAxios.get("/inventory-items/deleted-items/", {
-      params,
-    });
-    return response.data;
-  };
+async function getDeletedItemsList(params) {
+  const response = await authAxios.get("/inventory-items/deleted-items/", {
+    params,
+  });
+  return response.data;
 }
 
-function restoreItem() {
-  return async (id) => {
-    const response = await authAxios.get(`/inventory-items/${id}/restore/`);
-    return response.data;
-  };
+async function restoreItem(idx) {
+  const response = await authAxios.get(`/inventory-items/${idx}/restore/`);
+  return response.data;
 }
 
-function deleteItemPermanently() {
-  return async (params) => {
-    const response = await authAxios.post(
-      `/inventory-items/delete-permanently/`,
-      { ...params }
-    );
-    return response.data;
-  };
+async function deleteItemPermanently(params) {
+  const response = await authAxios.post(
+    `/inventory-items/delete-permanently/`,
+    { ...params }
+  );
+  return response.data;
 }
 
 export {
@@ -181,7 +181,7 @@ export {
   getInventoryBatchList,
   getAllInventoryUnits,
   getInventoryTransactionList,
-  postInventoryItem,
+  createInventoryItem,
   getInventoryItemDetail,
   updateInventoryItem,
   deleteInventoryItem,
@@ -196,4 +196,6 @@ export {
   getDeletedItemsList,
   restoreItem,
   deleteItemPermanently,
+  deleteItemTransaction,
+  updateItemStock,
 };

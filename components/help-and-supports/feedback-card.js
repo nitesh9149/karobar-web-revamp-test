@@ -9,10 +9,10 @@ function FeedbackCard() {
   return (
     <Card className="bg-secondary">
       <CardBody className="w-full">
-        <HeadingLg className="pb-3">Callback or Feedback?</HeadingLg>
-        <BodyMd weight={"400"} className="text-default-secondary pb-5">
-          Would you like us to give you a callback, or do you have some feedback
-          for us? Let us know below!
+        <HeadingLg className="pb-3">Want to give feedback?</HeadingLg>
+        <BodyMd className="text-default-secondary pb-5 font-normal">
+          We would love to hear from you for any suggestions and you can also
+          request a callback from us.
         </BodyMd>
         <div className="flex flex-wrap gap-3 w-full">
           <SendFeedbackDialog>

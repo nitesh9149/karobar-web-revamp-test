@@ -1,8 +1,8 @@
 import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
-
 import { cn } from "@/utils";
 import { cva } from "class-variance-authority";
+import * as ScrollAreaPrimitive from "@radix-ui/react-scroll-area";
 
 const Select = SelectPrimitive.Root;
 const SelectGroup = SelectPrimitive.Group;
@@ -10,21 +10,19 @@ const SelectValue = SelectPrimitive.Value;
 const SelectItemText = SelectPrimitive.ItemText;
 
 const selectTriggerVariants = cva(
-  "group data-[placeholder]:text-default-secondary text-default flex items-center ring-offset-2 ring-offset-soft justify-between outline-none focus-visible:ring-2 focus-visible:ring-focus transition py-2 rounded-4 text-14 disabled:cursor-not-allowed disabled:text-disabled disabled:bg-surface-disabled",
+  "flex-shrink-0 group data-[placeholder]:text-default-secondary text-default flex items-center ring-offset-2 ring-offset-soft justify-between outline-none focus:ring-2 focus:ring-focus transition py-2 rounded-4 text-14 disabled:cursor-not-allowed disabled:text-disabled disabled:bg-surface-disabled",
   {
     variants: {
       intent: {
         outline: "border-border border hover:border-hover",
         fill: "bg-surface hover:bg-surface-hover",
         ghost: "bg-transparent text-default",
-        // used inside forms
         form: "relative hover:bg-secondary active:border-hover active:bg-secondary bg-background focus:outline-none data-[placeholder]:text-default-tertiary text-default text-16 border-border border hover:border-hover",
-        //used inside forms inside dialogs
         transparent:
           "relative hover:bg-secondary active:border-hover active:bg-secondary bg-transparent focus:outline-none data-[placeholder]:text-default-tertiary text-default text-16 border-border border hover:border-hover",
       },
-      readOnly: {
-        true: "text-default hover:text-default bg-surface-disabled hover:bg-surface-disabled pointer-events-none",
+      disabled: {
+        true: "!text-default hover:text-default bg-surface-disabled hover:bg-surface-disabled pointer-events-none",
       },
       error: {
         true: "bg-surface-error hover:bg-surface-error border-error hover:border-error",
@@ -50,8 +48,8 @@ const SelectTrigger = React.forwardRef(
       startIcon,
       endIcon,
       size,
-      readOnly,
-      error,
+      disabled = false,
+      error = false,
       ...props
     },
     ref
@@ -63,10 +61,11 @@ const SelectTrigger = React.forwardRef(
           intent,
           size,
           error: !!error,
-          readOnly,
+          disabled,
           className: cn(startIcon && "pl-10", className),
         })
       )}
+      disabled={disabled}
       {...props}
     >
       {startIcon && (
@@ -80,7 +79,7 @@ const SelectTrigger = React.forwardRef(
           {startIcon}
         </span>
       )}
-      {children}
+      <span className="truncate">{children}</span>
       <SelectPrimitive.Icon className="text-icon-icon hover:text-icon-hover ml-3 group-disabled:text-icon-disabled">
         {endIcon ?? (
           <svg
@@ -109,7 +108,9 @@ const SelectContent = React.forwardRef(
   (
     {
       className,
-      sameAsTriggerWidth,
+      sameAsTriggerWidth = false,
+      occupyAvailableHeight = false,
+      fixedContent,
       children,
       align = "end",
       position = "popper",
@@ -121,21 +122,46 @@ const SelectContent = React.forwardRef(
       <SelectPrimitive.Content
         ref={ref}
         className={cn(
-          "relative z-50 p-2 max-h-96 overflow-x-hidden overflow-y-auto scrollbar-thin rounded-4 border bg-background border-border text-default shadow-5 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+          "relative z-50 rounded-4 border bg-background border-border text-default shadow-5 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
           position === "popper" &&
-            "max-h-[var(--radix-select-content-available-height)] data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
-          className,
+            "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
           sameAsTriggerWidth
             ? "w-[var(--radix-select-trigger-width)]"
-            : "min-w-[12rem]"
+            : "min-w-[12rem]",
+          className
         )}
         align={align}
         position={position}
         {...props}
       >
-        <SelectPrimitive.Viewport className={cn("p-1")}>
-          {children}
-        </SelectPrimitive.Viewport>
+        <ScrollAreaPrimitive.Root className="w-full h-full" type="auto">
+          <SelectPrimitive.Viewport
+            asChild
+            className={cn(
+              "p-2",
+              fixedContent && "pb-0",
+              occupyAvailableHeight
+                ? "max-h-[var(--radix-select-content-available-height)]"
+                : "max-h-56"
+            )}
+          >
+            <ScrollAreaPrimitive.Viewport
+              style={{ overflowY: undefined }}
+              className="w-full h-full"
+            >
+              {children}
+            </ScrollAreaPrimitive.Viewport>
+          </SelectPrimitive.Viewport>
+
+          <ScrollAreaPrimitive.Scrollbar
+            orientation="vertical"
+            style={{ boxSizing: "unset" }}
+            className="w-1 py-1.5 px-0.5"
+          >
+            <ScrollAreaPrimitive.Thumb className="rounded-2 bg-thumb" />
+          </ScrollAreaPrimitive.Scrollbar>
+        </ScrollAreaPrimitive.Root>
+        {fixedContent}
       </SelectPrimitive.Content>
     </SelectPrimitive.Portal>
   )
@@ -157,7 +183,10 @@ const SelectLabel = React.forwardRef(({ className, ...props }, ref) => (
 SelectLabel.displayName = SelectPrimitive.Label.displayName;
 
 const SelectItem = React.forwardRef(
-  ({ className, children, hideIcon = false, ...props }, ref) => (
+  (
+    { className, children, showCheckIcon = false, hideIcon = false, ...props },
+    ref
+  ) => (
     <SelectPrimitive.Item
       ref={ref}
       className={cn(
@@ -167,34 +196,36 @@ const SelectItem = React.forwardRef(
       )}
       {...props}
     >
-      <SelectPrimitive.ItemIndicator className="text-icon-primary absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="16"
-          height="16"
-          fill="none"
-          viewBox="0 0 16 16"
-          className="w-4 h-4"
-        >
-          <mask
-            id="mask0_2046_785"
-            style={{ maskType: "alpha" }}
+      {!hideIcon && (
+        <SelectPrimitive.ItemIndicator className="text-icon-primary absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
             width="16"
             height="16"
-            x="0"
-            y="0"
-            maskUnits="userSpaceOnUse"
+            fill="none"
+            viewBox="0 0 16 16"
+            className="w-4 h-4"
           >
-            <path fill="#D9D9D9" d="M0 0H16V16H0z"></path>
-          </mask>
-          <g mask="url(#mask0_2046_785)">
-            <path
-              fill="currentColor"
-              d="M6.367 10.1l5.65-5.65a.65.65 0 01.475-.2c.183 0 .341.067.475.2.133.133.2.292.2.475a.649.649 0 01-.2.475l-6.134 6.133a.64.64 0 01-.466.2.64.64 0 01-.467-.2L3.033 8.667a.62.62 0 01-.191-.475.68.68 0 01.208-.475.649.649 0 01.475-.2c.183 0 .342.066.475.2L6.367 10.1z"
-            ></path>
-          </g>
-        </svg>
-      </SelectPrimitive.ItemIndicator>
+            <mask
+              id="mask0_2046_785"
+              style={{ maskType: "alpha" }}
+              width="16"
+              height="16"
+              x="0"
+              y="0"
+              maskUnits="userSpaceOnUse"
+            >
+              <path fill="#D9D9D9" d="M0 0H16V16H0z"></path>
+            </mask>
+            <g mask="url(#mask0_2046_785)">
+              <path
+                fill="currentColor"
+                d="M6.367 10.1l5.65-5.65a.65.65 0 01.475-.2c.183 0 .341.067.475.2.133.133.2.292.2.475a.649.649 0 01-.2.475l-6.134 6.133a.64.64 0 01-.466.2.64.64 0 01-.467-.2L3.033 8.667a.62.62 0 01-.191-.475.68.68 0 01.208-.475.649.649 0 01.475-.2c.183 0 .342.066.475.2L6.367 10.1z"
+              ></path>
+            </g>
+          </svg>
+        </SelectPrimitive.ItemIndicator>
+      )}
       {children}
     </SelectPrimitive.Item>
   )

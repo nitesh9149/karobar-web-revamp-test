@@ -11,11 +11,14 @@ function DownloadSampleButton({ sample, ...props }) {
     const link = document.createElement("a");
     link.href =
       sample === "party"
-        ? "/img/parties-sample.xlsx"
+        ? "/img/Import Parties Sample.xlsx"
         : sample === "item"
-        ? "/img/items-sample.xlsx"
+        ? "/img/Import Items Sample.xlsx"
         : null;
-    link.download = `${sample}-sample.xlsx`;
+    link.download =
+      sample === "party"
+        ? "Import Parties Sample.xlsx"
+        : "Import Items Sample.xlsx";
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

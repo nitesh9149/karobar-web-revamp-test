@@ -1,4 +1,3 @@
-"use client";
 import Image from "next/image";
 import React, { useCallback, useEffect, useState } from "react";
 import { IconButton } from "./ui/icon-button";
@@ -9,9 +8,9 @@ import { useToast } from "@/hooks/use-toast";
 export const MultiImageUpload = ({
   value,
   onChange,
-  readOnly = false,
   imageCount = 3,
   className = "",
+  disabled = false,
 }) => {
   const { toast } = useToast();
   const [deletionOrderIdx, setDeletionOrderIdx] = useState([]);
@@ -64,8 +63,10 @@ export const MultiImageUpload = ({
   );
 
   const { getRootProps, getInputProps, rootRef } = useDropzone({
+    disabled,
     accept: {
-      "image/*": [".jpeg", ".jpg", ".png"],
+      "image/jpeg": [".jpeg", ".jpg"],
+      "image/png": [".png"],
     },
     maxSize: 1024 * 1024 * 2,
     onDrop,
@@ -106,10 +107,9 @@ export const MultiImageUpload = ({
                 }}
                 className="object-cover"
               />
-              {!readOnly && (
+
+              {!disabled && (
                 <IconButton
-                  label="delete image"
-                  aria-description={`delete expense image on position ${i + 1}`}
                   size="1"
                   intent="ghost"
                   className="absolute w-3.5 h-3.5 top-1 right-1 rounded-full bg-"
@@ -143,13 +143,14 @@ export const MultiImageUpload = ({
             </figure>
           ) : null
         )}
-      {value.filter(Boolean)?.length < imageCount && !readOnly && (
+
+      {value.filter(Boolean)?.length < imageCount && !disabled && (
         <div
           aria-label="Upload Images"
           {...getRootProps()}
           className="size-20 bg-transparent active:bg-transparent hover:bg-transparent relative rounded-3 border border-border flex items-center justify-center !cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-focus focus-visible:ring-offset-soft"
         >
-          <input {...getInputProps()} />
+          <input {...getInputProps({ disabled })} />
           <span aria-hidden>
             <svg
               xmlns="http://www.w3.org/2000/svg"

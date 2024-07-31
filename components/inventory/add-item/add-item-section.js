@@ -4,7 +4,7 @@ import { AddItemForm } from "./add-item-form";
 import {
   Dialog,
   DialogClose,
-  DialogContent,
+  DialogContentBase,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -29,7 +29,7 @@ export const AddItemSection = () => {
         open={isOpeningStockDialogOpen}
         onOpenChange={toggleOpeningStockDialog}
       >
-        <DialogContent className="p-0 w-4/5 md:max-w-[500px]">
+        <DialogContentBase className="p-0 w-4/5 md:max-w-[500px]">
           <DialogHeader className="border-b-2 border-b-soft py-3.5 px-6">
             <DialogTitle>Opening Stock</DialogTitle>
           </DialogHeader>
@@ -40,7 +40,7 @@ export const AddItemSection = () => {
             <HeadingLg className="pb-1.5">
               Ready to Add Your Products?
             </HeadingLg>
-            <BodyMd weight="400" className="text-default-secondary">
+            <BodyMd className="text-default-secondary">
               You can do it by typing it manually.
             </BodyMd>
             <DialogFooter className="pt-6 gap-3">
@@ -61,7 +61,7 @@ export const AddItemSection = () => {
               </Button>
             </DialogFooter>
           </div>
-        </DialogContent>
+        </DialogContentBase>
       </Dialog>
       <Dialog
         open={isAddSerialNumberDialogOpen}

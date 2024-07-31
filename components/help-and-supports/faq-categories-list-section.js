@@ -39,9 +39,9 @@ function FaqCategoriesListSection() {
   return (
     <>
       <header className="text-center pb-10">
-        <HeadingXl>How can we help you</HeadingXl>
-        <BodyMd weight={"400"} className="text-default-secondary pb-4 pt-1">
-          Just pop your question below to get an answer or browse topics
+        <HeadingXl>Get Help and Support</HeadingXl>
+        <BodyMd className="text-default-secondary pb-4 pt-1 font-normal">
+          We have following questions already answered which might help you
         </BodyMd>
         <div className="max-w-[350px] mx-auto">
           <SearchInput
@@ -63,15 +63,17 @@ function FaqCategoriesListSection() {
                 {faqsSearchList.map(({ question, answer, idx, video_link }) => (
                   <AccordionItem key={idx} value={idx}>
                     <AccordionTrigger>
-                      <HeadingMd className="py-4">{question}</HeadingMd>
+                      <HeadingMd className="py-4 font-medium">
+                        {question}
+                      </HeadingMd>
                     </AccordionTrigger>
                     <AccordionContent>
-                      <BodyMd className="text-default-secondary" weight={"400"}>
+                      <BodyMd className="text-default-secondary font-normal">
                         {answer}
                       </BodyMd>
                       {video_link && (
                         <WatchVideoDialog
-                          className="mt-4"
+                          className="mt-2"
                           videoLabel="Watch Video"
                           linkEmbed={getYoutubeIdFromEmbedLink(video_link)}
                           title={question}
@@ -119,17 +121,14 @@ function FaqCategoriesListSection() {
                   >
                     <div className="border border-soft p-6 rounded-5 hover:bg-secondary hover:border-hover h-full">
                       <Image
-                        className="w-[36px] h-[36px] rounded-full object-contain"
+                        className="w-[36px] h-[36px] object-contain"
                         width={36}
                         height={36}
                         src={icon ? icon : "/img/logo-placeholder.png"}
                         alt={title}
                       />
                       <HeadingMd className="pt-5 leading-7">{title}</HeadingMd>
-                      <BodyMd
-                        weight={"400"}
-                        className="text-default-secondary leading-6"
-                      >
+                      <BodyMd className="text-default-secondary leading-6 font-normal">
                         {body}
                       </BodyMd>
                     </div>

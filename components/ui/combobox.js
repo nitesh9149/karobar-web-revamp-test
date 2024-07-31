@@ -7,7 +7,6 @@ import {
   ComboboxInput as ComboInput,
   Transition,
 } from "@headlessui/react";
-import { ChevronDown } from "../icons";
 import { cn } from "@/utils";
 import { inputVariants } from "./input";
 
@@ -20,26 +19,38 @@ const Combobox = React.forwardRef(({ className, ...props }, ref) => {
 Combobox.displayName = "Combobox";
 
 const ComboboxInput = React.forwardRef(
-  ({ size, error, readOnly, intent, className = "pr-8", ...props }, ref) => {
+  ({ size, error, disabled, intent, className = "pr-8", ...props }, ref) => {
     return (
       <div className="relative">
         <ComboInput
-          readOnly={readOnly}
           ref={ref}
           autoComplete="off"
           className={cn(
             inputVariants({
               size,
+              disabled,
               error: !!error,
-              readOnly,
               intent,
               className,
             })
           )}
           {...props}
         />
-        <ComboboxButton className="absolute inset-y-0 right-2.5">
-          <ChevronDown />
+        <ComboboxButton className="absolute inset-y-0 right-3 text-icon-icon hover:text-icon-hover group-disabled:text-icon-disabled">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+          >
+            <path
+              fillRule="evenodd"
+              clipRule="evenodd"
+              d="M3.3442 6.56859C3.54566 6.3537 3.88317 6.34282 4.09805 6.54427L7.99995 10.2023L11.9018 6.54427C12.1168 6.34282 12.4542 6.3537 12.6557 6.56859C12.8571 6.78348 12.8462 7.121 12.6314 7.32245L8.36472 11.3225C8.15957 11.5148 7.84034 11.5148 7.63518 11.3225L3.36852 7.32245C3.15363 7.121 3.14275 6.78348 3.3442 6.56859Z"
+              fill="currentcolor"
+            />
+          </svg>{" "}
         </ComboboxButton>
       </div>
     );
@@ -73,7 +84,7 @@ const ComboboxContent = React.forwardRef(
         anchor={portal === false ? undefined : anchor}
         portal={portal}
         className={cn(
-          "p-2 rounded-4 border bg-background [--anchor-max-height:384px] [--anchor-gap:8px]  scrollbar-thin overflow-y-auto  border-border text-default shadow-5",
+          "z-10 p-2 rounded-4 border bg-background [--anchor-max-height:200px] [--anchor-gap:8px]  scrollbar-thin overflow-y-auto  border-border text-default shadow-5",
           sameAsInputWidth ? "w-[var(--input-width)]" : "min-w-[12rem]",
           portal === false && "absolute mt-2 ",
           className

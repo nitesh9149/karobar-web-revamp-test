@@ -7,10 +7,10 @@ import {
 import { PurchaseReturnPageAction } from "@/components/purchase/purchase-return/purchase-return-page-actions";
 import { PurchaseReturnTable } from "@/components/purchase/purchase-return/purchase-return-table";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
+import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
+import { useDebounce } from "@/hooks/use-debounce";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { useTransactions } from "@/query-mutations/transactions";
 import { formatBackendDate } from "@/utils";
-import { useDebounce } from "@uidotdev/usehooks";
 import { useState } from "react";
 
 export default function PurchaseReturnListPage() {
@@ -21,16 +21,19 @@ export default function PurchaseReturnListPage() {
     from: undefined,
     range: undefined,
   });
+
   const debouncedSearchValue = useDebounce(searchTerm);
-  const { data, isLoading, hasNextPage, fetchNextPage } = useTransactions({
-    type: "purchase-return",
-    page_size: 12,
-    search: debouncedSearchValue,
-    start_date: formatBackendDate(selectedDate?.from),
-    end_date: formatBackendDate(selectedDate?.to),
-    ordering: sortBy,
-    invoice_status: status === statusOptions[0].value ? "" : status,
-  });
+
+  const { data, isLoading, hasNextPage, fetchNextPage } =
+    useInfiniteTransactions({
+      type: "purchase-return",
+      page_size: 12,
+      search: debouncedSearchValue,
+      start_date: formatBackendDate(selectedDate?.from),
+      end_date: formatBackendDate(selectedDate?.to),
+      ordering: sortBy,
+      invoice_status: status === statusOptions[0].value ? "" : status,
+    });
   const purchaseReturnList = data?.pages.flatMap((page) => page.results);
 
   const purchaseReturnCount = data?.pages?.[0]?.count ?? 0;
@@ -55,22 +58,24 @@ export default function PurchaseReturnListPage() {
           >
             <PurchaseReturnPageAction />
           </ResponsivePageHeader>
-          <Filter
-            searchTerm={searchTerm}
-            setSearchTerm={setSearchTerm}
-            selectedDate={selectedDate}
-            setSelectedDate={setSelectedDate}
-            sortBy={sortBy}
-            setSortBy={setSortBy}
-            status={status}
-            setStatus={setStatus}
-          />
-          <PurchaseReturnTable
-            purchaseReturnList={purchaseReturnList}
-            isLoading={isLoading}
-            fetchNextPage={fetchNextPage}
-            hasNextPage={hasNextPage}
-          />
+          <div className="space-y-4">
+            <Filter
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
+              selectedDate={selectedDate}
+              setSelectedDate={setSelectedDate}
+              sortBy={sortBy}
+              setSortBy={setSortBy}
+              status={status}
+              setStatus={setStatus}
+            />
+            <PurchaseReturnTable
+              purchaseReturnList={purchaseReturnList}
+              isLoading={isLoading}
+              fetchNextPage={fetchNextPage}
+              hasNextPage={hasNextPage}
+            />
+          </div>
         </Page>
       ) : (
         <EmptyTransactionState

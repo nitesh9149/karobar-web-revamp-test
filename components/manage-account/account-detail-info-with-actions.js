@@ -2,13 +2,13 @@ import React from "react";
 import { BodyMd, HeadingLg, HeadingXl } from "../ui/typography";
 import { AccountActions } from "./account-actions";
 import { Button } from "../ui/button";
-import { usePaymentAccountDetail } from "@/query-mutations/payment";
 import { ACCOUNT_TYPE_ICON_OBJ } from "./account-card";
 import { cn } from "@/utils";
 import { PdfIcon } from "../icons";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { AccountType } from "../add-update-account-form";
 import { Skeleton } from "../ui/skeleton";
+import { usePaymentAccountDetail } from "@/features/payment-accounts/queries-mutations";
 
 function AccountDetailInfoWithActions() {
   const { data, isLoading } = usePaymentAccountDetail();
@@ -17,7 +17,7 @@ function AccountDetailInfoWithActions() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex gap-3 items-start justify-between">
         <div className="flex items-center gap-3">
           <span
             className={cn(
@@ -33,7 +33,13 @@ function AccountDetailInfoWithActions() {
             <HeadingLg as="h3">{data?.account_name}</HeadingLg>
           )}
         </div>
-        <AccountActions isDetailLoading={isLoading} type={type} />
+        <div className="flex-shrink-0">
+          <AccountActions
+            type={type}
+            isDetailLoading={isLoading}
+            canDelete={data?.can_delete}
+          />
+        </div>
       </div>
       <div className="w-full flex items-center justify-between">
         <div className="space-y-1.5">
@@ -46,7 +52,7 @@ function AccountDetailInfoWithActions() {
               isLoading && "animate-pulse"
             )}
           >
-            {currencyFormatter(data?.net_amount ?? 0)}
+            {currencyFormatter(Math.abs(data?.net_amount ?? 0))}
           </HeadingXl>
         </div>
 

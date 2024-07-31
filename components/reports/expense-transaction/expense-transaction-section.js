@@ -25,12 +25,11 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import RemarkHoverCard from "@/components/remark-hover-card";
+import { RemarkHoverCard } from "@/components/hover-cards";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { format, formatDate } from "date-fns";
 import {
   ReportInfo,
-  ReportInfoTitle,
   ReportInfoWrapper,
   ReportPDFWrapper,
   ReportTable,
@@ -305,8 +304,6 @@ const HeaderSection = ({ type, filterObj, categoryName, totalAmount }) => {
     downloadMode,
     isReportsLoading,
   ]);
-
-  console.log("repos", reports);
 
   return (
     <>

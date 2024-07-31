@@ -1,77 +1,93 @@
-import Avatar from "@/components/avatar";
-import {
-  BodyMd,
-  Heading2Xl,
-  HeadingLg,
-  HeadingMd,
-  HeadingXl,
-} from "@/components/ui/typography";
-import { format } from "date-fns";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { useDateFormatter } from "@/hooks/use-date-formatter";
+import { useNumberToWordFormatter } from "@/hooks/use-number-to-words-formatter";
+import { cn } from "@/utils";
 import Image from "next/image";
 import React from "react";
 
-const InfoText = ({ title, value }) => {
+const ReportBodyMd = ({ children, className }) => {
+  return (
+    <h3 className={cn("text-pdf-secondary text-[6px]", className)}>
+      {children}
+    </h3>
+  );
+};
+
+const ReportHeadingXl = ({ children, className }) => {
+  return (
+    <h3 className={cn("text-[10px] font-bold text-pdf-default", className)}>
+      {children}
+    </h3>
+  );
+};
+
+const ReportHeadingLg = ({ children, className }) => {
+  return (
+    <h4 className={cn("text-12 font-semibold text-pdf-default", className)}>
+      {children}
+    </h4>
+  );
+};
+
+const ReportHeadingMd = ({ children, className }) => {
+  return (
+    <h4 className={cn("text-[8px] font-semibold text-pdf-default", className)}>
+      {children}
+    </h4>
+  );
+};
+
+const InfoText = ({ title, value, className }) => {
   if (!value) return null;
   return (
-    <div className="flex items-center gap-4">
-      <BodyMd className="text-pdf-secondary w-[120px] font-normal">
-        {title}:
-      </BodyMd>
-      <BodyMd className="text-pdf-default font-medium">{value}</BodyMd>
+    <div className={cn("flex items-start gap-1.5 w-[130px]", className)}>
+      <ReportBodyMd className="w-[55px] font-normal">{title}:</ReportBodyMd>
+      <ReportBodyMd className="text-pdf-default font-medium">
+        {value}
+      </ReportBodyMd>
     </div>
   );
 };
 
 const Ellipsis = () => {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="4"
-      height="4"
-      viewBox="0 0 4 4"
-      fill="none"
-    >
-      <circle cx="2" cy="2" r="2" fill="#C3C3C3" />
-    </svg>
-  );
+  return <div className="text-[#C3C3C3] text-[6px]">•</div>;
 };
 
 const PreviewPdf = React.forwardRef(
   ({ type, businessDetail, paymentDetails }, ref) => {
+    const currencyFormatter = useCurrencyPositionFormatter();
+    const wordFormatter = useNumberToWordFormatter();
+    const dateFormatter = useDateFormatter();
     return (
-      <div
-        ref={ref}
-        className="w-[1150px] aspect-[0.907] space-y-11 bg-pdf-background p-12"
-      >
-        <div className="flex justify-between items-start">
-          <div className="flex gap-3 items-center">
-            {businessDetail?.photo && (
-              <Avatar
-                src={businessDetail.photo}
-                alt={businessDetail?.name}
-                fallback={businessDetail?.name}
-                className="size-20"
-              />
-            )}
-            <div className="space-y-2">
-              <HeadingLg className="font-semibold text-pdf-default">
+      <div ref={ref} className="w-full space-y-4 bg-pdf-background p-4">
+        <div className="flex justify-between items-center">
+          <div className="flex gap-1.5">
+            <figure className="size-[34px] relative overflow-hidden">
+              {businessDetail?.photo && (
+                <Image
+                  src={businessDetail.photo}
+                  alt={businessDetail?.name}
+                  fill
+                  className="flex-shrink-0"
+                />
+              )}
+            </figure>
+            <div className="flex flex-col justify-center gap-1">
+              <ReportHeadingLg className="capitalize">
                 {businessDetail?.name}
-              </HeadingLg>
-              <div className="flex gap-2 items-center">
-                {businessDetail?.phone && (
-                  <BodyMd className="text-pdf-secondary font-normal">
-                    {businessDetail.phone || "phone"}
-                  </BodyMd>
+              </ReportHeadingLg>
+              <div className="flex gap-1 items-start">
+                {businessDetail?.phone_number && (
+                  <ReportBodyMd>
+                    {businessDetail.phone_number || "phone"}
+                  </ReportBodyMd>
                 )}
                 {businessDetail?.email && (
                   <>
                     <span aria-hidden>
                       <Ellipsis />
                     </span>
-
-                    <BodyMd className="text-pdf-secondary font-normal">
-                      {businessDetail.email}
-                    </BodyMd>
+                    <ReportBodyMd>{businessDetail.email}</ReportBodyMd>
                   </>
                 )}
                 {businessDetail?.address && (
@@ -79,34 +95,29 @@ const PreviewPdf = React.forwardRef(
                     <span aria-hidden>
                       <Ellipsis />
                     </span>
-                    <BodyMd className="text-pdf-secondary font-normal">
-                      {businessDetail.address}
-                    </BodyMd>
+                    <ReportBodyMd>{businessDetail.address}</ReportBodyMd>
                   </>
                 )}
               </div>
             </div>
           </div>
           {/* logo section */}
-          <div className="flex gap-2 items-center">
-            <Avatar
-              src="/img/logo.png"
-              alt="logo of karobar"
-              className="size-14"
-            />
-            <div className="space-y-[5px]">
-              <BodyMd className="text-pdf-secondary font-normal">
-                Generated From
-              </BodyMd>
-              <HeadingLg className="text-pdf-default">Karobar App</HeadingLg>
-            </div>
-          </div>
+          <Image
+            unoptimized
+            src="/img/report-branding.png"
+            alt="logo of Karobar"
+            width={78}
+            height={24}
+          />
         </div>
-        <Heading2Xl className="text-center text-pdf-default">{type}</Heading2Xl>
+        <h1 className="text-center text-14 font-bold text-pdf-default">
+          {type}
+        </h1>
         <div className="flex items-start justify-between">
-          <div className="space-y-3">
+          <div className="space-y-1.5">
             <InfoText
-              title="Paid From"
+              title={type === "Payment In" ? "Received From" : "Paid By"}
+              className="capitalize"
               value={paymentDetails?.party_details?.name}
             />
             <InfoText
@@ -118,17 +129,12 @@ const PreviewPdf = React.forwardRef(
               value={paymentDetails?.party_details?.address}
             />
           </div>
-          <div className="space-y-3">
-            <InfoText
-              title="Voucher No"
-              value={paymentDetails?.number?.replace("/", "")}
-            />
+          <div className="space-y-1.5">
+            <InfoText title="Voucher No" value={paymentDetails?.number} />
             <InfoText
               title="Date"
               value={
-                paymentDetails?.date
-                  ? format(paymentDetails.date, "MMMM dd,yyyy")
-                  : ""
+                paymentDetails?.date ? dateFormatter(paymentDetails.date) : ""
               }
             />
             <InfoText
@@ -137,36 +143,40 @@ const PreviewPdf = React.forwardRef(
             />
           </div>
         </div>
-        <div className="w-full h-[6px] bg-pdf-fill-primary" />
-        <div className="flex gap-8 items-center">
-          <div className="grow space-y-2">
-            <HeadingMd className="text-pdf-default">Amount in Words</HeadingMd>
-            <BodyMd className="text-pdf-default font-normal">
-              Twenty Three Thousand Seven Hundred and Fifty Rupees Only
-            </BodyMd>
+        <div className="w-full h-[3px] bg-pdf-fill-primary" />
+        <div className="flex gap-8 items-start">
+          <div className="w-[58%] space-y-1">
+            <ReportHeadingMd>Amount in Words</ReportHeadingMd>
+            <ReportBodyMd className="text-pdf-default font-normal">
+              {wordFormatter(paymentDetails?.total_amount ?? 0)}
+            </ReportBodyMd>
           </div>
-          <div className="w-[352px] flex justify-between items-center">
-            <HeadingXl className="text-pdf-default leading-8">
-              Total Amount
-            </HeadingXl>
-            <HeadingXl className="text-pdf-default leading-8">
-              Rs. {paymentDetails?.total_amount}
-            </HeadingXl>
+          <div className="w-[38%] flex justify-between items-start">
+            <ReportHeadingXl>Total Amount</ReportHeadingXl>
+            <ReportHeadingXl>
+              {currencyFormatter(paymentDetails?.total_amount ?? 0)}
+            </ReportHeadingXl>
           </div>
         </div>
-        <div className="flex flex-col justify-center items-end py-6 space-y-2">
-          <figure className="w-[450px] h-[84px] relative overflow-hidden">
-            {paymentDetails?.authorizedSignature && (
-              <Image
-                alt="authorized signature"
-                fill
-                src={paymentDetails.authorizedSignature}
-              />
-            )}
-          </figure>
-          <HeadingMd className="text-pdf-default">
-            Authorized Signature
-          </HeadingMd>
+        {paymentDetails?.note && (
+          <div className="space-y-1 w-[48%]">
+            <ReportHeadingMd>Remarks</ReportHeadingMd>
+            <ReportBodyMd className="text-pdf-default font-normal">
+              {paymentDetails.note}
+            </ReportBodyMd>
+          </div>
+        )}
+        <div className="flex flex-col h-[160px] justify-center items-end py-[24px] space-y-[10px]">
+          {businessDetail?.signature && (
+            <Image
+              width={200}
+              height={200}
+              alt="authorized signature"
+              // style={{ objectFit: "contain" }}
+              src={businessDetail.signature}
+            />
+          )}
+          <ReportHeadingMd>Authorized Signature</ReportHeadingMd>
         </div>
       </div>
     );

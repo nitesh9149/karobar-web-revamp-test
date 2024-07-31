@@ -29,9 +29,8 @@ import { Textarea } from "./ui/text-area";
 import { Fragment } from "react";
 import { EmptyResultState } from "./empty-result-state";
 import { MultiImageUpload } from "./multi-image-upload";
-import { authAxios } from "@/lib/axios";
 import { useToast } from "@/hooks/use-toast";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useCreateTicket } from "@/query-mutations/support";
 export const ContactSupportForm = () => {
   const form = useForm({
     resolver: zodResolver(callbackSchema),
@@ -41,7 +40,6 @@ export const ContactSupportForm = () => {
       images: [null, null, null],
     },
   });
-  const queryClient = useQueryClient();
   const selectList = [
     { title: "Inquiry About App", value: "app_inquiry" },
     { title: "Report Problem", value: "problem" },
@@ -50,17 +48,12 @@ export const ContactSupportForm = () => {
     { title: "Others", value: "others" },
   ];
   const { toast } = useToast();
-  const mutation = useMutation({
-    mutationFn: async (formData) => {
-      let res = await authAxios.post("/support/tickets/", formData);
-      return res.data;
-    },
+  const mutation = useCreateTicket({
     onSuccess: (data) => {
       toast({
         intent: "successOutline",
         title: "Message Sent!",
       });
-      queryClient.invalidateQueries({ queryKey: ["tickets"] });
     },
     onError: (error) => {
       toast({
@@ -72,6 +65,7 @@ export const ContactSupportForm = () => {
       });
     },
   });
+
   async function onSubmit(data) {
     let formData = new FormData();
     formData.append("subject", data.subject);
@@ -176,11 +170,11 @@ export const ContactSupportForm = () => {
             <div>
               <EmptyResultState
                 imageSrc="/img/submission.png"
-                title="Thank you for submission!"
+                title="Thank you for contacting us!"
                 description={
-                  "Ticket ID " +
-                  mutation?.data.number +
-                  " has been successfully assigned. We'll get back to you soon."
+                  "Your support ticket id is " +
+                  `#${mutation?.data.number}` +
+                  " and we will update you soon in the support inbox."
                 }
               ></EmptyResultState>
             </div>
@@ -207,7 +201,7 @@ export const ContactSupportForm = () => {
                 size="2"
                 href="/help-and-supports/support-messages"
               >
-                <span>View Support Messages</span>
+                <span>View Support Ticket</span>
               </ButtonLink>
             </DialogClose>
 

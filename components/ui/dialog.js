@@ -3,6 +3,8 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import VisuallyHidden from "./visually-hidden";
 import { cn } from "@/utils";
 import { Slot } from "@radix-ui/react-slot";
+import { IconButton } from "./icon-button";
+import { ArrowLeftIcon } from "../icons";
 
 const Dialog = DialogPrimitive.Root;
 const DialogPortal = DialogPrimitive.Portal;
@@ -18,13 +20,11 @@ const DialogOverlay = React.forwardRef(({ className, ...props }, ref) => {
     />
   );
 });
-
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
 const DialogHeader = ({ className, ...props }) => (
   <div className={cn("flex flex-col gap-2", className)} {...props} />
 );
-
 DialogHeader.displayName = "DialogHeader";
 
 const DialogTitle = React.forwardRef(({ className, ...props }, ref) => (
@@ -34,7 +34,6 @@ const DialogTitle = React.forwardRef(({ className, ...props }, ref) => (
     {...props}
   />
 ));
-
 DialogTitle.displayName = DialogPrimitive.Title.displayName;
 
 const DialogDescription = React.forwardRef(({ className, ...props }, ref) => (
@@ -44,6 +43,7 @@ const DialogDescription = React.forwardRef(({ className, ...props }, ref) => (
     {...props}
   />
 ));
+
 DialogDescription.displayName = DialogPrimitive.Description.displayName;
 
 const DialogContent = () => null;
@@ -95,14 +95,22 @@ function DialogContentBasic({
         <div className={cn("flex gap-x-3")}>
           {leadingNode}
           <DialogTitle>{title}</DialogTitle>
-          {hideCross ? null : !leadingNode && <DialogCross />}
         </div>
       )}
       {description && (
         <DialogDescription className="mt-2">{description}</DialogDescription>
       )}
       {children}
+      {hideCross ? null : !leadingNode && <DialogCross />}
     </DialogContentBase>
+  );
+}
+
+function DialogBack({ label = "Go Back", intent = "ghost", ...props }) {
+  return (
+    <IconButton label={label} intent={intent} {...props}>
+      <ArrowLeftIcon />
+    </IconButton>
   );
 }
 
@@ -121,10 +129,10 @@ function DialogContentBordered({
           {leadingNode}
           <DialogTitle>{title}</DialogTitle>
           {trailingNode}
-          {!leadingNode && <DialogCross />}
         </div>
       )}
       <Slot className="pt-4">{children}</Slot>
+      {!leadingNode && <DialogCross />}
     </DialogContentBase>
   );
 }
@@ -138,9 +146,9 @@ function DialogFooterBordered({ className, ...props }) {
   );
 }
 
-function DialogCross({ className }) {
+function DialogCross() {
   return (
-    <DialogPrimitive.Close className="ml-auto flex items-center justify-center rounded-sm opacity-80  transition-opacity hover:opacity-100 outline-none focus-visible:ring-2 focus:ring-focus focus:ring-offset-2 focus:ring-offset-soft rounded-1 disabled:pointer-events-none">
+    <DialogPrimitive.Close className="absolute right-6 top-6 flex items-center justify-center rounded-sm opacity-80 transition-opacity hover:opacity-100 outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-soft disabled:pointer-events-none">
       <svg
         aria-hidden
         xmlns="http://www.w3.org/2000/svg"
@@ -203,6 +211,7 @@ export {
   DialogContentBordered,
   DialogFooterBordered,
   DialogCross,
+  DialogBack,
   DialogContent,
   DialogContentBorderedScrollableArea,
 };

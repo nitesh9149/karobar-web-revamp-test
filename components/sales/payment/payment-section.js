@@ -1,4 +1,3 @@
-"use client";
 import { PdfIcon, UnfoldIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,9 +25,7 @@ import React, { useState } from "react";
 import { HeadingLg } from "@/components/ui/typography";
 import { DateRangeFilter } from "@/components/date-range-filter";
 import { TransactionNotFoundSection } from "../transaction-not-found";
-import { useTransactions } from "@/query-mutations/transactions";
-import { formatBackendDate, formatDate } from "@/utils";
-import { usePaymentAccounts } from "@/query-mutations/payment";
+import { formatBackendDate } from "@/utils";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import {
   Table,
@@ -49,21 +46,33 @@ import { PaymentActions } from "./payment-actions";
 import { AddPaymentDialog } from "./payment-dialogs";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { DateTooltip } from "@/components/date-tooltip";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { Dialog } from "@/components/ui/dialog";
+import {
+  PAYMENT_TYPE_TITLE,
+  PaymentDialogContent,
+  PaymentForm,
+} from "./payment-form";
+import { ImageGridWithPreviews } from "@/components/image-preview";
+import { TextHoverCard, RemarkHoverCard } from "@/components/hover-cards";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 
-const PaymentSection = ({ type = "Payment In" }) => {
+const PaymentSection = ({ type }) => {
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
     to: undefined,
   });
-  const currencyFormatter = useCurrencyPositionFormatter();
   const [selectedPaymentMode, setSelectedPaymentMode] = useState("all");
   const debouncedSearch = useDebounce(search);
   const { data: paymentMethods } = usePaymentAccounts();
+
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
-    useTransactions({
-      type: type === "Payment In" ? "payment-in" : "payment-out",
+    useInfiniteTransactions({
+      type,
       search: debouncedSearch,
       ordering: sortBy,
       from_account: selectedPaymentMode === "all" ? null : selectedPaymentMode,
@@ -98,7 +107,7 @@ const PaymentSection = ({ type = "Payment In" }) => {
         <div className="h-full pb-6">
           <div className="flex flex-col sm:flex-row justify-start sm:justify-between items=start sm:items-center pb-6 gap-y-2">
             <HeadingLg>
-              {type} ({paymentsCount})
+              {PAYMENT_TYPE_TITLE[type]} ({paymentsCount})
             </HeadingLg>
             <AddPaymentDialog type={type} paymentMethods={paymentMethods} />
           </div>
@@ -109,7 +118,9 @@ const PaymentSection = ({ type = "Payment In" }) => {
                   value={search}
                   onValueChange={(value) => setSearch(value)}
                   size="slim"
-                  placeholder={`Search ${type.toLowerCase()} ...`}
+                  placeholder={`Search ${PAYMENT_TYPE_TITLE[
+                    type
+                  ].toLowerCase()} ...`}
                 />
               </div>
               <Select
@@ -120,10 +131,11 @@ const PaymentSection = ({ type = "Payment In" }) => {
                   aria-description="Filter List Based on Payment Mode"
                   intent="outline"
                   size="1"
+                  className="max-w-[200px]"
                 >
                   <SelectValue placeholder="Payment Methods" />
                 </SelectTrigger>
-                <SelectContent className="p-1">
+                <SelectContent className="max-w-[250px]">
                   <SelectItemWithItemText value="all">
                     All Payment Modes
                   </SelectItemWithItemText>
@@ -139,7 +151,6 @@ const PaymentSection = ({ type = "Payment In" }) => {
                 selected={selectedDate}
                 onSelect={setSelectedDate}
               />
-
               <div className="md:ml-auto">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -182,62 +193,103 @@ const PaymentSection = ({ type = "Payment In" }) => {
                     <TableHead>Date</TableHead>
                     <TableHead>Payment Mode</TableHead>
                     <TableHead>Amount</TableHead>
+                    <TableHead>Remarks</TableHead>
                     <TableHead>Action</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {isLoading ? (
-                    <TableSkeleton col={6} />
+                    <TableSkeleton col={7} />
                   ) : (
                     paymentsData?.map((payment) => (
-                      <TableRow key={payment.idx}>
-                        <TableCell>{payment.number.replace("/", "")}</TableCell>
-                        <TableCell>{payment?.party_details?.name}</TableCell>
-                        <TableCell>
-                          <Tooltip>
-                            <TooltipTrigger>
-                              {formatDate(payment.date)}
-                            </TooltipTrigger>
-                            <TooltipContent
-                              title={formatDate(
-                                payment.date,
-                                "dd MMM yyyy h:mm a"
-                              )}
-                            />
-                          </Tooltip>
-                        </TableCell>
-                        <TableCell>{payment.from_account_name}</TableCell>
-                        <TableCell>
-                          {/* Rs. {formatAmount(payment.total_amount)} */}
-                          {currencyFormatter(payment.total_amount ?? 0)}
-                        </TableCell>
-                        <TableCell className="flex gap-2">
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <IconButton
-                                href={`/sales/preview-invoice?paymentId=${payment.idx}`}
-                                intent="ghost"
-                              >
-                                <PdfIcon />
-                              </IconButton>
-                            </TooltipTrigger>
-                            <TooltipContent title="Preview Receipt" />
-                          </Tooltip>
-                          <PaymentActions
-                            type={type}
-                            paymentDetails={payment}
-                          />
-                        </TableCell>
-                      </TableRow>
+                      <PaymentRow
+                        payment={payment}
+                        key={payment.idx}
+                        type={type}
+                        paymentMethods={paymentMethods}
+                      />
                     ))
                   )}
-                  {isFetchingNextPage && <TableSkeleton row={10} col={6} />}
+                  {isFetchingNextPage && <TableSkeleton row={10} col={7} />}
                 </TableBody>
               </Table>
             )}
           </div>
         </div>
       )}
+    </>
+  );
+};
+
+const PaymentRow = ({ payment, type, paymentMethods }) => {
+  const currencyFormatter = useCurrencyPositionFormatter();
+  const [isPaymentDialogOpen, setIsPaymentDialogOpen] = useState(false);
+  return (
+    <>
+      <TableRow
+        className="cursor-pointer"
+        onClick={() => setIsPaymentDialogOpen(true)}
+      >
+        <TableCell>
+          <div className="space-y-1">
+            {payment?.number || TABLE_FALLBACK_TEXT}
+            <ImageGridWithPreviews
+              images={[payment?.image_1, payment?.image_2, payment?.image_3]}
+            />
+          </div>
+        </TableCell>
+        <TableCell className="capitalize">
+          {payment?.party_details?.name ? (
+            <TextHoverCard text={payment.party_details.name} />
+          ) : (
+            TABLE_FALLBACK_TEXT
+          )}
+        </TableCell>
+        <TableCell>
+          <DateTooltip date={payment.date} />
+        </TableCell>
+        <TableCell>
+          {payment?.from_account_name ? (
+            <TextHoverCard text={payment.from_account_name} />
+          ) : (
+            TABLE_FALLBACK_TEXT
+          )}
+        </TableCell>
+        <TableCell>{currencyFormatter(payment.total_amount ?? 0)}</TableCell>
+        <TableCell>
+          {payment?.note ? (
+            <RemarkHoverCard remark={payment.note} />
+          ) : (
+            TABLE_FALLBACK_TEXT
+          )}
+        </TableCell>
+        <TableCell className="flex gap-2" onClick={(e) => e.stopPropagation()}>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <IconButton
+                href={`/payment-invoice?paymentId=${payment.idx}`}
+                intent="ghost"
+              >
+                <PdfIcon />
+              </IconButton>
+            </TooltipTrigger>
+            <TooltipContent title="Preview Receipt" />
+          </Tooltip>
+          <PaymentActions type={type} paymentDetails={payment} />
+        </TableCell>
+      </TableRow>
+
+      <Dialog open={isPaymentDialogOpen} onOpenChange={setIsPaymentDialogOpen}>
+        <PaymentDialogContent type={type} isEditMode>
+          <PaymentForm
+            paymentDetails={payment}
+            paymentMethods={paymentMethods}
+            closeDialog={() => {
+              setIsPaymentDialogOpen(false);
+            }}
+          />
+        </PaymentDialogContent>
+      </Dialog>
     </>
   );
 };
@@ -373,12 +425,21 @@ const PaymentEmptySection = ({ type, paymentMethods }) => {
         </svg>
       </span>
       <div className="max-w-96">
-        <EmptyTitle>Add your first {type}</EmptyTitle>
+        <EmptyTitle>
+          {type === "Payment In"
+            ? "Add your first Payment In"
+            : "Record your Payment Out"}
+        </EmptyTitle>
         <EmptyDescription>
-          Click on the Add {type} button and start managing your transactions.
+          Click on the Add {PAYMENT_TYPE_TITLE[type]} button and start managing
+          your transactions.
         </EmptyDescription>
         <EmptyFooter>
-          <AddPaymentDialog type={type} paymentMethods={paymentMethods} />
+          <AddPaymentDialog
+            type={type}
+            removeSaveAndNew
+            paymentMethods={paymentMethods}
+          />
         </EmptyFooter>
       </div>
     </Empty>

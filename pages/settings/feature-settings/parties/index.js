@@ -2,7 +2,7 @@ import React, { Fragment } from "react";
 import { Page, PageHeader } from "@/components/ui/page";
 import { SettingsLayoutWrapper } from "@/layouts/settings";
 import { NextSeo } from "next-seo";
-import { ManagePartiesSections } from "@/components/settings/parties/manage-parties-sections";
+import { ManagePartiesSections } from "@/features/parties/components/manage-parties-sections";
 
 const PartiesFeaturesPage = () => {
   return (

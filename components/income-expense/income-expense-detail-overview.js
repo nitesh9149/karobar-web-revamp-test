@@ -1,9 +1,7 @@
 import React, { Fragment, useState } from "react";
 import { NextSeo } from "next-seo";
 import { useRouter } from "next/router";
-import Error from "next/error";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatNumber } from "@/utils";
 import { useToast } from "@/hooks/use-toast";
 import {
   AddEditCategoryForm,
@@ -31,15 +29,24 @@ import {
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { BodyMd, HeadingLg } from "@/components/ui/typography";
-import { usePaymentAccounts } from "@/query-mutations/payment";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { useSerialNumbers } from "@/features/transaction/queries-mutations";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+
 function IncomeExpenseDetailOverview({ type = "expense" }) {
-  const [showCategoryDialog, setShowCategoryDialog] = useState(false);
   const router = useRouter();
+  const currencyFormatter = useCurrencyPositionFormatter();
+  const [showCategoryDialog, setShowCategoryDialog] = useState(false);
   const expenseCategoryId = router.query.id;
+
   const { data: expenseCategoryDetail, isLoading } =
     useIncomeExpenseCategoriesDetail(expenseCategoryId);
+
   const typeTitle = type === "income" ? "Income" : "Expense";
+
   const { data: paymentMethods } = usePaymentAccounts();
+  const { data } = useSerialNumbers();
+  const prevSerialNumber = data?.[type];
   return (
     <Fragment>
       <NextSeo
@@ -57,7 +64,7 @@ function IncomeExpenseDetailOverview({ type = "expense" }) {
               <Fragment>
                 <HeadingLg as="h3">{expenseCategoryDetail?.name}</HeadingLg>
                 <BodyMd className="text-default-secondary">
-                  Rs. {formatNumber(expenseCategoryDetail?.total_amount)}{" "}
+                  {currencyFormatter(expenseCategoryDetail?.total_amount)}{" "}
                 </BodyMd>
               </Fragment>
             ) : (
@@ -106,9 +113,11 @@ function IncomeExpenseDetailOverview({ type = "expense" }) {
                 />
               </CategoryDialogContent>
             </Dialog>
+
             <AddEditIncomeExpenseDialog
               type={type}
               paymentMethods={paymentMethods}
+              prevSerialNumber={prevSerialNumber}
               category={{
                 idx: expenseCategoryDetail?.idx,
                 name: expenseCategoryDetail?.name,
@@ -122,16 +131,18 @@ function IncomeExpenseDetailOverview({ type = "expense" }) {
     </Fragment>
   );
 }
+
 function DeleteCategoryModal({ type, isExpenseList, categoryIdx, isLoading }) {
   const [showDeleteCategoryDialog, setShowDeleteCategoryDialog] =
     useState(false);
   const typeTitle = type === "income" ? "Income" : "Expense";
   const router = useRouter();
   const { toast } = useToast();
+
   const { mutate, isPending } = useDeleteIncomeExpenseCategory({
     onSuccess: () => {
       toast({
-        title: `${typeTitle} Category Deleted Successfullly`,
+        title: `${typeTitle} category deleted successfullly`,
       });
       setShowDeleteCategoryDialog(false);
       router.push(`/${type}`);
@@ -143,9 +154,11 @@ function DeleteCategoryModal({ type, isExpenseList, categoryIdx, isLoading }) {
       });
     },
   });
+
   function deleteCategory() {
     mutate(categoryIdx);
   }
+
   return (
     <AlertDialog
       open={showDeleteCategoryDialog}

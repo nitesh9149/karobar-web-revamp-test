@@ -12,33 +12,41 @@ import { FormControl } from "./ui/form";
 import { BodySm } from "./ui/typography";
 import { cn } from "@/utils";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "./ui/hover-card";
 
 const PaymentSelect = React.forwardRef(
-  ({ value, onChange, readOnly = false, options = [] }, ref) => {
+  ({ value, onChange, disabled, options = [] }, ref) => {
     const currencyFormatter = useCurrencyPositionFormatter();
     return (
       <>
         <Select ref={ref} value={value} onValueChange={onChange}>
           <FormControl>
-            <SelectTrigger intent="transparent" disabled={readOnly} size="2">
+            <SelectTrigger intent="transparent" disabled={disabled} size="2">
               <SelectValue placeholder="Select Method" />
             </SelectTrigger>
           </FormControl>
-          <SelectContent sameAsTriggerWidth className="p-2">
+          <SelectContent sameAsTriggerWidth>
             {options?.length < 1 ? (
               <div className="text-14 text-default grid place-content-center">
                 No Results Found.
               </div>
             ) : (
-              options.map(({ idx, account_name, net_amount }) => (
-                <SelectItem key={idx} value={idx}>
+              options.map(({ idx, account_name, account_type, net_amount }) => (
+                <SelectItem hideIcon key={idx} value={idx}>
                   <SelectJustifyBetween>
-                    <span className="max-w-[90px] truncate">
-                      <SelectItemText>{account_name}</SelectItemText>
-                    </span>
+                    <HoverCard>
+                      <HoverCardTrigger className="inline-block max-w-[70px] truncate">
+                        <SelectItemText>
+                          {account_type === "cash"
+                            ? account_name.split(" ")[0]
+                            : account_name}
+                        </SelectItemText>
+                      </HoverCardTrigger>
+                      <HoverCardContent>{account_name}</HoverCardContent>
+                    </HoverCard>
                     <BodySm
                       className={cn(
-                        "text-primary-hover ml-auto",
+                        "text-primary-hover ml-auto max-w-[150px] truncate",
                         net_amount < 0 && "text-secondary-hover"
                       )}
                     >

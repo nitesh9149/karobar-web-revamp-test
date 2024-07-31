@@ -3,10 +3,10 @@ import { Filter, sortByOptions } from "@/components/sales/quotations/filter";
 import { QuotationsPageAction } from "@/components/sales/quotations/quotation-page-actions";
 import { QuotationTable } from "@/components/sales/quotations/quotation-table";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
+import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
+import { useDebounce } from "@/hooks/use-debounce";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { useTransactions } from "@/query-mutations/transactions";
 import { formatBackendDate } from "@/utils";
-import { useDebounce } from "@uidotdev/usehooks";
 import { useState } from "react";
 
 export default function QuotationListPage() {
@@ -17,14 +17,15 @@ export default function QuotationListPage() {
     range: undefined,
   });
   const debouncedSearchValue = useDebounce(searchTerm);
-  const { data, isLoading, hasNextPage, fetchNextPage } = useTransactions({
-    type: "estimate",
-    page_size: 15,
-    search: debouncedSearchValue,
-    start_date: formatBackendDate(selectedDate?.from),
-    end_date: formatBackendDate(selectedDate?.to),
-    ordering: sortBy,
-  });
+  const { data, isLoading, hasNextPage, fetchNextPage } =
+    useInfiniteTransactions({
+      type: "estimate",
+      page_size: 15,
+      search: debouncedSearchValue,
+      start_date: formatBackendDate(selectedDate?.from),
+      end_date: formatBackendDate(selectedDate?.to),
+      ordering: sortBy,
+    });
   const quotationList = data?.pages.flatMap((page) => page.results);
   const quotationCount = data?.pages?.[0]?.count ?? 0;
 
@@ -47,20 +48,22 @@ export default function QuotationListPage() {
           >
             <QuotationsPageAction />
           </ResponsivePageHeader>
-          <Filter
-            searchTerm={searchTerm}
-            setSearchTerm={setSearchTerm}
-            selectedDate={selectedDate}
-            setSelectedDate={setSelectedDate}
-            sortBy={sortBy}
-            setSortBy={setSortBy}
-          />
-          <QuotationTable
-            quotationList={quotationList}
-            isLoading={isLoading}
-            hasNextPage={hasNextPage}
-            fetchNextPage={fetchNextPage}
-          />
+          <div className="space-y-4">
+            <Filter
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
+              selectedDate={selectedDate}
+              setSelectedDate={setSelectedDate}
+              sortBy={sortBy}
+              setSortBy={setSortBy}
+            />
+            <QuotationTable
+              quotationList={quotationList}
+              isLoading={isLoading}
+              hasNextPage={hasNextPage}
+              fetchNextPage={fetchNextPage}
+            />
+          </div>
         </Page>
       ) : (
         <EmptyTransactionState

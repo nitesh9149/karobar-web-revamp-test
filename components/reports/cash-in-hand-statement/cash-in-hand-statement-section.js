@@ -13,7 +13,7 @@ import { DateRangeFilter } from "@/components/date-range-filter";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { NotFoundSection } from "../not-found-section";
-import RemarkHoverCard from "@/components/remark-hover-card";
+import { RemarkHoverCard } from "@/components/hover-cards";
 import {
   Tooltip,
   TooltipContent,

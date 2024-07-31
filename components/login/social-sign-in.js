@@ -11,11 +11,13 @@ import { useRouter } from "next/router";
 import Cookies from "js-cookie";
 import { BUSINESS_IDX } from "@/data/constants";
 import { useLoginViaGoogle } from "@/query-mutations/auth";
+import { useEncryptData } from "@/query-mutations/user";
 
 function LoginViaGoogle() {
   const router = useRouter();
   const { toast } = useToast();
   const { setUserInfo } = useAuth();
+  const unlockAppMutation = useEncryptData();
 
   const {
     mutate: loginViaGoogle,
@@ -23,19 +25,28 @@ function LoginViaGoogle() {
     isPending,
   } = useLoginViaGoogle({
     onSuccess: (data) => {
-      setUserInfo(data);
-      if (data.businesses.length) {
-        if (data.businesses.length === 1) {
-          Cookies.set(BUSINESS_IDX, data.businesses[0].business.idx, {
-            expires: 30,
-          });
-          router.push("/");
-        } else {
-          router.push("/choose-account");
+      unlockAppMutation.mutate(
+        {
+          unlocked: true,
+        },
+        {
+          onSuccess() {
+            setUserInfo(data);
+            if (data.businesses.length) {
+              if (data.businesses.length === 1) {
+                Cookies.set(BUSINESS_IDX, data.businesses[0].business.idx, {
+                  expires: 30,
+                });
+                router.push("/");
+              } else {
+                router.push("/choose-account");
+              }
+            } else {
+              router.push("/account-setup");
+            }
+          },
         }
-      } else {
-        router.push("/account-setup");
-      }
+      );
     },
 
     onError(error) {
@@ -64,7 +75,7 @@ function LoginViaGoogle() {
         intent="neutralAccent"
         iconStart={GoogleIcon}
         onClick={() => login()}
-        disabledAndLoading={isPending}
+        disabledAndLoading={isPending || unlockAppMutation.isPending}
       >
         Continue with Google
       </ButtonWithLoader>

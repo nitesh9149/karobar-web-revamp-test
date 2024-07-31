@@ -89,6 +89,7 @@ function AlertDialogContentBasic({
   children,
   description,
   note,
+  hideCancel = false,
   ...props
 }) {
   return (
@@ -96,25 +97,27 @@ function AlertDialogContentBasic({
       {title && (
         <div className="flex gap-x-3 items-center">
           <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogPrimitive.Cancel className="ml-auto flex items-center justify-center  rounded-sm opacity-70  transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-soft rounded-1 disabled:pointer-events-none">
-            <span aria-hidden className="text-icon-icon">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth={1.5}
-                stroke="currentColor"
-                className="w-6 h-6"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M6 18 18 6M6 6l12 12"
-                />
-              </svg>
-            </span>
-            <VisuallyHidden>Close</VisuallyHidden>
-          </AlertDialogPrimitive.Cancel>
+          {!hideCancel && (
+            <AlertDialogPrimitive.Cancel className="ml-auto flex items-center justify-center  rounded-sm opacity-70  transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-soft rounded-1 disabled:pointer-events-none">
+              <span aria-hidden className="text-icon-icon">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  strokeWidth={1.5}
+                  stroke="currentColor"
+                  className="w-6 h-6"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M6 18 18 6M6 6l12 12"
+                  />
+                </svg>
+              </span>
+              <VisuallyHidden>Close</VisuallyHidden>
+            </AlertDialogPrimitive.Cancel>
+          )}
         </div>
       )}
 
@@ -124,7 +127,7 @@ function AlertDialogContentBasic({
         </AlertDialogDescription>
       )}
       {note && (
-        <AlertDialogDescription className="mt-2">{note}</AlertDialogDescription>
+        <AlertDialogDescription className>{note}</AlertDialogDescription>
       )}
       {children}
     </AlertDialogContentBase>

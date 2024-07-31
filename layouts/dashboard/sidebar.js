@@ -8,14 +8,14 @@ import {
   LightModeImage,
 } from "@/components/image-mode";
 import { AccountSwitch } from "@/components/account-switch";
-import { collectHref, getSettingLinks } from "../settings/sidebar";
-import { useBusiness as useSelectedBusiness } from "@/context/business";
-import { PROFILE_TYPES } from "@/components/profile-type-radio-group";
+import { collectAllHrefs, getSettingLinks } from "../settings/sidebar";
+import { useBusiness } from "@/context/business";
 import { REGION } from "@/config/region";
 import { useRouter } from "next/router";
 import { cn } from "@/utils";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { PROFILE_TYPES } from "@/data/constants";
 
 const SIDEBAR_WIDTH = 260;
 const SETTINGS_LABEL = "Settings";
@@ -51,12 +51,12 @@ function Sidebar({
   text,
   className = "",
 }) {
-  const router = useRouter();
-  const { business } = useSelectedBusiness();
-  const [activeHref, setActiveHref] = useState(() => router.pathname);
+  const { pathname } = useRouter();
+  const { business } = useBusiness();
+  const [activeHref, setActiveHref] = useState(() => pathname);
 
   const settingHrefs = useMemo(
-    () => collectHref(getSettingLinks(business.business)),
+    () => collectAllHrefs(getSettingLinks(business.business)),
     [business.business]
   );
 
@@ -83,6 +83,12 @@ function Sidebar({
   }
 
   useKeyPress("keydown", handleKeyPress);
+
+  useEffect(() => {
+    if (pathname) {
+      setActiveHref(pathname);
+    }
+  }, [pathname]);
 
   return (
     <MotionConfig
@@ -300,6 +306,7 @@ function SideBarItem({
                     key={option.title}
                     level={level + 1}
                     isSidebarOpen={isSidebarOpen}
+                    settingHrefs={settingHrefs}
                     activeHref={activeHref}
                     updateActiveHref={updateActiveHref}
                     {...option}
@@ -494,20 +501,7 @@ const getSidebarOptions = (accountType) => {
                     </g>
                   </svg>
                 ),
-              categories: [
-                {
-                  title: "Items List",
-                  href: "/inventory/items-list",
-                },
-                {
-                  title: "Units",
-                  href: "/inventory/units",
-                },
-                {
-                  title: "Categories",
-                  href: "/inventory/categories",
-                },
-              ],
+              href: "/inventory",
             },
         isPersonalAccount
           ? null
@@ -570,24 +564,21 @@ const getSidebarOptions = (accountType) => {
               },
               categories: [
                 {
-                  title: "Payment In",
-                  href: "/sales/payment-in",
-                },
-                {
-                  title: "Payment Out",
-                  href: "/sales/payment-out",
-                },
-                {
                   title: "Sales Invoices",
                   href: "/sales/sales-invoices",
                 },
                 {
-                  title: "Sales Return",
-                  href: "/sales/sales-return",
+                  title: "Payment In",
+                  href: "/payment-in",
                 },
+
                 {
                   title: "Quotations",
                   href: "/sales/quotations",
+                },
+                {
+                  title: "Sales Return",
+                  href: "/sales/sales-return",
                 },
               ],
             },
@@ -660,6 +651,10 @@ const getSidebarOptions = (accountType) => {
                   href: "/purchase/purchase",
                 },
                 {
+                  title: "Payment Out",
+                  href: "/payment-out",
+                },
+                {
                   title: "Purchase Return",
                   href: "/purchase/purchase-return",
                 },
@@ -725,7 +720,7 @@ const getSidebarOptions = (accountType) => {
           href: "/expense",
         },
         {
-          title: "Income",
+          title: isPersonalAccount ? "Income" : "Other Income",
           Icon({ useFill }) {
             return useFill ? (
               <svg

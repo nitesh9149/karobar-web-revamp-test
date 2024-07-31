@@ -1,6 +1,7 @@
 import { useAuth } from "@/context/auth";
 import { useBusiness } from "@/context/business";
 import {
+  createTicket,
   getContactInfo,
   getFaqCategoryDetail,
   getFaqs,
@@ -99,6 +100,7 @@ function useTutorials(params = {}) {
   params.country = user?.country.code;
   params.platform = "web";
   params.language = "english";
+  params.ordering = "order";
   const {
     business: { business },
   } = useBusiness();
@@ -118,6 +120,7 @@ function useFeaturedTutorials(params = {}) {
   params.country = user?.country.code;
   params.platform = "web";
   params.language = "english";
+  params.ordering = "order";
   const {
     business: { business },
   } = useBusiness();
@@ -133,6 +136,7 @@ function useTutorialCategories(params = {}) {
   params.platform = "web";
   params.language = "english";
   params.page_size = 1000;
+  params.ordering = "order";
   const {
     business: { business },
   } = useBusiness();
@@ -143,6 +147,21 @@ function useTutorialCategories(params = {}) {
 }
 
 // mutations
+
+function useCreateTicket({ onSuccess, onError }) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: createTicket,
+    onSuccess(data) {
+      onSuccess?.(data);
+      queryClient.invalidateQueries({ queryKey: ["tickets"] });
+    },
+    onError(errorResponse) {
+      onError(errorResponse);
+    },
+  });
+}
+
 function useSendFeedback({ onSuccess, onError }) {
   return useMutation({
     mutationFn: sendFeedback,
@@ -170,6 +189,7 @@ export {
   useFaqsCategories,
   useFaqCategoryDetail,
   useTickets,
+  useCreateTicket,
   useSendFeedback,
   useRequestCallback,
   useContactInfo,

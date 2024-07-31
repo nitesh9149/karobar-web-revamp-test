@@ -6,7 +6,7 @@ import {
 } from "@/components/ui/dialog";
 import { IconButton } from "@/components/ui/icon-button";
 import { BodyLg, BodyMd } from "@/components/ui/typography";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   InputOTP,
@@ -16,12 +16,14 @@ import {
 import {
   useCreateAppLock,
   useDisableAppLock,
+  useEncryptData,
   useUnlockAppLock,
 } from "@/query-mutations/user";
 import { useToast } from "@/hooks/use-toast";
 import Cookies from "js-cookie";
 import { APPLOCK_STATUS } from "@/data/constants";
 import { useAuth } from "@/context/auth";
+import { cn } from "@/utils";
 
 const maxOtpLength = 4;
 
@@ -39,14 +41,11 @@ const ChangePinForm = ({ afterSuccess }) => {
   const [confirmNewPin, setConfirmNewPin] = useState("");
 
   const createAppLockMutation = useCreateAppLock({
-    onSuccess: (data) => {
+    onSuccess: () => {
+      afterSuccess();
       toast({
-        title: data?.detail,
+        title: "App Lock Pin Updated Successfully",
       });
-      afterSuccess(data);
-    },
-    onError: (error) => {
-      console.log({ error });
     },
   });
 
@@ -64,34 +63,6 @@ const ChangePinForm = ({ afterSuccess }) => {
 
   const handleSubmitPin = (e) => {
     e.preventDefault();
-
-    if (step === 0) {
-      unlockAppLockMutation.mutate({ pin_code: currentPin });
-      return;
-    } else if (step === 1) {
-      const isSamePinAsCurrent = currentPin === newPin;
-      if (isSamePinAsCurrent) {
-        toast({
-          title: "New pin shouldn't be same as the current pin",
-          intent: "destructiveOutline",
-        });
-
-        return;
-      }
-      setStep(step + 1);
-    } else {
-      const isMatch = newPin === confirmNewPin;
-      if (!isMatch) {
-        toast({
-          title: "Pin doesn't match",
-          intent: "destructiveOutline",
-        });
-      } else {
-        createAppLockMutation.mutate({
-          pin_code: newPin,
-        });
-      }
-    }
   };
 
   function handleBack() {
@@ -119,10 +90,10 @@ const ChangePinForm = ({ afterSuccess }) => {
           </span>
           <BodyLg className="font-semibold">
             {step === 0
-              ? "Enter your pin to change pin"
+              ? "Enter App Lock Pin"
               : step === 1
-              ? "Create New Karobar Pin"
-              : "Confirm Your Karobar Pin"}
+              ? "Enter New App Lock Pin"
+              : "Confirm App Lock Pin"}
           </BodyLg>
         </div>
 
@@ -132,13 +103,42 @@ const ChangePinForm = ({ afterSuccess }) => {
             value={
               step === 0 ? currentPin : step === 1 ? newPin : confirmNewPin
             }
-            onChange={
-              step === 0
-                ? setCurrentPin
-                : step === 1
-                ? setNewPin
-                : setConfirmNewPin
-            }
+            onChange={(value) => {
+              if (step === 0) {
+                setCurrentPin(value);
+              } else if (step === 1) {
+                setNewPin(value);
+              } else {
+                setConfirmNewPin(value);
+              }
+
+              if (value.length === maxOtpLength && step === 0) {
+                unlockAppLockMutation.mutate({ pin_code: value });
+              } else if (step === 1 && value.length === maxOtpLength) {
+                const isSamePinAsCurrent = currentPin === value;
+                if (isSamePinAsCurrent) {
+                  toast({
+                    title: "New pin shouldn't be same as the current pin",
+                    intent: "destructiveOutline",
+                  });
+                  return;
+                }
+                setStep(step + 1);
+              } else if (value.length === maxOtpLength) {
+                const isMatch = newPin === value;
+                if (!isMatch) {
+                  setConfirmNewPin("");
+                  toast({
+                    title: "Pin doesn't match",
+                    intent: "destructiveOutline",
+                  });
+                } else {
+                  createAppLockMutation.mutate({
+                    pin_code: value,
+                  });
+                }
+              }
+            }}
           >
             <InputOTPGroup>
               {[...Array(maxOtpLength).keys()].map((idx) => (
@@ -149,12 +149,26 @@ const ChangePinForm = ({ afterSuccess }) => {
         </div>
       </div>
 
-      <DialogFooter className="sm:justify-center pb-0 pt-4">
-        <DialogClose asChild>
-          <Button aria-label="Close Pin Dialog" intent="outline">
-            Cancel
+      <DialogFooter
+        className={cn(
+          "pb-0 pt-4",
+          step === 0 ? "sm:justify-between" : "sm:justify-center "
+        )}
+      >
+        {step === 0 ? (
+          <Button
+            intent="none"
+            onClick={() => setStep(1)}
+            className="text-default underline text-14"
+          >
+            Reset Pin?
           </Button>
-        </DialogClose>
+        ) : (
+          <DialogClose asChild>
+            <Button intent="outline">Cancel</Button>
+          </DialogClose>
+        )}
+
         {step === 0 || step === 1 ? (
           <ButtonWithLoader
             type="submit"
@@ -184,48 +198,34 @@ function CreatePinForm({ afterSuccess }) {
   const [confirmPin, setConfirmPin] = useState("");
   const { user, setUserInfo } = useAuth();
 
-  const { mutate: createAppLock, isPending } = useCreateAppLock({
-    onSuccess: (data) => {
-      console.log({ data });
-      afterSuccess(data);
-      setUserInfo({
-        ...user,
-        meta: {
-          ...user.meta,
-          userSettings: {
-            ...user.meta.userSettings,
-            appLockEnabled: true,
+  const { mutate: encryptDataFn, isPending: isEncryptingDataPending } =
+    useEncryptData({
+      onSuccess: () => {
+        afterSuccess();
+        setUserInfo({
+          ...user,
+          meta: {
+            ...user.meta,
+            userSettings: {
+              ...user.meta.userSettings,
+              appLockEnabled: true,
+            },
           },
-        },
-      });
+        });
+        toast({
+          title: "App Lock Pin Added Successfully",
+        });
+      },
+    });
 
-      toast({
-        title: data?.detail ?? "Pin created successfully",
-      });
-    },
-
-    onError: (error) => {
-      console.log({ error });
+  const { mutate: createAppLock, isPending } = useCreateAppLock({
+    onSuccess: () => {
+      encryptDataFn({ unlocked: true });
     },
   });
 
   function handleSubmit(event) {
     event.preventDefault();
-
-    if (step === 0) {
-      setStep(1);
-      return;
-    }
-
-    const isMatch = pin === confirmPin;
-
-    if (!isMatch) {
-      toast({ title: "Pin doesn't match", intent: "destructiveOutline" });
-    } else {
-      createAppLock({
-        pin_code: pin,
-      });
-    }
   }
 
   return (
@@ -236,7 +236,7 @@ function CreatePinForm({ afterSuccess }) {
             <PinLockedIcon />
           </span>
           <BodyLg className="font-semibold">
-            {step === 0 ? "Create New Karobar Pin" : "Confirm Your Karobar Pin"}
+            {step === 0 ? "Enter New App Lock Pin" : "Confirm App Lock Pin"}
           </BodyLg>
         </div>
 
@@ -244,7 +244,33 @@ function CreatePinForm({ afterSuccess }) {
           <InputOTP
             maxLength={maxOtpLength}
             value={step === 0 ? pin : confirmPin}
-            onChange={step === 0 ? setPin : setConfirmPin}
+            onChange={(value) => {
+              if (step === 0) {
+                setPin(value);
+              } else {
+                setConfirmPin(value);
+              }
+
+              if (value.length === maxOtpLength) {
+                if (step === 0) {
+                  setStep(1);
+                } else {
+                  // At this point the value that is being passed is of confirmPin
+                  const isMatch = pin === value;
+                  if (!isMatch) {
+                    setConfirmPin("");
+                    toast({
+                      title: "Pin doesn't match",
+                      intent: "destructiveOutline",
+                    });
+                  } else {
+                    createAppLock({
+                      pin_code: pin,
+                    });
+                  }
+                }
+              }
+            }}
           >
             <InputOTPGroup>
               {[...Array(maxOtpLength).keys()].map((idx) => (
@@ -260,14 +286,14 @@ function CreatePinForm({ afterSuccess }) {
           <Button intent="outline">Cancel</Button>
         </DialogClose>
         {step === 0 ? (
-          <Button type="submit" disabled={pin.length < maxOtpLength}>
+          <Button type="submit" disabled={pin.length !== maxOtpLength}>
             Continue
           </Button>
         ) : (
           <ButtonWithLoader
             type="submit"
-            disabledAndLoading={isPending}
-            disabled={confirmPin.length < maxOtpLength}
+            disabledAndLoading={isPending || isEncryptingDataPending}
+            disabled={confirmPin.length !== maxOtpLength}
           >
             Confirm
           </ButtonWithLoader>
@@ -282,7 +308,7 @@ function DisablePinForm({ afterSuccess }) {
   const [pin, setPin] = useState("");
   const { user, setUserInfo } = useAuth();
 
-  const disableAppLockMutation = useDisableAppLock({
+  const { mutate: disableAppLockFn, isPending } = useDisableAppLock({
     onSuccess(data) {
       Cookies.remove(APPLOCK_STATUS);
       afterSuccess(data);
@@ -311,11 +337,15 @@ function DisablePinForm({ afterSuccess }) {
 
   function handleSubmit(event) {
     event.preventDefault();
-
-    disableAppLockMutation.mutate({
-      pin_code: pin,
-    });
   }
+
+  useEffect(() => {
+    if (pin.length === maxOtpLength) {
+      disableAppLockFn({
+        pin_code: pin,
+      });
+    }
+  }, [disableAppLockFn, pin]);
 
   return (
     <form onSubmit={handleSubmit}>
@@ -345,8 +375,8 @@ function DisablePinForm({ afterSuccess }) {
 
         <ButtonWithLoader
           type="submit"
-          disabled={pin.length < maxOtpLength}
-          disabledAndLoading={disableAppLockMutation.isPending}
+          disabled={pin.length !== maxOtpLength}
+          disabledAndLoading={isPending}
         >
           Disable App Lock
         </ButtonWithLoader>

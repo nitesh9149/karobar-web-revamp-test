@@ -6,17 +6,13 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import {
-  ImageUpload,
-  InputwithIcons,
-  InputwithDropdown,
-} from "@/components/ui/input";
+import { Input, PhoneNumberInput } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { forwardRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { CaretRight } from "../icons";
-import { Button, ButtonAsInput, ButtonWithLoader } from "../ui/button";
+import { ButtonAsInput, ButtonLink, ButtonWithLoader } from "../ui/button";
 import { BodyMd } from "../ui/typography";
 import {
   Select,
@@ -32,7 +28,6 @@ import {
   getMunicipalities,
   getProvinces,
 } from "@/services/country";
-import { useUpdateBusinessInfo } from "@/query-mutations/business";
 import { BusinessCategoryComboBox } from "../business-category-combobox";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import {
@@ -44,31 +39,47 @@ import {
   CommandList,
 } from "../ui/command";
 import { useUserCountry } from "@/hooks/use-user-country";
+import { useToast } from "@/hooks/use-toast";
+import { capitalize } from "@/utils";
+import { ImageUpload } from "../image-upload";
+import { useUpdateBusinessInfo } from "@/features/business/queries-mutations";
 
-const businessProfileSchema = z.object({
-  businessLogo: z.any(),
-  businessName: z
-    .string({ required_error: "Business Name is required" })
-    .min(3, { message: "Business Name must be at least 3 characters" }),
+const businessProfileSchema = z
+  .object({
+    businessLogo: z.any(),
+    businessName: z.string().min(1, { message: "Business Name is required" }),
+    businessEmail: z
+      .string()
+      .email("Please enter valid email address")
+      .optional()
+      .or(z.literal("")),
+    businessType: z.string().optional(),
+    businessContact: z.string().optional(),
+    businessCategory: z.string().optional(),
+    province: z.string().optional(),
+    municipality: z.string().optional(),
+    district: z.string().optional(),
+    street: z.string().optional(),
+    bankAccounts: z.string().optional(),
+    registrationNumber: z.string().optional(),
+  })
 
-  businessEmail: z
-    .string()
-    .email("Please enter valid email address")
-    .optional()
-    .or(z.literal("")),
-  businessType: z.string().optional(),
-  businessContact: z.string().optional(),
-  businessCategory: z.string().optional(),
-  province: z.string().optional(),
-  municipality: z.string().optional(),
-  district: z.string().optional(),
-  street: z.string().optional(),
-  bankAccounts: z.string().optional(),
-  registrationNumber: z.object({
-    number: z.coerce.number(),
-    type: z.string(),
-  }),
-});
+  .superRefine((val, ctx) => {
+    const addressFields = ["province", "district", "municipality"];
+    if (addressFields.some((field) => val[field])) {
+      addressFields.forEach((field) => {
+        const value = val[field];
+
+        if (!value) {
+          ctx.addIssue({
+            path: [field],
+            code: z.ZodIssueCode.custom,
+            message: `Please Select ${capitalize(field)}`,
+          });
+        }
+      });
+    }
+  });
 
 export const BusinessProfileForm = ({ businessDetail }) => {
   const { mutate: updateBusinessFn, isPending } = useUpdateBusinessInfo({
@@ -79,10 +90,14 @@ export const BusinessProfileForm = ({ businessDetail }) => {
 
       const errorObject = response?.data?.detail;
       for (let key of Object.keys(errorObject)) {
-        form.setError(backEndToFrontendMap[key], {
-          type: "custom",
-          message: errorObject[key][0],
-        });
+        form.setError(
+          backEndToFrontendMap[key],
+          {
+            type: "custom",
+            message: errorObject[key][0],
+          },
+          { shouldFocus: true }
+        );
       }
     },
   });
@@ -100,11 +115,8 @@ export const BusinessProfileForm = ({ businessDetail }) => {
       municipality: businessDetail.municipality || "",
       district: businessDetail.district || "",
       street: businessDetail.address || "",
-      registrationNumber: {
-        number: businessDetail?.meta?.registration_detail?.number || "",
-        type: businessDetail?.meta?.registration_detail?.type || "vat",
-      },
-      bankAccounts: "",
+      registrationNumber:
+        businessDetail?.meta?.registration_detail?.number || "",
     },
   });
 
@@ -123,7 +135,6 @@ export const BusinessProfileForm = ({ businessDetail }) => {
       municipality,
     } = values;
 
-    console.log({ values });
     const formData = new FormData();
 
     formData.append("name", businessName);
@@ -131,9 +142,11 @@ export const BusinessProfileForm = ({ businessDetail }) => {
     businessEmail && formData.append("email", businessEmail);
     formData.append("category", businessCategory);
     formData.append("business_type", businessType);
-    businessLogo &&
-      typeof businessLogo !== "string" &&
-      formData.append("photo", businessLogo);
+    // In formData in order to pass null we need to use empty string
+    // null -> "null"
+    // "" -> null
+    typeof businessLogo !== "string" &&
+      formData.append("photo", businessLogo ?? "");
     formData.append("idx", businessDetail.idx);
 
     // location
@@ -142,28 +155,29 @@ export const BusinessProfileForm = ({ businessDetail }) => {
     formData.append("municipality", municipality);
     formData.append("address", street);
 
-    if (registrationNumber.type && registrationNumber.number) {
-      formData.append(
-        "meta",
-        JSON.stringify({
-          registration_detail: {
-            number: registrationNumber.number,
-            type: registrationNumber.type,
-          },
-        })
-      );
-    }
+    formData.append(
+      "meta",
+      JSON.stringify({
+        registration_detail: {
+          number: registrationNumber ? String(registrationNumber) : "",
+          type: "",
+        },
+      })
+    );
 
     updateBusinessFn(formData);
   }
 
   const [province, district] = form.watch(["province", "district"]);
 
+  // There will always be a cash payment account, So we need to exclude that
+  const totalAccounts = businessDetail?.total_accounts - 1;
+
   return (
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className="border border-soft px-6 bg-background max-w-[620px] rounded-4"
+        className="border border-soft px-6 bg-background rounded-4"
       >
         <SectionTitle title="Basic Information" />
         <div className="border-t border-soft -mx-6 p-6 space-y-6">
@@ -179,9 +193,7 @@ export const BusinessProfileForm = ({ businessDetail }) => {
                         placeholder="Upload Logo"
                         placeholderSource="/img/logo-placeholder.png"
                         value={value}
-                        onChange={(file) => {
-                          onChange(file);
-                        }}
+                        onChange={onChange}
                         type="file"
                         accept="image/*"
                       />
@@ -198,8 +210,8 @@ export const BusinessProfileForm = ({ businessDetail }) => {
                   <FormItem>
                     <FormLabel>Business Name</FormLabel>
                     <FormControl>
-                      <InputwithIcons
-                        aria-required
+                      <Input
+                        maxLength="100"
                         placeholder="Enter your Business Name"
                         {...field}
                       />
@@ -215,7 +227,7 @@ export const BusinessProfileForm = ({ businessDetail }) => {
                   <FormItem>
                     <FormLabel>Business Contact Number</FormLabel>
                     <FormControl>
-                      <InputwithIcons
+                      <PhoneNumberInput
                         placeholder="Enter your Business Contact Number"
                         {...field}
                       />
@@ -233,10 +245,7 @@ export const BusinessProfileForm = ({ businessDetail }) => {
               <FormItem>
                 <FormLabel>Business Email</FormLabel>
                 <FormControl>
-                  <InputwithIcons
-                    placeholder="Enter your Business Email"
-                    {...field}
-                  />
+                  <Input placeholder="Enter your Business Email" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -339,7 +348,7 @@ export const BusinessProfileForm = ({ businessDetail }) => {
                 <FormItem>
                   <FormLabel>Street Address</FormLabel>
                   <FormControl>
-                    <InputwithIcons
+                    <Input
                       placeholder="Enter the name of the Street"
                       {...field}
                     />
@@ -356,28 +365,11 @@ export const BusinessProfileForm = ({ businessDetail }) => {
             <FormField
               control={form.control}
               name="registrationNumber"
-              render={({ field: { value, onChange, ...rest } }) => (
+              render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Pan/Vat Number</FormLabel>
+                  <FormLabel>Registration Number</FormLabel>
                   <FormControl>
-                    <InputwithDropdown
-                      value={value.number}
-                      onChange={(e) =>
-                        onChange({ ...value, number: e.target.value })
-                      }
-                      selectValue={value.type}
-                      onSelectChange={(data) =>
-                        onChange({ number: "", type: data })
-                      }
-                      options={panTypes}
-                      className="pr-20"
-                      {...rest}
-                      placeholder={
-                        value.type === "vat"
-                          ? "Please enter VAT"
-                          : "Please enter PAN"
-                      }
-                    />
+                    <Input placeholder="Enter registration number" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -387,17 +379,20 @@ export const BusinessProfileForm = ({ businessDetail }) => {
             <FormField
               control={form.control}
               name="bankAccounts"
-              render={({ field }) => (
+              render={() => (
                 <FormItem>
                   <FormLabel>Bank Account</FormLabel>
                   <FormControl>
-                    <Button
-                      className="justify-between text-primary"
-                      iconEnd={CaretRight}
+                    <ButtonLink
                       intent="outline"
+                      iconEnd={CaretRight}
+                      href="/manage-account"
+                      className="pl-3 justify-between text-primary"
                     >
-                      Add Bank Account
-                    </Button>
+                      {totalAccounts ? "Total" : ""} {totalAccounts || "Add"}{" "}
+                      Bank Account
+                      {totalAccounts > 1 ? "s" : ""}
+                    </ButtonLink>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -418,18 +413,12 @@ export const BusinessProfileForm = ({ businessDetail }) => {
 const SectionTitle = ({ title }) => {
   return (
     <div className="py-4">
-      <BodyMd weight="600">{title}</BodyMd>
+      <BodyMd className="font-semibold">{title}</BodyMd>
     </div>
   );
 };
 
-const panTypes = [
-  { label: "Pan", value: "pan" },
-  { label: "Vat", value: "vat" },
-];
-
 // ComboBox
-
 const ProvinceComboBox = forwardRef(function ({ value, onChange }, ref) {
   const country = useUserCountry();
   const [open, setOpen] = useState(false);
@@ -443,6 +432,7 @@ const ProvinceComboBox = forwardRef(function ({ value, onChange }, ref) {
   const displayValue = data?.find(
     (province) => province.idx === value
   )?.english_name;
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -466,6 +456,8 @@ const ProvinceComboBox = forwardRef(function ({ value, onChange }, ref) {
               return (
                 <CommandItem
                   key={province.idx}
+                  // we are using english_name as a value over here, so options are filtered
+                  // on the basis of english_name rather than on idx
                   value={province.english_name}
                   onSelect={() => {
                     onChange(isSelected ? "" : province.idx);
@@ -490,6 +482,7 @@ const DistrictComboBox = forwardRef(function (
   { province, value, onChange },
   ref
 ) {
+  const { toast } = useToast();
   const country = useUserCountry();
   const [open, setOpen] = useState(false);
 
@@ -506,15 +499,24 @@ const DistrictComboBox = forwardRef(function (
   const displayValue = data?.find(
     (district) => district.idx === value
   )?.english_name;
+
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover
+      open={open}
+      onOpenChange={(open) => {
+        if (province) {
+          setOpen(open);
+        } else {
+          toast({
+            title: "Please Select Province First",
+            intent: "destructiveOutline",
+          });
+        }
+      }}
+    >
       <PopoverTrigger asChild>
         <FormControl>
-          <ButtonAsInput
-            ref={ref}
-            readOnly={!province}
-            displayValue={displayValue}
-          >
+          <ButtonAsInput ref={ref} displayValue={displayValue}>
             {displayValue ?? "Select District"}
           </ButtonAsInput>
         </FormControl>
@@ -525,7 +527,7 @@ const DistrictComboBox = forwardRef(function (
         className="border border-border p-0"
       >
         <Command>
-          <CommandInput placeholder="Search District" />
+          <CommandInput onClick={() => {}} placeholder="Search District" />
           <CommandEmpty>No district found.</CommandEmpty>
           <CommandList>
             {data?.map((district) => {
@@ -557,6 +559,7 @@ const MunicipalityComboBox = forwardRef(function (
   { district, value, onChange },
   ref
 ) {
+  const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const { data } = useQuery({
     queryKey: ["municipality", "list", district],
@@ -570,14 +573,22 @@ const MunicipalityComboBox = forwardRef(function (
   )?.english_name;
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover
+      open={open}
+      onOpenChange={(open) => {
+        if (district) {
+          setOpen(open);
+        } else {
+          toast({
+            title: "Please Select District First",
+            intent: "destructiveOutline",
+          });
+        }
+      }}
+    >
       <PopoverTrigger asChild>
         <FormControl>
-          <ButtonAsInput
-            readOnly={!district}
-            ref={ref}
-            displayValue={displayValue}
-          >
+          <ButtonAsInput ref={ref} displayValue={displayValue}>
             {displayValue ?? "Select Municipality"}
           </ButtonAsInput>
         </FormControl>
@@ -615,3 +626,8 @@ const MunicipalityComboBox = forwardRef(function (
 });
 
 MunicipalityComboBox.displayName = "MunicipalityComboBox";
+
+const panTypes = [
+  { label: "PAN", value: "pan" },
+  { label: "VAT", value: "vat" },
+];

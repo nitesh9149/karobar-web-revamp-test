@@ -1,6 +1,6 @@
 "use client";
 
-import DateTooltip from "@/components/date-tooltip";
+import { DateTooltip } from "@/components/date-tooltip";
 import { ExpandableSearch } from "@/components/expandable-search";
 import {
   Table,
@@ -13,12 +13,11 @@ import {
 } from "@/components/ui/table";
 import { HeadingLg } from "@/components/ui/typography";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { useInventoryTransactions } from "@/query-mutations/inventory";
+import { useInfiniteInventoryTransactionList } from "@/query-mutations/inventory";
 import { cn } from "@/utils";
-import Image from "next/image";
 import { useState } from "react";
 import { TableEmptySection } from "./table-empty";
-import RemarkHoverCard from "@/components/remark-hover-card";
+import { RemarkHoverCard } from "@/components/hover-cards";
 import {
   Select,
   SelectContent,
@@ -27,115 +26,111 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useDebounce } from "@/hooks/use-debounce";
+import { Badge } from "@/components/ui/badge";
+import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
+import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import { ImageGridWithPreviews } from "@/components/image-preview";
+import { StockDialogContent, StockForm } from "./stock-form-dialog";
+import { Dialog } from "@/components/ui/dialog";
+import { useRouter } from "next/router";
 
-export function ItemActivityTabbedView({ itemId }) {
+export function ItemActivityTabbedView({ item }) {
+  const router = useRouter();
+  const itemId = router.query.id;
   const [itemType, setItemType] = useState(itemTypeOptions[0].value);
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search);
-  const { data: transactions, isLoading } = useInventoryTransactions(itemId, {
+  const {
+    data: transactions,
+    isLoading,
+    fetchNextPage,
+    isFetching,
+    isFetchingNextPage,
+  } = useInfiniteInventoryTransactionList({
+    idx: itemId,
     q: debouncedSearch,
     type: itemType === "all" ? "" : itemType,
+    ordering: "date",
   });
+
+  const transactionsCount = transactions?.pages?.[0]?.count ?? 0;
+  const transactionsData = transactions?.pages.flatMap((page) => page.results);
+
+  const [tableContainerRef, fetchMoreOnBottomReached] =
+    useFetchNextDataOnBottomReached({
+      fetchNextPage,
+      isFetching,
+      totalFetchedCount: transactionsData?.length,
+      totalDbRowCount: transactionsCount,
+    });
+
+  const isInitialFetch =
+    transactions && !debouncedSearch && itemType === itemTypeOptions[0].value;
 
   return (
     <div>
       <div className="flex items-center pb-6">
-        <HeadingLg>Item Activity ({transactions?.count ?? 0})</HeadingLg>
-        <div className="ml-auto flex gap-x-3">
-          <ExpandableSearch value={search} onChange={setSearch} />
-          <Select value={itemType} onValueChange={setItemType}>
-            <SelectTrigger intent="outline">
-              <SelectValue placeholder="Type" />
-            </SelectTrigger>
-            <SelectContent align="end">
-              {itemTypeOptions.map(({ label, value }) => (
-                <SelectItemWithItemText key={value} value={value}>
-                  {label}
-                </SelectItemWithItemText>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <HeadingLg>Item Activity ({transactionsCount ?? 0})</HeadingLg>
+        {(debouncedSearch !== "" ||
+          itemType !== "all" ||
+          transactionsCount > 0) && (
+          <div className="ml-auto flex gap-x-3">
+            <ExpandableSearch value={search} onChange={setSearch} />
+            <Select value={itemType} onValueChange={setItemType}>
+              <SelectTrigger intent="outline">
+                <SelectValue placeholder="Type" />
+              </SelectTrigger>
+              <SelectContent align="end">
+                {itemTypeOptions.map(({ label, value }) => (
+                  <SelectItemWithItemText key={value} value={value}>
+                    {label}
+                  </SelectItemWithItemText>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
       </div>
-      {!isLoading && transactions?.count < 1 ? (
-        <TableEmptySection title="Item Activity" />
+      {!isLoading && transactionsCount < 1 ? (
+        <TableEmptySection
+          hideDescription
+          title={
+            isInitialFetch && transactionsCount === 0
+              ? "Item Activity"
+              : "Results"
+          }
+        />
       ) : (
-        <Table className="mt-7">
+        <Table
+          ref={tableContainerRef}
+          containerClassName="max-h-[650px] overflow-y-auto"
+          onTableContainerScroll={fetchMoreOnBottomReached}
+        >
           <TableHeader>
             <TableRow>
               <TableHead>Type</TableHead>
               <TableHead>Date</TableHead>
               <TableHead>Change</TableHead>
-              <TableHead>Quantity</TableHead>
+              {item?.item_type === "product" && <TableHead>Quantity</TableHead>}
               <TableHead>Remarks</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading ? (
-              <TableSkeleton col={5} />
+              <TableSkeleton col={item?.item_type === "product" ? 5 : 4} />
             ) : (
-              transactions?.count > 0 &&
-              transactions?.results?.map(
-                ({
-                  idx,
-                  type_title,
-                  unit_name,
-                  quantity,
-                  type,
-                  date,
-                  primary_unit_title,
-                  note,
-                }) => {
-                  return (
-                    <TableRow key={idx}>
-                      <TableCell>
-                        <div>
-                          <h3>{type_title}</h3>
-                          {/* {isEven ? (
-                        <BodyXs className="mt-1">Hari Basnet</BodyXs>
-                      ) : (
-                        <ImageRow images={images} className="mt-1.5" />
-                      )} */}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <DateTooltip date={date} />
-                      </TableCell>
-                      <TableCell>
-                        <p
-                          className={cn(
-                            "capitalize text-14 font-medium",
-                            type === "reduce"
-                              ? "text-secondary-hover"
-                              : "text-primary-hover"
-                          )}
-                        >
-                          <span>{type === "reduce" ? "-" : "+"}</span>
-                          <span>
-                            {quantity} {primary_unit_title}
-                          </span>
-                        </p>
-                      </TableCell>
-                      <TableCell>
-                        {/* <Badge
-                        // intent={
-                        //   id % 2 === 0 ? "primarySoft" : "secondarySoft"
-                        // }
-                        >
-                        </Badge> */}
-                        {TABLE_FALLBACK_TEXT}
-                      </TableCell>
-                      <TableCell>
-                        {note ? (
-                          <RemarkHoverCard remark={note} />
-                        ) : (
-                          TABLE_FALLBACK_TEXT
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  );
-                }
-              )
+              transactionsData?.map((transaction) => {
+                return (
+                  <TransactionRow
+                    key={transaction.idx}
+                    transaction={transaction}
+                    item={item}
+                  />
+                );
+              })
+            )}
+            {isFetchingNextPage && (
+              <TableSkeleton col={item?.item_type === "product" ? 5 : 4} />
             )}
           </TableBody>
         </Table>
@@ -144,6 +139,101 @@ export function ItemActivityTabbedView({ itemId }) {
   );
 }
 
+const TransactionRow = ({ transaction, item }) => {
+  const quantityFormatter = useQuantityFormatter();
+  const [isAddReduceStockDialogOpen, setAddStockDialogOpen] = useState(false);
+  const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
+    useState(false);
+
+  const onDeleteSuccess = () => {
+    setAddStockDialogOpen(false);
+    setDeleteConfirmationDialogOpen(false);
+  };
+  return (
+    <>
+      <TableRow
+        className="cursor-pointer"
+        onClick={() => setAddStockDialogOpen(true)}
+      >
+        <TableCell className="min-w-28">
+          <div className="space-y-1">
+            <h3>{transaction.type_title}</h3>
+            {transaction?.image_1 ||
+              transaction?.image_2 ||
+              (transaction?.image_3 && (
+                <ImageGridWithPreviews
+                  images={[
+                    transaction?.image_1,
+                    transaction?.image_2,
+                    transaction?.image_3,
+                  ]}
+                />
+              ))}
+          </div>
+        </TableCell>
+        <TableCell className="min-w-28">
+          <DateTooltip date={transaction.date} />
+        </TableCell>
+        <TableCell className="min-w-28">
+          <p
+            className={cn(
+              "capitalize text-14 font-medium",
+              transaction?.type === "reduce"
+                ? "text-secondary-hover"
+                : "text-primary-hover"
+            )}
+          >
+            <span>{transaction?.type === "reduce" ? "-" : "+"}</span>
+            <span>
+              {quantityFormatter(transaction?.quantity ?? 0)}{" "}
+              {transaction?.unit_title}
+            </span>
+          </p>
+        </TableCell>
+        {item?.item_type === "product" && (
+          <TableCell className="min-w-28">
+            <Badge
+              intent={
+                transaction?.net_quantity > 0 ? "primarySoft" : "errorSoft"
+              }
+            >
+              {quantityFormatter(Math.abs(transaction?.net_quantity ?? 0))}
+              {transaction?.unit_title}
+            </Badge>
+          </TableCell>
+        )}
+        <TableCell>
+          {transaction?.note ? (
+            <RemarkHoverCard className="max-w-40" remark={transaction.note} />
+          ) : (
+            TABLE_FALLBACK_TEXT
+          )}
+        </TableCell>
+      </TableRow>
+      <Dialog
+        open={isAddReduceStockDialogOpen}
+        onOpenChange={setAddStockDialogOpen}
+      >
+        <StockDialogContent
+          title="Edit Stock"
+          hidden={deleteConfirmationDialogOpen}
+        >
+          <StockForm
+            type={transaction.type}
+            isEditMode
+            item={item}
+            onDeleteSuccess={onDeleteSuccess}
+            initialValues={transaction}
+            onClose={() => setAddStockDialogOpen(false)}
+            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
+          />
+        </StockDialogContent>
+      </Dialog>
+    </>
+  );
+};
+
 const itemTypeOptions = [
   {
     label: "All Activity",
@@ -151,7 +241,7 @@ const itemTypeOptions = [
   },
   {
     label: "Sales",
-    value: "sales",
+    value: "sale",
   },
   {
     label: "Purchase",
@@ -167,43 +257,10 @@ const itemTypeOptions = [
   },
   {
     label: "Sales Return",
-    value: "sales_return",
+    value: "sale-return",
   },
   {
     label: "Purchase Return",
-    value: "purchase_return",
+    value: "purchase-return",
   },
-];
-
-function ImageRow({ noOfPreviews = 3, images, className, ...props }) {
-  const totalImagesLeftAfterPreviews = images.length - noOfPreviews;
-  return (
-    <div className={cn("flex gap-1 ", className)} {...props}>
-      {images.slice(0, noOfPreviews).map((image, idx) => (
-        <figure
-          key={idx}
-          className="relative w-6 h-6 rounded-1 overflow-hidden"
-        >
-          {/* :TODO: fix alt tag */}
-          <Image alt="complete" fill className="object-cover" src={image} />
-        </figure>
-      ))}
-      <div className="bg-surface  flex items-center justify-center w-6 h-6 rounded-1">
-        <p className="font-medium text-12 text-default">
-          +{totalImagesLeftAfterPreviews}
-        </p>
-      </div>
-    </div>
-  );
-}
-
-const images = [
-  "https://images.unsplash.com/photo-1522252234503-e356532cafd5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OHx8bWFjYm9va3xlbnwwfHwwfHx8MA%3D%3D",
-  "https://images.unsplash.com/photo-1587654780291-39c9404d746b?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8bGVnb3xlbnwwfHwwfHx8MA%3D%3D",
-  "https://images.unsplash.com/photo-1522252234503-e356532cafd5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OHx8bWFjYm9va3xlbnwwfHwwfHx8MA%3D%3D",
-  "https://images.unsplash.com/photo-1587654780291-39c9404d746b?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8bGVnb3xlbnwwfHwwfHx8MA%3D%3D",
-  "https://images.unsplash.com/photo-1522252234503-e356532cafd5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OHx8bWFjYm9va3xlbnwwfHwwfHx8MA%3D%3D",
-  "https://images.unsplash.com/photo-1587654780291-39c9404d746b?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8bGVnb3xlbnwwfHwwfHx8MA%3D%3D",
-  "https://images.unsplash.com/photo-1522252234503-e356532cafd5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OHx8bWFjYm9va3xlbnwwfHwwfHx8MA%3D%3D",
-  "https://images.unsplash.com/photo-1587654780291-39c9404d746b?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8bGVnb3xlbnwwfHwwfHx8MA%3D%3D",
 ];
