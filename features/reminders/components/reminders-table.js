@@ -25,9 +25,9 @@ import {
 import { AddEditReminderDialog } from "./add-edit-reminder-dialog";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { useDeleteReminder } from "@/query-mutations/business-tools";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
+import { useDeleteReminder } from "../queries-mutations.";
 
 function RemindersTable({
   remindersList,
@@ -85,7 +85,7 @@ function RemindersTable({
                     {type_title}
                   </div>
                 </TableCell>
-                <TableCell>{title}</TableCell>
+                <TableCell className="max-w-[15rem]">{title}</TableCell>
                 <TableCell>
                   <ul className="flex items-center gap-1">
                     <li>{dateFormatter(new Date(datetime))}</li>

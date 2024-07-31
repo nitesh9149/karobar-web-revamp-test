@@ -84,6 +84,7 @@ function ImageGridWithPreviews({
             type="image"
             toggler={lightboxController.toggler}
             sources={validFilteredImages}
+            key={validFilteredImages}
             slide={lightboxController.slide}
           />,
           document.body

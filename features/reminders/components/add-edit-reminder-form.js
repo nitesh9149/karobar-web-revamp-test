@@ -13,8 +13,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Label } from "@/components/ui/label";
-import { getLocaleTime, getUTCDateTime } from "@/utils";
-import { useCreateOrEditReminder } from "@/query-mutations/business-tools";
 import {
   Select,
   SelectContent,
@@ -23,6 +21,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { useCreateOrEditReminder } from "../queries-mutations.";
+import { getLocaleTime, getUTCDateTime } from "../utils";
 
 function AddEditReminderForm({
   mode,

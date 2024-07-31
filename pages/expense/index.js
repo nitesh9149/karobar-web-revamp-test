@@ -20,13 +20,17 @@ import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useDebounce } from "@/hooks/use-debounce";
 import { formatBackendDate } from "@/utils";
 import { AddEditIncomeExpenseDialog } from "@/components/income-expense/add-edit-income-expense-dialog";
-import { useInfiniteTransactions, useSerialNumbers } from "@/features/transaction/queries-mutations";
+import {
+  useInfiniteTransactions,
+  useSerialNumbers,
+} from "@/features/transaction/queries-mutations";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 
 export default function ExpensesPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [category, setCategory] = useState("all");
+  const [selectedPaymentMode, setSelectedPaymentMode] = useState("all");
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
     range: undefined,
@@ -40,6 +44,7 @@ export default function ExpensesPage() {
     useInfiniteTransactions({
       type: "expense",
       page_size: 15,
+      from_account: selectedPaymentMode === "all" ? null : selectedPaymentMode,
       search: debouncedSearchValue,
       start_date: formatBackendDate(selectedDate?.from),
       end_date: formatBackendDate(selectedDate?.to),
@@ -54,6 +59,7 @@ export default function ExpensesPage() {
     !debouncedSearchValue &&
     sortBy === sortByOptions[0].value &&
     category === "all" &&
+    selectedPaymentMode === "all" &&
     !selectedDate.from &&
     !selectedDate.to;
   return (
@@ -75,10 +81,13 @@ export default function ExpensesPage() {
           <div className="space-y-4">
             <Filter
               type="expense"
+              paymentMethods={paymentMethods}
               searchTerm={searchTerm}
               setSearchTerm={setSearchTerm}
               selectedDate={selectedDate}
               setSelectedDate={setSelectedDate}
+              selectedPaymentMode={selectedPaymentMode}
+              setSelectedPaymentMode={setSelectedPaymentMode}
               sortBy={sortBy}
               setSortBy={setSortBy}
               category={category}

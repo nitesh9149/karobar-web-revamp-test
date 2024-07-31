@@ -1,6 +1,4 @@
-import { AddEditReminderDialog } from "@/components/business-tools/reminders/add-edit-reminder-dialog";
-import { Filter } from "@/components/business-tools/reminders/filter";
-import { RemindersTable } from "@/components/business-tools/reminders/reminders-table";
+
 import { EmptyResultState } from "@/components/empty-result-state";
 import {
   Empty,
@@ -10,9 +8,12 @@ import {
 } from "@/components/ui/empty-state";
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AddEditReminderDialog } from "@/features/reminders/components/add-edit-reminder-dialog";
+import { Filter } from "@/features/reminders/components/filter";
+import { RemindersTable } from "@/features/reminders/components/reminders-table";
+import { useReminders } from "@/features/reminders/queries-mutations.";
 import { useDebounce } from "@/hooks/use-debounce";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { useReminders } from "@/query-mutations/business-tools";
 import { formatBackendDate } from "@/utils";
 import { NextSeo } from "next-seo";
 import Image from "next/image";
@@ -33,8 +34,8 @@ export default function RemindersPage() {
       page_size: 15,
       search: debouncedSearchValue,
       frequency: period,
-      start_date: formatBackendDate(selectedDate.from),
-      end_date: formatBackendDate(selectedDate.to),
+      start_date: selectedDate.from ? selectedDate.from.toISOString() : "",
+      end_date: selectedDate.to ? selectedDate.to.toISOString() : "",
       completed: currentTab == "completed",
     });
 

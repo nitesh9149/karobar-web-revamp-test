@@ -28,7 +28,7 @@ import {
 } from "@/components/ui/select";
 import { useAllInventoryCategories } from "@/query-mutations/inventory";
 import { cn } from "@/utils";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 
 const SortByOptions = ({ value, onChange }) => {
   return (
@@ -98,10 +98,9 @@ const CategorySelect = ({
         </ButtonAsInput>
       </PopoverTrigger>
       <PopoverContent
-        portal={false}
         sameAsTriggerWidth
         align="start"
-        className="border border-border p-0 min-w-[250px]"
+        className="border bg-background border-border p-0 min-w-[250px]"
       >
         <Command>
           <CommandInput placeholder="Search Category" />
@@ -135,6 +134,8 @@ const CategorySelect = ({
             })}
           </CommandList>
           <div className="h-px w-[90%] mx-auto bg-surface-separator" />
+        </Command>
+        <div className="px-3 pb-3">
           <ButtonLink
             iconStart={ManageCategoryIcon}
             intent="outline"
@@ -144,8 +145,7 @@ const CategorySelect = ({
           >
             Manage Category
           </ButtonLink>
-        </Command>
-        {/* <SelectSeparator /> */}
+        </div>
       </PopoverContent>
     </Popover>
   );
