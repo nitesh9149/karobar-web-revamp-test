@@ -255,86 +255,17 @@ const IncomeExpenseForm = ({
                   control={form.control}
                   name="number"
                   render={({ field }) => (
-                    <FormItem className="flex-col-reverse justify-end">
-                      <FormMessage />
+                    <FormItem>
+                      <FormLabel>{typeTitle} No.</FormLabel>
                       <FormControl>
-                        {field.value?.split("-")?.length > 1 ? (
-                          <Dialog
-                            open={showPrefixDialog}
-                            onOpenChange={togglePrefixDialog}
-                          >
-                            <DialogTrigger asChild>
-                              <ButtonAsInput
-                                intent="ghost"
-                                disabled={disableField}
-                                autoFocus={editMode}
-                                iconEnd={<ChevronRight />}
-                                type="button"
-                                displayValue={field.value}
-                                containerClassname="truncate"
-                              >
-                                {field.value}
-                              </ButtonAsInput>
-                            </DialogTrigger>
-                            <PrefixDialogContent
-                              title={`Change Prefix`}
-                              leadingNode={
-                                <DialogBack onClick={togglePrefixDialog} />
-                              }
-                            >
-                              <PrefixForm
-                                value={field.value}
-                                onClose={togglePrefixDialog}
-                                onChange={(value) => field.onChange(value)}
-                              />
-                            </PrefixDialogContent>
-                          </Dialog>
-                        ) : (
-                          <PositiveDecimalInput
-                            intent="transparent"
-                            placeholder={`Enter ${type} number`}
-                            disabled={disableField}
-                            {...field}
-                          />
-                        )}
+                        <PositiveDecimalInput
+                          intent="transparent"
+                          placeholder={`Enter ${type} number`}
+                          disabled={disableField}
+                          {...field}
+                        />
                       </FormControl>
-                      <div className="flex items-center justify-between">
-                        <FormLabel>{typeTitle} No.</FormLabel>
-
-                        {!disableField &&
-                          field?.value?.split("-")?.length < 2 && (
-                            <Dialog
-                              open={showPrefixDialog}
-                              onOpenChange={togglePrefixDialog}
-                            >
-                              <DialogTrigger asChild>
-                                <Button
-                                  intent="plain"
-                                  className="py-0 h-auto"
-                                  size="2"
-                                >
-                                  Add Prefix
-                                </Button>
-                              </DialogTrigger>
-                              <PrefixDialogContent
-                                title={
-                                  field.value?.split("-")?.length > 1
-                                    ? `Change Prefix`
-                                    : `Add Prefix`
-                                }
-                                leadingNode={
-                                  <DialogBack onClick={togglePrefixDialog} />
-                                }
-                              >
-                                <PrefixForm
-                                  value={field.value}
-                                  onClose={togglePrefixDialog}
-                                  onChange={(value) => field.onChange(value)}
-                                />
-                              </PrefixDialogContent>
-                            </Dialog>
-                          )}
-                      </div>
+                      <FormMessage />
                     </FormItem>
                   )}
                 />

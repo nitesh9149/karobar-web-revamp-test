@@ -39,7 +39,9 @@ export default function ExpensesPage() {
   const { data: paymentMethods } = usePaymentAccounts();
   const { data: serialNumbers } = useSerialNumbers();
   const prevSerialNumber =
-    serialNumbers?.["expense"] === 0 ? "0" : serialNumbers?.["expense"];
+    serialNumbers?.["expense"][0].last_number === 0
+      ? "0"
+      : serialNumbers?.["expense"][0].last_number;
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
     useInfiniteTransactions({
       type: "expense",

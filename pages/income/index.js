@@ -34,7 +34,9 @@ export default function IncomesPage() {
   const { data: paymentMethods } = usePaymentAccounts();
   const { data: serialNumbers } = useSerialNumbers();
   const prevSerialNumber =
-    serialNumbers?.["income"] === 0 ? "0" : serialNumbers?.["income"];
+    serialNumbers?.["income"][0].last_number === 0
+      ? "0"
+      : serialNumbers?.["income"][0].last_number;
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
     useInfiniteTransactions({
       type: "income",
