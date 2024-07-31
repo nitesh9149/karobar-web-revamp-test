@@ -266,9 +266,10 @@ const PaymentForm = ({
                     <FormItem>
                       <FormLabel>Receipt Number</FormLabel>
                       <PrefixAndSerialInput
-                        {...field}
                         type={type}
+                        disabled={disableField}
                         showSelect={type === "payment-in"}
+                        {...field}
                       />
                       <FormMessage />
                     </FormItem>

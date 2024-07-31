@@ -13,7 +13,10 @@ import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 import { cn, extractPrefixOptions } from "@/utils";
 
 const PrefixAndSerialInput = React.forwardRef(
-  ({ value, onChange, type, placeholder, showSelect = true }, ref) => {
+  (
+    { disabled, value, onChange, type, placeholder, showSelect = true },
+    ref
+  ) => {
     const { data: serialNumber, isLoading } = useSerialNumbers({
       enabled: showSelect,
     });
@@ -61,6 +64,7 @@ const PrefixAndSerialInput = React.forwardRef(
         <FormControl>
           <Input
             ref={ref}
+            disabled={disabled}
             className={cn(showSelect && prefixOptions?.length > 1 && "pl-28")}
             intent="transparent"
             value={value?.serialNumber}
