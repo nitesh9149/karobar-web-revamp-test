@@ -497,9 +497,10 @@ const pricingOptions = [
   //   value: "party_wise_item_rate",
   //   info: "If you want to sell items at different prices to different parties then you can enable this feature. With it, the app will remember different sales & purchase price of the same item for different parties and it will show you the last sale/purchase price of the item to the selected party while doing transactions with that party.",
   // },
-  // {
-  //   title: "Item Wise Discount",
-  //   value: "item_wise_discount",
-  //   info: "It enables you to apply discount separately for ach item in your sales and purchase transactions. You can use it if you are giving discount on each item separately.",
-  // },
+  {
+    title: "Item Wise Discount",
+    value: "itemWiseDiscount",
+    mutateValue: "item_wise_discount",
+    info: "It enables you to apply discount separately for ach item in your sales and purchase transactions. You can use it if you are giving discount on each item separately.",
+  },
 ];

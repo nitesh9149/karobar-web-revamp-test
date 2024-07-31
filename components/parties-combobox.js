@@ -24,9 +24,11 @@ import {
 const PartiesCombobox = React.forwardRef(function (
   {
     value,
+    viewOnCashItem = false,
     disabled,
     onChange,
     placeholder = "Search for party",
+    contentClassname,
     autoFocus = false,
     ...props
   },
@@ -71,7 +73,6 @@ const PartiesCombobox = React.forwardRef(function (
       });
     },
   });
-
   return (
     <Combobox
       by="idx"
@@ -104,12 +105,14 @@ const PartiesCombobox = React.forwardRef(function (
         />
       </FormControl>
       <ComboboxContent
-        sameAsInputWidth
         portal={false}
         onScroll={fetchMoreOnBottomReached}
         ref={selectContainerRef}
         afterLeave={() => setQuery("")}
-        className="!max-h-[200px] overflow-y-auto scrollbar-thin z-50 w-full"
+        className={cn(
+          "!max-h-[200px] overflow-y-auto scrollbar-thin z-50 w-full",
+          contentClassname
+        )}
       >
         {query.length > 0 && partiesCount < 1 ? (
           <ComboboxItem value={{ idx: null, name: debouncedQuery, balance: 0 }}>
@@ -123,28 +126,44 @@ const PartiesCombobox = React.forwardRef(function (
         ) : partiesCount < 1 ? (
           <ComboboxEmpty />
         ) : (
-          partiesData?.map((party) => (
-            <ComboboxItem key={party.idx} value={party}>
-              <div className="flex justify-start gap-2 items-center">
-                <Image
-                  src={party?.image || "/img/avatar.png"}
-                  alt={`avatar of ${party.name}`}
-                  width={24}
-                  height={24}
-                  className="rounded-3"
-                />
-                {party.name}
-              </div>
-              <BodySm
-                className={cn(
-                  "text-primary-hover ml-auto text-nowrap",
-                  party.balance < 0 && "text-secondary-hover"
-                )}
-              >
-                {currencyFormatter(Math.abs(party?.balance ?? 0))}
-              </BodySm>
-            </ComboboxItem>
-          ))
+          <>
+            {viewOnCashItem && (
+              <ComboboxItem value={{ idx: "cash", name: "Cash Sales" }}>
+                <div className="flex justify-start gap-2 items-center">
+                  <Image
+                    src="/img/cash-sale.png"
+                    alt="cash sale"
+                    width={24}
+                    height={24}
+                    className="rounded-3"
+                  />
+                  <BodySm className="text-default">Cash Sales</BodySm>
+                </div>
+              </ComboboxItem>
+            )}
+            {partiesData?.map((party) => (
+              <ComboboxItem key={party.idx} value={party}>
+                <div className="flex justify-start gap-2 items-center">
+                  <Image
+                    src={party?.image || "/img/avatar.png"}
+                    alt={`avatar of ${party.name}`}
+                    width={24}
+                    height={24}
+                    className="rounded-3"
+                  />
+                  {party.name}
+                </div>
+                <BodySm
+                  className={cn(
+                    "text-primary-hover ml-auto text-nowrap",
+                    party.balance < 0 && "text-secondary-hover"
+                  )}
+                >
+                  {currencyFormatter(Math.abs(party?.balance ?? 0))}
+                </BodySm>
+              </ComboboxItem>
+            ))}
+          </>
         )}
         {isFetchingNextPage && <ComboboxLoader />}
       </ComboboxContent>
