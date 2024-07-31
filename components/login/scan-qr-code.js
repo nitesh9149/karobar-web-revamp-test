@@ -3,15 +3,16 @@ import React, { Fragment, useEffect } from "react";
 import QRCode from "react-qr-code";
 import { cn } from "@/utils";
 import { axios } from "@/lib/axios";
-import { useAuth } from "@/context/auth";
 import { useRouter } from "next/router";
 import Cookies from "js-cookie";
 import { BUSINESS_IDX } from "@/data/constants";
 import { useEncryptData } from "@/query-mutations/user";
+import { useUserStore } from "@/stores/user";
 
 export function ScanQrCode({ id, afterSuccess, updateId }) {
   const router = useRouter();
-  const { setUserInfo } = useAuth();
+  const updateUserInfo = useUserStore((state) => state.updateUserInfo);
+
   const { mutate: encryptDataFn } = useEncryptData();
 
   useEffect(() => {
@@ -70,7 +71,7 @@ export function ScanQrCode({ id, afterSuccess, updateId }) {
             },
             {
               onSuccess() {
-                setUserInfo({ ...data, token });
+                updateUserInfo({ ...data, token });
                 afterSuccess();
 
                 if (data.businesses.length === 1) {
@@ -106,7 +107,7 @@ export function ScanQrCode({ id, afterSuccess, updateId }) {
         ws.close();
       };
     }
-  }, [afterSuccess, encryptDataFn, id, router, setUserInfo]);
+  }, [afterSuccess, encryptDataFn, id, router, updateUserInfo]);
 
   return (
     <Fragment>

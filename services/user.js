@@ -1,12 +1,17 @@
 import { authAxios } from "@/lib/axios";
 
-async function handleLogout() {
-  const response = await authAxios.post("/oauth/sessions/logout/");
+async function getUser() {
+  const response = await authAxios.get("/user/");
   return response.data;
 }
 
 async function updateUserInfo(payload) {
   const response = await authAxios.patch("/user/", payload);
+  return response.data;
+}
+
+async function handleLogout() {
+  const response = await authAxios.post("/oauth/sessions/logout/");
   return response.data;
 }
 
@@ -30,6 +35,7 @@ async function disableAppLock(payload) {
 }
 
 export {
+  getUser,
   updateUserInfo,
   unlinkSocialAccount,
   handleLogout,

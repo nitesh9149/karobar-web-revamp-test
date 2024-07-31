@@ -1,4 +1,3 @@
-import { useAuth } from "@/context/auth";
 import { useBusiness } from "@/context/business";
 import {
   createTicket,
@@ -13,6 +12,7 @@ import {
   requestCallback,
   sendFeedback,
 } from "@/services/support";
+import { useUserStore } from "@/stores/user";
 import {
   keepPreviousData,
   useInfiniteQuery,
@@ -22,7 +22,7 @@ import {
 } from "@tanstack/react-query";
 
 function useFaqs(params = {}) {
-  const { user } = useAuth();
+  const user = useUserStore((state) => state.user);
   params.country = user?.country.code;
   params.platform = "web";
   params.language = "english";
@@ -40,8 +40,9 @@ function useFaqs(params = {}) {
     placeholderData: keepPreviousData,
   });
 }
+
 function useFaqsCategories(params = {}) {
-  const { user } = useAuth();
+  const user = useUserStore((state) => state.user);
   params.country = user?.country.code;
   params.platform = "web";
   params.language = "english";
@@ -59,8 +60,9 @@ function useFaqsCategories(params = {}) {
     placeholderData: keepPreviousData,
   });
 }
+
 function useFaqCategoryDetail(idx, params) {
-  const { user } = useAuth();
+  const user = useUserStore((state) => state.user);
   params.country = user?.country.code;
   params.language = "english";
   params.ordering = "order";
@@ -83,8 +85,9 @@ function useTickets(params) {
     placeholderData: keepPreviousData,
   });
 }
+
 function useContactInfo(params = {}) {
-  const { user } = useAuth();
+  const user = useUserStore((state) => state.user);
   params.country = user?.country.code;
   const {
     business: { business },
@@ -96,7 +99,7 @@ function useContactInfo(params = {}) {
 }
 
 function useTutorials(params = {}) {
-  const { user } = useAuth();
+  const user = useUserStore((state) => state.user);
   params.country = user?.country.code;
   params.platform = "web";
   params.language = "english";
@@ -116,7 +119,7 @@ function useTutorials(params = {}) {
 }
 
 function useFeaturedTutorials(params = {}) {
-  const { user } = useAuth();
+  const user = useUserStore((state) => state.user);
   params.country = user?.country.code;
   params.platform = "web";
   params.language = "english";
@@ -131,7 +134,7 @@ function useFeaturedTutorials(params = {}) {
 }
 
 function useTutorialCategories(params = {}) {
-  const { user } = useAuth();
+  const user = useUserStore((state) => state.user);
   params.country = user?.country.code;
   params.platform = "web";
   params.language = "english";
@@ -147,7 +150,6 @@ function useTutorialCategories(params = {}) {
 }
 
 // mutations
-
 function useCreateTicket({ onSuccess, onError }) {
   const queryClient = useQueryClient();
   return useMutation({

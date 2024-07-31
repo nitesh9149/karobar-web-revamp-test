@@ -48,7 +48,6 @@ import {
   DisablePinForm,
   PinDialogContent,
 } from "./pin-dialog";
-import { usePreferences } from "@/context/preference";
 import {
   REGION,
   calendarTypes,
@@ -56,12 +55,20 @@ import {
   dateFormats,
   numberFormats,
 } from "@/config/region";
-import { useAuth } from "@/context/auth";
 import { useLanguage } from "@/hooks/use-language";
+import { useUserStore } from "@/stores/user";
+import { useShallow } from "zustand/react/shallow";
 
 const GeneralSettingsSection = () => {
   const [language, setLanguage] = useLanguage();
-  const { preferences, setPreferences } = usePreferences();
+
+  const { preferences, updateUserPreferences } = useUserStore(
+    useShallow((state) => ({
+      preferences: state.preferences,
+      updateUserPreferences: state.updateUserPreferences,
+    }))
+  );
+
   const [currencyPopoverOpen, setCurrencyPopoverOpen] = useState(false);
 
   const { dateFormat, currency, calendarType, numberFormat, currencyPosition } =
@@ -160,7 +167,7 @@ const GeneralSettingsSection = () => {
                       key={curr.code}
                       value={curr}
                       onSelect={() => {
-                        setPreferences({ currency: curr });
+                        updateUserPreferences({ currency: curr });
                         setCurrencyPopoverOpen(false);
                       }}
                     >
@@ -191,7 +198,9 @@ const GeneralSettingsSection = () => {
             aria-describedby="currencyPosition"
             value={currencyPosition}
             onChange={(selectedCurrencyPosition) => {
-              setPreferences({ currencyPosition: selectedCurrencyPosition });
+              updateUserPreferences({
+                currencyPosition: selectedCurrencyPosition,
+              });
             }}
             options={Object.keys(currencyPositions).map((key) => ({
               label: currencyPositions[key],
@@ -216,7 +225,7 @@ const GeneralSettingsSection = () => {
             aria-describedby="calendarType"
             value={calendarType}
             onValueChange={(selectedCalendarType) => {
-              setPreferences({ calendarType: selectedCalendarType });
+              updateUserPreferences({ calendarType: selectedCalendarType });
             }}
           >
             {Object.keys(calendarTypes).map((key) => (
@@ -249,7 +258,7 @@ const GeneralSettingsSection = () => {
             aria-describedby="dateFormat"
             value={dateFormat}
             onChange={(value) => {
-              setPreferences({ dateFormat: value });
+              updateUserPreferences({ dateFormat: value });
             }}
             options={Object.keys(dateFormats).map((key) => ({
               label: dateFormats[key],
@@ -276,7 +285,7 @@ const GeneralSettingsSection = () => {
             value: numberFormats[key],
           }))}
           onChange={(selectedNumberFormat) => {
-            setPreferences({ numberFormat: selectedNumberFormat });
+            updateUserPreferences({ numberFormat: selectedNumberFormat });
           }}
         />
       </Card>
@@ -286,7 +295,7 @@ const GeneralSettingsSection = () => {
 };
 
 function AppLockSection() {
-  const { user } = useAuth();
+  const user = useUserStore((state) => state.user);
   const isAppLockEnabled = !!user.meta.userSettings.appLockEnabled;
 
   const [createPinDialog, setCreatePinDialog] = useState(false);
@@ -438,7 +447,7 @@ const ThemeItems = () => {
   );
 };
 
-const SettingsSelect = ({ value, onChange, options = [], ...props }) => {
+export const SettingsSelect = ({ value, onChange, options = [], ...props }) => {
   return (
     <Select onValueChange={onChange} value={value}>
       <SelectTrigger intent="ghost" {...props}>

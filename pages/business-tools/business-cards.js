@@ -1,9 +1,9 @@
 import { BusinessForm } from "@/components/business-tools/business-cards/business-form";
 import { SelectBusinessCard } from "@/components/business-tools/business-cards/select-business-card";
 import { Page, PageHeader } from "@/components/ui/page";
-import { useAuth } from "@/context/auth";
 import { useBusinessDetail } from "@/features/business/queries-mutations";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import { useUserStore } from "@/stores/user";
 import { NextSeo } from "next-seo";
 import { useState } from "react";
 
@@ -27,7 +27,8 @@ function BusinessCardsPage() {
   function removeFile() {
     setFormValues((v) => ({ ...v, ["businessImage"]: null }));
   }
-  const { user } = useAuth();
+
+  const user = useUserStore((state) => state.user);
   const { data: businessData } = useBusinessDetail();
   function restoreToDefaultForm() {
     setFormValues({

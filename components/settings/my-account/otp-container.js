@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Button, ButtonWithLoader } from "../../ui/button";
 import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/context/auth";
 import {
   InputOTP,
   InputOTPGroup,
@@ -12,19 +11,19 @@ import { useMutation } from "@tanstack/react-query";
 import { otpLogin } from "@/services/auth";
 import { ResendOtp } from "@/components/resend-otp";
 import { capitalize } from "@/utils";
+import { useUserStore } from "@/stores/user";
 
 const maxOtpLength = 6;
 
 export const OtpContainer = ({ afterSuccess, phoneNumber }) => {
   const { toast } = useToast();
   const [otp, setOtp] = useState("");
-  const { user, setUserInfo } = useAuth();
+  const updateUserInfo = useUserStore((state) => state.updateUserInfo);
 
   const { mutate: otpLoginFn, isPending } = useMutation({
     mutationFn: otpLogin,
     onSuccess(data) {
-      setUserInfo({
-        ...user,
+      updateUserInfo({
         phoneNumber,
       });
 

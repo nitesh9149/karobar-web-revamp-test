@@ -18,7 +18,6 @@ import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { businessTypes } from "@/data/business";
 import { RedirectLoader } from "../redirect-loader";
-import { useAuth } from "@/context/auth";
 import { useRouter } from "next/router";
 import { CountrySelect } from "./country-select";
 import { ArrowLeftIcon } from "../icons";
@@ -28,12 +27,22 @@ import Cookies from "js-cookie";
 import { BUSINESS_IDX, PROFILE_TYPES } from "@/data/constants";
 import { useBusiness } from "@/context/business";
 import { useCreateBusiness } from "@/features/business/queries-mutations";
+import { useUserStore } from "@/stores/user";
+import { useShallow } from "zustand/react/shallow";
 
 function AccountSetup({ profileType, stepBack }) {
   const router = useRouter();
   const { toast } = useToast();
-  const { user, setUserInfo } = useAuth();
+
+  const { user, updateUserInfo } = useUserStore(
+    useShallow((state) => ({
+      user: state.user,
+      updateUserInfo: state.updateUserInfo,
+    }))
+  );
+
   const { setBusinessInfo } = useBusiness();
+
   const countryCode = REGION.countries.find(
     (country) => country.code === user.country?.code
   )?.code;
@@ -83,10 +92,7 @@ function AccountSetup({ profileType, stepBack }) {
 
     accountSetupFn(payload, {
       onSuccess(data) {
-        setUserInfo({
-          ...user,
-          ...data,
-        });
+        updateUserInfo(data);
 
         const businesses = data.businesses;
 

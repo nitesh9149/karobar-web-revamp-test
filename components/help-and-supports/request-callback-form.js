@@ -17,7 +17,7 @@ import {
 } from "../ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { useRequestCallback } from "@/query-mutations/support";
-import { useAuth } from "@/context/auth";
+import { useUserStore } from "@/stores/user";
 
 export const RequestCallbackForm = () => {
   const form = useForm({
@@ -43,7 +43,7 @@ export const RequestCallbackForm = () => {
     },
   });
 
-  const { user } = useAuth();
+  const user = useUserStore((state) => state.user);
 
   function onSubmit(data) {
     requestCallbackMutation.mutate({

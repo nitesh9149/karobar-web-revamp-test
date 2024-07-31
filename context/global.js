@@ -1,11 +1,11 @@
 import { ToastProvider } from "@/components/ui/toast";
-import { ThemeProvider } from "./theme";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { GoogleOAuthProvider } from "@react-oauth/google";
-import { AuthProvider } from "./auth";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { PreferencesProvider } from "./preference";
+import { ThemeProvider } from "next-themes";
+import { useUserStore } from "@/stores/user";
+import { useEffect } from "react";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -22,18 +22,26 @@ const queryClient = new QueryClient({
 });
 
 export function GlobalProviders({ children }) {
+  const populateUser = useUserStore((state) => state.populateUser);
+
+  useEffect(() => {
+    populateUser();
+  }, [populateUser]);
+
   return (
     <QueryClientProvider client={queryClient}>
       <ReactQueryDevtools />
-      <ThemeProvider>
+      <ThemeProvider
+        disableTransitionOnChange
+        enableSystem={true}
+        themes={["light", "dark", "classic"]}
+      >
         <TooltipProvider delayDuration={200}>
           <ToastProvider>
             <GoogleOAuthProvider
               clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID}
             >
-              <AuthProvider>
-                <PreferencesProvider>{children}</PreferencesProvider>
-              </AuthProvider>
+              {children}
             </GoogleOAuthProvider>
           </ToastProvider>
         </TooltipProvider>
