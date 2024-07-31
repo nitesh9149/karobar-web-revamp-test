@@ -77,6 +77,7 @@ export default function SalesListPage() {
           title="Create Your First Sales Invoice"
           description="Click on the create sales invoice button and start managing your sales invoices."
           linkTitle="Create Sales Invoice"
+          link="/sales-invoices/create-sales"
         />
       )}
     </>
