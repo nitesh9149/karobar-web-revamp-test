@@ -327,7 +327,7 @@ const InventorySettingsCard = ({
         aria-label={title}
         aria-description={description || ""}
         {...(controlled ? { checked } : { defaultChecked: checked })}
-        onCheckedChange={debounce(onChange, 300)}
+        onCheckedChange={debounce(onChange)}
         {...props}
       />
     </div>
@@ -399,9 +399,9 @@ const DefaultUnitSection = ({
     const mutateData = {
       default_unit: {
         is_selected: !isDefaultUnitSelected,
-        primary_unit: inventorySettings?.default_unit?.primary_unit || "",
-        secondary_unit: inventorySettings?.default_unit?.secondary_unit || "",
-        conversion_rate: inventorySettings?.default_unit?.conversion_rate || "",
+        primary_unit: "",
+        secondary_unit: "",
+        conversion_rate: "",
       },
     };
     updateInventorySetting(snakeToCamelCase(mutateData));
@@ -439,8 +439,10 @@ const DefaultUnitSection = ({
             setIsDefaultUnitSelected(checked);
             if (checked) {
               setDialogOpen(true);
+            } else {
+              // clearing the unit data when turning off the setting
+              handleMutate();
             }
-            handleMutate();
           }}
         />
       </div>
