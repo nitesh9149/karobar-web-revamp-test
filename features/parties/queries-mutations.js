@@ -134,7 +134,6 @@ function useDeletePartySettingsCustomField({ onSuccess }) {
         title: "Party Category deleted Successfully",
       });
     },
-    onError: (error) => {},
   });
 }
 

@@ -23,11 +23,11 @@ import { useAllIncomeExpenseCategories } from "@/query-mutations/income-expense"
 const sortByOptions = [
   {
     label: "Latest",
-    value: "-created_on",
+    value: "-date",
   },
   {
     label: "Oldest",
-    value: "created_on",
+    value: "date",
   },
   {
     label: "Amount: Low to High",
@@ -42,6 +42,9 @@ const sortByOptions = [
 
 function Filter({
   type,
+  paymentMethods,
+  selectedPaymentMode,
+  setSelectedPaymentMode,
   searchTerm,
   setSearchTerm,
   selectedDate,
@@ -97,6 +100,29 @@ function Filter({
               {categories?.map(({ name, idx }) => (
                 <SelectItemWithItemText key={idx} value={idx}>
                   {name}
+                </SelectItemWithItemText>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select
+            value={selectedPaymentMode}
+            onValueChange={setSelectedPaymentMode}
+          >
+            <SelectTrigger
+              aria-description="Filter List Based on Payment Mode"
+              intent="outline"
+              size="1"
+              className="max-w-[200px]"
+            >
+              <SelectValue placeholder="Payment Methods" />
+            </SelectTrigger>
+            <SelectContent className="max-w-[250px]">
+              <SelectItemWithItemText value="all">
+                All Payment Modes
+              </SelectItemWithItemText>
+              {paymentMethods?.map(({ idx, account_name }) => (
+                <SelectItemWithItemText key={idx} value={idx}>
+                  {account_name}
                 </SelectItemWithItemText>
               ))}
             </SelectContent>

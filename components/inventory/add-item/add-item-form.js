@@ -47,7 +47,7 @@ export const AddItemForm = ({
   settings,
   units,
   taxOptions,
-  categoryId,
+  selectedCategory,
 }) => {
   const router = useRouter();
   const { toast } = useToast();
@@ -95,7 +95,11 @@ export const AddItemForm = ({
       for (let key of Object.keys(errorObj)) {
         let mappedErrorKey = backendToFrontEndMap[key];
         //if error is in others section, we set tab to others section else to stock detail section
-        if (mappedErrorKey === "code" || mappedErrorKey === "itemLocation") {
+        if (
+          mappedErrorKey === "code" ||
+          mappedErrorKey === "itemLocation" ||
+          mappedErrorKey === "description"
+        ) {
           setCurrentTab("others");
         } else {
           setCurrentTab("stock");
@@ -124,7 +128,7 @@ export const AddItemForm = ({
     resolver: zodResolver(addInventoryFormSchema),
     defaultValues: {
       name: initialvalues?.name || "",
-      category: initialvalues?.category || categoryId || "",
+      category: selectedCategory || "",
       itemLocation: initialvalues?.location || "",
       itemType: initialvalues?.item_type || itemTypes[0].value,
       measuringUnit: {
@@ -215,7 +219,7 @@ export const AddItemForm = ({
     const meta = { batch: null, serial: null };
     const formData = new FormData();
     formData.append("name", name);
-    formData.append("category", category);
+    formData.append("category", category?.idx);
     formData.append("location", itemLocation);
     formData.append("meta", JSON.stringify(meta));
     formData.append(
@@ -284,7 +288,11 @@ export const AddItemForm = ({
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="mb-16">
+      <form
+        autoComplete="off"
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="mb-16"
+      >
         <div className="space-y-6">
           <FormField
             control={form.control}
@@ -293,7 +301,11 @@ export const AddItemForm = ({
               <FormItem>
                 <FormLabel>Item Name</FormLabel>
                 <FormControl>
-                  <Input placeholder="eg. Noodles" {...field} />
+                  <Input
+                    autoFocus={!isEditMode}
+                    placeholder="eg. Noodles"
+                    {...field}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -306,7 +318,9 @@ export const AddItemForm = ({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Item Category</FormLabel>
-                  <ItemCategoriesCombobox {...field} />
+                  <FormControl>
+                    <ItemCategoriesCombobox {...field} />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
@@ -545,28 +559,29 @@ export const AddItemForm = ({
                 />
               )}
             </div>
-            {watchMeasuringUnit?.secondaryUnit && (
-              <FormField
-                control={form.control}
-                name="secondaryUnitSalesPrice"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Sales Price for Secondary Unit</FormLabel>
-                    <FormControl>
-                      <PositiveDecimalInput
-                        startIcon="Rs. "
-                        className={selectedSecondaryUnit && "pr-16"}
-                        endIcon={
-                          selectedSecondaryUnit && `/${selectedSecondaryUnit}`
-                        }
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}
+            {watchMeasuringUnit?.secondaryUnit &&
+              watchItemType === "product" && (
+                <FormField
+                  control={form.control}
+                  name="secondaryUnitSalesPrice"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Sales Price for Secondary Unit</FormLabel>
+                      <FormControl>
+                        <PositiveDecimalInput
+                          startIcon="Rs. "
+                          className={selectedSecondaryUnit && "pr-16"}
+                          endIcon={
+                            selectedSecondaryUnit && `/${selectedSecondaryUnit}`
+                          }
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
             {/* commented out for later use */}
             {/* <div className="grid grid-cols1 md:grid-cols-2 gap-6">
               {watchItemType === "product" ? (
@@ -631,7 +646,7 @@ export const AddItemForm = ({
                 )}
               />
             </div> */}
-            {settings?.mrp && (
+            {settings?.mrp && watchItemType === "product" && (
               <FormField
                 control={form.control}
                 name="mrpPrice"
@@ -653,7 +668,7 @@ export const AddItemForm = ({
                 )}
               />
             )}
-            {settings?.wholesalePrice && (
+            {settings?.wholesalePrice && watchItemType === "product" && (
               <div className="space-y-2">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <FormField
@@ -805,7 +820,7 @@ export const AddItemForm = ({
         </Tabs>
         <div className="w-full fixed bottom-0">
           <div className="space-y-4 bg-background w-full md:w-[600px]">
-            <div className="border border-border"></div>
+            <div className="border border-soft"></div>
             <div className="flex justify-end gap-2 pb-4">
               <ButtonWithLoader
                 className="order-last"
@@ -879,39 +894,50 @@ export const PricesDropdownInput = ({
   );
 };
 
-const addInventoryFormSchema = z.object({
-  name: z.string().min(1, { message: "Item Name is required" }),
-  category: z
-    .string({ invalid_type_error: "Category is Required" })
-    .min(1, { message: "Category is Required" }),
-  itemType: z.string().optional(),
-  itemLocation: z.string().optional(),
-  measuringUnit: z.any().optional(),
-  taxRate: z.string().optional(),
-  salesPrice: z.any().optional(),
-  purchasePrice: z.any().optional(),
-  secondaryUnitSalesPrice: z.coerce.number().optional(),
-  mrpPrice: z.coerce.number().optional(),
-  wholesalePrice: z.coerce.number().optional(),
-  wholesaleQuantity: z.coerce.number().optional(),
-  code: z.string().optional(),
-  description: z.string().optional(),
-  images: z.array(z.any()).optional(),
-  openingStock: z.any().optional(),
-  lowStockAlert: z.boolean().default(false),
-  lowStockQuantity: z.any().optional(),
-  asOfDate: z.coerce
-    .date()
-    .optional()
-    .default(() => new Date()),
-  batchName: z.string().optional(),
-  mfgDate: z.coerce.date(),
-  expiryDate: z.coerce.date(),
-  hsn: z.coerce.number().optional(),
-  gst: z.string().optional(),
-  sac: z.string().optional(),
-  serial: z.any().optional(),
-});
+const addInventoryFormSchema = z
+  .object({
+    name: z.string().min(1, { message: "Item Name is required" }),
+    category: z.any().optional(),
+    // { invalid_type_error: "Category is Required" })
+    // .min(1, { message: "Category is Required" }),
+    itemType: z.string().optional(),
+    itemLocation: z.string().optional(),
+    measuringUnit: z.any().optional(),
+    taxRate: z.string().optional(),
+    salesPrice: z.any().optional(),
+    purchasePrice: z.any().optional(),
+    secondaryUnitSalesPrice: z.coerce.number().optional(),
+    mrpPrice: z.coerce.number().optional(),
+    wholesalePrice: z.coerce.number().optional(),
+    wholesaleQuantity: z.coerce.number().optional(),
+    code: z.string().optional(),
+    description: z.string().optional(),
+    images: z.array(z.any()).optional(),
+    openingStock: z.any().optional(),
+    lowStockAlert: z.boolean().default(false),
+    lowStockQuantity: z.any().optional(),
+    asOfDate: z.coerce
+      .date()
+      .optional()
+      .default(() => new Date()),
+    batchName: z.string().optional(),
+    mfgDate: z.coerce.date(),
+    expiryDate: z.coerce.date(),
+    hsn: z.coerce.number().optional(),
+    gst: z.string().optional(),
+    sac: z.string().optional(),
+    serial: z.any().optional(),
+  })
+  .refine(
+    (val) =>
+      val.category !== "" &&
+      val.category !== null &&
+      val.category !== undefined,
+    {
+      message: "Category is required.",
+      path: ["category"],
+    }
+  );
 
 const itemTypes = [
   { label: "Product", value: "product" },

@@ -64,28 +64,42 @@ export function ItemActivityTabbedView({ item }) {
       totalDbRowCount: transactionsCount,
     });
 
+  const isInitialFetch =
+    transactions && !debouncedSearch && itemType === itemTypeOptions[0].value;
+
   return (
     <div>
       <div className="flex items-center pb-6">
         <HeadingLg>Item Activity ({transactionsCount ?? 0})</HeadingLg>
-        <div className="ml-auto flex gap-x-3">
-          <ExpandableSearch value={search} onChange={setSearch} />
-          <Select value={itemType} onValueChange={setItemType}>
-            <SelectTrigger intent="outline">
-              <SelectValue placeholder="Type" />
-            </SelectTrigger>
-            <SelectContent align="end">
-              {itemTypeOptions.map(({ label, value }) => (
-                <SelectItemWithItemText key={value} value={value}>
-                  {label}
-                </SelectItemWithItemText>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        {(debouncedSearch !== "" ||
+          itemType !== "all" ||
+          transactionsCount > 0) && (
+          <div className="ml-auto flex gap-x-3">
+            <ExpandableSearch value={search} onChange={setSearch} />
+            <Select value={itemType} onValueChange={setItemType}>
+              <SelectTrigger intent="outline">
+                <SelectValue placeholder="Type" />
+              </SelectTrigger>
+              <SelectContent align="end">
+                {itemTypeOptions.map(({ label, value }) => (
+                  <SelectItemWithItemText key={value} value={value}>
+                    {label}
+                  </SelectItemWithItemText>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
       </div>
       {!isLoading && transactionsCount < 1 ? (
-        <TableEmptySection title="Item Activity" />
+        <TableEmptySection
+          hideDescription
+          title={
+            isInitialFetch && transactionsCount === 0
+              ? "Item Activity"
+              : "Results"
+          }
+        />
       ) : (
         <Table
           ref={tableContainerRef}
@@ -180,12 +194,10 @@ const TransactionRow = ({ transaction, item }) => {
           <TableCell className="min-w-28">
             <Badge
               intent={
-                transaction?.quantity > transaction?.low_stock
-                  ? "primarySoft"
-                  : "errorSoft"
+                transaction?.net_quantity > 0 ? "primarySoft" : "errorSoft"
               }
             >
-              {quantityFormatter(transaction?.net_quantity ?? 0)}{" "}
+              {quantityFormatter(Math.abs(transaction?.net_quantity ?? 0))}
               {transaction?.unit_title}
             </Badge>
           </TableCell>

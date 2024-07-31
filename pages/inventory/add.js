@@ -53,9 +53,17 @@ const AddInventoryItemPage = () => {
     useAllInventoryCategories();
 
   //when add mode, general is selected by default
-  const generalCategoryId = categories?.find(
-    (category) => category?.name?.toLowerCase() === "general"
-  )?.idx;
+  const selectedCategory = categories?.find((category) => {
+    if (categoryId) {
+      return category.idx === categoryId;
+    } else if (itemDetail) {
+      return category.idx === itemDetail.category;
+    } else {
+      return (
+        category?.name?.toLowerCase().trim().split(" ").join("") === "general"
+      );
+    }
+  });
 
   return (
     <>
@@ -88,7 +96,7 @@ const AddInventoryItemPage = () => {
             initialvalues={itemDetail}
             settings={inventorySettings}
             units={units}
-            categoryId={categoryId || generalCategoryId}
+            selectedCategory={selectedCategory}
             taxOptions={transformTaxOptions(taxRate)}
           />
         )}

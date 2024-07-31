@@ -1,6 +1,7 @@
 import { authAxios } from "@/lib/axios";
 
 async function getTransactions(params) {
+  console.log("called how many times???");
   const response = await authAxios.get(`/transactions/`, { params });
   return response.data;
 }

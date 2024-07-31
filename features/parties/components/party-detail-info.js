@@ -16,16 +16,26 @@ import { NextSeo } from "next-seo";
 import { getFirstCharUpperCase } from "@/utils";
 import { usePartyDetail } from "../queries-mutations";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { getPartyBalanceTypeAndClassName } from "../utils";
+import { SendReminderDropdown } from "./send-reminder-dropdown";
+import { BALANCE_CLASSNAME_MAPPINGS, PARTY_STATUS } from "../constants";
+import { getPartyStatus } from "../utils";
+
+const BALANCE_LABEL_MAPPINGS = {
+  [PARTY_STATUS.give]: "Payable",
+  [PARTY_STATUS.recieve]: "Recievable",
+  [PARTY_STATUS.settled]: "Settled",
+};
 
 function PartyDetailInfo() {
   const router = useRouter();
   const partyId = router.query.id;
   const currencyFormatter = useCurrencyPositionFormatter();
   const { data: partyDetail, isLoading } = usePartyDetail(partyId);
-  const [balanceLabel, balanceClassName] = getPartyBalanceTypeAndClassName(
-    partyDetail?.balance
-  );
+
+  const partyStatus = getPartyStatus(partyDetail?.balance);
+
+  const balanceLabel = BALANCE_LABEL_MAPPINGS[partyStatus];
+  const balanceClassName = BALANCE_CLASSNAME_MAPPINGS[partyStatus];
 
   return (
     <Fragment>
@@ -44,7 +54,7 @@ function PartyDetailInfo() {
       ) : (
         <div className="border-b border-border pb-6">
           <div className="flex justify-between">
-            <div className="flex gap-x-3">
+            <div className="flex items-start gap-x-3">
               <Avatar
                 alt={`Profile Picture for ${partyDetail.name}`}
                 src={partyDetail.image}
@@ -57,7 +67,7 @@ function PartyDetailInfo() {
                 </BodyMd>
               </div>
             </div>
-            <div className="space-y-1.5">
+            <div className="flex-shrink-0 space-y-1.5">
               <BodyMd className="text-right text-default-secondary">
                 {balanceLabel}
               </BodyMd>
@@ -93,7 +103,11 @@ function PartyDetailInfo() {
               <TooltipContent title="Party Report" />
             </Tooltip>
 
-            {/* <SendReminderDropdown /> */}
+            <SendReminderDropdown
+              name={partyDetail.name}
+              phoneNumber={partyDetail.phone_number}
+              balance={partyDetail?.balance}
+            />
           </div>
         </div>
       )}

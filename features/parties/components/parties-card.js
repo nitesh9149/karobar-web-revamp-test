@@ -6,21 +6,24 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { Skeleton } from "@/components/ui/skeleton";
 import Avatar from "@/components/avatar";
 import { BrowseCard } from "@/components/browse-card";
+import { getPartyStatus } from "../utils";
+import { BALANCE_CLASSNAME_MAPPINGS, PARTY_STATUS } from "../constants";
+
+const BALANCE_LABEL_MAPPINGS = {
+  [PARTY_STATUS.give]: "To Give",
+  [PARTY_STATUS.recieve]: "To Recieve",
+  [PARTY_STATUS.settled]: "Settled",
+};
 
 function PartiesCard({ idx, name, image, balance, phoneNumber }) {
   const { query } = useRouter();
   const active = query.id === idx;
 
   const currencyFormatter = useCurrencyPositionFormatter();
-  const balanceType =
-    balance === 0 ? "settled" : balance < 0 ? "give" : "recieve";
 
-  const balanceClassName =
-    balanceType === "settled"
-      ? "text-default"
-      : balanceType === "give"
-      ? "text-error-hover"
-      : "text-primary-hover";
+  const partyStatus = getPartyStatus(balance);
+  const balanceClassName = BALANCE_CLASSNAME_MAPPINGS[partyStatus];
+  const balanceLabel = BALANCE_LABEL_MAPPINGS[partyStatus];
 
   return (
     <li className="flex flex-col">
@@ -50,15 +53,7 @@ function PartiesCard({ idx, name, image, balance, phoneNumber }) {
             <BodyMd className={cn("font-medium", balanceClassName)}>
               {currencyFormatter(Math.abs(balance))}
             </BodyMd>
-            <BodySm>
-              {balanceType === "settled"
-                ? "Settled"
-                : balanceType === "give"
-                ? "To Give"
-                : balanceType === "recieve"
-                ? "To Recieve"
-                : null}
-            </BodySm>
+            <BodySm>{balanceLabel}</BodySm>
           </div>
         </div>
       </BrowseCard>

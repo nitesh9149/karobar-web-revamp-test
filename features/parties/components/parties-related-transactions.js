@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from "react";
+import React, { Fragment, useEffect, useRef, useState } from "react";
 import { BodySm, HeadingLg } from "@/components/ui/typography";
 import { NoResultsIcon, PlusIcon, UnfoldIcon } from "@/components/icons";
 import {
@@ -57,9 +57,14 @@ const ALL_TRANSACTIONS = "all_transactions";
 function PartiesRelatedTransactions() {
   const router = useRouter();
   const partyId = router.query.id;
+
   const [query, setQuery] = useState("");
   const [filterBy, setFilterBy] = useState(ALL_TRANSACTIONS);
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
+
+  const { data: paymentAccounts } = usePaymentAccounts({
+    refetchOnMount: false,
+  });
 
   const debouncedQuery = useDebounce(query);
 
@@ -156,6 +161,7 @@ function PartiesRelatedTransactions() {
                   <PartyTransactionRow
                     key={transaction.idx}
                     transaction={transaction}
+                    paymentAccounts={paymentAccounts}
                   />
                 ))
               )}
@@ -168,10 +174,10 @@ function PartiesRelatedTransactions() {
   );
 }
 
-function PartyTransactionRow({ transaction }) {
+function PartyTransactionRow({ transaction, paymentAccounts }) {
   const [open, setOpen] = useState(false);
-  const { data: paymentAccounts } = usePaymentAccounts();
   const currencyFormatter = useCurrencyPositionFormatter();
+
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
     useState(false);
 

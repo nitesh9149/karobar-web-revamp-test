@@ -34,11 +34,12 @@ const paymentAccountKeys = {
   detail: (id) => [...paymentAccountKeys.details(), id],
 };
 
-function usePaymentAccounts() {
+function usePaymentAccounts(options) {
   return useQuery({
     queryKey: paymentAccountKeys.lists(),
     queryFn: getPaymentAccounts,
     placeholderData: keepPreviousData,
+    ...options,
   });
 }
 
