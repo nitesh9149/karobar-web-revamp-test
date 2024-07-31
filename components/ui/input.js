@@ -13,6 +13,7 @@ import {
   Select,
   SelectContent,
   SelectItem,
+  SelectItemWithItemText,
   SelectTrigger,
   SelectValue,
 } from "./select";
@@ -350,64 +351,6 @@ const TimePicker = React.forwardRef(
 
 TimePicker.displayName = "TimePicker";
 
-const PrefixAndSerialInput = React.forwardRef(
-  ({ value, onChange, type, placeholder = "Inva" }, ref) => {
-    const { data: serialNumber, isLoading } = useSerialNumbers();
-    const prefixOptions = extractPrefixOptions(serialNumber?.[type]);
-
-    const handleSelectChange = (val) => {
-      console.log("valu change called", val);
-      const findOption = prefixOptions?.find(({ prefix }) => prefix === val);
-      console.log("find", findOption);
-      onChange({ ...findOption });
-    };
-
-    return (
-      <div className="relative w-full">
-        <div className="absolute inset-y-0 left-0 flex items-center">
-          <Select value={value?.prefix} onValueChange={handleSelectChange}>
-            <SelectTrigger
-              intent="transparent"
-              endIconClassName="ml-1"
-              className="w-20 border-l-0 border-y-0 rounded-r-none hover:bg-transparent"
-            >
-              <SelectValue placeholder={placeholder} />
-            </SelectTrigger>
-            <SelectContent align="start" sideOffset={4}>
-              {isLoading ? (
-                <span>loading</span>
-              ) : prefixOptions?.length < 1 ? (
-                <span>No results</span>
-              ) : (
-                prefixOptions.map(({ prefix }) => {
-                  return (
-                    <SelectItem value={prefix} key={prefix}>
-                      {prefix}
-                    </SelectItem>
-                  );
-                })
-              )}
-            </SelectContent>
-          </Select>
-        </div>
-        <FormControl>
-          <Input
-            ref={ref}
-            className="pl-24"
-            value={value?.serialNumber}
-            onChange={(e) => {
-              const newValue = e.target.value;
-              onChange({ ...value, serialNumber: newValue });
-            }}
-          />
-        </FormControl>
-      </div>
-    );
-  }
-);
-
-PrefixAndSerialInput.displayName = PrefixAndSerialInput;
-
 export {
   Input,
   SearchInput,
@@ -417,5 +360,4 @@ export {
   TimePicker,
   PositiveDecimalInput,
   PhoneNumberInput,
-  PrefixAndSerialInput,
 };

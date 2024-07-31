@@ -177,7 +177,18 @@ function getInvoiceStatus(totalAmount, usedAmount) {
   return status;
 }
 
-function extractSerialNumber(prevSerialNumber, increment = true) {
+function extractSerialNumber(serialNum, increment = true) {
+  // if serialNum is in string, it means it is in editmode and is separated by "-"
+  if (typeof serialNum === "string") {
+    const splitSerial = serialNum.split("-");
+    if (splitSerial?.length > 1) {
+      return { prefix: splitSerial[0], serialNumber: splitSerial[1] };
+    } else {
+      return { prefix: "None", serialNumber: splitSerial[0] };
+    }
+  }
+  // get the latest serial number/prefix
+  const prevSerialNumber = serialNum?.[0];
   if (!prevSerialNumber) return { prefix: "None", serialNumber: 1 };
   const incrementedSerialNumber = {
     prefix: prevSerialNumber.prefix || "None",

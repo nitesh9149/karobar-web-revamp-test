@@ -6,21 +6,12 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import {
-  DatePicker,
-  Input,
-  PositiveDecimalInput,
-  PrefixAndSerialInput,
-} from "@/components/ui/input";
+import { DatePicker, Input, PositiveDecimalInput } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { Fragment, useState } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
-import {
-  Button,
-  ButtonAsInput,
-  ButtonWithLoader,
-} from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   Dialog,
   DialogClose,
@@ -39,21 +30,15 @@ import {
   FilledEditIcon,
   FilledTrashIcon,
 } from "@/components/icons";
-import { PrefixDialogContent, PrefixForm } from "./prefix-form";
-import { IconButton } from "@/components/ui/icon-button";
 import { Slot } from "@radix-ui/react-slot";
-import {
-  cn,
-  extractSerialNumber,
-  getImageWithPreviews,
-  incrementSerialNumber,
-} from "@/utils";
+import { cn, extractSerialNumber, getImageWithPreviews } from "@/utils";
 import { BodySm } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { DeletePaymentAlertDialog } from "./payment-actions";
-import { AlertDialog } from "@/components/ui/alert-dialog";
 import { PartiesCombobox } from "@/components/parties-combobox";
 import { useCreateOrUpdatePayment } from "@/features/payment/queries-mutations";
+import { PrefixAndSerialInput } from "@/components/prefix-and-serial-input";
+import { AlertDialog } from "@/components/ui/alert-dialog";
 
 const PAYMENT_TYPE = {
   paymentIn: "payment-in",
@@ -243,9 +228,10 @@ const PaymentForm = ({
       note,
       images,
     } = values;
-    const concatenatedSerialNumber = receiptNumber?.serial
-      ? `${receiptNumber.prefix}-${receiptNumber.serialNumber}`
-      : receiptNumber.serialNumber;
+    const concatenatedSerialNumber =
+      receiptNumber.prefix === "None"
+        ? receiptNumber.serialNumber
+        : `${receiptNumber.prefix}-${receiptNumber.serialNumber}`;
     const formData = new FormData();
     formData.append("number", concatenatedSerialNumber);
     formData.append("date", formatISO(date));
@@ -276,19 +262,18 @@ const PaymentForm = ({
                 <FormField
                   control={form.control}
                   name="receiptNumber"
-                  render={({ field: { value, onChange, ...rest } }) => (
-                    <FormItem className="flex-col-reverse">
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Receipt Number</FormLabel>
                       <PrefixAndSerialInput
-                        value={value}
-                        onChange={(v) => onChange(v)}
-                        {...rest}
+                        {...field}
                         type={type}
+                        showSelect={type === "payment-in"}
                       />
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-
                 <FormField
                   control={form.control}
                   name="date"
@@ -509,61 +494,6 @@ const paymentSchema = z
       path: ["receiptNumber"],
     }
   );
-
-const PrefixDialog = ({
-  value,
-  onChange,
-  disabled,
-  showPrefixDialog,
-  setShowPrefixDialog,
-  type,
-  showAdd = false,
-}) => {
-  const hasPrefix = value?.split("-")?.length > 1;
-  return (
-    <Dialog open={showPrefixDialog} onOpenChange={setShowPrefixDialog}>
-      <DialogTrigger asChild>
-        {showAdd ? (
-          <Button
-            disabled={disabled}
-            intent="plain"
-            className="py-0 h-auto"
-            size="2"
-          >
-            Add Prefix
-          </Button>
-        ) : (
-          <ButtonAsInput
-            disabled={disabled}
-            intent="transparent"
-            iconEnd={<ChevronRight />}
-            displayValue
-            containerClassname="truncate"
-            type="button"
-          >
-            {value}
-          </ButtonAsInput>
-        )}
-      </DialogTrigger>
-      <PrefixDialogContent
-        title={hasPrefix ? "Change Receipt Number" : "Receipt Number"}
-        leadingNode={
-          <DialogClose asChild>
-            <IconButton intent="ghost" label={`Back to ${type}`}>
-              <ChevronLeft />
-            </IconButton>
-          </DialogClose>
-        }
-      >
-        <PrefixForm
-          value={value}
-          onChange={(value) => onChange(value)}
-          onClose={() => setShowPrefixDialog(false)}
-        />
-      </PrefixDialogContent>
-    </Dialog>
-  );
-};
 
 const AmountIndicator = ({ value }) => {
   const currencyFormatter = useCurrencyPositionFormatter();

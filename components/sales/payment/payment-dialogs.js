@@ -18,7 +18,7 @@ const AddPaymentDialog = ({
 }) => {
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);
   const { data } = useSerialNumbers();
-  const prevSerialNumber = data?.[type][0];
+  const prevSerialNumber = data?.[type];
   const serialNumber = extractSerialNumber(prevSerialNumber);
 
   return (
