@@ -7,7 +7,7 @@ import { create } from "zustand";
 
 const useUserStore = create((set) => ({
   user: null,
-
+  isUserLoading: true,
   preferences: {
     dateFormat: REGION.dateFormat,
     currency: REGION.defaultCurrency,
@@ -16,7 +16,6 @@ const useUserStore = create((set) => ({
     numberFormat: REGION.numberFormat,
     decimalPlace: REGION.decimalPlace,
   },
-  isUserLoading: true,
 
   async populateUser() {
     const token = Cookies.get(TOKEN_KEY);

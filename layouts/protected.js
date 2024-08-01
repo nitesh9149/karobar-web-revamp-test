@@ -8,7 +8,6 @@ import { useRouter } from "next/router";
 import { getBusinessDetail } from "@/features/business/services";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
-import { useBusinessStore } from "@/stores/business";
 
 function ProtectedLayout({ children }) {
   const router = useRouter();
@@ -18,16 +17,6 @@ function ProtectedLayout({ children }) {
       isUserLoading: state.isUserLoading,
     }))
   );
-
-  const { business, featureSettings, populateBusinessAndFeatureSettings } =
-    useBusinessStore(
-      useShallow((state) => ({
-        business: state.business,
-        featureSettings: state.featureSettings,
-        populateBusinessAndFeatureSettings:
-          state.populateBusinessAndFeatureSettings,
-      }))
-    );
 
   const [featureSetting, setFeatureSetting] = useState(null);
   const isChooseAccountPage = router.pathname === "/choose-account";
@@ -46,12 +35,6 @@ function ProtectedLayout({ children }) {
         });
     }
   }, []);
-
-  useEffect(() => {
-    populateBusinessAndFeatureSettings();
-  }, [populateBusinessAndFeatureSettings]);
-
-  console.log({ business, featureSettings });
 
   if (
     (!user && isUserLoading) ||
