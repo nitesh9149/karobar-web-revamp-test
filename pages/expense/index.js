@@ -18,7 +18,7 @@ import {
 import { IncomeExpenseTable } from "@/components/income-expense/income-expense-table";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useDebounce } from "@/hooks/use-debounce";
-import { formatBackendDate } from "@/utils";
+import { extractSerialNumber, formatBackendDate } from "@/utils";
 import { AddEditIncomeExpenseDialog } from "@/components/income-expense/add-edit-income-expense-dialog";
 import {
   useInfiniteTransactions,
@@ -38,8 +38,8 @@ export default function ExpensesPage() {
   const debouncedSearchValue = useDebounce(searchTerm);
   const { data: paymentMethods } = usePaymentAccounts();
   const { data: serialNumbers } = useSerialNumbers();
-  const prevSerialNumber =
-    serialNumbers?.["expense"] === 0 ? "0" : serialNumbers?.["expense"];
+  const prevSerialNumber = extractSerialNumber(serialNumbers?.["expense"]);
+
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
     useInfiniteTransactions({
       type: "expense",

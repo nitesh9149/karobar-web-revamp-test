@@ -203,7 +203,7 @@ function Item({ idx, name, category_title, image_1 }) {
               size={2}
               src={image_1}
               alt={name}
-              fallback={getFirstCharUpperCase(name)}
+              fallback={getFirstCharUpperCase(name, 2)}
             />
           </ImagePreview>
           <div className="flex flex-col gap-1">
