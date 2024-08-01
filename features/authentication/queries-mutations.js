@@ -2,6 +2,7 @@ import { useRouter } from "next/router";
 import { googleLogin, handleLogout, otpLogin } from "./services";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { APPLOCK_STATUS, BUSINESS_IDX, TOKEN_KEY } from "@/data/constants";
+import Cookies from "js-cookie";
 
 function useLogout() {
   const router = useRouter();
