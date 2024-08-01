@@ -1,5 +1,4 @@
 import { authAxios } from "@/lib/axios";
-import { sleep } from "@/utils";
 
 // party related services
 async function createParty({ formData, params }) {
@@ -88,6 +87,14 @@ function partyBulkCreate(params) {
   };
 }
 
+async function updatePartyOpeningBalance({ partyId, ...payload }) {
+  const response = await authAxios.patch(
+    `/parties/${partyId}/update-opening-balance/`,
+    payload
+  );
+  return response.data;
+}
+
 export {
   getPartiesList,
   getPartyDetail,
@@ -102,4 +109,5 @@ export {
   deletePartyCategory,
   deletePartySettingCustomField,
   partyBulkCreate,
+  updatePartyOpeningBalance,
 };

@@ -35,7 +35,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty-state";
 import { useDebounce } from "@/hooks/use-debounce";
-import { cn, extractSerialNumber, getInvoiceStatus } from "@/utils";
+import { extractSerialNumber, getInvoiceStatus } from "@/utils";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { ImageGridWithPreviews } from "@/components/image-preview";
@@ -51,6 +51,12 @@ import {
   useSerialNumbers,
 } from "@/features/transaction/queries-mutations";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import {
+  PartyOpeningBalanceDialogContent,
+  PartyOpeningBalanceForm,
+} from "./party-opening-balance";
+import { getPartyStatus } from "../utils";
+import { BALANCE_CLASSNAME_MAPPINGS } from "../constants";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -59,14 +65,14 @@ function PartiesRelatedTransactions() {
   const partyId = router.query.id;
 
   const [query, setQuery] = useState("");
+  const debouncedQuery = useDebounce(query);
+
   const [filterBy, setFilterBy] = useState(ALL_TRANSACTIONS);
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
 
   const { data: paymentAccounts } = usePaymentAccounts({
     refetchOnMount: false,
   });
-
-  const debouncedQuery = useDebounce(query);
 
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
     useInfiniteTransactions({
@@ -196,8 +202,7 @@ function PartyTransactionRow({ transaction, paymentAccounts }) {
   } = transaction;
 
   const status = getInvoiceStatus(total_amount, used_amount);
-
-  const isPartyOpeningBalance = type === "party-opening-balance";
+  const partyStatus = getPartyStatus(party_net_balance);
 
   const transactionTypesWithoutUserAddedSerialNumber = [
     "party-opening-balance",
@@ -208,13 +213,7 @@ function PartyTransactionRow({ transaction, paymentAccounts }) {
 
   return (
     <Fragment>
-      <TableRow
-        className={cn(!isPartyOpeningBalance && "cursor-pointer")}
-        onClick={() => {
-          if (isPartyOpeningBalance) return;
-          setOpen(true);
-        }}
-      >
+      <TableRow className="cursor-pointer" onClick={() => setOpen(true)}>
         <TableCell>
           <div className="flex flex-col gap-1">
             <BodySm>
@@ -251,17 +250,32 @@ function PartyTransactionRow({ transaction, paymentAccounts }) {
             </Badge>
           )}
         </TableCell>
-        <TableCell
-          className={
-            party_net_balance < 0 ? "text-error-hover" : "text-primary-hover"
-          }
-        >
+        <TableCell className={BALANCE_CLASSNAME_MAPPINGS[partyStatus]}>
           {currencyFormatter(Math.abs(party_net_balance))}
         </TableCell>
         <TableCell>
           {note ? <RemarkHoverCard remark={note} /> : TABLE_FALLBACK_TEXT}
         </TableCell>
       </TableRow>
+
+      {"party-opening-balance" === transaction.type && (
+        <Dialog open={open} onOpenChange={setOpen}>
+          <PartyOpeningBalanceDialogContent
+            hidden={deleteConfirmationDialogOpen}
+          >
+            <PartyOpeningBalanceForm
+              initialDisabledView
+              balance={transaction.total_amount}
+              transactionIdx={transaction.idx}
+              partyName={transaction.party_details.name}
+              date={transaction.date}
+              deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+              setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
+              afterSuccess={() => setOpen(false)}
+            />
+          </PartyOpeningBalanceDialogContent>
+        </Dialog>
+      )}
 
       {["payment-in", "payment-out"].includes(transaction.type) && (
         <Dialog open={open} onOpenChange={setOpen}>
