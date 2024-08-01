@@ -52,6 +52,7 @@ const ChangePinForm = ({ afterSuccess }) => {
 
   const unlockAppLockMutation = useUnlockAppLock({
     onError: (error) => {
+      setCurrentPin("");
       toast({
         intent: "destructiveOutline",
         title: error.response.data?.detail ?? "Something went wrong!!",
