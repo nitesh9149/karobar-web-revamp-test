@@ -37,7 +37,7 @@ function ItemDetailPage() {
                   className="cursor-pointer"
                   alt={itemDetail?.name}
                   src={itemDetail?.image_1}
-                  fallback={getFirstCharUpperCase(itemDetail?.name)}
+                  fallback={getFirstCharUpperCase(itemDetail?.name, 2)}
                 />
               </ImagePreview>
               <div className="space-y-1.5">
@@ -106,11 +106,14 @@ function ItemDetailPage() {
             <TabsContent value="batch">
               <ItemBatchesTabbedView item={itemDetail} />
             </TabsContent> */}
-            <TabsContent value="activity">
+            <TabsContent key={itemId} value="activity">
               <ItemActivityTabbedView item={itemDetail} />
             </TabsContent>
             <TabsContent value="detail">
-              <ItemDetailTabbedView itemDetail={itemDetail} />
+              <ItemDetailTabbedView
+                itemDetail={itemDetail}
+                isLoading={isLoading}
+              />
             </TabsContent>
           </div>
         </Tabs>

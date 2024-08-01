@@ -215,9 +215,9 @@ function extractPrefixOptions(data) {
   });
 }
 
-function getFirstCharUpperCase(inputStr) {
+function getFirstCharUpperCase(inputStr, count = 1) {
   if (!inputStr) return "";
-  return capitalize(inputStr[0]);
+  return capitalize(inputStr.slice(0, count));
 }
 
 export {

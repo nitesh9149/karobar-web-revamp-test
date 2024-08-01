@@ -1,4 +1,5 @@
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 import { BodyMd } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import React from "react";
@@ -17,10 +18,28 @@ function ItemDetailSection({ label, value, type }) {
   );
 }
 
-export function ItemDetailTabbedView({ itemDetail }) {
+export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
+  if (isLoading) {
+    return (
+      <div className="border rounded-3 overflow-hidden [&>*:last-child]:border-b-0 border-soft">
+        {Array.from({ length: 5 }).map((_, i) => {
+          return (
+            <div
+              key={i}
+              className="p-4 flex items-center border-b border-inherit gap-4"
+            >
+              <Skeleton className="w-[130px] h-[20px] rounded-4" />
+              <Skeleton className="w-[150px] h-[20px] rounded-4" />
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
   return (
-    <div>
-      <div className="border rounded-3 overflow-hidden [&>*:last-child]:border-b-0  border-soft">
+    <>
+      <div className="border rounded-3 overflow-hidden [&>*:last-child]:border-b-0 border-soft">
         <ItemDetailSection
           label="Item Type"
           value={itemDetail?.item_type_title}
@@ -66,6 +85,6 @@ export function ItemDetailTabbedView({ itemDetail }) {
           name={itemDetail?.name}
         />
       )} */}
-    </div>
+    </>
   );
 }
