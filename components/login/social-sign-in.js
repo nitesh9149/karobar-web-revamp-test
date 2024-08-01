@@ -6,17 +6,17 @@ import { OS_TYPES, useOsMatch } from "@/hooks/use-os";
 import { Fragment } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { RedirectLoader } from "../redirect-loader";
-import { useAuth } from "@/context/auth";
 import { useRouter } from "next/router";
 import Cookies from "js-cookie";
 import { BUSINESS_IDX } from "@/data/constants";
 import { useLoginViaGoogle } from "@/query-mutations/auth";
 import { useEncryptData } from "@/query-mutations/user";
+import { useUserStore } from "@/stores/user";
 
 function LoginViaGoogle() {
   const router = useRouter();
   const { toast } = useToast();
-  const { setUserInfo } = useAuth();
+  const updateUserInfo = useUserStore((state) => state.updateUserInfo);
   const unlockAppMutation = useEncryptData();
 
   const {
@@ -31,7 +31,7 @@ function LoginViaGoogle() {
         },
         {
           onSuccess() {
-            setUserInfo(data);
+            updateUserInfo(data);
             if (data.businesses.length) {
               if (data.businesses.length === 1) {
                 Cookies.set(BUSINESS_IDX, data.businesses[0].business.idx, {

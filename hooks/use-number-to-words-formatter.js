@@ -1,12 +1,10 @@
-import { usePreferences } from "@/context/preference";
 import { numberFormats } from "@/config/region";
 import { ToWords } from "to-words";
 import { useDecimalPlaceFormatter } from "./use-decimal-place-formatter";
+import { useUserStore } from "@/stores/user";
 
 export function useNumberToWordFormatter() {
-  const {
-    preferences: { numberFormat },
-  } = usePreferences();
+  const numberFormat = useUserStore((state) => state.preferences.numberFormat);
 
   const isIndianFormat = numberFormat === numberFormats.indian;
 

@@ -1,17 +1,17 @@
 "use client";
 
-import { forwardRef, useEffect, useRef, useState } from "react";
+import { forwardRef, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ProfileSetUpCalloutCard } from "./profile-setup-callout-card";
 import { AddPhoneNumberCalloutCard } from "./add-phone-number-callout-card";
 import VisuallyHidden from "../ui/visually-hidden";
 import { Button } from "../ui/button";
 import { cn } from "@/utils";
-import { useAuth } from "@/context/auth";
+import { useUserStore } from "@/stores/user";
 
 function PersonalCallOutCardSlider() {
   const containerRef = useRef();
-  const { user } = useAuth();
+  const user = useUserStore((state) => state.user);
   const [activeIndex, setActiveIndex] = useState(0);
 
   return null;

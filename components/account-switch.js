@@ -19,7 +19,6 @@ import { useToast } from "@/hooks/use-toast";
 import { useBusiness } from "@/context/business";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useAuth } from "@/context/auth";
 import { ProfileTypeRadioGroup } from "./profile-type-radio-group";
 import { BusinessCategoryComboBox } from "./business-category-combobox";
 import {
@@ -35,9 +34,10 @@ import { getFirstCharUpperCase } from "@/utils";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { PROFILE_TYPES } from "@/data/constants";
 import { useCreateBusiness } from "@/features/business/queries-mutations";
+import { useUserStore } from "@/stores/user";
 
 function AccountSwitch() {
-  const { user } = useAuth();
+  const user = useUserStore((state) => state.user);
   const { business, setBusinessInfo } = useBusiness();
 
   const [accountSwitchOpen, setAccountSwitchOpen] = useState(false);

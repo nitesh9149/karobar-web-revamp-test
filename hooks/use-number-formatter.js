@@ -1,10 +1,8 @@
 import { numberFormats } from "@/config/region";
-import { usePreferences } from "@/context/preference";
+import { useUserStore } from "@/stores/user";
 
 function useNumberFormatter() {
-  const {
-    preferences: { numberFormat },
-  } = usePreferences();
+  const numberFormat = useUserStore((state) => state.preferences.numberFormat);
 
   return function (number) {
     if (numberFormat === numberFormats.indian) {

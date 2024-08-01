@@ -22,8 +22,9 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import Cookies from "js-cookie";
 import { APPLOCK_STATUS } from "@/data/constants";
-import { useAuth } from "@/context/auth";
 import { cn } from "@/utils";
+import { useUserStore } from "@/stores/user";
+import { useShallow } from "zustand/react/shallow";
 
 const maxOtpLength = 4;
 
@@ -196,13 +197,20 @@ function CreatePinForm({ afterSuccess }) {
   const [pin, setPin] = useState("");
   const [step, setStep] = useState(0);
   const [confirmPin, setConfirmPin] = useState("");
-  const { user, setUserInfo } = useAuth();
+
+  const { user, updateUserInfo } = useUserStore(
+    useShallow((state) => ({
+      user: state.user,
+      updateUserInfo: state.updateUserInfo,
+    }))
+  );
 
   const { mutate: encryptDataFn, isPending: isEncryptingDataPending } =
     useEncryptData({
       onSuccess: () => {
         afterSuccess();
-        setUserInfo({
+
+        updateUserInfo({
           ...user,
           meta: {
             ...user.meta,
@@ -212,6 +220,7 @@ function CreatePinForm({ afterSuccess }) {
             },
           },
         });
+
         toast({
           title: "App Lock Pin Added Successfully",
         });
@@ -306,13 +315,19 @@ function CreatePinForm({ afterSuccess }) {
 function DisablePinForm({ afterSuccess }) {
   const { toast } = useToast();
   const [pin, setPin] = useState("");
-  const { user, setUserInfo } = useAuth();
+
+  const { user, updateUserInfo } = useUserStore(
+    useShallow((state) => ({
+      user: state.user,
+      updateUserInfo: state.updateUserInfo,
+    }))
+  );
 
   const { mutate: disableAppLockFn, isPending } = useDisableAppLock({
     onSuccess(data) {
       Cookies.remove(APPLOCK_STATUS);
       afterSuccess(data);
-      setUserInfo({
+      updateUserInfo({
         ...user,
         meta: {
           ...user.meta,
@@ -322,6 +337,7 @@ function DisablePinForm({ afterSuccess }) {
           },
         },
       });
+
       toast({
         title: data.detail || "Pin Disabled Successfully",
       });

@@ -14,7 +14,6 @@ import { z } from "zod";
 import { Button, ButtonWithLoader } from "../../ui/button";
 import { BodyMd } from "@/components/ui/typography";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/context/auth";
 import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
 import { Dialog, DialogContentBasic } from "@/components/ui/dialog";
 import { OtpContainer } from "./otp-container";
@@ -24,11 +23,19 @@ import { useUserCountry } from "@/hooks/use-user-country";
 import { PhoneNumberWithDialCode } from "@/components/phone-number-with-dial-code";
 import { ImageUpload } from "@/components/image-upload";
 import { Input } from "@/components/ui/input";
+import { useUserStore } from "@/stores/user";
+import { useShallow } from "zustand/react/shallow";
 
 const MyAccountForm = () => {
   const { toast } = useToast();
   const country = useUserCountry();
-  const { user, setUserInfo } = useAuth();
+
+  const { updateUserInfo, user } = useUserStore(
+    useShallow((state) => ({
+      user: state.user,
+      updateUserInfo: state.updateUserInfo,
+    }))
+  );
 
   const [isOtpDialogOpen, setIsOtpDialogOpen] = useState(false);
   const allowPhoneNumberChange = !user.phoneNumber;
@@ -38,8 +45,7 @@ const MyAccountForm = () => {
       if (data.detail === "Phone number change OTP sent.") {
         setIsOtpDialogOpen(true);
       } else {
-        setUserInfo({
-          ...user,
+        updateUserInfo({
           fullName: data.full_name,
           email: data.email,
           photo: data?.photo || null,

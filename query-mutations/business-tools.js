@@ -4,13 +4,13 @@ import {
   getGreetingCards,
   getGreetingCardsDetail,
 } from "@/services/business-tools";
-import { useAuth } from "@/context/auth";
+import { useUserStore } from "@/stores/user";
 
 function useGreetingCards({ params } = {}) {
   const {
     business: { business },
   } = useBusiness();
-  const { user } = useAuth();
+  const user = useUserStore((state) => state.user);
   params.country = user?.country.code;
   return useQuery({
     queryKey: ["greeting-card-categories", business.idx, params],

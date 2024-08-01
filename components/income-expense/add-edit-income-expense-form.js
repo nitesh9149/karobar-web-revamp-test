@@ -172,13 +172,12 @@ const IncomeExpenseForm = ({
           title: `${typeTitle} ${editMode ? "updated" : "added"} successfully`,
         });
       },
-      onError: (error) => {
+      onError: ({ response }) => {
+        const errorObj = response?.data?.detail;
         toast({
           intent: "destructiveOutline",
           title:
-            error?.response?.data?.detail?.number[0] ||
-            error?.response?.data?.detail ||
-            "Something Went Wrong",
+            errorObj["total_amount"][0] || errorObj || "Something Went Wrong",
         });
       },
     }
