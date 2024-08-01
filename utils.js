@@ -196,7 +196,7 @@ function extractSerialNumber(serialNum, increment = true) {
     prefix: prevSerialNumber.prefix || "None",
     serialNumber: increment
       ? Number(
-          prevSerialNumber?.last_number || prevSerialNumber?.serialNumber
+          prevSerialNumber?.serialNumber || prevSerialNumber?.last_number
         ) + 1
       : Number(prevSerialNumber),
   };

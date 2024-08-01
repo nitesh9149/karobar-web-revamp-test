@@ -353,7 +353,7 @@ const IncomeExpenseForm = ({
                         disabled={disableField}
                         value={field.value}
                         onChange={field.onChange}
-                        maxLength="2000"
+                        maxLength="500"
                         {...field}
                       />
                     </FormControl>

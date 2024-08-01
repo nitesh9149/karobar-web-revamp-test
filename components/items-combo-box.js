@@ -35,6 +35,9 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
   const [isContentOpen, setIsContentOpen] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
   const debouncedQuery = useDebounce(query, 200);
+
+  const { data: itemsWithoutParams } = useInfiniteInventoryList();
+
   const { data, isFetchingNextPage, fetchNextPage, isFetching } =
     useInfiniteInventoryList({
       search: debouncedQuery,
@@ -49,9 +52,11 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
       totalFetchedCount: items?.length,
       totalDbRowCount: itemsCount,
     });
+  const showImmediate = itemsWithoutParams?.pages?.[0]?.count > 0;
   return (
     <Combobox
-      immediate
+      immediate={showImmediate}
+      key={showImmediate}
       value={value}
       onChange={(value, e) => {
         onChange(value);

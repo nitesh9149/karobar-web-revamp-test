@@ -59,7 +59,6 @@ import { useCreateOrUpdateSales } from "@/query-mutations/sales";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
 import { useRouter } from "next/router";
-import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { PrefixAndSerialInput } from "@/components/prefix-and-serial-input";
 
 function CreateEditSalesForm({
@@ -68,6 +67,7 @@ function CreateEditSalesForm({
   editMode = false,
   prevSerialNumber,
   transactionDetail,
+  paymentMethods = [],
   showDiscountSection = false,
   showTaxSection = false,
   showRoundoffSection = false,
@@ -183,7 +183,7 @@ function CreateEditSalesForm({
     subtotal: "",
     roundOff: Number(transactionDetail?.details.round_off) || 0,
     receivedAmount: transactionDetail?.used_amount || "",
-    paymentMode: transactionDetail?.from_account || "",
+    paymentMode: transactionDetail?.from_account || paymentMethods[0]?.idx,
     dueDate: daysInDueDate,
     images: transactionImages,
   };
@@ -197,8 +197,6 @@ function CreateEditSalesForm({
     name: "charges",
     control: form.control,
   });
-
-  const { data: paymentMethods } = usePaymentAccounts();
 
   const isOnCash = form.watch("party")?.idx === "cash";
 
@@ -293,9 +291,23 @@ function CreateEditSalesForm({
   });
 
   function onSubmit(data) {
+    let billingItemsError = false;
     const isBillingItems = data.invoiceItems.filter(
-      (element) => element.rate || element.quantity || element.item_name
+      (element) =>
+        element.rate || element.quantity || element.item_name || element.amount
     );
+    isBillingItems.forEach((element) => {
+      if (!element.rate || !Number(element.quantity)) {
+        billingItemsError = true;
+      }
+    });
+    if (billingItemsError) {
+      toast({
+        intent: "destructiveOutline",
+        title: "Please fill billing items details",
+      });
+      return;
+    }
 
     const additionalCharges = data?.charges;
 
@@ -449,6 +461,7 @@ function CreateEditSalesForm({
                         className="w-full sm:w-[400px]"
                         rows="3"
                         placeholder="eg. It was great doing business with you."
+                        maxLength="500"
                         {...field}
                       />
                     </FormControl>

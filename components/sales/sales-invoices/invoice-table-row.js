@@ -1,7 +1,7 @@
 import { FormField, FormItem } from "@/components/ui/form";
 import { ItemsComboBox } from "@/components/items-combo-box";
 import { TableRow } from "@/components/ui/table";
-import { TrashFillIcon, UnfoldIcon } from "@/components/icons";
+import { TrashFillIcon } from "@/components/icons";
 import {
   Select,
   SelectContent,

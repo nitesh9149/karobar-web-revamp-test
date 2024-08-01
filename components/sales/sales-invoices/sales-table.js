@@ -24,6 +24,7 @@ import { NoInvoiceEmptyView } from "@/components/no-invoice-empty-view";
 import { useInView } from "react-intersection-observer";
 import { DateTooltip } from "@/components/date-tooltip";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { ImageGridWithPreviews } from "@/components/image-preview";
 
 function SalesTable({ salesList, isLoading, hasNextPage, fetchNextPage }) {
   const containerRef = useRef();
@@ -65,10 +66,20 @@ function SalesTable({ salesList, isLoading, hasNextPage, fetchNextPage }) {
                   total_amount,
                   used_amount,
                   due_date,
+                  image_1,
+                  image_2,
+                  image_3,
                   from_account_name,
                 }) => (
                   <TableRow key={idx}>
-                    <TableCell>{number}</TableCell>
+                    <TableCell>
+                      <div className="flex flex-col gap-1">
+                        {number}
+                        <ImageGridWithPreviews
+                          images={[image_1, image_2, image_3]}
+                        />
+                      </div>
+                    </TableCell>
                     <TableCell>
                       {party_details?.name
                         ? party_details?.name
