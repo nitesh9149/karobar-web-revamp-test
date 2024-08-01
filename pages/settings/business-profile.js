@@ -1,10 +1,10 @@
+import { NextSeo } from "next-seo";
 import React, { Fragment } from "react";
-import { BusinessProfileForm } from "@/components/settings/business-profile-form";
 import { Page, PageHeader } from "@/components/ui/page";
 import { SettingsLayoutWrapper } from "@/layouts/settings";
-import { NextSeo } from "next-seo";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useBusinessDetail } from "@/features/business/queries-mutations";
+import { BusinessProfileForm } from "@/features/business/components/business-profile-form";
 
 const BusinessProfilePage = () => {
   const { data, isLoading, isFetching } = useBusinessDetail();

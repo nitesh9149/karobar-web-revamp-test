@@ -11,16 +11,20 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import React, { forwardRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { CaretRight } from "../icons";
-import { ButtonAsInput, ButtonLink, ButtonWithLoader } from "../ui/button";
-import { BodyMd } from "../ui/typography";
+import { CaretRight } from "@/components/icons";
+import {
+  ButtonAsInput,
+  ButtonLink,
+  ButtonWithLoader,
+} from "@/components/ui/button";
+import { BodyMd } from "@/components/ui/typography";
 import {
   Select,
   SelectContent,
   SelectItemWithItemText,
   SelectTrigger,
   SelectValue,
-} from "../ui/select";
+} from "@/components/ui/select";
 import { businessTypes } from "@/data/business";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -28,8 +32,12 @@ import {
   getMunicipalities,
   getProvinces,
 } from "@/services/country";
-import { BusinessCategoryComboBox } from "../business-category-combobox";
-import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import { BusinessCategoryComboBox } from "@/components/business-category-combobox";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import {
   Command,
   CommandEmpty,
@@ -37,11 +45,11 @@ import {
   CommandItem,
   CommandItemIndicator,
   CommandList,
-} from "../ui/command";
+} from "@/components/ui/command";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { useToast } from "@/hooks/use-toast";
 import { capitalize } from "@/utils";
-import { ImageUpload } from "../image-upload";
+import { ImageUpload } from "@/components/image-upload";
 import { useUpdateBusinessInfo } from "@/features/business/queries-mutations";
 
 const businessProfileSchema = z
