@@ -4,7 +4,7 @@ import { BodyMd } from "@/components/ui/typography";
 import { BrowseCard } from "@/components/browse-card";
 import { useRouter } from "next/router";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { Skeleton } from "../ui/skeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const ACCOUNT_TYPE_ICON_OBJ = {
   cash: (

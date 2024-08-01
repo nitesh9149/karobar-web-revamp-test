@@ -34,7 +34,7 @@ import {
   SelectItemWithItemText,
   SelectValue,
   SelectTrigger,
-} from "../ui/select";
+} from "@/components/ui/select";
 import { formatISO } from "date-fns";
 import { useRouter } from "next/router";
 import { toast } from "@/hooks/use-toast";
@@ -45,7 +45,7 @@ import {
   AlertDialogContentBasic,
   AlertDialogFooter,
   AlertDialogTrigger,
-} from "../ui/alert-dialog";
+} from "@/components/ui/alert-dialog";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useDeleteTransaction,

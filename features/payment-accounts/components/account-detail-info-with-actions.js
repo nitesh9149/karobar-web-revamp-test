@@ -1,14 +1,14 @@
 import React from "react";
-import { BodyMd, HeadingLg, HeadingXl } from "../ui/typography";
 import { AccountActions } from "./account-actions";
-import { Button } from "../ui/button";
 import { ACCOUNT_TYPE_ICON_OBJ } from "./account-card";
 import { cn } from "@/utils";
-import { PdfIcon } from "../icons";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { AccountType } from "../add-update-account-form";
-import { Skeleton } from "../ui/skeleton";
 import { usePaymentAccountDetail } from "@/features/payment-accounts/queries-mutations";
+import { Skeleton } from "@/components/ui/skeleton";
+import { PdfIcon } from "@/components/icons";
+import { BodyMd, HeadingLg, HeadingXl } from "@/components/ui/typography";
+import { Button } from "@/components/ui/button";
+import { AccountType } from "@/components/add-update-account-form";
 
 function AccountDetailInfoWithActions() {
   const { data, isLoading } = usePaymentAccountDetail();

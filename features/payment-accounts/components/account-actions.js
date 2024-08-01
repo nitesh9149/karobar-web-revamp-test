@@ -35,11 +35,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
-import {
-  AccountType,
-  AddUpdateAccountDialogContent,
-  AddUpdateAccountForm,
-} from "../add-update-account-form";
 import { useRouter } from "next/router";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -47,6 +42,11 @@ import {
   usePaymentAccountDetail,
   useDeletePaymentAccount,
 } from "@/features/payment-accounts/queries-mutations";
+import {
+  AccountType,
+  AddUpdateAccountForm,
+  AddUpdateAccountDialogContent,
+} from "@/components/add-update-account-form";
 
 const AccountActions = ({ canDelete, isDetailLoading, type }) => {
   return (

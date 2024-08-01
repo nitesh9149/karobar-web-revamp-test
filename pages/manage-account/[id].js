@@ -1,8 +1,8 @@
 import React from "react";
 import { ManageAccountLayoutWrapper } from "@/layouts/manage-account";
-import { Transactions } from "@/components/manage-account/transactions";
-import { AccountDetailInfoWithActions } from "@/components/manage-account/account-detail-info-with-actions";
 import { useRouter } from "next/router";
+import { AccountDetailInfoWithActions } from "@/features/payment-accounts/components/account-detail-info-with-actions";
+import { Transactions } from "@/features/payment-accounts/components/transactions";
 
 export default function AccountTypePage() {
   const router = useRouter();

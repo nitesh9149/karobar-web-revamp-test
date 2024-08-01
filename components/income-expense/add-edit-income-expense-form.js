@@ -250,6 +250,7 @@ const IncomeExpenseForm = ({
                         <PrefixAndSerialInput
                           {...field}
                           type={type}
+                          disabled={disableField}
                           showSelect={false}
                         />
                       </FormControl>

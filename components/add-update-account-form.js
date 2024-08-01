@@ -16,14 +16,14 @@ import {
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
-} from "./ui/dialog";
+} from "@/components/ui/dialog";
 import {
   Select,
   SelectContent,
   SelectItemWithItemText,
   SelectTrigger,
   SelectValue,
-} from "./ui/select";
+} from "@/components/ui/select";
 import { Slot } from "@radix-ui/react-slot";
 import { useToast } from "@/hooks/use-toast";
 import { useAddOrUpdatePaymentAccount } from "@/features/payment-accounts/queries-mutations";

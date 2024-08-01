@@ -4,12 +4,12 @@ import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useState } from "react";
+import { AccountCard, AccountCardSkeleton } from "./account-card";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import {
   AddUpdateAccountDialogContent,
   AddUpdateAccountForm,
-} from "../add-update-account-form";
-import { AccountCard, AccountCardSkeleton } from "./account-card";
-import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+} from "@/components/add-update-account-form";
 
 export function BrowseAccounts() {
   const { data, isLoading } = usePaymentAccounts();

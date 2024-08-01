@@ -32,35 +32,35 @@ import {
 import { BodySm, BodyXs, HeadingSm } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useRouter } from "next/router";
-import React, { Fragment, useEffect, useState } from "react";
-import { RemarkHoverCard } from "../hover-cards";
+import React, { Fragment, useState } from "react";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { DateTooltip } from "../date-tooltip";
 import { useDebounce } from "@/hooks/use-debounce";
-import { DateRangeFilter } from "../date-range-filter";
-import { Dialog } from "../ui/dialog";
 import {
   AddOrReduceBalanceForm,
   BalanceDialogContent,
   TransferBalanceForm,
 } from "./balance-form";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
-import {
-  PAYMENT_TYPE,
-  PaymentDialogContent,
-  PaymentForm,
-} from "../sales/payment/payment-form";
-import { ImageGridWithPreviews } from "../image-preview";
-import {
-  IncomeExpenseDialogContent,
-  IncomeExpenseForm,
-} from "../income-expense/add-edit-income-expense-form";
 import { formatBackendDate } from "@/utils";
 import {
   useSerialNumbers,
   useInfiniteTransactions,
 } from "@/features/transaction/queries-mutations";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import { ImageGridWithPreviews } from "@/components/image-preview";
+import {
+  IncomeExpenseDialogContent,
+  IncomeExpenseForm,
+} from "@/components/income-expense/add-edit-income-expense-form";
+import {
+  PAYMENT_TYPE,
+  PaymentDialogContent,
+  PaymentForm,
+} from "@/components/sales/payment/payment-form";
+import { DateRangeFilter } from "@/components/date-range-filter";
+import { Dialog } from "@/components/ui/dialog";
+import { DateTooltip } from "@/components/date-tooltip";
+import { RemarkHoverCard } from "@/components/hover-cards";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
