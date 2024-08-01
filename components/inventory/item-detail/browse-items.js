@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { FilterIcon } from "@/components/icons";
 import { GoBackButton } from "@/components/ui/go-back-button";
 import { IconButton } from "@/components/ui/icon-button";
@@ -37,9 +37,12 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { cn, getFirstCharUpperCase } from "@/utils";
 import { ImagePreview } from "@/components/image-preview";
 import Avatar from "@/components/avatar";
-import { ItemCategoriesCombobox } from "../item-categories-combobox";
+import { useVirtualizer } from "@tanstack/react-virtual";
+import { useFetchNextDataOnLastVirtualizedItem } from "@/hooks/use-fetch-next-data-on-last-virtualized-item";
+import { VirtualizedBrowseList } from "@/components/virtualized-browse-list";
 
 export function BrowseItems() {
+  const router = useRouter();
   const [searchTerm, setSearchTerm] = useState("");
   const [category, setCategory] = useState("all");
   const [type, setType] = useState(typeOptions[0].value);
@@ -48,27 +51,64 @@ export function BrowseItems() {
 
   const debouncedSearch = useDebounce(searchTerm);
 
-  const {
-    data: items,
-    hasNextPage,
-    isLoading,
-    fetchNextPage,
-    isFetchingNextPage,
-  } = useInfiniteInventoryList({
-    search: debouncedSearch,
-    category: category === "all" ? "" : category,
-    item_type: type === "all" ? "" : type,
-    stock_type: stock === "all" ? "" : stock,
-    ordering: sortBy,
+  const scrollableContainerRef = useRef();
+
+  const { data, hasNextPage, isLoading, fetchNextPage, isFetchingNextPage } =
+    useInfiniteInventoryList({
+      search: debouncedSearch,
+      category: category === "all" ? "" : category,
+      item_type: type === "all" ? "" : type,
+      stock_type: stock === "all" ? "" : stock,
+      ordering: sortBy,
+    });
+
+  const itemsCount = data?.pages?.[0]?.count ?? 0;
+  const allItems = data?.pages.flatMap((page) => page.results) ?? [];
+
+  const virtualizer = useVirtualizer({
+    count: hasNextPage ? allItems.length + 1 : allItems.length,
+    getScrollElement: () => scrollableContainerRef.current,
+    estimateSize: () => 80,
   });
 
-  const allItems = items?.pages.flatMap((page) => page.results);
+  const items = virtualizer.getVirtualItems();
+
+  useFetchNextDataOnLastVirtualizedItem({
+    items,
+    fetchNextPage,
+    totalFetchedCount: allItems.length,
+    hasNextPage,
+    isFetchingNextPage,
+  });
+
   return (
     <>
       <div className="p-6">
         <div className="flex gap-x-2 items-center">
-          <GoBackButton />
-          <HeadingLg>Items ({items?.pages[0]?.count})</HeadingLg>
+          <IconButton
+            label="Go Back"
+            size="2"
+            onClick={() => router.push("/inventory")}
+            intent="neutralSoft"
+            className="bg-transparent"
+          >
+            <svg
+              className="text-icon-icon"
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              fill="none"
+              viewBox="0 0 20 20"
+            >
+              <path
+                fill="currentColor"
+                fillRule="evenodd"
+                d="M16.75 10a.75.75 0 01-.75.75H6.31l2.72 2.72a.75.75 0 01-1.06 1.06l-4-4a.75.75 0 010-1.06l4-4a.75.75 0 011.06 1.06L6.31 9.25H16a.75.75 0 01.75.75z"
+                clipRule="evenodd"
+              ></path>
+            </svg>
+          </IconButton>{" "}
+          <HeadingLg>Items ({itemsCount})</HeadingLg>
           <AddItemBtnGroup />
         </div>
         <div className="flex flex-col gap-y-3">
@@ -99,43 +139,35 @@ export function BrowseItems() {
               value={category}
               onChange={(value) => setCategory(value)}
               className="bg-surface hover:bg-surface-hover border-0"
+              placeholder="All Categories"
             />
             <StockSelect value={stock} onChange={(value) => setStock(value)} />
             <TypeFilter value={type} onChange={(value) => setType(value)} />
           </FiltersWrapper>
         </div>
       </div>
-      <ItemsCardList fetchNextPage={fetchNextPage} hasNextPage={hasNextPage}>
-        {isLoading ? (
-          <ItemsCardSkeleton />
-        ) : allItems?.length > 0 ? (
-          <>
-            {allItems.map((item) => (
-              <Item key={item.idx} {...item} />
-            ))}
-            {isFetchingNextPage && <ItemsCardSkeleton />}
-          </>
-        ) : (
-          <div className="h-full grid place-content-center">
-            <Empty>
-              <figure className="w-[226px] aspect-square  mx-auto relative">
-                <Image
-                  fill
-                  className="object-cover"
-                  src="/img/empty-list.webp"
-                  alt="Image for Empty List"
-                />
-              </figure>
-              <EmptyHeader>
-                <EmptyTitle>Item Not Found!</EmptyTitle>
-                <EmptyDescription>
-                  To add New Item, click on the &apos;Add Item&apos; button.
-                </EmptyDescription>
-              </EmptyHeader>
-            </Empty>
-          </div>
-        )}
-      </ItemsCardList>
+
+      <VirtualizedBrowseList
+        ref={scrollableContainerRef}
+        empty={<ItemDetailEmptySection />}
+        isLoading={isLoading}
+        loader={<ItemsCardSkeleton />}
+        virtualizer={virtualizer}
+      >
+        {items.map((virtualRow) => {
+          const isLoaderRow = virtualRow.index > allItems.length - 1;
+          const item = allItems[virtualRow.index];
+          return (
+            <div
+              key={isLoaderRow ? virtualRow.index : virtualRow.key}
+              data-index={virtualRow.index}
+              ref={virtualizer.measureElement}
+            >
+              {isLoaderRow ? <Item n={1} /> : <Item {...item} />}
+            </div>
+          );
+        })}
+      </VirtualizedBrowseList>
     </>
   );
 }
@@ -171,7 +203,7 @@ function Item({ idx, name, category_title, image_1 }) {
               size={2}
               src={image_1}
               alt={name}
-              fallback={getFirstCharUpperCase(name)}
+              fallback={getFirstCharUpperCase(name, 2)}
             />
           </ImagePreview>
           <div className="flex flex-col gap-1">
@@ -196,3 +228,24 @@ export function FiltersWrapper({ children, className }) {
     </div>
   );
 }
+
+const ItemDetailEmptySection = () => {
+  return (
+    <Empty className="max-w-[356px]">
+      <figure className="w-full max-w-[226px] aspect-square  mx-auto relative">
+        <Image
+          fill
+          className="object-cover"
+          src="/img/empty-list.webp"
+          alt="Image for Empty List"
+        />
+      </figure>
+      <EmptyHeader>
+        <EmptyTitle>Item Not Found!</EmptyTitle>
+        <EmptyDescription>
+          To add New Item, click on the &apos;Add Item&apos; button.
+        </EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+  );
+};

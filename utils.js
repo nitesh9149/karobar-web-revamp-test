@@ -177,57 +177,49 @@ function getInvoiceStatus(totalAmount, usedAmount) {
   return status;
 }
 
-function incrementSerialNumber(prevSerialNumber) {
-  if (!prevSerialNumber) return "1";
-  const serialNumber = prevSerialNumber?.split("-");
-  // If there is only one part, meaning no "-", just increment the number
-  if (serialNumber.length === 1) {
-    const number = parseInt(serialNumber[0]);
-    let incrementedNumber = (number + 1).toString();
-    // Pad the incremented value with leading zeros to match the original length
-    while (incrementedNumber.length < serialNumber[0].length) {
-      incrementedNumber = "0" + incrementedNumber;
+function extractSerialNumber(serialNum, increment = true) {
+  // if serialNum is in string, it means it is in editmode and is separated by "-"
+  if (typeof serialNum === "string") {
+    const splitSerial = serialNum.split("-");
+    if (splitSerial?.length > 1) {
+      return { prefix: splitSerial[0], serialNumber: splitSerial[1] };
+    } else {
+      return { prefix: "None", serialNumber: splitSerial[0] };
     }
-    return incrementedNumber;
-  } else {
-    // If there is a "-", increment the number after the "-"
-    const number = parseInt(serialNumber[1]);
-    let incrementedNumber = (number + 1).toString();
-    // Pad the incremented value with leading zeros to match the original length
-    while (incrementedNumber.length < serialNumber[1].length) {
-      incrementedNumber = "0" + incrementedNumber;
-    }
-    serialNumber[1] = incrementedNumber;
-    return serialNumber.join("-");
   }
-}
-
-function getUTCDateTime(date, time) {
-  const localSetupTimeString = new Date(formatBackendDate(date) + " " + time);
-  const isoString = localSetupTimeString.toISOString();
-  const [dateString, timeString] = isoString.split("T");
-  const [hours, minutes, seconds] = timeString.split(":");
-  const formattedSeconds = seconds.split(".")[0];
-  return {
-    utcDate: dateString,
-    utcTime: `${hours}:${minutes}:${formattedSeconds}`,
+  // get the latest serial number/prefix and check if object or array
+  const prevSerialNumber = Array.isArray(serialNum)
+    ? serialNum?.[0]
+    : serialNum;
+  console.log({ prevSerialNumber });
+  if (!prevSerialNumber || prevSerialNumber?.last_number < 1)
+    return { prefix: "None", serialNumber: 1 };
+  const incrementedSerialNumber = {
+    prefix: prevSerialNumber.prefix || "None",
+    serialNumber: increment
+      ? Number(
+          prevSerialNumber?.last_number || prevSerialNumber?.serialNumber
+        ) + 1
+      : Number(prevSerialNumber),
   };
+  return incrementedSerialNumber;
 }
 
-function getLocaleTime(isoString) {
-  if (isoString) {
-    // Parse the string into a Date object
-    const date = new Date(isoString);
+function extractPrefixOptions(data) {
+  return data?.map((obj) => {
+    let prefix = obj.prefix === "" ? "None" : obj.prefix;
+    let serialNumber = obj.last_number;
 
-    // Extract local hours, minutes, and seconds
-    const hours = date.getHours().toString().padStart(2, "0");
-    const minutes = date.getMinutes().toString().padStart(2, "0");
-    return `${hours}:${minutes}`;
-  }
+    return {
+      prefix,
+      serialNumber,
+    };
+  });
 }
 
-function getFirstCharUpperCase(inputStr) {
-  return capitalize(inputStr[0]);
+function getFirstCharUpperCase(inputStr, count = 1) {
+  if (!inputStr) return "";
+  return capitalize(inputStr.slice(0, count));
 }
 
 export {
@@ -252,8 +244,7 @@ export {
   convertToFloat,
   getDueDuration,
   getInvoiceStatus,
-  incrementSerialNumber,
-  getUTCDateTime,
-  getLocaleTime,
+  extractPrefixOptions,
+  extractSerialNumber,
   getFirstCharUpperCase,
 };

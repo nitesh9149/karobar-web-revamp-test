@@ -34,8 +34,8 @@ import { useBusiness } from "@/context/business";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useBusinessDetail } from "@/features/business/queries-mutations";
-import { AddEditReminderForm } from "@/components/business-tools/reminders/add-edit-reminder-form";
 import { getPartyStatus } from "../utils";
+import { AddEditReminderForm } from "@/features/reminders/components/add-edit-reminder-form";
 
 const WHATS_APP_LINE_BREAK = "%0a";
 
@@ -55,9 +55,9 @@ function SendReminderDropdown({ name, phoneNumber, balance = 0 }) {
   const balanceType = getPartyStatus(balance);
   const businessName = business.business.name;
   const currentDate = dateFormatter(Date.now());
-  const formattedBalance = currencyFormatter(balance);
+  const formattedBalance = currencyFormatter(Math.abs(balance));
 
-  const businessAddress = businessDetail?.address;
+  const businessAddress = businessDetail?.address ?? "";
 
   let composedMessage;
   let reminderTitle;
@@ -97,7 +97,7 @@ function SendReminderDropdown({ name, phoneNumber, balance = 0 }) {
 
               // open in new tab
               window.open(
-                `https://api.whatsapp.com/send/?phone=${phoneNumber}&text=${composedMessage}`,
+                `https://wa.me/${phoneNumber}?text=${composedMessage}`,
                 "_blank"
               );
             }}

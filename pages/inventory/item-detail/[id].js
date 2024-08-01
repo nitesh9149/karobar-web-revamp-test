@@ -16,7 +16,6 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { getFirstCharUpperCase } from "@/utils";
 import { ImagePreview } from "../../../components/image-preview";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
-import { useDateFormatter } from "../../../hooks/use-date-formatter";
 
 function ItemDetailPage() {
   const router = useRouter();
@@ -38,7 +37,7 @@ function ItemDetailPage() {
                   className="cursor-pointer"
                   alt={itemDetail?.name}
                   src={itemDetail?.image_1}
-                  fallback={getFirstCharUpperCase(itemDetail?.name)}
+                  fallback={getFirstCharUpperCase(itemDetail?.name, 2)}
                 />
               </ImagePreview>
               <div className="space-y-1.5">
@@ -78,10 +77,11 @@ function ItemDetailPage() {
                     label="Purchase Price"
                     value={currencyFormatter(itemDetail?.purchase_price ?? 0)}
                   />
-                  <ItemInfo
+                  {/* removed for future use */}
+                  {/* <ItemInfo
                     label="Stock Value"
                     value={currencyFormatter(itemDetail?.stock_value ?? 0)}
-                  />
+                  /> */}
                 </>
               )}
             </ul>
@@ -107,11 +107,14 @@ function ItemDetailPage() {
             <TabsContent value="batch">
               <ItemBatchesTabbedView item={itemDetail} />
             </TabsContent> */}
-            <TabsContent value="activity">
+            <TabsContent key={itemId} value="activity">
               <ItemActivityTabbedView item={itemDetail} />
             </TabsContent>
             <TabsContent value="detail">
-              <ItemDetailTabbedView itemDetail={itemDetail} />
+              <ItemDetailTabbedView
+                itemDetail={itemDetail}
+                isLoading={isLoading}
+              />
             </TabsContent>
           </div>
         </Tabs>

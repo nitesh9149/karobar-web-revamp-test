@@ -72,10 +72,11 @@ function useTransactionDetail(id, options) {
   });
 }
 
-function useSerialNumbers() {
+function useSerialNumbers(options) {
   return useQuery({
     queryKey: transactionKeys.serialNumbers(),
     queryFn: getSerialNumbers,
+    ...options,
   });
 }
 
@@ -116,15 +117,15 @@ function useDeleteTransactionPermanently({ onSuccess, onError } = {}) {
 }
 
 function useDeleteTransaction({ onSuccess, ...rest } = {}) {
-  const queryClient = useQueryClient();
+  const invalidateAllQueriesRelatedToTransactions =
+    useInvalidateAllQueriesRelatedToTransaction();
+
   return useMutation({
     mutationFn: deleteTransaction,
     onSuccess: (data) => {
       onSuccess?.(data);
 
-      queryClient.invalidateQueries({
-        queryKey: transactionKeys.infiniteLists(),
-      });
+      invalidateAllQueriesRelatedToTransactions();
     },
     ...rest,
   });

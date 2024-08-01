@@ -188,7 +188,6 @@ export function ItemsTable() {
                 <TableHead>Quantity</TableHead>
                 <TableHead>Sales Price</TableHead>
                 <TableHead>Purchase Price</TableHead>
-                <TableHead>Stock Value</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -210,7 +209,7 @@ export function ItemsTable() {
                           <Avatar size="1">
                             <AvatarImage src={item?.image_1} alt={item?.name} />
                             <AvatarFallback>
-                              {getFirstCharUpperCase(item?.name)}
+                              {getFirstCharUpperCase(item?.name, 2)}
                             </AvatarFallback>
                           </Avatar>
                         </ImagePreview>
@@ -283,15 +282,10 @@ export function ItemsTable() {
                         : TABLE_FALLBACK_TEXT}
                     </TableCell>
                     <TableCell>
-                      {item?.purchase_price && item?.item_type === "product"
-                        ? currencyFormatter(item.purchase_price)
-                        : TABLE_FALLBACK_TEXT}
-                    </TableCell>
-                    <TableCell>
                       <div className="gap-x-3 flex items-center justify-between">
                         <p className="text-nowrap">
-                          {item?.item_type === "product"
-                            ? currencyFormatter(item?.stock_value ?? 0)
+                          {item?.purchase_price && item?.item_type === "product"
+                            ? currencyFormatter(item.purchase_price)
                             : TABLE_FALLBACK_TEXT}
                         </p>
                         <div onClick={(e) => e.stopPropagation()}>

@@ -68,6 +68,7 @@ const DefaultUnitForm = ({
   isLoading = false,
   selectedPrimaryUnit = "",
   selectedSecondaryUnit = "",
+  closeSection = () => {},
   ...props
 }) => {
   const { inventorySettings } = useFeatureSetting(
@@ -208,7 +209,16 @@ const DefaultUnitForm = ({
           </DialogContentBorderedScrollableArea>
           <DialogFooterBordered>
             <DialogClose asChild>
-              <Button intent="outline">Cancel</Button>
+              <Button
+                onClick={() => {
+                  if (!initialvalues?.primaryUnit && closeSection) {
+                    closeSection();
+                  }
+                }}
+                intent="outline"
+              >
+                Cancel
+              </Button>
             </DialogClose>
             <ButtonWithLoader
               disabledAndLoading={isLoading}

@@ -19,6 +19,7 @@ export const ItemCategoriesCombobox = forwardRef(function (
     value,
     onChange,
     placeholder = "Category",
+    portal = true,
     type = "form",
     className,
     ...props
@@ -36,7 +37,7 @@ export const ItemCategoriesCombobox = forwardRef(function (
   const createCategoryMutation = useCreateOrUpdateInventoryCategory({
     mode: "add",
     onSuccess: (data) => {
-      onChange(data?.idx);
+      onChange(data);
     },
     onError: (error) => {
       const message = error?.response?.data?.detail?.name?.[0];
@@ -51,21 +52,22 @@ export const ItemCategoriesCombobox = forwardRef(function (
     <Combobox
       value={value}
       immediate
-      onChange={(value) => {
+      onChange={(val) => {
         if (query?.length > 100) {
           return toast({
             intent: "destructiveOutline",
             title: "Category should not exceed 100 characters.",
           });
         }
-        onChange(value);
-        if (value?.idx === null) {
+        onChange(val);
+        if (val?.idx === null) {
           createCategoryMutation.mutate({ name: query });
         }
       }}
     >
       <ComboboxInput
         ref={ref}
+        by="idx"
         intent="transparent"
         size={type === "filter" ? "slim" : "normal"}
         className={cn(
@@ -74,23 +76,30 @@ export const ItemCategoriesCombobox = forwardRef(function (
           className
         )}
         placeholder={placeholder}
-        displayValue={(value) => {
-          const findLabel = categories?.find((cat) => cat.idx === value)?.name;
-          return value === "all" && type === "filter"
-            ? "All Categories"
-            : findLabel || query;
-        }}
+        // displayValue={(value) => {
+        //   const findLabel = categories?.find((cat) => cat.idx === value)?.name;
+        //   return value === "all" && type === "filter"
+        //     ? "All Categories"
+        //     : findLabel || query;
+        // }}
+        displayValue={(val) => val?.name}
         onChange={(event) => setQuery(event.target.value)}
         {...props}
       />
       <ComboboxContent
         anchor="bottom-start"
         sameAsInputWidth={type !== "filter"}
-        className={cn("!max-h-[280px]", type === "filter" && "!max-w-[300px]")}
+        portal={portal}
+        className={cn(
+          "!max-h-[280px] z-10",
+          type === "filter" && "max-w-[300px]"
+        )}
         afterLeave={() => setQuery("")}
       >
         {type === "form" && query.length > 0 && categories?.length < 1 ? (
-          <ComboboxItem value={{ idx: null, name: debouncedQuery }}>
+          <ComboboxItem
+            value={{ idx: null, name: debouncedQuery, total_items: 0 }}
+          >
             <span className="mr-2">
               <PlusIcon />
             </span>
@@ -108,7 +117,7 @@ export const ItemCategoriesCombobox = forwardRef(function (
                   query.split(" ").join("").toLowerCase()
                 )) && <ComboboxItem value="all">All Categories</ComboboxItem>}
             {categories?.map((category) => (
-              <ComboboxItem key={category.idx} value={category.idx}>
+              <ComboboxItem key={category.idx} value={category}>
                 {category.name}
               </ComboboxItem>
             ))}

@@ -26,12 +26,16 @@ import { useShallow } from "zustand/react/shallow";
 const transformTaxOptions = (data) => {
   if (!data || Object.keys(data).length === 0) return []; // Handle empty data case
 
-  const convertedTaxOptions = Object.entries(data).map(([key, value]) => ({
-    label: value,
-    value: key,
-  }));
+  return data.map((obj) => {
+    // Each object should have only one key-value pair
+    const [key] = Object.keys(obj);
+    const value = obj[key];
 
-  return convertedTaxOptions;
+    return {
+      label: value,
+      value: key,
+    };
+  });
 };
 
 const AddInventoryItemPage = () => {
@@ -53,9 +57,17 @@ const AddInventoryItemPage = () => {
     useAllInventoryCategories();
 
   //when add mode, general is selected by default
-  const generalCategoryId = categories?.find(
-    (category) => category?.name?.toLowerCase() === "general"
-  )?.idx;
+  const selectedCategory = categories?.find((category) => {
+    if (categoryId) {
+      return category.idx === categoryId;
+    } else if (itemDetail) {
+      return category.idx === itemDetail.category;
+    } else {
+      return (
+        category?.name?.toLowerCase().trim().split(" ").join("") === "general"
+      );
+    }
+  });
 
   return (
     <>
@@ -88,7 +100,7 @@ const AddInventoryItemPage = () => {
             initialvalues={itemDetail}
             settings={inventorySettings}
             units={units}
-            categoryId={categoryId || generalCategoryId}
+            selectedCategory={selectedCategory}
             taxOptions={transformTaxOptions(taxRate)}
           />
         )}
@@ -99,7 +111,7 @@ const AddInventoryItemPage = () => {
 
 const InputSkeleton = () => {
   return (
-    <div className="space-y-1">
+    <div className="space-y-1 w-full">
       <Skeleton className="rounded-4 h-5 w-1/3" />
       <Skeleton className="rounded-4 h-11 w-full" />
     </div>
@@ -111,11 +123,13 @@ const AddItemSkeleton = () => {
     <div className="space-y-8 w-full lg:max-w-[620px]">
       <div className="space-y-6">
         <InputSkeleton />
-        <InputSkeleton />
-        <InputSkeleton />
+        <div className="flex flex-row w-full gap-6">
+          <InputSkeleton />
+          <InputSkeleton />
+        </div>
       </div>
-      <div className="space-y-6 pt-6">
-        <Skeleton className="w-full rounded-full h-10" />
+      <div className="space-y-6">
+        <Skeleton className="w-full rounded-full h-9" />
         <InputSkeleton />
         <InputSkeleton />
         <InputSkeleton />

@@ -111,7 +111,7 @@ const PaymentActions = ({
                   <DropdownMenuIcon>
                     <EditIcon />
                   </DropdownMenuIcon>
-                  Edit {type}
+                  Edit {PAYMENT_TYPE_TITLE[type]}
                 </>
               </DropdownMenuItem>
             </DialogTrigger>
@@ -151,7 +151,7 @@ const PaymentActions = ({
                 <DropdownMenuIcon>
                   <TrashIcon />
                 </DropdownMenuIcon>
-                Delete {type}
+                Delete {PAYMENT_TYPE_TITLE[type]}
               </DropdownMenuItem>
             </DeletePaymentAlertDialog>
           </AlertDialog>
@@ -174,6 +174,7 @@ export function DeletePaymentAlertDialog({
   const deletePaymentMutation = useDeletePayment(idx, {
     onSuccess: (response) => {
       isPdfActions && router.push("/payment-in");
+
       const message = response?.detail;
       toast({
         title:

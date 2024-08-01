@@ -11,31 +11,18 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import React, { Fragment, useEffect, useState } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
-  Button,
-  ButtonAsInput,
-  ButtonWithLoader,
-} from "@/components/ui/button";
-import {
-  Dialog,
-  DialogBack,
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
-  DialogTrigger,
 } from "@/components/ui/dialog";
-import {
-  ChevronLeft,
-  ChevronRight,
-  FilledEditIcon,
-  FilledTrashIcon,
-} from "@/components/icons";
+import { FilledEditIcon, FilledTrashIcon } from "@/components/icons";
 import { MultiImageUpload } from "../multi-image-upload";
 import { AddEditIncomeExpenseItem } from "./add-edit-income-expense-item";
 import { PaymentSelect } from "../payment-select";
 import { useToast } from "@/hooks/use-toast";
-import { incrementSerialNumber } from "@/utils";
-import { PrefixDialogContent, PrefixForm } from "../sales/payment/prefix-form";
+import { extractSerialNumber } from "@/utils";
 import { useCreateOrUpdateIncomeExpense } from "@/query-mutations/income-expense";
 import { IncomeExpenseCategorySelect } from "../income-expense-category-select";
 import { formatISO } from "date-fns";
@@ -43,6 +30,7 @@ import { DeleteIncomeExpenseItem } from "./income-expense-transactions";
 import { AlertDialog } from "../ui/alert-dialog";
 import { AlertDialogTrigger } from "@radix-ui/react-alert-dialog";
 import { useTransactionDetail } from "@/features/transaction/queries-mutations";
+import { PrefixAndSerialInput } from "../prefix-and-serial-input";
 
 const IncomeExpenseDialogContent = ({ title, children, ...props }) => {
   return (
@@ -53,7 +41,7 @@ const IncomeExpenseDialogContent = ({ title, children, ...props }) => {
 };
 
 const IncomeExpenseForm = ({
-  mode,
+  editMode = false,
   type = "expense",
   isDisableSaveAndAddnew,
   readOnlyMode = false,
@@ -73,7 +61,6 @@ const IncomeExpenseForm = ({
 }) => {
   const [disableField, setDisableField] = useState(initialDisableField);
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
-  const [serialNumber, setSerialNumber] = useState(prevSerialNumber);
   const { toast } = useToast();
 
   const { data: expenseTransactionDetail } = useTransactionDetail(
@@ -95,7 +82,12 @@ const IncomeExpenseForm = ({
 
   const expenseSchema = z
     .object({
-      number: z.string().min(1, { message: `${typeTitle} No is required` }),
+      number: z
+        .object({
+          prefix: z.string().optional(),
+          serialNumber: z.coerce.number().optional(),
+        })
+        .optional(),
       date: z.coerce.date(),
       category: z.any().optional(),
       totalAmount: z.coerce
@@ -115,12 +107,18 @@ const IncomeExpenseForm = ({
     .refine((val) => val?.category?.idx, {
       message: `${typeTitle} category is required`,
       path: ["category"],
+    })
+    .refine((val) => val.number.serialNumber, {
+      message: `${typeTitle} No is required`,
+      path: ["number"],
     });
 
   const form = useForm({
     resolver: zodResolver(expenseSchema),
     defaultValues: {
-      number: serialNumber || "",
+      number: editMode
+        ? extractSerialNumber(expenseDetail?.number, false)
+        : prevSerialNumber,
       date: expenseDetail?.date ? new Date(expenseDetail?.date) : new Date(),
       category: category || "",
       totalAmount: Number(expenseDetail?.total_amount) || "",
@@ -141,51 +139,37 @@ const IncomeExpenseForm = ({
         expenseTransactionDetail?.details?.meta.income_expense_title_breakdown
       );
     }
-    if (prevSerialNumber) {
-      setSerialNumber(incrementSerialNumber(prevSerialNumber));
-    }
-    mode === "Add" && serialNumber
-      ? form.setValue("number", serialNumber)
-      : form.setValue("number", expenseDetail?.number);
-  }, [
-    expenseTransactionDetail,
-    form,
-    prevSerialNumber,
-    serialNumber,
-    expenseDetail?.number,
-    mode,
-    type,
-  ]);
+  }, [expenseTransactionDetail, form, expenseDetail?.number, editMode, type]);
 
   const createOrUpdateExpenseMutation = useCreateOrUpdateIncomeExpense(
     expenseDetail?.idx,
     {
-      mode,
+      editMode,
       onSuccess: (data) => {
         if (saveAndAddNewMode) {
           setSaveAndAddNewMode(false);
-          setSerialNumber(incrementSerialNumber(data.number));
+          const newSerialNumber = extractSerialNumber(form.getValues()?.number);
+          const resetValues = {
+            number: newSerialNumber,
+            date: new Date(),
+            category: "",
+            totalAmount: "",
+            paymentMethod: paymentMethods[0]?.idx,
+            note: "",
+            expenseItems: form.watch("expenseItems").length
+              ? [{ name: "", quantity: "", rate: "" }]
+              : [],
+            expenseImages: [null, null, null],
+          };
+          form.reset(resetValues);
         } else {
+          form.reset();
           onSaveExpense();
         }
-        const resetValues = {
-          number: serialNumber,
-          date: new Date(),
-          category: "",
-          totalAmount: "",
-          paymentMethod: paymentMethods[0]?.idx,
-          note: "",
-          expenseItems: form.watch("expenseItems").length
-            ? [{ name: "", quantity: "", rate: "" }]
-            : [],
-          expenseImages: [null, null, null],
-        };
-        form.reset(resetValues);
+
         toast({
           intent: "successOutline",
-          title: `${typeTitle} ${
-            mode === "Edit" ? "updated" : "added"
-          } successfully`,
+          title: `${typeTitle} ${editMode ? "updated" : "added"} successfully`,
         });
       },
       onError: (error) => {
@@ -213,8 +197,12 @@ const IncomeExpenseForm = ({
       });
       return;
     }
+    const concatenatedSerialNumber =
+      data.number.prefix === "None"
+        ? data.number.serialNumber
+        : `${data.number.prefix}-${data.number.serialNumber}`;
     let formData = new FormData();
-    formData.append("number", data.number);
+    formData.append("number", concatenatedSerialNumber);
     formData.append("date", formatISO(new Date(data.date)));
     formData.append("type", type);
     formData.append("category", data.category.idx);
@@ -222,7 +210,7 @@ const IncomeExpenseForm = ({
     formData.append("note", data.note);
     formData.append("from_account", data.paymentMethod);
     data.expenseImages.forEach((image, i) => {
-      if (mode == "Add") {
+      if (!editMode) {
         image?.type && formData.append(`image_${i + 1}`, image);
       } else {
         if (!image) {
@@ -257,88 +245,16 @@ const IncomeExpenseForm = ({
                   control={form.control}
                   name="number"
                   render={({ field }) => (
-                    <FormItem className="flex-col-reverse justify-end">
-                      <FormMessage />
+                    <FormItem>
+                      <FormLabel>{typeTitle} No.</FormLabel>
                       <FormControl>
-                        {mode !== "Add" ||
-                        field.value?.split("-")?.length > 1 ? (
-                          <Dialog
-                            open={showPrefixDialog}
-                            onOpenChange={togglePrefixDialog}
-                          >
-                            <DialogTrigger asChild>
-                              <ButtonAsInput
-                                intent="ghost"
-                                disabled={mode !== "Add" || disableField}
-                                iconEnd={<ChevronRight />}
-                                type="button"
-                                displayValue={field.value}
-                                containerClassname="truncate"
-                              >
-                                {field.value}
-                              </ButtonAsInput>
-                            </DialogTrigger>
-                            <PrefixDialogContent
-                              title={`Change Prefix`}
-                              leadingNode={
-                                <DialogBack onClick={togglePrefixDialog} />
-                              }
-                            >
-                              <PrefixForm
-                                value={field.value}
-                                onClose={togglePrefixDialog}
-                                onChange={(value) => field.onChange(value)}
-                              />
-                            </PrefixDialogContent>
-                          </Dialog>
-                        ) : (
-                          <Input
-                            intent="transparent"
-                            type="number"
-                            placeholder={`Enter ${type} number`}
-                            disabled={disableField}
-                            {...field}
-                          />
-                        )}
+                        <PrefixAndSerialInput
+                          {...field}
+                          type={type}
+                          showSelect={false}
+                        />
                       </FormControl>
-                      <div className="flex items-center justify-between">
-                        <FormLabel>{typeTitle} No.</FormLabel>
-
-                        {!disableField &&
-                          mode === "Add" &&
-                          field?.value?.split("-")?.length < 2 && (
-                            <Dialog
-                              open={showPrefixDialog}
-                              onOpenChange={togglePrefixDialog}
-                            >
-                              <DialogTrigger asChild>
-                                <Button
-                                  intent="plain"
-                                  className="py-0 h-auto"
-                                  size="2"
-                                >
-                                  Add Prefix
-                                </Button>
-                              </DialogTrigger>
-                              <PrefixDialogContent
-                                title={
-                                  field.value?.split("-")?.length > 1
-                                    ? `Change Prefix`
-                                    : `Add Prefix`
-                                }
-                                leadingNode={
-                                  <DialogBack onClick={togglePrefixDialog} />
-                                }
-                              >
-                                <PrefixForm
-                                  value={field.value}
-                                  onClose={togglePrefixDialog}
-                                  onChange={(value) => field.onChange(value)}
-                                />
-                              </PrefixDialogContent>
-                            </Dialog>
-                          )}
-                      </div>
+                      <FormMessage />
                     </FormItem>
                   )}
                 />
@@ -370,6 +286,7 @@ const IncomeExpenseForm = ({
                     <IncomeExpenseCategorySelect
                       {...field}
                       disabled={disableField}
+                      autoFocus={!editMode}
                       type={type}
                       placeholder="Search for category"
                     />
@@ -377,16 +294,12 @@ const IncomeExpenseForm = ({
                   </FormItem>
                 )}
               />
-              <div className="w-full border border-soft" />
               <AddEditIncomeExpenseItem
                 disabled={disableField}
-                expenseItems={form.watch("expenseItems")}
-                control={form.control}
-                setValue={form.setValue}
-                clearErrors={form.clearErrors}
+                editMode={editMode}
+                form={form}
                 type={type}
               />
-              <div className="w-full border border-soft" />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <FormField
                   control={form.control}
@@ -493,21 +406,6 @@ const IncomeExpenseForm = ({
               </Fragment>
             ) : (
               <Fragment>
-                {mode == "Add" && !isDisableSaveAndAddnew && (
-                  <ButtonWithLoader
-                    disabledAndLoading={
-                      saveAndAddNewMode &&
-                      createOrUpdateExpenseMutation?.isPending
-                    }
-                    onClick={() => {
-                      setSaveAndAddNewMode(true);
-                    }}
-                    type="submit"
-                    intent="outline"
-                  >
-                    Save & Add New
-                  </ButtonWithLoader>
-                )}
                 <ButtonWithLoader
                   disabledAndLoading={
                     !saveAndAddNewMode &&
@@ -519,8 +417,24 @@ const IncomeExpenseForm = ({
                   intent="primary"
                   type="submit"
                 >
-                  {mode == "Add" ? `Save ${typeTitle}` : `Update ${typeTitle}`}
+                  {!editMode ? `Save ${typeTitle}` : `Update ${typeTitle}`}
                 </ButtonWithLoader>
+                {!editMode && !isDisableSaveAndAddnew && (
+                  <ButtonWithLoader
+                    disabledAndLoading={
+                      saveAndAddNewMode &&
+                      createOrUpdateExpenseMutation?.isPending
+                    }
+                    onClick={() => {
+                      setSaveAndAddNewMode(true);
+                    }}
+                    className="-order-1"
+                    type="submit"
+                    intent="outline"
+                  >
+                    Save & Add New
+                  </ButtonWithLoader>
+                )}
               </Fragment>
             )}
           </DialogFooterBordered>
