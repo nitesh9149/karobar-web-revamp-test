@@ -209,7 +209,7 @@ export function ItemsTable() {
                           <Avatar size="1">
                             <AvatarImage src={item?.image_1} alt={item?.name} />
                             <AvatarFallback>
-                              {getFirstCharUpperCase(item?.name)}
+                              {getFirstCharUpperCase(item?.name, 2)}
                             </AvatarFallback>
                           </Avatar>
                         </ImagePreview>

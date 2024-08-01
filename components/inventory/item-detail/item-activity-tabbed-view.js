@@ -33,6 +33,7 @@ import { ImageGridWithPreviews } from "@/components/image-preview";
 import { StockDialogContent, StockForm } from "./stock-form-dialog";
 import { Dialog } from "@/components/ui/dialog";
 import { useRouter } from "next/router";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function ItemActivityTabbedView({ item }) {
   const router = useRouter();
@@ -71,24 +72,31 @@ export function ItemActivityTabbedView({ item }) {
     <div>
       <div className="flex items-center pb-6">
         <HeadingLg>Item Activity ({transactionsCount ?? 0})</HeadingLg>
-        {(debouncedSearch !== "" ||
-          itemType !== "all" ||
-          transactionsCount > 0) && (
+        {isLoading ? (
           <div className="ml-auto flex gap-x-3">
-            <ExpandableSearch value={search} onChange={setSearch} />
-            <Select value={itemType} onValueChange={setItemType}>
-              <SelectTrigger intent="outline">
-                <SelectValue placeholder="Type" />
-              </SelectTrigger>
-              <SelectContent align="end">
-                {itemTypeOptions.map(({ label, value }) => (
-                  <SelectItemWithItemText key={value} value={value}>
-                    {label}
-                  </SelectItemWithItemText>
-                ))}
-              </SelectContent>
-            </Select>
+            <Skeleton className="w-[34px] h-8 rounded-4" />
+            <Skeleton className="w-[124px] h-8 rounded-4" />
           </div>
+        ) : (
+          (debouncedSearch !== "" ||
+            itemType !== "all" ||
+            transactionsCount > 0) && (
+            <div className="ml-auto flex gap-x-3">
+              <ExpandableSearch value={search} onChange={setSearch} />
+              <Select value={itemType} onValueChange={setItemType}>
+                <SelectTrigger intent="outline">
+                  <SelectValue placeholder="Type" />
+                </SelectTrigger>
+                <SelectContent align="end">
+                  {itemTypeOptions.map(({ label, value }) => (
+                    <SelectItemWithItemText key={value} value={value}>
+                      {label}
+                    </SelectItemWithItemText>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )
         )}
       </div>
       {!isLoading && transactionsCount < 1 ? (
@@ -197,7 +205,7 @@ const TransactionRow = ({ transaction, item }) => {
                 transaction?.net_quantity > 0 ? "primarySoft" : "errorSoft"
               }
             >
-              {quantityFormatter(Math.abs(transaction?.net_quantity ?? 0))}
+              {quantityFormatter(Math.abs(transaction?.net_quantity ?? 0))}{" "}
               {transaction?.unit_title}
             </Badge>
           </TableCell>

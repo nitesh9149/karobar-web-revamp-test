@@ -111,7 +111,7 @@ const AddInventoryItemPage = () => {
 
 const InputSkeleton = () => {
   return (
-    <div className="space-y-1">
+    <div className="space-y-1 w-full">
       <Skeleton className="rounded-4 h-5 w-1/3" />
       <Skeleton className="rounded-4 h-11 w-full" />
     </div>
@@ -123,11 +123,13 @@ const AddItemSkeleton = () => {
     <div className="space-y-8 w-full lg:max-w-[620px]">
       <div className="space-y-6">
         <InputSkeleton />
-        <InputSkeleton />
-        <InputSkeleton />
+        <div className="flex flex-row w-full gap-6">
+          <InputSkeleton />
+          <InputSkeleton />
+        </div>
       </div>
-      <div className="space-y-6 pt-6">
-        <Skeleton className="w-full rounded-full h-10" />
+      <div className="space-y-6">
+        <Skeleton className="w-full rounded-full h-9" />
         <InputSkeleton />
         <InputSkeleton />
         <InputSkeleton />
