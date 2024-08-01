@@ -1,17 +1,17 @@
 import AppleLogin from "react-apple-login";
-import { Button, ButtonWithLoader } from "../ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { useGoogleLogin } from "@react-oauth/google";
 import FacebookLogin from "@greatsumini/react-facebook-login";
 import { OS_TYPES, useOsMatch } from "@/hooks/use-os";
 import { Fragment } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { RedirectLoader } from "../redirect-loader";
+import { RedirectLoader } from "@/components/redirect-loader";
 import { useRouter } from "next/router";
 import Cookies from "js-cookie";
 import { BUSINESS_IDX } from "@/data/constants";
-import { useLoginViaGoogle } from "@/query-mutations/auth";
 import { useEncryptData } from "@/query-mutations/user";
 import { useUserStore } from "@/stores/user";
+import { useLoginViaGoogle } from "../queries-mutations";
 
 function LoginViaGoogle() {
   const router = useRouter();

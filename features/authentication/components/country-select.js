@@ -1,12 +1,12 @@
 import React, { forwardRef } from "react";
-import { FormControl } from "../ui/form";
+import { FormControl } from "@/components/ui/form";
 import {
   Select,
   SelectContent,
   SelectItemWithItemText,
   SelectTrigger,
   SelectValue,
-} from "../ui/select";
+} from "@/components/ui/select";
 import { REGION } from "@/config/region";
 
 const CountrySelect = forwardRef(({ value, onChange }, ref) => {

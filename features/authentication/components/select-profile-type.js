@@ -1,8 +1,11 @@
 import Image from "next/image";
-import { ButtonWithLoader } from "../ui/button";
-import { BodyLg, BodyMd, HeadingXl } from "../ui/typography";
-import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
-import { ProfileTypeRadioGroup } from "../profile-type-radio-group";
+import { ButtonWithLoader } from "@/components/ui/button";
+import { BodyLg, BodyMd, HeadingXl } from "@/components/ui/typography";
+import {
+  DarkModeImage,
+  LightAndClassicModeImage,
+} from "@/components/image-mode";
+import { ProfileTypeRadioGroup } from "@/components/profile-type-radio-group";
 import { REGION } from "@/config/region";
 
 function SelectProfileType({ profileType, setProfileType, afterSubmit }) {

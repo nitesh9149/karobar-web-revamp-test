@@ -1,8 +1,12 @@
 import React, { Fragment, useCallback, useState } from "react";
 import { ScanQrCode } from "./scan-qr-code";
-import { Button } from "../ui/button";
-import { Dialog, DialogContentBase, DialogTrigger } from "../ui/dialog";
-import { RedirectLoader } from "../redirect-loader";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContentBase,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { RedirectLoader } from "@/components/redirect-loader";
 
 export function LoginViaQrCode() {
   const [id, setId] = useState(null);

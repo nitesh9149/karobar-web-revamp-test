@@ -14,10 +14,10 @@ import { toast, useToast } from "@/hooks/use-toast";
 import { useGoogleLogin } from "@react-oauth/google";
 import { OS_TYPES, useOsMatch } from "@/hooks/use-os";
 import { PhoneNumberVerificationDialog } from "@/components/phone-number-verification-dialog";
-import { useLoginViaGoogle } from "@/query-mutations/auth";
 import { useUnlinkSocialAccount } from "@/query-mutations/user";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
+import { useLoginViaGoogle } from "@/features/authentication/queries-mutations";
 
 export const SocialAccounts = () => {
   const user = useUserStore((state) => state.user);

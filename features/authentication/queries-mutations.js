@@ -1,4 +1,4 @@
-import { googleLogin, otpLogin } from "@/services/auth";
+import { googleLogin, otpLogin } from "./services";
 import { useMutation } from "@tanstack/react-query";
 
 function useOtpLogin({ onSuccess, onError = {} }) {

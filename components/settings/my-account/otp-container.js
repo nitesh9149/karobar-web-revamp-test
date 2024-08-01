@@ -8,10 +8,10 @@ import {
   InputOTPSlot,
 } from "@/components/ui/input-otp";
 import { useMutation } from "@tanstack/react-query";
-import { otpLogin } from "@/services/auth";
 import { ResendOtp } from "@/components/resend-otp";
 import { capitalize } from "@/utils";
 import { useUserStore } from "@/stores/user";
+import { otpLogin } from "@/features/authentication/services";
 
 const maxOtpLength = 6;
 

@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
-import { PhoneNumberVerificationDialog } from "../phone-number-verification-dialog";
-import { BodyMd, HeadingLg } from "../ui/typography";
+import { PhoneNumberVerificationDialog } from "../../../components/phone-number-verification-dialog";
+import { BodyMd, HeadingLg } from "../../../components/ui/typography";
 import {
   PersonalCallOutCardCtaButton,
   SliderItem,

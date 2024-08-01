@@ -6,16 +6,19 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "../ui/form";
+} from "@/components/ui/form";
 import { useForm } from "react-hook-form";
-import { ButtonWithLoader } from "../ui/button";
+import { ButtonWithLoader } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { sendOtpRequest } from "@/services/auth";
 import { REGION } from "@/config/region";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { PhoneNumberInput } from "../ui/input";
-import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import { PhoneNumberInput } from "@/components/ui/input";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import Image from "next/image";
 import {
   Command,
@@ -24,7 +27,8 @@ import {
   CommandItem,
   CommandItemIndicator,
   CommandList,
-} from "../ui/command";
+} from "@/components/ui/command";
+import { sendOtpRequest } from "../services";
 
 function LoginByPhoneNumberForm({ afterSubmit, country, setCountry }) {
   const { toast } = useToast();

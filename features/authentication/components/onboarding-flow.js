@@ -3,18 +3,18 @@ import {
   DarkModeImage,
   LightAndClassicModeImage,
 } from "@/components/image-mode";
-import { LoginByPhoneNumberForm } from "@/components/login/login-by-phone-number";
+import { LoginByPhoneNumberForm } from "@/features/authentication/components/login-by-phone-number";
 import { BodyLg, Heading2xl } from "@/components/ui/typography";
 import { cn } from "@/utils";
 import Image from "next/image";
 import {
   LoginViaApple,
   LoginViaGoogle,
-} from "@/components/login/social-sign-in";
-import { LoginViaQrCode } from "@/components/login/login-via-qr-code";
-import { OtpVerification } from "@/components/login/otp-verification";
+} from "@/features/authentication/components/social-sign-in";
+import { LoginViaQrCode } from "@/features/authentication/components/login-via-qr-code";
+import { OtpVerification } from "@/features/authentication/components/otp-verification";
 import { LoginSlider } from "./login-slider";
-import { LanguageSelect } from "../language-select";
+import { LanguageSelect } from "@/components/language-select";
 import { REGION } from "@/config/region";
 import { useTranslation } from "react-i18next";
 

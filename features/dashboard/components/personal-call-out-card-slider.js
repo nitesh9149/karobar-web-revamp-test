@@ -4,8 +4,8 @@ import { forwardRef, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ProfileSetUpCalloutCard } from "./profile-setup-callout-card";
 import { AddPhoneNumberCalloutCard } from "./add-phone-number-callout-card";
-import VisuallyHidden from "../ui/visually-hidden";
-import { Button } from "../ui/button";
+import VisuallyHidden from "../../../components/ui/visually-hidden";
+import { Button } from "../../../components/ui/button";
 import { cn } from "@/utils";
 import { useUserStore } from "@/stores/user";
 

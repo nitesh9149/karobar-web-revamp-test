@@ -1,6 +1,6 @@
 import { cn } from "@/utils";
 import React, { useEffect, useState } from "react";
-import { BodyMd, HeadingLg } from "../ui/typography";
+import { BodyMd, HeadingLg } from "@/components/ui/typography";
 import Image from "next/image";
 
 const onboardings = [

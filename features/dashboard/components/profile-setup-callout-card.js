@@ -2,14 +2,18 @@ import {
   PersonalCallOutCardCtaButton,
   SliderItem,
 } from "./personal-call-out-card-slider";
-import { BodyMd, HeadingLg, HeadingXl } from "../ui/typography";
+import {
+  BodyMd,
+  HeadingLg,
+  HeadingXl,
+} from "../../../components/ui/typography";
 import {
   Dialog,
   DialogContentBase,
   DialogFooter,
   DialogTrigger,
-} from "../ui/dialog";
-import { Button, ButtonWithLoader } from "../ui/button";
+} from "../../../components/ui/dialog";
+import { Button, ButtonWithLoader } from "../../../components/ui/button";
 import {
   Form,
   FormControl,
@@ -17,21 +21,21 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "../ui/form";
+} from "../../../components/ui/form";
 import { useForm } from "react-hook-form";
 import {
   Select,
   SelectContent,
   SelectTrigger,
   SelectValue,
-} from "../ui/select";
-import { Input } from "../ui/input";
+} from "../../../components/ui/select";
+import { Input } from "../../../components/ui/input";
 import { useState } from "react";
 import {
   ButtonRadioGroup,
   ButtonRadioIndicator,
   ButtonRadioItem,
-} from "../ui/button-radio-group";
+} from "../../../components/ui/button-radio-group";
 import { businessTypes } from "@/data/business";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";

@@ -1,22 +1,29 @@
 import React, { useEffect, useState } from "react";
-import { BodyLg, HeadingXl } from "../ui/typography";
-import { Button, ButtonWithLoader } from "../ui/button";
-import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
+import { BodyLg, HeadingXl } from "@/components/ui/typography";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
+import {
+  DarkModeImage,
+  LightAndClassicModeImage,
+} from "@/components/image-mode";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
-import { RedirectLoader } from "../redirect-loader";
+import { RedirectLoader } from "@/components/redirect-loader";
 import { useRouter } from "next/router";
 import { REGION } from "@/config/region";
 import { NextSeo } from "next-seo";
-import { Label } from "../ui/label";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "../ui/input-otp";
+import { Label } from "@/components/ui/label";
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "@/components/ui/input-otp";
 import Cookies from "js-cookie";
 import { BUSINESS_IDX } from "@/data/constants";
-import { ResendOtp } from "../resend-otp";
-import { useOtpLogin } from "@/query-mutations/auth";
+import { ResendOtp } from "@/components/resend-otp";
 import { useTranslation } from "react-i18next";
 import { useEncryptData } from "@/query-mutations/user";
 import { useUserStore } from "@/stores/user";
+import { useOtpLogin } from "../queries-mutations";
 
 const maxOtpLength = 6;
 

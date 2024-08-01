@@ -1,5 +1,5 @@
 import React from "react";
-import { BodyLg, HeadingXl } from "../ui/typography";
+import { BodyLg, HeadingXl } from "@/components/ui/typography";
 import {
   Form,
   FormControl,
@@ -7,22 +7,25 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "../ui/form";
-import { Input } from "../ui/input";
-import { Button, ButtonWithLoader } from "../ui/button";
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
+import {
+  DarkModeImage,
+  LightAndClassicModeImage,
+} from "@/components/image-mode";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { businessTypes } from "@/data/business";
-import { RedirectLoader } from "../redirect-loader";
+import { RedirectLoader } from "@/components/redirect-loader";
 import { useRouter } from "next/router";
 import { CountrySelect } from "./country-select";
-import { ArrowLeftIcon } from "../icons";
+import { ArrowLeftIcon } from "@/components/icons";
 import { REGION } from "@/config/region";
-import { BusinessCategoryComboBox } from "../business-category-combobox";
+import { BusinessCategoryComboBox } from "@/components/business-category-combobox";
 import Cookies from "js-cookie";
 import { BUSINESS_IDX, PROFILE_TYPES } from "@/data/constants";
 import { useBusiness } from "@/context/business";

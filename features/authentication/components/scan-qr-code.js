@@ -1,4 +1,4 @@
-import { DialogTitle, DialogCross } from "../ui/dialog";
+import { DialogTitle, DialogCross } from "@/components/ui/dialog";
 import React, { Fragment, useEffect } from "react";
 import QRCode from "react-qr-code";
 import { cn } from "@/utils";
