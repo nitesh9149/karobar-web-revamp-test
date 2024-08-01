@@ -46,7 +46,7 @@ import {
   AccountType,
   AddUpdateAccountForm,
   AddUpdateAccountDialogContent,
-} from "@/components/add-update-account-form";
+} from "./add-update-account-form";
 
 const AccountActions = ({ canDelete, isDetailLoading, type }) => {
   return (

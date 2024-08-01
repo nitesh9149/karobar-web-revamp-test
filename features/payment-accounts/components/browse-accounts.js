@@ -7,9 +7,9 @@ import { useState } from "react";
 import { AccountCard, AccountCardSkeleton } from "./account-card";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import {
-  AddUpdateAccountDialogContent,
   AddUpdateAccountForm,
-} from "@/components/add-update-account-form";
+  AddUpdateAccountDialogContent,
+} from "./add-update-account-form";
 
 export function BrowseAccounts() {
   const { data, isLoading } = usePaymentAccounts();

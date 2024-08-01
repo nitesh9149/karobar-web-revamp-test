@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { PdfIcon } from "@/components/icons";
 import { BodyMd, HeadingLg, HeadingXl } from "@/components/ui/typography";
 import { Button } from "@/components/ui/button";
-import { AccountType } from "@/components/add-update-account-form";
+import { AccountType } from "./add-update-account-form";
 
 function AccountDetailInfoWithActions() {
   const { data, isLoading } = usePaymentAccountDetail();
