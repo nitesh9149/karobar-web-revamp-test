@@ -1,5 +1,3 @@
-"use client";
-
 import React, { Fragment, useRef, useState } from "react";
 import { BodyMd, BodySm } from "../../ui/typography";
 import { Button, ButtonWithLoader } from "../../ui/button";
@@ -16,12 +14,13 @@ import { toast, useToast } from "@/hooks/use-toast";
 import { useGoogleLogin } from "@react-oauth/google";
 import { OS_TYPES, useOsMatch } from "@/hooks/use-os";
 import { PhoneNumberVerificationDialog } from "@/components/phone-number-verification-dialog";
-import { useAuth } from "@/context/auth";
 import { useLoginViaGoogle } from "@/query-mutations/auth";
 import { useUnlinkSocialAccount } from "@/query-mutations/user";
+import { useUserStore } from "@/stores/user";
+import { useShallow } from "zustand/react/shallow";
 
 export const SocialAccounts = () => {
-  const { user } = useAuth();
+  const user = useUserStore((state) => state.user);
   const availableSocialLinkOptions = useSocialLinkOptions();
   const connectedAccounts = user?.socialAccounts || [];
 
@@ -48,7 +47,7 @@ export const SocialAccounts = () => {
 };
 
 function SocialAccountStatus({ type, account }) {
-  const { user } = useAuth();
+  const user = useUserStore((state) => state.user);
   return (
     <Fragment>
       {account && user.phoneNumber ? (
@@ -113,7 +112,13 @@ function UnableToUnLinkSocialAccountAlertDialog() {
 
 function UnlinkSocialAccountAlertDialog({ type }) {
   const { toast } = useToast();
-  const { user, setUserInfo } = useAuth();
+
+  const { user, updateUserInfo } = useUserStore(
+    useShallow((state) => ({
+      user: state.user,
+      updateUserInfo: state.updateUserInfo,
+    }))
+  );
 
   const unlinkSocialAccountMutation = useUnlinkSocialAccount({
     onSuccess() {
@@ -125,8 +130,7 @@ function UnlinkSocialAccountAlertDialog({ type }) {
         (socialAccount) => socialAccount.provider !== type
       );
 
-      setUserInfo({
-        ...user,
+      updateUserInfo({
         email: user.email === unlinkedSocialAccount.email ? "" : user.email,
         socialAccounts: updatedSocialAccounts,
       });
@@ -205,14 +209,18 @@ const SocialItem = ({ type, account, icon: Icon, children, className }) => {
 };
 
 function GoogleConnectBtn() {
-  const { user, setUserInfo } = useAuth();
+  const { user, updateUserInfo } = useUserStore(
+    useShallow((state) => ({
+      user: state.user,
+      updateUserInfo: state.updateUserInfo,
+    }))
+  );
 
   const loginViaGoogleMutation = useLoginViaGoogle({
     onSuccess(data) {
       const socialAccount = data.social_accounts[0];
 
-      setUserInfo({
-        ...user,
+      updateUserInfo({
         email: user.email || socialAccount.email,
         socialAccounts: user.socialAccounts.concat(socialAccount),
       });

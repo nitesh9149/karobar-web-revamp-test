@@ -6,6 +6,7 @@ import {
   createPartyCategory,
   deleteParty,
   deletePartyCategory,
+  deletePartyOpeningBalance,
   deletePartySettingCustomField,
   getPartiesList,
   getPartyCategories,
@@ -13,6 +14,7 @@ import {
   partyBulkCreate,
   updateParty,
   updatePartyCategory,
+  updatePartyOpeningBalance,
   updatePartySettings,
 } from "./services";
 import {
@@ -23,6 +25,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useRouter } from "next/router";
+import { transactionKeys } from "../transaction/queries-mutations";
 
 export const partyKeys = {
   all: ["business", "party"],
@@ -72,7 +75,6 @@ function usePartyCategories(params) {
   return useQuery({
     queryKey: partyKeys.categoryList(params),
     queryFn: () => getPartyCategories(params),
-    staleTime: Infinity,
     placeholderData: keepPreviousData,
   });
 }
@@ -209,6 +211,42 @@ function usePartyBulkCreate({ saveData = false, onSuccess, onError } = {}) {
   });
 }
 
+function useUpdatePartyOpeningBalance({ onSuccess, ...options } = {}) {
+  const router = useRouter();
+  const partyId = router.query.id;
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: updatePartyOpeningBalance,
+
+    onSuccess(data) {
+      queryClient.invalidateQueries({ queryKey: partyKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: partyKeys.detail(partyId) });
+      queryClient.invalidateQueries({ queryKey: transactionKeys.lists() });
+      onSuccess?.(data);
+    },
+    ...options,
+  });
+}
+
+function useDeletePartyOpeningBalance({ onSuccess, ...options } = {}) {
+  const router = useRouter();
+  const partyId = router.query.id;
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: deletePartyOpeningBalance,
+
+    onSuccess(data) {
+      queryClient.invalidateQueries({ queryKey: partyKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: partyKeys.detail(partyId) });
+      queryClient.invalidateQueries({ queryKey: transactionKeys.lists() });
+      onSuccess?.(data);
+    },
+    ...options,
+  });
+}
+
 export {
   usePartyDetail,
   useInfinitePartiesList,
@@ -222,4 +260,6 @@ export {
   useDeletePartyCategory,
   useDeletePartySettingsCustomField,
   usePartyBulkCreate,
+  useUpdatePartyOpeningBalance,
+  useDeletePartyOpeningBalance,
 };

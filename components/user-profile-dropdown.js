@@ -7,23 +7,24 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
-import { useAuth } from "@/context/auth";
 import Avatar from "./avatar";
 import { BodyMd } from "./ui/typography";
 import { ChevronDown, LogoutIcon, PersonIcon } from "./icons";
 import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
 import { LogoutAlertDialog } from "./logout-alert-dialog";
 import { useRouter } from "next/router";
+import { useUserStore } from "@/stores/user";
 
 function UserProfileDropdown() {
+  const router = useRouter();
+  const user = useUserStore((state) => state.user);
   const {
     dialogOpen,
     dropdownOpen,
     setDropdownOpen,
     handleDialogItemOpenChange,
   } = useDialogWithDropdown();
-  const { user } = useAuth();
-  const router = useRouter();
+
   return (
     <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
       <DropdownMenuTrigger className="group h-10 flex items-center gap-x-2 hover:bg-surface-hover p-2 rounded-4">

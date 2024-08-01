@@ -1,5 +1,4 @@
 import React, { Fragment, createContext, useContext, useState } from "react";
-import { useAuth } from "./auth";
 import Cookies from "js-cookie";
 import { BUSINESS_IDX, FEATURE_SETTING_KEY } from "@/data/constants";
 import { snakeToCamelCase } from "@/utils";
@@ -8,13 +7,14 @@ import { RedirectLoader } from "@/components/redirect-loader";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/router";
 import { getBusinessDetail } from "@/features/business/services";
+import { useUserStore } from "@/stores/user";
 
 const BusinessContext = createContext(null);
 
 function BusinessProvider({ children, featureSetting, setFeatureSetting }) {
-  const { user } = useAuth();
-  const { toast } = useToast();
   const router = useRouter();
+  const { toast } = useToast();
+  const user = useUserStore((state) => state.user);
 
   const queryClient = useQueryClient();
   const [prepareForBusinessSwitch, setPrepareForBusinessSwitch] =

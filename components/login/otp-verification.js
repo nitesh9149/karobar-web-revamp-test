@@ -5,7 +5,6 @@ import { DarkModeImage, LightAndClassicModeImage } from "../image-mode";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { RedirectLoader } from "../redirect-loader";
-import { useAuth } from "@/context/auth";
 import { useRouter } from "next/router";
 import { REGION } from "@/config/region";
 import { NextSeo } from "next-seo";
@@ -17,15 +16,17 @@ import { ResendOtp } from "../resend-otp";
 import { useOtpLogin } from "@/query-mutations/auth";
 import { useTranslation } from "react-i18next";
 import { useEncryptData } from "@/query-mutations/user";
+import { useUserStore } from "@/stores/user";
 
 const maxOtpLength = 6;
 
 export function OtpVerification({ country, phoneNumber, stepBack }) {
   const router = useRouter();
   const { toast } = useToast();
-  const { setUserInfo } = useAuth();
-  const [otp, setOtp] = useState("");
   const { t } = useTranslation();
+  const [otp, setOtp] = useState("");
+
+  const updateUserInfo = useUserStore((state) => state.updateUserInfo);
 
   const encryptDataMutation = useEncryptData();
 
@@ -52,7 +53,7 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
               router.push("/account-setup");
               toast({ title: data.detail || "Otp verified Successfully" });
             }
-            setUserInfo(data);
+            updateUserInfo(data);
             setOtp("");
           },
         }

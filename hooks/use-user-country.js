@@ -1,8 +1,8 @@
 import { REGION } from "@/config/region";
-import { useAuth } from "@/context/auth";
+import { useUserStore } from "@/stores/user";
 
 function useUserCountry() {
-  const { user } = useAuth();
+  const user = useUserStore((state) => state.user);
   return REGION.countries.find(
     (country) => country.code === user?.country?.code
   );

@@ -11,7 +11,6 @@ import {
   HeadingXl,
 } from "@/components/ui/typography";
 import { cn, getFirstLetter } from "@/utils";
-import { useAuth } from "@/context/auth";
 import Avatar from "@/components/avatar";
 import { Button } from "@/components/ui/button";
 import { LogoutIcon } from "@/components/icons";
@@ -21,9 +20,10 @@ import { Fragment, useState } from "react";
 import { NextSeo } from "next-seo";
 import { ProtectedLayoutWrapper } from "@/layouts/protected";
 import { PROFILE_TYPES } from "@/data/constants";
+import { useUserStore } from "@/stores/user";
 
 function ChooseAccountPage() {
-  const { user } = useAuth();
+  const user = useUserStore((state) => state.user);
   const [account, setAccount] = useState(null);
   const { setBusinessInfo } = useBusiness();
   const businesses = user.businesses;

@@ -26,8 +26,8 @@ import {
 } from "./ui/select";
 import { Slot } from "@radix-ui/react-slot";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/context/auth";
 import { useAddOrUpdatePaymentAccount } from "@/features/payment-accounts/queries-mutations";
+import { useUserStore } from "@/stores/user";
 
 const AccountType = z.enum(["cash", "wallet", "bank"]);
 
@@ -50,7 +50,7 @@ const AddUpdateAccountForm = ({
   ...props
 }) => {
   const { toast } = useToast();
-  const { user } = useAuth();
+  const user = useUserStore((state) => state.user);
 
   const { mutate, isPending } = useAddOrUpdatePaymentAccount({
     editMode,
