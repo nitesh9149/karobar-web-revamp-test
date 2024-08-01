@@ -19,18 +19,9 @@ import {
 } from "@/components/ui/input";
 import { useFieldArray, useForm } from "react-hook-form";
 import { InvoiceTable } from "./invoice-table";
-import {
-  Dialog,
-  DialogBack,
-  DialogClose,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { PrefixDialogContent, PrefixForm } from "../payment/prefix-form";
 import { IconButton } from "@/components/ui/icon-button";
 import {
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   MinusIcon,
   PdfIcon,
   PlusIcon,
@@ -39,7 +30,7 @@ import {
 import { Textarea } from "@/components/ui/text-area";
 import { BodyMd, BodySm } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { cn, incrementSerialNumber } from "@/utils";
+import { cn, extractSerialNumber } from "@/utils";
 import { PaymentSelect } from "@/components/payment-select";
 import { MultiImageUpload } from "@/components/multi-image-upload";
 import {
@@ -63,13 +54,13 @@ import { PartiesCombobox } from "@/components/parties-combobox";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
-import { useToggle } from "@/hooks/use-toggle";
 import { addDays, differenceInDays, formatISO } from "date-fns";
 import { useCreateOrUpdateSales } from "@/query-mutations/sales";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
 import { useRouter } from "next/router";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import { PrefixAndSerialInput } from "@/components/prefix-and-serial-input";
 
 function CreateEditSalesForm({
   type,
@@ -81,13 +72,11 @@ function CreateEditSalesForm({
   showTaxSection = false,
   showRoundoffSection = false,
 }) {
-  const [serialNumber, setSerialNumber] = useState(prevSerialNumber);
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
   const [showDiscount, setShowDiscount] = useState(showDiscountSection);
   const [showTax, setShowTax] = useState(showTaxSection);
   const [showRoundoff, setShowRoundoff] = useState(showRoundoffSection);
   const [receiveChecked, setReceiveChecked] = useState(false);
-  const [showPrefixDialog, togglePrefixDialog] = useToggle(false);
   const [isDiscountAmountFocused, setIsDiscountAmountFocused] = useState(false);
 
   const { toast } = useToast();
@@ -159,7 +148,9 @@ function CreateEditSalesForm({
       : editMode
       ? { idx: "cash", name: "Cash Sales" }
       : "",
-    invoiceNumber: serialNumber || "",
+    invoiceNumber: editMode
+      ? extractSerialNumber(transactionDetail?.number, false)
+      : prevSerialNumber,
     date: transactionDetail?.date
       ? new Date(transactionDetail?.date)
       : new Date(),
@@ -240,13 +231,6 @@ function CreateEditSalesForm({
     ?.reduce((total, curr) => total + Number(curr.charge), 0);
 
   useEffect(() => {
-    if (prevSerialNumber) {
-      setSerialNumber(incrementSerialNumber(prevSerialNumber));
-    }
-    !editMode && serialNumber
-      ? form.setValue("invoiceNumber", serialNumber)
-      : form.setValue("invoiceNumber", transactionDetail?.number);
-
     const discountAmount = subtotal * (Number(discountPercent) / 100);
     if (!isDiscountAmountFocused) {
       form.setValue("discount", {
@@ -277,19 +261,21 @@ function CreateEditSalesForm({
     roundOffValue,
     isDiscountAmountFocused,
     form,
-    prevSerialNumber,
-    serialNumber,
-    editMode,
-    transactionDetail,
   ]);
 
   const createOrUpdateSalesMutation = useCreateOrUpdateSales({
     editMode,
     onSuccess: (data) => {
-      form.reset(defaultValues);
+      const newSerialNumber = extractSerialNumber(
+        form.getValues()?.invoiceNumber
+      );
+      const saveAndAddNewFormValues = {
+        ...defaultValues,
+        invoiceNumber: newSerialNumber,
+      };
+      form.reset(saveAndAddNewFormValues);
       if (saveAndAddNewMode) {
         setSaveAndAddNewMode(false);
-        setSerialNumber(incrementSerialNumber(data.number));
       } else {
         router.push("/sales-invoices");
       }
@@ -324,10 +310,13 @@ function CreateEditSalesForm({
         discount_percent: discountPercent || 0,
       };
     });
-
+    const concatenatedSerialNumber =
+      data.invoiceNumber.prefix === "None"
+        ? data.invoiceNumber.serialNumber
+        : `${data.invoiceNumber.prefix}-${data.invoiceNumber.serialNumber}`;
     let formData = new FormData();
     formData.append("type", type);
-    formData.append("number", data.invoiceNumber);
+    formData.append("number", concatenatedSerialNumber);
     formData.append("date", formatISO(new Date(data.date)));
     formData.append("party", data.party.idx === "cash" ? "" : data.party.idx);
     formData.append("from_account", data.paymentMode);
@@ -411,10 +400,9 @@ function CreateEditSalesForm({
                   <FormItem>
                     <FormLabel>Invoice No.</FormLabel>
                     <FormControl>
-                      <Input
-                        intent="transparent"
-                        type="number"
-                        placeholder={`Enter invoice no.`}
+                      <PrefixAndSerialInput
+                        type={type}
+                        showSelect={type === "sale"}
                         {...field}
                       />
                     </FormControl>
@@ -1027,7 +1015,12 @@ const dueDates = [
 const invoiceSchema = z
   .object({
     party: z.any().optional(),
-    invoiceNumber: z.string().min(1, { message: `Invoice No is required` }),
+    invoiceNumber: z
+      .object({
+        prefix: z.string().optional(),
+        serialNumber: z.coerce.number().optional(),
+      })
+      .optional(),
     date: z.coerce.date(),
     invoiceItems: z.array(
       z.object({
@@ -1071,6 +1064,13 @@ const invoiceSchema = z
         path: ["party"],
         code: z.ZodIssueCode.custom,
         message: "Party name is required",
+      });
+    }
+    if (!val.invoiceNumber.serialNumber) {
+      ctx.addIssue({
+        path: ["invoiceNumber"],
+        code: z.ZodIssueCode.custom,
+        message: "Invoice no. is required",
       });
     }
   });

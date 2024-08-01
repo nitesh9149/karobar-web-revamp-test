@@ -204,7 +204,7 @@ function extractSerialNumber(serialNum, increment = true) {
 }
 
 function extractPrefixOptions(data) {
-  return data.map((obj) => {
+  return data?.map((obj) => {
     let prefix = obj.prefix === "" ? "None" : obj.prefix;
     let serialNumber = obj.last_number;
 
@@ -215,8 +215,9 @@ function extractPrefixOptions(data) {
   });
 }
 
-function getFirstCharUpperCase(inputStr) {
-  return capitalize(inputStr[0]);
+function getFirstCharUpperCase(inputStr, count = 1) {
+  if (!inputStr) return "";
+  return capitalize(inputStr.slice(0, count));
 }
 
 export {

@@ -9,11 +9,13 @@ import {
 } from "@/components/ui/tooltip";
 import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 import { InvoiceLayoutWrapper } from "@/layouts/dashboard";
+import { extractSerialNumber } from "@/utils";
 import { NextSeo } from "next-seo";
+import { InvoiceLoadingSkeleton } from "./[id]";
 
 export default function CreateSalesPage() {
-  const { data } = useSerialNumbers();
-  const prevSerialNumber = data?.["sale"][0]?.last_number;
+  const { data, isLoading } = useSerialNumbers();
+  const prevSerialNumber = extractSerialNumber(data?.["sale"]);
   return (
     <>
       <NextSeo title="Create Sales Invoice" />
@@ -31,11 +33,15 @@ export default function CreateSalesPage() {
           </PageActions>
         </PageHeader>
         <div className="min-h-16 mt-7 mb-8">
-          <CreateEditSalesForm
-            type="sale"
-            editMode={false}
-            prevSerialNumber={prevSerialNumber}
-          />
+          {isLoading ? (
+            <InvoiceLoadingSkeleton />
+          ) : (
+            <CreateEditSalesForm
+              type="sale"
+              editMode={false}
+              prevSerialNumber={prevSerialNumber}
+            />
+          )}
         </div>
       </Page>
     </>

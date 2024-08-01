@@ -266,9 +266,10 @@ const PaymentForm = ({
                     <FormItem>
                       <FormLabel>Receipt Number</FormLabel>
                       <PrefixAndSerialInput
-                        {...field}
                         type={type}
+                        disabled={disableField}
                         showSelect={type === "payment-in"}
+                        {...field}
                       />
                       <FormMessage />
                     </FormItem>
@@ -460,12 +461,7 @@ const PaymentForm = ({
 
 const paymentSchema = z
   .object({
-    receiptNumber: z
-      .object({
-        prefix: z.string().optional(),
-        serialNumber: z.coerce.number().optional(),
-      })
-      .optional(),
+    receiptNumber: z.any().optional(),
     date: z.coerce.date().optional(),
     party: z.any().optional(),
     totalAmount: z.coerce

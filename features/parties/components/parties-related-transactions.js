@@ -1,4 +1,4 @@
-import React, { Fragment, useEffect, useRef, useState } from "react";
+import React, { Fragment, useState } from "react";
 import { BodySm, HeadingLg } from "@/components/ui/typography";
 import { NoResultsIcon, PlusIcon, UnfoldIcon } from "@/components/icons";
 import {
@@ -35,7 +35,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty-state";
 import { useDebounce } from "@/hooks/use-debounce";
-import { cn, getInvoiceStatus, incrementSerialNumber } from "@/utils";
+import { cn, extractSerialNumber, getInvoiceStatus } from "@/utils";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { ImageGridWithPreviews } from "@/components/image-preview";
@@ -348,9 +348,8 @@ function PaymentInOutDropdownMenuItem({
 }) {
   const { data } = useSerialNumbers();
   const { data: paymentAccounts } = usePaymentAccounts();
-
-  const prevSerialNumber = data?.[type] || "";
-  const serialNumber = incrementSerialNumber(prevSerialNumber);
+  const prevSerialNumber = data?.[type];
+  const serialNumber = extractSerialNumber(prevSerialNumber);
 
   return (
     <Dialog
