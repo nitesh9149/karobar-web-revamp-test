@@ -370,6 +370,7 @@ const PaymentForm = ({
                         {...field}
                       />
                     </FormControl>
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -384,6 +385,7 @@ const PaymentForm = ({
                       disabled={disableField}
                       onChange={(files) => onChange(files)}
                     />
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -470,7 +472,10 @@ const paymentSchema = z
       })
       .gt(0, { message: "Amount is Required" }),
     paymentMethod: z.string().min(1, { message: "Payment Method is required" }),
-    note: z.string().optional(),
+    note: z
+      .string()
+      .max(500, { message: "Remarks cannot be more than 500 characters" })
+      .optional(),
     images: z.array(z.any()).optional(),
   })
   .refine(
