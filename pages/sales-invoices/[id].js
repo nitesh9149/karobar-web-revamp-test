@@ -137,4 +137,5 @@ function InvoiceLoadingSkeleton() {
     </>
   );
 }
+export { InvoiceLoadingSkeleton };
 InvoiceLayoutWrapper(CreateSalesPage);
