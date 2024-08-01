@@ -204,7 +204,7 @@ function extractSerialNumber(serialNum, increment = true) {
 }
 
 function extractPrefixOptions(data) {
-  return data.map((obj) => {
+  return data?.map((obj) => {
     let prefix = obj.prefix === "" ? "None" : obj.prefix;
     let serialNumber = obj.last_number;
 
