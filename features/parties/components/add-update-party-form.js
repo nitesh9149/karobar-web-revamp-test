@@ -611,7 +611,7 @@ const PartyCategoryCombobox = forwardRef(function (
     search: debouncedQuery,
   });
 
-  const { mutate: createPartyCategoryMutateFn } =
+  const { mutate: createPartyCategoryMutateFn, isPending } =
     useCreateOrUpdatePartyCategory(false, {
       onSuccess: (data) => {
         onChange(data.idx);
@@ -623,9 +623,12 @@ const PartyCategoryCombobox = forwardRef(function (
       },
     });
 
+  console.log({ isPending, value });
+
   return (
     <Combobox
       immediate
+      disabled={isPending}
       value={value}
       onChange={(newValue) => {
         const createNewEntry = newValue?.idx === null;
@@ -637,13 +640,16 @@ const PartyCategoryCombobox = forwardRef(function (
     >
       <ComboboxInput
         ref={inputRef}
+        isCreating={isPending}
         intent="transparent"
         placeholder="Search party category..."
         onChange={(event) => setQuery(event.target.value)}
         displayValue={(value) => {
-          return partyCategories?.find(
-            (partyCategory) => partyCategory.idx === value
-          )?.name;
+          return isPending
+            ? "Creating...."
+            : partyCategories?.find(
+                (partyCategory) => partyCategory.idx === value
+              )?.name;
         }}
       />
 
