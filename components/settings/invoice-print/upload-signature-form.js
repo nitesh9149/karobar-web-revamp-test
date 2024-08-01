@@ -17,7 +17,7 @@ import { Switch } from "@/components/ui/switch";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { AuthorizedSignature } from "../my-account/authorized-signature";
+import { AuthorizedSignature } from "../../../features/user/components/authorized-signature";
 import { useBusiness } from "@/context/business";
 import { useUpdateBusinessInfo } from "@/features/business/queries-mutations";
 

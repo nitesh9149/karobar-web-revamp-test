@@ -1,37 +1,14 @@
-import { APPLOCK_STATUS, BUSINESS_IDX, TOKEN_KEY } from "@/data/constants";
+import { APPLOCK_STATUS } from "@/data/constants";
 import {
   createAppLock,
   disableAppLock,
-  handleLogout,
   unlinkSocialAccount,
   unlockAppLock,
   updateUserInfo,
-} from "@/services/user";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+} from "./services";
+import { useMutation } from "@tanstack/react-query";
 import axios from "axios";
 import Cookies from "js-cookie";
-import { useRouter } from "next/router";
-
-function useLogout() {
-  const router = useRouter();
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: handleLogout,
-    onSuccess: () => {
-      queryClient.clear();
-      Cookies.remove(BUSINESS_IDX);
-      Cookies.remove(TOKEN_KEY);
-      Cookies.remove(APPLOCK_STATUS);
-
-      localStorage.removeItem("isMultiusersVideo");
-      router.push("/login");
-    },
-    onError: (error) => {
-      console.log({ error });
-    },
-  });
-}
 
 function useUpdateUser({ onSuccess, onError } = {}) {
   return useMutation({
@@ -107,7 +84,6 @@ function useUnlinkSocialAccount(options) {
 export {
   useEncryptData,
   useUpdateUser,
-  useLogout,
   useCreateAppLock,
   useDisableAppLock,
   useUnlockAppLock,

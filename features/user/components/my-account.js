@@ -8,23 +8,23 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "../../ui/form";
-import { LogoutIcon } from "../../icons";
+} from "@/components/ui/form";
+import { LogoutIcon } from "@/components/icons";
 import { z } from "zod";
-import { Button, ButtonWithLoader } from "../../ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { BodyMd } from "@/components/ui/typography";
 import { useToast } from "@/hooks/use-toast";
 import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
 import { Dialog, DialogContentBasic } from "@/components/ui/dialog";
 import { OtpContainer } from "./otp-container";
 import { capitalize } from "@/utils";
-import { useUpdateUser } from "@/query-mutations/user";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { PhoneNumberWithDialCode } from "@/components/phone-number-with-dial-code";
 import { ImageUpload } from "@/components/image-upload";
 import { Input } from "@/components/ui/input";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
+import { useUpdateUser } from "../queries-mutations";
 
 const MyAccountForm = () => {
   const { toast } = useToast();

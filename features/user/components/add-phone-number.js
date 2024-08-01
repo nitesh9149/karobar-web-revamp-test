@@ -7,8 +7,8 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "../../ui/form";
-import { UnfoldIcon } from "../../icons";
+} from "@/components/ui/form";
+import { UnfoldIcon } from "@/components/icons";
 import {
   Command,
   CommandEmpty,
@@ -16,12 +16,15 @@ import {
   CommandItem,
   CommandItemIndicator,
   CommandList,
-} from "../../ui/command";
-import { Popover, PopoverContent, PopoverTrigger } from "../../ui/popover";
-import { Button, ButtonWithLoader } from "../../ui/button";
+} from "@/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 import Image from "next/image";
-import { updateUserInfo } from "@/services/user";
 import { useToast } from "@/hooks/use-toast";
 import { REGION } from "@/config/region";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -29,6 +32,7 @@ import { z } from "zod";
 import { capitalize } from "@/utils";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { PhoneNumberWithDialCode } from "@/components/phone-number-with-dial-code";
+import { updateUserInfo } from "../services";
 
 export const AddPhoneNumberForm = ({
   updatePhoneNumber,

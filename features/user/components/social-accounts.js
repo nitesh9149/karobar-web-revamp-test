@@ -1,23 +1,28 @@
 import React, { Fragment, useRef, useState } from "react";
-import { BodyMd, BodySm } from "../../ui/typography";
-import { Button, ButtonWithLoader } from "../../ui/button";
-import { AppleIcon, GoogleIcon, LinkIcon, UnlinkIcon } from "../../icons";
+import { BodyMd, BodySm } from "@/components/ui/typography";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
+import {
+  AppleIcon,
+  GoogleIcon,
+  LinkIcon,
+  UnlinkIcon,
+} from "@/components/icons";
 import {
   AlertDialog,
   AlertDialogCancel,
   AlertDialogContentBasic,
   AlertDialogFooter,
   AlertDialogTrigger,
-} from "../../ui/alert-dialog";
+} from "@/components/ui/alert-dialog";
 import { cn } from "@/utils";
 import { toast, useToast } from "@/hooks/use-toast";
 import { useGoogleLogin } from "@react-oauth/google";
 import { OS_TYPES, useOsMatch } from "@/hooks/use-os";
 import { PhoneNumberVerificationDialog } from "@/components/phone-number-verification-dialog";
-import { useUnlinkSocialAccount } from "@/query-mutations/user";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
 import { useLoginViaGoogle } from "@/features/authentication/queries-mutations";
+import { useUnlinkSocialAccount } from "../queries-mutations";
 
 export const SocialAccounts = () => {
   const user = useUserStore((state) => state.user);

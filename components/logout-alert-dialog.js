@@ -8,7 +8,7 @@ import {
   AlertDialogTrigger,
 } from "./ui/alert-dialog";
 import { Button } from "./ui/button";
-import { useLogout } from "@/query-mutations/user";
+import { useLogout } from "@/features/authentication/queries-mutations";
 
 function LogoutAlertDialog({ children, onOpenChange }) {
   const { mutate: logout, isSuccess, isPending } = useLogout();

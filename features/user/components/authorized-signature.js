@@ -1,6 +1,5 @@
-"use client";
-import { AutoRenewIcon, SignatureIcon, TrashIcon } from "../../icons";
-import { IconButton } from "../../ui/icon-button";
+import { AutoRenewIcon, SignatureIcon, TrashIcon } from "@/components/icons";
+import { IconButton } from "@/components/ui/icon-button";
 import Image from "next/image";
 import { HeadingSm } from "@/components/ui/typography";
 import { cn } from "@/utils";

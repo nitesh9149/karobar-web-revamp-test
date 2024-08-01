@@ -13,18 +13,18 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
-import {
-  useCreateAppLock,
-  useDisableAppLock,
-  useEncryptData,
-  useUnlockAppLock,
-} from "@/query-mutations/user";
 import { useToast } from "@/hooks/use-toast";
 import Cookies from "js-cookie";
 import { APPLOCK_STATUS } from "@/data/constants";
 import { cn } from "@/utils";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
+import {
+  useCreateAppLock,
+  useDisableAppLock,
+  useEncryptData,
+  useUnlockAppLock,
+} from "../queries-mutations";
 
 const maxOtpLength = 4;
 

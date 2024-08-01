@@ -9,9 +9,9 @@ import { RedirectLoader } from "@/components/redirect-loader";
 import { useRouter } from "next/router";
 import Cookies from "js-cookie";
 import { BUSINESS_IDX } from "@/data/constants";
-import { useEncryptData } from "@/query-mutations/user";
 import { useUserStore } from "@/stores/user";
 import { useLoginViaGoogle } from "../queries-mutations";
+import { useEncryptData } from "@/features/user/queries-mutations";
 
 function LoginViaGoogle() {
   const router = useRouter();

@@ -1,6 +1,6 @@
 import { REGION } from "@/config/region";
 import { TOKEN_KEY } from "@/data/constants";
-import { getUser } from "@/services/user";
+import { getUser } from "@/features/user/services";
 import { snakeToCamelCase } from "@/utils";
 import Cookies from "js-cookie";
 import { create } from "zustand";

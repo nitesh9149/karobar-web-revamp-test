@@ -6,8 +6,8 @@ import { axios } from "@/lib/axios";
 import { useRouter } from "next/router";
 import Cookies from "js-cookie";
 import { BUSINESS_IDX } from "@/data/constants";
-import { useEncryptData } from "@/query-mutations/user";
 import { useUserStore } from "@/stores/user";
+import { useEncryptData } from "@/features/user/queries-mutations";
 
 export function ScanQrCode({ id, afterSuccess, updateId }) {
   const router = useRouter();

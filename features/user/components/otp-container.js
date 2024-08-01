@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, ButtonWithLoader } from "../../ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import {

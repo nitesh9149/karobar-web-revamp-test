@@ -10,11 +10,6 @@ async function updateUserInfo(payload) {
   return response.data;
 }
 
-async function handleLogout() {
-  const response = await authAxios.post("/oauth/sessions/logout/");
-  return response.data;
-}
-
 async function unlinkSocialAccount(payload) {
   return await authAxios.post("/oauth/social-unlink/", payload);
 }
@@ -38,7 +33,6 @@ export {
   getUser,
   updateUserInfo,
   unlinkSocialAccount,
-  handleLogout,
   createAppLock,
   unlockAppLock,
   disableAppLock,

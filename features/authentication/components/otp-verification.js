@@ -21,9 +21,9 @@ import Cookies from "js-cookie";
 import { BUSINESS_IDX } from "@/data/constants";
 import { ResendOtp } from "@/components/resend-otp";
 import { useTranslation } from "react-i18next";
-import { useEncryptData } from "@/query-mutations/user";
 import { useUserStore } from "@/stores/user";
 import { useOtpLogin } from "../queries-mutations";
+import { useEncryptData } from "@/features/user/queries-mutations";
 
 const maxOtpLength = 6;
 
