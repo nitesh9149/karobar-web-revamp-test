@@ -169,7 +169,7 @@ const IncomeExpenseInputCell = ({
       parts[1] = parts[1].substring(0, decimalPlace);
     }
     text = parts.length > 1 ? parts[0] + "." + parts[1] : parts[0];
-    onChange(text);
+    Number.isNaN(Number(text)) ? "" : onChange(text);
   };
 
   return (
