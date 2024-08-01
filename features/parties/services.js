@@ -95,6 +95,13 @@ async function updatePartyOpeningBalance({ partyId, ...payload }) {
   return response.data;
 }
 
+async function deletePartyOpeningBalance(idx) {
+  const response = await authAxios.delete(
+    `/parties/${idx}/delete-opening-balance/`
+  );
+  return response.data;
+}
+
 export {
   getPartiesList,
   getPartyDetail,
@@ -110,4 +117,5 @@ export {
   deletePartySettingCustomField,
   partyBulkCreate,
   updatePartyOpeningBalance,
+  deletePartyOpeningBalance,
 };

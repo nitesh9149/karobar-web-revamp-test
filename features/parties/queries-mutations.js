@@ -6,6 +6,7 @@ import {
   createPartyCategory,
   deleteParty,
   deletePartyCategory,
+  deletePartyOpeningBalance,
   deletePartySettingCustomField,
   getPartiesList,
   getPartyCategories,
@@ -228,6 +229,24 @@ function useUpdatePartyOpeningBalance({ onSuccess, ...options } = {}) {
   });
 }
 
+function useDeletePartyOpeningBalance({ onSuccess, ...options } = {}) {
+  const router = useRouter();
+  const partyId = router.query.id;
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: deletePartyOpeningBalance,
+
+    onSuccess(data) {
+      queryClient.invalidateQueries({ queryKey: partyKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: partyKeys.detail(partyId) });
+      queryClient.invalidateQueries({ queryKey: transactionKeys.lists() });
+      onSuccess?.(data);
+    },
+    ...options,
+  });
+}
+
 export {
   usePartyDetail,
   useInfinitePartiesList,
@@ -242,4 +261,5 @@ export {
   useDeletePartySettingsCustomField,
   usePartyBulkCreate,
   useUpdatePartyOpeningBalance,
+  useDeletePartyOpeningBalance,
 };

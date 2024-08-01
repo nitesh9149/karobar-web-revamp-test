@@ -24,7 +24,10 @@ import {
   PARTY_OPENING_BALANCE_TYPE,
   PARTY_OPENING_BALANCE_TYPES,
 } from "../constants";
-import { useUpdatePartyOpeningBalance } from "../queries-mutations";
+import {
+  useDeletePartyOpeningBalance,
+  useUpdatePartyOpeningBalance,
+} from "../queries-mutations";
 import { formatISO } from "date-fns";
 import {
   AlertDialog,
@@ -53,7 +56,6 @@ function PartyOpeningBalanceForm({
   date,
   balance,
   partyName,
-  transactionIdx,
 
   initialDisabledView,
   deleteConfirmationDialogOpen,
@@ -188,7 +190,6 @@ function PartyOpeningBalanceForm({
                   </Button>
                 </AlertDialogTrigger>
                 <DeletePartyOpeningBalanceAlertDialogContent
-                  transactionIdx={transactionIdx}
                   partyName={partyName}
                 />
               </AlertDialog>
@@ -212,14 +213,14 @@ function PartyOpeningBalanceForm({
   );
 }
 
-function DeletePartyOpeningBalanceAlertDialogContent({
-  transactionIdx,
-  partyName,
-}) {
+function DeletePartyOpeningBalanceAlertDialogContent({ partyName }) {
+  const router = useRouter();
+  const partyId = router.query.id;
+
   const { toast } = useToast();
-  const { mutate, isPending } = useDeleteTransaction({
-    onSuccess(data) {
-      console.log({ data });
+
+  const { mutate, isPending } = useDeletePartyOpeningBalance({
+    onSuccess() {
       toast({
         title: `Opening balance for ${partyName} deleted successfully`,
       });
@@ -242,7 +243,7 @@ function DeletePartyOpeningBalanceAlertDialogContent({
           size="2"
           intent="danger"
           disabledAndLoading={isPending}
-          onClick={() => mutate(transactionIdx)}
+          onClick={() => mutate(partyId)}
         >
           Yes, Delete
         </ButtonWithLoader>

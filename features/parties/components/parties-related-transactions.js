@@ -265,10 +265,9 @@ function PartyTransactionRow({ transaction, paymentAccounts }) {
           >
             <PartyOpeningBalanceForm
               initialDisabledView
-              balance={transaction.total_amount}
-              transactionIdx={transaction.idx}
-              partyName={transaction.party_details.name}
               date={transaction.date}
+              balance={transaction.total_amount}
+              partyName={transaction.party_details.name}
               deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
               setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
               afterSuccess={() => setOpen(false)}
