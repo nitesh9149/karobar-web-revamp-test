@@ -191,7 +191,7 @@ function extractSerialNumber(serialNum, increment = true) {
   const prevSerialNumber = Array.isArray(serialNum)
     ? serialNum?.[0]
     : serialNum;
-  console.log({ prevSerialNumber });
+    
   if (!prevSerialNumber || prevSerialNumber?.last_number < 1)
     return { prefix: "None", serialNumber: 1 };
   const incrementedSerialNumber = {

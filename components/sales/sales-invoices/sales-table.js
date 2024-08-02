@@ -39,7 +39,6 @@ function SalesTable({ salesList, isLoading, hasNextPage, fetchNextPage }) {
       fetchNextPage();
     }
   }, [fetchNextPage, hasNextPage, inView]);
-
   return (
     <>
       {salesList?.length || isLoading ? (
@@ -150,13 +149,14 @@ function SalesTable({ salesList, isLoading, hasNextPage, fetchNextPage }) {
   );
 }
 
-function ViewDueAmountAndPeriod({ totalAmount, usedAmount, date, dueDate }) {
+function ViewDueAmountAndPeriod({ totalAmount, usedAmount, dueDate }) {
   const currencyFormatter = useCurrencyPositionFormatter();
-  return Number(usedAmount) ? (
+  const uppaidAmount = Number(totalAmount) - Number(usedAmount);
+  return uppaidAmount ? (
     <Fragment>
-      {currencyFormatter(Number(totalAmount) - Number(usedAmount))}
+      {currencyFormatter(uppaidAmount)}
       <BodyXs className="text-error-hover pt-[6px] font-medium">
-        {getDueDuration(date, dueDate)}
+        {getDueDuration(new Date(), dueDate)}
       </BodyXs>
     </Fragment>
   ) : (

@@ -31,7 +31,7 @@ export default function CreateSalesPage() {
           <PageActions>
             <Tooltip>
               <TooltipTrigger asChild>
-                <IconButton intent="neutralOutline">
+                <IconButton href="/settings/feature-settings/transactions" intent="neutralOutline">
                   <SettingsIcon />
                 </IconButton>
               </TooltipTrigger>

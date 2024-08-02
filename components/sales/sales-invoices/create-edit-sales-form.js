@@ -130,14 +130,12 @@ function CreateEditSalesForm({
     };
     return obj;
   });
-
   const daysInDueDate = transactionDetail?.due_date
     ? differenceInDays(
-        new Date(transactionDetail?.due_date),
-        new Date(transactionDetail?.date)
+        new Date(transactionDetail?.due_date).setHours(0, 0, 0, 0),
+        new Date(transactionDetail?.created_on).setHours(0, 0, 0, 0)
       ).toString()
     : "none";
-
   const defaultValues = {
     party: transactionDetail?.party
       ? {
@@ -229,11 +227,14 @@ function CreateEditSalesForm({
     ?.reduce((total, curr) => total + Number(curr.charge), 0);
 
   useEffect(() => {
-    const discountAmount = subtotal * (Number(discountPercent) / 100);
-    if (!isDiscountAmountFocused) {
+    const discountAmount =
+      Number(discountPercent) > 100
+        ? 0
+        : subtotal * (Number(discountPercent) / 100);
+    if (!isDiscountAmountFocused || Number(discountPercent) === 100) {
       form.setValue("discount", {
         discountPercent: discountPercent,
-        discountAmount: discountAmount.toFixed(2),
+        discountAmount: Number(discountAmount.toFixed(2)),
       });
     }
     const discountedAmount = subtotal - discountAmount;
@@ -242,14 +243,18 @@ function CreateEditSalesForm({
 
     form.setValue("tax", {
       taxPercent: taxPercent,
-      taxAmount: taxAmount.toFixed(2),
+      taxAmount: Number(taxAmount.toFixed(2)),
     });
 
     const total =
       subtotal - discountAmount + taxAmount + charges + roundOffValue;
+
     if (subtotal) {
-      subtotal && form.setValue("totalAmount", Number(total).toFixed(2));
+      subtotal &&
+        form.setValue("totalAmount", Number(Number(total).toFixed(2)));
       form.clearErrors("totalAmount");
+    } else {
+      form.setValue("totalAmount", "");
     }
   }, [
     charges,
@@ -294,10 +299,10 @@ function CreateEditSalesForm({
     let billingItemsError = false;
     const isBillingItems = data.invoiceItems.filter(
       (element) =>
-        element.rate || element.quantity || element.item_name || element.amount
+        element.rate || element.quantity || element.name || element.amount
     );
     isBillingItems.forEach((element) => {
-      if (!element.rate || !Number(element.quantity)) {
+      if (!element.rate || !Number(element.quantity) || !element.name) {
         billingItemsError = true;
       }
     });
@@ -503,16 +508,18 @@ function CreateEditSalesForm({
                                   endIcon="%"
                                   value={value.discountPercent}
                                   onChange={(value) => {
+                                    const discountValue =
+                                      Number(value) <= 100 ? value : 100;
+
                                     onChange({
-                                      discountAmount: (
-                                        subtotal *
-                                        (value / 100)
-                                      ).toFixed(2),
-                                      discountPercent: value,
+                                      discountAmount: Number(
+                                        (
+                                          subtotal *
+                                          (discountValue / 100)
+                                        ).toFixed(2)
+                                      ),
+                                      discountPercent: discountValue,
                                     });
-                                    // const total =
-                                    //   subtotal + subtotal * (event / 100);
-                                    // form.setValue("subtotal", total);
                                   }}
                                 />
                                 <span className="material-symbols-outlined text-icon-primary !text-18">
@@ -529,17 +536,24 @@ function CreateEditSalesForm({
                                     setIsDiscountAmountFocused(false);
                                   }}
                                   value={value.discountAmount}
-                                  onChange={(value) =>
-                                    onChange({
-                                      discountPercent:
-                                        value && subtotal
-                                          ? ((value / subtotal) * 100).toFixed(
+                                  onChange={(value) => {
+                                    let discountPercentValue =
+                                      value && subtotal
+                                        ? Number(
+                                            ((value / subtotal) * 100).toFixed(
                                               2
                                             )
-                                          : "",
+                                          )
+                                        : "";
+                                    if (discountPercentValue > 100) {
+                                      discountPercentValue = 100;
+                                      value = subtotal;
+                                    }
+                                    onChange({
+                                      discountPercent: discountPercentValue,
                                       discountAmount: value,
-                                    })
-                                  }
+                                    });
+                                  }}
                                 />
                                 <IconButton
                                   onClick={() => {
@@ -583,10 +597,13 @@ function CreateEditSalesForm({
                                       onChange({
                                         taxAmount:
                                           textPercentValue != "None"
-                                            ? (
-                                                discountedTotal *
-                                                (Number(textPercentValue) / 100)
-                                              ).toFixed(2)
+                                            ? Number(
+                                                (
+                                                  discountedTotal *
+                                                  (Number(textPercentValue) /
+                                                    100)
+                                                ).toFixed(2)
+                                              )
                                             : "",
                                         taxPercent: textPercentValue,
                                       });
@@ -873,9 +890,12 @@ function CreateEditSalesForm({
                       </BodyMd>
                       <BodyMd className="font-medium text-secondary-hover">
                         Rs.{" "}
-                        {(
-                          Number(watchTotalAmount) - Number(watchreceivedAmount)
-                        ).toFixed(2)}
+                        {Number(
+                          (
+                            Number(watchTotalAmount) -
+                            Number(watchreceivedAmount)
+                          ).toFixed(2)
+                        )}
                       </BodyMd>
                     </>
                   )}

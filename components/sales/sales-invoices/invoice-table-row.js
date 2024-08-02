@@ -50,15 +50,18 @@ const InvoiceTableRow = ({
   useEffect(() => {
     if (!isAmountFocused) {
       const normalAmount = quantity * rate;
-      const discountAmount = (normalAmount * Number(discountPercent)) / 100;
+      const discountAmount =
+        Number(discountPercent) > 100
+          ? 0
+          : (normalAmount * Number(discountPercent)) / 100;
+
       const discountedAmount = normalAmount - discountAmount;
       const taxAmount = (discountedAmount * Number(taxPercent)) / 100;
       const amount = normalAmount - discountAmount + taxAmount;
-
-      if (!isdiscountAmountFocused) {
+      if (!isdiscountAmountFocused || Number(discountPercent) === 100) {
         form.setValue(
           `invoiceItems.${index}.discountAmount`,
-          discountAmount.toFixed(2)
+          Number(discountAmount.toFixed(2))
         );
       }
 
@@ -76,8 +79,11 @@ const InvoiceTableRow = ({
         setUnits(units);
       }
 
-      form.setValue(`invoiceItems.${index}.taxAmount`, taxAmount.toFixed(2));
-      form.setValue(`invoiceItems.${index}.amount`, amount.toFixed(2));
+      form.setValue(
+        `invoiceItems.${index}.taxAmount`,
+        Number(taxAmount.toFixed(2))
+      );
+      form.setValue(`invoiceItems.${index}.amount`, Number(amount.toFixed(2)));
     }
   }, [
     quantity,
@@ -193,7 +199,8 @@ const InvoiceTableRow = ({
                     value={field.value}
                     name="discountPercent"
                     onChange={(value) => {
-                      field.onChange(value);
+                      const discountValue = Number(value) <= 100 ? value : 100;
+                      field.onChange(discountValue);
                     }}
                   />
                 )}
@@ -212,16 +219,27 @@ const InvoiceTableRow = ({
                     }}
                     name="discountAmount"
                     onChange={(value) => {
-                      field.onChange(value);
                       const totalAmount =
                         Number(
                           form.getValues("invoiceItems")[index]?.quantity
                         ) * Number(form.getValues("invoiceItems")[index]?.rate);
                       if (totalAmount) {
-                        form.setValue(
-                          `invoiceItems.${index}.discountPercent`,
+                        const discountPercent = Number(
                           ((Number(value) * 100) / totalAmount).toFixed(2)
                         );
+                        if (discountPercent > 100) {
+                          form.setValue(
+                            `invoiceItems.${index}.discountPercent`,
+                            100
+                          );
+                          field.onChange(totalAmount);
+                        } else {
+                          form.setValue(
+                            `invoiceItems.${index}.discountPercent`,
+                            discountPercent
+                          );
+                          field.onChange(value);
+                        }
                       }
                     }}
                   />
@@ -391,7 +409,7 @@ const InvoiceInputCell = ({
       parts[1] = parts[1].substring(0, decimalPlace);
     }
     text = parts.length > 1 ? parts[0] + "." + parts[1] : parts[0];
-    onChange(text);
+    Number.isNaN(Number(text)) ? "" : onChange(text);
   };
   return (
     <td className={cn("relative p-0 h-12 border-soft border", className)}>
