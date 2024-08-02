@@ -1,5 +1,4 @@
 import React from "react";
-import { BrowseAccounts } from "@/components/manage-account/browse-accounts";
 import { DashboardLayout } from "./dashboard";
 import { ProtectedLayout } from "./protected";
 import {
@@ -7,6 +6,7 @@ import {
   BrowseView,
   DetailView,
 } from "./browse-and-detail";
+import { BrowseAccounts } from "@/features/payment-accounts/components/browse-accounts";
 
 function ManageAccountLayout({ children }) {
   return (

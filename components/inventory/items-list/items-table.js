@@ -47,10 +47,11 @@ import { ItemOperationDropdown } from "../item-detail/item-detail-operations";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { cn, getFirstCharUpperCase } from "@/utils";
+import { cn, getInitialsOfFirstTwoWords } from "@/utils";
 import { ImagePreview } from "@/components/image-preview";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { TextHoverCard } from "@/components/hover-cards";
+import { formatStockWithUnits } from "../format-stock-with-units";
 
 export function ItemsTable() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -192,7 +193,7 @@ export function ItemsTable() {
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                <TableSkeleton col={8} />
+                <TableSkeleton col={7} />
               ) : (
                 allItems?.length > 0 &&
                 allItems.map((item) => (
@@ -209,7 +210,7 @@ export function ItemsTable() {
                           <Avatar size="1">
                             <AvatarImage src={item?.image_1} alt={item?.name} />
                             <AvatarFallback>
-                              {getFirstCharUpperCase(item?.name, 2)}
+                              {getInitialsOfFirstTwoWords(item?.name)}
                             </AvatarFallback>
                           </Avatar>
                         </ImagePreview>
@@ -245,8 +246,12 @@ export function ItemsTable() {
                         TABLE_FALLBACK_TEXT
                       ) : item?.net_quantity > item?.low_stock ? (
                         <p className="text-nowrap">
-                          {quantityFormatter(item?.net_quantity ?? 0)}{" "}
-                          {item?.primary_unit_title}
+                          {formatStockWithUnits({
+                            stock: item?.net_quantity,
+                            primaryUnit: item?.primary_unit_title,
+                            secondaryUnit: item?.secondary_unit_title,
+                            conversionRate: item?.conversion_rate,
+                          })}
                         </p>
                       ) : (
                         <Tooltip>
@@ -259,8 +264,12 @@ export function ItemsTable() {
                                   : "text-error"
                               )}
                             >
-                              {quantityFormatter(item?.net_quantity ?? 0)}{" "}
-                              {item?.primary_unit_title}
+                              {formatStockWithUnits({
+                                stock: item?.net_quantity,
+                                primaryUnit: item?.primary_unit_title,
+                                secondaryUnit: item?.secondary_unit_title,
+                                conversionRate: item?.conversion_rate,
+                              })}
                             </button>
                           </TooltipTrigger>
                           <TooltipContent
@@ -299,7 +308,7 @@ export function ItemsTable() {
                   </TableRow>
                 ))
               )}
-              {isFetchingNextPage && <TableSkeleton row={10} col={9} />}
+              {isFetchingNextPage && <TableSkeleton row={10} col={7} />}
             </TableBody>
           </Table>
         ) : (

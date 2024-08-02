@@ -72,6 +72,7 @@ import {
   AlertDialogFooter,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { formatStockWithUnits } from "../format-stock-with-units";
 
 function StockDialogContent({ title, children, ...props }) {
   return (
@@ -96,7 +97,7 @@ const stockSchema = z
     date: z.coerce.date(),
     note: z.string().optional(),
   })
-  .refine((val) => val.quantity?.stock >= 1, {
+  .refine((val) => val.quantity?.stock > 0, {
     message: "Stock Quantity is required",
     path: ["quantity"],
   });
@@ -280,24 +281,28 @@ function StockForm({
                 <p className="space-x-1">
                   <BodySm as="span">Current Stock:</BodySm>
                   <BodySm as="span" className="text-default font-medium">
-                    {quantityFormatter(item?.net_quantity ?? 0)}{" "}
-                    {item?.primary_unit_title}
+                    {formatStockWithUnits({
+                      stock: item?.net_quantity,
+                      primaryUnit: item?.primary_unit_title,
+                      secondaryUnit: item?.secondary_unit_title,
+                      conversionRate: item?.conversion_rate,
+                    })}
                   </BodySm>
                 </p>
                 {watchQuantity?.stock && !isEditMode && (
                   <p className="space-x-1">
                     <BodySm as="span">New Stock:</BodySm>
                     <BodySm as="span" className="text-default font-medium">
-                      {type === "add"
-                        ? quantityFormatter(
-                            parseFloat(item?.net_quantity ?? 0) +
-                              parseFloat(newStock)
-                          )
-                        : quantityFormatter(
-                            parseFloat(item?.net_quantity ?? 0) -
-                              parseFloat(newStock)
-                          )}{" "}
-                      {item?.primary_unit_title || ""}
+                      {formatStockWithUnits({
+                        stock:
+                          type === "add"
+                            ? Number(item?.net_quantity ?? 0) + Number(newStock)
+                            : Number(item?.net_quantity ?? 0) -
+                              Number(newStock),
+                        primaryUnit: item?.primary_unit_title,
+                        secondaryUnit: item?.secondary_unit_title,
+                        conversionRate: item?.conversion_rate,
+                      })}
                     </BodySm>
                   </p>
                 )}

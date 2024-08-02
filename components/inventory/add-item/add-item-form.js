@@ -491,7 +491,11 @@ export const AddItemForm = ({
             <div
               className={cn(
                 "w-full grid content-stretch grid-cols-1 gap-6",
-                watchItemType === "product" && "md:grid-cols-2"
+                watchItemType === "product"
+                  ? settings?.mrp
+                    ? "md:grid-cols-3"
+                    : "md:grid-cols-2"
+                  : "grid-cols-1"
               )}
             >
               <FormField
@@ -553,6 +557,28 @@ export const AddItemForm = ({
                           onChange={onChange}
                         />
                       )}
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
+              {settings?.mrp && watchItemType === "product" && (
+                <FormField
+                  control={form.control}
+                  name="mrpPrice"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>MRP Price</FormLabel>
+                      <FormControl>
+                        <PositiveDecimalInput
+                          startIcon="Rs. "
+                          className={selectedPrimaryUnit && "pr-16"}
+                          endIcon={
+                            selectedPrimaryUnit && `/${selectedPrimaryUnit}`
+                          }
+                          {...field}
+                        />
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -646,28 +672,7 @@ export const AddItemForm = ({
                 )}
               />
             </div> */}
-            {settings?.mrp && watchItemType === "product" && (
-              <FormField
-                control={form.control}
-                name="mrpPrice"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>MRP Price</FormLabel>
-                    <FormControl>
-                      <PositiveDecimalInput
-                        startIcon="Rs. "
-                        className={selectedPrimaryUnit && "pr-16"}
-                        endIcon={
-                          selectedPrimaryUnit && `/${selectedPrimaryUnit}`
-                        }
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}
+
             {settings?.wholesalePrice && watchItemType === "product" && (
               <div className="space-y-2">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

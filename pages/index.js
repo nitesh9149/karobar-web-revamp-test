@@ -1,4 +1,4 @@
-import { PersonalCallOutCardSlider } from "@/components/dashboard/personal-call-out-card-slider";
+import { PersonalCallOutCardSlider } from "@/features/dashboard/components/personal-call-out-card-slider";
 import {
   CalendarIcon,
   ChevronDown,
