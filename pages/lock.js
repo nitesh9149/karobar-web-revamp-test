@@ -13,9 +13,12 @@ import {
 } from "@/components/ui/input-otp";
 import { BodyLg, BodySm } from "@/components/ui/typography";
 import { REGION } from "@/config/region";
+import {
+  useEncryptData,
+  useUnlockAppLock,
+} from "@/features/user/queries-mutations";
 import { useToast } from "@/hooks/use-toast";
 import { ProtectedLayoutWrapper } from "@/layouts/protected";
-import { useEncryptData, useUnlockAppLock } from "@/query-mutations/user";
 import { NextSeo } from "next-seo";
 import Image from "next/image";
 import { useRouter } from "next/router";

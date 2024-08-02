@@ -1,5 +1,5 @@
-import { MyAccountForm } from "@/components/settings/my-account/my-account";
-import { SocialAccounts } from "@/components/settings/my-account/social-accounts";
+import { MyAccountForm } from "@/features/user/components/my-account";
+import { SocialAccounts } from "@/features/user/components/social-accounts";
 import { Page, PageHeader } from "@/components/ui/page";
 import { SettingsLayoutWrapper } from "@/layouts/settings";
 import { NextSeo } from "next-seo";

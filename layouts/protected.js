@@ -1,4 +1,3 @@
-import { useAuth } from "@/context/auth";
 import { BusinessProvider } from "@/context/business";
 import { RedirectLoader } from "@/components/redirect-loader";
 import { useEffect, useState } from "react";
@@ -7,10 +6,17 @@ import { BUSINESS_IDX } from "@/data/constants";
 import { snakeToCamelCase } from "@/utils";
 import { useRouter } from "next/router";
 import { getBusinessDetail } from "@/features/business/services";
+import { useUserStore } from "@/stores/user";
+import { useShallow } from "zustand/react/shallow";
 
 function ProtectedLayout({ children }) {
   const router = useRouter();
-  const { user, isUserLoading } = useAuth();
+  const { user, isUserLoading } = useUserStore(
+    useShallow((state) => ({
+      user: state.user,
+      isUserLoading: state.isUserLoading,
+    }))
+  );
 
   const [featureSetting, setFeatureSetting] = useState(null);
   const isChooseAccountPage = router.pathname === "/choose-account";

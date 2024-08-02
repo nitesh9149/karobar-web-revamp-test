@@ -1,15 +1,19 @@
-
-import { usePreferences } from "@/context/preference";
 import { useNumberFormatter } from "./use-number-formatter";
 import { useDecimalPlaceFormatter } from "./use-decimal-place-formatter";
 import { currencyPositions } from "@/config/region";
+import { useUserStore } from "@/stores/user";
+import { useShallow } from "zustand/react/shallow";
 
 export function useCurrencyPositionFormatter() {
   const numberFormatter = useNumberFormatter();
   const decimalFormatter = useDecimalPlaceFormatter();
-  const {
-    preferences: { currencyPosition, currency },
-  } = usePreferences();
+
+  const { currency, currencyPosition } = useUserStore(
+    useShallow((state) => ({
+      currency: state.preferences.currency,
+      currencyPosition: state.preferences.currencyPosition,
+    }))
+  );
 
   return (number) => {
     let formattedStr = numberFormatter(decimalFormatter(+number));

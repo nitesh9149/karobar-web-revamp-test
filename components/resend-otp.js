@@ -1,11 +1,11 @@
 import { useOtpCount } from "@/hooks/use-otp-count";
 import { useToast } from "@/hooks/use-toast";
-import { sendOtpRequest } from "@/services/auth";
 import { useMutation } from "@tanstack/react-query";
 import { BodySm } from "./ui/typography";
 import { ButtonWithLoader } from "./ui/button";
 import { Fragment } from "react";
 import { useUserCountry } from "@/hooks/use-user-country";
+import { sendOtpRequest } from "@/features/authentication/services";
 
 function ResendOtp({ country, phoneNumber }) {
   const { toast } = useToast();

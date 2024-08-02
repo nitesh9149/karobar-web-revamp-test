@@ -1,6 +1,6 @@
 import { Fragment, useState } from "react";
-import { AccountSetup } from "@/components/login/account-setup";
-import { SelectProfileType } from "@/components/login/select-profile-type";
+import { AccountSetup } from "@/features/authentication/components/account-setup";
+import { SelectProfileType } from "@/features/authentication/components/select-profile-type";
 import { cn } from "@/utils";
 import { NextSeo } from "next-seo";
 import { ProtectedLayoutWrapper } from "@/layouts/protected";
