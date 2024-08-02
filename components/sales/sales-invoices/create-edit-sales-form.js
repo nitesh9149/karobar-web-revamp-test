@@ -76,6 +76,7 @@ function CreateEditSalesForm({
   const [showDiscount, setShowDiscount] = useState(showDiscountSection);
   const [showTax, setShowTax] = useState(showTaxSection);
   const [showRoundoff, setShowRoundoff] = useState(showRoundoffSection);
+  const [isAddRoundOff, setIsAddRoundOff] = useState(true);
   const [receiveChecked, setReceiveChecked] = useState(false);
   const [isDiscountAmountFocused, setIsDiscountAmountFocused] = useState(false);
 
@@ -246,8 +247,12 @@ function CreateEditSalesForm({
       taxAmount: Number(taxAmount.toFixed(2)),
     });
 
+    const updatedRoundOffValue = !isAddRoundOff
+      ? -Number(roundOffValue)
+      : Number(roundOffValue);
+
     const total =
-      subtotal - discountAmount + taxAmount + charges + roundOffValue;
+      subtotal - discountAmount + taxAmount + charges + updatedRoundOffValue;
 
     if (subtotal) {
       subtotal &&
@@ -264,7 +269,21 @@ function CreateEditSalesForm({
     roundOffValue,
     isDiscountAmountFocused,
     form,
+    isAddRoundOff,
   ]);
+
+  function calulatedTotal() {
+    const discountAmount =
+      Number(discountPercent) > 100
+        ? 0
+        : subtotal * (Number(discountPercent) / 100);
+    const discountedAmount = subtotal - discountAmount;
+    const taxAmount =
+      taxPercent === "None" ? 0 : discountedAmount * (Number(taxPercent) / 100);
+
+    const total = subtotal - discountAmount + taxAmount + charges;
+    return total;
+  }
 
   const createOrUpdateSalesMutation = useCreateOrUpdateSales({
     editMode,
@@ -290,7 +309,10 @@ function CreateEditSalesForm({
     onError: (error) => {
       toast({
         intent: "destructiveOutline",
-        title: error?.response?.data?.detail || "Something Went Wrong",
+        title:
+          error?.response?.data?.detail["total_amount"][0] ||
+          error?.response?.data?.detail ||
+          "Something Went Wrong",
       });
     },
   });
@@ -528,7 +550,6 @@ function CreateEditSalesForm({
                                 <PositiveDecimalInput
                                   className="w-[130px]"
                                   startIcon="Rs."
-                                  readOnly={readOnlyMode}
                                   onFocus={() => {
                                     setIsDiscountAmountFocused(true);
                                   }}
@@ -682,7 +703,6 @@ function CreateEditSalesForm({
                                     <div className="w-[130px] flex-shrink-0">
                                       <PositiveDecimalInput
                                         startIcon="Rs."
-                                        readOnly={readOnlyMode}
                                         value={value.charge}
                                         onChange={(amountValue) => {
                                           onChange({
@@ -722,33 +742,51 @@ function CreateEditSalesForm({
                             <FormControl>
                               <div className="flex items-center gap-2">
                                 <IconButton
+                                  intent={
+                                    !isAddRoundOff
+                                      ? "neutralOutline"
+                                      : "primary"
+                                  }
                                   onClick={() => {
-                                    field.onChange(roundOffValue + 1);
+                                    setIsAddRoundOff(true);
                                   }}
                                 >
                                   <PlusIcon />
                                 </IconButton>
                                 <IconButton
                                   onClick={() => {
-                                    field.onChange(roundOffValue - 1);
+                                    setIsAddRoundOff(false);
+                                    if (
+                                      Number(field.value) > calulatedTotal()
+                                    ) {
+                                      field.onChange(calulatedTotal());
+                                    }
                                   }}
-                                  intent="neutralOutline"
+                                  intent={
+                                    isAddRoundOff ? "neutralOutline" : "primary"
+                                  }
                                 >
                                   <MinusIcon />
                                 </IconButton>
-                                <InputwithIcons
+                                <PositiveDecimalInput
                                   className="w-[130px]"
                                   startIcon="Rs."
-                                  type="number"
-                                  readOnly={readOnlyMode}
-                                  value={roundOffValue || ""}
-                                  onChange={(e) => {
-                                    field.onChange(Number(e.target.value));
+                                  value={field.value}
+                                  onChange={(value) => {
+                                    if (
+                                      !isAddRoundOff &&
+                                      Number(value) > calulatedTotal()
+                                    ) {
+                                      field.onChange(calulatedTotal());
+                                    } else {
+                                      field.onChange(value);
+                                    }
                                   }}
                                 />
                                 <IconButton
                                   onClick={() => {
                                     setShowRoundoff(false);
+                                    form.setValue("roundOff", 0);
                                   }}
                                   intent="plain"
                                 >
@@ -849,7 +887,7 @@ function CreateEditSalesForm({
                   )}
                 />
               </li>
-              {watchTotalAmount && !isOnCash && (
+              {watchTotalAmount > 0 && !isOnCash && (
                 <li>
                   <FormField
                     control={form.control}
