@@ -486,12 +486,12 @@ const pricingOptions = [
     mutateValue: "wholesale_price",
     info: "Turn on this setting to enable wholesale pricing for items. Item will be billed at wholesale price if the quantity is greater than or equal to the minimum wholesale quantity.",
   },
-  {
-    title: "Item Wise Tax",
-    value: "itemWiseTax",
-    mutateValue: "item_wise_tax",
-    info: "It enables you to apply tax separately for each item in your sales & purchase transactions. You can use it if you are charging different tax on each item.",
-  },
+  // {
+  //   title: "Item Wise Tax",
+  //   value: "itemWiseTax",
+  //   mutateValue: "item_wise_tax",
+  //   info: "It enables you to apply tax separately for each item in your sales & purchase transactions. You can use it if you are charging different tax on each item.",
+  // },
   {
     title: "Market Price (MRP)",
     value: "mrp",
