@@ -248,6 +248,18 @@ function updatePrefixInLocalStorage(newPrefixObj) {
   localStorage.setItem(LAST_USED_PREFIX_KEY, JSON.stringify(lastUsedPrefixObj));
 }
 
+function getInitialsOfFirstTwoWords(str) {
+  if (!str?.trim()) return "";
+  const words = str.trim().split(" ");
+
+  // Extract and capitalize the first character of the first two words
+  const firstInitial = words.length > 0 ? words[0].charAt(0).toUpperCase() : "";
+  const secondInitial =
+    words.length > 1 ? words[1].charAt(0).toUpperCase() : "";
+
+  return firstInitial + secondInitial;
+}
+
 export {
   cn,
   sleep,
@@ -275,4 +287,5 @@ export {
   incrementSerialNumber,
   getFirstCharUpperCase,
   updatePrefixInLocalStorage,
+  getInitialsOfFirstTwoWords,
 };

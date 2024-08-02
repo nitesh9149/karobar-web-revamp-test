@@ -34,6 +34,7 @@ import { StockDialogContent, StockForm } from "./stock-form-dialog";
 import { Dialog } from "@/components/ui/dialog";
 import { useRouter } from "next/router";
 import { Skeleton } from "@/components/ui/skeleton";
+import { formatStockWithUnits } from "../format-stock-with-units";
 
 export function ItemActivityTabbedView({ item }) {
   const router = useRouter();
@@ -205,8 +206,12 @@ const TransactionRow = ({ transaction, item }) => {
                 transaction?.net_quantity > 0 ? "primarySoft" : "errorSoft"
               }
             >
-              {quantityFormatter(Math.abs(transaction?.net_quantity ?? 0))}{" "}
-              {transaction?.unit_title}
+              {formatStockWithUnits({
+                stock: transaction?.net_quantity,
+                primaryUnit: transaction?.unit_title,
+                secondaryUnit: transaction?.secondary_unit_title,
+                conversionRate: transaction?.conversion_rate,
+              })?.replace(/^-/, "")}
             </Badge>
           </TableCell>
         )}

@@ -32,9 +32,8 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty-state";
 import Image from "next/image";
-import { ItemsCardList } from "./items-card-list";
 import { useDebounce } from "@/hooks/use-debounce";
-import { cn, getFirstCharUpperCase } from "@/utils";
+import { cn, getInitialsOfFirstTwoWords } from "@/utils";
 import { ImagePreview } from "@/components/image-preview";
 import Avatar from "@/components/avatar";
 import { useVirtualizer } from "@tanstack/react-virtual";
@@ -203,7 +202,7 @@ function Item({ idx, name, category_title, image_1 }) {
               size={2}
               src={image_1}
               alt={name}
-              fallback={getFirstCharUpperCase(name, 2)}
+              fallback={getInitialsOfFirstTwoWords(name)}
             />
           </ImagePreview>
           <div className="flex flex-col gap-1">
