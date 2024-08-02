@@ -1,5 +1,5 @@
 import { PlusIcon } from "@/components/icons";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   Dialog,
   DialogClose,
@@ -17,6 +17,8 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { useAddOrDeletePrefix } from "@/features/transaction/queries-mutations";
+import { useToast } from "@/hooks/use-toast";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -30,7 +32,9 @@ const PrefixDialogContent = ({ title, children }) => {
   );
 };
 
-const PrefixForm = ({ ...props }) => {
+const PrefixForm = ({ type, onClose, ...props }) => {
+  const { toast } = useToast();
+
   const form = useForm({
     resolver: zodResolver(prefixSchema),
     defaultValues: {
@@ -38,8 +42,41 @@ const PrefixForm = ({ ...props }) => {
     },
   });
 
+  const createOrUpdatePrefixMutation = useAddOrDeletePrefix({
+    onSuccess: () => {
+      toast({
+        title: "Prefix added successfully.",
+      });
+      onClose();
+      return;
+    },
+    onError: ({ response }) => {
+      const errorObj = response?.data?.detail;
+      form.setError(
+        "prefix",
+        {
+          type: "custom",
+          message: errorObj["prefix"][0],
+        },
+        { shouldFocus: true }
+      );
+
+      const message =
+        errorObj?.non_field_errors?.[0] ?? errorObj?.field_errors?.[0];
+
+      if (message) {
+        toast({
+          intent: "destructiveOutline",
+          title: message || "Something went wrong",
+        });
+      }
+    },
+  });
+
   const onSubmit = (values) => {
-    console.log({ values });
+    const payload = { ...values, transaction_type: type };
+    console.log(payload);
+    createOrUpdatePrefixMutation.mutate(payload);
   };
 
   return (
@@ -76,7 +113,12 @@ const PrefixForm = ({ ...props }) => {
           <DialogClose asChild>
             <Button intent="outline">Cancel</Button>
           </DialogClose>
-          <Button type="submit">Save</Button>
+          <ButtonWithLoader
+            disabledAndLoading={createOrUpdatePrefixMutation.isPending}
+            type="submit"
+          >
+            Save
+          </ButtonWithLoader>
         </DialogFooterBordered>
       </form>
     </Form>
@@ -87,7 +129,7 @@ const prefixSchema = z.object({
   prefix: z.string().min(1, { message: "Prefix is required" }),
 });
 
-const AddPrefixDialog = () => {
+const AddPrefixDialog = ({ type }) => {
   const [isPrefixDialogOpen, setPrefixDialogOpen] = useState(false);
   return (
     <Dialog open={isPrefixDialogOpen} onOpenChange={setPrefixDialogOpen}>
@@ -97,7 +139,7 @@ const AddPrefixDialog = () => {
         </Button>
       </DialogTrigger>
       <PrefixDialogContent title="Create New Prefix">
-        <PrefixForm onClose={() => setPrefixDialogOpen(false)} />
+        <PrefixForm type={type} onClose={() => setPrefixDialogOpen(false)} />
       </PrefixDialogContent>
     </Dialog>
   );

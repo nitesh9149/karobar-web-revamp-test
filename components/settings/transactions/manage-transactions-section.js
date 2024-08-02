@@ -74,7 +74,7 @@ export const ManageTransactionsSection = () => {
         </Card>
       </div>
       <div>
-        <Card className="border-border md:flex-col gap-4">
+        <Card className="md:flex-col gap-4">
           <div className="w-full flex justify-between items-center">
             <div className="flex flex-col gap-1 justify-center">
               <BodyMd className="font-semibold">
@@ -84,7 +84,7 @@ export const ManageTransactionsSection = () => {
                 By enabling prefix, you can manage invoice with multiple number.
               </BodySm>
             </div>
-            <Switch />
+            <Switch defaultChecked />
           </div>
           <CardSeparator />
           {prefixLinks.map(({ title, href }) => {

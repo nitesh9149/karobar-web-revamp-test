@@ -3,6 +3,7 @@ import { extendTailwindMerge } from "tailwind-merge";
 import { formatDate as fd } from "date-fns/format";
 import { formatDistance } from "date-fns";
 import _debounce from "lodash/debounce";
+import { LAST_USED_PREFIX_KEY } from "./data/constants";
 
 function debounce(fn, wait = 300, options) {
   return _debounce(fn, wait, options);
@@ -177,36 +178,53 @@ function getInvoiceStatus(totalAmount, usedAmount) {
   return status;
 }
 
-function extractSerialNumber(serialNum, increment = true) {
-  // if serialNum is in string, it means it is in editmode and is separated by "-"
-  if (typeof serialNum === "string") {
-    const splitSerial = serialNum.split("-");
-    if (splitSerial?.length > 1) {
-      return { prefix: splitSerial[0], serialNumber: splitSerial[1] };
-    } else {
-      return { prefix: "None", serialNumber: splitSerial[0] };
-    }
+function extractSerialNumber(data) {
+  if (!data) return {};
+  const splitSerial = data?.split("-");
+  if (splitSerial?.length > 1) {
+    return { prefix: splitSerial[0], serialNumber: splitSerial[1] };
+  } else {
+    return { prefix: "None", serialNumber: splitSerial[0] };
   }
-  // get the latest serial number/prefix and check if object or array
-  const prevSerialNumber = Array.isArray(serialNum)
-    ? serialNum?.[0]
-    : serialNum;
-  console.log({ prevSerialNumber });
-  if (!prevSerialNumber || prevSerialNumber?.last_number < 1)
-    return { prefix: "None", serialNumber: 1 };
+}
+
+function incrementSerialNumber(data, type = "") {
+  let prevSerialNumbers;
+  //if data in in string, convert it to object
+  if (typeof data === "string") {
+    prevSerialNumbers = extractSerialNumber(data);
+  } else {
+    prevSerialNumbers = type ? data?.[type] || "" : data;
+  }
+
+  if (!prevSerialNumbers) return { prefix: "None", serialNumber: 1 };
+
+  const latestPrefix = JSON.parse(localStorage.getItem(LAST_USED_PREFIX_KEY));
+
+  //if there are multiple prefixes available, extract the latest prefix stored in local storage
+  const findLatestPrefix = Array.isArray(prevSerialNumbers)
+    ? prevSerialNumbers?.find(
+        ({ prefix }) => prefix === latestPrefix?.[type]
+      ) || prevSerialNumbers?.[0]
+    : prevSerialNumbers;
+
   const incrementedSerialNumber = {
-    prefix: prevSerialNumber.prefix || "None",
-    serialNumber: increment
-      ? Number(
-          prevSerialNumber?.last_number || prevSerialNumber?.serialNumber
-        ) + 1
-      : Number(prevSerialNumber),
+    prefix: findLatestPrefix?.prefix || "None",
+    serialNumber:
+      Number(findLatestPrefix?.last_number || findLatestPrefix?.serialNumber) +
+      1,
   };
+
   return incrementedSerialNumber;
 }
 
-function extractPrefixOptions(data) {
-  return data?.map((obj) => {
+function extractPrefixOptions(data, includeEmptyPrefix = true) {
+  if (!data) return [];
+  //empty prefixes are ignored in prefix table
+  const fileredPrefixes = includeEmptyPrefix
+    ? data
+    : data?.filter((obj) => obj.prefix !== "");
+  return fileredPrefixes?.map((obj) => {
     let prefix = obj.prefix === "" ? "None" : obj.prefix;
     let serialNumber = obj.last_number;
 
@@ -220,6 +238,14 @@ function extractPrefixOptions(data) {
 function getFirstCharUpperCase(inputStr, count = 1) {
   if (!inputStr) return "";
   return capitalize(inputStr.slice(0, count));
+}
+
+function updatePrefixInLocalStorage(newPrefixObj) {
+  if (!newPrefixObj) return;
+  const lastUsedPrefixObj =
+    JSON.parse(localStorage.getItem(LAST_USED_PREFIX_KEY)) || {};
+  Object.assign(lastUsedPrefixObj, newPrefixObj);
+  localStorage.setItem(LAST_USED_PREFIX_KEY, JSON.stringify(lastUsedPrefixObj));
 }
 
 export {
@@ -246,5 +272,7 @@ export {
   getInvoiceStatus,
   extractPrefixOptions,
   extractSerialNumber,
+  incrementSerialNumber,
   getFirstCharUpperCase,
+  updatePrefixInLocalStorage,
 };
