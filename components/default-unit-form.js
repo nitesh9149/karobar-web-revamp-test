@@ -6,7 +6,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Input, PositiveDecimalInput } from "@/components/ui/input";
+import { PositiveDecimalInput } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { forwardRef, useState } from "react";
 import { z } from "zod";
@@ -22,26 +22,7 @@ import {
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
 } from "@/components/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectItemText,
-  SelectTrigger,
-  SelectValue,
-} from "./ui/select";
-import { cn } from "@/utils";
 import { useAllInventoryUnits } from "@/query-mutations/inventory";
-import { useFeatureSetting } from "@/context/feature-setting";
-import { useShallow } from "zustand/react/shallow";
-import {
-  Combobox,
-  ComboboxContent,
-  ComboboxEmpty,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxLoader,
-} from "./ui/combobox";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import {
   Command,
@@ -71,12 +52,6 @@ const DefaultUnitForm = ({
   closeSection = () => {},
   ...props
 }) => {
-  const { inventorySettings } = useFeatureSetting(
-    useShallow((state) => ({
-      inventorySettings: state.inventorySettings,
-    }))
-  );
-
   //to store short names of primary and secondary unit
   const form = useForm({
     resolver: zodResolver(defaultUnitSchema),
@@ -169,7 +144,7 @@ const DefaultUnitForm = ({
                     <FormLabel>Conversion Rate</FormLabel>
                     <FormControl>
                       <PositiveDecimalInput
-                        decimalPlace={inventorySettings.decimalPlaces}
+                        decimalPlace={2}
                         intent="transparent"
                         placeholder="eg. 1"
                         disabled={!watchPrimaryUnit || !watchSecondaryUnit}

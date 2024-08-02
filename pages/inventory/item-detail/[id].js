@@ -13,9 +13,10 @@ import { useRouter } from "next/router";
 import { useInventoryItemDetail } from "@/query-mutations/inventory";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { getFirstCharUpperCase } from "@/utils";
+import { getInitialsOfFirstTwoWords } from "@/utils";
 import { ImagePreview } from "../../../components/image-preview";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
+import { formatStockWithUnits } from "@/components/inventory/format-stock-with-units";
 
 function ItemDetailPage() {
   const router = useRouter();
@@ -37,7 +38,7 @@ function ItemDetailPage() {
                   className="cursor-pointer"
                   alt={itemDetail?.name}
                   src={itemDetail?.image_1}
-                  fallback={getFirstCharUpperCase(itemDetail?.name, 2)}
+                  fallback={getInitialsOfFirstTwoWords(itemDetail?.name)}
                 />
               </ImagePreview>
               <div className="space-y-1.5">
@@ -62,9 +63,12 @@ function ItemDetailPage() {
               {itemDetail?.item_type === "product" && (
                 <ItemInfo
                   label="Stock Quantity"
-                  value={`${quantityFormatter(itemDetail?.net_quantity ?? 0)} ${
-                    itemDetail?.primary_unit_title
-                  }`}
+                  value={formatStockWithUnits({
+                    stock: itemDetail?.net_quantity,
+                    primaryUnit: itemDetail?.primary_unit_title,
+                    secondaryUnit: itemDetail?.secondary_unit_title,
+                    conversionRate: itemDetail?.conversion_rate,
+                  })}
                 />
               )}
               <ItemInfo
