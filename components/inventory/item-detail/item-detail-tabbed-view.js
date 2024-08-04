@@ -3,13 +3,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { BodyMd } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import React from "react";
+import { formatStockWithUnits } from "../format-stock-with-units";
 
 function ItemDetailSection({ label, value, type }) {
   const currencyFormatter = useCurrencyPositionFormatter();
   if (!value || value == 0) return;
   return (
     <div className="p-4 flex items-center border-b border-inherit">
-      <BodyMd className="flex-shrink-0 basis-[150px] text-default-secondary">
+      <BodyMd className="flex-shrink-0 basis-[200px] text-default-secondary">
         <span>{label}</span>
         <span>:</span>
       </BodyMd>
@@ -28,7 +29,7 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
               key={i}
               className="p-4 flex items-center border-b border-inherit gap-4"
             >
-              <Skeleton className="w-[130px] h-[20px] rounded-4" />
+              <Skeleton className="w-[160px] h-[20px] rounded-4" />
               <Skeleton className="w-[150px] h-[20px] rounded-4" />
             </div>
           );
@@ -50,6 +51,19 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
           value={itemDetail?.wholesale_price}
         />
         <ItemDetailSection
+          label="Min Wholesale Quantity"
+          value={
+            Number(itemDetail?.wholesale_quantity) &&
+            `
+          ${formatStockWithUnits({
+            stock: Number(itemDetail.wholesale_quantity ?? 0),
+            primaryUnit: itemDetail?.primary_unit_title,
+            secondaryUnit: itemDetail?.secondary_unit_title,
+            conversionRate: itemDetail?.conversion_rate,
+          })}`
+          }
+        />
+        <ItemDetailSection
           type="cash"
           label="MRP"
           value={itemDetail?.market_price}
@@ -68,7 +82,7 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
             itemDetail?.conversion_rate &&
             itemDetail?.primary_unit_title &&
             itemDetail?.secondary_unit_title &&
-            `${itemDetail.primary_unit_title} = ${itemDetail.conversion_rate} ${itemDetail.secondary_unit_title}`
+            `1 ${itemDetail.primary_unit_title} = ${itemDetail.conversion_rate} ${itemDetail.secondary_unit_title}`
           }
         />
         <ItemDetailSection label="Item code" value={itemDetail?.code} />

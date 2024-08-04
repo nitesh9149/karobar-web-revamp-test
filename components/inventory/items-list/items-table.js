@@ -242,7 +242,7 @@ export function ItemsTable() {
                       )}
                     </TableCell>
                     <TableCell>
-                      {item?.item_type === "service" ? (
+                      {item?.item_type_title === "Service" ? (
                         TABLE_FALLBACK_TEXT
                       ) : item?.net_quantity > item?.low_stock ? (
                         <p className="text-nowrap">

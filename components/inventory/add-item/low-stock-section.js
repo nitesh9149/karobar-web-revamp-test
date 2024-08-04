@@ -21,6 +21,7 @@ import {
   Select,
   SelectContent,
   SelectItemWithItemText,
+  SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
 import * as SelectPrimitive from "@radix-ui/react-select";
@@ -131,12 +132,15 @@ const UnitsInputWIthSelect = React.forwardRef(
         value={value?.type || "primary"}
         className="relative"
       >
-        <SelectPrimitive.Trigger className="absolute inset-y-1 end-1 bg-surface flex items-center justify-start gap-1 px-3 py-2 border border-border hover:bg-secondary text-default text-14 rounded-3 outline-none ring-offset-2 ring-offset-soft focus-visible:ring-2 focus-visible:ring-focus">
+        <SelectTrigger
+          className="absolute inset-y-1 end-1 bg-surface flex items-center justify-start gap-1 px-3 py-2 hover:bg-secondary"
+          endIconClassName="ml-1"
+        >
           <SelectValue />
-          <SelectPrimitive.Icon>
-            <ChevronDown />
-          </SelectPrimitive.Icon>
-        </SelectPrimitive.Trigger>
+        </SelectTrigger>
+        {/* <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger> */}
         <SelectContent align="end">
           {options?.map(({ value, label }) => (
             <SelectItemWithItemText key={value} value={value}>
