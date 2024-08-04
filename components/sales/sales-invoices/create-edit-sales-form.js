@@ -30,7 +30,12 @@ import {
 import { Textarea } from "@/components/ui/text-area";
 import { BodyMd, BodySm } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { cn, extractSerialNumber } from "@/utils";
+import {
+  cn,
+  extractSerialNumber,
+  incrementSerialNumber,
+  updatePrefixInLocalStorage,
+} from "@/utils";
 import { PaymentSelect } from "@/components/payment-select";
 import { MultiImageUpload } from "@/components/multi-image-upload";
 import {
@@ -137,6 +142,7 @@ function CreateEditSalesForm({
         new Date(transactionDetail?.created_on).setHours(0, 0, 0, 0)
       ).toString()
     : "none";
+
   const defaultValues = {
     party: transactionDetail?.party
       ? {
@@ -148,7 +154,7 @@ function CreateEditSalesForm({
       ? { idx: "cash", name: "Cash Sales" }
       : "",
     invoiceNumber: editMode
-      ? extractSerialNumber(transactionDetail?.number, false)
+      ? extractSerialNumber(transactionDetail?.number, type, false)
       : prevSerialNumber,
     date: transactionDetail?.date
       ? new Date(transactionDetail?.date)
@@ -227,39 +233,39 @@ function CreateEditSalesForm({
     .watch("charges")
     ?.reduce((total, curr) => total + Number(curr.charge), 0);
 
+  const { setValue, clearErrors } = form;
+
   useEffect(() => {
-    const discountAmount =
-      Number(discountPercent) > 100
-        ? 0
-        : subtotal * (Number(discountPercent) / 100);
-    if (!isDiscountAmountFocused || Number(discountPercent) === 100) {
-      form.setValue("discount", {
-        discountPercent: discountPercent,
-        discountAmount: Number(discountAmount.toFixed(2)),
-      });
-    }
-    const discountedAmount = subtotal - discountAmount;
-    const taxAmount =
-      taxPercent === "None" ? 0 : discountedAmount * (Number(taxPercent) / 100);
-
-    form.setValue("tax", {
-      taxPercent: taxPercent,
-      taxAmount: Number(taxAmount.toFixed(2)),
-    });
-
-    const updatedRoundOffValue = !isAddRoundOff
-      ? -Number(roundOffValue)
-      : Number(roundOffValue);
-
-    const total =
-      subtotal - discountAmount + taxAmount + charges + updatedRoundOffValue;
-
     if (subtotal) {
-      subtotal &&
-        form.setValue("totalAmount", Number(Number(total).toFixed(2)));
-      form.clearErrors("totalAmount");
-    } else {
-      form.setValue("totalAmount", "");
+      const discountAmount =
+        Number(discountPercent) > 100
+          ? 0
+          : subtotal * (Number(discountPercent) / 100);
+      if (!isDiscountAmountFocused || Number(discountPercent) === 100) {
+        setValue("discount", {
+          discountPercent: discountPercent,
+          discountAmount: Number(discountAmount.toFixed(2)),
+        });
+      }
+      const discountedAmount = subtotal - discountAmount;
+      const taxAmount =
+        taxPercent === "None"
+          ? 0
+          : discountedAmount * (Number(taxPercent) / 100);
+
+      setValue("tax", {
+        taxPercent: taxPercent,
+        taxAmount: Number(taxAmount.toFixed(2)),
+      });
+
+      const updatedRoundOffValue = !isAddRoundOff
+        ? -Number(roundOffValue)
+        : Number(roundOffValue);
+
+      const total =
+        subtotal - discountAmount + taxAmount + charges + updatedRoundOffValue;
+      setValue("totalAmount", Number(Number(total).toFixed(2)));
+      clearErrors("totalAmount");
     }
   }, [
     charges,
@@ -268,29 +274,17 @@ function CreateEditSalesForm({
     taxPercent,
     roundOffValue,
     isDiscountAmountFocused,
-    form,
+    setValue,
+    clearErrors,
     isAddRoundOff,
   ]);
-
-  function calulatedTotal() {
-    const discountAmount =
-      Number(discountPercent) > 100
-        ? 0
-        : subtotal * (Number(discountPercent) / 100);
-    const discountedAmount = subtotal - discountAmount;
-    const taxAmount =
-      taxPercent === "None" ? 0 : discountedAmount * (Number(taxPercent) / 100);
-
-    const total = subtotal - discountAmount + taxAmount + charges;
-    return total;
-  }
 
   const createOrUpdateSalesMutation = useCreateOrUpdateSales({
     editMode,
     onSuccess: (data) => {
-      const newSerialNumber = extractSerialNumber(
-        form.getValues()?.invoiceNumber
-      );
+      const invoiceNumber = form.getValues()?.invoiceNumber;
+      updatePrefixInLocalStorage({ [type]: invoiceNumber.prefix });
+      const newSerialNumber = incrementSerialNumber(invoiceNumber);
       const saveAndAddNewFormValues = {
         ...defaultValues,
         invoiceNumber: newSerialNumber,
@@ -734,68 +728,87 @@ function CreateEditSalesForm({
                       <FormField
                         control={form.control}
                         name="roundOff"
-                        render={({ field }) => (
-                          <FormItem className="flex-row gap-x-4 justify-between items-center">
-                            <FormLabel className="font-normal text-16 flex-shrink-0">
-                              Round Off
-                            </FormLabel>
-                            <FormControl>
-                              <div className="flex items-center gap-2">
-                                <IconButton
-                                  intent={
-                                    !isAddRoundOff
-                                      ? "neutralOutline"
-                                      : "primary"
-                                  }
-                                  onClick={() => {
-                                    setIsAddRoundOff(true);
-                                  }}
-                                >
-                                  <PlusIcon />
-                                </IconButton>
-                                <IconButton
-                                  onClick={() => {
-                                    setIsAddRoundOff(false);
-                                    if (
-                                      Number(field.value) > calulatedTotal()
-                                    ) {
-                                      field.onChange(calulatedTotal());
+                        render={({ field }) => {
+                          function calculatedTotal() {
+                            const discountAmount =
+                              Number(discountPercent) > 100
+                                ? 0
+                                : subtotal * (Number(discountPercent) / 100);
+                            const discountedAmount = subtotal - discountAmount;
+                            const taxAmount =
+                              taxPercent === "None"
+                                ? 0
+                                : discountedAmount * (Number(taxPercent) / 100);
+
+                            const total =
+                              subtotal - discountAmount + taxAmount + charges;
+                            return total;
+                          }
+                          return (
+                            <FormItem className="flex-row gap-x-4 justify-between items-center">
+                              <FormLabel className="font-normal text-16 flex-shrink-0">
+                                Round Off
+                              </FormLabel>
+                              <FormControl>
+                                <div className="flex items-center gap-2">
+                                  <IconButton
+                                    intent={
+                                      !isAddRoundOff
+                                        ? "neutralOutline"
+                                        : "primary"
                                     }
-                                  }}
-                                  intent={
-                                    isAddRoundOff ? "neutralOutline" : "primary"
-                                  }
-                                >
-                                  <MinusIcon />
-                                </IconButton>
-                                <PositiveDecimalInput
-                                  className="w-[130px]"
-                                  startIcon="Rs."
-                                  value={field.value}
-                                  onChange={(value) => {
-                                    if (
-                                      !isAddRoundOff &&
-                                      Number(value) > calulatedTotal()
-                                    ) {
-                                      field.onChange(calulatedTotal());
-                                    } else {
-                                      field.onChange(value);
+                                    onClick={() => {
+                                      setIsAddRoundOff(true);
+                                    }}
+                                  >
+                                    <PlusIcon />
+                                  </IconButton>
+                                  <IconButton
+                                    onClick={() => {
+                                      setIsAddRoundOff(false);
+                                      if (
+                                        Number(field.value) > calculatedTotal()
+                                      ) {
+                                        field.onChange(calculatedTotal());
+                                      }
+                                    }}
+                                    intent={
+                                      isAddRoundOff
+                                        ? "neutralOutline"
+                                        : "primary"
                                     }
-                                  }}
-                                />
-                                <IconButton
-                                  onClick={() => {
-                                    setShowRoundoff(false);
-                                    form.setValue("roundOff", 0);
-                                  }}
-                                  intent="plain"
-                                >
-                                  <TrashIcon />
-                                </IconButton>
-                              </div>
-                            </FormControl>
-                          </FormItem>
-                        )}
+                                  >
+                                    <MinusIcon />
+                                  </IconButton>
+                                  <PositiveDecimalInput
+                                    className="w-[130px]"
+                                    startIcon="Rs."
+                                    value={field.value}
+                                    onChange={(value) => {
+                                      if (
+                                        !isAddRoundOff &&
+                                        Number(value) > calculatedTotal()
+                                      ) {
+                                        field.onChange(calculatedTotal());
+                                      } else {
+                                        field.onChange(value);
+                                      }
+                                    }}
+                                  />
+                                  <IconButton
+                                    onClick={() => {
+                                      setShowRoundoff(false);
+                                      form.setValue("roundOff", 0);
+                                    }}
+                                    intent="plain"
+                                  >
+                                    <TrashIcon />
+                                  </IconButton>
+                                </div>
+                              </FormControl>
+                            </FormItem>
+                          );
+                        }}
                       />
                     </li>
                   )}

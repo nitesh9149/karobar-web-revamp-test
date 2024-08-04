@@ -168,6 +168,9 @@ const InvoiceTableRow = ({
                 name="quantity"
                 onChange={(value) => {
                   field.onChange(value);
+                  if (!value) {
+                    form.setValue("totalAmount", "");
+                  }
                 }}
               />
             );
@@ -183,6 +186,9 @@ const InvoiceTableRow = ({
                 name="amount"
                 onChange={(value) => {
                   field.onChange(value);
+                  if (!value) {
+                    form.setValue("totalAmount", "");
+                  }
                 }}
               />
             );
@@ -315,6 +321,9 @@ const InvoiceTableRow = ({
                   Number(value) /
                   Number(form.getValues("invoiceItems")[index]?.quantity);
                 form.setValue(`invoiceItems.${index}.rate`, rate.toFixed(2));
+              }
+              if (!value) {
+                form.setValue("totalAmount", "");
               }
             };
             return (

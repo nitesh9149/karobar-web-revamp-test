@@ -9,15 +9,16 @@ import {
 } from "@/components/ui/tooltip";
 import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 import { InvoiceLayoutWrapper } from "@/layouts/dashboard";
-import { extractSerialNumber } from "@/utils";
+import { incrementSerialNumber } from "@/utils";
 import { NextSeo } from "next-seo";
 import { InvoiceLoadingSkeleton } from "./[id]";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 
 export default function CreateSalesPage() {
   const { data, isLoading: isLoadingSerialNumber } = useSerialNumbers();
-  const prevSerialNumber = extractSerialNumber(data?.["sale"]);
-  
+
+  const prevSerialNumber = incrementSerialNumber(data, "sale");
+
   const { data: paymentMethods, isLoading: isLoadingPaymentAccount } =
     usePaymentAccounts();
 
@@ -31,7 +32,10 @@ export default function CreateSalesPage() {
           <PageActions>
             <Tooltip>
               <TooltipTrigger asChild>
-                <IconButton href="/settings/feature-settings/transactions" intent="neutralOutline">
+                <IconButton
+                  href="/settings/feature-settings/transactions"
+                  intent="neutralOutline"
+                >
                   <SettingsIcon />
                 </IconButton>
               </TooltipTrigger>

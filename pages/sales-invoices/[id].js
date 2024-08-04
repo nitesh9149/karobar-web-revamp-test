@@ -22,24 +22,19 @@ import {
   useTransactionDetail,
 } from "@/features/transaction/queries-mutations";
 import { InvoiceLayoutWrapper } from "@/layouts/dashboard";
-import { extractSerialNumber } from "@/utils";
 import { NextSeo } from "next-seo";
 import { useRouter } from "next/router";
 
 export default function CreateSalesPage() {
-  const { data, isLoading: isLoadingSerialNumber } = useSerialNumbers();
-  const prevSerialNumber = extractSerialNumber(data?.["sale"]);
-
   const { data: paymentMethods, isLoading: isLoadingPaymentAccount } =
     usePaymentAccounts();
-  
+
   const router = useRouter();
 
   const { data: transactionDetail, isLoading: isLoadingTransactions } =
     useTransactionDetail(router.query.id);
 
-  const isLoading =
-    isLoadingSerialNumber || isLoadingPaymentAccount || isLoadingTransactions;
+  const isLoading = isLoadingPaymentAccount || isLoadingTransactions;
   return (
     <>
       <NextSeo title="Edit Sales Invoice" />
@@ -48,7 +43,10 @@ export default function CreateSalesPage() {
           <PageActions>
             <Tooltip>
               <TooltipTrigger asChild>
-                <IconButton href="/settings/feature-settings/transactions" intent="neutralOutline">
+                <IconButton
+                  href="/settings/feature-settings/transactions"
+                  intent="neutralOutline"
+                >
                   <SettingsIcon />
                 </IconButton>
               </TooltipTrigger>
@@ -63,7 +61,6 @@ export default function CreateSalesPage() {
             <CreateEditSalesForm
               type="sale"
               editMode={true}
-              prevSerialNumber={prevSerialNumber}
               transactionDetail={transactionDetail}
               paymentMethods={paymentMethods}
               showDiscountSection={
