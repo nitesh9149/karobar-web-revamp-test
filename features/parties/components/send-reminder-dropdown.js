@@ -96,8 +96,9 @@ function SendReminderDropdown({ name, phoneNumber, balance = 0 }) {
               }
 
               // open in new tab
+
               window.open(
-                `https://wa.me/${phoneNumber}?text=${composedMessage}`,
+                `https://web.whatsapp.com/send/?phone=${phoneNumber}&text=${composedMessage}`,
                 "_blank"
               );
             }}

@@ -55,6 +55,7 @@ import {
   PARTY_OPENING_BALANCE_TYPES,
 } from "../constants";
 import { calculateOpeningBalanceType } from "../utils";
+import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 
 const CUSTOMER = "customer";
 const SUPPLIER = "supplier";
@@ -140,6 +141,7 @@ const AddEditPartyForm = ({
       if (saveAndAddNewMode) {
         form.reset();
       } else {
+        router.push(`/parties/${data.idx}`);
         afterSuccess();
       }
     },
@@ -386,8 +388,8 @@ const AddEditPartyForm = ({
                           <FormItem>
                             <FormLabel>Opening Balance</FormLabel>
                             <FormControl>
-                              <PositiveDecimalInput
-                                startIcon="Rs."
+                              <InputWithCurrencyPrefix
+                                autoComplete="off"
                                 intent="transparent"
                                 placeholder="eg. 0"
                                 {...field}
@@ -628,8 +630,6 @@ const PartyCategoryCombobox = forwardRef(function (
         toast({ title: message, intent: "destructiveOutline" });
       },
     });
-
-  console.log({ isPending, value });
 
   return (
     <Combobox

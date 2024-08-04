@@ -35,7 +35,11 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty-state";
 import { useDebounce } from "@/hooks/use-debounce";
-import { extractSerialNumber, getInvoiceStatus } from "@/utils";
+import {
+  extractSerialNumber,
+  getInvoiceStatus,
+  incrementSerialNumber,
+} from "@/utils";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { ImageGridWithPreviews } from "@/components/image-preview";
@@ -161,7 +165,7 @@ function PartiesRelatedTransactions() {
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                <TableSkeleton col={6} />
+                <TableSkeleton row={5} col={6} />
               ) : (
                 transactions?.map((transaction) => (
                   <PartyTransactionRow
@@ -359,10 +363,9 @@ function PaymentInOutDropdownMenuItem({
   setDropdownOpen,
   paymentDetails,
 }) {
-  const { data } = useSerialNumbers();
   const { data: paymentAccounts } = usePaymentAccounts();
-  const prevSerialNumber = data?.[type];
-  const serialNumber = extractSerialNumber(prevSerialNumber);
+  const { data } = useSerialNumbers();
+  const serialNumber = incrementSerialNumber(data, type);
 
   return (
     <Dialog
@@ -471,14 +474,14 @@ const sortByOptions = [
     value: "total_amount",
   },
   {
-    label: "Amount: Hight to Low",
+    label: "Amount: High to Low",
     value: "-total_amount",
   },
 ];
 
 const filterByOptions = [
   { label: "All Transactions", value: ALL_TRANSACTIONS },
-  { label: "Sale", value: "sale" },
+  { label: "Sales", value: "sale" },
   { label: "Purchase", value: "purchase" },
   { label: "Payment In", value: "payment-in" },
   { label: "Payment Out", value: "payment-out" },

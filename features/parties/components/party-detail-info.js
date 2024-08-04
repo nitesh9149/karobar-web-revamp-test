@@ -13,7 +13,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { PdfIcon } from "@/components/icons";
 import { Fragment } from "react";
 import { NextSeo } from "next-seo";
-import { getFirstCharUpperCase } from "@/utils";
+import { getInitialsOfFirstTwoWords } from "@/utils";
 import { usePartyDetail } from "../queries-mutations";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { SendReminderDropdown } from "./send-reminder-dropdown";
@@ -58,7 +58,7 @@ function PartyDetailInfo() {
               <Avatar
                 alt={`Profile Picture for ${partyDetail.name}`}
                 src={partyDetail.image}
-                fallback={getFirstCharUpperCase(partyDetail.name)}
+                fallback={getInitialsOfFirstTwoWords(partyDetail.name)}
               />
               <div className="space-y-1.5">
                 <HeadingLg as="h3">{partyDetail.name}</HeadingLg>
