@@ -206,6 +206,7 @@ const TransactionRow = ({ transaction, item }) => {
                 transaction?.net_quantity > 0 ? "primarySoft" : "errorSoft"
               }
             >
+              {/* replace negative sign */}
               {formatStockWithUnits({
                 stock: transaction?.net_quantity,
                 primaryUnit: transaction?.unit_title,

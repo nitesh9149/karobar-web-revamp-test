@@ -97,7 +97,8 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
   });
 
   // if service type then no stock
-  if (type === "detailAction" && item?.item_type === "service") return null;
+  if (type === "detailAction" && item?.item_type_title === "Service")
+    return null;
 
   return (
     <>
@@ -130,10 +131,10 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
           )}
         </DropdownMenuTrigger>
         <DropdownMenuContent hidden={dialogOpen}>
-          {type === "tableAction" && item?.item_type === "product" && (
+          {type === "tableAction" && item?.item_type_title === "Product" && (
             <DropdownMenuLabel>Adjust Stock</DropdownMenuLabel>
           )}
-          {item?.item_type === "product" && (
+          {item?.item_type_title === "Product" && (
             <>
               <Dialog
                 open={isAddStockDialogOpen}
@@ -432,13 +433,7 @@ export function ItemActionDropdown({ item }) {
               Edit Item
             </DropdownMenuItem>
           </Link>
-          <DropdownMenuItem>
-            <DropdownMenuIcon>
-              <ShareIcon />
-            </DropdownMenuIcon>
-            Share Item
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
+          {/* <DropdownMenuSeparator /> */}
           <AlertDialog
             open={isDeleteDialogOpen}
             onOpenChange={() => {
