@@ -31,7 +31,13 @@ import {
   FilledTrashIcon,
 } from "@/components/icons";
 import { Slot } from "@radix-ui/react-slot";
-import { cn, extractSerialNumber, getImageWithPreviews } from "@/utils";
+import {
+  cn,
+  extractSerialNumber,
+  getImageWithPreviews,
+  incrementSerialNumber,
+  updatePrefixInLocalStorage,
+} from "@/utils";
 import { BodySm } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { DeletePaymentAlertDialog } from "./payment-actions";
@@ -115,7 +121,7 @@ const PaymentForm = ({
     resolver: zodResolver(paymentSchema),
     defaultValues: {
       receiptNumber: isEditMode
-        ? extractSerialNumber(paymentDetails?.number, false)
+        ? extractSerialNumber(paymentDetails?.number, type, false)
         : serialNumber,
       date: paymentDetails?.date || new Date(),
       party: paymentDetails?.party
@@ -149,6 +155,7 @@ const PaymentForm = ({
     onSuccess: () => {
       const partyName = form.getValues()?.party?.name;
       const amount = form.getValues()?.totalAmount;
+      const receiptNumber = form.getValues()?.receiptNumber;
       toast({
         intent: isPaymentIn ? "successOutline" : "destructiveOutline",
         title: `${PAYMENT_TYPE_TITLE[type]} ${
@@ -160,11 +167,9 @@ const PaymentForm = ({
           ? `${partyName} has given ${currencyFormatter(amount ?? 0)} to you.`
           : `You gave ${currencyFormatter(amount ?? 0)} to ${partyName}.`,
       });
-
+      updatePrefixInLocalStorage({ [type]: receiptNumber.prefix });
       if (isSaveAndNewMode) {
-        const newSerialNumber = extractSerialNumber(
-          form.getValues()?.receiptNumber
-        );
+        const newSerialNumber = incrementSerialNumber(receiptNumber);
         form.reset({
           receiptNumber: newSerialNumber,
           totalAmount: "",
@@ -179,7 +184,6 @@ const PaymentForm = ({
         setSaveAndNewMode(false);
         return;
       }
-
       closeDialog();
     },
 

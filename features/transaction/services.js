@@ -49,6 +49,26 @@ async function getSerialNumbers() {
   return response.data.meta;
 }
 
+async function addPrefix(params) {
+  const response = await authAxios.post(
+    `/transactions/create-serial-number-prefix/`,
+    {
+      ...params,
+    }
+  );
+  return response.data;
+}
+
+async function deletePrefix(params) {
+  const response = await authAxios.post(
+    `/transactions/create-serial-number-prefix/?delete=true`,
+    {
+      ...params,
+    }
+  );
+  return response.data;
+}
+
 async function updateTransaction({ idx, ...payload }) {
   const response = await authAxios.patch(
     `/business-accounts/transactions/${idx}/`,
@@ -67,6 +87,8 @@ async function deleteTransaction(idx) {
 export {
   getTransactions,
   getSerialNumbers,
+  addPrefix,
+  deletePrefix,
   getTransactionDetail,
   getDeletedTransactionList,
   restoreTransaction,

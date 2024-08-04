@@ -6,6 +6,8 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import {
+  addPrefix,
+  deletePrefix,
   deleteTransaction,
   deleteTransactionPermanently,
   getDeletedTransactionList,
@@ -77,6 +79,28 @@ function useSerialNumbers(options) {
     queryKey: transactionKeys.serialNumbers(),
     queryFn: getSerialNumbers,
     ...options,
+  });
+}
+
+function useAddOrDeletePrefix({
+  isDeleteApi = false,
+  onSuccess,
+  onError,
+  ...rest
+} = {}) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: isDeleteApi ? deletePrefix : addPrefix,
+    onSuccess: (data) => {
+      onSuccess?.(data);
+      queryClient.invalidateQueries({
+        queryKey: transactionKeys.serialNumbers(),
+      });
+    },
+    onError: (data) => {
+      onError?.(data);
+    },
+    ...rest,
   });
 }
 
@@ -169,6 +193,7 @@ export {
   useDeletedTransactions,
   useTransactionDetail,
   useSerialNumbers,
+  useAddOrDeletePrefix,
   useRestoreTransaction,
   useDeleteTransactionPermanently,
   useDeleteTransaction,
