@@ -16,13 +16,6 @@ import {
 import { IconButton } from "@/components/ui/icon-button";
 import { Page, PageActions } from "@/components/ui/page";
 import {
-  Select,
-  SelectContent,
-  SelectItemWithItemText,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   Table,
   TableBody,
   TableCell,
@@ -38,28 +31,28 @@ import {
 import {
   BodyMd,
   BodySm,
-  HeadingLg,
   HeadingMd,
   HeadingXl,
 } from "@/components/ui/typography";
 import { useToggle } from "@/hooks/use-toggle";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useUserStore } from "@/stores/user";
-import { cn, getFirstCharUpperCase } from "@/utils";
+import { cn } from "@/utils";
 import { DropdownMenu } from "@radix-ui/react-dropdown-menu";
 import { Slot } from "@radix-ui/react-slot";
 import Image from "next/image";
 import { Fragment } from "react";
 
-export default function DashboardPage() {
+function DashboardPage() {
   const { user } = useUserStore((state) => state.user);
-  // const [showAmount, toggleShowAmount] = useToggle(true);
+  const [showAmount, toggleShowAmount] = useToggle(true);
 
   return (
     <Page>
       <div className="gap-3 flex md:flex-row flex-col md:items-center">
         <HeadingXl>Welcome {user?.fullName}</HeadingXl>
-        {/* <PageActions className="flex-row sm:ml-0 md:ml-auto">
+
+        <PageActions className="flex-row sm:ml-0 md:ml-auto">
           <Tooltip>
             <TooltipTrigger asChild>
               <IconButton onClick={toggleShowAmount} intent="neutralOutline">
@@ -74,7 +67,7 @@ export default function DashboardPage() {
           <Button size="2" iconStart={PlusIcon}>
             Add Sales
           </Button>
-          <Button size="2" iconStart={PlusIcon}>
+          <Button intent="blue" size="2" iconStart={PlusIcon}>
             Add Purchase
           </Button>
           <DropdownMenu>
@@ -94,378 +87,107 @@ export default function DashboardPage() {
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
-        </PageActions> */}
+        </PageActions>
       </div>
-      {true ? null : (
-        <Fragment>
-          <ul className="mt-8 grid lg:grid-cols-5 gap-6">
-            {stats.map(({ label, value, Icon, className }) => (
-              <li
-                key={label}
-                className="flex items-center gap-x-3 rounded-5 px-4 py-5  border border-soft"
-              >
-                <div
-                  className={cn(
-                    "flex items-center justify-center w-12 h-12 rounded-full bg-fill-primary flex-shrink-0",
-                    className
-                  )}
-                >
-                  <Icon />
-                </div>
 
-                {/* here goes the symbol */}
-                {/* here goes the actual stat's and it's corresosponding label */}
-                <p className="flex flex-col gap-y-2">
-                  <BodySm as="span">{label}</BodySm>
-                  <HeadingLg as="span">Rs. {value}</HeadingLg>
-                </p>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-6 grid  grid-cols-1  md:grid-cols-[1.6fr_1fr] gap-6">
-            {/* left side of the grid */}
-            <div className="space-y-6 ">
-              <DashboardCard>
-                <DashboardHeader>
-                  <HeadingMd>Sales Insights</HeadingMd>
-                  <ButtonLink
-                    href="/sales-insights"
-                    intent="outline"
-                    size="2"
-                    iconEnd={OpenInNewIcon}
-                  >
-                    View Full Stats
-                  </ButtonLink>
-                </DashboardHeader>
-                <DashboardContent>{/* <LineChart /> */}</DashboardContent>
-              </DashboardCard>
+      <Fragment>
+        <div className="mt-6 grid  grid-cols-1  md:grid-cols-[1.6fr_1fr] gap-6">
+          <RecentTransactions />
 
-              <DashboardCard>
-                <DashboardHeader>
-                  <HeadingMd>Recent Transaction</HeadingMd>
-                  <Button size="2" iconEnd={OpenInNewIcon} intent="outline">
-                    View all transactions
-                  </Button>
-                </DashboardHeader>
-                <Table className="rounded-none border-0 rounded-br-5 rounded-bl-5 ">
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Date</TableHead>
-                      <TableHead>Transaction Type</TableHead>
-                      <TableHead>Party Name</TableHead>
-                      <TableHead>Total Amount</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {[...Array(10).keys()].map((id) => {
-                      return (
-                        <TableRow key={id}>
-                          <TableCell>Oct24, 2018</TableCell>
-                          <TableCell>Sales #1</TableCell>
-                          <TableCell>Sabin Thapa</TableCell>
-                          <TableCell>Rs. 70,000</TableCell>
-                        </TableRow>
-                      );
-                    })}
-                  </TableBody>
-                </Table>
-              </DashboardCard>
-
-              {/* banner */}
-              <DashboardBanner />
-            </div>
-            {/* right side of the grid */}
-            <div className="space-y-6">
-              <PersonalCallOutCardSlider />
-              <DashboardCard>
-                <DashboardHeader asChild>
-                  <HeadingMd>
-                    <span>Total Balance</span>
-                    <span>Rs. 10,000</span>
-                  </HeadingMd>
-                </DashboardHeader>
-                <DashboardContent>
-                  <ul className="grid grid-cols-2">
-                    {balanceOptions.map(
-                      ({ id, label, value, Icon, className }) => (
-                        <li key={id} className="flex items-center gap-x-3 py-6">
-                          {/* here goes the icon */}
-                          <div
-                            className={cn(
-                              "flex items-center justify-center bg-surface-secondary w-10 h-10 rounded-4",
-                              className
-                            )}
-                          >
-                            <Icon />
-                          </div>
-                          <p className="flex flex-col space-y-2">
-                            <BodySm as="span">{label}</BodySm>
-                            <BodyMd as="span">Rs. {value}</BodyMd>
-                          </p>
-                        </li>
-                      )
-                    )}
-                  </ul>
-                </DashboardContent>
-              </DashboardCard>
-
-              <DashboardCard>
-                <DashboardHeader>
-                  <HeadingMd>Inventory Stats</HeadingMd>
-                </DashboardHeader>
-                <DashboardContent>
-                  <ul className="grid grid-cols-2">
-                    {inventoryStatOptions.map(
-                      ({ label, value, Icon, className }) => (
-                        <li
-                          key={label}
-                          className="flex items-center gap-x-3 py-6"
-                        >
-                          {/* here goes the icon */}
-                          <div
-                            className={cn(
-                              "flex items-center justify-center w-10 h-10 rounded-4 bg-surface-primary",
-                              className
-                            )}
-                          >
-                            <Icon />
-                          </div>
-                          <p className="flex flex-col space-y-2">
-                            <BodySm as="span">{label}</BodySm>
-                            <BodyMd as="span">{value}</BodyMd>
-                          </p>
-                        </li>
-                      )
-                    )}
-                  </ul>
-                </DashboardContent>
-              </DashboardCard>
-
-              {/* This is a banner */}
-              <DashboardBanner />
-
-              <DashboardCard>
-                <DashboardHeader>
-                  <HeadingMd>Upcoming Reminders (06)</HeadingMd>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <IconButton intent="neutralOutline">
-                        <PlusIcon />
-                      </IconButton>
-                    </TooltipTrigger>
-                    <TooltipContent title="Add New Reminder" />
-                  </Tooltip>
-                </DashboardHeader>
-                <DashboardContent>
-                  <ul className="max-h-80 overflow-y-auto scrollbar-none grid grid-cols-1">
-                    {[...Array(4).keys()].map((id) => (
-                      <li key={id} className="flex py-6 gap-x-2">
-                        {/*here goes the icon */}
-                        <div className="flex items-center text-icon-active justify-center flex-shrink-0 w-12 h-12 rounded-full bg-surface">
-                          <CalendarIcon />
-                        </div>
-                        <div>
-                          <BodyMd>Task Reminder</BodyMd>
-                          <BodySm className="max-w-[90%]">
-                            Reminder title will be here Reminder title will be
-                            here
-                          </BodySm>
-                        </div>
-                        <BodySm className="flex-shrink-0">15 May 2020</BodySm>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="py-4">
-                    <ButtonLink
-                      intent="plain"
-                      className="px-0 py-0"
-                      iconEnd={ChevronRight}
-                      href="/"
-                    >
-                      View all Reminders
-                    </ButtonLink>
-                  </div>
-                </DashboardContent>
-              </DashboardCard>
-            </div>
+          <div className="space-y-6">
+            <PersonalCallOutCardSlider />
+            <UpcomingReminders />
           </div>
-        </Fragment>
-      )}
+        </div>
+      </Fragment>
     </Page>
   );
 }
 
-const stats = [
-  {
-    label: "To Recieve",
-    value: "157,367",
-    Icon: () => (
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="24"
-        height="24"
-        fill="none"
-        viewBox="0 0 24 24"
-      >
-        <mask
-          id="mask0_7131_4928"
-          style={{ maskType: "alpha" }}
-          width="24"
-          height="24"
-          x="0"
-          y="0"
-          maskUnits="userSpaceOnUse"
-        >
-          <path fill="#D9D9D9" d="M0 0H24V24H0z"></path>
-        </mask>
-        <g mask="url(#mask0_7131_4928)">
-          <path
-            fill="#fff"
-            d="M10.664 15.39V5.239c0-.35.119-.645.356-.882.238-.237.532-.356.882-.356.351 0 .645.119.883.356.237.237.355.531.355.882V15.39l3.59-3.59c.228-.227.517-.34.868-.34.35 0 .64.113.866.34.227.227.34.516.34.867 0 .35-.113.64-.34.866L12.77 19.23a1.188 1.188 0 01-.867.371c-.33 0-.619-.124-.866-.371L5.34 13.533c-.227-.227-.34-.515-.34-.866s.113-.64.34-.867c.227-.227.516-.34.867-.34.35 0 .64.113.867.34l3.59 3.59z"
-          ></path>
-        </g>
-      </svg>
-    ),
-  },
+function RecentTransactions() {
+  return (
+    <div className="space-y-6 ">
+      <DashboardCard>
+        <DashboardHeader>
+          <HeadingMd>Recent Transaction</HeadingMd>
+          <Button size="2" iconEnd={OpenInNewIcon} intent="outline">
+            View all transactions
+          </Button>
+        </DashboardHeader>
+        <Table containerClassName="rounded-none border-0 rounded-br-5 rounded-bl-5 ">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Date</TableHead>
+              <TableHead>Transaction Type</TableHead>
+              <TableHead>Party Name</TableHead>
+              <TableHead>Total Amount</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {[...Array(10).keys()].map((id) => {
+              return (
+                <TableRow key={id}>
+                  <TableCell>Oct24, 2018</TableCell>
+                  <TableCell>Sales #1</TableCell>
+                  <TableCell>Sabin Thapa</TableCell>
+                  <TableCell>Rs. 70,000</TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </DashboardCard>
+    </div>
+  );
+}
 
-  {
-    label: "To Give",
-    value: "157,367",
-    className: "bg-fill-error",
-    Icon: () => {
-      return (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="24"
-          height="24"
-          fill="none"
-          viewBox="0 0 24 24"
-        >
-          <mask
-            id="mask0_7131_4936"
-            style={{ maskType: "alpha" }}
-            width="24"
-            height="24"
-            x="0"
-            y="0"
-            maskUnits="userSpaceOnUse"
-          >
-            <path fill="#D9D9D9" d="M0 0H24V24H0z"></path>
-          </mask>
-          <g mask="url(#mask0_7131_4936)">
-            <path
-              fill="#fff"
-              d="M10.664 8.21l-3.59 3.59c-.227.227-.516.34-.867.34-.35 0-.64-.113-.867-.34-.227-.227-.34-.516-.34-.867 0-.35.113-.64.34-.866l5.696-5.696c.247-.247.536-.371.866-.371.33 0 .62.124.867.371l5.695 5.696c.227.227.34.515.34.866s-.113.64-.34.867c-.227.227-.516.34-.866.34-.351 0-.64-.113-.867-.34l-3.59-3.59v10.152c0 .35-.12.645-.357.882a1.198 1.198 0 01-.882.356c-.35 0-.644-.119-.882-.356a1.198 1.198 0 01-.356-.882V8.21z"
-            ></path>
-          </g>
-        </svg>
-      );
-    },
-  },
+function UpcomingReminders() {
+  return (
+    <DashboardCard>
+      <DashboardHeader>
+        <HeadingMd>Upcoming Reminders (06)</HeadingMd>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <IconButton intent="neutralOutline">
+              <PlusIcon />
+            </IconButton>
+          </TooltipTrigger>
+          <TooltipContent title="Add New Reminder" />
+        </Tooltip>
+      </DashboardHeader>
 
-  {
-    label: "Sales (Month)",
-    value: "157,367",
-    Icon: () => {
-      return (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="24"
-          height="24"
-          fill="none"
-          viewBox="0 0 24 24"
-        >
-          <mask
-            id="mask0_7131_4848"
-            style={{ maskType: "alpha" }}
-            width="24"
-            height="24"
-            x="0"
-            y="0"
-            maskUnits="userSpaceOnUse"
-          >
-            <path fill="#D9D9D9" d="M0 0H24V24H0z"></path>
-          </mask>
-          <g mask="url(#mask0_7131_4848)">
-            <path
-              fill="#fff"
-              d="M14.25 21.4c-.383.383-.858.575-1.425.575-.567 0-1.042-.192-1.425-.575l-8.8-8.8c-.183-.183-.33-.4-.438-.65a1.99 1.99 0 01-.162-.8V4c0-.55.196-1.02.587-1.413A1.926 1.926 0 014 2h7.15c.283 0 .55.054.8.163.25.108.467.254.65.437l8.8 8.825c.383.383.575.854.575 1.412a1.92 1.92 0 01-.575 1.413l-7.15 7.15zM6.5 8c.417 0 .77-.146 1.063-.438C7.854 7.271 8 6.918 8 6.5c0-.417-.146-.77-.438-1.063A1.447 1.447 0 006.5 5c-.417 0-.77.146-1.063.438A1.447 1.447 0 005 6.5c0 .417.146.77.438 1.063.291.291.645.437 1.062.437z"
-            ></path>
-          </g>
-        </svg>
-      );
-    },
-  },
+      <DashboardContent>
+        <ul className="max-h-[536px] overflow-y-auto scrollbar-none grid grid-cols-1">
+          {[...Array(10).keys()].map((id) => (
+            <li key={id} className="flex py-6 gap-x-2">
+              <div className="flex items-center text-icon-active justify-center flex-shrink-0 w-12 h-12 rounded-full bg-surface">
+                <CalendarIcon />
+              </div>
+              <div>
+                <BodyMd>Task Reminder</BodyMd>
+                <BodySm className="max-w-[90%]">
+                  Reminder title will be here Reminder title will be here
+                </BodySm>
+              </div>
+              <BodySm className="flex-shrink-0">15 May 2020</BodySm>
+            </li>
+          ))}
+        </ul>
 
-  {
-    label: "Purchase (Month)",
-    value: "157,367",
-    className: "bg-fill-blue",
-    Icon: () => {
-      return (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="24"
-          height="24"
-          fill="none"
-          viewBox="0 0 24 24"
-        >
-          <mask
-            id="mask0_7131_4856"
-            style={{ maskType: "alpha" }}
-            width="24"
-            height="24"
-            x="0"
-            y="0"
-            maskUnits="userSpaceOnUse"
+        <div className="py-4">
+          <ButtonLink
+            intent="plain"
+            className="px-0 py-0"
+            iconEnd={ChevronRight}
+            href="/"
           >
-            <path fill="#D9D9D9" d="M0 0H24V24H0z"></path>
-          </mask>
-          <g mask="url(#mask0_7131_4856)">
-            <path
-              fill="#fff"
-              d="M7 22c-.55 0-1.02-.196-1.412-.587A1.926 1.926 0 015 20c0-.55.196-1.02.588-1.413A1.926 1.926 0 017 18c.55 0 1.02.196 1.412.587C8.804 18.98 9 19.45 9 20s-.196 1.02-.588 1.413A1.926 1.926 0 017 22zm10 0c-.55 0-1.02-.196-1.412-.587A1.926 1.926 0 0115 20c0-.55.196-1.02.588-1.413A1.926 1.926 0 0117 18c.55 0 1.02.196 1.413.587.391.392.587.863.587 1.413s-.196 1.02-.587 1.413A1.926 1.926 0 0117 22zM5.2 4h14.75c.383 0 .675.17.875.513.2.341.208.687.025 1.037l-3.55 6.4c-.183.333-.43.592-.738.775A1.945 1.945 0 0115.55 13H8.1L7 15h11c.283 0 .52.096.712.287.192.192.288.43.288.713s-.096.52-.288.712A.968.968 0 0118 17H7c-.75 0-1.317-.33-1.7-.988-.383-.658-.4-1.312-.05-1.962L6.6 11.6 3 4H2a.968.968 0 01-.712-.288A.968.968 0 011 3c0-.283.096-.52.288-.712A.968.968 0 012 2h1.625c.183 0 .358.05.525.15.167.1.292.242.375.425L5.2 4z"
-            ></path>
-          </g>
-        </svg>
-      );
-    },
-  },
-  {
-    label: "Expense (Month)",
-    value: "157,367",
-    className: "bg-fill-error",
-    Icon: () => {
-      return (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="24"
-          height="24"
-          fill="none"
-          viewBox="0 0 24 24"
-        >
-          <mask
-            id="mask0_7131_4872"
-            style={{ maskType: "alpha" }}
-            width="24"
-            height="24"
-            x="0"
-            y="0"
-            maskUnits="userSpaceOnUse"
-          >
-            <path fill="#D9D9D9" d="M0 0H24V24H0z"></path>
-          </mask>
-          <g mask="url(#mask0_7131_4872)">
-            <path
-              fill="#fff"
-              d="M5 21c-.55 0-1.02-.196-1.413-.587A1.926 1.926 0 013 19V5c0-.55.196-1.02.587-1.413A1.926 1.926 0 015 3h14c.55 0 1.02.196 1.413.587C20.803 3.98 21 4.45 21 5h-8c-1.183 0-2.146.37-2.887 1.112C9.37 6.854 9 7.817 9 9v6c0 1.183.37 2.146 1.113 2.887C10.854 18.63 11.817 19 13 19h8c0 .55-.196 1.02-.587 1.413A1.926 1.926 0 0119 21H5zm8-4c-.55 0-1.02-.196-1.412-.587A1.926 1.926 0 0111 15V9c0-.55.196-1.02.588-1.412A1.926 1.926 0 0113 7h7c.55 0 1.02.196 1.413.588.391.391.587.862.587 1.412v6c0 .55-.196 1.02-.587 1.413A1.926 1.926 0 0120 17h-7zm3-3.5c.433 0 .792-.142 1.075-.425.283-.283.425-.642.425-1.075 0-.433-.142-.792-.425-1.075-.283-.283-.642-.425-1.075-.425-.433 0-.792.142-1.075.425-.283.283-.425.642-.425 1.075 0 .433.142.792.425 1.075.283.283.642.425 1.075.425z"
-            ></path>
-          </g>
-        </svg>
-      );
-    },
-  },
-];
+            View all Reminders
+          </ButtonLink>
+        </div>
+      </DashboardContent>
+    </DashboardCard>
+  );
+}
 
 const addMoreOptions = [
   {
@@ -670,226 +392,6 @@ const addMoreOptions = [
   },
 ];
 
-const balanceOptions = [
-  {
-    id: 1,
-    label: "Cash",
-    value: "5,000",
-    className: "bg-surface-primary",
-    Icon: () => {
-      return (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="20"
-          height="20"
-          fill="none"
-          viewBox="0 0 20 20"
-        >
-          <path
-            fill="#3AB98D"
-            d="M2.5 16.667c-.458 0-.85-.163-1.177-.49A1.605 1.605 0 01.833 15V5.834H2.5V15h14.167v1.667H2.5zm3.333-3.334c-.458 0-.85-.163-1.177-.49a1.605 1.605 0 01-.49-1.176V5c0-.458.164-.85.49-1.177.327-.326.719-.49 1.177-.49H17.5c.458 0 .85.164 1.177.49.326.326.49.719.49 1.177v6.667c0 .458-.164.85-.49 1.177-.326.326-.719.49-1.177.49H5.833zM7.5 11.668c0-.458-.163-.85-.49-1.177A1.605 1.605 0 005.833 10v1.667H7.5zm8.333 0H17.5V10c-.458 0-.85.163-1.177.49-.327.326-.49.719-.49 1.177zm-4.166-.833c.694 0 1.284-.244 1.77-.73a2.41 2.41 0 00.73-1.77c0-.695-.243-1.285-.73-1.771a2.41 2.41 0 00-1.77-.73 2.41 2.41 0 00-1.771.73 2.41 2.41 0 00-.73 1.77c0 .695.244 1.285.73 1.771s1.076.73 1.77.73zM5.833 6.667c.459 0 .851-.163 1.177-.49.327-.326.49-.718.49-1.177H5.833v1.667zm11.667 0V5h-1.667c0 .458.163.85.49 1.177.326.327.719.49 1.177.49z"
-          ></path>
-        </svg>
-      );
-    },
-  },
-  {
-    id: 2,
-    label: "Bank",
-    value: "4,000",
-    className: "bg-surface-info",
-    Icon: () => (
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="20"
-        height="20"
-        fill="none"
-        viewBox="0 0 20 20"
-      >
-        <path
-          fill="#3E63DD"
-          d="M4.167 14.167V8.334h1.666v5.833H4.167zm5 0V8.334h1.666v5.833H9.167zm-7.5 3.333v-1.666h16.666V17.5H1.667zm12.5-3.333V8.334h1.666v5.833h-1.666zm-12.5-7.5V5L10 .833 18.333 5v1.667H1.667z"
-        ></path>
-      </svg>
-    ),
-  },
-
-  {
-    id: 3,
-    label: "Wallet",
-    value: "4,000",
-    Icon: () => (
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="20"
-        height="20"
-        fill="none"
-        viewBox="0 0 20 20"
-      >
-        <path
-          fill="#E54666"
-          d="M4.167 17.5c-.459 0-.851-.163-1.177-.49a1.605 1.605 0 01-.49-1.177V4.167c0-.459.163-.851.49-1.177.326-.327.718-.49 1.177-.49h11.666c.459 0 .851.163 1.177.49.327.326.49.718.49 1.177h-6.667c-.986 0-1.788.309-2.406.927C7.81 5.712 7.5 6.514 7.5 7.5v5c0 .986.309 1.788.927 2.406.618.618 1.42.927 2.406.927H17.5c0 .459-.163.851-.49 1.177-.326.327-.718.49-1.177.49H4.167zm6.666-3.333c-.458 0-.85-.163-1.177-.49a1.605 1.605 0 01-.49-1.177v-5c0-.458.164-.85.49-1.177.327-.326.719-.49 1.177-.49h5.834c.458 0 .85.164 1.177.49.326.326.49.719.49 1.177v5c0 .458-.164.85-.49 1.177-.327.327-.719.49-1.177.49h-5.834zm2.5-2.917c.361 0 .66-.118.896-.354s.354-.535.354-.896-.118-.66-.354-.896a1.214 1.214 0 00-.896-.354c-.36 0-.66.118-.896.354a1.214 1.214 0 00-.354.896c0 .361.118.66.354.896.237.236.535.354.896.354z"
-        ></path>
-      </svg>
-    ),
-  },
-  {
-    id: 4,
-    label: "Wallet",
-    value: "4,000",
-    Icon: () => (
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="20"
-        height="20"
-        fill="none"
-        viewBox="0 0 20 20"
-      >
-        <path
-          fill="#E54666"
-          d="M4.167 17.5c-.459 0-.851-.163-1.177-.49a1.605 1.605 0 01-.49-1.177V4.167c0-.459.163-.851.49-1.177.326-.327.718-.49 1.177-.49h11.666c.459 0 .851.163 1.177.49.327.326.49.718.49 1.177h-6.667c-.986 0-1.788.309-2.406.927C7.81 5.712 7.5 6.514 7.5 7.5v5c0 .986.309 1.788.927 2.406.618.618 1.42.927 2.406.927H17.5c0 .459-.163.851-.49 1.177-.326.327-.718.49-1.177.49H4.167zm6.666-3.333c-.458 0-.85-.163-1.177-.49a1.605 1.605 0 01-.49-1.177v-5c0-.458.164-.85.49-1.177.327-.326.719-.49 1.177-.49h5.834c.458 0 .85.164 1.177.49.326.326.49.719.49 1.177v5c0 .458-.164.85-.49 1.177-.327.327-.719.49-1.177.49h-5.834zm2.5-2.917c.361 0 .66-.118.896-.354s.354-.535.354-.896-.118-.66-.354-.896a1.214 1.214 0 00-.896-.354c-.36 0-.66.118-.896.354a1.214 1.214 0 00-.354.896c0 .361.118.66.354.896.237.236.535.354.896.354z"
-        ></path>
-      </svg>
-    ),
-  },
-];
-
-const inventoryStatOptions = [
-  {
-    label: "Total Item",
-    value: "400",
-    className: "bg-surface-primary",
-    Icon: () => {
-      return (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="20"
-          height="20"
-          fill="none"
-          viewBox="0 0 20 20"
-          className="text-icon-primary"
-        >
-          <mask
-            id="mask0_6985_12437"
-            style={{ maskType: "alpha" }}
-            width="20"
-            height="20"
-            x="0"
-            y="0"
-            maskUnits="userSpaceOnUse"
-          >
-            <path fill="#D9D9D9" d="M0 0H20V20H0z"></path>
-          </mask>
-          <g mask="url(#mask0_6985_12437)">
-            <path
-              fill="currentColor"
-              d="M9.167 18.104v-7.625L2.5 6.625v6.687a1.624 1.624 0 00.833 1.438l5.834 3.354zm1.666 0l5.834-3.354a1.624 1.624 0 00.833-1.438V6.625l-6.667 3.854v7.625zm3.313-11.458l2.458-1.438-5.77-3.312a1.638 1.638 0 00-.834-.23c-.292 0-.57.077-.833.23l-1.646.937 6.625 3.813zM10 9.04l2.48-1.416-6.605-3.833-2.5 1.437L10 9.041z"
-            ></path>
-          </g>
-        </svg>
-      );
-    },
-  },
-  {
-    label: "Stock Value",
-    value: "Rs. 50,000",
-    className: "bg-surface",
-    Icon() {
-      return (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="20"
-          height="20"
-          fill="none"
-          viewBox="0 0 20 20"
-          className="text-icon-active"
-        >
-          <mask
-            id="mask0_6985_12445"
-            style={{ maskType: "alpha" }}
-            width="20"
-            height="20"
-            x="0"
-            y="0"
-            maskUnits="userSpaceOnUse"
-          >
-            <path fill="#D9D9D9" d="M0 0H20V20H0z"></path>
-          </mask>
-          <g mask="url(#mask0_6985_12445)">
-            <path
-              fill="currentColor"
-              d="M10 9.167c2.083 0 3.854-.327 5.313-.98C16.77 7.535 17.5 6.75 17.5 5.833c0-.916-.73-1.701-2.188-2.354C13.854 2.826 12.084 2.5 10 2.5s-3.854.326-5.313.98C3.23 4.131 2.5 4.916 2.5 5.832c0 .917.73 1.702 2.188 2.354 1.458.653 3.229.98 5.312.98zm0 2.083c.57 0 1.281-.059 2.135-.177a13.731 13.731 0 002.47-.573c.79-.264 1.471-.608 2.04-1.031.57-.424.855-.941.855-1.552V10c0 .611-.285 1.129-.854 1.552-.57.424-1.25.767-2.042 1.031-.791.264-1.614.455-2.469.573-.854.118-1.566.177-2.135.177-.57 0-1.281-.059-2.135-.177a13.73 13.73 0 01-2.47-.573c-.79-.264-1.471-.607-2.04-1.03-.57-.425-.855-.942-.855-1.553V7.917c0 .61.285 1.128.854 1.552.57.423 1.25.767 2.042 1.031a13.73 13.73 0 002.469.573c.854.118 1.566.177 2.135.177zm0 4.167c.57 0 1.281-.06 2.135-.177a13.74 13.74 0 002.47-.573c.79-.264 1.471-.608 2.04-1.032.57-.423.855-.94.855-1.552v2.084c0 .61-.285 1.128-.854 1.552-.57.423-1.25.767-2.042 1.031-.791.264-1.614.455-2.469.573-.854.118-1.566.177-2.135.177-.57 0-1.281-.059-2.135-.177a13.73 13.73 0 01-2.47-.573c-.79-.264-1.471-.608-2.04-1.031-.57-.424-.855-.941-.855-1.552v-2.084c0 .611.285 1.129.854 1.552.57.424 1.25.768 2.042 1.032a13.74 13.74 0 002.469.573c.854.118 1.566.177 2.135.177z"
-            ></path>
-          </g>
-        </svg>
-      );
-    },
-  },
-
-  {
-    label: "Low Stock Item",
-    value: "40",
-    className: "bg-surface-orange",
-    Icon() {
-      return (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="20"
-          height="20"
-          fill="none"
-          className="text-icon-orange"
-          viewBox="0 0 20 20"
-        >
-          <g>
-            <path
-              fill="currentColor"
-              d="M11.174 2.094a3.125 3.125 0 00-2.348 0l-1.825.74 7.993 3.109 2.812-1.087a1.456 1.456 0 00-.383-.229l-6.249-2.533zm7.16 3.899l-7.71 2.978v1.916a5.402 5.402 0 013.96-1.72c1.455 0 2.776.575 3.75 1.508V5.993zM9.373 8.97v4.12a5.42 5.42 0 00-.207 1.493c0 .518.072 1.018.208 1.492v1.997a3.125 3.125 0 01-.549-.165l-6.249-2.534a1.458 1.458 0 01-.91-1.351v-8.03L9.375 8.97zm-7.18-4.115L10 7.872l3.264-1.26-7.952-3.093-2.735 1.108c-.141.058-.27.135-.383.23z"
-            ></path>
-            <g clipPath="url(#clip0_6985_12453)">
-              <path
-                fill="currentColor"
-                d="M14.583 16.875c.13 0 .239-.044.327-.132a.444.444 0 00.132-.326.444.444 0 00-.132-.327.444.444 0 00-.327-.132.444.444 0 00-.326.132.443.443 0 00-.132.327c0 .13.044.238.132.326a.443.443 0 00.326.132zm0-1.833c.13 0 .239-.044.327-.132a.444.444 0 00.132-.327V12.75a.444.444 0 00-.132-.327.444.444 0 00-.327-.131.443.443 0 00-.326.131.443.443 0 00-.132.327v1.833c0 .13.044.239.132.327a.444.444 0 00.326.132zm0 4.125c-.634 0-1.23-.12-1.787-.361a4.629 4.629 0 01-1.455-.98 4.63 4.63 0 01-.98-1.455A4.463 4.463 0 0110 14.583c0-.634.12-1.23.36-1.787a4.63 4.63 0 01.98-1.455 4.63 4.63 0 011.456-.98A4.464 4.464 0 0114.583 10c.634 0 1.23.12 1.788.36a4.63 4.63 0 011.455.98c.412.413.74.898.98 1.456.24.558.36 1.153.36 1.787 0 .634-.12 1.23-.36 1.788a4.627 4.627 0 01-.98 1.455c-.413.412-.898.74-1.455.98a4.461 4.461 0 01-1.788.36z"
-              ></path>
-            </g>
-          </g>
-          <defs>
-            <clipPath id="clip0_6985_12453">
-              <path
-                fill="#fff"
-                d="M0 0H9.167V9.167H0z"
-                transform="translate(10 10)"
-              ></path>
-            </clipPath>
-          </defs>
-        </svg>
-      );
-    },
-  },
-
-  {
-    label: "Out of Stock Items",
-    value: "10",
-    className: "bg-surface-error",
-    Icon() {
-      return (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="20"
-          height="20"
-          fill="none"
-          viewBox="0 0 20 20"
-          className="text-icon-error"
-        >
-          <path
-            fill="currentColor"
-            d="M11.174 2.094a3.125 3.125 0 00-2.348 0l-1.825.74 7.993 3.109 2.812-1.087a1.456 1.456 0 00-.383-.229l-6.249-2.533zm7.16 3.899l-7.71 2.978v1.916a5.402 5.402 0 013.96-1.72c1.455 0 2.776.575 3.75 1.508V5.993zM9.373 8.97v4.12a5.42 5.42 0 00-.207 1.493c0 .518.072 1.018.208 1.492v1.997a3.125 3.125 0 01-.549-.165l-6.249-2.534a1.458 1.458 0 01-.91-1.351v-8.03L9.375 8.97zm-7.18-4.115L10 7.872l3.264-1.26-7.952-3.093-2.735 1.108c-.141.058-.27.135-.383.23zm16.973 9.728a4.583 4.583 0 11-9.167 0 4.583 4.583 0 019.167 0zm-5.956-1.961a.417.417 0 00-.589.59l1.372 1.371-1.372 1.372a.417.417 0 10.59.59l1.371-1.373 1.372 1.372a.417.417 0 10.59-.589l-1.372-1.372 1.372-1.372a.417.417 0 00-.59-.59l-1.372 1.373-1.372-1.372z"
-          ></path>
-        </svg>
-      );
-    },
-  },
-];
-
 function EyeSlashIcon() {
   return (
     <svg
@@ -950,13 +452,13 @@ function OpenInNewIcon() {
   );
 }
 
-export function DashboardCard({ className, ...props }) {
+function DashboardCard({ className, ...props }) {
   return (
     <div className={cn("border-soft border rounded-5", className)} {...props} />
   );
 }
 
-export function DashboardHeader({ asChild = false, className, ...props }) {
+function DashboardHeader({ asChild = false, className, ...props }) {
   const Comp = asChild ? Slot : "div";
   return (
     <Comp
@@ -966,21 +468,11 @@ export function DashboardHeader({ asChild = false, className, ...props }) {
   );
 }
 
-export function DashboardContent(props) {
+function DashboardContent(props) {
   return <div className="px-4" {...props} />;
 }
 
-function DashboardBanner() {
-  return (
-    <div className="relative h-[150px] overflow-hidden bg-surface rounded-5 shadow-2">
-      <Image
-        fill
-        alt="Banner"
-        className="object-cover"
-        src="https://images.unsplash.com/photo-1622611404296-6d9bca423567?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
-      />
-    </div>
-  );
-}
-
 DashboardLayoutWrapper(DashboardPage);
+
+export { DashboardCard, DashboardHeader, DashboardContent };
+export default DashboardPage;
