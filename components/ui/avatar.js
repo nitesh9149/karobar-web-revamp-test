@@ -4,14 +4,10 @@ import * as AvatarPrimitive from "@radix-ui/react-avatar";
 import { cn } from "@/utils";
 import { cva } from "class-variance-authority";
 
-const avatarVariants = cva(
+const avatarSizeVariants = cva(
   "flex text-18 font-medium aspect-square overflow-hidden shrink-0",
   {
     variants: {
-      intent: {
-        solid: "bg-fill-primary text-primary-on-bg-fill",
-        soft: "bg-surface-primary text-primary-hover",
-      },
       size: {
         1: "rounded-3 w-10 !text-16",
         2: "rounded-3 w-12",
@@ -21,17 +17,31 @@ const avatarVariants = cva(
       },
     },
     defaultVariants: {
-      intent: "solid",
       size: 2,
     },
   }
 );
 
+const avatarFallbackVariants = cva(
+  "flex h-full w-full items-center justify-center",
+  {
+    variants: {
+      intent: {
+        solid: "bg-fill-primary text-primary-on-bg-fill",
+        soft: "bg-surface-primary text-primary-hover",
+      },
+    },
+    defaultVariants: {
+      intent: "solid",
+    },
+  }
+);
+
 const Avatar = React.forwardRef(
-  ({ className, variant, size, ...props }, ref) => (
+  ({ className, intent, size, ...props }, ref) => (
     <AvatarPrimitive.Root
       ref={ref}
-      className={cn(avatarVariants({ className, variant, size }))}
+      className={cn(avatarSizeVariants({ className, intent, size }))}
       {...props}
     />
   )
@@ -49,13 +59,15 @@ const AvatarImage = React.forwardRef(({ className, ...props }, ref) => (
 
 AvatarImage.displayName = AvatarPrimitive.Image.displayName;
 
-const AvatarFallback = React.forwardRef(({ className, ...props }, ref) => (
-  <AvatarPrimitive.Fallback
-    ref={ref}
-    className={cn("flex h-full w-full items-center justify-center", className)}
-    {...props}
-  />
-));
+const AvatarFallback = React.forwardRef(
+  ({ intent, className, ...props }, ref) => (
+    <AvatarPrimitive.Fallback
+      ref={ref}
+      className={cn(avatarFallbackVariants({ intent, className }))}
+      {...props}
+    />
+  )
+);
 
 AvatarFallback.displayName = AvatarPrimitive.Fallback.displayName;
 
