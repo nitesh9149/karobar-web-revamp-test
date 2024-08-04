@@ -152,7 +152,7 @@ const DefaultUnitForm = ({
                       />
                     </FormControl>
                     <FormMessage />
-                    {watchPrimaryUnit && (
+                    {watchPrimaryUnit && watchSecondaryUnit && (
                       <div className="flex gap-2 items-center text-16 pt-1">
                         <span aria-hidden className="text-primary">
                           <svg
@@ -171,7 +171,7 @@ const DefaultUnitForm = ({
                         <span>
                           1 {primaryShort}{" "}
                           <span className="text-default-secondary">
-                            = {field.value || ""}{" "}
+                            = {field.value || "?"}{" "}
                             {watchSecondaryUnit ? secondaryShort : "?"}
                           </span>
                         </span>

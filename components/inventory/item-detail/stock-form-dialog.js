@@ -224,7 +224,11 @@ function StockForm({
 
   return (
     <Form {...form}>
-      <form {...props} onSubmit={form.handleSubmit(onSubmit)}>
+      <form
+        autoComplete="off"
+        {...props}
+        onSubmit={form.handleSubmit(onSubmit)}
+      >
         <DialogContentBorderedScrollableArea>
           <div className="flex flex-col gap-y-6">
             <div className="space-y-2">
@@ -319,7 +323,6 @@ function StockForm({
                     </FormLabel>
                     <FormControl>
                       <PositiveDecimalInput
-                        decimalPlace={inventorySettings.decimalPlaces}
                         intent="transparent"
                         startIcon="Rs."
                         disabled={disableField}

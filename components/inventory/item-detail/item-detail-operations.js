@@ -4,6 +4,7 @@ import {
   AddStockIcon,
   ChevronDown,
   EditIcon,
+  EditItemIcon,
   ReduceStockIcon,
   ShareIcon,
   TrashIcon,
@@ -97,7 +98,8 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
   });
 
   // if service type then no stock
-  if (type === "detailAction" && item?.item_type === "service") return null;
+  if (type === "detailAction" && item?.item_type_title === "Service")
+    return null;
 
   return (
     <>
@@ -121,7 +123,6 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
           ) : (
             <Button
               iconEnd={ChevronDown}
-              intent="outline"
               // className="flex-shrink-0"
               size="2"
             >
@@ -130,10 +131,10 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
           )}
         </DropdownMenuTrigger>
         <DropdownMenuContent hidden={dialogOpen}>
-          {type === "tableAction" && item?.item_type === "product" && (
+          {type === "tableAction" && item?.item_type_title === "Product" && (
             <DropdownMenuLabel>Adjust Stock</DropdownMenuLabel>
           )}
-          {item?.item_type === "product" && (
+          {item?.item_type_title === "Product" && (
             <>
               <Dialog
                 open={isAddStockDialogOpen}
@@ -418,9 +419,12 @@ export function ItemActionDropdown({ item }) {
     <>
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
         <DropdownMenuTrigger asChild>
-          <IconButton intent="neutralOutline">
+          {/* <IconButton intent="neutralOutline">
             <VerticalDotIcon />
-          </IconButton>
+          </IconButton> */}
+          <Button size="2" intent="outline" iconStart={EditItemIcon}>
+            Manage Item
+          </Button>
         </DropdownMenuTrigger>
 
         <DropdownMenuContent hidden={dialogOpen}>
@@ -432,13 +436,7 @@ export function ItemActionDropdown({ item }) {
               Edit Item
             </DropdownMenuItem>
           </Link>
-          <DropdownMenuItem>
-            <DropdownMenuIcon>
-              <ShareIcon />
-            </DropdownMenuIcon>
-            Share Item
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
+          {/* <DropdownMenuSeparator /> */}
           <AlertDialog
             open={isDeleteDialogOpen}
             onOpenChange={() => {
