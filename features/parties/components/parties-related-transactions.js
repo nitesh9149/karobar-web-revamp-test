@@ -471,11 +471,11 @@ const sortByOptions = [
   },
   {
     label: "Amount: Low to High",
-    value: "total_amount",
+    value: "abs_total_amount",
   },
   {
     label: "Amount: High to Low",
-    value: "-total_amount",
+    value: "-abs_total_amount",
   },
 ];
 
