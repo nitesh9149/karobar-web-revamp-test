@@ -18,13 +18,6 @@ import { cn } from "@/utils";
 import { useState } from "react";
 import { TableEmptySection } from "./table-empty";
 import { RemarkHoverCard } from "@/components/hover-cards";
-import {
-  Select,
-  SelectContent,
-  SelectItemWithItemText,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useDebounce } from "@/hooks/use-debounce";
 import { Badge } from "@/components/ui/badge";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
@@ -35,11 +28,24 @@ import { Dialog } from "@/components/ui/dialog";
 import { useRouter } from "next/router";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatStockWithUnits } from "../format-stock-with-units";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import { UnfoldIcon } from "@/components/icons";
+import { ItemOperationDropdown } from "./item-detail-operations";
 
 export function ItemActivityTabbedView({ item }) {
   const router = useRouter();
   const itemId = router.query.id;
-  const [itemType, setItemType] = useState(itemTypeOptions[0].value);
+  const [filter, setFilter] = useState(itemActivityFilterOptions[0].value);
+  const [sortBy, setSortBy] = useState(itemActivitySortOptions[0].value);
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search);
   const {
@@ -51,8 +57,8 @@ export function ItemActivityTabbedView({ item }) {
   } = useInfiniteInventoryTransactionList({
     idx: itemId,
     q: debouncedSearch,
-    type: itemType === "all" ? "" : itemType,
-    ordering: "date",
+    type: filter === "all" ? "" : filter,
+    ordering: sortBy,
   });
 
   const transactionsCount = transactions?.pages?.[0]?.count ?? 0;
@@ -67,7 +73,10 @@ export function ItemActivityTabbedView({ item }) {
     });
 
   const isInitialFetch =
-    transactions && !debouncedSearch && itemType === itemTypeOptions[0].value;
+    transactions &&
+    !debouncedSearch &&
+    filter === itemActivityFilterOptions[0].value &&
+    sortBy === itemActivitySortOptions[0].value;
 
   return (
     <div>
@@ -79,12 +88,9 @@ export function ItemActivityTabbedView({ item }) {
             <Skeleton className="w-[124px] h-8 rounded-4" />
           </div>
         ) : (
-          (debouncedSearch !== "" ||
-            itemType !== "all" ||
-            transactionsCount > 0) && (
-            <div className="ml-auto flex gap-x-3">
-              <ExpandableSearch value={search} onChange={setSearch} />
-              <Select value={itemType} onValueChange={setItemType}>
+          <div className="ml-auto flex gap-x-3">
+            <ExpandableSearch value={search} onChange={setSearch} />
+            {/* <Select value={itemType} onValueChange={setItemType}>
                 <SelectTrigger intent="outline">
                   <SelectValue placeholder="Type" />
                 </SelectTrigger>
@@ -95,9 +101,41 @@ export function ItemActivityTabbedView({ item }) {
                     </SelectItemWithItemText>
                   ))}
                 </SelectContent>
-              </Select>
-            </div>
-          )
+              </Select> */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button iconStart={UnfoldIcon} size="2" intent="outline">
+                  Sort
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuLabel>Sort By</DropdownMenuLabel>
+                <DropdownMenuRadioGroup
+                  value={sortBy}
+                  onValueChange={setSortBy}
+                >
+                  {itemActivitySortOptions.map(({ label, value }) => (
+                    <DropdownMenuRadioItem key={value} value={value}>
+                      {label}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuLabel>Filter By</DropdownMenuLabel>
+                <DropdownMenuRadioGroup
+                  value={filter}
+                  onValueChange={setFilter}
+                >
+                  {itemActivityFilterOptions.map(({ label, value }) => (
+                    <DropdownMenuRadioItem key={value} value={value}>
+                      {label}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <ItemOperationDropdown item={item} />
+          </div>
         )}
       </div>
       {!isLoading && transactionsCount < 1 ? (
@@ -212,7 +250,9 @@ const TransactionRow = ({ transaction, item }) => {
                 primaryUnit: transaction?.unit_title,
                 secondaryUnit: transaction?.secondary_unit_title,
                 conversionRate: transaction?.conversion_rate,
-              })?.replace(/^-/, "")}
+              })
+                ?.toString()
+                ?.replace(/^-/, "")}
             </Badge>
           </TableCell>
         )}
@@ -248,7 +288,18 @@ const TransactionRow = ({ transaction, item }) => {
   );
 };
 
-const itemTypeOptions = [
+const itemActivitySortOptions = [
+  {
+    label: "Latest",
+    value: "date",
+  },
+  {
+    label: "Oldest",
+    value: "-date",
+  },
+];
+
+const itemActivityFilterOptions = [
   {
     label: "All Activity",
     value: "all",

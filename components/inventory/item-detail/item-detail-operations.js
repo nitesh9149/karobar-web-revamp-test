@@ -4,6 +4,7 @@ import {
   AddStockIcon,
   ChevronDown,
   EditIcon,
+  EditItemIcon,
   ReduceStockIcon,
   ShareIcon,
   TrashIcon,
@@ -122,7 +123,6 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
           ) : (
             <Button
               iconEnd={ChevronDown}
-              intent="outline"
               // className="flex-shrink-0"
               size="2"
             >
@@ -419,9 +419,12 @@ export function ItemActionDropdown({ item }) {
     <>
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
         <DropdownMenuTrigger asChild>
-          <IconButton intent="neutralOutline">
+          {/* <IconButton intent="neutralOutline">
             <VerticalDotIcon />
-          </IconButton>
+          </IconButton> */}
+          <Button size="2" intent="outline" iconStart={EditItemIcon}>
+            Manage Item
+          </Button>
         </DropdownMenuTrigger>
 
         <DropdownMenuContent hidden={dialogOpen}>
