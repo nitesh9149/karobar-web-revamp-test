@@ -109,7 +109,10 @@ export const PartiesCategories = () => {
 
                       <TableCell action className="gap-3">
                         <EditCategoryDialog name={name} idx={idx} />
-                        <DeleteCategoryDialog idx={idx} />
+                        <DeleteCategoryDialog
+                          idx={idx}
+                          canDelete={total_parties === 0}
+                        />
                       </TableCell>
                     </TableRow>
                   ))
@@ -143,7 +146,7 @@ export const PartiesCategories = () => {
   );
 };
 
-const DeleteCategoryDialog = ({ idx }) => {
+const DeleteCategoryDialog = ({ idx, canDelete }) => {
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const { mutate, isPending } = useDeletePartyCategory({
@@ -152,6 +155,13 @@ const DeleteCategoryDialog = ({ idx }) => {
         title: "Party category deleted successfully",
       });
       setOpen(false);
+    },
+
+    onError(error) {
+      toast({
+        intent: "destructiveOutline",
+        title: error?.response?.data?.detail ?? "Something went wrong",
+      });
     },
   });
 
@@ -168,24 +178,29 @@ const DeleteCategoryDialog = ({ idx }) => {
       </AlertDialogTrigger>
       <AlertDialogContentBasic
         className="lg:max-w-md"
-        title="Delete Category"
-        description="Are you sure you want to delete the party category?
-"
+        title={canDelete ? "Delete Category?" : "Cannot Delete This Category"}
+        description={
+          canDelete
+            ? "Are you sure you want to delete the party category?"
+            : "You can't delete this category because there are parties linked to it. Please remove the parties before deleting the category."
+        }
       >
         <AlertDialogFooter>
           <AlertDialogCancel asChild>
             <Button intent="outline" size="2">
-              Cancel
+              {canDelete ? "No, Keep" : "Okay, Got It"}
             </Button>
           </AlertDialogCancel>
-          <ButtonWithLoader
-            size="2"
-            intent="danger"
-            onClick={() => mutate(idx)}
-            disabledAndLoading={isPending}
-          >
-            Yes, Delete
-          </ButtonWithLoader>
+          {canDelete && (
+            <ButtonWithLoader
+              size="2"
+              intent="danger"
+              onClick={() => mutate(idx)}
+              disabledAndLoading={isPending}
+            >
+              Yes, Delete
+            </ButtonWithLoader>
+          )}
         </AlertDialogFooter>
       </AlertDialogContentBasic>
     </AlertDialog>

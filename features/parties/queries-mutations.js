@@ -94,7 +94,7 @@ function useCreateOrUpdatePartyCategory(editMode, { onSuccess, onError }) {
   });
 }
 
-function useDeletePartyCategory({ onSuccess }) {
+function useDeletePartyCategory({ onSuccess, onError }) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: deletePartyCategory,
@@ -103,6 +103,10 @@ function useDeletePartyCategory({ onSuccess }) {
         queryKey: partyKeys.categoryLists(),
       });
       onSuccess?.(data);
+    },
+
+    onError: (error) => {
+      onError?.(error);
     },
   });
 }
