@@ -9,13 +9,21 @@ import {
 } from "@/components/ui/tooltip";
 import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 import { InvoiceLayoutWrapper } from "@/layouts/dashboard";
-import { extractSerialNumber } from "@/utils";
+import { incrementSerialNumber } from "@/utils";
 import { NextSeo } from "next-seo";
 import { InvoiceLoadingSkeleton } from "./[id]";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 
 export default function CreateSalesPage() {
-  const { data, isLoading } = useSerialNumbers();
-  const prevSerialNumber = extractSerialNumber(data?.["sale"]);
+  const { data, isLoading: isLoadingSerialNumber } = useSerialNumbers();
+
+  const prevSerialNumber = incrementSerialNumber(data, "sale");
+
+  const { data: paymentMethods, isLoading: isLoadingPaymentAccount } =
+    usePaymentAccounts();
+
+  const isLoading = isLoadingSerialNumber || isLoadingPaymentAccount;
+
   return (
     <>
       <NextSeo title="Create Sales Invoice" />
@@ -24,7 +32,10 @@ export default function CreateSalesPage() {
           <PageActions>
             <Tooltip>
               <TooltipTrigger asChild>
-                <IconButton intent="neutralOutline">
+                <IconButton
+                  href="/settings/feature-settings/transactions"
+                  intent="neutralOutline"
+                >
                   <SettingsIcon />
                 </IconButton>
               </TooltipTrigger>
@@ -39,6 +50,7 @@ export default function CreateSalesPage() {
             <CreateEditSalesForm
               type="sale"
               editMode={false}
+              paymentMethods={paymentMethods}
               prevSerialNumber={prevSerialNumber}
             />
           )}

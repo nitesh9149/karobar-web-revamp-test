@@ -211,7 +211,7 @@ function incrementSerialNumber(data, type = "") {
   const incrementedSerialNumber = {
     prefix: findLatestPrefix?.prefix || "None",
     serialNumber:
-      Number(findLatestPrefix?.last_number || findLatestPrefix?.serialNumber) +
+      Number(findLatestPrefix?.serialNumber || findLatestPrefix?.last_number) +
       1,
   };
 

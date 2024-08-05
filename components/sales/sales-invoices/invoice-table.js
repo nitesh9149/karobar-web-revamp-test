@@ -87,7 +87,7 @@ function InvoiceTable({ form, inventorySettings, taxRate, editMode }) {
                       amount: "",
                     })
                   }
-                  className="p-3"
+                  className="px-0 py-1 my-2"
                 >
                   Add Billing Item
                 </Button>
