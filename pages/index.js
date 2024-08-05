@@ -1,4 +1,4 @@
-import { PersonalCallOutCardSlider } from "@/components/dashboard/personal-call-out-card-slider";
+import { PersonalCallOutCardSlider } from "@/features/dashboard/components/personal-call-out-card-slider";
 import {
   CalendarIcon,
   ChevronDown,
@@ -42,9 +42,9 @@ import {
   HeadingMd,
   HeadingXl,
 } from "@/components/ui/typography";
-import { useAuth } from "@/context/auth";
 import { useToggle } from "@/hooks/use-toggle";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import { useUserStore } from "@/stores/user";
 import { cn, getFirstCharUpperCase } from "@/utils";
 import { DropdownMenu } from "@radix-ui/react-dropdown-menu";
 import { Slot } from "@radix-ui/react-slot";
@@ -52,7 +52,7 @@ import Image from "next/image";
 import { Fragment } from "react";
 
 export default function DashboardPage() {
-  const { user } = useAuth();
+  const { user } = useUserStore((state) => state.user);
   // const [showAmount, toggleShowAmount] = useToggle(true);
 
   return (

@@ -16,16 +16,7 @@ import {
 import { Input, PositiveDecimalInput } from "../ui/input";
 import { Label } from "../ui/label";
 import { ButtonRadioGroup, ButtonRadioItem } from "../ui/button-radio-group";
-import { PricesDropdownInput } from "../inventory/add-item/add-item-form";
 import { cn, convertToFloat } from "@/utils";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectItemText,
-  SelectTrigger,
-  SelectValue,
-} from "../ui/select";
 import {
   useAllInventoryUnits,
   useCreateOrUpdateInventoryItem,
@@ -42,6 +33,8 @@ import {
 } from "../ui/command";
 import { forwardRef, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
 
 const AddNewItemDialogContent = ({ title, children, ...props }) => {
   return (
@@ -59,6 +52,7 @@ const AddnewItemForm = ({
 }) => {
   const { toast } = useToast();
   const form = useForm({
+    resolver: zodResolver(addInventoryFormSchema),
     defaultValues: {
       name: initialvalues?.name || "",
       category: "",
@@ -136,7 +130,7 @@ const AddnewItemForm = ({
     const meta = { batch: null, serial: null };
     const formData = new FormData();
     formData.append("name", name);
-    formData.append("category", category);
+    formData.append("category", category?.idx);
     formData.append("meta", JSON.stringify(meta));
     formData.append("item_type", itemType);
     formData.append("sales_price", convertToFloat(salesPrice?.price));
@@ -169,7 +163,7 @@ const AddnewItemForm = ({
                   <FormItem>
                     <FormLabel>Item Name</FormLabel>
                     <FormControl>
-                      <Input placeholder="eg Noodles" {...field} />
+                      <Input intent="transparent" placeholder="eg Noodles" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -239,6 +233,7 @@ const AddnewItemForm = ({
                       <FormControl>
                         <PositiveDecimalInput
                           value={value.price}
+                          intent="transparent"
                           onChange={(val) => onChange({ ...value, price: val })}
                           startIcon="Rs. "
                           {...rest}
@@ -258,6 +253,7 @@ const AddnewItemForm = ({
                         <FormControl>
                           <PositiveDecimalInput
                             value={value?.price}
+                            intent="transparent"
                             onChange={(val) =>
                               onChange({ ...value, price: val })
                             }
@@ -436,5 +432,25 @@ const itemTypes = [
   { label: "Product", value: "product" },
   { label: "Service", value: "service" },
 ];
-
+const addInventoryFormSchema = z
+  .object({
+    name: z.string().min(1, { message: "Item Name is required" }),
+    category: z.any().optional(),
+    itemType: z.string().optional(),
+    primaryUnit: z.string().optional(),
+    secondaryUnit: z.string().optional(),
+    conversionRate: z.any().optional(),
+    salesPrice: z.any().optional(),
+    purchasePrice: z.any().optional(),
+  })
+  .refine(
+    (val) =>
+      val.category !== "" &&
+      val.category !== null &&
+      val.category !== undefined,
+    {
+      message: "Category is required.",
+      path: ["category"],
+    }
+  );
 export { AddnewItemForm, AddNewItemDialogContent };

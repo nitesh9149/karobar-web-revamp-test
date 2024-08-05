@@ -302,6 +302,7 @@ const InventorySettingsCard = ({
   info = "This is info",
   checked,
   onChange,
+  controlled = false,
   ...props
 }) => {
   return (
@@ -325,8 +326,8 @@ const InventorySettingsCard = ({
       <Switch
         aria-label={title}
         aria-description={description || ""}
-        defaultChecked={checked}
-        onCheckedChange={debounce(onChange, 300)}
+        {...(controlled ? { checked } : { defaultChecked: checked })}
+        onCheckedChange={debounce(onChange)}
         {...props}
       />
     </div>
@@ -388,6 +389,27 @@ const DefaultUnitSection = ({
     !!inventorySettings?.defaultUnit?.isSelected
   );
 
+  // we call this if user doesnot set default units when dialog is open
+  const handleDefaultSelected = () => {
+    setIsDefaultUnitSelected(false);
+    handleMutate();
+  };
+
+  const handleMutate = () => {
+    const mutateData = {
+      default_unit: {
+        is_selected: !isDefaultUnitSelected,
+        primary_unit: "",
+        secondary_unit: "",
+        conversion_rate: "",
+      },
+    };
+    updateInventorySetting(snakeToCamelCase(mutateData));
+    mutate({
+      meta: mutateData,
+    });
+  };
+
   const onSubmit = (values) => {
     const { primaryUnit, secondaryUnit, conversionRate } = values;
     const mutateData = {
@@ -409,6 +431,7 @@ const DefaultUnitSection = ({
     <>
       <div className="space-y-3 py-5">
         <InventorySettingsCard
+          controlled
           title="Default Unit"
           info="If your inventory items majorly have the same unit, you can enable it to set the default primary & secondary unit for all new items so that you don't have to add the item unit again. You also can change the unit of the items which doesn't need to have this default unit too."
           checked={isDefaultUnitSelected}
@@ -416,22 +439,10 @@ const DefaultUnitSection = ({
             setIsDefaultUnitSelected(checked);
             if (checked) {
               setDialogOpen(true);
+            } else {
+              // clearing the unit data when turning off the setting
+              handleMutate();
             }
-            const mutateData = {
-              default_unit: {
-                is_selected: checked,
-                primary_unit:
-                  inventorySettings?.default_unit?.primary_unit || "",
-                secondary_unit:
-                  inventorySettings?.default_unit?.secondary_unit || "",
-                conversion_rate:
-                  inventorySettings?.default_unit?.conversion_rate || "",
-              },
-            };
-            updateInventorySetting(snakeToCamelCase(mutateData));
-            mutate({
-              meta: mutateData,
-            });
           }}
         />
       </div>
@@ -451,6 +462,7 @@ const DefaultUnitSection = ({
               conversionRate: inventorySettings?.defaultUnit?.conversionRate,
             }}
             action={onSubmit}
+            closeSection={handleDefaultSelected}
           />
         </DefaultUnitDialogContent>
       </Dialog>
@@ -474,12 +486,12 @@ const pricingOptions = [
     mutateValue: "wholesale_price",
     info: "Turn on this setting to enable wholesale pricing for items. Item will be billed at wholesale price if the quantity is greater than or equal to the minimum wholesale quantity.",
   },
-  {
-    title: "Item Wise Tax",
-    value: "itemWiseTax",
-    mutateValue: "item_wise_tax",
-    info: "It enables you to apply tax separately for each item in your sales & purchase transactions. You can use it if you are charging different tax on each item.",
-  },
+  // {
+  //   title: "Item Wise Tax",
+  //   value: "itemWiseTax",
+  //   mutateValue: "item_wise_tax",
+  //   info: "It enables you to apply tax separately for each item in your sales & purchase transactions. You can use it if you are charging different tax on each item.",
+  // },
   {
     title: "Market Price (MRP)",
     value: "mrp",

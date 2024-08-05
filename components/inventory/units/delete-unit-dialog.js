@@ -76,7 +76,7 @@ function DeleteUnitDialog({ idx }) {
             <IconButton
               intent="ghost"
               className="text-icon-error hover:text-icon-error hover:bg-surface-error-hover"
-              label="Units Edit Button"
+              label="Units delete Button"
               onClick={() => deleteUnitMutation.mutate({ has_items: true })}
             >
               <TrashIcon />

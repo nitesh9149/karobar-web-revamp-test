@@ -3,6 +3,7 @@ import { extendTailwindMerge } from "tailwind-merge";
 import { formatDate as fd } from "date-fns/format";
 import { formatDistance } from "date-fns";
 import _debounce from "lodash/debounce";
+import { LAST_USED_PREFIX_KEY } from "./data/constants";
 
 function debounce(fn, wait = 300, options) {
   return _debounce(fn, wait, options);
@@ -177,33 +178,86 @@ function getInvoiceStatus(totalAmount, usedAmount) {
   return status;
 }
 
-function incrementSerialNumber(prevSerialNumber) {
-  if (!prevSerialNumber) return "1";
-  const serialNumber = prevSerialNumber?.split("-");
-  // If there is only one part, meaning no "-", just increment the number
-  if (serialNumber.length === 1) {
-    const number = parseInt(serialNumber[0]);
-    let incrementedNumber = (number + 1).toString();
-    // Pad the incremented value with leading zeros to match the original length
-    while (incrementedNumber.length < serialNumber[0].length) {
-      incrementedNumber = "0" + incrementedNumber;
-    }
-    return incrementedNumber;
+function extractSerialNumber(data) {
+  if (!data) return {};
+  const splitSerial = data?.split("-");
+  if (splitSerial?.length > 1) {
+    return { prefix: splitSerial[0], serialNumber: splitSerial[1] };
   } else {
-    // If there is a "-", increment the number after the "-"
-    const number = parseInt(serialNumber[1]);
-    let incrementedNumber = (number + 1).toString();
-    // Pad the incremented value with leading zeros to match the original length
-    while (incrementedNumber.length < serialNumber[1].length) {
-      incrementedNumber = "0" + incrementedNumber;
-    }
-    serialNumber[1] = incrementedNumber;
-    return serialNumber.join("-");
+    return { prefix: "None", serialNumber: splitSerial[0] };
   }
 }
 
-function getFirstCharUpperCase(inputStr) {
-  return capitalize(inputStr[0]);
+function incrementSerialNumber(data, type = "") {
+  let prevSerialNumbers;
+  //if data in in string, convert it to object
+  if (typeof data === "string") {
+    prevSerialNumbers = extractSerialNumber(data);
+  } else {
+    prevSerialNumbers = type ? data?.[type] || "" : data;
+  }
+
+  if (!prevSerialNumbers) return { prefix: "None", serialNumber: 1 };
+
+  const latestPrefix = JSON.parse(localStorage.getItem(LAST_USED_PREFIX_KEY));
+
+  //if there are multiple prefixes available, extract the latest prefix stored in local storage
+  const findLatestPrefix = Array.isArray(prevSerialNumbers)
+    ? prevSerialNumbers?.find(
+        ({ prefix }) => prefix === latestPrefix?.[type]
+      ) || prevSerialNumbers?.[0]
+    : prevSerialNumbers;
+
+  const incrementedSerialNumber = {
+    prefix: findLatestPrefix?.prefix || "None",
+    serialNumber:
+      Number(findLatestPrefix?.serialNumber || findLatestPrefix?.last_number) +
+      1,
+  };
+
+  return incrementedSerialNumber;
+}
+
+function extractPrefixOptions(data, includeEmptyPrefix = true) {
+  if (!data) return [];
+  //empty prefixes are ignored in prefix table
+  const fileredPrefixes = includeEmptyPrefix
+    ? data
+    : data?.filter((obj) => obj.prefix !== "");
+  return fileredPrefixes?.map((obj) => {
+    let prefix = obj.prefix === "" ? "None" : obj.prefix;
+    let serialNumber = obj.last_number;
+
+    return {
+      prefix,
+      serialNumber,
+    };
+  });
+}
+
+function getFirstCharUpperCase(inputStr, count = 1) {
+  if (!inputStr) return "";
+  return capitalize(inputStr.slice(0, count));
+}
+
+function updatePrefixInLocalStorage(newPrefixObj) {
+  if (!newPrefixObj) return;
+  const lastUsedPrefixObj =
+    JSON.parse(localStorage.getItem(LAST_USED_PREFIX_KEY)) || {};
+  Object.assign(lastUsedPrefixObj, newPrefixObj);
+  localStorage.setItem(LAST_USED_PREFIX_KEY, JSON.stringify(lastUsedPrefixObj));
+}
+
+function getInitialsOfFirstTwoWords(str) {
+  if (!str?.trim()) return "";
+  const words = str.trim().split(" ");
+
+  // Extract and capitalize the first character of the first two words
+  const firstInitial = words.length > 0 ? words[0].charAt(0).toUpperCase() : "";
+  const secondInitial =
+    words.length > 1 ? words[1].charAt(0).toUpperCase() : "";
+
+  return firstInitial + secondInitial;
 }
 
 export {
@@ -228,6 +282,10 @@ export {
   convertToFloat,
   getDueDuration,
   getInvoiceStatus,
+  extractPrefixOptions,
+  extractSerialNumber,
   incrementSerialNumber,
   getFirstCharUpperCase,
+  updatePrefixInLocalStorage,
+  getInitialsOfFirstTwoWords,
 };

@@ -392,6 +392,24 @@ export const AddItemForm = ({
                 watchItemType === "product" && !isEditMode && "md:grid-cols-2"
               )}
             >
+              <FormField
+                control={form.control}
+                name="measuringUnit"
+                render={({ field }) => (
+                  <FormItem>
+                    <Label>Measuring Unit</Label>
+                    <MeasuringUnitSection
+                      value={field.value}
+                      type={watchItemType}
+                      selectedPrimaryUnit={selectedPrimaryUnit}
+                      selectedSecondaryUnit={selectedSecondaryUnit}
+                      onChange={(value) => {
+                        field.onChange(value);
+                      }}
+                    />
+                  </FormItem>
+                )}
+              />
               {watchItemType === "product" && !isEditMode && (
                 <FormField
                   control={form.control}
@@ -406,9 +424,6 @@ export const AddItemForm = ({
                           value={value}
                           onChange={(value) => {
                             onChange(value);
-                            if (value?.stock === "") {
-                              resetLowStock();
-                            }
                           }}
                           options={[
                             { label: selectedPrimaryUnit, value: "primary" },
@@ -439,24 +454,6 @@ export const AddItemForm = ({
                   )}
                 />
               )}
-              <FormField
-                control={form.control}
-                name="measuringUnit"
-                render={({ field }) => (
-                  <FormItem>
-                    <Label>Measuring Unit</Label>
-                    <MeasuringUnitSection
-                      value={field.value}
-                      type={watchItemType}
-                      selectedPrimaryUnit={selectedPrimaryUnit}
-                      selectedSecondaryUnit={selectedSecondaryUnit}
-                      onChange={(value) => {
-                        field.onChange(value);
-                      }}
-                    />
-                  </FormItem>
-                )}
-              />
             </div>
             {settings?.itemWiseTax && (
               <FormField
@@ -491,7 +488,11 @@ export const AddItemForm = ({
             <div
               className={cn(
                 "w-full grid content-stretch grid-cols-1 gap-6",
-                watchItemType === "product" && "md:grid-cols-2"
+                watchItemType === "product"
+                  ? settings?.mrp
+                    ? "md:grid-cols-3"
+                    : "md:grid-cols-2"
+                  : "grid-cols-1"
               )}
             >
               <FormField
@@ -558,21 +559,19 @@ export const AddItemForm = ({
                   )}
                 />
               )}
-            </div>
-            {watchMeasuringUnit?.secondaryUnit &&
-              watchItemType === "product" && (
+              {settings?.mrp && watchItemType === "product" && (
                 <FormField
                   control={form.control}
-                  name="secondaryUnitSalesPrice"
+                  name="mrpPrice"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Sales Price for Secondary Unit</FormLabel>
+                      <FormLabel>MRP Price</FormLabel>
                       <FormControl>
                         <PositiveDecimalInput
                           startIcon="Rs. "
-                          className={selectedSecondaryUnit && "pr-16"}
+                          className={selectedPrimaryUnit && "pr-16"}
                           endIcon={
-                            selectedSecondaryUnit && `/${selectedSecondaryUnit}`
+                            selectedPrimaryUnit && `/${selectedPrimaryUnit}`
                           }
                           {...field}
                         />
@@ -582,6 +581,29 @@ export const AddItemForm = ({
                   )}
                 />
               )}
+            </div>
+            {watchMeasuringUnit?.secondaryUnit && (
+              <FormField
+                control={form.control}
+                name="secondaryUnitSalesPrice"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Sales Price for Secondary Unit</FormLabel>
+                    <FormControl>
+                      <PositiveDecimalInput
+                        startIcon="Rs. "
+                        className={selectedSecondaryUnit && "pr-16"}
+                        endIcon={
+                          selectedSecondaryUnit && `/${selectedSecondaryUnit}`
+                        }
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
             {/* commented out for later use */}
             {/* <div className="grid grid-cols1 md:grid-cols-2 gap-6">
               {watchItemType === "product" ? (
@@ -646,28 +668,7 @@ export const AddItemForm = ({
                 )}
               />
             </div> */}
-            {settings?.mrp && watchItemType === "product" && (
-              <FormField
-                control={form.control}
-                name="mrpPrice"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>MRP Price</FormLabel>
-                    <FormControl>
-                      <PositiveDecimalInput
-                        startIcon="Rs. "
-                        className={selectedPrimaryUnit && "pr-16"}
-                        endIcon={
-                          selectedPrimaryUnit && `/${selectedPrimaryUnit}`
-                        }
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}
+
             {settings?.wholesalePrice && watchItemType === "product" && (
               <div className="space-y-2">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -701,6 +702,7 @@ export const AddItemForm = ({
                           <PositiveDecimalInput
                             className={selectedPrimaryUnit && "pr-16"}
                             endIcon={selectedPrimaryUnit}
+                            decimalPlace={inventorySettings.decimalPlaces}
                             {...field}
                           />
                         </FormControl>
@@ -768,7 +770,7 @@ export const AddItemForm = ({
                 </FormItem>
               )}
             />
-            {settings?.itemLocation && (
+            {settings?.itemLocation && watchItemType === "product" && (
               <FormField
                 control={form.control}
                 name="itemLocation"
@@ -896,12 +898,18 @@ export const PricesDropdownInput = ({
 
 const addInventoryFormSchema = z
   .object({
-    name: z.string().min(1, { message: "Item Name is required" }),
+    name: z
+      .string()
+      .min(1, { message: "Item Name is required" })
+      .max(100, { message: "Item Name cannot exceed 100 characters" }),
     category: z.any().optional(),
     // { invalid_type_error: "Category is Required" })
     // .min(1, { message: "Category is Required" }),
     itemType: z.string().optional(),
-    itemLocation: z.string().optional(),
+    itemLocation: z
+      .string()
+      .max(100, { message: "Item Location cannot exceed 100 characters" })
+      .optional(),
     measuringUnit: z.any().optional(),
     taxRate: z.string().optional(),
     salesPrice: z.any().optional(),
@@ -910,8 +918,14 @@ const addInventoryFormSchema = z
     mrpPrice: z.coerce.number().optional(),
     wholesalePrice: z.coerce.number().optional(),
     wholesaleQuantity: z.coerce.number().optional(),
-    code: z.string().optional(),
-    description: z.string().optional(),
+    code: z
+      .string()
+      .max(50, { message: "Item Code cannot exceed 50 characters" })
+      .optional(),
+    description: z
+      .string()
+      .max(300, { message: "Item Description cannot exceed 300 characters" })
+      .optional(),
     images: z.array(z.any()).optional(),
     openingStock: z.any().optional(),
     lowStockAlert: z.boolean().default(false),

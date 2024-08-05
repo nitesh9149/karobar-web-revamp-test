@@ -1,14 +1,16 @@
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 import { BodyMd } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import React from "react";
+import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 
 function ItemDetailSection({ label, value, type }) {
   const currencyFormatter = useCurrencyPositionFormatter();
   if (!value || value == 0) return;
   return (
     <div className="p-4 flex items-center border-b border-inherit">
-      <BodyMd className="flex-shrink-0 basis-[150px] text-default-secondary">
+      <BodyMd className="flex-shrink-0 basis-[200px] text-default-secondary">
         <span>{label}</span>
         <span>:</span>
       </BodyMd>
@@ -17,10 +19,30 @@ function ItemDetailSection({ label, value, type }) {
   );
 }
 
-export function ItemDetailTabbedView({ itemDetail }) {
+export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
+  const quantityFormatter = useQuantityFormatter();
+
+  if (isLoading) {
+    return (
+      <div className="border rounded-3 overflow-hidden [&>*:last-child]:border-b-0 border-soft">
+        {Array.from({ length: 5 }).map((_, i) => {
+          return (
+            <div
+              key={i}
+              className="p-4 flex items-center border-b border-inherit gap-4"
+            >
+              <Skeleton className="w-[160px] h-[20px] rounded-4" />
+              <Skeleton className="w-[150px] h-[20px] rounded-4" />
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
   return (
-    <div>
-      <div className="border rounded-3 overflow-hidden [&>*:last-child]:border-b-0  border-soft">
+    <>
+      <div className="border rounded-3 overflow-hidden [&>*:last-child]:border-b-0 border-soft">
         <ItemDetailSection
           label="Item Type"
           value={itemDetail?.item_type_title}
@@ -29,6 +51,12 @@ export function ItemDetailTabbedView({ itemDetail }) {
           type="cash"
           label="Wholesale Price"
           value={itemDetail?.wholesale_price}
+        />
+        <ItemDetailSection
+          label="Min Wholesale Quantity"
+          value={`${quantityFormatter(itemDetail?.wholesale_quantity ?? 0)} ${
+            itemDetail?.primary_unit_title
+          }`}
         />
         <ItemDetailSection
           type="cash"
@@ -49,7 +77,7 @@ export function ItemDetailTabbedView({ itemDetail }) {
             itemDetail?.conversion_rate &&
             itemDetail?.primary_unit_title &&
             itemDetail?.secondary_unit_title &&
-            `${itemDetail.primary_unit_title} = ${itemDetail.conversion_rate} ${itemDetail.secondary_unit_title}`
+            `1 ${itemDetail.primary_unit_title} = ${itemDetail.conversion_rate} ${itemDetail.secondary_unit_title}`
           }
         />
         <ItemDetailSection label="Item code" value={itemDetail?.code} />
@@ -66,6 +94,6 @@ export function ItemDetailTabbedView({ itemDetail }) {
           name={itemDetail?.name}
         />
       )} */}
-    </div>
+    </>
   );
 }

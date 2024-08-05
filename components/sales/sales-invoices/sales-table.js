@@ -19,14 +19,12 @@ import {
 } from "@/components/ui/tooltip";
 import { Badge } from "@/components/ui/badge";
 import { SalesTableActions } from "./sales-table-actions";
-import {
-  getDueDuration,
-  getInvoiceStatus,
-} from "@/utils";
+import { getDueDuration, getInvoiceStatus } from "@/utils";
 import { NoInvoiceEmptyView } from "@/components/no-invoice-empty-view";
 import { useInView } from "react-intersection-observer";
 import { DateTooltip } from "@/components/date-tooltip";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { ImageGridWithPreviews } from "@/components/image-preview";
 
 function SalesTable({ salesList, isLoading, hasNextPage, fetchNextPage }) {
   const containerRef = useRef();
@@ -41,7 +39,6 @@ function SalesTable({ salesList, isLoading, hasNextPage, fetchNextPage }) {
       fetchNextPage();
     }
   }, [fetchNextPage, hasNextPage, inView]);
-
   return (
     <>
       {salesList?.length || isLoading ? (
@@ -68,10 +65,20 @@ function SalesTable({ salesList, isLoading, hasNextPage, fetchNextPage }) {
                   total_amount,
                   used_amount,
                   due_date,
+                  image_1,
+                  image_2,
+                  image_3,
                   from_account_name,
                 }) => (
                   <TableRow key={idx}>
-                    <TableCell>{number}</TableCell>
+                    <TableCell>
+                      <div className="flex flex-col gap-1">
+                        {number}
+                        <ImageGridWithPreviews
+                          images={[image_1, image_2, image_3]}
+                        />
+                      </div>
+                    </TableCell>
                     <TableCell>
                       {party_details?.name
                         ? party_details?.name
@@ -97,6 +104,7 @@ function SalesTable({ salesList, isLoading, hasNextPage, fetchNextPage }) {
                     <TableCell>{currencyFormatter(total_amount)}</TableCell>
                     <TableCell>
                       <ViewDueAmountAndPeriod
+                        totalAmount={total_amount}
                         usedAmount={used_amount}
                         date={date}
                         dueDate={due_date}
@@ -145,13 +153,14 @@ function SalesTable({ salesList, isLoading, hasNextPage, fetchNextPage }) {
   );
 }
 
-function ViewDueAmountAndPeriod({ usedAmount, date, dueDate }) {
+function ViewDueAmountAndPeriod({ totalAmount, usedAmount, dueDate }) {
   const currencyFormatter = useCurrencyPositionFormatter();
-  return Number(usedAmount) ? (
+  const unpaidAmount = Number(totalAmount) - Number(usedAmount);
+  return unpaidAmount ? (
     <Fragment>
-      {currencyFormatter(Number(usedAmount))}
+      {currencyFormatter(unpaidAmount)}
       <BodyXs className="text-error-hover pt-[6px] font-medium">
-        {getDueDuration(date, dueDate)}
+        {getDueDuration(new Date(), dueDate)}
       </BodyXs>
     </Fragment>
   ) : (

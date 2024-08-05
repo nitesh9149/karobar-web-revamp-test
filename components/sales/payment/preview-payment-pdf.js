@@ -1,4 +1,3 @@
-import { PreferencesProvider } from "@/context/preference";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useNumberToWordFormatter } from "@/hooks/use-number-to-words-formatter";
@@ -266,28 +265,23 @@ const PreviewPaymentPdf = ({ businessDetail, paymentDetails }) => {
   const pdfStyle = pdfStyleFn();
   return (
     <Document>
-      <PreferencesProvider>
-        <Page size="A4" style={pdfStyle.page}>
-          <HeaderSection businessDetail={businessDetail} pdfStyle={pdfStyle} />
-          <Text style={pdfStyle.title}>
-            {PAYMENT_TYPE_TITLE[paymentDetails?.type]}
-          </Text>
-          <PaymentDetailSection
-            paymentDetails={paymentDetails}
-            pdfStyle={pdfStyle}
-          />
-          <View style={{ height: 2.5, backgroundColor: "#3AB98D" }} />
-          <AmountDetailSection
-            paymentDetails={paymentDetails}
-            pdfStyle={pdfStyle}
-          />
-          <RemarksSection paymentDetails={paymentDetails} pdfStyle={pdfStyle} />
-          <SignatureSection
-            businessDetail={businessDetail}
-            pdfStyle={pdfStyle}
-          />
-        </Page>
-      </PreferencesProvider>
+      <Page size="A4" style={pdfStyle.page}>
+        <HeaderSection businessDetail={businessDetail} pdfStyle={pdfStyle} />
+        <Text style={pdfStyle.title}>
+          {PAYMENT_TYPE_TITLE[paymentDetails?.type]}
+        </Text>
+        <PaymentDetailSection
+          paymentDetails={paymentDetails}
+          pdfStyle={pdfStyle}
+        />
+        <View style={{ height: 2.5, backgroundColor: "#3AB98D" }} />
+        <AmountDetailSection
+          paymentDetails={paymentDetails}
+          pdfStyle={pdfStyle}
+        />
+        <RemarksSection paymentDetails={paymentDetails} pdfStyle={pdfStyle} />
+        <SignatureSection businessDetail={businessDetail} pdfStyle={pdfStyle} />
+      </Page>
     </Document>
   );
 };

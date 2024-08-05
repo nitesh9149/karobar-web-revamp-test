@@ -1,8 +1,5 @@
 import Avatar from "@/components/avatar";
-import {
-  ItemOperationDropdown,
-  ItemActionDropdown,
-} from "@/components/inventory/item-detail/item-detail-operations";
+import { ItemActionDropdown } from "@/components/inventory/item-detail/item-detail-operations";
 import { ItemDetailTabbedView } from "@/components/inventory/item-detail/item-detail-tabbed-view";
 import { ItemActivityTabbedView } from "@/components/inventory/item-detail/item-activity-tabbed-view";
 import { Page } from "@/components/ui/page";
@@ -13,7 +10,7 @@ import { useRouter } from "next/router";
 import { useInventoryItemDetail } from "@/query-mutations/inventory";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { getFirstCharUpperCase } from "@/utils";
+import { getInitialsOfFirstTwoWords } from "@/utils";
 import { ImagePreview } from "../../../components/image-preview";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 
@@ -37,7 +34,7 @@ function ItemDetailPage() {
                   className="cursor-pointer"
                   alt={itemDetail?.name}
                   src={itemDetail?.image_1}
-                  fallback={getFirstCharUpperCase(itemDetail?.name)}
+                  fallback={getInitialsOfFirstTwoWords(itemDetail?.name)}
                 />
               </ImagePreview>
               <div className="space-y-1.5">
@@ -52,10 +49,7 @@ function ItemDetailPage() {
                 </BodyMd>
               </div>
             </div>
-            <div className="flex justify-between gap-2 flex-shrink-0">
-              <ItemOperationDropdown item={itemDetail} />
-              <ItemActionDropdown item={itemDetail} />
-            </div>
+            <ItemActionDropdown item={itemDetail} />
           </div>
           <div className="mt-6">
             <ul className="flex flex-wrap gap-x-14 gap-y-4">
@@ -77,10 +71,11 @@ function ItemDetailPage() {
                     label="Purchase Price"
                     value={currencyFormatter(itemDetail?.purchase_price ?? 0)}
                   />
-                  <ItemInfo
+                  {/* removed for future use */}
+                  {/* <ItemInfo
                     label="Stock Value"
                     value={currencyFormatter(itemDetail?.stock_value ?? 0)}
-                  />
+                  /> */}
                 </>
               )}
             </ul>
@@ -106,11 +101,14 @@ function ItemDetailPage() {
             <TabsContent value="batch">
               <ItemBatchesTabbedView item={itemDetail} />
             </TabsContent> */}
-            <TabsContent value="activity">
+            <TabsContent key={itemId} value="activity">
               <ItemActivityTabbedView item={itemDetail} />
             </TabsContent>
             <TabsContent value="detail">
-              <ItemDetailTabbedView itemDetail={itemDetail} />
+              <ItemDetailTabbedView
+                itemDetail={itemDetail}
+                isLoading={isLoading}
+              />
             </TabsContent>
           </div>
         </Tabs>
@@ -122,12 +120,15 @@ function ItemDetailPage() {
 function ItemDetailSkeletons() {
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex gap-x-3">
-        <Skeleton className="w-16 h-16 rounded-4" />
-        <div className="flex flex-col gap-4">
-          <Skeleton className="h-5 rounded-4 w-40" />
-          <Skeleton className="h-3 rounded-4 w-28" />
+      <div className="flex justify-between items-start">
+        <div className="flex gap-x-3">
+          <Skeleton className="w-16 h-16 rounded-4" />
+          <div className="flex flex-col gap-4">
+            <Skeleton className="h-5 rounded-4 w-40" />
+            <Skeleton className="h-3 rounded-4 w-28" />
+          </div>
         </div>
+        <Skeleton className="w-[135px] h-9 rounded-4" />
       </div>
       <div className="flex gap-4">
         {new Array(4).fill().map((_, i) => (

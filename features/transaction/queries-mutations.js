@@ -6,6 +6,8 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import {
+  addPrefix,
+  deletePrefix,
   deleteTransaction,
   deleteTransactionPermanently,
   getDeletedTransactionList,
@@ -72,10 +74,33 @@ function useTransactionDetail(id, options) {
   });
 }
 
-function useSerialNumbers() {
+function useSerialNumbers(options) {
   return useQuery({
     queryKey: transactionKeys.serialNumbers(),
     queryFn: getSerialNumbers,
+    ...options,
+  });
+}
+
+function useAddOrDeletePrefix({
+  isDeleteApi = false,
+  onSuccess,
+  onError,
+  ...rest
+} = {}) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: isDeleteApi ? deletePrefix : addPrefix,
+    onSuccess: (data) => {
+      onSuccess?.(data);
+      queryClient.invalidateQueries({
+        queryKey: transactionKeys.serialNumbers(),
+      });
+    },
+    onError: (data) => {
+      onError?.(data);
+    },
+    ...rest,
   });
 }
 
@@ -116,15 +141,15 @@ function useDeleteTransactionPermanently({ onSuccess, onError } = {}) {
 }
 
 function useDeleteTransaction({ onSuccess, ...rest } = {}) {
-  const queryClient = useQueryClient();
+  const invalidateAllQueriesRelatedToTransactions =
+    useInvalidateAllQueriesRelatedToTransaction();
+
   return useMutation({
     mutationFn: deleteTransaction,
     onSuccess: (data) => {
       onSuccess?.(data);
 
-      queryClient.invalidateQueries({
-        queryKey: transactionKeys.infiniteLists(),
-      });
+      invalidateAllQueriesRelatedToTransactions();
     },
     ...rest,
   });
@@ -168,6 +193,7 @@ export {
   useDeletedTransactions,
   useTransactionDetail,
   useSerialNumbers,
+  useAddOrDeletePrefix,
   useRestoreTransaction,
   useDeleteTransactionPermanently,
   useDeleteTransaction,

@@ -1,0 +1,67 @@
+import React from "react";
+import { AccountActions } from "./account-actions";
+import { ACCOUNT_TYPE_ICON_OBJ } from "./account-card";
+import { cn } from "@/utils";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { usePaymentAccountDetail } from "@/features/payment-accounts/queries-mutations";
+import { Skeleton } from "@/components/ui/skeleton";
+import { PdfIcon } from "@/components/icons";
+import { BodyMd, HeadingLg, HeadingXl } from "@/components/ui/typography";
+import { Button } from "@/components/ui/button";
+import { AccountType } from "./add-update-account-form";
+
+function AccountDetailInfoWithActions() {
+  const { data, isLoading } = usePaymentAccountDetail();
+  const currencyFormatter = useCurrencyPositionFormatter();
+  const type = data?.account_type;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex gap-3 items-start justify-between">
+        <div className="flex items-center gap-3">
+          <span
+            className={cn(
+              "p-3 bg-secondary rounded-4",
+              isLoading && "animate-pulse"
+            )}
+          >
+            {ACCOUNT_TYPE_ICON_OBJ[type || AccountType.enum.cash]}
+          </span>
+          {isLoading ? (
+            <Skeleton className="h-7 w-28 rounded-4" />
+          ) : (
+            <HeadingLg as="h3">{data?.account_name}</HeadingLg>
+          )}
+        </div>
+        <div className="flex-shrink-0">
+          <AccountActions
+            type={type}
+            isDetailLoading={isLoading}
+            canDelete={data?.can_delete}
+          />
+        </div>
+      </div>
+      <div className="w-full flex items-center justify-between">
+        <div className="space-y-1.5">
+          <BodyMd className="text-default-secondary">Current Balance</BodyMd>
+          <HeadingXl
+            className={cn(
+              data?.net_amount < 0
+                ? "text-secondary-hover"
+                : "text-primary-hover",
+              isLoading && "animate-pulse"
+            )}
+          >
+            {currencyFormatter(Math.abs(data?.net_amount ?? 0))}
+          </HeadingXl>
+        </div>
+
+        <Button className="p-0" iconStart={PdfIcon} intent="plain">
+          View Report
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+export { AccountDetailInfoWithActions };

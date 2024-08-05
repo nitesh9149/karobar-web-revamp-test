@@ -89,6 +89,7 @@ function AlertDialogContentBasic({
   children,
   description,
   note,
+  descriptionClassName = "",
   hideCancel = false,
   ...props
 }) {
@@ -122,7 +123,7 @@ function AlertDialogContentBasic({
       )}
 
       {description && (
-        <AlertDialogDescription className="mt-2">
+        <AlertDialogDescription className={cn("mt-2", descriptionClassName)}>
           {description}
         </AlertDialogDescription>
       )}

@@ -15,12 +15,13 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { BodyMd } from "@/components/ui/typography";
-import React, { useState } from "react";
+import React, { Fragment, useState } from "react";
 import { PositiveDecimalInput } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItemWithItemText,
+  SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
 import * as SelectPrimitive from "@radix-ui/react-select";
@@ -40,11 +41,11 @@ const LowStockSection = ({
       control={form.control}
       name="lowStockQuantity"
       render={({ field: { value, onChange, ...rest } }) => (
-        <Card className="border-border md:flex-col space-y-4">
+        <Card className="border-border md:flex-col p-0 overflow-hidden gap-0">
           <div className="w-full flex justify-between items-center">
             <div
               onClick={() => setLowStockAlert((prev) => !prev)}
-              className="flex flex-col gap-1 justify-center cursor-pointer"
+              className="flex flex-col gap-1 justify-center cursor-pointer h-full flex-grow py-4 pl-4"
             >
               <div className="flex items-center gap-2">
                 <span className="p-1">
@@ -67,6 +68,7 @@ const LowStockSection = ({
             </div>
             <Switch
               aria-label="show Low Stock Alert"
+              className="mr-4"
               checked={isLowStockAlert}
               onCheckedChange={(checked) => {
                 setLowStockAlert(checked);
@@ -75,7 +77,7 @@ const LowStockSection = ({
             />
           </div>
           {isLowStockAlert && (
-            <>
+            <div className="px-4 pb-4 w-full space-y-4">
               <CardSeparator />
               <FormItem className="self-stretch">
                 <FormLabel>Low Stock Quantity</FormLabel>
@@ -92,7 +94,7 @@ const LowStockSection = ({
                 </FormControl>
                 <FormMessage />
               </FormItem>
-            </>
+            </div>
           )}
         </Card>
       )}
@@ -130,12 +132,15 @@ const UnitsInputWIthSelect = React.forwardRef(
         value={value?.type || "primary"}
         className="relative"
       >
-        <SelectPrimitive.Trigger className="absolute inset-y-1 end-1 bg-surface flex items-center justify-start gap-1 px-3 py-2 border border-border hover:bg-secondary text-default text-14 rounded-3 outline-none ring-offset-2 ring-offset-soft focus-visible:ring-2 focus-visible:ring-focus">
+        <SelectTrigger
+          className="absolute inset-y-1 end-1 bg-surface flex items-center justify-start gap-1 px-3 py-2 hover:bg-secondary"
+          endIconClassName="ml-1"
+        >
           <SelectValue />
-          <SelectPrimitive.Icon>
-            <ChevronDown />
-          </SelectPrimitive.Icon>
-        </SelectPrimitive.Trigger>
+        </SelectTrigger>
+        {/* <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger> */}
         <SelectContent align="end">
           {options?.map(({ value, label }) => (
             <SelectItemWithItemText key={value} value={value}>

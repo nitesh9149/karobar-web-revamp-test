@@ -55,9 +55,9 @@ function SendReminderDropdown({ name, phoneNumber, balance = 0 }) {
   const balanceType = getPartyStatus(balance);
   const businessName = business.business.name;
   const currentDate = dateFormatter(Date.now());
-  const formattedBalance = currencyFormatter(balance);
+  const formattedBalance = currencyFormatter(Math.abs(balance));
 
-  const businessAddress = businessDetail?.address;
+  const businessAddress = businessDetail?.address ?? "";
 
   let composedMessage;
   let reminderTitle;
@@ -96,8 +96,9 @@ function SendReminderDropdown({ name, phoneNumber, balance = 0 }) {
               }
 
               // open in new tab
+
               window.open(
-                `https://api.whatsapp.com/send/?phone=${phoneNumber}&text=${composedMessage}`,
+                `https://web.whatsapp.com/send/?phone=${phoneNumber}&text=${composedMessage}`,
                 "_blank"
               );
             }}

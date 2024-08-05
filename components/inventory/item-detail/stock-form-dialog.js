@@ -1,12 +1,10 @@
 import {
-  CalendarIcon,
   FilledEditIcon,
   FilledTrashIcon,
   PlusIcon,
   TrashIcon,
 } from "@/components/icons";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   DialogClose,
@@ -32,11 +30,6 @@ import {
 } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import {
   Select,
   SelectContent,
   SelectItemWithItemText,
@@ -56,7 +49,6 @@ import {
 } from "@/query-mutations/inventory";
 import { convertToFloat } from "@/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { format } from "date-fns";
 import { Fragment, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
@@ -96,7 +88,7 @@ const stockSchema = z
     date: z.coerce.date(),
     note: z.string().optional(),
   })
-  .refine((val) => val.quantity?.stock >= 1, {
+  .refine((val) => val.quantity?.stock > 0, {
     message: "Stock Quantity is required",
     path: ["quantity"],
   });
@@ -112,6 +104,7 @@ function StockForm({
   onDeleteSuccess,
   ...props
 }) {
+  const quantityFormatter = useQuantityFormatter();
   //for quantity related inputs, we access decimal places from inv settings
   const { inventorySettings } = useFeatureSetting(
     useShallow((state) => ({
@@ -120,9 +113,8 @@ function StockForm({
   );
 
   const [disableField, setDisableField] = useState(isEditMode);
-
-  const quantityFormatter = useQuantityFormatter();
   const { toast } = useToast();
+
   const form = useForm({
     resolver: zodResolver(stockSchema),
     defaultValues: {
@@ -205,6 +197,7 @@ function StockForm({
       date,
       quantity: convertToFloat(convertedQuantity),
       type,
+      secondary_unit: true,
     };
     if (isEditMode) {
       return addReduceMutation.mutate({ id: initialValues.idx, ...payload });
@@ -223,7 +216,11 @@ function StockForm({
 
   return (
     <Form {...form}>
-      <form {...props} onSubmit={form.handleSubmit(onSubmit)}>
+      <form
+        autoComplete="off"
+        {...props}
+        onSubmit={form.handleSubmit(onSubmit)}
+      >
         <DialogContentBorderedScrollableArea>
           <div className="flex flex-col gap-y-6">
             <div className="space-y-2">
@@ -314,7 +311,6 @@ function StockForm({
                     </FormLabel>
                     <FormControl>
                       <PositiveDecimalInput
-                        decimalPlace={inventorySettings.decimalPlaces}
                         intent="transparent"
                         startIcon="Rs."
                         disabled={disableField}

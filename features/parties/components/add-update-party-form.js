@@ -1,4 +1,5 @@
 import { Button, ButtonWithLoader } from "@/components/ui/button";
+
 import {
   Form,
   FormControl,
@@ -24,7 +25,7 @@ import {
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
 } from "@/components/ui/dialog";
-import { Fragment, forwardRef, useEffect, useRef, useState } from "react";
+import { Fragment, forwardRef, useEffect, useState } from "react";
 import { formatISO } from "date-fns";
 import { useRouter } from "next/router";
 import { useForm } from "react-hook-form";
@@ -49,20 +50,19 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { PlusIcon } from "@/components/icons";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  PARTY_OPENING_BALANCE_TYPE,
+  PARTY_OPENING_BALANCE_TYPES,
+} from "../constants";
+import { calculateOpeningBalanceType } from "../utils";
+import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 
-const TO_GIVE = "To Give";
-const TO_RECIEVE = "To Recieve";
 const CUSTOMER = "customer";
 const SUPPLIER = "supplier";
 
 const partyTypes = [
   { label: "Customer", value: CUSTOMER },
   { label: "Supplier", value: SUPPLIER },
-];
-
-const paymentTypes = [
-  { label: "To Receive", value: TO_RECIEVE },
-  { label: "To Give", value: TO_GIVE },
 ];
 
 const partySchema = z
@@ -107,9 +107,9 @@ const AddEditPartyForm = ({
       partyCategory: partyDetail?.category || null,
       phoneNumber: partyDetail?.phone_number || "",
       partyType: partyDetail?.party_type ?? CUSTOMER,
-      paymentType: +partyDetail?.opening_balance < 0 ? TO_GIVE : TO_RECIEVE,
+      paymentType: calculateOpeningBalanceType(+partyDetail?.opening_balance),
       partyAddress: partyDetail?.address ?? "",
-      partyEmail: partyDetail?.meta?.email ?? "",
+      partyEmail: partyDetail?.email ?? "",
       asOfDate: partyDetail?.opening_date
         ? new Date(partyDetail?.opening_date)
         : new Date(),
@@ -118,6 +118,7 @@ const AddEditPartyForm = ({
           ? +partyDetail.opening_balance.toString().slice(1)
           : +partyDetail.opening_balance
         : "",
+
       ...(editMode
         ? partySpecificCustomFields?.reduce((acc, curr) => {
             acc[curr.field_name] = curr.field_value;
@@ -140,6 +141,7 @@ const AddEditPartyForm = ({
       if (saveAndAddNewMode) {
         form.reset();
       } else {
+        router.push(`/parties/${data.idx}`);
         afterSuccess();
       }
     },
@@ -185,7 +187,11 @@ const AddEditPartyForm = ({
     const formData = new FormData();
 
     const debitOrCredit =
-      paymentType === TO_GIVE ? "-" : paymentType === TO_RECIEVE ? "+" : null;
+      paymentType === PARTY_OPENING_BALANCE_TYPE.toGive
+        ? "-"
+        : paymentType === PARTY_OPENING_BALANCE_TYPE.toRecieve
+        ? "+"
+        : null;
 
     ((editMode && partyDetail?.image) || uploadPartyImage) &&
       typeof userImage !== "string" &&
@@ -193,7 +199,7 @@ const AddEditPartyForm = ({
 
     formData.append("category", partyCategory ?? "");
     formData.append("name", fullName);
-    phoneNumber && formData.append("phone_number", phoneNumber);
+    formData.append("phone_number", phoneNumber);
     formData.append("party_type", partyType);
     formData.append("email", partyEmail);
     formData.append("address", partyAddress);
@@ -321,8 +327,8 @@ const AddEditPartyForm = ({
                         value={field.value}
                         onValueChange={(value) => {
                           const partyTypeMappingsToPaymentType = {
-                            [CUSTOMER]: TO_RECIEVE,
-                            [SUPPLIER]: TO_GIVE,
+                            [CUSTOMER]: PARTY_OPENING_BALANCE_TYPE.toRecieve,
+                            [SUPPLIER]: PARTY_OPENING_BALANCE_TYPE.toGive,
                           };
 
                           field.onChange(value);
@@ -382,8 +388,8 @@ const AddEditPartyForm = ({
                           <FormItem>
                             <FormLabel>Opening Balance</FormLabel>
                             <FormControl>
-                              <PositiveDecimalInput
-                                startIcon="Rs."
+                              <InputWithCurrencyPrefix
+                                autoComplete="off"
                                 intent="transparent"
                                 placeholder="eg. 0"
                                 {...field}
@@ -404,20 +410,22 @@ const AddEditPartyForm = ({
                                 value={field.value}
                                 onValueChange={field.onChange}
                               >
-                                {paymentTypes.map(({ label, value }) => (
-                                  <ButtonRadioItem
-                                    size="2"
-                                    key={value}
-                                    value={value}
-                                    intent={
-                                      field.value === value
-                                        ? "primaryAccentBordered"
-                                        : "neutralAccent"
-                                    }
-                                  >
-                                    {label}
-                                  </ButtonRadioItem>
-                                ))}
+                                {PARTY_OPENING_BALANCE_TYPES.map(
+                                  ({ label, value }) => (
+                                    <ButtonRadioItem
+                                      size="2"
+                                      key={value}
+                                      value={value}
+                                      intent={
+                                        field.value === value
+                                          ? "primaryAccentBordered"
+                                          : "neutralAccent"
+                                      }
+                                    >
+                                      {label}
+                                    </ButtonRadioItem>
+                                  )
+                                )}
                               </ButtonRadioGroup>
                               <FormMessage />
                             </FormItem>
@@ -472,6 +480,7 @@ const AddEditPartyForm = ({
                         <FormLabel>Email</FormLabel>
                         <FormControl>
                           <Input
+                            maxLength="254"
                             intent="transparent"
                             placeholder="Enter party's email"
                             {...field}
@@ -610,7 +619,7 @@ const PartyCategoryCombobox = forwardRef(function (
     search: debouncedQuery,
   });
 
-  const { mutate: createPartyCategoryMutateFn } =
+  const { mutate: createPartyCategoryMutateFn, isPending } =
     useCreateOrUpdatePartyCategory(false, {
       onSuccess: (data) => {
         onChange(data.idx);
@@ -625,6 +634,7 @@ const PartyCategoryCombobox = forwardRef(function (
   return (
     <Combobox
       immediate
+      disabled={isPending}
       value={value}
       onChange={(newValue) => {
         const createNewEntry = newValue?.idx === null;
@@ -636,13 +646,16 @@ const PartyCategoryCombobox = forwardRef(function (
     >
       <ComboboxInput
         ref={inputRef}
+        isCreating={isPending}
         intent="transparent"
         placeholder="Search party category..."
         onChange={(event) => setQuery(event.target.value)}
         displayValue={(value) => {
-          return partyCategories?.find(
-            (partyCategory) => partyCategory.idx === value
-          )?.name;
+          return isPending
+            ? "Creating...."
+            : partyCategories?.find(
+                (partyCategory) => partyCategory.idx === value
+              )?.name;
         }}
       />
 
@@ -675,4 +688,4 @@ const PartyCategoryCombobox = forwardRef(function (
 
 PartyCategoryCombobox.displayName = "PartyCategoryComboBox";
 
-export { partyTypes, paymentTypes, AddEditPartyForm };
+export { partyTypes, AddEditPartyForm };

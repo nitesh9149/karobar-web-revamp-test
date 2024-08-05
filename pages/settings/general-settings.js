@@ -1,7 +1,7 @@
 import { NextSeo } from "next-seo";
 import { Page, PageHeader } from "@/components/ui/page";
-import { GeneralSettingsSection } from "@/components/settings/general-settings/general-settings-section";
 import { SettingsLayoutWrapper } from "@/layouts/settings";
+import { GeneralSettingsSection } from "@/features/user/components/general-settings-section";
 
 const GeneralSettingsPage = () => {
   return (

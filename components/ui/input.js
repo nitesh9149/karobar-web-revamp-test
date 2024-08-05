@@ -1,14 +1,23 @@
 import * as React from "react";
 import { cn } from "@/utils";
-import { CalendarIcon, SearchIcon, ChevronDown } from "../icons";
+import { CalendarIcon, SearchIcon } from "../icons";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover.js";
 import { Calendar } from "./calendar";
 import { FormControl } from "./form";
-import { ButtonAsInput } from "./button";
+import { Button, ButtonAsInput } from "./button";
 import { isBefore } from "date-fns";
 import VisuallyHidden from "./visually-hidden";
 import { cva } from "class-variance-authority";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectItemWithItemText,
+  SelectTrigger,
+  SelectValue,
+} from "./select";
+import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 
 const inputVariants = cva(
   "flex items-center hover:border-hover hover:bg-secondary active:border-hover active:bg-secondary w-full rounded-4 border border-border   placeholder:text-default-tertiary text-default disabled:cursor-not-allowed disabled:bg-fill-primary-disabled disabled:placeholder:text-disabled disabled:text-disabled focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-soft focus:ring-offset-2 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
@@ -156,7 +165,7 @@ const PositiveDecimalInput = React.forwardRef(
         parts[1] = parts[1].substring(0, decimalPlace);
       }
       text = parts.length > 1 ? parts[0] + "." + parts[1] : parts[0];
-      onChange(text);
+      Number.isNaN(Number(text)) ? "" : onChange(text);
     };
 
     return <InputwithIcons ref={ref} {...props} onChange={handleChange} />;
@@ -233,9 +242,8 @@ const InputwithIcons = React.forwardRef(
           <span
             aria-hidden
             className={cn(
-              "text-16 py-2 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 end-0 pe-3 flex items-center",
+              "text-14 py-2 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 end-0 pe-3 flex items-center",
               error && "text-icon-error",
-              typeof endIcon === "string" && "text-default",
               endIconClassName
             )}
           >

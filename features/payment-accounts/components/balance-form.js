@@ -1,0 +1,756 @@
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { DatePicker, Input, PositiveDecimalInput } from "@/components/ui/input";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useForm } from "react-hook-form";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
+import {
+  ButtonRadioGroup,
+  ButtonRadioItem,
+} from "@/components/ui/button-radio-group";
+import {
+  DialogClose,
+  DialogContentBordered,
+  DialogContentBorderedScrollableArea,
+  DialogFooterBordered,
+} from "@/components/ui/dialog";
+import {
+  FilledEditIcon,
+  FilledTrashIcon,
+  MinusIcon,
+  PlusIcon,
+} from "@/components/icons";
+import { cn } from "@/utils";
+import {
+  Select,
+  SelectContent,
+  SelectItemWithItemText,
+  SelectValue,
+  SelectTrigger,
+} from "@/components/ui/select";
+import { formatISO } from "date-fns";
+import { useRouter } from "next/router";
+import { toast } from "@/hooks/use-toast";
+import { Fragment, useState } from "react";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContentBasic,
+  AlertDialogFooter,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  useDeleteTransaction,
+  useUpdateTransaction,
+} from "@/features/transaction/queries-mutations";
+import {
+  useAdjustBalance,
+  usePaymentAccounts,
+  paymentAccountKeys,
+} from "@/features/payment-accounts/queries-mutations";
+
+const BalanceDialogContent = ({ title, children, ...props }) => {
+  return (
+    <DialogContentBordered className="max-w-[500px]" title={title} {...props}>
+      {children}
+    </DialogContentBordered>
+  );
+};
+
+const transferBalanceSchema = z.object({
+  transferFrom: z.string().min(1, { message: "Please choose an account" }),
+  transferTo: z.string().min(1, { message: "Please choose an account" }),
+  totalAmount: z.coerce
+    .number()
+    .gt(0, { message: "Total amount must be greater than 0" }),
+  date: z.coerce.date().optional(),
+  remarks: z.string().optional(),
+});
+
+function TransferBalanceForm({
+  defaultValues,
+  editMode,
+  afterSuccess,
+  deleteConfirmationDialogOpen,
+  setDeleteConfirmationDialogOpen,
+  transactionIdx,
+  ...props
+}) {
+  const router = useRouter();
+  const accountId = router.query.id;
+  const [disableField, setDisableField] = useState(editMode);
+  const queryClient = useQueryClient();
+
+  const deleteTransactionMutation = useDeleteTransaction({
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: paymentAccountKeys.detail(accountId),
+      });
+      queryClient.invalidateQueries({
+        queryKey: paymentAccountKeys.lists(),
+      });
+      afterSuccess();
+      toast({ title: "Transaction deleted successfully!!" });
+    },
+  });
+
+  const updateTransactionMutation = useUpdateTransaction({
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: paymentAccountKeys.detail(accountId),
+      });
+      queryClient.invalidateQueries({
+        queryKey: paymentAccountKeys.lists(),
+      });
+      afterSuccess();
+      toast({ title: "Transaction detail updated successfully" });
+    },
+    onError: (error) => {
+      const errorObj = error?.response?.data?.detail;
+      const backEndFrontendMap = {
+        from_account: "transferFrom",
+        to_account: "transferTo",
+        total_amount: "totalAmount",
+        date: "date",
+        remarks: "note",
+      };
+
+      const errorAssociatedToField = Object.keys(errorObj).includes(
+        Object.keys(backEndFrontendMap)
+      );
+
+      if (errorAssociatedToField) {
+        for (let key of Object.keys(errorObj)) {
+          form.setError(backEndFrontendMap[key], {
+            type: "server-validations",
+            message: errorObj[key][0],
+          });
+        }
+      } else {
+        toast({ intent: "destructiveOutline", title: "Something went wrong" });
+      }
+    },
+  });
+
+  const adjustBalanceMutation = useAdjustBalance({
+    onSuccess: () => {
+      afterSuccess();
+      toast({
+        title: "Balance Transfered Successfully",
+      });
+    },
+    onError: (error) => {
+      const errorObj = error?.response?.data?.detail;
+      const backEndFrontendMap = {
+        from_account: "transferFrom",
+        to_account: "transferTo",
+        total_amount: "totalAmount",
+        date: "date",
+        remarks: "note",
+      };
+
+      const errorAssociatedToField = Object.keys(errorObj).includes(
+        Object.keys(backEndFrontendMap)
+      );
+
+      if (errorAssociatedToField) {
+        for (let key of Object.keys(errorObj)) {
+          form.setError(backEndFrontendMap[key], {
+            type: "server-validations",
+            message: errorObj[key][0],
+          });
+        }
+      } else {
+        toast({ intent: "destructiveOutline", title: "Something went wrong" });
+      }
+    },
+  });
+
+  const form = useForm({
+    resolver: zodResolver(transferBalanceSchema),
+    defaultValues: {
+      transferFrom: accountId,
+      transferTo: "",
+      totalAmount: "",
+      date: new Date(),
+      remarks: "",
+      ...defaultValues,
+    },
+  });
+
+  function onSubmit(values) {
+    if (disableField) return;
+
+    let payload = {
+      to_account: values.transferTo,
+      from_account: values.transferFrom,
+      total_amount: values.totalAmount,
+      date: values.date ? formatISO(new Date(values.date)) : null,
+      note: values.remarks,
+    };
+
+    if (editMode) {
+      updateTransactionMutation.mutate({ ...payload, idx: transactionIdx });
+    } else {
+      adjustBalanceMutation.mutate({ type: "transfer-balance", ...payload });
+    }
+  }
+
+  function handleDeleteTransaction() {
+    deleteTransactionMutation.mutate(transactionIdx);
+  }
+
+  const [transferFrom, transferTo] = form.watch(["transferFrom", "transferTo"]);
+
+  return (
+    <>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
+          <DialogContentBorderedScrollableArea>
+            <div className="space-y-6">
+              <div className={cn("grid grid-cols-1 md:grid-cols-2 gap-6")}>
+                <FormField
+                  control={form.control}
+                  name="transferFrom"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Transfer From</FormLabel>
+                      <AccountSelect
+                        disabled={disableField}
+                        value={field.value}
+                        onChange={field.onChange}
+                        excludedAccountId={[transferTo]}
+                      />
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="transferTo"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Transfer To</FormLabel>
+                      <AccountSelect
+                        disabled={disableField}
+                        value={field.value}
+                        onChange={field.onChange}
+                        excludedAccountId={[transferFrom]}
+                      />
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <FormField
+                  control={form.control}
+                  name="totalAmount"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Total Amount</FormLabel>
+                      <FormControl>
+                        <PositiveDecimalInput
+                          disabled={disableField}
+                          startIcon="Rs."
+                          autoComplete="off"
+                          intent="transparent"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="date"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Date</FormLabel>
+                      <FormControl>
+                        <DatePicker
+                          disabled={disableField}
+                          date={field.value}
+                          setDate={field.onChange}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <FormField
+                control={form.control}
+                name="remarks"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Remarks</FormLabel>
+                    <FormControl>
+                      <BalanceRemarksInput disabled={disableField} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          </DialogContentBorderedScrollableArea>
+
+          <DialogFooterBordered>
+            {disableField ? (
+              <Fragment>
+                <Button
+                  iconStart={FilledEditIcon}
+                  onClick={() => setDisableField(false)}
+                >
+                  Edit Details
+                </Button>
+                <AlertDialog
+                  open={deleteConfirmationDialogOpen}
+                  onOpenChange={setDeleteConfirmationDialogOpen}
+                >
+                  <AlertDialogTrigger asChild>
+                    <Button
+                      className="-order-last"
+                      iconStart={FilledTrashIcon}
+                      intent="outline"
+                    >
+                      Delete
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContentBasic
+                    title="Delete Transfer Balance Money?"
+                    description="Are you sure you want to delete the transfer balance money from this Account?"
+                  >
+                    <AlertDialogFooter>
+                      <AlertDialogCancel asChild>
+                        <Button intent="outline" size="2">
+                          No, Keep
+                        </Button>
+                      </AlertDialogCancel>
+                      <ButtonWithLoader
+                        size="2"
+                        intent="danger"
+                        onClick={handleDeleteTransaction}
+                        disabledAndLoading={deleteTransactionMutation.isPending}
+                      >
+                        Yes, Delete
+                      </ButtonWithLoader>
+                    </AlertDialogFooter>
+                  </AlertDialogContentBasic>
+                </AlertDialog>
+              </Fragment>
+            ) : (
+              <Fragment>
+                <DialogClose asChild>
+                  <Button intent="outline">Cancel</Button>
+                </DialogClose>
+
+                <ButtonWithLoader
+                  type="submit"
+                  disabledAndLoading={
+                    adjustBalanceMutation.isPending ||
+                    updateTransactionMutation.isPending
+                  }
+                >
+                  Transfer Money
+                </ButtonWithLoader>
+              </Fragment>
+            )}
+          </DialogFooterBordered>
+        </form>
+      </Form>
+    </>
+  );
+}
+
+const addReduceBalanceSchema = z.object({
+  adjustBalanceType: z.string(),
+  account: z.string().min(1, { message: "Please choose an account" }),
+  totalAmount: z.coerce
+    .number()
+    .gt(0, { message: "Total amount must be greater than 0" }),
+  date: z.coerce.date().optional(),
+  remarks: z.string().optional(),
+});
+
+function AddOrReduceBalanceForm({
+  adjustBalanceType,
+  editMode = false,
+  afterSuccess,
+  transactionIdx,
+  defaultValues,
+  deleteConfirmationDialogOpen = false,
+  setDeleteConfirmationDialogOpen = () => {},
+  ...props
+}) {
+  const router = useRouter();
+  const accountId = router.query.id;
+  const [disableField, setDisableField] = useState(editMode);
+  const queryClient = useQueryClient();
+
+  const deleteTransactionMutation = useDeleteTransaction({
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: paymentAccountKeys.detail(accountId),
+      });
+      queryClient.invalidateQueries({
+        queryKey: paymentAccountKeys.lists(),
+      });
+      afterSuccess();
+      toast({ title: "Transaction deleted successfully!!" });
+    },
+  });
+
+  const updateTransactionMutation = useUpdateTransaction({
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: paymentAccountKeys.detail(accountId),
+      });
+      queryClient.invalidateQueries({
+        queryKey: paymentAccountKeys.lists(),
+      });
+      afterSuccess();
+      toast({ title: "Transaction detail updated successfully" });
+    },
+    onError: (error) => {
+      const errorObj = error?.response?.data?.detail;
+      const backEndFrontendMap = {
+        from_account: "account",
+        total_amount: "totalAmount",
+        date: "date",
+        remarks: "note",
+      };
+
+      const errorAssociatedToField = Object.keys(errorObj).includes(
+        Object.keys(backEndFrontendMap)
+      );
+
+      if (errorAssociatedToField) {
+        for (let key of Object.keys(errorObj)) {
+          form.setError(backEndFrontendMap[key], {
+            type: "server-validations",
+            message: errorObj[key][0],
+          });
+        }
+      } else {
+        toast({ intent: "destructiveOutline", title: "Something went wrong" });
+      }
+    },
+  });
+
+  const adjustBalanceMutation = useAdjustBalance({
+    onSuccess: () => {
+      afterSuccess();
+      toast({ title: "Balance Adjusted Successfully" });
+    },
+    onError: (error) => {
+      const errorObj = error?.response?.data?.detail;
+      const backEndFrontendMap = {
+        from_account: "account",
+        total_amount: "totalAmount",
+        date: "date",
+        remarks: "note",
+      };
+
+      const errorAssociatedToField = Object.keys(errorObj).includes(
+        Object.keys(backEndFrontendMap)
+      );
+
+      if (errorAssociatedToField) {
+        for (let key of Object.keys(errorObj)) {
+          form.setError(backEndFrontendMap[key], {
+            type: "server-validations",
+            message: errorObj[key][0],
+          });
+        }
+      } else {
+        toast({ intent: "destructiveOutline", title: "Something went wrong" });
+      }
+    },
+  });
+
+  const form = useForm({
+    resolver: zodResolver(addReduceBalanceSchema),
+    defaultValues: {
+      adjustBalanceType: adjustBalanceType,
+      account: accountId,
+      transferTo: "",
+      totalAmount: "",
+      date: new Date(),
+      remarks: "",
+      ...defaultValues,
+    },
+  });
+
+  function onSubmit(values) {
+    let payload = {
+      from_account: values.account,
+      total_amount: values.totalAmount,
+      date: values.date ? formatISO(new Date(values.date)) : null,
+      note: values.remarks,
+    };
+
+    if (editMode && !disableField) {
+      updateTransactionMutation.mutate({
+        idx: transactionIdx,
+        ...payload,
+      });
+    } else {
+      adjustBalanceMutation.mutate({
+        type: values.adjustBalanceType,
+        ...payload,
+      });
+    }
+  }
+
+  function handleDeleteTransaction() {
+    deleteTransactionMutation.mutate(transactionIdx);
+  }
+
+  const watchSelectType = form.watch("adjustBalanceType");
+
+  return (
+    <>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
+          <DialogContentBorderedScrollableArea>
+            <div className="space-y-6">
+              {!editMode && (
+                <FormField
+                  control={form.control}
+                  name="adjustBalanceType"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Select Type</FormLabel>
+                      <ButtonRadioGroup
+                        value={field.value}
+                        onValueChange={field.onChange}
+                      >
+                        <ButtonRadioItem
+                          intent={
+                            field.value === "add-money"
+                              ? "primaryAccentBordered"
+                              : "neutralAccent"
+                          }
+                          size="2"
+                          value="add-money"
+                        >
+                          <PlusIcon />
+                          Add Money
+                        </ButtonRadioItem>
+                        <ButtonRadioItem
+                          intent={
+                            field.value === "reduce-money"
+                              ? "secondaryAccentBordered"
+                              : "neutralAccent"
+                          }
+                          size="2"
+                          value="reduce-money"
+                        >
+                          <MinusIcon />
+                          Reduce Money
+                        </ButtonRadioItem>
+                      </ButtonRadioGroup>
+                    </FormItem>
+                  )}
+                />
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-1 gap-6">
+                <FormField
+                  control={form.control}
+                  name="account"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Account</FormLabel>
+                      <AccountSelect
+                        disabled={disableField}
+                        value={field.value}
+                        onChange={field.onChange}
+                      />
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <FormField
+                  control={form.control}
+                  name="totalAmount"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Total Amount</FormLabel>
+                      <FormControl>
+                        <PositiveDecimalInput
+                          autoFocus
+                          disabled={disableField}
+                          startIcon="Rs."
+                          autoComplete="off"
+                          intent="transparent"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="date"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Date</FormLabel>
+                      <FormControl>
+                        <DatePicker
+                          disabled={disableField}
+                          date={field.value}
+                          setDate={field.onChange}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <FormField
+                control={form.control}
+                name="remarks"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Remarks</FormLabel>
+                    <FormControl>
+                      <BalanceRemarksInput disabled={disableField} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          </DialogContentBorderedScrollableArea>
+
+          <DialogFooterBordered>
+            {disableField ? (
+              <Fragment>
+                <Button
+                  iconStart={FilledEditIcon}
+                  onClick={() => setDisableField(false)}
+                >
+                  Edit Details
+                </Button>
+
+                <AlertDialog
+                  open={deleteConfirmationDialogOpen}
+                  onOpenChange={setDeleteConfirmationDialogOpen}
+                >
+                  <AlertDialogTrigger asChild>
+                    <Button
+                      className="-order-last"
+                      iconStart={FilledTrashIcon}
+                      intent="outline"
+                    >
+                      Delete
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContentBasic
+                    title={`Delete ${
+                      adjustBalanceType === "reduce-money" ? "Reduced" : "Added"
+                    } Money?`}
+                    description={`Are you sure you want to delete the ${
+                      adjustBalanceType === "reduce-money" ? "reduced" : "added"
+                    } money from this Account?`}
+                  >
+                    <AlertDialogFooter>
+                      <AlertDialogCancel asChild>
+                        <Button intent="outline" size="2">
+                          No, Keep
+                        </Button>
+                      </AlertDialogCancel>
+                      <ButtonWithLoader
+                        size="2"
+                        intent="danger"
+                        onClick={handleDeleteTransaction}
+                        disabledAndLoading={deleteTransactionMutation.isPending}
+                      >
+                        Yes, Delete
+                      </ButtonWithLoader>
+                    </AlertDialogFooter>
+                  </AlertDialogContentBasic>
+                </AlertDialog>
+              </Fragment>
+            ) : (
+              <Fragment>
+                <DialogClose asChild>
+                  <Button intent="outline">Cancel</Button>
+                </DialogClose>
+                <ButtonWithLoader
+                  type="submit"
+                  disabledAndLoading={
+                    adjustBalanceMutation.isPending ||
+                    updateTransactionMutation.isPending
+                  }
+                  intent={
+                    watchSelectType === "add-money" ? "primary" : "secondary"
+                  }
+                >
+                  {editMode
+                    ? "Update Details"
+                    : watchSelectType === "add-money"
+                    ? "Add Money"
+                    : "Reduce Money"}{" "}
+                </ButtonWithLoader>
+              </Fragment>
+            )}
+          </DialogFooterBordered>
+        </form>
+      </Form>
+    </>
+  );
+}
+
+function AccountSelect({ disabled, value, onChange, excludedAccountId = [] }) {
+  const { data } = usePaymentAccounts();
+  return (
+    <Select value={value} onValueChange={onChange}>
+      <FormControl>
+        <SelectTrigger disabled={disabled} intent="transparent" size="2">
+          <SelectValue placeholder="Select Account" />
+        </SelectTrigger>
+      </FormControl>
+      <SelectContent sameAsTriggerWidth>
+        {data?.map((account) => {
+          return excludedAccountId.includes(account.idx) ? null : (
+            <SelectItemWithItemText key={account.idx} value={account.idx}>
+              {account.account_name}
+            </SelectItemWithItemText>
+          );
+        })}
+      </SelectContent>
+    </Select>
+  );
+}
+
+function BalanceRemarksInput(props) {
+  return (
+    <Input
+      maxLength="500"
+      intent="transparent"
+      placeholder="Enter remarks here..."
+      {...props}
+    />
+  );
+}
+
+export { BalanceDialogContent, AddOrReduceBalanceForm, TransferBalanceForm };

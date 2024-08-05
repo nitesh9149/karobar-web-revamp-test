@@ -47,7 +47,7 @@ import { ItemOperationDropdown } from "../item-detail/item-detail-operations";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { cn, getFirstCharUpperCase } from "@/utils";
+import { cn, getInitialsOfFirstTwoWords } from "@/utils";
 import { ImagePreview } from "@/components/image-preview";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { TextHoverCard } from "@/components/hover-cards";
@@ -192,7 +192,7 @@ export function ItemsTable() {
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                <TableSkeleton col={8} />
+                <TableSkeleton col={7} />
               ) : (
                 allItems?.length > 0 &&
                 allItems.map((item) => (
@@ -209,7 +209,7 @@ export function ItemsTable() {
                           <Avatar size="1">
                             <AvatarImage src={item?.image_1} alt={item?.name} />
                             <AvatarFallback>
-                              {getFirstCharUpperCase(item?.name)}
+                              {getInitialsOfFirstTwoWords(item?.name)}
                             </AvatarFallback>
                           </Avatar>
                         </ImagePreview>
@@ -299,7 +299,7 @@ export function ItemsTable() {
                   </TableRow>
                 ))
               )}
-              {isFetchingNextPage && <TableSkeleton row={10} col={9} />}
+              {isFetchingNextPage && <TableSkeleton row={10} col={7} />}
             </TableBody>
           </Table>
         ) : (

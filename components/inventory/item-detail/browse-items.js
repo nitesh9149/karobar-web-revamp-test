@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { FilterIcon } from "@/components/icons";
 import { GoBackButton } from "@/components/ui/go-back-button";
 import { IconButton } from "@/components/ui/icon-button";
@@ -32,11 +32,13 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty-state";
 import Image from "next/image";
-import { ItemsCardList } from "./items-card-list";
 import { useDebounce } from "@/hooks/use-debounce";
-import { cn, getFirstCharUpperCase } from "@/utils";
+import { cn, getInitialsOfFirstTwoWords } from "@/utils";
 import { ImagePreview } from "@/components/image-preview";
 import Avatar from "@/components/avatar";
+import { useVirtualizer } from "@tanstack/react-virtual";
+import { useFetchNextDataOnLastVirtualizedItem } from "@/hooks/use-fetch-next-data-on-last-virtualized-item";
+import { VirtualizedBrowseList } from "@/components/virtualized-browse-list";
 
 export function BrowseItems() {
   const router = useRouter();
@@ -48,21 +50,36 @@ export function BrowseItems() {
 
   const debouncedSearch = useDebounce(searchTerm);
 
-  const {
-    data: items,
-    hasNextPage,
-    isLoading,
-    fetchNextPage,
-    isFetchingNextPage,
-  } = useInfiniteInventoryList({
-    search: debouncedSearch,
-    category: category === "all" ? "" : category,
-    item_type: type === "all" ? "" : type,
-    stock_type: stock === "all" ? "" : stock,
-    ordering: sortBy,
+  const scrollableContainerRef = useRef();
+
+  const { data, hasNextPage, isLoading, fetchNextPage, isFetchingNextPage } =
+    useInfiniteInventoryList({
+      search: debouncedSearch,
+      category: category === "all" ? "" : category,
+      item_type: type === "all" ? "" : type,
+      stock_type: stock === "all" ? "" : stock,
+      ordering: sortBy,
+    });
+
+  const itemsCount = data?.pages?.[0]?.count ?? 0;
+  const allItems = data?.pages.flatMap((page) => page.results) ?? [];
+
+  const virtualizer = useVirtualizer({
+    count: hasNextPage ? allItems.length + 1 : allItems.length,
+    getScrollElement: () => scrollableContainerRef.current,
+    estimateSize: () => 80,
   });
 
-  const allItems = items?.pages.flatMap((page) => page.results);
+  const items = virtualizer.getVirtualItems();
+
+  useFetchNextDataOnLastVirtualizedItem({
+    items,
+    fetchNextPage,
+    totalFetchedCount: allItems.length,
+    hasNextPage,
+    isFetchingNextPage,
+  });
+
   return (
     <>
       <div className="p-6">
@@ -90,7 +107,7 @@ export function BrowseItems() {
               ></path>
             </svg>
           </IconButton>{" "}
-          <HeadingLg>Items ({items?.pages[0]?.count})</HeadingLg>
+          <HeadingLg>Items ({itemsCount})</HeadingLg>
           <AddItemBtnGroup />
         </div>
         <div className="flex flex-col gap-y-3">
@@ -128,37 +145,28 @@ export function BrowseItems() {
           </FiltersWrapper>
         </div>
       </div>
-      <ItemsCardList fetchNextPage={fetchNextPage} hasNextPage={hasNextPage}>
-        {isLoading ? (
-          <ItemsCardSkeleton />
-        ) : allItems?.length > 0 ? (
-          <>
-            {allItems.map((item) => (
-              <Item key={item.idx} {...item} />
-            ))}
-            {isFetchingNextPage && <ItemsCardSkeleton />}
-          </>
-        ) : (
-          <div className="h-full grid place-content-center">
-            <Empty>
-              <figure className="w-[226px] aspect-square  mx-auto relative">
-                <Image
-                  fill
-                  className="object-cover"
-                  src="/img/empty-list.webp"
-                  alt="Image for Empty List"
-                />
-              </figure>
-              <EmptyHeader>
-                <EmptyTitle>Item Not Found!</EmptyTitle>
-                <EmptyDescription>
-                  To add New Item, click on the &apos;Add Item&apos; button.
-                </EmptyDescription>
-              </EmptyHeader>
-            </Empty>
-          </div>
-        )}
-      </ItemsCardList>
+
+      <VirtualizedBrowseList
+        ref={scrollableContainerRef}
+        empty={<ItemDetailEmptySection />}
+        isLoading={isLoading}
+        loader={<ItemsCardSkeleton />}
+        virtualizer={virtualizer}
+      >
+        {items.map((virtualRow) => {
+          const isLoaderRow = virtualRow.index > allItems.length - 1;
+          const item = allItems[virtualRow.index];
+          return (
+            <div
+              key={isLoaderRow ? virtualRow.index : virtualRow.key}
+              data-index={virtualRow.index}
+              ref={virtualizer.measureElement}
+            >
+              {isLoaderRow ? <Item n={1} /> : <Item {...item} />}
+            </div>
+          );
+        })}
+      </VirtualizedBrowseList>
     </>
   );
 }
@@ -194,7 +202,7 @@ function Item({ idx, name, category_title, image_1 }) {
               size={2}
               src={image_1}
               alt={name}
-              fallback={getFirstCharUpperCase(name)}
+              fallback={getInitialsOfFirstTwoWords(name)}
             />
           </ImagePreview>
           <div className="flex flex-col gap-1">
@@ -219,3 +227,24 @@ export function FiltersWrapper({ children, className }) {
     </div>
   );
 }
+
+const ItemDetailEmptySection = () => {
+  return (
+    <Empty className="max-w-[356px]">
+      <figure className="w-full max-w-[226px] aspect-square  mx-auto relative">
+        <Image
+          fill
+          className="object-cover"
+          src="/img/empty-list.webp"
+          alt="Image for Empty List"
+        />
+      </figure>
+      <EmptyHeader>
+        <EmptyTitle>Item Not Found!</EmptyTitle>
+        <EmptyDescription>
+          To add New Item, click on the &apos;Add Item&apos; button.
+        </EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+  );
+};

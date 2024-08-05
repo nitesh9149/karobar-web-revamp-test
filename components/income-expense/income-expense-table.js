@@ -248,7 +248,7 @@ const IncomeExpenseTableRow = ({ expense, type, typeTitle, mode }) => {
           title={mode == "Add" ? `Add ${typeTitle}` : `Edit ${typeTitle}`}
         >
           <IncomeExpenseForm
-            mode="Edit"
+            editMode={true}
             type={type}
             expenseDetail={expense}
             category={{

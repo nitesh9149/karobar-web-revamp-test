@@ -1,5 +1,5 @@
 import { CaretRight, InfoIcon } from "@/components/icons";
-import { Card, CardBody } from "@/components/ui/card";
+import { Card, CardBody, CardSeparator } from "@/components/ui/card";
 import { IconButton } from "@/components/ui/icon-button";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -14,6 +14,7 @@ import { DecimalPlacesSection } from "../inventory/manage-inventory-section";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
 import { useUpdateTransactionSettings } from "@/query-mutations/transaction-settings";
+import Link from "next/link";
 
 export const ManageTransactionsSection = () => {
   const { mutate } = useUpdateTransactionSettings();
@@ -60,7 +61,6 @@ export const ManageTransactionsSection = () => {
             </IconButton>
           </Card>
         )}
-
         <Card
           href="/settings/feature-settings/transactions/manage-expense-categories"
           className="flex-row items-center"
@@ -68,10 +68,39 @@ export const ManageTransactionsSection = () => {
           <CardBody>
             <BodyMd className="font-semibold">Manage Expense Categories</BodyMd>
           </CardBody>
-
           <IconButton label="Manage Invoice Styles" intent="ghost">
             <CaretRight />
           </IconButton>
+        </Card>
+      </div>
+      <div>
+        <Card className="md:flex-col gap-4">
+          <div className="w-full flex justify-between items-center">
+            <div className="flex flex-col gap-1 justify-center">
+              <BodyMd className="font-semibold">
+                Enable Transaction Prefixes
+              </BodyMd>
+              <BodySm>
+                By enabling prefix, you can manage invoice with multiple number.
+              </BodySm>
+            </div>
+            <Switch defaultChecked />
+          </div>
+          <CardSeparator />
+          {prefixLinks.map(({ title, href }) => {
+            return (
+              <Link
+                key={href}
+                href={href}
+                className="w-full flex items-center justify-between cursor-pointer"
+              >
+                <BodyMd className="font-normal">{title}</BodyMd>
+                <IconButton label={`Manage ${title} Prefix`} intent="ghost">
+                  <CaretRight />
+                </IconButton>
+              </Link>
+            );
+          })}
         </Card>
       </div>
       <div className="space-y-2">
@@ -160,5 +189,24 @@ const otherSettings = [
     info: "info",
     value: "decimalPlaces",
     mutateValue: "decimal_places",
+  },
+];
+
+const prefixLinks = [
+  {
+    title: "Sales Prefix",
+    href: "/settings/feature-settings/transactions/prefix/sale",
+  },
+  {
+    title: "Sales Return Prefix",
+    href: "/settings/feature-settings/transactions/prefix/sale-return",
+  },
+  {
+    title: "Payment In Prefix",
+    href: "/settings/feature-settings/transactions/prefix/payment-in",
+  },
+  {
+    title: "Quotation Prefix",
+    href: "/settings/feature-settings/transactions/prefix/quotation",
   },
 ];

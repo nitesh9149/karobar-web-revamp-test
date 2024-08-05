@@ -1,4 +1,3 @@
-import { useAuth } from "@/context/auth";
 import { useBusiness } from "@/context/business";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -8,6 +7,8 @@ import {
   getBusinessDetail,
   updateBusinessInfo,
 } from "./services";
+import { useUserStore } from "@/stores/user";
+import { useShallow } from "zustand/react/shallow";
 
 const businessKeys = {
   all: ["user", "business"],
@@ -44,7 +45,13 @@ function useBusinessDetail() {
 // mutations
 function useUpdateBusinessInfo({ onError }) {
   const { toast } = useToast();
-  const { user, setUserInfo } = useAuth();
+  const { user, updateUserInfo } = useUserStore(
+    useShallow((state) => ({
+      user: state.user,
+      updateUserInfo: state.updateUserInfo,
+    }))
+  );
+
   const { business, setBusinessInfo } = useBusiness();
 
   return useMutation({
@@ -80,8 +87,7 @@ function useUpdateBusinessInfo({ onError }) {
           return business;
         });
 
-        setUserInfo({
-          ...user,
+        updateUserInfo({
           businesses: newBusinesses,
         });
 
@@ -106,15 +112,15 @@ function useUpdateBusinessInfo({ onError }) {
 }
 
 function useCreateBusiness({ onSuccess, onError, ...options } = {}) {
-  const { user, setUserInfo } = useAuth();
   const { setBusinessInfo } = useBusiness();
+  const updateUserInfo = useUserStore((state) => state.updateUserInfo);
 
   return useMutation({
     mutationFn: createBusiness,
     onSuccess(data) {
       const businesses = data.businesses;
       const newlyCreatedBusiness = businesses[0];
-      setUserInfo({ ...user, businesses });
+      updateUserInfo(businesses);
       setBusinessInfo(newlyCreatedBusiness);
       onSuccess?.(data);
     },

@@ -1,7 +1,7 @@
 import React, { Fragment, useCallback, useState } from "react";
 import { Dialog, DialogBack, DialogContentBasic } from "./ui/dialog";
-import { AddPhoneNumberForm } from "./settings/my-account/add-phone-number";
-import { OtpContainer } from "./settings/my-account/otp-container";
+import { AddPhoneNumberForm } from "../features/user/components/add-phone-number";
+import { OtpContainer } from "../features/user/components/otp-container";
 import { useUserCountry } from "@/hooks/use-user-country";
 
 export function PhoneNumberVerificationDialog({
