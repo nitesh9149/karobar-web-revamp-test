@@ -98,8 +98,7 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
   });
 
   // if service type then no stock
-  if (type === "detailAction" && item?.item_type_title === "Service")
-    return null;
+  if (type === "detailAction" && item?.item_type === "service") return null;
 
   return (
     <>
@@ -131,10 +130,10 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
           )}
         </DropdownMenuTrigger>
         <DropdownMenuContent hidden={dialogOpen}>
-          {type === "tableAction" && item?.item_type_title === "Product" && (
+          {type === "tableAction" && item?.item_type === "product" && (
             <DropdownMenuLabel>Adjust Stock</DropdownMenuLabel>
           )}
-          {item?.item_type_title === "Product" && (
+          {item?.item_type === "product" && (
             <>
               <Dialog
                 open={isAddStockDialogOpen}
