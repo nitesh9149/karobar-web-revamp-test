@@ -27,7 +27,6 @@ import { StockDialogContent, StockForm } from "./stock-form-dialog";
 import { Dialog } from "@/components/ui/dialog";
 import { useRouter } from "next/router";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatStockWithUnits } from "../format-stock-with-units";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -89,51 +88,43 @@ export function ItemActivityTabbedView({ item }) {
           </div>
         ) : (
           <div className="ml-auto flex gap-x-3">
-            <ExpandableSearch value={search} onChange={setSearch} />
-            {/* <Select value={itemType} onValueChange={setItemType}>
-                <SelectTrigger intent="outline">
-                  <SelectValue placeholder="Type" />
-                </SelectTrigger>
-                <SelectContent align="end">
-                  {itemTypeOptions.map(({ label, value }) => (
-                    <SelectItemWithItemText key={value} value={value}>
-                      {label}
-                    </SelectItemWithItemText>
-                  ))}
-                </SelectContent>
-              </Select> */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button iconStart={UnfoldIcon} size="2" intent="outline">
-                  Sort
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuLabel>Sort By</DropdownMenuLabel>
-                <DropdownMenuRadioGroup
-                  value={sortBy}
-                  onValueChange={setSortBy}
-                >
-                  {itemActivitySortOptions.map(({ label, value }) => (
-                    <DropdownMenuRadioItem key={value} value={value}>
-                      {label}
-                    </DropdownMenuRadioItem>
-                  ))}
-                </DropdownMenuRadioGroup>
-                <DropdownMenuSeparator />
-                <DropdownMenuLabel>Filter By</DropdownMenuLabel>
-                <DropdownMenuRadioGroup
-                  value={filter}
-                  onValueChange={setFilter}
-                >
-                  {itemActivityFilterOptions.map(({ label, value }) => (
-                    <DropdownMenuRadioItem key={value} value={value}>
-                      {label}
-                    </DropdownMenuRadioItem>
-                  ))}
-                </DropdownMenuRadioGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            {isInitialFetch && transactionsCount === 0 ? null : (
+              <>
+                <ExpandableSearch value={search} onChange={setSearch} />
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button iconStart={UnfoldIcon} size="2" intent="outline">
+                      Sort
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent>
+                    <DropdownMenuLabel>Sort By</DropdownMenuLabel>
+                    <DropdownMenuRadioGroup
+                      value={sortBy}
+                      onValueChange={setSortBy}
+                    >
+                      {itemActivitySortOptions.map(({ label, value }) => (
+                        <DropdownMenuRadioItem key={value} value={value}>
+                          {label}
+                        </DropdownMenuRadioItem>
+                      ))}
+                    </DropdownMenuRadioGroup>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuLabel>Filter By</DropdownMenuLabel>
+                    <DropdownMenuRadioGroup
+                      value={filter}
+                      onValueChange={setFilter}
+                    >
+                      {itemActivityFilterOptions.map(({ label, value }) => (
+                        <DropdownMenuRadioItem key={value} value={value}>
+                          {label}
+                        </DropdownMenuRadioItem>
+                      ))}
+                    </DropdownMenuRadioGroup>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </>
+            )}
             <ItemOperationDropdown item={item} />
           </div>
         )}
@@ -244,15 +235,8 @@ const TransactionRow = ({ transaction, item }) => {
                 transaction?.net_quantity > 0 ? "primarySoft" : "errorSoft"
               }
             >
-              {/* replace negative sign */}
-              {formatStockWithUnits({
-                stock: transaction?.net_quantity,
-                primaryUnit: transaction?.unit_title,
-                secondaryUnit: transaction?.secondary_unit_title,
-                conversionRate: transaction?.conversion_rate,
-              })
-                ?.toString()
-                ?.replace(/^-/, "")}
+              {Math.abs(quantityFormatter(transaction?.net_quantity ?? 0))}{" "}
+              {transaction?.unit_title}
             </Badge>
           </TableCell>
         )}
@@ -291,11 +275,11 @@ const TransactionRow = ({ transaction, item }) => {
 const itemActivitySortOptions = [
   {
     label: "Latest",
-    value: "date",
+    value: "-date",
   },
   {
     label: "Oldest",
-    value: "-date",
+    value: "date",
   },
 ];
 

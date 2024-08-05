@@ -51,7 +51,6 @@ import { cn, getInitialsOfFirstTwoWords } from "@/utils";
 import { ImagePreview } from "@/components/image-preview";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { TextHoverCard } from "@/components/hover-cards";
-import { formatStockWithUnits } from "../format-stock-with-units";
 
 export function ItemsTable() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -242,16 +241,12 @@ export function ItemsTable() {
                       )}
                     </TableCell>
                     <TableCell>
-                      {item?.item_type_title === "Service" ? (
+                      {item?.item_type === "service" ? (
                         TABLE_FALLBACK_TEXT
                       ) : item?.net_quantity > item?.low_stock ? (
                         <p className="text-nowrap">
-                          {formatStockWithUnits({
-                            stock: item?.net_quantity,
-                            primaryUnit: item?.primary_unit_title,
-                            secondaryUnit: item?.secondary_unit_title,
-                            conversionRate: item?.conversion_rate,
-                          })}
+                          {quantityFormatter(item?.net_quantity ?? 0)}{" "}
+                          {item?.primary_unit_title}
                         </p>
                       ) : (
                         <Tooltip>
@@ -264,12 +259,8 @@ export function ItemsTable() {
                                   : "text-error"
                               )}
                             >
-                              {formatStockWithUnits({
-                                stock: item?.net_quantity,
-                                primaryUnit: item?.primary_unit_title,
-                                secondaryUnit: item?.secondary_unit_title,
-                                conversionRate: item?.conversion_rate,
-                              })}
+                              {quantityFormatter(item?.net_quantity ?? 0)}{" "}
+                              {item?.primary_unit_title}
                             </button>
                           </TooltipTrigger>
                           <TooltipContent
