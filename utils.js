@@ -188,7 +188,7 @@ function extractSerialNumber(data) {
   }
 }
 
-function incrementSerialNumber(data, type = "") {
+function incrementSerialNumber(data, enabledInSettings = true, type = "") {
   let prevSerialNumbers;
   //if data in in string, convert it to object
   if (typeof data === "string") {
@@ -198,6 +198,12 @@ function incrementSerialNumber(data, type = "") {
   }
 
   if (!prevSerialNumbers) return { prefix: "None", serialNumber: 1 };
+  // if not enabled in SettingsIcon, return by incremneting one with "" empty prefix
+  if (!enabledInSettings)
+    return {
+      prefix: "None",
+      serialNumber: Number(prevSerialNumbers?.[0]?.last_number ?? 0) + 1,
+    };
 
   const latestPrefix = JSON.parse(localStorage.getItem(LAST_USED_PREFIX_KEY));
 

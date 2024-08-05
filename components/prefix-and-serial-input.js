@@ -18,18 +18,18 @@ import { useShallow } from "zustand/react/shallow";
 
 const PrefixAndSerialInput = React.forwardRef(
   (
-    { disabled, value, onChange, type, placeholder, showSelect = true },
+    { disabled, value, onChange, type, error, placeholder, showSelect = true },
     ref
   ) => {
-    const { data: serialNumber, isLoading } = useSerialNumbers({
-      enabled: showSelect,
-    });
-
     const { transactionSettings } = useFeatureSetting(
       useShallow((state) => ({
         transactionSettings: state.transactionSettings,
       }))
     );
+
+    const { data: serialNumber, isLoading } = useSerialNumbers({
+      enabled: showSelect,
+    });
 
     const prefixOptions = transactionSettings?.enableTransactionPrefixes
       ? extractPrefixOptions(serialNumber?.[type])
@@ -79,11 +79,26 @@ const PrefixAndSerialInput = React.forwardRef(
             </Select>
           </div>
         )}
+        {/* if prefixes are not enabled in settings and transaction has prefix, show them as uneditable text */}
+        {!!a.length && value?.prefix && value?.prefix !== "None" && (
+          <div
+            aria-hidden
+            className={cn(
+              "text-14 py-2 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 ps-3 flex items-center",
+              error && "text-icon-error"
+            )}
+          >
+            <span className="max-w-[45px] truncate"> {value.prefix}</span>
+          </div>
+        )}
         <FormControl>
           <Input
             ref={ref}
             disabled={disabled}
-            className={cn(showSelect && prefixOptions?.length > 1 && "pl-28")}
+            className={cn(
+              showSelect && prefixOptions?.length > 1 && "pl-28",
+              !!a.length && value?.prefix && value?.prefix !== "None" && "pl-16"
+            )}
             intent="transparent"
             value={value?.serialNumber}
             onChange={(e) => {

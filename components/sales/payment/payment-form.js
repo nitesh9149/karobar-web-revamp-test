@@ -270,7 +270,6 @@ const PaymentForm = ({
                     <FormItem>
                       <FormLabel>Receipt Number</FormLabel>
                       <PrefixAndSerialInput
-                        isEditMode={isEditMode}
                         type={type}
                         disabled={disableField}
                         showSelect={type === "payment-in"}
