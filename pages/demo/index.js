@@ -1,14 +1,7 @@
-import Avatar from "@/components/avatar";
-import { AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Page } from "@/components/ui/page";
+import { useState } from "react";
 
 export default function DemoPage() {
-  return (
-    <Page>
-      <Avatar>
-        <AvatarImage src="" alt="Avatar of Aayush Karki" />
-        <AvatarFallback>Aayush Karki</AvatarFallback>
-      </Avatar>
-    </Page>
-  );
+  const [category, setCategory] = useState({ id: null, name: "" });
+  return <Page></Page>;
 }

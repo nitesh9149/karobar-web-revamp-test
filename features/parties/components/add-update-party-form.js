@@ -1,5 +1,4 @@
 import { Button, ButtonWithLoader } from "@/components/ui/button";
-
 import {
   Form,
   FormControl,
@@ -8,12 +7,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import {
-  DatePicker,
-  Input,
-  PhoneNumberInput,
-  PositiveDecimalInput,
-} from "@/components/ui/input";
+import { DatePicker, Input, PhoneNumberInput } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import {
@@ -104,7 +98,10 @@ const AddEditPartyForm = ({
     defaultValues: {
       fullName: partyDetail?.name || "",
       userImage: partyDetail?.image || null,
-      partyCategory: partyDetail?.category || null,
+      partyCategory: {
+        id: partyDetail?.category || null,
+        name: partyDetail?.category_name || "",
+      },
       phoneNumber: partyDetail?.phone_number || "",
       partyType: partyDetail?.party_type ?? CUSTOMER,
       paymentType: calculateOpeningBalanceType(+partyDetail?.opening_balance),
@@ -247,7 +244,7 @@ const AddEditPartyForm = ({
                       <FormControl>
                         <ImageUpload
                           value={value}
-                          onChange={(file) => onChange(file)}
+                          onChange={onChange}
                           type="file"
                           accept="image/*"
                           btnClassName="bg-transparent"
@@ -613,8 +610,8 @@ const PartyCategoryCombobox = forwardRef(function (
   inputRef
 ) {
   const [query, setQuery] = useState("");
-  const debouncedQuery = useDebounce(query);
 
+  const debouncedQuery = useDebounce(query);
   const { data: partyCategories, isLoading } = usePartyCategories({
     search: debouncedQuery,
   });
@@ -622,7 +619,7 @@ const PartyCategoryCombobox = forwardRef(function (
   const { mutate: createPartyCategoryMutateFn, isPending } =
     useCreateOrUpdatePartyCategory(false, {
       onSuccess: (data) => {
-        onChange(data.idx);
+        onChange({ id: data.idx, name: data.name });
       },
       onError: (error) => {
         const message =
@@ -633,6 +630,7 @@ const PartyCategoryCombobox = forwardRef(function (
 
   return (
     <Combobox
+      by="idx"
       immediate
       disabled={isPending}
       value={value}
@@ -641,7 +639,9 @@ const PartyCategoryCombobox = forwardRef(function (
         if (createNewEntry) {
           createPartyCategoryMutateFn({ name: query });
         }
-        onChange(newValue === value || createNewEntry ? null : newValue);
+        onChange(
+          newValue?.idx === value?.idx || createNewEntry ? null : newValue
+        );
       }}
     >
       <ComboboxInput
@@ -650,13 +650,7 @@ const PartyCategoryCombobox = forwardRef(function (
         intent="transparent"
         placeholder="Search party category..."
         onChange={(event) => setQuery(event.target.value)}
-        displayValue={(value) => {
-          return isPending
-            ? "Creating...."
-            : partyCategories?.find(
-                (partyCategory) => partyCategory.idx === value
-              )?.name;
-        }}
+        displayValue={(value) => (isPending ? "Creating...." : value?.name)}
       />
 
       <ComboboxContent
@@ -676,7 +670,10 @@ const PartyCategoryCombobox = forwardRef(function (
           <ComboboxLoader />
         ) : (
           partyCategories?.map((partyCategory) => (
-            <ComboboxItem key={partyCategory.idx} value={partyCategory.idx}>
+            <ComboboxItem
+              key={partyCategory.idx}
+              value={{ id: partyCategory.idx, name: partyCategory.name }}
+            >
               {partyCategory.name}
             </ComboboxItem>
           ))
@@ -688,4 +685,4 @@ const PartyCategoryCombobox = forwardRef(function (
 
 PartyCategoryCombobox.displayName = "PartyCategoryComboBox";
 
-export { partyTypes, AddEditPartyForm };
+export { partyTypes, AddEditPartyForm, PartyCategoryCombobox };
