@@ -22,7 +22,7 @@ const ImageUpload = ({
         if (error.code === ErrorCode.FileInvalidType) {
           message = "Please upload jpg, jpeg or png image only";
         } else if (error.code === ErrorCode.FileTooLarge) {
-          message = "Please upload file smaller than 2MB";
+          message = "Uploaded image should be less than 2 MB";
         }
 
         toast({
