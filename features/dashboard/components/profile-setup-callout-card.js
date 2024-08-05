@@ -2,18 +2,14 @@ import {
   PersonalCallOutCardCtaButton,
   SliderItem,
 } from "./personal-call-out-card-slider";
-import {
-  BodyMd,
-  HeadingLg,
-  HeadingXl,
-} from "../../../components/ui/typography";
+import { BodyMd, HeadingMd, HeadingXl } from "@/components/ui/typography";
 import {
   Dialog,
   DialogContentBase,
   DialogFooter,
   DialogTrigger,
-} from "../../../components/ui/dialog";
-import { Button, ButtonWithLoader } from "../../../components/ui/button";
+} from "@/components/ui/dialog";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -21,39 +17,37 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "../../../components/ui/form";
+} from "@/components/ui/form";
 import { useForm } from "react-hook-form";
 import {
   Select,
   SelectContent,
   SelectTrigger,
   SelectValue,
-} from "../../../components/ui/select";
-import { Input } from "../../../components/ui/input";
+} from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import {
   ButtonRadioGroup,
   ButtonRadioIndicator,
   ButtonRadioItem,
-} from "../../../components/ui/button-radio-group";
+} from "@/components/ui/button-radio-group";
 import { businessTypes } from "@/data/business";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
 
+import React from "react";
+
 function ProfileSetUpCalloutCard() {
   const [open, setOpen] = useState(false);
   return (
-    <SliderItem
-      style={{
-        background: "linear-gradient(180deg, #26A579 0%, #129165 100%)",
-      }}
-    >
+    <SliderItem>
       <div className="space-y-3">
+        <div className="self-center flex-shrink-0 rounded-full"></div>
+
         <div className="space-y-1.5">
-          <HeadingLg className="text-primary-on-bg-fill">
-            Complete your Profile
-          </HeadingLg>
-          <BodyMd className="text-primary-on-bg-fill opacity-80">
+          <HeadingMd>Complete your Profile</HeadingMd>
+          <BodyMd className="text-default-secondary">
             You can use more app features after completing your business
             profile.
           </BodyMd>
