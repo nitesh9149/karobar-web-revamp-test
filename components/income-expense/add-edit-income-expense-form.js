@@ -22,7 +22,7 @@ import { MultiImageUpload } from "../multi-image-upload";
 import { AddEditIncomeExpenseItem } from "./add-edit-income-expense-item";
 import { PaymentSelect } from "../payment-select";
 import { useToast } from "@/hooks/use-toast";
-import { extractSerialNumber } from "@/utils";
+import { extractSerialNumber, incrementSerialNumber } from "@/utils";
 import { useCreateOrUpdateIncomeExpense } from "@/query-mutations/income-expense";
 import { IncomeExpenseCategorySelect } from "../income-expense-category-select";
 import { formatISO } from "date-fns";
@@ -148,7 +148,8 @@ const IncomeExpenseForm = ({
       onSuccess: (data) => {
         if (saveAndAddNewMode) {
           setSaveAndAddNewMode(false);
-          const newSerialNumber = extractSerialNumber(form.getValues()?.number);
+          const incomeExpenseNumber = form.getValues()?.number;
+          const newSerialNumber = incrementSerialNumber(incomeExpenseNumber);
           const resetValues = {
             number: newSerialNumber,
             date: new Date(),

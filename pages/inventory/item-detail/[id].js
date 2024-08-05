@@ -13,7 +13,6 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { getInitialsOfFirstTwoWords } from "@/utils";
 import { ImagePreview } from "../../../components/image-preview";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
-import { formatStockWithUnits } from "@/components/inventory/format-stock-with-units";
 
 function ItemDetailPage() {
   const router = useRouter();
@@ -57,12 +56,9 @@ function ItemDetailPage() {
               {itemDetail?.item_type === "product" && (
                 <ItemInfo
                   label="Stock Quantity"
-                  value={formatStockWithUnits({
-                    stock: itemDetail?.net_quantity,
-                    primaryUnit: itemDetail?.primary_unit_title,
-                    secondaryUnit: itemDetail?.secondary_unit_title,
-                    conversionRate: itemDetail?.conversion_rate,
-                  })}
+                  value={`${quantityFormatter(itemDetail?.net_quantity ?? 0)} ${
+                    itemDetail?.primary_unit_title
+                  }`}
                 />
               )}
               <ItemInfo

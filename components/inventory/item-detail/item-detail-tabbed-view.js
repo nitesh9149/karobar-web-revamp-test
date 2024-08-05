@@ -3,7 +3,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { BodyMd } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import React from "react";
-import { formatStockWithUnits } from "../format-stock-with-units";
+import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 
 function ItemDetailSection({ label, value, type }) {
   const currencyFormatter = useCurrencyPositionFormatter();
@@ -20,6 +20,8 @@ function ItemDetailSection({ label, value, type }) {
 }
 
 export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
+  const quantityFormatter = useQuantityFormatter();
+
   if (isLoading) {
     return (
       <div className="border rounded-3 overflow-hidden [&>*:last-child]:border-b-0 border-soft">
@@ -52,16 +54,9 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
         />
         <ItemDetailSection
           label="Min Wholesale Quantity"
-          value={
-            Number(itemDetail?.wholesale_quantity) &&
-            `
-          ${formatStockWithUnits({
-            stock: Number(itemDetail.wholesale_quantity ?? 0),
-            primaryUnit: itemDetail?.primary_unit_title,
-            secondaryUnit: itemDetail?.secondary_unit_title,
-            conversionRate: itemDetail?.conversion_rate,
-          })}`
-          }
+          value={`${quantityFormatter(itemDetail?.wholesale_quantity ?? 0)} ${
+            itemDetail?.primary_unit_title
+          }`}
         />
         <ItemDetailSection
           type="cash"
