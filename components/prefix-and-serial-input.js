@@ -80,24 +80,29 @@ const PrefixAndSerialInput = React.forwardRef(
           </div>
         )}
         {/* if prefixes are not enabled in settings and transaction has prefix, show them as uneditable text */}
-        {!!a.length && value?.prefix && value?.prefix !== "None" && (
-          <div
-            aria-hidden
-            className={cn(
-              "text-14 py-2 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 ps-3 flex items-center",
-              error && "text-icon-error"
-            )}
-          >
-            <span className="max-w-[45px] truncate"> {value.prefix}</span>
-          </div>
-        )}
+        {!!prefixOptions.length &&
+          value?.prefix &&
+          value?.prefix !== "None" && (
+            <div
+              aria-hidden
+              className={cn(
+                "text-14 py-2 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 ps-3 flex items-center",
+                error && "text-icon-error"
+              )}
+            >
+              <span className="max-w-[45px] truncate"> {value.prefix}</span>
+            </div>
+          )}
         <FormControl>
           <Input
             ref={ref}
             disabled={disabled}
             className={cn(
               showSelect && prefixOptions?.length > 1 && "pl-28",
-              !!a.length && value?.prefix && value?.prefix !== "None" && "pl-16"
+              !!prefixOptions.length &&
+                value?.prefix &&
+                value?.prefix !== "None" &&
+                "pl-16"
             )}
             intent="transparent"
             value={value?.serialNumber}
