@@ -4,6 +4,8 @@ import { Input } from "./ui/input";
 import {
   Select,
   SelectContent,
+  SelectItem,
+  SelectItemText,
   SelectItemWithItemText,
   SelectLoader,
   SelectTrigger,
@@ -11,6 +13,9 @@ import {
 } from "./ui/select";
 import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 import { cn, extractPrefixOptions } from "@/utils";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "./ui/hover-card";
+import { useFeatureSetting } from "@/context/feature-setting";
+import { useShallow } from "zustand/react/shallow";
 
 const PrefixAndSerialInput = React.forwardRef(
   (
@@ -21,7 +26,15 @@ const PrefixAndSerialInput = React.forwardRef(
       enabled: showSelect,
     });
 
-    const prefixOptions = extractPrefixOptions(serialNumber?.[type]);
+    const { transactionSettings } = useFeatureSetting(
+      useShallow((state) => ({
+        transactionSettings: state.transactionSettings,
+      }))
+    );
+
+    const prefixOptions = transactionSettings?.enableTransactionPrefixes
+      ? extractPrefixOptions(serialNumber?.[type])
+      : [];
 
     const handleSelectChange = (val) => {
       const findOption = prefixOptions?.find(({ prefix }) => prefix === val);
@@ -45,7 +58,7 @@ const PrefixAndSerialInput = React.forwardRef(
               </SelectTrigger>
               <SelectContent
                 align="start"
-                className="max-w-[50px] truncate"
+                className="max-w-28 break-all"
                 sideOffset={4}
               >
                 {isLoading ? (
@@ -55,13 +68,11 @@ const PrefixAndSerialInput = React.forwardRef(
                 ) : (
                   prefixOptions.map(({ prefix }) => {
                     return (
-                      <SelectItemWithItemText
-                        className="truncate"
-                        value={prefix}
-                        key={prefix}
-                      >
-                        {prefix}
-                      </SelectItemWithItemText>
+                      <SelectItem key={prefix} value={prefix}>
+                        <SelectItemText className="break-all">
+                          {prefix}
+                        </SelectItemText>
+                      </SelectItem>
                     );
                   })
                 )}
