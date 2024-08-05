@@ -249,7 +249,7 @@ const UnitsComboBox = forwardRef(function (
                   key={unit.idx}
                   value={unit.name}
                   onSelect={() => {
-                    onChange(isSelected ? "" : unit.idx);
+                    !isSelected && onChange(unit.idx);
                     setOpen(false);
                   }}
                 >

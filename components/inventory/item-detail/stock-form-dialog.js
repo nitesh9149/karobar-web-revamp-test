@@ -121,9 +121,11 @@ function StockForm({
       quantity: {
         stock: initialValues?.quantity
           ? initialValues?.secondary_unit
-            ? parseFloat(initialValues.quantity) *
-              parseFloat(initialValues?.conversion_rate || 1)
-            : parseFloat(initialValues.quantity)
+            ? quantityFormatter(
+                Number(initialValues.quantity) *
+                  Number(initialValues?.conversion_rate || 1) ?? 0
+              )
+            : quantityFormatter(initialValues.quantity ?? 0)
           : "",
         type: initialValues?.secondary_unit ? "secondary" : "primary",
       },

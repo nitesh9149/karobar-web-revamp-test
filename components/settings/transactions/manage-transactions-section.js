@@ -84,23 +84,37 @@ export const ManageTransactionsSection = () => {
                 By enabling prefix, you can manage invoice with multiple number.
               </BodySm>
             </div>
-            <Switch defaultChecked />
+            <Switch
+              defaultChecked={
+                transactionSettings?.enableTransactionPrefixes || false
+              }
+              onCheckedChange={debounce((checked) => {
+                updateTransactionSetting({
+                  enableTransactionPrefixes: checked,
+                });
+                mutate({ meta: { enable_transaction_prefixes: checked } });
+              }, 300)}
+            />
           </div>
-          <CardSeparator />
-          {prefixLinks.map(({ title, href }) => {
-            return (
-              <Link
-                key={href}
-                href={href}
-                className="w-full flex items-center justify-between cursor-pointer"
-              >
-                <BodyMd className="font-normal">{title}</BodyMd>
-                <IconButton label={`Manage ${title} Prefix`} intent="ghost">
-                  <CaretRight />
-                </IconButton>
-              </Link>
-            );
-          })}
+          {transactionSettings?.enableTransactionPrefixes && (
+            <>
+              <CardSeparator />
+              {prefixLinks.map(({ title, href }) => {
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    className="w-full flex items-center justify-between cursor-pointer"
+                  >
+                    <BodyMd className="font-normal">{title}</BodyMd>
+                    <IconButton label={`Manage ${title} Prefix`} intent="ghost">
+                      <CaretRight />
+                    </IconButton>
+                  </Link>
+                );
+              })}
+            </>
+          )}
         </Card>
       </div>
       <div className="space-y-2">

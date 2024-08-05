@@ -425,11 +425,7 @@ const PaymentEmptySection = ({ type, paymentMethods }) => {
         </svg>
       </span>
       <div className="max-w-96">
-        <EmptyTitle>
-          {type === "Payment In"
-            ? "Add your first Payment In"
-            : "Record your Payment Out"}
-        </EmptyTitle>
+        <EmptyTitle>Record Your {PAYMENT_TYPE_TITLE[type]}</EmptyTitle>
         <EmptyDescription>
           Click on the Add {PAYMENT_TYPE_TITLE[type]} button and start managing
           your transactions.

@@ -177,6 +177,11 @@ export function ItemActivityTabbedView({ item }) {
   );
 }
 
+const TRANSACTION_PATH_MAP = {
+  sale: "sales-invoices",
+  "sale-return": "sales-return",
+};
+
 const TransactionRow = ({ transaction, item }) => {
   const quantityFormatter = useQuantityFormatter();
   const [isAddReduceStockDialogOpen, setAddStockDialogOpen] = useState(false);
@@ -187,11 +192,20 @@ const TransactionRow = ({ transaction, item }) => {
     setAddStockDialogOpen(false);
     setDeleteConfirmationDialogOpen(false);
   };
+  const router = useRouter();
   return (
     <>
       <TableRow
         className="cursor-pointer"
-        onClick={() => setAddStockDialogOpen(true)}
+        onClick={() =>
+          transaction.type === "add" || transaction.type === "reduce"
+            ? setAddStockDialogOpen(true)
+            : router.push(
+                `/${TRANSACTION_PATH_MAP[transaction.type]}/${
+                  transaction.transaction
+                }`
+              )
+        }
       >
         <TableCell className="min-w-28">
           <div className="space-y-1">
@@ -216,12 +230,16 @@ const TransactionRow = ({ transaction, item }) => {
           <p
             className={cn(
               "capitalize text-14 font-medium",
-              transaction?.type === "reduce"
+              transaction?.type === "reduce" || transaction?.type === "sale"
                 ? "text-secondary-hover"
                 : "text-primary-hover"
             )}
           >
-            <span>{transaction?.type === "reduce" ? "-" : "+"}</span>
+            <span>
+              {transaction?.type === "reduce" || transaction?.type === "sale"
+                ? "-"
+                : "+"}{" "}
+            </span>
             <span>
               {quantityFormatter(
                 transaction?.secondary_unit

@@ -114,7 +114,10 @@ export const AddItemForm = ({
         );
       }
       const message =
-        errorObj?.non_field_errors?.[0] ?? errorObj?.field_errors?.[0];
+        typeof errorObj === "string"
+          ? errorObj
+          : errorObj?.non_field_errors?.[0] || errorObj?.field_errors?.[0];
+
       if (message) {
         toast({
           intent: "destructiveOutline",
