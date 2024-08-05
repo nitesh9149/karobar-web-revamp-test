@@ -107,6 +107,8 @@ const UnitsInputWIthSelect = React.forwardRef(
     {
       value,
       onChange,
+      onInputChange,
+      onSelectChange,
       options,
       placeholder,
       conversionRate,
@@ -121,14 +123,14 @@ const UnitsInputWIthSelect = React.forwardRef(
           decimalPlace={decimalPlaces}
           className="w-full pr-20"
           value={value.stock}
-          onChange={(val) => onChange({ ...value, stock: val })}
+          onChange={onInputChange}
           placeholder={placeholder}
           ref={ref}
           {...props}
         />
       </FormControl>
       <Select
-        onValueChange={(val) => onChange({ ...value, type: val })}
+        onValueChange={onSelectChange}
         value={value?.type || "primary"}
         className="relative"
       >

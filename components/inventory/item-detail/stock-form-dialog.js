@@ -120,9 +120,12 @@ function StockForm({
     defaultValues: {
       quantity: {
         stock: initialValues?.quantity
-          ? parseFloat(initialValues.quantity)
+          ? initialValues?.secondary_unit
+            ? parseFloat(initialValues.quantity) *
+              parseFloat(initialValues?.conversion_rate || 1)
+            : parseFloat(initialValues.quantity)
           : "",
-        type: "primary",
+        type: initialValues?.secondary_unit ? "secondary" : "primary",
       },
       rate: isEditMode
         ? parseFloat(initialValues?.rate || 0)
@@ -197,7 +200,7 @@ function StockForm({
       date,
       quantity: convertToFloat(convertedQuantity),
       type,
-      secondary_unit: true,
+      secondary_unit: quantity?.type === "secondary",
     };
     if (isEditMode) {
       return addReduceMutation.mutate({ id: initialValues.idx, ...payload });
@@ -240,6 +243,38 @@ function StockForm({
                         intent="transparent"
                         value={value}
                         onChange={onChange}
+                        onInputChange={(val) =>
+                          onChange({ ...value, stock: val })
+                        }
+                        onSelectChange={(val) => {
+                          onChange({ ...value, type: val });
+                          if (val === "secondary") {
+                            //if the type is secondary use secondary_unit_Sales_price else sales or purchase_price divided by conversion_rate
+                            const updateRate =
+                              type === "add"
+                                ? Number(item?.purchase_price) > 0
+                                  ? Number(item.purchase_price) /
+                                    Number(item?.conversion_rate || 1)
+                                  : 0
+                                : Number(item?.secondary_unit_sales_price) > 0
+                                ? Number(item.secondary_unit_sales_price)
+                                : Number(item?.sales_price) > 0
+                                ? Number(item.sales_price) /
+                                  Number(item?.conversion_rate || 1)
+                                : 0;
+                            form.setValue(
+                              "rate",
+                              parseFloat(updateRate.toFixed(2))
+                            );
+                          } else {
+                            form.setValue(
+                              "rate",
+                              type === "add"
+                                ? Number(item?.purchase_price ?? 0)
+                                : Number(item?.sales_price ?? 0)
+                            );
+                          }
+                        }}
                         conversionRate={item?.conversion_rate || 1}
                         options={[
                           {
@@ -263,7 +298,9 @@ function StockForm({
                           onChange={(val) => onChange({ ...value, stock: val })}
                           className={item?.primary_unit_title && "pr-16"}
                           endIcon={
-                            item?.primary_unit_title && item.primary_unit_title
+                            disableField
+                              ? initialValues?.unit_title
+                              : item?.primary_unit_title
                           }
                           {...rest}
                         />
@@ -311,6 +348,7 @@ function StockForm({
                     </FormLabel>
                     <FormControl>
                       <PositiveDecimalInput
+                        decimalPlace={2}
                         intent="transparent"
                         startIcon="Rs."
                         disabled={disableField}

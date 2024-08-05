@@ -23,7 +23,7 @@ import {
 import { z } from "zod";
 import { cn, convertToFloat, getImageWithPreviews } from "@/utils";
 import { MeasuringUnitSection } from "./measuring-unit-section";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useCreateOrUpdateInventoryItem } from "@/query-mutations/inventory";
 import { useRouter } from "next/router";
 import { useToast } from "@/hooks/use-toast";
@@ -39,7 +39,7 @@ import { ChevronDown } from "@/components/icons";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
 import { ItemCategoriesCombobox } from "../item-categories-combobox";
-import { LowStockSection, UnitsInputWIthSelect } from "./low-stock-section";
+import { LowStockSection } from "./low-stock-section";
 
 export const AddItemForm = ({
   isEditMode = false,
@@ -183,6 +183,20 @@ export const AddItemForm = ({
       serial: "",
     },
   });
+
+  //if error is in others section, we set tab to others section else to stock detail section
+  const errors = form.formState.errors;
+  useEffect(() => {
+    if (errors) {
+      for (let key of Object.keys(errors)) {
+        if (key === "code" || key === "itemLocation" || key === "description") {
+          setCurrentTab("others");
+        } else {
+          setCurrentTab("stock");
+        }
+      }
+    }
+  }, [errors]);
 
   const watchMeasuringUnit = form.watch("measuringUnit");
   const watchWholesaleQuantity = form.watch("wholesaleQuantity");
@@ -417,38 +431,18 @@ export const AddItemForm = ({
                   render={({ field: { value, onChange, ...rest } }) => (
                     <FormItem>
                       <FormLabel>Opening Stock</FormLabel>
-                      {watchMeasuringUnit?.primaryUnit &&
-                      watchMeasuringUnit?.secondaryUnit ? (
-                        <UnitsInputWIthSelect
+                      <FormControl>
+                        <PositiveDecimalInput
                           decimalPlace={inventorySettings.decimalPlaces}
-                          value={value}
-                          onChange={(value) => {
-                            onChange(value);
+                          value={value.stock}
+                          className={selectedPrimaryUnit && "pr-16"}
+                          onChange={(val) => {
+                            onChange({ ...value, stock: val });
                           }}
-                          options={[
-                            { label: selectedPrimaryUnit, value: "primary" },
-                            {
-                              label: selectedSecondaryUnit,
-                              value: "secondary",
-                            },
-                          ]}
-                          conversionRate={watchMeasuringUnit?.conversionRate}
+                          endIcon={selectedPrimaryUnit}
                           {...rest}
                         />
-                      ) : (
-                        <FormControl>
-                          <PositiveDecimalInput
-                            decimalPlace={inventorySettings.decimalPlaces}
-                            value={value.stock}
-                            className={selectedPrimaryUnit && "pr-16"}
-                            onChange={(val) => {
-                              onChange({ ...value, stock: val });
-                            }}
-                            endIcon={selectedPrimaryUnit}
-                            {...rest}
-                          />
-                        </FormControl>
-                      )}
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}

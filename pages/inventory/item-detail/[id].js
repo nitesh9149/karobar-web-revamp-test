@@ -71,11 +71,10 @@ function ItemDetailPage() {
                     label="Purchase Price"
                     value={currencyFormatter(itemDetail?.purchase_price ?? 0)}
                   />
-                  {/* removed for future use */}
-                  {/* <ItemInfo
+                  <ItemInfo
                     label="Stock Value"
                     value={currencyFormatter(itemDetail?.stock_value ?? 0)}
-                  /> */}
+                  />
                 </>
               )}
             </ul>
