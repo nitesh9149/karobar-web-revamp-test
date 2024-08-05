@@ -1,7 +1,7 @@
 import React from "react";
 import { BodyMd, BodySm } from "@/components/ui/typography";
 import { useRouter } from "next/router";
-import { cn, getFirstCharUpperCase } from "@/utils";
+import { cn, getInitialsOfFirstTwoWords } from "@/utils";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { Skeleton } from "@/components/ui/skeleton";
 import Avatar from "@/components/avatar";
@@ -34,7 +34,7 @@ function PartiesCard({ idx, name, image, balance, phoneNumber }) {
             src={image}
             alt={`Avatar for ${name}`}
             className="flex-shrink-0"
-            fallback={getFirstCharUpperCase(name)}
+            fallback={getInitialsOfFirstTwoWords(name)}
           />
 
           <div className="flex flex-col flex-grow gap-0.5">

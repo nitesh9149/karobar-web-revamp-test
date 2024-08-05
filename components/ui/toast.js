@@ -85,7 +85,7 @@ const ToastTitle = React.forwardRef(({ className, ...props }, ref) => (
   <ToastPrimitives.Title
     ref={ref}
     className={cn(
-      "text-14 text-default group-[.success]:text-success-on-bg-fill group-[.destructive]:text-error-on-bg-fill font-medium ",
+      "text-16 text-default group-[.success]:text-success-on-bg-fill group-[.destructive]:text-error-on-bg-fill font-medium ",
       className
     )}
     {...props}
@@ -98,7 +98,7 @@ const ToastDescription = React.forwardRef(({ className, ...props }, ref) => (
   <ToastPrimitives.Description
     ref={ref}
     className={cn(
-      "text-default-secondary text-12 group-[.success]:text-success-on-bg-fill group-[.destructive]:text-error-on-bg-fill font-normal",
+      "text-default-secondary text-14 group-[.success]:text-success-on-bg-fill group-[.destructive]:text-error-on-bg-fill font-normal",
       className
     )}
     {...props}

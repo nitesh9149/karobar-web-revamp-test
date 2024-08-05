@@ -15,8 +15,9 @@ import {
   FormField,
   FormItem,
   FormLabel,
+  FormMessage,
 } from "@/components/ui/form";
-import { DatePicker, PositiveDecimalInput } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/input";
 import { Slot } from "@radix-ui/react-slot";
 import React, { Fragment, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -36,10 +37,13 @@ import {
   AlertDialogFooter,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { useDeleteTransaction } from "@/features/transaction/queries-mutations";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/router";
 import { calculateOpeningBalanceType } from "../utils";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
+import { useDateFormatter } from "@/hooks/use-date-formatter";
 
 function PartyOpeningBalanceDialogContent({ title, children, hidden }) {
   return (
@@ -51,6 +55,14 @@ function PartyOpeningBalanceDialogContent({ title, children, hidden }) {
     </DialogContentBordered>
   );
 }
+
+const openingBalanceSchema = z.object({
+  date: z.coerce.date(),
+  balance: z.coerce
+    .number()
+    .min(0.1, { message: "Opening balance must be greater than 0" }),
+  balanceType: z.string().optional(),
+});
 
 function PartyOpeningBalanceForm({
   date,
@@ -69,6 +81,7 @@ function PartyOpeningBalanceForm({
   const [disabledView, setDisabledView] = useState(initialDisabledView);
 
   const form = useForm({
+    resolver: zodResolver(openingBalanceSchema),
     defaultValues: {
       date,
       balance: Math.abs(balance),
@@ -96,7 +109,7 @@ function PartyOpeningBalanceForm({
     updatePartyOpeningBalanceMutation.mutate({
       partyId,
       total_amount: debitOrCredit + values.balance,
-      date: formatISO(date),
+      date: formatISO(values.date),
     });
   }
 
@@ -107,23 +120,27 @@ function PartyOpeningBalanceForm({
           <div className="grid md:grid-cols-2 gap-6">
             <FormField
               name="balance"
+              control={form.control}
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Opening Balance</FormLabel>
                   <FormControl>
-                    <PositiveDecimalInput
+                    <InputWithCurrencyPrefix
+                      autoComplete="off"
                       intent="transparent"
                       placeholder="eg. 0"
                       disabled={disabledView}
                       {...field}
                     />
                   </FormControl>
+                  <FormMessage />
                 </FormItem>
               )}
             />
 
             <FormField
               name="date"
+              control={form.control}
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Date</FormLabel>
@@ -141,6 +158,7 @@ function PartyOpeningBalanceForm({
           </div>
           <FormField
             name="balanceType"
+            control={form.control}
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Opening Balance Type</FormLabel>
@@ -230,8 +248,8 @@ function DeletePartyOpeningBalanceAlertDialogContent({ partyName }) {
   return (
     <AlertDialogContentBasic
       className="max-w-md"
-      title="Delete Opening Balance"
-      description={`Are you sure you want to delete the opening balance for ${partyName}`}
+      title="Delete Opening Balance?"
+      description={`Are you sure you want to delete the opening balance for ${partyName}?`}
     >
       <AlertDialogFooter>
         <AlertDialogCancel asChild>

@@ -298,12 +298,7 @@ function TransferBalanceForm({
                   <FormItem>
                     <FormLabel>Remarks</FormLabel>
                     <FormControl>
-                      <Input
-                        disabled={disableField}
-                        intent="transparent"
-                        placeholder="Enter remarks here..."
-                        {...field}
-                      />
+                      <BalanceRemarksInput disabled={disableField} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -637,12 +632,7 @@ function AddOrReduceBalanceForm({
                   <FormItem>
                     <FormLabel>Remarks</FormLabel>
                     <FormControl>
-                      <Input
-                        disabled={disableField}
-                        intent="transparent"
-                        placeholder="Enter remarks here..."
-                        {...field}
-                      />
+                      <BalanceRemarksInput disabled={disableField} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -749,6 +739,17 @@ function AccountSelect({ disabled, value, onChange, excludedAccountId = [] }) {
         })}
       </SelectContent>
     </Select>
+  );
+}
+
+function BalanceRemarksInput(props) {
+  return (
+    <Input
+      maxLength="500"
+      intent="transparent"
+      placeholder="Enter remarks here..."
+      {...props}
+    />
   );
 }
 
