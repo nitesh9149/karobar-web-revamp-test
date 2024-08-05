@@ -80,7 +80,7 @@ const PrefixAndSerialInput = React.forwardRef(
           </div>
         )}
         {/* if prefixes are not enabled in settings and transaction has prefix, show them as uneditable text */}
-        {!!prefixOptions.length &&
+        {!!prefixOptions?.length < 1 &&
           value?.prefix &&
           value?.prefix !== "None" && (
             <div
@@ -99,7 +99,7 @@ const PrefixAndSerialInput = React.forwardRef(
             disabled={disabled}
             className={cn(
               showSelect && prefixOptions?.length > 1 && "pl-28",
-              !!prefixOptions.length &&
+              !!prefixOptions?.length < 1 &&
                 value?.prefix &&
                 value?.prefix !== "None" &&
                 "pl-16"
