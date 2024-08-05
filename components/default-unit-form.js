@@ -103,7 +103,12 @@ const DefaultUnitForm = ({
                     <FormControl>
                       <UnitsComboBox
                         value={field.value}
-                        onChange={(value) => field.onChange(value)}
+                        onChange={(value) => {
+                          if (!value) {
+                            form.setValue("conversionRate", "");
+                          }
+                          field.onChange(value);
+                        }}
                         units={units}
                         disabledUnit={watchSecondaryUnit}
                         placeholder={
@@ -124,7 +129,12 @@ const DefaultUnitForm = ({
                     <FormControl>
                       <UnitsComboBox
                         value={field.value}
-                        onChange={(value) => field.onChange(value)}
+                        onChange={(value) => {
+                          if (!value) {
+                            form.setValue("conversionRate", "");
+                          }
+                          field.onChange(value);
+                        }}
                         units={units}
                         disabledUnit={watchPrimaryUnit}
                         placeholder={
@@ -249,7 +259,7 @@ const UnitsComboBox = forwardRef(function (
                   key={unit.idx}
                   value={unit.name}
                   onSelect={() => {
-                    !isSelected && onChange(unit.idx);
+                    onChange(isSelected ? "" : unit.idx);
                     setOpen(false);
                   }}
                 >

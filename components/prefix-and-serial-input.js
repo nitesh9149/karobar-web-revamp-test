@@ -13,7 +13,6 @@ import {
 } from "./ui/select";
 import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 import { cn, extractPrefixOptions } from "@/utils";
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "./ui/hover-card";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
 
