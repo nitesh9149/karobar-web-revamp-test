@@ -5,15 +5,10 @@ import {
   ComboboxItem,
 } from "@/components/ui/combobox";
 import { FormControl } from "./ui/form";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import { BodySm, BodyXs } from "./ui/typography";
-import { formatNumber } from "@/utils";
-import { useInView } from "react-intersection-observer";
 import { useDebounce } from "@/hooks/use-debounce";
-import {
-  useInfiniteInventoryList,
-  useInfiniteInventoryTransactionList,
-} from "@/query-mutations/inventory";
+import { useInfiniteInventoryList } from "@/query-mutations/inventory";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { PlusIcon } from "./icons";
@@ -34,9 +29,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
   const [query, setQuery] = useState("");
   const [isContentOpen, setIsContentOpen] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
-  const debouncedQuery = useDebounce(query, 200);
-
-  const { data: itemsWithoutParams } = useInfiniteInventoryList();
+  const debouncedQuery = useDebounce(query);
 
   const { data, isFetchingNextPage, fetchNextPage, isFetching } =
     useInfiniteInventoryList({
@@ -45,6 +38,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
 
   const itemsCount = data?.pages?.[0]?.count ?? 0;
   const items = data?.pages.flatMap((page) => page.results);
+
   const [selectContainerRef, fetchMoreOnBottomReached] =
     useFetchNextDataOnBottomReached({
       fetchNextPage,
@@ -52,11 +46,9 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
       totalFetchedCount: items?.length,
       totalDbRowCount: itemsCount,
     });
-  const showImmediate = itemsWithoutParams?.pages?.[0]?.count > 0;
   return (
     <Combobox
-      immediate={showImmediate}
-      key={showImmediate}
+      immediate
       value={value}
       onChange={(value, e) => {
         onChange(value);
@@ -159,7 +151,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
             <span className="mr-2">
               <PlusIcon />
             </span>
-            {`Add "${query}" to Items`}
+            Add {query ? `"${query}" to items` : "new item"}
           </ComboboxItem>
         )}
         {isFetchingNextPage && "fetching items..."}

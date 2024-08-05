@@ -151,10 +151,10 @@ function SalesTable({ salesList, isLoading, hasNextPage, fetchNextPage }) {
 
 function ViewDueAmountAndPeriod({ totalAmount, usedAmount, dueDate }) {
   const currencyFormatter = useCurrencyPositionFormatter();
-  const uppaidAmount = Number(totalAmount) - Number(usedAmount);
-  return uppaidAmount ? (
+  const unpaidAmount = Number(totalAmount) - Number(usedAmount);
+  return unpaidAmount ? (
     <Fragment>
-      {currencyFormatter(uppaidAmount)}
+      {currencyFormatter(unpaidAmount)}
       <BodyXs className="text-error-hover pt-[6px] font-medium">
         {getDueDuration(new Date(), dueDate)}
       </BodyXs>

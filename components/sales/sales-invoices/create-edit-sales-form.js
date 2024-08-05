@@ -11,12 +11,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import {
-  DatePicker,
-  Input,
-  InputwithIcons,
-  PositiveDecimalInput,
-} from "@/components/ui/input";
+import { DatePicker, Input, PositiveDecimalInput } from "@/components/ui/input";
 import { useFieldArray, useForm } from "react-hook-form";
 import { InvoiceTable } from "./invoice-table";
 import { IconButton } from "@/components/ui/icon-button";
@@ -68,7 +63,6 @@ import { PrefixAndSerialInput } from "@/components/prefix-and-serial-input";
 
 function CreateEditSalesForm({
   type,
-  readOnlyMode = false,
   editMode = false,
   prevSerialNumber,
   transactionDetail,
@@ -84,6 +78,7 @@ function CreateEditSalesForm({
   const [isAddRoundOff, setIsAddRoundOff] = useState(true);
   const [receiveChecked, setReceiveChecked] = useState(false);
   const [isDiscountAmountFocused, setIsDiscountAmountFocused] = useState(false);
+  const [dueDays, setDueDays] = useState("none");
 
   const { toast } = useToast();
   const router = useRouter();
@@ -136,12 +131,15 @@ function CreateEditSalesForm({
     };
     return obj;
   });
+
   const daysInDueDate = transactionDetail?.due_date
     ? differenceInDays(
-        new Date(transactionDetail?.due_date).setHours(0, 0, 0, 0),
-        new Date(transactionDetail?.created_on).setHours(0, 0, 0, 0)
+        new Date(transactionDetail?.due_date),
+        new Date(transactionDetail?.date)
       ).toString()
-    : "none";
+    : "";
+
+  const requiredDueDay = dueDates.find((day) => day.value == daysInDueDate);
 
   const defaultValues = {
     party: transactionDetail?.party
@@ -187,9 +185,9 @@ function CreateEditSalesForm({
     charges: additionalCharges || [],
     subtotal: "",
     roundOff: Number(transactionDetail?.details.round_off) || 0,
-    receivedAmount: transactionDetail?.used_amount || "",
+    receivedAmount: Number(transactionDetail?.used_amount) || "",
     paymentMode: transactionDetail?.from_account || paymentMethods[0]?.idx,
-    dueDate: daysInDueDate,
+    dueDate: "",
     images: transactionImages,
   };
 
@@ -267,6 +265,14 @@ function CreateEditSalesForm({
       setValue("totalAmount", Number(Number(total).toFixed(2)));
       clearErrors("totalAmount");
     }
+    if (daysInDueDate) {
+      if (requiredDueDay) {
+        setDueDays(requiredDueDay.value);
+      } else {
+        setDueDays("custom");
+        setValue("dueDate", new Date(transactionDetail?.due_date));
+      }
+    }
   }, [
     charges,
     subtotal,
@@ -277,19 +283,24 @@ function CreateEditSalesForm({
     setValue,
     clearErrors,
     isAddRoundOff,
+    daysInDueDate,
+    requiredDueDay,
+    transactionDetail?.due_date,
   ]);
 
   const createOrUpdateSalesMutation = useCreateOrUpdateSales({
     editMode,
     onSuccess: (data) => {
-      const invoiceNumber = form.getValues()?.invoiceNumber;
-      updatePrefixInLocalStorage({ [type]: invoiceNumber.prefix });
-      const newSerialNumber = incrementSerialNumber(invoiceNumber);
-      const saveAndAddNewFormValues = {
-        ...defaultValues,
-        invoiceNumber: newSerialNumber,
-      };
-      form.reset(saveAndAddNewFormValues);
+      if (!editMode) {
+        const invoiceNumber = form.getValues()?.invoiceNumber;
+        updatePrefixInLocalStorage({ [type]: invoiceNumber.prefix });
+        const newSerialNumber = incrementSerialNumber(invoiceNumber);
+        const saveAndAddNewFormValues = {
+          ...defaultValues,
+          invoiceNumber: newSerialNumber,
+        };
+        form.reset(saveAndAddNewFormValues);
+      }
       if (saveAndAddNewMode) {
         setSaveAndAddNewMode(false);
       } else {
@@ -310,7 +321,6 @@ function CreateEditSalesForm({
       });
     },
   });
-
   function onSubmit(data) {
     let billingItemsError = false;
     const isBillingItems = data.invoiceItems.filter(
@@ -343,6 +353,7 @@ function CreateEditSalesForm({
         discount_percent: discountPercent || 0,
       };
     });
+
     const concatenatedSerialNumber =
       data.invoiceNumber.prefix === "None"
         ? data.invoiceNumber.serialNumber
@@ -356,9 +367,6 @@ function CreateEditSalesForm({
     formData.append("note", data.remarks);
     formData.append("total_amount", data.totalAmount);
     formData.append("used_amount", data.receivedAmount);
-
-    const dueDate = addDays(new Date(), Number(data.dueDate));
-
     formData.append(
       "meta",
       JSON.stringify({
@@ -369,8 +377,8 @@ function CreateEditSalesForm({
           discount_percent: data.discount.discountPercent,
           round_off: data.roundOff,
           additional_charges: additionalCharges,
-          ...(!isNaN(Number(data.dueDate)) && {
-            due_date: formatISO(new Date(dueDate)),
+          ...(data.dueDate && {
+            due_date: formatISO(new Date(data.dueDate)),
           }),
         },
         billing_items: isBillingItems.length ? billingItems : [],
@@ -449,11 +457,7 @@ function CreateEditSalesForm({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Invoice Date</FormLabel>
-                    <DatePicker
-                      readOnly={readOnlyMode}
-                      date={field.value}
-                      setDate={field.onChange}
-                    />
+                    <DatePicker date={field.value} setDate={field.onChange} />
                   </FormItem>
                 )}
               />
@@ -922,7 +926,7 @@ function CreateEditSalesForm({
                           <FormItem className="max-w-[250px]">
                             <PositiveDecimalInput
                               startIcon="Rs."
-                              readOnly={receiveChecked}
+                              disabled={receiveChecked}
                               {...field}
                             />
                           </FormItem>
@@ -981,18 +985,37 @@ function CreateEditSalesForm({
                 />
               </li>
               {totalAmountSum > 0 && !isOnCash && (
-                <li>
+                <li className="flex justify-between gap-3">
                   <FormField
                     control={form.control}
                     name="dueDate"
                     render={({ field: { value, onChange } }) => (
-                      <FormItem className="flex-row gap-x-4 justify-between items-center">
+                      <FormItem className="flex-row gap-x-4 justify-between items-center w-full">
                         <FormLabel className="font-normal text-16 flex-shrink-0">
                           Due Date
                         </FormLabel>
                         <FormControl>
-                          <FormItem className="min-w-[250px]">
-                            <Select value={value} onValueChange={onChange}>
+                          <FormItem
+                            className={
+                              dueDays === "custom"
+                                ? "w-full flex flex-row gap-3"
+                                : "min-w-[250px]"
+                            }
+                          >
+                            <Select
+                              value={dueDays}
+                              onValueChange={(value) => {
+                                setDueDays(value);
+                                const dueDate =
+                                  value === "none" || value === "custom"
+                                    ? ""
+                                    : addDays(
+                                        new Date(form.getValues("date")),
+                                        Number(value)
+                                      );
+                                setValue("dueDate", dueDate);
+                              }}
+                            >
                               <FormControl>
                                 <SelectTrigger
                                   className="flex-shrink-0"
@@ -1013,6 +1036,13 @@ function CreateEditSalesForm({
                                 ))}
                               </SelectContent>
                             </Select>
+                            {dueDays === "custom" && (
+                              <DatePicker
+                                className="flex-grow"
+                                date={value}
+                                setDate={onChange}
+                              />
+                            )}
                           </FormItem>
                         </FormControl>
                       </FormItem>
