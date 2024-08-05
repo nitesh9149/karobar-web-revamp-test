@@ -99,13 +99,10 @@ const DeletePrefixSection = ({ type, prefix }) => {
       return setShowDeleteDialog(false);
     },
     onError: ({ response }) => {
-      const message =
-        response?.non_field_errors?.[0] ??
-        response?.field_errors?.[0] ??
-        response?.data?.detail;
+      const message = response?.data?.detail?.prefix?.[0];
 
       toast({
-        message: message || "Something went wrong",
+        title: message || "Something went wrong",
         intent: "destructiveOutline",
       });
     },

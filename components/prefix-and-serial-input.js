@@ -43,7 +43,11 @@ const PrefixAndSerialInput = React.forwardRef(
               >
                 <SelectValue placeholder={placeholder} />
               </SelectTrigger>
-              <SelectContent align="start" sideOffset={4}>
+              <SelectContent
+                align="start"
+                className="max-w-[50px] truncate"
+                sideOffset={4}
+              >
                 {isLoading ? (
                   <SelectLoader />
                 ) : prefixOptions?.length < 1 ? (
@@ -51,7 +55,11 @@ const PrefixAndSerialInput = React.forwardRef(
                 ) : (
                   prefixOptions.map(({ prefix }) => {
                     return (
-                      <SelectItemWithItemText value={prefix} key={prefix}>
+                      <SelectItemWithItemText
+                        className="truncate"
+                        value={prefix}
+                        key={prefix}
+                      >
                         {prefix}
                       </SelectItemWithItemText>
                     );
