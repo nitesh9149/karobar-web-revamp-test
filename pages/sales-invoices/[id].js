@@ -16,6 +16,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import {
   useSerialNumbers,
   useTransactionDetail,
@@ -25,12 +26,15 @@ import { NextSeo } from "next-seo";
 import { useRouter } from "next/router";
 
 export default function CreateSalesPage() {
-  const { data } = useSerialNumbers();
-  const prevSerialNumber = data?.["sale"][0]?.last_number;
+  const { data: paymentMethods, isLoading: isLoadingPaymentAccount } =
+    usePaymentAccounts();
+
   const router = useRouter();
-  const { data: transactionDetail, isLoading } = useTransactionDetail(
-    router.query.id
-  );
+
+  const { data: transactionDetail, isLoading: isLoadingTransactions } =
+    useTransactionDetail(router.query.id);
+
+  const isLoading = isLoadingPaymentAccount || isLoadingTransactions;
   return (
     <>
       <NextSeo title="Edit Sales Invoice" />
@@ -39,7 +43,10 @@ export default function CreateSalesPage() {
           <PageActions>
             <Tooltip>
               <TooltipTrigger asChild>
-                <IconButton intent="neutralOutline">
+                <IconButton
+                  href="/settings/feature-settings/transactions"
+                  intent="neutralOutline"
+                >
                   <SettingsIcon />
                 </IconButton>
               </TooltipTrigger>
@@ -54,8 +61,8 @@ export default function CreateSalesPage() {
             <CreateEditSalesForm
               type="sale"
               editMode={true}
-              prevSerialNumber={prevSerialNumber}
               transactionDetail={transactionDetail}
+              paymentMethods={paymentMethods}
               showDiscountSection={
                 Number(transactionDetail?.details.discount_percent) > 0
                   ? true

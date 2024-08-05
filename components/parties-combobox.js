@@ -123,7 +123,7 @@ const PartiesCombobox = React.forwardRef(function (
           </ComboboxItem>
         ) : isLoading ? (
           <ComboboxLoader />
-        ) : partiesCount < 1 ? (
+        ) : partiesCount < 1 && !viewOnCashItem ? (
           <ComboboxEmpty />
         ) : (
           <>
