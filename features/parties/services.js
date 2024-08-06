@@ -53,6 +53,11 @@ async function deletePartyCategory(idx) {
 }
 
 // share code
+async function enableShareLinkAndGenerateShareCode(idx) {
+  const response = await authAxios.get(`/parties/${idx}/share-code/`);
+  return response.data;
+}
+
 async function changeShareCode(idx) {
   const response = await authAxios.get(`/parties/${idx}/change-share-code/`);
   return response.data;
@@ -119,4 +124,5 @@ export {
   partyBulkCreate,
   updatePartyOpeningBalance,
   deletePartyOpeningBalance,
+  enableShareLinkAndGenerateShareCode,
 };

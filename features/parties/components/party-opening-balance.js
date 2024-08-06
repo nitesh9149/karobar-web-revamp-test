@@ -43,7 +43,6 @@ import { calculateOpeningBalanceType } from "../utils";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
-import { useDateFormatter } from "@/hooks/use-date-formatter";
 
 function PartyOpeningBalanceDialogContent({ title, children, hidden }) {
   return (
@@ -60,7 +59,7 @@ const openingBalanceSchema = z.object({
   date: z.coerce.date(),
   balance: z.coerce
     .number()
-    .min(0.1, { message: "Opening balance must be greater than 0" }),
+    .min(0.01, { message: "Opening balance must be greater than 0" }),
   balanceType: z.string().optional(),
 });
 

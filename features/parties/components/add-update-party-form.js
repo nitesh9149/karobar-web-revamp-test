@@ -203,7 +203,7 @@ const AddEditPartyForm = ({
     !editMode &&
       formData.append("opening_balance", debitOrCredit + (openingBalance || 0));
     asOfDate && formData.append("opening_date", formatISO(asOfDate));
-    formData.append("share_link", true);
+    formData.append("share_link", false);
 
     // formData.append(
     //   "meta",
@@ -679,7 +679,9 @@ const PartyCategoryCombobox = forwardRef(function (
             <span className="mr-2">
               <PlusIcon />
             </span>
-            Add {query} to Categories
+            <span className="flex items-center gap-x-0.5">
+              Add <b>&quot;{query}&quot;</b> to Categories
+            </span>
           </ComboboxItem>
         ) : isLoading ? (
           <ComboboxLoader />

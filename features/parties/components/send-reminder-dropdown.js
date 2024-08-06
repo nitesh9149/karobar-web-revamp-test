@@ -27,6 +27,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   useChangePartyShareCode,
   useCreateOrUpdateParty,
+  useEnableShareLinkAndGenerateShareCode,
   usePartyDetail,
 } from "../queries-mutations";
 import { PARTY_STATUS } from "../constants";
@@ -188,13 +189,23 @@ function ShareTransactionLinkDialog() {
 
   const updatePartyMutation = useCreateOrUpdateParty({
     editMode: true,
-    onSuccess: (data) => {
-      const shareLink = data.share_link;
+    onSuccess(data) {
+      console.log({ data });
       toast({
-        title: `${shareLink ? "Enabled" : "Turn off"} Enabled Link Sharing`,
+        title: "Turn off Link Sharing",
       });
     },
   });
+
+  const enableShareLinkAndGenerateShareCodeMutation =
+    useEnableShareLinkAndGenerateShareCode(partyId, {
+      onSuccess(data) {
+        setShareCode(data.share_code);
+        toast({
+          title: "Enabled Link Sharing",
+        });
+      },
+    });
 
   const changeShareCodeMutation = useChangePartyShareCode(partyId, {
     onSuccess: (data) => {
@@ -219,12 +230,15 @@ function ShareTransactionLinkDialog() {
   }
 
   function toggleLinkSharing(shareLink) {
-    const formData = new FormData();
-    formData.append("share_link", shareLink);
-    updatePartyMutation.mutate(formData);
+    if (shareLink) {
+      enableShareLinkAndGenerateShareCodeMutation.mutate(partyId);
+    } else {
+      const formData = new FormData();
+      formData.append("share_link", shareLink);
+      updatePartyMutation.mutate(formData);
+    }
   }
 
-  // values derived from state variable
   const isLinkSharingEnabled = partyDetail.share_link;
   const shareableLink = `https://karobar.link/${shareCode}`;
 
@@ -274,7 +288,9 @@ function ShareTransactionLinkDialog() {
             intent="outline"
             className="flex-grow text-primary"
             onClick={() => toggleLinkSharing(true)}
-            disabledAndLoading={updatePartyMutation.isPending}
+            disabledAndLoading={
+              enableShareLinkAndGenerateShareCodeMutation.isPending
+            }
           >
             Enable Link Sharing
           </ButtonWithLoader>
