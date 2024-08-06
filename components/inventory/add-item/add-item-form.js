@@ -64,7 +64,8 @@ export const AddItemForm = ({
 
   const createOrUpdateItemsMutation = useCreateOrUpdateInventoryItem({
     idx: isEditMode ? initialvalues?.idx : null,
-    onSuccess: () => {
+    onSuccess: (data) => {
+      console.log({ data });
       toast({
         title: `Item ${isEditMode ? "updated" : "added"} successfully`,
       });
@@ -72,7 +73,7 @@ export const AddItemForm = ({
         form.reset();
         return setSaveAndNewMode(false);
       }
-      router.back();
+      router.push(`/inventory/item-detail/${data.idx}`);
     },
     onError: ({ response }) => {
       const errorObj = response?.data?.detail;
