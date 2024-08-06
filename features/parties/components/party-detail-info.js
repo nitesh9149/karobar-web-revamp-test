@@ -108,6 +108,8 @@ function PartyDetailInfo() {
             </Tooltip>
 
             <SendReminderDropdown
+              isLinkSharingEnabled={partyDetail.share_link}
+              shareCode={partyDetail.share_code}
               name={partyDetail.name}
               phoneNumber={partyDetail.phone_number}
               balance={partyDetail?.balance}

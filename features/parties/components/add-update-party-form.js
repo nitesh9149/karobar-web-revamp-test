@@ -82,16 +82,19 @@ const AddEditPartyForm = ({
 
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
 
-  const { uploadPartyImage, partyCategory } = useFeatureSetting(
-    useShallow((state) => ({
-      uploadPartyImage: state.partySettings.uploadPartyImage,
-      partyCategory: state.partySettings.partyCategory,
-    }))
-  );
+  const { uploadPartyImage, partyCategory, transactionLinkSharing } =
+    useFeatureSetting(
+      useShallow((state) => ({
+        uploadPartyImage: state.partySettings.uploadPartyImage,
+        partyCategory: state.partySettings.partyCategory,
+        transactionLinkSharing:
+          state.transactionSettings.transactionLinkSharing,
+      }))
+    );
 
   const partyDetailQuery = usePartyDetail(partyId, { enabled: editMode });
   const partyDetail = editMode ? partyDetailQuery?.data : undefined;
-  const partySpecificCustomFields = partyDetail?.meta?.custom_fields;
+  // const partySpecificCustomFields = partyDetail?.meta?.custom_fields;
 
   const form = useForm({
     resolver: zodResolver(partySchema),
@@ -116,12 +119,12 @@ const AddEditPartyForm = ({
           : +partyDetail.opening_balance
         : "",
 
-      ...(editMode
-        ? partySpecificCustomFields?.reduce((acc, curr) => {
-            acc[curr.field_name] = curr.field_value;
-            return acc;
-          }, {})
-        : {}),
+      // ...(editMode
+      //   ? partySpecificCustomFields?.reduce((acc, curr) => {
+      //       acc[curr.field_name] = curr.field_value;
+      //       return acc;
+      //     }, {})
+      //   : {}),
     },
   });
 
@@ -190,8 +193,12 @@ const AddEditPartyForm = ({
         ? "+"
         : null;
 
-    ((editMode && partyDetail?.image) || uploadPartyImage) &&
-      typeof userImage !== "string" &&
+    const isPartyImageUrl = typeof userImage === "string";
+    const deletePartyImage =
+      !isPartyImageUrl && showPartyImageUpload && userImage === null;
+
+    showPartyImageUpload &&
+      !isPartyImageUrl &&
       formData.append("image", userImage ?? "");
 
     formData.append("category", partyCategory.idx ?? "");
@@ -203,18 +210,24 @@ const AddEditPartyForm = ({
     !editMode &&
       formData.append("opening_balance", debitOrCredit + (openingBalance || 0));
     asOfDate && formData.append("opening_date", formatISO(asOfDate));
-    formData.append("share_link", true);
+    formData.append("share_link", Boolean(transactionLinkSharing));
 
     // formData.append(
     //   "meta",
     //   JSON.stringify({
-    //     ...(partyEmail ? { email: partyEmail } : {}),
-    //     ...(partyAddress ? { address: partyAddress } : {}),
     //     custom_fields: addValueOnCustomFields,
     //   })
     // );
 
-    createOrUpdateMutation.mutate(editMode ? formData : { formData });
+    createOrUpdateMutation.mutate({
+      formData,
+      // We only want to send delete_image params on edit mode
+      params: editMode
+        ? {
+            delete_image: deletePartyImage,
+          }
+        : {},
+    });
   }
 
   // const customFields = partySettings.customFields;
@@ -229,13 +242,16 @@ const AddEditPartyForm = ({
 
   const hasErrorInAdditionalFieldsTab = form.formState.errors.partyEmail;
 
+  const showPartyImageUpload =
+    (editMode && partyDetail?.image) || uploadPartyImage;
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
         <DialogContentBorderedScrollableArea>
           <div className="space-y-6">
             <div className="flex flex-col md:flex-row items-center md:items-start self-stretch gap-7">
-              {(editMode && partyDetail?.image) || uploadPartyImage ? (
+              {showPartyImageUpload ? (
                 <FormField
                   control={form.control}
                   name="userImage"
@@ -679,7 +695,9 @@ const PartyCategoryCombobox = forwardRef(function (
             <span className="mr-2">
               <PlusIcon />
             </span>
-            Add {query} to Categories
+            <span className="flex items-center gap-x-0.5">
+              Add <b>&quot;{query}&quot;</b> to Categories
+            </span>
           </ComboboxItem>
         ) : isLoading ? (
           <ComboboxLoader />
