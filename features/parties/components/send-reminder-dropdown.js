@@ -40,7 +40,13 @@ import { AddEditReminderForm } from "@/features/reminders/components/add-edit-re
 
 const WHATS_APP_LINE_BREAK = "%0a";
 
-function SendReminderDropdown({ name, phoneNumber, balance = 0 }) {
+function SendReminderDropdown({
+  name,
+  phoneNumber,
+  balance = 0,
+  isLinkSharingEnabled,
+  shareCode,
+}) {
   const { toast } = useToast();
   const { business } = useBusiness();
   const { data: businessDetail } = useBusinessDetail();
@@ -170,7 +176,10 @@ function SendReminderDropdown({ name, phoneNumber, balance = 0 }) {
                 Share Transaction Link
               </DropdownMenuItem>
             </DialogTrigger>
-            <ShareTransactionLinkDialog />
+            <ShareTransactionLinkDialog
+              shareCode={shareCode}
+              isLinkSharingEnabled={isLinkSharingEnabled}
+            />
           </Dialog>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -178,19 +187,22 @@ function SendReminderDropdown({ name, phoneNumber, balance = 0 }) {
   );
 }
 
-function ShareTransactionLinkDialog() {
+function ShareTransactionLinkDialog({
+  isLinkSharingEnabled,
+  shareCode: partyShareCode,
+}) {
   const router = useRouter();
   const partyId = router.query.id;
 
   const { toast } = useToast();
   const [copied, setCopied] = useState(false);
-  const { data: partyDetail } = usePartyDetail(partyId);
-  const [shareCode, setShareCode] = useState(partyDetail.share_code);
+  const [shareCode, setShareCode] = useState(partyShareCode);
+
+  console.log({ isLinkSharingEnabled });
 
   const updatePartyMutation = useCreateOrUpdateParty({
     editMode: true,
-    onSuccess(data) {
-      console.log({ data });
+    onSuccess() {
       toast({
         title: "Turn off Link Sharing",
       });
@@ -235,11 +247,10 @@ function ShareTransactionLinkDialog() {
     } else {
       const formData = new FormData();
       formData.append("share_link", shareLink);
-      updatePartyMutation.mutate(formData);
+      updatePartyMutation.mutate({ formData });
     }
   }
 
-  const isLinkSharingEnabled = partyDetail.share_link;
   const shareableLink = `https://karobar.link/${shareCode}`;
 
   return (

@@ -1,5 +1,4 @@
 import { authAxios } from "@/lib/axios";
-import { sleep } from "@/utils";
 
 // party related services
 async function createParty({ formData, params }) {
@@ -8,8 +7,10 @@ async function createParty({ formData, params }) {
 }
 
 function updateParty(idx) {
-  return async (formData) => {
-    const response = await authAxios.patch(`/parties/${idx}/`, formData);
+  return async ({ formData, params }) => {
+    const response = await authAxios.patch(`/parties/${idx}/`, formData, {
+      params,
+    });
     return response.data;
   };
 }
