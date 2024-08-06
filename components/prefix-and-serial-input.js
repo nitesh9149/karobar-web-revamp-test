@@ -108,7 +108,7 @@ const PrefixAndSerialInput = React.forwardRef(
             value={value?.serialNumber}
             onChange={(e) => {
               const newValue = e.target.value.replace(/[^\d]/g, "");
-              if (newValue?.length <= 120) {
+              if (newValue?.length <= 15) {
                 onChange({ ...value, serialNumber: newValue });
               }
             }}
