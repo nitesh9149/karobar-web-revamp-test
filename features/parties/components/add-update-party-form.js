@@ -99,7 +99,7 @@ const AddEditPartyForm = ({
       fullName: partyDetail?.name || "",
       userImage: partyDetail?.image || null,
       partyCategory: {
-        id: partyDetail?.category || null,
+        idx: partyDetail?.category || null,
         name: partyDetail?.category_name || "",
       },
       phoneNumber: partyDetail?.phone_number || "",
@@ -194,7 +194,7 @@ const AddEditPartyForm = ({
       typeof userImage !== "string" &&
       formData.append("image", userImage ?? "");
 
-    formData.append("category", partyCategory ?? "");
+    formData.append("category", partyCategory.idx ?? "");
     formData.append("name", fullName);
     formData.append("phone_number", phoneNumber);
     formData.append("party_type", partyType);
@@ -604,11 +604,12 @@ const AddEditPartyForm = ({
   );
 };
 
-// Right now, It is meant to be used only within dialog
+// Right now, It is meant to be used only within dialog and react-hook-form
 const PartyCategoryCombobox = forwardRef(function (
   { value, onChange },
   inputRef
 ) {
+  const { toast } = useToast();
   const [query, setQuery] = useState("");
 
   const debouncedQuery = useDebounce(query);
@@ -619,7 +620,7 @@ const PartyCategoryCombobox = forwardRef(function (
   const { mutate: createPartyCategoryMutateFn, isPending } =
     useCreateOrUpdatePartyCategory(false, {
       onSuccess: (data) => {
-        onChange({ id: data.idx, name: data.name });
+        onChange({ idx: data.idx, name: data.name });
       },
       onError: (error) => {
         const message =
@@ -636,22 +637,36 @@ const PartyCategoryCombobox = forwardRef(function (
       value={value}
       onChange={(newValue) => {
         const createNewEntry = newValue?.idx === null;
+
+        if (query.length > 100) {
+          toast({
+            title: "Party Category Name cannot be more than 100 characters",
+            intent: "destructiveOutline",
+          });
+
+          return;
+        }
+
         if (createNewEntry) {
           createPartyCategoryMutateFn({ name: query });
         }
+
         onChange(
           newValue?.idx === value?.idx || createNewEntry ? null : newValue
         );
       }}
     >
-      <ComboboxInput
-        ref={inputRef}
-        isCreating={isPending}
-        intent="transparent"
-        placeholder="Search party category..."
-        onChange={(event) => setQuery(event.target.value)}
-        displayValue={(value) => (isPending ? "Creating...." : value?.name)}
-      />
+      <FormControl>
+        <ComboboxInput
+          ref={inputRef}
+          maxLength="100"
+          isCreating={isPending}
+          intent="transparent"
+          placeholder="Search party category..."
+          onChange={(event) => setQuery(event.target.value)}
+          displayValue={(value) => (isPending ? "Creating...." : value?.name)}
+        />
+      </FormControl>
 
       <ComboboxContent
         portal={false}
@@ -672,7 +687,7 @@ const PartyCategoryCombobox = forwardRef(function (
           partyCategories?.map((partyCategory) => (
             <ComboboxItem
               key={partyCategory.idx}
-              value={{ id: partyCategory.idx, name: partyCategory.name }}
+              value={{ idx: partyCategory.idx, name: partyCategory.name }}
             >
               {partyCategory.name}
             </ComboboxItem>
