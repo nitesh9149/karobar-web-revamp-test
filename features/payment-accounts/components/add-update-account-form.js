@@ -217,7 +217,6 @@ const AddUpdateAccountForm = ({
                     </FormLabel>
                     <FormControl>
                       <Input
-                        type="number"
                         intent="transparent"
                         placeholder={
                           isAccountTypeWallet
