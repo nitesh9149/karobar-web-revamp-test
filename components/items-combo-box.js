@@ -22,6 +22,9 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
     isInvoiceInput = false,
     openAddnewItem,
     fillBillingItem,
+    totalFields,
+    index,
+    append,
     ...props
   },
   ref
@@ -34,6 +37,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
   const { data, isFetchingNextPage, fetchNextPage, isFetching } =
     useInfiniteInventoryList({
       search: debouncedQuery,
+      ordering: "-created_on",
     });
 
   const itemsCount = data?.pages?.[0]?.count ?? 0;
@@ -56,6 +60,21 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
           openAddnewItem(value?.name);
         } else if (value) {
           fillBillingItem(value);
+          if (index === totalFields - 1) {
+            append(
+              {
+                name: "",
+                quantity: "",
+                rate: "",
+                discountPercent: "",
+                discountAmount: "",
+                taxPercent: "",
+                taxAmount: "",
+                amount: "",
+              },
+              { shouldFocus: false }
+            );
+          }
         }
       }}
     >
@@ -68,7 +87,24 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
           placeholder="Enter Item Name"
           onFocus={() => !isContentOpen && setIsContentOpen(true)}
           displayValue={(item) => item?.name}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            if (index === totalFields - 1) {
+              append(
+                {
+                  name: "",
+                  quantity: "",
+                  rate: "",
+                  discountPercent: "",
+                  discountAmount: "",
+                  taxPercent: "",
+                  taxAmount: "",
+                  amount: "",
+                },
+                { shouldFocus: false }
+              );
+            }
+          }}
           isIconDisplay={false}
           {...props}
         />

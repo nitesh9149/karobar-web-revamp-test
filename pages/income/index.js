@@ -33,7 +33,11 @@ export default function IncomesPage() {
   const debouncedSearchValue = useDebounce(searchTerm);
   const { data: paymentMethods } = usePaymentAccounts();
   const { data: serialNumbers } = useSerialNumbers();
-  const prevSerialNumber = incrementSerialNumber(serialNumbers, "income");
+  const prevSerialNumber = incrementSerialNumber(
+    serialNumbers,
+    false,
+    "income"
+  );
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
     useInfiniteTransactions({
       type: "income",

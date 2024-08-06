@@ -69,7 +69,8 @@ export default function CreateSalesPage() {
                   : false
               }
               showTaxSection={
-                Number(transactionDetail?.details.tax_percent) >= 0
+                Number(transactionDetail?.details.tax_percent) ||
+                Number(transactionDetail?.details.tax_percent) === 0
                   ? true
                   : false
               }

@@ -10,17 +10,11 @@ import Image from "next/image";
 import { NextSeo } from "next-seo";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
 import { IncomeExpensePageAction } from "@/components/income-expense/income-expense-page-action";
-import {
-  Filter,
-  sortByOptions,
-} from "@/components/income-expense/filter";
+import { Filter, sortByOptions } from "@/components/income-expense/filter";
 import { IncomeExpenseTable } from "@/components/income-expense/income-expense-table";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useDebounce } from "@/hooks/use-debounce";
-import {
-  formatBackendDate,
-  incrementSerialNumber,
-} from "@/utils";
+import { formatBackendDate, incrementSerialNumber } from "@/utils";
 import { AddEditIncomeExpenseDialog } from "@/components/income-expense/add-edit-income-expense-dialog";
 import {
   useInfiniteTransactions,
@@ -40,7 +34,11 @@ export default function ExpensesPage() {
   const debouncedSearchValue = useDebounce(searchTerm);
   const { data: paymentMethods } = usePaymentAccounts();
   const { data: serialNumbers } = useSerialNumbers();
-  const prevSerialNumber = incrementSerialNumber(serialNumbers, "expense");
+  const prevSerialNumber = incrementSerialNumber(
+    serialNumbers,
+    false,
+    "expense"
+  );
 
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
     useInfiniteTransactions({
