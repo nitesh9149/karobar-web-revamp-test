@@ -17,7 +17,6 @@ import { Button } from "@/components/ui/button";
 import VisuallyHidden from "@/components/ui/visually-hidden";
 import { motion } from "framer-motion";
 import { InsightsCalloutCard } from "@/components/insights-callout-card";
-import { LineChart } from "@/components/line-chart";
 import { ArrowUpwardIcon } from "./sales-insights";
 
 const filterOptions = [
@@ -82,9 +81,7 @@ export default function ExpenseInsights() {
               <BodySm as="span">This Month</BodySm>
             </p>
           </DashboardHeader>
-          <DashboardContent>
-            <LineChart height="80" />
-          </DashboardContent>
+          <DashboardContent></DashboardContent>
         </DashboardCard>
         <div className="grid grid-cols-2 gap-6">
           <div className="space-y-6">
