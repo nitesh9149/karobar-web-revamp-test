@@ -146,7 +146,7 @@ const PartiesCombobox = React.forwardRef(function (
               <ComboboxItem key={party.idx} value={party}>
                 <div className="flex justify-start gap-2 items-center">
                   <Image
-                    src={party?.image || "/img/avatar.png"}
+                    src={party?.party_image || "/img/avatar.png"}
                     alt={`avatar of ${party.name}`}
                     width={24}
                     height={24}

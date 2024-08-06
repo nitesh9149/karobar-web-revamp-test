@@ -56,11 +56,11 @@ function PartyDetailInfo() {
         <div className="border-b border-border pb-6">
           <div className="flex justify-between">
             <div className="flex items-start gap-x-3">
-              <ImagePreview src={[partyDetail.image]}>
+              <ImagePreview src={[partyDetail.party_image]}>
                 <Avatar
                   className="cursor-pointer"
                   alt={`Profile Picture for ${partyDetail.name}`}
-                  src={partyDetail.image}
+                  src={partyDetail.party_image}
                   fallback={getInitialsOfFirstTwoWords(partyDetail.name)}
                 />
               </ImagePreview>

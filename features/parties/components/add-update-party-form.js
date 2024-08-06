@@ -97,7 +97,7 @@ const AddEditPartyForm = ({
     resolver: zodResolver(partySchema),
     defaultValues: {
       fullName: partyDetail?.name || "",
-      userImage: partyDetail?.image || null,
+      userImage: partyDetail?.party_image || null,
       partyCategory: {
         idx: partyDetail?.category || null,
         name: partyDetail?.category_name || "",
