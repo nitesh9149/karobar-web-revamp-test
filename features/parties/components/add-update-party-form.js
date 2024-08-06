@@ -194,8 +194,6 @@ const AddEditPartyForm = ({
         : null;
 
     const isPartyImageUrl = typeof userImage === "string";
-    const deletePartyImage =
-      !isPartyImageUrl && showPartyImageUpload && userImage === null;
 
     showPartyImageUpload &&
       !isPartyImageUrl &&
@@ -218,6 +216,9 @@ const AddEditPartyForm = ({
     //     custom_fields: addValueOnCustomFields,
     //   })
     // );
+
+    const deletePartyImage =
+      !isPartyImageUrl && showPartyImageUpload && userImage === null;
 
     createOrUpdateMutation.mutate({
       formData,

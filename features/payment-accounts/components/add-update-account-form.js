@@ -174,7 +174,7 @@ const AddUpdateAccountForm = ({
                     </FormLabel>
                     <FormControl>
                       <Input
-                        maxLength="50"
+                        maxLength="300"
                         intent="transparent"
                         placeholder={
                           isAccountTypeWallet ? "eg. eSewa" : "eg. NIC asia"
@@ -197,6 +197,7 @@ const AddUpdateAccountForm = ({
                       <FormControl>
                         <Input
                           intent="transparent"
+                          maxLength="300"
                           placeholder="Enter account holder name"
                           {...field}
                         />
@@ -218,6 +219,7 @@ const AddUpdateAccountForm = ({
                     <FormControl>
                       <Input
                         intent="transparent"
+                        maxLength="300"
                         placeholder={
                           isAccountTypeWallet
                             ? "Enter Wallet ID"
