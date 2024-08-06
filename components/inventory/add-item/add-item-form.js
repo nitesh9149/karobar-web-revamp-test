@@ -301,7 +301,7 @@ export const AddItemForm = ({
 
     !isItemImageUrl &&
       showItemImageUpload &&
-      formData.append("item_image", images[0] ?? "");
+      formData.append("image", images[0] ?? "");
     // if (images[0]?.type) {
     //   formData.append(`image_1`, images[0]);
     // } else if (!images[0]) {
@@ -437,6 +437,11 @@ export const AddItemForm = ({
                       type={watchItemType}
                       selectedPrimaryUnit={selectedPrimaryUnit}
                       selectedSecondaryUnit={selectedSecondaryUnit}
+                      cantChange={
+                        isEditMode &&
+                        initialvalues?.secondary_unit &&
+                        initialvalues?.total_transactions > 0
+                      }
                       onChange={(value) => {
                         field.onChange(value);
                       }}

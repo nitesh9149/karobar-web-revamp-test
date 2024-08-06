@@ -33,7 +33,7 @@ function ItemDetailPage() {
                 <Avatar
                   className="cursor-pointer"
                   alt={itemDetail?.name}
-                  src={itemDetail?.image}
+                  src={itemDetail?.item_image}
                   fallback={getInitialsOfFirstTwoWords(itemDetail?.name)}
                 />
               </ImagePreview>
