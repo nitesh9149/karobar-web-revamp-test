@@ -25,7 +25,7 @@ export const MultiImageUpload = ({
           });
         }
       });
-      const filteredValues = value.filter(Boolean);
+      const filteredValues = value?.filter(Boolean);
       const remainingSlots = imageCount - filteredValues.length;
 
       if (!remainingSlots) return;
@@ -144,7 +144,7 @@ export const MultiImageUpload = ({
           ) : null
         )}
 
-      {value.filter(Boolean)?.length < imageCount && !disabled && (
+      {value?.filter(Boolean)?.length < imageCount && !disabled && (
         <div
           aria-label="Upload Images"
           {...getRootProps()}
