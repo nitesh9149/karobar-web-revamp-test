@@ -73,6 +73,7 @@ const PartiesCombobox = React.forwardRef(function (
       });
     },
   });
+
   return (
     <Combobox
       by="idx"
@@ -110,7 +111,7 @@ const PartiesCombobox = React.forwardRef(function (
         ref={selectContainerRef}
         afterLeave={() => setQuery("")}
         className={cn(
-          "!max-h-[200px] overflow-y-auto scrollbar-thin z-50 w-full",
+          "max-h-[200px] overflow-y-auto scrollbar-thin z-50 w-full",
           contentClassname
         )}
       >
