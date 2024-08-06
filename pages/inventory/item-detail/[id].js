@@ -82,7 +82,7 @@ function ItemDetailPage() {
         </>
       )}
       <div className="mt-8">
-        <Tabs defaultValue="activity">
+        <Tabs key={itemId} defaultValue="activity">
           <TabsList>
             {/* {itemDetail?.tracking_type === "serial" && (
               <TabsTrigger value="serial">Serial Number</TabsTrigger>
@@ -100,7 +100,7 @@ function ItemDetailPage() {
             <TabsContent value="batch">
               <ItemBatchesTabbedView item={itemDetail} />
             </TabsContent> */}
-            <TabsContent key={itemId} value="activity">
+            <TabsContent value="activity">
               <ItemActivityTabbedView item={itemDetail} />
             </TabsContent>
             <TabsContent value="detail">
