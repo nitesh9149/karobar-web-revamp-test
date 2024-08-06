@@ -1,5 +1,4 @@
 import { authAxios } from "@/lib/axios";
-import { sleep } from "@/utils";
 
 // party related services
 async function createParty({ formData, params }) {
@@ -8,8 +7,10 @@ async function createParty({ formData, params }) {
 }
 
 function updateParty(idx) {
-  return async (formData) => {
-    const response = await authAxios.patch(`/parties/${idx}/`, formData);
+  return async ({ formData, params }) => {
+    const response = await authAxios.patch(`/parties/${idx}/`, formData, {
+      params,
+    });
     return response.data;
   };
 }
@@ -53,6 +54,11 @@ async function deletePartyCategory(idx) {
 }
 
 // share code
+async function enableShareLinkAndGenerateShareCode(idx) {
+  const response = await authAxios.get(`/parties/${idx}/share-code/`);
+  return response.data;
+}
+
 async function changeShareCode(idx) {
   const response = await authAxios.get(`/parties/${idx}/change-share-code/`);
   return response.data;
@@ -119,4 +125,5 @@ export {
   partyBulkCreate,
   updatePartyOpeningBalance,
   deletePartyOpeningBalance,
+  enableShareLinkAndGenerateShareCode,
 };
