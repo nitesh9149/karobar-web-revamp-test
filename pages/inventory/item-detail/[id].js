@@ -29,11 +29,11 @@ function ItemDetailPage() {
         <>
           <div className="flex items-start justify-between">
             <div className="flex gap-x-3">
-              <ImagePreview src={[itemDetail?.image_1]}>
+              <ImagePreview src={[itemDetail?.item_image]}>
                 <Avatar
                   className="cursor-pointer"
                   alt={itemDetail?.name}
-                  src={itemDetail?.image_1}
+                  src={itemDetail?.image}
                   fallback={getInitialsOfFirstTwoWords(itemDetail?.name)}
                 />
               </ImagePreview>

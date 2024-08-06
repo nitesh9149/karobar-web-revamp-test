@@ -12,16 +12,19 @@ function getInventoryItemDetail(idx) {
   };
 }
 
-async function createInventoryItem(formData) {
+async function createInventoryItem({ formData }) {
   const response = await authAxios.post(`/inventory-items/`, formData);
   return response.data;
 }
 
 function updateInventoryItem(idx) {
-  return async (formData) => {
+  return async ({ formData, params }) => {
+    console.log("params", params);
+    console.log("form", formData);
     const response = await authAxios.patch(
       `/inventory-items/${idx}/`,
-      formData
+      formData,
+      { params }
     );
     return response.data;
   };
