@@ -149,7 +149,8 @@ export const ManageInventorySections = () => {
           </div>
         </div>
       </div>
-      <div className="space-y-2">
+      {/* others section removed for now */}
+      {/* <div className="space-y-2">
         <BodyMd className="font-medium text-default-tertiary">Others</BodyMd>
         <Card className="lg:flex-col lg:items-start">
           <div className="flex items-center gap-2">
@@ -199,7 +200,7 @@ export const ManageInventorySections = () => {
             </ButtonRadioItem>
           </ButtonRadioGroup>
         </Card>
-      </div>
+      </div> */}
     </>
   );
 };
@@ -424,6 +425,7 @@ const DefaultUnitSection = ({
     mutate({
       meta: mutateData,
     });
+    setIsDefaultUnitSelected(true);
     setDialogOpen(false);
   };
 
@@ -436,11 +438,11 @@ const DefaultUnitSection = ({
           info="If your inventory items majorly have the same unit, you can enable it to set the default primary & secondary unit for all new items so that you don't have to add the item unit again. You also can change the unit of the items which doesn't need to have this default unit too."
           checked={isDefaultUnitSelected}
           onChange={(checked) => {
-            setIsDefaultUnitSelected(checked);
             if (checked) {
               setDialogOpen(true);
             } else {
               // clearing the unit data when turning off the setting
+              setIsDefaultUnitSelected(checked);
               handleMutate();
             }
           }}
@@ -493,7 +495,7 @@ const pricingOptions = [
   //   info: "It enables you to apply tax separately for each item in your sales & purchase transactions. You can use it if you are charging different tax on each item.",
   // },
   {
-    title: "Market Price (MRP)",
+    title: "MRP",
     value: "mrp",
     mutateValue: "mrp",
     info: "Turn on this setting to store the market price of the item too. You can use it to send the quotation of the items to the customers.",
