@@ -498,7 +498,7 @@ const pricingOptions = [
     title: "MRP",
     value: "mrp",
     mutateValue: "mrp",
-    info: "Turn on this setting to store the market price of the item too. You can use it to send the quotation of the items to the customers.",
+    info: "Turn on this setting to store the MRP of the item too. You can use it to send the quotation of the items to the customers.",
   },
   {
     title: "Item Location",
