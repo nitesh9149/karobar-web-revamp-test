@@ -19,6 +19,7 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { SendReminderDropdown } from "./send-reminder-dropdown";
 import { BALANCE_CLASSNAME_MAPPINGS, PARTY_STATUS } from "../constants";
 import { getPartyStatus } from "../utils";
+import { ImagePreview } from "@/components/image-preview";
 
 const BALANCE_LABEL_MAPPINGS = {
   [PARTY_STATUS.give]: "Payable",
@@ -55,11 +56,14 @@ function PartyDetailInfo() {
         <div className="border-b border-border pb-6">
           <div className="flex justify-between">
             <div className="flex items-start gap-x-3">
-              <Avatar
-                alt={`Profile Picture for ${partyDetail.name}`}
-                src={partyDetail.image}
-                fallback={getInitialsOfFirstTwoWords(partyDetail.name)}
-              />
+              <ImagePreview src={[partyDetail.party_image]}>
+                <Avatar
+                  className="cursor-pointer"
+                  alt={`Profile Picture for ${partyDetail.name}`}
+                  src={partyDetail.party_image}
+                  fallback={getInitialsOfFirstTwoWords(partyDetail.name)}
+                />
+              </ImagePreview>
               <div className="space-y-1.5">
                 <HeadingLg as="h3">{partyDetail.name}</HeadingLg>
                 <BodyMd className="text-default-secondary">
@@ -104,6 +108,8 @@ function PartyDetailInfo() {
             </Tooltip>
 
             <SendReminderDropdown
+              isLinkSharingEnabled={partyDetail.share_link}
+              shareCode={partyDetail.share_code}
               name={partyDetail.name}
               phoneNumber={partyDetail.phone_number}
               balance={partyDetail?.balance}

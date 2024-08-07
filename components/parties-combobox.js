@@ -73,6 +73,7 @@ const PartiesCombobox = React.forwardRef(function (
       });
     },
   });
+
   return (
     <Combobox
       by="idx"
@@ -110,7 +111,7 @@ const PartiesCombobox = React.forwardRef(function (
         ref={selectContainerRef}
         afterLeave={() => setQuery("")}
         className={cn(
-          "!max-h-[200px] overflow-y-auto scrollbar-thin z-50 w-full",
+          "max-h-[200px] overflow-y-auto scrollbar-thin z-50 w-full",
           contentClassname
         )}
       >
@@ -123,7 +124,7 @@ const PartiesCombobox = React.forwardRef(function (
           </ComboboxItem>
         ) : isLoading ? (
           <ComboboxLoader />
-        ) : partiesCount < 1 ? (
+        ) : partiesCount < 1 && !viewOnCashItem ? (
           <ComboboxEmpty />
         ) : (
           <>
@@ -145,7 +146,7 @@ const PartiesCombobox = React.forwardRef(function (
               <ComboboxItem key={party.idx} value={party}>
                 <div className="flex justify-start gap-2 items-center">
                   <Image
-                    src={party?.image || "/img/avatar.png"}
+                    src={party?.party_image || "/img/avatar.png"}
                     alt={`avatar of ${party.name}`}
                     width={24}
                     height={24}

@@ -4,6 +4,8 @@ import { Input } from "./ui/input";
 import {
   Select,
   SelectContent,
+  SelectItem,
+  SelectItemText,
   SelectItemWithItemText,
   SelectLoader,
   SelectTrigger,
@@ -11,17 +13,27 @@ import {
 } from "./ui/select";
 import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 import { cn, extractPrefixOptions } from "@/utils";
+import { useFeatureSetting } from "@/context/feature-setting";
+import { useShallow } from "zustand/react/shallow";
 
 const PrefixAndSerialInput = React.forwardRef(
   (
-    { disabled, value, onChange, type, placeholder, showSelect = true },
+    { disabled, value, onChange, type, error, placeholder, showSelect = true },
     ref
   ) => {
+    const { transactionSettings } = useFeatureSetting(
+      useShallow((state) => ({
+        transactionSettings: state.transactionSettings,
+      }))
+    );
+
     const { data: serialNumber, isLoading } = useSerialNumbers({
       enabled: showSelect,
     });
 
-    const prefixOptions = extractPrefixOptions(serialNumber?.[type]);
+    const prefixOptions = transactionSettings?.enableTransactionPrefixes
+      ? extractPrefixOptions(serialNumber?.[type])
+      : [];
 
     const handleSelectChange = (val) => {
       const findOption = prefixOptions?.find(({ prefix }) => prefix === val);
@@ -43,7 +55,11 @@ const PrefixAndSerialInput = React.forwardRef(
               >
                 <SelectValue placeholder={placeholder} />
               </SelectTrigger>
-              <SelectContent align="start" sideOffset={4}>
+              <SelectContent
+                align="start"
+                className="max-w-28 break-all"
+                sideOffset={4}
+              >
                 {isLoading ? (
                   <SelectLoader />
                 ) : prefixOptions?.length < 1 ? (
@@ -51,9 +67,11 @@ const PrefixAndSerialInput = React.forwardRef(
                 ) : (
                   prefixOptions.map(({ prefix }) => {
                     return (
-                      <SelectItemWithItemText value={prefix} key={prefix}>
-                        {prefix}
-                      </SelectItemWithItemText>
+                      <SelectItem key={prefix} value={prefix}>
+                        <SelectItemText className="break-all">
+                          {prefix}
+                        </SelectItemText>
+                      </SelectItem>
                     );
                   })
                 )}
@@ -61,16 +79,36 @@ const PrefixAndSerialInput = React.forwardRef(
             </Select>
           </div>
         )}
+        {/* if prefixes are not enabled in settings and transaction has prefix, show them as uneditable text */}
+        {!!prefixOptions?.length < 1 &&
+          value?.prefix &&
+          value?.prefix !== "None" && (
+            <div
+              aria-hidden
+              className={cn(
+                "text-14 py-2 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 ps-3 flex items-center",
+                error && "text-icon-error"
+              )}
+            >
+              <span className="max-w-[45px] truncate"> {value.prefix}</span>
+            </div>
+          )}
         <FormControl>
           <Input
             ref={ref}
             disabled={disabled}
-            className={cn(showSelect && prefixOptions?.length > 1 && "pl-28")}
+            className={cn(
+              showSelect && prefixOptions?.length > 1 && "pl-28",
+              !!prefixOptions?.length < 1 &&
+                value?.prefix &&
+                value?.prefix !== "None" &&
+                "pl-16"
+            )}
             intent="transparent"
             value={value?.serialNumber}
             onChange={(e) => {
               const newValue = e.target.value.replace(/[^\d]/g, "");
-              if (newValue?.length <= 120) {
+              if (newValue?.length <= 15) {
                 onChange({ ...value, serialNumber: newValue });
               }
             }}

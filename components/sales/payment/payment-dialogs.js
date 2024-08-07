@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
 import { incrementSerialNumber } from "@/utils";
 import { useSerialNumbers } from "@/features/transaction/queries-mutations";
+import { useFeatureSetting } from "@/context/feature-setting";
+import { useShallow } from "zustand/react/shallow";
 
 const AddPaymentDialog = ({
   type,
@@ -17,8 +19,18 @@ const AddPaymentDialog = ({
   removeSaveAndNew = false,
 }) => {
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);
+  const { transactionSettings } = useFeatureSetting(
+    useShallow((state) => ({
+      transactionSettings: state.transactionSettings,
+    }))
+  );
+
   const { data } = useSerialNumbers();
-  const serialNumber = incrementSerialNumber(data, type);
+  const serialNumber = incrementSerialNumber(
+    data,
+    transactionSettings?.enableTransactionPrefixes,
+    type
+  );
 
   return (
     <>

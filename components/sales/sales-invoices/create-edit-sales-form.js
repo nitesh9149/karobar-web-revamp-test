@@ -11,12 +11,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import {
-  DatePicker,
-  Input,
-  InputwithIcons,
-  PositiveDecimalInput,
-} from "@/components/ui/input";
+import { DatePicker, Input, PositiveDecimalInput } from "@/components/ui/input";
 import { useFieldArray, useForm } from "react-hook-form";
 import { InvoiceTable } from "./invoice-table";
 import { IconButton } from "@/components/ui/icon-button";
@@ -30,7 +25,12 @@ import {
 import { Textarea } from "@/components/ui/text-area";
 import { BodyMd, BodySm } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { cn, extractSerialNumber } from "@/utils";
+import {
+  cn,
+  extractSerialNumber,
+  incrementSerialNumber,
+  updatePrefixInLocalStorage,
+} from "@/utils";
 import { PaymentSelect } from "@/components/payment-select";
 import { MultiImageUpload } from "@/components/multi-image-upload";
 import {
@@ -59,15 +59,14 @@ import { useCreateOrUpdateSales } from "@/query-mutations/sales";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
 import { useRouter } from "next/router";
-import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { PrefixAndSerialInput } from "@/components/prefix-and-serial-input";
 
 function CreateEditSalesForm({
   type,
-  readOnlyMode = false,
   editMode = false,
   prevSerialNumber,
   transactionDetail,
+  paymentMethods = [],
   showDiscountSection = false,
   showTaxSection = false,
   showRoundoffSection = false,
@@ -76,8 +75,10 @@ function CreateEditSalesForm({
   const [showDiscount, setShowDiscount] = useState(showDiscountSection);
   const [showTax, setShowTax] = useState(showTaxSection);
   const [showRoundoff, setShowRoundoff] = useState(showRoundoffSection);
+  const [isAddRoundOff, setIsAddRoundOff] = useState(true);
   const [receiveChecked, setReceiveChecked] = useState(false);
   const [isDiscountAmountFocused, setIsDiscountAmountFocused] = useState(false);
+  const [dueDays, setDueDays] = useState("none");
 
   const { toast } = useToast();
   const router = useRouter();
@@ -136,7 +137,9 @@ function CreateEditSalesForm({
         new Date(transactionDetail?.due_date),
         new Date(transactionDetail?.date)
       ).toString()
-    : "none";
+    : "";
+
+  const requiredDueDay = dueDates.find((day) => day.value == daysInDueDate);
 
   const defaultValues = {
     party: transactionDetail?.party
@@ -149,7 +152,7 @@ function CreateEditSalesForm({
       ? { idx: "cash", name: "Cash Sales" }
       : "",
     invoiceNumber: editMode
-      ? extractSerialNumber(transactionDetail?.number, false)
+      ? extractSerialNumber(transactionDetail?.number, type, false)
       : prevSerialNumber,
     date: transactionDetail?.date
       ? new Date(transactionDetail?.date)
@@ -182,9 +185,9 @@ function CreateEditSalesForm({
     charges: additionalCharges || [],
     subtotal: "",
     roundOff: Number(transactionDetail?.details.round_off) || 0,
-    receivedAmount: transactionDetail?.used_amount || "",
-    paymentMode: transactionDetail?.from_account || "",
-    dueDate: daysInDueDate,
+    receivedAmount: Number(transactionDetail?.used_amount) || "",
+    paymentMode: transactionDetail?.from_account || paymentMethods[0]?.idx,
+    dueDate: "",
     images: transactionImages,
   };
 
@@ -197,8 +200,6 @@ function CreateEditSalesForm({
     name: "charges",
     control: form.control,
   });
-
-  const { data: paymentMethods } = usePaymentAccounts();
 
   const isOnCash = form.watch("party")?.idx === "cash";
 
@@ -230,28 +231,47 @@ function CreateEditSalesForm({
     .watch("charges")
     ?.reduce((total, curr) => total + Number(curr.charge), 0);
 
+  const { setValue, clearErrors } = form;
+
   useEffect(() => {
-    const discountAmount = subtotal * (Number(discountPercent) / 100);
-    if (!isDiscountAmountFocused) {
-      form.setValue("discount", {
-        discountPercent: discountPercent,
-        discountAmount: discountAmount.toFixed(2),
-      });
-    }
-    const discountedAmount = subtotal - discountAmount;
-    const taxAmount =
-      taxPercent === "None" ? 0 : discountedAmount * (Number(taxPercent) / 100);
-
-    form.setValue("tax", {
-      taxPercent: taxPercent,
-      taxAmount: taxAmount.toFixed(2),
-    });
-
-    const total =
-      subtotal - discountAmount + taxAmount + charges + roundOffValue;
     if (subtotal) {
-      subtotal && form.setValue("totalAmount", Number(total).toFixed(2));
-      form.clearErrors("totalAmount");
+      const discountAmount =
+        Number(discountPercent) > 100
+          ? 0
+          : subtotal * (Number(discountPercent) / 100);
+      if (!isDiscountAmountFocused || Number(discountPercent) === 100) {
+        setValue("discount", {
+          discountPercent: discountPercent,
+          discountAmount: Number(discountAmount.toFixed(2)),
+        });
+      }
+      const discountedAmount = subtotal - discountAmount;
+      const taxAmount =
+        taxPercent === "None"
+          ? 0
+          : discountedAmount * (Number(taxPercent) / 100);
+
+      setValue("tax", {
+        taxPercent: taxPercent,
+        taxAmount: Number(taxAmount.toFixed(2)),
+      });
+
+      const updatedRoundOffValue = !isAddRoundOff
+        ? -Number(roundOffValue)
+        : Number(roundOffValue);
+
+      const total =
+        subtotal - discountAmount + taxAmount + charges + updatedRoundOffValue;
+      setValue("totalAmount", Number(Number(total).toFixed(2)));
+      clearErrors("totalAmount");
+    }
+    if (daysInDueDate) {
+      if (requiredDueDay) {
+        setDueDays(requiredDueDay.value);
+      } else {
+        setDueDays("custom");
+        setValue("dueDate", new Date(transactionDetail?.due_date));
+      }
     }
   }, [
     charges,
@@ -260,20 +280,27 @@ function CreateEditSalesForm({
     taxPercent,
     roundOffValue,
     isDiscountAmountFocused,
-    form,
+    setValue,
+    clearErrors,
+    isAddRoundOff,
+    daysInDueDate,
+    requiredDueDay,
+    transactionDetail?.due_date,
   ]);
 
   const createOrUpdateSalesMutation = useCreateOrUpdateSales({
     editMode,
     onSuccess: (data) => {
-      const newSerialNumber = extractSerialNumber(
-        form.getValues()?.invoiceNumber
-      );
-      const saveAndAddNewFormValues = {
-        ...defaultValues,
-        invoiceNumber: newSerialNumber,
-      };
-      form.reset(saveAndAddNewFormValues);
+      if (!editMode) {
+        const invoiceNumber = form.getValues()?.invoiceNumber;
+        updatePrefixInLocalStorage({ [type]: invoiceNumber.prefix });
+        const newSerialNumber = incrementSerialNumber(invoiceNumber);
+        const saveAndAddNewFormValues = {
+          ...defaultValues,
+          invoiceNumber: newSerialNumber,
+        };
+        form.reset(saveAndAddNewFormValues);
+      }
       if (saveAndAddNewMode) {
         setSaveAndAddNewMode(false);
       } else {
@@ -287,15 +314,31 @@ function CreateEditSalesForm({
     onError: (error) => {
       toast({
         intent: "destructiveOutline",
-        title: error?.response?.data?.detail || "Something Went Wrong",
+        title:
+          error?.response?.data?.detail["total_amount"][0] ||
+          error?.response?.data?.detail ||
+          "Something Went Wrong",
       });
     },
   });
-
   function onSubmit(data) {
+    let billingItemsError = false;
     const isBillingItems = data.invoiceItems.filter(
-      (element) => element.rate || element.quantity || element.item_name
+      (element) =>
+        element.rate || element.quantity || element.name || element.amount
     );
+    isBillingItems.forEach((element) => {
+      if (!element.rate || !Number(element.quantity) || !element.name) {
+        billingItemsError = true;
+      }
+    });
+    if (billingItemsError) {
+      toast({
+        intent: "destructiveOutline",
+        title: "Please fill billing items details",
+      });
+      return;
+    }
 
     const additionalCharges = data?.charges;
 
@@ -310,6 +353,7 @@ function CreateEditSalesForm({
         discount_percent: discountPercent || 0,
       };
     });
+
     const concatenatedSerialNumber =
       data.invoiceNumber.prefix === "None"
         ? data.invoiceNumber.serialNumber
@@ -323,9 +367,6 @@ function CreateEditSalesForm({
     formData.append("note", data.remarks);
     formData.append("total_amount", data.totalAmount);
     formData.append("used_amount", data.receivedAmount);
-
-    const dueDate = addDays(new Date(), Number(data.dueDate));
-
     formData.append(
       "meta",
       JSON.stringify({
@@ -336,8 +377,8 @@ function CreateEditSalesForm({
           discount_percent: data.discount.discountPercent,
           round_off: data.roundOff,
           additional_charges: additionalCharges,
-          ...(!isNaN(Number(data.dueDate)) && {
-            due_date: formatISO(new Date(dueDate)),
+          ...(data.dueDate && {
+            due_date: formatISO(new Date(data.dueDate)),
           }),
         },
         billing_items: isBillingItems.length ? billingItems : [],
@@ -416,11 +457,7 @@ function CreateEditSalesForm({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Invoice Date</FormLabel>
-                    <DatePicker
-                      readOnly={readOnlyMode}
-                      date={field.value}
-                      setDate={field.onChange}
-                    />
+                    <DatePicker date={field.value} setDate={field.onChange} />
                   </FormItem>
                 )}
               />
@@ -449,6 +486,7 @@ function CreateEditSalesForm({
                         className="w-full sm:w-[400px]"
                         rows="3"
                         placeholder="eg. It was great doing business with you."
+                        maxLength="500"
                         {...field}
                       />
                     </FormControl>
@@ -490,16 +528,18 @@ function CreateEditSalesForm({
                                   endIcon="%"
                                   value={value.discountPercent}
                                   onChange={(value) => {
+                                    const discountValue =
+                                      Number(value) <= 100 ? value : 100;
+
                                     onChange({
-                                      discountAmount: (
-                                        subtotal *
-                                        (value / 100)
-                                      ).toFixed(2),
-                                      discountPercent: value,
+                                      discountAmount: Number(
+                                        (
+                                          subtotal *
+                                          (discountValue / 100)
+                                        ).toFixed(2)
+                                      ),
+                                      discountPercent: discountValue,
                                     });
-                                    // const total =
-                                    //   subtotal + subtotal * (event / 100);
-                                    // form.setValue("subtotal", total);
                                   }}
                                 />
                                 <span className="material-symbols-outlined text-icon-primary !text-18">
@@ -508,7 +548,6 @@ function CreateEditSalesForm({
                                 <PositiveDecimalInput
                                   className="w-[130px]"
                                   startIcon="Rs."
-                                  readOnly={readOnlyMode}
                                   onFocus={() => {
                                     setIsDiscountAmountFocused(true);
                                   }}
@@ -516,17 +555,24 @@ function CreateEditSalesForm({
                                     setIsDiscountAmountFocused(false);
                                   }}
                                   value={value.discountAmount}
-                                  onChange={(value) =>
-                                    onChange({
-                                      discountPercent:
-                                        value && subtotal
-                                          ? ((value / subtotal) * 100).toFixed(
+                                  onChange={(value) => {
+                                    let discountPercentValue =
+                                      value && subtotal
+                                        ? Number(
+                                            ((value / subtotal) * 100).toFixed(
                                               2
                                             )
-                                          : "",
+                                          )
+                                        : "";
+                                    if (discountPercentValue > 100) {
+                                      discountPercentValue = 100;
+                                      value = subtotal;
+                                    }
+                                    onChange({
+                                      discountPercent: discountPercentValue,
                                       discountAmount: value,
-                                    })
-                                  }
+                                    });
+                                  }}
                                 />
                                 <IconButton
                                   onClick={() => {
@@ -570,10 +616,13 @@ function CreateEditSalesForm({
                                       onChange({
                                         taxAmount:
                                           textPercentValue != "None"
-                                            ? (
-                                                discountedTotal *
-                                                (Number(textPercentValue) / 100)
-                                              ).toFixed(2)
+                                            ? Number(
+                                                (
+                                                  discountedTotal *
+                                                  (Number(textPercentValue) /
+                                                    100)
+                                                ).toFixed(2)
+                                              )
                                             : "",
                                         taxPercent: textPercentValue,
                                       });
@@ -652,7 +701,6 @@ function CreateEditSalesForm({
                                     <div className="w-[130px] flex-shrink-0">
                                       <PositiveDecimalInput
                                         startIcon="Rs."
-                                        readOnly={readOnlyMode}
                                         value={value.charge}
                                         onChange={(amountValue) => {
                                           onChange({
@@ -684,50 +732,87 @@ function CreateEditSalesForm({
                       <FormField
                         control={form.control}
                         name="roundOff"
-                        render={({ field }) => (
-                          <FormItem className="flex-row gap-x-4 justify-between items-center">
-                            <FormLabel className="font-normal text-16 flex-shrink-0">
-                              Round Off
-                            </FormLabel>
-                            <FormControl>
-                              <div className="flex items-center gap-2">
-                                <IconButton
-                                  onClick={() => {
-                                    field.onChange(roundOffValue + 1);
-                                  }}
-                                >
-                                  <PlusIcon />
-                                </IconButton>
-                                <IconButton
-                                  onClick={() => {
-                                    field.onChange(roundOffValue - 1);
-                                  }}
-                                  intent="neutralOutline"
-                                >
-                                  <MinusIcon />
-                                </IconButton>
-                                <InputwithIcons
-                                  className="w-[130px]"
-                                  startIcon="Rs."
-                                  type="number"
-                                  readOnly={readOnlyMode}
-                                  value={roundOffValue || ""}
-                                  onChange={(e) => {
-                                    field.onChange(Number(e.target.value));
-                                  }}
-                                />
-                                <IconButton
-                                  onClick={() => {
-                                    setShowRoundoff(false);
-                                  }}
-                                  intent="plain"
-                                >
-                                  <TrashIcon />
-                                </IconButton>
-                              </div>
-                            </FormControl>
-                          </FormItem>
-                        )}
+                        render={({ field }) => {
+                          function calculatedTotal() {
+                            const discountAmount =
+                              Number(discountPercent) > 100
+                                ? 0
+                                : subtotal * (Number(discountPercent) / 100);
+                            const discountedAmount = subtotal - discountAmount;
+                            const taxAmount =
+                              taxPercent === "None"
+                                ? 0
+                                : discountedAmount * (Number(taxPercent) / 100);
+
+                            const total =
+                              subtotal - discountAmount + taxAmount + charges;
+                            return total;
+                          }
+                          return (
+                            <FormItem className="flex-row gap-x-4 justify-between items-center">
+                              <FormLabel className="font-normal text-16 flex-shrink-0">
+                                Round Off
+                              </FormLabel>
+                              <FormControl>
+                                <div className="flex items-center gap-2">
+                                  <IconButton
+                                    intent={
+                                      !isAddRoundOff
+                                        ? "neutralOutline"
+                                        : "primary"
+                                    }
+                                    onClick={() => {
+                                      setIsAddRoundOff(true);
+                                    }}
+                                  >
+                                    <PlusIcon />
+                                  </IconButton>
+                                  <IconButton
+                                    onClick={() => {
+                                      setIsAddRoundOff(false);
+                                      if (
+                                        Number(field.value) > calculatedTotal()
+                                      ) {
+                                        field.onChange(calculatedTotal());
+                                      }
+                                    }}
+                                    intent={
+                                      isAddRoundOff
+                                        ? "neutralOutline"
+                                        : "primary"
+                                    }
+                                  >
+                                    <MinusIcon />
+                                  </IconButton>
+                                  <PositiveDecimalInput
+                                    className="w-[130px]"
+                                    startIcon="Rs."
+                                    value={field.value}
+                                    onChange={(value) => {
+                                      if (
+                                        !isAddRoundOff &&
+                                        Number(value) > calculatedTotal()
+                                      ) {
+                                        field.onChange(calculatedTotal());
+                                      } else {
+                                        field.onChange(value);
+                                      }
+                                    }}
+                                  />
+                                  <IconButton
+                                    onClick={() => {
+                                      setShowRoundoff(false);
+                                      form.setValue("roundOff", 0);
+                                    }}
+                                    intent="plain"
+                                  >
+                                    <TrashIcon />
+                                  </IconButton>
+                                </div>
+                              </FormControl>
+                            </FormItem>
+                          );
+                        }}
                       />
                     </li>
                   )}
@@ -819,7 +904,7 @@ function CreateEditSalesForm({
                   )}
                 />
               </li>
-              {watchTotalAmount && !isOnCash && (
+              {watchTotalAmount > 0 && !isOnCash && (
                 <li>
                   <FormField
                     control={form.control}
@@ -841,7 +926,7 @@ function CreateEditSalesForm({
                           <FormItem className="max-w-[250px]">
                             <PositiveDecimalInput
                               startIcon="Rs."
-                              readOnly={receiveChecked}
+                              disabled={receiveChecked}
                               {...field}
                             />
                           </FormItem>
@@ -860,9 +945,12 @@ function CreateEditSalesForm({
                       </BodyMd>
                       <BodyMd className="font-medium text-secondary-hover">
                         Rs.{" "}
-                        {(
-                          Number(watchTotalAmount) - Number(watchreceivedAmount)
-                        ).toFixed(2)}
+                        {Number(
+                          (
+                            Number(watchTotalAmount) -
+                            Number(watchreceivedAmount)
+                          ).toFixed(2)
+                        )}
                       </BodyMd>
                     </>
                   )}
@@ -897,18 +985,37 @@ function CreateEditSalesForm({
                 />
               </li>
               {totalAmountSum > 0 && !isOnCash && (
-                <li>
+                <li className="flex justify-between gap-3">
                   <FormField
                     control={form.control}
                     name="dueDate"
                     render={({ field: { value, onChange } }) => (
-                      <FormItem className="flex-row gap-x-4 justify-between items-center">
+                      <FormItem className="flex-row gap-x-4 justify-between items-center w-full">
                         <FormLabel className="font-normal text-16 flex-shrink-0">
                           Due Date
                         </FormLabel>
                         <FormControl>
-                          <FormItem className="min-w-[250px]">
-                            <Select value={value} onValueChange={onChange}>
+                          <FormItem
+                            className={
+                              dueDays === "custom"
+                                ? "w-full flex flex-row gap-3"
+                                : "min-w-[250px]"
+                            }
+                          >
+                            <Select
+                              value={dueDays}
+                              onValueChange={(value) => {
+                                setDueDays(value);
+                                const dueDate =
+                                  value === "none" || value === "custom"
+                                    ? ""
+                                    : addDays(
+                                        new Date(form.getValues("date")),
+                                        Number(value)
+                                      );
+                                setValue("dueDate", dueDate);
+                              }}
+                            >
                               <FormControl>
                                 <SelectTrigger
                                   className="flex-shrink-0"
@@ -929,6 +1036,13 @@ function CreateEditSalesForm({
                                 ))}
                               </SelectContent>
                             </Select>
+                            {dueDays === "custom" && (
+                              <DatePicker
+                                className="flex-grow"
+                                date={value}
+                                setDate={onChange}
+                              />
+                            )}
                           </FormItem>
                         </FormControl>
                       </FormItem>

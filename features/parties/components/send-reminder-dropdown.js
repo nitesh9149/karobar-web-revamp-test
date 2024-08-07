@@ -27,6 +27,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   useChangePartyShareCode,
   useCreateOrUpdateParty,
+  useEnableShareLinkAndGenerateShareCode,
   usePartyDetail,
 } from "../queries-mutations";
 import { PARTY_STATUS } from "../constants";
@@ -39,7 +40,13 @@ import { AddEditReminderForm } from "@/features/reminders/components/add-edit-re
 
 const WHATS_APP_LINE_BREAK = "%0a";
 
-function SendReminderDropdown({ name, phoneNumber, balance = 0 }) {
+function SendReminderDropdown({
+  name,
+  phoneNumber,
+  balance = 0,
+  isLinkSharingEnabled,
+  shareCode,
+}) {
   const { toast } = useToast();
   const { business } = useBusiness();
   const { data: businessDetail } = useBusinessDetail();
@@ -169,7 +176,10 @@ function SendReminderDropdown({ name, phoneNumber, balance = 0 }) {
                 Share Transaction Link
               </DropdownMenuItem>
             </DialogTrigger>
-            <ShareTransactionLinkDialog />
+            <ShareTransactionLinkDialog
+              shareCode={shareCode}
+              isLinkSharingEnabled={isLinkSharingEnabled}
+            />
           </Dialog>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -177,24 +187,37 @@ function SendReminderDropdown({ name, phoneNumber, balance = 0 }) {
   );
 }
 
-function ShareTransactionLinkDialog() {
+function ShareTransactionLinkDialog({
+  isLinkSharingEnabled,
+  shareCode: partyShareCode,
+}) {
   const router = useRouter();
   const partyId = router.query.id;
 
   const { toast } = useToast();
   const [copied, setCopied] = useState(false);
-  const { data: partyDetail } = usePartyDetail(partyId);
-  const [shareCode, setShareCode] = useState(partyDetail.share_code);
+  const [shareCode, setShareCode] = useState(partyShareCode);
+
+  console.log({ isLinkSharingEnabled });
 
   const updatePartyMutation = useCreateOrUpdateParty({
     editMode: true,
-    onSuccess: (data) => {
-      const shareLink = data.share_link;
+    onSuccess() {
       toast({
-        title: `${shareLink ? "Enabled" : "Turn off"} Enabled Link Sharing`,
+        title: "Turn off Link Sharing",
       });
     },
   });
+
+  const enableShareLinkAndGenerateShareCodeMutation =
+    useEnableShareLinkAndGenerateShareCode(partyId, {
+      onSuccess(data) {
+        setShareCode(data.share_code);
+        toast({
+          title: "Enabled Link Sharing",
+        });
+      },
+    });
 
   const changeShareCodeMutation = useChangePartyShareCode(partyId, {
     onSuccess: (data) => {
@@ -219,13 +242,15 @@ function ShareTransactionLinkDialog() {
   }
 
   function toggleLinkSharing(shareLink) {
-    const formData = new FormData();
-    formData.append("share_link", shareLink);
-    updatePartyMutation.mutate(formData);
+    if (shareLink) {
+      enableShareLinkAndGenerateShareCodeMutation.mutate(partyId);
+    } else {
+      const formData = new FormData();
+      formData.append("share_link", shareLink);
+      updatePartyMutation.mutate({ formData });
+    }
   }
 
-  // values derived from state variable
-  const isLinkSharingEnabled = partyDetail.share_link;
   const shareableLink = `https://karobar.link/${shareCode}`;
 
   return (
@@ -274,7 +299,9 @@ function ShareTransactionLinkDialog() {
             intent="outline"
             className="flex-grow text-primary"
             onClick={() => toggleLinkSharing(true)}
-            disabledAndLoading={updatePartyMutation.isPending}
+            disabledAndLoading={
+              enableShareLinkAndGenerateShareCodeMutation.isPending
+            }
           >
             Enable Link Sharing
           </ButtonWithLoader>

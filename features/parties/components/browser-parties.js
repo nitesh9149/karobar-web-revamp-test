@@ -174,7 +174,7 @@ function BrowseParties() {
                 <PartiesCard
                   idx={party.idx}
                   name={party.name}
-                  image={party.image}
+                  image={party.party_image}
                   balance={party.balance}
                   phoneNumber={party.phone_number}
                 />

@@ -3,23 +3,33 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { BodyMd } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import React from "react";
-import { formatStockWithUnits } from "../format-stock-with-units";
+import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 
-function ItemDetailSection({ label, value, type }) {
+function ItemDetailSection({ label, value, type, primaryUnit = "" }) {
   const currencyFormatter = useCurrencyPositionFormatter();
-  if (!value || value == 0) return;
+  const quantityFormatter = useQuantityFormatter();
+  if (!value || Number(value) === 0) return;
   return (
     <div className="p-4 flex items-center border-b border-inherit">
       <BodyMd className="flex-shrink-0 basis-[200px] text-default-secondary">
         <span>{label}</span>
         <span>:</span>
       </BodyMd>
-      <BodyMd>{type === "cash" ? currencyFormatter(value) : value}</BodyMd>
+      <BodyMd>
+        {type === "currency"
+          ? currencyFormatter(value)
+          : type === "quantity"
+          ? `${quantityFormatter(value)} ${primaryUnit}`
+          : value}
+      </BodyMd>
     </div>
   );
 }
 
 export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
+  const currencyFormatter = useCurrencyPositionFormatter();
+  const quantityFormatter = useQuantityFormatter();
+
   if (isLoading) {
     return (
       <div className="border rounded-3 overflow-hidden [&>*:last-child]:border-b-0 border-soft">
@@ -46,27 +56,37 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
           value={itemDetail?.item_type_title}
         />
         <ItemDetailSection
-          type="cash"
           label="Wholesale Price"
-          value={itemDetail?.wholesale_price}
-        />
-        <ItemDetailSection
-          label="Min Wholesale Quantity"
           value={
-            Number(itemDetail?.wholesale_quantity) &&
-            `
-          ${formatStockWithUnits({
-            stock: Number(itemDetail.wholesale_quantity ?? 0),
-            primaryUnit: itemDetail?.primary_unit_title,
-            secondaryUnit: itemDetail?.secondary_unit_title,
-            conversionRate: itemDetail?.conversion_rate,
-          })}`
+            Number(itemDetail?.wholesale_price)
+              ? `${currencyFormatter(
+                  itemDetail?.wholesale_price ?? 0
+                )} for ${quantityFormatter(
+                  itemDetail?.wholesale_quantity ?? 0
+                )} ${itemDetail?.primary_unit_title || "Units"}`
+              : null
           }
         />
         <ItemDetailSection
-          type="cash"
+          label="Low Stock"
+          type="quantity"
+          value={itemDetail?.low_stock}
+          primaryUnit={itemDetail?.primary_unit_title}
+        />
+        <ItemDetailSection
+          type="currency"
           label="MRP"
           value={itemDetail?.market_price}
+        />
+        <ItemDetailSection
+          label="Secondary Price"
+          value={
+            Number(itemDetail?.secondary_unit_sales_price)
+              ? `${currencyFormatter(
+                  itemDetail?.secondary_unit_sales_price ?? 0
+                )} per ${itemDetail?.secondary_unit_title}`
+              : null
+          }
         />
         <ItemDetailSection
           label="Primary Unit"

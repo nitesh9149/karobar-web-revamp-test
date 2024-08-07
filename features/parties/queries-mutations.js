@@ -8,6 +8,7 @@ import {
   deletePartyCategory,
   deletePartyOpeningBalance,
   deletePartySettingCustomField,
+  enableShareLinkAndGenerateShareCode,
   getPartiesList,
   getPartyCategories,
   getPartyDetail,
@@ -94,7 +95,7 @@ function useCreateOrUpdatePartyCategory(editMode, { onSuccess, onError }) {
   });
 }
 
-function useDeletePartyCategory({ onSuccess }) {
+function useDeletePartyCategory({ onSuccess, onError }) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: deletePartyCategory,
@@ -103,6 +104,10 @@ function useDeletePartyCategory({ onSuccess }) {
         queryKey: partyKeys.categoryLists(),
       });
       onSuccess?.(data);
+    },
+
+    onError: (error) => {
+      onError?.(error);
     },
   });
 }
@@ -139,6 +144,22 @@ function useDeletePartySettingsCustomField({ onSuccess }) {
   });
 }
 
+function useEnableShareLinkAndGenerateShareCode(partyIdx, { onSuccess }) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: enableShareLinkAndGenerateShareCode,
+    onSuccess(data) {
+      onSuccess?.(data);
+      queryClient.invalidateQueries({
+        queryKey: partyKeys.detail(partyIdx),
+      });
+    },
+    onError(error) {
+      console.log({ error });
+    },
+  });
+}
+
 function useChangePartyShareCode(partyIdx, { onSuccess }) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -149,6 +170,7 @@ function useChangePartyShareCode(partyIdx, { onSuccess }) {
         queryKey: partyKeys.detail(partyIdx),
       });
     },
+
     onError(error) {
       console.log({ error });
     },
@@ -171,6 +193,7 @@ function useCreateOrUpdateParty({ editMode, onSuccess, onError }) {
         queryClient.invalidateQueries({
           queryKey: partyKeys.detail(partyId),
         });
+
       onSuccess?.(data);
     },
     onError(errorResponse) {
@@ -259,6 +282,7 @@ export {
   useDeleteParty,
   useDeletePartyCategory,
   useDeletePartySettingsCustomField,
+  useEnableShareLinkAndGenerateShareCode,
   usePartyBulkCreate,
   useUpdatePartyOpeningBalance,
   useDeletePartyOpeningBalance,

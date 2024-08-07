@@ -1,5 +1,4 @@
 import { Button, ButtonWithLoader } from "@/components/ui/button";
-
 import {
   Form,
   FormControl,
@@ -83,23 +82,29 @@ const AddEditPartyForm = ({
 
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
 
-  const { uploadPartyImage, partyCategory } = useFeatureSetting(
-    useShallow((state) => ({
-      uploadPartyImage: state.partySettings.uploadPartyImage,
-      partyCategory: state.partySettings.partyCategory,
-    }))
-  );
+  const { uploadPartyImage, partyCategory, transactionLinkSharing } =
+    useFeatureSetting(
+      useShallow((state) => ({
+        uploadPartyImage: state.partySettings.uploadPartyImage,
+        partyCategory: state.partySettings.partyCategory,
+        transactionLinkSharing:
+          state.transactionSettings.transactionLinkSharing,
+      }))
+    );
 
   const partyDetailQuery = usePartyDetail(partyId, { enabled: editMode });
   const partyDetail = editMode ? partyDetailQuery?.data : undefined;
-  const partySpecificCustomFields = partyDetail?.meta?.custom_fields;
+  // const partySpecificCustomFields = partyDetail?.meta?.custom_fields;
 
   const form = useForm({
     resolver: zodResolver(partySchema),
     defaultValues: {
       fullName: partyDetail?.name || "",
-      userImage: partyDetail?.image || null,
-      partyCategory: partyDetail?.category || null,
+      userImage: partyDetail?.party_image || null,
+      partyCategory: {
+        idx: partyDetail?.category || null,
+        name: partyDetail?.category_name || "",
+      },
       phoneNumber: partyDetail?.phone_number || "",
       partyType: partyDetail?.party_type ?? CUSTOMER,
       paymentType: calculateOpeningBalanceType(+partyDetail?.opening_balance),
@@ -114,12 +119,12 @@ const AddEditPartyForm = ({
           : +partyDetail.opening_balance
         : "",
 
-      ...(editMode
-        ? partySpecificCustomFields?.reduce((acc, curr) => {
-            acc[curr.field_name] = curr.field_value;
-            return acc;
-          }, {})
-        : {}),
+      // ...(editMode
+      //   ? partySpecificCustomFields?.reduce((acc, curr) => {
+      //       acc[curr.field_name] = curr.field_value;
+      //       return acc;
+      //     }, {})
+      //   : {}),
     },
   });
 
@@ -188,11 +193,13 @@ const AddEditPartyForm = ({
         ? "+"
         : null;
 
-    ((editMode && partyDetail?.image) || uploadPartyImage) &&
-      typeof userImage !== "string" &&
+    const isPartyImageUrl = typeof userImage === "string";
+
+    showPartyImageUpload &&
+      !isPartyImageUrl &&
       formData.append("image", userImage ?? "");
 
-    formData.append("category", partyCategory ?? "");
+    showPartyCategory && formData.append("category", partyCategory?.idx ?? "");
     formData.append("name", fullName);
     formData.append("phone_number", phoneNumber);
     formData.append("party_type", partyType);
@@ -201,18 +208,27 @@ const AddEditPartyForm = ({
     !editMode &&
       formData.append("opening_balance", debitOrCredit + (openingBalance || 0));
     asOfDate && formData.append("opening_date", formatISO(asOfDate));
-    formData.append("share_link", true);
+    formData.append("share_link", Boolean(transactionLinkSharing));
 
     // formData.append(
     //   "meta",
     //   JSON.stringify({
-    //     ...(partyEmail ? { email: partyEmail } : {}),
-    //     ...(partyAddress ? { address: partyAddress } : {}),
     //     custom_fields: addValueOnCustomFields,
     //   })
     // );
 
-    createOrUpdateMutation.mutate(editMode ? formData : { formData });
+    const deletePartyImage =
+      !isPartyImageUrl && showPartyImageUpload && userImage === null;
+
+    createOrUpdateMutation.mutate({
+      formData,
+      // We only want to send delete_image params on edit mode
+      params: editMode
+        ? {
+            delete_image: deletePartyImage,
+          }
+        : {},
+    });
   }
 
   // const customFields = partySettings.customFields;
@@ -227,13 +243,19 @@ const AddEditPartyForm = ({
 
   const hasErrorInAdditionalFieldsTab = form.formState.errors.partyEmail;
 
+  const showPartyImageUpload =
+    (editMode && partyDetail?.party_image) || uploadPartyImage;
+
+  const showPartyCategory =
+    (editMode && partyDetail?.category) || partyCategory;
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
         <DialogContentBorderedScrollableArea>
           <div className="space-y-6">
             <div className="flex flex-col md:flex-row items-center md:items-start self-stretch gap-7">
-              {(editMode && partyDetail?.image) || uploadPartyImage ? (
+              {showPartyImageUpload ? (
                 <FormField
                   control={form.control}
                   name="userImage"
@@ -242,7 +264,7 @@ const AddEditPartyForm = ({
                       <FormControl>
                         <ImageUpload
                           value={value}
-                          onChange={(file) => onChange(file)}
+                          onChange={onChange}
                           type="file"
                           accept="image/*"
                           btnClassName="bg-transparent"
@@ -295,7 +317,7 @@ const AddEditPartyForm = ({
                   )}
                 />
 
-                {partyCategory && (
+                {showPartyCategory && (
                   <FormField
                     control={form.control}
                     name="partyCategory"
@@ -602,14 +624,15 @@ const AddEditPartyForm = ({
   );
 };
 
-// Right now, It is meant to be used only within dialog
+// Right now, It is meant to be used only within dialog and react-hook-form
 const PartyCategoryCombobox = forwardRef(function (
   { value, onChange },
   inputRef
 ) {
+  const { toast } = useToast();
   const [query, setQuery] = useState("");
-  const debouncedQuery = useDebounce(query);
 
+  const debouncedQuery = useDebounce(query);
   const { data: partyCategories, isLoading } = usePartyCategories({
     search: debouncedQuery,
   });
@@ -617,7 +640,7 @@ const PartyCategoryCombobox = forwardRef(function (
   const { mutate: createPartyCategoryMutateFn, isPending } =
     useCreateOrUpdatePartyCategory(false, {
       onSuccess: (data) => {
-        onChange(data.idx);
+        onChange({ idx: data.idx, name: data.name });
       },
       onError: (error) => {
         const message =
@@ -628,31 +651,42 @@ const PartyCategoryCombobox = forwardRef(function (
 
   return (
     <Combobox
+      by="idx"
       immediate
       disabled={isPending}
       value={value}
       onChange={(newValue) => {
         const createNewEntry = newValue?.idx === null;
+
+        if (query.length > 100) {
+          toast({
+            title: "Party Category Name cannot be more than 100 characters",
+            intent: "destructiveOutline",
+          });
+
+          return;
+        }
+
         if (createNewEntry) {
           createPartyCategoryMutateFn({ name: query });
         }
-        onChange(newValue === value || createNewEntry ? null : newValue);
+
+        onChange(
+          newValue?.idx === value?.idx || createNewEntry ? null : newValue
+        );
       }}
     >
-      <ComboboxInput
-        ref={inputRef}
-        isCreating={isPending}
-        intent="transparent"
-        placeholder="Search party category..."
-        onChange={(event) => setQuery(event.target.value)}
-        displayValue={(value) => {
-          return isPending
-            ? "Creating...."
-            : partyCategories?.find(
-                (partyCategory) => partyCategory.idx === value
-              )?.name;
-        }}
-      />
+      <FormControl>
+        <ComboboxInput
+          ref={inputRef}
+          maxLength="100"
+          isCreating={isPending}
+          intent="transparent"
+          placeholder="Search party category..."
+          onChange={(event) => setQuery(event.target.value)}
+          displayValue={(value) => (isPending ? "Creating...." : value?.name)}
+        />
+      </FormControl>
 
       <ComboboxContent
         portal={false}
@@ -661,17 +695,26 @@ const PartyCategoryCombobox = forwardRef(function (
         className="max-h-[200px]"
       >
         {query.length > 0 && !partyCategories?.length ? (
-          <ComboboxItem value={{ idx: null, name: query }}>
+          <ComboboxItem
+            className="break-all"
+            value={{ idx: null, name: query }}
+          >
             <span className="mr-2">
               <PlusIcon />
             </span>
-            Add {query} to Categories
+            <span className="flex items-center gap-x-0.5">
+              {`Add "${query}" to Categories`}
+            </span>
           </ComboboxItem>
         ) : isLoading ? (
           <ComboboxLoader />
         ) : (
           partyCategories?.map((partyCategory) => (
-            <ComboboxItem key={partyCategory.idx} value={partyCategory.idx}>
+            <ComboboxItem
+              className="break-all"
+              key={partyCategory.idx}
+              value={{ idx: partyCategory.idx, name: partyCategory.name }}
+            >
               {partyCategory.name}
             </ComboboxItem>
           ))
@@ -683,4 +726,4 @@ const PartyCategoryCombobox = forwardRef(function (
 
 PartyCategoryCombobox.displayName = "PartyCategoryComboBox";
 
-export { partyTypes, AddEditPartyForm };
+export { partyTypes, AddEditPartyForm, PartyCategoryCombobox };

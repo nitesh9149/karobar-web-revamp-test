@@ -126,7 +126,10 @@ const PrefixForm = ({ type, onClose, ...props }) => {
 };
 
 const prefixSchema = z.object({
-  prefix: z.string().min(1, { message: "Prefix is required" }),
+  prefix: z
+    .string()
+    .min(1, { message: "Prefix is required" })
+    .max(15, { message: "Prefix cannot exceed 15 characters" }),
 });
 
 const AddPrefixDialog = ({ type }) => {

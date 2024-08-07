@@ -13,7 +13,6 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { getInitialsOfFirstTwoWords } from "@/utils";
 import { ImagePreview } from "../../../components/image-preview";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
-import { formatStockWithUnits } from "@/components/inventory/format-stock-with-units";
 
 function ItemDetailPage() {
   const router = useRouter();
@@ -30,11 +29,11 @@ function ItemDetailPage() {
         <>
           <div className="flex items-start justify-between">
             <div className="flex gap-x-3">
-              <ImagePreview src={[itemDetail?.image_1]}>
+              <ImagePreview src={[itemDetail?.item_image]}>
                 <Avatar
                   className="cursor-pointer"
                   alt={itemDetail?.name}
-                  src={itemDetail?.image_1}
+                  src={itemDetail?.item_image}
                   fallback={getInitialsOfFirstTwoWords(itemDetail?.name)}
                 />
               </ImagePreview>
@@ -57,12 +56,9 @@ function ItemDetailPage() {
               {itemDetail?.item_type === "product" && (
                 <ItemInfo
                   label="Stock Quantity"
-                  value={formatStockWithUnits({
-                    stock: itemDetail?.net_quantity,
-                    primaryUnit: itemDetail?.primary_unit_title,
-                    secondaryUnit: itemDetail?.secondary_unit_title,
-                    conversionRate: itemDetail?.conversion_rate,
-                  })}
+                  value={`${quantityFormatter(itemDetail?.net_quantity ?? 0)} ${
+                    itemDetail?.primary_unit_title
+                  }`}
                 />
               )}
               <ItemInfo
@@ -75,11 +71,10 @@ function ItemDetailPage() {
                     label="Purchase Price"
                     value={currencyFormatter(itemDetail?.purchase_price ?? 0)}
                   />
-                  {/* removed for future use */}
-                  {/* <ItemInfo
+                  <ItemInfo
                     label="Stock Value"
                     value={currencyFormatter(itemDetail?.stock_value ?? 0)}
-                  /> */}
+                  />
                 </>
               )}
             </ul>
@@ -87,7 +82,7 @@ function ItemDetailPage() {
         </>
       )}
       <div className="mt-8">
-        <Tabs defaultValue="activity">
+        <Tabs key={itemId} defaultValue="activity">
           <TabsList>
             {/* {itemDetail?.tracking_type === "serial" && (
               <TabsTrigger value="serial">Serial Number</TabsTrigger>
@@ -105,7 +100,7 @@ function ItemDetailPage() {
             <TabsContent value="batch">
               <ItemBatchesTabbedView item={itemDetail} />
             </TabsContent> */}
-            <TabsContent key={itemId} value="activity">
+            <TabsContent value="activity">
               <ItemActivityTabbedView item={itemDetail} />
             </TabsContent>
             <TabsContent value="detail">
