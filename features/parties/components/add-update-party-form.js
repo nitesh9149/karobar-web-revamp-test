@@ -697,7 +697,7 @@ const PartyCategoryCombobox = forwardRef(function (
               <PlusIcon />
             </span>
             <span className="flex items-center gap-x-0.5">
-              Add <b>&quot;{query}&quot;</b> to Categories
+              {`Add "${query}" to Categories`}
             </span>
           </ComboboxItem>
         ) : isLoading ? (
