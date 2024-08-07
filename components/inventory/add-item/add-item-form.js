@@ -71,7 +71,6 @@ export const AddItemForm = ({
       if (isSaveAndNewMode) {
         const itemImage = form.getValues()?.images?.[0];
         if (itemImage?.preview) {
-          console.log("revoke called");
           URL.revokeObjectURL(itemImage.preview);
         }
         form.reset();
@@ -152,20 +151,20 @@ export const AddItemForm = ({
       },
       taxRate: initialvalues?.tax_rate ?? "",
       salesPrice: {
-        price: parseFloat(initialvalues?.sales_price) || "",
+        price: Number(initialvalues?.sales_price) || "",
         taxType:
           initialvalues?.sales_price_with_tax === true ? "with" : "without",
       },
       purchasePrice: {
-        price: parseFloat(initialvalues?.purchase_price) || "",
+        price: Number(initialvalues?.purchase_price) || "",
         taxType:
           initialvalues?.purchase_price_with_tax === true ? "with" : "without",
       },
       secondaryUnitSalesPrice:
-        parseFloat(initialvalues?.secondary_unit_sales_price) || "",
-      mrpPrice: parseFloat(initialvalues?.market_price) || "",
-      wholesaleQuantity: parseFloat(initialvalues?.wholesale_quantity) || "",
-      wholesalePrice: parseFloat(initialvalues?.wholesale_price) || "",
+        Number(initialvalues?.secondary_unit_sales_price) || "",
+      mrpPrice: Number(initialvalues?.market_price) || "",
+      wholesaleQuantity: Number(initialvalues?.wholesale_quantity) || "",
+      wholesalePrice: Number(initialvalues?.wholesale_price) || "",
       code: initialvalues?.code || "",
       mfgDate: new Date(),
       expiryDate: new Date(),
@@ -267,7 +266,6 @@ export const AddItemForm = ({
       "purchase_price_with_tax",
       purchasePrice?.taxType === "with" ? true : false || false
     );
-    formData.append("wholesale_quantity", convertToFloat(wholesaleQuantity));
     formData.append("primary_unit", measuringUnit?.primaryUnit || "");
     formData.append("secondary_unit", measuringUnit?.secondaryUnit || "");
     formData.append("conversion_rate", measuringUnit?.conversionRate || "");
@@ -275,14 +273,13 @@ export const AddItemForm = ({
     formData.append("code", code);
     formData.append("description", description);
 
-    if (itemType === "product") {
-      formData.append("purchase_price", convertToFloat(purchasePrice?.price));
-      formData.append("market_price", convertToFloat(mrpPrice));
-      formData.append("location", itemLocation);
-      formData.append("opening_stock", openingStock);
-      formData.append("low_stock", lowStockQuantity);
-      formData.append("wholesale_price", convertToFloat(wholesalePrice));
-    }
+    formData.append("purchase_price", purchasePrice?.price);
+    formData.append("market_price", mrpPrice);
+    formData.append("location", itemLocation);
+    formData.append("opening_stock", openingStock);
+    formData.append("low_stock", lowStockQuantity);
+    formData.append("wholesale_price", wholesalePrice);
+    formData.append("wholesale_quantity", wholesaleQuantity);
 
     const isItemImageUrl = typeof images?.[0] === "string";
     const deleteItemImage =
@@ -390,6 +387,13 @@ export const AddItemForm = ({
                       onClick={() => {
                         form.setValue("openingStock", "");
                         form.setValue("lowStockQuantity", "");
+                        form.setValue("mrpPrice", "");
+                        form.setValue("wholesalePrice", "");
+                        form.setValue("wholesaleQuantity", "");
+                        form.setValue("purchasePrice", {
+                          price: "",
+                          taxType: "without",
+                        });
                       }}
                     >
                       Service
@@ -950,16 +954,41 @@ const addInventoryFormSchema = z
     sac: z.string().optional(),
     serial: z.any().optional(),
   })
-  .refine(
-    (val) =>
-      val.category !== "" &&
-      val.category !== null &&
-      val.category !== undefined,
-    {
-      message: "Category is required.",
-      path: ["category"],
+  .superRefine((data, ctx) => {
+    // Check category field
+    if (!data.category) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Category is required.",
+        path: ["category"],
+      });
     }
-  );
+
+    // Check wholesaleQuantity and wholesalePrice fields
+    if (
+      data.wholesaleQuantity != null &&
+      data.wholesaleQuantity > 0 &&
+      (data.wholesalePrice == null || data.wholesalePrice <= 0)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Please enter wholesale price.",
+        path: ["wholesalePrice"],
+      });
+    }
+
+    if (
+      data.wholesalePrice != null &&
+      data.wholesalePrice > 0 &&
+      (data.wholesaleQuantity == null || data.wholesaleQuantity <= 0)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Please enter wholesale quantity.",
+        path: ["wholesaleQuantity"],
+      });
+    }
+  });
 
 const itemTypes = [
   { label: "Product", value: "product" },

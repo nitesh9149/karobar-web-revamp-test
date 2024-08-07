@@ -105,6 +105,11 @@ export const MultiImageUpload = ({
                 fill
                 src={file.preview}
                 alt={file?.name || "payment-image"}
+                onLoad={
+                  shouldRevokeURL
+                    ? () => URL.revokeObjectURL(file.preview)
+                    : null
+                }
                 className="object-cover"
               />
 
