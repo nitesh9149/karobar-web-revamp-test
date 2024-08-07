@@ -174,14 +174,12 @@ export const AddItemForm = ({
       images: initialvalues?.item_image
         ? [{ id: "item_image", preview: initialvalues.item_image }]
         : [null],
-      openingStock: {
-        stock: parseFloat(initialvalues?.opening_stock) || "",
-        type: "primary",
-      },
-      lowStockQuantity: {
-        stock: parseFloat(initialvalues?.low_stock) || "",
-        type: "primary",
-      },
+      openingStock: initialvalues?.opening_stock
+        ? Number(initialvalues.opening_stock)
+        : "",
+      lowStockQuantity: initialvalues?.low_stock
+        ? Number(initialvalues.low_stock)
+        : "",
       lowStockAlert: false,
       lowStockPrice: "",
       batchName: "",
@@ -253,44 +251,10 @@ export const AddItemForm = ({
     const formData = new FormData();
     formData.append("name", name);
     formData.append("category", category?.idx);
-    formData.append("location", itemLocation);
     formData.append("meta", JSON.stringify(meta));
-    formData.append(
-      "opening_stock",
-      itemType === "service"
-        ? 0
-        : openingStock?.type === "secondary"
-        ? convertToFloat(
-            openingStock?.stock / measuringUnit?.conversionRate,
-            inventorySettings.decimalPlaces
-          )
-        : convertToFloat(
-            openingStock?.stock || 0,
-            inventorySettings.decimalPlaces
-          )
-    );
-    formData.append(
-      "low_stock",
-      itemType === "service"
-        ? 0
-        : lowStockQuantity?.type === "secondary"
-        ? convertToFloat(
-            lowStockQuantity?.stock / measuringUnit?.conversionRate,
-            inventorySettings.decimalPlaces
-          )
-        : convertToFloat(
-            lowStockQuantity?.stock || 0,
-            inventorySettings.decimalPlaces
-          )
-    );
     formData.append("as_of_date", asOfDate);
     formData.append("item_type", itemType);
     formData.append("sales_price", convertToFloat(salesPrice?.price));
-    formData.append("market_price", convertToFloat(mrpPrice));
-    formData.append(
-      "purchase_price",
-      itemType === "product" ? convertToFloat(purchasePrice?.price) : 0
-    );
     formData.append(
       "secondary_unit_sales_price",
       convertToFloat(secondaryUnitSalesPrice)
@@ -303,7 +267,6 @@ export const AddItemForm = ({
       "purchase_price_with_tax",
       purchasePrice?.taxType === "with" ? true : false || false
     );
-    formData.append("wholesale_price", convertToFloat(wholesalePrice));
     formData.append("wholesale_quantity", convertToFloat(wholesaleQuantity));
     formData.append("primary_unit", measuringUnit?.primaryUnit || "");
     formData.append("secondary_unit", measuringUnit?.secondaryUnit || "");
@@ -311,6 +274,16 @@ export const AddItemForm = ({
     formData.append("tax_rate", taxRate);
     formData.append("code", code);
     formData.append("description", description);
+
+    if (itemType === "product") {
+      formData.append("purchase_price", convertToFloat(purchasePrice?.price));
+      formData.append("market_price", convertToFloat(mrpPrice));
+      formData.append("location", itemLocation);
+      formData.append("opening_stock", openingStock);
+      formData.append("low_stock", lowStockQuantity);
+      formData.append("wholesale_price", convertToFloat(wholesalePrice));
+    }
+
     const isItemImageUrl = typeof images?.[0] === "string";
     const deleteItemImage =
       !isItemImageUrl && showItemImageUpload && images[0] === null;
@@ -335,6 +308,13 @@ export const AddItemForm = ({
 
   const showItemImageUpload =
     (isEditMode && initialvalues?.item_image) || settings?.uploadImageItem;
+  const showMRP =
+    (isEditMode && Number(initialvalues?.market_price ?? 0)) || settings?.mrp;
+  const showItemLocation =
+    (isEditMode && initialvalues?.location) || settings?.itemLocation;
+  const showItemWholesalePrice =
+    (isEditMode && Number(initialvalues?.wholesale_price ?? 0)) ||
+    settings?.wholesalePrice;
 
   return (
     <Form {...form}>
@@ -408,14 +388,8 @@ export const AddItemForm = ({
                       value="service"
                       className={isEditMode && "data-[state=unchecked]:hidden"}
                       onClick={() => {
-                        form.setValue("openingStock", {
-                          stock: "",
-                          type: "primary",
-                        });
-                        form.setValue("lowStockQuantity", {
-                          stock: "",
-                          type: "primary",
-                        });
+                        form.setValue("openingStock", "");
+                        form.setValue("lowStockQuantity", "");
                       }}
                     >
                       Service
@@ -452,11 +426,9 @@ export const AddItemForm = ({
                       <FormControl>
                         <PositiveDecimalInput
                           decimalPlace={inventorySettings.decimalPlaces}
-                          value={value.stock}
+                          value={value}
                           className={selectedPrimaryUnit && "pr-16"}
-                          onChange={(val) => {
-                            onChange({ ...value, stock: val });
-                          }}
+                          onChange={onChange}
                           endIcon={selectedPrimaryUnit}
                           {...rest}
                         />
@@ -524,7 +496,7 @@ export const AddItemForm = ({
               className={cn(
                 "w-full grid content-stretch grid-cols-1 gap-6",
                 watchItemType === "product"
-                  ? settings?.mrp
+                  ? showMRP
                     ? "md:grid-cols-3"
                     : "md:grid-cols-2"
                   : "grid-cols-1"
@@ -594,7 +566,7 @@ export const AddItemForm = ({
                   )}
                 />
               )}
-              {settings?.mrp && watchItemType === "product" && (
+              {showMRP && watchItemType === "product" && (
                 <FormField
                   control={form.control}
                   name="mrpPrice"
@@ -704,7 +676,7 @@ export const AddItemForm = ({
               />
             </div> */}
 
-            {settings?.wholesalePrice && watchItemType === "product" && (
+            {showItemWholesalePrice && watchItemType === "product" && (
               <div className="space-y-2">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <FormField
@@ -805,7 +777,7 @@ export const AddItemForm = ({
                 </FormItem>
               )}
             />
-            {settings?.itemLocation && watchItemType === "product" && (
+            {showItemLocation && watchItemType === "product" && (
               <FormField
                 control={form.control}
                 name="itemLocation"
@@ -837,7 +809,7 @@ export const AddItemForm = ({
                 </FormItem>
               )}
             />
-            {settings?.uploadImageItem && (
+            {showItemImageUpload && (
               <FormField
                 control={form.control}
                 name="images"
