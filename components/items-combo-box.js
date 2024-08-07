@@ -3,6 +3,7 @@ import {
   ComboboxContent,
   ComboboxInput,
   ComboboxItem,
+  ComboboxLoader,
 } from "@/components/ui/combobox";
 import { FormControl } from "./ui/form";
 import React, { useState } from "react";
@@ -190,7 +191,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
             Add {query ? `"${query}" to items` : "new item"}
           </ComboboxItem>
         )}
-        {isFetchingNextPage && "fetching items..."}
+        {isFetchingNextPage && <ComboboxLoader />}
       </ComboboxContent>
     </Combobox>
   );
