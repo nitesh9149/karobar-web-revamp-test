@@ -71,7 +71,7 @@ export const ItemCategoriesCombobox = forwardRef(function (
         intent="transparent"
         size={type === "filter" ? "slim" : "normal"}
         className={cn(
-          "pr-8",
+          "pr-8 break-all",
           type === "filter" && "max-w-[170px] hover:bg-transparent",
           className
         )}
@@ -98,6 +98,7 @@ export const ItemCategoriesCombobox = forwardRef(function (
       >
         {type === "form" && query.length > 0 && categories?.length < 1 ? (
           <ComboboxItem
+            className="break-all"
             value={{ idx: null, name: debouncedQuery, total_items: 0 }}
           >
             <span className="mr-2">
@@ -117,7 +118,11 @@ export const ItemCategoriesCombobox = forwardRef(function (
                   query.split(" ").join("").toLowerCase()
                 )) && <ComboboxItem value="all">All Categories</ComboboxItem>}
             {categories?.map((category) => (
-              <ComboboxItem key={category.idx} value={category}>
+              <ComboboxItem
+                className="break-all"
+                key={category.idx}
+                value={category}
+              >
                 {category.name}
               </ComboboxItem>
             ))}

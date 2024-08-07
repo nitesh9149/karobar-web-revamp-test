@@ -167,8 +167,8 @@ export const AddItemForm = ({
       asOfDate: new Date(),
       description: initialvalues?.description || "",
       images: initialvalues?.item_image
-        ? [initialvalues.item_image, null, null]
-        : [null, null, null],
+        ? [{ id: "image_item", preview: initialvalues.item_image }]
+        : [null],
       openingStock: {
         stock: parseFloat(initialvalues?.opening_stock) || "",
         type: "primary",
@@ -827,6 +827,7 @@ export const AddItemForm = ({
                 name="images"
                 render={({ field: { value, onChange } }) => (
                   <FormItem>
+                    {console.log("im-va", value)}
                     <Label>Add Image</Label>
                     <MultiImageUpload
                       value={value}
