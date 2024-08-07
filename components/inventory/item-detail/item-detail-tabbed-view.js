@@ -27,6 +27,9 @@ function ItemDetailSection({ label, value, type, primaryUnit = "" }) {
 }
 
 export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
+  const currencyFormatter = useCurrencyPositionFormatter();
+  const quantityFormatter = useQuantityFormatter();
+
   if (isLoading) {
     return (
       <div className="border rounded-3 overflow-hidden [&>*:last-child]:border-b-0 border-soft">
@@ -53,15 +56,16 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
           value={itemDetail?.item_type_title}
         />
         <ItemDetailSection
-          type="currency"
           label="Wholesale Price"
-          value={itemDetail?.wholesale_price}
-        />
-        <ItemDetailSection
-          label="Min Wholesale Quantity"
-          type="quantity"
-          value={itemDetail?.wholesale_quantity}
-          primaryUnit={itemDetail?.primary_unit_title}
+          value={
+            Number(itemDetail?.wholesale_price)
+              ? `${currencyFormatter(
+                  itemDetail?.wholesale_price ?? 0
+                )} for ${quantityFormatter(
+                  itemDetail?.wholesale_quantity ?? 0
+                )} ${itemDetail?.primary_unit_title || "Units"}`
+              : null
+          }
         />
         <ItemDetailSection
           label="Low Stock"
@@ -75,9 +79,14 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
           value={itemDetail?.market_price}
         />
         <ItemDetailSection
-          type="currency"
-          label="Secondary Unit Sales"
-          value={itemDetail?.secondary_unit_sales_price}
+          label="Secondary Price"
+          value={
+            Number(itemDetail?.secondary_unit_sales_price)
+              ? `${currencyFormatter(
+                  itemDetail?.secondary_unit_sales_price ?? 0
+                )} per ${itemDetail?.secondary_unit_title}`
+              : null
+          }
         />
         <ItemDetailSection
           label="Primary Unit"
