@@ -178,6 +178,7 @@ function getInvoiceStatus(totalAmount, usedAmount) {
   return status;
 }
 
+//used to extract prefix and serial Number in object form from string
 function extractSerialNumber(data) {
   if (!data) return {};
   const splitSerial = data?.split("-");
@@ -188,40 +189,17 @@ function extractSerialNumber(data) {
   }
 }
 
-function incrementSerialNumber(data, enabledInSettings = true, type = "") {
-  let prevSerialNumbers;
-  //if data in in string, convert it to object
+//used in save and new modes
+function incrementSerialNumber(data) {
+  if (!data) return "";
+  let prevSerialNumber;
   if (typeof data === "string") {
-    prevSerialNumbers = extractSerialNumber(data);
-  } else {
-    prevSerialNumbers = type ? data?.[type] || "" : data;
+    prevSerialNumber = extractSerialNumber(data);
   }
-
-  if (!prevSerialNumbers) return { prefix: "None", serialNumber: 1 };
-  // if not enabled in SettingsIcon, return by incremneting one with "" empty prefix
-  if (!enabledInSettings)
-    return {
-      prefix: "None",
-      serialNumber: Number(prevSerialNumbers?.[0]?.last_number ?? 0) + 1,
-    };
-
-  const latestPrefix = JSON.parse(localStorage.getItem(LAST_USED_PREFIX_KEY));
-
-  //if there are multiple prefixes available, extract the latest prefix stored in local storage
-  const findLatestPrefix = Array.isArray(prevSerialNumbers)
-    ? prevSerialNumbers?.find(
-        ({ prefix }) => prefix === latestPrefix?.[type]
-      ) || prevSerialNumbers?.[0]
-    : prevSerialNumbers;
-
-  const incrementedSerialNumber = {
-    prefix: findLatestPrefix?.prefix || "None",
-    serialNumber:
-      Number(findLatestPrefix?.serialNumber || findLatestPrefix?.last_number) +
-      1,
+  return {
+    prefix: data?.prefix || "none",
+    serialNumber: Number(data?.serialNumber || data?.last_number || 0) + 1,
   };
-
-  return incrementedSerialNumber;
 }
 
 function extractPrefixOptions(data, includeEmptyPrefix = true) {
