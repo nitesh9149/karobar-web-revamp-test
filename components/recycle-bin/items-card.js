@@ -8,6 +8,7 @@ import { useRouter } from "next/router";
 export function ItemCard({ type = "parties", text, icon }) {
   const router = useRouter();
   const active = router.query.type === type;
+
   return (
     <li className="flex flex-col">
       <BrowseCard active={active} href={`/recycle-bin/${type}`}>

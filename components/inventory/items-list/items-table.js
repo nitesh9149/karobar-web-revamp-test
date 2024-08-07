@@ -205,9 +205,12 @@ export function ItemsTable() {
                   >
                     <TableCell>
                       <div className="flex gap-3 items-center capitalize">
-                        <ImagePreview src={[item?.image_1]}>
+                        <ImagePreview src={[item?.item_image]}>
                           <Avatar size="1">
-                            <AvatarImage src={item?.image_1} alt={item?.name} />
+                            <AvatarImage
+                              src={item?.item_image}
+                              alt={item?.name}
+                            />
                             <AvatarFallback>
                               {getInitialsOfFirstTwoWords(item?.name)}
                             </AvatarFallback>

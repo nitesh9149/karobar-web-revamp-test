@@ -64,7 +64,7 @@ export const AddItemForm = ({
 
   const createOrUpdateItemsMutation = useCreateOrUpdateInventoryItem({
     idx: isEditMode ? initialvalues?.idx : null,
-    onSuccess: () => {
+    onSuccess: (data) => {
       toast({
         title: `Item ${isEditMode ? "updated" : "added"} successfully`,
       });
@@ -72,7 +72,7 @@ export const AddItemForm = ({
         form.reset();
         return setSaveAndNewMode(false);
       }
-      router.back();
+      router.push(`/inventory/item-detail/${data.idx}`);
     },
     onError: ({ response }) => {
       const errorObj = response?.data?.detail;
@@ -166,8 +166,8 @@ export const AddItemForm = ({
       expiryDate: new Date(),
       asOfDate: new Date(),
       description: initialvalues?.description || "",
-      images: isEditMode
-        ? getImageWithPreviews(initialvalues?.image_1)
+      images: initialvalues?.item_image
+        ? [{ id: "image_item", preview: initialvalues.item_image }]
         : [null],
       openingStock: {
         stock: parseFloat(initialvalues?.opening_stock) || "",
@@ -295,13 +295,30 @@ export const AddItemForm = ({
     formData.append("tax_rate", taxRate);
     formData.append("code", code);
     formData.append("description", description);
-    if (images[0]?.type) {
-      formData.append(`image_1`, images[0]);
-    } else if (!images[0]) {
-      formData.append(`image_1`, "");
-    }
-    createOrUpdateItemsMutation.mutate(formData);
+    const isItemImageUrl = typeof images?.[0] === "string";
+    const deleteItemImage =
+      !isItemImageUrl && showItemImageUpload && images[0] === null;
+
+    !isItemImageUrl &&
+      showItemImageUpload &&
+      formData.append("image", images[0] ?? "");
+    // if (images[0]?.type) {
+    //   formData.append(`image_1`, images[0]);
+    // } else if (!images[0]) {
+    //   formData.append(`image_1`, "");
+    // }
+    createOrUpdateItemsMutation.mutate({
+      formData,
+      params: isEditMode
+        ? {
+            delete_image: deleteItemImage,
+          }
+        : {},
+    });
   }
+
+  const showItemImageUpload =
+    (isEditMode && initialvalues?.item_image) || settings?.uploadImageItem;
 
   return (
     <Form {...form}>
@@ -420,6 +437,11 @@ export const AddItemForm = ({
                       type={watchItemType}
                       selectedPrimaryUnit={selectedPrimaryUnit}
                       selectedSecondaryUnit={selectedSecondaryUnit}
+                      cantChange={
+                        isEditMode &&
+                        initialvalues?.secondary_unit &&
+                        initialvalues?.total_transactions > 0
+                      }
                       onChange={(value) => {
                         field.onChange(value);
                       }}
@@ -805,6 +827,7 @@ export const AddItemForm = ({
                 name="images"
                 render={({ field: { value, onChange } }) => (
                   <FormItem>
+                    {console.log("im-va", value)}
                     <Label>Add Image</Label>
                     <MultiImageUpload
                       value={value}
