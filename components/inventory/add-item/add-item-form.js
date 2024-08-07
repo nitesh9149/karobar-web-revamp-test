@@ -71,7 +71,8 @@ export const AddItemForm = ({
       if (isSaveAndNewMode) {
         const itemImage = form.getValues()?.images?.[0];
         if (itemImage?.preview) {
-          return () => URL.revokeObjectURL(itemImage.preview);
+          console.log("revoke called");
+          URL.revokeObjectURL(itemImage.preview);
         }
         form.reset();
         return setSaveAndNewMode(false);
@@ -207,10 +208,12 @@ export const AddItemForm = ({
 
   //revoke the image url only when parent unmounts
   useEffect(() => {
-    const itemImage = form.getValues()?.images?.[0];
-    if (itemImage?.preview) {
-      return () => URL.revokeObjectURL(itemImage.preview);
-    }
+    return () => {
+      const previewURL = form.getValues()?.images?.[0]?.preview;
+      if (previewURL) {
+        URL.revokeObjectURL(previewURL);
+      }
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
