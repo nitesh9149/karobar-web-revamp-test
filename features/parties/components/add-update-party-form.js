@@ -692,7 +692,10 @@ const PartyCategoryCombobox = forwardRef(function (
         className="max-h-[200px]"
       >
         {query.length > 0 && !partyCategories?.length ? (
-          <ComboboxItem value={{ idx: null, name: query }}>
+          <ComboboxItem
+            className="break-all"
+            value={{ idx: null, name: query }}
+          >
             <span className="mr-2">
               <PlusIcon />
             </span>
