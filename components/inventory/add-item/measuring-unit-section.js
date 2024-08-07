@@ -57,7 +57,7 @@ export const MeasuringUnitSection = ({
           description="You can not change this unit as it is already being used in a transaction."
         >
           <DialogFooter>
-            <DialogClose>
+            <DialogClose asChild>
               <Button intent="outline" size="2">
                 Ok, Got it
               </Button>

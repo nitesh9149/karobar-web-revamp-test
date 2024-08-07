@@ -21,7 +21,7 @@ import {
   ButtonRadioItem,
 } from "@/components/ui/button-radio-group";
 import { z } from "zod";
-import { cn, convertToFloat, getImageWithPreviews } from "@/utils";
+import { cn, convertToFloat } from "@/utils";
 import { MeasuringUnitSection } from "./measuring-unit-section";
 import { useEffect, useState } from "react";
 import { useCreateOrUpdateInventoryItem } from "@/query-mutations/inventory";
@@ -69,6 +69,10 @@ export const AddItemForm = ({
         title: `Item ${isEditMode ? "updated" : "added"} successfully`,
       });
       if (isSaveAndNewMode) {
+        const itemImage = form.getValues()?.images?.[0];
+        if (itemImage?.preview) {
+          return () => URL.revokeObjectURL(itemImage.preview);
+        }
         form.reset();
         return setSaveAndNewMode(false);
       }
@@ -167,7 +171,7 @@ export const AddItemForm = ({
       asOfDate: new Date(),
       description: initialvalues?.description || "",
       images: initialvalues?.item_image
-        ? [{ id: "image_item", preview: initialvalues.item_image }]
+        ? [{ id: "item_image", preview: initialvalues.item_image }]
         : [null],
       openingStock: {
         stock: parseFloat(initialvalues?.opening_stock) || "",
@@ -200,6 +204,15 @@ export const AddItemForm = ({
       }
     }
   }, [errors]);
+
+  //revoke the image url only when parent unmounts
+  useEffect(() => {
+    const itemImage = form.getValues()?.images?.[0];
+    if (itemImage?.preview) {
+      return () => URL.revokeObjectURL(itemImage.preview);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const watchMeasuringUnit = form.watch("measuringUnit");
   const watchWholesaleQuantity = form.watch("wholesaleQuantity");
@@ -426,29 +439,6 @@ export const AddItemForm = ({
                 watchItemType === "product" && !isEditMode && "md:grid-cols-2"
               )}
             >
-              <FormField
-                control={form.control}
-                name="measuringUnit"
-                render={({ field }) => (
-                  <FormItem>
-                    <Label>Measuring Unit</Label>
-                    <MeasuringUnitSection
-                      value={field.value}
-                      type={watchItemType}
-                      selectedPrimaryUnit={selectedPrimaryUnit}
-                      selectedSecondaryUnit={selectedSecondaryUnit}
-                      cantChange={
-                        isEditMode &&
-                        initialvalues?.secondary_unit &&
-                        initialvalues?.total_transactions > 0
-                      }
-                      onChange={(value) => {
-                        field.onChange(value);
-                      }}
-                    />
-                  </FormItem>
-                )}
-              />
               {watchItemType === "product" && !isEditMode && (
                 <FormField
                   control={form.control}
@@ -473,6 +463,29 @@ export const AddItemForm = ({
                   )}
                 />
               )}
+              <FormField
+                control={form.control}
+                name="measuringUnit"
+                render={({ field }) => (
+                  <FormItem>
+                    <Label>Measuring Unit</Label>
+                    <MeasuringUnitSection
+                      value={field.value}
+                      type={watchItemType}
+                      selectedPrimaryUnit={selectedPrimaryUnit}
+                      selectedSecondaryUnit={selectedSecondaryUnit}
+                      cantChange={
+                        isEditMode &&
+                        initialvalues?.secondary_unit &&
+                        initialvalues?.total_transactions > 0
+                      }
+                      onChange={(value) => {
+                        field.onChange(value);
+                      }}
+                    />
+                  </FormItem>
+                )}
+              />
             </div>
             {settings?.itemWiseTax && (
               <FormField
@@ -827,9 +840,9 @@ export const AddItemForm = ({
                 name="images"
                 render={({ field: { value, onChange } }) => (
                   <FormItem>
-                    {console.log("im-va", value)}
                     <Label>Add Image</Label>
                     <MultiImageUpload
+                      shouldRevokeURL={false}
                       value={value}
                       imageCount={1}
                       onChange={(value) => onChange(value)}
