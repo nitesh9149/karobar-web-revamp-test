@@ -199,7 +199,7 @@ const AddEditPartyForm = ({
       !isPartyImageUrl &&
       formData.append("image", userImage ?? "");
 
-    formData.append("category", partyCategory.idx ?? "");
+    showPartyCategory && formData.append("category", partyCategory.idx ?? "");
     formData.append("name", fullName);
     formData.append("phone_number", phoneNumber);
     formData.append("party_type", partyType);
@@ -244,7 +244,10 @@ const AddEditPartyForm = ({
   const hasErrorInAdditionalFieldsTab = form.formState.errors.partyEmail;
 
   const showPartyImageUpload =
-    (editMode && partyDetail?.image) || uploadPartyImage;
+    (editMode && partyDetail?.party_image) || uploadPartyImage;
+
+  const showPartyCategory =
+    (editMode && partyDetail?.category) || partyCategory;
 
   return (
     <Form {...form}>
@@ -314,7 +317,7 @@ const AddEditPartyForm = ({
                   )}
                 />
 
-                {partyCategory && (
+                {showPartyCategory && (
                   <FormField
                     control={form.control}
                     name="partyCategory"
@@ -692,12 +695,15 @@ const PartyCategoryCombobox = forwardRef(function (
         className="max-h-[200px]"
       >
         {query.length > 0 && !partyCategories?.length ? (
-          <ComboboxItem value={{ idx: null, name: query }}>
+          <ComboboxItem
+            className="break-all"
+            value={{ idx: null, name: query }}
+          >
             <span className="mr-2">
               <PlusIcon />
             </span>
             <span className="flex items-center gap-x-0.5">
-              Add <b>&quot;{query}&quot;</b> to Categories
+              {`Add "${query}" to Categories`}
             </span>
           </ComboboxItem>
         ) : isLoading ? (
@@ -705,6 +711,7 @@ const PartyCategoryCombobox = forwardRef(function (
         ) : (
           partyCategories?.map((partyCategory) => (
             <ComboboxItem
+              className="break-all"
               key={partyCategory.idx}
               value={{ idx: partyCategory.idx, name: partyCategory.name }}
             >
