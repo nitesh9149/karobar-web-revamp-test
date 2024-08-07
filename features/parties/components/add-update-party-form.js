@@ -708,6 +708,7 @@ const PartyCategoryCombobox = forwardRef(function (
         ) : (
           partyCategories?.map((partyCategory) => (
             <ComboboxItem
+              className="break-all"
               key={partyCategory.idx}
               value={{ idx: partyCategory.idx, name: partyCategory.name }}
             >
