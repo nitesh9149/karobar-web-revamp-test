@@ -199,7 +199,7 @@ const AddEditPartyForm = ({
       !isPartyImageUrl &&
       formData.append("image", userImage ?? "");
 
-    formData.append("category", partyCategory.idx ?? "");
+    showPartyCategory && formData.append("category", partyCategory.idx ?? "");
     formData.append("name", fullName);
     formData.append("phone_number", phoneNumber);
     formData.append("party_type", partyType);
@@ -244,7 +244,10 @@ const AddEditPartyForm = ({
   const hasErrorInAdditionalFieldsTab = form.formState.errors.partyEmail;
 
   const showPartyImageUpload =
-    (editMode && partyDetail?.image) || uploadPartyImage;
+    (editMode && partyDetail?.party_image) || uploadPartyImage;
+
+  const showPartyCategory =
+    (editMode && partyDetail?.category) || partyCategory;
 
   return (
     <Form {...form}>
@@ -314,7 +317,7 @@ const AddEditPartyForm = ({
                   )}
                 />
 
-                {partyCategory && (
+                {showPartyCategory && (
                   <FormField
                     control={form.control}
                     name="partyCategory"
