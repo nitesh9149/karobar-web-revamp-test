@@ -117,14 +117,14 @@ function RemindersTable({
                 <TableCell>
                   <div className="gap-x-2 flex items-center">
                     <AddEditReminderDialog
+                      editMode
+                      reminderIdx={idx}
                       reminderDetail={{
                         title: title,
                         type: type,
                         datetime: datetime,
                         frequency: frequency,
                       }}
-                      reminderIdx={idx}
-                      mode="Edit"
                     />
                     <DeleteReminderModal idx={idx} />
                   </div>

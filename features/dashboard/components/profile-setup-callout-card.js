@@ -40,11 +40,42 @@ import React from "react";
 
 function ProfileSetUpCalloutCard() {
   const [open, setOpen] = useState(false);
-  return (
-    <SliderItem>
-      <div className="space-y-3">
-        <div className="self-center flex-shrink-0 rounded-full"></div>
 
+  const radius = 40;
+  const progress = 75;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference * ((100 - progress) / 100);
+
+  return (
+    <SliderItem className="gap-x-4">
+      <div className="flex-shrink-0 self-start">
+        <svg
+          width="100"
+          height="100"
+          viewBox="0 0 100 100"
+          transform="rotate(-90)"
+        >
+          <circle
+            r={radius}
+            cx="50"
+            cy="50"
+            fill="transparent"
+            stroke="#E7F3F0"
+            strokeWidth="12px"
+          ></circle>
+          <circle
+            r={radius}
+            cx="50"
+            cy="50"
+            fill="transparent"
+            stroke="#3AB98D"
+            strokeWidth="12px"
+            strokeDasharray={circumference}
+            strokeDashoffset={offset}
+          ></circle>
+        </svg>
+      </div>
+      <div className="space-y-3">
         <div className="space-y-1.5">
           <HeadingMd>Complete your Profile</HeadingMd>
           <BodyMd className="text-default-secondary">

@@ -72,7 +72,7 @@ function SliderItem({ className, ...props }) {
   return (
     <div
       className={cn(
-        "bg-secondary flex-shrink-0 flex-grow-0 basis-full flex gap-x-6 p-6",
+        "bg-secondary flex-shrink-0 flex-grow-0 basis-full flex gap-x-4 p-4",
         className
       )}
       {...props}
