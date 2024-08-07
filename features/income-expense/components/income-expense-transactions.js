@@ -1,15 +1,15 @@
 import React, { useState } from "react";
-import { HeadingSm } from "../ui/typography";
-import { TrashIcon, UnfoldIcon } from "../icons";
-import { IconButton } from "../ui/icon-button";
+import { HeadingSm } from "@/components/ui/typography";
+import { TrashIcon, UnfoldIcon } from "@/components/icons";
+import { IconButton } from "@/components/ui/icon-button";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuRadioItem,
   DropdownMenuRadioGroup,
-} from "../ui/dropdown-menu";
-import { Button, ButtonWithLoader } from "../ui/button";
+} from "@/components/ui/dropdown-menu";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -18,8 +18,8 @@ import {
   TableHeader,
   TableRow,
   TableSkeleton,
-} from "../ui/table";
-import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
+} from "@/components/ui/table";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { AddEditIncomeExpenseDialog } from "./add-edit-income-expense-dialog";
 import {
   AlertDialog,
@@ -27,25 +27,25 @@ import {
   AlertDialogContentBasic,
   AlertDialogFooter,
   AlertDialogTrigger,
-} from "../ui/alert-dialog";
-import { RemarkHoverCard } from "../hover-cards";
-import { DateTooltip } from "../date-tooltip";
+} from "@/components/ui/alert-dialog";
+import { RemarkHoverCard } from "@/components/hover-cards";
+import { DateTooltip } from "@/components/date-tooltip";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { ExpandableSearch } from "../expandable-search";
+import { ExpandableSearch } from "@/components/expandable-search";
 import {
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
-} from "../ui/empty-state";
+} from "@/components/ui/empty-state";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
-import { useDeleteIncomeExpense } from "@/query-mutations/income-expense";
+import { useDeleteIncomeExpense } from "@/features/income-expense/queries-mutations";
 import { useRouter } from "next/router";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { ImageGridWithPreviews } from "../image-preview";
+import { ImageGridWithPreviews } from "@/components/image-preview";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 

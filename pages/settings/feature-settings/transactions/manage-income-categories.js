@@ -4,12 +4,9 @@ import { SettingsLayoutWrapper } from "@/layouts/settings";
 import { ManageIncomeExpenseCategoriesSection } from "@/components/settings/transactions/manage-income-expense-categories-section";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import {
-  AddEditCategoryForm,
-  CategoryDialogContent,
-} from "@/components/income-expense/add-edit-income-expense-category-form";
 import { PlusIcon } from "@/components/icons";
 import { NextSeo } from "next-seo";
+import { AddEditCategoryForm, CategoryDialogContent } from "@/features/income-expense/components/add-edit-income-expense-category-form";
 
 const ManageIncomeCategories = () => {
   const [showCategoryDialog, setShowCategoryDialog] = useState(false);

@@ -9,18 +9,21 @@ import {
 import Image from "next/image";
 import { NextSeo } from "next-seo";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
-import { IncomeExpensePageAction } from "@/components/income-expense/income-expense-page-action";
-import { Filter, sortByOptions } from "@/components/income-expense/filter";
-import { IncomeExpenseTable } from "@/components/income-expense/income-expense-table";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useDebounce } from "@/hooks/use-debounce";
 import { formatBackendDate, incrementSerialNumber } from "@/utils";
-import { AddEditIncomeExpenseDialog } from "@/components/income-expense/add-edit-income-expense-dialog";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import {
   useInfiniteTransactions,
   useSerialNumbers,
 } from "@/features/transaction/queries-mutations";
+import { IncomeExpensePageAction } from "@/features/income-expense/components/income-expense-page-action";
+import {
+  Filter,
+  sortByOptions,
+} from "@/features/income-expense/components/filter";
+import { IncomeExpenseTable } from "@/features/income-expense/components/income-expense-table";
+import { AddEditIncomeExpenseDialog } from "@/features/income-expense/components/add-edit-income-expense-dialog";
 
 export default function IncomesPage() {
   const [searchTerm, setSearchTerm] = useState("");
