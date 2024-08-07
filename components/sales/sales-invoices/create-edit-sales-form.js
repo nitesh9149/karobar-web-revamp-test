@@ -124,7 +124,7 @@ function CreateEditSalesForm({
       },
       quantity: Number(item.quantity),
       rate: Number(item.rate),
-      discountPercent: item.discount_percent.toString(),
+      discountPercent: item.discount_percent || "",
       discountAmount: "",
       taxPercent: item.tax_percent,
       taxAmount: "",
@@ -142,6 +142,10 @@ function CreateEditSalesForm({
 
   const requiredDueDay = dueDates.find((day) => day.value == daysInDueDate);
 
+  const taxDropdownValue = editMode
+    ? transactionDetail?.details.tax_percent
+    : "None";
+ 
   const defaultValues = {
     party: transactionDetail?.party
       ? {
@@ -172,11 +176,7 @@ function CreateEditSalesForm({
     ],
     remarks: transactionDetail?.note || "",
     tax: {
-      taxPercent:
-        Number(transactionDetail?.details.tax_percent) ||
-        Number(transactionDetail?.details.tax_percent) === 0
-          ? transactionDetail?.details.tax_percent
-          : "None",
+      taxPercent: taxDropdownValue === null ? "None" :taxDropdownValue,
       taxAmount: "",
     },
     totalAmount: Number(transactionDetail?.total_amount) || "",
@@ -718,7 +718,7 @@ function CreateEditSalesForm({
                                       intent="transparent"
                                       endIcon
                                     >
-                                      <SelectValue placeholder="Select Account Type" />
+                                      <SelectValue placeholder="Select Tax" />
                                     </SelectTrigger>
                                   </FormControl>
                                   <SelectContent>
