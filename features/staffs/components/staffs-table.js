@@ -26,7 +26,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { ManageStaffsDialogs } from "./manage-staffs-dialogs";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useToast } from "@/hooks/use-toast";
-import { useDeleteStaff } from "@/features/manage-staffs/queries-mutations";
+import { useDeleteStaff } from "@/features/staffs/queries-mutations";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { DateTooltip } from "@/components/date-tooltip";
 import { rolePermissions } from "@/data/roles-permissions";

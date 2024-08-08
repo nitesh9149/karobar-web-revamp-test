@@ -29,14 +29,14 @@ import {
 
 import { cn } from "@/utils";
 import { useToast } from "@/hooks/use-toast";
-import { useCreateOrUpdateStaff } from "@/features/manage-staffs/queries-mutations";
+import { useCreateOrUpdateStaff } from "@/features/staffs/queries-mutations";
 import {
   ViewPermissions,
   ViewPermissionsDialogContent,
 } from "./view-permissions";
 import { IconButton } from "@/components/ui/icon-button";
 import { ArrowLeftIcon } from "@/components/icons";
-import { usePermissions } from "@/features/manage-staffs/queries-mutations";
+import { usePermissions } from "@/features/staffs/queries-mutations";
 import { rolePermissions as rolesP } from "@/data/roles-permissions";
 import { STAFF_ROLES } from "@/data/constants";
 import { zodResolver } from "@hookform/resolvers/zod";
