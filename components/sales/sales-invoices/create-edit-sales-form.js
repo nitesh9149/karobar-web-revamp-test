@@ -205,10 +205,11 @@ function CreateEditSalesForm({
 
   const isOnCash = form.watch("party")?.idx === "cash";
 
+  const invoiceItems = form.watch("invoiceItems");
+
   const isTotalAmountDisabled =
-    form.watch("invoiceItems").length > 0 &&
-    (form.watch("invoiceItems")[0].quantity ||
-      form.watch("invoiceItems")[0].rate)
+    invoiceItems.length > 0 &&
+    (invoiceItems[0].quantity || invoiceItems[0].rate)
       ? true
       : false;
 
@@ -373,7 +374,7 @@ function CreateEditSalesForm({
       });
       return;
     }
-    
+
     let isChargeError = false;
     data.charges.forEach((charge) => {
       if (!charge.title || !Number(charge.charge)) {
@@ -433,7 +434,7 @@ function CreateEditSalesForm({
         billing_items: isBillingItems.length ? billingItems : [],
       })
     );
-    
+
     data.images.forEach((image, i) => {
       if (image?.type) {
         formData.append(`image_${i + 1}`, image);

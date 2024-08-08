@@ -44,16 +44,19 @@ const InvoiceTableRow = ({
     wholesalePrice: 0,
     wholesaleQuantity: 0,
   });
-  const quantity = form.watch("invoiceItems")[index]?.quantity;
 
-  const rate = form.watch("invoiceItems")[index]?.rate;
+  const invoiceItems = form.watch("invoiceItems");
 
-  const discountPercent = form.watch("invoiceItems")[index]?.discountPercent;
+  const quantity = invoiceItems[index]?.quantity;
+
+  const rate = invoiceItems[index]?.rate;
+
+  const discountPercent = invoiceItems[index]?.discountPercent;
 
   const taxPercent =
-    form.watch("invoiceItems")[index]?.taxPercent === "None"
+    invoiceItems[index]?.taxPercent === "None"
       ? 0
-      : form.watch("invoiceItems")[index]?.taxPercent;
+      : invoiceItems[index]?.taxPercent;
 
   useEffect(() => {
     if (!isAmountFocused) {
@@ -220,8 +223,7 @@ const InvoiceTableRow = ({
                 units={units}
                 currentUnitValue={currentUnitValue}
                 onUnitChange={(e) => {
-                  const salesPrice =
-                    form.getValues("invoiceItems")[index].name.sales_price;
+                  const salesPrice = invoiceItems[index].name.sales_price;
                   form.setValue(
                     `invoiceItems.${index}.rate`,
                     Number((salesPrice / e).toFixed(2))
@@ -239,9 +241,8 @@ const InvoiceTableRow = ({
                       `invoiceItems.${index}.rate`,
                       wholeSale.wholesalePrice
                     );
-                  } else {
-                    const salesPrice =
-                      form.getValues("invoiceItems")[index].name.sales_price;
+                  } else if (wholeSale.wholesaleQuantity) {
+                    const salesPrice = invoiceItems[index].name.sales_price;
                     form.setValue(
                       `invoiceItems.${index}.rate`,
                       Number(salesPrice)
@@ -308,9 +309,8 @@ const InvoiceTableRow = ({
                     name="discountAmount"
                     onChange={(value) => {
                       const totalAmount =
-                        Number(
-                          form.getValues("invoiceItems")[index]?.quantity
-                        ) * Number(form.getValues("invoiceItems")[index]?.rate);
+                        Number(invoiceItems[index]?.quantity) *
+                        Number(invoiceItems[index]?.rate);
                       if (totalAmount) {
                         const discountPercent = Number(
                           ((Number(value) * 100) / totalAmount).toFixed(2)
@@ -349,12 +349,11 @@ const InvoiceTableRow = ({
                   name="tax"
                   taxRate={taxRate}
                   type="number"
-                  taxAmount={form.getValues("invoiceItems")[index]?.taxAmount}
+                  taxAmount={invoiceItems[index]?.taxAmount}
                   onValueChange={(taxPercent) => {
                     field.onChange(taxPercent);
                     const totalAmount =
-                      form.getValues("invoiceItems")[index]?.rate *
-                      form.getValues("invoiceItems")[index]?.quantity;
+                      invoiceItems[index]?.rate * invoiceItems[index]?.quantity;
                     const taxAmount =
                       taxPercent === "None"
                         ? 0
@@ -373,36 +372,25 @@ const InvoiceTableRow = ({
             const handleAmountChange = (value) => {
               field.onChange(value);
               const totalAmount =
-                Number(form.getValues("invoiceItems")[index]?.quantity) *
-                Number(form.getValues("invoiceItems")[index]?.rate);
-              if (
-                Number(form.getValues("invoiceItems")[index]?.taxPercent) &&
-                totalAmount
-              ) {
+                Number(invoiceItems[index]?.quantity) *
+                Number(invoiceItems[index]?.rate);
+              if (Number(invoiceItems[index]?.taxPercent) && totalAmount) {
                 const rate =
                   Number(value) /
-                  (Number(form.getValues("invoiceItems")[index]?.quantity) *
-                    (1 +
-                      Number(
-                        form.getValues("invoiceItems")[index]?.taxPercent
-                      ) /
-                        100));
+                  (Number(invoiceItems[index]?.quantity) *
+                    (1 + Number(invoiceItems[index]?.taxPercent) / 100));
                 const taxAmount =
-                  Number(form.getValues("invoiceItems")[index]?.quantity) *
+                  Number(invoiceItems[index]?.quantity) *
                   rate *
-                  (Number(form.getValues("invoiceItems")[index]?.taxPercent) /
-                    100);
+                  (Number(invoiceItems[index]?.taxPercent) / 100);
                 form.setValue(`invoiceItems.${index}.rate`, rate.toFixed(2));
                 form.setValue(
                   `invoiceItems.${index}.taxAmount`,
                   taxAmount.toFixed(2)
                 );
-              } else if (
-                Number(form.getValues("invoiceItems")[index]?.quantity)
-              ) {
+              } else if (Number(invoiceItems[index]?.quantity)) {
                 const rate =
-                  Number(value) /
-                  Number(form.getValues("invoiceItems")[index]?.quantity);
+                  Number(value) / Number(invoiceItems[index]?.quantity);
                 form.setValue(`invoiceItems.${index}.rate`, rate.toFixed(2));
               }
               if (!value) {
