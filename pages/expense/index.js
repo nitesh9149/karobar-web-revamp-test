@@ -11,17 +11,17 @@ import { NextSeo } from "next-seo";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useDebounce } from "@/hooks/use-debounce";
-import {
-  formatBackendDate,
-  incrementSerialNumber,
-} from "@/utils";
+import { formatBackendDate, incrementSerialNumber } from "@/utils";
 import {
   useInfiniteTransactions,
   useSerialNumbers,
 } from "@/features/transaction/queries-mutations";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { IncomeExpensePageAction } from "@/features/income-expense/components/income-expense-page-action";
-import { Filter, sortByOptions } from "@/features/income-expense/components/filter";
+import {
+  Filter,
+  sortByOptions,
+} from "@/features/income-expense/components/filter";
 import { IncomeExpenseTable } from "@/features/income-expense/components/income-expense-table";
 import { AddEditIncomeExpenseDialog } from "@/features/income-expense/components/add-edit-income-expense-dialog";
 
@@ -37,7 +37,11 @@ export default function ExpensesPage() {
   const debouncedSearchValue = useDebounce(searchTerm);
   const { data: paymentMethods } = usePaymentAccounts();
   const { data: serialNumbers } = useSerialNumbers();
-  const prevSerialNumber = incrementSerialNumber(serialNumbers, "expense");
+  const prevSerialNumber = incrementSerialNumber(
+    serialNumbers,
+    false,
+    "expense"
+  );
 
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
     useInfiniteTransactions({
