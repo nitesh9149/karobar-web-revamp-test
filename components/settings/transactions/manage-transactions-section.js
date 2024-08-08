@@ -221,6 +221,6 @@ const prefixLinks = [
   },
   {
     title: "Quotation Prefix",
-    href: "/settings/feature-settings/transactions/prefix/quotation",
+    href: "/settings/feature-settings/transactions/prefix/estimate",
   },
 ];
