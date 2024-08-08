@@ -23,7 +23,7 @@ function DashboardQuickStats() {
   const { data } = useDashboardOverview();
 
   return (
-    <ul className="grid gap-6 grid-cols-[repeat(auto-fill,minmax(204px,1fr))]">
+    <ul className="grid gap-6 grid-cols-[repeat(auto-fit,minmax(204px,1fr))]">
       <DashboardQuickStatCard
         value={data?.to_receive}
         label="To Receive"

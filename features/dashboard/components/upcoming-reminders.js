@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronRight, PlusIcon } from "@/components/icons";
-import { ButtonLink } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import {
   Dialog,
   DialogTrigger,
@@ -17,6 +17,14 @@ import { AddEditReminderForm } from "@/features/reminders/components/add-edit-re
 import { useInfiniteRemindersList } from "@/features/reminders/queries-mutations.";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { DashboardCard, DashboardContent, DashboardHeader } from "@/pages";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyFooter,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/components/ui/empty-state";
 
 const REMINDERS_TYPE_ICON_MAPPINGS = {
   task: (
@@ -94,72 +102,120 @@ const REMINDERS_TYPE_ICON_MAPPINGS = {
 
 function UpcomingReminders() {
   const dateFormatter = useDateFormatter();
-  const { data } = useInfiniteRemindersList({ completed: false });
+  const { data, isLoading } = useInfiniteRemindersList({ completed: false });
 
   const totalRemindersCount = data?.pages?.[0]?.count ?? 0;
   const reminders = data?.pages?.flatMap((page) => page.results) ?? [];
+  const hasReminders = reminders.length > 0;
 
   return (
     <DashboardCard>
       <DashboardHeader>
         <HeadingMd>Upcoming Reminders ({totalRemindersCount})</HeadingMd>
-        <AddReminderDialog />
+        {hasReminders ? (
+          <AddReminderDialog>
+            <Tooltip>
+              <DialogTrigger asChild>
+                <TooltipTrigger asChild>
+                  <IconButton intent="neutralOutline">
+                    <PlusIcon />
+                  </IconButton>
+                </TooltipTrigger>
+              </DialogTrigger>
+              <TooltipContent title="Add New Reminder" />
+            </Tooltip>
+          </AddReminderDialog>
+        ) : null}
       </DashboardHeader>
 
       <DashboardContent>
         <ul className="max-h-[485px] overflow-y-auto scrollbar-none grid grid-cols-1">
-          {reminders.map((reminder) => (
-            <li key={reminder.idx} className="flex py-6 gap-x-2">
-              <div className="flex items-center text-icon-active justify-center flex-shrink-0 w-12 h-12 rounded-full bg-surface">
-                {REMINDERS_TYPE_ICON_MAPPINGS[reminder.type]}
-              </div>
-              <div className="flex-grow">
-                <BodyMd>{reminder.type_title}</BodyMd>
-                <BodySm className="line-clamp-2">{reminder.title}</BodySm>
-              </div>
+          {isLoading ? (
+            <UpcomingRemindersSkeleton />
+          ) : hasReminders ? (
+            reminders.map((reminder) => (
+              <li key={reminder.idx} className="flex py-6 gap-x-2">
+                <div className="flex items-center text-icon-active justify-center flex-shrink-0 w-12 h-12 rounded-full bg-surface">
+                  {REMINDERS_TYPE_ICON_MAPPINGS[reminder.type]}
+                </div>
+                <div className="space-y-1 flex-grow">
+                  <BodyMd>{reminder.type_title}</BodyMd>
+                  <BodySm className="line-clamp-2">{reminder.title}</BodySm>
+                </div>
 
-              <BodySm className="flex-shrink-0">
-                {dateFormatter(reminder.datetime)}
-              </BodySm>
-            </li>
-          ))}
+                <BodySm className="flex-shrink-0">
+                  {dateFormatter(reminder.datetime)}
+                </BodySm>
+              </li>
+            ))
+          ) : (
+            <UpcomingRemindersEmptyState />
+          )}
         </ul>
 
-        <div className="py-4">
-          <ButtonLink
-            intent="plain"
-            className="px-0 py-0"
-            iconEnd={ChevronRight}
-            href="/business-tools/reminders"
-          >
-            View all Reminders
-          </ButtonLink>
-        </div>
+        {hasReminders ? (
+          <div className="py-4">
+            <ButtonLink
+              intent="plain"
+              className="px-0 py-0"
+              iconEnd={ChevronRight}
+              href="/business-tools/reminders"
+            >
+              View all Reminders
+            </ButtonLink>
+          </div>
+        ) : null}
       </DashboardContent>
     </DashboardCard>
   );
 }
 
-function AddReminderDialog() {
+function AddReminderDialog({ children }) {
   const [open, setOpen] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <Tooltip>
-        <DialogTrigger asChild>
-          <TooltipTrigger asChild>
-            <IconButton intent="neutralOutline">
-              <PlusIcon />
-            </IconButton>
-          </TooltipTrigger>
-        </DialogTrigger>
-        <TooltipContent title="Add New Reminder" />
-      </Tooltip>
-
+      {children}
       <DialogContentBordered title="Add New Reminder" className="max-w-[600px]">
         <AddEditReminderForm onSaveReminder={() => setOpen(false)} />
       </DialogContentBordered>
     </Dialog>
   );
 }
+
+function UpcomingRemindersEmptyState() {
+  return (
+    <Empty className="py-10">
+      <EmptyHeader>
+        <EmptyTitle className="text-16">Reminders Not Created Yet!</EmptyTitle>
+        <EmptyDescription>
+          Looks like you haven&apos;t created any reminders yet. Click Add New
+          Reminder to create.
+        </EmptyDescription>
+      </EmptyHeader>
+      <EmptyFooter>
+        <AddReminderDialog>
+          <DialogTrigger asChild>
+            <Button size="2" intent="neutralAccent" iconStart={PlusIcon}>
+              Add New Reminder
+            </Button>
+          </DialogTrigger>
+        </AddReminderDialog>
+      </EmptyFooter>
+    </Empty>
+  );
+}
+
+const UpcomingRemindersSkeleton = () =>
+  [...Array(10).keys()].map((idx) => (
+    <li key={idx}>
+      <div className="flex py-6 gap-x-2">
+        <div className="size-12 rounded-full bg-surface flex-shrink-0" />
+        <div className="space-y-1 flex-grow">
+          <Skeleton className="h-2.5 rounded-5 w-1/2" />
+          <Skeleton className="h-3 rounded-5" />
+        </div>
+      </div>
+    </li>
+  ));
 
 export { UpcomingReminders };

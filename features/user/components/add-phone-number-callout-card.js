@@ -1,16 +1,12 @@
 import { useRef, useState } from "react";
 import { PhoneNumberVerificationDialog } from "../../../components/phone-number-verification-dialog";
-import {
-  BodyMd,
-  HeadingLg,
-  HeadingMd,
-} from "../../../components/ui/typography";
+import { BodyMd, HeadingMd } from "../../../components/ui/typography";
 import {
   PersonalCallOutCardCtaButton,
   SliderItem,
-} from "./personal-call-out-card-slider";
+} from "../../dashboard/components/personal-call-out-card-slider";
 
-function AddPhoneNumberCalloutCard() {
+function AddUserPhoneNumberCalloutCard() {
   const triggerRef = useRef();
   const [isPhoneDialogOpen, setPhoneDialogOpen] = useState(false);
 
@@ -64,4 +60,4 @@ function AddPhoneNumberCalloutCard() {
   );
 }
 
-export { AddPhoneNumberCalloutCard };
+export { AddUserPhoneNumberCalloutCard };

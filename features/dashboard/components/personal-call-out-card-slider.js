@@ -1,17 +1,16 @@
-"use client";
-
 import { forwardRef, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { ProfileSetUpCalloutCard } from "./profile-setup-callout-card";
-import { AddPhoneNumberCalloutCard } from "./add-phone-number-callout-card";
-import VisuallyHidden from "../../../components/ui/visually-hidden";
-import { Button } from "../../../components/ui/button";
+import { BusinessProfileSetUpCalloutCard } from "../../business/components/profile-setup-callout-card";
+import VisuallyHidden from "@/components/ui/visually-hidden";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/utils";
-import { useUserStore } from "@/stores/user";
+import { AddUserPhoneNumberCalloutCard } from "@/features/user/components/add-phone-number-callout-card";
 
-function PersonalCallOutCardSlider() {
+function PersonalCallOutCardSlider({
+  userPhoneNumber,
+  businessProfileSetupComplete,
+}) {
   const containerRef = useRef();
-  const user = useUserStore((state) => state.user);
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
@@ -25,9 +24,6 @@ function PersonalCallOutCardSlider() {
     });
   }, [activeIndex]);
 
-  // const phoneNumber = user.phoneNumber;
-  const phoneNumber = false;
-
   return (
     <div className="space-y-3">
       <div className="overflow-hidden rounded-6">
@@ -40,12 +36,12 @@ function PersonalCallOutCardSlider() {
           ref={containerRef}
           animate={{ x: `${-activeIndex * 100}%` }}
         >
-          <ProfileSetUpCalloutCard />
-          {!phoneNumber && <AddPhoneNumberCalloutCard />}
+          {!businessProfileSetupComplete && <BusinessProfileSetUpCalloutCard />}
+          {!userPhoneNumber && <AddUserPhoneNumberCalloutCard />}
         </motion.div>
       </div>
 
-      {phoneNumber ? null : (
+      {businessProfileSetupComplete || userPhoneNumber ? null : (
         <div className="flex gap-x-2">
           {[...Array(2).keys()].map((id, index) => {
             const isActive = index === activeIndex;

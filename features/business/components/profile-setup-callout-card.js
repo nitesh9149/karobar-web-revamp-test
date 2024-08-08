@@ -1,7 +1,8 @@
+import React from "react";
 import {
   PersonalCallOutCardCtaButton,
   SliderItem,
-} from "./personal-call-out-card-slider";
+} from "../../dashboard/components/personal-call-out-card-slider";
 import { BodyMd, HeadingMd, HeadingXl } from "@/components/ui/typography";
 import {
   Dialog,
@@ -19,12 +20,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { useForm } from "react-hook-form";
-import {
-  Select,
-  SelectContent,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import {
@@ -33,48 +28,91 @@ import {
   ButtonRadioItem,
 } from "@/components/ui/button-radio-group";
 import { businessTypes } from "@/data/business";
-import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
+import { ProvinceComboBox } from "./province-combobox";
+import { DistrictComboBox } from "./district-combobox";
+import { MunicipalityComboBox } from "./municipality-combobox";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useBusinessDetail, useUpdateBusinessInfo } from "../queries-mutations";
+import { useBusiness } from "@/context/business";
 
-import React from "react";
+function BusinessProfileCompleteCicularProgressBar() {
+  let progress = 0;
 
-function ProfileSetUpCalloutCard() {
-  const [open, setOpen] = useState(false);
+  // TODO: use zustand store or react context for accessing additional Information
+  const { data: businessDetail } = useBusinessDetail();
+
+  if (businessDetail) {
+    const accessorKeys = [
+      "business_type",
+      "province",
+      "district",
+      "municipality",
+      "address",
+    ];
+
+    let populatedFields = 0;
+    const totalFields = accessorKeys.length;
+
+    accessorKeys.forEach((accessorKey) => {
+      if (businessDetail[accessorKey]) {
+        populatedFields++;
+      }
+    });
+
+    progress = (populatedFields / totalFields) * 100;
+  }
 
   const radius = 40;
-  const progress = 75;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference * ((100 - progress) / 100);
+  const strokeWidth = "6px";
+
+  return (
+    <svg width="100" height="100" viewBox="0 0 100 100" transform="rotate(-90)">
+      <circle
+        r={radius}
+        cx="50"
+        cy="50"
+        fill="transparent"
+        stroke="var(--primary-9)"
+        strokeOpacity={0.1}
+        strokeWidth={strokeWidth}
+      ></circle>
+      <circle
+        r={radius}
+        cx="50"
+        cy="50"
+        fill="transparent"
+        stroke="var(--primary-9)"
+        strokeWidth={strokeWidth}
+        strokeDasharray={circumference}
+        strokeDashoffset={offset}
+      ></circle>
+
+      <text
+        x="32"
+        y="152"
+        fill="var(--primary-9)"
+        className="text-16 font-medium"
+        transform="rotate(90 98 98)"
+      >
+        {progress}%
+      </text>
+    </svg>
+  );
+}
+
+function BusinessProfileSetUpCalloutCard() {
+  const [open, setOpen] = useState(false);
 
   return (
     <SliderItem className="gap-x-4">
       <div className="flex-shrink-0 self-start">
-        <svg
-          width="100"
-          height="100"
-          viewBox="0 0 100 100"
-          transform="rotate(-90)"
-        >
-          <circle
-            r={radius}
-            cx="50"
-            cy="50"
-            fill="transparent"
-            stroke="#E7F3F0"
-            strokeWidth="12px"
-          ></circle>
-          <circle
-            r={radius}
-            cx="50"
-            cy="50"
-            fill="transparent"
-            stroke="#3AB98D"
-            strokeWidth="12px"
-            strokeDasharray={circumference}
-            strokeDashoffset={offset}
-          ></circle>
-        </svg>
+        <BusinessProfileCompleteCicularProgressBar />
       </div>
+
       <div className="space-y-3">
         <div className="space-y-1.5">
           <HeadingMd>Complete your Profile</HeadingMd>
@@ -90,7 +128,7 @@ function ProfileSetUpCalloutCard() {
             </PersonalCallOutCardCtaButton>
           </DialogTrigger>
           <DialogContentBase className="px-12 pt-8 pb-0">
-            <MultiStepBusinessForm afterSubmit={() => setOpen(false)} />
+            <MultiStepBusinessForm afterSuccess={() => setOpen(false)} />
           </DialogContentBase>
         </Dialog>
       </div>
@@ -98,10 +136,25 @@ function ProfileSetUpCalloutCard() {
   );
 }
 
-function MultiStepBusinessForm({ afterSubmit }) {
-  const { toast } = useToast();
+const schema = z.object({
+  businessType: z.string(),
+  province: z.string().min(1, { message: "Province is required" }),
+  district: z.string().min(1, { message: "District is required" }),
+  municipality: z.string().min(1, { message: "Municipality is required" }),
+  streetAddress: z
+    .string()
+    .trim()
+    .min(1, { message: "Street address is required" }),
+});
+
+function MultiStepBusinessForm({ afterSuccess }) {
   const [step, setStep] = useState(0);
+  const { business } = useBusiness();
+
+  const businessIdx = business.business.idx;
+
   const form = useForm({
+    resolver: zodResolver(schema),
     defaultValues: {
       businessType: "",
       province: "",
@@ -111,15 +164,29 @@ function MultiStepBusinessForm({ afterSubmit }) {
     },
   });
 
-  async function onSubmit(values) {
-    try {
-      afterSubmit();
+  const updateBusinessMutation = useUpdateBusinessInfo({
+    onSuccess: afterSuccess,
+    onError(error) {
+      console.log({ error });
+    },
+  });
 
-      toast({
-        title: "Business Info Updated Successfully",
-      });
-    } catch (error) {}
+  async function onSubmit(values) {
+    const formData = new FormData();
+
+    formData.append("idx", businessIdx);
+    formData.append("business_type", values.businessType);
+    formData.append("province", values.province);
+    formData.append("district", values.district);
+    formData.append("municipality", values.municipality);
+    formData.append("address", values.streetAddress);
+
+    updateBusinessMutation.mutate(formData);
   }
+
+  console.log("errors", form.formState.errors);
+  const businessType = form.watch("businessType");
+  const [province, district] = form.watch(["province", "district"]);
 
   return (
     <div>
@@ -176,21 +243,13 @@ function MultiStepBusinessForm({ afterSubmit }) {
                   <FormField
                     name="province"
                     control={form.control}
-                    render={({ field: { value, onChange } }) => (
+                    render={({ field }) => (
                       <FormItem>
                         <FormLabel>Province</FormLabel>
-                        <Select value={value} onValueChange={onChange}>
-                          <FormControl>
-                            <SelectTrigger
-                              size="2"
-                              intent="form"
-                              className="w-full"
-                            >
-                              <SelectValue placeholder="Select Province" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent sameAsTriggerWidth></SelectContent>
-                        </Select>
+                        <ProvinceComboBox
+                          triggerIntent="transparent"
+                          {...field}
+                        />
                         <FormMessage />
                       </FormItem>
                     )}
@@ -199,21 +258,14 @@ function MultiStepBusinessForm({ afterSubmit }) {
                   <FormField
                     name="district"
                     control={form.control}
-                    render={({ field: { value, onChange } }) => (
+                    render={({ field }) => (
                       <FormItem>
                         <FormLabel>District</FormLabel>
-                        <Select value={value} onValueChange={onChange}>
-                          <FormControl>
-                            <SelectTrigger
-                              size="2"
-                              intent="form"
-                              className="w-full"
-                            >
-                              <SelectValue placeholder="Select District" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent sameAsTriggerWidth></SelectContent>
-                        </Select>
+                        <DistrictComboBox
+                          province={province}
+                          triggerIntent="transparent"
+                          {...field}
+                        />
                         <FormMessage />
                       </FormItem>
                     )}
@@ -222,21 +274,14 @@ function MultiStepBusinessForm({ afterSubmit }) {
                   <FormField
                     name="municipality"
                     control={form.control}
-                    render={({ field: { value, onChange } }) => (
+                    render={({ field }) => (
                       <FormItem>
                         <FormLabel>Municipality</FormLabel>
-                        <Select value={value} onValueChange={onChange}>
-                          <FormControl>
-                            <SelectTrigger
-                              size="2"
-                              intent="form"
-                              className="w-full"
-                            >
-                              <SelectValue placeholder="Select Municipality" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent sameAsTriggerWidth></SelectContent>
-                        </Select>
+                        <MunicipalityComboBox
+                          district={district}
+                          triggerIntent="transparent"
+                          {...field}
+                        />
                         <FormMessage />
                       </FormItem>
                     )}
@@ -250,6 +295,7 @@ function MultiStepBusinessForm({ afterSubmit }) {
                         <FormLabel>Street Address</FormLabel>
                         <FormControl>
                           <Input
+                            intent="transparent"
                             placeholder="Enter street address"
                             {...field}
                           />
@@ -266,8 +312,7 @@ function MultiStepBusinessForm({ afterSubmit }) {
             {step === 0 && (
               <Button
                 size="3"
-                type="button"
-                intent="primary"
+                disabled={!businessType}
                 onClick={() => setStep(1)}
               >
                 Next Step
@@ -275,10 +320,9 @@ function MultiStepBusinessForm({ afterSubmit }) {
             )}
             {step === 1 && (
               <ButtonWithLoader
-                disabledAndLoading={form.formState.isSubmitting}
-                type="submit"
-                intent="primary"
                 size="3"
+                type="submit"
+                disabledAndLoading={updateBusinessMutation.isPending}
               >
                 Complete Profile
               </ButtonWithLoader>
@@ -302,4 +346,4 @@ function StepProgressBar({ currentStep, step }) {
   );
 }
 
-export { ProfileSetUpCalloutCard };
+export { BusinessProfileSetUpCalloutCard };

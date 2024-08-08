@@ -6,6 +6,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "@/components/ui/table";
 import { HeadingMd } from "@/components/ui/typography";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
@@ -16,11 +17,12 @@ import { DashboardCard, DashboardHeader } from "@/pages";
 
 function RecentTransactions() {
   const dateFormatter = useDateFormatter();
-  const { data } = useInfiniteTransactions();
+  const { data, isLoading } = useInfiniteTransactions();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
+
   const transactions = data?.pages?.flatMap((page) => page.results) ?? [];
 
-  return (
+  return !isLoading && transactions?.length === 0 ? null : (
     <div className="space-y-6 ">
       <DashboardCard>
         <DashboardHeader>
@@ -39,8 +41,10 @@ function RecentTransactions() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {transactions.map((transaction) => {
-              return (
+            {isLoading ? (
+              <TableSkeleton col={4} />
+            ) : (
+              transactions.map((transaction) => (
                 <TableRow key={transaction.idx}>
                   <TableCell>{dateFormatter(transaction.date)}</TableCell>
                   <TableCell>{transaction.type_name}</TableCell>
@@ -52,8 +56,8 @@ function RecentTransactions() {
                     {currencyPositionFormatter(transaction.total_amount ?? 0)}
                   </TableCell>
                 </TableRow>
-              );
-            })}
+              ))
+            )}
           </TableBody>
         </Table>
       </DashboardCard>

@@ -9,7 +9,7 @@ import { Sidebar } from "./sidebar";
 import { Header } from "./header";
 import { useBusiness } from "@/context/business";
 import { SIDEBAR_KEY } from "@/data/constants";
-import { cn, parseBoolean } from "@/utils";
+import { parseBoolean } from "@/utils";
 import { collectAllHrefs, getSettingLinks } from "../settings/sidebar";
 import { useRouter } from "next/router";
 import { ProtectedLayout } from "../protected";
