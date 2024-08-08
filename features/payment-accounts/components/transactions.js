@@ -49,10 +49,6 @@ import {
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { ImageGridWithPreviews } from "@/components/image-preview";
 import {
-  IncomeExpenseDialogContent,
-  IncomeExpenseForm,
-} from "@/components/income-expense/add-edit-income-expense-form";
-import {
   PAYMENT_TYPE,
   PaymentDialogContent,
   PaymentForm,
@@ -61,6 +57,7 @@ import { DateRangeFilter } from "@/components/date-range-filter";
 import { Dialog } from "@/components/ui/dialog";
 import { DateTooltip } from "@/components/date-tooltip";
 import { RemarkHoverCard } from "@/components/hover-cards";
+import { IncomeExpenseDialogContent, IncomeExpenseForm } from "@/features/income-expense/components/add-edit-income-expense-form";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
