@@ -44,18 +44,16 @@ const InvoiceTableRow = ({
     wholesalePrice: 0,
     wholesaleQuantity: 0,
   });
+  const quantity = form.watch("invoiceItems")[index]?.quantity;
 
-  const quantity = form.getValues("invoiceItems")[index]?.quantity;
+  const rate = form.watch("invoiceItems")[index]?.rate;
 
-  const rate = form.getValues("invoiceItems")[index]?.rate;
-
-  const discountPercent =
-    form.getValues("invoiceItems")[index]?.discountPercent;
+  const discountPercent = form.watch("invoiceItems")[index]?.discountPercent;
 
   const taxPercent =
-    form.getValues("invoiceItems")[index]?.taxPercent === "None"
+    form.watch("invoiceItems")[index]?.taxPercent === "None"
       ? 0
-      : form.getValues("invoiceItems")[index]?.taxPercent;
+      : form.watch("invoiceItems")[index]?.taxPercent;
 
   useEffect(() => {
     if (!isAmountFocused) {
@@ -93,7 +91,10 @@ const InvoiceTableRow = ({
         `invoiceItems.${index}.taxAmount`,
         Number(taxAmount.toFixed(2)) || ""
       );
-      form.setValue(`invoiceItems.${index}.amount`, Number(amount.toFixed(2)) || "");
+      form.setValue(
+        `invoiceItems.${index}.amount`,
+        Number(amount.toFixed(2)) || ""
+      );
     }
   }, [
     quantity,
@@ -114,7 +115,7 @@ const InvoiceTableRow = ({
         <FormField
           control={form.control}
           name={`invoiceItems.${index}.name`}
-          render={({ field }) => (
+          render={({ field: { value, onChange, ...rest } }) => (
             <td className="relative p-0 h-12 border-soft border">
               <FormItem className="h-full">
                 <ItemsComboBox
@@ -128,46 +129,82 @@ const InvoiceTableRow = ({
                       ? "min-w-[20rem]"
                       : "min-w-[30rem]"
                   )}
-                  openAddnewItem={(name) => {
-                    setShowItemDialog(true);
-                    setItemName(name);
-                  }}
-                  fillBillingItem={(data) => {
-                    form.setValue(`invoiceItems.${index}.quantity`, 1);
-                    form.setValue(
-                      `invoiceItems.${index}.rate`,
-                      Number(data?.sales_price)
-                    );
-                    form.setValue(
-                      `invoiceItems.${index}.taxPercent`,
-                      data?.tax_rate
-                    );
+                  onChange={(data) => {
+                    onChange(data);
+                    if (data?.idx === null) {
+                      setShowItemDialog(true);
+                      setItemName(data?.name);
+                    } else if (data?.idx) {
+                      form.setValue(`invoiceItems.${index}.name`, data);
+                      form.setValue(`invoiceItems.${index}.quantity`, 1);
+                      form.setValue(
+                        `invoiceItems.${index}.rate`,
+                        Number(data?.sales_price)
+                      );
+                      form.setValue(
+                        `invoiceItems.${index}.taxPercent`,
+                        data?.tax_rate
+                      );
 
-                    if (
-                      Number(data.wholesale_price) ||
-                      Number(data.wholesale_quantity)
-                    ) {
-                      setWholeSale({
-                        wholesalePrice: Number(data.wholesale_price),
-                        wholesaleQuantity: Number(data.wholesale_quantity),
-                      });
+                      if (
+                        Number(data.wholesale_price) &&
+                        Number(data.wholesale_quantity)
+                      ) {
+                        setWholeSale({
+                          wholesalePrice: Number(data.wholesale_price),
+                          wholesaleQuantity: Number(data.wholesale_quantity),
+                        });
+                      }
+                      const units = [];
+                      if (data?.primary_unit_title) {
+                        units.push({
+                          title: data?.primary_unit_title,
+                          value: 1,
+                        });
+                      }
+                      if (data?.secondary_unit_title) {
+                        units.push({
+                          title: data?.secondary_unit_title,
+                          value: data?.conversion_rate,
+                        });
+                      }
+                      setUnits(units);
+                      if (index === totalFields - 1) {
+                        append(
+                          {
+                            name: "",
+                            quantity: "",
+                            rate: "",
+                            discountPercent: "",
+                            discountAmount: "",
+                            taxPercent: "",
+                            taxAmount: "",
+                            amount: "",
+                          },
+                          { shouldFocus: false }
+                        );
+                      }
                     }
-                    const units = [];
-                    if (data?.primary_unit_title) {
-                      units.push({ title: data?.primary_unit_title, value: 1 });
-                    }
-                    if (data?.secondary_unit_title) {
-                      units.push({
-                        title: data?.secondary_unit_title,
-                        value: data?.conversion_rate,
-                      });
-                    }
-                    setUnits(units);
                   }}
-                  totalFields={totalFields}
-                  index={index}
-                  append={append}
-                  {...field}
+                  addNewRow={() => {
+                    if (index === totalFields - 1) {
+                      append(
+                        {
+                          name: "",
+                          quantity: "",
+                          rate: "",
+                          discountPercent: "",
+                          discountAmount: "",
+                          taxPercent: "",
+                          taxAmount: "",
+                          amount: "",
+                        },
+                        { shouldFocus: false }
+                      );
+                    }
+                  }}
+                  value={value}
+                  {...rest}
                 />
               </FormItem>
             </td>
@@ -194,7 +231,10 @@ const InvoiceTableRow = ({
                 name="quantity"
                 onChange={(value) => {
                   field.onChange(value);
-                  if (Number(value) >= wholeSale.wholesaleQuantity) {
+                  if (
+                    Number(value) >= wholeSale.wholesaleQuantity &&
+                    wholeSale.wholesaleQuantity
+                  ) {
                     form.setValue(
                       `invoiceItems.${index}.rate`,
                       wholeSale.wholesalePrice
@@ -310,15 +350,15 @@ const InvoiceTableRow = ({
                   taxRate={taxRate}
                   type="number"
                   taxAmount={form.getValues("invoiceItems")[index]?.taxAmount}
-                  onValueChange={(event) => {
-                    field.onChange(event);
+                  onValueChange={(taxPercent) => {
+                    field.onChange(taxPercent);
                     const totalAmount =
                       form.getValues("invoiceItems")[index]?.rate *
                       form.getValues("invoiceItems")[index]?.quantity;
                     const taxAmount =
-                      event === "None"
+                      taxPercent === "None"
                         ? 0
-                        : totalAmount * (Number(event) / 100);
+                        : totalAmount * (Number(taxPercent) / 100);
                     form.setValue(`invoiceItems.${index}.taxAmount`, taxAmount);
                   }}
                 />
@@ -405,13 +445,7 @@ const InvoiceTableRow = ({
             form.setFocus(`invoiceItems.${index}.name`);
           }, 0);
         }}
-        responseData={(data) => {
-          // form.setValue(`invoiceItems.${index}.name`, data);
-          // form.setValue(`invoiceItems.${index}.quantity`, 1);
-          // form.setValue(
-          //   `invoiceItems.${index}.rate`,
-          //   Number(data?.sales_price)
-          // );
+        onItemCreate={(data) => {
           update(index, {
             name: data,
             quantity: 1,
@@ -540,8 +574,8 @@ const InvoiceInputCell = ({
           {units[0]?.title && (
             <Select
               value={currentUnitValue}
-              onValueChange={(e) => {
-                onUnitChange(Number(e));
+              onValueChange={(unit) => {
+                onUnitChange(Number(unit));
               }}
             >
               <SelectTrigger

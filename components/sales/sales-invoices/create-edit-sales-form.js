@@ -145,7 +145,7 @@ function CreateEditSalesForm({
   const taxDropdownValue = editMode
     ? transactionDetail?.details.tax_percent
     : "None";
- 
+
   const defaultValues = {
     party: transactionDetail?.party
       ? {
@@ -176,7 +176,7 @@ function CreateEditSalesForm({
     ],
     remarks: transactionDetail?.note || "",
     tax: {
-      taxPercent: taxDropdownValue === null ? "None" :taxDropdownValue,
+      taxPercent: taxDropdownValue === null ? "None" : taxDropdownValue,
       taxAmount: "",
     },
     totalAmount: Number(transactionDetail?.total_amount) || "",
@@ -206,9 +206,9 @@ function CreateEditSalesForm({
   const isOnCash = form.watch("party")?.idx === "cash";
 
   const isTotalAmountDisabled =
-    form.getValues("invoiceItems").length > 0 &&
-    (form.getValues("invoiceItems")[0].quantity ||
-      form.getValues("invoiceItems")[0].rate)
+    form.watch("invoiceItems").length > 0 &&
+    (form.watch("invoiceItems")[0].quantity ||
+      form.watch("invoiceItems")[0].rate)
       ? true
       : false;
 
@@ -336,11 +336,18 @@ function CreateEditSalesForm({
   function onSubmit(data) {
     let billingItemsError = false;
     const isBillingItems = data.invoiceItems.filter(
-      (element) =>
-        element.rate || element.quantity || element.name || element.amount
+      (billingItem) =>
+        billingItem.rate ||
+        billingItem.quantity ||
+        billingItem.name ||
+        billingItem.amount
     );
-    isBillingItems.forEach((element) => {
-      if (!element.rate || !Number(element.quantity) || !element.name) {
+    isBillingItems.forEach((billingItem) => {
+      if (
+        !billingItem.rate ||
+        !Number(billingItem.quantity) ||
+        !billingItem.name
+      ) {
         billingItemsError = true;
       }
     });
@@ -353,8 +360,8 @@ function CreateEditSalesForm({
     }
 
     let isItemError = false;
-    isBillingItems.forEach((element) => {
-      if (!element.name.idx) {
+    isBillingItems.forEach((billingItem) => {
+      if (!billingItem.name.idx) {
         isItemError = true;
       }
     });
@@ -366,9 +373,10 @@ function CreateEditSalesForm({
       });
       return;
     }
+    
     let isChargeError = false;
-    data.charges.forEach((element) => {
-      if (!element.title || !Number(element.charge)) {
+    data.charges.forEach((charge) => {
+      if (!charge.title || !Number(charge.charge)) {
         isChargeError = true;
       }
     });
@@ -383,8 +391,8 @@ function CreateEditSalesForm({
 
     const additionalCharges = data?.charges;
 
-    const billingItems = isBillingItems?.map((obj) => {
-      const { name, rate, quantity, taxPercent, discountPercent } = obj;
+    const billingItems = isBillingItems?.map((billingItem) => {
+      const { name, rate, quantity, taxPercent, discountPercent } = billingItem;
       return {
         item: name?.idx,
         secondary_unit: name?.secondary_unit ? true : false,
@@ -425,18 +433,15 @@ function CreateEditSalesForm({
         billing_items: isBillingItems.length ? billingItems : [],
       })
     );
-
+    
     data.images.forEach((image, i) => {
-      if (!editMode) {
-        image?.type && formData.append(`image_${i + 1}`, image);
-      } else {
-        if (!image) {
-          formData.append(`image_${i + 1}`, "");
-        } else {
-          image?.type && formData.append(`image_${i + 1}`, image);
-        }
+      if (image?.type) {
+        formData.append(`image_${i + 1}`, image);
+      } else if (!image) {
+        formData.append(`image_${i + 1}`, "");
       }
     });
+
     if (data.receivedAmount > data.totalAmount) {
       toast({
         intent: "destructiveOutline",
@@ -600,6 +605,7 @@ function CreateEditSalesForm({
                                 <PositiveDecimalInput
                                   className="w-[100px] pr-7"
                                   endIcon="%"
+                                  autoFocus
                                   value={value.discountPercent}
                                   onChange={(value) => {
                                     const discountValue =
@@ -715,6 +721,7 @@ function CreateEditSalesForm({
                                     <SelectTrigger
                                       className="flex-shrink-0"
                                       size="2"
+                                      autoFocus
                                       intent="transparent"
                                       endIcon
                                     >
@@ -770,6 +777,7 @@ function CreateEditSalesForm({
                                     <Input
                                       className="flex-grow"
                                       value={value.title}
+                                      autoFocus
                                       onChange={(event) =>
                                         onChange({
                                           ...value,
@@ -866,6 +874,7 @@ function CreateEditSalesForm({
                                   <InputWithCurrencyPrefix
                                     className="w-[130px]"
                                     value={field.value}
+                                    autoFocus
                                     onChange={(value) => {
                                       if (
                                         !isAddRoundOff &&

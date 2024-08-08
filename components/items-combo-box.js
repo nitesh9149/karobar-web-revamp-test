@@ -16,18 +16,7 @@ import { PlusIcon } from "./icons";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
-  {
-    value,
-    onChange,
-    className,
-    isInvoiceInput = false,
-    openAddnewItem,
-    fillBillingItem,
-    totalFields,
-    index,
-    append,
-    ...props
-  },
+  { value, onChange, className, addNewRow, isInvoiceInput = false, ...props },
   ref
 ) {
   const [query, setQuery] = useState("");
@@ -52,33 +41,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
       totalDbRowCount: itemsCount,
     });
   return (
-    <Combobox
-      immediate
-      value={value}
-      onChange={(value, e) => {
-        onChange(value);
-        if (value?.idx === null) {
-          openAddnewItem(value?.name);
-        } else if (value) {
-          fillBillingItem(value);
-          if (index === totalFields - 1) {
-            append(
-              {
-                name: "",
-                quantity: "",
-                rate: "",
-                discountPercent: "",
-                discountAmount: "",
-                taxPercent: "",
-                taxAmount: "",
-                amount: "",
-              },
-              { shouldFocus: false }
-            );
-          }
-        }
-      }}
-    >
+    <Combobox immediate value={value} onChange={onChange}>
       <FormControl>
         <ComboboxInput
           ref={ref}
@@ -89,22 +52,8 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
           onFocus={() => !isContentOpen && setIsContentOpen(true)}
           displayValue={(item) => item?.name}
           onChange={(event) => {
-            setQuery(event.target.value);
-            if (index === totalFields - 1) {
-              append(
-                {
-                  name: "",
-                  quantity: "",
-                  rate: "",
-                  discountPercent: "",
-                  discountAmount: "",
-                  taxPercent: "",
-                  taxAmount: "",
-                  amount: "",
-                },
-                { shouldFocus: false }
-              );
-            }
+            setQuery(event.target.value)
+            addNewRow();
           }}
           isIconDisplay={false}
           {...props}
