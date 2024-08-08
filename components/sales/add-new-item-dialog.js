@@ -6,7 +6,7 @@ export const AddNewItemDialog = ({
   showItemDialog,
   setShowItemDialog,
   settings,
-  responseData
+  onItemCreate,
 }) => {
   return (
     <>
@@ -17,7 +17,7 @@ export const AddNewItemDialog = ({
             settings={settings}
             onSuccessForm={(data) => {
               setShowItemDialog(false);
-              responseData(data)
+              onItemCreate(data);
             }}
           />
         </AddNewItemDialogContent>

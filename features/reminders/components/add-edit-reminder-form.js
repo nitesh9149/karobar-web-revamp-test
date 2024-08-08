@@ -21,7 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { useCreateOrEditReminder } from "../queries-mutations.";
+import { useCreateOrEditReminder } from "../queries-mutations";
 import { getLocaleTime, getUTCDateTime } from "../utils";
 
 function AddEditReminderForm({
@@ -58,7 +58,6 @@ function AddEditReminderForm({
       });
     },
     onError: (error) => {
-      console.log({ error });
       toast({
         intent: "destructiveOutline",
         title:

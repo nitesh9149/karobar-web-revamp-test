@@ -1,9 +1,9 @@
 import { BodyMd, HeadingXl } from "@/components/ui/typography";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { ChangeLogList } from "@/components/change-logs/change-log-list";
 import { Button } from "@/components/ui/button";
 import { NextSeo } from "next-seo";
-import { SendFeedbackDialog } from "@/components/help-and-supports/send-feedback-dialog";
+import { SendFeedbackDialog } from "@/features/support/components/send-feedback-dialog";
+import { ChangeLogList } from "@/features/support/components/change-log-list";
 
 export default function ChangeLog() {
   return (

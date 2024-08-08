@@ -1,11 +1,11 @@
 import { EmptyResultState } from "@/components/empty-result-state";
-import { WithdrawalActions } from "@/components/refer-and-earn/withdrawal-actions";
-import { WithdrawalHistoryTable } from "@/components/refer-and-earn/withdrawal-history-table";
+import { WithdrawalActions } from "@/features/refer-and-earn/components/withdrawal-actions";
+import { WithdrawalHistoryTable } from "@/features/refer-and-earn/components/withdrawal-history-table";
 import { GoBackButton } from "@/components/ui/go-back-button";
 import { Page, PageHeader } from "@/components/ui/page";
 import { BodySm, HeadingLg } from "@/components/ui/typography";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { useWithdrawalHistory } from "@/query-mutations/refer-and-earn";
+import { useWithdrawalHistory } from "@/features/refer-and-earn/queries-mutations";
 import { useState } from "react";
 
 export default function WithdrawalHistoryPage() {

@@ -142,7 +142,14 @@ const AddnewItemForm = ({
     formData.append("secondary_unit", secondaryUnit || "");
     formData.append("conversion_rate", conversionRate || "");
 
-    createOrUpdateItemsMutation.mutate(formData);
+    createOrUpdateItemsMutation.mutate({
+      formData,
+      params: isEditMode
+        ? {
+            delete_image: deleteItemImage,
+          }
+        : {},
+    });
   }
   return (
     <>
