@@ -13,7 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   useCreateOrUpdateIncomeExpenseCategory,
   useIncomeExpenseCategories,
-} from "@/query-mutations/income-expense";
+} from "@/features/income-expense/queries-mutations";
 
 export const IncomeExpenseCategorySelect = React.forwardRef(function (
   {

@@ -69,9 +69,7 @@ export default function CreateSalesPage() {
                   : false
               }
               showTaxSection={
-                Number(transactionDetail?.details.tax_percent) >= 0
-                  ? true
-                  : false
+                transactionDetail?.details.tax_percent === null ? false : true
               }
               showRoundoffSection={
                 Number(transactionDetail?.details.round_off) != 0 ? true : false

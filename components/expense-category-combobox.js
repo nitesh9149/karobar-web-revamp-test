@@ -1,3 +1,4 @@
+import { useIncomeExpenseCategories } from "@/features/income-expense/queries-mutations";
 import { ButtonAsInput } from "./ui/button";
 import {
   Command,
@@ -10,7 +11,6 @@ import {
 import { FormControl } from "./ui/form";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { forwardRef, useState } from "react";
-import { useIncomeExpenseCategories } from "@/query-mutations/income-expense";
 
 const IncomeExpenseCategoryComboBox = forwardRef(function IncomeExpenseCategoryComboBox(
   { value, onChange, startIcon, type },
