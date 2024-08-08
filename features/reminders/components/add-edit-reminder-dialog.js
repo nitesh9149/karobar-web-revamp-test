@@ -14,7 +14,11 @@ import {
 import { IconButton } from "@/components/ui/icon-button";
 import { AddEditReminderForm } from "./add-edit-reminder-form";
 
-function AddEditReminderDialog({ mode = "Add", reminderIdx, reminderDetail }) {
+function AddEditReminderDialog({
+  editMode = false,
+  reminderIdx,
+  reminderDetail,
+}) {
   const [addEditReminderModalOpen, setAddEditReminderModalOpen] =
     useState(false);
 
@@ -25,16 +29,16 @@ function AddEditReminderDialog({ mode = "Add", reminderIdx, reminderDetail }) {
     >
       <Tooltip>
         <DialogTrigger asChild>
-          {mode === "Add" ? (
-            <Button size="2" className="w-full sm:w-fit" iconStart={PlusIcon}>
-              Add New Reminder
-            </Button>
-          ) : (
+          {editMode ? (
             <TooltipTrigger asChild>
               <IconButton label="Edit Reminder" intent="ghost">
                 <EditIcon />
               </IconButton>
             </TooltipTrigger>
+          ) : (
+            <Button size="2" className="w-full sm:w-fit" iconStart={PlusIcon}>
+              Add New Reminder
+            </Button>
           )}
         </DialogTrigger>
         <TooltipContent title="Edit Reminder" />
@@ -42,18 +46,16 @@ function AddEditReminderDialog({ mode = "Add", reminderIdx, reminderDetail }) {
 
       <DialogContentBordered
         className="max-w-[600px]"
-        title={mode === "Add" ? "Add New Reminder" : "Edit Reminder"}
+        title={editMode ? "Edit Reminder" : "Add New Reminder"}
       >
-        <div>
-          <AddEditReminderForm
-            mode={mode}
-            reminderDetail={reminderDetail}
-            reminderIdx={reminderIdx}
-            onSaveReminder={() => {
-              setAddEditReminderModalOpen(false);
-            }}
-          />
-        </div>
+        <AddEditReminderForm
+          editMode={editMode}
+          reminderDetail={reminderDetail}
+          reminderIdx={reminderIdx}
+          onSaveReminder={() => {
+            setAddEditReminderModalOpen(false);
+          }}
+        />
       </DialogContentBordered>
     </Dialog>
   );

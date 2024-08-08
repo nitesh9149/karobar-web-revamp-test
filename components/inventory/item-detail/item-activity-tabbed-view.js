@@ -193,6 +193,9 @@ const TransactionRow = ({ transaction, item }) => {
     setDeleteConfirmationDialogOpen(false);
   };
   const router = useRouter();
+  const formattedNetQuantity = quantityFormatter(
+    transaction?.net_quantity ?? 0
+  );
   return (
     <>
       <TableRow
@@ -258,7 +261,8 @@ const TransactionRow = ({ transaction, item }) => {
                 transaction?.net_quantity > 0 ? "primarySoft" : "errorSoft"
               }
             >
-              {Math.abs(quantityFormatter(transaction?.net_quantity ?? 0))}{" "}
+              {/* removed negative sign */}
+              {formattedNetQuantity.toString().replace(/^-/, "")}{" "}
               {transaction?.unit_title}
             </Badge>
           </TableCell>

@@ -1,6 +1,10 @@
 import { useRef, useState } from "react";
 import { PhoneNumberVerificationDialog } from "../../../components/phone-number-verification-dialog";
-import { BodyMd, HeadingLg } from "../../../components/ui/typography";
+import {
+  BodyMd,
+  HeadingLg,
+  HeadingMd,
+} from "../../../components/ui/typography";
 import {
   PersonalCallOutCardCtaButton,
   SliderItem,
@@ -11,11 +15,7 @@ function AddPhoneNumberCalloutCard() {
   const [isPhoneDialogOpen, setPhoneDialogOpen] = useState(false);
 
   return (
-    <SliderItem
-      style={{
-        background: "linear-gradient(180deg, #0880EA 0%, #0B68CB 100%)",
-      }}
-    >
+    <SliderItem>
       <div className="self-center flex-shrink-0 rounded-full">
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -41,10 +41,8 @@ function AddPhoneNumberCalloutCard() {
       </div>
       <div className="space-y-3">
         <div className="space-y-1.5">
-          <HeadingLg className="text-primary-on-bg-fill">
-            Add Phone Number
-          </HeadingLg>
-          <BodyMd className="text-primary-on-bg-fill opacity-80">
+          <HeadingMd>Add Phone Number</HeadingMd>
+          <BodyMd className="text-default-secondary">
             You can also login with it after you add the phone number.
           </BodyMd>
         </div>

@@ -21,7 +21,7 @@ import {
   ButtonRadioItem,
 } from "@/components/ui/button-radio-group";
 import { z } from "zod";
-import { cn, convertToFloat, getImageWithPreviews } from "@/utils";
+import { cn, convertToFloat } from "@/utils";
 import { MeasuringUnitSection } from "./measuring-unit-section";
 import { useEffect, useState } from "react";
 import { useCreateOrUpdateInventoryItem } from "@/query-mutations/inventory";
@@ -69,6 +69,10 @@ export const AddItemForm = ({
         title: `Item ${isEditMode ? "updated" : "added"} successfully`,
       });
       if (isSaveAndNewMode) {
+        const itemImage = form.getValues()?.images?.[0];
+        if (itemImage?.preview) {
+          URL.revokeObjectURL(itemImage.preview);
+        }
         form.reset();
         return setSaveAndNewMode(false);
       }
@@ -147,36 +151,34 @@ export const AddItemForm = ({
       },
       taxRate: initialvalues?.tax_rate ?? "",
       salesPrice: {
-        price: parseFloat(initialvalues?.sales_price) || "",
+        price: Number(initialvalues?.sales_price) || "",
         taxType:
           initialvalues?.sales_price_with_tax === true ? "with" : "without",
       },
       purchasePrice: {
-        price: parseFloat(initialvalues?.purchase_price) || "",
+        price: Number(initialvalues?.purchase_price) || "",
         taxType:
           initialvalues?.purchase_price_with_tax === true ? "with" : "without",
       },
       secondaryUnitSalesPrice:
-        parseFloat(initialvalues?.secondary_unit_sales_price) || "",
-      mrpPrice: parseFloat(initialvalues?.market_price) || "",
-      wholesaleQuantity: parseFloat(initialvalues?.wholesale_quantity) || "",
-      wholesalePrice: parseFloat(initialvalues?.wholesale_price) || "",
+        Number(initialvalues?.secondary_unit_sales_price) || "",
+      mrpPrice: Number(initialvalues?.market_price) || "",
+      wholesaleQuantity: Number(initialvalues?.wholesale_quantity) || "",
+      wholesalePrice: Number(initialvalues?.wholesale_price) || "",
       code: initialvalues?.code || "",
       mfgDate: new Date(),
       expiryDate: new Date(),
       asOfDate: new Date(),
       description: initialvalues?.description || "",
       images: initialvalues?.item_image
-        ? [{ id: "image_item", preview: initialvalues.item_image }]
+        ? [{ id: "item_image", preview: initialvalues.item_image }]
         : [null],
-      openingStock: {
-        stock: parseFloat(initialvalues?.opening_stock) || "",
-        type: "primary",
-      },
-      lowStockQuantity: {
-        stock: parseFloat(initialvalues?.low_stock) || "",
-        type: "primary",
-      },
+      openingStock: initialvalues?.opening_stock
+        ? Number(initialvalues.opening_stock)
+        : "",
+      lowStockQuantity: initialvalues?.low_stock
+        ? Number(initialvalues.low_stock)
+        : "",
       lowStockAlert: false,
       lowStockPrice: "",
       batchName: "",
@@ -200,6 +202,17 @@ export const AddItemForm = ({
       }
     }
   }, [errors]);
+
+  //revoke the image url only when parent unmounts
+  useEffect(() => {
+    return () => {
+      const previewURL = form.getValues()?.images?.[0]?.preview;
+      if (previewURL) {
+        URL.revokeObjectURL(previewURL);
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const watchMeasuringUnit = form.watch("measuringUnit");
   const watchWholesaleQuantity = form.watch("wholesaleQuantity");
@@ -237,44 +250,10 @@ export const AddItemForm = ({
     const formData = new FormData();
     formData.append("name", name);
     formData.append("category", category?.idx);
-    formData.append("location", itemLocation);
     formData.append("meta", JSON.stringify(meta));
-    formData.append(
-      "opening_stock",
-      itemType === "service"
-        ? 0
-        : openingStock?.type === "secondary"
-        ? convertToFloat(
-            openingStock?.stock / measuringUnit?.conversionRate,
-            inventorySettings.decimalPlaces
-          )
-        : convertToFloat(
-            openingStock?.stock || 0,
-            inventorySettings.decimalPlaces
-          )
-    );
-    formData.append(
-      "low_stock",
-      itemType === "service"
-        ? 0
-        : lowStockQuantity?.type === "secondary"
-        ? convertToFloat(
-            lowStockQuantity?.stock / measuringUnit?.conversionRate,
-            inventorySettings.decimalPlaces
-          )
-        : convertToFloat(
-            lowStockQuantity?.stock || 0,
-            inventorySettings.decimalPlaces
-          )
-    );
     formData.append("as_of_date", asOfDate);
     formData.append("item_type", itemType);
     formData.append("sales_price", convertToFloat(salesPrice?.price));
-    formData.append("market_price", convertToFloat(mrpPrice));
-    formData.append(
-      "purchase_price",
-      itemType === "product" ? convertToFloat(purchasePrice?.price) : 0
-    );
     formData.append(
       "secondary_unit_sales_price",
       convertToFloat(secondaryUnitSalesPrice)
@@ -287,14 +266,21 @@ export const AddItemForm = ({
       "purchase_price_with_tax",
       purchasePrice?.taxType === "with" ? true : false || false
     );
-    formData.append("wholesale_price", convertToFloat(wholesalePrice));
-    formData.append("wholesale_quantity", convertToFloat(wholesaleQuantity));
     formData.append("primary_unit", measuringUnit?.primaryUnit || "");
     formData.append("secondary_unit", measuringUnit?.secondaryUnit || "");
     formData.append("conversion_rate", measuringUnit?.conversionRate || "");
     formData.append("tax_rate", taxRate);
     formData.append("code", code);
     formData.append("description", description);
+
+    formData.append("purchase_price", purchasePrice?.price);
+    formData.append("market_price", mrpPrice);
+    formData.append("location", itemLocation);
+    formData.append("opening_stock", openingStock);
+    formData.append("low_stock", lowStockQuantity);
+    formData.append("wholesale_price", wholesalePrice);
+    formData.append("wholesale_quantity", wholesaleQuantity);
+
     const isItemImageUrl = typeof images?.[0] === "string";
     const deleteItemImage =
       !isItemImageUrl && showItemImageUpload && images[0] === null;
@@ -319,6 +305,13 @@ export const AddItemForm = ({
 
   const showItemImageUpload =
     (isEditMode && initialvalues?.item_image) || settings?.uploadImageItem;
+  const showMRP =
+    (isEditMode && Number(initialvalues?.market_price ?? 0)) || settings?.mrp;
+  const showItemLocation =
+    (isEditMode && initialvalues?.location) || settings?.itemLocation;
+  const showItemWholesalePrice =
+    (isEditMode && Number(initialvalues?.wholesale_price ?? 0)) ||
+    settings?.wholesalePrice;
 
   return (
     <Form {...form}>
@@ -392,13 +385,14 @@ export const AddItemForm = ({
                       value="service"
                       className={isEditMode && "data-[state=unchecked]:hidden"}
                       onClick={() => {
-                        form.setValue("openingStock", {
-                          stock: "",
-                          type: "primary",
-                        });
-                        form.setValue("lowStockQuantity", {
-                          stock: "",
-                          type: "primary",
+                        form.setValue("openingStock", "");
+                        form.setValue("lowStockQuantity", "");
+                        form.setValue("mrpPrice", "");
+                        form.setValue("wholesalePrice", "");
+                        form.setValue("wholesaleQuantity", "");
+                        form.setValue("purchasePrice", {
+                          price: "",
+                          taxType: "without",
                         });
                       }}
                     >
@@ -426,6 +420,28 @@ export const AddItemForm = ({
                 watchItemType === "product" && !isEditMode && "md:grid-cols-2"
               )}
             >
+              {watchItemType === "product" && !isEditMode && (
+                <FormField
+                  control={form.control}
+                  name="openingStock"
+                  render={({ field: { value, onChange, ...rest } }) => (
+                    <FormItem>
+                      <FormLabel>Opening Stock</FormLabel>
+                      <FormControl>
+                        <PositiveDecimalInput
+                          decimalPlace={inventorySettings.decimalPlaces}
+                          value={value}
+                          className={selectedPrimaryUnit && "pr-16"}
+                          onChange={onChange}
+                          endIcon={selectedPrimaryUnit}
+                          {...rest}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
               <FormField
                 control={form.control}
                 name="measuringUnit"
@@ -449,30 +465,6 @@ export const AddItemForm = ({
                   </FormItem>
                 )}
               />
-              {watchItemType === "product" && !isEditMode && (
-                <FormField
-                  control={form.control}
-                  name="openingStock"
-                  render={({ field: { value, onChange, ...rest } }) => (
-                    <FormItem>
-                      <FormLabel>Opening Stock</FormLabel>
-                      <FormControl>
-                        <PositiveDecimalInput
-                          decimalPlace={inventorySettings.decimalPlaces}
-                          value={value.stock}
-                          className={selectedPrimaryUnit && "pr-16"}
-                          onChange={(val) => {
-                            onChange({ ...value, stock: val });
-                          }}
-                          endIcon={selectedPrimaryUnit}
-                          {...rest}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              )}
             </div>
             {settings?.itemWiseTax && (
               <FormField
@@ -508,7 +500,7 @@ export const AddItemForm = ({
               className={cn(
                 "w-full grid content-stretch grid-cols-1 gap-6",
                 watchItemType === "product"
-                  ? settings?.mrp
+                  ? showMRP
                     ? "md:grid-cols-3"
                     : "md:grid-cols-2"
                   : "grid-cols-1"
@@ -578,7 +570,7 @@ export const AddItemForm = ({
                   )}
                 />
               )}
-              {settings?.mrp && watchItemType === "product" && (
+              {showMRP && watchItemType === "product" && (
                 <FormField
                   control={form.control}
                   name="mrpPrice"
@@ -688,7 +680,7 @@ export const AddItemForm = ({
               />
             </div> */}
 
-            {settings?.wholesalePrice && watchItemType === "product" && (
+            {showItemWholesalePrice && watchItemType === "product" && (
               <div className="space-y-2">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <FormField
@@ -789,7 +781,7 @@ export const AddItemForm = ({
                 </FormItem>
               )}
             />
-            {settings?.itemLocation && watchItemType === "product" && (
+            {showItemLocation && watchItemType === "product" && (
               <FormField
                 control={form.control}
                 name="itemLocation"
@@ -821,15 +813,15 @@ export const AddItemForm = ({
                 </FormItem>
               )}
             />
-            {settings?.uploadImageItem && (
+            {showItemImageUpload && (
               <FormField
                 control={form.control}
                 name="images"
                 render={({ field: { value, onChange } }) => (
                   <FormItem>
-                    {console.log("im-va", value)}
                     <Label>Add Image</Label>
                     <MultiImageUpload
+                      shouldRevokeURL={false}
                       value={value}
                       imageCount={1}
                       onChange={(value) => onChange(value)}
@@ -962,16 +954,41 @@ const addInventoryFormSchema = z
     sac: z.string().optional(),
     serial: z.any().optional(),
   })
-  .refine(
-    (val) =>
-      val.category !== "" &&
-      val.category !== null &&
-      val.category !== undefined,
-    {
-      message: "Category is required.",
-      path: ["category"],
+  .superRefine((data, ctx) => {
+    // Check category field
+    if (!data.category) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Category is required.",
+        path: ["category"],
+      });
     }
-  );
+
+    // Check wholesaleQuantity and wholesalePrice fields
+    if (
+      data.wholesaleQuantity != null &&
+      data.wholesaleQuantity > 0 &&
+      (data.wholesalePrice == null || data.wholesalePrice <= 0)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Please enter wholesale price.",
+        path: ["wholesalePrice"],
+      });
+    }
+
+    if (
+      data.wholesalePrice != null &&
+      data.wholesalePrice > 0 &&
+      (data.wholesaleQuantity == null || data.wholesaleQuantity <= 0)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Please enter wholesale quantity.",
+        path: ["wholesaleQuantity"],
+      });
+    }
+  });
 
 const itemTypes = [
   { label: "Product", value: "product" },
