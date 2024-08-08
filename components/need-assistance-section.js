@@ -9,7 +9,7 @@ function NeedAssistanceSection() {
     <div className="flex items-center justify-center sm:justify-between md:justify-between lg:justify-between flex-wrap gap-4 p-6 mb-4 border border-soft rounded-5 bg-secondary">
       <div>
         <HeadingLg className="pb-3">Need Assistance for any issue?</HeadingLg>
-        <BodyMd weight={"400"} className="text-default-secondary pb-5">
+        <BodyMd className="text-default-secondary font-normal pb-5">
           You can create a support ticket for any issues or enquiry and we will
           get back to you soon
         </BodyMd>

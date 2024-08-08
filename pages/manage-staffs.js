@@ -1,11 +1,11 @@
-import { ManageStaffsDialogs } from "@/components/manage-staffs/manage-staffs-dialogs";
-import { StaffsTable } from "@/components/manage-staffs/staffs-table";
-import { WatchVideo } from "@/components/manage-staffs/watch-video";
+import { ManageStaffsDialogs } from "@/features/manage-staffs/components/manage-staffs-dialogs";
+import { WatchVideo } from "@/features/manage-staffs/components/watch-video";
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
 import { rolePermissions } from "@/data/roles-permissions";
+import { StaffsTable } from "@/features/manage-staffs/components/staffs-table";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { useInfiniteStaffs } from "@/query-mutations/manage-staffs";
 import { NextSeo } from "next-seo";
+import { useInfiniteStaffs } from "@/features/manage-staffs/queries-mutations";
 
 const ManageStaffsPage = () => {
   const {
