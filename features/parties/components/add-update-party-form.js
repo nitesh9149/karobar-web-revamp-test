@@ -199,7 +199,7 @@ const AddEditPartyForm = ({
       !isPartyImageUrl &&
       formData.append("image", userImage ?? "");
 
-    showPartyCategory && formData.append("category", partyCategory.idx ?? "");
+    showPartyCategory && formData.append("category", partyCategory?.idx ?? "");
     formData.append("name", fullName);
     formData.append("phone_number", phoneNumber);
     formData.append("party_type", partyType);

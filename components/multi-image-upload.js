@@ -10,6 +10,7 @@ export const MultiImageUpload = ({
   onChange,
   imageCount = 3,
   className = "",
+  shouldRevokeURL = true,
   disabled = false,
 }) => {
   const { toast } = useToast();
@@ -73,8 +74,10 @@ export const MultiImageUpload = ({
   });
 
   useEffect(() => {
-    // Make sure to revoke the data uris to avoid memory leaks, will run on unmount
-    return () => value.forEach((file) => URL.revokeObjectURL(file?.preview));
+    if (shouldRevokeURL) {
+      // Make sure to revoke the data uris to avoid memory leaks, will run on unmount
+      return () => value.forEach((file) => URL.revokeObjectURL(file?.preview));
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -91,7 +94,7 @@ export const MultiImageUpload = ({
 
   return (
     <div className={cn("w-full justify-start flex gap-2.5 ", className)}>
-      {!!value?.length &&
+      {!!value.length &&
         value.map((file, i) =>
           file ? (
             <figure
@@ -102,9 +105,11 @@ export const MultiImageUpload = ({
                 fill
                 src={file.preview}
                 alt={file?.name || "payment-image"}
-                onLoad={() => {
-                  URL.revokeObjectURL(file.preview);
-                }}
+                onLoad={
+                  shouldRevokeURL
+                    ? () => URL.revokeObjectURL(file.preview)
+                    : null
+                }
                 className="object-cover"
               />
 
@@ -144,7 +149,7 @@ export const MultiImageUpload = ({
           ) : null
         )}
 
-      {value?.filter(Boolean)?.length < imageCount && !disabled && (
+      {value.filter(Boolean)?.length < imageCount && !disabled && (
         <div
           aria-label="Upload Images"
           {...getRootProps()}

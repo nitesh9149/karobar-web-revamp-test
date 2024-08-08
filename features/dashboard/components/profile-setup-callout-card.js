@@ -2,18 +2,14 @@ import {
   PersonalCallOutCardCtaButton,
   SliderItem,
 } from "./personal-call-out-card-slider";
-import {
-  BodyMd,
-  HeadingLg,
-  HeadingXl,
-} from "../../../components/ui/typography";
+import { BodyMd, HeadingMd, HeadingXl } from "@/components/ui/typography";
 import {
   Dialog,
   DialogContentBase,
   DialogFooter,
   DialogTrigger,
-} from "../../../components/ui/dialog";
-import { Button, ButtonWithLoader } from "../../../components/ui/button";
+} from "@/components/ui/dialog";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -21,39 +17,68 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "../../../components/ui/form";
+} from "@/components/ui/form";
 import { useForm } from "react-hook-form";
 import {
   Select,
   SelectContent,
   SelectTrigger,
   SelectValue,
-} from "../../../components/ui/select";
-import { Input } from "../../../components/ui/input";
+} from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import {
   ButtonRadioGroup,
   ButtonRadioIndicator,
   ButtonRadioItem,
-} from "../../../components/ui/button-radio-group";
+} from "@/components/ui/button-radio-group";
 import { businessTypes } from "@/data/business";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
 
+import React from "react";
+
 function ProfileSetUpCalloutCard() {
   const [open, setOpen] = useState(false);
+
+  const radius = 40;
+  const progress = 75;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference * ((100 - progress) / 100);
+
   return (
-    <SliderItem
-      style={{
-        background: "linear-gradient(180deg, #26A579 0%, #129165 100%)",
-      }}
-    >
+    <SliderItem className="gap-x-4">
+      <div className="flex-shrink-0 self-start">
+        <svg
+          width="100"
+          height="100"
+          viewBox="0 0 100 100"
+          transform="rotate(-90)"
+        >
+          <circle
+            r={radius}
+            cx="50"
+            cy="50"
+            fill="transparent"
+            stroke="#E7F3F0"
+            strokeWidth="12px"
+          ></circle>
+          <circle
+            r={radius}
+            cx="50"
+            cy="50"
+            fill="transparent"
+            stroke="#3AB98D"
+            strokeWidth="12px"
+            strokeDasharray={circumference}
+            strokeDashoffset={offset}
+          ></circle>
+        </svg>
+      </div>
       <div className="space-y-3">
         <div className="space-y-1.5">
-          <HeadingLg className="text-primary-on-bg-fill">
-            Complete your Profile
-          </HeadingLg>
-          <BodyMd className="text-primary-on-bg-fill opacity-80">
+          <HeadingMd>Complete your Profile</HeadingMd>
+          <BodyMd className="text-default-secondary">
             You can use more app features after completing your business
             profile.
           </BodyMd>

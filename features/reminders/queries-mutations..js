@@ -12,13 +12,10 @@ import {
   getReminders,
 } from "./services";
 
-function useReminders(params) {
-  const {
-    business: { business },
-  } = useBusiness();
+function useInfiniteRemindersList(params) {
   return useInfiniteQuery({
     initialPageParam: 1,
-    queryKey: ["reminders", business.idx, params],
+    queryKey: ["reminders", params],
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
@@ -27,10 +24,10 @@ function useReminders(params) {
   });
 }
 
-function useCreateOrEditReminder({ mode = "Add", onSuccess, onError }) {
+function useCreateOrEditReminder({ editMode, onSuccess, onError }) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: mode === "Edit" ? editReminder : addReminder,
+    mutationFn: editMode ? editReminder : addReminder,
     onSuccess(data) {
       queryClient.invalidateQueries({ queryKey: ["reminders"] });
       onSuccess?.(data);
@@ -52,4 +49,4 @@ function useDeleteReminder({ onSuccess }) {
   });
 }
 
-export { useReminders, useCreateOrEditReminder, useDeleteReminder };
+export { useInfiniteRemindersList, useCreateOrEditReminder, useDeleteReminder };
