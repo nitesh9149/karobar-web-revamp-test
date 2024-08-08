@@ -3,6 +3,7 @@ import {
   ComboboxContent,
   ComboboxInput,
   ComboboxItem,
+  ComboboxLoader,
 } from "@/components/ui/combobox";
 import { FormControl } from "./ui/form";
 import React, { useState } from "react";
@@ -15,15 +16,7 @@ import { PlusIcon } from "./icons";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
-  {
-    value,
-    onChange,
-    className,
-    isInvoiceInput = false,
-    openAddnewItem,
-    fillBillingItem,
-    ...props
-  },
+  { value, onChange, className, addNewRow, isInvoiceInput = false, ...props },
   ref
 ) {
   const [query, setQuery] = useState("");
@@ -34,6 +27,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
   const { data, isFetchingNextPage, fetchNextPage, isFetching } =
     useInfiniteInventoryList({
       search: debouncedQuery,
+      ordering: "-created_on",
     });
 
   const itemsCount = data?.pages?.[0]?.count ?? 0;
@@ -47,18 +41,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
       totalDbRowCount: itemsCount,
     });
   return (
-    <Combobox
-      immediate
-      value={value}
-      onChange={(value, e) => {
-        onChange(value);
-        if (value?.idx === null) {
-          openAddnewItem(value?.name);
-        } else if (value) {
-          fillBillingItem(value);
-        }
-      }}
-    >
+    <Combobox immediate value={value} onChange={onChange}>
       <FormControl>
         <ComboboxInput
           ref={ref}
@@ -68,7 +51,10 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
           placeholder="Enter Item Name"
           onFocus={() => !isContentOpen && setIsContentOpen(true)}
           displayValue={(item) => item?.name}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            setQuery(event.target.value)
+            addNewRow();
+          }}
           isIconDisplay={false}
           {...props}
         />
@@ -154,7 +140,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
             Add {query ? `"${query}" to items` : "new item"}
           </ComboboxItem>
         )}
-        {isFetchingNextPage && "fetching items..."}
+        {isFetchingNextPage && <ComboboxLoader />}
       </ComboboxContent>
     </Combobox>
   );
