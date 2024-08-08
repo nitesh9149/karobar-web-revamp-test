@@ -25,28 +25,25 @@ import {
   AlertDialogContentBasic,
   AlertDialogFooter,
   AlertDialogTrigger,
-} from "../ui/alert-dialog";
-import { Button, ButtonWithLoader } from "../ui/button";
-import { ImageGridWithPreviews } from "../image-preview";
-import { RemarkHoverCard, TextHoverCard } from "../hover-cards";
+} from "@/components/ui/alert-dialog";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
+import { ImageGridWithPreviews } from "@/components/image-preview";
+import { RemarkHoverCard, TextHoverCard } from "@/components/hover-cards";
 import { AddEditIncomeExpenseDialog } from "./add-edit-income-expense-dialog";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useToast } from "@/hooks/use-toast";
-import { useDeleteIncomeExpense } from "@/query-mutations/income-expense";
+import { useDeleteIncomeExpense } from "@/features/income-expense/queries-mutations";
 import {
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
-} from "../ui/empty-state";
+} from "@/components/ui/empty-state";
 import Image from "next/image";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
-import { Dialog } from "../ui/dialog";
-import {
-  IncomeExpenseDialogContent,
-  IncomeExpenseForm,
-} from "./add-edit-income-expense-form";
+import { Dialog } from "@/components/ui/dialog";
 import { useToggle } from "@/hooks/use-toggle";
+import { IncomeExpenseDialogContent, IncomeExpenseForm } from "./add-edit-income-expense-form";
 
 function IncomeExpenseTable({
   type = "expense",

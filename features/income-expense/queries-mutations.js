@@ -14,7 +14,7 @@ import {
   getIncomeExpenseTransaction,
   getIncomeExpenseTransactionOverview,
   getIncomeExpenseCategoryOverview,
-} from "@/services/income-expense";
+} from "./services";
 import {
   keepPreviousData,
   useInfiniteQuery,

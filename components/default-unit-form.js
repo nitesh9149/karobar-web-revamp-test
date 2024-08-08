@@ -301,7 +301,7 @@ const defaultUnitSchema = z
       // Check if both primaryUnit and secondaryUnit are selected
       val.primaryUnit === "" ||
       val.secondaryUnit === "" ||
-      val.conversionRate >= 0.1,
+      val.conversionRate >= 0.01,
     {
       message: "Conversion Rate is required.",
       path: ["conversionRate"],

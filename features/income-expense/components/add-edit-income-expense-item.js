@@ -10,8 +10,8 @@ import {
 } from "@/components/ui/table";
 import { cn } from "@/utils";
 import { useFieldArray } from "react-hook-form";
-import { FormField } from "../ui/form";
-import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
+import { FormField } from "@/components/ui/form";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import React, { useEffect, useRef, useState } from "react";
 
 export const AddEditIncomeExpenseItem = ({

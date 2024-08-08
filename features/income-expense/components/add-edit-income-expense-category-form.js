@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { useCreateOrUpdateIncomeExpenseCategory } from "@/query-mutations/income-expense";
+import { useCreateOrUpdateIncomeExpenseCategory } from "@/features/income-expense/queries-mutations";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React from "react";
 import { useForm } from "react-hook-form";

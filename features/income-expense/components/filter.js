@@ -18,7 +18,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { DateRangeFilter } from "@/components/date-range-filter";
-import { useAllIncomeExpenseCategories } from "@/query-mutations/income-expense";
+import { useAllIncomeExpenseCategories } from "@/features/income-expense/queries-mutations";
 
 const sortByOptions = [
   {

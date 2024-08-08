@@ -18,19 +18,19 @@ import {
   DialogFooterBordered,
 } from "@/components/ui/dialog";
 import { FilledEditIcon, FilledTrashIcon } from "@/components/icons";
-import { MultiImageUpload } from "../multi-image-upload";
 import { AddEditIncomeExpenseItem } from "./add-edit-income-expense-item";
-import { PaymentSelect } from "../payment-select";
 import { useToast } from "@/hooks/use-toast";
 import { extractSerialNumber, incrementSerialNumber } from "@/utils";
-import { useCreateOrUpdateIncomeExpense } from "@/query-mutations/income-expense";
-import { IncomeExpenseCategorySelect } from "../income-expense-category-select";
+import { useCreateOrUpdateIncomeExpense } from "@/features/income-expense/queries-mutations";
 import { formatISO } from "date-fns";
 import { DeleteIncomeExpenseItem } from "./income-expense-transactions";
-import { AlertDialog } from "../ui/alert-dialog";
+import { AlertDialog } from "@/components/ui/alert-dialog";
 import { AlertDialogTrigger } from "@radix-ui/react-alert-dialog";
 import { useTransactionDetail } from "@/features/transaction/queries-mutations";
-import { PrefixAndSerialInput } from "../prefix-and-serial-input";
+import { MultiImageUpload } from "@/components/multi-image-upload";
+import { PaymentSelect } from "@/components/payment-select";
+import { IncomeExpenseCategorySelect } from "@/components/income-expense-category-select";
+import { PrefixAndSerialInput } from "@/components/prefix-and-serial-input";
 
 const IncomeExpenseDialogContent = ({ title, children, ...props }) => {
   return (
@@ -112,7 +112,6 @@ const IncomeExpenseForm = ({
       message: `${typeTitle} No is required`,
       path: ["number"],
     });
-
   const form = useForm({
     resolver: zodResolver(expenseSchema),
     defaultValues: {
