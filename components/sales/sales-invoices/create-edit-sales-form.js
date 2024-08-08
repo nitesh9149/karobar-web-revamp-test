@@ -377,8 +377,10 @@ function CreateEditSalesForm({
 
     let isChargeError = false;
     data.charges.forEach((charge) => {
-      if (!charge.title || !Number(charge.charge)) {
-        isChargeError = true;
+      if (charge.title || charge.charge) {
+        if (!charge.title || !Number(charge.charge)) {
+          isChargeError = true;
+        }
       }
     });
 
@@ -1177,20 +1179,6 @@ function CreateEditSalesForm({
           </div>
         </section>
         <div className="flex justify-end gap-3 mt-8">
-          {!editMode && (
-            <ButtonWithLoader
-              disabledAndLoading={
-                saveAndAddNewMode && createOrUpdateSalesMutation?.isPending
-              }
-              intent="outline"
-              onClick={() => {
-                setSaveAndAddNewMode(true);
-              }}
-              type="submit"
-            >
-              Save & Add New
-            </ButtonWithLoader>
-          )}
           <div className="flex">
             <ButtonWithLoader
               disabledAndLoading={
@@ -1225,6 +1213,21 @@ function CreateEditSalesForm({
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
+          {!editMode && (
+            <ButtonWithLoader
+              disabledAndLoading={
+                saveAndAddNewMode && createOrUpdateSalesMutation?.isPending
+              }
+              className="-order-1"
+              intent="outline"
+              onClick={() => {
+                setSaveAndAddNewMode(true);
+              }}
+              type="submit"
+            >
+              Save & Add New
+            </ButtonWithLoader>
+          )}
         </div>
       </form>
     </Form>
