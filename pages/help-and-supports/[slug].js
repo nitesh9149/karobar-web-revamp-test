@@ -16,7 +16,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty-state";
 import Image from "next/image";
 import { NextSeo } from "next-seo";
-import { useFaqCategoryDetail } from "@/query-mutations/support";
+import { useFaqCategoryDetail } from "@/features/support/queries-mutations";
 
 export default function HelpAndSupportsDetailPage() {
   const router = useRouter();

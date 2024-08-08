@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/tooltip";
 import { BodyMd, BodySm, HeadingMd } from "@/components/ui/typography";
 import { AddEditReminderForm } from "@/features/reminders/components/add-edit-reminder-form";
-import { useInfiniteRemindersList } from "@/features/reminders/queries-mutations.";
+import { useInfiniteRemindersList } from "@/features/reminders/queries-mutations";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { DashboardCard, DashboardContent, DashboardHeader } from "@/pages";
 

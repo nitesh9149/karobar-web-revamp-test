@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AddEditReminderDialog } from "@/features/reminders/components/add-edit-reminder-dialog";
 import { Filter } from "@/features/reminders/components/filter";
 import { RemindersTable } from "@/features/reminders/components/reminders-table";
-import { useInfiniteRemindersList } from "@/features/reminders/queries-mutations.";
+import { useInfiniteRemindersList } from "@/features/reminders/queries-mutations";
 import { useDebounce } from "@/hooks/use-debounce";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { NextSeo } from "next-seo";

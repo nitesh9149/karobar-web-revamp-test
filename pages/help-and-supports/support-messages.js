@@ -10,7 +10,7 @@ import {
 import { EmptyResultState } from "@/components/empty-result-state";
 import { useState } from "react";
 import { ContactSupportDialog } from "@/components/contact-support-dialog";
-import { SupportMessageDialog } from "@/components/help-and-supports/support-message-dialog";
+import { SupportMessageDialog } from "@/features/support/components/support-message-dialog";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
@@ -18,7 +18,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { PaginationSection } from "@/components/pagination-section";
 import { LoadingIndicator } from "@/components/ui/loading-indicator";
 import { NextSeo } from "next-seo";
-import { useTickets } from "@/query-mutations/support";
+import { useTickets } from "@/features/support/queries-mutations";
 
 export default function SupportMessages() {
   const [currentPage, setCurrentPage] = useState(1);
