@@ -13,12 +13,12 @@ import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
-import { DashboardCard, DashboardHeader } from "@/pages";
+import { DashboardCard, DashboardHeader } from "./dashboard-card";
 
 function RecentTransactions() {
   const dateFormatter = useDateFormatter();
   const { data, isLoading } = useInfiniteTransactions();
-  const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const currencyPositionFormatter = useCurrencyPositionFormatter({});
 
   const transactions = data?.pages?.flatMap((page) => page.results) ?? [];
 
