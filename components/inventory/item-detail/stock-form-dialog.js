@@ -192,15 +192,15 @@ function StockForm({
 
   function onSubmit(values) {
     const { quantity, rate, note, date } = values;
-    const convertedQuantity =
-      quantity?.type === "secondary"
-        ? quantity?.stock / item?.conversion_rate || 1
-        : quantity?.stock;
+    // const convertedQuantity =
+    //   quantity?.type === "secondary"
+    //     ? quantity?.stock / item?.conversion_rate || 1
+    //     : quantity?.stock;
     const payload = {
       rate: convertToFloat(rate),
       note,
       date,
-      quantity: convertToFloat(convertedQuantity),
+      quantity: Number(quantity?.stock ?? 0),
       type,
       secondary_unit: quantity?.type === "secondary",
     };

@@ -244,12 +244,7 @@ const TransactionRow = ({ transaction, item }) => {
                 : "+"}{" "}
             </span>
             <span>
-              {quantityFormatter(
-                transaction?.secondary_unit
-                  ? Number(transaction.quantity) *
-                      Number(transaction?.conversion_rate || 1)
-                  : transaction.quantity
-              )}{" "}
+              {quantityFormatter(transaction.quantity ?? 0)}{" "}
               {transaction?.unit_title}
             </span>
           </p>
