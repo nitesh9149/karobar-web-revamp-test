@@ -189,18 +189,21 @@ function extractSerialNumber(data) {
   }
 }
 
-// //used in save and new modes
-// function incrementSerialNumber(data) {
-//   if (!data) return "";
-//   let prevSerialNumber;
-//   if (typeof data === "string") {
-//     prevSerialNumber = extractSerialNumber(data);
-//   }
-//   return {
-//     prefix: data?.prefix || "none",
-//     serialNumber: Number(data?.serialNumber || data?.last_number || 0) + 1,
-//   };
-// }
+//used in save and new modes
+function incrementSerialWithoutPrefix(data) {
+  if (!data) return "";
+  let prevSerialNumber;
+  if (typeof data === "string") {
+    prevSerialNumber = extractSerialNumber(data);
+  }
+  return {
+    prefix: data?.prefix || "none",
+    serialNumber:
+      Number(
+        prevSerialNumber?.serialNumber || prevSerialNumber?.last_number || 0
+      ) + 1,
+  };
+}
 
 function incrementSerialNumber(data, enabledInSettings = true, type = "") {
   let prevSerialNumbers;
@@ -326,6 +329,7 @@ export {
   extractPrefixOptions,
   extractSerialNumber,
   incrementSerialNumber,
+  incrementSerialWithoutPrefix,
   getFirstCharUpperCase,
   updatePrefixInLocalStorage,
   getInitialsOfFirstTwoWords,

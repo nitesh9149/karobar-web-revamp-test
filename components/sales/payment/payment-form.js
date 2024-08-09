@@ -300,7 +300,11 @@ const PaymentForm = ({
   return (
     <>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
+        <form
+          autoComplete="off"
+          onSubmit={form.handleSubmit(onSubmit)}
+          {...props}
+        >
           <DialogContentBorderedScrollableArea>
             <div className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
