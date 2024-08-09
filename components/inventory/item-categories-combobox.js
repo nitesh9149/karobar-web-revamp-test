@@ -76,12 +76,6 @@ export const ItemCategoriesCombobox = forwardRef(function (
           className
         )}
         placeholder={placeholder}
-        // displayValue={(value) => {
-        //   const findLabel = categories?.find((cat) => cat.idx === value)?.name;
-        //   return value === "all" && type === "filter"
-        //     ? "All Categories"
-        //     : findLabel || query;
-        // }}
         displayValue={(val) => val?.name}
         onChange={(event) => setQuery(event.target.value)}
         {...props}

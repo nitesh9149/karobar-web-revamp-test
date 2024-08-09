@@ -19,7 +19,11 @@ import {
   TableRow,
   TableSkeleton,
 } from "@/components/ui/table";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { AddEditIncomeExpenseDialog } from "./add-edit-income-expense-dialog";
 import {
   AlertDialog,
