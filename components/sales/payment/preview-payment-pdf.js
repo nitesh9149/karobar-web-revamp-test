@@ -10,9 +10,20 @@ import {
   Image,
   Circle,
   Svg,
+  PDFDownloadLink,
+  BlobProvider,
 } from "@react-pdf/renderer";
 import { PAYMENT_TYPE_TITLE } from "./payment-form";
-import { useBusiness } from "@/context/business";
+import { createContext, useContext, useRef } from "react";
+import { useUserStore } from "@/stores/user";
+import { bridgeContext, BridgeContextProvider } from "@/context/bridge-context";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/utils";
+import { DownloadIcon, PrintIcon } from "@/components/icons";
+import dynamic from "next/dynamic";
+const DynamicPdfViewer = dynamic(() => import("../pdf-viewer"), {
+  ssr: false,
+});
 
 const pdfStyleFn = () => {
   //page size will be checked and scale will be set accordingly.
@@ -118,9 +129,7 @@ const InfoText = ({ label, value }) => {
 };
 
 const PaymentDetailSection = ({ paymentDetails, pdfStyle }) => {
-  // const dateFormatter = useDateFormatter();
-  const dateFormatter = () => {};
-  // const business = useBusiness();
+  const { dateFormatter } = useContext(bridgeContext);
   return (
     <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}>
       <View style={pdfStyle.flexCol}>
@@ -204,8 +213,8 @@ const HeaderSection = ({ businessDetail, pdfStyle }) => {
 };
 
 const AmountDetailSection = ({ paymentDetails, pdfStyle }) => {
-  const numberToWordFormatter = useNumberToWordFormatter();
-  const currencyFormatter = useCurrencyPositionFormatter();
+  const { numberToWordFormatter } = useContext(bridgeContext);
+  const { currencyPositionFormatter } = useContext(bridgeContext);
   return (
     <View style={{ ...pdfStyle.justifyBetween, alignItems: "start" }}>
       <View style={{ ...pdfStyle.flexCol, width: "58%" }}>
@@ -223,7 +232,7 @@ const AmountDetailSection = ({ paymentDetails, pdfStyle }) => {
       >
         <Text style={pdfStyle.headingXl}>Total Amount</Text>
         <Text style={pdfStyle.headingXl}>
-          {currencyFormatter(paymentDetails?.total_amount ?? 0)}
+          {currencyPositionFormatter(paymentDetails?.total_amount ?? 0)}
         </Text>
       </View>
     </View>
@@ -291,4 +300,152 @@ const PreviewPaymentPdf = ({ businessDetail, paymentDetails }) => {
   );
 };
 
-export { PreviewPaymentPdf };
+const DownloadPaymentPDF = ({ paymentDetails, businessDetail, isDisabled }) => {
+  const preferences = useUserStore((state) => state.preferences);
+  const dateFormatter = useDateFormatter();
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const numberToWordFormatter = useNumberToWordFormatter();
+  return (
+    <PDFDownloadLink
+      document={
+        <BridgeContextProvider
+          value={{
+            preferences,
+            dateFormatter,
+            currencyPositionFormatter,
+            numberToWordFormatter,
+          }}
+        >
+          <PreviewPaymentPdf
+            paymentDetails={paymentDetails}
+            businessDetail={businessDetail}
+          />
+        </BridgeContextProvider>
+      }
+      fileName={`${paymentDetails?.party_details?.name} ${
+        PAYMENT_TYPE_TITLE[paymentDetails?.type]
+      }.pdf`}
+    >
+      {({ loading, error }) => (
+        <div
+          className={cn(
+            buttonVariants({
+              size: 2,
+              disabled: isDisabled || !!loading || !!error,
+            })
+          )}
+        >
+          <span>
+            <DownloadIcon />
+          </span>
+          Download PDF
+        </div>
+      )}
+    </PDFDownloadLink>
+  );
+};
+
+const PrintPaymentPDF = ({ paymentDetails, businessDetail, isDisabled }) => {
+  const preferences = useUserStore((state) => state.preferences);
+  const dateFormatter = useDateFormatter();
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const numberToWordFormatter = useNumberToWordFormatter();
+
+  const targetRef = useRef(null);
+
+  const handlePrint = (url) => {
+    const iframe = targetRef.current;
+    iframe.src = url;
+    iframe.onload = () => {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+    };
+  };
+
+  return (
+    <>
+      <iframe ref={targetRef} className="hidden" />
+      <BlobProvider
+        document={
+          <BridgeContextProvider
+            value={{
+              preferences,
+              dateFormatter,
+              currencyPositionFormatter,
+              numberToWordFormatter,
+            }}
+          >
+            <PreviewPaymentPdf
+              paymentDetails={paymentDetails}
+              businessDetail={businessDetail}
+            />
+          </BridgeContextProvider>
+        }
+      >
+        {({ url, loading, error }) => (
+          <div
+            className={cn(
+              buttonVariants({
+                size: 2,
+                intent: "outline",
+                disabled: isDisabled || !!loading || !!error,
+                className: "cursor-pointer",
+              })
+            )}
+            onClick={() => handlePrint(url)}
+          >
+            <span>
+              <PrintIcon />
+            </span>
+            Print PDF
+          </div>
+        )}
+      </BlobProvider>
+    </>
+  );
+};
+
+const DisplayPaymentPDF = ({ paymentDetails, businessDetail }) => {
+  const preferences = useUserStore((state) => state.preferences);
+  const dateFormatter = useDateFormatter();
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const numberToWordFormatter = useNumberToWordFormatter();
+  return (
+    <BlobProvider
+      document={
+        <BridgeContextProvider
+          value={{
+            preferences,
+            dateFormatter,
+            currencyPositionFormatter,
+            numberToWordFormatter,
+          }}
+        >
+          <PreviewPaymentPdf
+            paymentDetails={paymentDetails}
+            businessDetail={businessDetail}
+          />
+        </BridgeContextProvider>
+      }
+    >
+      {({ url, loading, error }) => (
+        <div className="py-6 bg-secondary">
+          {loading || error ? (
+            <div className="w-[595px] h-[841px] mx-auto bg-surface animate-pulse rounded-3"></div>
+          ) : (
+            <div className="w-[595px] h-[841px] mx-auto rounded-3 bg-surface">
+              <DynamicPdfViewer url={url} pageLoading={false} />
+            </div>
+          )}
+        </div>
+      )}
+    </BlobProvider>
+  );
+};
+
+export {
+  PreviewPaymentPdf,
+  DownloadPaymentPDF,
+  DisplayPaymentPDF,
+  PrintPaymentPDF,
+};

@@ -183,7 +183,7 @@ const PaymentSection = ({ type }) => {
             ) : (
               <Table
                 ref={tableContainerRef}
-                containerClassName="max-h-[450px] overflow-y-auto"
+                containerClassName="max-h-[700px] overflow-y-auto"
                 onTableContainerScroll={fetchMoreOnBottomReached}
               >
                 <TableHeader>
@@ -275,7 +275,11 @@ const PaymentRow = ({ payment, type, paymentMethods }) => {
             </TooltipTrigger>
             <TooltipContent title="Preview Receipt" />
           </Tooltip>
-          <PaymentActions type={type} paymentDetails={payment} />
+          <PaymentActions
+            type={type}
+            paymentDetails={payment}
+            paymentMethods={paymentMethods}
+          />
         </TableCell>
       </TableRow>
 

@@ -13,27 +13,21 @@ import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
-  Dialog,
   DialogClose,
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { MultiImageUpload } from "../../multi-image-upload";
 import { PaymentSelect } from "@/components/payment-select";
 import { useToast } from "@/hooks/use-toast";
 import { formatISO } from "date-fns";
-import {
-  ChevronLeft,
-  ChevronRight,
-  FilledEditIcon,
-  FilledTrashIcon,
-} from "@/components/icons";
+import { FilledEditIcon, FilledTrashIcon } from "@/components/icons";
 import { Slot } from "@radix-ui/react-slot";
 import {
   cn,
   extractSerialNumber,
+  getConcatenatedPrefixAndSerial,
   getImageWithPreviews,
   incrementSerialNumber,
   updatePrefixInLocalStorage,
@@ -45,6 +39,12 @@ import { PartiesCombobox } from "@/components/parties-combobox";
 import { useCreateOrUpdatePayment } from "@/features/payment/queries-mutations";
 import { PrefixAndSerialInput } from "@/components/prefix-and-serial-input";
 import { AlertDialog } from "@/components/ui/alert-dialog";
+import {
+  FormInputSkeleton,
+  FormSkeletonWrapper,
+  ImageUploadSkeleton,
+  SkeletonSeparator,
+} from "../transactions-form-skeletons";
 
 const PAYMENT_TYPE = {
   paymentIn: "payment-in",
@@ -57,6 +57,26 @@ const PAYMENT_TYPE_TITLE = {
   "payment-out": "Payment Out",
 };
 
+export const PaymentFormSkeleton = () => {
+  return (
+    <FormSkeletonWrapper>
+      <div className="grid grid-cols-2 gap-6">
+        <FormInputSkeleton />
+        <FormInputSkeleton />
+      </div>
+      <FormInputSkeleton />
+      <SkeletonSeparator />
+      <div className="grid grid-cols-2 gap-6">
+        <FormInputSkeleton />
+        <FormInputSkeleton />
+      </div>
+      <SkeletonSeparator />
+      <FormInputSkeleton />
+      <ImageUploadSkeleton />
+    </FormSkeletonWrapper>
+  );
+};
+
 const PaymentDialogContent = ({
   type,
   title,
@@ -65,24 +85,16 @@ const PaymentDialogContent = ({
   trailingNode,
   ...props
 }) => {
-  const [showPrefixDialog, setShowPrefixDialog] = useState(false);
-
   return (
     <DialogContentBordered
       className="max-w-[550px]"
       title={
         title || `${isEditMode ? "Edit" : "Add"} ${PAYMENT_TYPE_TITLE[type]}`
       }
-      hidden={showPrefixDialog}
       trailingNode={trailingNode}
       {...props}
     >
-      <Slot
-        type={type}
-        isEditMode={isEditMode}
-        showPrefixDialog={showPrefixDialog}
-        setShowPrefixDialog={setShowPrefixDialog}
-      >
+      <Slot type={type} isEditMode={isEditMode}>
         {children}
       </Slot>
     </DialogContentBordered>
@@ -93,18 +105,14 @@ const PaymentForm = ({
   type,
   isEditMode = false,
   serialNumber,
+  serialNumbers,
   initialDisableField,
   removeSaveAndNew = false,
-
   paymentDetails,
   paymentMethods,
-
   closeDialog,
-  showPrefixDialog,
-  setShowPrefixDialog,
   deleteConfirmationDialogOpen,
   setDeleteConfirmationDialogOpen,
-
   ...props
 }) => {
   const { toast } = useToast();
@@ -131,9 +139,7 @@ const PaymentForm = ({
             balance: paymentDetails.party_details?.balance || 0,
           }
         : "",
-      totalAmount: isEditMode
-        ? parseFloat(paymentDetails?.total_amount ?? 0)
-        : "",
+      totalAmount: isEditMode ? Number(paymentDetails?.total_amount ?? 0) : "",
       paymentMethod: isEditMode
         ? paymentDetails?.from_account
         : paymentMethods?.find(({ account_type }) => account_type === "cash")
@@ -169,9 +175,8 @@ const PaymentForm = ({
       });
       updatePrefixInLocalStorage({ [type]: receiptNumber.prefix });
       if (isSaveAndNewMode) {
-        const newSerialNumber = incrementSerialNumber(receiptNumber);
         form.reset({
-          receiptNumber: newSerialNumber,
+          receiptNumber: "",
           totalAmount: "",
           party: "",
           note: "",
@@ -233,9 +238,7 @@ const PaymentForm = ({
       images,
     } = values;
     const concatenatedSerialNumber =
-      receiptNumber.prefix === "None"
-        ? receiptNumber.serialNumber
-        : `${receiptNumber.prefix}-${receiptNumber.serialNumber}`;
+      getConcatenatedPrefixAndSerial(receiptNumber);
     const formData = new FormData();
     formData.append("number", concatenatedSerialNumber);
     formData.append("date", formatISO(date));
@@ -259,7 +262,11 @@ const PaymentForm = ({
   return (
     <>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
+        <form
+          autoComplete="off"
+          onSubmit={form.handleSubmit(onSubmit)}
+          {...props}
+        >
           <DialogContentBorderedScrollableArea>
             <div className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -273,6 +280,7 @@ const PaymentForm = ({
                         type={type}
                         disabled={disableField}
                         showSelect={type === "payment-in"}
+                        serialNumbers={serialNumbers}
                         {...field}
                       />
                       <FormMessage />
@@ -383,12 +391,14 @@ const PaymentForm = ({
                 name="images"
                 render={({ field: { value, onChange } }) => (
                   <FormItem>
-                    <MultiImageUpload
-                      imageCount={3}
-                      value={value}
-                      disabled={disableField}
-                      onChange={(files) => onChange(files)}
-                    />
+                    <FormControl>
+                      <MultiImageUpload
+                        imageCount={3}
+                        value={value}
+                        disabled={disableField}
+                        onChange={(files) => onChange(files)}
+                      />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -491,9 +501,8 @@ const paymentSchema = z
   )
   .refine(
     (val) =>
-      val.receiptNumber.serialNumber !== undefined &&
-      val.receiptNumber.serialNumber !== null &&
-      val.receiptNumber.serialNumber !== "",
+      val.receiptNumber.serialNumber !== "" ||
+      val.receiptNumber.prefix === "None",
     {
       message: "Receipt Number is required",
       path: ["receiptNumber"],
