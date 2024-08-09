@@ -12,6 +12,7 @@ import { useRouter } from "next/router";
 import { Skeleton } from "../ui/skeleton";
 import { useTransactionDetail } from "@/features/transaction/queries-mutations";
 import { useBusinessDetail } from "@/features/business/queries-mutations";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 
 const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
   ssr: false,
@@ -23,6 +24,8 @@ const PreviewInvoice = () => {
   const { data: paymentDetails, isLoading } = useTransactionDetail(paymentId);
   const { data: businessDetail, isBusinessDetailLoading } = useBusinessDetail();
   const targetRef = useRef(null);
+  const { data: paymentMethods, isPaymentMethodsLoading } =
+    usePaymentAccounts();
 
   const [instance, updateInstance] = usePDF({
     document: (
@@ -100,8 +103,11 @@ const PreviewInvoice = () => {
           </Button>
           <PaymentActions
             type={paymentDetails?.type}
-            disabled={isLoading || isBusinessDetailLoading}
+            disabled={
+              isLoading || isBusinessDetailLoading || isPaymentMethodsLoading
+            }
             isPdfActions={true}
+            paymentMethods={paymentMethods}
             paymentDetails={paymentDetails}
           />
         </div>

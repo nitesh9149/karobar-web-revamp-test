@@ -189,17 +189,53 @@ function extractSerialNumber(data) {
   }
 }
 
-//used in save and new modes
-function incrementSerialNumber(data) {
-  if (!data) return "";
-  let prevSerialNumber;
+// //used in save and new modes
+// function incrementSerialNumber(data) {
+//   if (!data) return "";
+//   let prevSerialNumber;
+//   if (typeof data === "string") {
+//     prevSerialNumber = extractSerialNumber(data);
+//   }
+//   return {
+//     prefix: data?.prefix || "none",
+//     serialNumber: Number(data?.serialNumber || data?.last_number || 0) + 1,
+//   };
+// }
+
+function incrementSerialNumber(data, enabledInSettings = true, type = "") {
+  let prevSerialNumbers;
+  //if data in in string, convert it to object
   if (typeof data === "string") {
-    prevSerialNumber = extractSerialNumber(data);
+    prevSerialNumbers = extractSerialNumber(data);
+  } else {
+    prevSerialNumbers = type ? data?.[type] || "" : data;
   }
-  return {
-    prefix: data?.prefix || "none",
-    serialNumber: Number(data?.serialNumber || data?.last_number || 0) + 1,
+
+  if (!prevSerialNumbers) return { prefix: "None", serialNumber: 1 };
+  // if not enabled in SettingsIcon, return by incremneting one with "" empty prefix
+  if (!enabledInSettings)
+    return {
+      prefix: "None",
+      serialNumber: Number(prevSerialNumbers?.[0]?.last_number ?? 0) + 1,
+    };
+
+  const latestPrefix = JSON.parse(localStorage.getItem(LAST_USED_PREFIX_KEY));
+
+  //if there are multiple prefixes available, extract the latest prefix stored in local storage
+  const findLatestPrefix = Array.isArray(prevSerialNumbers)
+    ? prevSerialNumbers?.find(
+        ({ prefix }) => prefix === latestPrefix?.[type]
+      ) || prevSerialNumbers?.[0]
+    : prevSerialNumbers;
+
+  const incrementedSerialNumber = {
+    prefix: findLatestPrefix?.prefix || "None",
+    serialNumber:
+      Number(findLatestPrefix?.serialNumber || findLatestPrefix?.last_number) +
+      1,
   };
+
+  return incrementedSerialNumber;
 }
 
 function extractPrefixOptions(data, includeEmptyPrefix = true) {
@@ -244,6 +280,27 @@ function getInitialsOfFirstTwoWords(str) {
   return firstInitial + secondInitial;
 }
 
+// used to concatenate prefix and serialnum to send to backend
+function getConcatenatedPrefixAndSerial(data) {
+  if (!data || typeof data !== "object") return "";
+
+  if (data.serialNumber) {
+    // none means prefix is Empty, only serialnum is returned
+    if (data.prefix === "None") {
+      //converted 0001 to 1
+      return parseInt(data.serialNumber);
+    } else {
+      return `${data.prefix}-${parseInt(data.serialNumber)}`;
+    }
+  } else {
+    if (data.prefix === "None") {
+      return "";
+    } else {
+      return data.prefix;
+    }
+  }
+}
+
 export {
   cn,
   sleep,
@@ -272,4 +329,5 @@ export {
   getFirstCharUpperCase,
   updatePrefixInLocalStorage,
   getInitialsOfFirstTwoWords,
+  getConcatenatedPrefixAndSerial,
 };

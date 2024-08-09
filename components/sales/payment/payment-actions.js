@@ -47,6 +47,7 @@ const PaymentActions = ({
   paymentDetails,
   isPdfActions = false,
   disabled = false,
+  paymentMethods,
 }) => {
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -56,8 +57,6 @@ const PaymentActions = ({
     setDropdownOpen,
     handleDialogItemOpenChange,
   } = useDialogWithDropdown();
-
-  const { data: paymentMethods } = usePaymentAccounts();
   return (
     <div>
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>

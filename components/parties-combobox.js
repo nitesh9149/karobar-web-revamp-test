@@ -116,7 +116,10 @@ const PartiesCombobox = React.forwardRef(function (
         )}
       >
         {query.length > 0 && partiesCount < 1 ? (
-          <ComboboxItem value={{ idx: null, name: debouncedQuery, balance: 0 }}>
+          <ComboboxItem
+            className="break-all"
+            value={{ idx: null, name: debouncedQuery, balance: 0 }}
+          >
             <span className="mr-2">
               <PlusIcon />
             </span>
@@ -129,7 +132,10 @@ const PartiesCombobox = React.forwardRef(function (
         ) : (
           <>
             {viewOnCashItem && (
-              <ComboboxItem value={{ idx: "cash", name: "Cash Sales" }}>
+              <ComboboxItem
+                className="break-all"
+                value={{ idx: "cash", name: "Cash Sales" }}
+              >
                 <div className="flex justify-start gap-2 items-center">
                   <Image
                     src="/img/cash-sale.png"

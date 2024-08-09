@@ -51,7 +51,7 @@ const PrefixTable = ({ type }) => {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Unit Name</TableHead>
+                <TableHead>Prefix Name</TableHead>
                 <TableHead action>Action</TableHead>
               </TableRow>
             </TableHeader>

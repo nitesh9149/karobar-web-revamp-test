@@ -13,27 +13,21 @@ import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
-  Dialog,
   DialogClose,
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { MultiImageUpload } from "../../multi-image-upload";
 import { PaymentSelect } from "@/components/payment-select";
 import { useToast } from "@/hooks/use-toast";
 import { formatISO } from "date-fns";
-import {
-  ChevronLeft,
-  ChevronRight,
-  FilledEditIcon,
-  FilledTrashIcon,
-} from "@/components/icons";
+import { FilledEditIcon, FilledTrashIcon } from "@/components/icons";
 import { Slot } from "@radix-ui/react-slot";
 import {
   cn,
   extractSerialNumber,
+  getConcatenatedPrefixAndSerial,
   getImageWithPreviews,
   incrementSerialNumber,
   updatePrefixInLocalStorage,
@@ -65,24 +59,16 @@ const PaymentDialogContent = ({
   trailingNode,
   ...props
 }) => {
-  const [showPrefixDialog, setShowPrefixDialog] = useState(false);
-
   return (
     <DialogContentBordered
       className="max-w-[550px]"
       title={
         title || `${isEditMode ? "Edit" : "Add"} ${PAYMENT_TYPE_TITLE[type]}`
       }
-      hidden={showPrefixDialog}
       trailingNode={trailingNode}
       {...props}
     >
-      <Slot
-        type={type}
-        isEditMode={isEditMode}
-        showPrefixDialog={showPrefixDialog}
-        setShowPrefixDialog={setShowPrefixDialog}
-      >
+      <Slot type={type} isEditMode={isEditMode}>
         {children}
       </Slot>
     </DialogContentBordered>
@@ -95,16 +81,11 @@ const PaymentForm = ({
   serialNumber,
   initialDisableField,
   removeSaveAndNew = false,
-
   paymentDetails,
   paymentMethods,
-
   closeDialog,
-  showPrefixDialog,
-  setShowPrefixDialog,
   deleteConfirmationDialogOpen,
   setDeleteConfirmationDialogOpen,
-
   ...props
 }) => {
   const { toast } = useToast();
@@ -131,9 +112,7 @@ const PaymentForm = ({
             balance: paymentDetails.party_details?.balance || 0,
           }
         : "",
-      totalAmount: isEditMode
-        ? parseFloat(paymentDetails?.total_amount ?? 0)
-        : "",
+      totalAmount: isEditMode ? Number(paymentDetails?.total_amount ?? 0) : "",
       paymentMethod: isEditMode
         ? paymentDetails?.from_account
         : paymentMethods?.find(({ account_type }) => account_type === "cash")
@@ -233,9 +212,7 @@ const PaymentForm = ({
       images,
     } = values;
     const concatenatedSerialNumber =
-      receiptNumber.prefix === "None"
-        ? receiptNumber.serialNumber
-        : `${receiptNumber.prefix}-${receiptNumber.serialNumber}`;
+      getConcatenatedPrefixAndSerial(receiptNumber);
     const formData = new FormData();
     formData.append("number", concatenatedSerialNumber);
     formData.append("date", formatISO(date));
@@ -383,12 +360,14 @@ const PaymentForm = ({
                 name="images"
                 render={({ field: { value, onChange } }) => (
                   <FormItem>
-                    <MultiImageUpload
-                      imageCount={3}
-                      value={value}
-                      disabled={disableField}
-                      onChange={(files) => onChange(files)}
-                    />
+                    <FormControl>
+                      <MultiImageUpload
+                        imageCount={3}
+                        value={value}
+                        disabled={disableField}
+                        onChange={(files) => onChange(files)}
+                      />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -491,9 +470,8 @@ const paymentSchema = z
   )
   .refine(
     (val) =>
-      val.receiptNumber.serialNumber !== undefined &&
-      val.receiptNumber.serialNumber !== null &&
-      val.receiptNumber.serialNumber !== "",
+      val.receiptNumber.serialNumber !== "" ||
+      val.receiptNumber.prefix === "None",
     {
       message: "Receipt Number is required",
       path: ["receiptNumber"],

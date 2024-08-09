@@ -1,9 +1,10 @@
 import { useFeatureSetting } from "@/context/feature-setting";
 import { LAST_USED_PREFIX_KEY } from "@/data/constants";
+import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 import { useEffect, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 
-export const useIncrementSerialNumber = ({ data, type }) => {
+export const useIncrementSerialNumber = (data, type) => {
   const { enableTransactionPrefixes } = useFeatureSetting(
     useShallow((state) => ({
       enableTransactionPrefixes:
@@ -21,7 +22,7 @@ export const useIncrementSerialNumber = ({ data, type }) => {
       );
       setLatestPrefix(latestLocalPrefix);
     }
-  }, [enableTransactionPrefixes]);
+  }, [enableTransactionPrefixes, data]);
 
   let prevSerialNumbers;
   //if data in in string, convert it to object
@@ -42,9 +43,10 @@ export const useIncrementSerialNumber = ({ data, type }) => {
 
   const findLatestPrefix = Array.isArray(prevSerialNumbers)
     ? enableTransactionPrefixes
-      ? prevSerialNumbers?.find(({ prefix }) =>
-          prefix === "" ? "None" : prefix === latestPrefix?.[type]
-        )
+      ? prevSerialNumbers?.find((serial) => {
+          const prefix = serial?.prefix === "" ? "None" : serial.prefix;
+          return prefix === latestPrefix?.[type];
+        })
       : prevSerialNumbers?.[0]
     : prevSerialNumbers;
 

@@ -65,9 +65,9 @@ const PrefixAndSerialInput = React.forwardRef(
                 ) : prefixOptions?.length < 1 ? (
                   <span>No results</span>
                 ) : (
-                  prefixOptions.map(({ prefix }) => {
+                  prefixOptions.map(({ prefix }, i) => {
                     return (
-                      <SelectItem key={prefix} value={prefix}>
+                      <SelectItem key={i} value={prefix}>
                         <SelectItemText className="break-all">
                           {prefix}
                         </SelectItemText>

@@ -97,8 +97,8 @@ const PrefixForm = ({ type, onClose, ...props }) => {
                     value={value}
                     onChange={(e) => {
                       let text = e.target.value;
-                      // does not accept / and - charcters
-                      text = text.replace(/-/g, "");
+                      // accepts only alphanumberic values
+                      text = text.replace(/[-\s]/g, "");
                       onChange(text);
                     }}
                     {...rest}

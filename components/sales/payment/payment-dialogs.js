@@ -7,9 +7,14 @@ import {
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
-import { incrementSerialNumber } from "@/utils";
 import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
+import {
+  FormInputSkeleton,
+  FormSkeletonWrapper,
+  ImageUploadSkeleton,
+  SkeletonSeparator,
+} from "../transactions-form-skeletons";
 
 const AddPaymentDialog = ({
   type,
@@ -18,8 +23,8 @@ const AddPaymentDialog = ({
   removeSaveAndNew = false,
 }) => {
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);
-  const { data } = useSerialNumbers();
-  const serialNumber = useIncrementSerialNumber({ data, type });
+  const { data, isLoading, isFetching } = useSerialNumbers();
+  const serialNumber = useIncrementSerialNumber(data, type);
 
   return (
     <>
@@ -29,18 +34,41 @@ const AddPaymentDialog = ({
             Add {PAYMENT_TYPE_TITLE[type]}
           </Button>
         </DialogTrigger>
-
         <PaymentDialogContent type={type}>
-          <PaymentForm
-            serialNumber={serialNumber}
-            paymentDetails={paymentDetails || null}
-            paymentMethods={paymentMethods}
-            closeDialog={() => setShowPaymentDialog(false)}
-            removeSaveAndNew={removeSaveAndNew}
-          />
+          {isLoading || isFetching ? (
+            <PaymentFormSkeleton />
+          ) : (
+            <PaymentForm
+              serialNumber={serialNumber}
+              paymentDetails={paymentDetails || null}
+              paymentMethods={paymentMethods}
+              closeDialog={() => setShowPaymentDialog(false)}
+              removeSaveAndNew={removeSaveAndNew}
+            />
+          )}
         </PaymentDialogContent>
       </Dialog>
     </>
+  );
+};
+
+const PaymentFormSkeleton = () => {
+  return (
+    <FormSkeletonWrapper>
+      <div className="grid grid-cols-2 gap-6">
+        <FormInputSkeleton />
+        <FormInputSkeleton />
+      </div>
+      <FormInputSkeleton />
+      <SkeletonSeparator />
+      <div className="grid grid-cols-2 gap-6">
+        <FormInputSkeleton />
+        <FormInputSkeleton />
+      </div>
+      <SkeletonSeparator />
+      <FormInputSkeleton />
+      <ImageUploadSkeleton />
+    </FormSkeletonWrapper>
   );
 };
 
