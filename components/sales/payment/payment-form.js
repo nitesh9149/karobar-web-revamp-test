@@ -39,8 +39,6 @@ import { PartiesCombobox } from "@/components/parties-combobox";
 import { useCreateOrUpdatePayment } from "@/features/payment/queries-mutations";
 import { PrefixAndSerialInput } from "@/components/prefix-and-serial-input";
 import { AlertDialog } from "@/components/ui/alert-dialog";
-import { useSerialNumbers } from "@/features/transaction/queries-mutations";
-import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import {
   FormInputSkeleton,
   FormSkeletonWrapper,
@@ -102,41 +100,6 @@ const PaymentDialogContent = ({
     </DialogContentBordered>
   );
 };
-// const PaymentDialogContent = ({
-//   type,
-//   title,
-//   isEditMode = false,
-//   children,
-//   trailingNode,
-//   ...props
-// }) => {
-//   const { data, isLoading, isFetching } = useSerialNumbers();
-//   const serialNumber = useIncrementSerialNumber({ data, type, isEditMode });
-
-//   return (
-//     <DialogContentBordered
-//       className="max-w-[550px]"
-//       title={
-//         title || `${isEditMode ? "Edit" : "Add"} ${PAYMENT_TYPE_TITLE[type]}`
-//       }
-//       trailingNode={trailingNode}
-//       {...props}
-//     >
-//       {isLoading || isFetching ? (
-//         <PaymentFormSkeleton />
-//       ) : (
-//         <Slot
-//           type={type}
-//           isEditMode={isEditMode}
-//           serialNumbers={data}
-//           serialNumber={serialNumber}
-//         >
-//           {children}
-//         </Slot>
-//       )}
-//     </DialogContentBordered>
-//   );
-// };
 
 const PaymentForm = ({
   type,
@@ -212,9 +175,8 @@ const PaymentForm = ({
       });
       updatePrefixInLocalStorage({ [type]: receiptNumber.prefix });
       if (isSaveAndNewMode) {
-        const newSerialNumber = incrementSerialNumber(receiptNumber);
         form.reset({
-          receiptNumber: newSerialNumber,
+          receiptNumber: "",
           totalAmount: "",
           party: "",
           note: "",
