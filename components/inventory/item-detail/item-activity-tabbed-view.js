@@ -258,7 +258,7 @@ const TransactionRow = ({ transaction, item }) => {
             >
               {/* removed negative sign */}
               {formattedNetQuantity.toString().replace(/^-/, "")}{" "}
-              {transaction?.unit_title}
+              {transaction?.primary_unit_title}
             </Badge>
           </TableCell>
         )}
