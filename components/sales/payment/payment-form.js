@@ -39,6 +39,14 @@ import { PartiesCombobox } from "@/components/parties-combobox";
 import { useCreateOrUpdatePayment } from "@/features/payment/queries-mutations";
 import { PrefixAndSerialInput } from "@/components/prefix-and-serial-input";
 import { AlertDialog } from "@/components/ui/alert-dialog";
+import { useSerialNumbers } from "@/features/transaction/queries-mutations";
+import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
+import {
+  FormInputSkeleton,
+  FormSkeletonWrapper,
+  ImageUploadSkeleton,
+  SkeletonSeparator,
+} from "../transactions-form-skeletons";
 
 const PAYMENT_TYPE = {
   paymentIn: "payment-in",
@@ -49,6 +57,26 @@ const PAYMENT_TYPE = {
 const PAYMENT_TYPE_TITLE = {
   "payment-in": "Payment In",
   "payment-out": "Payment Out",
+};
+
+export const PaymentFormSkeleton = () => {
+  return (
+    <FormSkeletonWrapper>
+      <div className="grid grid-cols-2 gap-6">
+        <FormInputSkeleton />
+        <FormInputSkeleton />
+      </div>
+      <FormInputSkeleton />
+      <SkeletonSeparator />
+      <div className="grid grid-cols-2 gap-6">
+        <FormInputSkeleton />
+        <FormInputSkeleton />
+      </div>
+      <SkeletonSeparator />
+      <FormInputSkeleton />
+      <ImageUploadSkeleton />
+    </FormSkeletonWrapper>
+  );
 };
 
 const PaymentDialogContent = ({
@@ -74,11 +102,47 @@ const PaymentDialogContent = ({
     </DialogContentBordered>
   );
 };
+// const PaymentDialogContent = ({
+//   type,
+//   title,
+//   isEditMode = false,
+//   children,
+//   trailingNode,
+//   ...props
+// }) => {
+//   const { data, isLoading, isFetching } = useSerialNumbers();
+//   const serialNumber = useIncrementSerialNumber({ data, type, isEditMode });
+
+//   return (
+//     <DialogContentBordered
+//       className="max-w-[550px]"
+//       title={
+//         title || `${isEditMode ? "Edit" : "Add"} ${PAYMENT_TYPE_TITLE[type]}`
+//       }
+//       trailingNode={trailingNode}
+//       {...props}
+//     >
+//       {isLoading || isFetching ? (
+//         <PaymentFormSkeleton />
+//       ) : (
+//         <Slot
+//           type={type}
+//           isEditMode={isEditMode}
+//           serialNumbers={data}
+//           serialNumber={serialNumber}
+//         >
+//           {children}
+//         </Slot>
+//       )}
+//     </DialogContentBordered>
+//   );
+// };
 
 const PaymentForm = ({
   type,
   isEditMode = false,
   serialNumber,
+  serialNumbers,
   initialDisableField,
   removeSaveAndNew = false,
   paymentDetails,
@@ -250,6 +314,7 @@ const PaymentForm = ({
                         type={type}
                         disabled={disableField}
                         showSelect={type === "payment-in"}
+                        serialNumbers={serialNumbers}
                         {...field}
                       />
                       <FormMessage />

@@ -1,10 +1,13 @@
 import { useFeatureSetting } from "@/context/feature-setting";
 import { LAST_USED_PREFIX_KEY } from "@/data/constants";
-import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 import { useEffect, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 
-export const useIncrementSerialNumber = (data, type) => {
+export const useIncrementSerialNumber = ({
+  data,
+  type,
+  isEditMode = false,
+}) => {
   const { enableTransactionPrefixes } = useFeatureSetting(
     useShallow((state) => ({
       enableTransactionPrefixes:
@@ -16,13 +19,16 @@ export const useIncrementSerialNumber = (data, type) => {
 
   useEffect(() => {
     //if prefixes not enabled, no need to check
-    if (enableTransactionPrefixes) {
+    if (enableTransactionPrefixes && !isEditMode) {
       const latestLocalPrefix = JSON.parse(
         localStorage.getItem(LAST_USED_PREFIX_KEY)
       );
       setLatestPrefix(latestLocalPrefix);
     }
-  }, [enableTransactionPrefixes, data]);
+  }, [enableTransactionPrefixes, isEditMode, data]);
+
+  // no need to increment in editmode
+  if (isEditMode) return "";
 
   let prevSerialNumbers;
   //if data in in string, convert it to object

@@ -6,19 +6,25 @@ import {
   SelectContent,
   SelectItem,
   SelectItemText,
-  SelectItemWithItemText,
-  SelectLoader,
   SelectTrigger,
   SelectValue,
 } from "./ui/select";
-import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 import { cn, extractPrefixOptions } from "@/utils";
 import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
 
 const PrefixAndSerialInput = React.forwardRef(
   (
-    { disabled, value, onChange, type, error, placeholder, showSelect = true },
+    {
+      disabled,
+      serialNumbers,
+      value,
+      onChange,
+      type,
+      error,
+      placeholder,
+      showSelect = true,
+    },
     ref
   ) => {
     const { transactionSettings } = useFeatureSetting(
@@ -27,12 +33,8 @@ const PrefixAndSerialInput = React.forwardRef(
       }))
     );
 
-    const { data: serialNumber, isLoading } = useSerialNumbers({
-      enabled: showSelect,
-    });
-
     const prefixOptions = transactionSettings?.enableTransactionPrefixes
-      ? extractPrefixOptions(serialNumber?.[type])
+      ? extractPrefixOptions(serialNumbers?.[type])
       : [];
 
     const handleSelectChange = (val) => {
@@ -60,9 +62,7 @@ const PrefixAndSerialInput = React.forwardRef(
                 className="max-w-28 break-all"
                 sideOffset={4}
               >
-                {isLoading ? (
-                  <SelectLoader />
-                ) : prefixOptions?.length < 1 ? (
+                {prefixOptions?.length < 1 ? (
                   <span>No results</span>
                 ) : (
                   prefixOptions.map(({ prefix }, i) => {

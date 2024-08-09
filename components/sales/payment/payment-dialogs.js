@@ -3,18 +3,13 @@ import {
   PAYMENT_TYPE_TITLE,
   PaymentDialogContent,
   PaymentForm,
+  PaymentFormSkeleton,
 } from "./payment-form";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
 import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
-import {
-  FormInputSkeleton,
-  FormSkeletonWrapper,
-  ImageUploadSkeleton,
-  SkeletonSeparator,
-} from "../transactions-form-skeletons";
 
 const AddPaymentDialog = ({
   type,
@@ -24,8 +19,7 @@ const AddPaymentDialog = ({
 }) => {
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);
   const { data, isLoading, isFetching } = useSerialNumbers();
-  const serialNumber = useIncrementSerialNumber(data, type);
-
+  const serialNumber = useIncrementSerialNumber({ data, type });
   return (
     <>
       <Dialog open={showPaymentDialog} onOpenChange={setShowPaymentDialog}>
@@ -39,36 +33,17 @@ const AddPaymentDialog = ({
             <PaymentFormSkeleton />
           ) : (
             <PaymentForm
-              serialNumber={serialNumber}
               paymentDetails={paymentDetails || null}
               paymentMethods={paymentMethods}
               closeDialog={() => setShowPaymentDialog(false)}
               removeSaveAndNew={removeSaveAndNew}
+              serialNumber={serialNumber}
+              serialNumbers={data}
             />
           )}
         </PaymentDialogContent>
       </Dialog>
     </>
-  );
-};
-
-const PaymentFormSkeleton = () => {
-  return (
-    <FormSkeletonWrapper>
-      <div className="grid grid-cols-2 gap-6">
-        <FormInputSkeleton />
-        <FormInputSkeleton />
-      </div>
-      <FormInputSkeleton />
-      <SkeletonSeparator />
-      <div className="grid grid-cols-2 gap-6">
-        <FormInputSkeleton />
-        <FormInputSkeleton />
-      </div>
-      <SkeletonSeparator />
-      <FormInputSkeleton />
-      <ImageUploadSkeleton />
-    </FormSkeletonWrapper>
   );
 };
 
