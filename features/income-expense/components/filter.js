@@ -72,7 +72,7 @@ function Filter({
         </div>
         <div className="flex flex-wrap gap-3 flex-1">
           <Select value={category} onValueChange={setCategory}>
-            <SelectTrigger intent="outline">
+            <SelectTrigger intent="outline" className="max-w-[200px]">
               <SelectValue placeholder="All Categories">
                 {categories?.find((option) => option.value === category)?.label}
               </SelectValue>
@@ -93,6 +93,7 @@ function Filter({
                   </div>
                 </div>
               }
+              className="max-w-[250px]"
             >
               <SelectItemWithItemText value="all">
                 All Category
