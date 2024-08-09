@@ -1,6 +1,4 @@
-import React, { useRef } from "react";
-import { Button } from "../ui/button";
-import { PrintIcon } from "../icons";
+import React from "react";
 import { HeadingLg } from "../ui/typography";
 import { GoBackButton } from "../ui/go-back-button";
 import { PaymentActions } from "./payment/payment-actions";
@@ -23,7 +21,6 @@ const PreviewInvoice = () => {
   const { data: businessDetail, isBusinessDetailLoading } = useBusinessDetail();
   const { data: paymentMethods, isPaymentMethodsLoading } =
     usePaymentAccounts();
-
   return (
     <div>
       <div className="flex flex-col md:flex-row gap-y-4 items-start justify-between md:items-center py-6 px-4 md:px-6 bg-background">

@@ -275,8 +275,6 @@ const SignatureSection = ({ businessDetail, pdfStyle }) => {
 
 const PreviewPaymentPdf = ({ businessDetail, paymentDetails }) => {
   const pdfStyle = pdfStyleFn();
-  const business = useBusiness();
-  console.log({ business });
   return (
     <Document>
       <Page size="A4" style={pdfStyle.page}>

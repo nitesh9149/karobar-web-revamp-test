@@ -36,7 +36,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { IconButton } from "@/components/ui/icon-button";
-import { TrashIcon } from "@/components/icons";
+import { LockIcon, TrashIcon } from "@/components/icons";
 import { useToast } from "@/hooks/use-toast";
 import { useAllInventoryCategories } from "@/query-mutations/inventory";
 
@@ -87,16 +87,22 @@ export function CategoriesTableSection() {
                       </TableCell>
                       <TableCell>{total_items}</TableCell>
                       <TableCell action>
-                        <div className="flex">
-                          <AddCategoryDialog
-                            isEditMode={true}
-                            category={{ idx, name, total_items }}
-                          />
-                          <DeleteCategoryDialog
-                            idx={idx}
-                            totalItems={total_items}
-                          />
-                        </div>
+                        {name === "General" ? (
+                          <IconButton label="General Category" intent="ghost">
+                            <LockIcon />
+                          </IconButton>
+                        ) : (
+                          <div className="flex">
+                            <AddCategoryDialog
+                              isEditMode={true}
+                              category={{ idx, name, total_items }}
+                            />
+                            <DeleteCategoryDialog
+                              idx={idx}
+                              totalItems={total_items}
+                            />
+                          </div>
+                        )}
                       </TableCell>
                     </TableRow>
                   );
