@@ -2,8 +2,16 @@ import { cn } from "@/utils";
 import { useDashboardOverview } from "../queries-mutations";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
-function DashboardQuickStatCard({ icon, label, className, value = 0 }) {
-  const currencyPositionFormatter = useCurrencyPositionFormatter();
+function DashboardQuickStatCard({
+  amountVisibility,
+  icon,
+  label,
+  className,
+  value = 0,
+}) {
+  const currencyPositionFormatter = useCurrencyPositionFormatter({
+    amountVisibility,
+  });
 
   return (
     <li className={cn("flex-grow basis-[204px] p-4 rounded-5", className)}>
@@ -19,13 +27,14 @@ function DashboardQuickStatCard({ icon, label, className, value = 0 }) {
   );
 }
 
-function DashboardQuickStats() {
+function DashboardQuickStats({ amountVisibility }) {
   const { data } = useDashboardOverview();
 
   return (
-    <ul className="grid gap-6 grid-cols-[repeat(auto-fill,minmax(204px,1fr))]">
+    <ul className="grid gap-6 grid-cols-[repeat(auto-fit,minmax(204px,1fr))]">
       <DashboardQuickStatCard
         value={data?.to_receive}
+        amountVisibility={amountVisibility}
         label="To Receive"
         className="bg-[#00D0681B]"
         icon={
@@ -59,6 +68,7 @@ function DashboardQuickStats() {
 
       <DashboardQuickStatCard
         value={data?.to_give}
+        amountVisibility={amountVisibility}
         label="To Give"
         className="bg-[#F0004010]"
         icon={
@@ -92,6 +102,7 @@ function DashboardQuickStats() {
 
       <DashboardQuickStatCard
         value={data?.total_sales}
+        amountVisibility={amountVisibility}
         label="Sales (Month)"
         className="bg-[#00D0681B]"
         icon={
@@ -125,6 +136,7 @@ function DashboardQuickStats() {
 
       <DashboardQuickStatCard
         label={`Purchase (${data?.month ?? "Month"})`}
+        amountVisibility={amountVisibility}
         value={data?.total_purchases}
         className="bg-[#0280FF12]"
         icon={
@@ -159,6 +171,7 @@ function DashboardQuickStats() {
       <DashboardQuickStatCard
         label={`Expense (${data?.month ?? "Month"})`}
         value={data?.total_expenses}
+        amountVisibility={amountVisibility}
         className="bg-[#F0004010]"
         icon={
           <svg

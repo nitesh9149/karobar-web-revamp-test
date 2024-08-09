@@ -1,5 +1,5 @@
-import { GreetingCardLists } from "@/components/business-tools/greeting-cards/greetings-card-lists";
 import { Page } from "@/components/ui/page";
+import { GreetingCardLists } from "@/features/greeting-cards/components/greetings-card-lists";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { NextSeo } from "next-seo";
 

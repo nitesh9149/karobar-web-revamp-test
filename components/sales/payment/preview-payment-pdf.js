@@ -14,6 +14,7 @@ import {
   BlobProvider,
 } from "@react-pdf/renderer";
 import { PAYMENT_TYPE_TITLE } from "./payment-form";
+<<<<<<< HEAD
 import { createContext, useContext, useRef } from "react";
 import { useUserStore } from "@/stores/user";
 import { bridgeContext, BridgeContextProvider } from "@/context/bridge-context";
@@ -24,6 +25,9 @@ import dynamic from "next/dynamic";
 const DynamicPdfViewer = dynamic(() => import("../pdf-viewer"), {
   ssr: false,
 });
+=======
+import { useBusiness } from "@/context/business";
+>>>>>>> d608f2944c15d5a714e01826726803784e8b01b1
 
 const pdfStyleFn = () => {
   //page size will be checked and scale will be set accordingly.
@@ -275,6 +279,8 @@ const SignatureSection = ({ businessDetail, pdfStyle }) => {
 
 const PreviewPaymentPdf = ({ businessDetail, paymentDetails }) => {
   const pdfStyle = pdfStyleFn();
+  const business = useBusiness();
+  console.log({ business });
   return (
     <Document>
       <Page size="A4" style={pdfStyle.page}>

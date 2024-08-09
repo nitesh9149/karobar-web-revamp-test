@@ -8,15 +8,11 @@ import {
 } from "@/components/ui/form";
 import { Input, PhoneNumberInput } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React, { forwardRef, useState } from "react";
+import React from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { CaretRight } from "@/components/icons";
-import {
-  ButtonAsInput,
-  ButtonLink,
-  ButtonWithLoader,
-} from "@/components/ui/button";
+import { ButtonLink, ButtonWithLoader } from "@/components/ui/button";
 import { BodyMd } from "@/components/ui/typography";
 import {
   Select,
@@ -26,31 +22,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { businessTypes } from "@/data/business";
-import { useQuery } from "@tanstack/react-query";
-import {
-  getDistricts,
-  getMunicipalities,
-  getProvinces,
-} from "@/services/country";
 import { BusinessCategoryComboBox } from "@/components/business-category-combobox";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import {
-  Command,
-  CommandEmpty,
-  CommandInput,
-  CommandItem,
-  CommandItemIndicator,
-  CommandList,
-} from "@/components/ui/command";
-import { useUserCountry } from "@/hooks/use-user-country";
-import { useToast } from "@/hooks/use-toast";
 import { capitalize } from "@/utils";
 import { ImageUpload } from "@/components/image-upload";
 import { useUpdateBusinessInfo } from "@/features/business/queries-mutations";
+import { DistrictComboBox } from "./district-combobox";
+import { MunicipalityComboBox } from "./municipality-combobox";
+import { ProvinceComboBox } from "./province-combobox";
 
 const businessProfileSchema = z
   .object({
@@ -89,7 +67,7 @@ const businessProfileSchema = z
     }
   });
 
-export const BusinessProfileForm = ({ businessDetail }) => {
+const BusinessProfileForm = ({ businessDetail }) => {
   const { mutate: updateBusinessFn, isPending } = useUpdateBusinessInfo({
     onError: ({ response }) => {
       const backEndToFrontendMap = {
@@ -426,216 +404,4 @@ const SectionTitle = ({ title }) => {
   );
 };
 
-// ComboBox
-const ProvinceComboBox = forwardRef(function ({ value, onChange }, ref) {
-  const country = useUserCountry();
-  const [open, setOpen] = useState(false);
-
-  const { data } = useQuery({
-    queryKey: ["province", "list", country.code],
-    staleTime: Infinity,
-    queryFn: getProvinces({ country: country.code }),
-  });
-
-  const displayValue = data?.find(
-    (province) => province.idx === value
-  )?.english_name;
-
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <FormControl>
-          <ButtonAsInput ref={ref} displayValue={displayValue}>
-            {displayValue ?? "Select Province"}
-          </ButtonAsInput>
-        </FormControl>
-      </PopoverTrigger>
-      <PopoverContent
-        portal={false}
-        sameAsTriggerWidth
-        className="border border-border p-0"
-      >
-        <Command>
-          <CommandInput placeholder="Search Province" />
-          <CommandEmpty>No province found.</CommandEmpty>
-          <CommandList>
-            {data?.map((province) => {
-              const isSelected = province.idx === value;
-              return (
-                <CommandItem
-                  key={province.idx}
-                  // we are using english_name as a value over here, so options are filtered
-                  // on the basis of english_name rather than on idx
-                  value={province.english_name}
-                  onSelect={() => {
-                    onChange(isSelected ? "" : province.idx);
-                    setOpen(false);
-                  }}
-                >
-                  <CommandItemIndicator isSelected={isSelected} />
-                  {province.english_name}
-                </CommandItem>
-              );
-            })}
-          </CommandList>
-        </Command>
-      </PopoverContent>
-    </Popover>
-  );
-});
-
-ProvinceComboBox.displayName = "ProvinceComboBox";
-
-const DistrictComboBox = forwardRef(function (
-  { province, value, onChange },
-  ref
-) {
-  const { toast } = useToast();
-  const country = useUserCountry();
-  const [open, setOpen] = useState(false);
-
-  const { data } = useQuery({
-    queryKey: ["district", "list", province, country.code],
-    staleTime: Infinity,
-    queryFn: getDistricts({
-      country: country.code,
-      province,
-    }),
-    enabled: !!province,
-  });
-
-  const displayValue = data?.find(
-    (district) => district.idx === value
-  )?.english_name;
-
-  return (
-    <Popover
-      open={open}
-      onOpenChange={(open) => {
-        if (province) {
-          setOpen(open);
-        } else {
-          toast({
-            title: "Please Select Province First",
-            intent: "destructiveOutline",
-          });
-        }
-      }}
-    >
-      <PopoverTrigger asChild>
-        <FormControl>
-          <ButtonAsInput ref={ref} displayValue={displayValue}>
-            {displayValue ?? "Select District"}
-          </ButtonAsInput>
-        </FormControl>
-      </PopoverTrigger>
-      <PopoverContent
-        portal={false}
-        sameAsTriggerWidth
-        className="border border-border p-0"
-      >
-        <Command>
-          <CommandInput onClick={() => {}} placeholder="Search District" />
-          <CommandEmpty>No district found.</CommandEmpty>
-          <CommandList>
-            {data?.map((district) => {
-              const isSelectedDistrict = value === district.idx;
-              return (
-                <CommandItem
-                  key={district.idx}
-                  value={district.english_name}
-                  onSelect={() => {
-                    onChange(isSelectedDistrict ? "" : district.idx);
-                    setOpen(false);
-                  }}
-                >
-                  <CommandItemIndicator isSelected={isSelectedDistrict} />
-                  {district.english_name}
-                </CommandItem>
-              );
-            })}
-          </CommandList>
-        </Command>
-      </PopoverContent>
-    </Popover>
-  );
-});
-
-DistrictComboBox.displayName = "DistrictComboBox";
-
-const MunicipalityComboBox = forwardRef(function (
-  { district, value, onChange },
-  ref
-) {
-  const { toast } = useToast();
-  const [open, setOpen] = useState(false);
-  const { data } = useQuery({
-    queryKey: ["municipality", "list", district],
-    staleTime: Infinity,
-    queryFn: getMunicipalities({ district }),
-    enabled: !!district,
-  });
-
-  const displayValue = data?.find(
-    (municipality) => municipality.idx === value
-  )?.english_name;
-
-  return (
-    <Popover
-      open={open}
-      onOpenChange={(open) => {
-        if (district) {
-          setOpen(open);
-        } else {
-          toast({
-            title: "Please Select District First",
-            intent: "destructiveOutline",
-          });
-        }
-      }}
-    >
-      <PopoverTrigger asChild>
-        <FormControl>
-          <ButtonAsInput ref={ref} displayValue={displayValue}>
-            {displayValue ?? "Select Municipality"}
-          </ButtonAsInput>
-        </FormControl>
-      </PopoverTrigger>
-      <PopoverContent
-        portal={false}
-        sameAsTriggerWidth
-        className="border border-border p-0"
-      >
-        <Command>
-          <CommandInput placeholder="Search District" />
-          <CommandEmpty>No municipality found.</CommandEmpty>
-          <CommandList>
-            {data?.map((municipality) => {
-              const isSelectedMunicipality = municipality.idx === value;
-              return (
-                <CommandItem
-                  key={municipality.idx}
-                  value={municipality.english_name}
-                  onSelect={() => {
-                    setOpen(false);
-                    onChange(isSelectedMunicipality ? "" : municipality.idx);
-                  }}
-                >
-                  <CommandItemIndicator isSelected={isSelectedMunicipality} />
-                  {municipality.english_name}
-                </CommandItem>
-              );
-            })}
-          </CommandList>
-        </Command>
-      </PopoverContent>
-    </Popover>
-  );
-});
-
-MunicipalityComboBox.displayName = "MunicipalityComboBox";
-
-const panTypes = [
-  { label: "PAN", value: "pan" },
-  { label: "VAT", value: "vat" },
-];
+export { BusinessProfileForm };

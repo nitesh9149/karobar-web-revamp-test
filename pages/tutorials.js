@@ -1,8 +1,8 @@
 import { NeedAssistanceSection } from "@/components/need-assistance-section";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { BrowseTutorialsList } from "@/components/tutorials/browse-tutorials-list";
 import Head from "next/head";
 import { ContactFollowGroupSection } from "@/components/contact-follow-group-section";
+import { BrowseTutorialsList } from "@/features/support/components/browse-tutorials-list";
 
 export default function Tutorials() {
   return (

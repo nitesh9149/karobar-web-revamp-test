@@ -60,6 +60,7 @@ import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
 import { useRouter } from "next/router";
 import { PrefixAndSerialInput } from "@/components/prefix-and-serial-input";
+import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 
 function CreateEditSalesForm({
   type,
@@ -79,7 +80,7 @@ function CreateEditSalesForm({
   const [receiveChecked, setReceiveChecked] = useState(false);
   const [isDiscountAmountFocused, setIsDiscountAmountFocused] = useState(false);
   const [dueDays, setDueDays] = useState("none");
-
+  const currencyFormatter = useCurrencyPositionFormatter();
   const { toast } = useToast();
   const router = useRouter();
 
@@ -94,10 +95,10 @@ function CreateEditSalesForm({
         enableAdditionalCharges:
           state.transactionSettings.enableAdditionalCharges,
         enableRoundOff: state.transactionSettings.enableRoundOff,
+        setCashSaleByDefault: state.transactionSettings.setCashSaleByDefault,
       },
     }))
   );
-
   const imagesFieldName = ["image_1", "image_2", "image_3"];
 
   const transactionImages = imagesFieldName.map((fieldName) =>
@@ -123,7 +124,7 @@ function CreateEditSalesForm({
       },
       quantity: Number(item.quantity),
       rate: Number(item.rate),
-      discountPercent: item.discount_percent.toString(),
+      discountPercent: item.discount_percent || "",
       discountAmount: "",
       taxPercent: item.tax_percent,
       taxAmount: "",
@@ -141,6 +142,10 @@ function CreateEditSalesForm({
 
   const requiredDueDay = dueDates.find((day) => day.value == daysInDueDate);
 
+  const taxDropdownValue = editMode
+    ? transactionDetail?.details.tax_percent
+    : "None";
+
   const defaultValues = {
     party: transactionDetail?.party
       ? {
@@ -148,7 +153,7 @@ function CreateEditSalesForm({
           name: transactionDetail?.party_details.name,
           balance: transactionDetail?.party_details.balance,
         }
-      : editMode
+      : editMode || transactionSettings.setCashSaleByDefault
       ? { idx: "cash", name: "Cash Sales" }
       : "",
     invoiceNumber: editMode
@@ -171,20 +176,17 @@ function CreateEditSalesForm({
     ],
     remarks: transactionDetail?.note || "",
     tax: {
-      taxPercent:
-        Number(transactionDetail?.details.tax_percent) >= 0
-          ? transactionDetail?.details.tax_percent
-          : "None",
+      taxPercent: taxDropdownValue === null ? "None" : taxDropdownValue,
       taxAmount: "",
     },
-    totalAmount: transactionDetail?.total_amount || "",
+    totalAmount: Number(transactionDetail?.total_amount) || "",
     discount: {
       discountPercent: transactionDetail?.details.discount_percent || "",
       discountAmount: "",
     },
     charges: additionalCharges || [],
     subtotal: "",
-    roundOff: Number(transactionDetail?.details.round_off) || 0,
+    roundOff: Number(transactionDetail?.details.round_off) || "",
     receivedAmount: Number(transactionDetail?.used_amount) || "",
     paymentMode: transactionDetail?.from_account || paymentMethods[0]?.idx,
     dueDate: "",
@@ -203,10 +205,11 @@ function CreateEditSalesForm({
 
   const isOnCash = form.watch("party")?.idx === "cash";
 
+  const invoiceItems = form.watch("invoiceItems");
+
   const isTotalAmountDisabled =
-    form.getValues("invoiceItems").length > 0 &&
-    (form.getValues("invoiceItems")[0].quantity ||
-      form.getValues("invoiceItems")[0].rate)
+    invoiceItems.length > 0 &&
+    (invoiceItems[0].quantity || invoiceItems[0].rate)
       ? true
       : false;
 
@@ -241,8 +244,8 @@ function CreateEditSalesForm({
           : subtotal * (Number(discountPercent) / 100);
       if (!isDiscountAmountFocused || Number(discountPercent) === 100) {
         setValue("discount", {
-          discountPercent: discountPercent,
-          discountAmount: Number(discountAmount.toFixed(2)),
+          discountPercent: Number(discountPercent) || "",
+          discountAmount: Number(discountAmount.toFixed(2)) || "",
         });
       }
       const discountedAmount = subtotal - discountAmount;
@@ -253,7 +256,7 @@ function CreateEditSalesForm({
 
       setValue("tax", {
         taxPercent: taxPercent,
-        taxAmount: Number(taxAmount.toFixed(2)),
+        taxAmount: taxPercent === "None" ? "" : Number(taxAmount.toFixed(2)),
       });
 
       const updatedRoundOffValue = !isAddRoundOff
@@ -268,10 +271,18 @@ function CreateEditSalesForm({
     if (daysInDueDate) {
       if (requiredDueDay) {
         setDueDays(requiredDueDay.value);
+        const dueDate = addDays(
+          new Date(transactionDetail?.date),
+          Number(requiredDueDay.value)
+        );
+        setValue("dueDate", dueDate);
       } else {
         setDueDays("custom");
         setValue("dueDate", new Date(transactionDetail?.due_date));
       }
+    }
+    if (receiveChecked) {
+      setValue("receivedAmount", watchTotalAmount);
     }
   }, [
     charges,
@@ -286,8 +297,10 @@ function CreateEditSalesForm({
     daysInDueDate,
     requiredDueDay,
     transactionDetail?.due_date,
+    transactionDetail?.date,
+    receiveChecked,
+    watchTotalAmount,
   ]);
-
   const createOrUpdateSalesMutation = useCreateOrUpdateSales({
     editMode,
     onSuccess: (data) => {
@@ -311,24 +324,31 @@ function CreateEditSalesForm({
         title: `Sales invoice ${editMode ? "updated" : "created"} successfully`,
       });
     },
-    onError: (error) => {
-      toast({
+    onError: ({ response }) => {
+      const errorMessage =
+        response?.data?.detail?.number?.[0] ??
+        response?.data?.detail?.total_amount?.[0];
+      return toast({
         intent: "destructiveOutline",
-        title:
-          error?.response?.data?.detail["total_amount"][0] ||
-          error?.response?.data?.detail ||
-          "Something Went Wrong",
+        title: errorMessage || response?.data?.detail || "Something went wrong",
       });
     },
   });
   function onSubmit(data) {
     let billingItemsError = false;
     const isBillingItems = data.invoiceItems.filter(
-      (element) =>
-        element.rate || element.quantity || element.name || element.amount
+      (billingItem) =>
+        billingItem.rate ||
+        billingItem.quantity ||
+        billingItem.name ||
+        billingItem.amount
     );
-    isBillingItems.forEach((element) => {
-      if (!element.rate || !Number(element.quantity) || !element.name) {
+    isBillingItems.forEach((billingItem) => {
+      if (
+        !billingItem.rate ||
+        !Number(billingItem.quantity) ||
+        !billingItem.name
+      ) {
         billingItemsError = true;
       }
     });
@@ -340,10 +360,42 @@ function CreateEditSalesForm({
       return;
     }
 
+    let isItemError = false;
+    isBillingItems.forEach((billingItem) => {
+      if (!billingItem.name.idx) {
+        isItemError = true;
+      }
+    });
+
+    if (isItemError) {
+      toast({
+        intent: "destructiveOutline",
+        title: "Please enter valid item",
+      });
+      return;
+    }
+
+    let isChargeError = false;
+    data.charges.forEach((charge) => {
+      if (charge.title || charge.charge) {
+        if (!charge.title || !Number(charge.charge)) {
+          isChargeError = true;
+        }
+      }
+    });
+
+    if (isChargeError) {
+      toast({
+        intent: "destructiveOutline",
+        title: "Please enter additional charge detail",
+      });
+      return;
+    }
+
     const additionalCharges = data?.charges;
 
-    const billingItems = data?.invoiceItems?.map((obj) => {
-      const { name, rate, quantity, taxPercent, discountPercent } = obj;
+    const billingItems = isBillingItems?.map((billingItem) => {
+      const { name, rate, quantity, taxPercent, discountPercent } = billingItem;
       return {
         item: name?.idx,
         secondary_unit: name?.secondary_unit ? true : false,
@@ -386,16 +438,13 @@ function CreateEditSalesForm({
     );
 
     data.images.forEach((image, i) => {
-      if (!editMode) {
-        image?.type && formData.append(`image_${i + 1}`, image);
-      } else {
-        if (!image) {
-          formData.append(`image_${i + 1}`, "");
-        } else {
-          image?.type && formData.append(`image_${i + 1}`, image);
-        }
+      if (image?.type) {
+        formData.append(`image_${i + 1}`, image);
+      } else if (!image) {
+        formData.append(`image_${i + 1}`, "");
       }
     });
+
     if (data.receivedAmount > data.totalAmount) {
       toast({
         intent: "destructiveOutline",
@@ -424,6 +473,9 @@ function CreateEditSalesForm({
                   </div>
                   <PartiesCombobox
                     {...field}
+                    autoFocus={
+                      !editMode && !transactionSettings.setCashSaleByDefault
+                    }
                     viewOnCashItem
                     className="min-w-[300px]"
                     contentClassname="min-w-[400px]"
@@ -457,7 +509,19 @@ function CreateEditSalesForm({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Invoice Date</FormLabel>
-                    <DatePicker date={field.value} setDate={field.onChange} />
+                    <DatePicker
+                      date={field.value}
+                      setDate={(value) => {
+                        field.onChange(value);
+                        if (!Number.isNaN(Number(dueDays))) {
+                          const dueDate = addDays(
+                            new Date(value),
+                            Number(dueDays)
+                          );
+                          setValue("dueDate", dueDate);
+                        }
+                      }}
+                    />
                   </FormItem>
                 )}
               />
@@ -469,7 +533,25 @@ function CreateEditSalesForm({
               form={form}
               editMode={editMode}
               inventorySettings={inventorySettings}
+              transactionSettings={transactionSettings}
               taxRate={taxRate}
+              clearAdditionalDetails={() => {
+                setShowDiscount(false);
+                setValue("discount", {
+                  discountPercent: "",
+                  discountAmount: "",
+                });
+                setShowTax(false);
+                setValue("tax", {
+                  taxPercent: "None",
+                  taxAmount: "",
+                });
+                setValue("charges", []);
+                setShowRoundoff(false);
+                setIsAddRoundOff(true);
+                setValue("roundOff", 0);
+                setValue("totalAmount", "");
+              }}
               itemsDetail={transactionDetail?.items}
             />
           </div>
@@ -526,6 +608,7 @@ function CreateEditSalesForm({
                                 <PositiveDecimalInput
                                   className="w-[100px] pr-7"
                                   endIcon="%"
+                                  autoFocus
                                   value={value.discountPercent}
                                   onChange={(value) => {
                                     const discountValue =
@@ -545,9 +628,8 @@ function CreateEditSalesForm({
                                 <span className="material-symbols-outlined text-icon-primary !text-18">
                                   link
                                 </span>
-                                <PositiveDecimalInput
+                                <InputWithCurrencyPrefix
                                   className="w-[130px]"
-                                  startIcon="Rs."
                                   onFocus={() => {
                                     setIsDiscountAmountFocused(true);
                                   }}
@@ -577,6 +659,10 @@ function CreateEditSalesForm({
                                 <IconButton
                                   onClick={() => {
                                     setShowDiscount(false);
+                                    setValue("discount", {
+                                      discountPercent: "",
+                                      discountAmount: "",
+                                    });
                                   }}
                                   intent="plain"
                                 >
@@ -638,10 +724,11 @@ function CreateEditSalesForm({
                                     <SelectTrigger
                                       className="flex-shrink-0"
                                       size="2"
+                                      autoFocus
                                       intent="transparent"
                                       endIcon
                                     >
-                                      <SelectValue placeholder="Select Account Type" />
+                                      <SelectValue placeholder="Select Tax" />
                                     </SelectTrigger>
                                   </FormControl>
                                   <SelectContent>
@@ -655,15 +742,18 @@ function CreateEditSalesForm({
                                     ))}
                                   </SelectContent>
                                 </Select>
-                                <PositiveDecimalInput
+                                <InputWithCurrencyPrefix
                                   className="w-[130px]"
-                                  startIcon="Rs."
                                   disabled={true}
                                   value={value.taxAmount}
                                 />
                                 <IconButton
                                   onClick={() => {
                                     setShowTax(false);
+                                    setValue("tax", {
+                                      taxPercent: "None",
+                                      taxAmount: "",
+                                    });
                                   }}
                                   intent="plain"
                                 >
@@ -690,6 +780,7 @@ function CreateEditSalesForm({
                                     <Input
                                       className="flex-grow"
                                       value={value.title}
+                                      autoFocus
                                       onChange={(event) =>
                                         onChange({
                                           ...value,
@@ -699,8 +790,7 @@ function CreateEditSalesForm({
                                       placeholder="Enter charge name"
                                     />
                                     <div className="w-[130px] flex-shrink-0">
-                                      <PositiveDecimalInput
-                                        startIcon="Rs."
+                                      <InputWithCurrencyPrefix
                                         value={value.charge}
                                         onChange={(amountValue) => {
                                           onChange({
@@ -784,10 +874,10 @@ function CreateEditSalesForm({
                                   >
                                     <MinusIcon />
                                   </IconButton>
-                                  <PositiveDecimalInput
+                                  <InputWithCurrencyPrefix
                                     className="w-[130px]"
-                                    startIcon="Rs."
                                     value={field.value}
+                                    autoFocus
                                     onChange={(value) => {
                                       if (
                                         !isAddRoundOff &&
@@ -892,8 +982,7 @@ function CreateEditSalesForm({
                       </FormLabel>
                       <FormItem className="max-w-[250px]">
                         <FormControl>
-                          <PositiveDecimalInput
-                            startIcon="Rs."
+                          <InputWithCurrencyPrefix
                             disabled={isTotalAmountDisabled}
                             {...field}
                           />
@@ -924,8 +1013,7 @@ function CreateEditSalesForm({
                         </Label>
                         <FormControl>
                           <FormItem className="max-w-[250px]">
-                            <PositiveDecimalInput
-                              startIcon="Rs."
+                            <InputWithCurrencyPrefix
                               disabled={receiveChecked}
                               {...field}
                             />
@@ -936,30 +1024,67 @@ function CreateEditSalesForm({
                   />
                 </li>
               )}
-              {totalAmountSum != 0 && !isOnCash && (
-                <li className="bg-surface-secondary p-3 rounded-4 flex justify-between">
+              {watchreceivedAmount && !isOnCash && !receiveChecked && (
+                <>
                   {totalAmountSum > 0 && (
-                    <>
+                    <li className="bg-surface-secondary p-3 rounded-4 flex justify-between">
                       <BodyMd className="text-secondary-hover">
                         Balance Due:
                       </BodyMd>
                       <BodyMd className="font-medium text-secondary-hover">
-                        Rs.{" "}
-                        {Number(
-                          (
+                        {currencyFormatter(
+                          Math.abs(
                             Number(watchTotalAmount) -
-                            Number(watchreceivedAmount)
-                          ).toFixed(2)
+                              Number(watchreceivedAmount)
+                          )
                         )}
                       </BodyMd>
-                    </>
+                    </li>
                   )}
                   {totalAmountSum < 0 && (
-                    <BodyMd className="text-secondary-hover">
-                      Received amount can&apos;t be greater than total amount
-                    </BodyMd>
+                    <div className="flex flex-col gap-4">
+                      <BodyMd className="flex items-center gap-2 text-error">
+                        <span class="text-icon-error">
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="20"
+                            height="20"
+                            fill="none"
+                            viewBox="0 0 20 20"
+                          >
+                            <path
+                              fill="#E5484D"
+                              d="M10 6a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 6zM11 13a1 1 0 11-2 0 1 1 0 012 0z"
+                            ></path>
+                            <path
+                              fill="currentcolor"
+                              fill-rule="evenodd"
+                              d="M17 10a7 7 0 11-14 0 7 7 0 0114 0zm-1.5 0a5.5 5.5 0 11-11 0 5.5 5.5 0 0111 0z"
+                              clip-rule="evenodd"
+                            ></path>
+                          </svg>
+                        </span>
+                        <span class="text-error">
+                          Received amount can&apos;t be greater than total
+                          amount
+                        </span>
+                      </BodyMd>
+                      <li className="bg-surface-primary p-3 rounded-4 flex justify-between">
+                        <BodyMd className="text-primary-hover">
+                          Change Amount:
+                        </BodyMd>
+                        <BodyMd className="font-medium text-primary-hover">
+                          {currencyFormatter(
+                            Math.abs(
+                              Number(watchTotalAmount) -
+                                Number(watchreceivedAmount)
+                            )
+                          )}
+                        </BodyMd>
+                      </li>
+                    </div>
                   )}
-                </li>
+                </>
               )}
               <li>
                 <FormField
@@ -984,7 +1109,7 @@ function CreateEditSalesForm({
                   )}
                 />
               </li>
-              {totalAmountSum > 0 && !isOnCash && (
+              {totalAmountSum > 0 && !isOnCash && !receiveChecked && (
                 <li className="flex justify-between gap-3">
                   <FormField
                     control={form.control}
@@ -1054,20 +1179,6 @@ function CreateEditSalesForm({
           </div>
         </section>
         <div className="flex justify-end gap-3 mt-8">
-          {!editMode && (
-            <ButtonWithLoader
-              disabledAndLoading={
-                saveAndAddNewMode && createOrUpdateSalesMutation?.isPending
-              }
-              intent="outline"
-              onClick={() => {
-                setSaveAndAddNewMode(true);
-              }}
-              type="submit"
-            >
-              Save & Add New
-            </ButtonWithLoader>
-          )}
           <div className="flex">
             <ButtonWithLoader
               disabledAndLoading={
@@ -1102,11 +1213,27 @@ function CreateEditSalesForm({
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
+          {!editMode && (
+            <ButtonWithLoader
+              disabledAndLoading={
+                saveAndAddNewMode && createOrUpdateSalesMutation?.isPending
+              }
+              className="-order-1"
+              intent="outline"
+              onClick={() => {
+                setSaveAndAddNewMode(true);
+              }}
+              type="submit"
+            >
+              Save & Add New
+            </ButtonWithLoader>
+          )}
         </div>
       </form>
     </Form>
   );
 }
+
 const AmountIndicator = ({ value }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
   return (

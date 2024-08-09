@@ -35,11 +35,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty-state";
 import { useDebounce } from "@/hooks/use-debounce";
-import {
-  extractSerialNumber,
-  getInvoiceStatus,
-  incrementSerialNumber,
-} from "@/utils";
+import { getInvoiceStatus, incrementSerialNumber } from "@/utils";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { ImageGridWithPreviews } from "@/components/image-preview";

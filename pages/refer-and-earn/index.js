@@ -1,10 +1,10 @@
 import { Page, PageHeader } from "@/components/ui/page";
 import { BodyMd, BodySm, HeadingMd } from "@/components/ui/typography";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { useReferAndEarn } from "@/query-mutations/refer-and-earn";
-import { FaqsList } from "@/components/refer-and-earn/faqs-list";
-import { ReferralLinkSection } from "@/components/refer-and-earn/referral-link-section";
-import { RewardsEarnedSection } from "@/components/refer-and-earn/rewards-earned-section";
+import { FaqsList } from "@/features/refer-and-earn/components/faqs-list";
+import { ReferralLinkSection } from "@/features/refer-and-earn/components/referral-link-section";
+import { RewardsEarnedSection } from "@/features/refer-and-earn/components/rewards-earned-section";
+import { useReferAndEarn } from "@/features/refer-and-earn/queries-mutations";
 
 export default function ReferAndEarnPage() {
   const { data, isLoading } = useReferAndEarn();
@@ -55,7 +55,7 @@ export default function ReferAndEarnPage() {
                   {list.Icon}
                 </div>
                 <div>
-                  <BodyMd weight="500">{list.title}</BodyMd>
+                  <BodyMd className="font-medium">{list.title}</BodyMd>
                   <BodySm className="text-default-secondary">
                     {list.subtitle}
                   </BodySm>

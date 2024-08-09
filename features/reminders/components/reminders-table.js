@@ -27,7 +27,7 @@ import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
-import { useDeleteReminder } from "../queries-mutations.";
+import { useDeleteReminder } from "../queries-mutations";
 
 function RemindersTable({
   remindersList,

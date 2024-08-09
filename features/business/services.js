@@ -21,10 +21,9 @@ async function createBusiness(payload) {
 }
 
 async function updateBusinessInfo(formData) {
-  const response = await authAxios.patch(
-    `/business/${formData.get("idx")}/`,
-    formData
-  );
+  const businessIdx = formData.get("idx");
+
+  const response = await authAxios.patch(`/business/${businessIdx}/`, formData);
   return response.data;
 }
 

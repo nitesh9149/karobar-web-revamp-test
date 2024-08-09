@@ -14,7 +14,14 @@ import { Fragment } from "react";
 import { InvoiceTableRow } from "./invoice-table-row";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
-function InvoiceTable({ form, inventorySettings, taxRate, editMode }) {
+function InvoiceTable({
+  form,
+  inventorySettings,
+  transactionSettings,
+  clearAdditionalDetails,
+  taxRate,
+  editMode,
+}) {
   const currencyFormatter = useCurrencyPositionFormatter();
 
   const { fields, append, remove, update } = useFieldArray({
@@ -41,7 +48,7 @@ function InvoiceTable({ form, inventorySettings, taxRate, editMode }) {
   return (
     <>
       <div className="border border-border rounded-4 overflow-hidden">
-        <Table containerClassName="border-none rounded-b-none">
+        <Table containerClassName="border-none rounded-b-none max-h-none">
           <TableHeader>
             <TableRow>
               <TableHead className="border-r border-soft">Name</TableHead>
@@ -62,10 +69,14 @@ function InvoiceTable({ form, inventorySettings, taxRate, editMode }) {
                 key={field.id}
                 editMode={editMode}
                 settings={inventorySettings}
+                transactionSettings={transactionSettings}
                 taxRate={taxRate}
                 field={field}
+                totalFields={fields.length}
+                append={append}
                 index={index}
                 form={form}
+                clearAdditionalDetails={clearAdditionalDetails}
                 remove={remove}
                 update={update}
               />

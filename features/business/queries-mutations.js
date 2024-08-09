@@ -43,7 +43,7 @@ function useBusinessDetail() {
 }
 
 // mutations
-function useUpdateBusinessInfo({ onError }) {
+function useUpdateBusinessInfo({ onSuccess, onError }) {
   const { toast } = useToast();
   const { user, updateUserInfo } = useUserStore(
     useShallow((state) => ({
@@ -99,6 +99,8 @@ function useUpdateBusinessInfo({ onError }) {
           },
         });
       }
+
+      onSuccess?.(data);
 
       toast({
         title: "Business Info Updated Successfully",
