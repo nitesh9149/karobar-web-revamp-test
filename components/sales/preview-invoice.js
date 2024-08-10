@@ -10,7 +10,10 @@ import {
 import { PAYMENT_TYPE_TITLE } from "./payment/payment-form";
 import { useRouter } from "next/router";
 import { Skeleton } from "../ui/skeleton";
-import { useTransactionDetail } from "@/features/transaction/queries-mutations";
+import {
+  useSerialNumbers,
+  useTransactionDetail,
+} from "@/features/transaction/queries-mutations";
 import { useBusinessDetail } from "@/features/business/queries-mutations";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 
@@ -21,6 +24,11 @@ const PreviewInvoice = () => {
   const { data: businessDetail, isBusinessDetailLoading } = useBusinessDetail();
   const { data: paymentMethods, isPaymentMethodsLoading } =
     usePaymentAccounts();
+  const {
+    data: serialNumbers,
+    isLoading: isSerialLoading,
+    isFetching: isSerialFetching,
+  } = useSerialNumbers();
   return (
     <div>
       <div className="flex flex-col md:flex-row gap-y-4 items-start justify-between md:items-center py-6 px-4 md:px-6 bg-background">
@@ -54,6 +62,8 @@ const PreviewInvoice = () => {
             isPdfActions={true}
             paymentMethods={paymentMethods}
             paymentDetails={paymentDetails}
+            serialNumbers={serialNumbers}
+            isSerialLoading={isSerialLoading || isSerialFetching}
           />
         </div>
       </div>

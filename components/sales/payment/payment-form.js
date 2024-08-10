@@ -83,6 +83,7 @@ const PaymentDialogContent = ({
   isEditMode = false,
   children,
   trailingNode,
+  isSerialLoading,
   ...props
 }) => {
   return (
@@ -94,9 +95,13 @@ const PaymentDialogContent = ({
       trailingNode={trailingNode}
       {...props}
     >
-      <Slot type={type} isEditMode={isEditMode}>
-        {children}
-      </Slot>
+      {isSerialLoading ? (
+        <PaymentFormSkeleton />
+      ) : (
+        <Slot type={type} isEditMode={isEditMode}>
+          {children}
+        </Slot>
+      )}
     </DialogContentBordered>
   );
 };
@@ -173,23 +178,12 @@ const PaymentForm = ({
           ? `${partyName} has given ${currencyFormatter(amount ?? 0)} to you.`
           : `You gave ${currencyFormatter(amount ?? 0)} to ${partyName}.`,
       });
-      updatePrefixInLocalStorage({ [type]: receiptNumber.prefix });
-      if (isSaveAndNewMode) {
-        form.reset({
-          receiptNumber: "",
-          totalAmount: "",
-          party: "",
-          note: "",
-          date: new Date(),
-          paymentMethod:
-            paymentMethods?.find(({ account_type }) => account_type === "cash")
-              ?.idx || "",
-          images: [null, null, null],
-        });
-        setSaveAndNewMode(false);
-        return;
+      if (!isEditMode) {
+        updatePrefixInLocalStorage({ [type]: receiptNumber.prefix });
       }
-      closeDialog();
+      if (!isSaveAndNewMode) {
+        closeDialog();
+      }
     },
 
     onError: ({ response }) => {

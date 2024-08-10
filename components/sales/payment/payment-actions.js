@@ -40,7 +40,6 @@ import {
   PaymentForm,
 } from "./payment-form";
 import { useDeletePayment } from "@/features/payment/queries-mutations";
-import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 
 const PaymentActions = ({
   type = PAYMENT_TYPE.paymentIn,
@@ -48,10 +47,11 @@ const PaymentActions = ({
   isPdfActions = false,
   disabled = false,
   paymentMethods,
+  serialNumbers,
+  isSerialLoading,
 }) => {
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
-  const { data: serialNumbers } = useSerialNumbers();
   const {
     dropdownOpen,
     dialogOpen,
@@ -115,12 +115,15 @@ const PaymentActions = ({
                 </>
               </DropdownMenuItem>
             </DialogTrigger>
-
-            <PaymentDialogContent type={type} isEditMode>
+            <PaymentDialogContent
+              type={type}
+              isEditMode
+              isSerialLoading={isSerialLoading}
+            >
               <PaymentForm
-                serialNumbers={serialNumbers}
                 paymentDetails={paymentDetails}
                 paymentMethods={paymentMethods}
+                serialNumbers={serialNumbers}
                 closeDialog={() => {
                   handleDialogItemOpenChange(false);
                   setShowPaymentDialog(false);

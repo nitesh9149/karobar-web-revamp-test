@@ -52,7 +52,7 @@ export const useIncrementSerialNumber = ({
       ? prevSerialNumbers?.find((serial) => {
           const prefix = serial?.prefix === "" ? "None" : serial.prefix;
           return prefix === latestPrefix?.[type];
-        })
+        }) || prevSerialNumbers[0]
       : prevSerialNumbers?.[0]
     : prevSerialNumbers;
 

@@ -3,12 +3,10 @@ import {
   PAYMENT_TYPE_TITLE,
   PaymentDialogContent,
   PaymentForm,
-  PaymentFormSkeleton,
 } from "./payment-form";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
-import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 
 const AddPaymentDialog = ({
@@ -16,10 +14,11 @@ const AddPaymentDialog = ({
   paymentDetails,
   paymentMethods,
   removeSaveAndNew = false,
+  serialNumbers,
+  isSerialLoading = false,
 }) => {
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);
-  const { data, isLoading, isFetching } = useSerialNumbers();
-  const serialNumber = useIncrementSerialNumber({ data, type });
+  const serialNumber = useIncrementSerialNumber({ data: serialNumbers, type });
   return (
     <>
       <Dialog open={showPaymentDialog} onOpenChange={setShowPaymentDialog}>
@@ -28,19 +27,15 @@ const AddPaymentDialog = ({
             Add {PAYMENT_TYPE_TITLE[type]}
           </Button>
         </DialogTrigger>
-        <PaymentDialogContent type={type}>
-          {isLoading || isFetching ? (
-            <PaymentFormSkeleton />
-          ) : (
-            <PaymentForm
-              paymentDetails={paymentDetails || null}
-              paymentMethods={paymentMethods}
-              closeDialog={() => setShowPaymentDialog(false)}
-              removeSaveAndNew={removeSaveAndNew}
-              serialNumber={serialNumber}
-              serialNumbers={data}
-            />
-          )}
+        <PaymentDialogContent type={type} isSerialLoading={isSerialLoading}>
+          <PaymentForm
+            paymentDetails={paymentDetails || null}
+            paymentMethods={paymentMethods}
+            closeDialog={() => setShowPaymentDialog(false)}
+            removeSaveAndNew={removeSaveAndNew}
+            serialNumber={serialNumber}
+            serialNumbers={serialNumbers}
+          />
         </PaymentDialogContent>
       </Dialog>
     </>
