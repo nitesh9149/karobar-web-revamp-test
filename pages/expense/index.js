@@ -11,7 +11,7 @@ import { NextSeo } from "next-seo";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useDebounce } from "@/hooks/use-debounce";
-import { formatBackendDate, incrementSerialNumber } from "@/utils";
+import { formatBackendDate } from "@/utils";
 import {
   useInfiniteTransactions,
   useSerialNumbers,
@@ -24,6 +24,7 @@ import {
 } from "@/features/income-expense/components/filter";
 import { IncomeExpenseTable } from "@/features/income-expense/components/income-expense-table";
 import { AddEditIncomeExpenseDialog } from "@/features/income-expense/components/add-edit-income-expense-dialog";
+import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 
 export default function ExpensesPage() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -36,12 +37,15 @@ export default function ExpensesPage() {
   });
   const debouncedSearchValue = useDebounce(searchTerm);
   const { data: paymentMethods } = usePaymentAccounts();
-  const { data: serialNumbers } = useSerialNumbers();
-  const prevSerialNumber = incrementSerialNumber(
-    serialNumbers,
-    false,
-    "expense"
-  );
+  const {
+    data: serialNumbers,
+    isLoading: isSerialLoading,
+    isFetching: isSerialFetching,
+  } = useSerialNumbers();
+  const prevSerialNumber = useIncrementSerialNumber({
+    data: serialNumbers,
+    type: "expense",
+  });
 
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
     useInfiniteTransactions({
@@ -78,6 +82,7 @@ export default function ExpensesPage() {
             <IncomeExpensePageAction
               paymentMethods={paymentMethods}
               prevSerialNumber={prevSerialNumber}
+              isSerialLoading={isSerialLoading || isSerialFetching}
               type="expense"
             />
           </ResponsivePageHeader>
@@ -132,6 +137,7 @@ export default function ExpensesPage() {
             <EmptyFooter>
               <AddEditIncomeExpenseDialog
                 isDisableSaveAndAddnew={true}
+                isSerialLoading={isSerialLoading || isSerialFetching}
                 type="expense"
                 paymentMethods={paymentMethods}
                 prevSerialNumber={prevSerialNumber}
