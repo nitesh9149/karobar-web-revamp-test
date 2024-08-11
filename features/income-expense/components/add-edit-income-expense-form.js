@@ -266,6 +266,7 @@ const IncomeExpenseForm = ({
                           {...field}
                           type={type}
                           disabled={disableField}
+                          serialNumbers={prevSerialNumber}
                           showSelect={false}
                         />
                       </FormControl>
