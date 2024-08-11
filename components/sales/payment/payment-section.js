@@ -259,7 +259,11 @@ const PaymentRow = ({
       >
         <TableCell>
           <div className="space-y-1">
-            {payment?.number || TABLE_FALLBACK_TEXT}
+            {payment?.number ? (
+              <TextHoverCard text={payment.number} />
+            ) : (
+              TABLE_FALLBACK_TEXT
+            )}
             <ImageGridWithPreviews
               images={[payment?.image_1, payment?.image_2, payment?.image_3]}
             />
