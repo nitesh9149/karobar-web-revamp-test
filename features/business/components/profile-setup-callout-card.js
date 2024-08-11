@@ -34,35 +34,31 @@ import { DistrictComboBox } from "./district-combobox";
 import { MunicipalityComboBox } from "./municipality-combobox";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useBusinessDetail, useUpdateBusinessInfo } from "../queries-mutations";
+import { useUpdateBusinessInfo } from "../queries-mutations";
 import { useBusinessStore } from "@/stores/business";
 
 function BusinessProfileCompleteCicularProgressBar() {
   let progress = 0;
+  const business = useBusinessStore((state) => state.business);
 
-  // TODO: use zustand store or react context for accessing additional Information
-  const { data: businessDetail } = useBusinessDetail();
+  const accessorKeys = [
+    "businessDetail",
+    "province",
+    "district",
+    "municipality",
+    "address",
+  ];
 
-  if (businessDetail) {
-    const accessorKeys = [
-      "business_type",
-      "province",
-      "district",
-      "municipality",
-      "address",
-    ];
+  let populatedFields = 0;
+  const totalFields = accessorKeys.length;
 
-    let populatedFields = 0;
-    const totalFields = accessorKeys.length;
+  accessorKeys.forEach((accessorKey) => {
+    if (business[accessorKey]) {
+      populatedFields++;
+    }
+  });
 
-    accessorKeys.forEach((accessorKey) => {
-      if (businessDetail[accessorKey]) {
-        populatedFields++;
-      }
-    });
-
-    progress = (populatedFields / totalFields) * 100;
-  }
+  progress = (populatedFields / totalFields) * 100;
 
   const radius = 40;
   const circumference = 2 * Math.PI * radius;

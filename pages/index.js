@@ -41,13 +41,13 @@ import { RecentTransactions } from "@/features/dashboard/components/recent-trans
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useShallow } from "zustand/react/shallow";
-import { useBusinessDetail } from "@/features/business/queries-mutations";
 import {
   DashboardCard,
   DashboardContent,
   DashboardHeader,
 } from "@/features/dashboard/components/dashboard-card";
 import { AMOUNT_VISIBILITY_KEY } from "@/data/constants";
+import { useBusinessStore } from "@/stores/business";
 
 function useAmountVisibility() {
   const [amountVisibility, setAmountVisibility] = useState(
@@ -75,15 +75,15 @@ function DashboardPage() {
     }))
   );
 
-  const { data: businessDetail } = useBusinessDetail();
+  const business = useBusinessStore((state) => state.business);
 
   const businessProfileSetupComplete = [
-    "business_type",
+    "businessType",
     "province",
     "district",
     "municipality",
     "address",
-  ].every((key) => businessDetail?.[key]);
+  ].every((key) => business[key]);
 
   return (
     <Page>

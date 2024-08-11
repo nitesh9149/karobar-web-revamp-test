@@ -39,7 +39,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/router";
-import { calculateOpeningBalanceType } from "../utils";
+import { calculateBalanceType } from "../utils";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
@@ -84,7 +84,7 @@ function PartyOpeningBalanceForm({
     defaultValues: {
       date,
       balance: Math.abs(balance),
-      balanceType: calculateOpeningBalanceType(balance),
+      balanceType: calculateBalanceType(balance),
     },
   });
 
