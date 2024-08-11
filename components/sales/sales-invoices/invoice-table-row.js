@@ -123,9 +123,9 @@ const InvoiceTableRow = ({
               <FormItem className="h-full">
                 <ItemsComboBox
                   isInvoiceInput={true}
-                  autoFocus={
-                    transactionSettings.setCashSaleByDefault && !editMode
-                  }
+                  // autoFocus={
+                  //   transactionSettings.setCashSaleByDefault && !editMode
+                  // }
                   className={cn(
                     "relative",
                     settings.itemWiseDiscount && settings.itemWiseTax
