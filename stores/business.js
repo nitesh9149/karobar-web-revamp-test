@@ -12,7 +12,12 @@ const useBusinessStore = create((set) => ({
   settings: null,
 
   updateBusinessInfo(updatedData) {
-    set((state) => ({ business: { ...state.business, ...updatedData } }));
+    set((state) => ({
+      business: {
+        ...state.business,
+        ...updatedData,
+      },
+    }));
   },
 
   async fetchAndPopulateBusinessStore() {

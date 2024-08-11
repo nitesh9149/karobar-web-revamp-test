@@ -47,7 +47,7 @@ import {
   PARTY_OPENING_BALANCE_TYPE,
   PARTY_OPENING_BALANCE_TYPES,
 } from "../constants";
-import { calculateOpeningBalanceType } from "../utils";
+import { calculateBalanceType } from "../utils";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 import { useBusinessStore } from "@/stores/business";
 
@@ -107,7 +107,7 @@ const AddEditPartyForm = ({
       },
       phoneNumber: partyDetail?.phone_number || "",
       partyType: partyDetail?.party_type ?? CUSTOMER,
-      paymentType: calculateOpeningBalanceType(+partyDetail?.opening_balance),
+      paymentType: calculateBalanceType(+partyDetail?.opening_balance),
       partyAddress: partyDetail?.address ?? "",
       partyEmail: partyDetail?.email ?? "",
       asOfDate: partyDetail?.opening_date
