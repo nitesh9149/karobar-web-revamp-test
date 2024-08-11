@@ -1,32 +1,28 @@
-import { useBusiness } from "@/context/business";
 import {
   getInventorySettings,
   updateInventorySettings,
 } from "@/services/inventory-settings";
+import { useBusinessStore } from "@/stores/business";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 function useInventorySettings(options) {
-  const {
-    business: { business },
-  } = useBusiness();
+  const businessIdx = useBusinessStore((state) => state.business.idx);
   return useQuery({
-    queryKey: ["inventory-settings", business.idx],
-    queryFn: getInventorySettings(business.idx),
+    queryKey: ["inventory-settings", businessIdx],
+    queryFn: getInventorySettings(businessIdx),
     ...options,
   });
 }
 
 function useUpdateInventorySettings({ onSuccess, onError } = {}) {
   const queryClient = useQueryClient();
-  const {
-    business: { business },
-  } = useBusiness();
+  const businessIdx = useBusinessStore((state) => state.business.idx);
   return useMutation({
-    mutationFn: updateInventorySettings(business.idx),
+    mutationFn: updateInventorySettings(businessIdx),
     onSuccess(data) {
       queryClient.invalidateQueries({
-        queryKey: ["inventory-settings", business.idx],
+        queryKey: ["inventory-settings", businessIdx],
       });
       onSuccess?.(data);
     },

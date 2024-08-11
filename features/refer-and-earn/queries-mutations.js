@@ -1,4 +1,3 @@
-import { useBusiness } from "@/context/business";
 import {
   getReferAndEarn,
   getWithdrawalHistory,
@@ -8,20 +7,14 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 function useReferAndEarn() {
-  const {
-    business: { business },
-  } = useBusiness();
   return useQuery({
-    queryKey: ["refer-earn-list", business.idx],
+    queryKey: ["refer-earn-list"],
     queryFn: getReferAndEarn(),
   });
 }
 function useWithdrawalHistory(params) {
-  const {
-    business: { business },
-  } = useBusiness();
   return useQuery({
-    queryKey: ["withdrawal-history-list", business.idx, params],
+    queryKey: ["withdrawal-history-list", params],
     queryFn: getWithdrawalHistory(params),
   });
 }

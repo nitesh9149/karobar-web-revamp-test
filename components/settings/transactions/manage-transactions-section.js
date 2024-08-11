@@ -11,17 +11,18 @@ import { BodyMd, BodySm } from "@/components/ui/typography";
 import { debounce } from "lodash";
 import React from "react";
 import { DecimalPlacesSection } from "../inventory/manage-inventory-section";
-import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
 import { useUpdateTransactionSettings } from "@/query-mutations/transaction-settings";
 import Link from "next/link";
+import { useBusinessStore } from "@/stores/business";
 
 export const ManageTransactionsSection = () => {
   const { mutate } = useUpdateTransactionSettings();
-  const { updateTransactionSetting, transactionSettings } = useFeatureSetting(
+
+  const { transactionSettings, updateTransactionSettings } = useBusinessStore(
     useShallow((state) => ({
-      transactionSettings: state.transactionSettings,
-      updateTransactionSetting: state.updateTransactionSetting,
+      transactionSettings: state.settings.transactionSettings,
+      updateTransactionSettings: state.updateTransactionSettings,
     }))
   );
 
@@ -38,7 +39,7 @@ export const ManageTransactionsSection = () => {
               <Switch
                 defaultChecked={transactionSettings?.[value] ?? false}
                 onCheckedChange={debounce((checked) => {
-                  updateTransactionSetting({ [value]: checked });
+                  updateTransactionSettings({ [value]: checked });
                   mutate({ meta: { [mutateValue]: checked } });
                 }, 300)}
               />
@@ -89,7 +90,7 @@ export const ManageTransactionsSection = () => {
                 transactionSettings?.enableTransactionPrefixes || false
               }
               onCheckedChange={debounce((checked) => {
-                updateTransactionSetting({
+                updateTransactionSettings({
                   enableTransactionPrefixes: checked,
                 });
                 mutate({ meta: { enable_transaction_prefixes: checked } });
@@ -142,7 +143,7 @@ export const ManageTransactionsSection = () => {
                 <DecimalPlacesSection
                   value={transactionSettings.decimalPlaces}
                   onChange={debounce((value) => {
-                    updateTransactionSetting({ decimalPlaces: value });
+                    updateTransactionSettings({ decimalPlaces: value });
                     mutate({ meta: { decimal_places: value } });
                   }, 300)}
                 />
@@ -150,7 +151,7 @@ export const ManageTransactionsSection = () => {
                 <Switch
                   defaultChecked={transactionSettings?.[value] ?? false}
                   onCheckedChange={debounce((checked) => {
-                    updateTransactionSetting({ [value]: checked });
+                    updateTransactionSettings({ [value]: checked });
                     mutate({ meta: { [mutateValue]: checked } });
                   }, 300)}
                 />

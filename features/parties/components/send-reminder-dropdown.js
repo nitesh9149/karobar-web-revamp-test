@@ -28,15 +28,14 @@ import {
   useChangePartyShareCode,
   useCreateOrUpdateParty,
   useEnableShareLinkAndGenerateShareCode,
-  usePartyDetail,
 } from "../queries-mutations";
 import { PARTY_STATUS } from "../constants";
-import { useBusiness } from "@/context/business";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useBusinessDetail } from "@/features/business/queries-mutations";
 import { getPartyStatus } from "../utils";
 import { AddEditReminderForm } from "@/features/reminders/components/add-edit-reminder-form";
+import { useBusinessStore } from "@/stores/business";
 
 const WHATS_APP_LINE_BREAK = "%0a";
 
@@ -48,7 +47,7 @@ function SendReminderDropdown({
   shareCode,
 }) {
   const { toast } = useToast();
-  const { business } = useBusiness();
+  const business = useBusinessStore((state) => state.business);
   const { data: businessDetail } = useBusinessDetail();
 
   const [dropdownOpen, setDropdownOpen] = useState(false);

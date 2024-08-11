@@ -9,8 +9,8 @@ import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
 import { incrementSerialNumber } from "@/utils";
 import { useSerialNumbers } from "@/features/transaction/queries-mutations";
-import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
+import { useBusinessStore } from "@/stores/business";
 
 const AddPaymentDialog = ({
   type,
@@ -19,9 +19,10 @@ const AddPaymentDialog = ({
   removeSaveAndNew = false,
 }) => {
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);
-  const { transactionSettings } = useFeatureSetting(
+
+  const { transactionSettings } = useBusinessStore(
     useShallow((state) => ({
-      transactionSettings: state.transactionSettings,
+      transactionSettings: state.settings.transactionSettings,
     }))
   );
 

@@ -35,7 +35,7 @@ import { MunicipalityComboBox } from "./municipality-combobox";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useBusinessDetail, useUpdateBusinessInfo } from "../queries-mutations";
-import { useBusiness } from "@/context/business";
+import { useBusinessStore } from "@/stores/business";
 
 function BusinessProfileCompleteCicularProgressBar() {
   let progress = 0;
@@ -149,7 +149,7 @@ const schema = z.object({
 
 function MultiStepBusinessForm({ afterSuccess }) {
   const [step, setStep] = useState(0);
-  const { business } = useBusiness();
+  const business = useBusinessStore((state) => state.business);
 
   const businessIdx = business.business.idx;
 

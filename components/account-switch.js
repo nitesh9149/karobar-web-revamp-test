@@ -16,7 +16,6 @@ import { useForm } from "react-hook-form";
 import { Input, InputwithIcons } from "./ui/input";
 import Avatar from "./avatar";
 import { useToast } from "@/hooks/use-toast";
-import { useBusiness } from "@/context/business";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ProfileTypeRadioGroup } from "./profile-type-radio-group";
@@ -35,25 +34,31 @@ import { useUserCountry } from "@/hooks/use-user-country";
 import { PROFILE_TYPES } from "@/data/constants";
 import { useCreateBusiness } from "@/features/business/queries-mutations";
 import { useUserStore } from "@/stores/user";
+import { useBusinessStore } from "@/stores/business";
+import { useShallow } from "zustand/react/shallow";
+import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/router";
 
 function AccountSwitch() {
-  const user = useUserStore((state) => state.user);
-  const { business, setBusinessInfo } = useBusiness();
-
+  const router = useRouter();
+  const queryClient = useQueryClient();
   const [accountSwitchOpen, setAccountSwitchOpen] = useState(false);
   const [openProfileTypeDialog, setOpenProfileTypeDialog] = useState(false);
-  const businesses = user.businesses;
+  const businesses = useUserStore((state) => state.user.businesses);
+  const [business, switchBusiness] = useBusinessStore(
+    useShallow((state) => [state.business, state.switchBusiness])
+  );
 
   return (
     <>
       <Select
         value={business}
         open={accountSwitchOpen}
-        onValueChange={(businessIdx) => {
-          const business = businesses.find(
-            (business) => business.business.idx === businessIdx
-          );
-          setBusinessInfo(business);
+        onValueChange={(idx) => {
+          switchBusiness(idx, () => {
+            router.push("/");
+            queryClient.removeQueries({ queryKey: ["business"] });
+          });
         }}
         onOpenChange={setAccountSwitchOpen}
       >
@@ -66,18 +71,18 @@ function AccountSwitch() {
             {business ? (
               <div className="flex items-center gap-2">
                 <div className="flex-shrink-0 overflow-hidden relative w-10 h-10 rounded-full">
-                  {business.business.photo ? (
+                  {business.photo ? (
                     <figure className="bg-secondary w-full h-full">
                       <Image
                         fill
-                        src={business.business.photo}
-                        alt={business.business.name}
+                        src={business.photo}
+                        alt={business.name}
                         className="object-cover"
                       />
                     </figure>
                   ) : (
                     <Avatar
-                      fallback={getFirstCharUpperCase(business.business.name)}
+                      fallback={getFirstCharUpperCase(business.name)}
                       className="w-full h-full"
                     />
                   )}
@@ -86,7 +91,7 @@ function AccountSwitch() {
                   as="h3"
                   className="truncate max-w-[130px] text-sidebar-neutral-12 font-semibold"
                 >
-                  {business.business.name}
+                  {business.name}
                 </BodySm>
               </div>
             ) : null}

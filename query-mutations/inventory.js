@@ -1,4 +1,3 @@
-import { useBusiness } from "@/context/business";
 import {
   addReduceStock,
   deleteInventoryItem,
@@ -257,35 +256,26 @@ function useDeleteItemPermanently({ onSuccess, onError } = {}) {
 
 //inventory batches
 function useAllInventoryBatches(idx) {
-  const {
-    business: { business },
-  } = useBusiness();
   return useQuery({
-    queryKey: ["inventory", "all", "batch", business.idx],
+    queryKey: ["inventory", "all", "batch"],
     queryFn: getAllInventoryBatches(idx),
   });
 }
 
 function useInventoryBatches(params) {
-  const {
-    business: { business },
-  } = useBusiness();
   return useQuery({
-    queryKey: ["inventory", "batches", params, business.idx],
+    queryKey: ["inventory", "batches", params],
     queryFn: getInventoryBatchList(params),
   });
 }
 
 function useUpdateBatch({ id, itemId, onSuccess, onError }) {
   const queryClient = useQueryClient();
-  const {
-    business: { business },
-  } = useBusiness();
   return useMutation({
     mutationFn: updateInventoryBatches(id),
     onSuccess(data) {
       queryClient.invalidateQueries({
-        queryKey: ["inventory", "batches", itemId, business.idx],
+        queryKey: ["inventory", "batches", itemId],
       });
       onSuccess?.(data);
     },
@@ -297,18 +287,8 @@ function useUpdateBatch({ id, itemId, onSuccess, onError }) {
 
 //inventory serial numbers
 function useInventorySerialNumbers(params, options) {
-  const {
-    business: { business },
-  } = useBusiness();
   return useQuery({
-    queryKey: [
-      "inventory",
-      "serial",
-      "list",
-      params?.item,
-      business.idx,
-      params,
-    ],
+    queryKey: ["inventory", "serial", "list", params?.item, params],
     queryFn: getInventorySerialNumberList(params),
     ...options,
     placeholderData: keepPreviousData,
@@ -317,14 +297,11 @@ function useInventorySerialNumbers(params, options) {
 
 function useUpdateSerialNumber({ id, itemId, onSuccess, onError }) {
   const queryClient = useQueryClient();
-  const {
-    business: { business },
-  } = useBusiness();
   return useMutation({
     mutationFn: updateSerialNumber(id),
     onSuccess(data) {
       queryClient.invalidateQueries({
-        queryKey: ["inventory", "serial", "list", itemId, business.idx],
+        queryKey: ["inventory", "serial", "list", itemId],
       });
       onSuccess?.(data);
     },
@@ -336,14 +313,11 @@ function useUpdateSerialNumber({ id, itemId, onSuccess, onError }) {
 
 function useReduceSerialNumber({ id, onSuccess, onError }) {
   const queryClient = useQueryClient();
-  const {
-    business: { business },
-  } = useBusiness();
   return useMutation({
     mutationFn: reduceSerialNumber(id),
     onSuccess(data) {
       queryClient.invalidateQueries({
-        queryKey: ["inventory", "serial", "list", id, business.idx],
+        queryKey: ["inventory", "serial", "list", id],
       });
       onSuccess?.(data);
     },
@@ -358,14 +332,11 @@ function useDeleteInventorySerialNumber(
   { itemId, onSuccess, onError } = {}
 ) {
   const queryClient = useQueryClient();
-  const {
-    business: { business },
-  } = useBusiness();
   return useMutation({
     mutationFn: deleteInventorySerialNumber(id),
     onSuccess(data) {
       queryClient.invalidateQueries({
-        queryKey: ["inventory", "serial", "list", itemId, business.idx],
+        queryKey: ["inventory", "serial", "list", itemId],
       });
       onSuccess?.(data);
     },

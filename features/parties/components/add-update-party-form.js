@@ -23,7 +23,6 @@ import { Fragment, forwardRef, useEffect, useState } from "react";
 import { formatISO } from "date-fns";
 import { useRouter } from "next/router";
 import { useForm } from "react-hook-form";
-import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -50,6 +49,7 @@ import {
 } from "../constants";
 import { calculateOpeningBalanceType } from "../utils";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
+import { useBusinessStore } from "@/stores/business";
 
 const CUSTOMER = "customer";
 const SUPPLIER = "supplier";
@@ -83,12 +83,12 @@ const AddEditPartyForm = ({
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
 
   const { uploadPartyImage, partyCategory, transactionLinkSharing } =
-    useFeatureSetting(
+    useBusinessStore(
       useShallow((state) => ({
-        uploadPartyImage: state.partySettings.uploadPartyImage,
-        partyCategory: state.partySettings.partyCategory,
+        uploadPartyImage: state.settings.partySettings.uploadPartyImage,
+        partyCategory: state.settings.partySettings.partyCategory,
         transactionLinkSharing:
-          state.transactionSettings.transactionLinkSharing,
+          state.settings.transactionSettings.transactionLinkSharing,
       }))
     );
 

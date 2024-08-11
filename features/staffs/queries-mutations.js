@@ -1,4 +1,3 @@
-import { useBusiness } from "@/context/business";
 import {
   createStaff,
   deleteStaff,
@@ -15,12 +14,9 @@ import {
 } from "@tanstack/react-query";
 
 function useInfiniteStaffs() {
-  const {
-    business: { business },
-  } = useBusiness();
   return useInfiniteQuery({
     initialPageParam: 1,
-    queryKey: ["staffs", business.idx],
+    queryKey: ["staffs"],
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
@@ -30,11 +26,8 @@ function useInfiniteStaffs() {
 }
 
 function usePermissions() {
-  const {
-    business: { business },
-  } = useBusiness();
   return useQuery({
-    queryKey: ["permissions", business.idx],
+    queryKey: ["permissions"],
     queryFn: getPermissions(),
   });
 }

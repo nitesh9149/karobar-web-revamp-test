@@ -1,6 +1,5 @@
-import { useBusiness } from "@/context/business";
 import { useToast } from "@/hooks/use-toast";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   createBusiness,
   getBusinessCategories,
@@ -9,6 +8,8 @@ import {
 } from "./services";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
+import { useBusinessStore } from "@/stores/business";
+import { useRouter } from "next/router";
 
 const businessKeys = {
   all: ["user", "business"],
@@ -33,16 +34,15 @@ function useBusinessCategories() {
 }
 
 function useBusinessDetail() {
-  const {
-    business: { business },
-  } = useBusiness();
+  const businessIdx = useBusinessStore((state) => state.business.idx);
   return useQuery({
-    queryKey: businessKeys.detail(business.idx),
-    queryFn: () => getBusinessDetail(business.idx),
+    queryKey: businessKeys.detail(businessIdx),
+    queryFn: () => getBusinessDetail(businessIdx),
   });
 }
 
 // mutations
+
 function useUpdateBusinessInfo({ onSuccess, onError }) {
   const { toast } = useToast();
   const { user, updateUserInfo } = useUserStore(
@@ -52,7 +52,9 @@ function useUpdateBusinessInfo({ onSuccess, onError }) {
     }))
   );
 
-  const { business, setBusinessInfo } = useBusiness();
+  const [business, updateBusinessInfoState] = useBusinessStore(
+    useShallow((state) => [state.business, state.updateBusinessInfo])
+  );
 
   return useMutation({
     mutationFn: updateBusinessInfo,
@@ -67,7 +69,7 @@ function useUpdateBusinessInfo({ onSuccess, onError }) {
         fieldsStoredInBusinessAndUserBackEndToFrontEndMap
       ).some(
         ([backEndKey, frontEndKey]) =>
-          data[backEndKey] !== business.business[frontEndKey]
+          data[backEndKey] !== business[frontEndKey]
       );
 
       if (businessValueChanged) {
@@ -84,6 +86,7 @@ function useUpdateBusinessInfo({ onSuccess, onError }) {
               business: { ...business.business, ...updatedBusinessInfo },
             };
           }
+
           return business;
         });
 
@@ -91,17 +94,12 @@ function useUpdateBusinessInfo({ onSuccess, onError }) {
           businesses: newBusinesses,
         });
 
-        setBusinessInfo({
-          ...business,
-          business: {
-            ...business.business,
-            ...updatedBusinessInfo,
-          },
+        updateBusinessInfoState({
+          ...updatedBusinessInfo,
         });
       }
 
       onSuccess?.(data);
-
       toast({
         title: "Business Info Updated Successfully",
       });
@@ -114,7 +112,9 @@ function useUpdateBusinessInfo({ onSuccess, onError }) {
 }
 
 function useCreateBusiness({ onSuccess, onError, ...options } = {}) {
-  const { setBusinessInfo } = useBusiness();
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const switchBusiness = useBusinessStore((state) => state.switchBusiness);
   const updateUserInfo = useUserStore((state) => state.updateUserInfo);
 
   return useMutation({
@@ -123,7 +123,11 @@ function useCreateBusiness({ onSuccess, onError, ...options } = {}) {
       const businesses = data.businesses;
       const newlyCreatedBusiness = businesses[0];
       updateUserInfo(businesses);
-      setBusinessInfo(newlyCreatedBusiness);
+      switchBusiness(newlyCreatedBusiness?.idx, () => {
+        router.push("/");
+        queryClient.removeQueries({ queryKey: ["business"] });
+      });
+
       onSuccess?.(data);
     },
     onError(error) {

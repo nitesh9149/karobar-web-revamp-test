@@ -1,28 +1,23 @@
-import { useBusiness } from "@/context/business";
 import {
   getTransactionSettings,
   updateTransactionSettings,
 } from "@/services/transaction-settings";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useBusinessStore } from "@/stores/business";
+import { useMutation, useQuery } from "@tanstack/react-query";
 
 function useTransactionSettings(options) {
-  const {
-    business: { business },
-  } = useBusiness();
+  const businessIdx = useBusinessStore((state) => state.business.idx);
   return useQuery({
-    queryKey: ["transaction-settings", business.idx],
-    queryFn: getTransactionSettings(business.idx),
+    queryKey: ["transaction-settings", businessIdx],
+    queryFn: getTransactionSettings(businessIdx),
     ...options,
   });
 }
 
 function useUpdateTransactionSettings({ onSuccess, onError } = {}) {
-  const queryClient = useQueryClient();
-  const {
-    business: { business },
-  } = useBusiness();
+  const businessIdx = useBusinessStore((state) => state.business.idx);
   return useMutation({
-    mutationFn: updateTransactionSettings(business.idx),
+    mutationFn: updateTransactionSettings(businessIdx),
     onSuccess(data) {
       onSuccess?.(data);
     },

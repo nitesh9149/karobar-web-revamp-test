@@ -1,28 +1,23 @@
-import { useBusiness } from "@/context/business";
 import {
   getInvoiceSettings,
   updateInvoiceSettings,
 } from "@/services/invoice-settings";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useBusinessStore } from "@/stores/business";
+import { useMutation, useQuery } from "@tanstack/react-query";
 
 function useInvoiceSettings(options) {
-  const {
-    business: { business },
-  } = useBusiness();
+  const businessIdx = useBusinessStore((state) => state.business.idx);
   return useQuery({
-    queryKey: ["invoice-settings", business.idx],
-    queryFn: getInvoiceSettings(business.idx),
+    queryKey: ["invoice-settings", businessIdx],
+    queryFn: getInvoiceSettings(businessIdx),
     ...options,
   });
 }
 
 function useUpdateInvoiceSettings({ onSuccess, onError } = {}) {
-  const queryClient = useQueryClient();
-  const {
-    business: { business },
-  } = useBusiness();
+  const businessIdx = useBusinessStore((state) => state.business.idx);
   return useMutation({
-    mutationFn: updateInvoiceSettings(business.idx),
+    mutationFn: updateInvoiceSettings(businessIdx),
     onSuccess(data) {
       // queryClient.invalidateQueries({
       //   queryKey: ["invoice-settings", business.idx],

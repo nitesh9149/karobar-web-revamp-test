@@ -6,24 +6,23 @@ import {
   SelectContent,
   SelectItem,
   SelectItemText,
-  SelectItemWithItemText,
   SelectLoader,
   SelectTrigger,
   SelectValue,
 } from "./ui/select";
 import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 import { cn, extractPrefixOptions } from "@/utils";
-import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
+import { useBusinessStore } from "@/stores/business";
 
 const PrefixAndSerialInput = React.forwardRef(
   (
     { disabled, value, onChange, type, error, placeholder, showSelect = true },
     ref
   ) => {
-    const { transactionSettings } = useFeatureSetting(
+    const { transactionSettings } = useBusinessStore(
       useShallow((state) => ({
-        transactionSettings: state.transactionSettings,
+        transactionSettings: state.settings.transactionSettings,
       }))
     );
 

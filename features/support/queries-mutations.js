@@ -1,4 +1,3 @@
-import { useBusiness } from "@/context/business";
 import {
   createTicket,
   getContactInfo,
@@ -27,12 +26,9 @@ function useFaqs(params = {}) {
   params.platform = "web";
   params.language = "english";
   params.ordering = "order";
-  const {
-    business: { business },
-  } = useBusiness();
   return useInfiniteQuery({
     initialPageParam: 1,
-    queryKey: ["tutorials", business.idx, params],
+    queryKey: ["tutorials", params],
     queryFn: getFaqs(params),
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
@@ -47,12 +43,9 @@ function useFaqsCategories(params = {}) {
   params.platform = "web";
   params.language = "english";
   params.ordering = "order";
-  const {
-    business: { business },
-  } = useBusiness();
   return useInfiniteQuery({
     initialPageParam: 1,
-    queryKey: ["faq-categories", business.idx, params],
+    queryKey: ["faq-categories", params],
     queryFn: getFaqsCategories(params),
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
@@ -66,21 +59,15 @@ function useFaqCategoryDetail(idx, params) {
   params.country = user?.country.code;
   params.language = "english";
   params.ordering = "order";
-  const {
-    business: { business },
-  } = useBusiness();
   return useQuery({
-    queryKey: ["faq-categories-detail", business.idx, idx, params],
+    queryKey: ["faq-categories-detail", idx, params],
     queryFn: getFaqCategoryDetail(idx, params),
   });
 }
 
 function useTickets(params) {
-  const {
-    business: { business },
-  } = useBusiness();
   return useQuery({
-    queryKey: ["tickets", business.idx, params],
+    queryKey: ["tickets", params],
     queryFn: getTickets(params),
     placeholderData: keepPreviousData,
   });
@@ -89,11 +76,8 @@ function useTickets(params) {
 function useContactInfo(params = {}) {
   const user = useUserStore((state) => state.user);
   params.country = user?.country.code;
-  const {
-    business: { business },
-  } = useBusiness();
   return useQuery({
-    queryKey: ["contact-info", business.idx, params],
+    queryKey: ["contact-info", params],
     queryFn: getContactInfo(params),
   });
 }
@@ -104,12 +88,9 @@ function useTutorials(params = {}) {
   params.platform = "web";
   params.language = "english";
   params.ordering = "order";
-  const {
-    business: { business },
-  } = useBusiness();
   return useInfiniteQuery({
     initialPageParam: 1,
-    queryKey: ["tutorials", business.idx, params],
+    queryKey: ["tutorials", params],
     queryFn: getTutorials(params),
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
@@ -124,11 +105,8 @@ function useFeaturedTutorials(params = {}) {
   params.platform = "web";
   params.language = "english";
   params.ordering = "order";
-  const {
-    business: { business },
-  } = useBusiness();
   return useQuery({
-    queryKey: ["tutorials-featured", business.idx, params],
+    queryKey: ["tutorials-featured", params],
     queryFn: getFeaturedTutorials(params),
   });
 }
@@ -140,16 +118,14 @@ function useTutorialCategories(params = {}) {
   params.language = "english";
   params.page_size = 1000;
   params.ordering = "order";
-  const {
-    business: { business },
-  } = useBusiness();
   return useQuery({
-    queryKey: ["tutorial-categories", business.idx, params],
+    queryKey: ["tutorial-categories", params],
     queryFn: getTutorialCategories(params),
   });
 }
 
 // mutations
+
 function useCreateTicket({ onSuccess, onError }) {
   const queryClient = useQueryClient();
   return useMutation({

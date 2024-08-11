@@ -28,10 +28,10 @@ import { REGION } from "@/config/region";
 import { BusinessCategoryComboBox } from "@/components/business-category-combobox";
 import Cookies from "js-cookie";
 import { BUSINESS_IDX, PROFILE_TYPES } from "@/data/constants";
-import { useBusiness } from "@/context/business";
 import { useCreateBusiness } from "@/features/business/queries-mutations";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
+import { useBusinessStore } from "@/stores/business";
 
 function AccountSetup({ profileType, stepBack }) {
   const router = useRouter();
@@ -44,7 +44,9 @@ function AccountSetup({ profileType, stepBack }) {
     }))
   );
 
-  const { setBusinessInfo } = useBusiness();
+  const updateBusinessInfo = useBusinessStore(
+    (state) => state.updateBusinessInfo
+  );
 
   const countryCode = REGION.countries.find(
     (country) => country.code === user.country?.code
@@ -65,6 +67,7 @@ function AccountSetup({ profileType, stepBack }) {
 
   async function onSubmit(values) {
     const { name, businessName, businessCategory, country } = values;
+
     let payload = {
       // If user already has a country configured
       // then simply use that country.
@@ -104,7 +107,7 @@ function AccountSetup({ profileType, stepBack }) {
           Cookies.set(BUSINESS_IDX, business.business.idx, {
             expires: 30,
           });
-          setBusinessInfo(business);
+          updateBusinessInfo(business);
           router.push("/");
           form.reset();
         } else {

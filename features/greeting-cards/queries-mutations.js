@@ -1,19 +1,12 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useBusiness } from "@/context/business";
-import {
-  getGreetingCards,
-  getGreetingCardsDetail,
-} from "./services";
+import { getGreetingCards, getGreetingCardsDetail } from "./services";
 import { useUserStore } from "@/stores/user";
 
 function useGreetingCards({ params } = {}) {
-  const {
-    business: { business },
-  } = useBusiness();
   const user = useUserStore((state) => state.user);
   params.country = user?.country.code;
   return useQuery({
-    queryKey: ["greeting-card-categories", business.idx, params],
+    queryKey: ["greeting-card-categories", params],
     queryFn: getGreetingCards(params),
     placeholderData: keepPreviousData,
   });

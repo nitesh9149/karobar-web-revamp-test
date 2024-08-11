@@ -1,5 +1,4 @@
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useNumberToWordFormatter } from "@/hooks/use-number-to-words-formatter";
 import {
   Document,
@@ -12,7 +11,7 @@ import {
   Svg,
 } from "@react-pdf/renderer";
 import { PAYMENT_TYPE_TITLE } from "./payment-form";
-import { useBusiness } from "@/context/business";
+import { useBusinessStore } from "@/stores/business";
 
 const pdfStyleFn = () => {
   //page size will be checked and scale will be set accordingly.
@@ -118,9 +117,7 @@ const InfoText = ({ label, value }) => {
 };
 
 const PaymentDetailSection = ({ paymentDetails, pdfStyle }) => {
-  // const dateFormatter = useDateFormatter();
   const dateFormatter = () => {};
-  // const business = useBusiness();
   return (
     <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}>
       <View style={pdfStyle.flexCol}>
@@ -266,8 +263,7 @@ const SignatureSection = ({ businessDetail, pdfStyle }) => {
 
 const PreviewPaymentPdf = ({ businessDetail, paymentDetails }) => {
   const pdfStyle = pdfStyleFn();
-  const business = useBusiness();
-  console.log({ business });
+  const business = useBusinessStore((state) => state.business);
   return (
     <Document>
       <Page size="A4" style={pdfStyle.page}>

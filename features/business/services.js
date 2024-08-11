@@ -5,6 +5,13 @@ async function getBusinessList() {
   return response.data.results;
 }
 
+async function getBusinessDetailWithRolesAndPermissions(id) {
+  const response = await authAxios.get(
+    `/business/${id}/roles-and-permissions/`
+  );
+  return response.data;
+}
+
 async function getBusinessDetail(id) {
   const response = await authAxios.get(`/business/${id}/`);
   return response.data;
@@ -33,4 +40,5 @@ export {
   createBusiness,
   updateBusinessInfo,
   getBusinessDetail,
+  getBusinessDetailWithRolesAndPermissions,
 };

@@ -57,7 +57,10 @@ import { DateRangeFilter } from "@/components/date-range-filter";
 import { Dialog } from "@/components/ui/dialog";
 import { DateTooltip } from "@/components/date-tooltip";
 import { RemarkHoverCard } from "@/components/hover-cards";
-import { IncomeExpenseDialogContent, IncomeExpenseForm } from "@/features/income-expense/components/add-edit-income-expense-form";
+import {
+  IncomeExpenseDialogContent,
+  IncomeExpenseForm,
+} from "@/features/income-expense/components/add-edit-income-expense-form";
 
 const ALL_TRANSACTIONS = "all_transactions";
 

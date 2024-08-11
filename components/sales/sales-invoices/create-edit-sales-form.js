@@ -56,11 +56,11 @@ import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { addDays, differenceInDays, formatISO } from "date-fns";
 import { useCreateOrUpdateSales } from "@/query-mutations/sales";
-import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
 import { useRouter } from "next/router";
 import { PrefixAndSerialInput } from "@/components/prefix-and-serial-input";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
+import { useBusinessStore } from "@/stores/business";
 
 function CreateEditSalesForm({
   type,
@@ -84,21 +84,28 @@ function CreateEditSalesForm({
   const { toast } = useToast();
   const router = useRouter();
 
-  const { inventorySettings, taxRate, transactionSettings } = useFeatureSetting(
-    useShallow((state) => ({
-      inventorySettings: {
-        itemWiseDiscount: state.inventorySettings.itemWiseDiscount,
-        itemWiseTax: state.inventorySettings.itemWiseTax,
-      },
-      taxRate: state.taxRate,
-      transactionSettings: {
-        enableAdditionalCharges:
-          state.transactionSettings.enableAdditionalCharges,
-        enableRoundOff: state.transactionSettings.enableRoundOff,
-        setCashSaleByDefault: state.transactionSettings.setCashSaleByDefault,
-      },
-    }))
+  const { inventorySettings, taxRate, transactionSettings } = useBusinessStore(
+    useShallow((state) => {
+      const settings = state.settings;
+      const inventorySettings = settings.inventorySettings;
+      const transactionSettings = settings.transactionSettings;
+
+      return {
+        taxRate: settings.taxRate,
+        inventorySettings: {
+          itemWiseDiscount: inventorySettings.itemWiseDiscount,
+          itemWiseTax: inventorySettings.itemWiseTax,
+        },
+
+        transactionSettings: {
+          enableAdditionalCharges: transactionSettings.enableAdditionalCharges,
+          enableRoundOff: transactionSettings.enableRoundOff,
+          setCashSaleByDefault: transactionSettings.setCashSaleByDefault,
+        },
+      };
+    })
   );
+
   const imagesFieldName = ["image_1", "image_2", "image_3"];
 
   const transactionImages = imagesFieldName.map((fieldName) =>

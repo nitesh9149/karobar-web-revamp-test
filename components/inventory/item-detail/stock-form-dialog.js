@@ -54,7 +54,6 @@ import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
-import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
 import { UnitsInputWIthSelect } from "../add-item/low-stock-section";
 import {
@@ -64,6 +63,7 @@ import {
   AlertDialogFooter,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { useBusinessStore } from "@/stores/business";
 
 function StockDialogContent({ title, children, ...props }) {
   return (
@@ -106,9 +106,9 @@ function StockForm({
 }) {
   const quantityFormatter = useQuantityFormatter();
   //for quantity related inputs, we access decimal places from inv settings
-  const { inventorySettings } = useFeatureSetting(
+  const { inventorySettings } = useBusinessStore(
     useShallow((state) => ({
-      inventorySettings: state.inventorySettings,
+      inventorySettings: state.settings.inventorySettings,
     }))
   );
 
