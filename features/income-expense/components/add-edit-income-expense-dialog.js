@@ -21,6 +21,7 @@ export const AddEditIncomeExpenseDialog = ({
   expenseDetail,
   paymentMethods,
   prevSerialNumber,
+  isSerialLoading,
   category,
   type = "expense",
 }) => {
@@ -29,7 +30,6 @@ export const AddEditIncomeExpenseDialog = ({
   const openCategoryDialog = () => {
     setShowExpenseDialog(false);
   };
-
   const typeTitle = type === "income" ? "Income" : "Expense";
   return (
     <>
@@ -52,10 +52,14 @@ export const AddEditIncomeExpenseDialog = ({
         </Tooltip>
         <IncomeExpenseDialogContent
           hidden={showPrefixDialog}
+          isSerialLoading={isSerialLoading}
+          type={type}
+          editMode={editMode}
           title={!editMode ? `Add ${typeTitle}` : `Edit ${typeTitle}`}
         >
           <IncomeExpenseForm
             editMode={editMode}
+            isSerialLoading={isSerialLoading}
             type={type}
             isDisableSaveAndAddnew={isDisableSaveAndAddnew}
             expenseDetail={expenseDetail}

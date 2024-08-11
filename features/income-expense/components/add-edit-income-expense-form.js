@@ -31,11 +31,31 @@ import { MultiImageUpload } from "@/components/multi-image-upload";
 import { PaymentSelect } from "@/components/payment-select";
 import { IncomeExpenseCategorySelect } from "@/components/income-expense-category-select";
 import { PrefixAndSerialInput } from "@/components/prefix-and-serial-input";
+import {
+  FormInputSkeleton,
+  FormSkeletonWrapper,
+  ImageUploadSkeleton,
+  SkeletonSeparator,
+} from "@/components/sales/transactions-form-skeletons";
+import { Slot } from "@radix-ui/react-slot";
 
-const IncomeExpenseDialogContent = ({ title, children, ...props }) => {
+const IncomeExpenseDialogContent = ({
+  title,
+  type,
+  editMode,
+  isSerialLoading,
+  children,
+  ...props
+}) => {
   return (
     <DialogContentBordered className="max-w-[550px]" title={title} {...props}>
-      {children}
+      {isSerialLoading ? (
+        <IncomeExpenseFormSkeleton />
+      ) : (
+        <Slot type={type} editMode={editMode}>
+          {children}
+        </Slot>
+      )}
     </DialogContentBordered>
   );
 };
@@ -43,6 +63,7 @@ const IncomeExpenseDialogContent = ({ title, children, ...props }) => {
 const IncomeExpenseForm = ({
   editMode = false,
   type = "expense",
+  isSerialLoading,
   isDisableSaveAndAddnew,
   readOnlyMode = false,
   expenseDetail = { image_1: null, image_2: null, image_3: null },
@@ -136,6 +157,8 @@ const IncomeExpenseForm = ({
         "expenseItems",
         expenseTransactionDetail?.details?.meta.income_expense_title_breakdown
       );
+    } else {
+      form.setValue("expenseItems", []);
     }
   }, [expenseTransactionDetail, form, expenseDetail?.number, editMode, type]);
 
@@ -146,23 +169,7 @@ const IncomeExpenseForm = ({
       onSuccess: (data) => {
         if (saveAndAddNewMode) {
           setSaveAndAddNewMode(false);
-          const incomeExpenseNumber = form.getValues()?.number;
-          const newSerialNumber = incrementSerialNumber(incomeExpenseNumber);
-          const resetValues = {
-            number: newSerialNumber,
-            date: new Date(),
-            category: "",
-            totalAmount: "",
-            paymentMethod: paymentMethods[0]?.idx,
-            note: "",
-            expenseItems: form.watch("expenseItems").length
-              ? [{ name: "", quantity: "", rate: "" }]
-              : [],
-            expenseImages: [null, null, null],
-          };
-          form.reset(resetValues);
         } else {
-          form.reset();
           onSaveExpense();
         }
 
@@ -241,7 +248,6 @@ const IncomeExpenseForm = ({
     }
     createOrUpdateExpenseMutation.mutate(formData);
   }
-
   return (
     <>
       <Form {...form}>
@@ -260,6 +266,7 @@ const IncomeExpenseForm = ({
                           {...field}
                           type={type}
                           disabled={disableField}
+                          serialNumbers={prevSerialNumber}
                           showSelect={false}
                         />
                       </FormControl>
@@ -450,6 +457,25 @@ const IncomeExpenseForm = ({
         </form>
       </Form>
     </>
+  );
+};
+export const IncomeExpenseFormSkeleton = () => {
+  return (
+    <FormSkeletonWrapper>
+      <div className="grid grid-cols-2 gap-6">
+        <FormInputSkeleton />
+        <FormInputSkeleton />
+      </div>
+      <FormInputSkeleton />
+      <SkeletonSeparator />
+      <div className="grid grid-cols-2 gap-6">
+        <FormInputSkeleton />
+        <FormInputSkeleton />
+      </div>
+      <SkeletonSeparator />
+      <FormInputSkeleton />
+      <ImageUploadSkeleton />
+    </FormSkeletonWrapper>
   );
 };
 
