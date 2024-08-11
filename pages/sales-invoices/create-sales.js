@@ -14,24 +14,29 @@ import { NextSeo } from "next-seo";
 import { InvoiceLoadingSkeleton } from "./[id]";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { useBusinessStore } from "@/stores/business";
+import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 
 export default function CreateSalesPage() {
-  const { data, isLoading: isLoadingSerialNumber } = useSerialNumbers();
+  const {
+    data: serialNumbers,
+    isLoading: isLoadingSerialNumber,
+    isFetching: isSerialFetching,
+  } = useSerialNumbers();
 
   const transactionSettings = useBusinessStore(
     (state) => state.settings.transactionSettings
   );
 
-  const prevSerialNumber = incrementSerialNumber(
-    data,
-    transactionSettings?.enableTransactionPrefixes,
-    "sale"
-  );
+  const prevSerialNumber = useIncrementSerialNumber({
+    data: serialNumbers,
+    type: "sale",
+  });
 
   const { data: paymentMethods, isLoading: isLoadingPaymentAccount } =
     usePaymentAccounts();
 
-  const isLoading = isLoadingSerialNumber || isLoadingPaymentAccount;
+  const isLoading =
+    isLoadingSerialNumber || isLoadingPaymentAccount || isSerialFetching;
 
   return (
     <>

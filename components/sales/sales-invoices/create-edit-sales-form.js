@@ -28,6 +28,7 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import {
   cn,
   extractSerialNumber,
+  getConcatenatedPrefixAndSerial,
   incrementSerialNumber,
   updatePrefixInLocalStorage,
 } from "@/utils";
@@ -314,12 +315,12 @@ function CreateEditSalesForm({
       if (!editMode) {
         const invoiceNumber = form.getValues()?.invoiceNumber;
         updatePrefixInLocalStorage({ [type]: invoiceNumber.prefix });
-        const newSerialNumber = incrementSerialNumber(invoiceNumber);
-        const saveAndAddNewFormValues = {
-          ...defaultValues,
-          invoiceNumber: newSerialNumber,
-        };
-        form.reset(saveAndAddNewFormValues);
+        // const newSerialNumber = incrementSerialNumber(invoiceNumber);
+        // const saveAndAddNewFormValues = {
+        //   ...defaultValues,
+        //   invoiceNumber: newSerialNumber,
+        // };
+        // form.reset(saveAndAddNewFormValues);
       }
       if (saveAndAddNewMode) {
         setSaveAndAddNewMode(false);
@@ -413,10 +414,9 @@ function CreateEditSalesForm({
       };
     });
 
-    const concatenatedSerialNumber =
-      data.invoiceNumber.prefix === "None"
-        ? data.invoiceNumber.serialNumber
-        : `${data.invoiceNumber.prefix}-${data.invoiceNumber.serialNumber}`;
+    const concatenatedSerialNumber = getConcatenatedPrefixAndSerial(
+      data.invoiceNumber
+    );
     let formData = new FormData();
     formData.append("type", type);
     formData.append("number", concatenatedSerialNumber);
