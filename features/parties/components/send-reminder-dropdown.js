@@ -47,7 +47,7 @@ function SendReminderDropdown({
   shareCode,
 }) {
   const { toast } = useToast();
-  const business = useBusinessStore((state) => state.business);
+  const businessName = useBusinessStore((state) => state.business.name);
   const { data: businessDetail } = useBusinessDetail();
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -59,7 +59,6 @@ function SendReminderDropdown({
   const currencyFormatter = useCurrencyPositionFormatter();
 
   const balanceType = getPartyStatus(balance);
-  const businessName = business.business.name;
   const currentDate = dateFormatter(Date.now());
   const formattedBalance = currencyFormatter(Math.abs(balance));
 
