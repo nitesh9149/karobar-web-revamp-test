@@ -51,7 +51,9 @@ const AddEditCategoryForm = ({
     },
     onError: (error) => {
       form.setError("name", {
-        message: error?.response?.data?.detail?.name?.[0],
+        message:
+          error?.response?.data?.detail?.name?.[0] ||
+          error?.response?.data?.detail,
         type: "custom",
       });
     },

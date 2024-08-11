@@ -26,6 +26,7 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
   },
   ref
 ) {
+  const { toast } = useToast();
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebounce(query);
 
@@ -69,7 +70,13 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
       immediate
       value={value}
       disabled={createCategoryMutation.isPending || disabled}
-      onChange={(value, e) => {
+      onChange={(value) => {
+        if (query?.length > 100) {
+          return toast({
+            intent: "destructiveOutline",
+            title: "Category should not exceed 100 characters.",
+          });
+        }
         onChange(value);
         if (value?.idx === null) {
           createCategoryMutation.mutate({ name: query, type: type });
@@ -96,7 +103,10 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
         className="!max-h-[200px] overflow-y-auto scrollbar-thin z-50 w-full"
       >
         {query.length > 0 && categoryCount < 1 && (
-          <ComboboxItem value={{ idx: null, name: debouncedQuery }}>
+          <ComboboxItem
+            className="break-all"
+            value={{ idx: null, name: debouncedQuery }}
+          >
             <span className="mr-2">
               <PlusIcon />
             </span>
@@ -104,7 +114,11 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
           </ComboboxItem>
         )}
         {categoryData?.map((category) => (
-          <ComboboxItem key={category.idx} value={category}>
+          <ComboboxItem
+            className="break-all"
+            key={category.idx}
+            value={category}
+          >
             {category.name}
           </ComboboxItem>
         ))}

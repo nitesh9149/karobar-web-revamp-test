@@ -90,9 +90,8 @@ const IncomeExpenseForm = ({
         .optional(),
       date: z.coerce.date(),
       category: z.any().optional(),
-      totalAmount: z.coerce
-        .number()
-        .gt(0, { message: "Total amount is required" }),
+      totalAmount: z.coerce.number().optional(),
+      // .gt(0, { message: "Total amount is required" }),
       paymentMethod: z.string().min(1, { message: "Method is required" }),
       expenseItems: z.array(
         z.object({
@@ -185,7 +184,7 @@ const IncomeExpenseForm = ({
   function onSubmit(data) {
     let expenseItemsError = false;
     data.expenseItems.forEach((element) => {
-      if (!element.name || !Number(element.quantity)) {
+      if (!element.name || !Number(element.quantity) || !Number(element.rate)) {
         expenseItemsError = true;
       }
     });
@@ -195,6 +194,16 @@ const IncomeExpenseForm = ({
         title: "Please fill expense item details",
       });
       return;
+    }
+    if (!data.totalAmount) {
+      return form.setError(
+        "totalAmount",
+        {
+          type: "custom",
+          message: "Total Amount is required",
+        },
+        { shouldFocus: true }
+      );
     }
     const concatenatedSerialNumber =
       data.number.prefix === "None"

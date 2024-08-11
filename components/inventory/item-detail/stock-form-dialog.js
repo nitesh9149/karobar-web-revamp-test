@@ -120,20 +120,15 @@ function StockForm({
     defaultValues: {
       quantity: {
         stock: initialValues?.quantity
-          ? initialValues?.secondary_unit
-            ? quantityFormatter(
-                Number(initialValues.quantity) *
-                  Number(initialValues?.conversion_rate || 1) ?? 0
-              )
-            : quantityFormatter(initialValues.quantity ?? 0)
+          ? quantityFormatter(initialValues.quantity ?? 0)
           : "",
         type: initialValues?.secondary_unit ? "secondary" : "primary",
       },
       rate: isEditMode
-        ? parseFloat(initialValues?.rate || 0)
+        ? Number(initialValues?.rate || 0)
         : type === "add"
-        ? parseFloat(item?.purchase_price) || 0
-        : parseFloat(item?.sales_price) || 0,
+        ? Number(item?.purchase_price) || 0
+        : Number(item?.sales_price) || 0,
       date: initialValues?.date || new Date(),
       note: initialValues?.note || "",
     },
@@ -192,15 +187,15 @@ function StockForm({
 
   function onSubmit(values) {
     const { quantity, rate, note, date } = values;
-    const convertedQuantity =
-      quantity?.type === "secondary"
-        ? quantity?.stock / item?.conversion_rate || 1
-        : quantity?.stock;
+    // const convertedQuantity =
+    //   quantity?.type === "secondary"
+    //     ? quantity?.stock / item?.conversion_rate || 1
+    //     : quantity?.stock;
     const payload = {
       rate: convertToFloat(rate),
       note,
       date,
-      quantity: convertToFloat(convertedQuantity),
+      quantity: Number(quantity?.stock ?? 0),
       type,
       secondary_unit: quantity?.type === "secondary",
     };
@@ -218,6 +213,16 @@ function StockForm({
       : watchQuantity?.type === "primary"
       ? watchQuantity?.stock
       : watchQuantity;
+  const formattedNewStock = quantityFormatter(newStock ?? 0);
+  const editModeCurrentStock = getCurrentStock({
+    netQuantity: initialValues?.net_quantity,
+    quantity: initialValues?.quantity,
+    conversionRate: initialValues?.conversion_rate,
+    isSecondaryUnit: initialValues?.secondary_unit,
+  });
+  const formattedEditModeCurrentStock = quantityFormatter(
+    editModeCurrentStock ?? 0
+  );
 
   return (
     <Form {...form}>
@@ -316,22 +321,30 @@ function StockForm({
                 <p className="space-x-1">
                   <BodySm as="span">Current Stock:</BodySm>
                   <BodySm as="span" className="text-default font-medium">
-                    {quantityFormatter(item?.net_quantity ?? 0)}{" "}
+                    {isEditMode
+                      ? formattedEditModeCurrentStock
+                      : quantityFormatter(item?.net_quantity ?? 0)}{" "}
                     {item?.primary_unit_title}
                   </BodySm>
                 </p>
-                {watchQuantity?.stock && !isEditMode && (
+                {watchQuantity?.stock && (
                   <p className="space-x-1">
                     <BodySm as="span">New Stock:</BodySm>
                     <BodySm as="span" className="text-default font-medium">
-                      {type === "add"
+                      {isEditMode
+                        ? type === "add"
+                          ? Number(formattedEditModeCurrentStock) +
+                            Number(formattedNewStock)
+                          : Number(formattedEditModeCurrentStock) -
+                            Number(formattedNewStock)
+                        : type === "add"
                         ? quantityFormatter(
-                            parseFloat(item?.net_quantity ?? 0) +
-                              parseFloat(newStock)
+                            Number(item?.net_quantity ?? 0) +
+                              Number(formattedNewStock)
                           )
                         : quantityFormatter(
-                            parseFloat(item?.net_quantity ?? 0) -
-                              parseFloat(newStock)
+                            Number(item?.net_quantity ?? 0) -
+                              Number(formattedNewStock)
                           )}{" "}
                       {item?.primary_unit_title || ""}
                     </BodySm>
@@ -466,6 +479,19 @@ function StockForm({
       </form>
     </Form>
   );
+}
+
+//to get current stock at that point in time
+function getCurrentStock({
+  netQuantity = 0,
+  quantity = 0,
+  conversionRate = 1,
+  isSecondaryUnit = false,
+}) {
+  const totalChange = isSecondaryUnit
+    ? Number(quantity) / Number(conversionRate)
+    : Number(quantity);
+  return Number(netQuantity - totalChange);
 }
 
 function createBatchStockSchema(type) {

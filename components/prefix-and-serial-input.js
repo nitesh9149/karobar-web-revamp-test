@@ -10,14 +10,22 @@ import {
   SelectTrigger,
   SelectValue,
 } from "./ui/select";
-import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 import { cn, extractPrefixOptions } from "@/utils";
 import { useShallow } from "zustand/react/shallow";
 import { useBusinessStore } from "@/stores/business";
 
 const PrefixAndSerialInput = React.forwardRef(
   (
-    { disabled, value, onChange, type, error, placeholder, showSelect = true },
+    {
+      disabled,
+      serialNumbers,
+      value,
+      onChange,
+      type,
+      error,
+      placeholder,
+      showSelect = true,
+    },
     ref
   ) => {
     const { transactionSettings } = useBusinessStore(
@@ -26,12 +34,8 @@ const PrefixAndSerialInput = React.forwardRef(
       }))
     );
 
-    const { data: serialNumber, isLoading } = useSerialNumbers({
-      enabled: showSelect,
-    });
-
     const prefixOptions = transactionSettings?.enableTransactionPrefixes
-      ? extractPrefixOptions(serialNumber?.[type])
+      ? extractPrefixOptions(serialNumbers?.[type])
       : [];
 
     const handleSelectChange = (val) => {
@@ -59,14 +63,12 @@ const PrefixAndSerialInput = React.forwardRef(
                 className="max-w-28 break-all"
                 sideOffset={4}
               >
-                {isLoading ? (
-                  <SelectLoader />
-                ) : prefixOptions?.length < 1 ? (
+                {prefixOptions?.length < 1 ? (
                   <span>No results</span>
                 ) : (
-                  prefixOptions.map(({ prefix }) => {
+                  prefixOptions.map(({ prefix }, i) => {
                     return (
-                      <SelectItem key={prefix} value={prefix}>
+                      <SelectItem key={i} value={prefix}>
                         <SelectItemText className="break-all">
                           {prefix}
                         </SelectItemText>

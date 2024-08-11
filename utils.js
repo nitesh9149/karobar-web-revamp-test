@@ -178,6 +178,7 @@ function getInvoiceStatus(totalAmount, usedAmount) {
   return status;
 }
 
+//used to extract prefix and serial Number in object form from string
 function extractSerialNumber(data) {
   if (!data) return {};
   const splitSerial = data?.split("-");
@@ -186,6 +187,22 @@ function extractSerialNumber(data) {
   } else {
     return { prefix: "None", serialNumber: splitSerial[0] };
   }
+}
+
+//used in save and new modes
+function incrementSerialWithoutPrefix(data) {
+  if (!data) return "";
+  let prevSerialNumber;
+  if (typeof data === "string") {
+    prevSerialNumber = extractSerialNumber(data);
+  }
+  return {
+    prefix: data?.prefix || "none",
+    serialNumber:
+      Number(
+        prevSerialNumber?.serialNumber || prevSerialNumber?.last_number || 0
+      ) + 1,
+  };
 }
 
 function incrementSerialNumber(data, enabledInSettings = true, type = "") {
@@ -266,6 +283,27 @@ function getInitialsOfFirstTwoWords(str) {
   return firstInitial + secondInitial;
 }
 
+// used to concatenate prefix and serialnum to send to backend
+function getConcatenatedPrefixAndSerial(data) {
+  if (!data || typeof data !== "object") return "";
+
+  if (data.serialNumber) {
+    // none means prefix is Empty, only serialnum is returned
+    if (data.prefix === "None") {
+      //converted 0001 to 1
+      return parseInt(data.serialNumber);
+    } else {
+      return `${data.prefix}-${parseInt(data.serialNumber)}`;
+    }
+  } else {
+    if (data.prefix === "None") {
+      return "";
+    } else {
+      return data.prefix;
+    }
+  }
+}
+
 export {
   cn,
   sleep,
@@ -291,7 +329,9 @@ export {
   extractPrefixOptions,
   extractSerialNumber,
   incrementSerialNumber,
+  incrementSerialWithoutPrefix,
   getFirstCharUpperCase,
   updatePrefixInLocalStorage,
   getInitialsOfFirstTwoWords,
+  getConcatenatedPrefixAndSerial,
 };

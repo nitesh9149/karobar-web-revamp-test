@@ -29,12 +29,14 @@ export default function IncomesPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [category, setCategory] = useState("all");
+  const [selectedPaymentMode, setSelectedPaymentMode] = useState("all");
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
     range: undefined,
   });
   const debouncedSearchValue = useDebounce(searchTerm);
   const { data: paymentMethods } = usePaymentAccounts();
+
   const { data: serialNumbers } = useSerialNumbers();
   const prevSerialNumber = incrementSerialNumber(
     serialNumbers,
@@ -46,6 +48,7 @@ export default function IncomesPage() {
       type: "income",
       page_size: 15,
       search: debouncedSearchValue,
+      from_account: selectedPaymentMode === "all" ? null : selectedPaymentMode,
       start_date: formatBackendDate(selectedDate?.from),
       end_date: formatBackendDate(selectedDate?.to),
       ordering: sortBy,
@@ -59,6 +62,7 @@ export default function IncomesPage() {
     !debouncedSearchValue &&
     sortBy === sortByOptions[0].value &&
     category === "all" &&
+    selectedPaymentMode === "all" &&
     !selectedDate.from &&
     !selectedDate.to;
   return (
@@ -84,10 +88,13 @@ export default function IncomesPage() {
               setSearchTerm={setSearchTerm}
               selectedDate={selectedDate}
               setSelectedDate={setSelectedDate}
+              selectedPaymentMode={selectedPaymentMode}
+              setSelectedPaymentMode={setSelectedPaymentMode}
               sortBy={sortBy}
               setSortBy={setSortBy}
               category={category}
               setCategory={setCategory}
+              paymentMethods={paymentMethods}
             />
             <IncomeExpenseTable
               type="income"
