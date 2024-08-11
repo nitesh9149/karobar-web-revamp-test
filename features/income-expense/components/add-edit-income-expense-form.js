@@ -136,6 +136,8 @@ const IncomeExpenseForm = ({
         "expenseItems",
         expenseTransactionDetail?.details?.meta.income_expense_title_breakdown
       );
+    } else {
+      form.setValue("expenseItems", []);
     }
   }, [expenseTransactionDetail, form, expenseDetail?.number, editMode, type]);
 

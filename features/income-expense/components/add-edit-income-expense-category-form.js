@@ -94,6 +94,7 @@ const AddEditCategoryForm = ({
                   <Input
                     intent="transparent"
                     placeholder="Enter Category Name"
+                    maxLength="100"
                     autoFocus
                     {...field}
                   />

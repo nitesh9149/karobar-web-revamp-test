@@ -100,6 +100,7 @@ export default function ExpensesPage() {
               type="expense"
               incomeExpenseList={incomeExpenseList}
               incomeExpenseCount={incomeExpenseCount}
+              paymentMethods={paymentMethods}
               isLoading={isLoading}
               isFetching={isFetching}
               fetchNextPage={fetchNextPage}
