@@ -29,6 +29,10 @@ import { useUpdateBusinessInfo } from "@/features/business/queries-mutations";
 import { DistrictComboBox } from "./district-combobox";
 import { MunicipalityComboBox } from "./municipality-combobox";
 import { ProvinceComboBox } from "./province-combobox";
+import { useBusinessStore } from "@/stores/business";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const businessProfileSchema = z
   .object({
@@ -67,7 +71,8 @@ const businessProfileSchema = z
     }
   });
 
-const BusinessProfileForm = ({ businessDetail }) => {
+const BusinessProfileForm = () => {
+  const business = useBusinessStore((state) => state.business);
   const { mutate: updateBusinessFn, isPending } = useUpdateBusinessInfo({
     onError: ({ response }) => {
       const backEndToFrontendMap = {
@@ -91,18 +96,17 @@ const BusinessProfileForm = ({ businessDetail }) => {
   const form = useForm({
     resolver: zodResolver(businessProfileSchema),
     defaultValues: {
-      businessLogo: businessDetail?.photo || "",
-      businessName: businessDetail.name || "",
-      businessEmail: businessDetail.email || "",
-      businessType: businessDetail.business_type || "",
-      businessContact: businessDetail.phone_number || "",
-      businessCategory: businessDetail.category || "",
-      province: businessDetail.province || "",
-      municipality: businessDetail.municipality || "",
-      district: businessDetail.district || "",
-      street: businessDetail.address || "",
-      registrationNumber:
-        businessDetail?.meta?.registration_detail?.number || "",
+      businessLogo: business.photo || "",
+      businessName: business.name || "",
+      businessEmail: business.email || "",
+      businessType: business.businessType || "",
+      businessContact: business.phoneNumber || "",
+      businessCategory: business.category || "",
+      province: business.province || "",
+      municipality: business.municipality || "",
+      district: business.district || "",
+      street: business.address || "",
+      registrationNumber: business?.meta?.registrationDetail?.number || "",
     },
   });
 
@@ -133,7 +137,7 @@ const BusinessProfileForm = ({ businessDetail }) => {
     // "" -> null
     typeof businessLogo !== "string" &&
       formData.append("photo", businessLogo ?? "");
-    formData.append("idx", businessDetail.idx);
+    formData.append("idx", business.idx);
 
     // location
     formData.append("province", province);
@@ -155,9 +159,6 @@ const BusinessProfileForm = ({ businessDetail }) => {
   }
 
   const [province, district] = form.watch(["province", "district"]);
-
-  // There will always be a cash payment account, So we need to exclude that
-  const totalAccounts = businessDetail?.total_accounts - 1;
 
   return (
     <Form {...form}>
@@ -361,29 +362,7 @@ const BusinessProfileForm = ({ businessDetail }) => {
                 </FormItem>
               )}
             />
-
-            <FormField
-              control={form.control}
-              name="bankAccounts"
-              render={() => (
-                <FormItem>
-                  <FormLabel>Bank Account</FormLabel>
-                  <FormControl>
-                    <ButtonLink
-                      intent="outline"
-                      iconEnd={CaretRight}
-                      href="/manage-account"
-                      className="pl-3 justify-between text-primary"
-                    >
-                      {totalAccounts ? "Total" : ""} {totalAccounts || "Add"}{" "}
-                      Bank Account
-                      {totalAccounts > 1 ? "s" : ""}
-                    </ButtonLink>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <TotalPaymentAccounts />
           </div>
         </div>
         <div className="flex items-center justify-end -mx-6 px-6 py-4 border-t border-soft">
@@ -395,6 +374,34 @@ const BusinessProfileForm = ({ businessDetail }) => {
     </Form>
   );
 };
+
+function TotalPaymentAccounts() {
+  const { data: paymentAccountsCount, isLoading } = usePaymentAccounts({
+    select: (data) => data.length,
+  });
+
+  // There will always be a cash payment account, So we need to exclude that
+  const totalAccounts = paymentAccountsCount - 1;
+
+  return (
+    <div className="flex flex-col gap-1">
+      <Label>Bank Account</Label>
+      {isLoading ? (
+        <Skeleton className="h-full rounded-4" />
+      ) : (
+        <ButtonLink
+          intent="outline"
+          iconEnd={CaretRight}
+          href="/manage-account"
+          className="pl-3 justify-between text-primary"
+        >
+          {totalAccounts ? "Total" : ""} {totalAccounts || "Add"} Bank Account
+          {totalAccounts > 1 ? "s" : ""}
+        </ButtonLink>
+      )}
+    </div>
+  );
+}
 
 const SectionTitle = ({ title }) => {
   return (

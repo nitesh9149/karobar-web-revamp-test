@@ -10,6 +10,7 @@ import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
 import { useBusinessStore } from "@/stores/business";
 import { useRouter } from "next/router";
+import { snakeToCamelCase } from "@/utils";
 
 const businessKeys = {
   all: ["user", "business"],
@@ -42,63 +43,40 @@ function useBusinessDetail() {
 }
 
 // mutations
-
 function useUpdateBusinessInfo({ onSuccess, onError }) {
   const { toast } = useToast();
-  const { user, updateUserInfo } = useUserStore(
-    useShallow((state) => ({
-      user: state.user,
-      updateUserInfo: state.updateUserInfo,
-    }))
+
+  const [businesses, updateUserInfo] = useUserStore(
+    useShallow((state) => [state.user.businesses, state.updateUserInfo])
   );
 
-  const [business, updateBusinessInfoState] = useBusinessStore(
-    useShallow((state) => [state.business, state.updateBusinessInfo])
+  const updateBusinessStore = useBusinessStore(
+    (state) => state.updateBusinessInfo
   );
 
   return useMutation({
     mutationFn: updateBusinessInfo,
     onSuccess(data) {
-      const fieldsStoredInBusinessAndUserBackEndToFrontEndMap = {
-        name: "name",
-        profile_type: "profileType",
-        photo: "photo",
+      const updatedBusinessInfo = {
+        name: data.name,
+        profileType: data.profile_type,
+        photo: data.photo,
       };
 
-      const businessValueChanged = Object.entries(
-        fieldsStoredInBusinessAndUserBackEndToFrontEndMap
-      ).some(
-        ([backEndKey, frontEndKey]) =>
-          data[backEndKey] !== business[frontEndKey]
-      );
+      const formattedData = snakeToCamelCase(data);
 
-      if (businessValueChanged) {
-        const updatedBusinessInfo = {
-          name: data.name,
-          profileType: data.profile_type,
-          photo: data.photo,
-        };
+      const newBusinesses = businesses.map((business) => {
+        if (business.business.idx === data.idx) {
+          return {
+            ...business,
+            business: { ...business.business, ...updatedBusinessInfo },
+          };
+        }
+        return business;
+      });
 
-        const newBusinesses = user.businesses.map((business) => {
-          if (business.business.idx === data.idx) {
-            return {
-              ...business,
-              business: { ...business.business, ...updatedBusinessInfo },
-            };
-          }
-
-          return business;
-        });
-
-        updateUserInfo({
-          businesses: newBusinesses,
-        });
-
-        updateBusinessInfoState({
-          ...updatedBusinessInfo,
-        });
-      }
-
+      updateUserInfo({ businesses: newBusinesses });
+      updateBusinessStore(formattedData);
       onSuccess?.(data);
       toast({
         title: "Business Info Updated Successfully",
