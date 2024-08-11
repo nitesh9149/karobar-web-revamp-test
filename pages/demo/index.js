@@ -1,45 +1,72 @@
 import { Page } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 
 export default function DemoPage() {
-  const radius = 40;
-  const circumeference = 2 * Math.PI * radius;
+  const chartData = [
+    { cashflow: "Income", total: 20000, fill: "var(--primary-9)" },
+    { cashflow: "Expense", total: 10000, fill: "var(--secondary-9)" },
+  ];
+
+  const data2 = [
+    { cashflow: "Income", income: 20000, fill: "var(--primary-9)" },
+    { cashflow: "Expense", expense: 10000, fill: "var(--secondary-9)" },
+  ];
+
   return (
     <Page>
-      <div>
-        <svg
-          width="100"
-          height="100"
-          viewBox="0 0 100 100"
-          transform="rotate(-90)"
-        >
-          <circle
-            stroke="orange"
-            fill="transparent"
-            cx="50"
-            cy="50"
-            r={radius}
-          ></circle>
-          <circle
-            stroke="pink"
-            strokeDasharray={circumeference}
-            fill="transparent"
-            strokeDashoffset={100}
-            cx="50"
-            cy="50"
-            r={radius}
-          ></circle>
-          <text
-            x="71"
-            y="115"
-            fill="#6bdba7"
-            fontSize="18"
-            fontWeight="bold"
-            transform="rotate(90 98 98)"
-          >
-            79%
-          </text>
-        </svg>
+      <div className="h-96">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={data2}>
+            <CartesianGrid />
+            <XAxis dataKey="cashflow" />
+            <YAxis />
+            <Legend />
+            <Bar dataKey="income" />
+            <Bar dataKey="expense" />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+
+      <div className="h-96">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={chartData}>
+            <CartesianGrid />
+            <XAxis dataKey="cashflow" />
+            <YAxis dataKey="total" />
+            <Legend />
+            <Bar dataKey="total" />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+
+      <div className="h-96">
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart data={chartData}>
+            <Legend />
+            <Tooltip />
+            <Pie
+              data={chartData}
+              dataKey="total"
+              nameKey="cashflow"
+              cx="50%"
+              cy="50%"
+              outerRadius={100}
+              fill="#8884d8"
+            />
+          </PieChart>
+        </ResponsiveContainer>
       </div>
     </Page>
   );

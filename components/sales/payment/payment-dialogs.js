@@ -7,31 +7,18 @@ import {
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
-import { incrementSerialNumber } from "@/utils";
-import { useSerialNumbers } from "@/features/transaction/queries-mutations";
-import { useFeatureSetting } from "@/context/feature-setting";
-import { useShallow } from "zustand/react/shallow";
+import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 
 const AddPaymentDialog = ({
   type,
   paymentDetails,
   paymentMethods,
   removeSaveAndNew = false,
+  serialNumbers,
+  isSerialLoading = false,
 }) => {
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);
-  const { transactionSettings } = useFeatureSetting(
-    useShallow((state) => ({
-      transactionSettings: state.transactionSettings,
-    }))
-  );
-
-  const { data } = useSerialNumbers();
-  const serialNumber = incrementSerialNumber(
-    data,
-    transactionSettings?.enableTransactionPrefixes,
-    type
-  );
-
+  const serialNumber = useIncrementSerialNumber({ data: serialNumbers, type });
   return (
     <>
       <Dialog open={showPaymentDialog} onOpenChange={setShowPaymentDialog}>
@@ -40,14 +27,14 @@ const AddPaymentDialog = ({
             Add {PAYMENT_TYPE_TITLE[type]}
           </Button>
         </DialogTrigger>
-
-        <PaymentDialogContent type={type}>
+        <PaymentDialogContent type={type} isSerialLoading={isSerialLoading}>
           <PaymentForm
-            serialNumber={serialNumber}
             paymentDetails={paymentDetails || null}
             paymentMethods={paymentMethods}
             closeDialog={() => setShowPaymentDialog(false)}
             removeSaveAndNew={removeSaveAndNew}
+            serialNumber={serialNumber}
+            serialNumbers={serialNumbers}
           />
         </PaymentDialogContent>
       </Dialog>

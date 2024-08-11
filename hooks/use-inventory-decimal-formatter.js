@@ -1,13 +1,12 @@
-import { useFeatureSetting } from "@/context/feature-setting";
-import { useShallow } from "zustand/react/shallow";
+import { useBusinessStore } from "@/stores/business";
 
 export function useInventoryDecimalFormatter() {
-  const { inventorySettings } = useFeatureSetting(
-    useShallow((state) => ({
-      inventorySettings: state.inventorySettings,
-    }))
+  const decimalPlaces = useBusinessStore(
+    (state) => state.settings.inventorySettings.decimalPlaces
   );
-  const decimalPlace = inventorySettings?.decimalPlaces || 3;
+
+  const decimalPlace = decimalPlaces || 3;
+
   return (number) => {
     return number.toFixed(decimalPlace);
   };

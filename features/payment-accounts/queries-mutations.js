@@ -37,7 +37,7 @@ const paymentAccountKeys = {
 function usePaymentAccounts(options) {
   return useQuery({
     queryKey: paymentAccountKeys.lists(),
-    queryFn: getPaymentAccounts,
+    queryFn: () => getPaymentAccounts(),
     placeholderData: keepPreviousData,
     ...options,
   });

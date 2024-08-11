@@ -5,8 +5,8 @@ import {
 } from "@/components/ui/button-radio-group";
 import { IconButton } from "@/components/ui/icon-button";
 import { BodyMd, HeadingSm } from "@/components/ui/typography";
-import { useFeatureSetting } from "@/context/feature-setting";
 import { useUpdateInvoiceSettings } from "@/query-mutations/invoice-settings";
+import { useBusinessStore } from "@/stores/business";
 import { cn, scrollTo } from "@/utils";
 import { motion, useScroll } from "framer-motion";
 import { debounce } from "lodash";
@@ -15,9 +15,9 @@ import React, { useEffect, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 
 export const ManageStylesAndColorsSection = () => {
-  const { updateInvoiceSetting, invoiceSettings } = useFeatureSetting(
+  const { updateInvoiceSetting, invoiceSettings } = useBusinessStore(
     useShallow((state) => ({
-      invoiceSettings: state.invoiceSettings,
+      invoiceSettings: state.settings.invoiceSettings,
       updateInvoiceSetting: state.updateInvoiceSetting,
     }))
   );

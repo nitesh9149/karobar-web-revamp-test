@@ -1,5 +1,3 @@
-"use client";
-
 import { ButtonWithLoader } from "@/components/ui/button";
 import {
   Form,
@@ -36,10 +34,10 @@ import {
 } from "@/components/ui/select";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { ChevronDown } from "@/components/icons";
-import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
 import { ItemCategoriesCombobox } from "../item-categories-combobox";
 import { LowStockSection } from "./low-stock-section";
+import { useBusinessStore } from "@/stores/business";
 
 export const AddItemForm = ({
   isEditMode = false,
@@ -56,9 +54,9 @@ export const AddItemForm = ({
   const [currentTab, setCurrentTab] = useState("stock");
 
   //for quantity related inputs, we access decimal places from inv settings
-  const { inventorySettings } = useFeatureSetting(
+  const { inventorySettings } = useBusinessStore(
     useShallow((state) => ({
-      inventorySettings: state.inventorySettings,
+      inventorySettings: state.settings.inventorySettings,
     }))
   );
 

@@ -1,4 +1,3 @@
-import { useBusiness } from "@/context/business";
 import { useToast } from "@/hooks/use-toast";
 import {
   changeShareCode,
@@ -27,6 +26,7 @@ import {
 } from "@tanstack/react-query";
 import { useRouter } from "next/router";
 import { transactionKeys } from "../transaction/queries-mutations";
+import { useBusinessStore } from "@/stores/business";
 
 export const partyKeys = {
   all: ["business", "party"],
@@ -126,9 +126,7 @@ function useDeleteParty({ onSuccess }) {
 function useDeletePartySettingsCustomField({ onSuccess }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const {
-    business: { business },
-  } = useBusiness();
+  const business = useBusinessStore((state) => state.business);
 
   return useMutation({
     mutationFn: deletePartySettingCustomField(business.idx),
@@ -203,12 +201,10 @@ function useCreateOrUpdateParty({ editMode, onSuccess, onError }) {
 }
 
 function useUpdatePartySettings({ onSuccess, onError } = {}) {
-  const {
-    business: { business },
-  } = useBusiness();
+  const businessIdx = useBusinessStore((state) => state.business.idx);
 
   return useMutation({
-    mutationFn: updatePartySettings(business.idx),
+    mutationFn: updatePartySettings(businessIdx),
     onSuccess(data) {
       onSuccess?.(data);
     },

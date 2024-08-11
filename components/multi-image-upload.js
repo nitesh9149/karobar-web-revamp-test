@@ -26,6 +26,20 @@ export const MultiImageUpload = ({
           });
         }
       });
+
+      // Check if any file has a name longer than 100 characters
+      const hasLongNameFile = acceptedFiles.some(
+        (file) => file.name.length > 100
+      );
+      if (hasLongNameFile) {
+        toast({
+          intent: "destructiveOutline",
+          title:
+            "One or more files have names that are too long. Please use names with 100 characters or fewer.",
+        });
+        return; // Skip all files
+      }
+
       const filteredValues = value?.filter(Boolean);
       const remainingSlots = imageCount - filteredValues.length;
 

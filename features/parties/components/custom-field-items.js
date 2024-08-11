@@ -31,11 +31,11 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useFeatureSetting } from "@/context/feature-setting";
 import {
   useDeletePartySettingsCustomField,
   useUpdatePartySettings,
 } from "../queries-mutations";
+import { useBusinessStore } from "@/stores/business";
 
 const IconTypes = {
   text: TextFieldsIcon,
@@ -44,9 +44,10 @@ const IconTypes = {
 };
 
 const CustomFieldItems = () => {
-  const customFields = useFeatureSetting(
-    (state) => state.partySettings.customFields
+  const customFields = useBusinessStore(
+    (state) => state.settings.partySettings.customFields
   );
+
   return (
     <div className="w-full">
       <div className="flex flex-col items-start md:items-center md:flex-row justify-between mb-6 gap-y-4">

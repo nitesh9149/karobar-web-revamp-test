@@ -21,12 +21,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { IconButton } from "@/components/ui/icon-button";
-import {
-  DatePicker,
-  Input,
-  InputwithIcons,
-  PositiveDecimalInput,
-} from "@/components/ui/input";
+import { DatePicker, Input, PositiveDecimalInput } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import {
   Tooltip,
@@ -48,8 +43,8 @@ import {
   SelectItemWithItemText,
   SelectValue,
 } from "@/components/ui/select";
-import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
+import { useBusinessStore } from "@/stores/business";
 
 export const StockDetailsSection = ({
   control,
@@ -61,9 +56,9 @@ export const StockDetailsSection = ({
   selectedSecondaryUnit,
 }) => {
   //for quantity related inputs, we access decimal places from inv settings
-  const { inventorySettings } = useFeatureSetting(
+  const { inventorySettings } = useBusinessStore(
     useShallow((state) => ({
-      inventorySettings: state.inventorySettings,
+      inventorySettings: state.settings.inventorySettings,
     }))
   );
 

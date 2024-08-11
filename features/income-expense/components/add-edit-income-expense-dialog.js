@@ -7,7 +7,11 @@ import {
 } from "./add-edit-income-expense-form";
 import { EditIcon, PlusIcon } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useToggle } from "@/hooks/use-toggle";
 import { Button } from "@/components/ui/button";
 

@@ -42,16 +42,16 @@ import {
 import { SerialNumberForm } from "./serial-number-form";
 import { useUpdateInventorySettings } from "@/query-mutations/inventory-settings";
 import { useShallow } from "zustand/react/shallow";
-import { useFeatureSetting } from "@/context/feature-setting";
 import { debounce, snakeToCamelCase } from "@/utils";
+import { useBusinessStore } from "@/stores/business";
 
 export const ManageInventorySections = () => {
   const { mutate } = useUpdateInventorySettings();
 
-  const { updateInventorySetting, inventorySettings } = useFeatureSetting(
+  const { updateInventorySettings, inventorySettings } = useBusinessStore(
     useShallow((state) => ({
-      inventorySettings: state.inventorySettings,
-      updateInventorySetting: state.updateInventorySetting,
+      inventorySettings: state.settings.inventorySettings,
+      updateInventorySettings: state.updateInventorySettings,
     }))
   );
 
@@ -93,7 +93,7 @@ export const ManageInventorySections = () => {
           <Switch
             defaultChecked={inventorySettings.uploadImageItem}
             onCheckedChange={debounce((checked) => {
-              updateInventorySetting({ uploadImageItem: checked });
+              updateInventorySettings({ uploadImageItem: checked });
               mutate({ meta: { upload_image_item: checked } });
             })}
           />
@@ -112,7 +112,7 @@ export const ManageInventorySections = () => {
                   info={info}
                   checked={inventorySettings?.[value] || false}
                   onChange={(checked) => {
-                    updateInventorySetting({ [value]: checked });
+                    updateInventorySettings({ [value]: checked });
                     mutate({ meta: { [mutateValue]: checked } });
                   }}
                 />
@@ -121,7 +121,7 @@ export const ManageInventorySections = () => {
           })}
           <DefaultUnitSection
             inventorySettings={inventorySettings}
-            updateInventorySetting={updateInventorySetting}
+            updateInventorySettings={updateInventorySettings}
             mutate={mutate}
           />
           <div className="flex flex-col md:flex-row items-start justify-between gap-y-2 md:items-center py-5">
@@ -142,7 +142,7 @@ export const ManageInventorySections = () => {
             <DecimalPlacesSection
               value={inventorySettings.decimalPlaces}
               onChange={debounce((value) => {
-                updateInventorySetting({ decimalPlaces: value });
+                updateInventorySettings({ decimalPlaces: value });
                 mutate({ meta: { decimal_places: value } });
               })}
             />
@@ -381,7 +381,7 @@ export const DecimalPlacesSection = ({ value, onChange }) => {
 };
 
 const DefaultUnitSection = ({
-  updateInventorySetting,
+  updateInventorySettings,
   inventorySettings,
   mutate,
 }) => {
@@ -405,7 +405,7 @@ const DefaultUnitSection = ({
         conversion_rate: "",
       },
     };
-    updateInventorySetting(snakeToCamelCase(mutateData));
+    updateInventorySettings(snakeToCamelCase(mutateData));
     mutate({
       meta: mutateData,
     });
@@ -421,7 +421,7 @@ const DefaultUnitSection = ({
         conversion_rate: conversionRate || "",
       },
     };
-    updateInventorySetting(snakeToCamelCase(mutateData));
+    updateInventorySettings(snakeToCamelCase(mutateData));
     mutate({
       meta: mutateData,
     });

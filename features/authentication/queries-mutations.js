@@ -1,7 +1,12 @@
 import { useRouter } from "next/router";
 import { googleLogin, handleLogout, otpLogin } from "./services";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { APPLOCK_STATUS, BUSINESS_IDX, TOKEN_KEY } from "@/data/constants";
+import {
+  AMOUNT_VISIBILITY_KEY,
+  APPLOCK_STATUS,
+  BUSINESS_IDX,
+  TOKEN_KEY,
+} from "@/data/constants";
 import Cookies from "js-cookie";
 
 function useLogout() {
@@ -15,7 +20,7 @@ function useLogout() {
       Cookies.remove(BUSINESS_IDX);
       Cookies.remove(TOKEN_KEY);
       Cookies.remove(APPLOCK_STATUS);
-
+      localStorage.removeItem(AMOUNT_VISIBILITY_KEY);
       localStorage.removeItem("isMultiusersVideo");
       router.push("/login");
     },

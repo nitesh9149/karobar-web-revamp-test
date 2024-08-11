@@ -1,4 +1,3 @@
-import { useBusiness } from "@/context/business";
 import { paymentAccountKeys } from "@/features/payment-accounts/queries-mutations";
 import { transactionKeys } from "@/features/transaction/queries-mutations";
 import {
@@ -94,20 +93,14 @@ function useIncomeExpenseTransactions({ params, options }) {
   });
 }
 function useIncomeExpenseTransactionsOverview(params) {
-  const {
-    business: { business },
-  } = useBusiness();
   return useQuery({
-    queryKey: ["income-expense-transactions", "overview", business.idx, params],
+    queryKey: ["income-expense-transactions", "overview", params],
     queryFn: getIncomeExpenseTransactionOverview(params),
   });
 }
 function useIncomeExpenseCategoriesOverview(params) {
-  const {
-    business: { business },
-  } = useBusiness();
   return useQuery({
-    queryKey: ["income-expense-category", "overview", business.idx, params],
+    queryKey: ["income-expense-category", "overview", params],
     queryFn: getIncomeExpenseCategoryOverview(params),
   });
 }

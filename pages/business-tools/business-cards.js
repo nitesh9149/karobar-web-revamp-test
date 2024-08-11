@@ -1,6 +1,6 @@
-import { BusinessForm } from "@/components/business-tools/business-cards/business-form";
-import { SelectBusinessCard } from "@/components/business-tools/business-cards/select-business-card";
+import { BusinessForm } from "@/features/business-cards/components/business-form";
 import { Page, PageHeader } from "@/components/ui/page";
+import { SelectBusinessCard } from "@/features/business-cards/components/select-business-card";
 import { useBusinessDetail } from "@/features/business/queries-mutations";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useUserStore } from "@/stores/user";

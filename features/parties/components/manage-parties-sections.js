@@ -10,20 +10,20 @@ import {
   CardWrapper,
 } from "@/components/ui/card";
 import { IconButton } from "@/components/ui/icon-button";
-import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
 import { useUpdatePartySettings } from "../queries-mutations";
 import { debounce } from "@/utils";
+import { useBusinessStore } from "@/stores/business";
 
 const ManagePartiesSections = () => {
   const { mutate } = useUpdatePartySettings();
 
-  const { uploadPartyImage, updatePartySetting, partyCategory } =
-    useFeatureSetting(
+  const { partyCategory, uploadPartyImage, updatePartySettings } =
+    useBusinessStore(
       useShallow((state) => ({
-        uploadPartyImage: state.partySettings.uploadPartyImage,
-        partyCategory: state.partySettings.partyCategory,
-        updatePartySetting: state.updatePartySetting,
+        partyCategory: state.settings.partySettings.partyCategory,
+        uploadPartyImage: state.settings.partySettings.uploadPartyImage,
+        updatePartySettings: state.updatePartySettings,
       }))
     );
 
@@ -60,7 +60,7 @@ const ManagePartiesSections = () => {
           <Switch
             defaultChecked={partyCategory}
             onCheckedChange={debounce((checked) => {
-              updatePartySetting({ partyCategory: checked });
+              updatePartySettings({ partyCategory: checked });
               mutate({ meta: { party_category: checked } });
             })}
           />
@@ -101,7 +101,7 @@ const ManagePartiesSections = () => {
         <Switch
           defaultChecked={uploadPartyImage}
           onCheckedChange={debounce((checked) => {
-            updatePartySetting({
+            updatePartySettings({
               uploadPartyImage: checked,
             });
             mutate({ meta: { upload_party_image: checked } });

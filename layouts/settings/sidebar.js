@@ -4,15 +4,15 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { HeadingLg } from "@/components/ui/typography";
 import { GoBackButton } from "@/components/ui/go-back-button";
-import { useBusiness } from "@/context/business";
 import { useRouter } from "next/router";
 import { PROFILE_TYPES } from "@/data/constants";
+import { useBusinessStore } from "@/stores/business";
 
 const SIDEBAR_WIDTH = 260;
 
 function Sidebar() {
   const { pathname } = useRouter();
-  const { business } = useBusiness();
+  const business = useBusinessStore((state) => state.business);
   const [activeHref, setActiveHref] = useState(pathname);
 
   function updateActiveHref(href, isExpandable) {
@@ -38,7 +38,7 @@ function Sidebar() {
         <HeadingLg>Settings</HeadingLg>
       </div>
       <ul className="flex flex-col gap-1.5">
-        {getSettingLinks(business.business).map((props) =>
+        {getSettingLinks(business).map((props) =>
           props ? (
             <SettingSidebarItem
               activeHref={activeHref}

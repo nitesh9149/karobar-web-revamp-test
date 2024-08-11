@@ -57,7 +57,10 @@ import {
 import { ImageGridWithPreviews } from "@/components/image-preview";
 import { TextHoverCard, RemarkHoverCard } from "@/components/hover-cards";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
-import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
+import {
+  useInfiniteTransactions,
+  useSerialNumbers,
+} from "@/features/transaction/queries-mutations";
 
 const PaymentSection = ({ type }) => {
   const [search, setSearch] = useState("");
@@ -79,6 +82,12 @@ const PaymentSection = ({ type }) => {
       start_date: formatBackendDate(selectedDate.from),
       end_date: formatBackendDate(selectedDate.to),
     });
+
+  const {
+    data: serialNumbers,
+    isLoading: isSerialLoading,
+    isFetching: isSerialFetching,
+  } = useSerialNumbers();
 
   const paymentsCount = data?.pages?.[0]?.count ?? 0;
   const paymentsData = data?.pages.flatMap((page) => page.results);
@@ -102,14 +111,24 @@ const PaymentSection = ({ type }) => {
   return (
     <>
       {isInitialFetch && paymentsCount === 0 ? (
-        <PaymentEmptySection type={type} paymentMethods={paymentMethods} />
+        <PaymentEmptySection
+          serialNumbers={serialNumbers}
+          isSerialLoading={isSerialLoading || isSerialFetching}
+          type={type}
+          paymentMethods={paymentMethods}
+        />
       ) : (
         <div className="h-full pb-6">
           <div className="flex flex-col sm:flex-row justify-start sm:justify-between items=start sm:items-center pb-6 gap-y-2">
             <HeadingLg>
               {PAYMENT_TYPE_TITLE[type]} ({paymentsCount})
             </HeadingLg>
-            <AddPaymentDialog type={type} paymentMethods={paymentMethods} />
+            <AddPaymentDialog
+              type={type}
+              paymentMethods={paymentMethods}
+              serialNumbers={serialNumbers}
+              isSerialLoading={isSerialLoading || isSerialFetching}
+            />
           </div>
           <div className="space-y-4">
             <div className="flex flex-wrap gap-3">
@@ -183,7 +202,7 @@ const PaymentSection = ({ type }) => {
             ) : (
               <Table
                 ref={tableContainerRef}
-                containerClassName="max-h-[450px] overflow-y-auto"
+                containerClassName="max-h-[700px] overflow-y-auto"
                 onTableContainerScroll={fetchMoreOnBottomReached}
               >
                 <TableHeader>
@@ -207,6 +226,8 @@ const PaymentSection = ({ type }) => {
                         key={payment.idx}
                         type={type}
                         paymentMethods={paymentMethods}
+                        serialNumbers={serialNumbers}
+                        isSerialLoading={isSerialLoading || isSerialFetching}
                       />
                     ))
                   )}
@@ -221,7 +242,13 @@ const PaymentSection = ({ type }) => {
   );
 };
 
-const PaymentRow = ({ payment, type, paymentMethods }) => {
+const PaymentRow = ({
+  payment,
+  type,
+  paymentMethods,
+  serialNumbers,
+  isSerialLoading,
+}) => {
   const currencyFormatter = useCurrencyPositionFormatter();
   const [isPaymentDialogOpen, setIsPaymentDialogOpen] = useState(false);
   return (
@@ -275,15 +302,25 @@ const PaymentRow = ({ payment, type, paymentMethods }) => {
             </TooltipTrigger>
             <TooltipContent title="Preview Receipt" />
           </Tooltip>
-          <PaymentActions type={type} paymentDetails={payment} />
+          <PaymentActions
+            type={type}
+            paymentDetails={payment}
+            paymentMethods={paymentMethods}
+            serialNumbers={serialNumbers}
+            isSerialLoading={isSerialLoading}
+          />
         </TableCell>
       </TableRow>
-
       <Dialog open={isPaymentDialogOpen} onOpenChange={setIsPaymentDialogOpen}>
-        <PaymentDialogContent type={type} isEditMode>
+        <PaymentDialogContent
+          type={type}
+          isEditMode
+          isSerialLoading={isSerialLoading}
+        >
           <PaymentForm
             paymentDetails={payment}
             paymentMethods={paymentMethods}
+            serialNumbers={serialNumbers}
             closeDialog={() => {
               setIsPaymentDialogOpen(false);
             }}
@@ -294,7 +331,12 @@ const PaymentRow = ({ payment, type, paymentMethods }) => {
   );
 };
 
-const PaymentEmptySection = ({ type, paymentMethods }) => {
+const PaymentEmptySection = ({
+  type,
+  paymentMethods,
+  isSerialLoading,
+  serialNumbers,
+}) => {
   return (
     <Empty className="w-full pt-[88px] flex flex-col items-center justify-center gap-6">
       <span aria-hidden>
@@ -435,6 +477,8 @@ const PaymentEmptySection = ({ type, paymentMethods }) => {
             type={type}
             removeSaveAndNew
             paymentMethods={paymentMethods}
+            isSerialLoading={isSerialLoading}
+            serialNumbers={serialNumbers}
           />
         </EmptyFooter>
       </div>

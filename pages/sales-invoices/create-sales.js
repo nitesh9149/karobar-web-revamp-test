@@ -13,16 +13,13 @@ import { incrementSerialNumber } from "@/utils";
 import { NextSeo } from "next-seo";
 import { InvoiceLoadingSkeleton } from "./[id]";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
-import { useFeatureSetting } from "@/context/feature-setting";
-import { useShallow } from "zustand/react/shallow";
+import { useBusinessStore } from "@/stores/business";
 
 export default function CreateSalesPage() {
   const { data, isLoading: isLoadingSerialNumber } = useSerialNumbers();
 
-  const { transactionSettings } = useFeatureSetting(
-    useShallow((state) => ({
-      transactionSettings: state.transactionSettings,
-    }))
+  const transactionSettings = useBusinessStore(
+    (state) => state.settings.transactionSettings
   );
 
   const prevSerialNumber = incrementSerialNumber(

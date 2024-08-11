@@ -1,0 +1,213 @@
+"use client";
+import React, { useEffect, useRef } from "react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  TableSkeleton,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import { InviteLink, InviteLinkDialogContent } from "./invite-link-dialog";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
+import { LockIcon, TrashIcon } from "@/components/icons";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContentBasic,
+  AlertDialogFooter,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { ManageStaffsDialogs } from "./manage-staffs-dialogs";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { useToast } from "@/hooks/use-toast";
+import { useDeleteStaff } from "@/features/staffs/queries-mutations";
+import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import { DateTooltip } from "@/components/date-tooltip";
+import { rolePermissions } from "@/data/roles-permissions";
+
+export const StaffsTable = ({
+  staffsList,
+  isLoading,
+  isFetching,
+  fetchNextPage,
+  isFetchingNextPage,
+  staffsCount,
+}) => {
+  const [tableContainerRef, fetchMoreOnBottomReached] =
+    useFetchNextDataOnBottomReached({
+      fetchNextPage,
+      isFetching,
+      totalFetchedCount: staffsList?.length,
+      totalDbRowCount: staffsCount,
+    });
+
+  return (
+    <>
+      <Table
+        ref={tableContainerRef}
+        containerClassName="max-h-[40rem] overflow-y-auto"
+        onTableContainerScroll={fetchMoreOnBottomReached}
+      >
+        <TableHeader>
+          <TableRow>
+            <TableHead>Staff Name</TableHead>
+            <TableHead>Role</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead>Joined Date</TableHead>
+            <TableHead>Action</TableHead>
+          </TableRow>
+        </TableHeader>
+
+        <TableBody>
+          {!isLoading ? (
+            staffsList.map(
+              ({
+                idx,
+                name,
+                role,
+                role_title,
+                status,
+                meta,
+                status_title,
+                joined_on,
+                invitation_code,
+              }) => (
+                <TableRow key={idx}>
+                  <TableCell className="max-w-[400px]">{name}</TableCell>
+                  <TableCell>{role_title}</TableCell>
+                  <TableCell>
+                    <div className="flex flex-col items-start gap-1.5">
+                      <Badge
+                        intent={
+                          status == "accepted"
+                            ? "primarySoft"
+                            : status == "pending"
+                            ? "orangeSoft"
+                            : "errorSoft"
+                        }
+                      >
+                        {status_title}
+                      </Badge>
+                      {status == "pending" && (
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <Button size="2" className="p-0" intent="plain">
+                              Send Invite Link
+                            </Button>
+                          </DialogTrigger>
+                          <InviteLinkDialogContent>
+                            <InviteLink
+                              name={name}
+                              link={`https://karobar.link/${invitation_code}`}
+                            />
+                          </InviteLinkDialogContent>
+                        </Dialog>
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    {joined_on ? (
+                      <DateTooltip date={joined_on} />
+                    ) : (
+                      TABLE_FALLBACK_TEXT
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    {role == "admin" ? (
+                      <IconButton label="No Permission" intent="ghost">
+                        <LockIcon />
+                      </IconButton>
+                    ) : (
+                      <div className="flex gap-2 items-center">
+                        <ManageStaffsDialogs
+                          isEditMode={true}
+                          staffDetails={{
+                            idx: idx,
+                            name: name,
+                            role: role,
+                            staffPermissions: meta?.permissions,
+                          }}
+                          rolePermissions={{ ...rolePermissions }}
+                        />
+                        <RemoveStaffDialog
+                          idx={idx}
+                          name={name}
+                          roleTitle={role_title}
+                        />
+                      </div>
+                    )}
+                  </TableCell>
+                </TableRow>
+              )
+            )
+          ) : (
+            <TableSkeleton col={5} row={20} />
+          )}
+          {isFetchingNextPage && <TableSkeleton row={5} col={5} />}
+        </TableBody>
+      </Table>
+    </>
+  );
+};
+
+const RemoveStaffDialog = ({ idx, name, roleTitle }) => {
+  const { toast } = useToast();
+  const { isPending, mutate } = useDeleteStaff({
+    onSuccess() {
+      toast({
+        intent: "successOutline",
+        title: "Staff Deleted Successfullly!",
+      });
+    },
+  });
+  function removeStaff() {
+    mutate(idx);
+  }
+  return (
+    <AlertDialog>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <AlertDialogTrigger asChild>
+            <IconButton
+              intent="ghost"
+              className="text-icon-error hover:text-icon-error"
+              size="2"
+            >
+              <TrashIcon />
+            </IconButton>
+          </AlertDialogTrigger>
+        </TooltipTrigger>
+        <TooltipContent title="Remove Staff" />
+      </Tooltip>
+      <AlertDialogContentBasic
+        className="lg:max-w-md"
+        title="Remove Staff?"
+        description={`Are you sure you want to remove ${name} from ${roleTitle} role?`}
+      >
+        <AlertDialogFooter>
+          <AlertDialogCancel asChild>
+            <ButtonWithLoader
+              disabledAndLoading={isPending}
+              onClick={removeStaff}
+              intent="outline"
+              size="2"
+            >
+              Yes, Delete
+            </ButtonWithLoader>
+          </AlertDialogCancel>
+          <AlertDialogCancel asChild>
+            <Button intent="danger" size="2">
+              Cancel
+            </Button>
+          </AlertDialogCancel>
+        </AlertDialogFooter>
+      </AlertDialogContentBasic>
+    </AlertDialog>
+  );
+};
