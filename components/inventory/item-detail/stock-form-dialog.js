@@ -202,6 +202,7 @@ function StockForm({
   }
 
   const watchQuantity = form.watch("quantity");
+  const isQuanityDirty = "quantity" in form.formState.dirtyFields;
 
   const newStock =
     watchQuantity?.type === "secondary"
@@ -311,7 +312,7 @@ function StockForm({
                     {item?.primary_unit_title}
                   </BodySm>
                 </p>
-                {!disableField && watchQuantity?.stock && (
+                {!disableField && watchQuantity?.stock && isQuanityDirty && (
                   <p className="space-x-1">
                     <BodySm as="span">New Stock:</BodySm>
                     <BodySm as="span" className="text-default font-medium">
