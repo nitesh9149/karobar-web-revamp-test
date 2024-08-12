@@ -176,6 +176,9 @@ function useInvalidateAllQueriesRelatedToTransaction() {
     queryClient.invalidateQueries({ queryKey: paymentAccountKeys.details() });
 
     queryClient.invalidateQueries({ queryKey: transactionKeys.lists() });
+    queryClient.invalidateQueries({
+      queryKey: transactionKeys.serialNumbers(),
+    });
   };
 }
 
