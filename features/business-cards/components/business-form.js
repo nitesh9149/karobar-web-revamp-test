@@ -21,15 +21,15 @@ function BusinessForm({
   useEffect(() => {
     if (businessData) {
       setFormValues({
-        yourName: user.fullName,
-        businessName: businessData?.name,
-        businessAddress: businessData?.address,
-        contactNumber: businessData?.phone_number,
-        businessEmail: businessData?.email,
-        businessImage: businessData?.photo,
+        yourName: user.fullName || "",
+        businessName: businessData?.name || "",
+        businessAddress: businessData?.address || "",
+        contactNumber: businessData?.phone_number || "",
+        businessEmail: businessData?.email || "",
+        businessImage: businessData?.photo || "",
       });
     }
-  }, [businessData, user]);
+  }, [businessData, user, setFormValues]);
 
   let { businessImage } = formValues;
   return (
