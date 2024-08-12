@@ -79,12 +79,13 @@ const InvoiceTableRow = ({
       if (editMode) {
         const units = [];
         if (field?.name.primary_unit_title) {
-          units.push({ title: field?.name.primary_unit_title, value: 1 });
+          units.push({ title: field?.name.primary_unit_title, value: 1,secondaryUnitSalesPrice: 0, });
         }
         if (field?.name.secondary_unit_title) {
           units.push({
             title: field?.name.secondary_unit_title,
             value: field?.name.conversion_rate,
+            secondaryUnitSalesPrice: 0,
           });
         }
         setUnits(units);
@@ -134,6 +135,7 @@ const InvoiceTableRow = ({
                   )}
                   onChange={(data) => {
                     onChange(data);
+                    console.log("data", data.secondary_unit_sales_price);
                     if (data?.idx === null) {
                       setShowItemDialog(true);
                       setItemName(data?.name);
@@ -163,12 +165,15 @@ const InvoiceTableRow = ({
                         units.push({
                           title: data?.primary_unit_title,
                           value: 1,
+                          secondaryUnitSalesPrice: 0,
                         });
                       }
                       if (data?.secondary_unit_title) {
                         units.push({
                           title: data?.secondary_unit_title,
                           value: data?.conversion_rate,
+                          secondaryUnitSalesPrice:
+                            data.secondary_unit_sales_price,
                         });
                       }
                       setUnits(units);
@@ -222,13 +227,14 @@ const InvoiceTableRow = ({
                 value={field.value}
                 units={units}
                 currentUnitValue={currentUnitValue}
-                onUnitChange={(e) => {
+                onUnitChange={(unit) => {
                   const salesPrice = invoiceItems[index].name.sales_price;
-                  form.setValue(
-                    `invoiceItems.${index}.rate`,
-                    Number((salesPrice / e).toFixed(2))
-                  );
-                  onUnitChange(e);
+                  console.log("unitchange", unit);
+                  // form.setValue(
+                  //   `invoiceItems.${index}.rate`,
+                  //   Number((salesPrice / e).toFixed(2))
+                  // );
+                  onUnitChange(unit);
                 }}
                 name="quantity"
                 onChange={(value) => {
@@ -448,12 +454,17 @@ const InvoiceTableRow = ({
 
           const units = [];
           if (data?.primary_unit_title) {
-            units.push({ title: data?.primary_unit_title, value: 1 });
+            units.push({
+              title: data?.primary_unit_title,
+              value: 1,
+              secondaryUnitSalesPrice: 0,
+            });
           }
           if (data?.secondary_unit_title) {
             units.push({
               title: data?.secondary_unit_title,
               value: data?.conversion_rate,
+              secondaryUnitSalesPrice: data?.secondary_unit_sales_price,
             });
           }
           setUnits(units);
@@ -563,7 +574,7 @@ const InvoiceInputCell = ({
             <Select
               value={currentUnitValue}
               onValueChange={(unit) => {
-                onUnitChange(Number(unit));
+                onUnitChange(unit);
               }}
             >
               <SelectTrigger
@@ -573,9 +584,9 @@ const InvoiceInputCell = ({
                 <SelectValue placeholder="Unit" />
               </SelectTrigger>
               <SelectContent className="min-w-[8rem]">
-                {units.map(({ title, value }) => (
-                  <SelectItemWithItemText key={value} value={value}>
-                    {title}
+                {units.map((unit, index) => (
+                  <SelectItemWithItemText key={index} value={unit}>
+                    {unit.title}
                   </SelectItemWithItemText>
                 ))}
               </SelectContent>

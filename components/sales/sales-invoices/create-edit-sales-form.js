@@ -290,8 +290,10 @@ function CreateEditSalesForm({
         setValue("dueDate", new Date(transactionDetail?.due_date));
       }
     }
-    if (receiveChecked) {
+    if (receiveChecked || isOnCash) {
       setValue("receivedAmount", watchTotalAmount);
+    } else {
+      setValue("receivedAmount", "");
     }
   }, [
     charges,
@@ -309,6 +311,7 @@ function CreateEditSalesForm({
     transactionDetail?.date,
     receiveChecked,
     watchTotalAmount,
+    isOnCash,
   ]);
   const createOrUpdateSalesMutation = useCreateOrUpdateSales({
     editMode,
