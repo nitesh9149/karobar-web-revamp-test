@@ -120,7 +120,7 @@ function StockForm({
     defaultValues: {
       quantity: {
         stock: initialValues?.quantity
-          ? quantityFormatter(initialValues.quantity ?? 0)
+          ? Number(initialValues.quantity ?? 0)
           : "",
         type: initialValues?.secondary_unit ? "secondary" : "primary",
       },

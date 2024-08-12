@@ -7,7 +7,6 @@ import {
 
 function useDeletePayment(paymentId, { onSuccess, onError } = {}) {
   const invalidate = useInvalidateAllQueriesRelatedToTransaction();
-
   return useMutation({
     mutationFn: deletePayment(paymentId),
     onSuccess(data) {
