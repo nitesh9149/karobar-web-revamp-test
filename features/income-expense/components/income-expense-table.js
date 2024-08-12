@@ -134,7 +134,7 @@ function DeleteOperation({ typeTitle, type, expenseIdx }) {
             </IconButton>
           </AlertDialogTrigger>
         </TooltipTrigger>
-        <TooltipContent title="Delete Item" />
+        <TooltipContent title={`Delete ${typeTitle}`} />
       </Tooltip>
       <DeleteIncomeExpenseItem type={type} expenseIdx={expenseIdx} />
     </AlertDialog>

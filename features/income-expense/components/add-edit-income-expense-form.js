@@ -20,7 +20,7 @@ import {
 import { FilledEditIcon, FilledTrashIcon } from "@/components/icons";
 import { AddEditIncomeExpenseItem } from "./add-edit-income-expense-item";
 import { useToast } from "@/hooks/use-toast";
-import { extractSerialNumber, incrementSerialNumber } from "@/utils";
+import { extractSerialNumber } from "@/utils";
 import { useCreateOrUpdateIncomeExpense } from "@/features/income-expense/queries-mutations";
 import { formatISO } from "date-fns";
 import { DeleteIncomeExpenseItem } from "./income-expense-transactions";
@@ -143,27 +143,32 @@ const IncomeExpenseForm = ({
         : prevSerialNumber,
       date: expenseDetail?.date ? new Date(expenseDetail?.date) : new Date(),
       category: category || "",
-      totalAmount: Number(expenseDetail?.total_amount) || "",
+      totalAmount: Number(expenseTransactionDetail?.total_amount) || "",
       paymentMethod: expenseDetail?.from_account || paymentMethods[0]?.idx,
       note: expenseDetail?.note || "",
       expenseItems: [],
       expenseImages: expenseDetailImages,
     },
   });
+  const { setValue } = form;
   useEffect(() => {
     if (
       expenseTransactionDetail?.details?.meta.hasOwnProperty(
         "income_expense_title_breakdown"
       )
     ) {
-      form.setValue(
+      setValue(
         "expenseItems",
         expenseTransactionDetail?.details?.meta.income_expense_title_breakdown
       );
     } else {
-      form.setValue("expenseItems", []);
+      setValue("expenseItems", []);
+      setValue(
+        "totalAmount",
+        Number(expenseTransactionDetail?.total_amount) || ""
+      );
     }
-  }, [expenseTransactionDetail, form, expenseDetail?.number, editMode, type]);
+  }, [expenseTransactionDetail, setValue]);
 
   const createOrUpdateExpenseMutation = useCreateOrUpdateIncomeExpense(
     expenseDetail?.idx,
@@ -332,7 +337,7 @@ const IncomeExpenseForm = ({
                         <FormControl>
                           <PositiveDecimalInput
                             disabled={disableField}
-                            readOnly={form.watch("expenseItems").length > 0}
+                            readOnly={form.watch("expenseItems")?.length > 0}
                             intent="transparent"
                             startIcon="Rs."
                             value={field.value}
