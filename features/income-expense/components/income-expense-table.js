@@ -40,15 +40,18 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty-state";
 import Image from "next/image";
-import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { Dialog } from "@/components/ui/dialog";
 import { useToggle } from "@/hooks/use-toggle";
-import { IncomeExpenseDialogContent, IncomeExpenseForm } from "./add-edit-income-expense-form";
+import {
+  IncomeExpenseDialogContent,
+  IncomeExpenseForm,
+} from "./add-edit-income-expense-form";
 
 function IncomeExpenseTable({
   type = "expense",
   incomeExpenseList,
   incomeExpenseCount,
+  paymentMethods,
   isLoading,
   isFetching,
   fetchNextPage,
@@ -88,6 +91,7 @@ function IncomeExpenseTable({
               incomeExpenseList?.map((expense) => (
                 <IncomeExpenseTableRow
                   key={expense.idx}
+                  paymentMethods={paymentMethods}
                   expense={expense}
                   type={type}
                   typeTitle={typeTitle}
@@ -130,7 +134,7 @@ function DeleteOperation({ typeTitle, type, expenseIdx }) {
             </IconButton>
           </AlertDialogTrigger>
         </TooltipTrigger>
-        <TooltipContent title="Delete Item" />
+        <TooltipContent title={`Delete ${typeTitle}`} />
       </Tooltip>
       <DeleteIncomeExpenseItem type={type} expenseIdx={expenseIdx} />
     </AlertDialog>
@@ -180,14 +184,18 @@ const DeleteIncomeExpenseItem = ({ type, expenseIdx, afterSuccess }) => {
   );
 };
 
-const IncomeExpenseTableRow = ({ expense, type, typeTitle, mode }) => {
+const IncomeExpenseTableRow = ({
+  expense,
+  paymentMethods,
+  type,
+  typeTitle,
+  mode,
+}) => {
   const [showExpenseDialog, setShowExpenseDialog] = useState(false);
   const [showPrefixDialog, togglePrefixDialog] = useToggle(false);
   const openCategoryDialog = () => {
     setShowExpenseDialog(false);
   };
-  const { data: paymentMethods } = usePaymentAccounts();
-
   const currencyFormatter = useCurrencyPositionFormatter();
   return (
     <>
@@ -203,7 +211,13 @@ const IncomeExpenseTableRow = ({ expense, type, typeTitle, mode }) => {
             />
           </div>
         </TableCell>
-        <TableCell>{expense.category_name}</TableCell>
+        <TableCell>
+          {expense.category_name ? (
+            <TextHoverCard text={expense.category_name} />
+          ) : (
+            TABLE_FALLBACK_TEXT
+          )}
+        </TableCell>
         <TableCell>
           <DateTooltip date={expense.date} />
         </TableCell>

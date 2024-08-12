@@ -76,7 +76,7 @@ const PaymentActions = ({
           <TooltipContent title="More Actions" />
         </Tooltip>
         <DropdownMenuContent align="end" hidden={dialogOpen}>
-          {isPdfActions && (
+          {/* {isPdfActions && (
             <>
               <DropdownMenuItem>
                 <DropdownMenuIcon>
@@ -93,7 +93,7 @@ const PaymentActions = ({
               <DropdownMenuSeparator />
               <DropdownMenuLabel>Actions</DropdownMenuLabel>
             </>
-          )}
+          )} */}
           <Dialog
             open={showPaymentDialog}
             onOpenChange={() => {

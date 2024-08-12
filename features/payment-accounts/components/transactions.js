@@ -536,7 +536,7 @@ function TransactionRow({ transaction }) {
             }`}
           >
             <IncomeExpenseForm
-              mode="Edit"
+              editMode={true}
               type={transaction.type}
               expenseDetail={transaction}
               deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}

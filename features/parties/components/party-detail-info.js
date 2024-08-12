@@ -110,9 +110,9 @@ function PartyDetailInfo() {
             <SendReminderDropdown
               isLinkSharingEnabled={partyDetail.share_link}
               shareCode={partyDetail.share_code}
-              name={partyDetail.name}
-              phoneNumber={partyDetail.phone_number}
-              balance={partyDetail?.balance}
+              partyName={partyDetail.name}
+              partyPhoneNumber={partyDetail.phone_number}
+              partyBalance={partyDetail?.balance}
             />
           </div>
         </div>

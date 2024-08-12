@@ -24,6 +24,7 @@ import {
 } from "@/features/income-expense/components/filter";
 import { IncomeExpenseTable } from "@/features/income-expense/components/income-expense-table";
 import { AddEditIncomeExpenseDialog } from "@/features/income-expense/components/add-edit-income-expense-dialog";
+import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 
 export default function IncomesPage() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -37,12 +38,15 @@ export default function IncomesPage() {
   const debouncedSearchValue = useDebounce(searchTerm);
   const { data: paymentMethods } = usePaymentAccounts();
 
-  const { data: serialNumbers } = useSerialNumbers();
-  const prevSerialNumber = incrementSerialNumber(
-    serialNumbers,
-    false,
-    "income"
-  );
+  const {
+    data: serialNumbers,
+    isLoading: isSerialLoading,
+    isFetching: isSerialFetching,
+  } = useSerialNumbers();
+  const prevSerialNumber = useIncrementSerialNumber({
+    data: serialNumbers,
+    type: "income",
+  });
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
     useInfiniteTransactions({
       type: "income",
@@ -76,6 +80,7 @@ export default function IncomesPage() {
             }`}
           >
             <IncomeExpensePageAction
+              isSerialLoading={isSerialLoading || isSerialFetching}
               paymentMethods={paymentMethods}
               prevSerialNumber={prevSerialNumber}
               type="income"
@@ -100,6 +105,7 @@ export default function IncomesPage() {
               type="income"
               incomeExpenseList={incomeExpenseList}
               incomeExpenseCount={incomeExpenseCount}
+              paymentMethods={paymentMethods}
               isLoading={isLoading}
               isFetching={isFetching}
               fetchNextPage={fetchNextPage}
@@ -131,6 +137,7 @@ export default function IncomesPage() {
             <EmptyFooter>
               <AddEditIncomeExpenseDialog
                 type="income"
+                isSerialLoading={isSerialLoading || isSerialFetching}
                 paymentMethods={paymentMethods}
                 prevSerialNumber={prevSerialNumber}
               />

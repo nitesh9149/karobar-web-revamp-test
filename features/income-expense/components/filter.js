@@ -99,7 +99,7 @@ function Filter({
                 All Category
               </SelectItemWithItemText>
               {categories?.map(({ name, idx }) => (
-                <SelectItemWithItemText key={idx} value={idx}>
+                <SelectItemWithItemText className="break-all" key={idx} value={idx}>
                   {name}
                 </SelectItemWithItemText>
               ))}
@@ -122,7 +122,7 @@ function Filter({
                 All Payment Modes
               </SelectItemWithItemText>
               {paymentMethods?.map(({ idx, account_name }) => (
-                <SelectItemWithItemText key={idx} value={idx}>
+                <SelectItemWithItemText className="break-all" key={idx} value={idx}>
                   {account_name}
                 </SelectItemWithItemText>
               ))}

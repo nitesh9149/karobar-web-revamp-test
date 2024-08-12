@@ -20,7 +20,7 @@ import {
 import { FilledEditIcon, FilledTrashIcon } from "@/components/icons";
 import { AddEditIncomeExpenseItem } from "./add-edit-income-expense-item";
 import { useToast } from "@/hooks/use-toast";
-import { extractSerialNumber, incrementSerialNumber } from "@/utils";
+import { extractSerialNumber } from "@/utils";
 import { useCreateOrUpdateIncomeExpense } from "@/features/income-expense/queries-mutations";
 import { formatISO } from "date-fns";
 import { DeleteIncomeExpenseItem } from "./income-expense-transactions";
@@ -31,11 +31,31 @@ import { MultiImageUpload } from "@/components/multi-image-upload";
 import { PaymentSelect } from "@/components/payment-select";
 import { IncomeExpenseCategorySelect } from "@/components/income-expense-category-select";
 import { PrefixAndSerialInput } from "@/components/prefix-and-serial-input";
+import {
+  FormInputSkeleton,
+  FormSkeletonWrapper,
+  ImageUploadSkeleton,
+  SkeletonSeparator,
+} from "@/components/sales/transactions-form-skeletons";
+import { Slot } from "@radix-ui/react-slot";
 
-const IncomeExpenseDialogContent = ({ title, children, ...props }) => {
+const IncomeExpenseDialogContent = ({
+  title,
+  type,
+  editMode,
+  isSerialLoading,
+  children,
+  ...props
+}) => {
   return (
     <DialogContentBordered className="max-w-[550px]" title={title} {...props}>
-      {children}
+      {isSerialLoading ? (
+        <IncomeExpenseFormSkeleton />
+      ) : (
+        <Slot type={type} editMode={editMode}>
+          {children}
+        </Slot>
+      )}
     </DialogContentBordered>
   );
 };
@@ -43,6 +63,7 @@ const IncomeExpenseDialogContent = ({ title, children, ...props }) => {
 const IncomeExpenseForm = ({
   editMode = false,
   type = "expense",
+  isSerialLoading,
   isDisableSaveAndAddnew,
   readOnlyMode = false,
   expenseDetail = { image_1: null, image_2: null, image_3: null },
@@ -63,10 +84,13 @@ const IncomeExpenseForm = ({
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
   const { toast } = useToast();
 
-  const { data: expenseTransactionDetail } = useTransactionDetail(
-    expenseDetail?.idx,
-    { enabled: expenseDetail?.idx ? true : false }
-  );
+  const {
+    data: expenseTransactionDetail,
+    isLoading,
+    isFetching,
+  } = useTransactionDetail(expenseDetail?.idx, {
+    enabled: expenseDetail?.idx ? true : false,
+  });
 
   const imagesFieldName = ["image_1", "image_2", "image_3"];
   const expenseDetailImages = imagesFieldName.map((fieldName) =>
@@ -119,25 +143,32 @@ const IncomeExpenseForm = ({
         : prevSerialNumber,
       date: expenseDetail?.date ? new Date(expenseDetail?.date) : new Date(),
       category: category || "",
-      totalAmount: Number(expenseDetail?.total_amount) || "",
+      totalAmount: "",
       paymentMethod: expenseDetail?.from_account || paymentMethods[0]?.idx,
       note: expenseDetail?.note || "",
       expenseItems: [],
       expenseImages: expenseDetailImages,
     },
   });
+  const { setValue } = form;
   useEffect(() => {
     if (
       expenseTransactionDetail?.details?.meta.hasOwnProperty(
         "income_expense_title_breakdown"
       )
     ) {
-      form.setValue(
+      setValue(
         "expenseItems",
         expenseTransactionDetail?.details?.meta.income_expense_title_breakdown
       );
+    } else {
+      setValue("expenseItems", []);
+      setValue(
+        "totalAmount",
+        Number(expenseTransactionDetail?.total_amount) || ""
+      );
     }
-  }, [expenseTransactionDetail, form, expenseDetail?.number, editMode, type]);
+  }, [expenseTransactionDetail, setValue]);
 
   const createOrUpdateExpenseMutation = useCreateOrUpdateIncomeExpense(
     expenseDetail?.idx,
@@ -146,23 +177,7 @@ const IncomeExpenseForm = ({
       onSuccess: (data) => {
         if (saveAndAddNewMode) {
           setSaveAndAddNewMode(false);
-          const incomeExpenseNumber = form.getValues()?.number;
-          const newSerialNumber = incrementSerialNumber(incomeExpenseNumber);
-          const resetValues = {
-            number: newSerialNumber,
-            date: new Date(),
-            category: "",
-            totalAmount: "",
-            paymentMethod: paymentMethods[0]?.idx,
-            note: "",
-            expenseItems: form.watch("expenseItems").length
-              ? [{ name: "", quantity: "", rate: "" }]
-              : [],
-            expenseImages: [null, null, null],
-          };
-          form.reset(resetValues);
         } else {
-          form.reset();
           onSaveExpense();
         }
 
@@ -241,215 +256,238 @@ const IncomeExpenseForm = ({
     }
     createOrUpdateExpenseMutation.mutate(formData);
   }
-
   return (
     <>
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
-          <DialogContentBorderedScrollableArea>
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+      {(isLoading || isFetching) && editMode ? (
+        <IncomeExpenseFormSkeleton />
+      ) : (
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
+            <DialogContentBorderedScrollableArea>
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <FormField
+                    control={form.control}
+                    name="number"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{typeTitle} No.</FormLabel>
+                        <FormControl>
+                          <PrefixAndSerialInput
+                            {...field}
+                            type={type}
+                            disabled={disableField}
+                            serialNumbers={prevSerialNumber}
+                            showSelect={false}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="date"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel id="fieldTypeDesc">Date</FormLabel>
+                        <FormControl>
+                          <DatePicker
+                            disabled={disableField}
+                            date={field.value}
+                            setDate={field.onChange}
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
                 <FormField
                   control={form.control}
-                  name="number"
+                  name="category"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{typeTitle} No.</FormLabel>
-                      <FormControl>
-                        <PrefixAndSerialInput
-                          {...field}
-                          type={type}
-                          disabled={disableField}
-                          showSelect={false}
-                        />
-                      </FormControl>
+                      <FormLabel>{typeTitle} Category</FormLabel>
+                      <IncomeExpenseCategorySelect
+                        {...field}
+                        disabled={disableField}
+                        autoFocus={!editMode}
+                        type={type}
+                        placeholder="Search for category"
+                      />
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                <FormField
-                  control={form.control}
-                  name="date"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel id="fieldTypeDesc">Date</FormLabel>
-                      <FormControl>
-                        <DatePicker
-                          disabled={disableField}
-                          date={field.value}
-                          setDate={field.onChange}
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+                <AddEditIncomeExpenseItem
+                  disabled={disableField}
+                  editMode={editMode}
+                  form={form}
+                  type={type}
                 />
-              </div>
-              <FormField
-                control={form.control}
-                name="category"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{typeTitle} Category</FormLabel>
-                    <IncomeExpenseCategorySelect
-                      {...field}
-                      disabled={disableField}
-                      autoFocus={!editMode}
-                      type={type}
-                      placeholder="Search for category"
-                    />
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <AddEditIncomeExpenseItem
-                disabled={disableField}
-                editMode={editMode}
-                form={form}
-                type={type}
-              />
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <FormField
+                    control={form.control}
+                    name="totalAmount"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Total Amount</FormLabel>
+                        <FormControl>
+                          <PositiveDecimalInput
+                            disabled={disableField}
+                            readOnly={form.watch("expenseItems")?.length > 0}
+                            intent="transparent"
+                            startIcon="Rs."
+                            value={field.value}
+                            onChange={field.onChange}
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="paymentMethod"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Payment Method</FormLabel>
+                        <PaymentSelect
+                          disabled={disableField}
+                          value={field.value}
+                          onChange={(value) => field.onChange(value)}
+                          options={paymentMethods}
+                        />
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                <div className="w-full border border-soft" />
                 <FormField
                   control={form.control}
-                  name="totalAmount"
+                  name="note"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Total Amount</FormLabel>
+                      <FormLabel>Remarks</FormLabel>
                       <FormControl>
-                        <PositiveDecimalInput
-                          disabled={disableField}
-                          readOnly={form.watch("expenseItems").length > 0}
+                        <Input
+                          placeholder="Enter remarks here..."
                           intent="transparent"
-                          startIcon="Rs."
+                          disabled={disableField}
                           value={field.value}
                           onChange={field.onChange}
+                          maxLength="500"
                           {...field}
                         />
                       </FormControl>
-                      <FormMessage />
                     </FormItem>
                   )}
                 />
                 <FormField
                   control={form.control}
-                  name="paymentMethod"
-                  render={({ field }) => (
+                  name="expenseImages"
+                  render={({ field: { value, onChange } }) => (
                     <FormItem>
-                      <FormLabel>Payment Method</FormLabel>
-                      <PaymentSelect
+                      <MultiImageUpload
                         disabled={disableField}
-                        value={field.value}
-                        onChange={(value) => field.onChange(value)}
-                        options={paymentMethods}
+                        imageCount={3}
+                        value={value}
+                        onChange={onChange}
                       />
-                      <FormMessage />
                     </FormItem>
                   )}
                 />
               </div>
-              <div className="w-full border border-soft" />
-              <FormField
-                control={form.control}
-                name="note"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Remarks</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="Enter remarks here..."
-                        intent="transparent"
-                        disabled={disableField}
-                        value={field.value}
-                        onChange={field.onChange}
-                        maxLength="500"
-                        {...field}
-                      />
-                    </FormControl>
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="expenseImages"
-                render={({ field: { value, onChange } }) => (
-                  <FormItem>
-                    <MultiImageUpload
-                      disabled={disableField}
-                      imageCount={3}
-                      value={value}
-                      onChange={onChange}
+            </DialogContentBorderedScrollableArea>
+            <DialogFooterBordered>
+              {disableField ? (
+                <Fragment>
+                  <Button
+                    iconStart={FilledEditIcon}
+                    onClick={() => setDisableField(false)}
+                  >
+                    Edit Details
+                  </Button>
+                  <AlertDialog
+                    open={deleteConfirmationDialogOpen}
+                    onOpenChange={setDeleteConfirmationDialogOpen}
+                  >
+                    <AlertDialogTrigger asChild>
+                      <Button
+                        className="-order-last"
+                        intent="outline"
+                        iconStart={FilledTrashIcon}
+                      >
+                        Delete
+                      </Button>
+                    </AlertDialogTrigger>
+                    <DeleteIncomeExpenseItem
+                      type={type}
+                      expenseIdx={expenseDetail?.idx}
                     />
-                  </FormItem>
-                )}
-              />
-            </div>
-          </DialogContentBorderedScrollableArea>
-          <DialogFooterBordered>
-            {disableField ? (
-              <Fragment>
-                <Button
-                  iconStart={FilledEditIcon}
-                  onClick={() => setDisableField(false)}
-                >
-                  Edit Details
-                </Button>
-                <AlertDialog
-                  open={deleteConfirmationDialogOpen}
-                  onOpenChange={setDeleteConfirmationDialogOpen}
-                >
-                  <AlertDialogTrigger asChild>
-                    <Button
-                      className="-order-last"
-                      intent="outline"
-                      iconStart={FilledTrashIcon}
-                    >
-                      Delete
-                    </Button>
-                  </AlertDialogTrigger>
-                  <DeleteIncomeExpenseItem
-                    type={type}
-                    expenseIdx={expenseDetail?.idx}
-                  />
-                </AlertDialog>
-              </Fragment>
-            ) : (
-              <Fragment>
-                <ButtonWithLoader
-                  disabledAndLoading={
-                    !saveAndAddNewMode &&
-                    createOrUpdateExpenseMutation?.isPending
-                  }
-                  onClick={() => {
-                    setSaveAndAddNewMode(false);
-                  }}
-                  intent="primary"
-                  type="submit"
-                >
-                  {!editMode ? `Save ${typeTitle}` : `Update ${typeTitle}`}
-                </ButtonWithLoader>
-                {!editMode && !isDisableSaveAndAddnew && (
+                  </AlertDialog>
+                </Fragment>
+              ) : (
+                <Fragment>
                   <ButtonWithLoader
                     disabledAndLoading={
-                      saveAndAddNewMode &&
+                      !saveAndAddNewMode &&
                       createOrUpdateExpenseMutation?.isPending
                     }
                     onClick={() => {
-                      setSaveAndAddNewMode(true);
+                      setSaveAndAddNewMode(false);
                     }}
-                    className="-order-1"
+                    intent="primary"
                     type="submit"
-                    intent="outline"
                   >
-                    Save & Add New
+                    {!editMode ? `Save ${typeTitle}` : `Update ${typeTitle}`}
                   </ButtonWithLoader>
-                )}
-              </Fragment>
-            )}
-          </DialogFooterBordered>
-        </form>
-      </Form>
+                  {!editMode && !isDisableSaveAndAddnew && (
+                    <ButtonWithLoader
+                      disabledAndLoading={
+                        saveAndAddNewMode &&
+                        createOrUpdateExpenseMutation?.isPending
+                      }
+                      onClick={() => {
+                        setSaveAndAddNewMode(true);
+                      }}
+                      className="-order-1"
+                      type="submit"
+                      intent="outline"
+                    >
+                      Save & Add New
+                    </ButtonWithLoader>
+                  )}
+                </Fragment>
+              )}
+            </DialogFooterBordered>
+          </form>
+        </Form>
+      )}
     </>
+  );
+};
+export const IncomeExpenseFormSkeleton = () => {
+  return (
+    <FormSkeletonWrapper>
+      <div className="grid grid-cols-2 gap-6">
+        <FormInputSkeleton />
+        <FormInputSkeleton />
+      </div>
+      <FormInputSkeleton />
+      <SkeletonSeparator />
+      <div className="grid grid-cols-2 gap-6">
+        <FormInputSkeleton />
+        <FormInputSkeleton />
+      </div>
+      <SkeletonSeparator />
+      <FormInputSkeleton />
+      <ImageUploadSkeleton />
+    </FormSkeletonWrapper>
   );
 };
 

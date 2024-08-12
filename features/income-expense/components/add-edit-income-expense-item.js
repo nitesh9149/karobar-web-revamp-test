@@ -11,7 +11,11 @@ import {
 import { cn } from "@/utils";
 import { useFieldArray } from "react-hook-form";
 import { FormField } from "@/components/ui/form";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import React, { useEffect, useRef, useState } from "react";
 
 export const AddEditIncomeExpenseItem = ({
@@ -35,7 +39,7 @@ export const AddEditIncomeExpenseItem = ({
   const { setValue, clearErrors } = form;
 
   useEffect(() => {
-    if (!editMode) {
+    if (editMode) {
       setAutoFocusItems(false);
     }
     if (subtotal || expenseItems?.length > 0) {
@@ -76,6 +80,7 @@ export const AddEditIncomeExpenseItem = ({
                       value={field.value}
                       onChange={field.onChange}
                       autoFocus={autoFocusItems}
+                      maxLength="100"
                       placeholder="Enter item name"
                     />
                   )}
