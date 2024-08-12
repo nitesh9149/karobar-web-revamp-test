@@ -1,4 +1,4 @@
-import { bridgeContext } from "@/context/bridge-context";
+import { useBridgeContext } from "@/context/bridge-context";
 import {
   Circle,
   Font,
@@ -8,7 +8,6 @@ import {
   Text,
   View,
 } from "@react-pdf/renderer";
-import { useContext } from "react";
 
 Font.register({
   family: "Geist",
@@ -112,7 +111,7 @@ const PDFEllipsis = () => {
 };
 
 const PDFHeaderSection = () => {
-  const { business, invoiceSettings } = useContext(bridgeContext);
+  const { business, invoiceSettings } = useBridgeContext();
   const pdfStyle = PDFStyleFn();
   return (
     <View style={{ ...pdfStyle.justifyBetween }}>

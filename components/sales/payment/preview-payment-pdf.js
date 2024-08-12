@@ -1,6 +1,9 @@
 import { Document, Page, Text, View, Image } from "@react-pdf/renderer";
-import { useContext } from "react";
-import { bridgeContext, BridgeContextProvider } from "@/context/bridge-context";
+import {
+  bridgeContext,
+  BridgeContextProvider,
+  useBridgeContext,
+} from "@/context/bridge-context";
 import { PDFHeaderSection, PDFStyleFn } from "@/components/pdf-components";
 
 const InfoText = ({ label, value }) => {
@@ -33,7 +36,7 @@ const InfoText = ({ label, value }) => {
 };
 
 const PaymentDetailSection = ({ paymentDetails }) => {
-  const { dateFormatter } = useContext(bridgeContext);
+  const { dateFormatter } = useBridgeContext();
   const pdfStyle = PDFStyleFn();
   const scale = 1.5;
   return (
@@ -74,12 +77,12 @@ const PaymentDetailSection = ({ paymentDetails }) => {
 };
 
 const AmountDetailSection = ({ paymentDetails }) => {
-  const { numberToWordFormatter } = useContext(bridgeContext);
-  const { currencyPositionFormatter } = useContext(bridgeContext);
+  const { numberToWordFormatter, currencyPositionFormatter } =
+    useBridgeContext();
   const pdfStyle = PDFStyleFn();
   return (
     <View style={{ ...pdfStyle.justifyBetween, alignItems: "start" }}>
-      <View style={{ ...pdfStyle.flexCol, width: "58%" }}>
+      <View style={{ ...pdfStyle.flexCol, width: "56%" }}>
         <Text style={pdfStyle.headingMd}>Amount in Words</Text>
         <Text style={pdfStyle.bodyMd}>
           {numberToWordFormatter(paymentDetails?.total_amount ?? 0)}
@@ -105,15 +108,15 @@ const RemarksSection = ({ paymentDetails }) => {
   if (!paymentDetails?.note) return null;
   const pdfStyle = PDFStyleFn;
   return (
-    <View style={{ ...pdfStyle.flexCol, width: "58%" }}>
+    <View style={{ ...pdfStyle.flexCol, width: "56%" }}>
       <Text style={pdfStyle.headingMd}>Remarks</Text>
-      <Text style={pdfStyle.bodyMd}>{paymentDetails?.note}</Text>
+      <Text style={pdfStyle.bodyMd}>{paymentDetails.note}</Text>
     </View>
   );
 };
 
 const SignatureSection = () => {
-  const { business, invoiceSettings } = useContext(bridgeContext);
+  const { business, invoiceSettings } = useBridgeContext();
   const pdfStyle = PDFStyleFn();
 
   if (!invoiceSettings?.showSignatureOnInvoice) return null;

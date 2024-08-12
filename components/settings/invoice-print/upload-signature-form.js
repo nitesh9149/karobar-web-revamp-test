@@ -20,7 +20,6 @@ import { z } from "zod";
 import { AuthorizedSignature } from "../../../features/user/components/authorized-signature";
 import { useUpdateBusinessInfo } from "@/features/business/queries-mutations";
 import { useBusinessStore } from "@/stores/business";
-import { useShallow } from "zustand/react/shallow";
 
 const UploadSignatureDialogContent = ({ title, children, ...props }) => {
   return (
@@ -42,12 +41,7 @@ const UploadSignatureForm = ({
   mutate,
   ...props
 }) => {
-  const { business } = useBusinessStore(
-    useShallow((state) => ({
-      business: state.business,
-    }))
-  );
-
+  const { business } = useBusinessStore((state) => state.business);
   const form = useForm({
     resolver: zodResolver(uploadSignatureSchema),
     defaultValues: {

@@ -96,7 +96,7 @@ const PreviewInvoice = () => {
             }.pdf`}
           >
             {({ loading, error }) => (
-              <div
+              <button
                 className={cn(
                   buttonVariants({
                     size: 2,
@@ -108,7 +108,7 @@ const PreviewInvoice = () => {
                   <DownloadIcon />
                 </span>
                 Download PDF
-              </div>
+              </button>
             )}
           </PDFDownloadLink>
           <BlobProvider
@@ -120,7 +120,7 @@ const PreviewInvoice = () => {
             }
           >
             {({ url, loading, error }) => (
-              <div
+              <button
                 className={cn(
                   buttonVariants({
                     size: 2,
@@ -135,7 +135,7 @@ const PreviewInvoice = () => {
                   <PrintIcon />
                 </span>
                 Print PDF
-              </div>
+              </button>
             )}
           </BlobProvider>
           <PaymentActions
