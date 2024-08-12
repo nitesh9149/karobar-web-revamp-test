@@ -67,6 +67,7 @@ function CreateEditSalesForm({
   type,
   editMode = false,
   prevSerialNumber,
+  serialNumbers,
   transactionDetail,
   paymentMethods = [],
   showDiscountSection = false,
@@ -315,12 +316,6 @@ function CreateEditSalesForm({
       if (!editMode) {
         const invoiceNumber = form.getValues()?.invoiceNumber;
         updatePrefixInLocalStorage({ [type]: invoiceNumber.prefix });
-        // const newSerialNumber = incrementSerialNumber(invoiceNumber);
-        // const saveAndAddNewFormValues = {
-        //   ...defaultValues,
-        //   invoiceNumber: newSerialNumber,
-        // };
-        // form.reset(saveAndAddNewFormValues);
       }
       if (saveAndAddNewMode) {
         setSaveAndAddNewMode(false);
@@ -502,6 +497,7 @@ function CreateEditSalesForm({
                     <FormControl>
                       <PrefixAndSerialInput
                         type={type}
+                        serialNumbers={serialNumbers}
                         showSelect={type === "sale"}
                         {...field}
                       />

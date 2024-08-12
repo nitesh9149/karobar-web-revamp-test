@@ -17,10 +17,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
-import {
-  useSerialNumbers,
-  useTransactionDetail,
-} from "@/features/transaction/queries-mutations";
+import { useTransactionDetail } from "@/features/transaction/queries-mutations";
 import { InvoiceLayoutWrapper } from "@/layouts/dashboard";
 import { NextSeo } from "next-seo";
 import { useRouter } from "next/router";
