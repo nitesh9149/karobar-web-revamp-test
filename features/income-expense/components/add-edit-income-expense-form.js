@@ -143,7 +143,7 @@ const IncomeExpenseForm = ({
         : prevSerialNumber,
       date: expenseDetail?.date ? new Date(expenseDetail?.date) : new Date(),
       category: category || "",
-      totalAmount: "",
+      totalAmount: Number(expenseTransactionDetail?.total_amount) || "",
       paymentMethod: expenseDetail?.from_account || paymentMethods[0]?.idx,
       note: expenseDetail?.note || "",
       expenseItems: [],
