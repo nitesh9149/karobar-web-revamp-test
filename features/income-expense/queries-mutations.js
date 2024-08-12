@@ -152,14 +152,12 @@ function useCreateOrUpdateIncomeExpense(
   expenseId,
   { editMode = false, onSuccess, onError }
 ) {
-  const queryClient = useQueryClient();
   const invalidateQueriesRelatedToTransaction =
     useInvalidateAllQueriesRelatedToTransaction();
   return useMutation({
     mutationFn: editMode ? updateIncomeExpense(expenseId) : createIncomeExpense,
     onSuccess(data) {
       invalidateQueriesRelatedToTransaction();
-      queryClient.invalidateQueries({ queryKey: paymentAccountKeys.lists() });
       onSuccess?.(data);
     },
     onError: (error) => {
@@ -169,14 +167,12 @@ function useCreateOrUpdateIncomeExpense(
 }
 
 function useDeleteIncomeExpense({ onSuccess }) {
-  const queryClient = useQueryClient();
   const invalidateQueriesRelatedToTransaction =
     useInvalidateAllQueriesRelatedToTransaction();
   return useMutation({
     mutationFn: deleteIncomeExpense,
     onSuccess: (data) => {
       invalidateQueriesRelatedToTransaction();
-      queryClient.invalidateQueries({ queryKey: paymentAccountKeys.lists() });
       onSuccess?.(data);
     },
   });
