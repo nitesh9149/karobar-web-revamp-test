@@ -41,15 +41,14 @@ const UploadSignatureForm = ({
   mutate,
   ...props
 }) => {
+  const { business } = useBusinessStore((state) => state.business);
   const form = useForm({
     resolver: zodResolver(uploadSignatureSchema),
     defaultValues: {
-      signature: initialvalues?.signature || "",
+      signature: business?.signature ? { preview: business.signature } : "",
       showOnInvoice: initialvalues?.showOnInvoice || false,
     },
   });
-
-  const business = useBusinessStore((state) => state.business);
 
   const { mutate: updateBusinessInfo, isPending } = useUpdateBusinessInfo({
     error: () => {},
