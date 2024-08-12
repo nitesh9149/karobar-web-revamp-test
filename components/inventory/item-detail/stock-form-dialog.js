@@ -187,10 +187,6 @@ function StockForm({
 
   function onSubmit(values) {
     const { quantity, rate, note, date } = values;
-    // const convertedQuantity =
-    //   quantity?.type === "secondary"
-    //     ? quantity?.stock / item?.conversion_rate || 1
-    //     : quantity?.stock;
     const payload = {
       rate: convertToFloat(rate),
       note,
@@ -209,20 +205,10 @@ function StockForm({
 
   const newStock =
     watchQuantity?.type === "secondary"
-      ? watchQuantity?.stock / (item?.conversion_rate || 1)
+      ? Number(watchQuantity.stock) / Number(item?.conversion_rate ?? 1)
       : watchQuantity?.type === "primary"
-      ? watchQuantity?.stock
-      : watchQuantity;
-  const formattedNewStock = quantityFormatter(newStock ?? 0);
-  const editModeCurrentStock = getCurrentStock({
-    netQuantity: initialValues?.net_quantity,
-    quantity: initialValues?.quantity,
-    conversionRate: initialValues?.conversion_rate,
-    isSecondaryUnit: initialValues?.secondary_unit,
-  });
-  const formattedEditModeCurrentStock = quantityFormatter(
-    editModeCurrentStock ?? 0
-  );
+      ? Number(watchQuantity.stock)
+      : Number(watchQuantity);
 
   return (
     <Form {...form}>
@@ -321,30 +307,32 @@ function StockForm({
                 <p className="space-x-1">
                   <BodySm as="span">Current Stock:</BodySm>
                   <BodySm as="span" className="text-default font-medium">
-                    {isEditMode
-                      ? formattedEditModeCurrentStock
-                      : quantityFormatter(item?.net_quantity ?? 0)}{" "}
+                    {quantityFormatter(item?.net_quantity ?? 0)}{" "}
                     {item?.primary_unit_title}
                   </BodySm>
                 </p>
-                {watchQuantity?.stock && (
+                {!disableField && watchQuantity?.stock && (
                   <p className="space-x-1">
                     <BodySm as="span">New Stock:</BodySm>
                     <BodySm as="span" className="text-default font-medium">
-                      {isEditMode
-                        ? type === "add"
-                          ? Number(formattedEditModeCurrentStock) +
-                            Number(formattedNewStock)
-                          : Number(formattedEditModeCurrentStock) -
-                            Number(formattedNewStock)
-                        : type === "add"
+                      {type === "add"
+                        ? isEditMode
+                          ? quantityFormatter(
+                              Number(item?.net_quantity ?? 0) -
+                                Number(initialValues?.quantity ?? 0) +
+                                newStock
+                            )
+                          : quantityFormatter(
+                              Number(item?.net_quantity ?? 0) + newStock
+                            )
+                        : isEditMode
                         ? quantityFormatter(
                             Number(item?.net_quantity ?? 0) +
-                              Number(formattedNewStock)
+                              Number(initialValues?.quantity ?? 0) -
+                              newStock
                           )
                         : quantityFormatter(
-                            Number(item?.net_quantity ?? 0) -
-                              Number(formattedNewStock)
+                            Number(item?.net_quantity ?? 0) - newStock
                           )}{" "}
                       {item?.primary_unit_title || ""}
                     </BodySm>
