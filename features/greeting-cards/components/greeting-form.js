@@ -6,10 +6,11 @@ import { InputwithIcons } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/text-area";
 import VisuallyHidden from "@/components/ui/visually-hidden";
-import { useBusinessDetail } from "@/features/business/queries-mutations";
 import { useToast } from "@/hooks/use-toast";
+import { useBusinessStore } from "@/stores/business";
 import { writeToClipboard } from "@/utils";
 import { useEffect } from "react";
+import { useShallow } from "zustand/react/shallow";
 
 function GreetingForm({
   setFormValues,
@@ -19,19 +20,20 @@ function GreetingForm({
   removeFile,
 }) {
   const { toast } = useToast();
-  const { data: businessData } = useBusinessDetail();
+
+  const businessData = useBusinessStore(useShallow((state) => state.business));
 
   useEffect(() => {
     if (businessData) {
       setFormValues({
-        businessName: businessData?.name,
-        businessAddress: businessData?.address,
-        contactNumber: businessData?.phone_number,
-        businessImage: businessData?.photo,
-        message: cardData?.caption,
+        businessName: businessData?.name || "",
+        businessAddress: businessData?.address || "",
+        contactNumber: businessData?.phone_number || "",
+        businessImage: businessData?.photo || "",
+        message: cardData?.caption || "",
       });
     }
-  }, [businessData, cardData]);
+  }, [businessData, cardData, setFormValues]);
   let { businessImage } = formValues;
   return (
     <form>
