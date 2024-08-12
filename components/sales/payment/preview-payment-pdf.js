@@ -37,7 +37,7 @@ const InfoText = ({ label, value }) => {
 };
 
 const PaymentDetailSection = ({ paymentDetails }) => {
-  const { dateFormatter } = useBridgeContext();
+  const { dateFormatter, invoiceSettings } = useBridgeContext();
   const pdfStyle = PDFStyleFn();
   const scale = 1.5;
   return (
@@ -68,6 +68,7 @@ const PaymentDetailSection = ({ paymentDetails }) => {
               : null
           }
         />
+
         <InfoText
           label="Payment Mode"
           value={paymentDetails?.from_account_name}
@@ -78,9 +79,10 @@ const PaymentDetailSection = ({ paymentDetails }) => {
 };
 
 const AmountDetailSection = ({ paymentDetails }) => {
-  const { numberToWordFormatter, currencyPositionFormatter } =
+  const { numberToWordFormatter, currencyPositionFormatter, invoiceSettings } =
     useBridgeContext();
   const pdfStyle = PDFStyleFn();
+  if (!invoiceSettings?.showPartyBalanceOnInvoice) return null;
   return (
     <View style={{ ...pdfStyle.justifyBetween, alignItems: "start" }}>
       <View style={{ ...pdfStyle.flexCol, width: "54%" }}>
@@ -92,7 +94,7 @@ const AmountDetailSection = ({ paymentDetails }) => {
       <View
         style={{
           ...pdfStyle.justifyBetween,
-          width: "43%",
+          width: "44%",
           alignItems: "start",
         }}
       >

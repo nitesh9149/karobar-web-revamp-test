@@ -59,6 +59,7 @@ const PreviewInvoice = () => {
       iframe.contentWindow.print();
     };
   };
+  console.log("paa", paymentDetails);
 
   const contextValues = {
     preferences,
