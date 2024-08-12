@@ -145,9 +145,7 @@ const schema = z.object({
 
 function MultiStepBusinessForm({ afterSuccess }) {
   const [step, setStep] = useState(0);
-  const business = useBusinessStore((state) => state.business);
-
-  const businessIdx = business.business.idx;
+  const businessIdx = useBusinessStore((state) => state.business.idx);
 
   const form = useForm({
     resolver: zodResolver(schema),
