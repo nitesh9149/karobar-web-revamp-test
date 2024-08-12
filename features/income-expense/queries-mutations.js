@@ -1,5 +1,8 @@
 import { paymentAccountKeys } from "@/features/payment-accounts/queries-mutations";
-import { transactionKeys } from "@/features/transaction/queries-mutations";
+import {
+  transactionKeys,
+  useInvalidateAllQueriesRelatedToTransaction,
+} from "@/features/transaction/queries-mutations";
 import {
   createIncomeExpense,
   createIncomeExpenseCategory,
@@ -150,13 +153,12 @@ function useCreateOrUpdateIncomeExpense(
   { editMode = false, onSuccess, onError }
 ) {
   const queryClient = useQueryClient();
+  const invalidateQueriesRelatedToTransaction =
+    useInvalidateAllQueriesRelatedToTransaction();
   return useMutation({
     mutationFn: editMode ? updateIncomeExpense(expenseId) : createIncomeExpense,
     onSuccess(data) {
-      queryClient.invalidateQueries({
-        queryKey: incomeExpenseKeys.infiniteLists(),
-      });
-
+      invalidateQueriesRelatedToTransaction();
       queryClient.invalidateQueries({
         queryKey: transactionKeys.serialNumbers(),
       });
@@ -171,12 +173,12 @@ function useCreateOrUpdateIncomeExpense(
 
 function useDeleteIncomeExpense({ onSuccess }) {
   const queryClient = useQueryClient();
+  const invalidateQueriesRelatedToTransaction =
+    useInvalidateAllQueriesRelatedToTransaction();
   return useMutation({
     mutationFn: deleteIncomeExpense,
     onSuccess: (data) => {
-      queryClient.invalidateQueries({
-        queryKey: incomeExpenseKeys.infiniteLists(),
-      });
+      invalidateQueriesRelatedToTransaction();
       queryClient.invalidateQueries({ queryKey: paymentAccountKeys.lists() });
       onSuccess?.(data);
     },
