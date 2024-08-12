@@ -159,9 +159,6 @@ function useCreateOrUpdateIncomeExpense(
     mutationFn: editMode ? updateIncomeExpense(expenseId) : createIncomeExpense,
     onSuccess(data) {
       invalidateQueriesRelatedToTransaction();
-      queryClient.invalidateQueries({
-        queryKey: transactionKeys.serialNumbers(),
-      });
       queryClient.invalidateQueries({ queryKey: paymentAccountKeys.lists() });
       onSuccess?.(data);
     },

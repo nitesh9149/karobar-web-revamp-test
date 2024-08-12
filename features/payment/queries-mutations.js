@@ -33,9 +33,6 @@ function useCreateOrUpdatePayment({
     mutationFn: isEditMode ? updatePayment(paymentId) : postPayment,
     onSuccess(data) {
       invalidateQueriesRelatedToTransaction();
-      queryClient.invalidateQueries({
-        queryKey: transactionKeys.serialNumbers(),
-      });
       if (isEditMode) {
         queryClient.invalidateQueries({
           queryKey: transactionKeys.detail(paymentId),
