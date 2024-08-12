@@ -162,8 +162,9 @@ const PartiesCombobox = React.forwardRef(function (
                 </div>
                 <BodySm
                   className={cn(
-                    "text-primary-hover ml-auto text-nowrap",
-                    party.balance < 0 && "text-secondary-hover"
+                    "text-primary ml-auto text-nowrap",
+                    party.balance === 0 && "text-default",
+                    party.balance < 0 && "text-error"
                   )}
                 >
                   {currencyFormatter(Math.abs(party?.balance ?? 0))}

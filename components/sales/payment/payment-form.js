@@ -507,7 +507,11 @@ const AmountIndicator = ({ value }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
   return (
     <BodySm
-      className={cn("text-primary font-medium", value < 0 && "text-error")}
+      className={cn(
+        "text-primary font-medium",
+        value === 0 && "text-default",
+        value < 0 && "text-error"
+      )}
     >
       {currencyFormatter(Math.abs(value ?? 0))}
     </BodySm>

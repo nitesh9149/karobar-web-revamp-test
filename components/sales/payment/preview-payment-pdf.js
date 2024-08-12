@@ -5,6 +5,7 @@ import {
   useBridgeContext,
 } from "@/context/bridge-context";
 import { PDFHeaderSection, PDFStyleFn } from "@/components/pdf-components";
+import { capitalize } from "@/utils";
 
 const InfoText = ({ label, value }) => {
   const pdfStyle = PDFStyleFn();
@@ -46,7 +47,7 @@ const PaymentDetailSection = ({ paymentDetails }) => {
           label={
             paymentDetails?.type === "payment-in" ? "Received From" : "Paid By"
           }
-          value={paymentDetails?.party_details?.name}
+          value={capitalize(paymentDetails?.party_details?.name)}
         />
         <InfoText
           label="Phone No"
@@ -82,7 +83,7 @@ const AmountDetailSection = ({ paymentDetails }) => {
   const pdfStyle = PDFStyleFn();
   return (
     <View style={{ ...pdfStyle.justifyBetween, alignItems: "start" }}>
-      <View style={{ ...pdfStyle.flexCol, width: "56%" }}>
+      <View style={{ ...pdfStyle.flexCol, width: "54%" }}>
         <Text style={pdfStyle.headingMd}>Amount in Words</Text>
         <Text style={pdfStyle.bodyMd}>
           {numberToWordFormatter(paymentDetails?.total_amount ?? 0)}
@@ -91,7 +92,7 @@ const AmountDetailSection = ({ paymentDetails }) => {
       <View
         style={{
           ...pdfStyle.justifyBetween,
-          width: "41%",
+          width: "43%",
           alignItems: "start",
         }}
       >
@@ -106,9 +107,9 @@ const AmountDetailSection = ({ paymentDetails }) => {
 
 const RemarksSection = ({ paymentDetails }) => {
   if (!paymentDetails?.note) return null;
-  const pdfStyle = PDFStyleFn;
+  const pdfStyle = PDFStyleFn();
   return (
-    <View style={{ ...pdfStyle.flexCol, width: "56%" }}>
+    <View style={{ ...pdfStyle.flexCol, width: "54%" }}>
       <Text style={pdfStyle.headingMd}>Remarks</Text>
       <Text style={pdfStyle.bodyMd}>{paymentDetails.note}</Text>
     </View>

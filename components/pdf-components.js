@@ -1,4 +1,5 @@
 import { useBridgeContext } from "@/context/bridge-context";
+import { capitalize } from "@/utils";
 import {
   Circle,
   Font,
@@ -124,7 +125,7 @@ const PDFHeaderSection = () => {
           />
         )}
         <View style={{ ...pdfStyle.flexCol }}>
-          <Text style={pdfStyle.headingLg}>{business?.name}</Text>
+          <Text style={pdfStyle.headingLg}>{capitalize(business?.name)}</Text>
           <View style={{ ...pdfStyle.flexRow, flexWrap: "wrap" }}>
             {invoiceSettings?.showPhoneNumberOnInvoice &&
               business?.phoneNumber && (
