@@ -6,13 +6,11 @@ import {
   ComboboxInput,
   ComboboxItem,
 } from "./ui/combobox";
-import { useDebounce } from "@/hooks/use-debounce";
-import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { PlusIcon } from "./icons";
 import { useToast } from "@/hooks/use-toast";
 import {
+  useAllIncomeExpenseCategories,
   useCreateOrUpdateIncomeExpenseCategory,
-  useIncomeExpenseCategories,
 } from "@/features/income-expense/queries-mutations";
 
 export const IncomeExpenseCategorySelect = React.forwardRef(function (
@@ -28,25 +26,23 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
 ) {
   const { toast } = useToast();
   const [query, setQuery] = useState("");
-  const debouncedQuery = useDebounce(query);
 
-  const { data, isFetching, fetchNextPage, isFetchingNextPage } =
-    useIncomeExpenseCategories({
-      params: {
-        search: debouncedQuery,
-        type: type,
-      },
-    });
-  const categoryCount = data?.pages?.[0]?.count ?? 0;
-  const categoryData = data?.pages.flatMap((page) => page.results);
+  const { data: categoryData } = useAllIncomeExpenseCategories({ type });
 
-  const [selectContainerRef, fetchMoreOnBottomReached] =
-    useFetchNextDataOnBottomReached({
-      fetchNextPage,
-      isFetching,
-      totalFetchedCount: categoryData?.length,
-      totalDbRowCount: categoryCount,
-    });
+  const getFilteredCategoriesByName = (searchQuery) => {
+    if (searchQuery) {
+      return categoryData.filter((category) => {
+        return searchQuery
+          .toLowerCase()
+          .split(" ")
+          .every((letter) => category.name.toLowerCase().includes(letter));
+      });
+    } else {
+      return categoryData;
+    }
+  };
+
+  const filteredCategories = getFilteredCategoriesByName(query);
 
   const createCategoryMutation = useCreateOrUpdateIncomeExpenseCategory({
     mode: "add",
@@ -97,15 +93,13 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
       <ComboboxContent
         sameAsInputWidth
         portal={false}
-        onScroll={fetchMoreOnBottomReached}
-        ref={selectContainerRef}
         afterLeave={() => setQuery("")}
         className="!max-h-[200px] overflow-y-auto scrollbar-thin z-50 w-full"
       >
-        {query.length > 0 && categoryCount < 1 && (
+        {query.length > 0 && filteredCategories.length < 1 && (
           <ComboboxItem
             className="break-all"
-            value={{ idx: null, name: debouncedQuery }}
+            value={{ idx: null, name: query }}
           >
             <span className="mr-2">
               <PlusIcon />
@@ -113,7 +107,7 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
             {`Add "${query}" to Category`}
           </ComboboxItem>
         )}
-        {categoryData?.map((category) => (
+        {filteredCategories?.map((category) => (
           <ComboboxItem
             className="break-all"
             key={category.idx}
@@ -122,7 +116,6 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
             {category.name}
           </ComboboxItem>
         ))}
-        {isFetchingNextPage && "Fetching Next Page"}
       </ComboboxContent>
     </Combobox>
   );
