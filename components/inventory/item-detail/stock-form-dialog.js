@@ -212,7 +212,7 @@ function StockForm({
 
   const transactionQuantity = initialValues?.secondary_unit
     ? Number(initialValues?.quantity) / Number(item?.conversion_rate)
-    : initialValues?.quantity ?? 0;
+    : Number(initialValues?.quantity) ?? 0;
 
   return (
     <Form {...form}>
