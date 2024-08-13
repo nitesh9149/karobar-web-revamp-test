@@ -31,14 +31,14 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
 
   const getFilteredCategoriesByName = (searchQuery) => {
     if (searchQuery) {
-      return categoryData.filter((category) => {
+      return categoryData?.filter((category) => {
         return searchQuery
           .toLowerCase()
           .split(" ")
           .every((letter) => category.name.toLowerCase().includes(letter));
       });
     } else {
-      return categoryData;
+      return categoryData || [];
     }
   };
 
