@@ -29,7 +29,7 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
 
   const { data: categoryData } = useAllIncomeExpenseCategories({ type });
 
-  const resultQuery = (searchQuery) => {
+  const getFilteredCategoriesByName = (searchQuery) => {
     if (searchQuery) {
       return categoryData.filter((category) => {
         return searchQuery
@@ -41,6 +41,8 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
       return categoryData;
     }
   };
+
+  const filteredCategories = getFilteredCategoriesByName(query);
 
   const createCategoryMutation = useCreateOrUpdateIncomeExpenseCategory({
     mode: "add",
@@ -94,7 +96,7 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
         afterLeave={() => setQuery("")}
         className="!max-h-[200px] overflow-y-auto scrollbar-thin z-50 w-full"
       >
-        {query.length > 0 && resultQuery(query).length < 1 && (
+        {query.length > 0 && filteredCategories.length < 1 && (
           <ComboboxItem
             className="break-all"
             value={{ idx: null, name: query }}
@@ -105,7 +107,7 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
             {`Add "${query}" to Category`}
           </ComboboxItem>
         )}
-        {resultQuery(query)?.map((category) => (
+        {filteredCategories?.map((category) => (
           <ComboboxItem
             className="break-all"
             key={category.idx}
