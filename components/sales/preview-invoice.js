@@ -48,7 +48,6 @@ const PreviewInvoice = () => {
       invoiceSettings: state.settings.invoiceSettings,
     }))
   );
-  console.log("in", invoiceSettings);
   const targetRef = useRef(null);
 
   const handlePrint = (url) => {
@@ -59,7 +58,6 @@ const PreviewInvoice = () => {
       iframe.contentWindow.print();
     };
   };
-  console.log("paa", paymentDetails);
 
   const contextValues = {
     preferences,

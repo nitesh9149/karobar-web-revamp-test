@@ -30,9 +30,9 @@ Font.register({
 
 const PDFStyleFn = () => {
   //page size will be checked and scale will be set accordingly.
-  // const { invoiceSettings } = useBridgeContext();
-  // const scale = PDF_SCALE_MAP[invoiceSettings?.pageSize || "a5"];
-  const scale = 1;
+  const { invoiceSettings } = useBridgeContext();
+  const scale = PDF_SCALE_MAP[invoiceSettings?.printPageSize || "a4"];
+  console.log("sca", scale);
   return StyleSheet.create({
     page: {
       display: "flex",
@@ -94,6 +94,11 @@ const PDFStyleFn = () => {
       fontWeight: 400,
       color: "#65636d",
       fontFamily: "Geist",
+    },
+    paymentDetailCol: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 6 * scale,
     },
   });
 };

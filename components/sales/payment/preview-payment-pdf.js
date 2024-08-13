@@ -13,7 +13,7 @@ import { capitalize } from "@/utils";
 const InfoText = ({ label, value }) => {
   const { invoiceSettings } = useBridgeContext();
   const pdfStyle = PDFStyleFn();
-  const scale = PDF_SCALE_MAP[invoiceSettings?.pageSize || "a5"];
+  const scale = PDF_SCALE_MAP[invoiceSettings?.printPageSize || "a4"];
   if (!value) return null;
   return (
     <View
@@ -41,12 +41,11 @@ const InfoText = ({ label, value }) => {
 };
 
 const PaymentDetailSection = ({ paymentDetails }) => {
-  const { dateFormatter, invoiceSettings } = useBridgeContext();
+  const { dateFormatter } = useBridgeContext();
   const pdfStyle = PDFStyleFn();
-  const scale = PDF_SCALE_MAP[invoiceSettings?.pageSize || "a5"];
   return (
     <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}>
-      <View style={{ ...pdfStyle.flexCol, gap: 6 * scale }}>
+      <View style={pdfStyle.paymentDetailCol}>
         <InfoText
           label={
             paymentDetails?.type === "payment-in" ? "Received From" : "Paid By"
@@ -62,7 +61,7 @@ const PaymentDetailSection = ({ paymentDetails }) => {
           value={paymentDetails?.party_details?.address}
         />
       </View>
-      <View style={{ ...pdfStyle.flexCol, gap: 6 * scale }}>
+      <View style={pdfStyle.paymentDetailCol}>
         <InfoText label="Voucher No" value={paymentDetails?.number} />
         <InfoText
           label="Date"
@@ -72,7 +71,6 @@ const PaymentDetailSection = ({ paymentDetails }) => {
               : null
           }
         />
-
         <InfoText
           label="Payment Mode"
           value={paymentDetails?.from_account_name}
@@ -157,23 +155,33 @@ const PAYMENT_PDF_TYPE_TITLE = {
 };
 
 const PreviewPaymentPdf = ({ paymentDetails, contextValues }) => {
-  const pdfStyle = PDFStyleFn();
   return (
     <BridgeContextProvider value={contextValues}>
-      <Document>
-        <Page size="A5" style={pdfStyle.page}>
-          <PDFHeaderSection />
-          <Text style={pdfStyle.title}>
-            {PAYMENT_PDF_TYPE_TITLE[paymentDetails?.type]}
-          </Text>
-          <PaymentDetailSection paymentDetails={paymentDetails} />
-          <View style={{ height: 2.5, backgroundColor: "#3AB98D" }} />
-          <AmountDetailSection paymentDetails={paymentDetails} />
-          <RemarksSection paymentDetails={paymentDetails} />
-          <SignatureSection />
-        </Page>
-      </Document>
+      <PaymentPDFContent paymentDetails={paymentDetails} />
     </BridgeContextProvider>
+  );
+};
+
+const PaymentPDFContent = ({ paymentDetails }) => {
+  const { invoiceSettings } = useBridgeContext();
+  const pdfStyle = PDFStyleFn();
+  return (
+    <Document>
+      <Page
+        size={invoiceSettings?.printPageSize === "a5" ? "A5" : "A4"}
+        style={pdfStyle.page}
+      >
+        <PDFHeaderSection />
+        <Text style={pdfStyle.title}>
+          {PAYMENT_PDF_TYPE_TITLE[paymentDetails?.type]}
+        </Text>
+        <PaymentDetailSection paymentDetails={paymentDetails} />
+        <View style={{ height: 2.5, backgroundColor: "#3AB98D" }} />
+        <AmountDetailSection paymentDetails={paymentDetails} />
+        <RemarksSection paymentDetails={paymentDetails} />
+        <SignatureSection />
+      </Page>
+    </Document>
   );
 };
 
