@@ -136,12 +136,10 @@ function useDeleteTransactionPermanently({ onSuccess, onError } = {}) {
 function useDeleteTransaction({ onSuccess, ...rest } = {}) {
   const invalidateAllQueriesRelatedToTransactions =
     useInvalidateAllQueriesRelatedToTransaction();
-
   return useMutation({
     mutationFn: deleteTransaction,
     onSuccess: (data) => {
       onSuccess?.(data);
-
       invalidateAllQueriesRelatedToTransactions();
     },
     ...rest,
@@ -167,7 +165,6 @@ function useUpdateTransaction({ onSuccess, ...rest } = {}) {
 
 function useInvalidateAllQueriesRelatedToTransaction() {
   const queryClient = useQueryClient();
-
   return () => {
     queryClient.invalidateQueries({ queryKey: partyKeys.lists() });
     queryClient.invalidateQueries({ queryKey: partyKeys.details() });

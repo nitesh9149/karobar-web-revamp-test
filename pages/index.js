@@ -1,6 +1,6 @@
 import { PersonalCallOutCardSlider } from "@/features/dashboard/components/personal-call-out-card-slider";
 import { ChevronDown, EyeIcon, PlusIcon, UnfoldIcon } from "@/components/icons";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import {
   DropdownMenuContent,
   DropdownMenuIcon,
@@ -24,7 +24,7 @@ import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useUserStore } from "@/stores/user";
 import { cn } from "@/utils";
 import { DropdownMenu } from "@radix-ui/react-dropdown-menu";
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { Fragment } from "react";
 import * as Accordion from "@radix-ui/react-accordion";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -46,28 +46,13 @@ import {
   DashboardContent,
   DashboardHeader,
 } from "@/features/dashboard/components/dashboard-card";
-import { AMOUNT_VISIBILITY_KEY } from "@/data/constants";
 import { useBusinessStore } from "@/stores/business";
-
-function useAmountVisibility() {
-  const [amountVisibility, setAmountVisibility] = useState(
-    () => JSON.parse(localStorage.getItem(AMOUNT_VISIBILITY_KEY)) ?? true
-  );
-
-  useEffect(() => {
-    localStorage.setItem(AMOUNT_VISIBILITY_KEY, amountVisibility);
-  }, [amountVisibility]);
-
-  const toggleAmountVisibility = useCallback(() => {
-    setAmountVisibility((prev) => !prev);
-  }, []);
-
-  return [amountVisibility, toggleAmountVisibility];
-}
+import {
+  AmountVisibilityProvider,
+  useAmountVisibility,
+} from "@/features/dashboard/context/amount-visibility";
 
 function DashboardPage() {
-  const [amountVisibility, toggleAmountVisibility] = useAmountVisibility();
-
   const { fullName, phoneNumber } = useUserStore(
     useShallow((state) => ({
       fullName: state.user.fullName,
@@ -87,78 +72,47 @@ function DashboardPage() {
 
   return (
     <Page>
-      <div className="gap-3 pb-6 flex md:flex-row flex-col md:items-center">
-        <HeadingXl>Welcome {fullName}</HeadingXl>
-
-        <PageActions className="flex-row sm:ml-0 md:ml-auto">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <IconButton
-                onClick={toggleAmountVisibility}
-                intent="neutralOutline"
-              >
-                {amountVisibility ? (
-                  <EyeIcon />
-                ) : (
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="16"
-                    height="16"
-                    fill="none"
-                    viewBox="0 0 16 16"
-                  >
-                    <mask
-                      id="mask0_7131_5300"
-                      style={{ maskType: "alpha" }}
-                      width="16"
-                      height="16"
-                      x="0"
-                      y="0"
-                      maskUnits="userSpaceOnUse"
-                    >
-                      <path fill="#D9D9D9" d="M0 0H16V16H0z"></path>
-                    </mask>
-                    <g mask="url(#mask0_7131_5300)">
-                      <path
-                        fill="currentColor"
-                        d="M10.117 5.55c.322.322.558.689.708 1.1.15.411.203.833.158 1.267a.565.565 0 01-.183.425.606.606 0 01-.433.175.579.579 0 01-.425-.175.579.579 0 01-.175-.425 1.624 1.624 0 00-.05-.834A1.72 1.72 0 009.3 6.4a1.891 1.891 0 00-.683-.433c-.267-.1-.55-.123-.85-.067a.566.566 0 01-.425-.183.607.607 0 01-.175-.434c0-.166.058-.308.175-.425a.579.579 0 01.425-.175 2.76 2.76 0 011.25.159c.41.15.777.386 1.1.708zM8 4c-.211 0-.417.008-.617.025s-.4.047-.6.092a.72.72 0 01-.508-.084.683.683 0 01-.308-.4.628.628 0 01.058-.516.575.575 0 01.408-.3c.256-.056.514-.095.775-.117.261-.022.525-.033.792-.033 1.522 0 2.914.4 4.175 1.2A7.863 7.863 0 0115.067 7.1a1.253 1.253 0 01.133.567c0 .1-.008.197-.025.291a1 1 0 01-.092.275c-.2.445-.447.861-.741 1.25-.295.39-.62.745-.975 1.067a.558.558 0 01-.467.15.609.609 0 01-.433-.267.736.736 0 01-.142-.508.685.685 0 01.225-.458c.267-.256.511-.534.733-.834.223-.3.417-.622.584-.966a6.515 6.515 0 00-2.409-2.675A6.363 6.363 0 008 4zm0 8.667a7.312 7.312 0 01-4.083-1.209A8.663 8.663 0 011 8.283a1.052 1.052 0 01-.125-.291 1.272 1.272 0 01-.042-.325c0-.112.011-.217.034-.317.022-.1.06-.2.116-.3.223-.445.48-.87.775-1.275a6.81 6.81 0 011.009-1.108l-1.384-1.4a.648.648 0 01-.175-.475.651.651 0 01.192-.459.632.632 0 01.467-.183c.189 0 .344.061.466.183l11.334 11.334a.652.652 0 01.191.458.62.62 0 01-.191.475.632.632 0 01-.467.183.632.632 0 01-.467-.183L10.4 12.3a7.94 7.94 0 01-2.4.367zM3.7 5.6a7.159 7.159 0 00-.883.95 6.01 6.01 0 00-.684 1.117 6.516 6.516 0 002.409 2.675A6.363 6.363 0 008 11.333c.222 0 .439-.014.65-.041.211-.028.428-.059.65-.092l-.6-.633a3.072 3.072 0 01-.35.075 2.368 2.368 0 01-.35.025 2.893 2.893 0 01-2.125-.875A2.893 2.893 0 015 7.667c0-.123.008-.24.025-.35.017-.112.042-.228.075-.35L3.7 5.6z"
-                      ></path>
-                    </g>
-                  </svg>
-                )}
-              </IconButton>
-            </TooltipTrigger>
-            <TooltipContent
-              title={amountVisibility ? "Hide Amount" : "Show Amount"}
-            />
-          </Tooltip>
-          <Button size="2" iconStart={PlusIcon}>
-            Add Sales
-          </Button>
-          <Button intent="blue" size="2" iconStart={PlusIcon}>
-            Add Purchase
-          </Button>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button size="2" intent="outline" iconEnd={ChevronDown}>
-                Add More
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-              {addMoreOptions.map(({ label, Icon }) => (
-                <DropdownMenuItem key={label}>
-                  <DropdownMenuIcon>
-                    <Icon />
-                  </DropdownMenuIcon>
-                  {label}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </PageActions>
-      </div>
-
-      <DashboardQuickStats amountVisibility={amountVisibility} />
+      <AmountVisibilityProvider>
+        <div className="gap-3 pb-6 flex md:flex-row flex-col md:items-center">
+          <HeadingXl>Welcome {fullName}</HeadingXl>
+          <PageActions className="flex-row sm:ml-0 md:ml-auto">
+            <ToggleAmountVisibilityButton />
+            <ButtonLink
+              href="/sales-invoices/create-sales"
+              size="2"
+              iconStart={PlusIcon}
+            >
+              Add Sales
+            </ButtonLink>
+            <ButtonLink
+              href="/sales-invoices/create-sales"
+              intent="blue"
+              size="2"
+              iconStart={PlusIcon}
+            >
+              Add Purchase
+            </ButtonLink>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button size="2" intent="outline" iconEnd={ChevronDown}>
+                  Add More
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                {addMoreOptions.map(({ label, Icon }) => (
+                  <DropdownMenuItem key={label}>
+                    <DropdownMenuIcon>
+                      <Icon />
+                    </DropdownMenuIcon>
+                    {label}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </PageActions>
+        </div>
+        <DashboardQuickStats />
+      </AmountVisibilityProvider>
 
       <Fragment>
         <div className="mt-6 grid grid-cols-1 md:grid-cols-[1.8fr_1fr] gap-6">
@@ -183,12 +137,52 @@ function DashboardPage() {
   );
 }
 
-function CashFlowSection() {
-  const { amountVisibility } = useAmountVisibility();
+function ToggleAmountVisibilityButton() {
+  const { amountVisibility, toggleAmountVisibility } = useAmountVisibility();
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <IconButton onClick={toggleAmountVisibility} intent="neutralOutline">
+          {amountVisibility ? (
+            <EyeIcon />
+          ) : (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              fill="none"
+              viewBox="0 0 16 16"
+            >
+              <mask
+                id="mask0_7131_5300"
+                style={{ maskType: "alpha" }}
+                width="16"
+                height="16"
+                x="0"
+                y="0"
+                maskUnits="userSpaceOnUse"
+              >
+                <path fill="#D9D9D9" d="M0 0H16V16H0z"></path>
+              </mask>
+              <g mask="url(#mask0_7131_5300)">
+                <path
+                  fill="currentColor"
+                  d="M10.117 5.55c.322.322.558.689.708 1.1.15.411.203.833.158 1.267a.565.565 0 01-.183.425.606.606 0 01-.433.175.579.579 0 01-.425-.175.579.579 0 01-.175-.425 1.624 1.624 0 00-.05-.834A1.72 1.72 0 009.3 6.4a1.891 1.891 0 00-.683-.433c-.267-.1-.55-.123-.85-.067a.566.566 0 01-.425-.183.607.607 0 01-.175-.434c0-.166.058-.308.175-.425a.579.579 0 01.425-.175 2.76 2.76 0 011.25.159c.41.15.777.386 1.1.708zM8 4c-.211 0-.417.008-.617.025s-.4.047-.6.092a.72.72 0 01-.508-.084.683.683 0 01-.308-.4.628.628 0 01.058-.516.575.575 0 01.408-.3c.256-.056.514-.095.775-.117.261-.022.525-.033.792-.033 1.522 0 2.914.4 4.175 1.2A7.863 7.863 0 0115.067 7.1a1.253 1.253 0 01.133.567c0 .1-.008.197-.025.291a1 1 0 01-.092.275c-.2.445-.447.861-.741 1.25-.295.39-.62.745-.975 1.067a.558.558 0 01-.467.15.609.609 0 01-.433-.267.736.736 0 01-.142-.508.685.685 0 01.225-.458c.267-.256.511-.534.733-.834.223-.3.417-.622.584-.966a6.515 6.515 0 00-2.409-2.675A6.363 6.363 0 008 4zm0 8.667a7.312 7.312 0 01-4.083-1.209A8.663 8.663 0 011 8.283a1.052 1.052 0 01-.125-.291 1.272 1.272 0 01-.042-.325c0-.112.011-.217.034-.317.022-.1.06-.2.116-.3.223-.445.48-.87.775-1.275a6.81 6.81 0 011.009-1.108l-1.384-1.4a.648.648 0 01-.175-.475.651.651 0 01.192-.459.632.632 0 01.467-.183c.189 0 .344.061.466.183l11.334 11.334a.652.652 0 01.191.458.62.62 0 01-.191.475.632.632 0 01-.467.183.632.632 0 01-.467-.183L10.4 12.3a7.94 7.94 0 01-2.4.367zM3.7 5.6a7.159 7.159 0 00-.883.95 6.01 6.01 0 00-.684 1.117 6.516 6.516 0 002.409 2.675A6.363 6.363 0 008 11.333c.222 0 .439-.014.65-.041.211-.028.428-.059.65-.092l-.6-.633a3.072 3.072 0 01-.35.075 2.368 2.368 0 01-.35.025 2.893 2.893 0 01-2.125-.875A2.893 2.893 0 015 7.667c0-.123.008-.24.025-.35.017-.112.042-.228.075-.35L3.7 5.6z"
+                ></path>
+              </g>
+            </svg>
+          )}
+        </IconButton>
+      </TooltipTrigger>
+      <TooltipContent
+        title={amountVisibility ? "Hide Amount" : "Show Amount"}
+      />
+    </Tooltip>
+  );
+}
 
-  const currencyPositionFormatter = useCurrencyPositionFormatter({
-    amountVisibility,
-  });
+function CashFlowSection() {
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
 
   const chartData = [
     { cashflow: "Income", total: 20000, fill: "var(--primary-9)" },
@@ -315,11 +309,7 @@ const PAYMENT_ACCOUNT_TYPE_ICON_CLASSNAME_MAPPINGS = {
 
 function TotalBalanceSection() {
   const { data } = usePaymentAccounts();
-  const { amountVisibility } = useAmountVisibility();
-
-  const currencyPositionFormatter = useCurrencyPositionFormatter({
-    amountVisibility,
-  });
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
 
   const totalBalance =
     data?.reduce((acc, account) => acc + account.net_amount, 0) ?? 0;
@@ -621,141 +611,141 @@ const addMoreOptions = [
   },
 ];
 
-const inventoryStatOptions = [
-  {
-    label: "Total Item",
-    value: "400",
-    className: "bg-surface-primary",
-    Icon: () => {
-      return (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="20"
-          height="20"
-          fill="none"
-          viewBox="0 0 20 20"
-          className="text-icon-primary"
-        >
-          <mask
-            id="mask0_6985_12437"
-            style={{ maskType: "alpha" }}
-            width="20"
-            height="20"
-            x="0"
-            y="0"
-            maskUnits="userSpaceOnUse"
-          >
-            <path fill="#D9D9D9" d="M0 0H20V20H0z"></path>
-          </mask>
-          <g mask="url(#mask0_6985_12437)">
-            <path
-              fill="currentColor"
-              d="M9.167 18.104v-7.625L2.5 6.625v6.687a1.624 1.624 0 00.833 1.438l5.834 3.354zm1.666 0l5.834-3.354a1.624 1.624 0 00.833-1.438V6.625l-6.667 3.854v7.625zm3.313-11.458l2.458-1.438-5.77-3.312a1.638 1.638 0 00-.834-.23c-.292 0-.57.077-.833.23l-1.646.937 6.625 3.813zM10 9.04l2.48-1.416-6.605-3.833-2.5 1.437L10 9.041z"
-            ></path>
-          </g>
-        </svg>
-      );
-    },
-  },
+// const inventoryStatOptions = [
+//   {
+//     label: "Total Item",
+//     value: "400",
+//     className: "bg-surface-primary",
+//     Icon: () => {
+//       return (
+//         <svg
+//           xmlns="http://www.w3.org/2000/svg"
+//           width="20"
+//           height="20"
+//           fill="none"
+//           viewBox="0 0 20 20"
+//           className="text-icon-primary"
+//         >
+//           <mask
+//             id="mask0_6985_12437"
+//             style={{ maskType: "alpha" }}
+//             width="20"
+//             height="20"
+//             x="0"
+//             y="0"
+//             maskUnits="userSpaceOnUse"
+//           >
+//             <path fill="#D9D9D9" d="M0 0H20V20H0z"></path>
+//           </mask>
+//           <g mask="url(#mask0_6985_12437)">
+//             <path
+//               fill="currentColor"
+//               d="M9.167 18.104v-7.625L2.5 6.625v6.687a1.624 1.624 0 00.833 1.438l5.834 3.354zm1.666 0l5.834-3.354a1.624 1.624 0 00.833-1.438V6.625l-6.667 3.854v7.625zm3.313-11.458l2.458-1.438-5.77-3.312a1.638 1.638 0 00-.834-.23c-.292 0-.57.077-.833.23l-1.646.937 6.625 3.813zM10 9.04l2.48-1.416-6.605-3.833-2.5 1.437L10 9.041z"
+//             ></path>
+//           </g>
+//         </svg>
+//       );
+//     },
+//   },
 
-  {
-    label: "Low Stock Item",
-    value: "40",
-    className: "bg-surface-orange",
-    Icon() {
-      return (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="20"
-          height="20"
-          fill="none"
-          className="text-icon-orange"
-          viewBox="0 0 20 20"
-        >
-          <g>
-            <path
-              fill="currentColor"
-              d="M11.174 2.094a3.125 3.125 0 00-2.348 0l-1.825.74 7.993 3.109 2.812-1.087a1.456 1.456 0 00-.383-.229l-6.249-2.533zm7.16 3.899l-7.71 2.978v1.916a5.402 5.402 0 013.96-1.72c1.455 0 2.776.575 3.75 1.508V5.993zM9.373 8.97v4.12a5.42 5.42 0 00-.207 1.493c0 .518.072 1.018.208 1.492v1.997a3.125 3.125 0 01-.549-.165l-6.249-2.534a1.458 1.458 0 01-.91-1.351v-8.03L9.375 8.97zm-7.18-4.115L10 7.872l3.264-1.26-7.952-3.093-2.735 1.108c-.141.058-.27.135-.383.23z"
-            ></path>
-            <g clipPath="url(#clip0_6985_12453)">
-              <path
-                fill="currentColor"
-                d="M14.583 16.875c.13 0 .239-.044.327-.132a.444.444 0 00.132-.326.444.444 0 00-.132-.327.444.444 0 00-.327-.132.444.444 0 00-.326.132.443.443 0 00-.132.327c0 .13.044.238.132.326a.443.443 0 00.326.132zm0-1.833c.13 0 .239-.044.327-.132a.444.444 0 00.132-.327V12.75a.444.444 0 00-.132-.327.444.444 0 00-.327-.131.443.443 0 00-.326.131.443.443 0 00-.132.327v1.833c0 .13.044.239.132.327a.444.444 0 00.326.132zm0 4.125c-.634 0-1.23-.12-1.787-.361a4.629 4.629 0 01-1.455-.98 4.63 4.63 0 01-.98-1.455A4.463 4.463 0 0110 14.583c0-.634.12-1.23.36-1.787a4.63 4.63 0 01.98-1.455 4.63 4.63 0 011.456-.98A4.464 4.464 0 0114.583 10c.634 0 1.23.12 1.788.36a4.63 4.63 0 011.455.98c.412.413.74.898.98 1.456.24.558.36 1.153.36 1.787 0 .634-.12 1.23-.36 1.788a4.627 4.627 0 01-.98 1.455c-.413.412-.898.74-1.455.98a4.461 4.461 0 01-1.788.36z"
-              ></path>
-            </g>
-          </g>
-          <defs>
-            <clipPath id="clip0_6985_12453">
-              <path
-                fill="#fff"
-                d="M0 0H9.167V9.167H0z"
-                transform="translate(10 10)"
-              ></path>
-            </clipPath>
-          </defs>
-        </svg>
-      );
-    },
-  },
+//   {
+//     label: "Low Stock Item",
+//     value: "40",
+//     className: "bg-surface-orange",
+//     Icon() {
+//       return (
+//         <svg
+//           xmlns="http://www.w3.org/2000/svg"
+//           width="20"
+//           height="20"
+//           fill="none"
+//           className="text-icon-orange"
+//           viewBox="0 0 20 20"
+//         >
+//           <g>
+//             <path
+//               fill="currentColor"
+//               d="M11.174 2.094a3.125 3.125 0 00-2.348 0l-1.825.74 7.993 3.109 2.812-1.087a1.456 1.456 0 00-.383-.229l-6.249-2.533zm7.16 3.899l-7.71 2.978v1.916a5.402 5.402 0 013.96-1.72c1.455 0 2.776.575 3.75 1.508V5.993zM9.373 8.97v4.12a5.42 5.42 0 00-.207 1.493c0 .518.072 1.018.208 1.492v1.997a3.125 3.125 0 01-.549-.165l-6.249-2.534a1.458 1.458 0 01-.91-1.351v-8.03L9.375 8.97zm-7.18-4.115L10 7.872l3.264-1.26-7.952-3.093-2.735 1.108c-.141.058-.27.135-.383.23z"
+//             ></path>
+//             <g clipPath="url(#clip0_6985_12453)">
+//               <path
+//                 fill="currentColor"
+//                 d="M14.583 16.875c.13 0 .239-.044.327-.132a.444.444 0 00.132-.326.444.444 0 00-.132-.327.444.444 0 00-.327-.132.444.444 0 00-.326.132.443.443 0 00-.132.327c0 .13.044.238.132.326a.443.443 0 00.326.132zm0-1.833c.13 0 .239-.044.327-.132a.444.444 0 00.132-.327V12.75a.444.444 0 00-.132-.327.444.444 0 00-.327-.131.443.443 0 00-.326.131.443.443 0 00-.132.327v1.833c0 .13.044.239.132.327a.444.444 0 00.326.132zm0 4.125c-.634 0-1.23-.12-1.787-.361a4.629 4.629 0 01-1.455-.98 4.63 4.63 0 01-.98-1.455A4.463 4.463 0 0110 14.583c0-.634.12-1.23.36-1.787a4.63 4.63 0 01.98-1.455 4.63 4.63 0 011.456-.98A4.464 4.464 0 0114.583 10c.634 0 1.23.12 1.788.36a4.63 4.63 0 011.455.98c.412.413.74.898.98 1.456.24.558.36 1.153.36 1.787 0 .634-.12 1.23-.36 1.788a4.627 4.627 0 01-.98 1.455c-.413.412-.898.74-1.455.98a4.461 4.461 0 01-1.788.36z"
+//               ></path>
+//             </g>
+//           </g>
+//           <defs>
+//             <clipPath id="clip0_6985_12453">
+//               <path
+//                 fill="#fff"
+//                 d="M0 0H9.167V9.167H0z"
+//                 transform="translate(10 10)"
+//               ></path>
+//             </clipPath>
+//           </defs>
+//         </svg>
+//       );
+//     },
+//   },
 
-  {
-    label: "Out of Stock Items",
-    value: "10",
-    className: "bg-surface-error",
-    Icon() {
-      return (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="20"
-          height="20"
-          fill="none"
-          viewBox="0 0 20 20"
-          className="text-icon-error"
-        >
-          <path
-            fill="currentColor"
-            d="M11.174 2.094a3.125 3.125 0 00-2.348 0l-1.825.74 7.993 3.109 2.812-1.087a1.456 1.456 0 00-.383-.229l-6.249-2.533zm7.16 3.899l-7.71 2.978v1.916a5.402 5.402 0 013.96-1.72c1.455 0 2.776.575 3.75 1.508V5.993zM9.373 8.97v4.12a5.42 5.42 0 00-.207 1.493c0 .518.072 1.018.208 1.492v1.997a3.125 3.125 0 01-.549-.165l-6.249-2.534a1.458 1.458 0 01-.91-1.351v-8.03L9.375 8.97zm-7.18-4.115L10 7.872l3.264-1.26-7.952-3.093-2.735 1.108c-.141.058-.27.135-.383.23zm16.973 9.728a4.583 4.583 0 11-9.167 0 4.583 4.583 0 019.167 0zm-5.956-1.961a.417.417 0 00-.589.59l1.372 1.371-1.372 1.372a.417.417 0 10.59.59l1.371-1.373 1.372 1.372a.417.417 0 10.59-.589l-1.372-1.372 1.372-1.372a.417.417 0 00-.59-.59l-1.372 1.373-1.372-1.372z"
-          ></path>
-        </svg>
-      );
-    },
-  },
-  {
-    label: "Stock Value",
-    value: "Rs. 50,000",
-    className: "bg-surface",
-    Icon() {
-      return (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="20"
-          height="20"
-          fill="none"
-          viewBox="0 0 20 20"
-          className="text-icon-active"
-        >
-          <mask
-            id="mask0_6985_12445"
-            style={{ maskType: "alpha" }}
-            width="20"
-            height="20"
-            x="0"
-            y="0"
-            maskUnits="userSpaceOnUse"
-          >
-            <path fill="#D9D9D9" d="M0 0H20V20H0z"></path>
-          </mask>
-          <g mask="url(#mask0_6985_12445)">
-            <path
-              fill="currentColor"
-              d="M10 9.167c2.083 0 3.854-.327 5.313-.98C16.77 7.535 17.5 6.75 17.5 5.833c0-.916-.73-1.701-2.188-2.354C13.854 2.826 12.084 2.5 10 2.5s-3.854.326-5.313.98C3.23 4.131 2.5 4.916 2.5 5.832c0 .917.73 1.702 2.188 2.354 1.458.653 3.229.98 5.312.98zm0 2.083c.57 0 1.281-.059 2.135-.177a13.731 13.731 0 002.47-.573c.79-.264 1.471-.608 2.04-1.031.57-.424.855-.941.855-1.552V10c0 .611-.285 1.129-.854 1.552-.57.424-1.25.767-2.042 1.031-.791.264-1.614.455-2.469.573-.854.118-1.566.177-2.135.177-.57 0-1.281-.059-2.135-.177a13.73 13.73 0 01-2.47-.573c-.79-.264-1.471-.607-2.04-1.03-.57-.425-.855-.942-.855-1.553V7.917c0 .61.285 1.128.854 1.552.57.423 1.25.767 2.042 1.031a13.73 13.73 0 002.469.573c.854.118 1.566.177 2.135.177zm0 4.167c.57 0 1.281-.06 2.135-.177a13.74 13.74 0 002.47-.573c.79-.264 1.471-.608 2.04-1.032.57-.423.855-.94.855-1.552v2.084c0 .61-.285 1.128-.854 1.552-.57.423-1.25.767-2.042 1.031-.791.264-1.614.455-2.469.573-.854.118-1.566.177-2.135.177-.57 0-1.281-.059-2.135-.177a13.73 13.73 0 01-2.47-.573c-.79-.264-1.471-.608-2.04-1.031-.57-.424-.855-.941-.855-1.552v-2.084c0 .611.285 1.129.854 1.552.57.424 1.25.768 2.042 1.032a13.74 13.74 0 002.469.573c.854.118 1.566.177 2.135.177z"
-            ></path>
-          </g>
-        </svg>
-      );
-    },
-  },
-];
+//   {
+//     label: "Out of Stock Items",
+//     value: "10",
+//     className: "bg-surface-error",
+//     Icon() {
+//       return (
+//         <svg
+//           xmlns="http://www.w3.org/2000/svg"
+//           width="20"
+//           height="20"
+//           fill="none"
+//           viewBox="0 0 20 20"
+//           className="text-icon-error"
+//         >
+//           <path
+//             fill="currentColor"
+//             d="M11.174 2.094a3.125 3.125 0 00-2.348 0l-1.825.74 7.993 3.109 2.812-1.087a1.456 1.456 0 00-.383-.229l-6.249-2.533zm7.16 3.899l-7.71 2.978v1.916a5.402 5.402 0 013.96-1.72c1.455 0 2.776.575 3.75 1.508V5.993zM9.373 8.97v4.12a5.42 5.42 0 00-.207 1.493c0 .518.072 1.018.208 1.492v1.997a3.125 3.125 0 01-.549-.165l-6.249-2.534a1.458 1.458 0 01-.91-1.351v-8.03L9.375 8.97zm-7.18-4.115L10 7.872l3.264-1.26-7.952-3.093-2.735 1.108c-.141.058-.27.135-.383.23zm16.973 9.728a4.583 4.583 0 11-9.167 0 4.583 4.583 0 019.167 0zm-5.956-1.961a.417.417 0 00-.589.59l1.372 1.371-1.372 1.372a.417.417 0 10.59.59l1.371-1.373 1.372 1.372a.417.417 0 10.59-.589l-1.372-1.372 1.372-1.372a.417.417 0 00-.59-.59l-1.372 1.373-1.372-1.372z"
+//           ></path>
+//         </svg>
+//       );
+//     },
+//   },
+//   {
+//     label: "Stock Value",
+//     value: "Rs. 50,000",
+//     className: "bg-surface",
+//     Icon() {
+//       return (
+//         <svg
+//           xmlns="http://www.w3.org/2000/svg"
+//           width="20"
+//           height="20"
+//           fill="none"
+//           viewBox="0 0 20 20"
+//           className="text-icon-active"
+//         >
+//           <mask
+//             id="mask0_6985_12445"
+//             style={{ maskType: "alpha" }}
+//             width="20"
+//             height="20"
+//             x="0"
+//             y="0"
+//             maskUnits="userSpaceOnUse"
+//           >
+//             <path fill="#D9D9D9" d="M0 0H20V20H0z"></path>
+//           </mask>
+//           <g mask="url(#mask0_6985_12445)">
+//             <path
+//               fill="currentColor"
+//               d="M10 9.167c2.083 0 3.854-.327 5.313-.98C16.77 7.535 17.5 6.75 17.5 5.833c0-.916-.73-1.701-2.188-2.354C13.854 2.826 12.084 2.5 10 2.5s-3.854.326-5.313.98C3.23 4.131 2.5 4.916 2.5 5.832c0 .917.73 1.702 2.188 2.354 1.458.653 3.229.98 5.312.98zm0 2.083c.57 0 1.281-.059 2.135-.177a13.731 13.731 0 002.47-.573c.79-.264 1.471-.608 2.04-1.031.57-.424.855-.941.855-1.552V10c0 .611-.285 1.129-.854 1.552-.57.424-1.25.767-2.042 1.031-.791.264-1.614.455-2.469.573-.854.118-1.566.177-2.135.177-.57 0-1.281-.059-2.135-.177a13.73 13.73 0 01-2.47-.573c-.79-.264-1.471-.607-2.04-1.03-.57-.425-.855-.942-.855-1.553V7.917c0 .61.285 1.128.854 1.552.57.423 1.25.767 2.042 1.031a13.73 13.73 0 002.469.573c.854.118 1.566.177 2.135.177zm0 4.167c.57 0 1.281-.06 2.135-.177a13.74 13.74 0 002.47-.573c.79-.264 1.471-.608 2.04-1.032.57-.423.855-.94.855-1.552v2.084c0 .61-.285 1.128-.854 1.552-.57.423-1.25.767-2.042 1.031-.791.264-1.614.455-2.469.573-.854.118-1.566.177-2.135.177-.57 0-1.281-.059-2.135-.177a13.73 13.73 0 01-2.47-.573c-.79-.264-1.471-.608-2.04-1.031-.57-.424-.855-.941-.855-1.552v-2.084c0 .611.285 1.129.854 1.552.57.424 1.25.768 2.042 1.032a13.74 13.74 0 002.469.573c.854.118 1.566.177 2.135.177z"
+//             ></path>
+//           </g>
+//         </svg>
+//       );
+//     },
+//   },
+// ];
 
 DashboardLayoutWrapper(DashboardPage);
 

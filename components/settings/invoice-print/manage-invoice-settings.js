@@ -535,8 +535,8 @@ const customizationOptions = [
   },
   {
     title: "Show Party Balance on Invoice",
-    value: "showPartyBalanceOnInvoie",
-    mutateValue: "show_party_balance_on_invoie",
+    value: "showPartyBalanceOnInvoice",
+    mutateValue: "show_party_balance_on_invoice",
   },
   {
     title: "Show Item Description on Invoice",

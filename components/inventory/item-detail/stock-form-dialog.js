@@ -202,14 +202,17 @@ function StockForm({
   }
 
   const watchQuantity = form.watch("quantity");
-  const isQuanityDirty = "quantity" in form.formState.dirtyFields;
-
+  const isQuantityDirty = "quantity" in form.formState.dirtyFields;
   const newStock =
     watchQuantity?.type === "secondary"
       ? Number(watchQuantity.stock) / Number(item?.conversion_rate ?? 1)
       : watchQuantity?.type === "primary"
       ? Number(watchQuantity.stock)
       : Number(watchQuantity);
+
+  const transactionQuantity = initialValues?.secondary_unit
+    ? Number(initialValues?.quantity) / Number(item?.conversion_rate)
+    : initialValues?.quantity ?? 0;
 
   return (
     <Form {...form}>
@@ -312,7 +315,7 @@ function StockForm({
                     {item?.primary_unit_title}
                   </BodySm>
                 </p>
-                {!disableField && watchQuantity?.stock && isQuanityDirty && (
+                {!disableField && watchQuantity?.stock && isQuantityDirty && (
                   <p className="space-x-1">
                     <BodySm as="span">New Stock:</BodySm>
                     <BodySm as="span" className="text-default font-medium">
@@ -320,7 +323,7 @@ function StockForm({
                         ? isEditMode
                           ? quantityFormatter(
                               Number(item?.net_quantity ?? 0) -
-                                Number(initialValues?.quantity ?? 0) +
+                                transactionQuantity +
                                 newStock
                             )
                           : quantityFormatter(
@@ -329,7 +332,7 @@ function StockForm({
                         : isEditMode
                         ? quantityFormatter(
                             Number(item?.net_quantity ?? 0) +
-                              Number(initialValues?.quantity ?? 0) -
+                              transactionQuantity -
                               newStock
                           )
                         : quantityFormatter(

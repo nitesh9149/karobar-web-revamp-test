@@ -41,7 +41,7 @@ const UploadSignatureForm = ({
   mutate,
   ...props
 }) => {
-  const { business } = useBusinessStore((state) => state.business);
+  const business = useBusinessStore((state) => state.business);
   const form = useForm({
     resolver: zodResolver(uploadSignatureSchema),
     defaultValues: {
@@ -53,8 +53,6 @@ const UploadSignatureForm = ({
   const { mutate: updateBusinessInfo, isPending } = useUpdateBusinessInfo({
     error: () => {},
   });
-
-  // const { setInvoiceSettings } = useInvoiceSettings();
 
   function onSubmit(values) {
     const { signature, showOnInvoice } = values;
@@ -82,7 +80,8 @@ const UploadSignatureForm = ({
                   <AuthorizedSignature
                     className="bg-transparent sm:w-full h-[150px]"
                     onRemove={() => field.onChange("")}
-                    {...field}
+                    value={field.value}
+                    onChange={field.onChange}
                   />
                   <FormMessage />
                 </FormItem>

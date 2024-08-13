@@ -43,7 +43,7 @@ export const partyKeys = {
   detail: (id) => [...partyKeys.details(), id],
 };
 
-function useInfinitePartiesList({ params } = {}) {
+function useInfinitePartiesList({ params, ...options } = {}) {
   return useInfiniteQuery({
     initialPageParam: 1,
     queryKey: partyKeys.infiniteList(params),
@@ -52,6 +52,7 @@ function useInfinitePartiesList({ params } = {}) {
     },
     placeholderData: keepPreviousData,
     queryFn: ({ pageParam }) => getPartiesList({ page: pageParam, ...params }),
+    ...options,
   });
 }
 

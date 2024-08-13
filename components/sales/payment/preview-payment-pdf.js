@@ -1,15 +1,19 @@
 import { Document, Page, Text, View, Image } from "@react-pdf/renderer";
 import {
-  bridgeContext,
   BridgeContextProvider,
   useBridgeContext,
 } from "@/context/bridge-context";
-import { PDFHeaderSection, PDFStyleFn } from "@/components/pdf-components";
+import {
+  PDF_SCALE_MAP,
+  PDFHeaderSection,
+  PDFStyleFn,
+} from "@/components/pdf-components";
 import { capitalize } from "@/utils";
 
 const InfoText = ({ label, value }) => {
+  const { invoiceSettings } = useBridgeContext();
   const pdfStyle = PDFStyleFn();
-  const scale = 1.5;
+  const scale = PDF_SCALE_MAP[invoiceSettings?.pageSize || "a5"];
   if (!value) return null;
   return (
     <View
@@ -37,9 +41,9 @@ const InfoText = ({ label, value }) => {
 };
 
 const PaymentDetailSection = ({ paymentDetails }) => {
-  const { dateFormatter } = useBridgeContext();
+  const { dateFormatter, invoiceSettings } = useBridgeContext();
   const pdfStyle = PDFStyleFn();
-  const scale = 1.5;
+  const scale = PDF_SCALE_MAP[invoiceSettings?.pageSize || "a5"];
   return (
     <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}>
       <View style={{ ...pdfStyle.flexCol, gap: 6 * scale }}>
@@ -68,6 +72,7 @@ const PaymentDetailSection = ({ paymentDetails }) => {
               : null
           }
         />
+
         <InfoText
           label="Payment Mode"
           value={paymentDetails?.from_account_name}
@@ -78,9 +83,10 @@ const PaymentDetailSection = ({ paymentDetails }) => {
 };
 
 const AmountDetailSection = ({ paymentDetails }) => {
-  const { numberToWordFormatter, currencyPositionFormatter } =
+  const { numberToWordFormatter, currencyPositionFormatter, invoiceSettings } =
     useBridgeContext();
   const pdfStyle = PDFStyleFn();
+  if (!invoiceSettings?.showPartyBalanceOnInvoice) return null;
   return (
     <View style={{ ...pdfStyle.justifyBetween, alignItems: "start" }}>
       <View style={{ ...pdfStyle.flexCol, width: "54%" }}>
@@ -92,7 +98,7 @@ const AmountDetailSection = ({ paymentDetails }) => {
       <View
         style={{
           ...pdfStyle.justifyBetween,
-          width: "43%",
+          width: "44%",
           alignItems: "start",
         }}
       >
@@ -155,7 +161,7 @@ const PreviewPaymentPdf = ({ paymentDetails, contextValues }) => {
   return (
     <BridgeContextProvider value={contextValues}>
       <Document>
-        <Page size="A4" style={pdfStyle.page}>
+        <Page size="A5" style={pdfStyle.page}>
           <PDFHeaderSection />
           <Text style={pdfStyle.title}>
             {PAYMENT_PDF_TYPE_TITLE[paymentDetails?.type]}

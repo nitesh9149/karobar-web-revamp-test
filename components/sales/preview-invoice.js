@@ -48,7 +48,7 @@ const PreviewInvoice = () => {
       invoiceSettings: state.settings.invoiceSettings,
     }))
   );
-
+  console.log("in", invoiceSettings);
   const targetRef = useRef(null);
 
   const handlePrint = (url) => {
@@ -59,6 +59,7 @@ const PreviewInvoice = () => {
       iframe.contentWindow.print();
     };
   };
+  console.log("paa", paymentDetails);
 
   const contextValues = {
     preferences,
@@ -160,9 +161,9 @@ const PreviewInvoice = () => {
         {({ url, loading, error }) => (
           <div className="py-6 bg-secondary">
             {loading || error ? (
-              <div className="w-[595px] h-[841px] mx-auto bg-surface animate-pulse rounded-3"></div>
+              <div className="w-[600px] h-[841px] mx-auto bg-surface animate-pulse rounded-3"></div>
             ) : (
-              <div className="w-[595px] h-[841px] mx-auto rounded-3 bg-surface">
+              <div className="w-[600px] h-[841px] mx-auto rounded-3 bg-surface">
                 <DynamicPdfViewer url={url} pageLoading={false} />
               </div>
             )}
