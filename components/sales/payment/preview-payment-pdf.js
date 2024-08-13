@@ -81,10 +81,9 @@ const PaymentDetailSection = ({ paymentDetails }) => {
 };
 
 const AmountDetailSection = ({ paymentDetails }) => {
-  const { numberToWordFormatter, currencyPositionFormatter, invoiceSettings } =
+  const { numberToWordFormatter, currencyPositionFormatter } =
     useBridgeContext();
   const pdfStyle = PDFStyleFn();
-  if (!invoiceSettings?.showPartyBalanceOnInvoice) return null;
   return (
     <View style={{ ...pdfStyle.justifyBetween, alignItems: "start" }}>
       <View style={{ ...pdfStyle.flexCol, width: "54%" }}>

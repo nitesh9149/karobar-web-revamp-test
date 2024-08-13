@@ -504,33 +504,10 @@ const paymentSchema = z
       path: ["party"],
     }
   )
-  .refine(
-    (val) => {
-      const receiptNumber = val.receiptNumber;
-      if (!receiptNumber) return true; // If receiptNumber is not provided, skip validation
-
-      const { serialNumber, prefix } = receiptNumber;
-      // Check if serialNumber is '0'
-      if (serialNumber === "0") {
-        return false; // Indicate failure for '0'
-      }
-
-      // Check if serialNumber is empty or not provided, but prefix is not 'None'
-      if (
-        prefix !== "None" &&
-        (serialNumber === "" || serialNumber === undefined)
-      ) {
-        return false; // Indicate failure if serialNumber is missing and prefix is not 'None'
-      }
-
-      // If all checks pass
-      return true;
-    },
-    {
-      message: "Receipt Number is required",
-      path: ["receiptNumber"],
-    }
-  );
+  .refine((val) => val.receiptNumber.serialNumber !== "", {
+    message: "Receipt Number is required",
+    path: ["receiptNumber"],
+  });
 
 const AmountIndicator = ({ value }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
