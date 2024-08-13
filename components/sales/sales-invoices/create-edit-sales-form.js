@@ -131,6 +131,7 @@ function CreateEditSalesForm({
         secondary_unit_title: item.secondary_unit_title,
         conversion_rate: item.conversion_rate,
       },
+      secondaryUnit: item.secondary_unit || false,
       quantity: Number(item.quantity),
       rate: Number(item.rate),
       discountPercent: item.discount_percent || "",
@@ -180,6 +181,7 @@ function CreateEditSalesForm({
         discountAmount: "",
         taxPercent: "",
         taxAmount: "",
+        secondaryUnit: false,
         amount: "",
       },
     ],
@@ -401,7 +403,14 @@ function CreateEditSalesForm({
     const additionalCharges = data?.charges;
 
     const billingItems = isBillingItems?.map((billingItem) => {
-      const { name, rate, quantity, taxPercent, discountPercent } = billingItem;
+      const {
+        name,
+        rate,
+        quantity,
+        taxPercent,
+        discountPercent,
+        secondaryUnit,
+      } = billingItem;
       return {
         item: name?.idx,
         secondary_unit: name?.secondary_unit ? true : false,
@@ -409,6 +418,7 @@ function CreateEditSalesForm({
         quantity: quantity,
         tax_percent: taxPercent,
         discount_percent: discountPercent || 0,
+        secondary_unit: secondaryUnit,
       };
     });
 
@@ -558,7 +568,6 @@ function CreateEditSalesForm({
                 setValue("roundOff", 0);
                 setValue("totalAmount", "");
               }}
-              itemsDetail={transactionDetail?.items}
             />
           </div>
           <div className="flex justify-between flex-wrap gap-6 items-start">
@@ -1277,6 +1286,7 @@ const invoiceSchema = z
         discountPercent: z.string().optional(),
         discountAmount: z.coerce.number().optional(),
         taxPercent: z.coerce.number().optional(),
+        secondaryUnit: z.boolean().optional(),
         taxAmount: z.coerce.number().optional(),
         amount: z.coerce.number().optional(),
       })

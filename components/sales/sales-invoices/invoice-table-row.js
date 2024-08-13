@@ -22,7 +22,6 @@ import { useUserStore } from "@/stores/user";
 
 const InvoiceTableRow = ({
   settings,
-  transactionSettings,
   field,
   taxRate,
   form,
@@ -37,13 +36,15 @@ const InvoiceTableRow = ({
   const [showItemDialog, setShowItemDialog] = useState(false);
   const [itemName, setItemName] = useState("");
   const [units, setUnits] = useState([]);
-  const [currentUnitValue, onUnitChange] = useState(1);
+  const [currentUnitValue, onUnitChange] = useState(0);
   const [isAmountFocused, setIsAmountFocused] = useState(false);
   const [isdiscountAmountFocused, setIsdiscountAmountFocused] = useState(false);
   const [wholeSale, setWholeSale] = useState({
     wholesalePrice: 0,
     wholesaleQuantity: 0,
   });
+  const [secondaryUnitSalesPrice, setSecondaryUnitSalesPrice] = useState(0);
+
 
   const invoiceItems = form.watch("invoiceItems");
 
@@ -52,6 +53,8 @@ const InvoiceTableRow = ({
   const rate = invoiceItems[index]?.rate;
 
   const discountPercent = invoiceItems[index]?.discountPercent;
+
+  const isSecondaryUnitEnabled = invoiceItems[index]?.secondaryUnit;
 
   const taxPercent =
     invoiceItems[index]?.taxPercent === "None"
@@ -79,16 +82,18 @@ const InvoiceTableRow = ({
       if (editMode) {
         const units = [];
         if (field?.name.primary_unit_title) {
-          units.push({ title: field?.name.primary_unit_title, value: 1,secondaryUnitSalesPrice: 0, });
+          units.push({ title: field?.name.primary_unit_title, value: 0 });
         }
         if (field?.name.secondary_unit_title) {
           units.push({
             title: field?.name.secondary_unit_title,
             value: field?.name.conversion_rate,
-            secondaryUnitSalesPrice: 0,
           });
         }
         setUnits(units);
+        if (isSecondaryUnitEnabled) {
+          onUnitChange(field?.name.conversion_rate);
+        }
       }
 
       form.setValue(
@@ -111,6 +116,7 @@ const InvoiceTableRow = ({
     isAmountFocused,
     field,
     editMode,
+    isSecondaryUnitEnabled
   ]);
 
   return (
@@ -135,7 +141,6 @@ const InvoiceTableRow = ({
                   )}
                   onChange={(data) => {
                     onChange(data);
-                    console.log("data", data.secondary_unit_sales_price);
                     if (data?.idx === null) {
                       setShowItemDialog(true);
                       setItemName(data?.name);
@@ -160,20 +165,22 @@ const InvoiceTableRow = ({
                           wholesaleQuantity: Number(data.wholesale_quantity),
                         });
                       }
+                      if (Number(data.secondary_unit_sales_price)) {
+                        setSecondaryUnitSalesPrice(
+                          Number(data.secondary_unit_sales_price)
+                        );
+                      }
                       const units = [];
                       if (data?.primary_unit_title) {
                         units.push({
                           title: data?.primary_unit_title,
-                          value: 1,
-                          secondaryUnitSalesPrice: 0,
+                          value: 0,
                         });
                       }
                       if (data?.secondary_unit_title) {
                         units.push({
                           title: data?.secondary_unit_title,
                           value: data?.conversion_rate,
-                          secondaryUnitSalesPrice:
-                            data.secondary_unit_sales_price,
                         });
                       }
                       setUnits(units);
@@ -227,14 +234,24 @@ const InvoiceTableRow = ({
                 value={field.value}
                 units={units}
                 currentUnitValue={currentUnitValue}
-                onUnitChange={(unit) => {
-                  const salesPrice = invoiceItems[index].name.sales_price;
-                  console.log("unitchange", unit);
-                  // form.setValue(
-                  //   `invoiceItems.${index}.rate`,
-                  //   Number((salesPrice / e).toFixed(2))
-                  // );
-                  onUnitChange(unit);
+                onUnitChange={(e) => {
+                  const salesPrice =
+                    secondaryUnitSalesPrice && e
+                      ? secondaryUnitSalesPrice
+                      : e
+                      ? Number(
+                          (
+                            Number(invoiceItems[index].name.sales_price) / e
+                          ).toFixed(2)
+                        )
+                      : Number(invoiceItems[index].name.sales_price);
+
+                  form.setValue(`invoiceItems.${index}.rate`, salesPrice);
+                  form.setValue(
+                    `invoiceItems.${index}.secondaryUnit`,
+                    e ? true : false
+                  );
+                  onUnitChange(e);
                 }}
                 name="quantity"
                 onChange={(value) => {
@@ -454,17 +471,12 @@ const InvoiceTableRow = ({
 
           const units = [];
           if (data?.primary_unit_title) {
-            units.push({
-              title: data?.primary_unit_title,
-              value: 1,
-              secondaryUnitSalesPrice: 0,
-            });
+            units.push({ title: data?.primary_unit_title, value: 0 });
           }
           if (data?.secondary_unit_title) {
             units.push({
               title: data?.secondary_unit_title,
               value: data?.conversion_rate,
-              secondaryUnitSalesPrice: data?.secondary_unit_sales_price,
             });
           }
           setUnits(units);
@@ -574,7 +586,7 @@ const InvoiceInputCell = ({
             <Select
               value={currentUnitValue}
               onValueChange={(unit) => {
-                onUnitChange(unit);
+                onUnitChange(Number(unit));
               }}
             >
               <SelectTrigger
@@ -584,9 +596,9 @@ const InvoiceInputCell = ({
                 <SelectValue placeholder="Unit" />
               </SelectTrigger>
               <SelectContent className="min-w-[8rem]">
-                {units.map((unit, index) => (
-                  <SelectItemWithItemText key={index} value={unit}>
-                    {unit.title}
+                {units.map(({ title, value }) => (
+                  <SelectItemWithItemText key={value} value={value}>
+                    {title}
                   </SelectItemWithItemText>
                 ))}
               </SelectContent>
