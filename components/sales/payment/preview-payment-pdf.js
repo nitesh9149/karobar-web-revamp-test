@@ -1,15 +1,19 @@
 import { Document, Page, Text, View, Image } from "@react-pdf/renderer";
 import {
-  bridgeContext,
   BridgeContextProvider,
   useBridgeContext,
 } from "@/context/bridge-context";
-import { PDFHeaderSection, PDFStyleFn } from "@/components/pdf-components";
+import {
+  PDF_SCALE_MAP,
+  PDFHeaderSection,
+  PDFStyleFn,
+} from "@/components/pdf-components";
 import { capitalize } from "@/utils";
 
 const InfoText = ({ label, value }) => {
+  const { invoiceSettings } = useBridgeContext();
   const pdfStyle = PDFStyleFn();
-  const scale = 1.5;
+  const scale = PDF_SCALE_MAP[invoiceSettings?.pageSize || "a5"];
   if (!value) return null;
   return (
     <View
@@ -39,7 +43,7 @@ const InfoText = ({ label, value }) => {
 const PaymentDetailSection = ({ paymentDetails }) => {
   const { dateFormatter, invoiceSettings } = useBridgeContext();
   const pdfStyle = PDFStyleFn();
-  const scale = 1.5;
+  const scale = PDF_SCALE_MAP[invoiceSettings?.pageSize || "a5"];
   return (
     <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}>
       <View style={{ ...pdfStyle.flexCol, gap: 6 * scale }}>
@@ -157,7 +161,7 @@ const PreviewPaymentPdf = ({ paymentDetails, contextValues }) => {
   return (
     <BridgeContextProvider value={contextValues}>
       <Document>
-        <Page size="A4" style={pdfStyle.page}>
+        <Page size="A5" style={pdfStyle.page}>
           <PDFHeaderSection />
           <Text style={pdfStyle.title}>
             {PAYMENT_PDF_TYPE_TITLE[paymentDetails?.type]}

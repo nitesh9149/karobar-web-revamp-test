@@ -30,8 +30,9 @@ Font.register({
 
 const PDFStyleFn = () => {
   //page size will be checked and scale will be set accordingly.
-  //example for A4 pages 1.5
-  const scale = 1.5;
+  // const { invoiceSettings } = useBridgeContext();
+  // const scale = PDF_SCALE_MAP[invoiceSettings?.pageSize || "a5"];
+  const scale = 1;
   return StyleSheet.create({
     page: {
       display: "flex",
@@ -97,6 +98,11 @@ const PDFStyleFn = () => {
   });
 };
 
+const PDF_SCALE_MAP = {
+  a4: 1.5,
+  a5: 1,
+};
+
 const PDFEllipsis = () => {
   return (
     <Svg
@@ -159,4 +165,4 @@ const PDFHeaderSection = () => {
   );
 };
 
-export { PDFHeaderSection, PDFStyleFn };
+export { PDFStyleFn, PDF_SCALE_MAP, PDFHeaderSection };
