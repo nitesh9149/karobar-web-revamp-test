@@ -47,8 +47,6 @@ const PaymentActions = ({
   isPdfActions = false,
   disabled = false,
   paymentMethods,
-  serialNumbers,
-  isSerialLoading,
 }) => {
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -115,15 +113,10 @@ const PaymentActions = ({
                 </>
               </DropdownMenuItem>
             </DialogTrigger>
-            <PaymentDialogContent
-              type={type}
-              isEditMode
-              isSerialLoading={isSerialLoading}
-            >
+            <PaymentDialogContent type={type} isEditMode>
               <PaymentForm
                 paymentDetails={paymentDetails}
                 paymentMethods={paymentMethods}
-                serialNumbers={serialNumbers}
                 closeDialog={() => {
                   handleDialogItemOpenChange(false);
                   setShowPaymentDialog(false);

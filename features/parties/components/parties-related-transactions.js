@@ -35,7 +35,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty-state";
 import { useDebounce } from "@/hooks/use-debounce";
-import { getInvoiceStatus, incrementSerialNumber } from "@/utils";
+import { getInvoiceStatus } from "@/utils";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { ImageGridWithPreviews } from "@/components/image-preview";
@@ -46,10 +46,7 @@ import {
   PAYMENT_TYPE,
   PAYMENT_TYPE_TITLE,
 } from "@/components/sales/payment/payment-form";
-import {
-  useInfiniteTransactions,
-  useSerialNumbers,
-} from "@/features/transaction/queries-mutations";
+import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import {
   PartyOpeningBalanceDialogContent,
@@ -57,7 +54,6 @@ import {
 } from "./party-opening-balance";
 import { getPartyStatus } from "../utils";
 import { BALANCE_CLASSNAME_MAPPINGS } from "../constants";
-import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -92,12 +88,6 @@ function PartiesRelatedTransactions() {
     totalDbRowCount: totalTransactionsCount,
     totalFetchedCount: transactions.length,
   });
-
-  const {
-    data: serialNumbers,
-    isLoading: isSerialLoading,
-    isFetching: isSerialFetching,
-  } = useSerialNumbers();
 
   return (
     <div className="pt-7">
@@ -138,10 +128,7 @@ function PartiesRelatedTransactions() {
               </DropdownMenuRadioGroup>
             </DropdownMenuContent>
           </DropdownMenu>
-          <AddTransactionDropdownMenu
-            serialNumbers={serialNumbers}
-            isSerialLoading={isSerialLoading}
-          />
+          <AddTransactionDropdownMenu />
         </div>
 
         {!isLoading && !transactions?.length ? (
@@ -178,8 +165,6 @@ function PartiesRelatedTransactions() {
                     key={transaction.idx}
                     transaction={transaction}
                     paymentAccounts={paymentAccounts}
-                    serialNumbers={serialNumbers}
-                    isSerialLoading={isSerialLoading || isSerialFetching}
                   />
                 ))
               )}
@@ -192,12 +177,7 @@ function PartiesRelatedTransactions() {
   );
 }
 
-function PartyTransactionRow({
-  transaction,
-  paymentAccounts,
-  serialNumbers,
-  isSerialLoading,
-}) {
+function PartyTransactionRow({ transaction, paymentAccounts }) {
   const [open, setOpen] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
 
@@ -299,7 +279,6 @@ function PartyTransactionRow({
             isEditMode
             type={transaction.type}
             hidden={deleteConfirmationDialogOpen}
-            isSerialLoading={isSerialLoading}
           >
             <PaymentForm
               initialDisableField={true}
@@ -308,7 +287,6 @@ function PartyTransactionRow({
               closeDialog={() => setOpen(false)}
               deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
               setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-              serialNumbers={serialNumbers}
             />
           </PaymentDialogContent>
         </Dialog>
@@ -317,7 +295,7 @@ function PartyTransactionRow({
   );
 }
 
-function AddTransactionDropdownMenu({ serialNumbers, isSerialLoading }) {
+function AddTransactionDropdownMenu() {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [paymentInDialogOpen, setPaymentInDialogOpen] = useState(false);
   const [paymentOutDialogOpen, setPaymentOutDialogOpen] = useState(false);
@@ -353,8 +331,6 @@ function AddTransactionDropdownMenu({ serialNumbers, isSerialLoading }) {
           />
 
           <PaymentInOutDropdownMenuItem
-            serialNumbers={serialNumbers}
-            isSerialLoading={isSerialLoading}
             type={PAYMENT_TYPE.paymentOut}
             paymentDetails={{
               party: partyDetails?.idx,
@@ -379,11 +355,8 @@ function PaymentInOutDropdownMenuItem({
   setOpen,
   setDropdownOpen,
   paymentDetails,
-  serialNumbers,
-  isSerialLoading,
 }) {
   const { data: paymentAccounts } = usePaymentAccounts();
-  const serialNumber = useIncrementSerialNumber({ data: serialNumbers, type });
   return (
     <Dialog
       open={open}
@@ -457,14 +430,11 @@ function PaymentInOutDropdownMenuItem({
           {PAYMENT_TYPE_TITLE[type]}
         </DropdownMenuItem>
       </DialogTrigger>
-
       <PaymentDialogContent
         title={`Add ${PAYMENT_TYPE_TITLE[type]}`}
-        isSerialLoading={isSerialLoading}
+        type={type}
       >
         <PaymentForm
-          serialNumber={serialNumber}
-          serialNumbers={serialNumbers}
           type={type}
           paymentDetails={paymentDetails}
           paymentMethods={paymentAccounts}

@@ -45,6 +45,8 @@ import {
   ImageUploadSkeleton,
   SkeletonSeparator,
 } from "../transactions-form-skeletons";
+import { useSerialNumbers } from "@/features/transaction/queries-mutations";
+import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 
 const PAYMENT_TYPE = {
   paymentIn: "payment-in",
@@ -83,9 +85,13 @@ const PaymentDialogContent = ({
   isEditMode = false,
   children,
   trailingNode,
-  isSerialLoading,
   ...props
 }) => {
+  const { data, isLoading, isFetching } = useSerialNumbers({
+    staleTime: Infinity,
+    refetchOnMount: true,
+  });
+  const serialNumber = useIncrementSerialNumber({ data, type, isEditMode });
   return (
     <DialogContentBordered
       className="max-w-[550px]"
@@ -95,10 +101,15 @@ const PaymentDialogContent = ({
       trailingNode={trailingNode}
       {...props}
     >
-      {isSerialLoading ? (
+      {isLoading || isFetching ? (
         <PaymentFormSkeleton />
       ) : (
-        <Slot type={type} isEditMode={isEditMode}>
+        <Slot
+          type={type}
+          isEditMode={isEditMode}
+          serialNumber={serialNumber}
+          serialNumbers={data}
+        >
           {children}
         </Slot>
       )}

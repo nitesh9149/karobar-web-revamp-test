@@ -6,10 +6,7 @@ import { PreviewPaymentPdf } from "./payment/preview-payment-pdf";
 import { PAYMENT_TYPE_TITLE } from "./payment/payment-form";
 import { useRouter } from "next/router";
 import { Skeleton } from "../ui/skeleton";
-import {
-  useSerialNumbers,
-  useTransactionDetail,
-} from "@/features/transaction/queries-mutations";
+import { useTransactionDetail } from "@/features/transaction/queries-mutations";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { useUserStore } from "@/stores/user";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
@@ -32,11 +29,6 @@ const PreviewInvoice = () => {
   const { data: paymentDetails, isLoading } = useTransactionDetail(paymentId);
   const { data: paymentMethods, isPaymentMethodsLoading } =
     usePaymentAccounts();
-  const {
-    data: serialNumbers,
-    isLoading: isSerialLoading,
-    isFetching: isSerialFetching,
-  } = useSerialNumbers();
 
   const preferences = useUserStore((state) => state.preferences);
   const dateFormatter = useDateFormatter();
@@ -143,8 +135,6 @@ const PreviewInvoice = () => {
             isPdfActions={true}
             paymentMethods={paymentMethods}
             paymentDetails={paymentDetails}
-            serialNumbers={serialNumbers}
-            isSerialLoading={isSerialLoading || isSerialFetching}
           />
         </div>
       </div>
