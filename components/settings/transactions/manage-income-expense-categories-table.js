@@ -30,7 +30,10 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { AddEditCategoryForm, CategoryDialogContent } from "@/features/income-expense/components/add-edit-income-expense-category-form";
+import {
+  AddEditCategoryForm,
+  CategoryDialogContent,
+} from "@/features/income-expense/components/add-edit-income-expense-category-form";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -45,6 +48,7 @@ function ManageIncomeExpenseCategoriesTable({ type, debouncedSearch }) {
     params: {
       search: debouncedSearch,
       type: type,
+      details: true,
     },
   });
   const currencyFormatter = useCurrencyPositionFormatter();

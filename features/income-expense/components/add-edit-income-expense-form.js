@@ -39,6 +39,24 @@ import {
 } from "@/components/sales/transactions-form-skeletons";
 import { Slot } from "@radix-ui/react-slot";
 
+function extractImageFiles(data) {
+  const imageFiles = [];
+
+  for (const key in data) {
+    if (data.hasOwnProperty(key)) {
+      const value = data[key];
+
+      if (value instanceof File && value.type.startsWith("image/")) {
+        imageFiles.push(value);
+      } else if (typeof value === "object" && value !== null) {
+        imageFiles.push(...extractImageFiles(value));
+      }
+    }
+  }
+
+  return imageFiles;
+}
+
 const IncomeExpenseDialogContent = ({
   title,
   type,
@@ -92,16 +110,6 @@ const IncomeExpenseForm = ({
     enabled: expenseDetail?.idx ? true : false,
   });
 
-  const imagesFieldName = ["image_1", "image_2", "image_3"];
-  const expenseDetailImages = imagesFieldName.map((fieldName) =>
-    expenseDetail?.[fieldName]
-      ? {
-          id: fieldName,
-          preview: expenseDetail?.[fieldName],
-        }
-      : null
-  );
-
   const typeTitle = type === "income" ? "Income" : "Expense";
 
   const expenseSchema = z
@@ -125,7 +133,10 @@ const IncomeExpenseForm = ({
         })
       ),
       note: z.string().optional(),
-      expenseImages: z.array(z.any()).optional(),
+      imageAssets: z.object({
+        images: z.array(z.any()).optional(),
+        deletedImages: z.array(z.any()).optional(),
+      }),
     })
     .refine((val) => val?.category?.idx, {
       message: `${typeTitle} category is required`,
@@ -147,7 +158,10 @@ const IncomeExpenseForm = ({
       paymentMethod: expenseDetail?.from_account || paymentMethods[0]?.idx,
       note: expenseDetail?.note || "",
       expenseItems: [],
-      expenseImages: expenseDetailImages,
+      imageAssets: {
+        images: expenseDetail?.images ?? [],
+        deletedImages: [],
+      },
     },
   });
   const { setValue } = form;
@@ -224,6 +238,10 @@ const IncomeExpenseForm = ({
       data.number.prefix === "None"
         ? data.number.serialNumber
         : `${data.number.prefix}-${data.number.serialNumber}`;
+
+    const {
+      imageAssets: { images, deletedImages },
+    } = data;
     let formData = new FormData();
     formData.append("number", concatenatedSerialNumber);
     formData.append("date", formatISO(new Date(data.date)));
@@ -232,17 +250,19 @@ const IncomeExpenseForm = ({
     formData.append("total_amount", data.totalAmount);
     formData.append("note", data.note);
     formData.append("from_account", data.paymentMethod);
-    data.expenseImages.forEach((image, i) => {
-      if (!editMode) {
-        image?.type && formData.append(`image_${i + 1}`, image);
-      } else {
-        if (!image) {
-          formData.append(`image_${i + 1}`, "");
-        } else {
-          image?.type && formData.append(`image_${i + 1}`, image);
-        }
-      }
-    });
+
+    const onlyImageFiles = extractImageFiles(images);
+
+    for (const image of onlyImageFiles) {
+      formData.append("images", image);
+    }
+
+    if (deletedImages.length > 0) {
+      deletedImages.forEach((deletedImage) => {
+        formData.append("deleted_images", deletedImage);
+      });
+    }
+
 
     if (data.expenseItems.length) {
       formData.append(
@@ -388,7 +408,7 @@ const IncomeExpenseForm = ({
                 />
                 <FormField
                   control={form.control}
-                  name="expenseImages"
+                  name="imageAssets"
                   render={({ field: { value, onChange } }) => (
                     <FormItem>
                       <MultiImageUpload
