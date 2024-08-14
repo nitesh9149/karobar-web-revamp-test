@@ -8,7 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { cn } from "@/utils";
+import { cn, roundOffUptoTwoDecimalPlaces } from "@/utils";
 import { useFieldArray } from "react-hook-form";
 import { FormField } from "@/components/ui/form";
 import {
@@ -45,7 +45,9 @@ export const AddEditIncomeExpenseItem = ({
     if (subtotal || expenseItems?.length > 0) {
       setValue(
         "totalAmount",
-        subtotal.toString().includes(".") ? subtotal.toFixed(2) : subtotal
+        subtotal.toString().includes(".")
+          ? roundOffUptoTwoDecimalPlaces(subtotal)
+          : subtotal
       );
       clearErrors("totalAmount");
     }
