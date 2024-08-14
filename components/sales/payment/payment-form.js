@@ -154,7 +154,7 @@ const PaymentForm = ({
         ? {
             idx: paymentDetails.party,
             name: paymentDetails.party_details?.name,
-            balance: paymentDetails.party_details?.balance || 0,
+            balance: paymentDetails.party_details?.balance || "",
           }
         : "",
       totalAmount: isEditMode ? Number(paymentDetails?.total_amount ?? 0) : "",
