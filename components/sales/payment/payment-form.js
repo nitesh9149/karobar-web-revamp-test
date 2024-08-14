@@ -514,10 +514,15 @@ const paymentSchema = z
       path: ["party"],
     }
   )
-  .refine((val) => val.receiptNumber.serialNumber !== "", {
-    message: "Receipt Number is required",
-    path: ["receiptNumber"],
-  });
+  .refine(
+    (val) =>
+      val.receiptNumber.serialNumber !== "" &&
+      val.receiptNumber.serialNumber != 0,
+    {
+      message: "Receipt Number is required",
+      path: ["receiptNumber"],
+    }
+  );
 
 const AmountIndicator = ({ value }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
