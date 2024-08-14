@@ -384,7 +384,7 @@ const getSidebarOptions = (accountType) => {
           href: "/",
         },
         {
-          title: isPersonalAccount ? "Friends" : "Parties",
+          title: "Parties",
           Icon: ({ useFill }) =>
             useFill ? (
               <svg

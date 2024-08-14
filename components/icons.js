@@ -1,7 +1,7 @@
 import { cn } from "@/utils";
 import React from "react";
 
-export function MenuIcon({ className }) {
+function MenuIcon({ className }) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -20,7 +20,7 @@ export function MenuIcon({ className }) {
   );
 }
 
-export function PlusIcon() {
+function PlusIcon() {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -2379,6 +2379,8 @@ function FilledEditIcon() {
 }
 
 export {
+  MenuIcon,
+  PlusIcon,
   FilledTrashIcon,
   FilledEditIcon,
   ScheduleIcon,
