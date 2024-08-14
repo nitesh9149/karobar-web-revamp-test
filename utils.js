@@ -305,6 +305,24 @@ function getConcatenatedPrefixAndSerial(data) {
   }
 }
 
+function extractImageFiles(data) {
+  const imageFiles = [];
+
+  for (const key in data) {
+    if (data.hasOwnProperty(key)) {
+      const value = data[key];
+
+      if (value instanceof File && value.type.startsWith("image/")) {
+        imageFiles.push(value);
+      } else if (typeof value === "object" && value !== null) {
+        imageFiles.push(...extractImageFiles(value));
+      }
+    }
+  }
+
+  return imageFiles;
+}
+
 export {
   cn,
   sleep,
@@ -335,4 +353,5 @@ export {
   updatePrefixInLocalStorage,
   getInitialsOfFirstTwoWords,
   getConcatenatedPrefixAndSerial,
+  extractImageFiles,
 };

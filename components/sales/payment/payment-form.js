@@ -18,7 +18,10 @@ import {
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
 } from "@/components/ui/dialog";
-import { MultiImageUpload } from "../../multi-image-upload";
+import {
+  MultiImageUpload,
+  MultiImageUploadWithDeletedImagesId,
+} from "../../multi-image-upload";
 import { PaymentSelect } from "@/components/payment-select";
 import { useToast } from "@/hooks/use-toast";
 import { formatISO } from "date-fns";
@@ -26,10 +29,9 @@ import { FilledEditIcon, FilledTrashIcon } from "@/components/icons";
 import { Slot } from "@radix-ui/react-slot";
 import {
   cn,
+  extractImageFiles,
   extractSerialNumber,
   getConcatenatedPrefixAndSerial,
-  getImageWithPreviews,
-  incrementSerialNumber,
   updatePrefixInLocalStorage,
 } from "@/utils";
 import { BodySm } from "@/components/ui/typography";
@@ -56,24 +58,6 @@ const PAYMENT_TYPE_TITLE = {
   "payment-in": "Payment In",
   "payment-out": "Payment Out",
 };
-
-function extractImageFiles(data) {
-  const imageFiles = [];
-
-  for (const key in data) {
-    if (data.hasOwnProperty(key)) {
-      const value = data[key];
-
-      if (value instanceof File && value.type.startsWith("image/")) {
-        imageFiles.push(value);
-      } else if (typeof value === "object" && value !== null) {
-        imageFiles.push(...extractImageFiles(value));
-      }
-    }
-  }
-
-  return imageFiles;
-}
 
 export const PaymentFormSkeleton = () => {
   return (
@@ -168,9 +152,9 @@ const PaymentForm = ({
         : paymentMethods?.find(({ account_type }) => account_type === "cash")
             ?.idx || "",
       note: paymentDetails?.note || "",
-      imageAssets: {
+      imageData: {
         images: paymentDetails?.images ?? [],
-        deletedImages: [],
+        deletedImagesId: [],
       },
     },
   });
@@ -244,7 +228,7 @@ const PaymentForm = ({
       totalAmount,
       paymentMethod,
       note,
-      imageAssets: { images, deletedImages },
+      imageData: { images, deletedImagesId },
     } = values;
 
     const concatenatedSerialNumber =
@@ -265,17 +249,14 @@ const PaymentForm = ({
       formData.append("images", image);
     }
 
-    if (deletedImages.length > 0) {
-      deletedImages.forEach((deletedImage) => {
-        formData.append("deleted_images", deletedImage);
+    if (deletedImagesId.length > 0) {
+      deletedImagesId.forEach((deletedImageId) => {
+        formData.append("deleted_images", deletedImageId);
       });
     }
 
     createOrUpdatePaymentMutation.mutate(formData);
   }
-
-  console.log({ defaultValues: form.formState.defaultValues });
-  console.log("imageAssets", form.watch("imageAssets"));
 
   return (
     <>
@@ -404,13 +385,14 @@ const PaymentForm = ({
                   </FormItem>
                 )}
               />
+
               <FormField
-                name="imageAssets"
+                name="imageData"
                 control={form.control}
                 render={({ field: { value, onChange } }) => (
                   <FormItem>
                     <FormControl>
-                      <MultiImageUpload
+                      <MultiImageUploadWithDeletedImagesId
                         imageCount={3}
                         disabled={disableField}
                         value={value}
@@ -509,9 +491,9 @@ const paymentSchema = z
       .max(500, { message: "Remarks cannot be more than 500 characters" })
       .optional(),
 
-    imageAssets: z.object({
+    imageData: z.object({
       images: z.array(z.any()).optional(),
-      deletedImages: z.array(z.any()).optional(),
+      deletedImagesId: z.array(z.any()).optional(),
     }),
   })
   .refine(
