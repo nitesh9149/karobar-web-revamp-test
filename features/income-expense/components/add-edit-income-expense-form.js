@@ -20,14 +20,14 @@ import {
 import { FilledEditIcon, FilledTrashIcon } from "@/components/icons";
 import { AddEditIncomeExpenseItem } from "./add-edit-income-expense-item";
 import { useToast } from "@/hooks/use-toast";
-import { extractSerialNumber } from "@/utils";
+import { extractImageFiles, extractSerialNumber } from "@/utils";
 import { useCreateOrUpdateIncomeExpense } from "@/features/income-expense/queries-mutations";
 import { formatISO } from "date-fns";
 import { DeleteIncomeExpenseItem } from "./income-expense-transactions";
 import { AlertDialog } from "@/components/ui/alert-dialog";
 import { AlertDialogTrigger } from "@radix-ui/react-alert-dialog";
 import { useTransactionDetail } from "@/features/transaction/queries-mutations";
-import { MultiImageUpload } from "@/components/multi-image-upload";
+import { MultiImageUploadWithDeletedImagesId } from "@/components/multi-image-upload";
 import { PaymentSelect } from "@/components/payment-select";
 import { IncomeExpenseCategorySelect } from "@/components/income-expense-category-select";
 import { PrefixAndSerialInput } from "@/components/prefix-and-serial-input";
@@ -38,24 +38,6 @@ import {
   SkeletonSeparator,
 } from "@/components/sales/transactions-form-skeletons";
 import { Slot } from "@radix-ui/react-slot";
-
-function extractImageFiles(data) {
-  const imageFiles = [];
-
-  for (const key in data) {
-    if (data.hasOwnProperty(key)) {
-      const value = data[key];
-
-      if (value instanceof File && value.type.startsWith("image/")) {
-        imageFiles.push(value);
-      } else if (typeof value === "object" && value !== null) {
-        imageFiles.push(...extractImageFiles(value));
-      }
-    }
-  }
-
-  return imageFiles;
-}
 
 const IncomeExpenseDialogContent = ({
   title,
@@ -133,9 +115,9 @@ const IncomeExpenseForm = ({
         })
       ),
       note: z.string().optional(),
-      imageAssets: z.object({
+      imageData: z.object({
         images: z.array(z.any()).optional(),
-        deletedImages: z.array(z.any()).optional(),
+        deletedImagesId: z.array(z.any()).optional(),
       }),
     })
     .refine((val) => val?.category?.idx, {
@@ -158,9 +140,9 @@ const IncomeExpenseForm = ({
       paymentMethod: expenseDetail?.from_account || paymentMethods[0]?.idx,
       note: expenseDetail?.note || "",
       expenseItems: [],
-      imageAssets: {
+      imageData: {
         images: expenseDetail?.images ?? [],
-        deletedImages: [],
+        deletedImagesId: [],
       },
     },
   });
@@ -240,7 +222,7 @@ const IncomeExpenseForm = ({
         : `${data.number.prefix}-${data.number.serialNumber}`;
 
     const {
-      imageAssets: { images, deletedImages },
+      imageData: { images, deletedImagesId },
     } = data;
     let formData = new FormData();
     formData.append("number", concatenatedSerialNumber);
@@ -257,12 +239,11 @@ const IncomeExpenseForm = ({
       formData.append("images", image);
     }
 
-    if (deletedImages.length > 0) {
-      deletedImages.forEach((deletedImage) => {
-        formData.append("deleted_images", deletedImage);
+    if (deletedImagesId.length > 0) {
+      deletedImagesId.forEach((deletedImageId) => {
+        formData.append("deleted_images", deletedImageId);
       });
     }
-
 
     if (data.expenseItems.length) {
       formData.append(
@@ -408,10 +389,10 @@ const IncomeExpenseForm = ({
                 />
                 <FormField
                   control={form.control}
-                  name="imageAssets"
+                  name="imageData"
                   render={({ field: { value, onChange } }) => (
                     <FormItem>
-                      <MultiImageUpload
+                      <MultiImageUploadWithDeletedImagesId
                         disabled={disableField}
                         imageCount={3}
                         value={value}
