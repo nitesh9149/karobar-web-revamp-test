@@ -52,6 +52,7 @@ const PrefixAndSerialInput = React.forwardRef(
           <div className="absolute inset-y-0 left-0 flex items-center">
             <Select value={value?.prefix} onValueChange={handleSelectChange}>
               <SelectTrigger
+                disabled={disabled}
                 intent="transparent"
                 endIconClassName="ml-1"
                 className="w-24 border-l-0 border-y-0 rounded-r-none hover:bg-transparent"

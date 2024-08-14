@@ -41,7 +41,8 @@ const PartiesCombobox = React.forwardRef(function (
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
     useInfinitePartiesList({
       params: { search: debouncedQuery },
-      refetchOnMount: false,
+      staleTime: Infinity,
+      refetchOnMount: true,
     });
 
   const partiesCount = data?.pages?.[0]?.count ?? 0;

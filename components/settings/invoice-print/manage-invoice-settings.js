@@ -178,18 +178,23 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
         >
           <Select
             defaultValue={
-              invoiceSettings?.printPageSize ||
-              invoiceSettings?.defaultPrintType === "regular"
-                ? pageSizesRegular[0].value
-                : pageSizesThermal[0].value
+              invoiceSettings?.printPageSize || pageSizesRegular[0].value
             }
+            onValueChange={debounce((value) => {
+              updateInvoiceSettings({ printPageSize: value });
+              mutate({ meta: { print_page_size: value } });
+            }, 300)}
           >
             <SelectTrigger intent="ghost">
               <SelectValue placeholder="Page Size" />
             </SelectTrigger>
-            <PageSizesSelectContent
-              type={invoiceSettings?.defaultPrintType || "regular"}
-            />
+            <SelectContent>
+              {pageSizesRegular.map(({ label, value }) => (
+                <SelectItemWithItemText key={value} value={value}>
+                  {label}
+                </SelectItemWithItemText>
+              ))}
+            </SelectContent>
           </Select>
         </SettingsCardWrapper>
       </InvoiceSettingsSectionWrapper>
@@ -291,19 +296,6 @@ const SettingsCardWrapper = ({
       </div>
       {children}
     </div>
-  );
-};
-
-const PageSizesSelectContent = ({ type = "regular" }) => {
-  const options = type === "regular" ? pageSizesRegular : pageSizesThermal;
-  return (
-    <SelectContent>
-      {options.map(({ label, value }) => (
-        <SelectItemWithItemText key={value} value={value}>
-          {label}
-        </SelectItemWithItemText>
-      ))}
-    </SelectContent>
   );
 };
 
