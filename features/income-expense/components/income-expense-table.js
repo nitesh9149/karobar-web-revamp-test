@@ -197,6 +197,10 @@ const IncomeExpenseTableRow = ({
     setShowExpenseDialog(false);
   };
   const currencyFormatter = useCurrencyPositionFormatter();
+  const imagesForPreview = [null, null, null];
+  expense.images.forEach((image, index) => {
+    imagesForPreview[index] = image.image;
+  });
   return (
     <>
       <TableRow
@@ -206,9 +210,7 @@ const IncomeExpenseTableRow = ({
         <TableCell className="min-w-[80px]">
           <div className="flex flex-col gap-1">
             {expense.number}
-            <ImageGridWithPreviews
-              images={[expense.image_1, expense.image_2, expense.image_3]}
-            />
+            <ImageGridWithPreviews images={imagesForPreview} />
           </div>
         </TableCell>
         <TableCell>

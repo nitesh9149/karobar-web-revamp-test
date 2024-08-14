@@ -533,6 +533,7 @@ const paymentSchema = z
 
 const AmountIndicator = ({ value }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
+  if (value === "") return;
   return (
     <BodySm
       className={cn(
