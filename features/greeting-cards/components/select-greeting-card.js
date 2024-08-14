@@ -196,10 +196,7 @@ const SelectGreetingCard = React.forwardRef(
             transition={{ duration: 0.7, ease: [0.32, 0.72, 0, 1] }}
           >
             <div className="relative w-full sm:w-[500px] overflow-hidden mb-6 mx-auto shadow-2 rounded-4">
-              <motion.div
-                animate={{ x: `-${index * 100}%` }}
-                className="flex"
-              >
+              <motion.div animate={{ x: `-${index * 100}%` }} className="flex">
                 {frameOptions.map(({ id }, index) => (
                   <GreetingCard
                     key={id}
