@@ -785,12 +785,3 @@ const addMoreOptions = [
 DashboardLayoutWrapper(DashboardPage);
 
 export default DashboardPage;
-
-// {
-//     "month": "Shrawan",
-//     "total_sales": 0.0,
-//     "total_purchases": 0.0,
-//     "total_expenses": "0",
-//     "to_give": 0.0,
-//     "to_receive": 0.0
-// }
