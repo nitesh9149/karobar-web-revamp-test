@@ -197,10 +197,7 @@ const IncomeExpenseTableRow = ({
     setShowExpenseDialog(false);
   };
   const currencyFormatter = useCurrencyPositionFormatter();
-  const imagesForPreview = [null, null, null];
-  expense.images.forEach((image, index) => {
-    imagesForPreview[index] = image.image;
-  });
+  const imagesForPreview = expense.images.map((image) => image.image);
   return (
     <>
       <TableRow
