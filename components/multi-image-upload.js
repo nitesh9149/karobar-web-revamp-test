@@ -1,5 +1,5 @@
 import Image from "next/image";
-import React, { useCallback } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { IconButton } from "./ui/icon-button";
 import { cn } from "@/utils";
 import { useDropzone } from "react-dropzone";
@@ -15,7 +15,6 @@ export const MultiImageUploadOnDeletionOrder = ({
   shouldRevokeURL = true,
   disabled = false,
 }) => {
-  const { toast } = useToast();
   const [deletionOrderIdx, setDeletionOrderIdx] = useState([]);
 
   const onDrop = useCallback(
@@ -76,7 +75,7 @@ export const MultiImageUploadOnDeletionOrder = ({
       setDeletionOrderIdx(copyDeletionOrderIdx);
       onChange(copyFileArr);
     },
-    [deletionOrderIdx, toast, imageCount, onChange, value]
+    [deletionOrderIdx, imageCount, onChange, value]
   );
 
   const { getRootProps, getInputProps, rootRef } = useDropzone({
