@@ -1,10 +1,9 @@
 import Image from "next/image";
 import { useCallback } from "react";
-import { useDropzone, ErrorCode } from "react-dropzone";
 import { Button } from "./ui/button";
 import { cn } from "@/utils";
 import { TrashIcon } from "./icons";
-import { toast } from "@/hooks/use-toast";
+import { useImageDropzone } from "@/hooks/use-image-dropzone";
 
 const ImageUpload = ({
   className,
@@ -14,41 +13,20 @@ const ImageUpload = ({
   placeholderSource = "/img/avatar.png",
 }) => {
   const onDrop = useCallback(
-    (acceptedFiles, fileRejections) => {
-      if (fileRejections.length > 0) {
-        const error = fileRejections[0].errors[0];
-
-        let message;
-        if (error.code === ErrorCode.FileInvalidType) {
-          message = "Please upload jpg, jpeg or png image only";
-        } else if (error.code === ErrorCode.FileTooLarge) {
-          message = "Uploaded image should be less than 2 MB";
-        }
-
-        toast({
-          intent: "destructiveOutline",
-          title: message,
-        });
-      } else {
-        const file = acceptedFiles[0];
-        const uploadedFile = Object.assign(file, {
-          key: `${file.name}-${Date.now()}`,
-          preview: URL.createObjectURL(file),
-        });
-        onChange(uploadedFile);
-      }
+    (acceptedFiles) => {
+      const file = acceptedFiles[0];
+      const uploadedFile = Object.assign(file, {
+        key: crypto.randomUUID(),
+        preview: URL.createObjectURL(file),
+      });
+      onChange(uploadedFile);
     },
+
     [onChange]
   );
 
-  const { getRootProps, getInputProps, open } = useDropzone({
-    accept: {
-      "image/png": [".png"],
-      "image/jpeg": [".jpeg"],
-      "image/jpg": [".jpg"],
-    },
+  const { getRootProps, getInputProps, open } = useImageDropzone({
     multiple: false,
-    maxSize: 2097152,
     maxFiles: 1,
     onDrop,
   });
