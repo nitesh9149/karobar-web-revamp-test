@@ -75,41 +75,7 @@ function DashboardPage() {
       <AmountVisibilityProvider>
         <div className="gap-3 pb-6 flex md:flex-row flex-col md:items-center">
           <HeadingXl>Welcome {fullName}</HeadingXl>
-          <PageActions className="flex-row sm:ml-0 md:ml-auto">
-            <ToggleAmountVisibilityButton />
-            <ButtonLink
-              href="/sales-invoices/create-sales"
-              size="2"
-              iconStart={PlusIcon}
-            >
-              Add Sales
-            </ButtonLink>
-            <ButtonLink
-              href="/sales-invoices/create-sales"
-              intent="blue"
-              size="2"
-              iconStart={PlusIcon}
-            >
-              Add Purchase
-            </ButtonLink>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button size="2" intent="outline" iconEnd={ChevronDown}>
-                  Add More
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                {addMoreOptions.map(({ label, Icon }) => (
-                  <DropdownMenuItem key={label}>
-                    <DropdownMenuIcon>
-                      <Icon />
-                    </DropdownMenuIcon>
-                    {label}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </PageActions>
+          <DashboardPageActions />
         </div>
         <DashboardQuickStats />
       </AmountVisibilityProvider>
@@ -134,6 +100,75 @@ function DashboardPage() {
         </div>
       </Fragment>
     </Page>
+  );
+}
+
+function DashboardPageActions() {
+  const businessProfileType = useBusinessStore(
+    (state) => state.business.profileType
+  );
+
+  const isPersonalFinance = businessProfileType === "personal";
+
+  return (
+    <PageActions className="flex-row sm:ml-0 md:ml-auto">
+      <ToggleAmountVisibilityButton />
+      {isPersonalFinance ? (
+        <Fragment>
+          <ButtonLink
+            href="/sales-invoices/create-sales"
+            size="2"
+            intent="secondary"
+            iconStart={PlusIcon}
+          >
+            Add Expense
+          </ButtonLink>
+
+          <ButtonLink
+            href="/sales-invoices/create-sales"
+            size="2"
+            iconStart={PlusIcon}
+          >
+            Add Income
+          </ButtonLink>
+        </Fragment>
+      ) : (
+        <Fragment>
+          <ButtonLink
+            href="/sales-invoices/create-sales"
+            size="2"
+            iconStart={PlusIcon}
+          >
+            Add Sales
+          </ButtonLink>
+          <ButtonLink
+            href="/sales-invoices/create-sales"
+            intent="blue"
+            size="2"
+            iconStart={PlusIcon}
+          >
+            Add Purchase
+          </ButtonLink>
+        </Fragment>
+      )}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button size="2" intent="outline" iconEnd={ChevronDown}>
+            Add More
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          {addMoreOptions.map(({ label, Icon }) => (
+            <DropdownMenuItem key={label}>
+              <DropdownMenuIcon>
+                <Icon />
+              </DropdownMenuIcon>
+              {label}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </PageActions>
   );
 }
 

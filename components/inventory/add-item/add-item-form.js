@@ -12,7 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Textarea } from "@/components/ui/text-area";
-import { MultiImageUpload } from "@/components/multi-image-upload";
+import { MultiImageUploadOnDeletionOrder } from "@/components/multi-image-upload";
 import { Label } from "@/components/ui/label";
 import {
   ButtonRadioGroup,
@@ -818,7 +818,7 @@ export const AddItemForm = ({
                 render={({ field: { value, onChange } }) => (
                   <FormItem>
                     <Label>Add Image</Label>
-                    <MultiImageUpload
+                    <MultiImageUploadOnDeletionOrder
                       shouldRevokeURL={false}
                       value={value}
                       imageCount={1}

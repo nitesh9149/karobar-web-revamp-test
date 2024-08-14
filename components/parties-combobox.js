@@ -41,7 +41,8 @@ const PartiesCombobox = React.forwardRef(function (
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
     useInfinitePartiesList({
       params: { search: debouncedQuery },
-      refetchOnMount: false,
+      staleTime: Infinity,
+      refetchOnMount: true,
     });
 
   const partiesCount = data?.pages?.[0]?.count ?? 0;
@@ -149,14 +150,16 @@ const PartiesCombobox = React.forwardRef(function (
             )}
             {partiesData?.map((party) => (
               <ComboboxItem key={party.idx} value={party}>
-                <div className="flex justify-start gap-2 items-center">
-                  <Image
-                    src={party?.party_image || "/img/avatar.png"}
-                    alt={`avatar of ${party.name}`}
-                    width={24}
-                    height={24}
-                    className="rounded-3"
-                  />
+                <div className="flex gap-2 justify-start items-center">
+                  <figure className="size-[24px] relative overflow-hidden">
+                    <Image
+                      src={party?.party_image || "/img/avatar.png"}
+                      alt={`avatar of ${party.name}`}
+                      fill
+                      style={{ objectFit: "cover" }}
+                      className="rounded-3"
+                    />
+                  </figure>
                   {party.name}
                 </div>
                 <BodySm

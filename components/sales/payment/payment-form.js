@@ -47,6 +47,8 @@ import {
   ImageUploadSkeleton,
   SkeletonSeparator,
 } from "../transactions-form-skeletons";
+import { useSerialNumbers } from "@/features/transaction/queries-mutations";
+import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 
 const PAYMENT_TYPE = {
   paymentIn: "payment-in",
@@ -85,9 +87,13 @@ const PaymentDialogContent = ({
   isEditMode = false,
   children,
   trailingNode,
-  isSerialLoading,
   ...props
 }) => {
+  const { data, isLoading, isFetching } = useSerialNumbers({
+    staleTime: Infinity,
+    refetchOnMount: true,
+  });
+  const serialNumber = useIncrementSerialNumber({ data, type, isEditMode });
   return (
     <DialogContentBordered
       className="max-w-[550px]"
@@ -97,10 +103,15 @@ const PaymentDialogContent = ({
       trailingNode={trailingNode}
       {...props}
     >
-      {isSerialLoading ? (
+      {isLoading || isFetching ? (
         <PaymentFormSkeleton />
       ) : (
-        <Slot type={type} isEditMode={isEditMode}>
+        <Slot
+          type={type}
+          isEditMode={isEditMode}
+          serialNumber={serialNumber}
+          serialNumbers={data}
+        >
           {children}
         </Slot>
       )}
@@ -143,7 +154,7 @@ const PaymentForm = ({
         ? {
             idx: paymentDetails.party,
             name: paymentDetails.party_details?.name,
-            balance: paymentDetails.party_details?.balance || 0,
+            balance: paymentDetails.party_details?.balance || "",
           }
         : "",
       totalAmount: isEditMode ? Number(paymentDetails?.total_amount ?? 0) : "",
@@ -504,27 +515,9 @@ const paymentSchema = z
     }
   )
   .refine(
-    (val) => {
-      const receiptNumber = val.receiptNumber;
-      if (!receiptNumber) return true; // If receiptNumber is not provided, skip validation
-
-      const { serialNumber, prefix } = receiptNumber;
-      // Check if serialNumber is '0'
-      if (serialNumber === "0") {
-        return false; // Indicate failure for '0'
-      }
-
-      // Check if serialNumber is empty or not provided, but prefix is not 'None'
-      if (
-        prefix !== "None" &&
-        (serialNumber === "" || serialNumber === undefined)
-      ) {
-        return false; // Indicate failure if serialNumber is missing and prefix is not 'None'
-      }
-
-      // If all checks pass
-      return true;
-    },
+    (val) =>
+      val.receiptNumber.serialNumber !== "" &&
+      val.receiptNumber.serialNumber != 0,
     {
       message: "Receipt Number is required",
       path: ["receiptNumber"],

@@ -6,10 +6,7 @@ import { PreviewPaymentPdf } from "./payment/preview-payment-pdf";
 import { PAYMENT_TYPE_TITLE } from "./payment/payment-form";
 import { useRouter } from "next/router";
 import { Skeleton } from "../ui/skeleton";
-import {
-  useSerialNumbers,
-  useTransactionDetail,
-} from "@/features/transaction/queries-mutations";
+import { useTransactionDetail } from "@/features/transaction/queries-mutations";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { useUserStore } from "@/stores/user";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
@@ -22,6 +19,7 @@ import { DownloadIcon, PrintIcon } from "../icons";
 import { buttonVariants } from "../ui/button";
 import { cn } from "@/utils";
 import dynamic from "next/dynamic";
+import { BridgeContextProvider } from "@/context/bridge-context";
 const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
   ssr: false,
 });
@@ -32,11 +30,6 @@ const PreviewInvoice = () => {
   const { data: paymentDetails, isLoading } = useTransactionDetail(paymentId);
   const { data: paymentMethods, isPaymentMethodsLoading } =
     usePaymentAccounts();
-  const {
-    data: serialNumbers,
-    isLoading: isSerialLoading,
-    isFetching: isSerialFetching,
-  } = useSerialNumbers();
 
   const preferences = useUserStore((state) => state.preferences);
   const dateFormatter = useDateFormatter();
@@ -48,7 +41,6 @@ const PreviewInvoice = () => {
       invoiceSettings: state.settings.invoiceSettings,
     }))
   );
-  console.log("in", invoiceSettings);
   const targetRef = useRef(null);
 
   const handlePrint = (url) => {
@@ -59,7 +51,6 @@ const PreviewInvoice = () => {
       iframe.contentWindow.print();
     };
   };
-  console.log("paa", paymentDetails);
 
   const contextValues = {
     preferences,
@@ -87,10 +78,9 @@ const PreviewInvoice = () => {
         <div className="flex items-center gap-3">
           <PDFDownloadLink
             document={
-              <PreviewPaymentPdf
-                paymentDetails={paymentDetails}
-                contextValues={contextValues}
-              />
+              <BridgeContextProvider value={contextValues}>
+                <PreviewPaymentPdf paymentDetails={paymentDetails} />
+              </BridgeContextProvider>
             }
             fileName={`${paymentDetails?.party_details?.name} ${
               PAYMENT_TYPE_TITLE[paymentDetails?.type]
@@ -114,10 +104,9 @@ const PreviewInvoice = () => {
           </PDFDownloadLink>
           <BlobProvider
             document={
-              <PreviewPaymentPdf
-                paymentDetails={paymentDetails}
-                contextValues={contextValues}
-              />
+              <BridgeContextProvider value={contextValues}>
+                <PreviewPaymentPdf paymentDetails={paymentDetails} />
+              </BridgeContextProvider>
             }
           >
             {({ url, loading, error }) => (
@@ -145,17 +134,14 @@ const PreviewInvoice = () => {
             isPdfActions={true}
             paymentMethods={paymentMethods}
             paymentDetails={paymentDetails}
-            serialNumbers={serialNumbers}
-            isSerialLoading={isSerialLoading || isSerialFetching}
           />
         </div>
       </div>
       <BlobProvider
         document={
-          <PreviewPaymentPdf
-            paymentDetails={paymentDetails}
-            contextValues={contextValues}
-          />
+          <BridgeContextProvider value={contextValues}>
+            <PreviewPaymentPdf paymentDetails={paymentDetails} />
+          </BridgeContextProvider>
         }
       >
         {({ url, loading, error }) => (
