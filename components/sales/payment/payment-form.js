@@ -57,6 +57,24 @@ const PAYMENT_TYPE_TITLE = {
   "payment-out": "Payment Out",
 };
 
+function extractImageFiles(data) {
+  const imageFiles = [];
+
+  for (const key in data) {
+    if (data.hasOwnProperty(key)) {
+      const value = data[key];
+
+      if (value instanceof File && value.type.startsWith("image/")) {
+        imageFiles.push(value);
+      } else if (typeof value === "object" && value !== null) {
+        imageFiles.push(...extractImageFiles(value));
+      }
+    }
+  }
+
+  return imageFiles;
+}
+
 export const PaymentFormSkeleton = () => {
   return (
     <FormSkeletonWrapper>
@@ -150,13 +168,10 @@ const PaymentForm = ({
         : paymentMethods?.find(({ account_type }) => account_type === "cash")
             ?.idx || "",
       note: paymentDetails?.note || "",
-      images: isEditMode
-        ? getImageWithPreviews(
-            paymentDetails?.image_1,
-            paymentDetails?.image_2,
-            paymentDetails?.image_3
-          )
-        : [null, null, null],
+      imageAssets: {
+        images: paymentDetails?.images ?? [],
+        deletedImages: [],
+      },
     },
   });
 
@@ -229,10 +244,12 @@ const PaymentForm = ({
       totalAmount,
       paymentMethod,
       note,
-      images,
+      imageAssets: { images, deletedImages },
     } = values;
+
     const concatenatedSerialNumber =
       getConcatenatedPrefixAndSerial(receiptNumber);
+
     const formData = new FormData();
     formData.append("number", concatenatedSerialNumber);
     formData.append("date", formatISO(date));
@@ -242,16 +259,23 @@ const PaymentForm = ({
     formData.append("note", note);
     formData.append("type", type);
 
-    images.forEach((image, i) => {
-      if (image?.type) {
-        formData.append(`image_${i + 1}`, image);
-      } else if (!image) {
-        formData.append(`image_${i + 1}`, "");
-      }
-    });
+    const onlyImageFiles = extractImageFiles(images);
+
+    for (const image of onlyImageFiles) {
+      formData.append("images", image);
+    }
+
+    if (deletedImages.length > 0) {
+      deletedImages.forEach((deletedImage) => {
+        formData.append("deleted_images", deletedImage);
+      });
+    }
 
     createOrUpdatePaymentMutation.mutate(formData);
   }
+
+  console.log({ defaultValues: form.formState.defaultValues });
+  console.log("imageAssets", form.watch("imageAssets"));
 
   return (
     <>
@@ -381,16 +405,16 @@ const PaymentForm = ({
                 )}
               />
               <FormField
+                name="imageAssets"
                 control={form.control}
-                name="images"
                 render={({ field: { value, onChange } }) => (
                   <FormItem>
                     <FormControl>
                       <MultiImageUpload
                         imageCount={3}
-                        value={value}
                         disabled={disableField}
-                        onChange={(files) => onChange(files)}
+                        value={value}
+                        onChange={onChange}
                       />
                     </FormControl>
                     <FormMessage />
@@ -484,7 +508,11 @@ const paymentSchema = z
       .string()
       .max(500, { message: "Remarks cannot be more than 500 characters" })
       .optional(),
-    images: z.array(z.any()).optional(),
+
+    imageAssets: z.object({
+      images: z.array(z.any()).optional(),
+      deletedImages: z.array(z.any()).optional(),
+    }),
   })
   .refine(
     (val) => val.party !== undefined && val.party !== null && val.party !== "",
@@ -523,6 +551,7 @@ const paymentSchema = z
 
 const AmountIndicator = ({ value }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
+  if (value === "") return;
   return (
     <BodySm
       className={cn(
