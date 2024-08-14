@@ -323,6 +323,12 @@ function extractImageFiles(data) {
   return imageFiles;
 }
 
+function roundOffUptoTwoDecimalPlaces(value) {
+  const num = Number(value);
+  const roundedNum = Number(Math.round(num + "e+2") + "e-2");
+  return roundedNum;
+}
+
 export {
   cn,
   sleep,
@@ -354,4 +360,5 @@ export {
   getInitialsOfFirstTwoWords,
   getConcatenatedPrefixAndSerial,
   extractImageFiles,
+  roundOffUptoTwoDecimalPlaces,
 };
