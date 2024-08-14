@@ -414,11 +414,7 @@ function TransactionRow({ transaction }) {
             ) : null}
 
             <ImageGridWithPreviews
-              images={[
-                transaction.image_1,
-                transaction.image_2,
-                transaction.image_3,
-              ]}
+              images={transaction.images.map((image) => image.image)}
             />
           </div>
         </TableCell>
