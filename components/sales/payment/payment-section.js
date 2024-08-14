@@ -238,7 +238,7 @@ const PaymentRow = ({ payment, type, paymentMethods }) => {
               TABLE_FALLBACK_TEXT
             )}
             <ImageGridWithPreviews
-              images={[payment?.image_1, payment?.image_2, payment?.image_3]}
+              images={payment?.images?.map((data) => data?.image)}
             />
           </div>
         </TableCell>

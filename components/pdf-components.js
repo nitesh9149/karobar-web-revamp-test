@@ -14,15 +14,41 @@ Font.register({
   family: "Geist",
   fonts: [
     {
-      src: "/fonts/Geist-Regular.ttf",
+      src: "/fonts/geist/Geist-400.ttf",
       fontWeight: 400,
     },
     {
-      src: "/fonts/Geist-SemiBold.ttf",
+      src: "/fonts/geist/Geist-500.ttf",
+      fontWeight: 500,
+    },
+    {
+      src: "/fonts/geist/Geist-600.ttf",
       fontWeight: 600,
     },
     {
-      src: "/fonts/Geist-Bold.ttf",
+      src: "/fonts/geist/Geist-700.ttf",
+      fontWeight: 700,
+    },
+  ],
+});
+
+Font.register({
+  family: "Devanagari",
+  fonts: [
+    {
+      src: "/fonts/devanagari/NotoSerifDevanagari-400.ttf",
+      fontWeight: 400,
+    },
+    {
+      src: "/fonts/devanagari/NotoSerifDevanagari-500.ttf",
+      fontWeight: 500,
+    },
+    {
+      src: "/fonts/devanagari/NotoSerifDevanagari-600.ttf",
+      fontWeight: 600,
+    },
+    {
+      src: "/fonts/devanagari/NotoSerifDevanagari-700.ttf",
       fontWeight: 700,
     },
   ],
@@ -31,8 +57,7 @@ Font.register({
 const PDFStyleFn = () => {
   //page size will be checked and scale will be set accordingly.
   const { invoiceSettings } = useBridgeContext();
-  const scale = PDF_SCALE_MAP[invoiceSettings?.printPageSize || "a4"];
-  console.log("sca", scale);
+  const scale = PDF_SCALE_MAP[invoiceSettings?.pageSize || "a4"];
   return StyleSheet.create({
     page: {
       display: "flex",
@@ -45,7 +70,6 @@ const PDFStyleFn = () => {
       fontWeight: 700,
       color: "#211f26",
       textAlign: "center",
-      fontFamily: "Geist",
     },
     businessLogo: { width: 34 * scale, height: 34 * scale, borderRadius: 4 },
     karobarLogo: { width: 78 * scale, height: 24 * scale },
@@ -75,25 +99,26 @@ const PDFStyleFn = () => {
       fontSize: 10 * scale,
       fontWeight: 700,
       color: "#211f26",
-      fontFamily: "Geist",
     },
     headingLg: {
       fontSize: 12 * scale,
       fontWeight: 600,
       color: "#211f26",
-      fontFamily: "Geist",
     },
     headingMd: {
       fontSize: 8 * scale,
       fontWeight: 600,
       color: "#211f26",
-      fontFamily: "Geist",
     },
     bodyMd: {
       fontSize: 6 * scale,
+      fontWeight: 500,
+      color: "#211f26",
+    },
+    bodySm: {
+      fontSize: 6 * scale,
       fontWeight: 400,
       color: "#65636d",
-      fontFamily: "Geist",
     },
     paymentDetailCol: {
       display: "flex",
@@ -136,23 +161,23 @@ const PDFHeaderSection = () => {
           />
         )}
         <View style={{ ...pdfStyle.flexCol }}>
-          <Text style={pdfStyle.headingLg}>{capitalize(business?.name)}</Text>
+          <PDFHeadingLg>{capitalize(business?.name)}</PDFHeadingLg>
           <View style={{ ...pdfStyle.flexRow, flexWrap: "wrap" }}>
             {invoiceSettings?.showPhoneNumberOnInvoice &&
               business?.phoneNumber && (
                 <>
-                  <Text style={pdfStyle.bodyMd}>{business.phoneNumber}</Text>
+                  <PDFBodySm>{business.phoneNumber}</PDFBodySm>
                   <PDFEllipsis />
                 </>
               )}
             {invoiceSettings?.showEmailOnInvoice && business?.email && (
               <>
-                <Text style={pdfStyle.bodyMd}>{business.email}</Text>
+                <PDFBodySm>{business.email}</PDFBodySm>
                 <PDFEllipsis />
               </>
             )}
             {invoiceSettings?.showAddressOnInvoice && business?.address && (
-              <Text style={pdfStyle.bodyMd}>{business.address}</Text>
+              <PDFBodySm>{business.address}</PDFBodySm>
             )}
           </View>
         </View>
@@ -170,4 +195,61 @@ const PDFHeaderSection = () => {
   );
 };
 
-export { PDFStyleFn, PDF_SCALE_MAP, PDFHeaderSection };
+function getFontFamily(value) {
+  // Devanagari Unicode range
+  const devanagariRegex = /[\u0900-\u097F]/;
+
+  // Check if the value contains any Devanagari characters
+  if (devanagariRegex.test(value)) {
+    return "Devanagari";
+  } else {
+    return "Geist";
+  }
+}
+
+const PDFTitle = ({ children }) => {
+  const fontFamily = getFontFamily(children);
+  const pdfStyle = PDFStyleFn();
+  return <Text style={{ ...pdfStyle.title, fontFamily }}>{children}</Text>;
+};
+
+const PDFHeadingXL = ({ children }) => {
+  const fontFamily = getFontFamily(children);
+  const pdfStyle = PDFStyleFn();
+  return <Text style={{ ...pdfStyle.headingXl, fontFamily }}>{children}</Text>;
+};
+
+const PDFHeadingLg = ({ children }) => {
+  const fontFamily = getFontFamily(children);
+  const pdfStyle = PDFStyleFn();
+  return <Text style={{ ...pdfStyle.headingLg, fontFamily }}>{children}</Text>;
+};
+
+const PDFHeadingMd = ({ children }) => {
+  const fontFamily = getFontFamily(children);
+  const pdfStyle = PDFStyleFn();
+  return <Text style={{ ...pdfStyle.headingMd, fontFamily }}>{children}</Text>;
+};
+
+const PDFBodyMd = ({ children }) => {
+  const pdfStyle = PDFStyleFn();
+  const fontFamily = getFontFamily(children);
+  return <Text style={{ ...pdfStyle.bodyMd, fontFamily }}>{children}</Text>;
+};
+const PDFBodySm = ({ children }) => {
+  const pdfStyle = PDFStyleFn();
+  const fontFamily = getFontFamily(children);
+  return <Text style={{ ...pdfStyle.bodySm, fontFamily }}>{children}</Text>;
+};
+
+export {
+  PDFStyleFn,
+  PDF_SCALE_MAP,
+  PDFHeaderSection,
+  PDFTitle,
+  PDFHeadingLg,
+  PDFHeadingMd,
+  PDFHeadingXL,
+  PDFBodyMd,
+  PDFBodySm,
+};

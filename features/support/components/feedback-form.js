@@ -14,7 +14,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { useSendFeedback } from "@/features/support/queries-mutations";
-import { MultiImageUpload } from "@/components/multi-image-upload";
+import { MultiImageUploadOnDeletionOrder } from "@/components/multi-image-upload";
 
 export const FeedbackForm = ({ submitSuccess }) => {
   const form = useForm({
@@ -81,7 +81,7 @@ export const FeedbackForm = ({ submitSuccess }) => {
               render={({ field: { value, onChange } }) => (
                 <FormItem>
                   <FormLabel>Attach Images</FormLabel>
-                  <MultiImageUpload
+                  <MultiImageUploadOnDeletionOrder
                     imageCount={3}
                     value={value}
                     onChange={onChange}

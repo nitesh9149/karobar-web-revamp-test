@@ -20,14 +20,14 @@ import {
 import { FilledEditIcon, FilledTrashIcon } from "@/components/icons";
 import { AddEditIncomeExpenseItem } from "./add-edit-income-expense-item";
 import { useToast } from "@/hooks/use-toast";
-import { extractSerialNumber } from "@/utils";
+import { extractImageFiles, extractSerialNumber } from "@/utils";
 import { useCreateOrUpdateIncomeExpense } from "@/features/income-expense/queries-mutations";
 import { formatISO } from "date-fns";
 import { DeleteIncomeExpenseItem } from "./income-expense-transactions";
 import { AlertDialog } from "@/components/ui/alert-dialog";
 import { AlertDialogTrigger } from "@radix-ui/react-alert-dialog";
 import { useTransactionDetail } from "@/features/transaction/queries-mutations";
-import { MultiImageUpload } from "@/components/multi-image-upload";
+import { MultiImageUploadWithDeletedImagesId } from "@/components/multi-image-upload";
 import { PaymentSelect } from "@/components/payment-select";
 import { IncomeExpenseCategorySelect } from "@/components/income-expense-category-select";
 import { PrefixAndSerialInput } from "@/components/prefix-and-serial-input";
@@ -92,16 +92,6 @@ const IncomeExpenseForm = ({
     enabled: expenseDetail?.idx ? true : false,
   });
 
-  const imagesFieldName = ["image_1", "image_2", "image_3"];
-  const expenseDetailImages = imagesFieldName.map((fieldName) =>
-    expenseDetail?.[fieldName]
-      ? {
-          id: fieldName,
-          preview: expenseDetail?.[fieldName],
-        }
-      : null
-  );
-
   const typeTitle = type === "income" ? "Income" : "Expense";
 
   const expenseSchema = z
@@ -125,7 +115,10 @@ const IncomeExpenseForm = ({
         })
       ),
       note: z.string().optional(),
-      expenseImages: z.array(z.any()).optional(),
+      imageData: z.object({
+        images: z.array(z.any()).optional(),
+        deletedImagesId: z.array(z.any()).optional(),
+      }),
     })
     .refine((val) => val?.category?.idx, {
       message: `${typeTitle} category is required`,
@@ -147,7 +140,10 @@ const IncomeExpenseForm = ({
       paymentMethod: expenseDetail?.from_account || paymentMethods[0]?.idx,
       note: expenseDetail?.note || "",
       expenseItems: [],
-      expenseImages: expenseDetailImages,
+      imageData: {
+        images: expenseDetail?.images ?? [],
+        deletedImagesId: [],
+      },
     },
   });
   const { setValue } = form;
@@ -224,6 +220,10 @@ const IncomeExpenseForm = ({
       data.number.prefix === "None"
         ? data.number.serialNumber
         : `${data.number.prefix}-${data.number.serialNumber}`;
+
+    const {
+      imageData: { images, deletedImagesId },
+    } = data;
     let formData = new FormData();
     formData.append("number", concatenatedSerialNumber);
     formData.append("date", formatISO(new Date(data.date)));
@@ -232,17 +232,18 @@ const IncomeExpenseForm = ({
     formData.append("total_amount", data.totalAmount);
     formData.append("note", data.note);
     formData.append("from_account", data.paymentMethod);
-    data.expenseImages.forEach((image, i) => {
-      if (!editMode) {
-        image?.type && formData.append(`image_${i + 1}`, image);
-      } else {
-        if (!image) {
-          formData.append(`image_${i + 1}`, "");
-        } else {
-          image?.type && formData.append(`image_${i + 1}`, image);
-        }
-      }
-    });
+
+    const onlyImageFiles = extractImageFiles(images);
+
+    for (const image of onlyImageFiles) {
+      formData.append("images", image);
+    }
+
+    if (deletedImagesId.length > 0) {
+      deletedImagesId.forEach((deletedImageId) => {
+        formData.append("deleted_images", deletedImageId);
+      });
+    }
 
     if (data.expenseItems.length) {
       formData.append(
@@ -388,10 +389,10 @@ const IncomeExpenseForm = ({
                 />
                 <FormField
                   control={form.control}
-                  name="expenseImages"
+                  name="imageData"
                   render={({ field: { value, onChange } }) => (
                     <FormItem>
-                      <MultiImageUpload
+                      <MultiImageUploadWithDeletedImagesId
                         disabled={disableField}
                         imageCount={3}
                         value={value}

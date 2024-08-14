@@ -1,19 +1,21 @@
-import { Document, Page, Text, View, Image } from "@react-pdf/renderer";
-import {
-  BridgeContextProvider,
-  useBridgeContext,
-} from "@/context/bridge-context";
+import { Document, Page, View, Image } from "@react-pdf/renderer";
+import { useBridgeContext } from "@/context/bridge-context";
 import {
   PDF_SCALE_MAP,
+  PDFBodyMd,
+  PDFBodySm,
   PDFHeaderSection,
+  PDFHeadingMd,
+  PDFHeadingXL,
   PDFStyleFn,
+  PDFTitle,
 } from "@/components/pdf-components";
 import { capitalize } from "@/utils";
 
 const InfoText = ({ label, value }) => {
   const { invoiceSettings } = useBridgeContext();
   const pdfStyle = PDFStyleFn();
-  const scale = PDF_SCALE_MAP[invoiceSettings?.printPageSize || "a4"];
+  const scale = PDF_SCALE_MAP[invoiceSettings?.pageSize || "a4"];
   if (!value) return null;
   return (
     <View
@@ -22,20 +24,12 @@ const InfoText = ({ label, value }) => {
         justifyContent: "flex-start",
       }}
     >
-      <Text style={{ ...pdfStyle.bodyMd, width: 50 * scale, flexShrink: 0 }}>
-        {label}:
-      </Text>
-      <Text
-        style={{
-          ...pdfStyle.bodyMd,
-          font: "medium",
-          color: "#211f26",
-          textTransform: "capitalize",
-          width: 72 * scale,
-        }}
-      >
-        {value}
-      </Text>
+      <View style={{ width: 50 * scale, flexShrink: 0 }}>
+        <PDFBodySm>{label}</PDFBodySm>
+      </View>
+      <View style={{ width: 72 * scale }}>
+        <PDFBodyMd>{value}</PDFBodyMd>
+      </View>
     </View>
   );
 };
@@ -87,10 +81,10 @@ const AmountDetailSection = ({ paymentDetails }) => {
   return (
     <View style={{ ...pdfStyle.justifyBetween, alignItems: "start" }}>
       <View style={{ ...pdfStyle.flexCol, width: "54%" }}>
-        <Text style={pdfStyle.headingMd}>Amount in Words</Text>
-        <Text style={pdfStyle.bodyMd}>
+        <PDFHeadingMd>Amount in Words</PDFHeadingMd>
+        <PDFBodySm>
           {numberToWordFormatter(paymentDetails?.total_amount ?? 0)}
-        </Text>
+        </PDFBodySm>
       </View>
       <View
         style={{
@@ -99,10 +93,10 @@ const AmountDetailSection = ({ paymentDetails }) => {
           alignItems: "start",
         }}
       >
-        <Text style={pdfStyle.headingXl}>Total Amount</Text>
-        <Text style={pdfStyle.headingXl}>
+        <PDFHeadingXL>Total Amount</PDFHeadingXL>
+        <PDFHeadingXL>
           {currencyPositionFormatter(paymentDetails?.total_amount ?? 0)}
-        </Text>
+        </PDFHeadingXL>
       </View>
     </View>
   );
@@ -113,8 +107,8 @@ const RemarksSection = ({ paymentDetails }) => {
   const pdfStyle = PDFStyleFn();
   return (
     <View style={{ ...pdfStyle.flexCol, width: "54%" }}>
-      <Text style={pdfStyle.headingMd}>Remarks</Text>
-      <Text style={pdfStyle.bodyMd}>{paymentDetails.note}</Text>
+      <PDFHeadingMd>Remarks</PDFHeadingMd>
+      <PDFBodySm>{paymentDetails.note}</PDFBodySm>
     </View>
   );
 };
@@ -143,7 +137,7 @@ const SignatureSection = () => {
           />
         )}
       </View>
-      <Text style={pdfStyle.headingMd}>Authorized Signature</Text>
+      <PDFHeadingMd>Authorized Signature</PDFHeadingMd>
     </View>
   );
 };
@@ -153,27 +147,13 @@ const PAYMENT_PDF_TYPE_TITLE = {
   "payment-out": "PAYMENT OUT",
 };
 
-const PreviewPaymentPdf = ({ paymentDetails, contextValues }) => {
-  return (
-    <BridgeContextProvider value={contextValues}>
-      <PaymentPDFContent paymentDetails={paymentDetails} />
-    </BridgeContextProvider>
-  );
-};
-
-const PaymentPDFContent = ({ paymentDetails }) => {
-  const { invoiceSettings } = useBridgeContext();
+const PreviewPaymentPdf = ({ paymentDetails }) => {
   const pdfStyle = PDFStyleFn();
   return (
     <Document>
-      <Page
-        size={invoiceSettings?.printPageSize === "a5" ? "A5" : "A4"}
-        style={pdfStyle.page}
-      >
+      <Page size="A4" style={pdfStyle.page}>
         <PDFHeaderSection />
-        <Text style={pdfStyle.title}>
-          {PAYMENT_PDF_TYPE_TITLE[paymentDetails?.type]}
-        </Text>
+        <PDFTitle>{PAYMENT_PDF_TYPE_TITLE[paymentDetails?.type]}</PDFTitle>
         <PaymentDetailSection paymentDetails={paymentDetails} />
         <View style={{ height: 2.5, backgroundColor: "#3AB98D" }} />
         <AmountDetailSection paymentDetails={paymentDetails} />

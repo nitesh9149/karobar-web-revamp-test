@@ -193,9 +193,7 @@ function PartyTransactionRow({ transaction, paymentAccounts }) {
     date,
     note,
     type_name,
-    image_1,
-    image_2,
-    image_3,
+    images,
   } = transaction;
 
   const status = getInvoiceStatus(total_amount, used_amount);
@@ -219,7 +217,9 @@ function PartyTransactionRow({ transaction, paymentAccounts }) {
                 ? null
                 : `#${number}`}
             </BodySm>
-            <ImageGridWithPreviews images={[image_1, image_2, image_3]} />
+            <ImageGridWithPreviews
+              images={images.map((image) => image.image)}
+            />
           </div>
         </TableCell>
         <TableCell>

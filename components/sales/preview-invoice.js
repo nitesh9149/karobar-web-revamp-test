@@ -19,6 +19,7 @@ import { DownloadIcon, PrintIcon } from "../icons";
 import { buttonVariants } from "../ui/button";
 import { cn } from "@/utils";
 import dynamic from "next/dynamic";
+import { BridgeContextProvider } from "@/context/bridge-context";
 const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
   ssr: false,
 });
@@ -77,10 +78,9 @@ const PreviewInvoice = () => {
         <div className="flex items-center gap-3">
           <PDFDownloadLink
             document={
-              <PreviewPaymentPdf
-                paymentDetails={paymentDetails}
-                contextValues={contextValues}
-              />
+              <BridgeContextProvider value={contextValues}>
+                <PreviewPaymentPdf paymentDetails={paymentDetails} />
+              </BridgeContextProvider>
             }
             fileName={`${paymentDetails?.party_details?.name} ${
               PAYMENT_TYPE_TITLE[paymentDetails?.type]
@@ -104,10 +104,9 @@ const PreviewInvoice = () => {
           </PDFDownloadLink>
           <BlobProvider
             document={
-              <PreviewPaymentPdf
-                paymentDetails={paymentDetails}
-                contextValues={contextValues}
-              />
+              <BridgeContextProvider value={contextValues}>
+                <PreviewPaymentPdf paymentDetails={paymentDetails} />
+              </BridgeContextProvider>
             }
           >
             {({ url, loading, error }) => (
@@ -140,10 +139,9 @@ const PreviewInvoice = () => {
       </div>
       <BlobProvider
         document={
-          <PreviewPaymentPdf
-            paymentDetails={paymentDetails}
-            contextValues={contextValues}
-          />
+          <BridgeContextProvider value={contextValues}>
+            <PreviewPaymentPdf paymentDetails={paymentDetails} />
+          </BridgeContextProvider>
         }
       >
         {({ url, loading, error }) => (
