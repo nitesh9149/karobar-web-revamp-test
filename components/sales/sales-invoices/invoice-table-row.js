@@ -32,6 +32,7 @@ const InvoiceTableRow = ({
   update,
   append,
   remove,
+  transactionItem,
 }) => {
   const [showItemDialog, setShowItemDialog] = useState(false);
   const [itemName, setItemName] = useState("");
@@ -43,8 +44,9 @@ const InvoiceTableRow = ({
     wholesalePrice: 0,
     wholesaleQuantity: 0,
   });
-  const [secondaryUnitSalesPrice, setSecondaryUnitSalesPrice] = useState(0);
-
+  const [secondaryUnitSalesPrice, setSecondaryUnitSalesPrice] = useState(
+    transactionItem?.secondary_unit_sales_price || 0
+  );
 
   const invoiceItems = form.watch("invoiceItems");
 
@@ -116,9 +118,8 @@ const InvoiceTableRow = ({
     isAmountFocused,
     field,
     editMode,
-    isSecondaryUnitEnabled
+    isSecondaryUnitEnabled,
   ]);
-
   return (
     <>
       <TableRow className="border-none">
@@ -234,24 +235,29 @@ const InvoiceTableRow = ({
                 value={field.value}
                 units={units}
                 currentUnitValue={currentUnitValue}
-                onUnitChange={(e) => {
+                onUnitChange={(conversionRate) => {
                   const salesPrice =
-                    secondaryUnitSalesPrice && e
+                    secondaryUnitSalesPrice && conversionRate
                       ? secondaryUnitSalesPrice
-                      : e
+                      : conversionRate
                       ? Number(
                           (
-                            Number(invoiceItems[index].name.sales_price) / e
+                            Number(invoiceItems[index].name.sales_price) /
+                            conversionRate
                           ).toFixed(2)
                         )
-                      : Number(invoiceItems[index].name.sales_price);
+                      : Number(
+                          editMode && transactionItem
+                            ? transactionItem?.sales_price
+                            : invoiceItems[index].name.sales_price
+                        );
 
                   form.setValue(`invoiceItems.${index}.rate`, salesPrice);
                   form.setValue(
                     `invoiceItems.${index}.secondaryUnit`,
-                    e ? true : false
+                    conversionRate ? true : false
                   );
-                  onUnitChange(e);
+                  onUnitChange(conversionRate);
                 }}
                 name="quantity"
                 onChange={(value) => {
