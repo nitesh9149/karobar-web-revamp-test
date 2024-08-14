@@ -35,12 +35,11 @@ const InfoText = ({ label, value }) => {
 };
 
 const PaymentDetailSection = ({ paymentDetails }) => {
-  const { dateFormatter, invoiceSettings } = useBridgeContext();
+  const { dateFormatter } = useBridgeContext();
   const pdfStyle = PDFStyleFn();
-  const scale = PDF_SCALE_MAP[invoiceSettings?.pageSize || "a4"];
   return (
     <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}>
-      <View style={{ ...pdfStyle.flexCol, gap: 6 * scale }}>
+      <View style={pdfStyle.paymentDetailCol}>
         <InfoText
           label={
             paymentDetails?.type === "payment-in" ? "Received From" : "Paid By"
@@ -56,7 +55,7 @@ const PaymentDetailSection = ({ paymentDetails }) => {
           value={paymentDetails?.party_details?.address}
         />
       </View>
-      <View style={{ ...pdfStyle.flexCol, gap: 6 * scale }}>
+      <View style={pdfStyle.paymentDetailCol}>
         <InfoText label="Voucher No" value={paymentDetails?.number} />
         <InfoText
           label="Date"
@@ -66,7 +65,6 @@ const PaymentDetailSection = ({ paymentDetails }) => {
               : null
           }
         />
-
         <InfoText
           label="Payment Mode"
           value={paymentDetails?.from_account_name}
@@ -77,10 +75,9 @@ const PaymentDetailSection = ({ paymentDetails }) => {
 };
 
 const AmountDetailSection = ({ paymentDetails }) => {
-  const { numberToWordFormatter, currencyPositionFormatter, invoiceSettings } =
+  const { numberToWordFormatter, currencyPositionFormatter } =
     useBridgeContext();
   const pdfStyle = PDFStyleFn();
-  if (!invoiceSettings?.showPartyBalanceOnInvoice) return null;
   return (
     <View style={{ ...pdfStyle.justifyBetween, alignItems: "start" }}>
       <View style={{ ...pdfStyle.flexCol, width: "54%" }}>

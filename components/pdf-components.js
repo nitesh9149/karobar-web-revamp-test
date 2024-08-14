@@ -120,6 +120,11 @@ const PDFStyleFn = () => {
       fontWeight: 400,
       color: "#65636d",
     },
+    paymentDetailCol: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 6 * scale,
+    },
   });
 };
 

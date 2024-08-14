@@ -7,18 +7,14 @@ import {
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
-import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 
 const AddPaymentDialog = ({
   type,
   paymentDetails,
   paymentMethods,
   removeSaveAndNew = false,
-  serialNumbers,
-  isSerialLoading = false,
 }) => {
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);
-  const serialNumber = useIncrementSerialNumber({ data: serialNumbers, type });
   return (
     <>
       <Dialog open={showPaymentDialog} onOpenChange={setShowPaymentDialog}>
@@ -27,14 +23,12 @@ const AddPaymentDialog = ({
             Add {PAYMENT_TYPE_TITLE[type]}
           </Button>
         </DialogTrigger>
-        <PaymentDialogContent type={type} isSerialLoading={isSerialLoading}>
+        <PaymentDialogContent type={type} isEditMode={false}>
           <PaymentForm
             paymentDetails={paymentDetails || null}
             paymentMethods={paymentMethods}
             closeDialog={() => setShowPaymentDialog(false)}
             removeSaveAndNew={removeSaveAndNew}
-            serialNumber={serialNumber}
-            serialNumbers={serialNumbers}
           />
         </PaymentDialogContent>
       </Dialog>
