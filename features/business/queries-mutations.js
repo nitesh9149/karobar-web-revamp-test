@@ -1,6 +1,5 @@
-import { useBusiness } from "@/context/business";
 import { useToast } from "@/hooks/use-toast";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   createBusiness,
   getBusinessCategories,
@@ -9,6 +8,9 @@ import {
 } from "./services";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
+import { useBusinessStore } from "@/stores/business";
+import { useRouter } from "next/router";
+import { snakeToCamelCase } from "@/utils";
 
 const businessKeys = {
   all: ["user", "business"],
@@ -33,73 +35,49 @@ function useBusinessCategories() {
 }
 
 function useBusinessDetail() {
-  const {
-    business: { business },
-  } = useBusiness();
+  const businessIdx = useBusinessStore((state) => state.business.idx);
   return useQuery({
-    queryKey: businessKeys.detail(business.idx),
-    queryFn: () => getBusinessDetail(business.idx),
+    queryKey: businessKeys.detail(businessIdx),
+    queryFn: () => getBusinessDetail(businessIdx),
   });
 }
 
 // mutations
-function useUpdateBusinessInfo({ onError }) {
+function useUpdateBusinessInfo({ onSuccess, onError }) {
   const { toast } = useToast();
-  const { user, updateUserInfo } = useUserStore(
-    useShallow((state) => ({
-      user: state.user,
-      updateUserInfo: state.updateUserInfo,
-    }))
+
+  const [businesses, updateUserInfo] = useUserStore(
+    useShallow((state) => [state.user.businesses, state.updateUserInfo])
   );
 
-  const { business, setBusinessInfo } = useBusiness();
+  const updateBusinessStore = useBusinessStore(
+    (state) => state.updateBusinessInfo
+  );
 
   return useMutation({
     mutationFn: updateBusinessInfo,
     onSuccess(data) {
-      const fieldsStoredInBusinessAndUserBackEndToFrontEndMap = {
-        name: "name",
-        profile_type: "profileType",
-        photo: "photo",
+      const updatedBusinessInfo = {
+        name: data.name,
+        profileType: data.profile_type,
+        photo: data.photo,
       };
 
-      const businessValueChanged = Object.entries(
-        fieldsStoredInBusinessAndUserBackEndToFrontEndMap
-      ).some(
-        ([backEndKey, frontEndKey]) =>
-          data[backEndKey] !== business.business[frontEndKey]
-      );
+      const formattedData = snakeToCamelCase(data);
 
-      if (businessValueChanged) {
-        const updatedBusinessInfo = {
-          name: data.name,
-          profileType: data.profile_type,
-          photo: data.photo,
-        };
+      const newBusinesses = businesses.map((business) => {
+        if (business.business.idx === data.idx) {
+          return {
+            ...business,
+            business: { ...business.business, ...updatedBusinessInfo },
+          };
+        }
+        return business;
+      });
 
-        const newBusinesses = user.businesses.map((business) => {
-          if (business.business.idx === data.idx) {
-            return {
-              ...business,
-              business: { ...business.business, ...updatedBusinessInfo },
-            };
-          }
-          return business;
-        });
-
-        updateUserInfo({
-          businesses: newBusinesses,
-        });
-
-        setBusinessInfo({
-          ...business,
-          business: {
-            ...business.business,
-            ...updatedBusinessInfo,
-          },
-        });
-      }
-
+      updateUserInfo({ businesses: newBusinesses });
+      updateBusinessStore(formattedData);
+      onSuccess?.(data);
       toast({
         title: "Business Info Updated Successfully",
       });
@@ -112,7 +90,9 @@ function useUpdateBusinessInfo({ onError }) {
 }
 
 function useCreateBusiness({ onSuccess, onError, ...options } = {}) {
-  const { setBusinessInfo } = useBusiness();
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const switchBusiness = useBusinessStore((state) => state.switchBusiness);
   const updateUserInfo = useUserStore((state) => state.updateUserInfo);
 
   return useMutation({
@@ -121,7 +101,11 @@ function useCreateBusiness({ onSuccess, onError, ...options } = {}) {
       const businesses = data.businesses;
       const newlyCreatedBusiness = businesses[0];
       updateUserInfo(businesses);
-      setBusinessInfo(newlyCreatedBusiness);
+      switchBusiness(newlyCreatedBusiness?.idx, () => {
+        router.push("/");
+        queryClient.removeQueries({ queryKey: ["business"] });
+      });
+
       onSuccess?.(data);
     },
     onError(error) {

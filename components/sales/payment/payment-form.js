@@ -13,29 +13,25 @@ import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
-  Dialog,
   DialogClose,
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
-  DialogTrigger,
 } from "@/components/ui/dialog";
-import { MultiImageUpload } from "../../multi-image-upload";
+import {
+  MultiImageUpload,
+  MultiImageUploadWithDeletedImagesId,
+} from "../../multi-image-upload";
 import { PaymentSelect } from "@/components/payment-select";
 import { useToast } from "@/hooks/use-toast";
 import { formatISO } from "date-fns";
-import {
-  ChevronLeft,
-  ChevronRight,
-  FilledEditIcon,
-  FilledTrashIcon,
-} from "@/components/icons";
+import { FilledEditIcon, FilledTrashIcon } from "@/components/icons";
 import { Slot } from "@radix-ui/react-slot";
 import {
   cn,
+  extractImageFiles,
   extractSerialNumber,
-  getImageWithPreviews,
-  incrementSerialNumber,
+  getConcatenatedPrefixAndSerial,
   updatePrefixInLocalStorage,
 } from "@/utils";
 import { BodySm } from "@/components/ui/typography";
@@ -45,6 +41,14 @@ import { PartiesCombobox } from "@/components/parties-combobox";
 import { useCreateOrUpdatePayment } from "@/features/payment/queries-mutations";
 import { PrefixAndSerialInput } from "@/components/prefix-and-serial-input";
 import { AlertDialog } from "@/components/ui/alert-dialog";
+import {
+  FormInputSkeleton,
+  FormSkeletonWrapper,
+  ImageUploadSkeleton,
+  SkeletonSeparator,
+} from "../transactions-form-skeletons";
+import { useSerialNumbers } from "@/features/transaction/queries-mutations";
+import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 
 const PAYMENT_TYPE = {
   paymentIn: "payment-in",
@@ -57,6 +61,26 @@ const PAYMENT_TYPE_TITLE = {
   "payment-out": "Payment Out",
 };
 
+export const PaymentFormSkeleton = () => {
+  return (
+    <FormSkeletonWrapper>
+      <div className="grid grid-cols-2 gap-6">
+        <FormInputSkeleton />
+        <FormInputSkeleton />
+      </div>
+      <FormInputSkeleton />
+      <SkeletonSeparator />
+      <div className="grid grid-cols-2 gap-6">
+        <FormInputSkeleton />
+        <FormInputSkeleton />
+      </div>
+      <SkeletonSeparator />
+      <FormInputSkeleton />
+      <ImageUploadSkeleton />
+    </FormSkeletonWrapper>
+  );
+};
+
 const PaymentDialogContent = ({
   type,
   title,
@@ -65,26 +89,32 @@ const PaymentDialogContent = ({
   trailingNode,
   ...props
 }) => {
-  const [showPrefixDialog, setShowPrefixDialog] = useState(false);
-
+  const { data, isLoading, isFetching } = useSerialNumbers({
+    staleTime: Infinity,
+    refetchOnMount: true,
+  });
+  const serialNumber = useIncrementSerialNumber({ data, type, isEditMode });
   return (
     <DialogContentBordered
       className="max-w-[550px]"
       title={
         title || `${isEditMode ? "Edit" : "Add"} ${PAYMENT_TYPE_TITLE[type]}`
       }
-      hidden={showPrefixDialog}
       trailingNode={trailingNode}
       {...props}
     >
-      <Slot
-        type={type}
-        isEditMode={isEditMode}
-        showPrefixDialog={showPrefixDialog}
-        setShowPrefixDialog={setShowPrefixDialog}
-      >
-        {children}
-      </Slot>
+      {isLoading || isFetching ? (
+        <PaymentFormSkeleton />
+      ) : (
+        <Slot
+          type={type}
+          isEditMode={isEditMode}
+          serialNumber={serialNumber}
+          serialNumbers={data}
+        >
+          {children}
+        </Slot>
+      )}
     </DialogContentBordered>
   );
 };
@@ -93,18 +123,14 @@ const PaymentForm = ({
   type,
   isEditMode = false,
   serialNumber,
+  serialNumbers,
   initialDisableField,
   removeSaveAndNew = false,
-
   paymentDetails,
   paymentMethods,
-
   closeDialog,
-  showPrefixDialog,
-  setShowPrefixDialog,
   deleteConfirmationDialogOpen,
   setDeleteConfirmationDialogOpen,
-
   ...props
 }) => {
   const { toast } = useToast();
@@ -128,24 +154,19 @@ const PaymentForm = ({
         ? {
             idx: paymentDetails.party,
             name: paymentDetails.party_details?.name,
-            balance: paymentDetails.party_details?.balance || 0,
+            balance: paymentDetails.party_details?.balance || "",
           }
         : "",
-      totalAmount: isEditMode
-        ? parseFloat(paymentDetails?.total_amount ?? 0)
-        : "",
+      totalAmount: isEditMode ? Number(paymentDetails?.total_amount ?? 0) : "",
       paymentMethod: isEditMode
         ? paymentDetails?.from_account
         : paymentMethods?.find(({ account_type }) => account_type === "cash")
             ?.idx || "",
       note: paymentDetails?.note || "",
-      images: isEditMode
-        ? getImageWithPreviews(
-            paymentDetails?.image_1,
-            paymentDetails?.image_2,
-            paymentDetails?.image_3
-          )
-        : [null, null, null],
+      imageData: {
+        images: paymentDetails?.images ?? [],
+        deletedImagesId: [],
+      },
     },
   });
 
@@ -167,24 +188,12 @@ const PaymentForm = ({
           ? `${partyName} has given ${currencyFormatter(amount ?? 0)} to you.`
           : `You gave ${currencyFormatter(amount ?? 0)} to ${partyName}.`,
       });
-      updatePrefixInLocalStorage({ [type]: receiptNumber.prefix });
-      if (isSaveAndNewMode) {
-        const newSerialNumber = incrementSerialNumber(receiptNumber);
-        form.reset({
-          receiptNumber: newSerialNumber,
-          totalAmount: "",
-          party: "",
-          note: "",
-          date: new Date(),
-          paymentMethod:
-            paymentMethods?.find(({ account_type }) => account_type === "cash")
-              ?.idx || "",
-          images: [null, null, null],
-        });
-        setSaveAndNewMode(false);
-        return;
+      if (!isEditMode) {
+        updatePrefixInLocalStorage({ [type]: receiptNumber.prefix });
       }
-      closeDialog();
+      if (!isSaveAndNewMode) {
+        closeDialog();
+      }
     },
 
     onError: ({ response }) => {
@@ -230,12 +239,12 @@ const PaymentForm = ({
       totalAmount,
       paymentMethod,
       note,
-      images,
+      imageData: { images, deletedImagesId },
     } = values;
+
     const concatenatedSerialNumber =
-      receiptNumber.prefix === "None"
-        ? receiptNumber.serialNumber
-        : `${receiptNumber.prefix}-${receiptNumber.serialNumber}`;
+      getConcatenatedPrefixAndSerial(receiptNumber);
+
     const formData = new FormData();
     formData.append("number", concatenatedSerialNumber);
     formData.append("date", formatISO(date));
@@ -245,13 +254,17 @@ const PaymentForm = ({
     formData.append("note", note);
     formData.append("type", type);
 
-    images.forEach((image, i) => {
-      if (image?.type) {
-        formData.append(`image_${i + 1}`, image);
-      } else if (!image) {
-        formData.append(`image_${i + 1}`, "");
-      }
-    });
+    const onlyImageFiles = extractImageFiles(images);
+
+    for (const image of onlyImageFiles) {
+      formData.append("images", image);
+    }
+
+    if (deletedImagesId.length > 0) {
+      deletedImagesId.forEach((deletedImageId) => {
+        formData.append("deleted_images", deletedImageId);
+      });
+    }
 
     createOrUpdatePaymentMutation.mutate(formData);
   }
@@ -259,7 +272,11 @@ const PaymentForm = ({
   return (
     <>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
+        <form
+          autoComplete="off"
+          onSubmit={form.handleSubmit(onSubmit)}
+          {...props}
+        >
           <DialogContentBorderedScrollableArea>
             <div className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -273,6 +290,7 @@ const PaymentForm = ({
                         type={type}
                         disabled={disableField}
                         showSelect={type === "payment-in"}
+                        serialNumbers={serialNumbers}
                         {...field}
                       />
                       <FormMessage />
@@ -378,17 +396,20 @@ const PaymentForm = ({
                   </FormItem>
                 )}
               />
+
               <FormField
+                name="imageData"
                 control={form.control}
-                name="images"
                 render={({ field: { value, onChange } }) => (
                   <FormItem>
-                    <MultiImageUpload
-                      imageCount={3}
-                      value={value}
-                      disabled={disableField}
-                      onChange={(files) => onChange(files)}
-                    />
+                    <FormControl>
+                      <MultiImageUploadWithDeletedImagesId
+                        imageCount={3}
+                        disabled={disableField}
+                        value={value}
+                        onChange={onChange}
+                      />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -480,7 +501,11 @@ const paymentSchema = z
       .string()
       .max(500, { message: "Remarks cannot be more than 500 characters" })
       .optional(),
-    images: z.array(z.any()).optional(),
+
+    imageData: z.object({
+      images: z.array(z.any()).optional(),
+      deletedImagesId: z.array(z.any()).optional(),
+    }),
   })
   .refine(
     (val) => val.party !== undefined && val.party !== null && val.party !== "",
@@ -491,9 +516,8 @@ const paymentSchema = z
   )
   .refine(
     (val) =>
-      val.receiptNumber.serialNumber !== undefined &&
-      val.receiptNumber.serialNumber !== null &&
-      val.receiptNumber.serialNumber !== "",
+      val.receiptNumber.serialNumber !== "" &&
+      val.receiptNumber.serialNumber != 0,
     {
       message: "Receipt Number is required",
       path: ["receiptNumber"],
@@ -502,9 +526,14 @@ const paymentSchema = z
 
 const AmountIndicator = ({ value }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
+  if (value === "") return;
   return (
     <BodySm
-      className={cn("text-primary font-medium", value < 0 && "text-error")}
+      className={cn(
+        "text-primary font-medium",
+        value === 0 && "text-default",
+        value < 0 && "text-error"
+      )}
     >
       {currencyFormatter(Math.abs(value ?? 0))}
     </BodySm>

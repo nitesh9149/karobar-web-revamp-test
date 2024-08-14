@@ -27,50 +27,59 @@ import { useToast } from "@/hooks/use-toast";
 import {
   useChangePartyShareCode,
   useCreateOrUpdateParty,
-  usePartyDetail,
+  useEnableShareLinkAndGenerateShareCode,
 } from "../queries-mutations";
 import { PARTY_STATUS } from "../constants";
-import { useBusiness } from "@/context/business";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { useBusinessDetail } from "@/features/business/queries-mutations";
 import { getPartyStatus } from "../utils";
 import { AddEditReminderForm } from "@/features/reminders/components/add-edit-reminder-form";
+import { useBusinessStore } from "@/stores/business";
+import { useShallow } from "zustand/react/shallow";
 
 const WHATS_APP_LINE_BREAK = "%0a";
 
-function SendReminderDropdown({ name, phoneNumber, balance = 0 }) {
+function SendReminderDropdown({
+  shareCode,
+  partyName,
+  partyPhoneNumber,
+  partyBalance = 0,
+  isLinkSharingEnabled,
+}) {
   const { toast } = useToast();
-  const { business } = useBusiness();
-  const { data: businessDetail } = useBusinessDetail();
-
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [reminderDialogOpen, setReminderDialogOpen] = useState(false);
-  const [shareTransactionLinkDialogOpen, setShareTransactionLinkDialogOpen] =
-    useState(false);
+
+  const business = useBusinessStore(
+    useShallow((state) => ({
+      name: state.business.name,
+      address: state.business.address,
+    }))
+  );
 
   const dateFormatter = useDateFormatter();
   const currencyFormatter = useCurrencyPositionFormatter();
+  const [shareTransactionLinkDialogOpen, setShareTransactionLinkDialogOpen] =
+    useState(false);
 
-  const balanceType = getPartyStatus(balance);
-  const businessName = business.business.name;
+  const businessName = business.name;
+  const businessAddress = business.address ?? "";
+  const balanceType = getPartyStatus(partyBalance);
   const currentDate = dateFormatter(Date.now());
-  const formattedBalance = currencyFormatter(Math.abs(balance));
-
-  const businessAddress = businessDetail?.address ?? "";
+  const formattedBalance = currencyFormatter(Math.abs(partyBalance));
 
   let composedMessage;
   let reminderTitle;
 
   if (balanceType === PARTY_STATUS.settled) {
-    composedMessage = `Dear ${name}, our payment balance is now settled as on ${currentDate} ${WHATS_APP_LINE_BREAK}Thank you!${WHATS_APP_LINE_BREAK}${businessName}${WHATS_APP_LINE_BREAK}${businessAddress}`;
+    composedMessage = `Dear ${partyName}, our payment balance is now settled as on ${currentDate} ${WHATS_APP_LINE_BREAK}Thank you!${WHATS_APP_LINE_BREAK}${businessName}${WHATS_APP_LINE_BREAK}${businessAddress}`;
     reminderTitle = "";
   } else if (balanceType === PARTY_STATUS.recieve) {
-    reminderTitle = `Collect ${formattedBalance} from ${name}`;
-    composedMessage = `Dear ${name}, you have ${formattedBalance} left to pay as on ${currentDate} ${WHATS_APP_LINE_BREAK}Thank you!${WHATS_APP_LINE_BREAK}${businessName}${WHATS_APP_LINE_BREAK}${businessAddress}`;
+    reminderTitle = `Collect ${formattedBalance} from ${partyName}`;
+    composedMessage = `Dear ${partyName}, you have ${formattedBalance} left to pay as on ${currentDate} ${WHATS_APP_LINE_BREAK}Thank you!${WHATS_APP_LINE_BREAK}${businessName}${WHATS_APP_LINE_BREAK}${businessAddress}`;
   } else if (balanceType === PARTY_STATUS.give) {
-    reminderTitle = `Pay ${formattedBalance} to ${name}`;
-    composedMessage = `Dear ${name}, I have ${formattedBalance} left to pay as on ${currentDate} ${WHATS_APP_LINE_BREAK}Thank you!${WHATS_APP_LINE_BREAK}${businessName}${WHATS_APP_LINE_BREAK}${businessAddress}`;
+    reminderTitle = `Pay ${formattedBalance} to ${partyName}`;
+    composedMessage = `Dear ${partyName}, I have ${formattedBalance} left to pay as on ${currentDate} ${WHATS_APP_LINE_BREAK}Thank you!${WHATS_APP_LINE_BREAK}${businessName}${WHATS_APP_LINE_BREAK}${businessAddress}`;
   }
 
   return (
@@ -86,7 +95,7 @@ function SendReminderDropdown({ name, phoneNumber, balance = 0 }) {
         >
           <DropdownMenuItem
             onSelect={() => {
-              if (!phoneNumber) {
+              if (!partyPhoneNumber) {
                 toast({
                   intent: "destructiveOutline",
                   title:
@@ -96,9 +105,8 @@ function SendReminderDropdown({ name, phoneNumber, balance = 0 }) {
               }
 
               // open in new tab
-
               window.open(
-                `https://web.whatsapp.com/send/?phone=${phoneNumber}&text=${composedMessage}`,
+                `https://web.whatsapp.com/send/?phone=${partyPhoneNumber}&text=${composedMessage}`,
                 "_blank"
               );
             }}
@@ -169,7 +177,10 @@ function SendReminderDropdown({ name, phoneNumber, balance = 0 }) {
                 Share Transaction Link
               </DropdownMenuItem>
             </DialogTrigger>
-            <ShareTransactionLinkDialog />
+            <ShareTransactionLinkDialog
+              shareCode={shareCode}
+              isLinkSharingEnabled={isLinkSharingEnabled}
+            />
           </Dialog>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -177,24 +188,37 @@ function SendReminderDropdown({ name, phoneNumber, balance = 0 }) {
   );
 }
 
-function ShareTransactionLinkDialog() {
+function ShareTransactionLinkDialog({
+  isLinkSharingEnabled,
+  shareCode: partyShareCode,
+}) {
   const router = useRouter();
   const partyId = router.query.id;
 
   const { toast } = useToast();
   const [copied, setCopied] = useState(false);
-  const { data: partyDetail } = usePartyDetail(partyId);
-  const [shareCode, setShareCode] = useState(partyDetail.share_code);
+  const [shareCode, setShareCode] = useState(partyShareCode);
+
+  console.log({ isLinkSharingEnabled });
 
   const updatePartyMutation = useCreateOrUpdateParty({
     editMode: true,
-    onSuccess: (data) => {
-      const shareLink = data.share_link;
+    onSuccess() {
       toast({
-        title: `${shareLink ? "Enabled" : "Turn off"} Enabled Link Sharing`,
+        title: "Turn off Link Sharing",
       });
     },
   });
+
+  const enableShareLinkAndGenerateShareCodeMutation =
+    useEnableShareLinkAndGenerateShareCode(partyId, {
+      onSuccess(data) {
+        setShareCode(data.share_code);
+        toast({
+          title: "Enabled Link Sharing",
+        });
+      },
+    });
 
   const changeShareCodeMutation = useChangePartyShareCode(partyId, {
     onSuccess: (data) => {
@@ -219,13 +243,15 @@ function ShareTransactionLinkDialog() {
   }
 
   function toggleLinkSharing(shareLink) {
-    const formData = new FormData();
-    formData.append("share_link", shareLink);
-    updatePartyMutation.mutate(formData);
+    if (shareLink) {
+      enableShareLinkAndGenerateShareCodeMutation.mutate(partyId);
+    } else {
+      const formData = new FormData();
+      formData.append("share_link", shareLink);
+      updatePartyMutation.mutate({ formData });
+    }
   }
 
-  // values derived from state variable
-  const isLinkSharingEnabled = partyDetail.share_link;
   const shareableLink = `https://karobar.link/${shareCode}`;
 
   return (
@@ -274,7 +300,9 @@ function ShareTransactionLinkDialog() {
             intent="outline"
             className="flex-grow text-primary"
             onClick={() => toggleLinkSharing(true)}
-            disabledAndLoading={updatePartyMutation.isPending}
+            disabledAndLoading={
+              enableShareLinkAndGenerateShareCodeMutation.isPending
+            }
           >
             Enable Link Sharing
           </ButtonWithLoader>

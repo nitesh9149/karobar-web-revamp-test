@@ -16,7 +16,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { BodyXs, Heading2xl, HeadingMd } from "@/components/ui/typography";
-import { useBusiness } from "@/context/business";
+import { useBusinessStore } from "@/stores/business";
 import { useState } from "react";
 import Barcode from "react-barcode";
 import { usePDF } from "react-to-pdf";
@@ -27,9 +27,7 @@ export function BarcodeSection({
   name = "Item",
   price = "100",
 }) {
-  const {
-    business: { business },
-  } = useBusiness();
+  const business = useBusinessStore((state) => state.business);
 
   const [isPdfLoading, setPDFLoading] = useState(false);
 

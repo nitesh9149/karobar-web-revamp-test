@@ -177,6 +177,11 @@ export function ItemActivityTabbedView({ item }) {
   );
 }
 
+const TRANSACTION_PATH_MAP = {
+  sale: "sales-invoices",
+  "sale-return": "sales-return",
+};
+
 const TransactionRow = ({ transaction, item }) => {
   const quantityFormatter = useQuantityFormatter();
   const [isAddReduceStockDialogOpen, setAddStockDialogOpen] = useState(false);
@@ -187,11 +192,23 @@ const TransactionRow = ({ transaction, item }) => {
     setAddStockDialogOpen(false);
     setDeleteConfirmationDialogOpen(false);
   };
+  const router = useRouter();
+  const formattedNetQuantity = quantityFormatter(
+    transaction?.net_quantity ?? 0
+  );
   return (
     <>
       <TableRow
         className="cursor-pointer"
-        onClick={() => setAddStockDialogOpen(true)}
+        onClick={() =>
+          transaction.type === "add" || transaction.type === "reduce"
+            ? setAddStockDialogOpen(true)
+            : router.push(
+                `/${TRANSACTION_PATH_MAP[transaction.type]}/${
+                  transaction.transaction
+                }`
+              )
+        }
       >
         <TableCell className="min-w-28">
           <div className="space-y-1">
@@ -216,14 +233,18 @@ const TransactionRow = ({ transaction, item }) => {
           <p
             className={cn(
               "capitalize text-14 font-medium",
-              transaction?.type === "reduce"
+              transaction?.type === "reduce" || transaction?.type === "sale"
                 ? "text-secondary-hover"
                 : "text-primary-hover"
             )}
           >
-            <span>{transaction?.type === "reduce" ? "-" : "+"}</span>
             <span>
-              {quantityFormatter(transaction?.quantity ?? 0)}{" "}
+              {transaction?.type === "reduce" || transaction?.type === "sale"
+                ? "-"
+                : "+"}{" "}
+            </span>
+            <span>
+              {quantityFormatter(transaction.quantity ?? 0)}{" "}
               {transaction?.unit_title}
             </span>
           </p>
@@ -235,8 +256,9 @@ const TransactionRow = ({ transaction, item }) => {
                 transaction?.net_quantity > 0 ? "primarySoft" : "errorSoft"
               }
             >
-              {Math.abs(quantityFormatter(transaction?.net_quantity ?? 0))}{" "}
-              {transaction?.unit_title}
+              {/* removed negative sign */}
+              {formattedNetQuantity.toString().replace(/^-/, "")}{" "}
+              {transaction?.primary_unit_title}
             </Badge>
           </TableCell>
         )}

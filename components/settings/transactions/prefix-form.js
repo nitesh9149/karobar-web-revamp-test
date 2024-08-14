@@ -97,8 +97,8 @@ const PrefixForm = ({ type, onClose, ...props }) => {
                     value={value}
                     onChange={(e) => {
                       let text = e.target.value;
-                      // does not accept / and - charcters
-                      text = text.replace(/-/g, "");
+                      // accepts only alphanumberic values
+                      text = text.replace(/[-\s]/g, "");
                       onChange(text);
                     }}
                     {...rest}
@@ -126,7 +126,10 @@ const PrefixForm = ({ type, onClose, ...props }) => {
 };
 
 const prefixSchema = z.object({
-  prefix: z.string().min(1, { message: "Prefix is required" }),
+  prefix: z
+    .string()
+    .min(1, { message: "Prefix is required" })
+    .max(15, { message: "Prefix cannot exceed 15 characters" }),
 });
 
 const AddPrefixDialog = ({ type }) => {

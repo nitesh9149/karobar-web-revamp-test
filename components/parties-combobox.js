@@ -42,7 +42,7 @@ const PartiesCombobox = React.forwardRef(function (
     useInfinitePartiesList({
       params: { search: debouncedQuery },
       staleTime: Infinity,
-      refetchOnMount: "always",
+      refetchOnMount: true,
     });
 
   const partiesCount = data?.pages?.[0]?.count ?? 0;
@@ -73,6 +73,7 @@ const PartiesCombobox = React.forwardRef(function (
       });
     },
   });
+
   return (
     <Combobox
       by="idx"
@@ -110,12 +111,15 @@ const PartiesCombobox = React.forwardRef(function (
         ref={selectContainerRef}
         afterLeave={() => setQuery("")}
         className={cn(
-          "!max-h-[200px] overflow-y-auto scrollbar-thin z-50 w-full",
+          "max-h-[200px] overflow-y-auto scrollbar-thin z-50 w-full",
           contentClassname
         )}
       >
         {query.length > 0 && partiesCount < 1 ? (
-          <ComboboxItem value={{ idx: null, name: debouncedQuery, balance: 0 }}>
+          <ComboboxItem
+            className="break-all"
+            value={{ idx: null, name: debouncedQuery, balance: 0 }}
+          >
             <span className="mr-2">
               <PlusIcon />
             </span>
@@ -128,7 +132,10 @@ const PartiesCombobox = React.forwardRef(function (
         ) : (
           <>
             {viewOnCashItem && (
-              <ComboboxItem value={{ idx: "cash", name: "Cash Sales" }}>
+              <ComboboxItem
+                className="break-all"
+                value={{ idx: "cash", name: "Cash Sales" }}
+              >
                 <div className="flex justify-start gap-2 items-center">
                   <Image
                     src="/img/cash-sale.png"
@@ -143,20 +150,23 @@ const PartiesCombobox = React.forwardRef(function (
             )}
             {partiesData?.map((party) => (
               <ComboboxItem key={party.idx} value={party}>
-                <div className="flex justify-start gap-2 items-center">
-                  <Image
-                    src={party?.image || "/img/avatar.png"}
-                    alt={`avatar of ${party.name}`}
-                    width={24}
-                    height={24}
-                    className="rounded-3"
-                  />
+                <div className="flex gap-2 justify-start items-center">
+                  <figure className="size-[24px] relative overflow-hidden">
+                    <Image
+                      src={party?.party_image || "/img/avatar.png"}
+                      alt={`avatar of ${party.name}`}
+                      fill
+                      style={{ objectFit: "cover" }}
+                      className="rounded-3"
+                    />
+                  </figure>
                   {party.name}
                 </div>
                 <BodySm
                   className={cn(
-                    "text-primary-hover ml-auto text-nowrap",
-                    party.balance < 0 && "text-secondary-hover"
+                    "text-primary ml-auto text-nowrap",
+                    party.balance === 0 && "text-default",
+                    party.balance < 0 && "text-error"
                   )}
                 >
                   {currencyFormatter(Math.abs(party?.balance ?? 0))}

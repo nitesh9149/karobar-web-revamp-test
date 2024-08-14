@@ -18,8 +18,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { AuthorizedSignature } from "../../../features/user/components/authorized-signature";
-import { useBusiness } from "@/context/business";
 import { useUpdateBusinessInfo } from "@/features/business/queries-mutations";
+import { useBusinessStore } from "@/stores/business";
 
 const UploadSignatureDialogContent = ({ title, children, ...props }) => {
   return (
@@ -41,23 +41,18 @@ const UploadSignatureForm = ({
   mutate,
   ...props
 }) => {
+  const business = useBusinessStore((state) => state.business);
   const form = useForm({
     resolver: zodResolver(uploadSignatureSchema),
     defaultValues: {
-      signature: initialvalues?.signature || "",
+      signature: business?.signature ? { preview: business.signature } : "",
       showOnInvoice: initialvalues?.showOnInvoice || false,
     },
   });
 
-  const {
-    business: { business },
-  } = useBusiness();
-
   const { mutate: updateBusinessInfo, isPending } = useUpdateBusinessInfo({
     error: () => {},
   });
-
-  // const { setInvoiceSettings } = useInvoiceSettings();
 
   function onSubmit(values) {
     const { signature, showOnInvoice } = values;
@@ -85,7 +80,8 @@ const UploadSignatureForm = ({
                   <AuthorizedSignature
                     className="bg-transparent sm:w-full h-[150px]"
                     onRemove={() => field.onChange("")}
-                    {...field}
+                    value={field.value}
+                    onChange={field.onChange}
                   />
                   <FormMessage />
                 </FormItem>

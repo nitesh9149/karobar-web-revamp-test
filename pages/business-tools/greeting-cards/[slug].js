@@ -1,16 +1,16 @@
 import { Page } from "@/components/ui/page";
-import { GreetingForm } from "@/components/business-tools/greeting-cards/greeting-form";
+import { GreetingForm } from "@/features/greeting-cards/components/greeting-form";
 import { DownloadIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { PageActions, PageHeader } from "@/components/ui/page";
 import { useRouter } from "next/router";
 import Error from "next/error";
 import { NextSeo } from "next-seo";
-import { SelectGreetingCard } from "@/components/business-tools/greeting-cards/select-greeting-card";
+import { SelectGreetingCard } from "@/features/greeting-cards/components/select-greeting-card";
 import { HeadingMd } from "@/components/ui/typography";
 import { useRef, useState } from "react";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { useGreetingCardsDetail } from "@/query-mutations/business-tools";
+import { useGreetingCardsDetail } from "@/features/greeting-cards/queries-mutations";
 
 export default function GreetingCardDetailpage() {
   let defaultValues = {

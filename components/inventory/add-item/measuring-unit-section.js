@@ -4,7 +4,13 @@ import {
 } from "@/components/default-unit-form";
 import { CaretRight } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogClose,
+  DialogContentBasic,
+  DialogFooter,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { cn } from "@/utils";
 import { useState } from "react";
 
@@ -12,6 +18,7 @@ export const MeasuringUnitSection = ({
   value,
   onChange,
   type,
+  cantChange = true,
   selectedPrimaryUnit,
   selectedSecondaryUnit,
 }) => {
@@ -32,16 +39,32 @@ export const MeasuringUnitSection = ({
             : selectedPrimaryUnit || "Select Units"}
         </Button>
       </DialogTrigger>
-      <DefaultUnitDialogContent title="Select Measuring Unit">
-        <DefaultUnitForm
-          action={onChange}
-          initialvalues={value}
-          type={type}
-          selectedPrimaryUnit={selectedPrimaryUnit}
-          selectedSecondaryUnit={selectedSecondaryUnit}
-          onClose={() => setDialogOpen(false)}
-        />
-      </DefaultUnitDialogContent>
+      {!cantChange ? (
+        <DefaultUnitDialogContent title="Select Measuring Unit">
+          <DefaultUnitForm
+            action={onChange}
+            initialvalues={value}
+            type={type}
+            selectedPrimaryUnit={selectedPrimaryUnit}
+            selectedSecondaryUnit={selectedSecondaryUnit}
+            onClose={() => setDialogOpen(false)}
+          />
+        </DefaultUnitDialogContent>
+      ) : (
+        <DialogContentBasic
+          title="Cannot change this Unit"
+          className="max-w-[420px]"
+          description="You can not change this unit as it is already being used in a transaction."
+        >
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button intent="outline" size="2">
+                Ok, Got it
+              </Button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogContentBasic>
+      )}
     </Dialog>
   );
 };

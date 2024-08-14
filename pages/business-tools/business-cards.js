@@ -1,11 +1,12 @@
-import { BusinessForm } from "@/components/business-tools/business-cards/business-form";
-import { SelectBusinessCard } from "@/components/business-tools/business-cards/select-business-card";
+import { BusinessForm } from "@/features/business-cards/components/business-form";
 import { Page, PageHeader } from "@/components/ui/page";
-import { useBusinessDetail } from "@/features/business/queries-mutations";
+import { SelectBusinessCard } from "@/features/business-cards/components/select-business-card";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useUserStore } from "@/stores/user";
 import { NextSeo } from "next-seo";
 import { useState } from "react";
+import { useBusinessStore } from "@/stores/business";
+import { useShallow } from "zustand/react/shallow";
 
 function BusinessCardsPage() {
   let defaultValues = {
@@ -29,7 +30,7 @@ function BusinessCardsPage() {
   }
 
   const user = useUserStore((state) => state.user);
-  const { data: businessData } = useBusinessDetail();
+  const businessData = useBusinessStore(useShallow((state) => state.business));
   function restoreToDefaultForm() {
     setFormValues({
       yourName: user.fullName || "",

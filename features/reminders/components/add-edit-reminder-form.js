@@ -21,14 +21,15 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { useCreateOrEditReminder } from "../queries-mutations.";
+import { useCreateOrEditReminder } from "../queries-mutations";
 import { getLocaleTime, getUTCDateTime } from "../utils";
 
 function AddEditReminderForm({
-  mode,
+  editMode = false,
   reminderIdx,
   reminderDetail,
   onSaveReminder,
+  className,
 }) {
   const form = useForm({
     resolver: zodResolver(schema),
@@ -46,17 +47,14 @@ function AddEditReminderForm({
   });
 
   const { toast } = useToast();
+
   const createOrEditReminderMutation = useCreateOrEditReminder({
-    mode,
+    editMode,
     onSuccess: (data) => {
       form.reset();
       onSaveReminder();
       toast({
-        intent: "successOutline",
-        title:
-          mode == "Add"
-            ? "Reminder Added successfully"
-            : "Reminder Updated successfully",
+        title: `Reminder ${editMode ? "updated" : "added"} successfully`,
       });
     },
     onError: (error) => {
@@ -78,14 +76,16 @@ function AddEditReminderForm({
       type: type,
       frequency: frequency,
     };
-    if (mode === "Edit") {
+
+    if (editMode) {
       payload.idx = reminderIdx;
     }
+
     createOrEditReminderMutation.mutate(payload);
   }
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)}>
+      <form className={className} onSubmit={form.handleSubmit(onSubmit)}>
         <div className="flex flex-col gap-y-6">
           <FormField
             name="title"
@@ -210,7 +210,7 @@ function AddEditReminderForm({
             type="submit"
             intent="primary"
           >
-            {mode === "Edit" ? "Update" : "Save"}
+            {editMode ? "Update" : "Save"}
           </ButtonWithLoader>
         </DialogFooterBordered>
       </form>

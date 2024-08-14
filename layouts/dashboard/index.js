@@ -7,14 +7,13 @@ import {
 } from "react";
 import { Sidebar } from "./sidebar";
 import { Header } from "./header";
-import { useBusiness } from "@/context/business";
 import { SIDEBAR_KEY } from "@/data/constants";
-import { cn, parseBoolean } from "@/utils";
+import { parseBoolean } from "@/utils";
 import { collectAllHrefs, getSettingLinks } from "../settings/sidebar";
 import { useRouter } from "next/router";
 import { ProtectedLayout } from "../protected";
 import { ErrorBoundary } from "@/components/error-boundary";
-import { FeatureSettingProvider } from "@/context/feature-setting";
+import { useBusinessStore } from "@/stores/business";
 
 function DashboardLayout({ children, className }) {
   return <HeaderAndSidebar className={className}>{children}</HeaderAndSidebar>;
@@ -23,12 +22,10 @@ function DashboardLayout({ children, className }) {
 function HeaderAndSidebar({ children, className }) {
   const router = useRouter();
   const containerRef = useRef();
-  const { business, featureSetting } = useBusiness();
+  const business = useBusinessStore((state) => state.business);
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
-    const settingHrefs = collectAllHrefs(
-      getSettingLinks(business.business.profileType)
-    );
+    const settingHrefs = collectAllHrefs(getSettingLinks(business.profileType));
     if (settingHrefs.includes(router.asPath)) return false;
     return parseBoolean(localStorage.getItem(SIDEBAR_KEY)) ?? true;
   });
@@ -78,12 +75,7 @@ function HeaderAndSidebar({ children, className }) {
         >
           <ErrorBoundary>
             {/* Just render everything from scratch. If business Id get's changed */}
-            <FeatureSettingProvider
-              key={business.business.idx}
-              featureSetting={featureSetting}
-            >
-              {children}
-            </FeatureSettingProvider>
+            {children}
           </ErrorBoundary>
         </main>
       </div>

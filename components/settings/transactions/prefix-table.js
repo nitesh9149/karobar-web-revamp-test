@@ -51,7 +51,7 @@ const PrefixTable = ({ type }) => {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Unit Name</TableHead>
+                <TableHead>Prefix Name</TableHead>
                 <TableHead action>Action</TableHead>
               </TableRow>
             </TableHeader>
@@ -99,13 +99,10 @@ const DeletePrefixSection = ({ type, prefix }) => {
       return setShowDeleteDialog(false);
     },
     onError: ({ response }) => {
-      const message =
-        response?.non_field_errors?.[0] ??
-        response?.field_errors?.[0] ??
-        response?.data?.detail;
+      const message = response?.data?.detail?.prefix?.[0];
 
       toast({
-        message: message || "Something went wrong",
+        title: message || "Something went wrong",
         intent: "destructiveOutline",
       });
     },

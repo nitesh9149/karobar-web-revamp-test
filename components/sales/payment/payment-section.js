@@ -183,7 +183,7 @@ const PaymentSection = ({ type }) => {
             ) : (
               <Table
                 ref={tableContainerRef}
-                containerClassName="max-h-[450px] overflow-y-auto"
+                containerClassName="max-h-[700px] overflow-y-auto"
                 onTableContainerScroll={fetchMoreOnBottomReached}
               >
                 <TableHeader>
@@ -232,9 +232,13 @@ const PaymentRow = ({ payment, type, paymentMethods }) => {
       >
         <TableCell>
           <div className="space-y-1">
-            {payment?.number || TABLE_FALLBACK_TEXT}
+            {payment?.number ? (
+              <TextHoverCard text={payment.number} />
+            ) : (
+              TABLE_FALLBACK_TEXT
+            )}
             <ImageGridWithPreviews
-              images={[payment?.image_1, payment?.image_2, payment?.image_3]}
+              images={payment?.images?.map((data) => data?.image)}
             />
           </div>
         </TableCell>
@@ -275,10 +279,13 @@ const PaymentRow = ({ payment, type, paymentMethods }) => {
             </TooltipTrigger>
             <TooltipContent title="Preview Receipt" />
           </Tooltip>
-          <PaymentActions type={type} paymentDetails={payment} />
+          <PaymentActions
+            type={type}
+            paymentDetails={payment}
+            paymentMethods={paymentMethods}
+          />
         </TableCell>
       </TableRow>
-
       <Dialog open={isPaymentDialogOpen} onOpenChange={setIsPaymentDialogOpen}>
         <PaymentDialogContent type={type} isEditMode>
           <PaymentForm
@@ -425,11 +432,7 @@ const PaymentEmptySection = ({ type, paymentMethods }) => {
         </svg>
       </span>
       <div className="max-w-96">
-        <EmptyTitle>
-          {type === "Payment In"
-            ? "Add your first Payment In"
-            : "Record your Payment Out"}
-        </EmptyTitle>
+        <EmptyTitle>Record Your {PAYMENT_TYPE_TITLE[type]}</EmptyTitle>
         <EmptyDescription>
           Click on the Add {PAYMENT_TYPE_TITLE[type]} button and start managing
           your transactions.

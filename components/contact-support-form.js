@@ -28,9 +28,9 @@ import { Button, ButtonLink, ButtonWithLoader } from "./ui/button";
 import { Textarea } from "./ui/text-area";
 import { Fragment } from "react";
 import { EmptyResultState } from "./empty-result-state";
-import { MultiImageUpload } from "./multi-image-upload";
+import { MultiImageUploadOnDeletionOrder } from "./multi-image-upload";
 import { useToast } from "@/hooks/use-toast";
-import { useCreateTicket } from "@/query-mutations/support";
+import { useCreateTicket } from "@/features/support/queries-mutations";
 export const ContactSupportForm = () => {
   const form = useForm({
     resolver: zodResolver(callbackSchema),
@@ -156,7 +156,7 @@ export const ContactSupportForm = () => {
                   name="images"
                   render={({ field: { value, onChange } }) => (
                     <FormItem className="w-fit">
-                      <MultiImageUpload
+                      <MultiImageUploadOnDeletionOrder
                         imageCount={3}
                         value={value}
                         onChange={onChange}

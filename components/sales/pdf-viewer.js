@@ -10,11 +10,12 @@ const PdfViewer = ({
   pageNumber = 1,
   loading = false,
   pageLoading,
+  pageWidth = 600,
   ...props
 }) => {
   return (
     <Document file={url} loading={loading} {...props}>
-      <Page pageNumber={pageNumber} loading={pageLoading} />
+      <Page pageNumber={pageNumber} loading={pageLoading} width={pageWidth} />
     </Document>
   );
 };

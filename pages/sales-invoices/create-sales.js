@@ -9,20 +9,28 @@ import {
 } from "@/components/ui/tooltip";
 import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 import { InvoiceLayoutWrapper } from "@/layouts/dashboard";
-import { incrementSerialNumber } from "@/utils";
 import { NextSeo } from "next-seo";
 import { InvoiceLoadingSkeleton } from "./[id]";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 
 export default function CreateSalesPage() {
-  const { data, isLoading: isLoadingSerialNumber } = useSerialNumbers();
+  const {
+    data: serialNumbers,
+    isLoading: isLoadingSerialNumber,
+    isFetching: isSerialFetching,
+  } = useSerialNumbers();
 
-  const prevSerialNumber = incrementSerialNumber(data, "sale");
+  const prevSerialNumber = useIncrementSerialNumber({
+    data: serialNumbers,
+    type: "sale",
+  });
 
   const { data: paymentMethods, isLoading: isLoadingPaymentAccount } =
     usePaymentAccounts();
 
-  const isLoading = isLoadingSerialNumber || isLoadingPaymentAccount;
+  const isLoading =
+    isLoadingSerialNumber || isLoadingPaymentAccount || isSerialFetching;
 
   return (
     <>
@@ -51,6 +59,7 @@ export default function CreateSalesPage() {
               type="sale"
               editMode={false}
               paymentMethods={paymentMethods}
+              serialNumbers={serialNumbers}
               prevSerialNumber={prevSerialNumber}
             />
           )}

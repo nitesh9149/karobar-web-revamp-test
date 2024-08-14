@@ -76,6 +76,7 @@ function getYoutubeIdFromEmbedLink(url) {
 }
 
 function capitalize(word) {
+  if (!word) return "";
   return word[0].toUpperCase() + word.substring(1);
 }
 
@@ -178,6 +179,7 @@ function getInvoiceStatus(totalAmount, usedAmount) {
   return status;
 }
 
+//used to extract prefix and serial Number in object form from string
 function extractSerialNumber(data) {
   if (!data) return {};
   const splitSerial = data?.split("-");
@@ -188,7 +190,23 @@ function extractSerialNumber(data) {
   }
 }
 
-function incrementSerialNumber(data, type = "") {
+//used in save and new modes
+function incrementSerialWithoutPrefix(data) {
+  if (!data) return "";
+  let prevSerialNumber;
+  if (typeof data === "string") {
+    prevSerialNumber = extractSerialNumber(data);
+  }
+  return {
+    prefix: data?.prefix || "none",
+    serialNumber:
+      Number(
+        prevSerialNumber?.serialNumber || prevSerialNumber?.last_number || 0
+      ) + 1,
+  };
+}
+
+function incrementSerialNumber(data, enabledInSettings = true, type = "") {
   let prevSerialNumbers;
   //if data in in string, convert it to object
   if (typeof data === "string") {
@@ -198,6 +216,12 @@ function incrementSerialNumber(data, type = "") {
   }
 
   if (!prevSerialNumbers) return { prefix: "None", serialNumber: 1 };
+  // if not enabled in SettingsIcon, return by incremneting one with "" empty prefix
+  if (!enabledInSettings)
+    return {
+      prefix: "None",
+      serialNumber: Number(prevSerialNumbers?.[0]?.last_number ?? 0) + 1,
+    };
 
   const latestPrefix = JSON.parse(localStorage.getItem(LAST_USED_PREFIX_KEY));
 
@@ -260,6 +284,51 @@ function getInitialsOfFirstTwoWords(str) {
   return firstInitial + secondInitial;
 }
 
+// used to concatenate prefix and serialnum to send to backend
+function getConcatenatedPrefixAndSerial(data) {
+  if (!data || typeof data !== "object") return "";
+
+  if (data.serialNumber) {
+    // none means prefix is Empty, only serialnum is returned
+    if (data.prefix === "None") {
+      //converted 0001 to 1
+      return parseInt(data.serialNumber);
+    } else {
+      return `${data.prefix}-${parseInt(data.serialNumber)}`;
+    }
+  } else {
+    if (data.prefix === "None") {
+      return "";
+    } else {
+      return data.prefix;
+    }
+  }
+}
+
+function extractImageFiles(data) {
+  const imageFiles = [];
+
+  for (const key in data) {
+    if (data.hasOwnProperty(key)) {
+      const value = data[key];
+
+      if (value instanceof File && value.type.startsWith("image/")) {
+        imageFiles.push(value);
+      } else if (typeof value === "object" && value !== null) {
+        imageFiles.push(...extractImageFiles(value));
+      }
+    }
+  }
+
+  return imageFiles;
+}
+
+function roundOffUptoTwoDecimalPlaces(value) {
+  const num = Number(value);
+  const roundedNum = Number(Math.round(num + "e+2") + "e-2");
+  return roundedNum;
+}
+
 export {
   cn,
   sleep,
@@ -285,7 +354,11 @@ export {
   extractPrefixOptions,
   extractSerialNumber,
   incrementSerialNumber,
+  incrementSerialWithoutPrefix,
   getFirstCharUpperCase,
   updatePrefixInLocalStorage,
   getInitialsOfFirstTwoWords,
+  getConcatenatedPrefixAndSerial,
+  extractImageFiles,
+  roundOffUptoTwoDecimalPlaces,
 };

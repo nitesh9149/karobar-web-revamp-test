@@ -17,10 +17,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
-import {
-  useSerialNumbers,
-  useTransactionDetail,
-} from "@/features/transaction/queries-mutations";
+import { useTransactionDetail } from "@/features/transaction/queries-mutations";
 import { InvoiceLayoutWrapper } from "@/layouts/dashboard";
 import { NextSeo } from "next-seo";
 import { useRouter } from "next/router";
@@ -69,9 +66,7 @@ export default function CreateSalesPage() {
                   : false
               }
               showTaxSection={
-                Number(transactionDetail?.details.tax_percent) >= 0
-                  ? true
-                  : false
+                transactionDetail?.details.tax_percent === null ? false : true
               }
               showRoundoffSection={
                 Number(transactionDetail?.details.round_off) != 0 ? true : false

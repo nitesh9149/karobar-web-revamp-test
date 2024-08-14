@@ -35,11 +35,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty-state";
 import { useDebounce } from "@/hooks/use-debounce";
-import {
-  extractSerialNumber,
-  getInvoiceStatus,
-  incrementSerialNumber,
-} from "@/utils";
+import { getInvoiceStatus } from "@/utils";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { ImageGridWithPreviews } from "@/components/image-preview";
@@ -50,10 +46,7 @@ import {
   PAYMENT_TYPE,
   PAYMENT_TYPE_TITLE,
 } from "@/components/sales/payment/payment-form";
-import {
-  useInfiniteTransactions,
-  useSerialNumbers,
-} from "@/features/transaction/queries-mutations";
+import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import {
   PartyOpeningBalanceDialogContent,
@@ -200,9 +193,7 @@ function PartyTransactionRow({ transaction, paymentAccounts }) {
     date,
     note,
     type_name,
-    image_1,
-    image_2,
-    image_3,
+    images,
   } = transaction;
 
   const status = getInvoiceStatus(total_amount, used_amount);
@@ -226,7 +217,9 @@ function PartyTransactionRow({ transaction, paymentAccounts }) {
                 ? null
                 : `#${number}`}
             </BodySm>
-            <ImageGridWithPreviews images={[image_1, image_2, image_3]} />
+            <ImageGridWithPreviews
+              images={images.map((image) => image.image)}
+            />
           </div>
         </TableCell>
         <TableCell>
@@ -364,9 +357,6 @@ function PaymentInOutDropdownMenuItem({
   paymentDetails,
 }) {
   const { data: paymentAccounts } = usePaymentAccounts();
-  const { data } = useSerialNumbers();
-  const serialNumber = incrementSerialNumber(data, type);
-
   return (
     <Dialog
       open={open}
@@ -440,10 +430,11 @@ function PaymentInOutDropdownMenuItem({
           {PAYMENT_TYPE_TITLE[type]}
         </DropdownMenuItem>
       </DialogTrigger>
-
-      <PaymentDialogContent title={`Add ${PAYMENT_TYPE_TITLE[type]}`}>
+      <PaymentDialogContent
+        title={`Add ${PAYMENT_TYPE_TITLE[type]}`}
+        type={type}
+      >
         <PaymentForm
-          serialNumber={serialNumber}
           type={type}
           paymentDetails={paymentDetails}
           paymentMethods={paymentAccounts}

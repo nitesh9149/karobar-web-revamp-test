@@ -1,32 +1,29 @@
-"use client";
-
-import { forwardRef, useRef, useState } from "react";
+import { forwardRef, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { ProfileSetUpCalloutCard } from "./profile-setup-callout-card";
-import { AddPhoneNumberCalloutCard } from "./add-phone-number-callout-card";
-import VisuallyHidden from "../../../components/ui/visually-hidden";
-import { Button } from "../../../components/ui/button";
+import { BusinessProfileSetUpCalloutCard } from "../../business/components/profile-setup-callout-card";
+import VisuallyHidden from "@/components/ui/visually-hidden";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/utils";
-import { useUserStore } from "@/stores/user";
+import { AddUserPhoneNumberCalloutCard } from "@/features/user/components/add-phone-number-callout-card";
 
-function PersonalCallOutCardSlider() {
+function PersonalCallOutCardSlider({
+  userPhoneNumber,
+  businessProfileSetupComplete,
+}) {
   const containerRef = useRef();
-  const user = useUserStore((state) => state.user);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  return null;
-  // useEffect(() => {
-  //   const sliderItemNodes = containerRef.current.childNodes;
-  //   sliderItemNodes.forEach((sliderItemNode) => {
-  //     const interactiveElements = sliderItemNode.querySelectorAll("button, a");
-  //     const tabIndex = sliderItemNodes[activeIndex] !== sliderItemNode ? -1 : 0;
-  //     interactiveElements.forEach((interactiveElement) => {
-  //       interactiveElement.setAttribute("tabIndex", tabIndex);
-  //     });
-  //   });
-  // }, [activeIndex]);
+  useEffect(() => {
+    const sliderItemNodes = containerRef.current.childNodes;
+    sliderItemNodes.forEach((sliderItemNode) => {
+      const interactiveElements = sliderItemNode.querySelectorAll("button, a");
+      const tabIndex = sliderItemNodes[activeIndex] !== sliderItemNode ? -1 : 0;
+      interactiveElements.forEach((interactiveElement) => {
+        interactiveElement.setAttribute("tabIndex", tabIndex);
+      });
+    });
+  }, [activeIndex]);
 
-  const phoneNumber = user.phoneNumber;
   return (
     <div className="space-y-3">
       <div className="overflow-hidden rounded-6">
@@ -39,28 +36,30 @@ function PersonalCallOutCardSlider() {
           ref={containerRef}
           animate={{ x: `${-activeIndex * 100}%` }}
         >
-          <ProfileSetUpCalloutCard />
-          {!phoneNumber && <AddPhoneNumberCalloutCard />}
+          {!businessProfileSetupComplete && <BusinessProfileSetUpCalloutCard />}
+          {!userPhoneNumber && <AddUserPhoneNumberCalloutCard />}
         </motion.div>
       </div>
 
-      <div className="flex gap-x-2">
-        {[...Array(phoneNumber ? 1 : 2).keys()].map((id, index) => {
-          const isActive = index === activeIndex;
-          return (
-            <button
-              key={id}
-              onClick={() => setActiveIndex(index)}
-              className={cn(
-                "transition-all duration-200 w-2 h-2 rounded-full bg-surface",
-                isActive && "bg-fill-primary-hover w-6"
-              )}
-            >
-              <VisuallyHidden>Activate {id + 1} Slider</VisuallyHidden>
-            </button>
-          );
-        })}
-      </div>
+      {businessProfileSetupComplete || userPhoneNumber ? null : (
+        <div className="flex gap-x-2">
+          {[...Array(2).keys()].map((id, index) => {
+            const isActive = index === activeIndex;
+            return (
+              <button
+                key={id}
+                onClick={() => setActiveIndex(index)}
+                className={cn(
+                  "transition-all duration-200 w-2 h-2 rounded-full bg-surface",
+                  isActive && "bg-fill-primary-hover w-6"
+                )}
+              >
+                <VisuallyHidden>Activate {id + 1} Slider</VisuallyHidden>
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
@@ -69,7 +68,7 @@ function SliderItem({ className, ...props }) {
   return (
     <div
       className={cn(
-        "flex-shrink-0 flex-grow-0 basis-full flex gap-x-6 p-6",
+        "bg-secondary flex-shrink-0 flex-grow-0 basis-full flex gap-x-4 p-4",
         className
       )}
       {...props}
@@ -83,10 +82,7 @@ const PersonalCallOutCardCtaButton = forwardRef(
       <Button
         ref={ref}
         intent="none"
-        className={cn(
-          "border border-[#ffffff26] hover:border-[#ffffff33] bg-transparent hover:bg-[#ffffff1a] text-primary-on-bg-fill",
-          className
-        )}
+        className={cn("rounded-4 bg-surface text-default", className)}
         size="2"
         {...props}
       />

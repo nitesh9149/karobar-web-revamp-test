@@ -7,7 +7,6 @@ import {
 
 function useDeletePayment(paymentId, { onSuccess, onError } = {}) {
   const invalidate = useInvalidateAllQueriesRelatedToTransaction();
-
   return useMutation({
     mutationFn: deletePayment(paymentId),
     onSuccess(data) {
@@ -34,9 +33,6 @@ function useCreateOrUpdatePayment({
     mutationFn: isEditMode ? updatePayment(paymentId) : postPayment,
     onSuccess(data) {
       invalidateQueriesRelatedToTransaction();
-      queryClient.invalidateQueries({
-        queryKey: transactionKeys.serialNumbers(),
-      });
       if (isEditMode) {
         queryClient.invalidateQueries({
           queryKey: transactionKeys.detail(paymentId),

@@ -1,4 +1,4 @@
-import { BellIcon, ChevronDown, InfoCircledIcon } from "@/components/icons";
+import { BellIcon, InfoCircledIcon } from "@/components/icons";
 import { Card, CardSeparator } from "@/components/ui/card";
 import {
   FormControl,
@@ -32,9 +32,8 @@ const LowStockSection = ({
   units,
   selectedPrimaryUnit,
 }) => {
-  const watchLowStock = form.watch("lowStockQuantity")?.stock;
+  const watchLowStock = form.watch("lowStockQuantity");
   const [isLowStockAlert, setLowStockAlert] = useState(!!watchLowStock);
-  const { primaryUnit, secondaryUnit, conversionRate } = units;
 
   return (
     <FormField
@@ -72,7 +71,7 @@ const LowStockSection = ({
               checked={isLowStockAlert}
               onCheckedChange={(checked) => {
                 setLowStockAlert(checked);
-                onChange({ stock: "", type: "primary" });
+                onChange("");
               }}
             />
           </div>
@@ -85,9 +84,9 @@ const LowStockSection = ({
                   <PositiveDecimalInput
                     decimalPlace={decimalPlaces}
                     placeholder="Enter Stock Quantity"
-                    value={value.stock}
+                    value={value}
                     className={selectedPrimaryUnit && "pr-16"}
-                    onChange={(val) => onChange({ ...value, stock: val })}
+                    onChange={onChange}
                     endIcon={selectedPrimaryUnit}
                     {...rest}
                   />
@@ -107,6 +106,8 @@ const UnitsInputWIthSelect = React.forwardRef(
     {
       value,
       onChange,
+      onInputChange,
+      onSelectChange,
       options,
       placeholder,
       conversionRate,
@@ -121,14 +122,14 @@ const UnitsInputWIthSelect = React.forwardRef(
           decimalPlace={decimalPlaces}
           className="w-full pr-20"
           value={value.stock}
-          onChange={(val) => onChange({ ...value, stock: val })}
+          onChange={onInputChange}
           placeholder={placeholder}
           ref={ref}
           {...props}
         />
       </FormControl>
       <Select
-        onValueChange={(val) => onChange({ ...value, type: val })}
+        onValueChange={onSelectChange}
         value={value?.type || "primary"}
         className="relative"
       >

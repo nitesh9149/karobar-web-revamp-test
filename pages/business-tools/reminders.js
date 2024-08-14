@@ -10,10 +10,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AddEditReminderDialog } from "@/features/reminders/components/add-edit-reminder-dialog";
 import { Filter } from "@/features/reminders/components/filter";
 import { RemindersTable } from "@/features/reminders/components/reminders-table";
-import { useReminders } from "@/features/reminders/queries-mutations.";
+import { useInfiniteRemindersList } from "@/features/reminders/queries-mutations";
 import { useDebounce } from "@/hooks/use-debounce";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { formatBackendDate } from "@/utils";
 import { NextSeo } from "next-seo";
 import Image from "next/image";
 import { useState } from "react";
@@ -29,7 +28,7 @@ export default function RemindersPage() {
   const debouncedSearchValue = useDebounce(searchTerm);
 
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
-    useReminders({
+    useInfiniteRemindersList({
       page_size: 15,
       search: debouncedSearchValue,
       frequency: period,
@@ -66,6 +65,7 @@ export default function RemindersPage() {
     period === "once" &&
     !selectedDate.from &&
     !selectedDate.to;
+
   return (
     <>
       <NextSeo title="Reminders" />

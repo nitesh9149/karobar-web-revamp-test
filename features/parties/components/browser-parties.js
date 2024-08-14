@@ -27,7 +27,6 @@ import { cn } from "@/utils";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useFetchNextDataOnLastVirtualizedItem } from "@/hooks/use-fetch-next-data-on-last-virtualized-item";
-import { useFeatureSetting } from "@/context/feature-setting";
 import {
   Empty,
   EmptyDescription,
@@ -39,6 +38,7 @@ import {
   useInfinitePartiesList,
   usePartyCategories,
 } from "../queries-mutations";
+import { useBusinessStore } from "@/stores/business";
 
 const ALL_PARTY_TYPE = "allParty";
 const ALL_PARTY_CATEGORY = "allPartyCategory";
@@ -174,7 +174,7 @@ function BrowseParties() {
                 <PartiesCard
                   idx={party.idx}
                   name={party.name}
-                  image={party.image}
+                  image={party.party_image}
                   balance={party.balance}
                   phoneNumber={party.phone_number}
                 />
@@ -188,8 +188,8 @@ function BrowseParties() {
 }
 
 function PartyTypeFilter({ value, onValueChange }) {
-  const partyCategory = useFeatureSetting(
-    (state) => state.partySettings.partyCategory
+  const partyCategory = useBusinessStore(
+    (state) => state.settings.partySettings.partyCategory
   );
 
   return partyCategory ? (
@@ -229,8 +229,8 @@ function PartyTypeFilter({ value, onValueChange }) {
 
 function PartyCategorySelect({ value, onValueChange }) {
   const partyCategoryQuery = usePartyCategories();
-  const partyCategory = useFeatureSetting(
-    (state) => state.partySettings.partyCategory
+  const partyCategory = useBusinessStore(
+    (state) => state.settings.partySettings.partyCategory
   );
 
   return partyCategory &&

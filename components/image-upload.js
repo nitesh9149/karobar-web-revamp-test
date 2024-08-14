@@ -17,12 +17,18 @@ const ImageUpload = ({
     (acceptedFiles, fileRejections) => {
       if (fileRejections.length > 0) {
         const error = fileRejections[0].errors[0];
+
+        let message;
         if (error.code === ErrorCode.FileInvalidType) {
-          toast({
-            intent: "destructiveOutline",
-            title: "Please upload jpg, jpeg or png image only",
-          });
+          message = "Please upload jpg, jpeg or png image only";
+        } else if (error.code === ErrorCode.FileTooLarge) {
+          message = "Uploaded image should be less than 2 MB";
         }
+
+        toast({
+          intent: "destructiveOutline",
+          title: message,
+        });
       } else {
         const file = acceptedFiles[0];
         const uploadedFile = Object.assign(file, {
@@ -42,7 +48,7 @@ const ImageUpload = ({
       "image/jpg": [".jpg"],
     },
     multiple: false,
-    maxSize: 1024 * 1024 * 5,
+    maxSize: 2097152,
     maxFiles: 1,
     onDrop,
   });

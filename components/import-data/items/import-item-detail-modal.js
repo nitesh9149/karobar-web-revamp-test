@@ -23,9 +23,9 @@ import {
   transformErrors,
 } from "../parties/import-party-detail-modal";
 import { useItemBulkCreate } from "@/query-mutations/items";
-import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
 import { useMemo } from "react";
+import { useBusinessStore } from "@/stores/business";
 
 function ImportItemDetailModal({ children, ...props }) {
   return (
@@ -61,9 +61,9 @@ function ImportItemDetailForm({
   const { toast } = useToast();
 
   //for quantity related inputs, we access decimal places from inv settings
-  const { inventorySettings } = useFeatureSetting(
+  const { inventorySettings } = useBusinessStore(
     useShallow((state) => ({
-      inventorySettings: state.inventorySettings,
+      inventorySettings: state.settings.inventorySettings,
     }))
   );
 

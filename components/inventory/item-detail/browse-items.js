@@ -186,7 +186,7 @@ function ItemsCardSkeleton() {
   ));
 }
 
-function Item({ idx, name, category_title, image_1 }) {
+function Item({ idx, name, category_title, item_image }) {
   const router = useRouter();
   const active = router.query.id === idx;
   return (
@@ -197,10 +197,10 @@ function Item({ idx, name, category_title, image_1 }) {
         onClick={() => router.push(`/inventory/item-detail/${idx}`)}
       >
         <div className="flex gap-x-3">
-          <ImagePreview src={[image_1]}>
+          <ImagePreview src={[item_image]}>
             <Avatar
               size={2}
-              src={image_1}
+              src={item_image}
               alt={name}
               fallback={getInitialsOfFirstTwoWords(name)}
             />

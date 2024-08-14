@@ -9,7 +9,7 @@ export const PREFIX_TYPE_TITLE = {
   sale: "Sales",
   "sale-return": "Sales Return",
   "payment-in": "Payment In",
-  quotation: "Quotation",
+  estimate: "Quotation",
 };
 
 const ManagePrefixPage = () => {

@@ -18,14 +18,20 @@ import {
 import { cn } from "@/utils";
 import { IconButton } from "@/components/ui/icon-button";
 import { useEffect, useState } from "react";
+import { useUserStore } from "@/stores/user";
 
 const InvoiceTableRow = ({
   settings,
+  transactionSettings,
   field,
   taxRate,
   form,
   editMode,
   index,
+  clearAdditionalDetails,
+  totalFields,
+  update,
+  append,
   remove,
 }) => {
   const [showItemDialog, setShowItemDialog] = useState(false);
@@ -34,18 +40,23 @@ const InvoiceTableRow = ({
   const [currentUnitValue, onUnitChange] = useState(1);
   const [isAmountFocused, setIsAmountFocused] = useState(false);
   const [isdiscountAmountFocused, setIsdiscountAmountFocused] = useState(false);
+  const [wholeSale, setWholeSale] = useState({
+    wholesalePrice: 0,
+    wholesaleQuantity: 0,
+  });
 
-  const quantity = form.getValues("invoiceItems")[index]?.quantity;
+  const invoiceItems = form.watch("invoiceItems");
 
-  const rate = form.getValues("invoiceItems")[index]?.rate;
+  const quantity = invoiceItems[index]?.quantity;
 
-  const discountPercent =
-    form.getValues("invoiceItems")[index]?.discountPercent;
+  const rate = invoiceItems[index]?.rate;
+
+  const discountPercent = invoiceItems[index]?.discountPercent;
 
   const taxPercent =
-    form.getValues("invoiceItems")[index]?.taxPercent === "None"
+    invoiceItems[index]?.taxPercent === "None"
       ? 0
-      : form.getValues("invoiceItems")[index]?.taxPercent;
+      : invoiceItems[index]?.taxPercent;
 
   useEffect(() => {
     if (!isAmountFocused) {
@@ -61,7 +72,7 @@ const InvoiceTableRow = ({
       if (!isdiscountAmountFocused || Number(discountPercent) === 100) {
         form.setValue(
           `invoiceItems.${index}.discountAmount`,
-          Number(discountAmount.toFixed(2))
+          Number(discountAmount.toFixed(2)) || ""
         );
       }
 
@@ -81,9 +92,12 @@ const InvoiceTableRow = ({
 
       form.setValue(
         `invoiceItems.${index}.taxAmount`,
-        Number(taxAmount.toFixed(2))
+        Number(taxAmount.toFixed(2)) || ""
       );
-      form.setValue(`invoiceItems.${index}.amount`, Number(amount.toFixed(2)));
+      form.setValue(
+        `invoiceItems.${index}.amount`,
+        Number(amount.toFixed(2)) || ""
+      );
     }
   }, [
     quantity,
@@ -104,44 +118,96 @@ const InvoiceTableRow = ({
         <FormField
           control={form.control}
           name={`invoiceItems.${index}.name`}
-          render={({ field }) => (
+          render={({ field: { value, onChange, ...rest } }) => (
             <td className="relative p-0 h-12 border-soft border">
               <FormItem className="h-full">
                 <ItemsComboBox
                   isInvoiceInput={true}
+                  // autoFocus={
+                  //   transactionSettings.setCashSaleByDefault && !editMode
+                  // }
                   className={cn(
                     "relative",
                     settings.itemWiseDiscount && settings.itemWiseTax
                       ? "min-w-[20rem]"
                       : "min-w-[30rem]"
                   )}
-                  openAddnewItem={(name) => {
-                    setShowItemDialog(true);
-                    setItemName(name);
-                  }}
-                  fillBillingItem={(data) => {
-                    form.setValue(`invoiceItems.${index}.quantity`, 1);
-                    form.setValue(
-                      `invoiceItems.${index}.rate`,
-                      Number(data?.sales_price)
-                    );
-                    form.setValue(
-                      `invoiceItems.${index}.taxPercent`,
-                      data?.tax_rate
-                    );
-                    const units = [];
-                    if (data?.primary_unit_title) {
-                      units.push({ title: data?.primary_unit_title, value: 1 });
+                  onChange={(data) => {
+                    onChange(data);
+                    if (data?.idx === null) {
+                      setShowItemDialog(true);
+                      setItemName(data?.name);
+                    } else if (data?.idx) {
+                      form.setValue(`invoiceItems.${index}.name`, data);
+                      form.setValue(`invoiceItems.${index}.quantity`, 1);
+                      form.setValue(
+                        `invoiceItems.${index}.rate`,
+                        Number(data?.sales_price)
+                      );
+                      form.setValue(
+                        `invoiceItems.${index}.taxPercent`,
+                        data?.tax_rate
+                      );
+
+                      if (
+                        Number(data.wholesale_price) &&
+                        Number(data.wholesale_quantity)
+                      ) {
+                        setWholeSale({
+                          wholesalePrice: Number(data.wholesale_price),
+                          wholesaleQuantity: Number(data.wholesale_quantity),
+                        });
+                      }
+                      const units = [];
+                      if (data?.primary_unit_title) {
+                        units.push({
+                          title: data?.primary_unit_title,
+                          value: 1,
+                        });
+                      }
+                      if (data?.secondary_unit_title) {
+                        units.push({
+                          title: data?.secondary_unit_title,
+                          value: data?.conversion_rate,
+                        });
+                      }
+                      setUnits(units);
+                      if (index === totalFields - 1) {
+                        append(
+                          {
+                            name: "",
+                            quantity: "",
+                            rate: "",
+                            discountPercent: "",
+                            discountAmount: "",
+                            taxPercent: "",
+                            taxAmount: "",
+                            amount: "",
+                          },
+                          { shouldFocus: false }
+                        );
+                      }
                     }
-                    if (data?.secondary_unit_title) {
-                      units.push({
-                        title: data?.secondary_unit_title,
-                        value: data?.conversion_rate,
-                      });
-                    }
-                    setUnits(units);
                   }}
-                  {...field}
+                  addNewRow={() => {
+                    if (index === totalFields - 1) {
+                      append(
+                        {
+                          name: "",
+                          quantity: "",
+                          rate: "",
+                          discountPercent: "",
+                          discountAmount: "",
+                          taxPercent: "",
+                          taxAmount: "",
+                          amount: "",
+                        },
+                        { shouldFocus: false }
+                      );
+                    }
+                  }}
+                  value={value}
+                  {...rest}
                 />
               </FormItem>
             </td>
@@ -157,17 +223,31 @@ const InvoiceTableRow = ({
                 units={units}
                 currentUnitValue={currentUnitValue}
                 onUnitChange={(e) => {
-                  const salesPrice =
-                    form.getValues("invoiceItems")[index].name.sales_price;
+                  const salesPrice = invoiceItems[index].name.sales_price;
                   form.setValue(
                     `invoiceItems.${index}.rate`,
-                    (salesPrice / e).toFixed(2)
+                    Number((salesPrice / e).toFixed(2))
                   );
                   onUnitChange(e);
                 }}
                 name="quantity"
                 onChange={(value) => {
                   field.onChange(value);
+                  if (
+                    Number(value) >= wholeSale.wholesaleQuantity &&
+                    wholeSale.wholesaleQuantity
+                  ) {
+                    form.setValue(
+                      `invoiceItems.${index}.rate`,
+                      wholeSale.wholesalePrice
+                    );
+                  } else if (wholeSale.wholesaleQuantity) {
+                    const salesPrice = invoiceItems[index].name.sales_price;
+                    form.setValue(
+                      `invoiceItems.${index}.rate`,
+                      Number(salesPrice)
+                    );
+                  }
                   if (!value) {
                     form.setValue("totalAmount", "");
                   }
@@ -183,7 +263,7 @@ const InvoiceTableRow = ({
             return (
               <InvoiceInputCell
                 value={field.value}
-                name="amount"
+                name="rate"
                 onChange={(value) => {
                   field.onChange(value);
                   if (!value) {
@@ -207,6 +287,9 @@ const InvoiceTableRow = ({
                     onChange={(value) => {
                       const discountValue = Number(value) <= 100 ? value : 100;
                       field.onChange(discountValue);
+                      if (discountValue === 100) {
+                        form.setValue("totalAmount", "");
+                      }
                     }}
                   />
                 )}
@@ -226,9 +309,8 @@ const InvoiceTableRow = ({
                     name="discountAmount"
                     onChange={(value) => {
                       const totalAmount =
-                        Number(
-                          form.getValues("invoiceItems")[index]?.quantity
-                        ) * Number(form.getValues("invoiceItems")[index]?.rate);
+                        Number(invoiceItems[index]?.quantity) *
+                        Number(invoiceItems[index]?.rate);
                       if (totalAmount) {
                         const discountPercent = Number(
                           ((Number(value) * 100) / totalAmount).toFixed(2)
@@ -239,6 +321,7 @@ const InvoiceTableRow = ({
                             100
                           );
                           field.onChange(totalAmount);
+                          form.setValue("totalAmount", "");
                         } else {
                           form.setValue(
                             `invoiceItems.${index}.discountPercent`,
@@ -266,16 +349,15 @@ const InvoiceTableRow = ({
                   name="tax"
                   taxRate={taxRate}
                   type="number"
-                  taxAmount={form.getValues("invoiceItems")[index]?.taxAmount}
-                  onValueChange={(event) => {
-                    field.onChange(event);
+                  taxAmount={invoiceItems[index]?.taxAmount}
+                  onValueChange={(taxPercent) => {
+                    field.onChange(taxPercent);
                     const totalAmount =
-                      form.getValues("invoiceItems")[index]?.rate *
-                      form.getValues("invoiceItems")[index]?.quantity;
+                      invoiceItems[index]?.rate * invoiceItems[index]?.quantity;
                     const taxAmount =
-                      event === "None"
+                      taxPercent === "None"
                         ? 0
-                        : totalAmount * (Number(event) / 100);
+                        : totalAmount * (Number(taxPercent) / 100);
                     form.setValue(`invoiceItems.${index}.taxAmount`, taxAmount);
                   }}
                 />
@@ -290,36 +372,25 @@ const InvoiceTableRow = ({
             const handleAmountChange = (value) => {
               field.onChange(value);
               const totalAmount =
-                Number(form.getValues("invoiceItems")[index]?.quantity) *
-                Number(form.getValues("invoiceItems")[index]?.rate);
-              if (
-                Number(form.getValues("invoiceItems")[index]?.taxPercent) &&
-                totalAmount
-              ) {
+                Number(invoiceItems[index]?.quantity) *
+                Number(invoiceItems[index]?.rate);
+              if (Number(invoiceItems[index]?.taxPercent) && totalAmount) {
                 const rate =
                   Number(value) /
-                  (Number(form.getValues("invoiceItems")[index]?.quantity) *
-                    (1 +
-                      Number(
-                        form.getValues("invoiceItems")[index]?.taxPercent
-                      ) /
-                        100));
+                  (Number(invoiceItems[index]?.quantity) *
+                    (1 + Number(invoiceItems[index]?.taxPercent) / 100));
                 const taxAmount =
-                  Number(form.getValues("invoiceItems")[index]?.quantity) *
+                  Number(invoiceItems[index]?.quantity) *
                   rate *
-                  (Number(form.getValues("invoiceItems")[index]?.taxPercent) /
-                    100);
+                  (Number(invoiceItems[index]?.taxPercent) / 100);
                 form.setValue(`invoiceItems.${index}.rate`, rate.toFixed(2));
                 form.setValue(
                   `invoiceItems.${index}.taxAmount`,
                   taxAmount.toFixed(2)
                 );
-              } else if (
-                Number(form.getValues("invoiceItems")[index]?.quantity)
-              ) {
+              } else if (Number(invoiceItems[index]?.quantity)) {
                 const rate =
-                  Number(value) /
-                  Number(form.getValues("invoiceItems")[index]?.quantity);
+                  Number(value) / Number(invoiceItems[index]?.quantity);
                 form.setValue(`invoiceItems.${index}.rate`, rate.toFixed(2));
               }
               if (!value) {
@@ -330,6 +401,7 @@ const InvoiceTableRow = ({
               <InvoiceInputCell
                 value={field.value}
                 name="amount"
+                className="w-[12rem]"
                 lastCell={true}
                 onFocus={() => {
                   setIsAmountFocused(true);
@@ -343,7 +415,7 @@ const InvoiceTableRow = ({
                 onDeleteClick={() => {
                   remove(index);
                   if (index == 0) {
-                    form.setValue("totalAmount", "");
+                    clearAdditionalDetails();
                   }
                 }}
               />
@@ -355,14 +427,24 @@ const InvoiceTableRow = ({
         itemName={itemName}
         settings={settings}
         showItemDialog={showItemDialog}
-        setShowItemDialog={setShowItemDialog}
-        responseData={(data) => {
-          form.setValue(`invoiceItems.${index}.name`, data);
-          form.setValue(`invoiceItems.${index}.quantity`, 1);
-          form.setValue(
-            `invoiceItems.${index}.rate`,
-            Number(data?.sales_price)
-          );
+        setShowItemDialog={(val) => {
+          setShowItemDialog(val);
+          setTimeout(() => {
+            form.setFocus(`invoiceItems.${index}.name`);
+          }, 0);
+        }}
+        onItemCreate={(data) => {
+          update(index, {
+            name: data,
+            quantity: 1,
+            rate: Number(data?.sales_price),
+            discountPercent: "",
+            discountAmount: "",
+            taxPercent: "",
+            taxAmount: "",
+            amount: "",
+          });
+          form.setFocus(`invoiceItems.${index}.name`);
 
           const units = [];
           if (data?.primary_unit_title) {
@@ -420,11 +502,13 @@ const InvoiceInputCell = ({
     text = parts.length > 1 ? parts[0] + "." + parts[1] : parts[0];
     Number.isNaN(Number(text)) ? "" : onChange(text);
   };
+  const { preferences } = useUserStore();
+  const startIcon = preferences.currency.code;
   return (
     <td className={cn("relative p-0 h-12 border-soft border", className)}>
-      {name === "amount" && (
+      {(name === "amount" || name === "rate") && (
         <span className="absolute text-default inset-y-0 left-3 flex items-center pointer-events-none">
-          Rs.{" "}
+          {startIcon}
         </span>
       )}
       {name === "tax" ? (
@@ -454,7 +538,7 @@ const InvoiceInputCell = ({
               </Select>
             </div>
             <span className="absolute text-default inset-y-0 left-[4rem] flex items-center pointer-events-none">
-              Rs.{" "}
+              {startIcon}
             </span>
             <input
               value={taxAmount}
@@ -471,24 +555,24 @@ const InvoiceInputCell = ({
             onChange={handleChange}
             className={cn(
               "p-3 w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
-              name === "amount" && "px-10"
+              units[0]?.title && "pr-[65px] min-w-[7rem]"
             )}
             {...props}
           />
           {units[0]?.title && (
             <Select
               value={currentUnitValue}
-              onValueChange={(e) => {
-                onUnitChange(Number(e));
+              onValueChange={(unit) => {
+                onUnitChange(Number(unit));
               }}
             >
               <SelectTrigger
                 intent="ghost"
-                className="absolute right-1 bottom-1"
+                className="absolute right-1 bottom-1 top-1 my-auto p-1 h-7"
               >
                 <SelectValue placeholder="Unit" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="min-w-[8rem]">
                 {units.map(({ title, value }) => (
                   <SelectItemWithItemText key={value} value={value}>
                     {title}
@@ -513,7 +597,7 @@ const InvoiceInputCell = ({
       ) : name === "discountAmount" ? (
         <div className="relative">
           <span className="absolute left-3 inset-y-0 flex items-center">
-            Rs.
+            {startIcon}
           </span>
           <input
             className={cn(
@@ -527,7 +611,7 @@ const InvoiceInputCell = ({
         <input
           className={cn(
             "p-3 w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
-            name === "amount" && "px-10"
+            name === "amount" ? "px-10" : "pl-10"
           )}
           onChange={handleChange}
           {...props}
@@ -602,10 +686,12 @@ const DiscountCell = ({ name, onChange, decimalPlace = 2, ...props }) => {
     text = parts.length > 1 ? parts[0] + "." + parts[1] : parts[0];
     onChange(text);
   };
+  const { preferences } = useUserStore();
+  const startIcon = preferences.currency.code;
   return (
     <>
       {name === "discountPercent" ? (
-        <div className="relative w-[10rem] mr-[1px] border-r border-soft">
+        <div className="relative w-[5rem] mr-[1px] border-r border-soft">
           <input
             className={cn(
               "p-3 pr-[25px] w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
@@ -620,11 +706,11 @@ const DiscountCell = ({ name, onChange, decimalPlace = 2, ...props }) => {
       ) : (
         <div className="relative">
           <span className="absolute left-3 inset-y-0 flex items-center">
-            Rs.
+            {startIcon}
           </span>
           <input
             className={cn(
-              "p-3 pl-10 w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+              "p-3 pl-10 w-[9rem] h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             )}
             {...props}
             onChange={handleChange}

@@ -1,4 +1,3 @@
-"use client";
 import React, { useState } from "react";
 import { BodyMd, BodySm, HeadingSm } from "../../ui/typography";
 import { CaretRight } from "../../icons";
@@ -28,16 +27,17 @@ import {
 import Link from "next/link";
 import { useUpdateInvoiceSettings } from "@/query-mutations/invoice-settings";
 import { debounce } from "lodash";
-import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
+import { useBusinessStore } from "@/stores/business";
 
 export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
-  const { updateInvoiceSetting, invoiceSettings } = useFeatureSetting(
+  const { updateInvoiceSettings, invoiceSettings } = useBusinessStore(
     useShallow((state) => ({
-      invoiceSettings: state.invoiceSettings,
-      updateInvoiceSetting: state.updateInvoiceSetting,
+      invoiceSettings: state.settings.invoiceSettings,
+      updateInvoiceSettings: state.updateInvoiceSettings,
     }))
   );
+
   const [showSignatureDialog, setShowSignatureDialog] = useState(false);
   const { mutate } = useUpdateInvoiceSettings();
 
@@ -52,7 +52,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
           defaultValue={invoiceSettings?.defaultPrintType || "regular"}
           onValueChange={debounce((value) => {
             mutate({ meta: { default_print_type: value } });
-            updateInvoiceSetting({ defaultPrintType: value });
+            updateInvoiceSettings({ defaultPrintType: value });
           }, 300)}
         >
           <ButtonRadioItem
@@ -116,7 +116,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
                   showOnInvoice: invoiceSettings.showSignatureOnInvoice,
                 }}
                 mutate={mutate}
-                updateInvoiceSetting={updateInvoiceSetting}
+                updateInvoiceSetting={updateInvoiceSettings}
                 onClose={() => setShowSignatureDialog(false)}
               />
             </UploadSignatureDialogContent>
@@ -139,7 +139,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
                   showOnInvoice: invoiceSettings.showTermsAndConditionOnInvoice,
                 }}
                 mutationFn={(values) => {
-                  updateInvoiceSetting(snakeToCamelCase(values));
+                  updateInvoiceSettings(snakeToCamelCase(values));
                   mutate({ meta: { ...values } });
                 }}
               />
@@ -156,7 +156,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
           <Select
             defaultValue={invoiceSettings?.printTextSize || textSizes[0].value}
             onValueChange={debounce((value) => {
-              updateInvoiceSetting({ printTextSize: value });
+              updateInvoiceSettings({ printTextSize: value });
               mutate({ meta: { print_text_size: value } });
             }, 300)}
           >
@@ -178,18 +178,23 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
         >
           <Select
             defaultValue={
-              invoiceSettings?.printPageSize ||
-              invoiceSettings?.defaultPrintType === "regular"
-                ? pageSizesRegular[0].value
-                : pageSizesThermal[0].value
+              invoiceSettings?.printPageSize || pageSizesRegular[0].value
             }
+            onValueChange={debounce((value) => {
+              updateInvoiceSettings({ printPageSize: value });
+              mutate({ meta: { print_page_size: value } });
+            }, 300)}
           >
             <SelectTrigger intent="ghost">
               <SelectValue placeholder="Page Size" />
             </SelectTrigger>
-            <PageSizesSelectContent
-              type={invoiceSettings?.defaultPrintType || "regular"}
-            />
+            <SelectContent>
+              {pageSizesRegular.map(({ label, value }) => (
+                <SelectItemWithItemText key={value} value={value}>
+                  {label}
+                </SelectItemWithItemText>
+              ))}
+            </SelectContent>
           </Select>
         </SettingsCardWrapper>
       </InvoiceSettingsSectionWrapper>
@@ -212,7 +217,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
                     ""
                   }
                   onValueChange={debounce((value) => {
-                    updateInvoiceSetting({ defaultAccount: value });
+                    updateInvoiceSettings({ defaultAccount: value });
                     mutate({ meta: { default_account: value } });
                   }, 300)}
                 >
@@ -244,7 +249,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
                   defaultChecked={invoiceSettings?.[value]}
                   onCheckedChange={debounce((checked) => {
                     const mutateData = { [value]: checked };
-                    updateInvoiceSetting({ [value]: checked });
+                    updateInvoiceSettings({ [value]: checked });
                     mutate({ meta: { [mutateValue]: checked } });
                   }, 300)}
                 />
@@ -291,19 +296,6 @@ const SettingsCardWrapper = ({
       </div>
       {children}
     </div>
-  );
-};
-
-const PageSizesSelectContent = ({ type = "regular" }) => {
-  const options = type === "regular" ? pageSizesRegular : pageSizesThermal;
-  return (
-    <SelectContent>
-      {options.map(({ label, value }) => (
-        <SelectItemWithItemText key={value} value={value}>
-          {label}
-        </SelectItemWithItemText>
-      ))}
-    </SelectContent>
   );
 };
 
@@ -535,8 +527,8 @@ const customizationOptions = [
   },
   {
     title: "Show Party Balance on Invoice",
-    value: "showPartyBalanceOnInvoie",
-    mutateValue: "show_party_balance_on_invoie",
+    value: "showPartyBalanceOnInvoice",
+    mutateValue: "show_party_balance_on_invoice",
   },
   {
     title: "Show Item Description on Invoice",

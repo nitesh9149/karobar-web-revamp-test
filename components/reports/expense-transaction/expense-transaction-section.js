@@ -46,7 +46,7 @@ import {
   useAllIncomeExpenseCategories,
   useIncomeExpenseTransactions,
   useIncomeExpenseTransactionsOverview,
-} from "@/query-mutations/income-expense";
+} from "@/features/income-expense/queries-mutations";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";

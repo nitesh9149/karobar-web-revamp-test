@@ -1,10 +1,6 @@
 import { TextHoverCard } from "@/components/hover-cards";
 import { EditIcon, TrashIcon } from "@/components/icons";
 import {
-  AddEditCategoryForm,
-  CategoryDialogContent,
-} from "@/components/income-expense/add-edit-income-expense-category-form";
-import {
   AlertDialog,
   AlertDialogCancel,
   AlertDialogContentBasic,
@@ -34,12 +30,16 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import {
+  AddEditCategoryForm,
+  CategoryDialogContent,
+} from "@/features/income-expense/components/add-edit-income-expense-category-form";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useToast } from "@/hooks/use-toast";
 import {
   useAllIncomeExpenseCategories,
   useDeleteIncomeExpenseCategory,
-} from "@/query-mutations/income-expense";
+} from "@/features/income-expense/queries-mutations";
 import Image from "next/image";
 import { useState } from "react";
 
@@ -48,6 +48,7 @@ function ManageIncomeExpenseCategoriesTable({ type, debouncedSearch }) {
     params: {
       search: debouncedSearch,
       type: type,
+      details: true,
     },
   });
   const currencyFormatter = useCurrencyPositionFormatter();

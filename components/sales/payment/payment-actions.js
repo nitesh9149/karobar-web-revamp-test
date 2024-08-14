@@ -39,7 +39,6 @@ import {
   PaymentDialogContent,
   PaymentForm,
 } from "./payment-form";
-import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { useDeletePayment } from "@/features/payment/queries-mutations";
 
 const PaymentActions = ({
@@ -47,6 +46,7 @@ const PaymentActions = ({
   paymentDetails,
   isPdfActions = false,
   disabled = false,
+  paymentMethods,
 }) => {
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -56,8 +56,6 @@ const PaymentActions = ({
     setDropdownOpen,
     handleDialogItemOpenChange,
   } = useDialogWithDropdown();
-
-  const { data: paymentMethods } = usePaymentAccounts();
   return (
     <div>
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
@@ -76,7 +74,7 @@ const PaymentActions = ({
           <TooltipContent title="More Actions" />
         </Tooltip>
         <DropdownMenuContent align="end" hidden={dialogOpen}>
-          {isPdfActions && (
+          {/* {isPdfActions && (
             <>
               <DropdownMenuItem>
                 <DropdownMenuIcon>
@@ -93,7 +91,7 @@ const PaymentActions = ({
               <DropdownMenuSeparator />
               <DropdownMenuLabel>Actions</DropdownMenuLabel>
             </>
-          )}
+          )} */}
           <Dialog
             open={showPaymentDialog}
             onOpenChange={() => {
@@ -115,7 +113,6 @@ const PaymentActions = ({
                 </>
               </DropdownMenuItem>
             </DialogTrigger>
-
             <PaymentDialogContent type={type} isEditMode>
               <PaymentForm
                 paymentDetails={paymentDetails}

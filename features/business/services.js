@@ -5,6 +5,13 @@ async function getBusinessList() {
   return response.data.results;
 }
 
+async function getBusinessDetailWithRolesAndPermissions(id) {
+  const response = await authAxios.get(
+    `/business/${id}/roles-and-permissions/`
+  );
+  return response.data;
+}
+
 async function getBusinessDetail(id) {
   const response = await authAxios.get(`/business/${id}/`);
   return response.data;
@@ -21,10 +28,9 @@ async function createBusiness(payload) {
 }
 
 async function updateBusinessInfo(formData) {
-  const response = await authAxios.patch(
-    `/business/${formData.get("idx")}/`,
-    formData
-  );
+  const businessIdx = formData.get("idx");
+
+  const response = await authAxios.patch(`/business/${businessIdx}/`, formData);
   return response.data;
 }
 
@@ -34,4 +40,5 @@ export {
   createBusiness,
   updateBusinessInfo,
   getBusinessDetail,
+  getBusinessDetailWithRolesAndPermissions,
 };

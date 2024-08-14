@@ -9,36 +9,50 @@ import {
 import Image from "next/image";
 import { NextSeo } from "next-seo";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
-import { IncomeExpensePageAction } from "@/components/income-expense/income-expense-page-action";
-import { Filter, sortByOptions } from "@/components/income-expense/filter";
-import { IncomeExpenseTable } from "@/components/income-expense/income-expense-table";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useDebounce } from "@/hooks/use-debounce";
 import { formatBackendDate, incrementSerialNumber } from "@/utils";
-import { AddEditIncomeExpenseDialog } from "@/components/income-expense/add-edit-income-expense-dialog";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import {
   useInfiniteTransactions,
   useSerialNumbers,
 } from "@/features/transaction/queries-mutations";
+import { IncomeExpensePageAction } from "@/features/income-expense/components/income-expense-page-action";
+import {
+  Filter,
+  sortByOptions,
+} from "@/features/income-expense/components/filter";
+import { IncomeExpenseTable } from "@/features/income-expense/components/income-expense-table";
+import { AddEditIncomeExpenseDialog } from "@/features/income-expense/components/add-edit-income-expense-dialog";
+import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 
 export default function IncomesPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [category, setCategory] = useState("all");
+  const [selectedPaymentMode, setSelectedPaymentMode] = useState("all");
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
     range: undefined,
   });
   const debouncedSearchValue = useDebounce(searchTerm);
   const { data: paymentMethods } = usePaymentAccounts();
-  const { data: serialNumbers } = useSerialNumbers();
-  const prevSerialNumber = incrementSerialNumber(serialNumbers, "income");
+
+  const {
+    data: serialNumbers,
+    isLoading: isSerialLoading,
+    isFetching: isSerialFetching,
+  } = useSerialNumbers();
+  const prevSerialNumber = useIncrementSerialNumber({
+    data: serialNumbers,
+    type: "income",
+  });
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
     useInfiniteTransactions({
       type: "income",
       page_size: 15,
       search: debouncedSearchValue,
+      from_account: selectedPaymentMode === "all" ? null : selectedPaymentMode,
       start_date: formatBackendDate(selectedDate?.from),
       end_date: formatBackendDate(selectedDate?.to),
       ordering: sortBy,
@@ -52,6 +66,7 @@ export default function IncomesPage() {
     !debouncedSearchValue &&
     sortBy === sortByOptions[0].value &&
     category === "all" &&
+    selectedPaymentMode === "all" &&
     !selectedDate.from &&
     !selectedDate.to;
   return (
@@ -65,6 +80,7 @@ export default function IncomesPage() {
             }`}
           >
             <IncomeExpensePageAction
+              isSerialLoading={isSerialLoading || isSerialFetching}
               paymentMethods={paymentMethods}
               prevSerialNumber={prevSerialNumber}
               type="income"
@@ -77,15 +93,19 @@ export default function IncomesPage() {
               setSearchTerm={setSearchTerm}
               selectedDate={selectedDate}
               setSelectedDate={setSelectedDate}
+              selectedPaymentMode={selectedPaymentMode}
+              setSelectedPaymentMode={setSelectedPaymentMode}
               sortBy={sortBy}
               setSortBy={setSortBy}
               category={category}
               setCategory={setCategory}
+              paymentMethods={paymentMethods}
             />
             <IncomeExpenseTable
               type="income"
               incomeExpenseList={incomeExpenseList}
               incomeExpenseCount={incomeExpenseCount}
+              paymentMethods={paymentMethods}
               isLoading={isLoading}
               isFetching={isFetching}
               fetchNextPage={fetchNextPage}
@@ -117,6 +137,7 @@ export default function IncomesPage() {
             <EmptyFooter>
               <AddEditIncomeExpenseDialog
                 type="income"
+                isSerialLoading={isSerialLoading || isSerialFetching}
                 paymentMethods={paymentMethods}
                 prevSerialNumber={prevSerialNumber}
               />

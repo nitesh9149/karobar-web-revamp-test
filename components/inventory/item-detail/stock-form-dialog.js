@@ -54,7 +54,6 @@ import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
-import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
 import { UnitsInputWIthSelect } from "../add-item/low-stock-section";
 import {
@@ -64,6 +63,7 @@ import {
   AlertDialogFooter,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { useBusinessStore } from "@/stores/business";
 
 function StockDialogContent({ title, children, ...props }) {
   return (
@@ -106,9 +106,9 @@ function StockForm({
 }) {
   const quantityFormatter = useQuantityFormatter();
   //for quantity related inputs, we access decimal places from inv settings
-  const { inventorySettings } = useFeatureSetting(
+  const { inventorySettings } = useBusinessStore(
     useShallow((state) => ({
-      inventorySettings: state.inventorySettings,
+      inventorySettings: state.settings.inventorySettings,
     }))
   );
 
@@ -120,15 +120,15 @@ function StockForm({
     defaultValues: {
       quantity: {
         stock: initialValues?.quantity
-          ? parseFloat(initialValues.quantity)
+          ? Number(initialValues.quantity ?? 0)
           : "",
-        type: "primary",
+        type: initialValues?.secondary_unit ? "secondary" : "primary",
       },
       rate: isEditMode
-        ? parseFloat(initialValues?.rate || 0)
+        ? Number(initialValues?.rate || 0)
         : type === "add"
-        ? parseFloat(item?.purchase_price) || 0
-        : parseFloat(item?.sales_price) || 0,
+        ? Number(item?.purchase_price) || 0
+        : Number(item?.sales_price) || 0,
       date: initialValues?.date || new Date(),
       note: initialValues?.note || "",
     },
@@ -187,17 +187,13 @@ function StockForm({
 
   function onSubmit(values) {
     const { quantity, rate, note, date } = values;
-    const convertedQuantity =
-      quantity?.type === "secondary"
-        ? quantity?.stock / item?.conversion_rate || 1
-        : quantity?.stock;
     const payload = {
       rate: convertToFloat(rate),
       note,
       date,
-      quantity: convertToFloat(convertedQuantity),
+      quantity: Number(quantity?.stock ?? 0),
       type,
-      secondary_unit: true,
+      secondary_unit: quantity?.type === "secondary",
     };
     if (isEditMode) {
       return addReduceMutation.mutate({ id: initialValues.idx, ...payload });
@@ -206,13 +202,17 @@ function StockForm({
   }
 
   const watchQuantity = form.watch("quantity");
-
+  const isQuantityDirty = "quantity" in form.formState.dirtyFields;
   const newStock =
     watchQuantity?.type === "secondary"
-      ? watchQuantity?.stock / (item?.conversion_rate || 1)
+      ? Number(watchQuantity.stock) / Number(item?.conversion_rate ?? 1)
       : watchQuantity?.type === "primary"
-      ? watchQuantity?.stock
-      : watchQuantity;
+      ? Number(watchQuantity.stock)
+      : Number(watchQuantity);
+
+  const transactionQuantity = initialValues?.secondary_unit
+    ? Number(initialValues?.quantity) / Number(item?.conversion_rate)
+    : Number(initialValues?.quantity) ?? 0;
 
   return (
     <Form {...form}>
@@ -240,6 +240,38 @@ function StockForm({
                         intent="transparent"
                         value={value}
                         onChange={onChange}
+                        onInputChange={(val) =>
+                          onChange({ ...value, stock: val })
+                        }
+                        onSelectChange={(val) => {
+                          onChange({ ...value, type: val });
+                          if (val === "secondary") {
+                            //if the type is secondary use secondary_unit_Sales_price else sales or purchase_price divided by conversion_rate
+                            const updateRate =
+                              type === "add"
+                                ? Number(item?.purchase_price) > 0
+                                  ? Number(item.purchase_price) /
+                                    Number(item?.conversion_rate || 1)
+                                  : 0
+                                : Number(item?.secondary_unit_sales_price) > 0
+                                ? Number(item.secondary_unit_sales_price)
+                                : Number(item?.sales_price) > 0
+                                ? Number(item.sales_price) /
+                                  Number(item?.conversion_rate || 1)
+                                : 0;
+                            form.setValue(
+                              "rate",
+                              parseFloat(updateRate.toFixed(2))
+                            );
+                          } else {
+                            form.setValue(
+                              "rate",
+                              type === "add"
+                                ? Number(item?.purchase_price ?? 0)
+                                : Number(item?.sales_price ?? 0)
+                            );
+                          }
+                        }}
                         conversionRate={item?.conversion_rate || 1}
                         options={[
                           {
@@ -263,7 +295,9 @@ function StockForm({
                           onChange={(val) => onChange({ ...value, stock: val })}
                           className={item?.primary_unit_title && "pr-16"}
                           endIcon={
-                            item?.primary_unit_title && item.primary_unit_title
+                            disableField
+                              ? initialValues?.unit_title
+                              : item?.primary_unit_title
                           }
                           {...rest}
                         />
@@ -281,18 +315,28 @@ function StockForm({
                     {item?.primary_unit_title}
                   </BodySm>
                 </p>
-                {watchQuantity?.stock && !isEditMode && (
+                {!disableField && watchQuantity?.stock && isQuantityDirty && (
                   <p className="space-x-1">
                     <BodySm as="span">New Stock:</BodySm>
                     <BodySm as="span" className="text-default font-medium">
                       {type === "add"
+                        ? isEditMode
+                          ? quantityFormatter(
+                              Number(item?.net_quantity ?? 0) -
+                                transactionQuantity +
+                                newStock
+                            )
+                          : quantityFormatter(
+                              Number(item?.net_quantity ?? 0) + newStock
+                            )
+                        : isEditMode
                         ? quantityFormatter(
-                            parseFloat(item?.net_quantity ?? 0) +
-                              parseFloat(newStock)
+                            Number(item?.net_quantity ?? 0) +
+                              transactionQuantity -
+                              newStock
                           )
                         : quantityFormatter(
-                            parseFloat(item?.net_quantity ?? 0) -
-                              parseFloat(newStock)
+                            Number(item?.net_quantity ?? 0) - newStock
                           )}{" "}
                       {item?.primary_unit_title || ""}
                     </BodySm>
@@ -311,6 +355,7 @@ function StockForm({
                     </FormLabel>
                     <FormControl>
                       <PositiveDecimalInput
+                        decimalPlace={2}
                         intent="transparent"
                         startIcon="Rs."
                         disabled={disableField}
@@ -426,6 +471,19 @@ function StockForm({
       </form>
     </Form>
   );
+}
+
+//to get current stock at that point in time
+function getCurrentStock({
+  netQuantity = 0,
+  quantity = 0,
+  conversionRate = 1,
+  isSecondaryUnit = false,
+}) {
+  const totalChange = isSecondaryUnit
+    ? Number(quantity) / Number(conversionRate)
+    : Number(quantity);
+  return Number(netQuantity - totalChange);
 }
 
 function createBatchStockSchema(type) {

@@ -103,7 +103,12 @@ const DefaultUnitForm = ({
                     <FormControl>
                       <UnitsComboBox
                         value={field.value}
-                        onChange={(value) => field.onChange(value)}
+                        onChange={(value) => {
+                          if (!value) {
+                            form.setValue("conversionRate", "");
+                          }
+                          field.onChange(value);
+                        }}
                         units={units}
                         disabledUnit={watchSecondaryUnit}
                         placeholder={
@@ -124,7 +129,12 @@ const DefaultUnitForm = ({
                     <FormControl>
                       <UnitsComboBox
                         value={field.value}
-                        onChange={(value) => field.onChange(value)}
+                        onChange={(value) => {
+                          if (!value) {
+                            form.setValue("conversionRate", "");
+                          }
+                          field.onChange(value);
+                        }}
                         units={units}
                         disabledUnit={watchPrimaryUnit}
                         placeholder={
@@ -271,7 +281,7 @@ UnitsComboBox.displayName = "UnitsComboBox";
 
 const defaultUnitSchema = z
   .object({
-    primaryUnit: z.string().min(1, { message: "Primary Unit is required" }),
+    primaryUnit: z.any().optional(),
     secondaryUnit: z.any().optional(),
     conversionRate: z.coerce
       .number({ invalid_type_error: "Conversion Rate must be a valid number" })
@@ -279,10 +289,19 @@ const defaultUnitSchema = z
   })
   .refine(
     (val) =>
+      //primaryUnit is required if secondary unit is selected
+      val.secondaryUnit === "" || val.primaryUnit !== "",
+    {
+      message: "Primary Unit is required.",
+      path: ["primaryUnit"],
+    }
+  )
+  .refine(
+    (val) =>
       // Check if both primaryUnit and secondaryUnit are selected
       val.primaryUnit === "" ||
       val.secondaryUnit === "" ||
-      val.conversionRate >= 0.1,
+      val.conversionRate >= 0.01,
     {
       message: "Conversion Rate is required.",
       path: ["conversionRate"],

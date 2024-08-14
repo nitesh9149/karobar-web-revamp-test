@@ -17,7 +17,6 @@ import {
   restoreTransaction,
   updateTransaction,
 } from "./services";
-import { useBusiness } from "@/context/business";
 import { partyKeys } from "../parties/queries-mutations";
 import { paymentAccountKeys } from "../payment-accounts/queries-mutations";
 
@@ -51,12 +50,9 @@ function useInfiniteTransactions(params, options) {
 }
 
 function useDeletedTransactions(params, options) {
-  const {
-    business: { business },
-  } = useBusiness();
   return useInfiniteQuery({
     initialPageParam: 1,
-    queryKey: ["transactions", "list", "deleted", business.idx, params],
+    queryKey: ["transactions", "list", "deleted", params],
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
@@ -106,14 +102,11 @@ function useAddOrDeletePrefix({
 
 function useRestoreTransaction({ onSuccess, onError } = {}) {
   const queryClient = useQueryClient();
-  const {
-    business: { business },
-  } = useBusiness();
   return useMutation({
     mutationFn: restoreTransaction(),
     onSuccess(data) {
       queryClient.invalidateQueries({
-        queryKey: ["transactions", "list", "deleted", business.idx],
+        queryKey: ["transactions", "list", "deleted"],
       });
       onSuccess?.(data);
     },
@@ -143,12 +136,10 @@ function useDeleteTransactionPermanently({ onSuccess, onError } = {}) {
 function useDeleteTransaction({ onSuccess, ...rest } = {}) {
   const invalidateAllQueriesRelatedToTransactions =
     useInvalidateAllQueriesRelatedToTransaction();
-
   return useMutation({
     mutationFn: deleteTransaction,
     onSuccess: (data) => {
       onSuccess?.(data);
-
       invalidateAllQueriesRelatedToTransactions();
     },
     ...rest,
@@ -174,7 +165,6 @@ function useUpdateTransaction({ onSuccess, ...rest } = {}) {
 
 function useInvalidateAllQueriesRelatedToTransaction() {
   const queryClient = useQueryClient();
-
   return () => {
     queryClient.invalidateQueries({ queryKey: partyKeys.lists() });
     queryClient.invalidateQueries({ queryKey: partyKeys.details() });
@@ -183,6 +173,9 @@ function useInvalidateAllQueriesRelatedToTransaction() {
     queryClient.invalidateQueries({ queryKey: paymentAccountKeys.details() });
 
     queryClient.invalidateQueries({ queryKey: transactionKeys.lists() });
+    queryClient.invalidateQueries({
+      queryKey: transactionKeys.serialNumbers(),
+    });
   };
 }
 

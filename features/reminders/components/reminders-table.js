@@ -27,7 +27,7 @@ import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
-import { useDeleteReminder } from "../queries-mutations.";
+import { useDeleteReminder } from "../queries-mutations";
 
 function RemindersTable({
   remindersList,
@@ -117,14 +117,14 @@ function RemindersTable({
                 <TableCell>
                   <div className="gap-x-2 flex items-center">
                     <AddEditReminderDialog
+                      editMode
+                      reminderIdx={idx}
                       reminderDetail={{
                         title: title,
                         type: type,
                         datetime: datetime,
                         frequency: frequency,
                       }}
-                      reminderIdx={idx}
-                      mode="Edit"
                     />
                     <DeleteReminderModal idx={idx} />
                   </div>

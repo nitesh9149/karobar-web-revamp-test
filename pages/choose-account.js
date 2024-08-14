@@ -15,17 +15,21 @@ import Avatar from "@/components/avatar";
 import { Button } from "@/components/ui/button";
 import { LogoutIcon } from "@/components/icons";
 import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
-import { useBusiness } from "@/context/business";
 import { Fragment, useState } from "react";
 import { NextSeo } from "next-seo";
 import { ProtectedLayoutWrapper } from "@/layouts/protected";
 import { PROFILE_TYPES } from "@/data/constants";
 import { useUserStore } from "@/stores/user";
+import { useBusinessStore } from "@/stores/business";
+import { useRouter } from "next/router";
+import { useQueryClient } from "@tanstack/react-query";
 
 function ChooseAccountPage() {
-  const user = useUserStore((state) => state.user);
+  const router = useRouter();
+  const queryClient = useQueryClient();
   const [account, setAccount] = useState(null);
-  const { setBusinessInfo } = useBusiness();
+  const user = useUserStore((state) => state.user);
+  const switchBusiness = useBusinessStore((state) => state.switchBusiness);
   const businesses = user.businesses;
 
   return (
@@ -74,7 +78,10 @@ function ChooseAccountPage() {
                   intent={active ? "primaryAccentBordered" : "outline"}
                   onClick={() => {
                     setAccount(business);
-                    setBusinessInfo(business);
+                    switchBusiness(business.business.idx, () => {
+                      router.push("/");
+                      queryClient.removeQueries({ queryKey: ["business"] });
+                    });
                   }}
                 >
                   <Avatar

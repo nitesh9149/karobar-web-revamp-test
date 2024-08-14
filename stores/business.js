@@ -1,0 +1,102 @@
+import { BUSINESS_IDX } from "@/data/constants";
+import { getBusinessDetailWithRolesAndPermissions } from "@/features/business/services";
+import { snakeToCamelCase } from "@/utils";
+import Cookies from "js-cookie";
+import { create } from "zustand";
+
+const useBusinessStore = create((set) => ({
+  role: null,
+  business: null,
+  prepareForBusinessSwitch: false,
+  permissions: null,
+  settings: null,
+
+  updateBusinessInfo(updatedData) {
+    set((state) => ({
+      business: {
+        ...state.business,
+        ...updatedData,
+      },
+    }));
+  },
+
+  async fetchAndPopulateBusinessStore() {
+    const businessIdx = Cookies.get(BUSINESS_IDX);
+    if (businessIdx) {
+      const data = await getBusinessDetailWithRolesAndPermissions(businessIdx);
+      const formattedData = snakeToCamelCase(data);
+      Cookies.set(BUSINESS_IDX, formattedData.business.idx, { expires: 30 });
+      set({
+        permissions: formattedData.permissions,
+        role: formattedData.role,
+        business: formattedData.business,
+        settings: formattedData.business.meta,
+      });
+    }
+  },
+
+  async switchBusiness(businessIdx, cb) {
+    set({ prepareForBusinessSwitch: true });
+    const data = await getBusinessDetailWithRolesAndPermissions(businessIdx);
+    const formattedData = snakeToCamelCase(data);
+    set({
+      prepareForBusinessSwitch: false,
+      permissions: formattedData.permissions,
+      role: formattedData.role,
+      business: formattedData.business,
+      settings: formattedData.business.meta,
+    });
+    Cookies.set(BUSINESS_IDX, formattedData.business.idx, { expires: 30 });
+    cb();
+  },
+
+  updatePartySettings(updatedInfo) {
+    set((state) => ({
+      settings: {
+        ...state.settings,
+        partySettings: {
+          ...state.settings.partySettings,
+          ...updatedInfo,
+        },
+      },
+    }));
+  },
+
+  updateInvoiceSettings(updates) {
+    set((state) => ({
+      settings: {
+        ...state.settings,
+        invoiceSettings: {
+          ...state.settings.invoiceSettings,
+          ...updates,
+        },
+      },
+    }));
+  },
+
+  updateInventorySettings(updates) {
+    set((state) => ({
+      settings: {
+        ...state.settings,
+        inventorySettings: {
+          ...state.settings.inventorySettings,
+          ...updates,
+        },
+      },
+    }));
+  },
+
+  updateTransactionSettings(updates) {
+    set((state) => ({
+      settings: {
+        ...state.settings,
+        transactionSettings: {
+          ...state.settings.transactionSettings,
+          ...updates,
+        },
+      },
+    }));
+  },
+}));
+
+export { useBusinessStore };

@@ -8,9 +8,9 @@ import { useItemBulkCreate } from "@/query-mutations/items";
 import { PARTIES } from "./import-btn";
 import { itemColumns } from "./items/items-table";
 import { partyColumns } from "./parties/parties-table";
-import { useFeatureSetting } from "@/context/feature-setting";
 import { useShallow } from "zustand/react/shallow";
 import { usePartyBulkCreate } from "@/features/parties/queries-mutations";
+import { useBusinessStore } from "@/stores/business";
 
 const customDropzoneMessage = {
   "file-invalid-type": {
@@ -59,9 +59,10 @@ const formatNumber = (num, size = 2) => {
 //maxrows is 501 since header is counted as a row
 function CsvDropzone({ type, populate, maxRows = 501 }) {
   //for quantity related inputs, we access decimal places from inv settings
-  const { inventorySettings } = useFeatureSetting(
+
+  const { inventorySettings } = useBusinessStore(
     useShallow((state) => ({
-      inventorySettings: state.inventorySettings,
+      inventorySettings: state.settings.inventorySettings,
     }))
   );
 

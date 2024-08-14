@@ -7,8 +7,6 @@ import {
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
-import { incrementSerialNumber } from "@/utils";
-import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 
 const AddPaymentDialog = ({
   type,
@@ -17,9 +15,6 @@ const AddPaymentDialog = ({
   removeSaveAndNew = false,
 }) => {
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);
-  const { data } = useSerialNumbers();
-  const serialNumber = incrementSerialNumber(data, type);
-
   return (
     <>
       <Dialog open={showPaymentDialog} onOpenChange={setShowPaymentDialog}>
@@ -28,10 +23,8 @@ const AddPaymentDialog = ({
             Add {PAYMENT_TYPE_TITLE[type]}
           </Button>
         </DialogTrigger>
-
-        <PaymentDialogContent type={type}>
+        <PaymentDialogContent type={type} isEditMode={false}>
           <PaymentForm
-            serialNumber={serialNumber}
             paymentDetails={paymentDetails || null}
             paymentMethods={paymentMethods}
             closeDialog={() => setShowPaymentDialog(false)}

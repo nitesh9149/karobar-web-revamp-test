@@ -1,10 +1,10 @@
 import React from "react";
-import { ReportIssueCard } from "@/components/help-and-supports/report-issue-card";
-import { FeedbackCard } from "@/components/help-and-supports/feedback-card";
+import { ReportIssueCard } from "@/features/support/components/report-issue-card";
+import { FeedbackCard } from "@/features/support/components/feedback-card";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { ContactFollowGroupSection } from "@/components/contact-follow-group-section";
-import { FaqCategoriesListSection } from "@/components/help-and-supports/faq-categories-list-section";
 import { NextSeo } from "next-seo";
+import { FaqCategoriesListSection } from "@/features/support/components/faq-categories-list-section";
 
 export default function HelpAndSupportsPage() {
   return (

@@ -1,4 +1,3 @@
-import { useBusiness } from "@/context/business";
 import { useToast } from "@/hooks/use-toast";
 import {
   changeShareCode,
@@ -8,6 +7,7 @@ import {
   deletePartyCategory,
   deletePartyOpeningBalance,
   deletePartySettingCustomField,
+  enableShareLinkAndGenerateShareCode,
   getPartiesList,
   getPartyCategories,
   getPartyDetail,
@@ -26,6 +26,7 @@ import {
 } from "@tanstack/react-query";
 import { useRouter } from "next/router";
 import { transactionKeys } from "../transaction/queries-mutations";
+import { useBusinessStore } from "@/stores/business";
 
 export const partyKeys = {
   all: ["business", "party"],
@@ -42,7 +43,7 @@ export const partyKeys = {
   detail: (id) => [...partyKeys.details(), id],
 };
 
-function useInfinitePartiesList({ params } = {}) {
+function useInfinitePartiesList({ params, ...options } = {}) {
   return useInfiniteQuery({
     initialPageParam: 1,
     queryKey: partyKeys.infiniteList(params),
@@ -51,6 +52,7 @@ function useInfinitePartiesList({ params } = {}) {
     },
     placeholderData: keepPreviousData,
     queryFn: ({ pageParam }) => getPartiesList({ page: pageParam, ...params }),
+    ...options,
   });
 }
 
@@ -94,7 +96,7 @@ function useCreateOrUpdatePartyCategory(editMode, { onSuccess, onError }) {
   });
 }
 
-function useDeletePartyCategory({ onSuccess }) {
+function useDeletePartyCategory({ onSuccess, onError }) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: deletePartyCategory,
@@ -103,6 +105,10 @@ function useDeletePartyCategory({ onSuccess }) {
         queryKey: partyKeys.categoryLists(),
       });
       onSuccess?.(data);
+    },
+
+    onError: (error) => {
+      onError?.(error);
     },
   });
 }
@@ -121,9 +127,7 @@ function useDeleteParty({ onSuccess }) {
 function useDeletePartySettingsCustomField({ onSuccess }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const {
-    business: { business },
-  } = useBusiness();
+  const business = useBusinessStore((state) => state.business);
 
   return useMutation({
     mutationFn: deletePartySettingCustomField(business.idx),
@@ -139,6 +143,22 @@ function useDeletePartySettingsCustomField({ onSuccess }) {
   });
 }
 
+function useEnableShareLinkAndGenerateShareCode(partyIdx, { onSuccess }) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: enableShareLinkAndGenerateShareCode,
+    onSuccess(data) {
+      onSuccess?.(data);
+      queryClient.invalidateQueries({
+        queryKey: partyKeys.detail(partyIdx),
+      });
+    },
+    onError(error) {
+      console.log({ error });
+    },
+  });
+}
+
 function useChangePartyShareCode(partyIdx, { onSuccess }) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -149,6 +169,7 @@ function useChangePartyShareCode(partyIdx, { onSuccess }) {
         queryKey: partyKeys.detail(partyIdx),
       });
     },
+
     onError(error) {
       console.log({ error });
     },
@@ -171,6 +192,7 @@ function useCreateOrUpdateParty({ editMode, onSuccess, onError }) {
         queryClient.invalidateQueries({
           queryKey: partyKeys.detail(partyId),
         });
+
       onSuccess?.(data);
     },
     onError(errorResponse) {
@@ -180,12 +202,10 @@ function useCreateOrUpdateParty({ editMode, onSuccess, onError }) {
 }
 
 function useUpdatePartySettings({ onSuccess, onError } = {}) {
-  const {
-    business: { business },
-  } = useBusiness();
+  const businessIdx = useBusinessStore((state) => state.business.idx);
 
   return useMutation({
-    mutationFn: updatePartySettings(business.idx),
+    mutationFn: updatePartySettings(businessIdx),
     onSuccess(data) {
       onSuccess?.(data);
     },
@@ -259,6 +279,7 @@ export {
   useDeleteParty,
   useDeletePartyCategory,
   useDeletePartySettingsCustomField,
+  useEnableShareLinkAndGenerateShareCode,
   usePartyBulkCreate,
   useUpdatePartyOpeningBalance,
   useDeletePartyOpeningBalance,
