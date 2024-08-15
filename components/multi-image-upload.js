@@ -2,12 +2,11 @@ import Image from "next/image";
 import React, { useCallback, useEffect, useState } from "react";
 import { IconButton } from "./ui/icon-button";
 import { cn } from "@/utils";
-import { useDropzone } from "react-dropzone";
-import { toast } from "@/hooks/use-toast";
+import { useImageDropzone } from "@/hooks/use-image-dropzone";
 
 // This component is used when you use image_1, image_2 and so on
 // for initialization
-export const MultiImageUploadOnDeletionOrder = ({
+const MultiImageUploadOnDeletionOrder = ({
   value,
   onChange,
   imageCount = 3,
@@ -18,29 +17,7 @@ export const MultiImageUploadOnDeletionOrder = ({
   const [deletionOrderIdx, setDeletionOrderIdx] = useState([]);
 
   const onDrop = useCallback(
-    (acceptedFiles, fileRejections) => {
-      fileRejections.forEach((rejection) => {
-        if (rejection.errors.some((e) => e.code === "file-too-large")) {
-          toast({
-            intent: "destructiveOutline",
-            title: "File too large",
-          });
-        }
-      });
-
-      // Check if any file has a name longer than 100 characters
-      const hasLongNameFile = acceptedFiles.some(
-        (file) => file.name.length > 100
-      );
-      if (hasLongNameFile) {
-        toast({
-          intent: "destructiveOutline",
-          title:
-            "One or more files have names that are too long. Please use names with 100 characters or fewer.",
-        });
-        return; // Skip all files
-      }
-
+    (acceptedFiles) => {
       const filteredValues = value?.filter(Boolean);
       const remainingSlots = imageCount - filteredValues.length;
 
@@ -78,13 +55,8 @@ export const MultiImageUploadOnDeletionOrder = ({
     [deletionOrderIdx, imageCount, onChange, value]
   );
 
-  const { getRootProps, getInputProps, rootRef } = useDropzone({
+  const { getRootProps, getInputProps, rootRef } = useImageDropzone({
     disabled,
-    accept: {
-      "image/jpeg": [".jpeg", ".jpg"],
-      "image/png": [".png"],
-    },
-    maxSize: 1024 * 1024 * 2,
     onDrop,
   });
 
@@ -192,7 +164,7 @@ export const MultiImageUploadOnDeletionOrder = ({
 };
 
 // This component is used when you need to send deletedImagesId to back-end
-export const MultiImageUploadWithDeletedImagesId = ({
+const MultiImageUploadWithDeletedImagesId = ({
   value,
   onChange,
   imageCount = 3,
@@ -200,30 +172,7 @@ export const MultiImageUploadWithDeletedImagesId = ({
   disabled = false,
 }) => {
   const onDrop = useCallback(
-    (acceptedFiles, fileRejections) => {
-      fileRejections.forEach((rejection) => {
-        if (rejection.errors.some((e) => e.code === "file-too-large")) {
-          toast({
-            intent: "destructiveOutline",
-            title: "File too large",
-          });
-        }
-      });
-
-      // Check if any file has a name longer than 100 characters
-      const hasLongNameFile = acceptedFiles.some(
-        (file) => file.name.length > 100
-      );
-
-      if (hasLongNameFile) {
-        toast({
-          intent: "destructiveOutline",
-          title:
-            "One or more files have names that are too long. Please use names with 100 characters or fewer.",
-        });
-        return; // Skip all files
-      }
-
+    (acceptedFiles) => {
       const remainingSlots = imageCount - value.images.length;
       const allowedToUploadFiles = acceptedFiles.slice(0, remainingSlots);
 
@@ -243,13 +192,8 @@ export const MultiImageUploadWithDeletedImagesId = ({
     [imageCount, onChange, value]
   );
 
-  const { getRootProps, getInputProps } = useDropzone({
+  const { getRootProps, getInputProps } = useImageDropzone({
     disabled,
-    accept: {
-      "image/jpeg": [".jpeg", ".jpg"],
-      "image/png": [".png"],
-    },
-    maxSize: 1024 * 1024 * 2,
     onDrop,
   });
 
@@ -347,3 +291,5 @@ export const MultiImageUploadWithDeletedImagesId = ({
 };
 
 export const MultiImageUpload = () => null;
+
+export { MultiImageUploadOnDeletionOrder, MultiImageUploadWithDeletedImagesId };

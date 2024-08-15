@@ -86,13 +86,6 @@ const PaymentDialogContent = ({
   trailingNode,
   ...props
 }) => {
-  const { data, isLoading, isFetching } = useSerialNumbers({
-    // staleTime: Infinity,
-    // refetchOnMount: true,
-  });
-
-  const serialNumber = useIncrementSerialNumber({ data, type, isEditMode });
-
   return (
     <DialogContentBordered
       className="max-w-[550px]"
@@ -102,19 +95,26 @@ const PaymentDialogContent = ({
       trailingNode={trailingNode}
       {...props}
     >
-      {isLoading || isFetching ? (
-        <PaymentFormSkeleton />
-      ) : (
-        <Slot
-          type={type}
-          isEditMode={isEditMode}
-          serialNumber={serialNumber}
-          serialNumbers={data}
-        >
-          {children}
-        </Slot>
-      )}
+      <PaymentFormWrapper type={type} isEditMode={isEditMode}>
+        {children}
+      </PaymentFormWrapper>
     </DialogContentBordered>
+  );
+};
+
+const PaymentFormWrapper = ({ type, isEditMode, children }) => {
+  const { data, isLoading, isFetching } = useSerialNumbers();
+  const serialNumber = useIncrementSerialNumber({ data, type, isEditMode });
+  if (isLoading || isFetching) return <PaymentFormSkeleton />;
+  return (
+    <Slot
+      type={type}
+      isEditMode={isEditMode}
+      serialNumber={serialNumber}
+      serialNumbers={data}
+    >
+      {children}
+    </Slot>
   );
 };
 
@@ -171,6 +171,7 @@ const PaymentForm = ({
 
   const createOrUpdatePaymentMutation = useCreateOrUpdatePayment({
     isEditMode,
+    invalidateSerialNumbers: !!isSaveAndNewMode,
     paymentId: isEditMode ? paymentDetails?.idx : null,
     onSuccess: () => {
       const partyName = form.getValues()?.party?.name;

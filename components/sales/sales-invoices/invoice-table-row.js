@@ -22,7 +22,6 @@ import { useUserStore } from "@/stores/user";
 
 const InvoiceTableRow = ({
   settings,
-  transactionSettings,
   field,
   taxRate,
   form,
@@ -33,17 +32,21 @@ const InvoiceTableRow = ({
   update,
   append,
   remove,
+  transactionItem,
 }) => {
   const [showItemDialog, setShowItemDialog] = useState(false);
   const [itemName, setItemName] = useState("");
   const [units, setUnits] = useState([]);
-  const [currentUnitValue, onUnitChange] = useState(1);
+  const [currentUnitValue, onUnitChange] = useState(0);
   const [isAmountFocused, setIsAmountFocused] = useState(false);
   const [isdiscountAmountFocused, setIsdiscountAmountFocused] = useState(false);
   const [wholeSale, setWholeSale] = useState({
     wholesalePrice: 0,
     wholesaleQuantity: 0,
   });
+  const [secondaryUnitSalesPrice, setSecondaryUnitSalesPrice] = useState(
+    transactionItem?.secondary_unit_sales_price || 0
+  );
 
   const invoiceItems = form.watch("invoiceItems");
 
@@ -52,6 +55,8 @@ const InvoiceTableRow = ({
   const rate = invoiceItems[index]?.rate;
 
   const discountPercent = invoiceItems[index]?.discountPercent;
+
+  const isSecondaryUnitEnabled = invoiceItems[index]?.secondaryUnit;
 
   const taxPercent =
     invoiceItems[index]?.taxPercent === "None"
@@ -79,7 +84,7 @@ const InvoiceTableRow = ({
       if (editMode) {
         const units = [];
         if (field?.name.primary_unit_title) {
-          units.push({ title: field?.name.primary_unit_title, value: 1 });
+          units.push({ title: field?.name.primary_unit_title, value: 0 });
         }
         if (field?.name.secondary_unit_title) {
           units.push({
@@ -88,6 +93,9 @@ const InvoiceTableRow = ({
           });
         }
         setUnits(units);
+        if (isSecondaryUnitEnabled) {
+          onUnitChange(field?.name.conversion_rate);
+        }
       }
 
       form.setValue(
@@ -110,8 +118,8 @@ const InvoiceTableRow = ({
     isAmountFocused,
     field,
     editMode,
+    isSecondaryUnitEnabled,
   ]);
-
   return (
     <>
       <TableRow className="border-none">
@@ -158,11 +166,16 @@ const InvoiceTableRow = ({
                           wholesaleQuantity: Number(data.wholesale_quantity),
                         });
                       }
+                      if (Number(data.secondary_unit_sales_price)) {
+                        setSecondaryUnitSalesPrice(
+                          Number(data.secondary_unit_sales_price)
+                        );
+                      }
                       const units = [];
                       if (data?.primary_unit_title) {
                         units.push({
                           title: data?.primary_unit_title,
-                          value: 1,
+                          value: 0,
                         });
                       }
                       if (data?.secondary_unit_title) {
@@ -222,13 +235,29 @@ const InvoiceTableRow = ({
                 value={field.value}
                 units={units}
                 currentUnitValue={currentUnitValue}
-                onUnitChange={(e) => {
-                  const salesPrice = invoiceItems[index].name.sales_price;
+                onUnitChange={(conversionRate) => {
+                  const salesPrice =
+                    secondaryUnitSalesPrice && conversionRate
+                      ? secondaryUnitSalesPrice
+                      : conversionRate
+                      ? Number(
+                          (
+                            Number(invoiceItems[index].name.sales_price) /
+                            conversionRate
+                          ).toFixed(2)
+                        )
+                      : Number(
+                          editMode && transactionItem
+                            ? transactionItem?.sales_price
+                            : invoiceItems[index].name.sales_price
+                        );
+
+                  form.setValue(`invoiceItems.${index}.rate`, salesPrice);
                   form.setValue(
-                    `invoiceItems.${index}.rate`,
-                    Number((salesPrice / e).toFixed(2))
+                    `invoiceItems.${index}.secondaryUnit`,
+                    conversionRate ? true : false
                   );
-                  onUnitChange(e);
+                  onUnitChange(conversionRate);
                 }}
                 name="quantity"
                 onChange={(value) => {
@@ -448,7 +477,7 @@ const InvoiceTableRow = ({
 
           const units = [];
           if (data?.primary_unit_title) {
-            units.push({ title: data?.primary_unit_title, value: 1 });
+            units.push({ title: data?.primary_unit_title, value: 0 });
           }
           if (data?.secondary_unit_title) {
             units.push({

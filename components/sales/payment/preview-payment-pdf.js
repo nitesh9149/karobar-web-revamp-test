@@ -1,21 +1,18 @@
 import { Document, Page, View, Image } from "@react-pdf/renderer";
 import { useBridgeContext } from "@/context/bridge-context";
 import {
-  PDF_SCALE_MAP,
   PDFBodyMd,
   PDFBodySm,
   PDFHeaderSection,
   PDFHeadingMd,
   PDFHeadingXL,
-  PDFStyleFn,
   PDFTitle,
+  usePDFStyle,
 } from "@/components/pdf-components";
 import { capitalize } from "@/utils";
 
 const InfoText = ({ label, value }) => {
-  const { invoiceSettings } = useBridgeContext();
-  const pdfStyle = PDFStyleFn();
-  const scale = PDF_SCALE_MAP[invoiceSettings?.pageSize || "a4"];
+  const { scale, pdfStyle } = usePDFStyle();
   if (!value) return null;
   return (
     <View
@@ -24,7 +21,7 @@ const InfoText = ({ label, value }) => {
         justifyContent: "flex-start",
       }}
     >
-      <View style={{ width: 50 * scale, flexShrink: 0 }}>
+      <View style={{ width: 60 * scale, flexShrink: 0 }}>
         <PDFBodySm>{label}</PDFBodySm>
       </View>
       <View style={{ width: 72 * scale }}>
@@ -36,29 +33,29 @@ const InfoText = ({ label, value }) => {
 
 const PaymentDetailSection = ({ paymentDetails }) => {
   const { dateFormatter } = useBridgeContext();
-  const pdfStyle = PDFStyleFn();
+  const { pdfStyle } = usePDFStyle();
   return (
     <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}>
       <View style={pdfStyle.paymentDetailCol}>
         <InfoText
           label={
-            paymentDetails?.type === "payment-in" ? "Received From" : "Paid By"
+            paymentDetails?.type === "payment-in" ? "Received From:" : "Paid By:"
           }
           value={capitalize(paymentDetails?.party_details?.name)}
         />
         <InfoText
-          label="Phone No"
+          label="Phone No:"
           value={paymentDetails?.party_details?.phone_number}
         />
         <InfoText
-          label="Address"
+          label="Address:"
           value={paymentDetails?.party_details?.address}
         />
       </View>
       <View style={pdfStyle.paymentDetailCol}>
-        <InfoText label="Voucher No" value={paymentDetails?.number} />
+        <InfoText label="Voucher No:" value={paymentDetails?.number} />
         <InfoText
-          label="Date"
+          label="Date:"
           value={
             paymentDetails?.date
               ? dateFormatter(new Date(paymentDetails.date))
@@ -66,7 +63,7 @@ const PaymentDetailSection = ({ paymentDetails }) => {
           }
         />
         <InfoText
-          label="Payment Mode"
+          label="Payment Mode:"
           value={paymentDetails?.from_account_name}
         />
       </View>
@@ -77,7 +74,7 @@ const PaymentDetailSection = ({ paymentDetails }) => {
 const AmountDetailSection = ({ paymentDetails }) => {
   const { numberToWordFormatter, currencyPositionFormatter } =
     useBridgeContext();
-  const pdfStyle = PDFStyleFn();
+  const { pdfStyle } = usePDFStyle();
   return (
     <View style={{ ...pdfStyle.justifyBetween, alignItems: "start" }}>
       <View style={{ ...pdfStyle.flexCol, width: "54%" }}>
@@ -103,8 +100,8 @@ const AmountDetailSection = ({ paymentDetails }) => {
 };
 
 const RemarksSection = ({ paymentDetails }) => {
+  const { pdfStyle } = usePDFStyle();
   if (!paymentDetails?.note) return null;
-  const pdfStyle = PDFStyleFn();
   return (
     <View style={{ ...pdfStyle.flexCol, width: "54%" }}>
       <PDFHeadingMd>Remarks</PDFHeadingMd>
@@ -115,7 +112,7 @@ const RemarksSection = ({ paymentDetails }) => {
 
 const SignatureSection = () => {
   const { business, invoiceSettings } = useBridgeContext();
-  const pdfStyle = PDFStyleFn();
+  const { pdfStyle } = usePDFStyle();
 
   if (!invoiceSettings?.showSignatureOnInvoice) return null;
 
@@ -123,8 +120,8 @@ const SignatureSection = () => {
     <View
       style={{
         ...pdfStyle.flexCol,
-        alignItems: "flex-end",
-        marginTop: 12,
+        alignItems: "flex-start",
+        marginTop: -30,
         alignSelf: "flex-end",
       }}
     >
@@ -148,7 +145,7 @@ const PAYMENT_PDF_TYPE_TITLE = {
 };
 
 const PreviewPaymentPdf = ({ paymentDetails }) => {
-  const pdfStyle = PDFStyleFn();
+  const { pdfStyle } = usePDFStyle();
   return (
     <Document>
       <Page size="A4" style={pdfStyle.page}>
