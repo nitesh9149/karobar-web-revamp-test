@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import { getDashboardOverview } from "./services";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { getCashFlow, getDashboardOverview } from "./services";
 
 function useDashboardOverview() {
   return useQuery({
@@ -8,4 +8,12 @@ function useDashboardOverview() {
   });
 }
 
-export { useDashboardOverview };
+function useCashFlow({ params }) {
+  return useQuery({
+    queryKey: ["business", "dashboard", "cashflow", params],
+    queryFn: () => getCashFlow(params),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export { useCashFlow, useDashboardOverview };

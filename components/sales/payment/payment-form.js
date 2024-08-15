@@ -18,10 +18,7 @@ import {
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
 } from "@/components/ui/dialog";
-import {
-  MultiImageUpload,
-  MultiImageUploadWithDeletedImagesId,
-} from "../../multi-image-upload";
+import { MultiImageUploadWithDeletedImagesId } from "../../multi-image-upload";
 import { PaymentSelect } from "@/components/payment-select";
 import { useToast } from "@/hooks/use-toast";
 import { formatISO } from "date-fns";
@@ -90,10 +87,12 @@ const PaymentDialogContent = ({
   ...props
 }) => {
   const { data, isLoading, isFetching } = useSerialNumbers({
-    staleTime: Infinity,
-    refetchOnMount: true,
+    // staleTime: Infinity,
+    // refetchOnMount: true,
   });
+
   const serialNumber = useIncrementSerialNumber({ data, type, isEditMode });
+
   return (
     <DialogContentBordered
       className="max-w-[550px]"
