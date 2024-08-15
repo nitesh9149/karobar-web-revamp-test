@@ -56,8 +56,9 @@ Font.register({
 
 const PDFStyleFn = () => {
   //page size will be checked and scale will be set accordingly.
+
   const { invoiceSettings } = useBridgeContext();
-  const scale = PDF_SCALE_MAP[invoiceSettings?.pageSize || "a4"];
+  const scale = PDF_SCALE_MAP[invoiceSettings?.printPageSize || "a4"];
   return StyleSheet.create({
     page: {
       display: "flex",
@@ -111,26 +112,26 @@ const PDFStyleFn = () => {
       color: "#211f26",
     },
     bodyMd: {
-      fontSize: 6 * scale,
+      fontSize: 8 * scale,
       fontWeight: 500,
       color: "#211f26",
     },
     bodySm: {
-      fontSize: 6 * scale,
+      fontSize: 8 * scale,
       fontWeight: 400,
       color: "#65636d",
     },
     paymentDetailCol: {
       display: "flex",
       flexDirection: "column",
-      gap: 6 * scale,
+      gap: 4 * scale,
     },
   });
 };
 
 const PDF_SCALE_MAP = {
-  a4: 1.5,
-  a5: 1,
+  a4: 1.3,
+  a5: 1.5,
 };
 
 const PDFEllipsis = () => {

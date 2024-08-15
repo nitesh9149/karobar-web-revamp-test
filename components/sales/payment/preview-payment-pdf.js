@@ -15,7 +15,7 @@ import { capitalize } from "@/utils";
 const InfoText = ({ label, value }) => {
   const { invoiceSettings } = useBridgeContext();
   const pdfStyle = PDFStyleFn();
-  const scale = PDF_SCALE_MAP[invoiceSettings?.pageSize || "a4"];
+  const scale = PDF_SCALE_MAP[invoiceSettings?.printPageSize || "a4"];
   if (!value) return null;
   return (
     <View
@@ -24,7 +24,7 @@ const InfoText = ({ label, value }) => {
         justifyContent: "flex-start",
       }}
     >
-      <View style={{ width: 50 * scale, flexShrink: 0 }}>
+      <View style={{ width: 60 * scale, flexShrink: 0 }}>
         <PDFBodySm>{label}</PDFBodySm>
       </View>
       <View style={{ width: 72 * scale }}>
@@ -42,23 +42,23 @@ const PaymentDetailSection = ({ paymentDetails }) => {
       <View style={pdfStyle.paymentDetailCol}>
         <InfoText
           label={
-            paymentDetails?.type === "payment-in" ? "Received From" : "Paid By"
+            paymentDetails?.type === "payment-in" ? "Received From:" : "Paid By:"
           }
           value={capitalize(paymentDetails?.party_details?.name)}
         />
         <InfoText
-          label="Phone No"
+          label="Phone No:"
           value={paymentDetails?.party_details?.phone_number}
         />
         <InfoText
-          label="Address"
+          label="Address:"
           value={paymentDetails?.party_details?.address}
         />
       </View>
       <View style={pdfStyle.paymentDetailCol}>
-        <InfoText label="Voucher No" value={paymentDetails?.number} />
+        <InfoText label="Voucher No:" value={paymentDetails?.number} />
         <InfoText
-          label="Date"
+          label="Date:"
           value={
             paymentDetails?.date
               ? dateFormatter(new Date(paymentDetails.date))
@@ -66,7 +66,7 @@ const PaymentDetailSection = ({ paymentDetails }) => {
           }
         />
         <InfoText
-          label="Payment Mode"
+          label="Payment Mode:"
           value={paymentDetails?.from_account_name}
         />
       </View>
@@ -123,8 +123,8 @@ const SignatureSection = () => {
     <View
       style={{
         ...pdfStyle.flexCol,
-        alignItems: "flex-end",
-        marginTop: 12,
+        alignItems: "flex-start",
+        marginTop: -30,
         alignSelf: "flex-end",
       }}
     >
