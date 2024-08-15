@@ -65,9 +65,7 @@ function SalesTable({ salesList, isLoading, hasNextPage, fetchNextPage }) {
                   total_amount,
                   used_amount,
                   due_date,
-                  image_1,
-                  image_2,
-                  image_3,
+                  images,
                   from_account_name,
                 }) => (
                   <TableRow key={idx}>
@@ -75,7 +73,7 @@ function SalesTable({ salesList, isLoading, hasNextPage, fetchNextPage }) {
                       <div className="flex flex-col gap-1">
                         {number}
                         <ImageGridWithPreviews
-                          images={[image_1, image_2, image_3]}
+                          images={images.map((image) => image.image)}
                         />
                       </div>
                     </TableCell>

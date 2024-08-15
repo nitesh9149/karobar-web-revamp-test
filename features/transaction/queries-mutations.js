@@ -163,19 +163,25 @@ function useUpdateTransaction({ onSuccess, ...rest } = {}) {
   });
 }
 
-function useInvalidateAllQueriesRelatedToTransaction() {
+function useInvalidateAllQueriesRelatedToTransaction({
+  invalidateParties = true,
+  invalidateSerialNumbers = true,
+}) {
   const queryClient = useQueryClient();
   return () => {
-    queryClient.invalidateQueries({ queryKey: partyKeys.lists() });
-    queryClient.invalidateQueries({ queryKey: partyKeys.details() });
-
+    if (invalidateParties) {
+      queryClient.invalidateQueries({ queryKey: partyKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: partyKeys.details() });
+    }
     queryClient.invalidateQueries({ queryKey: paymentAccountKeys.lists() });
     queryClient.invalidateQueries({ queryKey: paymentAccountKeys.details() });
 
     queryClient.invalidateQueries({ queryKey: transactionKeys.lists() });
-    queryClient.invalidateQueries({
-      queryKey: transactionKeys.serialNumbers(),
-    });
+    if (invalidateSerialNumbers) {
+      queryClient.invalidateQueries({
+        queryKey: transactionKeys.serialNumbers(),
+      });
+    }
   };
 }
 

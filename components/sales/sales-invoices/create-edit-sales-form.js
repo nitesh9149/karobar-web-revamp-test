@@ -27,13 +27,13 @@ import { BodyMd, BodySm } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import {
   cn,
+  extractImageFiles,
   extractSerialNumber,
   getConcatenatedPrefixAndSerial,
-  incrementSerialNumber,
   updatePrefixInLocalStorage,
 } from "@/utils";
 import { PaymentSelect } from "@/components/payment-select";
-import { MultiImageUpload } from "@/components/multi-image-upload";
+import { MultiImageUploadWithDeletedImagesId } from "@/components/multi-image-upload";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -108,17 +108,6 @@ function CreateEditSalesForm({
     })
   );
 
-  const imagesFieldName = ["image_1", "image_2", "image_3"];
-
-  const transactionImages = imagesFieldName.map((fieldName) =>
-    transactionDetail?.[fieldName]
-      ? {
-          id: fieldName,
-          preview: transactionDetail?.[fieldName],
-        }
-      : null
-  );
-
   const additionalCharges = transactionDetail?.details.meta.additional_charges;
 
   const invoiceItemsDetail = transactionDetail?.items.map((item) => {
@@ -131,6 +120,7 @@ function CreateEditSalesForm({
         secondary_unit_title: item.secondary_unit_title,
         conversion_rate: item.conversion_rate,
       },
+      secondaryUnit: item.secondary_unit || false,
       quantity: Number(item.quantity),
       rate: Number(item.rate),
       discountPercent: item.discount_percent || "",
@@ -180,6 +170,7 @@ function CreateEditSalesForm({
         discountAmount: "",
         taxPercent: "",
         taxAmount: "",
+        secondaryUnit: false,
         amount: "",
       },
     ],
@@ -199,7 +190,10 @@ function CreateEditSalesForm({
     receivedAmount: Number(transactionDetail?.used_amount) || "",
     paymentMode: transactionDetail?.from_account || paymentMethods[0]?.idx,
     dueDate: "",
-    images: transactionImages,
+    imageData: {
+      images: transactionDetail?.images ?? [],
+      deletedImagesId: [],
+    },
   };
 
   const form = useForm({
@@ -290,8 +284,10 @@ function CreateEditSalesForm({
         setValue("dueDate", new Date(transactionDetail?.due_date));
       }
     }
-    if (receiveChecked) {
+    if (receiveChecked || isOnCash) {
       setValue("receivedAmount", watchTotalAmount);
+    } else {
+      setValue("receivedAmount", "");
     }
   }, [
     charges,
@@ -309,6 +305,7 @@ function CreateEditSalesForm({
     transactionDetail?.date,
     receiveChecked,
     watchTotalAmount,
+    isOnCash,
   ]);
   const createOrUpdateSalesMutation = useCreateOrUpdateSales({
     editMode,
@@ -398,7 +395,14 @@ function CreateEditSalesForm({
     const additionalCharges = data?.charges;
 
     const billingItems = isBillingItems?.map((billingItem) => {
-      const { name, rate, quantity, taxPercent, discountPercent } = billingItem;
+      const {
+        name,
+        rate,
+        quantity,
+        taxPercent,
+        discountPercent,
+        secondaryUnit,
+      } = billingItem;
       return {
         item: name?.idx,
         secondary_unit: name?.secondary_unit ? true : false,
@@ -406,6 +410,7 @@ function CreateEditSalesForm({
         quantity: quantity,
         tax_percent: taxPercent,
         discount_percent: discountPercent || 0,
+        secondary_unit: secondaryUnit,
       };
     });
 
@@ -439,13 +444,21 @@ function CreateEditSalesForm({
       })
     );
 
-    data.images.forEach((image, i) => {
-      if (image?.type) {
-        formData.append(`image_${i + 1}`, image);
-      } else if (!image) {
-        formData.append(`image_${i + 1}`, "");
-      }
-    });
+    const {
+      imageData: { images, deletedImagesId },
+    } = data;
+
+    const onlyImageFiles = extractImageFiles(images);
+
+    for (const image of onlyImageFiles) {
+      formData.append("images", image);
+    }
+
+    if (deletedImagesId.length > 0) {
+      deletedImagesId.forEach((deletedImageId) => {
+        formData.append("deleted_images", deletedImageId);
+      });
+    }
 
     if (data.receivedAmount > data.totalAmount) {
       toast({
@@ -538,6 +551,7 @@ function CreateEditSalesForm({
               inventorySettings={inventorySettings}
               transactionSettings={transactionSettings}
               taxRate={taxRate}
+              transactionItems={transactionDetail?.items}
               clearAdditionalDetails={() => {
                 setShowDiscount(false);
                 setValue("discount", {
@@ -555,7 +569,6 @@ function CreateEditSalesForm({
                 setValue("roundOff", 0);
                 setValue("totalAmount", "");
               }}
-              itemsDetail={transactionDetail?.items}
             />
           </div>
           <div className="flex justify-between flex-wrap gap-6 items-start">
@@ -580,11 +593,11 @@ function CreateEditSalesForm({
               />
               <FormField
                 control={form.control}
-                name="images"
+                name="imageData"
                 render={({ field: { value, onChange } }) => (
                   <FormItem className="w-fit">
                     <FormLabel>Attach Images</FormLabel>
-                    <MultiImageUpload
+                    <MultiImageUploadWithDeletedImagesId
                       imageCount={3}
                       value={value}
                       onChange={onChange}
@@ -1256,6 +1269,7 @@ const dueDates = [
   { label: "60 Days", value: "60" },
   { label: "Custom", value: "custom" },
 ];
+
 const invoiceSchema = z
   .object({
     party: z.any().optional(),
@@ -1274,6 +1288,7 @@ const invoiceSchema = z
         discountPercent: z.string().optional(),
         discountAmount: z.coerce.number().optional(),
         taxPercent: z.coerce.number().optional(),
+        secondaryUnit: z.boolean().optional(),
         taxAmount: z.coerce.number().optional(),
         amount: z.coerce.number().optional(),
       })
@@ -1300,7 +1315,10 @@ const invoiceSchema = z
     ),
     paymentMode: z.string().min(1, { message: `Payment mode is required` }),
     dueDate: z.any().optional(),
-    images: z.array(z.any()).optional(),
+    imageData: z.object({
+      images: z.array(z.any()).optional(),
+      deletedImagesId: z.array(z.any()).optional(),
+    }),
   })
   .superRefine((val, ctx) => {
     if (!val.party) {
