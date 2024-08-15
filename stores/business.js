@@ -36,6 +36,7 @@ const useBusinessStore = create((set) => ({
   },
 
   async switchBusiness(businessIdx, cb) {
+    console.log({ businessIdx });
     set({ prepareForBusinessSwitch: true });
     const data = await getBusinessDetailWithRolesAndPermissions(businessIdx);
     const formattedData = snakeToCamelCase(data);

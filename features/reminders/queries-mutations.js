@@ -11,14 +11,24 @@ import {
   getReminders,
 } from "./services";
 
+export const reminderKeys = {
+  all: ["business", "reminder"],
+
+  lists: () => [...reminderKeys.all, "list"],
+  infiniteLists: () => [...reminderKeys.lists(), "infinite"],
+
+  list: (filters) => [...reminderKeys.lists(), { filters }],
+  infiniteList: (filters) => [...reminderKeys.lists(), "infinite", filters],
+};
+
 function useInfiniteRemindersList(params) {
   return useInfiniteQuery({
     initialPageParam: 1,
-    queryKey: ["reminders", params],
+    queryKey: reminderKeys.infiniteLists(params),
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
-    queryFn: getReminders(params),
+    queryFn: ({ pageParam }) => getReminders({ page: pageParam, ...params }),
     placeholderData: keepPreviousData,
   });
 }
@@ -28,7 +38,7 @@ function useCreateOrEditReminder({ editMode, onSuccess, onError }) {
   return useMutation({
     mutationFn: editMode ? editReminder : addReminder,
     onSuccess(data) {
-      queryClient.invalidateQueries({ queryKey: ["reminders"] });
+      queryClient.invalidateQueries({ queryKey: reminderKeys.lists() });
       onSuccess?.(data);
     },
     onError(errorResponse) {
@@ -42,7 +52,7 @@ function useDeleteReminder({ onSuccess }) {
   return useMutation({
     mutationFn: deleteReminder,
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["reminders"] });
+      queryClient.invalidateQueries({ queryKey: reminderKeys.lists() });
       onSuccess?.(data);
     },
   });

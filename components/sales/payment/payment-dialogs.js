@@ -23,6 +23,7 @@ const AddPaymentDialog = ({
             Add {PAYMENT_TYPE_TITLE[type]}
           </Button>
         </DialogTrigger>
+
         <PaymentDialogContent type={type} isEditMode={false}>
           <PaymentForm
             paymentDetails={paymentDetails || null}
