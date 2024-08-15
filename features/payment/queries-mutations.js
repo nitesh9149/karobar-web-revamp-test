@@ -5,9 +5,13 @@ import {
   useInvalidateAllQueriesRelatedToTransaction,
 } from "../transaction/queries-mutations";
 
-function useDeletePayment(paymentId, { onSuccess, onError } = {}) {
+function useDeletePayment(
+  paymentId,
+  { onSuccess, onError, invalidateSerialNumbers = false } = {}
+) {
   const invalidate = useInvalidateAllQueriesRelatedToTransaction({
     invalidateParties: false,
+    invalidateSerialNumbers,
   });
   return useMutation({
     mutationFn: deletePayment(paymentId),
@@ -26,9 +30,13 @@ function useCreateOrUpdatePayment({
   isEditMode,
   onSuccess,
   onError,
+  invalidateSerialNumbers = true,
 }) {
   const invalidateQueriesRelatedToTransaction =
-    useInvalidateAllQueriesRelatedToTransaction({ invalidateParties: false });
+    useInvalidateAllQueriesRelatedToTransaction({
+      invalidateParties: false,
+      invalidateSerialNumbers,
+    });
   const queryClient = useQueryClient();
 
   return useMutation({

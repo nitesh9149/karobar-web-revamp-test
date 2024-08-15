@@ -165,6 +165,7 @@ function useUpdateTransaction({ onSuccess, ...rest } = {}) {
 
 function useInvalidateAllQueriesRelatedToTransaction({
   invalidateParties = true,
+  invalidateSerialNumbers = true,
 }) {
   const queryClient = useQueryClient();
   return () => {
@@ -176,9 +177,11 @@ function useInvalidateAllQueriesRelatedToTransaction({
     queryClient.invalidateQueries({ queryKey: paymentAccountKeys.details() });
 
     queryClient.invalidateQueries({ queryKey: transactionKeys.lists() });
-    queryClient.invalidateQueries({
-      queryKey: transactionKeys.serialNumbers(),
-    });
+    if (invalidateSerialNumbers) {
+      queryClient.invalidateQueries({
+        queryKey: transactionKeys.serialNumbers(),
+      });
+    }
   };
 }
 
