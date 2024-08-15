@@ -39,7 +39,9 @@ const PaymentDetailSection = ({ paymentDetails }) => {
       <View style={pdfStyle.paymentDetailCol}>
         <InfoText
           label={
-            paymentDetails?.type === "payment-in" ? "Received From:" : "Paid By:"
+            paymentDetails?.type === "payment-in"
+              ? "Received From:"
+              : "Paid By:"
           }
           value={capitalize(paymentDetails?.party_details?.name)}
         />
@@ -146,9 +148,13 @@ const PAYMENT_PDF_TYPE_TITLE = {
 
 const PreviewPaymentPdf = ({ paymentDetails }) => {
   const { pdfStyle } = usePDFStyle();
+  const { invoiceSettings } = useBridgeContext();
   return (
     <Document>
-      <Page size="A4" style={pdfStyle.page}>
+      <Page
+        size={invoiceSettings?.printPageSize === "a4" ? "A4" : "A5"}
+        style={pdfStyle.page}
+      >
         <PDFHeaderSection />
         <PDFTitle>{PAYMENT_PDF_TYPE_TITLE[paymentDetails?.type]}</PDFTitle>
         <PaymentDetailSection paymentDetails={paymentDetails} />
