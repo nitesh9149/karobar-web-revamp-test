@@ -54,11 +54,11 @@ Font.register({
   ],
 });
 
-const PDFStyleFn = () => {
+const usePDFStyle = () => {
   //page size will be checked and scale will be set accordingly.
   const { invoiceSettings } = useBridgeContext();
   const scale = PDF_SCALE_MAP[invoiceSettings?.pageSize || "a4"];
-  return StyleSheet.create({
+  const pdfStyle = StyleSheet.create({
     page: {
       display: "flex",
       flexDirection: "column",
@@ -70,6 +70,11 @@ const PDFStyleFn = () => {
       fontWeight: 700,
       color: "#211f26",
       textAlign: "center",
+    },
+    reportTitle: {
+      fontSize: 8 * scale,
+      fontWeight: 500,
+      fontFamily: "Geist",
     },
     businessLogo: { width: 34 * scale, height: 34 * scale, borderRadius: 4 },
     karobarLogo: { width: 78 * scale, height: 24 * scale },
@@ -125,7 +130,12 @@ const PDFStyleFn = () => {
       flexDirection: "column",
       gap: 6 * scale,
     },
+    table: {},
+    th: {},
+    tr: {},
+    td: {},
   });
+  return { scale, pdfStyle };
 };
 
 const PDF_SCALE_MAP = {
@@ -149,7 +159,7 @@ const PDFEllipsis = () => {
 
 const PDFHeaderSection = () => {
   const { business, invoiceSettings } = useBridgeContext();
-  const pdfStyle = PDFStyleFn();
+  const { pdfStyle } = usePDFStyle();
   return (
     <View style={{ ...pdfStyle.justifyBetween }}>
       <View style={{ ...pdfStyle.flexRow }}>
@@ -209,41 +219,115 @@ function getFontFamily(value) {
 
 const PDFTitle = ({ children }) => {
   const fontFamily = getFontFamily(children);
-  const pdfStyle = PDFStyleFn();
+  const { pdfStyle } = usePDFStyle();
   return <Text style={{ ...pdfStyle.title, fontFamily }}>{children}</Text>;
 };
 
 const PDFHeadingXL = ({ children }) => {
   const fontFamily = getFontFamily(children);
-  const pdfStyle = PDFStyleFn();
+  const { pdfStyle } = usePDFStyle();
   return <Text style={{ ...pdfStyle.headingXl, fontFamily }}>{children}</Text>;
 };
 
 const PDFHeadingLg = ({ children }) => {
   const fontFamily = getFontFamily(children);
-  const pdfStyle = PDFStyleFn();
+  const { pdfStyle } = usePDFStyle();
   return <Text style={{ ...pdfStyle.headingLg, fontFamily }}>{children}</Text>;
 };
 
 const PDFHeadingMd = ({ children }) => {
   const fontFamily = getFontFamily(children);
-  const pdfStyle = PDFStyleFn();
+  const { pdfStyle } = usePDFStyle();
   return <Text style={{ ...pdfStyle.headingMd, fontFamily }}>{children}</Text>;
 };
 
 const PDFBodyMd = ({ children }) => {
-  const pdfStyle = PDFStyleFn();
+  const { pdfStyle } = usePDFStyle();
   const fontFamily = getFontFamily(children);
   return <Text style={{ ...pdfStyle.bodyMd, fontFamily }}>{children}</Text>;
 };
 const PDFBodySm = ({ children }) => {
-  const pdfStyle = PDFStyleFn();
+  const { pdfStyle } = usePDFStyle();
   const fontFamily = getFontFamily(children);
   return <Text style={{ ...pdfStyle.bodySm, fontFamily }}>{children}</Text>;
 };
 
+const PDFTable = ({ children }) => {
+  return (
+    <View
+      style={{
+        width: "100%",
+        borderRadius: 8,
+        border: "0.5px solid #2500490E",
+        overflow: "hidden",
+      }}
+    >
+      {children}
+    </View>
+  );
+};
+
+const PDFTableRow = ({ children }) => {
+  return (
+    <View
+      style={{
+        display: "flex",
+        flexDirection: "row",
+        border: 0,
+      }}
+    >
+      {children}
+    </View>
+  );
+};
+
+const PDFTableHead = ({ children }) => {
+  const { pdfStyle } = usePDFStyle();
+  return (
+    <View style={{ flex: 1, padding: 12, backgroundColor: "#faf9fb" }}>
+      <Text
+        style={{
+          ...pdfStyle.bodyMd,
+          text: "#65636D",
+        }}
+      >
+        {children}
+      </Text>
+    </View>
+  );
+};
+
+const PDFTableCell = ({ children }) => {
+  const fontFamily = getFontFamily(children);
+  const { pdfStyle } = usePDFStyle();
+  return (
+    <View
+      style={{
+        flex: 1,
+        padding: 12,
+        borderColor: "#2500490E",
+        borderLeftWidth: 0,
+        borderRightWidth: 0,
+        borderBottomWidth: 0,
+        borderTopWidth: 0.5,
+      }}
+    >
+      <Text
+        style={{
+          ...pdfStyle.bodySm,
+          color: "#211F26",
+          width: "90%",
+          fontFamily,
+        }}
+      >
+        {children}
+      </Text>
+    </View>
+  );
+};
+
 export {
-  PDFStyleFn,
+  usePDFStyle,
   PDF_SCALE_MAP,
   PDFHeaderSection,
   PDFTitle,
@@ -252,4 +336,8 @@ export {
   PDFHeadingXL,
   PDFBodyMd,
   PDFBodySm,
+  PDFTable,
+  PDFTableRow,
+  PDFTableHead,
+  PDFTableCell,
 };
