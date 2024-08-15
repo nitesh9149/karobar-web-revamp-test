@@ -113,7 +113,7 @@ function SalesTable({ salesList, isLoading, hasNextPage, fetchNextPage }) {
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <IconButton
-                              href={`/sales-invoices/preview-invoice/?invoiceId=${idx}`}
+                              // href={`/sales-invoices/preview-invoice/?invoiceId=${idx}`}
                               label="More Actions"
                               intent="ghost"
                             >
