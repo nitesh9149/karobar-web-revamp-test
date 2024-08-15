@@ -5,17 +5,26 @@ import VisuallyHidden from "@/components/ui/visually-hidden";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/utils";
 import { AddUserPhoneNumberCalloutCard } from "@/features/user/components/add-phone-number-callout-card";
+import { useBusinessStore } from "@/stores/business";
+import { useUserStore } from "@/stores/user";
 
-function PersonalCallOutCardSlider({
-  userPhoneNumber,
-  businessProfileSetupComplete,
-}) {
+function PersonalCallOutCardSlider() {
   const containerRef = useRef();
   const [activeIndex, setActiveIndex] = useState(0);
+  const business = useBusinessStore((state) => state.business);
+  const userPhoneNumber = useUserStore((state) => state.user.phoneNumber);
+
+  const businessProfileSetupComplete = [
+    "businessType",
+    "province",
+    "district",
+    "municipality",
+    "address",
+  ].every((key) => business[key]);
 
   useEffect(() => {
-    const sliderItemNodes = containerRef.current.childNodes;
-    sliderItemNodes.forEach((sliderItemNode) => {
+    const sliderItemNodes = containerRef.current?.childNodes;
+    sliderItemNodes?.forEach((sliderItemNode) => {
       const interactiveElements = sliderItemNode.querySelectorAll("button, a");
       const tabIndex = sliderItemNodes[activeIndex] !== sliderItemNode ? -1 : 0;
       interactiveElements.forEach((interactiveElement) => {
@@ -24,7 +33,7 @@ function PersonalCallOutCardSlider({
     });
   }, [activeIndex]);
 
-  return (
+  return businessProfileSetupComplete && userPhoneNumber ? null : (
     <div className="space-y-3">
       <div className="overflow-hidden rounded-6">
         <motion.div

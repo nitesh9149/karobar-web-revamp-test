@@ -42,7 +42,7 @@ function BusinessProfileCompleteCicularProgressBar() {
   const business = useBusinessStore((state) => state.business);
 
   const accessorKeys = [
-    "businessDetail",
+    "businessType",
     "province",
     "district",
     "municipality",
