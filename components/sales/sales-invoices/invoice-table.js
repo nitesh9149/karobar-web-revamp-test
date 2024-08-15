@@ -19,6 +19,7 @@ function InvoiceTable({
   inventorySettings,
   transactionSettings,
   clearAdditionalDetails,
+  transactionItems,
   taxRate,
   editMode,
 }) {
@@ -79,6 +80,7 @@ function InvoiceTable({
                 clearAdditionalDetails={clearAdditionalDetails}
                 remove={remove}
                 update={update}
+                transactionItem={transactionItems?.[index]}
               />
             ))}
             <TableRow className="border-none">

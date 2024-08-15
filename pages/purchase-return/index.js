@@ -82,6 +82,7 @@ export default function PurchaseReturnListPage() {
           title="Create Your First Purchase Return"
           description="Click on the create purchase return button and start managing your purchase returns."
           linkTitle="Create Purchase Return"
+          link="/purchase-return/create-purchase-return"
         />
       )}
     </>
