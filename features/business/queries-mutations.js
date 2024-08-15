@@ -100,8 +100,10 @@ function useCreateBusiness({ onSuccess, onError, ...options } = {}) {
     onSuccess(data) {
       const businesses = data.businesses;
       const newlyCreatedBusiness = businesses[0];
+
       updateUserInfo(businesses);
-      switchBusiness(newlyCreatedBusiness?.idx, () => {
+
+      switchBusiness(newlyCreatedBusiness?.business?.idx, () => {
         router.push("/");
         queryClient.removeQueries({ queryKey: ["business"] });
       });

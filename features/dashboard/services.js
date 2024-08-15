@@ -5,4 +5,9 @@ async function getDashboardOverview() {
   return response.data;
 }
 
-export { getDashboardOverview };
+async function getCashFlow(params) {
+  const response = await authAxios.get("/reports/cash-flow/", { params });
+  return response.data;
+}
+
+export { getDashboardOverview, getCashFlow };

@@ -14,61 +14,32 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import {
-  BodySm,
-  BodyXs,
-  HeadingMd,
-  HeadingXl,
-} from "@/components/ui/typography";
+import { BodySm, BodyXs, HeadingXl } from "@/components/ui/typography";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useUserStore } from "@/stores/user";
 import { cn } from "@/utils";
 import { DropdownMenu } from "@radix-ui/react-dropdown-menu";
 import { Fragment } from "react";
 import * as Accordion from "@radix-ui/react-accordion";
-import { Badge } from "@/components/ui/badge";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  XAxis,
-  YAxis,
-} from "recharts";
 import { DashboardQuickStats } from "@/features/dashboard/components/dashboard-quick-stats";
 import { UpcomingReminders } from "@/features/dashboard/components/upcoming-reminders";
 import { RecentTransactions } from "@/features/dashboard/components/recent-transactions";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useShallow } from "zustand/react/shallow";
-import {
-  DashboardCard,
-  DashboardContent,
-  DashboardHeader,
-} from "@/features/dashboard/components/dashboard-card";
 import { useBusinessStore } from "@/stores/business";
 import {
   AmountVisibilityProvider,
   useAmountVisibility,
 } from "@/features/dashboard/context/amount-visibility";
+import { CashFlowSection } from "@/features/dashboard/components/cash-flow-section";
 
 function DashboardPage() {
-  const { fullName, phoneNumber } = useUserStore(
+  const { fullName } = useUserStore(
     useShallow((state) => ({
       fullName: state.user.fullName,
-      phoneNumber: state.user.phoneNumber,
     }))
   );
-
-  const business = useBusinessStore((state) => state.business);
-
-  const businessProfileSetupComplete = [
-    "businessType",
-    "province",
-    "district",
-    "municipality",
-    "address",
-  ].every((key) => business[key]);
 
   return (
     <Page>
@@ -89,12 +60,7 @@ function DashboardPage() {
 
           <div className="space-y-6">
             <TotalBalanceSection />
-            {businessProfileSetupComplete && phoneNumber ? null : (
-              <PersonalCallOutCardSlider
-                businessProfileSetupComplete={businessProfileSetupComplete}
-                userPhoneNumber={phoneNumber}
-              />
-            )}
+            <PersonalCallOutCardSlider />
             <UpcomingReminders />
           </div>
         </div>
@@ -151,7 +117,8 @@ function DashboardPageActions() {
           </ButtonLink>
         </Fragment>
       )}
-      <DropdownMenu>
+
+      {/* <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button size="2" intent="outline" iconEnd={ChevronDown}>
             Add More
@@ -167,7 +134,7 @@ function DashboardPageActions() {
             </DropdownMenuItem>
           ))}
         </DropdownMenuContent>
-      </DropdownMenu>
+      </DropdownMenu> */}
     </PageActions>
   );
 }
@@ -213,76 +180,6 @@ function ToggleAmountVisibilityButton() {
         title={amountVisibility ? "Hide Amount" : "Show Amount"}
       />
     </Tooltip>
-  );
-}
-
-function CashFlowSection() {
-  const currencyPositionFormatter = useCurrencyPositionFormatter();
-
-  const chartData = [
-    { cashflow: "Income", total: 20000, fill: "var(--primary-9)" },
-    { cashflow: "Expense", total: 10000, fill: "var(--secondary-9)" },
-  ];
-
-  return (
-    <DashboardCard>
-      <DashboardHeader>
-        <HeadingMd>Cashflow</HeadingMd>
-      </DashboardHeader>
-      <DashboardContent className="pb-4">
-        <div className="space-y-2">
-          <BodySm as="h3">Profile/Loss</BodySm>
-          <div className="flex gap-x-2">
-            <BodySm className="text-20 font-semibold text-default">
-              {currencyPositionFormatter(8400)}
-            </BodySm>
-            <Badge intent="primarySoft">Profit</Badge>
-          </div>
-        </div>
-        <div className="pt-8 h-[250px]">
-          <ResponsiveContainer>
-            <BarChart layout="vertical" data={chartData}>
-              <CartesianGrid
-                stroke="var(--neutral-alpha-5)"
-                strokeDasharray="5 5"
-                horizontal={false}
-              />
-              <XAxis
-                type="number"
-                stroke="var(--neutral-10)"
-                className="text-12"
-                tickLine={false}
-                axisLine={false}
-                dataKey="total"
-                tickCount={12}
-                domain={[0, (dataMax) => dataMax * 1.1]}
-                tickFormatter={(value) => {
-                  if (value >= 1000000) {
-                    return (
-                      (value / 1000000).toFixed(1).replace(/\.0$/, "") + "M"
-                    );
-                  }
-                  if (value >= 1000) {
-                    return (value / 1000).toFixed(1).replace(/\.0$/, "") + "k";
-                  }
-                  return value.toString();
-                }}
-              />
-
-              <YAxis
-                dataKey="cashflow"
-                type="category"
-                stroke="var(--neutral-10)"
-                className="text-14"
-                tickLine={false}
-                axisLine={false}
-              />
-              <Bar barSize={32} radius={4} layout="vertical" dataKey="total" />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      </DashboardContent>
-    </DashboardCard>
   );
 }
 
@@ -399,50 +296,10 @@ function TotalBalanceSection() {
           </ul>
         </Accordion.Content>
       </Accordion.Item>
-
-      {/* <Accordion.Item
-        className="p-4 rounded-5 border border-border bg-background"
-        value="item-2"
-      >
-        <Accordion.Trigger className="w-full flex items-center justify-between">
-          <div className="flex text-left flex-col gap-1">
-            <BodySm as="h3">Total Item Stock Value</BodySm>
-            <BodySm className="text-default text-18 font-semibold">
-              Rs. 70,000
-            </BodySm>
-          </div>
-          <UnfoldIcon />
-        </Accordion.Trigger>
-        <Accordion.Content className="mt-3 pt-3 border-t border-soft">
-          <ul>
-            {inventoryStatOptions.map(({ label, value, Icon, className }) => (
-              <li className="flex  gap-x-3 items-center py-3" key={label}>
-                <div
-                  className={cn(
-                    "size-10 bg-fill-primary rounded-4 flex items-center justify-center",
-                    className
-                  )}
-                >
-                  <Icon />
-                </div>
-                <div className="space-y-1">
-                  <BodyXs as="h3" className="text-default-tertiary">
-                    {label}
-                  </BodyXs>
-                  <BodyXs className="text-14 font-medium text-default">
-                    {value}
-                  </BodyXs>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </Accordion.Content>
-      </Accordion.Item> */}
     </Accordion.Root>
   );
 }
 
-// datas
 const addMoreOptions = [
   {
     label: "Payment In",
@@ -645,142 +502,6 @@ const addMoreOptions = [
     },
   },
 ];
-
-// const inventoryStatOptions = [
-//   {
-//     label: "Total Item",
-//     value: "400",
-//     className: "bg-surface-primary",
-//     Icon: () => {
-//       return (
-//         <svg
-//           xmlns="http://www.w3.org/2000/svg"
-//           width="20"
-//           height="20"
-//           fill="none"
-//           viewBox="0 0 20 20"
-//           className="text-icon-primary"
-//         >
-//           <mask
-//             id="mask0_6985_12437"
-//             style={{ maskType: "alpha" }}
-//             width="20"
-//             height="20"
-//             x="0"
-//             y="0"
-//             maskUnits="userSpaceOnUse"
-//           >
-//             <path fill="#D9D9D9" d="M0 0H20V20H0z"></path>
-//           </mask>
-//           <g mask="url(#mask0_6985_12437)">
-//             <path
-//               fill="currentColor"
-//               d="M9.167 18.104v-7.625L2.5 6.625v6.687a1.624 1.624 0 00.833 1.438l5.834 3.354zm1.666 0l5.834-3.354a1.624 1.624 0 00.833-1.438V6.625l-6.667 3.854v7.625zm3.313-11.458l2.458-1.438-5.77-3.312a1.638 1.638 0 00-.834-.23c-.292 0-.57.077-.833.23l-1.646.937 6.625 3.813zM10 9.04l2.48-1.416-6.605-3.833-2.5 1.437L10 9.041z"
-//             ></path>
-//           </g>
-//         </svg>
-//       );
-//     },
-//   },
-
-//   {
-//     label: "Low Stock Item",
-//     value: "40",
-//     className: "bg-surface-orange",
-//     Icon() {
-//       return (
-//         <svg
-//           xmlns="http://www.w3.org/2000/svg"
-//           width="20"
-//           height="20"
-//           fill="none"
-//           className="text-icon-orange"
-//           viewBox="0 0 20 20"
-//         >
-//           <g>
-//             <path
-//               fill="currentColor"
-//               d="M11.174 2.094a3.125 3.125 0 00-2.348 0l-1.825.74 7.993 3.109 2.812-1.087a1.456 1.456 0 00-.383-.229l-6.249-2.533zm7.16 3.899l-7.71 2.978v1.916a5.402 5.402 0 013.96-1.72c1.455 0 2.776.575 3.75 1.508V5.993zM9.373 8.97v4.12a5.42 5.42 0 00-.207 1.493c0 .518.072 1.018.208 1.492v1.997a3.125 3.125 0 01-.549-.165l-6.249-2.534a1.458 1.458 0 01-.91-1.351v-8.03L9.375 8.97zm-7.18-4.115L10 7.872l3.264-1.26-7.952-3.093-2.735 1.108c-.141.058-.27.135-.383.23z"
-//             ></path>
-//             <g clipPath="url(#clip0_6985_12453)">
-//               <path
-//                 fill="currentColor"
-//                 d="M14.583 16.875c.13 0 .239-.044.327-.132a.444.444 0 00.132-.326.444.444 0 00-.132-.327.444.444 0 00-.327-.132.444.444 0 00-.326.132.443.443 0 00-.132.327c0 .13.044.238.132.326a.443.443 0 00.326.132zm0-1.833c.13 0 .239-.044.327-.132a.444.444 0 00.132-.327V12.75a.444.444 0 00-.132-.327.444.444 0 00-.327-.131.443.443 0 00-.326.131.443.443 0 00-.132.327v1.833c0 .13.044.239.132.327a.444.444 0 00.326.132zm0 4.125c-.634 0-1.23-.12-1.787-.361a4.629 4.629 0 01-1.455-.98 4.63 4.63 0 01-.98-1.455A4.463 4.463 0 0110 14.583c0-.634.12-1.23.36-1.787a4.63 4.63 0 01.98-1.455 4.63 4.63 0 011.456-.98A4.464 4.464 0 0114.583 10c.634 0 1.23.12 1.788.36a4.63 4.63 0 011.455.98c.412.413.74.898.98 1.456.24.558.36 1.153.36 1.787 0 .634-.12 1.23-.36 1.788a4.627 4.627 0 01-.98 1.455c-.413.412-.898.74-1.455.98a4.461 4.461 0 01-1.788.36z"
-//               ></path>
-//             </g>
-//           </g>
-//           <defs>
-//             <clipPath id="clip0_6985_12453">
-//               <path
-//                 fill="#fff"
-//                 d="M0 0H9.167V9.167H0z"
-//                 transform="translate(10 10)"
-//               ></path>
-//             </clipPath>
-//           </defs>
-//         </svg>
-//       );
-//     },
-//   },
-
-//   {
-//     label: "Out of Stock Items",
-//     value: "10",
-//     className: "bg-surface-error",
-//     Icon() {
-//       return (
-//         <svg
-//           xmlns="http://www.w3.org/2000/svg"
-//           width="20"
-//           height="20"
-//           fill="none"
-//           viewBox="0 0 20 20"
-//           className="text-icon-error"
-//         >
-//           <path
-//             fill="currentColor"
-//             d="M11.174 2.094a3.125 3.125 0 00-2.348 0l-1.825.74 7.993 3.109 2.812-1.087a1.456 1.456 0 00-.383-.229l-6.249-2.533zm7.16 3.899l-7.71 2.978v1.916a5.402 5.402 0 013.96-1.72c1.455 0 2.776.575 3.75 1.508V5.993zM9.373 8.97v4.12a5.42 5.42 0 00-.207 1.493c0 .518.072 1.018.208 1.492v1.997a3.125 3.125 0 01-.549-.165l-6.249-2.534a1.458 1.458 0 01-.91-1.351v-8.03L9.375 8.97zm-7.18-4.115L10 7.872l3.264-1.26-7.952-3.093-2.735 1.108c-.141.058-.27.135-.383.23zm16.973 9.728a4.583 4.583 0 11-9.167 0 4.583 4.583 0 019.167 0zm-5.956-1.961a.417.417 0 00-.589.59l1.372 1.371-1.372 1.372a.417.417 0 10.59.59l1.371-1.373 1.372 1.372a.417.417 0 10.59-.589l-1.372-1.372 1.372-1.372a.417.417 0 00-.59-.59l-1.372 1.373-1.372-1.372z"
-//           ></path>
-//         </svg>
-//       );
-//     },
-//   },
-//   {
-//     label: "Stock Value",
-//     value: "Rs. 50,000",
-//     className: "bg-surface",
-//     Icon() {
-//       return (
-//         <svg
-//           xmlns="http://www.w3.org/2000/svg"
-//           width="20"
-//           height="20"
-//           fill="none"
-//           viewBox="0 0 20 20"
-//           className="text-icon-active"
-//         >
-//           <mask
-//             id="mask0_6985_12445"
-//             style={{ maskType: "alpha" }}
-//             width="20"
-//             height="20"
-//             x="0"
-//             y="0"
-//             maskUnits="userSpaceOnUse"
-//           >
-//             <path fill="#D9D9D9" d="M0 0H20V20H0z"></path>
-//           </mask>
-//           <g mask="url(#mask0_6985_12445)">
-//             <path
-//               fill="currentColor"
-//               d="M10 9.167c2.083 0 3.854-.327 5.313-.98C16.77 7.535 17.5 6.75 17.5 5.833c0-.916-.73-1.701-2.188-2.354C13.854 2.826 12.084 2.5 10 2.5s-3.854.326-5.313.98C3.23 4.131 2.5 4.916 2.5 5.832c0 .917.73 1.702 2.188 2.354 1.458.653 3.229.98 5.312.98zm0 2.083c.57 0 1.281-.059 2.135-.177a13.731 13.731 0 002.47-.573c.79-.264 1.471-.608 2.04-1.031.57-.424.855-.941.855-1.552V10c0 .611-.285 1.129-.854 1.552-.57.424-1.25.767-2.042 1.031-.791.264-1.614.455-2.469.573-.854.118-1.566.177-2.135.177-.57 0-1.281-.059-2.135-.177a13.73 13.73 0 01-2.47-.573c-.79-.264-1.471-.607-2.04-1.03-.57-.425-.855-.942-.855-1.553V7.917c0 .61.285 1.128.854 1.552.57.423 1.25.767 2.042 1.031a13.73 13.73 0 002.469.573c.854.118 1.566.177 2.135.177zm0 4.167c.57 0 1.281-.06 2.135-.177a13.74 13.74 0 002.47-.573c.79-.264 1.471-.608 2.04-1.032.57-.423.855-.94.855-1.552v2.084c0 .61-.285 1.128-.854 1.552-.57.423-1.25.767-2.042 1.031-.791.264-1.614.455-2.469.573-.854.118-1.566.177-2.135.177-.57 0-1.281-.059-2.135-.177a13.73 13.73 0 01-2.47-.573c-.79-.264-1.471-.608-2.04-1.031-.57-.424-.855-.941-.855-1.552v-2.084c0 .611.285 1.129.854 1.552.57.424 1.25.768 2.042 1.032a13.74 13.74 0 002.469.573c.854.118 1.566.177 2.135.177z"
-//             ></path>
-//           </g>
-//         </svg>
-//       );
-//     },
-//   },
-// ];
 
 DashboardLayoutWrapper(DashboardPage);
 
