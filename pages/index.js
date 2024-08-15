@@ -117,7 +117,8 @@ function DashboardPageActions() {
           </ButtonLink>
         </Fragment>
       )}
-      <DropdownMenu>
+
+      {/* <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button size="2" intent="outline" iconEnd={ChevronDown}>
             Add More
@@ -133,7 +134,7 @@ function DashboardPageActions() {
             </DropdownMenuItem>
           ))}
         </DropdownMenuContent>
-      </DropdownMenu>
+      </DropdownMenu> */}
     </PageActions>
   );
 }
