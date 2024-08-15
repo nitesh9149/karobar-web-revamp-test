@@ -44,10 +44,10 @@ import {
 
 function CashFlowSection() {
   const [duration, setDuration] = useState("This Year");
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
   const businessProfileType = useBusinessStore(
     (state) => state.business.profileType
   );
-  const currencyPositionFormatter = useCurrencyPositionFormatter();
 
   const currentDate = new Date();
   const yesterdayDate = subDays(currentDate, 1);

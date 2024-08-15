@@ -38,7 +38,7 @@ function DashboardQuickStats() {
         <DashboardQuickStatCard
           label={`Income (${data?.month ?? "Month"})`}
           className="bg-[#00D0681B]"
-          value={10000}
+          value={data?.total_income}
           icon={
             <svg
               xmlns="http://www.w3.org/2000/svg"
