@@ -258,8 +258,10 @@ const PDFTable = ({ children }) => {
       style={{
         width: "100%",
         borderRadius: 8,
-        border: "0.5px solid #2500490E",
         overflow: "hidden",
+        borderColor: "whitesmoke",
+        borderWidth: 1,
+        zIndex: "100",
       }}
     >
       {children}
@@ -281,10 +283,10 @@ const PDFTableRow = ({ children }) => {
   );
 };
 
-const PDFTableHead = ({ children }) => {
+const PDFTableHead = ({ children, flexValue = 1 }) => {
   const { pdfStyle } = usePDFStyle();
   return (
-    <View style={{ flex: 1, padding: 12, backgroundColor: "#faf9fb" }}>
+    <View style={{ flex: flexValue, padding: 12, backgroundColor: "#faf9fb" }}>
       <Text
         style={{
           ...pdfStyle.bodyMd,
@@ -297,15 +299,15 @@ const PDFTableHead = ({ children }) => {
   );
 };
 
-const PDFTableCell = ({ children }) => {
+const PDFTableCell = ({ children, flexValue = 1 }) => {
   const fontFamily = getFontFamily(children);
   const { pdfStyle } = usePDFStyle();
   return (
     <View
       style={{
-        flex: 1,
+        flex: flexValue,
         padding: 12,
-        borderColor: "#2500490E",
+        borderColor: "whitesmoke",
         borderLeftWidth: 0,
         borderRightWidth: 0,
         borderBottomWidth: 0,
@@ -326,9 +328,12 @@ const PDFTableCell = ({ children }) => {
   );
 };
 
+const PDF_FALLBACK_TEXT = "---";
+
 export {
   usePDFStyle,
   PDF_SCALE_MAP,
+  PDF_FALLBACK_TEXT,
   PDFHeaderSection,
   PDFTitle,
   PDFHeadingLg,

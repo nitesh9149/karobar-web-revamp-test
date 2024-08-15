@@ -13,28 +13,35 @@ import {
   ReportPDFInfoSection,
   ReportPDFSeparator,
   ReportPDFTableInfo,
-} from "../report-pdf-components";
+} from "../reports-pdf-components";
+import { useBridgeContext } from "@/context/bridge-context";
 
-export const ExpenseCategoryPdf = () => {
-  const { pdfStyle } = usePDFStyle();
+export const ExpenseCategoryPdf = ({ reports, totalAmount, dateRange }) => {
+  const { pdfStyle, scale } = usePDFStyle();
+  const { currencyPositionFormatter, dateFormatter } = useBridgeContext();
   return (
     <Document>
-      <Page size="A4" style={pdfStyle.page}>
+      <Page size={scale === 1 ? "A4" : "A4"} style={pdfStyle.page}>
         <View>
           <PDFHeaderSection />
           <ReportPDFSeparator />
           <ReportPDFInfoSection>
             <View style={pdfStyle.flexCol}>
               <Text style={pdfStyle.reportTitle}>Expense Categories</Text>
-              <ReportPDFDateInfo label="From" value="20 Mar, 2023" />
-              <ReportPDFDateInfo label="To" value="20 Mar, 2023" />
+              <ReportPDFDateInfo
+                label="From"
+                value={dateRange?.from ? dateFormatter(dateRange.from) : null}
+              />
+              <ReportPDFDateInfo
+                label="To"
+                value={dateRange?.to ? dateFormatter(dateRange.to) : null}
+              />
             </View>
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
-            infoTitle="Total Entries"
-            infoValue={20}
-            date="2-34-02-01"
+            infoTitle="Total Amount"
+            infoValue={totalAmount}
           />
           <PDFTable>
             <PDFTableRow>
@@ -42,13 +49,13 @@ export const ExpenseCategoryPdf = () => {
               <PDFTableHead>Total Transactions</PDFTableHead>
               <PDFTableHead>Total Amount</PDFTableHead>
             </PDFTableRow>
-            {Array.from({ length: 4 }).map((_, i) => (
-              <PDFTableRow key={i}>
+            {reports?.map((report) => (
+              <PDFTableRow key={report.idx}>
+                <PDFTableCell>{report?.name || PDF_FALLBACK_TEXT}</PDFTableCell>
+                <PDFTableCell>{report?.total_transactions ?? 0}</PDFTableCell>
                 <PDFTableCell>
-                  Category asndans ashda kjadsna jasjdjas asdk{i}
+                  {currencyPositionFormatter(report?.totalAmount ?? 0)}
                 </PDFTableCell>
-                <PDFTableCell>2000{i}</PDFTableCell>
-                <PDFTableCell>100{i}</PDFTableCell>
               </PDFTableRow>
             ))}
           </PDFTable>
