@@ -329,7 +329,7 @@ const PaymentForm = ({
                       </div>
                       <PartiesCombobox
                         {...field}
-                        autoFocus={!isEditMode}
+                        autoFocus={!isEditMode && !paymentDetails?.party}
                         disabled={disableField}
                         placeholder="Search for party"
                       />
@@ -353,6 +353,7 @@ const PaymentForm = ({
                           intent="transparent"
                           disabled={disableField}
                           startIcon="Rs."
+                          autoFocus={!isEditMode && paymentDetails?.party}
                           {...field}
                         />
                       </FormControl>
