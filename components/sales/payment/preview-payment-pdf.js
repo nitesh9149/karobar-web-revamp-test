@@ -1,4 +1,4 @@
-import { Document, Page, View, Image } from "@react-pdf/renderer";
+import { Document, Page, View, Image, Text } from "@react-pdf/renderer";
 import { useBridgeContext } from "@/context/bridge-context";
 import {
   PDFBodyMd,
@@ -147,14 +147,10 @@ const PAYMENT_PDF_TYPE_TITLE = {
 };
 
 const PreviewPaymentPdf = ({ paymentDetails }) => {
-  const { pdfStyle } = usePDFStyle();
-  const { invoiceSettings } = useBridgeContext();
+  const { pdfStyle, pageSize } = usePDFStyle();
   return (
     <Document>
-      <Page
-        size={invoiceSettings?.printPageSize === "a4" ? "A4" : "A5"}
-        style={pdfStyle.page}
-      >
+      <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
         <PDFHeaderSection />
         <PDFTitle>{PAYMENT_PDF_TYPE_TITLE[paymentDetails?.type]}</PDFTitle>
         <PaymentDetailSection paymentDetails={paymentDetails} />

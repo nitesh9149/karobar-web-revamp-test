@@ -136,7 +136,7 @@ const usePDFStyle = () => {
     tr: {},
     td: {},
   });
-  return { scale, pdfStyle };
+  return { scale, pdfStyle, pageSize };
 };
 
 const PDF_SCALE_MAP = {
