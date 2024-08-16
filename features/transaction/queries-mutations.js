@@ -165,7 +165,7 @@ function useUpdateTransaction({ onSuccess, ...rest } = {}) {
 
 function useInvalidateAllQueriesRelatedToTransaction({
   invalidateSerialNumbers = true,
-}) {
+} = {}) {
   const queryClient = useQueryClient();
   return () => {
     queryClient.invalidateQueries({ queryKey: partyKeys.lists() });

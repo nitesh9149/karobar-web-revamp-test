@@ -41,7 +41,7 @@ const PaymentDetailSection = ({ paymentDetails }) => {
           label={
             paymentDetails?.type === "payment-in"
               ? "Received From:"
-              : "Paid By:"
+              : "Paid To:"
           }
           value={capitalize(paymentDetails?.party_details?.name)}
         />
@@ -92,7 +92,9 @@ const AmountDetailSection = ({ paymentDetails }) => {
           alignItems: "start",
         }}
       >
-        <PDFHeadingXL>Total Amount</PDFHeadingXL>
+        <PDFHeadingXL>
+          {paymentDetails?.type === "payment-in" ? "Received" : "Paid"} Amount
+        </PDFHeadingXL>
         <PDFHeadingXL>
           {currencyPositionFormatter(paymentDetails?.total_amount ?? 0)}
         </PDFHeadingXL>
@@ -142,7 +144,7 @@ const SignatureSection = () => {
 };
 
 const PAYMENT_PDF_TYPE_TITLE = {
-  "payment-in": "PAYMENT IN",
+  "payment-in": "PAYMENT RECEIPT",
   "payment-out": "PAYMENT OUT",
 };
 
