@@ -57,7 +57,8 @@ Font.register({
 const usePDFStyle = () => {
   //page size will be checked and scale will be set accordingly.
   const { invoiceSettings } = useBridgeContext();
-  const scale = PDF_SCALE_MAP[invoiceSettings?.printPageSize || "a4"];
+  const pageSize = invoiceSettings?.printPageSize || "a4";
+  const scale = PDF_SCALE_MAP[pageSize];
   const pdfStyle = StyleSheet.create({
     page: {
       display: "flex",
@@ -135,7 +136,7 @@ const usePDFStyle = () => {
     tr: {},
     td: {},
   });
-  return { scale, pdfStyle };
+  return { scale, pdfStyle, pageSize };
 };
 
 const PDF_SCALE_MAP = {
@@ -170,7 +171,7 @@ const PDFHeaderSection = () => {
             alt={business?.name}
           />
         )}
-        <View style={{ ...pdfStyle.flexCol , width:"70%"}}>
+        <View style={{ ...pdfStyle.flexCol, width: "70%" }}>
           <PDFHeadingLg>{capitalize(business?.name)}</PDFHeadingLg>
           <View style={{ ...pdfStyle.flexRow, flexWrap: "wrap" }}>
             {invoiceSettings?.showPhoneNumberOnInvoice &&

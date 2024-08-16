@@ -102,7 +102,7 @@ const PaymentDialogContent = ({
   );
 };
 
-const PaymentFormWrapper = ({ type, isEditMode, children }) => {
+const PaymentFormWrapper = ({ type, isEditMode, children, ...props }) => {
   const { data, isLoading, isFetching } = useSerialNumbers();
   const serialNumber = useIncrementSerialNumber({ data, type, isEditMode });
   if (isLoading || isFetching) return <PaymentFormSkeleton />;
@@ -113,6 +113,7 @@ const PaymentFormWrapper = ({ type, isEditMode, children }) => {
       isEditMode={isEditMode}
       serialNumber={serialNumber}
       serialNumbers={data}
+      {...props}
     >
       {children}
     </Slot>

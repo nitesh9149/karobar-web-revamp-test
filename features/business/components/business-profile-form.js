@@ -128,8 +128,8 @@ const BusinessProfileForm = () => {
     const formData = new FormData();
 
     formData.append("name", businessName);
-    businessContact && formData.append("phone_number", businessContact);
-    businessEmail && formData.append("email", businessEmail);
+    formData.append("phone_number", businessContact);
+    formData.append("email", businessEmail);
     formData.append("category", businessCategory);
     formData.append("business_type", businessType);
     // In formData in order to pass null we need to use empty string
