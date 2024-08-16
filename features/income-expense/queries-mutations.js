@@ -150,10 +150,12 @@ function useDeleteIncomeExpenseCategory({ onSuccess, onError }) {
 
 function useCreateOrUpdateIncomeExpense(
   expenseId,
-  { editMode = false, onSuccess, onError }
+  { editMode = false, invalidateSerialNumbers = true, onSuccess, onError }
 ) {
   const invalidateQueriesRelatedToTransaction =
-    useInvalidateAllQueriesRelatedToTransaction();
+    useInvalidateAllQueriesRelatedToTransaction({
+      invalidateSerialNumbers,
+    });
   return useMutation({
     mutationFn: editMode ? updateIncomeExpense(expenseId) : createIncomeExpense,
     onSuccess(data) {
@@ -166,9 +168,14 @@ function useCreateOrUpdateIncomeExpense(
   });
 }
 
-function useDeleteIncomeExpense({ onSuccess }) {
+function useDeleteIncomeExpense({
+  onSuccess,
+  invalidateSerialNumbers = false,
+}) {
   const invalidateQueriesRelatedToTransaction =
-    useInvalidateAllQueriesRelatedToTransaction();
+    useInvalidateAllQueriesRelatedToTransaction({
+      invalidateSerialNumbers,
+    });
   return useMutation({
     mutationFn: deleteIncomeExpense,
     onSuccess: (data) => {
