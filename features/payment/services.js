@@ -1,6 +1,8 @@
 import { authAxios } from "@/lib/axios";
+import { sleep } from "@/utils";
 
 async function postPayment(formData) {
+  await sleep(5000);
   const response = await authAxios.post(`/payments/`, formData);
   return response.data;
 }

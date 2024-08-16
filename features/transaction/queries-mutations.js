@@ -164,19 +164,17 @@ function useUpdateTransaction({ onSuccess, ...rest } = {}) {
 }
 
 function useInvalidateAllQueriesRelatedToTransaction({
-  invalidateParties = true,
   invalidateSerialNumbers = true,
 }) {
   const queryClient = useQueryClient();
   return () => {
-    if (invalidateParties) {
-      queryClient.invalidateQueries({ queryKey: partyKeys.lists() });
-      queryClient.invalidateQueries({ queryKey: partyKeys.details() });
-    }
+    queryClient.invalidateQueries({ queryKey: partyKeys.lists() });
+    queryClient.invalidateQueries({ queryKey: partyKeys.details() });
     queryClient.invalidateQueries({ queryKey: paymentAccountKeys.lists() });
     queryClient.invalidateQueries({ queryKey: paymentAccountKeys.details() });
 
     queryClient.invalidateQueries({ queryKey: transactionKeys.lists() });
+
     if (invalidateSerialNumbers) {
       queryClient.invalidateQueries({
         queryKey: transactionKeys.serialNumbers(),

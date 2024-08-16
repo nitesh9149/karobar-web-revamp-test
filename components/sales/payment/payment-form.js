@@ -106,6 +106,7 @@ const PaymentFormWrapper = ({ type, isEditMode, children }) => {
   const { data, isLoading, isFetching } = useSerialNumbers();
   const serialNumber = useIncrementSerialNumber({ data, type, isEditMode });
   if (isLoading || isFetching) return <PaymentFormSkeleton />;
+
   return (
     <Slot
       type={type}
