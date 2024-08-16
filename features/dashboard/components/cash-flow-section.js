@@ -45,8 +45,9 @@ import {
 function CashFlowSection() {
   const [duration, setDuration] = useState("This Year");
   const currencyPositionFormatter = useCurrencyPositionFormatter();
-  const businessProfileType = useBusinessStore(
-    (state) => state.business.profileType
+
+  const isPersonalFinance = useBusinessStore(
+    (state) => state.business.isPersonalFinance
   );
 
   const currentDate = new Date();
@@ -79,7 +80,7 @@ function CashFlowSection() {
   });
 
   const isProfit = data?.pl >= 0;
-  const isPersonalFinance = businessProfileType === "personal";
+
   const chartData = [
     {
       cashflow: "Income",

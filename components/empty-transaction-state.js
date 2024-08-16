@@ -8,6 +8,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty-state";
 import Image from "next/image";
+
 function EmptyTransactionState({ title, description, linkTitle, link }) {
   return (
     <section className="h-full grid place-items-center">

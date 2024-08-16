@@ -26,11 +26,10 @@ function DashboardQuickStatCard({ icon, label, className, value = 0 }) {
 
 function DashboardQuickStats() {
   const { data } = useDashboardOverview();
-  const businessProfileType = useBusinessStore(
-    (state) => state.business.profileType
-  );
 
-  const isPersonalFinance = businessProfileType === "personal";
+  const isPersonalFinance = useBusinessStore(
+    (state) => state.business.isPersonalFinance
+  );
 
   return (
     <ul className="grid gap-6 grid-cols-[repeat(auto-fit,minmax(204px,1fr))]">
