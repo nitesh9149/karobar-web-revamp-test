@@ -45,7 +45,6 @@ function deleteTransactionPermanently() {
 }
 
 async function getSerialNumbers() {
-  await sleep(5000);
   const response = await authAxios.get("/transactions/last-serial-numbers/");
   return response.data.meta;
 }
