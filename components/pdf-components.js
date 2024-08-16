@@ -139,8 +139,8 @@ const usePDFStyle = () => {
 };
 
 const PDF_SCALE_MAP = {
-  a4: 1.3,
-  a5: 1.5,
+  a4: 1.5,
+  a5: 1.1,
 };
 
 const PDFEllipsis = () => {
