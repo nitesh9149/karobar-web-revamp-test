@@ -1,4 +1,5 @@
 import {
+  PDF_FALLBACK_TEXT,
   PDFHeaderSection,
   PDFTable,
   PDFTableCell,
@@ -9,7 +10,7 @@ import {
 import { Document, Page, Text, View } from "@react-pdf/renderer";
 import React from "react";
 import {
-  ReportPDFDateInfo,
+  ReportPDFLabelValueDisplay,
   ReportPDFInfoSection,
   ReportPDFSeparator,
   ReportPDFTableInfo,
@@ -17,31 +18,40 @@ import {
 import { useBridgeContext } from "@/context/bridge-context";
 
 export const ExpenseCategoryPdf = ({ reports, totalAmount, dateRange }) => {
-  const { pdfStyle, scale } = usePDFStyle();
+  const { pdfStyle, pageSize } = usePDFStyle();
   const { currencyPositionFormatter, dateFormatter } = useBridgeContext();
   return (
     <Document>
-      <Page size={scale === 1 ? "A4" : "A4"} style={pdfStyle.page}>
+      <Page size={pageSize === "a4" ? "A4" : "A4"} style={pdfStyle.page}>
         <View>
           <PDFHeaderSection />
           <ReportPDFSeparator />
           <ReportPDFInfoSection>
             <View style={pdfStyle.flexCol}>
               <Text style={pdfStyle.reportTitle}>Expense Categories</Text>
-              <ReportPDFDateInfo
+              <ReportPDFLabelValueDisplay
                 label="From"
+                type="date"
                 value={dateRange?.from ? dateFormatter(dateRange.from) : null}
               />
-              <ReportPDFDateInfo
+              <ReportPDFLabelValueDisplay
                 label="To"
+                type="date"
                 value={dateRange?.to ? dateFormatter(dateRange.to) : null}
+              />
+            </View>
+            <View style={pdfStyle.flexCol}>
+              <ReportPDFLabelValueDisplay
+                label="Total Amount"
+                color="dark"
+                value={totalAmount}
               />
             </View>
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
-            infoTitle="Total Amount"
-            infoValue={totalAmount}
+            infoTitle="Total Entries"
+            infoValue={reports?.length ?? 0}
           />
           <PDFTable>
             <PDFTableRow>
