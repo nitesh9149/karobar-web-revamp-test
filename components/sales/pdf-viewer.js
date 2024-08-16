@@ -14,7 +14,7 @@ const PdfViewer = ({
   ...props
 }) => {
   return (
-    <Document file={url} loading={loading} {...props}>
+    <Document file={url} loading={loading} noData="" {...props}>
       <Page pageNumber={pageNumber} loading={pageLoading} width={pageWidth} />
     </Document>
   );

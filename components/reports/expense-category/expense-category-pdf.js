@@ -1,4 +1,5 @@
 import {
+  PDF_FALLBACK_TEXT,
   PDFHeaderSection,
   PDFTable,
   PDFTableCell,
@@ -9,32 +10,48 @@ import {
 import { Document, Page, Text, View } from "@react-pdf/renderer";
 import React from "react";
 import {
-  ReportPDFDateInfo,
+  ReportPDFLabelValueDisplay,
   ReportPDFInfoSection,
   ReportPDFSeparator,
   ReportPDFTableInfo,
-} from "../report-pdf-components";
+} from "../reports-pdf-components";
+import { useBridgeContext } from "@/context/bridge-context";
 
-export const ExpenseCategoryPdf = () => {
-  const { pdfStyle } = usePDFStyle();
+export const ExpenseCategoryPdf = ({ reports, totalAmount, dateRange }) => {
+  const { pdfStyle, pageSize } = usePDFStyle();
+  const { currencyPositionFormatter, dateFormatter } = useBridgeContext();
   return (
     <Document>
-      <Page size="A4" style={pdfStyle.page}>
+      <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
         <View>
           <PDFHeaderSection />
           <ReportPDFSeparator />
           <ReportPDFInfoSection>
             <View style={pdfStyle.flexCol}>
               <Text style={pdfStyle.reportTitle}>Expense Categories</Text>
-              <ReportPDFDateInfo label="From" value="20 Mar, 2023" />
-              <ReportPDFDateInfo label="To" value="20 Mar, 2023" />
+              <ReportPDFLabelValueDisplay
+                label="From"
+                type="date"
+                value={dateRange?.from ? dateFormatter(dateRange.from) : null}
+              />
+              <ReportPDFLabelValueDisplay
+                label="To"
+                type="date"
+                value={dateRange?.to ? dateFormatter(dateRange.to) : null}
+              />
+            </View>
+            <View style={pdfStyle.flexCol}>
+              <ReportPDFLabelValueDisplay
+                label="Total Amount"
+                color="dark"
+                value={totalAmount}
+              />
             </View>
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
             infoTitle="Total Entries"
-            infoValue={20}
-            date="2-34-02-01"
+            infoValue={reports?.length ?? 0}
           />
           <PDFTable>
             <PDFTableRow>
@@ -42,13 +59,13 @@ export const ExpenseCategoryPdf = () => {
               <PDFTableHead>Total Transactions</PDFTableHead>
               <PDFTableHead>Total Amount</PDFTableHead>
             </PDFTableRow>
-            {Array.from({ length: 4 }).map((_, i) => (
-              <PDFTableRow key={i}>
+            {reports?.map((report) => (
+              <PDFTableRow key={report.idx}>
+                <PDFTableCell>{report?.name || PDF_FALLBACK_TEXT}</PDFTableCell>
+                <PDFTableCell>{report?.total_transactions ?? 0}</PDFTableCell>
                 <PDFTableCell>
-                  Category asndans ashda kjadsna jasjdjas asdk{i}
+                  {currencyPositionFormatter(report?.totalAmount ?? 0)}
                 </PDFTableCell>
-                <PDFTableCell>2000{i}</PDFTableCell>
-                <PDFTableCell>100{i}</PDFTableCell>
               </PDFTableRow>
             ))}
           </PDFTable>

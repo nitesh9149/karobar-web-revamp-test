@@ -58,7 +58,8 @@ const usePDFStyle = () => {
   //page size will be checked and scale will be set accordingly.
 
   const { invoiceSettings } = useBridgeContext();
-  const scale = PDF_SCALE_MAP[invoiceSettings?.printPageSize || "a4"];
+  const pageSize = invoiceSettings?.printPageSize || "a4";
+  const scale = PDF_SCALE_MAP[pageSize];
   const pdfStyle = StyleSheet.create({
     page: {
       display: "flex",
@@ -136,12 +137,12 @@ const usePDFStyle = () => {
     tr: {},
     td: {},
   });
-  return { scale, pdfStyle };
+  return { scale, pdfStyle, pageSize };
 };
 
 const PDF_SCALE_MAP = {
-  a4: 1.3,
-  a5: 1.5,
+  a4: 1.5,
+  a5: 1.1,
 };
 
 const PDFEllipsis = () => {
@@ -171,7 +172,7 @@ const PDFHeaderSection = () => {
             alt={business?.name}
           />
         )}
-        <View style={{ ...pdfStyle.flexCol, width:"70%" }}>
+        <View style={{ ...pdfStyle.flexCol, width: "70%" }}>
           <PDFHeadingLg>{capitalize(business?.name)}</PDFHeadingLg>
           <View style={{ ...pdfStyle.flexRow, flexWrap: "wrap" }}>
             {invoiceSettings?.showPhoneNumberOnInvoice &&
@@ -259,8 +260,10 @@ const PDFTable = ({ children }) => {
       style={{
         width: "100%",
         borderRadius: 8,
-        border: "0.5px solid #2500490E",
         overflow: "hidden",
+        borderColor: "whitesmoke",
+        borderWidth: 1,
+        zIndex: "100",
       }}
     >
       {children}
@@ -282,10 +285,10 @@ const PDFTableRow = ({ children }) => {
   );
 };
 
-const PDFTableHead = ({ children }) => {
+const PDFTableHead = ({ children, flexValue = 1 }) => {
   const { pdfStyle } = usePDFStyle();
   return (
-    <View style={{ flex: 1, padding: 12, backgroundColor: "#faf9fb" }}>
+    <View style={{ flex: flexValue, padding: 12, backgroundColor: "#faf9fb" }}>
       <Text
         style={{
           ...pdfStyle.bodyMd,
@@ -298,15 +301,15 @@ const PDFTableHead = ({ children }) => {
   );
 };
 
-const PDFTableCell = ({ children }) => {
+const PDFTableCell = ({ children, flexValue = 1 }) => {
   const fontFamily = getFontFamily(children);
   const { pdfStyle } = usePDFStyle();
   return (
     <View
       style={{
-        flex: 1,
+        flex: flexValue,
         padding: 12,
-        borderColor: "#2500490E",
+        borderColor: "whitesmoke",
         borderLeftWidth: 0,
         borderRightWidth: 0,
         borderBottomWidth: 0,
@@ -327,9 +330,12 @@ const PDFTableCell = ({ children }) => {
   );
 };
 
+const PDF_FALLBACK_TEXT = "---";
+
 export {
   usePDFStyle,
   PDF_SCALE_MAP,
+  PDF_FALLBACK_TEXT,
   PDFHeaderSection,
   PDFTitle,
   PDFHeadingLg,

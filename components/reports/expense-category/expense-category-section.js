@@ -40,6 +40,9 @@ import { RedirectLoader } from "@/components/redirect-loader";
 import { keepPreviousData } from "@tanstack/react-query";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { PDFViewer } from "@react-pdf/renderer";
+import { ExpenseCategoryPdf } from "./expense-category-pdf";
+import { DemoPDFViewer } from "../reports-pdf-components";
 
 const IncomeExpenseCategorySection = ({ type = "income" }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
@@ -86,6 +89,13 @@ const IncomeExpenseCategorySection = ({ type = "income" }) => {
 
   return (
     <>
+      <DemoPDFViewer>
+        <ExpenseCategoryPdf
+          reports={categoriesData}
+          totalAmount={100}
+          selected={selectedDate}
+        />
+      </DemoPDFViewer>
       <div className="h-full mb-6">
         <div className="space-y-4 h-full">
           <HeaderSection

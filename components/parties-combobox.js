@@ -149,8 +149,8 @@ const PartiesCombobox = React.forwardRef(function (
             )}
             {partiesData?.map((party) => (
               <ComboboxItem key={party.idx} value={party}>
-                <div className="flex gap-2 justify-start items-center">
-                  <figure className="size-[24px] relative overflow-hidden">
+                <div className="flex gap-2 justify-start items-center mr-2">
+                  <figure className="size-[24px] relative overflow-hidden flex-shrink-0">
                     <Image
                       src={party?.party_image || "/img/avatar.png"}
                       alt={`avatar of ${party.name}`}

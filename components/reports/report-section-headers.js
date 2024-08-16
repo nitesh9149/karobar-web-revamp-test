@@ -23,6 +23,7 @@ const ReportSectionHeaders = ({
   handlePrint,
   handleDownload,
   handleExcel,
+  url,
   disabled,
 }) => {
   return (
@@ -61,12 +62,6 @@ const ReportSectionHeaders = ({
               </IconButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={handleDownload}>
-                <DropdownMenuIcon>
-                  <PdfIcon />
-                </DropdownMenuIcon>
-                Download PDF
-              </DropdownMenuItem>
               <DropdownMenuItem onClick={handleExcel}>
                 <DropdownMenuIcon>
                   <ExcelIcon />

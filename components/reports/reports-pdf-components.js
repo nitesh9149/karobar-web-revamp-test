@@ -6,7 +6,10 @@ import {
   Text,
   View,
 } from "@react-pdf/renderer";
-import { BridgeContextProvider } from "@/context/bridge-context";
+import {
+  BridgeContextProvider,
+  useBridgeContext,
+} from "@/context/bridge-context";
 import { buttonVariants } from "../ui/button";
 import { DownloadIcon, PrintIcon } from "../icons";
 import { useUserStore } from "@/stores/user";
@@ -16,6 +19,7 @@ import { useNumberToWordFormatter } from "@/hooks/use-number-to-words-formatter"
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
 import { PDFBodySm, PDFStyleFn, usePDFStyle } from "../pdf-components";
+import { cn } from "@/utils";
 
 export const DemoPDFViewer = ({ children }) => {
   const preferences = useUserStore((state) => state.preferences);
@@ -166,14 +170,37 @@ export const ReportPDFInfoSection = ({ children }) => {
   return <View style={pdfStyle.justifyBetween}>{children}</View>;
 };
 
-export const ReportPDFDateInfo = ({ label, value }) => {
+export const ReportPDFLabelValueDisplay = ({
+  label,
+  value,
+  weight = 400,
+  color = "light",
+  type,
+}) => {
   const { pdfStyle, scale } = usePDFStyle();
+  if (!value) return null;
   return (
     <View style={pdfStyle.flexRow}>
-      <View style={{ width: 35 * scale }}>
-        <PDFBodySm>{label}:</PDFBodySm>
+      <View style={{ width: type === "date" ? 35 * scale : 55 * scale }}>
+        <Text
+          style={{
+            ...pdfStyle.bodySm,
+            weight,
+            color: color === "light" ? "#65636d" : "#211f26",
+          }}
+        >
+          {label}:
+        </Text>
       </View>
-      <PDFBodySm>{value}</PDFBodySm>
+      <Text
+        style={{
+          ...pdfStyle.bodySm,
+          weight,
+          color: color === "light" ? "#65636d" : "#211f26",
+        }}
+      >
+        {value}
+      </Text>
     </View>
   );
 };
@@ -193,21 +220,22 @@ export const ReportPDFSeparator = () => {
   );
 };
 
-export const ReportPDFTableInfo = ({ infoTitle, infoValue, date }) => {
+export const ReportPDFTableInfo = ({ infoTitle, infoValue }) => {
   const { pdfStyle } = usePDFStyle();
+  const { dateFormatter } = useBridgeContext();
   return (
     <View style={{ ...pdfStyle.justifyBetween, marginBottom: 8 }}>
       <View style={{ ...pdfStyle.flexRow, gap: 4 }}>
         <Text style={{ ...pdfStyle.bodySm, color: "#211f26" }}>
           {infoTitle}:
         </Text>
-        <PDFBodySm>{infoValue}:</PDFBodySm>
+        <PDFBodySm>{infoValue}</PDFBodySm>
       </View>
       <View style={{ ...pdfStyle.flexRow, gap: 4 }}>
         <Text style={{ ...pdfStyle.bodySm, color: "#211f26" }}>
           Report Generated On
         </Text>
-        <PDFBodySm>{date}:</PDFBodySm>
+        <PDFBodySm>{dateFormatter(new Date())}</PDFBodySm>
       </View>
     </View>
   );

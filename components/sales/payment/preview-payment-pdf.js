@@ -1,4 +1,4 @@
-import { Document, Page, View, Image } from "@react-pdf/renderer";
+import { Document, Page, View, Image, Text } from "@react-pdf/renderer";
 import { useBridgeContext } from "@/context/bridge-context";
 import {
   PDFBodyMd,
@@ -39,7 +39,9 @@ const PaymentDetailSection = ({ paymentDetails }) => {
       <View style={pdfStyle.paymentDetailCol}>
         <InfoText
           label={
-            paymentDetails?.type === "payment-in" ? "Received From:" : "Paid By:"
+            paymentDetails?.type === "payment-in"
+              ? "Received From:"
+              : "Paid To:"
           }
           value={capitalize(paymentDetails?.party_details?.name)}
         />
@@ -90,7 +92,9 @@ const AmountDetailSection = ({ paymentDetails }) => {
           alignItems: "start",
         }}
       >
-        <PDFHeadingXL>Total Amount</PDFHeadingXL>
+        <PDFHeadingXL>
+          {paymentDetails?.type === "payment-in" ? "Received" : "Paid"} Amount
+        </PDFHeadingXL>
         <PDFHeadingXL>
           {currencyPositionFormatter(paymentDetails?.total_amount ?? 0)}
         </PDFHeadingXL>
@@ -140,15 +144,15 @@ const SignatureSection = () => {
 };
 
 const PAYMENT_PDF_TYPE_TITLE = {
-  "payment-in": "PAYMENT IN",
+  "payment-in": "PAYMENT RECEIPT",
   "payment-out": "PAYMENT OUT",
 };
 
 const PreviewPaymentPdf = ({ paymentDetails }) => {
-  const { pdfStyle } = usePDFStyle();
+  const { pdfStyle, pageSize } = usePDFStyle();
   return (
     <Document>
-      <Page size="A4" style={pdfStyle.page}>
+      <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
         <PDFHeaderSection />
         <PDFTitle>{PAYMENT_PDF_TYPE_TITLE[paymentDetails?.type]}</PDFTitle>
         <PaymentDetailSection paymentDetails={paymentDetails} />

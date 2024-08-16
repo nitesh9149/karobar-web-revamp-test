@@ -147,10 +147,28 @@ const PreviewInvoice = () => {
         {({ url, loading, error }) => (
           <div className="py-6 bg-secondary">
             {loading || error ? (
-              <div className="w-[600px] h-[841px] mx-auto bg-surface animate-pulse rounded-3"></div>
+              <div
+                className={cn(
+                  "w-[595px] h-[842px] mx-auto bg-surface animate-pulse rounded-3",
+                  invoiceSettings?.printPageSize === "a5" &&
+                    "w-[420px] h-[595px]"
+                )}
+              />
             ) : (
-              <div className="w-[600px] h-[841px] mx-auto rounded-3 bg-surface">
-                <DynamicPdfViewer url={url} pageLoading={false} />
+              <div
+                className={cn(
+                  "w-[595px] h-[842px] mx-auto rounded-3 bg-surface",
+                  invoiceSettings?.printPageSize === "a5" &&
+                    "w-[420px] h-[595px]"
+                )}
+              >
+                <DynamicPdfViewer
+                  url={url}
+                  pageLoading={false}
+                  pageWidth={
+                    invoiceSettings?.printPageSize === "a5" ? 420 : 595
+                  }
+                />
               </div>
             )}
           </div>
