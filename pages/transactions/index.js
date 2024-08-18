@@ -1,11 +1,18 @@
 import { DateRangeFilter } from "@/components/date-range-filter";
 import { RemarkHoverCard } from "@/components/hover-cards";
-import { ChevronDown, NoResultsIcon, PlusIcon } from "@/components/icons";
+import {
+  ChevronDown,
+  NoResultsIcon,
+  PlusIcon,
+  UnfoldIcon,
+} from "@/components/icons";
 import { ImageGridWithPreviews } from "@/components/image-preview";
 import { Button, ButtonLink } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -51,7 +58,7 @@ export default function TransactionsPage() {
   const dateFormatter = useDateFormatter();
   const currencyFormatter = useCurrencyPositionFormatter();
   const [transactionType, setTransactionType] = useState(ALL_TRANSACTIONS);
-
+  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
     to: undefined,
@@ -63,6 +70,7 @@ export default function TransactionsPage() {
       start_date: selectedDate.from
         ? formatBackendDate(selectedDate.from)
         : null,
+      ordering: sortBy,
       end_date: selectedDate.from ? formatBackendDate(selectedDate.to) : null,
       type: transactionType === ALL_TRANSACTIONS ? null : transactionType,
     });
@@ -140,6 +148,28 @@ export default function TransactionsPage() {
             </SelectContent>
           </Select>
           <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                className="ml-auto"
+                size="2"
+                iconStart={UnfoldIcon}
+                intent="outline"
+              >
+                Sort By
+              </Button>
+            </DropdownMenuTrigger>
+
+            <DropdownMenuContent>
+              <DropdownMenuRadioGroup value={sortBy} onValueChange={setSortBy}>
+                {sortByOptions.map(({ label, value }) => (
+                  <DropdownMenuRadioItem key={value} value={value}>
+                    {label}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
 
         {!isLoading && totalFetchedTransactionCount === 0 ? (
@@ -215,6 +245,8 @@ export default function TransactionsPage() {
   );
 }
 
+DashboardLayoutWrapper(TransactionsPage);
+
 const filterByOptions = [
   { label: "All Transactions", value: ALL_TRANSACTIONS },
   { label: "Sales", value: "sale" },
@@ -226,4 +258,22 @@ const filterByOptions = [
   { label: "Quotation", value: "estimate" },
 ];
 
-DashboardLayoutWrapper(TransactionsPage);
+const sortByOptions = [
+  {
+    label: "Latest",
+    value: "-created_on",
+  },
+  {
+    label: "Oldest",
+    value: "created_on",
+  },
+  {
+    label: "Amount: Low to High",
+    value: "total_amount",
+  },
+
+  {
+    label: "Amount: High to Low",
+    value: "-total_amount",
+  },
+];
