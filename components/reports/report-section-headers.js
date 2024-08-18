@@ -21,6 +21,8 @@ import { usePDF } from "@react-pdf/renderer";
 import * as XLSX from "xlsx";
 import { useInfiniteQuery } from "@tanstack/react-query";
 
+const REPORTS_PDF_PAGE_SIZE = 500;
+
 const ReportSectionHeaders = ({
   type,
   title,
@@ -52,16 +54,13 @@ const ReportSectionHeaders = ({
     isFetchingNextPage: isFetchingNextReportPage,
   } = useInfiniteQuery({
     initialPageParam: 1,
-    queryKey: querykeyFn({
-      ...filterObj,
-      page_size: 500,
-    }),
+    queryKey: querykeyFn({ ...filterObj, page_size: REPORTS_PDF_PAGE_SIZE }),
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
     queryFn: fetchFn({
       ...filterObj,
-      page_size: 500,
+      page_size: REPORTS_PDF_PAGE_SIZE,
     }),
     enabled: downloadMode !== "",
     staleTime: Infinity,
@@ -106,10 +105,21 @@ const ReportSectionHeaders = ({
 
   // Fetch data only when downloadMode changes
   useEffect(() => {
-    if (downloadMode && !pdfReady && hasReportNextPage) {
+    if (
+      downloadMode &&
+      !pdfReady &&
+      !isFetchingNextReportPage &&
+      hasReportNextPage
+    ) {
       fetchReportNextPage();
     }
-  }, [downloadMode, fetchReportNextPage, pdfReady, hasReportNextPage]);
+  }, [
+    downloadMode,
+    fetchReportNextPage,
+    pdfReady,
+    hasReportNextPage,
+    isFetchingNextReportPage,
+  ]);
 
   // Update PDF instance and set pdfReady flag when data is fetched
   useEffect(() => {
@@ -202,7 +212,7 @@ const ReportSectionHeaders = ({
   return (
     <>
       <iframe ref={targetRef} className="hidden" />
-      {downloadMode && (
+      {(isReportsLoading || isFetchingNextReportPage) && (
         <RedirectLoader>Preparing PDF. Please Wait...</RedirectLoader>
       )}
       <div className="flex flex-col md:flex-row jsutify-start md:items-center gap-2">

@@ -67,22 +67,25 @@ export const ExpenseTransactionPdf = ({ reports, pdfProps }) => {
               <PDFTableHead>Notes / Remarks</PDFTableHead>
               <PDFTableHead>Amount</PDFTableHead>
             </PDFTableRow>
-            {reports?.map((report) => (
-              <PDFTableRow key={report.idx}>
-                <PDFTableCell>
-                  {report?.date
-                    ? dateFormatter(report.date, "MMM dd, yyyy")
-                    : null}
-                </PDFTableCell>
-                <PDFTableCell>
-                  {report?.category_name || PDF_FALLBACK_TEXT}
-                </PDFTableCell>
-                <PDFTableCell>{report?.note || PDF_FALLBACK_TEXT}</PDFTableCell>
-                <PDFTableCell>
-                  {currencyPositionFormatter(report?.total_amount ?? 0)}
-                </PDFTableCell>
-              </PDFTableRow>
-            ))}
+            {reports?.length > 0 &&
+              reports.map((report) => (
+                <PDFTableRow key={report.idx}>
+                  <PDFTableCell>
+                    {report?.date
+                      ? dateFormatter(report.date, "MMM dd, yyyy")
+                      : null}
+                  </PDFTableCell>
+                  <PDFTableCell>
+                    {report?.category_name || PDF_FALLBACK_TEXT}
+                  </PDFTableCell>
+                  <PDFTableCell>
+                    {report?.note || PDF_FALLBACK_TEXT}
+                  </PDFTableCell>
+                  <PDFTableCell>
+                    {currencyPositionFormatter(report?.total_amount ?? 0)}
+                  </PDFTableCell>
+                </PDFTableRow>
+              ))}
           </PDFTable>
         </View>
       </Page>
