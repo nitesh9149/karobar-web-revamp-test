@@ -11,7 +11,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import React, { Fragment, useState } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
-import { Button, ButtonWithLoader } from "@/components/ui/button";
+import { Button, ButtonLink, ButtonWithLoader } from "@/components/ui/button";
 import {
   DialogClose,
   DialogContentBordered,
@@ -22,7 +22,12 @@ import { MultiImageUploadWithDeletedImagesId } from "../../multi-image-upload";
 import { PaymentSelect } from "@/components/payment-select";
 import { useToast } from "@/hooks/use-toast";
 import { formatISO } from "date-fns";
-import { FilledEditIcon, FilledTrashIcon } from "@/components/icons";
+import {
+  FilledEditIcon,
+  FilledTrashIcon,
+  PrintIcon,
+  TrashIcon,
+} from "@/components/icons";
 import { Slot } from "@radix-ui/react-slot";
 import {
   cn,
@@ -425,9 +430,17 @@ const PaymentForm = ({
                 <Button
                   iconStart={FilledEditIcon}
                   onClick={() => setDisableField(false)}
+                  className="order-1"
                 >
                   Edit Details
                 </Button>
+                <ButtonLink
+                  href={`/payment-invoice?paymentId=${paymentDetails?.idx}`}
+                  intent="outline"
+                  iconStart={PrintIcon}
+                >
+                  Print
+                </ButtonLink>
                 <AlertDialog
                   open={deleteConfirmationDialogOpen}
                   onOpenChange={setDeleteConfirmationDialogOpen}
@@ -440,9 +453,9 @@ const PaymentForm = ({
                     }}
                   >
                     <Button
-                      className="-order-last"
-                      intent="outline"
-                      iconStart={FilledTrashIcon}
+                      className="-order-last mr-auto"
+                      iconStart={TrashIcon}
+                      intent="secondaryAccentBordered"
                     >
                       Delete
                     </Button>
