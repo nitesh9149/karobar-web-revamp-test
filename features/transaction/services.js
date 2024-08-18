@@ -1,9 +1,21 @@
 import { authAxios } from "@/lib/axios";
-import { sleep } from "@/utils";
 
-async function getTransactions(params) {
-  const response = await authAxios.get(`/transactions/`, { params });
-  return response.data;
+function getTransactions(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get("/transactions/", {
+      params: { page: pageParam, ...params },
+    });
+    return response.data;
+  };
+}
+
+function getTransactionReportsOverview({ type, ...params }) {
+  return async () => {
+    const response = await authAxios.get(`/reports/${type}/`, {
+      params: { ...params },
+    });
+    return response.data;
+  };
 }
 
 function getDeletedTransactionList({ type, ...params }) {
@@ -95,4 +107,5 @@ export {
   updateTransaction,
   deleteTransaction,
   deleteTransactionPermanently,
+  getTransactionReportsOverview,
 };

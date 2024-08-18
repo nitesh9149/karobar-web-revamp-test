@@ -26,6 +26,19 @@ const ReportTypePage = () => {
   switch (section) {
     case "sales-report":
       Comp = SalesReportSection;
+      type = "sale";
+      break;
+    case "sales-return-report":
+      Comp = SalesReportSection;
+      type = "sale-return";
+      break;
+    case "purchase-return-report":
+      Comp = SalesReportSection;
+      type = "purchase-return";
+      break;
+    case "purchase-report":
+      Comp = SalesReportSection;
+      type = "purchase";
       break;
     case "day-book-report":
       Comp = DayBookReportSection;
