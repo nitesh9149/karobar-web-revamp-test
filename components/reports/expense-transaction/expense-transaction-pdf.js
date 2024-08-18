@@ -17,12 +17,7 @@ import {
 } from "../reports-pdf-components";
 import { useBridgeContext } from "@/context/bridge-context";
 
-export const ExpenseTransactionPdf = ({
-  reports,
-  totalAmount,
-  category,
-  dateRange,
-}) => {
+export const ExpenseTransactionPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
   const { currencyPositionFormatter, dateFormatter } = useBridgeContext();
   return (
@@ -37,31 +32,33 @@ export const ExpenseTransactionPdf = ({
               <ReportPDFLabelValueDisplay
                 label="From"
                 type="date"
-                value={dateRange?.from ? dateFormatter(dateRange.from) : null}
+                value={
+                  pdfProps?.fromDate ? dateFormatter(pdfProps.fromDate) : null
+                }
               />
               <ReportPDFLabelValueDisplay
                 label="To"
                 type="date"
-                value={dateRange?.to ? dateFormatter(dateRange.to) : null}
+                value={pdfProps?.toDate ? dateFormatter(pdfProps.toDate) : null}
               />
             </View>
             <View style={pdfStyle.flexCol}>
               <ReportPDFLabelValueDisplay
                 label="Category"
                 color="dark"
-                value={category}
+                value={pdfProps?.category}
               />
               <ReportPDFLabelValueDisplay
                 label="Total Amount"
                 color="dark"
-                value={totalAmount}
+                value={pdfProps?.totalAmount}
               />
             </View>
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
             infoTitle="Total Entries"
-            infoValue={reports?.length ?? 0}
+            infoValue={pdfProps?.totalEntries}
           />
           <PDFTable>
             <PDFTableRow>
@@ -73,8 +70,9 @@ export const ExpenseTransactionPdf = ({
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>
                 <PDFTableCell>
-                  {" "}
-                  {formatDate(report.date, "MMM dd, yyyy")}
+                  {report?.date
+                    ? dateFormatter(report.date, "MMM dd, yyyy")
+                    : null}
                 </PDFTableCell>
                 <PDFTableCell>
                   {report?.category_name || PDF_FALLBACK_TEXT}
