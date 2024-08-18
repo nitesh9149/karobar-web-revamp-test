@@ -47,8 +47,14 @@ function useCreateOrUpdatePayment({
       // But later on if there is other features added for parties which would
       // only required search as a params then In that case you should make the queryKey
       // more specific for parties list used within combobox
+      // We need to use exact true other wise react query will do fuzzy match and matches
+      // all the query which has an object with search property on it
+      // for futher information about fuzzy matching you can visit this link
+      // https://github.com/TanStack/query/discussions/3316
+
       queryClient.removeQueries({
         queryKey: partyKeys.infiniteList({ search: "" }),
+        exact: true,
       });
 
       invalidateQueriesRelatedToTransaction();

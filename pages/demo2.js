@@ -1,68 +1,47 @@
-import { ImageUpload } from "@/components/image-upload";
-import {
-  MultiImageUploadOnDeletionOrder,
-  MultiImageUploadWithDeletedImagesId,
-} from "@/components/multi-image-upload";
-import { Form, FormField } from "@/components/ui/form";
+import React from "react";
 import { Page } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import React from "react";
-import { useForm } from "react-hook-form";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
 
-export default function Demo2() {
-  const form = useForm({
-    defaultValues: {
-      image: null,
-      orderedImages: [null, null, null],
-      imageData: {
-        images: [],
-        deletedImagesId: [],
-      },
+function useProducts() {
+  return useQuery({
+    queryKey: ["product", "list", { search: "", sortBy: null }],
+    queryFn: async () => {
+      const response = await fetch("https://fakestoreapi.com/products");
+      const products = await response.json();
+      return products;
     },
   });
+}
 
-  function onSubmit(values) {
-    console.log({ values });
-  }
-
+export default function Demo2() {
+  const queryClient = useQueryClient();
+  const { data, isLoading } = useProducts();
   return (
     <Page>
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)}>
-          <div>
-            <h2>Single Image Upload</h2>
-
-            <FormField
-              name="image"
-              control={form.control}
-              render={({ field }) => <ImageUpload {...field} />}
-            />
-          </div>
-
-          <div>
-            <h2>MultiImageUploadOnDeletionOrder</h2>
-
-            <FormField
-              name="orderedImages"
-              control={form.control}
-              render={({ field }) => (
-                <MultiImageUploadOnDeletionOrder {...field} />
-              )}
-            />
-          </div>
-
-          <div>
-            <h2>MultiImageUploadWithDeletedImagesId</h2>
-            <FormField
-              name="imageData"
-              control={form.control}
-              render={({ field }) => (
-                <MultiImageUploadWithDeletedImagesId {...field} />
-              )}
-            />
-          </div>
-        </form>
-      </Form>
+      {isLoading ? (
+        "loading..."
+      ) : (
+        <section>
+          <Button
+            onClick={() =>
+              queryClient.invalidateQueries({
+                queryKey: ["product", "list", { search: "" }],
+              })
+            }
+          >
+            Invalidate
+          </Button>
+          <ul>
+            {data?.map((product) => (
+              <li key={product.id}>
+                <h2>{product.title}</h2>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </Page>
   );
 }
