@@ -125,12 +125,17 @@ const PrefixForm = ({ type, onClose, ...props }) => {
   );
 };
 
-const prefixSchema = z.object({
-  prefix: z
-    .string()
-    .min(1, { message: "Prefix is required" })
-    .max(15, { message: "Prefix cannot exceed 15 characters" }),
-});
+const prefixSchema = z
+  .object({
+    prefix: z
+      .string()
+      .min(1, { message: "Prefix is required" })
+      .max(15, { message: "Prefix cannot exceed 15 characters" }),
+  })
+  .refine((data) => data.prefix.toLowerCase() !== "none", {
+    message: "None cannot be prefix",
+    path: ["prefix"], // path of error
+  });
 
 const AddPrefixDialog = ({ type }) => {
   const [isPrefixDialogOpen, setPrefixDialogOpen] = useState(false);

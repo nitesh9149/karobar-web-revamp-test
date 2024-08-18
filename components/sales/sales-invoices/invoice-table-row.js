@@ -236,6 +236,11 @@ const InvoiceTableRow = ({
                 units={units}
                 currentUnitValue={currentUnitValue}
                 onUnitChange={(conversionRate) => {
+                  const wholesalePriceOrSalePrice =
+                    Number(quantity) >= wholeSale.wholesaleQuantity &&
+                    wholeSale.wholesaleQuantity
+                      ? wholeSale.wholesalePrice
+                      : invoiceItems[index].name.sales_price;
                   const salesPrice =
                     secondaryUnitSalesPrice && conversionRate
                       ? secondaryUnitSalesPrice
@@ -249,7 +254,7 @@ const InvoiceTableRow = ({
                       : Number(
                           editMode && transactionItem
                             ? transactionItem?.sales_price
-                            : invoiceItems[index].name.sales_price
+                            : wholesalePriceOrSalePrice
                         );
 
                   form.setValue(`invoiceItems.${index}.rate`, salesPrice);
@@ -264,13 +269,17 @@ const InvoiceTableRow = ({
                   field.onChange(value);
                   if (
                     Number(value) >= wholeSale.wholesaleQuantity &&
-                    wholeSale.wholesaleQuantity
+                    wholeSale.wholesaleQuantity &&
+                    !isSecondaryUnitEnabled
                   ) {
                     form.setValue(
                       `invoiceItems.${index}.rate`,
                       wholeSale.wholesalePrice
                     );
-                  } else if (wholeSale.wholesaleQuantity) {
+                  } else if (
+                    wholeSale.wholesaleQuantity &&
+                    !isSecondaryUnitEnabled
+                  ) {
                     const salesPrice = invoiceItems[index].name.sales_price;
                     form.setValue(
                       `invoiceItems.${index}.rate`,

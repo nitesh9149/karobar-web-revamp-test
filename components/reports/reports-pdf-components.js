@@ -170,15 +170,37 @@ export const ReportPDFInfoSection = ({ children }) => {
   return <View style={pdfStyle.justifyBetween}>{children}</View>;
 };
 
-export const ReportPDFDateInfo = ({ label, value }) => {
+export const ReportPDFLabelValueDisplay = ({
+  label,
+  value,
+  weight = 400,
+  color = "light",
+  type,
+}) => {
   const { pdfStyle, scale } = usePDFStyle();
   if (!value) return null;
   return (
     <View style={pdfStyle.flexRow}>
-      <View style={{ width: 35 * scale }}>
-        <PDFBodySm>{label}:</PDFBodySm>
+      <View style={{ width: type === "date" ? 35 * scale : 55 * scale }}>
+        <Text
+          style={{
+            ...pdfStyle.bodySm,
+            weight,
+            color: color === "light" ? "#65636d" : "#211f26",
+          }}
+        >
+          {label}:
+        </Text>
       </View>
-      <PDFBodySm>{value}</PDFBodySm>
+      <Text
+        style={{
+          ...pdfStyle.bodySm,
+          weight,
+          color: color === "light" ? "#65636d" : "#211f26",
+        }}
+      >
+        {value}
+      </Text>
     </View>
   );
 };
@@ -207,7 +229,7 @@ export const ReportPDFTableInfo = ({ infoTitle, infoValue }) => {
         <Text style={{ ...pdfStyle.bodySm, color: "#211f26" }}>
           {infoTitle}:
         </Text>
-        <PDFBodySm>{infoValue}:</PDFBodySm>
+        <PDFBodySm>{infoValue}</PDFBodySm>
       </View>
       <View style={{ ...pdfStyle.flexRow, gap: 4 }}>
         <Text style={{ ...pdfStyle.bodySm, color: "#211f26" }}>
