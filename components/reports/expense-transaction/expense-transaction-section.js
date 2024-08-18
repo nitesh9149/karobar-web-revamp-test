@@ -28,6 +28,7 @@ import { RemarkHoverCard } from "@/components/hover-cards";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { format, formatDate } from "date-fns";
 import {
+  incomeExpenseKeys,
   useAllIncomeExpenseCategories,
   useIncomeExpenseTransactions,
   useIncomeExpenseTransactionsOverview,
@@ -38,6 +39,7 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { ExpenseTransactionPdf } from "./expense-transaction-pdf";
+import { getIncomeExpenseTransaction } from "@/features/income-expense/services";
 
 const EXPENSE_TRANSACTION_COLUMN_MAP = {
   Date: "date",
@@ -110,11 +112,12 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
               fromDate: selectedDate?.from,
               toDate: selectedDate?.to,
               category:
-                categories?.find((cat) => cat.idx === category) ||
+                categories?.find((cat) => cat.idx === category)?.name ||
                 "All Category",
             }}
             columnMap={EXPENSE_TRANSACTION_COLUMN_MAP}
-            fetchFn={useIncomeExpenseTransactions}
+            fetchFn={getIncomeExpenseTransaction}
+            querykeyFn={incomeExpenseKeys.infiniteList}
             pdfComponent={ExpenseTransactionPdf}
           />
           <div className="flex items-start justify-start flex-wrap gap-3">

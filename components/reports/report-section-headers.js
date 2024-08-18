@@ -19,6 +19,7 @@ import { useNumberToWordFormatter } from "@/hooks/use-number-to-words-formatter"
 import { useBusinessStore } from "@/stores/business";
 import { usePDF } from "@react-pdf/renderer";
 import * as XLSX from "xlsx";
+import { useInfiniteQuery } from "@tanstack/react-query";
 
 const ReportSectionHeaders = ({
   type,
@@ -27,6 +28,7 @@ const ReportSectionHeaders = ({
   pdfProps,
   columnMap,
   fetchFn,
+  querykeyFn,
   disabled,
   pdfComponent: PDFComponent = () => {},
 }) => {
@@ -48,16 +50,22 @@ const ReportSectionHeaders = ({
     hasNextPage: hasReportNextPage,
     fetchNextPage: fetchReportNextPage,
     isFetchingNextPage: isFetchingNextReportPage,
-  } = fetchFn({
-    params: {
+  } = useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: querykeyFn({
       ...filterObj,
       page_size: 500,
+    }),
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
     },
-    options: {
-      enabled: downloadMode !== "",
-      staleTime: Infinity,
-      gcTime: 0,
-    },
+    queryFn: fetchFn({
+      ...filterObj,
+      page_size: 500,
+    }),
+    enabled: downloadMode !== "",
+    staleTime: Infinity,
+    gcTime: 0,
   });
 
   const memoizedReports = useMemo(() => {
@@ -145,7 +153,7 @@ const ReportSectionHeaders = ({
       if (downloadMode === "download" && instance.url) {
         const link = document.createElement("a");
         link.href = instance.url;
-        link.setAttribute("download", `${type}-categories-report`);
+        link.setAttribute("download", `${title} Report.pdf`);
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);

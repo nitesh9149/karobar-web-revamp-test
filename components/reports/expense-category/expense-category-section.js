@@ -16,6 +16,7 @@ import { NotFoundSection } from "../not-found-section";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { format } from "date-fns";
 import {
+  incomeExpenseKeys,
   useIncomeExpenseCategories,
   useIncomeExpenseCategoriesOverview,
 } from "@/features/income-expense/queries-mutations";
@@ -24,6 +25,7 @@ import { keepPreviousData } from "@tanstack/react-query";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { ExpenseCategoryPdf } from "./expense-category-pdf";
+import { getIncomeExpenseCategories } from "@/features/income-expense/services";
 
 const EXPENSE_CATEGORY_COLUMN_MAP = {
   Category: "name",
@@ -90,7 +92,8 @@ const IncomeExpenseCategorySection = ({ type = "income" }) => {
             }}
             disabled={isLoading || categoriesCount < 1}
             columnMap={EXPENSE_CATEGORY_COLUMN_MAP}
-            fetchFn={useIncomeExpenseCategories}
+            fetchFn={getIncomeExpenseCategories}
+            querykeyFn={incomeExpenseKeys.infiniteCategoryList}
             pdfComponent={ExpenseCategoryPdf}
           />
           <div className="flex items-start justify-start flex-wrap gap-3">
