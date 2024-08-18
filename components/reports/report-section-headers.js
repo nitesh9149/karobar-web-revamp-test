@@ -159,7 +159,7 @@ const ReportSectionHeaders = ({
 
   // Handle download and print modes
   useEffect(() => {
-    if (pdfReady && downloadMode && !instance.loading) {
+    if (pdfReady && downloadMode) {
       if (downloadMode === "download" && instance.url) {
         const link = document.createElement("a");
         link.href = instance.url;
@@ -212,7 +212,7 @@ const ReportSectionHeaders = ({
   return (
     <>
       <iframe ref={targetRef} className="hidden" />
-      {(isReportsLoading || isFetchingNextReportPage) && (
+      {(isReportsLoading || isFetchingNextReportPage || instance.loading) && (
         <RedirectLoader>Preparing PDF. Please Wait...</RedirectLoader>
       )}
       <div className="flex flex-col md:flex-row jsutify-start md:items-center gap-2">
