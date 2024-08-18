@@ -55,6 +55,8 @@ const ReportSectionHeaders = ({
     },
     options: {
       enabled: downloadMode !== "",
+      staleTime: Infinity,
+      gcTime: 0,
     },
   });
 
@@ -64,25 +66,22 @@ const ReportSectionHeaders = ({
       : [];
   }, [reportsData?.pages, hasReportNextPage, isReportsLoading]);
 
-  const memoizedContextValues = useMemo(
-    () => ({
-      preferences,
-      business,
-      invoiceSettings,
-      numberToWordFormatter,
-      currencyPositionFormatter,
-      dateFormatter,
-    }),
-    []
-  );
-
   const memoizedFilterObj = useMemo(() => filterObj, [filterObj]);
   const memoizedPDFProps = useMemo(() => pdfProps, [pdfProps]);
   const memoizedColumnMap = useMemo(() => columnMap, [columnMap]);
 
   const [instance, updateInstance] = usePDF({
     document: (
-      <BridgeContextProvider value={memoizedContextValues}>
+      <BridgeContextProvider
+        value={{
+          preferences,
+          business,
+          invoiceSettings,
+          numberToWordFormatter,
+          currencyPositionFormatter,
+          dateFormatter,
+        }}
+      >
         <PDFComponent
           reports={memoizedReports}
           filterObj={memoizedFilterObj}
@@ -99,20 +98,30 @@ const ReportSectionHeaders = ({
 
   // Fetch data only when downloadMode changes
   useEffect(() => {
-    if (downloadMode) {
+    if (downloadMode && !pdfReady && hasReportNextPage) {
       fetchReportNextPage();
     }
-  }, [downloadMode, fetchReportNextPage]);
+  }, [downloadMode, fetchReportNextPage, pdfReady, hasReportNextPage]);
 
   // Update PDF instance and set pdfReady flag when data is fetched
   useEffect(() => {
     if (
       !isReportsLoading &&
       !isFetchingNextReportPage &&
+      !hasReportNextPage &&
       memoizedReports.length > 0
     ) {
       updateInstance(
-        <BridgeContextProvider value={memoizedContextValues}>
+        <BridgeContextProvider
+          value={{
+            preferences,
+            business,
+            invoiceSettings,
+            numberToWordFormatter,
+            currencyPositionFormatter,
+            dateFormatter,
+          }}
+        >
           <PDFComponent
             reports={memoizedReports}
             filterObj={memoizedFilterObj}
@@ -126,10 +135,8 @@ const ReportSectionHeaders = ({
     memoizedReports,
     isReportsLoading,
     isFetchingNextReportPage,
+    hasReportNextPage,
     updateInstance,
-    memoizedContextValues,
-    memoizedFilterObj,
-    memoizedPDFProps,
   ]);
 
   // Handle download and print modes
