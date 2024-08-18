@@ -106,7 +106,6 @@ const PaymentFormWrapper = ({ type, isEditMode, children, ...props }) => {
   const { data, isLoading, isFetching } = useSerialNumbers();
   const serialNumber = useIncrementSerialNumber({ data, type, isEditMode });
   if (isLoading || isFetching) return <PaymentFormSkeleton />;
-
   return (
     <Slot
       type={type}
@@ -193,6 +192,7 @@ const PaymentForm = ({
           ? `${partyName} has given ${currencyFormatter(amount ?? 0)} to you.`
           : `You gave ${currencyFormatter(amount ?? 0)} to ${partyName}.`,
       });
+      form.reset();
       if (!isEditMode) {
         updatePrefixInLocalStorage({ [type]: receiptNumber.prefix });
       }

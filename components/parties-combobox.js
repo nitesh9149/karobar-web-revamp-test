@@ -65,7 +65,8 @@ const PartiesCombobox = React.forwardRef(function (
     onError: ({ response }) => {
       const errorMessage =
         response?.data?.detail?.non_field_errors?.[0] ??
-        response?.data?.detail?.field_errors?.[0];
+        response?.data?.detail?.name?.[0];
+      onChange("");
       return toast({
         intent: "destructiveOutline",
         title: errorMessage || "Something went wrong",

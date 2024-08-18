@@ -134,19 +134,19 @@ const reportCards = [
       {
         label: "Purchase",
         value: "purchase",
-        href: "/sales-report",
-        description: "Sales trends, top products & customers",
+        href: "/purchase-report",
+        description: "Purchase trends, top products & customers",
       },
       {
         label: "Sales Return",
         value: "salesReturn",
-        href: "/sales-report",
+        href: "/sales-return-report",
         description: "View all sales return record",
       },
       {
         label: "Purchase Return",
         value: "purchaseReturn",
-        href: "/sales-report",
+        href: "/purchase-return-report",
         description: "View all purchase return record",
       },
       {

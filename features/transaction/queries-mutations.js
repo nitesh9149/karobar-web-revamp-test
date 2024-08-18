@@ -13,6 +13,7 @@ import {
   getDeletedTransactionList,
   getSerialNumbers,
   getTransactionDetail,
+  getTransactionReportsOverview,
   getTransactions,
   restoreTransaction,
   updateTransaction,
@@ -27,6 +28,7 @@ const transactionKeys = {
 
   lists: () => [...transactionKeys.all, "list"],
   infiniteLists: () => [...transactionKeys.lists(), "infinite"],
+  overView: () => [...transactionKeys.all, "overview"],
 
   serialNumbers: () => [...transactionKeys.all, "serial", "numbers"],
 
@@ -44,7 +46,7 @@ function useInfiniteTransactions(params, options) {
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
-    queryFn: ({ pageParam }) => getTransactions({ page: pageParam, ...params }),
+    queryFn: getTransactions(params),
     placeholderData: keepPreviousData,
     ...options,
   });
@@ -164,6 +166,15 @@ function useUpdateTransaction({ onSuccess, ...rest } = {}) {
   });
 }
 
+function useTransactionReportsOverview(params, options) {
+  return useQuery({
+    queryKey: transactionKeys.overView(params),
+    queryFn: getTransactionReportsOverview(params),
+    placeholderData: keepPreviousData,
+    ...options,
+  });
+}
+
 function useInvalidateAllQueriesRelatedToTransaction({
   invalidateSerialNumbers = true,
 } = {}) {
@@ -197,5 +208,6 @@ export {
   useRestoreTransaction,
   useDeleteTransactionPermanently,
   useDeleteTransaction,
+  useTransactionReportsOverview,
   useInvalidateAllQueriesRelatedToTransaction,
 };

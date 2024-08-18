@@ -56,7 +56,7 @@ const incomeExpenseKeys = {
   detail: (id) => [...incomeExpenseKeys.details(), id],
 };
 
-function useIncomeExpenseCategories({ params, options }) {
+function useIncomeExpenseCategories({ params, options } = {}) {
   return useInfiniteQuery({
     initialPageParam: 1,
     queryKey: incomeExpenseKeys.infiniteCategoryList(params),
@@ -84,7 +84,7 @@ function useIncomeExpenseCategoriesDetail(idx) {
     queryFn: getIncomeExpenseCategoriesDetail(idx),
   });
 }
-function useIncomeExpenseTransactions({ params, options }) {
+function useIncomeExpenseTransactions({ params, options } = {}) {
   return useInfiniteQuery({
     initialPageParam: 1,
     queryKey: incomeExpenseKeys.infiniteList(params),
@@ -195,4 +195,5 @@ export {
   useDeleteIncomeExpenseCategory,
   useCreateOrUpdateIncomeExpense,
   useDeleteIncomeExpense,
+  incomeExpenseKeys,
 };
