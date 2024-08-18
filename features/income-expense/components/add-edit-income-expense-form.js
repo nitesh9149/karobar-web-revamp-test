@@ -42,7 +42,7 @@ import { Slot } from "@radix-ui/react-slot";
 const IncomeExpenseDialogContent = ({
   title,
   type,
-  editMode,
+  editMode = false,
   isSerialLoading,
   children,
   ...props
@@ -128,6 +128,7 @@ const IncomeExpenseForm = ({
       message: `${typeTitle} No is required`,
       path: ["number"],
     });
+
   const form = useForm({
     resolver: zodResolver(expenseSchema),
     defaultValues: {
@@ -147,6 +148,7 @@ const IncomeExpenseForm = ({
     },
   });
   const { setValue } = form;
+
   useEffect(() => {
     if (
       expenseTransactionDetail?.details?.meta.hasOwnProperty(
@@ -192,6 +194,7 @@ const IncomeExpenseForm = ({
       },
     }
   );
+
   function onSubmit(data) {
     let expenseItemsError = false;
     data.expenseItems.forEach((element) => {

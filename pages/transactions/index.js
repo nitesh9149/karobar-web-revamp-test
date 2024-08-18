@@ -1,5 +1,6 @@
+import { AddTransactionDropdownMenu } from "@/components/add-transaction-dropdown-menu";
 import { DateRangeFilter } from "@/components/date-range-filter";
-import { RemarkHoverCard } from "@/components/hover-cards";
+import { RemarkHoverCard, TextHoverCard } from "@/components/hover-cards";
 import {
   ChevronDown,
   NoResultsIcon,
@@ -114,14 +115,11 @@ export default function TransactionsPage() {
           >
             Add Purchase
           </Button>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button intent="outline" size="2" iconEnd={ChevronDown}>
-                Add More
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent></DropdownMenuContent>
-          </DropdownMenu>
+          <AddTransactionDropdownMenu>
+            <Button size="2" intent="outline" iconStart={UnfoldIcon}>
+              Add More
+            </Button>
+          </AddTransactionDropdownMenu>
         </PageActions>
       </PageHeader>
       <div className="space-y-6 pt-6">
@@ -221,7 +219,11 @@ export default function TransactionsPage() {
                       </div>
                     </TableCell>
                     <TableCell>
-                      {transaction.party_details?.name || TABLE_FALLBACK_TEXT}
+                      {transaction.party_details?.name ? (
+                        <TextHoverCard text={transaction.party_details.name} />
+                      ) : (
+                        TABLE_FALLBACK_TEXT
+                      )}
                     </TableCell>
                     <TableCell>
                       {currencyFormatter(transaction.total_amount ?? 0)}

@@ -32,7 +32,7 @@ const useBusinessStore = create((set) => ({
         role: formattedData.role,
         business: {
           ...formattedData.business,
-          isPersonalBalance: formattedData.business.profileType === "personal",
+          isPersonalFinance: formattedData.business.profileType === "personal",
         },
         settings: formattedData.business.meta,
       });
@@ -50,7 +50,7 @@ const useBusinessStore = create((set) => ({
       role: formattedData.role,
       business: {
         ...formattedData.business,
-        isPersonalBalance: formattedData.business.profileType === "personal",
+        isPersonalFinance: formattedData.business.profileType === "personal",
       },
       settings: formattedData.business.meta,
     });

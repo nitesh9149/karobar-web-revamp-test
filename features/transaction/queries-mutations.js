@@ -19,6 +19,7 @@ import {
 } from "./services";
 import { partyKeys } from "../parties/queries-mutations";
 import { paymentAccountKeys } from "../payment-accounts/queries-mutations";
+import { dashboardKeys } from "../dashboard/queries-mutations";
 
 // queries
 const transactionKeys = {
@@ -168,6 +169,8 @@ function useInvalidateAllQueriesRelatedToTransaction({
 } = {}) {
   const queryClient = useQueryClient();
   return () => {
+    queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
+
     queryClient.invalidateQueries({ queryKey: partyKeys.lists() });
     queryClient.invalidateQueries({ queryKey: partyKeys.details() });
     queryClient.invalidateQueries({ queryKey: paymentAccountKeys.lists() });

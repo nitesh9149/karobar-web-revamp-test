@@ -13,6 +13,7 @@ const AddPaymentDialog = ({
   paymentDetails,
   paymentMethods,
   removeSaveAndNew = false,
+  children,
 }) => {
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);
   return (

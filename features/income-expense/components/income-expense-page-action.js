@@ -1,6 +1,6 @@
-"use client";
 import { PageActions } from "@/components/ui/page";
 import { AddEditIncomeExpenseDialog } from "./add-edit-income-expense-dialog";
+
 function IncomeExpensePageAction({
   type,
   paymentMethods,
