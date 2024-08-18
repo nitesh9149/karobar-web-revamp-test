@@ -22,12 +22,7 @@ import { MultiImageUploadWithDeletedImagesId } from "../../multi-image-upload";
 import { PaymentSelect } from "@/components/payment-select";
 import { useToast } from "@/hooks/use-toast";
 import { formatISO } from "date-fns";
-import {
-  FilledEditIcon,
-  FilledTrashIcon,
-  PrintIcon,
-  TrashIcon,
-} from "@/components/icons";
+import { FilledEditIcon, PrintIcon, TrashIcon } from "@/components/icons";
 import { Slot } from "@radix-ui/react-slot";
 import {
   cn,
