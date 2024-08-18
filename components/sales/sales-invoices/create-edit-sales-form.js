@@ -50,7 +50,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { PartiesCombobox } from "@/components/parties-combobox";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -82,6 +82,10 @@ function CreateEditSalesForm({
   const [receiveChecked, setReceiveChecked] = useState(false);
   const [isDiscountAmountFocused, setIsDiscountAmountFocused] = useState(false);
   const [dueDays, setDueDays] = useState("none");
+  const [chargeTitleFocus, setChargeTitleFocus] = useState(false);
+  const discountPercentRef = useRef();
+  const taxSelectRef = useRef();
+  const roundOffRef = useRef();
   const currencyFormatter = useCurrencyPositionFormatter();
   const { toast } = useToast();
   const router = useRouter();
@@ -181,7 +185,8 @@ function CreateEditSalesForm({
     },
     totalAmount: Number(transactionDetail?.total_amount) || "",
     discount: {
-      discountPercent: transactionDetail?.details.discount_percent || "",
+      discountPercent:
+        Number(transactionDetail?.details.discount_percent) || "",
       discountAmount: "",
     },
     charges: additionalCharges || [],
@@ -200,6 +205,7 @@ function CreateEditSalesForm({
     resolver: zodResolver(invoiceSchema),
     defaultValues: defaultValues,
   });
+
 
   const { fields, append, remove } = useFieldArray({
     name: "charges",
@@ -245,11 +251,12 @@ function CreateEditSalesForm({
         Number(discountPercent) > 100
           ? 0
           : subtotal * (Number(discountPercent) / 100);
+
       if (!isDiscountAmountFocused || Number(discountPercent) === 100) {
-        setValue("discount", {
-          discountPercent: Number(discountPercent) || "",
-          discountAmount: Number(discountAmount.toFixed(2)) || "",
-        });
+        setValue(
+          "discount.discountAmount",
+          Number(discountAmount.toFixed(2)) || ""
+        );
       }
       const discountedAmount = subtotal - discountAmount;
       const taxAmount =
@@ -284,11 +291,10 @@ function CreateEditSalesForm({
         setValue("dueDate", new Date(transactionDetail?.due_date));
       }
     }
-    if (receiveChecked || isOnCash) {
-      setValue("receivedAmount", watchTotalAmount);
-    } else {
-      setValue("receivedAmount", "");
-    }
+    setValue(
+      "receivedAmount",
+      receiveChecked || isOnCash ? watchTotalAmount : watchreceivedAmount
+    );
   }, [
     charges,
     subtotal,
@@ -305,6 +311,7 @@ function CreateEditSalesForm({
     transactionDetail?.date,
     receiveChecked,
     watchTotalAmount,
+    watchreceivedAmount,
     isOnCash,
   ]);
   const createOrUpdateSalesMutation = useCreateOrUpdateSales({
@@ -376,11 +383,12 @@ function CreateEditSalesForm({
     }
 
     let isChargeError = false;
-    data.charges.forEach((charge) => {
+    const additionalCharges = data.charges.filter((charge) => {
       if (charge.title || charge.charge) {
         if (!charge.title || !Number(charge.charge)) {
           isChargeError = true;
         }
+        return charge;
       }
     });
 
@@ -391,8 +399,6 @@ function CreateEditSalesForm({
       });
       return;
     }
-
-    const additionalCharges = data?.charges;
 
     const billingItems = isBillingItems?.map((billingItem) => {
       const {
@@ -624,7 +630,7 @@ function CreateEditSalesForm({
                                 <PositiveDecimalInput
                                   className="w-[100px] pr-7"
                                   endIcon="%"
-                                  autoFocus
+                                  ref={discountPercentRef}
                                   value={value.discountPercent}
                                   onChange={(value) => {
                                     const discountValue =
@@ -740,7 +746,7 @@ function CreateEditSalesForm({
                                     <SelectTrigger
                                       className="flex-shrink-0"
                                       size="2"
-                                      autoFocus
+                                      ref={taxSelectRef}
                                       intent="transparent"
                                       endIcon
                                     >
@@ -796,7 +802,7 @@ function CreateEditSalesForm({
                                     <Input
                                       className="flex-grow"
                                       value={value.title}
-                                      autoFocus
+                                      autoFocus={chargeTitleFocus}
                                       onChange={(event) =>
                                         onChange({
                                           ...value,
@@ -893,7 +899,7 @@ function CreateEditSalesForm({
                                   <InputWithCurrencyPrefix
                                     className="w-[130px]"
                                     value={field.value}
-                                    autoFocus
+                                    ref={roundOffRef}
                                     onChange={(value) => {
                                       if (
                                         !isAddRoundOff &&
@@ -928,6 +934,11 @@ function CreateEditSalesForm({
                         iconStart={PlusIcon}
                         onClick={() => {
                           setShowDiscount(true);
+                          setTimeout(() => {
+                            if (discountPercentRef.current) {
+                              discountPercentRef.current.focus();
+                            }
+                          }, 0);
                         }}
                         className="flex-shrink-0 p-0"
                         intent="plain"
@@ -940,6 +951,11 @@ function CreateEditSalesForm({
                       <Button
                         onClick={() => {
                           setShowTax(true);
+                          setTimeout(() => {
+                            if (taxSelectRef.current) {
+                              taxSelectRef.current.focus();
+                            }
+                          }, 0);
                         }}
                         iconStart={PlusIcon}
                         className="flex-shrink-0 p-0"
@@ -951,7 +967,10 @@ function CreateEditSalesForm({
                     {!fields.length &&
                       transactionSettings.enableAdditionalCharges && (
                         <Button
-                          onClick={() => append({ title: "", charge: "" })}
+                          onClick={() => {
+                            append({ title: "", charge: "" });
+                            setChargeTitleFocus(true);
+                          }}
                           iconStart={PlusIcon}
                           className="flex-shrink-0 p-0"
                           intent="plain"
@@ -961,7 +980,10 @@ function CreateEditSalesForm({
                       )}
                     {fields.length > 0 && (
                       <Button
-                        onClick={() => append({ title: "", charge: "" })}
+                        onClick={() => {
+                          append({ title: "", charge: "" });
+                          setChargeTitleFocus(true);
+                        }}
                         className="flex-shrink-0 p-0"
                         iconStart={PlusIcon}
                         intent="plain"
@@ -973,6 +995,11 @@ function CreateEditSalesForm({
                       <Button
                         onClick={() => {
                           setShowRoundoff(true);
+                          setTimeout(() => {
+                            if (roundOffRef.current) {
+                              roundOffRef.current.focus();
+                            }
+                          }, 0);
                         }}
                         iconStart={PlusIcon}
                         className="flex-shrink-0 p-0"
