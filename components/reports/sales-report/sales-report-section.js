@@ -57,10 +57,24 @@ const SALES_TYPE_TITLE_MAP = {
   "purchase-return": "Purchase Return",
 };
 
-const SALES_TYPE_COLUMN_MAP = {
-  Date: "date",
-  "Invoice Number": "number",
-};
+const SALES_TYPE_COLUMN_MAP = [
+  {
+    column: "Date",
+    accessor: (value) => value?.date,
+  },
+  {
+    column: "Party Name",
+    accessor: (value) => value?.party_details?.name,
+  },
+  {
+    column: "Invoice Number",
+    accessor: (value) => value?.number,
+  },
+  {
+    column: "Total Amount",
+    accessor: (value) => value?.total_amount,
+  },
+];
 
 const SalesReportSection = ({ type = "sale" }) => {
   const currencyFormatter = useCurrencyPositionFormatter();

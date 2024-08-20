@@ -180,12 +180,11 @@ const ReportSectionHeaders = ({
           setDownloadMode("");
         };
       } else if (downloadMode === "excel") {
-        const columns = Object.keys(memoizedColumnMap);
+        const columns = memoizedColumnMap.map((column) => column.column);
         const transformedReports = memoizedReports?.map((report) => {
           const transformedReport = {};
-          columns.forEach((column) => {
-            const fieldName = memoizedColumnMap[column];
-            transformedReport[column] = report[fieldName];
+          memoizedColumnMap.forEach((column) => {
+            transformedReport[column.column] = column.accessor(report);
           });
           return transformedReport;
         });
@@ -212,7 +211,7 @@ const ReportSectionHeaders = ({
   return (
     <>
       <iframe ref={targetRef} className="hidden" />
-      {(isReportsLoading || isFetchingNextReportPage || instance.loading) && (
+      {(isReportsLoading || isFetchingNextReportPage) && (
         <RedirectLoader>Preparing PDF. Please Wait...</RedirectLoader>
       )}
       <div className="flex flex-col md:flex-row jsutify-start md:items-center gap-2">
