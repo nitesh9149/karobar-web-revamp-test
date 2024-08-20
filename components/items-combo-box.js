@@ -94,7 +94,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
                   <div className="flex gap-3 items-center col-span-2">
                     <Avatar className="w-6">
                       <AvatarImage
-                        src={item?.image_1 || item?.image_2 || item?.image_3}
+                        src={item?.item_image}
                         alt={item?.name}
                       />
                       <AvatarFallback className="text-14">
