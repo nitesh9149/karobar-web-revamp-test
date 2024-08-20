@@ -39,17 +39,31 @@ import {
   usePartyCategories,
 } from "../queries-mutations";
 import { useBusinessStore } from "@/stores/business";
+import { useRouter } from "next/router";
 
 const ALL_PARTY_TYPE = "allParty";
 const ALL_PARTY_CATEGORY = "allPartyCategory";
 const ALL_PAYMENT = "allPayment";
 
 function BrowseParties() {
+  const router = useRouter();
+
   const [query, setQuery] = useState("");
   const [partyType, setPartyType] = useState(ALL_PARTY_TYPE);
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [partyCategory, setPartyCategory] = useState(ALL_PARTY_CATEGORY);
-  const [paymentType, setPaymentType] = useState(ALL_PAYMENT);
+
+  const [paymentType, setPaymentType] = useState(() => {
+    const type = router.query["party-payment-type"];
+    const isAvailableType = partyPaymentTypes.some(
+      ({ value }) => value === type
+    );
+
+    return isAvailableType ? type : ALL_PAYMENT;
+  });
+
+  console.log({ paymentType });
+
   const debouncedQuery = useDebounce(query);
   const scrollableContainerRef = useRef();
 
@@ -136,7 +150,7 @@ function BrowseParties() {
                 <SelectValue placeholder="Payment" />
               </SelectTrigger>
               <SelectContent>
-                {paymentOptions.map(({ label, value }) => (
+                {partyPaymentTypes.map(({ label, value }) => (
                   <SelectItemWithItemText key={value} value={value}>
                     {label}
                   </SelectItemWithItemText>
@@ -314,7 +328,7 @@ const sortByOptions = [
   },
 ];
 
-const paymentOptions = [
+const partyPaymentTypes = [
   {
     label: "All Payment",
     value: ALL_PAYMENT,
