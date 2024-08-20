@@ -430,6 +430,7 @@ function CreateEditSalesForm({
     formData.append("party", data.party.idx === "cash" ? "" : data.party.idx);
     formData.append("from_account", data.paymentMode);
     formData.append("note", data.remarks);
+    formData.append("billing_total", subtotal);
     formData.append("total_amount", data.totalAmount);
     formData.append("used_amount", data.receivedAmount);
     formData.append(
