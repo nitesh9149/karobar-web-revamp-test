@@ -1067,7 +1067,7 @@ function CreateEditSalesForm({
                   />
                 </li>
               )}
-              {watchreceivedAmount && !isOnCash && !receiveChecked && (
+              {watchreceivedAmount > 0 && !isOnCash && !receiveChecked && (
                 <>
                   {totalAmountSum > 0 && (
                     <li className="bg-surface-secondary p-3 rounded-4 flex justify-between">
