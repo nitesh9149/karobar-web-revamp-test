@@ -44,7 +44,7 @@ const PreviewInvoice = () => {
   const accountDetail = paymentMethods?.find(
     (account) => account.idx == invoiceSettings?.defaultAccount
   );
-  console.log("invoiceSettings", invoiceSettings);
+  
   const targetRef = useRef(null);
 
   const handlePrint = (url) => {

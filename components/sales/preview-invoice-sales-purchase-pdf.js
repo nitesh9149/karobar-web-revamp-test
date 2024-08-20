@@ -449,7 +449,6 @@ const StandardPreviewInvoicePdf = ({
   accountDetail,
 }) => {
   const { pdfStyle, pageSize, scale } = usePDFStyle();
-  console.log("invoiceSettings", invoiceSettings);
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
