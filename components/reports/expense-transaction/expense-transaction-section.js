@@ -102,7 +102,6 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
       <div className="h-full mb-6">
         <div className="space-y-4 h-full">
           <ReportSectionHeaders
-            type={type}
             title={`${type === "income" ? "Income" : "Expense"} Transaction`}
             filterObj={filterObj}
             disabled={isLoading || transactionCount < 1}

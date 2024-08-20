@@ -20,6 +20,7 @@ import {
   updateInventoryItem,
   updateItemStock,
   updateSerialNumber,
+  getInventoryReportsOverview,
 } from "@/services/inventory";
 import {
   keepPreviousData,
@@ -66,8 +67,14 @@ function useInfiniteInventoryList(params) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
     placeholderData: keepPreviousData,
-    queryFn: ({ pageParam }) =>
-      getInventoryItemList({ page: pageParam, ...params }),
+    queryFn: getInventoryItemList(params),
+  });
+}
+
+function useInventoryTransactionsOverview(params) {
+  return useQuery({
+    queryKey: ["inventory", "overview", params],
+    queryFn: getInventoryReportsOverview(params),
   });
 }
 
@@ -349,6 +356,7 @@ function useDeleteInventorySerialNumber(
 export {
   useInfiniteInventoryList,
   useAllInventoryCategories,
+  useInventoryTransactionsOverview,
   useAllInventoryUnits,
   useInfiniteInventoryTransactionList,
   useInventoryItemDetail,

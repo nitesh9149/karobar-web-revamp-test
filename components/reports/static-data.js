@@ -22,9 +22,21 @@ const transactionTypes = [
   { label: "Sales", value: "sales" },
   { label: "Purchase", value: "purchase" },
   { label: "Payment In", value: "paymentIn" },
-  { label: "Paymnet Out", value: "paymentOut" },
+  { label: "Payment Out", value: "paymentOut" },
   { label: "Sales Return", value: "salesReturn" },
   { label: "Purchase Return", value: "purchaseReturn" },
+  { label: "Expense", value: "expense" },
+  { label: "Income", value: "income" },
+];
+
+const reportTransactionTypes = [
+  { label: "All Transactions", value: "all" },
+  { label: "Sales", value: "sale" },
+  { label: "Purchase", value: "purchase" },
+  { label: "Payment In", value: "payment-in" },
+  { label: "Payment Out", value: "payment-out" },
+  { label: "Sales Return", value: "sale-return" },
+  { label: "Purchase Return", value: "purchase-return" },
   { label: "Expense", value: "expense" },
   { label: "Income", value: "income" },
 ];
@@ -76,6 +88,7 @@ const stockItems = [
 
 export {
   transactionTypes,
+  reportTransactionTypes,
   invoiceTypes,
   sortByOptions,
   partyTypes,

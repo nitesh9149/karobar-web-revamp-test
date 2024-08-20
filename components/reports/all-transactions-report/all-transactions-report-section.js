@@ -1,4 +1,3 @@
-"use client";
 import { SearchInput } from "@/components/ui/input";
 import {
   Select,
@@ -15,98 +14,239 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "@/components/ui/table";
 import { DateRangeFilter } from "@/components/date-range-filter";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { NotFoundSection } from "../not-found-section";
-import { transactionTypes } from "../static-data";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { formatDate } from "@/utils";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { format, formatDate } from "date-fns";
+import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import { useDebounce } from "@/hooks/use-debounce";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { reportTransactionTypes } from "../static-data";
+import {
+  transactionKeys,
+  useInfiniteTransactions,
+} from "@/features/transaction/queries-mutations";
+import { getTransactions } from "@/features/transaction/services";
+import { AllTransactionsPdf } from "./all-transactions-pdf";
+
+const ALL_TRANSACTIONS_COLUMN_MAP = [
+  {
+    column: "Date",
+    accessor: (value) => value?.date,
+  },
+  {
+    column: "Transaction Type",
+    accessor: (value) => value?.date,
+  },
+  {
+    column: "Party Name",
+    accessor: (value) => value?.party_details?.name,
+  },
+  {
+    column: "Total Amount",
+    accessor: (value) => value?.total_amount,
+  },
+  {
+    column: "Received Amount",
+    accessor: (value) => value?.total_amount,
+  },
+  {
+    column: "Balance Amount",
+    accessor: (value) => value?.total_amount,
+  },
+];
 
 const AllTransactionsReportSection = () => {
+  const currencyFormatter = useCurrencyPositionFormatter();
   const [search, setSearch] = useState("");
-  const [transactionType, setTransactiionType] = useState(
-    transactionTypes[0].value
-  );
+  const [type, setSelectedType] = useState(reportTransactionTypes[0].value);
+
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
     range: undefined,
   });
+
+  const debouncedSearch = useDebounce(search);
+  const filterObj = {
+    type: type === "all" ? null : type,
+    search: debouncedSearch,
+    page_size: 10,
+    start_date: selectedDate.from
+      ? format(new Date(selectedDate.from), "yyyy-MM-dd")
+      : null,
+    end_date: selectedDate.from
+      ? format(new Date(selectedDate.to), "yyyy-MM-dd")
+      : null,
+  };
+
+  const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
+    useInfiniteTransactions({ ...filterObj });
+
+  const transactionCount = data?.pages?.[0]?.count ?? 0;
+  const transactionData = data?.pages.flatMap((page) => page.results);
+
+  const [tableContainerRef, fetchMoreOnBottomReached] =
+    useFetchNextDataOnBottomReached({
+      fetchNextPage,
+      isFetching,
+      totalFetchedCount: transactionData?.length,
+      totalDbRowCount: transactionCount,
+    });
+
+  const overview = {};
+
   return (
-    <div className="h-full pb-6">
-      <div className="space-y-4">
-        <ReportSectionHeaders title="All Transactions Report" />
-        <div className="flex items-start justify-start flex-wrap gap-3">
-          <div className="w-full sm:max-w-80">
-            <SearchInput
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              size="slim"
-              placeholder={`Search...`}
+    <>
+      <div className="h-full mb-6">
+        <div className="space-y-4 h-full">
+          <ReportSectionHeaders
+            type={type}
+            title="All Transactions Report"
+            filterObj={filterObj}
+            pdfProps={{
+              type,
+              fromDate: selectedDate?.from,
+              toDate: selectedDate?.to,
+              unpaid: overview?.unpaid_amount,
+              received: overview?.received_amount,
+              totalAmount: overview?.total_amount,
+              totalTransactions: overview?.count,
+            }}
+            disabled={isLoading || transactionCount < 1}
+            columnMap={ALL_TRANSACTIONS_COLUMN_MAP}
+            fetchFn={getTransactions}
+            querykeyFn={transactionKeys.infiniteList}
+            pdfComponent={AllTransactionsPdf}
+          />
+          <div className="flex items-start justify-start flex-wrap gap-3">
+            <div className="w-full sm:max-w-80">
+              <SearchInput
+                value={search}
+                onValueChange={(value) => setSearch(value)}
+                size="slim"
+                placeholder={`Search...`}
+              />
+            </div>
+            <Select value={type} onValueChange={setSelectedType}>
+              <SelectTrigger intent="outline">
+                <SelectValue placeholder="All Transactions" />
+              </SelectTrigger>
+              <SelectContent>
+                {reportTransactionTypes?.map(({ label, value }) => (
+                  <SelectItemWithItemText key={value} value={value}>
+                    {label}
+                  </SelectItemWithItemText>
+                ))}
+              </SelectContent>
+            </Select>
+            <DateRangeFilter
+              selected={selectedDate}
+              onSelect={setSelectedDate}
             />
           </div>
-          <Select value={transactionType} onValueChange={setTransactiionType}>
-            <SelectTrigger intent="outline">
-              <SelectValue placeholder="All Transactions" />
-            </SelectTrigger>
-            <SelectContent>
-              {transactionTypes.map(({ label, value }) => (
-                <SelectItemWithItemText key={value} value={value}>
-                  {label}
-                </SelectItemWithItemText>
-              ))}
-            </SelectContent>
-          </Select>
-          <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
+          <ReportCardWrapper>
+            <ReportCard
+              amount={overview?.count ?? 0}
+              type="entries"
+              description="Total Entries"
+            />
+            <ReportCard
+              amount={overview?.total_amount ?? 0}
+              description="Total Amount"
+            />
+            <ReportCard
+              amount={overview?.received_amount ?? 0}
+              description="To Receive"
+            />
+            <ReportCard
+              amount={overview?.unpaid_amount ?? 0}
+              description="To Give"
+            />
+          </ReportCardWrapper>
+          <div>
+            {!isLoading && transactionCount < 1 ? (
+              <NotFoundSection />
+            ) : (
+              <Table
+                ref={tableContainerRef}
+                containerClassName="max-h-[400px] overflow-y-auto"
+                onTableContainerScroll={fetchMoreOnBottomReached}
+              >
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Transaction Type</TableHead>
+                    <TableHead>Party Name</TableHead>
+                    <TableHead>Total Amount</TableHead>
+                    <TableHead>Received Amount</TableHead>
+                    <TableHead>Balance Amount</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {isLoading ? (
+                    <TableSkeleton col={6} />
+                  ) : (
+                    transactionData?.map(
+                      ({
+                        idx,
+                        party_details,
+                        date,
+                        type_name,
+                        total_amount,
+                        balance_amount,
+                        used_amount,
+                      }) => (
+                        <TableRow key={idx}>
+                          <TableCell>
+                            {date ? (
+                              <Tooltip>
+                                <TooltipTrigger>
+                                  {formatDate(date, "MMM dd, yyyy")}
+                                </TooltipTrigger>
+                                <TooltipContent
+                                  title={formatDate(date, "dd MMM yyyy h:mm a")}
+                                />
+                              </Tooltip>
+                            ) : (
+                              TABLE_FALLBACK_TEXT
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            {type_name || TABLE_FALLBACK_TEXT}
+                          </TableCell>
+                          <TableCell>
+                            {party_details?.name || TABLE_FALLBACK_TEXT}
+                          </TableCell>
+                          <TableCell>
+                            {currencyFormatter(total_amount ?? 0)}
+                          </TableCell>
+                          <TableCell>
+                            {currencyFormatter(balance_amount ?? 0)}
+                          </TableCell>
+                          <TableCell>
+                            {currencyFormatter(used_amount ?? 0)}
+                          </TableCell>
+                        </TableRow>
+                      )
+                    )
+                  )}
+                  {isFetchingNextPage && <TableSkeleton row={10} col={6} />}
+                </TableBody>
+              </Table>
+            )}
+          </div>
         </div>
-        <ReportCardWrapper>
-          <ReportCard amount="100" type="entries" description="Total Entries" />
-          <ReportCard amount="500" description="Total Amount" />
-          <ReportCard amount="800" description="To Receive" />
-          <ReportCard amount="200" description="To Give" />
-        </ReportCardWrapper>
-        {1 === 1 ? (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Date</TableHead>
-                <TableHead>Transaction Type</TableHead>
-                <TableHead>Party Name</TableHead>
-                <TableHead>Total Amount</TableHead>
-                <TableHead>Received Amount</TableHead>
-                <TableHead>Balance Amount</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {new Array(5).fill().map((_, i) => (
-                <TableRow key={i}>
-                  <TableCell>
-                    <Tooltip>
-                      <TooltipTrigger>{formatDate(new Date())}</TooltipTrigger>
-                      <TooltipContent
-                        title={formatDate(new Date(), "dd MMM yyyy h:mm a")}
-                      />
-                    </Tooltip>
-                  </TableCell>
-                  <TableCell>Sales #{i + 1}</TableCell>
-                  <TableCell>Ram Shah</TableCell>
-                  <TableCell>Rs. 70,000</TableCell>
-                  <TableCell>Rs. 70,000</TableCell>
-                  <TableCell>Rs. 70,000</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        ) : (
-          <NotFoundSection />
-        )}
       </div>
-    </div>
+    </>
   );
 };
 

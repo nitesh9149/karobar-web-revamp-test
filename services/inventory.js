@@ -1,8 +1,21 @@
 import { authAxios } from "@/lib/axios";
 
-async function getInventoryItemList(params) {
-  const response = await authAxios.get("/inventory-items/", { params });
-  return response.data;
+function getInventoryItemList(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get("/inventory-items/", {
+      params: { ...params, page: pageParam },
+    });
+    return response.data;
+  };
+}
+
+function getInventoryReportsOverview(params) {
+  return async () => {
+    const response = await authAxios.get(`/reports/stock-summary-overview/`, {
+      params: { ...params },
+    });
+    return response.data;
+  };
 }
 
 function getInventoryItemDetail(idx) {
@@ -180,6 +193,7 @@ async function deleteItemPermanently(params) {
 
 export {
   getInventoryItemList,
+  getInventoryReportsOverview,
   getAllInventoryCategories,
   getInventoryBatchList,
   getAllInventoryUnits,

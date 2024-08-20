@@ -20,11 +20,11 @@ import { useBusinessStore } from "@/stores/business";
 import { usePDF } from "@react-pdf/renderer";
 import * as XLSX from "xlsx";
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 
 const REPORTS_PDF_PAGE_SIZE = 500;
 
 const ReportSectionHeaders = ({
-  type,
   title,
   filterObj,
   pdfProps,
@@ -41,6 +41,7 @@ const ReportSectionHeaders = ({
   const dateFormatter = useDateFormatter();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   const numberToWordFormatter = useNumberToWordFormatter();
+  const quantityFormatter = useQuantityFormatter();
   const { business, invoiceSettings } = useBusinessStore((state) => ({
     business: state.business,
     invoiceSettings: state.settings.invoiceSettings,
@@ -87,6 +88,7 @@ const ReportSectionHeaders = ({
           numberToWordFormatter,
           currencyPositionFormatter,
           dateFormatter,
+          quantityFormatter,
         }}
       >
         <PDFComponent
@@ -138,6 +140,7 @@ const ReportSectionHeaders = ({
             numberToWordFormatter,
             currencyPositionFormatter,
             dateFormatter,
+            quantityFormatter,
           }}
         >
           <PDFComponent
@@ -193,14 +196,13 @@ const ReportSectionHeaders = ({
         });
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
-        XLSX.writeFile(workbook, `${title}.xlsx`);
+        XLSX.writeFile(workbook, `${title} Report.xlsx`);
         setDownloadMode(null);
       }
     }
   }, [
     instance.url,
     instance.loading,
-    type,
     downloadMode,
     pdfReady,
     memoizedColumnMap,

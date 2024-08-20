@@ -43,7 +43,7 @@ const ReportTypePage = () => {
     case "day-book-report":
       Comp = DayBookReportSection;
       break;
-    case "all-transactions-report":
+    case "all-transactions":
       Comp = AllTransactionsReportSection;
       break;
     case "party-statement":
@@ -52,16 +52,16 @@ const ReportTypePage = () => {
     case "all-party-report":
       Comp = AllPartyReportSection;
       break;
-    case "stock-summary-statement":
+    case "stock-summary":
       Comp = StockSummaryReportSection;
       break;
-    case "item-detail-report":
+    case "item-detail":
       Comp = ItemDetailReportSection;
       break;
-    case "item-reate-list-report":
+    case "item-rate-list":
       Comp = ItemRateListReportSection;
       break;
-    case "low-stock-summary-report":
+    case "low-stock-summary":
       Comp = LowStockReportSection;
       break;
     case "stock-quantity-report":
