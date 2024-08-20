@@ -19,11 +19,7 @@ import {
 } from "@/components/ui/table";
 import { NotFoundSection } from "../not-found-section";
 import { useDebounce } from "@/hooks/use-debounce";
-import {
-  inventoryKeys,
-  useAllInventoryCategories,
-  useInfiniteInventoryList,
-} from "@/query-mutations/inventory";
+import { useAllInventoryCategories } from "@/query-mutations/inventory";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
@@ -31,6 +27,11 @@ import { ReportSectionHeaders } from "../report-section-headers";
 import { getInventoryItemList } from "@/services/inventory";
 import { TextHoverCard } from "@/components/hover-cards";
 import { LowStockPdf } from "./low-stock-pdf";
+import {
+  stockReportsKeys,
+  useReportsLowStock,
+} from "@/features/reports/queries-mutations";
+import { keepPreviousData } from "@tanstack/react-query";
 
 const LOW_STOCK_COLUMN_MAP = [
   { column: "Item Name", accessor: (value) => value?.name },
@@ -57,9 +58,12 @@ const LowStockReportSection = () => {
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
-    useInfiniteInventoryList({
-      ...filterObj,
-    });
+    useReportsLowStock(
+      {
+        ...filterObj,
+      },
+      { placeholderData: keepPreviousData }
+    );
 
   const stockCount = data?.pages?.[0]?.count ?? 0;
   const stockData = data?.pages.flatMap((page) => page.results);
@@ -88,14 +92,14 @@ const LowStockReportSection = () => {
           }}
           columnMap={LOW_STOCK_COLUMN_MAP}
           fetchFn={getInventoryItemList}
-          querykeyFn={inventoryKeys.infiniteList}
+          querykeyFn={stockReportsKeys.lowStockInfiniteList}
           pdfComponent={LowStockPdf}
         />
         <div className="flex items-start justify-start flex-wrap gap-3">
           <div className="w-full sm:max-w-80">
             <SearchInput
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onValueChange={(value) => setSearch(value)}
               size="slim"
               placeholder={`Search...`}
             />
@@ -156,7 +160,7 @@ const LowStockReportSection = () => {
                         {primary_unit_title}
                       </TableCell>
                       <TableCell>
-                        {quantityFormatter(low_stock ?? 0)} {primary_unit_title}{" "}
+                        {quantityFormatter(low_stock ?? 0)} {primary_unit_title}
                       </TableCell>
                     </TableRow>
                   )

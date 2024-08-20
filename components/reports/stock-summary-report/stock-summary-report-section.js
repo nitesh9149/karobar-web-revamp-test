@@ -35,8 +35,11 @@ import { TextHoverCard } from "@/components/hover-cards";
 import {
   stockReportsKeys,
   useReportsStockSummary,
+  useReportsStockSummaryOverview,
 } from "@/features/reports/queries-mutations";
 import { getReportsStockSummary } from "@/features/reports/services";
+import { keepPreviousData } from "@tanstack/react-query";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 const STOCK_SUMMARY_COLUMN_MAP = [
   { column: "Item Name", accessor: (value) => value?.name },
@@ -60,11 +63,14 @@ const StockSummaryReportSection = () => {
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
-    useReportsStockSummary({
-      ...filterObj,
-    });
+    useReportsStockSummary(
+      {
+        ...filterObj,
+      },
+      { placeholderData: keepPreviousData }
+    );
 
-  const { data: overview } = useInventoryTransactionsOverview();
+  const { data: overview } = useReportsStockSummaryOverview();
 
   const stockCount = data?.pages?.[0]?.count ?? 0;
   const stockData = data?.pages.flatMap((page) => page.results);
@@ -77,9 +83,9 @@ const StockSummaryReportSection = () => {
       totalDbRowCount: stockCount,
     });
 
-  console.log("stock", stockData);
-
   const quantityFormatter = useQuantityFormatter();
+  const currencyFormatter = useCurrencyPositionFormatter();
+
   return (
     <div className="h-full pb-6">
       <div className="space-y-4">
@@ -102,7 +108,7 @@ const StockSummaryReportSection = () => {
           <div className="w-full sm:max-w-80">
             <SearchInput
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onValueChange={(value) => setSearch(value)}
               size="slim"
               placeholder={`Search...`}
             />
@@ -165,13 +171,13 @@ const StockSummaryReportSection = () => {
                         )}
                       </TableCell>
                       <TableCell>
-                        <TableCell>
-                          {quantityFormatter(net_quantity ?? 0)}{" "}
-                          {primary_unit_title}
-                        </TableCell>
+                        {quantityFormatter(net_quantity ?? 0)}{" "}
+                        {primary_unit_title}
                       </TableCell>
                       <TableCell>
-                        {stock_value || TABLE_FALLBACK_TEXT}
+                        {stock_value
+                          ? currencyFormatter(stock_value)
+                          : TABLE_FALLBACK_TEXT}
                       </TableCell>
                     </TableRow>
                   )

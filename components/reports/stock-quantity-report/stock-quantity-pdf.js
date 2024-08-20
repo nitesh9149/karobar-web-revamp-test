@@ -17,7 +17,7 @@ import {
 } from "../reports-pdf-components";
 import { useBridgeContext } from "@/context/bridge-context";
 
-export const StockQuantityReport = ({ reports, pdfProps }) => {
+export const StockQuantityPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
   const { quantityFormatter } = useBridgeContext();
   return (

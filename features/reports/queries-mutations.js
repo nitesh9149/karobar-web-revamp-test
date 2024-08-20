@@ -1,5 +1,14 @@
-import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
-import { getReportsStockSummary } from "./services";
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useQuery,
+} from "@tanstack/react-query";
+import {
+  getReportsLowStock,
+  getReportsStockQuantity,
+  getReportsStockSummary,
+  getReportsStockSummaryOverview,
+} from "./services";
 
 export const stockReportsKeys = {
   all: ["reports", "stock"],
@@ -13,6 +22,7 @@ export const stockReportsKeys = {
     ...stockReportsKeys.all,
     "overview",
     "summary",
+    { ...params },
   ],
   lowStockInfiniteList: (params) => [
     ...stockReportsKeys.all,
@@ -42,4 +52,43 @@ function useReportsStockSummary(params, options) {
   });
 }
 
-export { useReportsStockSummary };
+function useReportsLowStock(params, options) {
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: stockReportsKeys.stockSummaryInfiniteList(params),
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+    queryFn: getReportsLowStock(params),
+    ...options,
+  });
+}
+
+function useReportsStockQuantity(params, options) {
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: stockReportsKeys.stockSummaryInfiniteList(params),
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+    queryFn: getReportsStockQuantity(params),
+    ...options,
+  });
+}
+
+function useReportsStockSummaryOverview(params, options) {
+  return useQuery({
+    initialPageParam: 1,
+    queryKey: stockReportsKeys.stockSummaryOverview(params),
+    queryFn: getReportsStockSummaryOverview(params),
+    placeholderData: keepPreviousData,
+    ...options,
+  });
+}
+
+export {
+  useReportsStockSummary,
+  useReportsStockSummaryOverview,
+  useReportsLowStock,
+  useReportsStockQuantity,
+};

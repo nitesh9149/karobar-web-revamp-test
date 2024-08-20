@@ -25,6 +25,7 @@ import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 const REPORTS_PDF_PAGE_SIZE = 500;
 
 const ReportSectionHeaders = ({
+  type,
   title,
   filterObj,
   pdfProps,
@@ -162,7 +163,7 @@ const ReportSectionHeaders = ({
 
   // Handle download and print modes
   useEffect(() => {
-    if (pdfReady && downloadMode) {
+    if (pdfReady && downloadMode && !instance.loading) {
       if (downloadMode === "download" && instance.url) {
         const link = document.createElement("a");
         link.href = instance.url;
@@ -170,17 +171,12 @@ const ReportSectionHeaders = ({
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        setDownloadMode(""); // Reset download mode after download
       } else if (downloadMode === "print" && instance.url) {
         const iframe = targetRef.current;
         iframe.src = instance.url;
         iframe.onload = () => {
           iframe.contentWindow.focus();
           iframe.contentWindow.print();
-          setDownloadMode(""); // Reset download mode after print
-        };
-        iframe.contentWindow.onafterprint = () => {
-          setDownloadMode("");
         };
       } else if (downloadMode === "excel") {
         const columns = memoizedColumnMap.map((column) => column.column);
@@ -196,13 +192,14 @@ const ReportSectionHeaders = ({
         });
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
-        XLSX.writeFile(workbook, `${title} Report.xlsx`);
-        setDownloadMode(null);
+        XLSX.writeFile(workbook, `${title}.xlsx`);
       }
+      setDownloadMode(""); // Reset download mode after print
     }
   }, [
     instance.url,
     instance.loading,
+    type,
     downloadMode,
     pdfReady,
     memoizedColumnMap,

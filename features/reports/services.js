@@ -1,7 +1,7 @@
+import { authAxios } from "@/lib/axios";
+
 function getReportsStockSummary(params) {
-  console.log("pa", params);
   return async ({ pageParam }) => {
-    console.log("params", pageParam);
     const response = await authAxios.get("/reports/stock-summary/", {
       params: { page: pageParam, ...params },
     });

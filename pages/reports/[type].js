@@ -64,7 +64,7 @@ const ReportTypePage = () => {
     case "low-stock-summary":
       Comp = LowStockReportSection;
       break;
-    case "stock-quantity-report":
+    case "stock-quantity":
       Comp = StockQuantityReportSection;
       break;
     case "expense-transaction":
