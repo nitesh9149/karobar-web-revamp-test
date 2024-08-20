@@ -67,6 +67,12 @@ const usePDFStyle = () => {
       gap: 18.5 * scale,
       padding: 16 * scale,
     },
+    compactPage: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 12.5 * scale,
+      padding: 16 * scale,
+    },
     title: {
       fontSize: 14 * scale,
       fontWeight: 700,
@@ -79,6 +85,11 @@ const usePDFStyle = () => {
       fontFamily: "Geist",
     },
     businessLogo: { width: 34 * scale, height: 34 * scale, borderRadius: 4 },
+    compactBusinessLogo: {
+      width: 24 * scale,
+      height: 24 * scale,
+      borderRadius: 4,
+    },
     karobarLogo: { width: 78 * scale, height: 24 * scale },
     signature: {
       width: 80 * scale,
@@ -141,8 +152,8 @@ const usePDFStyle = () => {
 };
 
 const PDF_SCALE_MAP = {
-  a4: 1.5,
-  a5: 1.1,
+  a4: 1.4,
+  a5: 1,
 };
 
 const PDFEllipsis = () => {
@@ -206,6 +217,57 @@ const PDFHeaderSection = () => {
     </View>
   );
 };
+const PDFCompactHeaderSection = () => {
+  const { business, invoiceSettings } = useBridgeContext();
+  const { pdfStyle, scale } = usePDFStyle();
+  return (
+    <View style={{ ...pdfStyle.justifyBetween }}>
+      <View style={{ ...pdfStyle.flexRow }}>
+        {invoiceSettings?.showBusinessLogoOnInvoice && business?.photo && (
+          <Image
+            style={pdfStyle.compactBusinessLogo}
+            src={business.photo}
+            alt={business?.name}
+          />
+        )}
+        <View style={{ ...pdfStyle.flexCol, width: "70%" }}>
+          <PDFHeadingLg fontSize={10 * scale}>
+            {capitalize(business?.name)}
+          </PDFHeadingLg>
+          <View style={{ ...pdfStyle.flexRow, flexWrap: "wrap" }}>
+            {invoiceSettings?.showPhoneNumberOnInvoice &&
+              business?.phoneNumber && (
+                <>
+                  <PDFBodySm fontSize={7 * scale}>
+                    {business.phoneNumber}
+                  </PDFBodySm>
+                  <PDFEllipsis />
+                </>
+              )}
+            {invoiceSettings?.showEmailOnInvoice && business?.email && (
+              <>
+                <PDFBodySm fontSize={7 * scale}>{business.email}</PDFBodySm>
+                <PDFEllipsis />
+              </>
+            )}
+            {invoiceSettings?.showAddressOnInvoice && business?.address && (
+              <PDFBodySm fontSize={7 * scale}>{business.address}</PDFBodySm>
+            )}
+          </View>
+        </View>
+      </View>
+      {!invoiceSettings?.hideKarobarBranding && (
+        <View>
+          <Image
+            style={pdfStyle.karobarLogo}
+            src="/img/karobar-branding.png"
+            alt="logo of Karobar"
+          />
+        </View>
+      )}
+    </View>
+  );
+};
 
 function getFontFamily(value) {
   // Devanagari Unicode range
@@ -219,10 +281,22 @@ function getFontFamily(value) {
   }
 }
 
-const PDFTitle = ({ children }) => {
+const PDFTitle = ({ children, fontSize }) => {
   const fontFamily = getFontFamily(children);
   const { pdfStyle } = usePDFStyle();
-  return <Text style={{ ...pdfStyle.title, fontFamily }}>{children}</Text>;
+  return (
+    <Text
+      style={{
+        ...pdfStyle.title,
+        fontFamily,
+        ...(fontSize && {
+          fontSize: fontSize,
+        }),
+      }}
+    >
+      {children}
+    </Text>
+  );
 };
 
 const PDFHeadingXL = ({ children }) => {
@@ -231,10 +305,22 @@ const PDFHeadingXL = ({ children }) => {
   return <Text style={{ ...pdfStyle.headingXl, fontFamily }}>{children}</Text>;
 };
 
-const PDFHeadingLg = ({ children }) => {
+const PDFHeadingLg = ({ children, fontSize }) => {
   const fontFamily = getFontFamily(children);
   const { pdfStyle } = usePDFStyle();
-  return <Text style={{ ...pdfStyle.headingLg, fontFamily }}>{children}</Text>;
+  return (
+    <Text
+      style={{
+        ...pdfStyle.headingLg,
+        fontFamily,
+        ...(fontSize && {
+          fontSize: fontSize,
+        }),
+      }}
+    >
+      {children}
+    </Text>
+  );
 };
 
 const PDFHeadingMd = ({ children }) => {
@@ -248,10 +334,40 @@ const PDFBodyMd = ({ children }) => {
   const fontFamily = getFontFamily(children);
   return <Text style={{ ...pdfStyle.bodyMd, fontFamily }}>{children}</Text>;
 };
-const PDFBodySm = ({ children }) => {
+const PDFBodyNormal = ({ children, fontSize }) => {
   const { pdfStyle } = usePDFStyle();
   const fontFamily = getFontFamily(children);
-  return <Text style={{ ...pdfStyle.bodySm, fontFamily }}>{children}</Text>;
+  return (
+    <Text
+      style={{
+        ...pdfStyle.bodySm,
+        color: "#211f26",
+        fontFamily,
+        ...(fontSize && {
+          fontSize: fontSize,
+        }),
+      }}
+    >
+      {children}
+    </Text>
+  );
+};
+const PDFBodySm = ({ children, fontSize }) => {
+  const { pdfStyle } = usePDFStyle();
+  const fontFamily = getFontFamily(children);
+  return (
+    <Text
+      style={{
+        ...pdfStyle.bodySm,
+        fontFamily,
+        ...(fontSize && {
+          fontSize: fontSize,
+        }),
+      }}
+    >
+      {children}
+    </Text>
+  );
 };
 
 const PDFTable = ({ children }) => {
@@ -262,6 +378,22 @@ const PDFTable = ({ children }) => {
         borderRadius: 8,
         overflow: "hidden",
         borderColor: "whitesmoke",
+        borderWidth: 1,
+        zIndex: "100",
+      }}
+    >
+      {children}
+    </View>
+  );
+};
+const PDFInvoiceTable = ({ children }) => {
+  return (
+    <View
+      style={{
+        width: "100%",
+        borderRadius: 0,
+        overflow: "hidden",
+        borderColor: "#E6E3E9",
         borderWidth: 1,
         zIndex: "100",
       }}
@@ -300,6 +432,40 @@ const PDFTableHead = ({ children, flexValue = 1 }) => {
     </View>
   );
 };
+const PDFInvoiceTableHead = ({
+  children,
+  flexBasis = "17%",
+  flexValue = 1,
+  textAlign = "center",
+  backgroundColor,
+  borderRightWidth = 1,
+  color,
+}) => {
+  const { pdfStyle, scale } = usePDFStyle();
+  return (
+    <View
+      style={{
+        flex: flexValue,
+        flexBasis: flexBasis,
+        padding: 8,
+        backgroundColor: backgroundColor,
+        borderColor: "#E6E3E9",
+        borderRightWidth: borderRightWidth,
+      }}
+    >
+      <Text
+        style={{
+          ...pdfStyle.bodyMd,
+          color: color,
+          fontSize: 7 * scale,
+          textAlign: textAlign,
+        }}
+      >
+        {children}
+      </Text>
+    </View>
+  );
+};
 
 const PDFTableCell = ({ children, flexValue = 1 }) => {
   const fontFamily = getFontFamily(children);
@@ -320,7 +486,6 @@ const PDFTableCell = ({ children, flexValue = 1 }) => {
         style={{
           ...pdfStyle.bodySm,
           color: "#211F26",
-          width: "90%",
           fontFamily,
         }}
       >
@@ -329,7 +494,58 @@ const PDFTableCell = ({ children, flexValue = 1 }) => {
     </View>
   );
 };
-
+const PDFInvoiceTableCell = ({
+  children,
+  flexBasis = "17%",
+  flexValue = 1,
+  borderRightWidth = 1,
+  textAlign = "center",
+}) => {
+  const fontFamily = getFontFamily(children);
+  const { pdfStyle, scale } = usePDFStyle();
+  return (
+    <View
+      style={{
+        flex: flexValue,
+        padding: 8,
+        flexBasis: flexBasis,
+        borderColor: "#E6E3E9",
+        borderLeftWidth: 0,
+        borderRightWidth: borderRightWidth,
+        borderBottomWidth: 0,
+        borderTopWidth: 0.5,
+      }}
+    >
+      <Text
+        style={{
+          ...pdfStyle.bodySm,
+          color: "#211F26",
+          fontSize: 7 * scale,
+          textAlign: textAlign,
+          fontFamily,
+        }}
+      >
+        {children}
+      </Text>
+    </View>
+  );
+};
+const PDFInvoiceTableSubcell = ({ children }) => {
+  const fontFamily = getFontFamily(children);
+  const { pdfStyle, scale } = usePDFStyle();
+  return (
+    <Text
+      style={{
+        ...pdfStyle.bodySm,
+        color: "#65636D",
+        fontSize: 5 * scale,
+        fontFamily,
+      }}
+    >
+      {children}
+    </Text>
+  );
+};
 const PDF_FALLBACK_TEXT = "---";
 
 export {
@@ -344,7 +560,13 @@ export {
   PDFBodyMd,
   PDFBodySm,
   PDFTable,
+  PDFInvoiceTable,
+  PDFInvoiceTableHead,
   PDFTableRow,
   PDFTableHead,
   PDFTableCell,
+  PDFInvoiceTableCell,
+  PDFInvoiceTableSubcell,
+  PDFCompactHeaderSection,
+  PDFBodyNormal
 };

@@ -1285,7 +1285,7 @@ const invoiceSchema = z
         name: z.any().optional(),
         quantity: z.coerce.number().optional(),
         rate: z.coerce.number().optional(),
-        discountPercent: z.string().optional(),
+        discountPercent: z.any().optional(),
         discountAmount: z.coerce.number().optional(),
         taxPercent: z.coerce.number().optional(),
         secondaryUnit: z.boolean().optional(),
