@@ -24,7 +24,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { RemarkHoverCard } from "@/components/hover-cards";
+import { RemarkHoverCard, TextHoverCard } from "@/components/hover-cards";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { format, formatDate } from "date-fns";
 import {
@@ -41,12 +41,12 @@ import { ReportSectionHeaders } from "../report-section-headers";
 import { ExpenseTransactionPdf } from "./expense-transaction-pdf";
 import { getIncomeExpenseTransaction } from "@/features/income-expense/services";
 
-const EXPENSE_TRANSACTION_COLUMN_MAP = {
-  Date: "date",
-  Category: "category_name",
-  "Notes/Remarks": "note",
-  Amount: "total_amount",
-};
+const EXPENSE_TRANSACTION_COLUMN_MAP = [
+  { column: "Date", accessor: (value) => value.date },
+  { column: "Category", accessor: (value) => value.category_name },
+  { column: "Notes/Remarks", accessor: (value) => value.note },
+  { column: "Amount", accessor: (value) => value.total_amount },
+];
 
 const ExpenseTransactionSection = ({ type = "income" }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
@@ -133,7 +133,7 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
               <SelectTrigger intent="outline">
                 <SelectValue placeholder="All Category" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="max-w-[200px]">
                 <SelectItemWithItemText value="all">
                   All Category
                 </SelectItemWithItemText>
@@ -194,12 +194,18 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
                             )}
                           </TableCell>
                           <TableCell>
-                            {category_name || TABLE_FALLBACK_TEXT}
+                            {category_name ? (
+                              <TextHoverCard text={category_name} />
+                            ) : (
+                              TABLE_FALLBACK_TEXT
+                            )}
                           </TableCell>
                           <TableCell>
-                            <RemarkHoverCard
-                              remark={note || TABLE_FALLBACK_TEXT}
-                            />
+                            {note ? (
+                              <RemarkHoverCard remark={note} />
+                            ) : (
+                              TABLE_FALLBACK_TEXT
+                            )}
                           </TableCell>
                           <TableCell>
                             {currencyFormatter(total_amount ?? 0)}

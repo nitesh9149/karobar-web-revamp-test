@@ -27,11 +27,14 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { ExpenseCategoryPdf } from "./expense-category-pdf";
 import { getIncomeExpenseCategories } from "@/features/income-expense/services";
 
-const EXPENSE_CATEGORY_COLUMN_MAP = {
-  Category: "name",
-  "Total Transactions": "total_transactions",
-  "Total Amount": "total_amount",
-};
+const EXPENSE_CATEGORY_COLUMN_MAP = [
+  { column: "Category", accessor: (value) => value.name },
+  {
+    column: "Total Transactions",
+    accessor: (value) => value.total_transactions,
+  },
+  { column: "Total Amount", accessor: (value) => value.total_amount },
+];
 
 const IncomeExpenseCategorySection = ({ type = "income" }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
