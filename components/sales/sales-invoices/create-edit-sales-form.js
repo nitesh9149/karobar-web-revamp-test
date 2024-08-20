@@ -1067,7 +1067,7 @@ function CreateEditSalesForm({
                   />
                 </li>
               )}
-              {watchreceivedAmount && !isOnCash && !receiveChecked && (
+              {watchreceivedAmount > 0 && !isOnCash && !receiveChecked && (
                 <>
                   {totalAmountSum > 0 && (
                     <li className="bg-surface-secondary p-3 rounded-4 flex justify-between">
@@ -1312,7 +1312,7 @@ const invoiceSchema = z
         name: z.any().optional(),
         quantity: z.coerce.number().optional(),
         rate: z.coerce.number().optional(),
-        discountPercent: z.string().optional(),
+        discountPercent: z.any().optional(),
         discountAmount: z.coerce.number().optional(),
         taxPercent: z.coerce.number().optional(),
         secondaryUnit: z.boolean().optional(),
