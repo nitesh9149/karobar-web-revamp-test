@@ -6,7 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import React, { memo, useEffect, useMemo, useRef, useState } from "react";
+import React, { useState } from "react";
 import {
   Table,
   TableBody,
@@ -18,47 +18,40 @@ import {
 } from "@/components/ui/table";
 import { DateRangeFilter } from "@/components/date-range-filter";
 import { ReportCard, ReportCardWrapper } from "../report-card";
-import { ReportSectionHeaders } from "../report-section-headers";
 import { NotFoundSection } from "../not-found-section";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { RemarkHoverCard } from "@/components/hover-cards";
+import { RemarkHoverCard, TextHoverCard } from "@/components/hover-cards";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { format, formatDate } from "date-fns";
 import {
-  ReportInfo,
-  ReportInfoWrapper,
-  ReportPDFWrapper,
-  ReportTable,
-  ReportTableBody,
-  ReportTableCell,
-  ReportTableHead,
-  ReportTableHeader,
-  ReportTableInfo,
-  ReportTableRow,
-} from "../report-pdf";
-import { useReactToPrint } from "react-to-print";
-import * as XLSX from "xlsx";
-import {
+  incomeExpenseKeys,
   useAllIncomeExpenseCategories,
   useIncomeExpenseTransactions,
   useIncomeExpenseTransactionsOverview,
 } from "@/features/income-expense/queries-mutations";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
-import html2canvas from "html2canvas";
-import jsPDF from "jspdf";
-import { RedirectLoader } from "@/components/redirect-loader";
 import { keepPreviousData } from "@tanstack/react-query";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { ReportSectionHeaders } from "../report-section-headers";
+import { ExpenseTransactionPdf } from "./expense-transaction-pdf";
+import { getIncomeExpenseTransaction } from "@/features/income-expense/services";
+
+const EXPENSE_TRANSACTION_COLUMN_MAP = [
+  { column: "Date", accessor: (value) => value.date },
+  { column: "Category", accessor: (value) => value.category_name },
+  { column: "Notes/Remarks", accessor: (value) => value.note },
+  { column: "Amount", accessor: (value) => value.total_amount },
+];
 
 const ExpenseTransactionSection = ({ type = "income" }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("");
+  const [category, setCategory] = useState("all");
 
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
@@ -79,7 +72,7 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
     end_date: selectedDate.from
       ? format(new Date(selectedDate.to), "yyyy-MM-dd")
       : null,
-    category: category?.idx === "" ? null : category.idx,
+    category: category === "all" ? null : category,
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -108,12 +101,24 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
     <>
       <div className="h-full mb-6">
         <div className="space-y-4 h-full">
-          <HeaderSection
+          <ReportSectionHeaders
             type={type}
+            title={`${type === "income" ? "Income" : "Expense"} Transaction`}
             filterObj={filterObj}
-            isLoading={isLoading}
-            categoryName={category?.name || "All Category"}
-            totalAmount={overview?.total ?? 0}
+            disabled={isLoading || transactionCount < 1}
+            pdfProps={{
+              totalAmount: overview?.total_amount ?? 0,
+              totalEntries: transactionCount,
+              fromDate: selectedDate?.from,
+              toDate: selectedDate?.to,
+              category:
+                categories?.find((cat) => cat.idx === category)?.name ||
+                "All Category",
+            }}
+            columnMap={EXPENSE_TRANSACTION_COLUMN_MAP}
+            fetchFn={getIncomeExpenseTransaction}
+            querykeyFn={incomeExpenseKeys.infiniteList}
+            pdfComponent={ExpenseTransactionPdf}
           />
           <div className="flex items-start justify-start flex-wrap gap-3">
             <div className="w-full sm:max-w-80">
@@ -126,18 +131,14 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
             </div>
             <Select value={category} onValueChange={setCategory}>
               <SelectTrigger intent="outline">
-                <SelectValue placeholder="All Category">
-                  {category?.name}
-                </SelectValue>
+                <SelectValue placeholder="All Category" />
               </SelectTrigger>
-              <SelectContent>
-                <SelectItemWithItemText
-                  value={{ name: "All Category", idx: "" }}
-                >
+              <SelectContent className="max-w-[200px]">
+                <SelectItemWithItemText value="all">
                   All Category
                 </SelectItemWithItemText>
                 {categories?.map(({ name, idx }) => (
-                  <SelectItemWithItemText key={idx} value={{ name, idx }}>
+                  <SelectItemWithItemText key={idx} value={idx}>
                     {name}
                   </SelectItemWithItemText>
                 ))}
@@ -193,12 +194,18 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
                             )}
                           </TableCell>
                           <TableCell>
-                            {category_name || TABLE_FALLBACK_TEXT}
+                            {category_name ? (
+                              <TextHoverCard text={category_name} />
+                            ) : (
+                              TABLE_FALLBACK_TEXT
+                            )}
                           </TableCell>
                           <TableCell>
-                            <RemarkHoverCard
-                              remark={note || TABLE_FALLBACK_TEXT}
-                            />
+                            {note ? (
+                              <RemarkHoverCard remark={note} />
+                            ) : (
+                              TABLE_FALLBACK_TEXT
+                            )}
                           </TableCell>
                           <TableCell>
                             {currencyFormatter(total_amount ?? 0)}
@@ -217,203 +224,5 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
     </>
   );
 };
-
-const HeaderSection = ({ type, filterObj, categoryName, totalAmount }) => {
-  const targetRef = useRef();
-  const [downloadMode, setDownloadMode] = useState(null);
-
-  const {
-    data: reportsData,
-    isLoading: isReportsLoading,
-    hasNextPage: hasReportNextPage,
-    fetchNextPage: fetchReportNextPage,
-    isFetchingNextPage: isFetchingNextReportPage,
-  } = useIncomeExpenseTransactions({
-    options: { enabled: !!downloadMode, staleTime: Infinity, gcTime: 0 },
-    params: {
-      ...filterObj,
-      page_size: 1000,
-    },
-  });
-
-  const reports = useMemo(() => {
-    return !hasReportNextPage && !isReportsLoading
-      ? reportsData?.pages.flatMap((page) => page.results) ?? []
-      : [];
-  }, [reportsData?.pages, hasReportNextPage, isReportsLoading]);
-
-  const handlePrint = useReactToPrint({
-    content: () => targetRef.current,
-    onAfterPrint: () => {
-      setDownloadMode(null);
-    },
-  });
-
-  const handleDownload = useReactToPrint({
-    content: () => targetRef.current,
-    onAfterPrint: () => {
-      setDownloadMode(null);
-    },
-    print: async (printIframe) => {
-      const document = printIframe.contentDocument;
-      const canvas = await html2canvas(document.body, { scale: 2 }); // Increase scale for better quality
-      const imageData = canvas.toDataURL("image/png");
-      const pdf = new jsPDF("p", "mm", "a4");
-
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-
-      pdf.addImage(imageData, "PNG", 0, 0, pdfWidth, pdfHeight);
-      pdf.save(`${type}-transactions-report.pdf`);
-    },
-  });
-
-  useEffect(() => {
-    if (!isFetchingNextReportPage && hasReportNextPage) {
-      fetchReportNextPage();
-    } else if (!hasReportNextPage && !isReportsLoading) {
-      if (downloadMode === "excel") {
-        const columns = ["Date", "Category", "Notes/Remarks", "Amount"];
-        const transformedReports = reports?.map((report) => {
-          return {
-            Date: report.date,
-            Category: report.category_name,
-            "Notes/Remarks": report.note,
-            Amount: report.total_amount,
-          };
-        });
-        const worksheet = XLSX.utils.json_to_sheet(transformedReports, {
-          header: columns,
-        });
-        const workbook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
-        XLSX.writeFile(workbook, `${type}-transactions-report.xlsx`);
-        setDownloadMode(null);
-      } else if (downloadMode === "print") {
-        handlePrint();
-      } else if (downloadMode === "download") {
-        handleDownload();
-      }
-    }
-  }, [
-    reports,
-    type,
-    isFetchingNextReportPage,
-    hasReportNextPage,
-    fetchReportNextPage,
-    downloadMode,
-    isReportsLoading,
-  ]);
-
-  return (
-    <>
-      {reports?.length > 0 && (
-        <div style={{ display: "none" }}>
-          <div ref={targetRef}>
-            <TransactionReportSection
-              reports={reports}
-              fromDate={filterObj.start_date}
-              toDate={filterObj.end_date}
-              type={type}
-              categoryName={categoryName}
-              totalAmount={totalAmount}
-            />
-          </div>
-        </div>
-      )}
-      {downloadMode && (
-        <RedirectLoader>Preparing PDF. Please Wait...</RedirectLoader>
-      )}
-      <ReportSectionHeaders
-        handlePrint={() => setDownloadMode("print")}
-        handleExcel={() => setDownloadMode("excel")}
-        handleDownload={() => setDownloadMode("download")}
-        title={`${type === "income" ? "Income" : "Expense"} Transaction`}
-        disabled={!reports.length}
-      />
-    </>
-  );
-};
-
-const TransactionReportSection = memo(
-  ({ reports, fromDate, toDate, type, categoryName, totalAmount }) => {
-    const currencyFormatter = useCurrencyPositionFormatter();
-    return (
-      <ReportPDFWrapper
-        infoSection={
-          <ReportInfoWrapper title={`${type} report`}>
-            <div className="space-y-2">
-              <ReportInfo
-                label="From"
-                value={
-                  fromDate ? format(new Date(fromDate), "MMM dd, yyyy") : null
-                }
-              />
-              <ReportInfo
-                label="To"
-                value={toDate ? format(new Date(toDate), "MMM dd, yyyy") : null}
-              />
-            </div>
-            <div className="space-y-2">
-              <ReportInfo label="Category" type="filter" value={categoryName} />
-              <ReportInfo
-                label="Total Amount"
-                type="total"
-                value={currencyFormatter(totalAmount)}
-              />
-            </div>
-          </ReportInfoWrapper>
-        }
-      >
-        <>
-          <ReportInfoWrapper className="pb-3">
-            <ReportTableInfo
-              label="Total Entries:"
-              value={reports?.length ?? 0}
-            />
-            <ReportTableInfo label="Report Generated on" value={new Date()} />
-          </ReportInfoWrapper>
-          <ReportTable>
-            <ReportTableHeader>
-              <tr>
-                <ReportTableHead>Date</ReportTableHead>
-                <ReportTableHead>Category</ReportTableHead>
-                <ReportTableHead>Notes/Remarks</ReportTableHead>
-                <ReportTableHead>Amount</ReportTableHead>
-              </tr>
-            </ReportTableHeader>
-            <ReportTableBody>
-              {reports &&
-                reports?.map(
-                  ({ idx, note, date, category_name, total_amount }) => {
-                    return (
-                      <ReportTableRow key={idx}>
-                        <ReportTableCell>
-                          {date
-                            ? formatDate(date, "MMM dd, yyyy")
-                            : TABLE_FALLBACK_TEXT}
-                        </ReportTableCell>
-                        <ReportTableCell>
-                          {category_name || TABLE_FALLBACK_TEXT}
-                        </ReportTableCell>
-                        <ReportTableCell>
-                          {note || TABLE_FALLBACK_TEXT}
-                        </ReportTableCell>
-                        <ReportTableCell>
-                          {currencyFormatter(total_amount ?? 0)}
-                        </ReportTableCell>
-                      </ReportTableRow>
-                    );
-                  }
-                )}
-            </ReportTableBody>
-          </ReportTable>
-        </>
-      </ReportPDFWrapper>
-    );
-  }
-);
-
-TransactionReportSection.displayName = "TransactionReportSection";
 
 export { ExpenseTransactionSection };

@@ -13,12 +13,14 @@ import {
   getDeletedTransactionList,
   getSerialNumbers,
   getTransactionDetail,
+  getTransactionReportsOverview,
   getTransactions,
   restoreTransaction,
   updateTransaction,
 } from "./services";
 import { partyKeys } from "../parties/queries-mutations";
 import { paymentAccountKeys } from "../payment-accounts/queries-mutations";
+import { dashboardKeys } from "../dashboard/queries-mutations";
 
 // queries
 const transactionKeys = {
@@ -26,6 +28,7 @@ const transactionKeys = {
 
   lists: () => [...transactionKeys.all, "list"],
   infiniteLists: () => [...transactionKeys.lists(), "infinite"],
+  overView: () => [...transactionKeys.all, "overview"],
 
   serialNumbers: () => [...transactionKeys.all, "serial", "numbers"],
 
@@ -43,7 +46,7 @@ function useInfiniteTransactions(params, options) {
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
-    queryFn: ({ pageParam }) => getTransactions({ page: pageParam, ...params }),
+    queryFn: getTransactions(params),
     placeholderData: keepPreviousData,
     ...options,
   });
@@ -163,11 +166,22 @@ function useUpdateTransaction({ onSuccess, ...rest } = {}) {
   });
 }
 
+function useTransactionReportsOverview(params, options) {
+  return useQuery({
+    queryKey: transactionKeys.overView(params),
+    queryFn: getTransactionReportsOverview(params),
+    placeholderData: keepPreviousData,
+    ...options,
+  });
+}
+
 function useInvalidateAllQueriesRelatedToTransaction({
   invalidateSerialNumbers = true,
 } = {}) {
   const queryClient = useQueryClient();
   return () => {
+    queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
+
     queryClient.invalidateQueries({ queryKey: partyKeys.lists() });
     queryClient.invalidateQueries({ queryKey: partyKeys.details() });
     queryClient.invalidateQueries({ queryKey: paymentAccountKeys.lists() });
@@ -194,5 +208,6 @@ export {
   useRestoreTransaction,
   useDeleteTransactionPermanently,
   useDeleteTransaction,
+  useTransactionReportsOverview,
   useInvalidateAllQueriesRelatedToTransaction,
 };

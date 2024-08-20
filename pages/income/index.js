@@ -11,7 +11,7 @@ import { NextSeo } from "next-seo";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useDebounce } from "@/hooks/use-debounce";
-import { formatBackendDate, incrementSerialNumber } from "@/utils";
+import { formatBackendDate } from "@/utils";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import {
   useInfiniteTransactions,
@@ -43,10 +43,12 @@ export default function IncomesPage() {
     isLoading: isSerialLoading,
     isFetching: isSerialFetching,
   } = useSerialNumbers();
+
   const prevSerialNumber = useIncrementSerialNumber({
     data: serialNumbers,
     type: "income",
   });
+
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
     useInfiniteTransactions({
       type: "income",
@@ -58,8 +60,10 @@ export default function IncomesPage() {
       ordering: sortBy,
       category: category === "all" ? null : category,
     });
+
   const incomeExpenseList = data?.pages.flatMap((page) => page.results);
   const incomeExpenseCount = data?.pages?.[0]?.count ?? 0;
+
   const isInitialFetch =
     !isLoading &&
     !incomeExpenseList?.length &&
@@ -69,6 +73,7 @@ export default function IncomesPage() {
     selectedPaymentMode === "all" &&
     !selectedDate.from &&
     !selectedDate.to;
+
   return (
     <>
       <NextSeo title="Incomes" />

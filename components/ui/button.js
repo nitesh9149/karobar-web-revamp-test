@@ -63,6 +63,7 @@ const iconsClasses = {
   danger: "text-icon-primary-on-bg-fill",
   dangerOutline: "text-icon-error",
   ghost: "text-icon-icon group-hover:text-icon-active",
+  secondaryAccentBordered: "text-icon-error",
   none: "",
 };
 
@@ -190,7 +191,6 @@ ButtonWithLoader.displayName = "ButtonWithLoader";
 const ButtonLink = React.forwardRef(({ href, ...props }, ref) => {
   return <Button ref={ref} as={Link} href={href} {...props} />;
 });
-
 ButtonLink.displayName = "ButtonLink";
 
 const ButtonAsInput = React.forwardRef(

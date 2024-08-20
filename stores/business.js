@@ -26,27 +26,35 @@ const useBusinessStore = create((set) => ({
       const data = await getBusinessDetailWithRolesAndPermissions(businessIdx);
       const formattedData = snakeToCamelCase(data);
       Cookies.set(BUSINESS_IDX, formattedData.business.idx, { expires: 30 });
+
       set({
         permissions: formattedData.permissions,
         role: formattedData.role,
-        business: formattedData.business,
+        business: {
+          ...formattedData.business,
+          isPersonalFinance: formattedData.business.profileType === "personal",
+        },
         settings: formattedData.business.meta,
       });
     }
   },
 
   async switchBusiness(businessIdx, cb) {
-    console.log({ businessIdx });
     set({ prepareForBusinessSwitch: true });
     const data = await getBusinessDetailWithRolesAndPermissions(businessIdx);
     const formattedData = snakeToCamelCase(data);
+
     set({
       prepareForBusinessSwitch: false,
       permissions: formattedData.permissions,
       role: formattedData.role,
-      business: formattedData.business,
+      business: {
+        ...formattedData.business,
+        isPersonalFinance: formattedData.business.profileType === "personal",
+      },
       settings: formattedData.business.meta,
     });
+
     Cookies.set(BUSINESS_IDX, formattedData.business.idx, { expires: 30 });
     cb();
   },
