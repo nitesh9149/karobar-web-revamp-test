@@ -1,4 +1,3 @@
-"use client";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import React, { useState } from "react";
 import {
@@ -30,6 +29,7 @@ export const AddEditIncomeExpenseDialog = ({
   const openCategoryDialog = () => {
     setShowExpenseDialog(false);
   };
+
   const typeTitle = type === "income" ? "Income" : "Expense";
   return (
     <>

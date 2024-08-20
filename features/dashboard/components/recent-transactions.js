@@ -15,6 +15,7 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { DashboardCard, DashboardHeader } from "./dashboard-card";
 import { ChevronRight } from "@/components/icons";
+import { DateTooltip } from "@/components/date-tooltip";
 
 function RecentTransactions() {
   const dateFormatter = useDateFormatter();
@@ -44,7 +45,9 @@ function RecentTransactions() {
             ) : (
               transactions.map((transaction) => (
                 <TableRow key={transaction.idx}>
-                  <TableCell>{dateFormatter(transaction.date)}</TableCell>
+                  <TableCell>
+                    <DateTooltip date={transaction.date} />
+                  </TableCell>
                   <TableCell>{transaction.type_name}</TableCell>
                   <TableCell>
                     {transaction.party_details?.name ?? TABLE_FALLBACK_TEXT}
@@ -64,7 +67,7 @@ function RecentTransactions() {
             intent="plain"
             className="px-0 py-0"
             iconEnd={ChevronRight}
-            href="/business-tools/reminders"
+            href="/transactions"
           >
             View all Transactions
           </ButtonLink>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, PlusIcon } from "@/components/icons";
+import { ChevronRight, PlusIcon } from "@/components/icons";
 import { Button, ButtonLink } from "@/components/ui/button";
 import {
   Dialog,

@@ -126,9 +126,12 @@ const PaymentForm = ({
   serialNumbers,
   initialDisableField,
   removeSaveAndNew = false,
+
   paymentDetails,
   paymentMethods,
+
   closeDialog,
+
   deleteConfirmationDialogOpen,
   setDeleteConfirmationDialogOpen,
   ...props
