@@ -31,7 +31,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { CalendarIcon } from "@/components/icons";
-import { cn, formatBackendDate } from "@/utils";
+import { cn, formatBackendDate, formatNumberToMetricPrefix } from "@/utils";
 import {
   endOfMonth,
   endOfWeek,
@@ -158,17 +158,7 @@ function CashFlowSection() {
                 dataKey="total"
                 tickCount={12}
                 domain={[0, (dataMax) => dataMax * 1.1]}
-                tickFormatter={(value) => {
-                  if (value >= 1000000) {
-                    return (
-                      (value / 1000000).toFixed(1).replace(/\.0$/, "") + "M"
-                    );
-                  }
-                  if (value >= 1000) {
-                    return (value / 1000).toFixed(1).replace(/\.0$/, "") + "k";
-                  }
-                  return value.toString();
-                }}
+                tickFormatter={formatNumberToMetricPrefix}
               />
 
               <YAxis

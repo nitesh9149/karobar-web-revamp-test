@@ -3,24 +3,46 @@ import { useDashboardOverview } from "../queries-mutations";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useAmountVisibility } from "../context/amount-visibility";
 import { useBusinessStore } from "@/stores/business";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import Link from "next/link";
 
-function DashboardQuickStatCard({ icon, label, className, value = 0 }) {
+function DashboardQuickStatCard({
+  icon,
+  label,
+  className,
+  value = 0,
+  additionalInfo,
+  href,
+}) {
   const { amountVisibility } = useAmountVisibility();
   const currencyPositionFormatter = useCurrencyPositionFormatter({
     amountVisibility,
   });
 
   return (
-    <li className={cn("flex-grow basis-[204px] p-4 rounded-5", className)}>
-      {icon}
-
-      <div className="pt-7 flex flex-col gap-1">
-        <h2 className="text-12 font-normal text-default-secondary">{label}</h2>
-        <p className="text-20 font-semibold text-default">
-          {currencyPositionFormatter(Math.abs(value))}
-        </p>
-      </div>
-    </li>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Link
+          href={href}
+          className={cn("flex-grow basis-[204px] p-4 rounded-5", className)}
+        >
+          {icon}
+          <div className="pt-7 flex flex-col gap-1">
+            <h2 className="text-12 font-normal text-default-secondary">
+              {label}
+            </h2>
+            <p className="text-20 font-semibold text-default">
+              {currencyPositionFormatter(Math.abs(value))}
+            </p>
+          </div>
+        </Link>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" title={additionalInfo} />
+    </Tooltip>
   );
 }
 
@@ -31,12 +53,54 @@ function DashboardQuickStats() {
     (state) => state.business.isPersonalFinance
   );
 
+  // I am assigning this component to a variable because
+  // It is being used in two different places.
+  // Doing this will make it easy to make changes
+  const expenseStatCard = (
+    <DashboardQuickStatCard
+      label={`Expense (${data?.month ?? "Month"})`}
+      value={data?.total_expenses}
+      className="bg-[#F0004010]"
+      href="/expense-insights"
+      additionalInfo="View Expense Insight"
+      icon={
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          fill="none"
+          viewBox="0 0 16 16"
+        >
+          <mask
+            id="mask0_12558_8322"
+            style={{ maskType: "alpha" }}
+            width="16"
+            height="16"
+            x="0"
+            y="0"
+            maskUnits="userSpaceOnUse"
+          >
+            <path fill="#D9D9D9" d="M0 0H16V16H0z"></path>
+          </mask>
+          <g mask="url(#mask0_12558_8322)">
+            <path
+              fill="#E54666"
+              d="M3.333 14c-.366 0-.68-.13-.941-.392A1.284 1.284 0 012 12.667V3.333c0-.366.13-.68.392-.941.26-.261.575-.392.941-.392h9.334c.366 0 .68.13.941.392.261.26.392.575.392.941H8.667c-.79 0-1.43.248-1.925.742C6.247 4.569 6 5.211 6 6v4c0 .789.247 1.43.742 1.925.494.494 1.136.742 1.925.742H14c0 .366-.13.68-.392.941a1.284 1.284 0 01-.941.392H3.333zm5.334-2.667c-.367 0-.68-.13-.942-.391A1.284 1.284 0 017.333 10V6c0-.367.13-.68.392-.942.261-.26.575-.391.942-.391h4.666c.367 0 .68.13.942.391.261.261.392.575.392.942v4c0 .367-.13.68-.392.942a1.284 1.284 0 01-.942.391H8.667zm2-2.333a.971.971 0 00.716-.283.971.971 0 00.284-.717.971.971 0 00-.284-.717.971.971 0 00-.716-.283.971.971 0 00-.717.283.971.971 0 00-.283.717c0 .289.094.528.283.717a.971.971 0 00.717.283z"
+            ></path>
+          </g>
+        </svg>
+      }
+    />
+  );
+
   return (
-    <ul className="grid gap-6 grid-cols-[repeat(auto-fit,minmax(204px,1fr))]">
+    <div className="grid gap-6 grid-cols-[repeat(auto-fit,minmax(204px,1fr))]">
       {isPersonalFinance ? (
         <DashboardQuickStatCard
           label={`Income (${data?.month ?? "Month"})`}
           className="bg-[#00D0681B]"
+          additionalInfo="View Income Insight"
+          href="/income"
           value={data?.total_income}
           icon={
             <svg
@@ -55,45 +119,14 @@ function DashboardQuickStats() {
         />
       ) : null}
 
-      {isPersonalFinance ? (
-        <DashboardQuickStatCard
-          label={`Expense (${data?.month ?? "Month"})`}
-          value={data?.total_expenses}
-          className="bg-[#F0004010]"
-          icon={
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="16"
-              height="16"
-              fill="none"
-              viewBox="0 0 16 16"
-            >
-              <mask
-                id="mask0_12558_8322"
-                style={{ maskType: "alpha" }}
-                width="16"
-                height="16"
-                x="0"
-                y="0"
-                maskUnits="userSpaceOnUse"
-              >
-                <path fill="#D9D9D9" d="M0 0H16V16H0z"></path>
-              </mask>
-              <g mask="url(#mask0_12558_8322)">
-                <path
-                  fill="#E54666"
-                  d="M3.333 14c-.366 0-.68-.13-.941-.392A1.284 1.284 0 012 12.667V3.333c0-.366.13-.68.392-.941.26-.261.575-.392.941-.392h9.334c.366 0 .68.13.941.392.261.26.392.575.392.941H8.667c-.79 0-1.43.248-1.925.742C6.247 4.569 6 5.211 6 6v4c0 .789.247 1.43.742 1.925.494.494 1.136.742 1.925.742H14c0 .366-.13.68-.392.941a1.284 1.284 0 01-.941.392H3.333zm5.334-2.667c-.367 0-.68-.13-.942-.391A1.284 1.284 0 017.333 10V6c0-.367.13-.68.392-.942.261-.26.575-.391.942-.391h4.666c.367 0 .68.13.942.391.261.261.392.575.392.942v4c0 .367-.13.68-.392.942a1.284 1.284 0 01-.942.391H8.667zm2-2.333a.971.971 0 00.716-.283.971.971 0 00.284-.717.971.971 0 00-.284-.717.971.971 0 00-.716-.283.971.971 0 00-.717.283.971.971 0 00-.283.717c0 .289.094.528.283.717a.971.971 0 00.717.283z"
-                ></path>
-              </g>
-            </svg>
-          }
-        />
-      ) : null}
+      {isPersonalFinance && expenseStatCard}
 
       <DashboardQuickStatCard
         value={data?.to_receive}
         label="To Receive"
+        additionalInfo="View Receivable Parties "
         className="bg-[#00D0681B]"
+        href="/parties?party-payment-type=receivable"
         icon={
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -127,6 +160,8 @@ function DashboardQuickStats() {
         value={data?.to_give}
         label="To Give"
         className="bg-[#F0004010]"
+        href="/parties?party-payment-type=payable"
+        additionalInfo="View Payable Parties"
         icon={
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -161,6 +196,8 @@ function DashboardQuickStats() {
           value={data?.total_sales}
           label="Sales (Month)"
           className="bg-[#00D0681B]"
+          href="/sale-insights/"
+          additionalInfo="View Sales Insight"
           icon={
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -195,7 +232,9 @@ function DashboardQuickStats() {
         <DashboardQuickStatCard
           label={`Purchase (${data?.month ?? "Month"})`}
           value={data?.total_purchases}
+          href="/purchase-insights"
           className="bg-[#0280FF12]"
+          additionalInfo="View Purchase Insight"
           icon={
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -226,41 +265,8 @@ function DashboardQuickStats() {
         />
       )}
 
-      {isPersonalFinance ? null : (
-        <DashboardQuickStatCard
-          label={`Expense (${data?.month ?? "Month"})`}
-          value={data?.total_expenses}
-          className="bg-[#F0004010]"
-          icon={
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="16"
-              height="16"
-              fill="none"
-              viewBox="0 0 16 16"
-            >
-              <mask
-                id="mask0_12558_8322"
-                style={{ maskType: "alpha" }}
-                width="16"
-                height="16"
-                x="0"
-                y="0"
-                maskUnits="userSpaceOnUse"
-              >
-                <path fill="#D9D9D9" d="M0 0H16V16H0z"></path>
-              </mask>
-              <g mask="url(#mask0_12558_8322)">
-                <path
-                  fill="#E54666"
-                  d="M3.333 14c-.366 0-.68-.13-.941-.392A1.284 1.284 0 012 12.667V3.333c0-.366.13-.68.392-.941.26-.261.575-.392.941-.392h9.334c.366 0 .68.13.941.392.261.26.392.575.392.941H8.667c-.79 0-1.43.248-1.925.742C6.247 4.569 6 5.211 6 6v4c0 .789.247 1.43.742 1.925.494.494 1.136.742 1.925.742H14c0 .366-.13.68-.392.941a1.284 1.284 0 01-.941.392H3.333zm5.334-2.667c-.367 0-.68-.13-.942-.391A1.284 1.284 0 017.333 10V6c0-.367.13-.68.392-.942.261-.26.575-.391.942-.391h4.666c.367 0 .68.13.942.391.261.261.392.575.392.942v4c0 .367-.13.68-.392.942a1.284 1.284 0 01-.942.391H8.667zm2-2.333a.971.971 0 00.716-.283.971.971 0 00.284-.717.971.971 0 00-.284-.717.971.971 0 00-.716-.283.971.971 0 00-.717.283.971.971 0 00-.283.717c0 .289.094.528.283.717a.971.971 0 00.717.283z"
-                ></path>
-              </g>
-            </svg>
-          }
-        />
-      )}
-    </ul>
+      {!isPersonalFinance && expenseStatCard}
+    </div>
   );
 }
 
