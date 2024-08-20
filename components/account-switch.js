@@ -63,7 +63,34 @@ function AccountSwitch() {
         onOpenChange={setAccountSwitchOpen}
       >
         <SelectTrigger
-          endIcon={<UnfoldIcon />}
+          endIcon={
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              fill="none"
+              viewBox="0 0 16 16"
+              className="text-sidebar-neutral-11"
+            >
+              <mask
+                id="mask0_2159_19114"
+                style={{ maskType: "alpha" }}
+                width="16"
+                height="16"
+                x="0"
+                y="0"
+                maskUnits="userSpaceOnUse"
+              >
+                <path fill="currentColor" d="M0 0H16V16H0z"></path>
+              </mask>
+              <g mask="url(#mask0_2159_19114)">
+                <path
+                  fill="currentColor"
+                  d="M8 12.067l1.55-1.55a.658.658 0 01.483-.2c.19 0 .35.066.484.2.133.133.2.294.2.483s-.067.35-.2.483l-2.05 2.05a.585.585 0 01-.217.142.737.737 0 01-.25.042.737.737 0 01-.25-.042.585.585 0 01-.217-.142l-2.05-2.05a.658.658 0 01-.2-.483c0-.189.067-.35.2-.483a.658.658 0 01.484-.2c.188 0 .35.066.483.2L8 12.067zM8 4L6.45 5.55a.658.658 0 01-.483.2.659.659 0 01-.484-.2.658.658 0 01-.2-.483c0-.19.067-.35.2-.484l2.05-2.05a.585.585 0 01.217-.141A.738.738 0 018 2.35c.089 0 .172.014.25.042.078.027.15.075.217.141l2.05 2.05c.133.134.2.295.2.484s-.067.35-.2.483a.658.658 0 01-.484.2.658.658 0 01-.483-.2L8 4z"
+                ></path>
+              </g>
+            </svg>
+          }
           intent="outline"
           className="w-[236px] h-[58px] border-sidebar-neutral-alpha-5 hover:border-sidebar-neutral-alpha-5"
         >
@@ -475,36 +502,5 @@ const businessSchema = z.object({
 const personalSchema = z.object({
   name: z.string().trim().min(1, { message: "Please enter your name" }),
 });
-
-function UnfoldIcon() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="16"
-      height="16"
-      fill="none"
-      viewBox="0 0 16 16"
-      className="text-sidebar-neutral-11"
-    >
-      <mask
-        id="mask0_2159_19114"
-        style={{ maskType: "alpha" }}
-        width="16"
-        height="16"
-        x="0"
-        y="0"
-        maskUnits="userSpaceOnUse"
-      >
-        <path fill="currentColor" d="M0 0H16V16H0z"></path>
-      </mask>
-      <g mask="url(#mask0_2159_19114)">
-        <path
-          fill="currentColor"
-          d="M8 12.067l1.55-1.55a.658.658 0 01.483-.2c.19 0 .35.066.484.2.133.133.2.294.2.483s-.067.35-.2.483l-2.05 2.05a.585.585 0 01-.217.142.737.737 0 01-.25.042.737.737 0 01-.25-.042.585.585 0 01-.217-.142l-2.05-2.05a.658.658 0 01-.2-.483c0-.189.067-.35.2-.483a.658.658 0 01.484-.2c.188 0 .35.066.483.2L8 12.067zM8 4L6.45 5.55a.658.658 0 01-.483.2.659.659 0 01-.484-.2.658.658 0 01-.2-.483c0-.19.067-.35.2-.484l2.05-2.05a.585.585 0 01.217-.141A.738.738 0 018 2.35c.089 0 .172.014.25.042.078.027.15.075.217.141l2.05 2.05c.133.134.2.295.2.484s-.067.35-.2.483a.658.658 0 01-.484.2.658.658 0 01-.483-.2L8 4z"
-        ></path>
-      </g>
-    </svg>
-  );
-}
 
 export { AccountSwitch };

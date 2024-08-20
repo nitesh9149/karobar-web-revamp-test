@@ -99,9 +99,10 @@ function useCreateBusiness({ onSuccess, onError, ...options } = {}) {
     mutationFn: createBusiness,
     onSuccess(data) {
       const businesses = data.businesses;
+      // The first business will always be newly created one
       const newlyCreatedBusiness = businesses[0];
 
-      updateUserInfo(businesses);
+      updateUserInfo({ businesses });
 
       switchBusiness(newlyCreatedBusiness?.business?.idx, () => {
         router.push("/");
