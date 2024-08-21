@@ -136,8 +136,8 @@ const InvoiceTableRow = ({
                   // }
                   className={cn(
                     "relative",
-                    settings.itemWiseDiscount && settings.itemWiseTax
-                      ? "min-w-[20rem]"
+                    settings.itemWiseDiscount
+                      ? "min-w-[25rem]"
                       : "min-w-[30rem]"
                   )}
                   onChange={(data) => {
@@ -412,24 +412,30 @@ const InvoiceTableRow = ({
               const totalAmount =
                 Number(invoiceItems[index]?.quantity) *
                 Number(invoiceItems[index]?.rate);
-              if (Number(invoiceItems[index]?.taxPercent) && totalAmount) {
+              if (Number(invoiceItems[index]?.discountPercent) && totalAmount) {
                 const rate =
                   Number(value) /
                   (Number(invoiceItems[index]?.quantity) *
-                    (1 + Number(invoiceItems[index]?.taxPercent) / 100));
-                const taxAmount =
+                    (1 - Number(invoiceItems[index]?.discountPercent) / 100));
+                const discAmount =
                   Number(invoiceItems[index]?.quantity) *
                   rate *
-                  (Number(invoiceItems[index]?.taxPercent) / 100);
-                form.setValue(`invoiceItems.${index}.rate`, rate.toFixed(2));
+                  (Number(invoiceItems[index]?.discountPercent) / 100);
                 form.setValue(
-                  `invoiceItems.${index}.taxAmount`,
-                  taxAmount.toFixed(2)
+                  `invoiceItems.${index}.rate`,
+                  Number(rate.toFixed(2))
+                );
+                form.setValue(
+                  `invoiceItems.${index}.discountAmount`,
+                  Number(discAmount.toFixed(2))
                 );
               } else if (Number(invoiceItems[index]?.quantity)) {
                 const rate =
                   Number(value) / Number(invoiceItems[index]?.quantity);
-                form.setValue(`invoiceItems.${index}.rate`, rate.toFixed(2));
+                form.setValue(
+                  `invoiceItems.${index}.rate`,
+                  Number(rate.toFixed(2))
+                );
               }
               if (!value) {
                 form.setValue("totalAmount", "");
@@ -439,7 +445,6 @@ const InvoiceTableRow = ({
               <InvoiceInputCell
                 value={field.value}
                 name="amount"
-                className="w-[12rem]"
                 lastCell={true}
                 onFocus={() => {
                   setIsAmountFocused(true);
@@ -593,7 +598,7 @@ const InvoiceInputCell = ({
             onChange={handleChange}
             className={cn(
               "p-3 w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
-              units[0]?.title && "pr-[65px] min-w-[7rem]"
+              units[0]?.title && "pr-[65px]"
             )}
             {...props}
           />

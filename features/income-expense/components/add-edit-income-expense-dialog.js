@@ -22,6 +22,7 @@ export const AddEditIncomeExpenseDialog = ({
   prevSerialNumber,
   isSerialLoading,
   category,
+  children,
   type = "expense",
 }) => {
   const [showExpenseDialog, setShowExpenseDialog] = useState(false);
@@ -36,16 +37,18 @@ export const AddEditIncomeExpenseDialog = ({
       <Dialog open={showExpenseDialog} onOpenChange={setShowExpenseDialog}>
         <Tooltip>
           <DialogTrigger asChild>
-            {!editMode ? (
-              <Button iconStart={PlusIcon} size="2">
-                Add New {typeTitle}
-              </Button>
-            ) : (
+            {editMode ? (
               <TooltipTrigger asChild>
                 <IconButton intent="ghost" size="2" label="Edit Expense Item">
                   <EditIcon />
                 </IconButton>
               </TooltipTrigger>
+            ) : (
+              children ?? (
+                <Button iconStart={PlusIcon} size="2">
+                  Add New {typeTitle}
+                </Button>
+              )
             )}
           </DialogTrigger>
           <TooltipContent title={`Edit ${typeTitle}`} />

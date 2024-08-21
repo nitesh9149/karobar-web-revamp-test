@@ -31,7 +31,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { CalendarIcon } from "@/components/icons";
-import { cn, formatBackendDate } from "@/utils";
+import { cn, formatBackendDate, formatNumberToMetricPrefix } from "@/utils";
 import {
   endOfMonth,
   endOfWeek,
@@ -72,7 +72,7 @@ function CashFlowSection() {
 
   const [startDate, endDate] = durationOptions[duration];
 
-  const { data } = useCashFlow({
+  const { data, isLoading } = useCashFlow({
     params: {
       start_date: formatBackendDate(startDate),
       end_date: formatBackendDate(endDate),
@@ -130,15 +130,17 @@ function CashFlowSection() {
               {currencyPositionFormatter(data?.pl ?? 0)}
             </BodySm>
 
-            <Badge intent={isProfit ? "primarySoft" : "secondarySoft"}>
-              {isProfit
-                ? isPersonalFinance
-                  ? "Saved"
-                  : "Profit"
-                : isPersonalFinance
-                ? "Overspend"
-                : "Loss"}{" "}
-            </Badge>
+            {!isLoading && (
+              <Badge intent={isProfit ? "primarySoft" : "secondarySoft"}>
+                {isProfit
+                  ? isPersonalFinance
+                    ? "Saved"
+                    : "Profit"
+                  : isPersonalFinance
+                  ? "Overspend"
+                  : "Loss"}{" "}
+              </Badge>
+            )}
           </div>
         </div>
         <div className="pt-8 h-[250px]">
@@ -158,17 +160,7 @@ function CashFlowSection() {
                 dataKey="total"
                 tickCount={12}
                 domain={[0, (dataMax) => dataMax * 1.1]}
-                tickFormatter={(value) => {
-                  if (value >= 1000000) {
-                    return (
-                      (value / 1000000).toFixed(1).replace(/\.0$/, "") + "M"
-                    );
-                  }
-                  if (value >= 1000) {
-                    return (value / 1000).toFixed(1).replace(/\.0$/, "") + "k";
-                  }
-                  return value.toString();
-                }}
+                tickFormatter={formatNumberToMetricPrefix}
               />
 
               <YAxis

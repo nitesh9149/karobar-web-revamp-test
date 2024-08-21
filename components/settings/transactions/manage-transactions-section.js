@@ -19,18 +19,21 @@ import { useBusinessStore } from "@/stores/business";
 export const ManageTransactionsSection = () => {
   const { mutate } = useUpdateTransactionSettings();
 
-  const { transactionSettings, updateTransactionSettings } = useBusinessStore(
-    useShallow((state) => ({
-      transactionSettings: state.settings.transactionSettings,
-      updateTransactionSettings: state.updateTransactionSettings,
-    }))
-  );
+  const { isPersonalFinance, transactionSettings, updateTransactionSettings } =
+    useBusinessStore(
+      useShallow((state) => ({
+        isPersonalFinance: state.business.isPersonalFinance,
+        transactionSettings: state.settings.transactionSettings,
+        updateTransactionSettings: state.updateTransactionSettings,
+      }))
+    );
 
   return (
     <div className="space-y-8 w-full">
       <div className="space-y-4">
-        {transactionSettingCards.map(
-          ({ title, description, value, mutateValue }) => (
+        {getTransactionSettingCards(isPersonalFinance)
+          .filter(Boolean)
+          .map(({ title, description, value, mutateValue }) => (
             <Card key={value} className="flex-row items-center">
               <CardBody>
                 <BodyMd className="font-semibold">{title}</BodyMd>
@@ -44,8 +47,7 @@ export const ManageTransactionsSection = () => {
                 }, 300)}
               />
             </Card>
-          )
-        )}
+          ))}
         {transactionSettings.enableIncomeTransaction && (
           <Card
             href="/settings/feature-settings/transactions/manage-income-categories"
@@ -74,138 +76,160 @@ export const ManageTransactionsSection = () => {
           </IconButton>
         </Card>
       </div>
-      <div>
-        <Card className="md:flex-col gap-4">
-          <div className="w-full flex justify-between items-center">
-            <div className="flex flex-col gap-1 justify-center">
-              <BodyMd className="font-semibold">
-                Enable Transaction Prefixes
-              </BodyMd>
-              <BodySm>
-                By enabling prefix, you can manage invoice with multiple number.
-              </BodySm>
+      {!isPersonalFinance && (
+        <div>
+          <Card className="md:flex-col gap-4">
+            <div className="w-full flex justify-between items-center">
+              <div className="flex flex-col gap-1 justify-center">
+                <BodyMd className="font-semibold">
+                  Enable Transaction Prefixes
+                </BodyMd>
+                <BodySm>
+                  By enabling prefix, you can manage invoice with multiple
+                  number.
+                </BodySm>
+              </div>
+              <Switch
+                defaultChecked={
+                  transactionSettings?.enableTransactionPrefixes || false
+                }
+                onCheckedChange={debounce((checked) => {
+                  updateTransactionSettings({
+                    enableTransactionPrefixes: checked,
+                  });
+                  mutate({ meta: { enable_transaction_prefixes: checked } });
+                }, 300)}
+              />
             </div>
-            <Switch
-              defaultChecked={
-                transactionSettings?.enableTransactionPrefixes || false
-              }
-              onCheckedChange={debounce((checked) => {
-                updateTransactionSettings({
-                  enableTransactionPrefixes: checked,
-                });
-                mutate({ meta: { enable_transaction_prefixes: checked } });
-              }, 300)}
-            />
-          </div>
-          {transactionSettings?.enableTransactionPrefixes && (
-            <>
-              <CardSeparator />
-              {prefixLinks.map(({ title, href }) => {
-                return (
-                  <Link
-                    key={href}
-                    href={href}
-                    className="w-full flex items-center justify-between cursor-pointer"
-                  >
-                    <BodyMd className="font-normal">{title}</BodyMd>
-                    <IconButton label={`Manage ${title} Prefix`} intent="ghost">
-                      <CaretRight />
-                    </IconButton>
-                  </Link>
-                );
-              })}
-            </>
-          )}
-        </Card>
-      </div>
+            {transactionSettings?.enableTransactionPrefixes && (
+              <>
+                <CardSeparator />
+                {prefixLinks.map(({ title, href }) => {
+                  return (
+                    <Link
+                      key={href}
+                      href={href}
+                      className="w-full flex items-center justify-between cursor-pointer"
+                    >
+                      <BodyMd className="font-normal">{title}</BodyMd>
+                      <IconButton
+                        label={`Manage ${title} Prefix`}
+                        intent="ghost"
+                      >
+                        <CaretRight />
+                      </IconButton>
+                    </Link>
+                  );
+                })}
+              </>
+            )}
+          </Card>
+        </div>
+      )}
+
       <div className="space-y-2">
         <BodyMd className="font-medium text-default-tertiary">
           Others Settings
         </BodyMd>
         <div className="bg-background overflow-hidden rounded-4 px-4 border border-soft divide-y divide-soft">
-          {otherSettings.map(({ title, info, value, mutateValue }) => (
-            <div
-              key={value}
-              className="flex items-center justify-between py-4 space-y-4"
-            >
-              <div className="flex gap-2 items-center">
-                <BodyMd className="font-normal">{title}</BodyMd>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <IconButton intent="ghost" size="1" className="p-1.5">
-                      <InfoIcon />
-                    </IconButton>
-                  </TooltipTrigger>
-                  <TooltipContent className="max-w-40" title={info} />
-                </Tooltip>
+          {getOtherSettings(isPersonalFinance)
+            .filter(Boolean)
+            .map(({ title, info, value, mutateValue }) => (
+              <div
+                key={value}
+                className="flex items-center justify-between py-4 space-y-4"
+              >
+                <div className="flex gap-2 items-center">
+                  <BodyMd className="font-normal">{title}</BodyMd>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <IconButton intent="ghost" size="1" className="p-1.5">
+                        <InfoIcon />
+                      </IconButton>
+                    </TooltipTrigger>
+                    <TooltipContent className="max-w-40" title={info} />
+                  </Tooltip>
+                </div>
+                {value === "decimalPlaces" ? (
+                  <DecimalPlacesSection
+                    value={transactionSettings.decimalPlaces}
+                    onChange={debounce((value) => {
+                      updateTransactionSettings({ decimalPlaces: value });
+                      mutate({ meta: { decimal_places: value } });
+                    }, 300)}
+                  />
+                ) : (
+                  <Switch
+                    defaultChecked={transactionSettings?.[value] ?? false}
+                    onCheckedChange={debounce((checked) => {
+                      updateTransactionSettings({ [value]: checked });
+                      mutate({ meta: { [mutateValue]: checked } });
+                    }, 300)}
+                  />
+                )}
               </div>
-              {value === "decimalPlaces" ? (
-                <DecimalPlacesSection
-                  value={transactionSettings.decimalPlaces}
-                  onChange={debounce((value) => {
-                    updateTransactionSettings({ decimalPlaces: value });
-                    mutate({ meta: { decimal_places: value } });
-                  }, 300)}
-                />
-              ) : (
-                <Switch
-                  defaultChecked={transactionSettings?.[value] ?? false}
-                  onCheckedChange={debounce((checked) => {
-                    updateTransactionSettings({ [value]: checked });
-                    mutate({ meta: { [mutateValue]: checked } });
-                  }, 300)}
-                />
-              )}
-            </div>
-          ))}
+            ))}
         </div>
       </div>
     </div>
   );
 };
 
-const transactionSettingCards = [
-  {
-    title: "Set Cash Sale by Default",
-    description:
-      "By enabling this setting, every transaction will be recorded as cash transaction.",
-    value: "setCashSaleByDefault",
-    mutateValue: "set_cash_sale_by_default",
-  },
-  {
-    title: "Transaction Link Sharing",
-    description: "You can share transaction link to your parties.",
-    value: "transactionLinkSharing",
-    mutateValue: "transaction_link_sharing",
-  },
-  {
-    title: "Enable Income Transaction",
-    description: "By enabling this you can add income transaction.",
-    value: "enableIncomeTransaction",
-    mutateValue: "enable_income_transaction",
-  },
-];
+const getTransactionSettingCards = (isPersonalFinance) => {
+  return [
+    isPersonalFinance
+      ? null
+      : {
+          title: "Set Cash Sale by Default",
+          description:
+            "By enabling this setting, every transaction will be recorded as cash transaction.",
+          value: "setCashSaleByDefault",
+          mutateValue: "set_cash_sale_by_default",
+        },
+    {
+      title: "Transaction Link Sharing",
+      description: "You can share transaction link to your parties.",
+      value: "transactionLinkSharing",
+      mutateValue: "transaction_link_sharing",
+    },
 
-const otherSettings = [
-  {
-    title: "Enable Additional Charges",
-    info: "info",
-    value: "enableAdditionalCharges",
-    mutateValue: "enable_additional_charges",
-  },
-  {
-    title: "Enable Round Off",
-    info: "info",
-    value: "enableRoundOff",
-    mutateValue: "enable_round_off",
-  },
-  {
-    title: "Amount (Upto Decimal Places)",
-    info: "info",
-    value: "decimalPlaces",
-    mutateValue: "decimal_places",
-  },
-];
+    isPersonalFinance
+      ? null
+      : {
+          title: "Enable Income Transaction",
+          description: "By enabling this you can add income transaction.",
+          value: "enableIncomeTransaction",
+          mutateValue: "enable_income_transaction",
+        },
+  ];
+};
+
+function getOtherSettings(isPersonalFinance) {
+  return [
+    isPersonalFinance
+      ? null
+      : {
+          title: "Enable Additional Charges",
+          info: "info",
+          value: "enableAdditionalCharges",
+          mutateValue: "enable_additional_charges",
+        },
+    isPersonalFinance
+      ? null
+      : {
+          title: "Enable Round Off",
+          info: "info",
+          value: "enableRoundOff",
+          mutateValue: "enable_round_off",
+        },
+    {
+      title: "Amount (Upto Decimal Places)",
+      info: "info",
+      value: "decimalPlaces",
+      mutateValue: "decimal_places",
+    },
+  ];
+}
 
 const prefixLinks = [
   {

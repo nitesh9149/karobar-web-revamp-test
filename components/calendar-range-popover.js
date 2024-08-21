@@ -8,7 +8,6 @@ import {
   isAfter,
   isBefore,
   isSameDay,
-  isSameYear,
   isToday,
   isValid,
   isYesterday,
@@ -25,11 +24,17 @@ import { Button } from "./ui/button";
 import { Calendar } from "./ui/calendar";
 import { cn } from "@/utils";
 
-function CalendarRangePopover({
-  selected,
-  onSelect,
-  onDateDisplayChange: setDateDisplay,
-}) {
+const DATE_FILTERS = {
+  allDate: "All Date",
+  today: "Today",
+  yesterday: "Yesterday",
+  thisWeek: "This Week",
+  thisMonth: "This Month",
+  lastMonth: "Last Month",
+  thisYear: "This Year",
+};
+
+function CalendarRangePopover({ selected, onSelect }) {
   const [selectedRange, setSelectedRange] = React.useState({
     from: selected.from,
     to: selected.to,
@@ -48,19 +53,20 @@ function CalendarRangePopover({
   );
 
   function handleCalendarRange(range) {
-    const modifiedRange = { from: range?.from, to: range?.to || range?.from };
+    const newRange = { from: range?.from, to: range?.to || range?.from };
 
-    if (modifiedRange?.from) {
-      setFromValue(format(modifiedRange.from, "MMM dd, yyyy"));
+    if (newRange?.from) {
+      setFromValue(format(newRange.from, "MMM dd, yyyy"));
     } else {
       setFromValue("");
     }
-    if (modifiedRange?.to) {
-      setToValue(format(modifiedRange.to, "MMM dd, yyyy"));
+    if (newRange?.to) {
+      setToValue(format(newRange.to, "MMM dd, yyyy"));
     } else {
       setToValue("");
     }
-    setSelectedRange(modifiedRange);
+
+    setSelectedRange(newRange);
   }
 
   function handleFromValueChange(e) {
@@ -85,63 +91,13 @@ function CalendarRangePopover({
 
   function updateCalendarFilterWithRange(calendarFilterOption) {
     const formatStr = "MMM dd, yyyy";
-    const currentDate = new Date();
-    if (calendarFilterOption === "All Date") {
-      setFromValue("");
-      setToValue("");
-      setSelectedRange({ from: undefined, to: undefined });
-    } else if (calendarFilterOption === "Today") {
-      const date = format(new Date(), formatStr);
-      setFromValue(date);
-      setToValue(date);
-      setSelectedRange({ from: new Date(), to: new Date() });
-    } else if (calendarFilterOption === "Yesterday") {
-      const yesterday = subDays(new Date(), 1);
-      const formattedYesterday = format(subDays(new Date(), 1), formatStr);
-      setFromValue(formattedYesterday);
-      setToValue(formattedYesterday);
-      setSelectedRange({ from: yesterday, to: yesterday });
-    } else if (calendarFilterOption === "This Week") {
-      const weekStartDate = startOfWeek(currentDate);
-      const weekEndDate = endOfWeek(currentDate);
-      setFromValue(format(weekStartDate, formatStr));
-      setToValue(format(weekEndDate, formatStr));
-      setSelectedRange({ from: weekStartDate, to: weekEndDate });
-    } else if (calendarFilterOption === "This Month") {
-      const monthStartDate = startOfMonth(currentDate);
-      const monthEndDate = endOfMonth(currentDate);
-      setFromValue(format(monthStartDate, formatStr));
-      setToValue(format(monthEndDate, formatStr));
-      setSelectedRange({ from: monthStartDate, to: monthEndDate });
-    } else if (calendarFilterOption === "Last Month") {
-      const lastMonthDate = subMonths(currentDate, 1);
-      const lastMonthStartDate = startOfMonth(lastMonthDate);
-      const lastMonthEndDate = endOfMonth(lastMonthDate);
-      setFromValue(format(lastMonthStartDate, formatStr));
-      setToValue(format(lastMonthEndDate, formatStr));
-      setSelectedRange({ from: lastMonthStartDate, to: lastMonthEndDate });
-    } else if (calendarFilterOption === "This Year") {
-      const yearStartDate = startOfYear(currentDate);
-      const yearEndDate = endOfYear(currentDate);
-      setFromValue(format(yearStartDate, formatStr));
-      setToValue(format(yearEndDate, formatStr));
-      setSelectedRange({ from: yearStartDate, to: yearEndDate });
-    }
+    const { from, to } = getCalendarRangeFromFilterValue(calendarFilterOption);
+    setFromValue(from ? format(from, formatStr) : "");
+    setToValue(to ? format(to, formatStr) : "");
+    setSelectedRange({ from, to });
   }
 
   function handleApply() {
-    const filterVal = getFilterValueFromCalendarRange(selectedRange);
-    if (filterVal) {
-      setDateDisplay(filterVal);
-    } else {
-      const { from, to } = selectedRange;
-      const sameYear = isSameYear(from, to);
-      const standardFormatStr = "MMM dd, yyyy";
-      const fromFormatStr = sameYear ? "MMM dd" : standardFormatStr;
-      setDateDisplay(
-        `${format(from, fromFormatStr)}-${format(to, standardFormatStr)}`
-      );
-    }
     onSelect(selectedRange);
   }
 
@@ -150,7 +106,7 @@ function CalendarRangePopover({
       <div className="grid grid-cols-[154px_1fr]">
         <div className="p-2 border-r basis-[154px] border-soft">
           <ul>
-            {calendarFilterOptions.map((calendarFilterOption) => {
+            {Object.values(DATE_FILTERS).map((calendarFilterOption) => {
               const active = calendarFilterOption === filter;
               return (
                 <li key={calendarFilterOption}>
@@ -281,6 +237,48 @@ function CalendarRangePopover({
   );
 }
 
+function getCalendarRangeFromFilterValue(calendarFilterOption) {
+  const currentDate = new Date();
+
+  switch (calendarFilterOption) {
+    case DATE_FILTERS.allDate: {
+      return { from: undefined, to: undefined };
+    }
+    case DATE_FILTERS.today: {
+      return { from: new Date(), to: new Date() };
+    }
+    case DATE_FILTERS.yesterday: {
+      const yesterday = subDays(new Date(), 1);
+      return { from: yesterday, to: yesterday };
+    }
+    case DATE_FILTERS.thisWeek: {
+      const weekStartDate = startOfWeek(currentDate);
+      const weekEndDate = endOfWeek(currentDate);
+      return { from: weekStartDate, to: weekEndDate };
+    }
+    case DATE_FILTERS.thisMonth: {
+      const monthStartDate = startOfMonth(currentDate);
+      const monthEndDate = endOfMonth(currentDate);
+      return { from: monthStartDate, to: monthEndDate };
+    }
+    case DATE_FILTERS.lastMonth: {
+      const lastMonthDate = subMonths(currentDate, 1);
+      const lastMonthStartDate = startOfMonth(lastMonthDate);
+      const lastMonthEndDate = endOfMonth(lastMonthDate);
+      return { from: lastMonthStartDate, to: lastMonthEndDate };
+    }
+
+    case DATE_FILTERS.thisYear: {
+      const yearStartDate = startOfYear(currentDate);
+      const yearEndDate = endOfYear(currentDate);
+      return { from: yearStartDate, to: yearEndDate };
+    }
+    default: {
+      break;
+    }
+  }
+}
+
 function getFilterValueFromCalendarRange(range) {
   const currentDate = new Date();
   const lastMonthDate = subMonths(currentDate, 1);
@@ -330,24 +328,6 @@ function getFilterValueFromCalendarRange(range) {
   }
 }
 
-const ALL_DATE = "All Date";
-const TODAY = "Today";
-const YESTERDAY = "Yesterday";
-const THIS_WEEK = "This Week";
-const THIS_MONTH = "This Month";
-const LAST_MONTH = "Last Month";
-const THIS_YEAR = "This Year";
-
-const calendarFilterOptions = [
-  ALL_DATE,
-  TODAY,
-  YESTERDAY,
-  THIS_WEEK,
-  THIS_MONTH,
-  LAST_MONTH,
-  THIS_YEAR,
-];
-
 function ArrowRightIcon() {
   return (
     <svg
@@ -382,9 +362,8 @@ function ArrowRightIcon() {
 }
 
 export {
+  DATE_FILTERS,
   CalendarRangePopover,
-  ALL_DATE,
-  TODAY,
-  THIS_MONTH,
-  calendarFilterOptions,
+  getCalendarRangeFromFilterValue,
+  getFilterValueFromCalendarRange,
 };
