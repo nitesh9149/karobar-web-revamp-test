@@ -82,15 +82,20 @@ const AddEditPartyForm = ({
 
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
 
-  const { uploadPartyImage, partyCategory, transactionLinkSharing } =
-    useBusinessStore(
-      useShallow((state) => ({
-        uploadPartyImage: state.settings.partySettings.uploadPartyImage,
-        partyCategory: state.settings.partySettings.partyCategory,
-        transactionLinkSharing:
-          state.settings.transactionSettings.transactionLinkSharing,
-      }))
-    );
+  const {
+    isPersonalFinance,
+    uploadPartyImage,
+    partyCategory,
+    transactionLinkSharing,
+  } = useBusinessStore(
+    useShallow((state) => ({
+      isPersonalFinance: state.business.isPersonalFinance,
+      uploadPartyImage: state.settings.partySettings.uploadPartyImage,
+      partyCategory: state.settings.partySettings.partyCategory,
+      transactionLinkSharing:
+        state.settings.transactionSettings.transactionLinkSharing,
+    }))
+  );
 
   const partyDetailQuery = usePartyDetail(partyId, { enabled: editMode });
   const partyDetail = editMode ? partyDetailQuery?.data : undefined;
@@ -334,46 +339,48 @@ const AddEditPartyForm = ({
                   />
                 )}
 
-                <FormField
-                  control={form.control}
-                  name="partyType"
-                  render={({ field }) => (
-                    <FormItem>
-                      <Label>Party Type</Label>
-                      <ButtonRadioGroup
-                        value={field.value}
-                        onValueChange={(value) => {
-                          const partyTypeMappingsToPaymentType = {
-                            [CUSTOMER]: PARTY_OPENING_BALANCE_TYPE.toRecieve,
-                            [SUPPLIER]: PARTY_OPENING_BALANCE_TYPE.toGive,
-                          };
+                {!isPersonalFinance && (
+                  <FormField
+                    control={form.control}
+                    name="partyType"
+                    render={({ field }) => (
+                      <FormItem>
+                        <Label>Party Type</Label>
+                        <ButtonRadioGroup
+                          value={field.value}
+                          onValueChange={(value) => {
+                            const partyTypeMappingsToPaymentType = {
+                              [CUSTOMER]: PARTY_OPENING_BALANCE_TYPE.toRecieve,
+                              [SUPPLIER]: PARTY_OPENING_BALANCE_TYPE.toGive,
+                            };
 
-                          field.onChange(value);
-                          form.setValue(
-                            "paymentType",
-                            partyTypeMappingsToPaymentType[value]
-                          );
-                        }}
-                      >
-                        {partyTypes.map(({ label, value }) => (
-                          <ButtonRadioItem
-                            intent={
-                              field.value === value
-                                ? "primaryAccentBordered"
-                                : "neutralAccent"
-                            }
-                            size="2"
-                            key={value}
-                            value={value}
-                          >
-                            {label}
-                          </ButtonRadioItem>
-                        ))}
-                      </ButtonRadioGroup>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                            field.onChange(value);
+                            form.setValue(
+                              "paymentType",
+                              partyTypeMappingsToPaymentType[value]
+                            );
+                          }}
+                        >
+                          {partyTypes.map(({ label, value }) => (
+                            <ButtonRadioItem
+                              intent={
+                                field.value === value
+                                  ? "primaryAccentBordered"
+                                  : "neutralAccent"
+                              }
+                              size="2"
+                              key={value}
+                              value={value}
+                            >
+                              {label}
+                            </ButtonRadioItem>
+                          ))}
+                        </ButtonRadioGroup>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
               </div>
             </div>
 

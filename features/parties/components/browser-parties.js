@@ -48,6 +48,10 @@ const ALL_PAYMENT = "allPayment";
 function BrowseParties() {
   const router = useRouter();
 
+  const isPersonalFinance = useBusinessStore(
+    (state) => state.business.isPersonalFinance
+  );
+
   const [query, setQuery] = useState("");
   const [partyType, setPartyType] = useState(ALL_PARTY_TYPE);
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
@@ -61,8 +65,6 @@ function BrowseParties() {
 
     return isAvailableType ? type : ALL_PAYMENT;
   });
-
-  console.log({ paymentType });
 
   const debouncedQuery = useDebounce(query);
   const scrollableContainerRef = useRef();
@@ -140,10 +142,12 @@ function BrowseParties() {
           </div>
 
           <div className="pb-6 pt-3 -mx-2 px-2 scrollbar-none overflow-x-scroll flex gap-x-2">
-            <PartyTypeFilter
-              value={partyType}
-              onValueChange={handlePartyType}
-            />
+            {!isPersonalFinance && (
+              <PartyTypeFilter
+                value={partyType}
+                onValueChange={handlePartyType}
+              />
+            )}
 
             <Select value={paymentType} onValueChange={setPaymentType}>
               <SelectTrigger className="text-default-secondary">

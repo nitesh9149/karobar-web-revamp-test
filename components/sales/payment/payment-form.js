@@ -46,6 +46,7 @@ import {
 } from "../transactions-form-skeletons";
 import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
+import { useBusinessStore } from "@/stores/business";
 
 const PAYMENT_TYPE = {
   paymentIn: "payment-in",
@@ -137,6 +138,10 @@ const PaymentForm = ({
   ...props
 }) => {
   const { toast } = useToast();
+  const isPersonalFinance = useBusinessStore(
+    (state) => state.business.isPersonalFinance
+  );
+
   const isPaymentIn = type === PAYMENT_TYPE.paymentIn;
 
   const currencyFormatter = useCurrencyPositionFormatter();
@@ -432,13 +437,16 @@ const PaymentForm = ({
                 >
                   Edit Details
                 </Button>
-                <ButtonLink
-                  href={`/payment-invoice?paymentId=${paymentDetails?.idx}`}
-                  intent="outline"
-                  iconStart={PrintIcon}
-                >
-                  Print
-                </ButtonLink>
+
+                {!isPersonalFinance && (
+                  <ButtonLink
+                    href={`/payment-invoice?paymentId=${paymentDetails?.idx}`}
+                    intent="outline"
+                    iconStart={PrintIcon}
+                  >
+                    Print
+                  </ButtonLink>
+                )}
                 <AlertDialog
                   open={deleteConfirmationDialogOpen}
                   onOpenChange={setDeleteConfirmationDialogOpen}

@@ -16,6 +16,7 @@ const TransactionsSettingsPage = () => {
     </>
   );
 };
+
 const TransactionSettingsSkeleton = () => {
   return (
     <div className="space-y-8 w-full max-w-[620px]">

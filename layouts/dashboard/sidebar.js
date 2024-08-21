@@ -16,6 +16,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { PROFILE_TYPES } from "@/data/constants";
 import { useBusinessStore } from "@/stores/business";
+import { useShallow } from "zustand/react/shallow";
 
 const SIDEBAR_WIDTH = 260;
 const SETTINGS_LABEL = "Settings";
@@ -52,7 +53,14 @@ function Sidebar({
   className = "",
 }) {
   const { pathname } = useRouter();
-  const business = useBusinessStore((state) => state.business);
+
+  const { business, settings } = useBusinessStore(
+    useShallow((state) => ({
+      business: state.business,
+      settings: state.settings,
+    }))
+  );
+
   const [activeHref, setActiveHref] = useState(() => pathname);
 
   const settingHrefs = useMemo(
@@ -142,7 +150,7 @@ function Sidebar({
 
           <div className="px-3 py-4">
             <ul className="flex-grow space-y-4">
-              {getSidebarOptions(business.profileType).map((option) => {
+              {getSidebarOptions(business, settings).map((option) => {
                 if (!option) return null;
                 const { title, categories } = option;
                 return (
@@ -319,11 +327,14 @@ function SideBarItem({
   );
 }
 
-const getSidebarOptions = (accountType) => {
-  const isPersonalAccount = accountType === PROFILE_TYPES.PERSONAL;
+const getSidebarOptions = (business, settings) => {
+  const isPersonalFinance = business.isPersonalFinance;
+  const enabledIncomeTransaction =
+    settings.transactionSettings.enableIncomeTransaction;
+
   return [
     {
-      title: isPersonalAccount ? "Personal" : "Business",
+      title: isPersonalFinance ? "Personal" : "Business",
       categories: [
         {
           title: "Dashboard",
@@ -441,7 +452,7 @@ const getSidebarOptions = (accountType) => {
             ),
           href: "/parties",
         },
-        isPersonalAccount
+        isPersonalFinance
           ? null
           : {
               title: "Inventory",
@@ -501,7 +512,7 @@ const getSidebarOptions = (accountType) => {
                 ),
               href: "/inventory",
             },
-        isPersonalAccount
+        isPersonalFinance
           ? null
           : {
               title: "Sales",
@@ -580,7 +591,7 @@ const getSidebarOptions = (accountType) => {
                 },
               ],
             },
-        isPersonalAccount
+        isPersonalFinance
           ? null
           : {
               title: "Purchase",
@@ -717,39 +728,41 @@ const getSidebarOptions = (accountType) => {
           },
           href: "/expense",
         },
-        {
-          title: isPersonalAccount ? "Income" : "Other Income",
-          Icon({ useFill }) {
-            return useFill ? (
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="18"
-                height="18"
-                fill="none"
-                viewBox="0 0 18 18"
-              >
-                <path
-                  fill="#fff"
-                  d="M10.125 10.125a2.17 2.17 0 01-1.594-.656 2.17 2.17 0 01-.656-1.594c0-.625.219-1.156.656-1.594a2.17 2.17 0 011.594-.656 2.17 2.17 0 011.594.656c.437.438.656.969.656 1.594a2.17 2.17 0 01-.656 1.594 2.17 2.17 0 01-1.594.656zm-6 2.625c-.31 0-.574-.11-.795-.33-.22-.22-.33-.486-.33-.795v-7.5c0-.31.11-.574.33-.795.22-.22.486-.33.795-.33h12c.31 0 .574.11.794.33.22.22.331.486.331.795v7.5c0 .31-.11.574-.33.794-.22.22-.486.331-.795.331h-12zM6 11.625h8.25c0-.525.181-.969.544-1.331a1.81 1.81 0 011.331-.544V6a1.81 1.81 0 01-1.331-.544 1.81 1.81 0 01-.544-1.331H6c0 .525-.181.969-.544 1.331A1.81 1.81 0 014.125 6v3.75c.525 0 .969.181 1.331.544.363.362.544.806.544 1.331zM15 15H1.875c-.31 0-.574-.11-.795-.33-.22-.22-.33-.486-.33-.795V5.25h1.125v8.625H15V15z"
-                ></path>
-              </svg>
-            ) : (
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="18"
-                height="18"
-                fill="none"
-                viewBox="0 0 18 18"
-              >
-                <path
-                  fill="currentColor"
-                  d="M10.125 10.125a2.17 2.17 0 01-1.594-.656 2.17 2.17 0 01-.656-1.594c0-.625.219-1.156.656-1.594a2.17 2.17 0 011.594-.656 2.17 2.17 0 011.594.656c.437.438.656.969.656 1.594a2.17 2.17 0 01-.656 1.594 2.17 2.17 0 01-1.594.656zm-6 2.625c-.31 0-.574-.11-.795-.33-.22-.22-.33-.486-.33-.795v-7.5c0-.31.11-.574.33-.795.22-.22.486-.33.795-.33h12c.31 0 .574.11.794.33.22.22.331.486.331.795v7.5c0 .31-.11.574-.33.794-.22.22-.486.331-.795.331h-12zM6 11.625h8.25c0-.525.181-.969.544-1.331a1.81 1.81 0 011.331-.544V6a1.81 1.81 0 01-1.331-.544 1.81 1.81 0 01-.544-1.331H6c0 .525-.181.969-.544 1.331A1.81 1.81 0 014.125 6v3.75c.525 0 .969.181 1.331.544.363.362.544.806.544 1.331zM15 15H1.875c-.31 0-.574-.11-.795-.33-.22-.22-.33-.486-.33-.795V5.25h1.125v8.625H15V15z"
-                ></path>
-              </svg>
-            );
-          },
-          href: "/income",
-        },
+        !isPersonalFinance && !enabledIncomeTransaction
+          ? null
+          : {
+              title: isPersonalFinance ? "Income" : "Other Income",
+              Icon({ useFill }) {
+                return useFill ? (
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="18"
+                    height="18"
+                    fill="none"
+                    viewBox="0 0 18 18"
+                  >
+                    <path
+                      fill="#fff"
+                      d="M10.125 10.125a2.17 2.17 0 01-1.594-.656 2.17 2.17 0 01-.656-1.594c0-.625.219-1.156.656-1.594a2.17 2.17 0 011.594-.656 2.17 2.17 0 011.594.656c.437.438.656.969.656 1.594a2.17 2.17 0 01-.656 1.594 2.17 2.17 0 01-1.594.656zm-6 2.625c-.31 0-.574-.11-.795-.33-.22-.22-.33-.486-.33-.795v-7.5c0-.31.11-.574.33-.795.22-.22.486-.33.795-.33h12c.31 0 .574.11.794.33.22.22.331.486.331.795v7.5c0 .31-.11.574-.33.794-.22.22-.486.331-.795.331h-12zM6 11.625h8.25c0-.525.181-.969.544-1.331a1.81 1.81 0 011.331-.544V6a1.81 1.81 0 01-1.331-.544 1.81 1.81 0 01-.544-1.331H6c0 .525-.181.969-.544 1.331A1.81 1.81 0 014.125 6v3.75c.525 0 .969.181 1.331.544.363.362.544.806.544 1.331zM15 15H1.875c-.31 0-.574-.11-.795-.33-.22-.22-.33-.486-.33-.795V5.25h1.125v8.625H15V15z"
+                    ></path>
+                  </svg>
+                ) : (
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="18"
+                    height="18"
+                    fill="none"
+                    viewBox="0 0 18 18"
+                  >
+                    <path
+                      fill="currentColor"
+                      d="M10.125 10.125a2.17 2.17 0 01-1.594-.656 2.17 2.17 0 01-.656-1.594c0-.625.219-1.156.656-1.594a2.17 2.17 0 011.594-.656 2.17 2.17 0 011.594.656c.437.438.656.969.656 1.594a2.17 2.17 0 01-.656 1.594 2.17 2.17 0 01-1.594.656zm-6 2.625c-.31 0-.574-.11-.795-.33-.22-.22-.33-.486-.33-.795v-7.5c0-.31.11-.574.33-.795.22-.22.486-.33.795-.33h12c.31 0 .574.11.794.33.22.22.331.486.331.795v7.5c0 .31-.11.574-.33.794-.22.22-.486.331-.795.331h-12zM6 11.625h8.25c0-.525.181-.969.544-1.331a1.81 1.81 0 011.331-.544V6a1.81 1.81 0 01-1.331-.544 1.81 1.81 0 01-.544-1.331H6c0 .525-.181.969-.544 1.331A1.81 1.81 0 014.125 6v3.75c.525 0 .969.181 1.331.544.363.362.544.806.544 1.331zM15 15H1.875c-.31 0-.574-.11-.795-.33-.22-.22-.33-.486-.33-.795V5.25h1.125v8.625H15V15z"
+                    ></path>
+                  </svg>
+                );
+              },
+              href: "/income",
+            },
         {
           title: "Manage Accounts",
           href: "/manage-account",
@@ -812,7 +825,7 @@ const getSidebarOptions = (accountType) => {
 
         // Reports Item is in two places one under personal and one under management
         // So Don't forgot to edit in all occurences
-        isPersonalAccount
+        isPersonalFinance
           ? {
               title: "Reports",
               href: "/reports",
@@ -875,7 +888,7 @@ const getSidebarOptions = (accountType) => {
           : null,
       ],
     },
-    isPersonalAccount
+    isPersonalFinance
       ? null
       : {
           title: "Management",
@@ -1193,7 +1206,7 @@ const getSidebarOptions = (accountType) => {
     {
       title: "Others",
       categories: [
-        isPersonalAccount
+        isPersonalFinance
           ? // Usefull Tool's Item is in two places one under personal and one under Other's
             // So Don't forgot to edit in all occurences.
             // Useful Tools is renamed to business tools in another instance
@@ -1417,7 +1430,7 @@ const getSidebarOptions = (accountType) => {
             ),
           href: "/change-log",
         },
-        isPersonalAccount
+        isPersonalFinance
           ? null
           : {
               title: "Recycle Bin",

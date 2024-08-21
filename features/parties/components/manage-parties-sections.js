@@ -18,14 +18,19 @@ import { useBusinessStore } from "@/stores/business";
 const ManagePartiesSections = () => {
   const { mutate } = useUpdatePartySettings();
 
-  const { partyCategory, uploadPartyImage, updatePartySettings } =
-    useBusinessStore(
-      useShallow((state) => ({
-        partyCategory: state.settings.partySettings.partyCategory,
-        uploadPartyImage: state.settings.partySettings.uploadPartyImage,
-        updatePartySettings: state.updatePartySettings,
-      }))
-    );
+  const {
+    isPersonalFinance,
+    partyCategory,
+    uploadPartyImage,
+    updatePartySettings,
+  } = useBusinessStore(
+    useShallow((state) => ({
+      isPersonalFinance: state.business.isPersonalFinance,
+      partyCategory: state.settings.partySettings.partyCategory,
+      uploadPartyImage: state.settings.partySettings.uploadPartyImage,
+      updatePartySettings: state.updatePartySettings,
+    }))
+  );
 
   return (
     <div className="space-y-4 w-full lg:max-w-[620px]">
@@ -48,47 +53,49 @@ const ManagePartiesSections = () => {
         </IconButton>
       </Card> */}
 
-      <CardWrapper>
-        <div className="w-full flex items-center justify-between">
-          <CardBody>
-            <BodyMd className="font-medium">Party Category</BodyMd>
-            <BodySm className="text-12 font-medium">
-              Enable Party Category to effortlessly manage parties.
-            </BodySm>
-          </CardBody>
+      {!isPersonalFinance && (
+        <CardWrapper>
+          <div className="w-full flex items-center justify-between">
+            <CardBody>
+              <BodyMd className="font-medium">Party Category</BodyMd>
+              <BodySm className="text-12 font-medium">
+                Enable Party Category to effortlessly manage parties.
+              </BodySm>
+            </CardBody>
 
-          <Switch
-            defaultChecked={partyCategory}
-            onCheckedChange={debounce((checked) => {
-              updatePartySettings({ partyCategory: checked });
-              mutate({ meta: { party_category: checked } });
-            })}
-          />
-        </div>
+            <Switch
+              defaultChecked={partyCategory}
+              onCheckedChange={debounce((checked) => {
+                updatePartySettings({ partyCategory: checked });
+                mutate({ meta: { party_category: checked } });
+              })}
+            />
+          </div>
 
-        {partyCategory && (
-          <>
-            <CardSeparator />
-            <div className="w-full flex justify-between items-center">
-              <ButtonLink
-                size="2"
-                intent="plain"
-                className="p-0"
-                href="/settings/feature-settings/parties/categories"
-              >
-                Manage Party Categories
-              </ButtonLink>
-              <IconButton
-                size="3"
-                intent="ghost"
-                href="/settings/feature-settings/parties/categories"
-              >
-                <CaretRight />
-              </IconButton>
-            </div>
-          </>
-        )}
-      </CardWrapper>
+          {partyCategory && (
+            <>
+              <CardSeparator />
+              <div className="w-full flex justify-between items-center">
+                <ButtonLink
+                  size="2"
+                  intent="plain"
+                  className="p-0"
+                  href="/settings/feature-settings/parties/categories"
+                >
+                  Manage Party Categories
+                </ButtonLink>
+                <IconButton
+                  size="3"
+                  intent="ghost"
+                  href="/settings/feature-settings/parties/categories"
+                >
+                  <CaretRight />
+                </IconButton>
+              </div>
+            </>
+          )}
+        </CardWrapper>
+      )}
 
       <Card className="flex-row items-center">
         <CardBody>

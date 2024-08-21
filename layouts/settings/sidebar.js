@@ -66,7 +66,7 @@ function SettingSidebarItem({
     isExpandable && categories.find((category) => category.href)?.href;
 
   const isActive = isExpandable
-    ? categories.map((category) => category.href).includes(activeHref)
+    ? categories.map((category) => category?.href).includes(activeHref)
     : href === activeHref;
 
   const appropriateHref = isExpandable ? findFirstHref : href;
@@ -155,22 +155,23 @@ function SettingSidebarItem({
             }}
           >
             <ul className="pt-2.5 flex flex-col gap-y-1.5">
-              {categories.map(({ href, title }) => {
-                const isActive = href === activeHref;
-                return (
-                  <li key={href}>
+              {categories.map((category) => {
+                const isActive = category?.href === activeHref;
+
+                return category ? (
+                  <li key={category.href}>
                     <Link
                       className={cn(
                         "block py-2.5 pr-4 hover:text-default  pl-[47px] rounded-4 text-default-secondary font-normal text-16",
                         isActive && "text-default font-medium"
                       )}
-                      href={href}
-                      onClick={() => updateActiveHref(href)}
+                      href={category.href}
+                      onClick={() => updateActiveHref(category.href)}
                     >
-                      {title}
+                      {category.title}
                     </Link>
                   </li>
-                );
+                ) : null;
               })}
             </ul>
           </motion.div>
@@ -181,7 +182,7 @@ function SettingSidebarItem({
 }
 
 const getSettingLinks = (business) => {
-  const profileType = business.profileType;
+  const isPersonalFinance = business.isPersonalFinance;
   return [
     {
       Icon({ useFill }) {
@@ -301,8 +302,10 @@ const getSettingLinks = (business) => {
       title: "My Account",
       href: "/settings/my-account",
     },
-    profileType === PROFILE_TYPES.BUSINESS
-      ? {
+
+    isPersonalFinance
+      ? null
+      : {
           Icon({ useFill }) {
             return useFill ? (
               <svg
@@ -360,8 +363,7 @@ const getSettingLinks = (business) => {
           },
           title: "Business Profile",
           href: "/settings/business-profile",
-        }
-      : null,
+        },
     {
       Icon({ useFill }) {
         return useFill ? (
@@ -424,18 +426,23 @@ const getSettingLinks = (business) => {
           title: "Parties",
           href: "/settings/feature-settings/parties",
         },
-        {
-          title: "Inventory",
-          href: "/settings/feature-settings/inventory",
-        },
+        isPersonalFinance
+          ? null
+          : {
+              title: "Inventory",
+              href: "/settings/feature-settings/inventory",
+            },
         {
           title: "Transactions",
           href: "/settings/feature-settings/transactions",
         },
-        {
-          title: "Invoice Print",
-          href: "/settings/feature-settings/invoice-print",
-        },
+
+        isPersonalFinance
+          ? null
+          : {
+              title: "Invoice Print",
+              href: "/settings/feature-settings/invoice-print",
+            },
       ],
     },
   ];
