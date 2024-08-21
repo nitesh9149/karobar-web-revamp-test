@@ -2,10 +2,46 @@ import React, { useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { Button } from "./ui/button";
 import { CalendarIcon } from "./icons";
-import { ALL_DATE, CalendarRangePopover } from "./calendar-range-popover";
+import {
+  CalendarRangePopover,
+  DATE_FILTERS,
+  getCalendarRangeFromFilterValue,
+  getFilterValueFromCalendarRange,
+} from "./calendar-range-popover";
+import { format, isSameYear } from "date-fns";
+
+function useDateRangeFilter({
+  keyword = DATE_FILTERS.allDate,
+  initialValue = { from: undefined, to: undefined },
+} = {}) {
+  const [selected, setSelected] = useState(() => {
+    if (initialValue.from && initialValue.to) {
+      return initialValue;
+    }
+    return getCalendarRangeFromFilterValue(keyword);
+  });
+
+  return [selected, setSelected];
+}
 
 function DateRangeFilter({ side, selected, onSelect }) {
-  const [dateDisplay, setDateDisplay] = useState(ALL_DATE);
+  let dateToDisplay;
+
+  const filterVal = getFilterValueFromCalendarRange(selected);
+
+  if (filterVal) {
+    dateToDisplay = filterVal;
+  } else {
+    const { from, to } = selected;
+    const sameYear = isSameYear(from, to);
+    const standardFormatStr = "MMM dd, yyyy";
+    const fromFormatStr = sameYear ? "MMM dd" : standardFormatStr;
+    dateToDisplay = `${format(from, fromFormatStr)}-${format(
+      to,
+      standardFormatStr
+    )}`;
+  }
+
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -15,18 +51,14 @@ function DateRangeFilter({ side, selected, onSelect }) {
           iconEnd={CalendarIcon}
           className="text-default-secondary font-normal h-9"
         >
-          {dateDisplay}
+          {dateToDisplay}
         </Button>
       </PopoverTrigger>
       <PopoverContent side={side} className="shadow-none p-0">
-        <CalendarRangePopover
-          selected={selected}
-          onSelect={onSelect}
-          onDateDisplayChange={setDateDisplay}
-        />
+        <CalendarRangePopover selected={selected} onSelect={onSelect} />
       </PopoverContent>
     </Popover>
   );
 }
 
-export { DateRangeFilter };
+export { useDateRangeFilter, DateRangeFilter };
