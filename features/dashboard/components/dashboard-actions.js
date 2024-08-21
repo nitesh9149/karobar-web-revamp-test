@@ -11,6 +11,10 @@ import { useBusinessStore } from "@/stores/business";
 import { Fragment } from "react";
 import { useAmountVisibility } from "../context/amount-visibility";
 import { AddTransactionDropdownMenu } from "@/components/add-transaction-dropdown-menu";
+import { AddEditIncomeExpenseDialog } from "@/features/income-expense/components/add-edit-income-expense-dialog";
+import { useSerialNumbers } from "@/features/transaction/queries-mutations";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 
 function DashboardPageActions() {
   const isPersonalFinance = useBusinessStore(
@@ -20,24 +24,19 @@ function DashboardPageActions() {
   return (
     <PageActions className="flex-row sm:ml-0 md:ml-auto">
       <ToggleAmountVisibilityButton />
+
       {isPersonalFinance ? (
         <Fragment>
-          <ButtonLink
-            href="/sales-invoices/create-sales"
-            size="2"
-            intent="secondary"
-            iconStart={PlusIcon}
-          >
-            Add Expense
-          </ButtonLink>
-
-          <ButtonLink
-            href="/sales-invoices/create-sales"
-            size="2"
-            iconStart={PlusIcon}
-          >
-            Add Income
-          </ButtonLink>
+          <AddEditIncomeExpenseDialogWrapper type="expense">
+            <Button size="2" intent="secondary" iconStart={PlusIcon}>
+              Add Expense
+            </Button>
+          </AddEditIncomeExpenseDialogWrapper>
+          <AddEditIncomeExpenseDialogWrapper type="income">
+            <Button size="2" iconStart={PlusIcon}>
+              Add Income
+            </Button>
+          </AddEditIncomeExpenseDialogWrapper>
         </Fragment>
       ) : (
         <Fragment>
@@ -64,6 +63,29 @@ function DashboardPageActions() {
         </Button>
       </AddTransactionDropdownMenu>
     </PageActions>
+  );
+}
+
+function AddEditIncomeExpenseDialogWrapper({ type, children }) {
+  const {
+    isFetching: isSerialFetching,
+    isLoading: isSerialLoading,
+    data: serialNumbers,
+  } = useSerialNumbers();
+  const { data: paymentAccounts } = usePaymentAccounts();
+  const prevSerialNumber = useIncrementSerialNumber({
+    type,
+    data: serialNumbers,
+  });
+  return (
+    <AddEditIncomeExpenseDialog
+      type={type}
+      isSerialLoading={isSerialFetching || isSerialLoading}
+      paymentMethods={paymentAccounts}
+      prevSerialNumber={prevSerialNumber}
+    >
+      {children}
+    </AddEditIncomeExpenseDialog>
   );
 }
 

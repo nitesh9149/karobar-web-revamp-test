@@ -185,6 +185,7 @@ export function AddTransactionDropdownMenu({ party = false, children }) {
             <IncomeExpenseDropdownMenuItem
               type="income"
               open={incomeDialogOpen}
+              paymentAccounts={paymentAccounts}
               onOpenChange={setIncomeDialogOpen}
               closeDropdownMenu={closeDropdownMenu}
             />

@@ -7,14 +7,14 @@ export const dashboardKeys = {
 
 function useDashboardOverview() {
   return useQuery({
-    queryKey: [dashboardKeys.all, "overview"],
+    queryKey: [...dashboardKeys.all, "overview"],
     queryFn: getDashboardOverview,
   });
 }
 
 function useCashFlow({ params }) {
   return useQuery({
-    queryKey: [dashboardKeys.all, "cashflow", params],
+    queryKey: [...dashboardKeys.all, "cashflow", params],
     queryFn: () => getCashFlow(params),
     placeholderData: keepPreviousData,
   });

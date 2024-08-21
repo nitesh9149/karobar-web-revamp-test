@@ -29,6 +29,8 @@ function ImageGridWithPreviews({
   noOfPreviews = 3,
   images,
   className,
+  onOpen,
+  onClose,
   imageClassName,
   ...props
 }) {
@@ -86,6 +88,8 @@ function ImageGridWithPreviews({
         createPortal(
           <FsLightbox
             type="image"
+            onOpen={() => onOpen?.()}
+            onClose={() => onClose?.(true)}
             toggler={lightboxController.toggler}
             sources={validFilteredImages}
             key={validFilteredImages}

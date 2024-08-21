@@ -76,50 +76,57 @@ export const ManageTransactionsSection = () => {
           </IconButton>
         </Card>
       </div>
-      <div>
-        <Card className="md:flex-col gap-4">
-          <div className="w-full flex justify-between items-center">
-            <div className="flex flex-col gap-1 justify-center">
-              <BodyMd className="font-semibold">
-                Enable Transaction Prefixes
-              </BodyMd>
-              <BodySm>
-                By enabling prefix, you can manage invoice with multiple number.
-              </BodySm>
+      {!isPersonalFinance && (
+        <div>
+          <Card className="md:flex-col gap-4">
+            <div className="w-full flex justify-between items-center">
+              <div className="flex flex-col gap-1 justify-center">
+                <BodyMd className="font-semibold">
+                  Enable Transaction Prefixes
+                </BodyMd>
+                <BodySm>
+                  By enabling prefix, you can manage invoice with multiple
+                  number.
+                </BodySm>
+              </div>
+              <Switch
+                defaultChecked={
+                  transactionSettings?.enableTransactionPrefixes || false
+                }
+                onCheckedChange={debounce((checked) => {
+                  updateTransactionSettings({
+                    enableTransactionPrefixes: checked,
+                  });
+                  mutate({ meta: { enable_transaction_prefixes: checked } });
+                }, 300)}
+              />
             </div>
-            <Switch
-              defaultChecked={
-                transactionSettings?.enableTransactionPrefixes || false
-              }
-              onCheckedChange={debounce((checked) => {
-                updateTransactionSettings({
-                  enableTransactionPrefixes: checked,
-                });
-                mutate({ meta: { enable_transaction_prefixes: checked } });
-              }, 300)}
-            />
-          </div>
-          {transactionSettings?.enableTransactionPrefixes && (
-            <>
-              <CardSeparator />
-              {prefixLinks.map(({ title, href }) => {
-                return (
-                  <Link
-                    key={href}
-                    href={href}
-                    className="w-full flex items-center justify-between cursor-pointer"
-                  >
-                    <BodyMd className="font-normal">{title}</BodyMd>
-                    <IconButton label={`Manage ${title} Prefix`} intent="ghost">
-                      <CaretRight />
-                    </IconButton>
-                  </Link>
-                );
-              })}
-            </>
-          )}
-        </Card>
-      </div>
+            {transactionSettings?.enableTransactionPrefixes && (
+              <>
+                <CardSeparator />
+                {prefixLinks.map(({ title, href }) => {
+                  return (
+                    <Link
+                      key={href}
+                      href={href}
+                      className="w-full flex items-center justify-between cursor-pointer"
+                    >
+                      <BodyMd className="font-normal">{title}</BodyMd>
+                      <IconButton
+                        label={`Manage ${title} Prefix`}
+                        intent="ghost"
+                      >
+                        <CaretRight />
+                      </IconButton>
+                    </Link>
+                  );
+                })}
+              </>
+            )}
+          </Card>
+        </div>
+      )}
+
       <div className="space-y-2">
         <BodyMd className="font-medium text-default-tertiary">
           Others Settings
