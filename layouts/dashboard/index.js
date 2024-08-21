@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -75,7 +76,7 @@ function HeaderAndSidebar({ children, className }) {
         >
           <ErrorBoundary>
             {/* Just render everything from scratch. If business Id get's changed */}
-            {children}
+            <Fragment key={business.idx}>{children}</Fragment>
           </ErrorBoundary>
         </main>
       </div>

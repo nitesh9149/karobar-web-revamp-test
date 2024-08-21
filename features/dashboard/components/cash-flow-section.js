@@ -72,7 +72,7 @@ function CashFlowSection() {
 
   const [startDate, endDate] = durationOptions[duration];
 
-  const { data } = useCashFlow({
+  const { data, isLoading } = useCashFlow({
     params: {
       start_date: formatBackendDate(startDate),
       end_date: formatBackendDate(endDate),
@@ -130,15 +130,17 @@ function CashFlowSection() {
               {currencyPositionFormatter(data?.pl ?? 0)}
             </BodySm>
 
-            <Badge intent={isProfit ? "primarySoft" : "secondarySoft"}>
-              {isProfit
-                ? isPersonalFinance
-                  ? "Saved"
-                  : "Profit"
-                : isPersonalFinance
-                ? "Overspend"
-                : "Loss"}{" "}
-            </Badge>
+            {!isLoading && (
+              <Badge intent={isProfit ? "primarySoft" : "secondarySoft"}>
+                {isProfit
+                  ? isPersonalFinance
+                    ? "Saved"
+                    : "Profit"
+                  : isPersonalFinance
+                  ? "Overspend"
+                  : "Loss"}{" "}
+              </Badge>
+            )}
           </div>
         </div>
         <div className="pt-8 h-[250px]">

@@ -11,6 +11,7 @@ import { CashFlowSection } from "@/features/dashboard/components/cash-flow-secti
 import { DashboardPageActions } from "@/features/dashboard/components/dashboard-actions";
 import { TotalBalanceSection } from "@/features/dashboard/components/total-balance-section";
 import { PersonalCallOutCardSlider } from "@/features/dashboard/components/personal-call-out-card-slider";
+import { useBusinessStore } from "@/stores/business";
 
 function DashboardGreeting() {
   const userFullname = useUserStore((state) => state.user.fullName);
@@ -18,6 +19,9 @@ function DashboardGreeting() {
 }
 
 function DashboardPage() {
+  const isPersonalFinance = useBusinessStore(
+    (state) => state.business.isPersonalFinance
+  );
   return (
     <Page>
       <AmountVisibilityProvider>
@@ -37,7 +41,7 @@ function DashboardPage() {
 
           <div className="space-y-6">
             <TotalBalanceSection />
-            <PersonalCallOutCardSlider />
+            {!isPersonalFinance && <PersonalCallOutCardSlider />}
             <UpcomingReminders />
           </div>
         </div>

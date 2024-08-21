@@ -156,6 +156,7 @@ function useCreateOrUpdateIncomeExpense(
     useInvalidateAllQueriesRelatedToTransaction({
       invalidateSerialNumbers,
     });
+
   return useMutation({
     mutationFn: editMode ? updateIncomeExpense(expenseId) : createIncomeExpense,
     onSuccess(data) {

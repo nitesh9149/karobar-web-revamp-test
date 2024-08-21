@@ -18,6 +18,7 @@ import {
 import { BrowseParties } from "@/features/parties/components/browser-parties";
 import { useInfinitePartiesList } from "@/features/parties/queries-mutations";
 import { AddEditPartyWithCustomField } from "@/features/parties/components/add-edit-party-with-custom-field";
+import { useBusinessStore } from "@/stores/business";
 
 function PartiesLayout({ children }) {
   const partyListQuery = useInfinitePartiesList();
@@ -44,6 +45,9 @@ function PartiesLayout({ children }) {
 }
 
 function PartiesEmptyView() {
+  const isPersonalFinance = useBusinessStore(
+    (state) => state.business.isPersonalFinance
+  );
   return (
     <Empty className="max-w-[400px] flex flex-col items-center">
       <figure className="relative w-[226px] h-[226px]">
@@ -65,14 +69,17 @@ function PartiesEmptyView() {
             Add New Party
           </Button>
         </AddEditPartyWithCustomField>
-        <ButtonLink
-          size="2"
-          intent="outline"
-          iconStart={ImportIcon}
-          href="/import-data/parties"
-        >
-          Import Parties
-        </ButtonLink>
+
+        {!isPersonalFinance && (
+          <ButtonLink
+            size="2"
+            intent="outline"
+            iconStart={ImportIcon}
+            href="/import-data/parties"
+          >
+            Import Parties
+          </ButtonLink>
+        )}
       </EmptyFooter>
     </Empty>
   );
