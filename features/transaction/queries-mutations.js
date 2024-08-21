@@ -10,6 +10,8 @@ import {
   deletePrefix,
   deleteTransaction,
   deleteTransactionPermanently,
+  getAllTransactionReportsOverview,
+  getDaybookReportsOverview,
   getDeletedTransactionList,
   getSerialNumbers,
   getTransactionDetail,
@@ -28,7 +30,19 @@ const transactionKeys = {
 
   lists: () => [...transactionKeys.all, "list"],
   infiniteLists: () => [...transactionKeys.lists(), "infinite"],
-  overView: () => [...transactionKeys.all, "overview"],
+  overView: (filters) => [...transactionKeys.all, "overview", filters],
+  daybookOverView: (filters) => [
+    ...transactionKeys.all,
+    "overview",
+    "daybook",
+    filters,
+  ],
+  allTransactionsOverView: (filters) => [
+    ...transactionKeys.all,
+    "overview",
+    "all",
+    { filters },
+  ],
 
   serialNumbers: () => [...transactionKeys.all, "serial", "numbers"],
 
@@ -175,6 +189,24 @@ function useTransactionReportsOverview(params, options) {
   });
 }
 
+function useAllTransactionReportsOverview(params, options) {
+  return useQuery({
+    queryKey: transactionKeys.allTransactionsOverView(params),
+    queryFn: getAllTransactionReportsOverview(params),
+    placeholderData: keepPreviousData,
+    ...options,
+  });
+}
+
+function useDaybookReportsOverview(params, options) {
+  return useQuery({
+    queryKey: transactionKeys.daybookOverView(params),
+    queryFn: getDaybookReportsOverview(params),
+    placeholderData: keepPreviousData,
+    ...options,
+  });
+}
+
 function useInvalidateAllQueriesRelatedToTransaction({
   invalidateSerialNumbers = true,
 } = {}) {
@@ -209,5 +241,7 @@ export {
   useDeleteTransactionPermanently,
   useDeleteTransaction,
   useTransactionReportsOverview,
+  useAllTransactionReportsOverview,
+  useDaybookReportsOverview,
   useInvalidateAllQueriesRelatedToTransaction,
 };

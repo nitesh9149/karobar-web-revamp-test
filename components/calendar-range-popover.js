@@ -381,4 +381,10 @@ function ArrowRightIcon() {
   );
 }
 
-export { CalendarRangePopover, ALL_DATE, calendarFilterOptions };
+export {
+  CalendarRangePopover,
+  ALL_DATE,
+  TODAY,
+  THIS_MONTH,
+  calendarFilterOptions,
+};

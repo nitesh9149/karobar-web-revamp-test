@@ -34,16 +34,29 @@ import { StockQuantityPdf } from "./stock-quantity-pdf";
 import { getReportsStockQuantity } from "@/features/reports/services";
 import { DateRangeFilter } from "@/components/date-range-filter";
 import { format } from "date-fns";
+import { ReportsItemCombobox } from "../item-detail-report/reports-item-combobox";
 
 const STOCK_QUANTITY_COLUMN_MAP = [
   { column: "Item Name", accessor: (value) => value?.name },
   {
-    column: "Stock Quantity",
-    accessor: (value) => `${value?.net_quantity} ${value?.primary_unit_title}`,
+    column: "Opening Stock",
+    accessor: (value) =>
+      `${value?.opening_stock ?? 0} ${value?.primary_unit_title || ""}`,
   },
   {
-    column: "Low Stock Level",
-    accessor: (value) => `${value?.low_stock} ${value?.primary_unit_title}`,
+    column: "Quantity In",
+    accessor: (value) =>
+      `${value?.quantity_in ?? 0} ${value?.primary_unit_title || ""}`,
+  },
+  {
+    column: "Quantity Out",
+    accessor: (value) =>
+      `${value?.quantity_out ?? 0} ${value?.primary_unit_title || ""}`,
+  },
+  {
+    column: "Closing Stock",
+    accessor: (value) =>
+      `${value?.net_quantity ?? 0} ${value?.primary_unit_title || ""}`,
   },
 ];
 
@@ -54,6 +67,7 @@ const StockQuantityReportSection = () => {
     from: undefined,
     range: undefined,
   });
+  const [item, setItem] = useState("");
 
   const debouncedSearch = useDebounce(search);
   const { data: categories } = useAllInventoryCategories();
@@ -99,6 +113,8 @@ const StockQuantityReportSection = () => {
           disabled={isLoading || stockCount < 1}
           pdfProps={{
             totalEntries: stockCount,
+            fromDate: selectedDate?.from,
+            toDate: selectedDate?.to,
             category:
               categories?.find((cat) => cat.idx === category)?.name ||
               "All Category",
@@ -117,6 +133,7 @@ const StockQuantityReportSection = () => {
               placeholder={`Search...`}
             />
           </div>
+          <ReportsItemCombobox value={item} onChange={setItem} />
           <Select value={category} onValueChange={setCategory}>
             <SelectTrigger intent="outline">
               <SelectValue placeholder="All Categories" />
@@ -174,16 +191,22 @@ const StockQuantityReportSection = () => {
                         )}
                       </TableCell>
                       <TableCell>
-                        {quantityFormatter(opening_stock ?? 0)}{" "}
-                        {primary_unit_title}
+                        {opening_stock
+                          ? `${quantityFormatter(opening_stock ?? 0)}
+                        ${primary_unit_title || ""}`
+                          : TABLE_FALLBACK_TEXT}
                       </TableCell>
                       <TableCell>
-                        {quantityFormatter(quantity_in ?? 0)}{" "}
-                        {primary_unit_title}
+                        {quantity_in
+                          ? `${quantityFormatter(quantity_in ?? 0)}
+                        ${primary_unit_title || ""}`
+                          : TABLE_FALLBACK_TEXT}
                       </TableCell>
                       <TableCell>
-                        {quantityFormatter(quantity_out ?? 0)}{" "}
-                        {primary_unit_title}
+                        {quantity_out
+                          ? `${quantityFormatter(quantity_out ?? 0)}
+                        ${primary_unit_title || ""}`
+                          : TABLE_FALLBACK_TEXT}
                       </TableCell>
                       <TableCell>
                         {quantityFormatter(net_quantity ?? 0)}{" "}

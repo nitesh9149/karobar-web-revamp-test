@@ -29,14 +29,20 @@ export const stockReportsKeys = {
     "low-stock",
     { ...params },
   ],
-  stockRateInfiniteList: (params) => [...stockReportsKeys.all, "stock-rate"],
+  stockRateInfiniteList: (params) => [
+    ...stockReportsKeys.all,
+    "stock-rate",
+    { ...params },
+  ],
   stockDetailInfiniteList: (params) => [
     ...stockReportsKeys.all,
     "stock-detail",
+    { ...params },
   ],
   stockQuantityInfiniteList: (params) => [
     ...stockReportsKeys.all,
     "stock-quantity",
+    { ...params },
   ],
 };
 
@@ -55,7 +61,7 @@ function useReportsStockSummary(params, options) {
 function useReportsLowStock(params, options) {
   return useInfiniteQuery({
     initialPageParam: 1,
-    queryKey: stockReportsKeys.stockSummaryInfiniteList(params),
+    queryKey: stockReportsKeys.lowStockInfiniteList(params),
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
@@ -67,7 +73,7 @@ function useReportsLowStock(params, options) {
 function useReportsStockQuantity(params, options) {
   return useInfiniteQuery({
     initialPageParam: 1,
-    queryKey: stockReportsKeys.stockSummaryInfiniteList(params),
+    queryKey: stockReportsKeys.stockQuantityInfiniteList(params),
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },

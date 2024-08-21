@@ -45,7 +45,8 @@ const STOCK_SUMMARY_COLUMN_MAP = [
   { column: "Item Name", accessor: (value) => value?.name },
   {
     column: "Stock Quantity",
-    accessor: (value) => `${value?.net_quantity} ${value?.primary_unit_title}`,
+    accessor: (value) =>
+      `${value?.net_quantity ?? 0} ${value?.primary_unit_title || ""}`,
   },
   { column: "Stock Value", accessor: (value) => value?.stock_value },
 ];

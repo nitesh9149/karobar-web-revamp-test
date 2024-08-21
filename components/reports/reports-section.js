@@ -128,31 +128,31 @@ const reportCards = [
       {
         label: "Sales",
         value: "sales",
-        href: "sales-report",
+        href: "sales",
         description: "Sales trends, top products & customers",
       },
       {
         label: "Purchase",
         value: "purchase",
-        href: "purchase-report",
+        href: "purchase",
         description: "Purchase trends, top products & customers",
       },
       {
         label: "Sales Return",
         value: "salesReturn",
-        href: "sales-return-report",
+        href: "sales-return",
         description: "View all sales return record",
       },
       {
         label: "Purchase Return",
         value: "purchaseReturn",
-        href: "purchase-return-report",
+        href: "purchase-return",
         description: "View all purchase return record",
       },
       {
         label: "Day Book",
         value: "dayBook",
-        href: "day-book-report",
+        href: "day-book",
         description: "View all of your daily transactions",
       },
       {
@@ -176,7 +176,7 @@ const reportCards = [
       {
         label: "All Party Report",
         value: "allPartyReport",
-        href: "all-party-report",
+        href: "all-party",
         description: "Receivable/payable dues of every party",
       },
     ],

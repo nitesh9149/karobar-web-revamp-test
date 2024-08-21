@@ -6,7 +6,10 @@ import { DayBookReportSection } from "@/components/reports/day-book-report/day-b
 import { DiscountReportSection } from "@/components/reports/discount-report/discount-report-section";
 import { IncomeExpenseCategorySection } from "@/components/reports/expense-category/expense-category-section";
 import { ExpenseTransactionSection } from "@/components/reports/expense-transaction/expense-transaction-section";
-import { ItemDetailReportSection } from "@/components/reports/item-detail-report/item-detail-report-section";
+import {
+  ItemDetailReportSection,
+  StockDetailReportSection,
+} from "@/components/reports/item-detail-report/item-detail-report-section";
 import { ItemRateListReportSection } from "@/components/reports/item-rate-list-report/item-rate-list-report-section";
 import { LowStockReportSection } from "@/components/reports/low-stock-report/low-stock-report-section";
 import { PartyStatementSection } from "@/components/reports/party-statement/party-statement-section";
@@ -24,23 +27,23 @@ const ReportTypePage = () => {
   let Comp;
   let type = "";
   switch (section) {
-    case "sales-report":
+    case "sales":
       Comp = SalesReportSection;
       type = "sale";
       break;
-    case "sales-return-report":
+    case "sales-return":
       Comp = SalesReportSection;
       type = "sale-return";
       break;
-    case "purchase-return-report":
+    case "purchase-return":
       Comp = SalesReportSection;
       type = "purchase-return";
       break;
-    case "purchase-report":
+    case "purchase":
       Comp = SalesReportSection;
       type = "purchase";
       break;
-    case "day-book-report":
+    case "day-book":
       Comp = DayBookReportSection;
       break;
     case "all-transactions":
@@ -55,9 +58,6 @@ const ReportTypePage = () => {
     case "stock-summary":
       Comp = StockSummaryReportSection;
       break;
-    case "item-detail":
-      Comp = ItemDetailReportSection;
-      break;
     case "item-rate-list":
       Comp = ItemRateListReportSection;
       break;
@@ -66,6 +66,9 @@ const ReportTypePage = () => {
       break;
     case "stock-quantity":
       Comp = StockQuantityReportSection;
+      break;
+    case "item-detail":
+      Comp = StockDetailReportSection;
       break;
     case "expense-transaction":
       Comp = ExpenseTransactionSection;

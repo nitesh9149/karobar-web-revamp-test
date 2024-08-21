@@ -37,11 +37,13 @@ const LOW_STOCK_COLUMN_MAP = [
   { column: "Item Name", accessor: (value) => value?.name },
   {
     column: "Stock Quantity",
-    accessor: (value) => `${value?.net_quantity} ${value?.primary_unit_title}`,
+    accessor: (value) =>
+      `${value?.net_quantity ?? 0} ${value?.primary_unit_title || ""}`,
   },
   {
     column: "Low Stock Level",
-    accessor: (value) => `${value?.low_stock} ${value?.primary_unit_title}`,
+    accessor: (value) =>
+      `${value?.low_stock} ${value?.primary_unit_title || ""}`,
   },
 ];
 
@@ -160,7 +162,11 @@ const LowStockReportSection = () => {
                         {primary_unit_title}
                       </TableCell>
                       <TableCell>
-                        {quantityFormatter(low_stock ?? 0)} {primary_unit_title}
+                        {low_stock
+                          ? `${quantityFormatter(low_stock ?? 0)} ${
+                              primary_unit_title || ""
+                            }`
+                          : TABLE_FALLBACK_TEXT}
                       </TableCell>
                     </TableRow>
                   )

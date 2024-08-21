@@ -28,7 +28,7 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
           <ReportPDFSeparator />
           <ReportPDFInfoSection>
             <View style={pdfStyle.flexCol}>
-              <Text style={pdfStyle.reportTitle}>All Transaction Report</Text>
+              <Text style={pdfStyle.reportTitle}>All Transactions Report</Text>
               <ReportPDFLabelValueDisplay
                 label="From"
                 type="date"
@@ -45,16 +45,28 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
             <View style={pdfStyle.flexCol}>
               <ReportPDFLabelValueDisplay
                 label="To Give"
-                value={pdfProps?.received}
+                value={
+                  pdfProps?.toGive
+                    ? currencyPositionFormatter(pdfProps?.toGive ?? 0)
+                    : null
+                }
               />
               <ReportPDFLabelValueDisplay
                 label="To Receive"
-                value={pdfProps?.unpaid}
+                value={
+                  pdfProps?.paid
+                    ? currencyPositionFormatter(pdfProps?.paid ?? 0)
+                    : null
+                }
               />
               <ReportPDFLabelValueDisplay
                 label="Total Amount"
                 color="dark"
-                value={pdfProps?.totalAmount}
+                value={
+                  pdfProps?.totalAmount
+                    ? currencyPositionFormatter(pdfProps?.totalAmount ?? 0)
+                    : null
+                }
               />
             </View>
           </ReportPDFInfoSection>
@@ -68,15 +80,8 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
               <PDFTableHead>Date</PDFTableHead>
               <PDFTableHead>Txn Type</PDFTableHead>
               <PDFTableHead>Party Name</PDFTableHead>
-              <PDFTableHead>Total Amount</PDFTableHead>
+              <PDFTableHead>Total</PDFTableHead>
               <PDFTableHead>Received</PDFTableHead>
-              <PDFTableHead>Balance</PDFTableHead>
-              <PDFTableHead>
-                {pdfProps?.type === "sale" ||
-                pdfProps?.type === "purchase-return"
-                  ? "Received"
-                  : "Paid"}
-              </PDFTableHead>
               <PDFTableHead>Balance</PDFTableHead>
             </PDFTableRow>
             {reports?.length > 0 &&
@@ -88,7 +93,7 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
                       : null}
                   </PDFTableCell>
                   <PDFTableCell>
-                    {report?.type || PDF_FALLBACK_TEXT}
+                    {report?.type_name || PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
                     {report?.party_details?.name || PDF_FALLBACK_TEXT}

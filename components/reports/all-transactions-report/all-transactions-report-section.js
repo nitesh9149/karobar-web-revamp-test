@@ -33,10 +33,12 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { reportTransactionTypes } from "../static-data";
 import {
   transactionKeys,
+  useAllTransactionReportsOverview,
   useInfiniteTransactions,
 } from "@/features/transaction/queries-mutations";
 import { getTransactions } from "@/features/transaction/services";
 import { AllTransactionsPdf } from "./all-transactions-pdf";
+import { TextHoverCard } from "@/components/hover-cards";
 
 const ALL_TRANSACTIONS_COLUMN_MAP = [
   {
@@ -45,7 +47,7 @@ const ALL_TRANSACTIONS_COLUMN_MAP = [
   },
   {
     column: "Transaction Type",
-    accessor: (value) => value?.date,
+    accessor: (value) => value?.type_name,
   },
   {
     column: "Party Name",
@@ -57,11 +59,11 @@ const ALL_TRANSACTIONS_COLUMN_MAP = [
   },
   {
     column: "Received Amount",
-    accessor: (value) => value?.total_amount,
+    accessor: (value) => value?.balance_amount,
   },
   {
     column: "Balance Amount",
-    accessor: (value) => value?.total_amount,
+    accessor: (value) => value?.used_amount,
   },
 ];
 
@@ -91,6 +93,11 @@ const AllTransactionsReportSection = () => {
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
     useInfiniteTransactions({ ...filterObj });
 
+  const { data: overview } = useAllTransactionReportsOverview(
+    { ...filterObj },
+    {}
+  );
+
   const transactionCount = data?.pages?.[0]?.count ?? 0;
   const transactionData = data?.pages.flatMap((page) => page.results);
 
@@ -101,8 +108,6 @@ const AllTransactionsReportSection = () => {
       totalFetchedCount: transactionData?.length,
       totalDbRowCount: transactionCount,
     });
-
-  const overview = {};
 
   return (
     <>
@@ -116,10 +121,10 @@ const AllTransactionsReportSection = () => {
               type,
               fromDate: selectedDate?.from,
               toDate: selectedDate?.to,
-              unpaid: overview?.unpaid_amount,
-              received: overview?.received_amount,
+              toGive: overview?.paid_amount,
+              paid: overview?.received_amount,
               totalAmount: overview?.total_amount,
-              totalTransactions: overview?.count,
+              totalTransactions: overview?.total_entries,
             }}
             disabled={isLoading || transactionCount < 1}
             columnMap={ALL_TRANSACTIONS_COLUMN_MAP}
@@ -155,7 +160,7 @@ const AllTransactionsReportSection = () => {
           </div>
           <ReportCardWrapper>
             <ReportCard
-              amount={overview?.count ?? 0}
+              amount={overview?.total_entries ?? 0}
               type="entries"
               description="Total Entries"
             />
@@ -168,7 +173,7 @@ const AllTransactionsReportSection = () => {
               description="To Receive"
             />
             <ReportCard
-              amount={overview?.unpaid_amount ?? 0}
+              amount={overview?.paid_amount ?? 0}
               description="To Give"
             />
           </ReportCardWrapper>
@@ -224,7 +229,11 @@ const AllTransactionsReportSection = () => {
                             {type_name || TABLE_FALLBACK_TEXT}
                           </TableCell>
                           <TableCell>
-                            {party_details?.name || TABLE_FALLBACK_TEXT}
+                            {party_details?.name ? (
+                              <TextHoverCard text={party_details.name} />
+                            ) : (
+                              TABLE_FALLBACK_TEXT
+                            )}
                           </TableCell>
                           <TableCell>
                             {currencyFormatter(total_amount ?? 0)}

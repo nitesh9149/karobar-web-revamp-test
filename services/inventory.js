@@ -67,14 +67,16 @@ function getAllInventoryBatches(idx) {
   };
 }
 
-async function getInventoryTransactionList({ idx, ...params }) {
-  const response = await authAxios.get(
-    `/inventory-items/${idx}/transactions/`,
-    {
-      params,
-    }
-  );
-  return response.data;
+function getInventoryTransactionList({ itemId, ...params }) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get(
+      `/inventory-items/${itemId}/transactions/`,
+      {
+        params: { ...params, page: pageParam },
+      }
+    );
+    return response.data;
+  };
 }
 
 function getInventoryBatchList(params) {

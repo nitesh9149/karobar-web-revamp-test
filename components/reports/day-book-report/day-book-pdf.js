@@ -17,7 +17,7 @@ import {
 } from "../reports-pdf-components";
 import { useBridgeContext } from "@/context/bridge-context";
 
-export const AllTransactionsPdf = ({ reports, pdfProps }) => {
+export const DaybookPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
   const { currencyPositionFormatter, dateFormatter } = useBridgeContext();
   return (
@@ -30,26 +30,19 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
             <View style={pdfStyle.flexCol}>
               <Text style={pdfStyle.reportTitle}>Day Book Report</Text>
               <ReportPDFLabelValueDisplay
-                label="From"
+                label="Date"
                 type="date"
-                value={
-                  pdfProps?.fromDate ? dateFormatter(pdfProps.fromDate) : null
-                }
-              />
-              <ReportPDFLabelValueDisplay
-                label="To"
-                type="date"
-                value={pdfProps?.toDate ? dateFormatter(pdfProps.toDate) : null}
+                value={dateFormatter(new Date())}
               />
             </View>
             <View style={pdfStyle.flexCol}>
               <ReportPDFLabelValueDisplay
                 label="Money In"
-                value={pdfProps?.received}
+                value={pdfProps?.moneyIn}
               />
               <ReportPDFLabelValueDisplay
                 label="Money Out"
-                value={pdfProps?.unpaid}
+                value={pdfProps?.moneyOut}
               />
               <ReportPDFLabelValueDisplay
                 label="Total Amount"
@@ -61,7 +54,7 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
           <ReportPDFSeparator />
           <ReportPDFTableInfo
             infoTitle="Total Transactions"
-            infoValue={pdfProps?.totalTransactions}
+            infoValue={pdfProps?.count}
           />
           <PDFTable>
             <PDFTableRow>
@@ -70,19 +63,12 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
               <PDFTableHead>Total Amount</PDFTableHead>
               <PDFTableHead>Money In</PDFTableHead>
               <PDFTableHead>Money Out</PDFTableHead>
-              <PDFTableHead>
-                {pdfProps?.type === "sale" ||
-                pdfProps?.type === "purchase-return"
-                  ? "Received"
-                  : "Paid"}
-              </PDFTableHead>
-              <PDFTableHead>Balance</PDFTableHead>
             </PDFTableRow>
             {reports?.length > 0 &&
               reports.map((report) => (
                 <PDFTableRow key={report.idx}>
                   <PDFTableCell>
-                    {report?.type || PDF_FALLBACK_TEXT}
+                    {report?.type_name || PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
                     {report?.party_details?.name || PDF_FALLBACK_TEXT}
