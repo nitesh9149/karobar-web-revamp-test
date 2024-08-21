@@ -200,7 +200,7 @@ const reportCards = [
       {
         label: "Item Rate List Report",
         value: "itemRateListReport",
-        href: "item",
+        href: "item-rate-list",
         description:
           "Shows all the item rates like, sales, purchase, MRP price etc...",
       },

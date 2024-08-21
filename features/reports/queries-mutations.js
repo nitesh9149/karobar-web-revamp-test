@@ -6,8 +6,10 @@ import {
 import {
   getReportsLowStock,
   getReportsStockQuantity,
+  getReportsStockRate,
   getReportsStockSummary,
   getReportsStockSummaryOverview,
+  getStockDetailOverview,
 } from "./services";
 
 export const stockReportsKeys = {
@@ -22,6 +24,12 @@ export const stockReportsKeys = {
     ...stockReportsKeys.all,
     "overview",
     "summary",
+    { ...params },
+  ],
+  stockDetailOverview: (params) => [
+    ...stockReportsKeys.all,
+    "overview",
+    "item-detail",
     { ...params },
   ],
   lowStockInfiniteList: (params) => [
@@ -42,6 +50,11 @@ export const stockReportsKeys = {
   stockQuantityInfiniteList: (params) => [
     ...stockReportsKeys.all,
     "stock-quantity",
+    { ...params },
+  ],
+  stockRateInfiniteList: (params) => [
+    ...stockReportsKeys.all,
+    "stock-rate",
     { ...params },
   ],
 };
@@ -82,6 +95,18 @@ function useReportsStockQuantity(params, options) {
   });
 }
 
+function useReportsStockRate(params, options) {
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: stockReportsKeys.stockRateInfiniteList(params),
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+    queryFn: getReportsStockRate(params),
+    ...options,
+  });
+}
+
 function useReportsStockSummaryOverview(params, options) {
   return useQuery({
     initialPageParam: 1,
@@ -91,10 +116,21 @@ function useReportsStockSummaryOverview(params, options) {
     ...options,
   });
 }
+function useReportsStockDetailOverview(params, options) {
+  return useQuery({
+    initialPageParam: 1,
+    queryKey: stockReportsKeys.stockDetailOverview(params),
+    queryFn: getStockDetailOverview(params),
+    placeholderData: keepPreviousData,
+    ...options,
+  });
+}
 
 export {
   useReportsStockSummary,
+  useReportsStockDetailOverview,
   useReportsStockSummaryOverview,
   useReportsLowStock,
   useReportsStockQuantity,
+  useReportsStockRate,
 };

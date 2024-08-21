@@ -32,6 +32,7 @@ import {
   useReportsLowStock,
 } from "@/features/reports/queries-mutations";
 import { keepPreviousData } from "@tanstack/react-query";
+import { getReportsLowStock } from "@/features/reports/services";
 
 const LOW_STOCK_COLUMN_MAP = [
   { column: "Item Name", accessor: (value) => value?.name },
@@ -93,7 +94,7 @@ const LowStockReportSection = () => {
               "All Category",
           }}
           columnMap={LOW_STOCK_COLUMN_MAP}
-          fetchFn={getInventoryItemList}
+          fetchFn={getReportsLowStock}
           querykeyFn={stockReportsKeys.lowStockInfiniteList}
           pdfComponent={LowStockPdf}
         />

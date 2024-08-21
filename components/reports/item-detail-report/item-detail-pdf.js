@@ -11,6 +11,7 @@ import { Document, Page, Text, View } from "@react-pdf/renderer";
 import React from "react";
 import {
   ReportPDFInfoSection,
+  ReportPDFLabelValueDisplay,
   ReportPDFSeparator,
   ReportPDFTableInfo,
 } from "../reports-pdf-components";
@@ -30,6 +31,18 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
               <Text style={pdfStyle.reportTitle}>
                 Item Detail Report of {pdfProps?.itemName}
               </Text>
+              <ReportPDFLabelValueDisplay
+                label="From"
+                type="date"
+                value={
+                  pdfProps?.fromDate ? dateFormatter(pdfProps.fromDate) : null
+                }
+              />
+              <ReportPDFLabelValueDisplay
+                label="To"
+                type="date"
+                value={pdfProps?.toDate ? dateFormatter(pdfProps.toDate) : null}
+              />
             </View>
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
@@ -52,30 +65,24 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
                     ? dateFormatter(report.date, "MMM dd, yyyy")
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
-                <PDFTableCell>{report?.type || PDF_FALLBACK_TEXT}</PDFTableCell>
                 <PDFTableCell>
-                  {report?.party_details?.name || PDF_FALLBACK_TEXT}
+                  {report?.type_title || PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
-                  {report?.net_quantity
-                    ? `${quantityFormatter(report.net_quantity ?? 0)}{" "}${
-                        report?.primary_unit_title
-                      }`
-                    : PDF_FALLBACK_TEXT}
+                  {report?.party_name || PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
-                  {report?.net_quantity
-                    ? `${quantityFormatter(report.net_quantity ?? 0)}{" "}${
-                        report?.primary_unit_title
-                      }`
-                    : PDF_FALLBACK_TEXT}
+                  {report?.type === "reduce" ||
+                  report?.type === "sale" ||
+                  report?.type === "purchase-return"
+                    ? "-"
+                    : "+"}{" "}
+                  {quantityFormatter(report?.quantity ?? 0)}{" "}
+                  {report?.unit_title || ""}
                 </PDFTableCell>
                 <PDFTableCell>
-                  {report?.closing_quantity
-                    ? `${quantityFormatter(report.closing_quantity ?? 0)}{" "}${
-                        report?.primary_unit_title
-                      }`
-                    : PDF_FALLBACK_TEXT}
+                  {quantityFormatter(report?.net_quantity ?? 0)}{" "}
+                  {report?.primary_unit_title}
                 </PDFTableCell>
               </PDFTableRow>
             ))}

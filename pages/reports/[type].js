@@ -6,11 +6,8 @@ import { DayBookReportSection } from "@/components/reports/day-book-report/day-b
 import { DiscountReportSection } from "@/components/reports/discount-report/discount-report-section";
 import { IncomeExpenseCategorySection } from "@/components/reports/expense-category/expense-category-section";
 import { ExpenseTransactionSection } from "@/components/reports/expense-transaction/expense-transaction-section";
-import {
-  ItemDetailReportSection,
-  StockDetailReportSection,
-} from "@/components/reports/item-detail-report/item-detail-report-section";
-import { ItemRateListReportSection } from "@/components/reports/item-rate-list-report/item-rate-list-report-section";
+import { StockDetailReportSection } from "@/components/reports/item-detail-report/item-detail-report-section";
+import { StockRateListReportSection } from "@/components/reports/item-rate-list-report/item-rate-list-report-section";
 import { LowStockReportSection } from "@/components/reports/low-stock-report/low-stock-report-section";
 import { PartyStatementSection } from "@/components/reports/party-statement/party-statement-section";
 import { SalesReportSection } from "@/components/reports/sales-report/sales-report-section";
@@ -59,7 +56,7 @@ const ReportTypePage = () => {
       Comp = StockSummaryReportSection;
       break;
     case "item-rate-list":
-      Comp = ItemRateListReportSection;
+      Comp = StockRateListReportSection;
       break;
     case "low-stock-summary":
       Comp = LowStockReportSection;

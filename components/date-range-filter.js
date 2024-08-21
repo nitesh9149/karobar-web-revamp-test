@@ -24,7 +24,7 @@ function useDateRangeFilter({
   return [selected, setSelected];
 }
 
-function DateRangeFilter({ side, selected, onSelect }) {
+function DateRangeFilter({ side, selected, onSelect, disabled = false }) {
   let dateToDisplay;
 
   const filterVal = getFilterValueFromCalendarRange(selected);

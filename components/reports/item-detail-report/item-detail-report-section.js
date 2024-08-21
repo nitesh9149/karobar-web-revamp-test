@@ -1,5 +1,4 @@
 "use client";
-import { SearchInput } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -18,9 +17,8 @@ import {
   TableSkeleton,
 } from "@/components/ui/table";
 import { NotFoundSection } from "../not-found-section";
-import { useDebounce } from "@/hooks/use-debounce";
 import {
-  useAllInventoryCategories,
+  inventoryKeys,
   useInfiniteInventoryTransactionList,
 } from "@/query-mutations/inventory";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
@@ -28,35 +26,38 @@ import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { TextHoverCard } from "@/components/hover-cards";
-import {
-  stockReportsKeys,
-  useReportsStockQuantity,
-} from "@/features/reports/queries-mutations";
-import { keepPreviousData } from "@tanstack/react-query";
+import { useReportsStockDetailOverview } from "@/features/reports/queries-mutations";
 import { DateRangeFilter } from "@/components/date-range-filter";
 import { format } from "date-fns";
 import { ReportsItemCombobox } from "../item-detail-report/reports-item-combobox";
 import { DateTooltip } from "@/components/date-tooltip";
+import { ItemDetailPdf } from "./item-detail-pdf";
+import { getInventoryTransactionList } from "@/services/inventory";
+import { ReportCard, ReportCardWrapper } from "../report-card";
 
 const STOCK_QUANTITY_COLUMN_MAP = [
-  { column: "Item Name", accessor: (value) => value?.name },
+  { column: "Date", accessor: (value) => value?.date },
   {
-    column: "Opening Stock",
-    accessor: (value) =>
-      `${value?.opening_stock ?? 0} ${value?.primary_unit_title || ""}`,
+    column: "Transaction Type",
+    accessor: (value) => value?.type_title,
   },
   {
-    column: "Quantity In",
-    accessor: (value) =>
-      `${value?.quantity_in ?? 0} ${value?.primary_unit_title || ""}`,
+    column: "Party Name",
+    accessor: (value) => value?.party_name,
   },
   {
-    column: "Quantity Out",
+    column: "Quantity",
     accessor: (value) =>
-      `${value?.quantity_out ?? 0} ${value?.primary_unit_title || ""}`,
+      `${
+        value?.type === "sale" ||
+        value?.type === "purchase-return" ||
+        value?.type === "reduce"
+          ? "-"
+          : "+"
+      } ${value?.quantity ?? 0} ${value?.unit_title || ""}`,
   },
   {
-    column: "Closing Stock",
+    column: "CLosing Quantity",
     accessor: (value) =>
       `${value?.net_quantity ?? 0} ${value?.primary_unit_title || ""}`,
   },
@@ -71,6 +72,7 @@ const StockDetailReportSection = () => {
   const [item, setItem] = useState("");
   const filterObj = {
     page_size: 10,
+    type: type === "all" ? null : type,
     itemId: item?.idx || null,
     start_date: selectedDate?.from
       ? format(new Date(selectedDate.from), "yyyy-MM-dd")
@@ -87,6 +89,15 @@ const StockDetailReportSection = () => {
       },
       { enabled: !!item?.idx }
     );
+
+  const { data: overview } = useReportsStockDetailOverview(
+    {
+      item: item?.idx,
+    },
+    {
+      enabled: !!item?.idx,
+    }
+  );
 
   const stockCount = data?.pages?.[0]?.count ?? 0;
   const stockData = data?.pages.flatMap((page) => page.results);
@@ -105,23 +116,48 @@ const StockDetailReportSection = () => {
     <div className="h-full pb-6">
       <div className="space-y-4">
         <ReportSectionHeaders
-          title="Stock Quantity"
+          title="Item Detail Report"
           filterObj={filterObj}
           disabled={isLoading || stockCount < 1}
           pdfProps={{
+            itemName: item?.name,
             totalEntries: stockCount,
             fromDate: selectedDate?.from,
             toDate: selectedDate?.to,
           }}
           columnMap={STOCK_QUANTITY_COLUMN_MAP}
-          fetchFn={getReportsStockQuantity}
-          querykeyFn={stockReportsKeys.stockQuantityInfiniteList}
-          pdfComponent={StockQuantityPdf}
+          fetchFn={getInventoryTransactionList}
+          querykeyFn={inventoryKeys.infiniteTransactionList}
+          pdfComponent={ItemDetailPdf}
         />
         <div className="flex items-start justify-start flex-wrap gap-3">
           <ReportsItemCombobox value={item} onChange={setItem} />
+          <Select value={type} onValueChange={setType}>
+            <SelectTrigger intent="outline">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="max-w-[250px]">
+              {itemActivityFilterOptions.map((option) => (
+                <SelectItemWithItemText key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItemWithItemText>
+              ))}
+            </SelectContent>
+          </Select>
           <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
         </div>
+        {item?.idx && (
+          <ReportCardWrapper>
+            <ReportCard
+              amount={overview?.quantity ?? 0}
+              description="Current Stock Quantity"
+            />
+            <ReportCard
+              amount={overview?.stock_value ?? 0}
+              description="Stock Value"
+            />
+          </ReportCardWrapper>
+        )}
         {!item?.idx ? (
           <NotFoundSection title="Select Item to View Report" type="items" />
         ) : !isLoading && stockCount < 1 ? (
@@ -170,7 +206,11 @@ const StockDetailReportSection = () => {
                         )}
                       </TableCell>
                       <TableCell>
-                        {type === "reduce" || type === "sale" ? "-" : "+"}{" "}
+                        {type === "reduce" ||
+                        type === "sale" ||
+                        type === "purchase-return"
+                          ? "-"
+                          : "+"}{" "}
                         {quantityFormatter(quantity ?? 0)} {unit_title || ""}
                       </TableCell>
                       <TableCell>
@@ -189,5 +229,36 @@ const StockDetailReportSection = () => {
     </div>
   );
 };
+
+const itemActivityFilterOptions = [
+  {
+    label: "All Transactions",
+    value: "all",
+  },
+  {
+    label: "Sales",
+    value: "sale",
+  },
+  {
+    label: "Purchase",
+    value: "purchase",
+  },
+  {
+    label: "Added Stock",
+    value: "add",
+  },
+  {
+    label: "Reduced Stock",
+    value: "reduce",
+  },
+  {
+    label: "Sales Return",
+    value: "sale-return",
+  },
+  {
+    label: "Purchase Return",
+    value: "purchase-return",
+  },
+];
 
 export { StockDetailReportSection };

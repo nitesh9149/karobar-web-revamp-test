@@ -18,6 +18,15 @@ function getReportsStockSummaryOverview(params) {
   };
 }
 
+function getStockDetailOverview(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get("/reports/stock-detail/", {
+      params: { page: pageParam, ...params },
+    });
+    return response.data;
+  };
+}
+
 function getReportsLowStock(params) {
   return async ({ pageParam }) => {
     const response = await authAxios.get("/reports/low-stock/", {
@@ -56,6 +65,7 @@ function getReportsStockQuantity(params) {
 
 export {
   getReportsStockSummary,
+  getStockDetailOverview,
   getReportsStockSummaryOverview,
   getReportsLowStock,
   getReportsStockDetail,
