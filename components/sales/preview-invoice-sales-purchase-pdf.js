@@ -1,0 +1,514 @@
+import { Document, Page, View, Image, Text } from "@react-pdf/renderer";
+import { useBridgeContext } from "@/context/bridge-context";
+import {
+  PDFBodyMd,
+  PDFBodyNormal,
+  PDFBodySm,
+  PDFCompactHeaderSection,
+  PDFHeaderSection,
+  PDFHeadingMd,
+  PDFHeadingXL,
+  PDFInvoiceTable,
+  PDFInvoiceTableCell,
+  PDFInvoiceTableHead,
+  PDFInvoiceTableSubcell,
+  PDFTableRow,
+  PDFTitle,
+  usePDFStyle,
+} from "@/components/pdf-components";
+import { capitalize } from "@/utils";
+
+const InfoText = ({ label, value }) => {
+  const { scale, pdfStyle } = usePDFStyle();
+  if (!value) return null;
+  return (
+    <View
+      style={{
+        ...pdfStyle.flexRow,
+        justifyContent: "flex-start",
+      }}
+    >
+      <View style={{ width: 60 * scale, flexShrink: 0 }}>
+        <PDFBodySm>{label}</PDFBodySm>
+      </View>
+      <View style={{ width: 72 * scale }}>
+        <PDFBodyMd>{value}</PDFBodyMd>
+      </View>
+    </View>
+  );
+};
+
+const InfoTextCompact = ({ label, value }) => {
+  const { pdfStyle } = usePDFStyle();
+  if (!value) return null;
+  return (
+    <View
+      style={{
+        ...pdfStyle.flexRow,
+        justifyContent: "flex-start",
+        width: "33%",
+      }}
+    >
+      <Text style={{ ...pdfStyle.bodySm, flexShrink: 0 }}>{label}:</Text>
+      <PDFBodyMd>{value}</PDFBodyMd>
+    </View>
+  );
+};
+
+const InvoiceDetailsection = ({ invoiceDetails, type = "standard" }) => {
+  const { dateFormatter } = useBridgeContext();
+  const { pdfStyle, scale } = usePDFStyle();
+  return (
+    <>
+      {type === "standard" && (
+        <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}>
+          <View style={pdfStyle.paymentDetailCol}>
+            <InfoText
+              label="Party:"
+              value={capitalize(invoiceDetails?.party_details?.name)}
+            />
+            <InfoText
+              label="Phone No:"
+              value={invoiceDetails?.party_details?.phone_number}
+            />
+            <InfoText
+              label="Address:"
+              value={invoiceDetails?.party_details?.address}
+            />
+          </View>
+          <View style={pdfStyle.paymentDetailCol}>
+            <InfoText label="Invoice No:" value={invoiceDetails?.number} />
+            <InfoText
+              label="Date:"
+              value={
+                invoiceDetails?.date
+                  ? dateFormatter(new Date(invoiceDetails.date))
+                  : null
+              }
+            />
+            <InfoText
+              label="Payment Mode:"
+              value={invoiceDetails?.from_account_name}
+            />
+            <InfoText
+              label="Due Date:"
+              value={
+                invoiceDetails?.due_date
+                  ? dateFormatter(new Date(invoiceDetails.due_date))
+                  : null
+              }
+            />
+          </View>
+        </View>
+      )}
+      {type === "compact" && (
+        <View
+          style={{
+            ...pdfStyle.justifyBetween,
+            flexWrap: "wrap",
+            rowGap: 4 * scale,
+          }}
+        >
+          <InfoTextCompact
+            label="Party"
+            value={
+              invoiceDetails?.party_details?.name ||
+              `On ${invoiceDetails?.from_account_name}`
+            }
+          />
+          <InfoTextCompact
+            label="Phone No"
+            value={invoiceDetails?.party_details?.phone_number}
+          />
+          <InfoTextCompact
+            label="Address"
+            value={invoiceDetails?.party_details?.address}
+          />
+          <InfoTextCompact label="Invoice No" value={invoiceDetails?.number} />
+          <InfoTextCompact
+            label="Invoice Date"
+            value={
+              invoiceDetails?.date
+                ? dateFormatter(new Date(invoiceDetails.date))
+                : null
+            }
+          />
+          <InfoTextCompact
+            label="Payment Mode"
+            value={invoiceDetails?.from_account_name}
+          />
+          <InfoTextCompact
+            label="Due Date"
+            value={
+              invoiceDetails?.due_date
+                ? dateFormatter(new Date(invoiceDetails.due_date))
+                : null
+            }
+          />
+        </View>
+      )}
+    </>
+  );
+};
+
+const InvoiceTable = ({ billingItems, type = "standard" }) => {
+  const { currencyPositionFormatter } = useBridgeContext();
+  const backgroundColor = type === "standard" ? "#3AB98D" : "#FAF9FB";
+  const color = type === "standard" ? "#FFFFFF" : "#211F26";
+  return (
+    <PDFInvoiceTable>
+      <PDFTableRow>
+        <PDFInvoiceTableHead backgroundColor={backgroundColor} color={color} flexBasis="6%">
+          S.N
+        </PDFInvoiceTableHead>
+        <PDFInvoiceTableHead
+          backgroundColor={backgroundColor}
+          color={color}
+          textAlign="left"
+          flexBasis="25%"
+        >
+          Name
+        </PDFInvoiceTableHead>
+        <PDFInvoiceTableHead
+          backgroundColor={backgroundColor}
+          color={color}
+          flexBasis="10%"
+        >
+          Qty
+        </PDFInvoiceTableHead>
+        <PDFInvoiceTableHead
+          backgroundColor={backgroundColor}
+          color={color}
+          textAlign="right"
+        >
+          Rate
+        </PDFInvoiceTableHead>
+        <PDFInvoiceTableHead
+          backgroundColor={backgroundColor}
+          color={color}
+          flexBasis="17%"
+        >
+          Discount
+        </PDFInvoiceTableHead>
+        {/* <PDFInvoiceTableHead backgroundColor={backgroundColor} color={color}>
+          Tax
+        </PDFInvoiceTableHead> */}
+        <PDFInvoiceTableHead
+          backgroundColor={backgroundColor}
+          color={color}
+          borderRightWidth={0}
+          textAlign="right"
+        >
+          Amount
+        </PDFInvoiceTableHead>
+      </PDFTableRow>
+      {billingItems?.map((item, i) => {
+        const normalAmount = Number(item.quantity) * Number(item.rate);
+        const discountAmount =
+          (normalAmount * Number(item.discount_percent)) / 100;
+        const discountedAmount = normalAmount - discountAmount;
+        const taxAmount = (discountedAmount * Number(item.tax_percent)) / 100;
+        const itemTotal = normalAmount - discountAmount + taxAmount;
+        return (
+          <PDFTableRow key={item.idx}>
+            <PDFInvoiceTableCell flexBasis="6%">{i + 1}</PDFInvoiceTableCell>
+            <PDFInvoiceTableCell textAlign="left" flexBasis="25%">
+              {item.item_name}
+            </PDFInvoiceTableCell>
+            <PDFInvoiceTableCell flexBasis="10%">
+              {Number(item.quantity)} {item.primary_unit_title}
+            </PDFInvoiceTableCell>
+            <PDFInvoiceTableCell textAlign="right">
+              {currencyPositionFormatter(item.rate)}
+            </PDFInvoiceTableCell>
+            <PDFInvoiceTableCell flexBasis="17%">
+              {currencyPositionFormatter(discountAmount)}{" "}
+              <PDFInvoiceTableSubcell>
+                ({item.discount_percent}%)
+              </PDFInvoiceTableSubcell>
+            </PDFInvoiceTableCell>
+            {/* <PDFInvoiceTableCell>
+              {currencyPositionFormatter(taxAmount)}{" "}
+              <PDFInvoiceTableSubcell>
+                ({Number(item.tax_percent)}%)
+              </PDFInvoiceTableSubcell>
+            </PDFInvoiceTableCell> */}
+            <PDFInvoiceTableCell textAlign="right" borderRightWidth={0}>
+              {currencyPositionFormatter(itemTotal)}
+            </PDFInvoiceTableCell>
+          </PDFTableRow>
+        );
+      })}
+    </PDFInvoiceTable>
+  );
+};
+
+const AmountDetailSection = ({ invoiceDetails }) => {
+  const { numberToWordFormatter } = useBridgeContext();
+  const { pdfStyle } = usePDFStyle();
+  return (
+    <View style={{ ...pdfStyle.justifyBetween, alignItems: "start" }}>
+      <View style={{ ...pdfStyle.flexCol, width: "54%" }}>
+        <PDFHeadingMd>Amount in Words</PDFHeadingMd>
+        <PDFBodySm>
+          {numberToWordFormatter(invoiceDetails?.total_amount ?? 0)}
+        </PDFBodySm>
+      </View>
+    </View>
+  );
+};
+
+const RemarksSection = ({ invoiceDetails }) => {
+  const { pdfStyle } = usePDFStyle();
+  if (!invoiceDetails?.note) return null;
+  return (
+    <View style={{ ...pdfStyle.flexCol, width: "54%" }}>
+      <PDFHeadingMd>Remarks</PDFHeadingMd>
+      <PDFBodySm>{invoiceDetails.note}</PDFBodySm>
+    </View>
+  );
+};
+
+const TermsSection = ({ invoiceSettings }) => {
+  const { pdfStyle } = usePDFStyle();
+  if (!invoiceSettings?.termsAndConditions) return null;
+  return (
+    <View style={{ ...pdfStyle.flexCol, width: "54%" }}>
+      <PDFHeadingMd>Terms &amp; Conditions</PDFHeadingMd>
+      <PDFBodySm>{invoiceSettings.termsAndConditions}</PDFBodySm>
+    </View>
+  );
+};
+
+const BankDetailSection = ({ accountDetail }) => {
+  const { pdfStyle } = usePDFStyle();
+  return (
+    <View style={pdfStyle.flexCol}>
+      <PDFHeadingMd>Bank Details</PDFHeadingMd>
+      <View style={pdfStyle.flexRow}>
+        <PDFBodySm style={{ width: "70px" }}>Bank Name:</PDFBodySm>
+        <PDFBodyNormal>{accountDetail?.account_name}</PDFBodyNormal>
+      </View>
+      <View style={pdfStyle.flexRow}>
+        <PDFBodySm style={{ width: "70px" }}>Account Name:</PDFBodySm>
+        <PDFBodyNormal>{accountDetail?.account_holder}</PDFBodyNormal>
+      </View>
+      <View style={pdfStyle.flexRow}>
+        <PDFBodySm style={{ width: "70px" }}>Account Number:</PDFBodySm>
+        <PDFBodyNormal>{accountDetail?.account_id}</PDFBodyNormal>
+      </View>
+    </View>
+  );
+};
+
+const BillingDetailSection = ({ invoiceDetails, type = "standard" }) => {
+  const { pdfStyle, scale } = usePDFStyle();
+  const amountDueStyle =
+    type === "standard"
+      ? {
+          ...pdfStyle.flexRow,
+          borderTop: "1px dotted #C3C3C3",
+          borderBottom: "1px dotted #C3C3C3",
+          paddingTop: 4,
+          paddingBottom: 4,
+        }
+      : {
+          ...pdfStyle.flexRow,
+        };
+
+  const { currencyPositionFormatter } = useBridgeContext();
+  const billingItems = invoiceDetails?.items;
+  const additionalCharges = invoiceDetails?.details.meta.additional_charges;
+  const totalCharges = additionalCharges?.reduce(
+    (total, curr) => total + Number(curr.charge),
+    0
+  );
+  const roundOff = Number(invoiceDetails?.details.round_off);
+  const receivedAmount = Number(invoiceDetails?.used_amount);
+  let subtotal = 0;
+  for (let i = 0; i < billingItems?.length; i++) {
+    const normalAmount =
+      Number(billingItems[i].quantity) * Number(billingItems[i].rate);
+    const discountAmount =
+      (normalAmount * Number(billingItems[i].discount_percent)) / 100;
+    const discountedAmount = normalAmount - discountAmount;
+    const taxAmount =
+      (discountedAmount * Number(billingItems[i].tax_percent)) / 100;
+    const itemTotal = normalAmount - discountAmount + taxAmount;
+    subtotal = subtotal + itemTotal;
+  }
+  const discountAmount =
+    subtotal * (Number(invoiceDetails?.details.discount_percent) / 100);
+  const discountedAmount = subtotal - discountAmount;
+  const taxAmount =
+    discountedAmount * (Number(invoiceDetails?.details.tax_percent) / 100);
+  const totalAmount =
+    subtotal - discountAmount + taxAmount + totalCharges + roundOff;
+  const amountDue = totalAmount - receivedAmount;
+  return (
+    <View style={{ ...pdfStyle.flexCol, rowGap: 6 * scale }}>
+      <View style={pdfStyle.flexRow}>
+        <PDFBodySm style={{ width: "90px" }}>Sub Total:</PDFBodySm>
+        <PDFBodyNormal>
+          {currencyPositionFormatter(subtotal)}
+        </PDFBodyNormal>
+      </View>
+      {Number(invoiceDetails?.details.discount_percent) && (
+        <View style={pdfStyle.flexRow}>
+          <PDFBodySm style={{ width: "90px" }}>
+            Discount({Number(invoiceDetails?.details.discount_percent)}%):
+          </PDFBodySm>
+          <PDFBodyNormal>{currencyPositionFormatter(discountAmount)}</PDFBodyNormal>
+        </View>
+      )}
+      {Number(invoiceDetails?.details.tax_percent) && (
+        <View style={pdfStyle.flexRow}>
+          <PDFBodySm style={{ width: "90px" }}>
+            Tax({Number(invoiceDetails?.details.tax_percent)}%):
+          </PDFBodySm>
+          <PDFBodyNormal>{currencyPositionFormatter(taxAmount)}</PDFBodyNormal>
+        </View>
+      )}
+      {additionalCharges?.map((charge, i) => (
+        <View key={i} style={pdfStyle.flexRow}>
+          <PDFBodySm style={{ width: "90px" }}>{charge.title}</PDFBodySm>
+          <PDFBodyNormal>{currencyPositionFormatter(charge.charge)}</PDFBodyNormal>
+        </View>
+      ))}
+      {roundOff && (
+        <View style={pdfStyle.flexRow}>
+          <PDFBodySm style={{ width: "90px" }}>Round Off:</PDFBodySm>
+          <PDFBodyNormal>{currencyPositionFormatter(roundOff)}</PDFBodyNormal>
+        </View>
+      )}
+
+      <View style={pdfStyle.flexRow}>
+        <PDFBodySm style={{ width: "90px" }}>Total Amount:</PDFBodySm>
+        <PDFBodyNormal>{currencyPositionFormatter(totalAmount)}</PDFBodyNormal>
+      </View>
+      {receivedAmount && (
+        <View style={pdfStyle.flexRow}>
+          <PDFBodySm style={{ width: "90px" }}>Received Amount:</PDFBodySm>
+          <PDFBodyNormal>{currencyPositionFormatter(receivedAmount)}</PDFBodyNormal>
+        </View>
+      )}
+      {receivedAmount && (
+        <View style={amountDueStyle}>
+          {type === "standard" ? (
+            <PDFHeadingXL style={{ width: "90px" }}>Amount Due:</PDFHeadingXL>
+          ) : (
+            <PDFBodyMd style={{ width: "90px" }}>Amount Due:</PDFBodyMd>
+          )}
+          {type === "standard" ? (
+            <PDFHeadingXL>{currencyPositionFormatter(amountDue)}</PDFHeadingXL>
+          ) : (
+            <PDFBodyMd>{currencyPositionFormatter(amountDue)}</PDFBodyMd>
+          )}
+        </View>
+      )}
+    </View>
+  );
+};
+
+const SignatureSection = () => {
+  const { business, invoiceSettings } = useBridgeContext();
+  const { pdfStyle } = usePDFStyle();
+
+  if (!invoiceSettings?.showSignatureOnInvoice) return null;
+
+  return (
+    <View
+      style={{
+        ...pdfStyle.flexCol,
+        alignItems: "flex-end",
+        marginTop: 12,
+        alignSelf: "flex-end",
+      }}
+    >
+      <View style={pdfStyle.signature}>
+        {business?.signature && (
+          <Image
+            alt="business signature"
+            style={pdfStyle.signature}
+            src={business.signature}
+          />
+        )}
+      </View>
+      <PDFHeadingMd>Authorized Signature</PDFHeadingMd>
+    </View>
+  );
+};
+
+const INVOICE_PDF_TYPE_TITLE = {
+  sale: "SALES INVOICE",
+};
+
+const StandardPreviewInvoicePdf = ({
+  invoiceSettings,
+  invoiceDetails,
+  accountDetail,
+}) => {
+  const { pdfStyle, pageSize, scale } = usePDFStyle();
+  return (
+    <Document>
+      <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
+        <PDFHeaderSection />
+        <PDFTitle>{INVOICE_PDF_TYPE_TITLE[invoiceDetails?.type]}</PDFTitle>
+        <InvoiceDetailsection type="standard" invoiceDetails={invoiceDetails} />
+        <InvoiceTable type="standard" billingItems={invoiceDetails?.items} />
+        <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}>
+          <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
+            <AmountDetailSection invoiceDetails={invoiceDetails} />
+            <RemarksSection invoiceDetails={invoiceDetails} />
+            <TermsSection invoiceSettings={invoiceSettings} />
+            <BankDetailSection accountDetail={accountDetail} />
+          </View>
+          <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
+            <BillingDetailSection
+              invoiceDetails={invoiceDetails}
+              type="standard"
+            />
+            <SignatureSection />
+          </View>
+        </View>
+      </Page>
+    </Document>
+  );
+};
+
+const CompactPreviewInvoicePdf = ({
+  invoiceSettings,
+  invoiceDetails,
+  accountDetail,
+}) => {
+  const { pdfStyle, pageSize, scale } = usePDFStyle();
+  return (
+    <Document>
+      <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.compactPage}>
+        <PDFCompactHeaderSection />
+        <PDFTitle fontSize={10 * scale}>
+          {INVOICE_PDF_TYPE_TITLE[invoiceDetails?.type]}
+        </PDFTitle>
+        <InvoiceDetailsection type="compact" invoiceDetails={invoiceDetails} />
+        <InvoiceTable type="compact" billingItems={invoiceDetails?.items} />
+        <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}>
+          <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
+            <AmountDetailSection invoiceDetails={invoiceDetails} />
+            <RemarksSection invoiceDetails={invoiceDetails} />
+            <TermsSection invoiceSettings={invoiceSettings} />
+            <BankDetailSection accountDetail={accountDetail} />
+          </View>
+          <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
+            <BillingDetailSection
+              invoiceDetails={invoiceDetails}
+              type="compact"
+            />
+            <SignatureSection />
+          </View>
+        </View>
+      </Page>
+    </Document>
+  );
+};
+
+export { StandardPreviewInvoicePdf, CompactPreviewInvoicePdf };
