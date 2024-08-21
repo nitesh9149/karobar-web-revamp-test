@@ -119,13 +119,19 @@ function DialogContentBordered({
   trailingNode,
   children,
   className,
+  headerClassName,
   title,
   ...props
 }) {
   return (
     <DialogContentBase className={cn("px-6 pt-0 pb-4", className)} {...props}>
       {title && (
-        <div className="-mx-6 px-6 gap-x-3 py-3.5 border-b border-soft flex items-center">
+        <div
+          className={cn(
+            "-mx-6 px-6 gap-x-3 py-3.5 border-b border-soft flex items-center",
+            headerClassName
+          )}
+        >
           {leadingNode}
           <DialogTitle>{title}</DialogTitle>
           {trailingNode}
