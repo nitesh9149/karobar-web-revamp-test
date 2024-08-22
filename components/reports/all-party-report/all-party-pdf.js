@@ -51,7 +51,7 @@ export const AllPartyPdf = ({ reports, pdfProps }) => {
               <ReportPDFLabelValueDisplay
                 label="Payable Amount"
                 color="dark"
-                value={pdfProps?.payable}
+                value={Math.abs(pdfProps?.payable ?? 0)}
               />
             </View>
           </ReportPDFInfoSection>
@@ -74,13 +74,13 @@ export const AllPartyPdf = ({ reports, pdfProps }) => {
                   {report?.phone_number || PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
-                  {report?.balance > 0
-                    ? currencyPositionFormatter(report?.balance ?? 0)
+                  {report?.amount > 0
+                    ? currencyPositionFormatter(report?.amount ?? 0)
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
-                  {report?.balance < 0
-                    ? currencyPositionFormatter(Math.abs(report?.balance ?? 0))
+                  {report?.amount < 0
+                    ? currencyPositionFormatter(Math.abs(report?.amount ?? 0))
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
               </PDFTableRow>

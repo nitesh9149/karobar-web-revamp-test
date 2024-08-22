@@ -10,7 +10,7 @@ const ReportCard = ({
   amount,
   type = "cash",
   description,
-  message,
+  info,
   amountClassName,
 }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
@@ -25,14 +25,14 @@ const ReportCard = ({
       </HeadingSm>
       <div className="flex items-center gap-1.5">
         <BodySm>{description}</BodySm>
-        {message && (
+        {info && (
           <Tooltip>
             <TooltipTrigger asChild>
               <IconButton intent="ghost" size="1">
                 <InfoIcon />
               </IconButton>
             </TooltipTrigger>
-            <TooltipContent title={message} />
+            <TooltipContent title={info} />
           </Tooltip>
         )}
       </div>

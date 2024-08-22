@@ -46,25 +46,51 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
             </View>
             <View style={pdfStyle.flexCol}>
               <ReportPDFLabelValueDisplay
+                width="180"
                 label="Total Sales( Sales - Sales Return)"
-                value={pdfProps?.totalSales}
+                value={
+                  pdfProps?.total_sales
+                    ? currencyPositionFormatter(pdfProps.total_sales)
+                    : null
+                }
               />
               <ReportPDFLabelValueDisplay
+                width="180"
                 label="Total Purchases( Purchase - Purchase Return)"
-                value={pdfProps?.totalPurchases}
+                value={
+                  pdfProps?.total_purchases
+                    ? currencyPositionFormatter(pdfProps.total_purchases)
+                    : null
+                }
               />
               <ReportPDFLabelValueDisplay
+                width="180"
                 label="Money In"
-                value={pdfProps?.moneyIn}
+                value={
+                  pdfProps?.money_in
+                    ? currencyPositionFormatter(pdfProps.money_in)
+                    : null
+                }
               />
               <ReportPDFLabelValueDisplay
+                width="180"
                 label="Money Out"
-                value={pdfProps?.moneyOut}
+                value={
+                  pdfProps?.money_out
+                    ? currencyPositionFormatter(pdfProps.money_out)
+                    : null
+                }
               />
               <ReportPDFLabelValueDisplay
+                width="180"
+                weight="500"
                 label="Closing Balance"
                 color="dark"
-                value={pdfProps?.balance}
+                value={
+                  pdfProps?.balance
+                    ? currencyPositionFormatter(pdfProps.balance)
+                    : null
+                }
               />
             </View>
           </ReportPDFInfoSection>

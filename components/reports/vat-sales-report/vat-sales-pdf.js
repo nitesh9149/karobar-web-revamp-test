@@ -16,6 +16,7 @@ import {
   ReportPDFTableInfo,
 } from "../reports-pdf-components";
 import { useBridgeContext } from "@/context/bridge-context";
+import { VAT_REPORT_TYPE_TITLE } from "./vat-sales-report-section";
 
 export const VATSalesPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
@@ -28,7 +29,9 @@ export const VATSalesPdf = ({ reports, pdfProps }) => {
           <ReportPDFSeparator />
           <ReportPDFInfoSection>
             <View style={pdfStyle.flexCol}>
-              <Text style={pdfStyle.reportTitle}>VAT Sales Report</Text>
+              <Text style={pdfStyle.reportTitle}>
+                VAT {VAT_REPORT_TYPE_TITLE[pdfProps?.type]} Report
+              </Text>
               <ReportPDFLabelValueDisplay
                 label="From"
                 type="date"

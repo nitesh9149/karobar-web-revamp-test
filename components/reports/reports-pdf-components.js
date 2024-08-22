@@ -167,13 +167,18 @@ export const ReportPDFPrint = ({ children, disabled = false }) => {
 
 export const ReportPDFInfoSection = ({ children }) => {
   const { pdfStyle } = usePDFStyle();
-  return <View style={pdfStyle.justifyBetween}>{children}</View>;
+  return (
+    <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}>
+      {children}
+    </View>
+  );
 };
 
 export const ReportPDFLabelValueDisplay = ({
   label,
   value,
   weight = 400,
+  width = 55,
   color = "light",
   type,
 }) => {
@@ -181,7 +186,7 @@ export const ReportPDFLabelValueDisplay = ({
   if (!value) return null;
   return (
     <View style={pdfStyle.flexRow}>
-      <View style={{ width: type === "date" ? 35 * scale : 55 * scale }}>
+      <View style={{ width: type === "date" ? 35 * scale : width * scale }}>
         <Text
           style={{
             ...pdfStyle.bodySm,

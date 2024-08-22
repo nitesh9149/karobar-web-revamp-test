@@ -32,7 +32,12 @@ import {
 } from "@/features/parties/queries-mutations";
 import { getPartiesList } from "@/features/parties/services";
 import { AllPartyPdf } from "./all-party-pdf";
-import { useReportsAllPartyOverview } from "@/features/reports/queries-mutations";
+import {
+  useReportsAllParty,
+  useReportsAllPartyOverview,
+} from "@/features/reports/queries-mutations";
+import { getReportsAllParty } from "@/features/reports/services";
+import { ReportCard, ReportCardWrapper } from "../report-card";
 
 const STOCK_QUANTITY_COLUMN_MAP = [
   { column: "Party Name", accessor: (value) => value?.name },
@@ -42,11 +47,11 @@ const STOCK_QUANTITY_COLUMN_MAP = [
   },
   {
     column: "Receivable",
-    accessor: (value) => value?.balance > 0 && value.balance,
+    accessor: (value) => value?.amount > 0 && value.amount,
   },
   {
     column: "Payable",
-    accessor: (value) => value?.balance < 0 && value.balance,
+    accessor: (value) => value?.amount < 0 && value.amount,
   },
 ];
 
@@ -76,7 +81,7 @@ const ALlPartyReportSection = () => {
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
-    useInfinitePartiesList({
+    useReportsAllParty({
       params: { ...filterObj },
     });
 
@@ -103,9 +108,11 @@ const ALlPartyReportSection = () => {
             totalEntries: partiesCount,
             fromDate: selectedDate?.from,
             toDate: selectedDate?.to,
+            receivable: overview?.to_receive,
+            payable: overview?.to_give,
           }}
           columnMap={STOCK_QUANTITY_COLUMN_MAP}
-          fetchFn={getPartiesList}
+          fetchFn={getReportsAllParty}
           querykeyFn={partyKeys.infiniteList}
           pdfComponent={AllPartyPdf}
         />
@@ -156,8 +163,18 @@ const ALlPartyReportSection = () => {
           </Select>
           <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
         </div>
+        <ReportCardWrapper>
+          <ReportCard
+            amount={overview?.to_receive ?? 0}
+            description="Total Receivables"
+          />
+          <ReportCard
+            amount={Math.abs(overview?.to_give ?? 0)}
+            description="Total Payables"
+          />
+        </ReportCardWrapper>
         {!isLoading && partiesCount < 1 ? (
-          <NotFoundSection title="No Parties Found" />
+          <NotFoundSection type="parties" title="No Parties Data Found" />
         ) : (
           <Table
             ref={tableContainerRef}
@@ -176,7 +193,7 @@ const ALlPartyReportSection = () => {
               {isLoading ? (
                 <TableSkeleton col={4} />
               ) : (
-                partiesData?.map(({ idx, name, phone_number, balance }) => (
+                partiesData?.map(({ idx, name, phone_number, amount }) => (
                   <TableRow key={idx}>
                     <TableCell>
                       {name ? (
@@ -187,13 +204,13 @@ const ALlPartyReportSection = () => {
                     </TableCell>
                     <TableCell>{phone_number || TABLE_FALLBACK_TEXT}</TableCell>
                     <TableCell>
-                      {Number(balance) > 0
-                        ? currencyPositionFormatter(balance ?? 0)
+                      {Number(amount) > 0
+                        ? currencyPositionFormatter(amount ?? 0)
                         : TABLE_FALLBACK_TEXT}
                     </TableCell>
                     <TableCell>
-                      {Number(balance) < 0
-                        ? currencyPositionFormatter(Math.abs(balance ?? 0))
+                      {Number(amount) < 0
+                        ? currencyPositionFormatter(Math.abs(amount ?? 0))
                         : TABLE_FALLBACK_TEXT}
                     </TableCell>
                   </TableRow>
@@ -221,11 +238,11 @@ const partyTypes = [
 
 const partyAmountTypes = [
   {
-    label: "To Recieve",
+    label: "Receivable",
     value: "receivable",
   },
   {
-    label: "To Give",
+    label: "Payable",
     value: "payable",
   },
   {
