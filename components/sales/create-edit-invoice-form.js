@@ -13,7 +13,6 @@ import {
 } from "@/components/ui/form";
 import { DatePicker, Input, PositiveDecimalInput } from "@/components/ui/input";
 import { useFieldArray, useForm } from "react-hook-form";
-import { InvoiceTable } from "./invoice-table";
 import { IconButton } from "@/components/ui/icon-button";
 import {
   ChevronDown,
@@ -56,14 +55,19 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { addDays, differenceInDays, formatISO } from "date-fns";
-import { useCreateOrUpdateSales } from "@/query-mutations/sales";
+import {
+  useCreateOrUpdatePurchase,
+  useCreateOrUpdateQuotation,
+  useCreateOrUpdateSales,
+} from "@/query-mutations/sales";
 import { useShallow } from "zustand/react/shallow";
 import { useRouter } from "next/router";
 import { PrefixAndSerialInput } from "@/components/prefix-and-serial-input";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 import { useBusinessStore } from "@/stores/business";
+import { InvoiceTable } from "./invoice-table";
 
-function CreateEditSalesForm({
+function CreateEditInvoiceForm({
   type,
   editMode = false,
   prevSerialNumber,
@@ -73,8 +77,10 @@ function CreateEditSalesForm({
   showDiscountSection = false,
   showTaxSection = false,
   showRoundoffSection = false,
+  isConvertToSale = false,
 }) {
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
+  const [generateInvoice, setGenerateInvoice] = useState(false);
   const [showDiscount, setShowDiscount] = useState(showDiscountSection);
   const [showTax, setShowTax] = useState(showTaxSection);
   const [showRoundoff, setShowRoundoff] = useState(showRoundoffSection);
@@ -89,6 +95,13 @@ function CreateEditSalesForm({
   const currencyFormatter = useCurrencyPositionFormatter();
   const { toast } = useToast();
   const router = useRouter();
+
+  const submitBtnRef = useRef();
+
+  const isQuotation = type === "estimate";
+
+  const showPerfixSelect =
+    type === "sale" || type === "sale-return" || type === "estimate";
 
   const { inventorySettings, taxRate, transactionSettings } = useBusinessStore(
     useShallow((state) => {
@@ -120,6 +133,7 @@ function CreateEditSalesForm({
         idx: item.item,
         name: item.item_name,
         sales_price: item.rate,
+        purchase_price: item.rate,
         primary_unit_title: item.primary_unit_title,
         secondary_unit_title: item.secondary_unit_title,
         conversion_rate: item.conversion_rate,
@@ -205,7 +219,6 @@ function CreateEditSalesForm({
     resolver: zodResolver(invoiceSchema),
     defaultValues: defaultValues,
   });
-
 
   const { fields, append, remove } = useFieldArray({
     name: "charges",
@@ -314,6 +327,7 @@ function CreateEditSalesForm({
     watchreceivedAmount,
     isOnCash,
   ]);
+
   const createOrUpdateSalesMutation = useCreateOrUpdateSales({
     editMode,
     onSuccess: (data) => {
@@ -324,11 +338,18 @@ function CreateEditSalesForm({
       if (saveAndAddNewMode) {
         setSaveAndAddNewMode(false);
       } else {
-        router.push("/sales-invoices");
+        if (generateInvoice) {
+          router.push(`/sales-invoices/preview-invoice/?invoiceId=${data.idx}`);
+        } else {
+          router.push(INVOICE_TYPE_LINK[type]);
+        }
       }
+
       toast({
         intent: "successOutline",
-        title: `Sales invoice ${editMode ? "updated" : "created"} successfully`,
+        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} ${
+          editMode ? "updated" : "created"
+        } successfully`,
       });
     },
     onError: ({ response }) => {
@@ -341,6 +362,83 @@ function CreateEditSalesForm({
       });
     },
   });
+
+  const createOrUpdateQuotationMutation = useCreateOrUpdateQuotation({
+    editMode,
+    isConvertToSale,
+    onSuccess: (data) => {
+      if (!editMode) {
+        const invoiceNumber = form.getValues()?.invoiceNumber;
+        updatePrefixInLocalStorage({ [type]: invoiceNumber.prefix });
+      }
+      if (saveAndAddNewMode) {
+        setSaveAndAddNewMode(false);
+      } else {
+        if (generateInvoice) {
+          router.push(`/sales-invoices/preview-invoice/?invoiceId=${data.idx}`);
+        } else {
+          router.push(INVOICE_TYPE_LINK[type]);
+        }
+      }
+
+      toast({
+        intent: "successOutline",
+        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} ${
+          editMode ? "updated" : "created"
+        } successfully`,
+      });
+    },
+    onError: ({ response }) => {
+      const errorMessage =
+        response?.data?.detail?.number?.[0] ??
+        response?.data?.detail?.total_amount?.[0];
+      return toast({
+        intent: "destructiveOutline",
+        title: errorMessage || response?.data?.detail || "Something went wrong",
+      });
+    },
+  });
+
+  const createOrUpdatePurchaseMutation = useCreateOrUpdatePurchase({
+    editMode,
+    onSuccess: (data) => {
+      if (!editMode) {
+        const invoiceNumber = form.getValues()?.invoiceNumber;
+        updatePrefixInLocalStorage({ [type]: invoiceNumber.prefix });
+      }
+      if (saveAndAddNewMode) {
+        setSaveAndAddNewMode(false);
+      } else {
+        if (generateInvoice) {
+          router.push(`/sales-invoices/preview-invoice/?invoiceId=${data.idx}`);
+        } else {
+          router.push(INVOICE_TYPE_LINK[type]);
+        }
+      }
+
+      toast({
+        intent: "successOutline",
+        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} ${
+          editMode ? "updated" : "created"
+        } successfully`,
+      });
+    },
+    onError: ({ response }) => {
+      const errorMessage =
+        response?.data?.detail?.number?.[0] ??
+        response?.data?.detail?.total_amount?.[0];
+      return toast({
+        intent: "destructiveOutline",
+        title: errorMessage || response?.data?.detail || "Something went wrong",
+      });
+    },
+  });
+
+  const invoicePending =
+    createOrUpdateSalesMutation.isPending ||
+    createOrUpdateQuotationMutation.isPending ||
+    createOrUpdatePurchaseMutation.isPending;
+
   function onSubmit(data) {
     let billingItemsError = false;
     const isBillingItems = data.invoiceItems.filter(
@@ -424,15 +522,18 @@ function CreateEditSalesForm({
       data.invoiceNumber
     );
     let formData = new FormData();
-    formData.append("type", type);
+    if (!isQuotation) {
+      formData.append("type", type);
+      formData.append("from_account", data.paymentMode);
+      formData.append("used_amount", data.receivedAmount);
+    }
     formData.append("number", concatenatedSerialNumber);
     formData.append("date", formatISO(new Date(data.date)));
     formData.append("party", data.party.idx === "cash" ? "" : data.party.idx);
-    formData.append("from_account", data.paymentMode);
     formData.append("note", data.remarks);
     formData.append("billing_total", subtotal);
     formData.append("total_amount", data.totalAmount);
-    formData.append("used_amount", data.receivedAmount);
+
     formData.append(
       "meta",
       JSON.stringify({
@@ -473,7 +574,26 @@ function CreateEditSalesForm({
         title: "Please enter valid amount",
       });
     } else {
-      createOrUpdateSalesMutation.mutate(formData);
+      switch (type) {
+        case "sale":
+          if (isConvertToSale) {
+            createOrUpdateQuotationMutation.mutate(formData);
+          } else {
+            createOrUpdateSalesMutation.mutate(formData);
+          }
+          break;
+        case "sale-return":
+          createOrUpdateSalesMutation.mutate(formData);
+          break;
+        case "estimate":
+          createOrUpdateQuotationMutation.mutate(formData);
+          break;
+        case "purchase":
+          createOrUpdatePurchaseMutation.mutate(formData);
+          break;
+        case "purchase-return":
+          createOrUpdatePurchaseMutation.mutate(formData);
+      }
     }
   }
   return (
@@ -498,7 +618,8 @@ function CreateEditSalesForm({
                     autoFocus={
                       !editMode && !transactionSettings.setCashSaleByDefault
                     }
-                    viewOnCashItem
+                    type={type}
+                    viewOnCashItem={!isQuotation}
                     className="min-w-[300px]"
                     contentClassname="min-w-[400px]"
                     placeholder="Search for party"
@@ -513,12 +634,12 @@ function CreateEditSalesForm({
                 name="invoiceNumber"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Invoice No.</FormLabel>
+                    <FormLabel>{INVOICR_TYPE_NUMBER[type]}</FormLabel>
                     <FormControl>
                       <PrefixAndSerialInput
                         type={type}
                         serialNumbers={serialNumbers}
-                        showSelect={type === "sale"}
+                        showSelect={showPerfixSelect}
                         {...field}
                       />
                     </FormControl>
@@ -554,6 +675,7 @@ function CreateEditSalesForm({
           <div className="mb-8">
             <InvoiceTable
               form={form}
+              type={type}
               editMode={editMode}
               inventorySettings={inventorySettings}
               transactionSettings={transactionSettings}
@@ -1037,122 +1159,133 @@ function CreateEditSalesForm({
                   )}
                 />
               </li>
-              {watchTotalAmount > 0 && !isOnCash && (
+              <>
+                {!isQuotation && (
+                  <>
+                    {watchTotalAmount > 0 && !isOnCash && (
+                      <li>
+                        <FormField
+                          control={form.control}
+                          name="receivedAmount"
+                          render={({ field }) => (
+                            <FormItem className="flex-row gap-x-4 justify-between items-center">
+                              <Label className="font-normal text-16 flex-shrink-0 flex items-center gap-x-2">
+                                <Checkbox
+                                  onCheckedChange={(checked) => {
+                                    setReceiveChecked(checked);
+                                    if (checked) {
+                                      field.onChange(watchTotalAmount);
+                                    }
+                                  }}
+                                />
+                                {INVOICR_TYPE_AMOUNT[type]} Amount
+                              </Label>
+                              <FormControl>
+                                <FormItem className="max-w-[250px]">
+                                  <InputWithCurrencyPrefix
+                                    disabled={receiveChecked}
+                                    {...field}
+                                  />
+                                </FormItem>
+                              </FormControl>
+                            </FormItem>
+                          )}
+                        />
+                      </li>
+                    )}
+                    {watchreceivedAmount > 0 &&
+                      !isOnCash &&
+                      !receiveChecked && (
+                        <>
+                          {totalAmountSum > 0 && (
+                            <li className="bg-surface-secondary p-3 rounded-4 flex justify-between">
+                              <BodyMd className="text-secondary-hover">
+                                Balance Due:
+                              </BodyMd>
+                              <BodyMd className="font-medium text-secondary-hover">
+                                {currencyFormatter(
+                                  Math.abs(
+                                    Number(watchTotalAmount) -
+                                      Number(watchreceivedAmount)
+                                  )
+                                )}
+                              </BodyMd>
+                            </li>
+                          )}
+                          {totalAmountSum < 0 && (
+                            <div className="flex flex-col gap-4">
+                              <BodyMd className="flex items-center gap-2 text-error">
+                                <span class="text-icon-error">
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width="20"
+                                    height="20"
+                                    fill="none"
+                                    viewBox="0 0 20 20"
+                                  >
+                                    <path
+                                      fill="#E5484D"
+                                      d="M10 6a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 6zM11 13a1 1 0 11-2 0 1 1 0 012 0z"
+                                    ></path>
+                                    <path
+                                      fill="currentcolor"
+                                      fill-rule="evenodd"
+                                      d="M17 10a7 7 0 11-14 0 7 7 0 0114 0zm-1.5 0a5.5 5.5 0 11-11 0 5.5 5.5 0 0111 0z"
+                                      clip-rule="evenodd"
+                                    ></path>
+                                  </svg>
+                                </span>
+                                <span class="text-error">
+                                  {INVOICR_TYPE_AMOUNT[type]} amount can&apos;t
+                                  be greater than total amount
+                                </span>
+                              </BodyMd>
+                              <li className="bg-surface-primary p-3 rounded-4 flex justify-between">
+                                <BodyMd className="text-primary-hover">
+                                  Change Amount:
+                                </BodyMd>
+                                <BodyMd className="font-medium text-primary-hover">
+                                  {currencyFormatter(
+                                    Math.abs(
+                                      Number(watchTotalAmount) -
+                                        Number(watchreceivedAmount)
+                                    )
+                                  )}
+                                </BodyMd>
+                              </li>
+                            </div>
+                          )}
+                        </>
+                      )}
+                  </>
+                )}
+              </>
+
+              {!isQuotation && (
                 <li>
                   <FormField
                     control={form.control}
-                    name="receivedAmount"
+                    name="paymentMode"
                     render={({ field }) => (
                       <FormItem className="flex-row gap-x-4 justify-between items-center">
-                        <Label className="font-normal text-16 flex-shrink-0 flex items-center gap-x-2">
-                          <Checkbox
-                            onCheckedChange={(checked) => {
-                              setReceiveChecked(checked);
-                              if (checked) {
-                                field.onChange(watchTotalAmount);
-                              }
-                            }}
-                          />
-                          Received Amount
-                        </Label>
-                        <FormControl>
-                          <FormItem className="max-w-[250px]">
-                            <InputWithCurrencyPrefix
-                              disabled={receiveChecked}
-                              {...field}
+                        <FormLabel className="font-normal text-16 flex-shrink-0">
+                          Payment Mode
+                        </FormLabel>
+                        <FormItem className="min-w-[250px]">
+                          <FormControl>
+                            <PaymentSelect
+                              value={field.value}
+                              onChange={(value) => field.onChange(value)}
+                              options={paymentMethods}
                             />
-                          </FormItem>
-                        </FormControl>
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
                       </FormItem>
                     )}
                   />
                 </li>
               )}
-              {watchreceivedAmount > 0 && !isOnCash && !receiveChecked && (
-                <>
-                  {totalAmountSum > 0 && (
-                    <li className="bg-surface-secondary p-3 rounded-4 flex justify-between">
-                      <BodyMd className="text-secondary-hover">
-                        Balance Due:
-                      </BodyMd>
-                      <BodyMd className="font-medium text-secondary-hover">
-                        {currencyFormatter(
-                          Math.abs(
-                            Number(watchTotalAmount) -
-                              Number(watchreceivedAmount)
-                          )
-                        )}
-                      </BodyMd>
-                    </li>
-                  )}
-                  {totalAmountSum < 0 && (
-                    <div className="flex flex-col gap-4">
-                      <BodyMd className="flex items-center gap-2 text-error">
-                        <span class="text-icon-error">
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="20"
-                            height="20"
-                            fill="none"
-                            viewBox="0 0 20 20"
-                          >
-                            <path
-                              fill="#E5484D"
-                              d="M10 6a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 6zM11 13a1 1 0 11-2 0 1 1 0 012 0z"
-                            ></path>
-                            <path
-                              fill="currentcolor"
-                              fill-rule="evenodd"
-                              d="M17 10a7 7 0 11-14 0 7 7 0 0114 0zm-1.5 0a5.5 5.5 0 11-11 0 5.5 5.5 0 0111 0z"
-                              clip-rule="evenodd"
-                            ></path>
-                          </svg>
-                        </span>
-                        <span class="text-error">
-                          Received amount can&apos;t be greater than total
-                          amount
-                        </span>
-                      </BodyMd>
-                      <li className="bg-surface-primary p-3 rounded-4 flex justify-between">
-                        <BodyMd className="text-primary-hover">
-                          Change Amount:
-                        </BodyMd>
-                        <BodyMd className="font-medium text-primary-hover">
-                          {currencyFormatter(
-                            Math.abs(
-                              Number(watchTotalAmount) -
-                                Number(watchreceivedAmount)
-                            )
-                          )}
-                        </BodyMd>
-                      </li>
-                    </div>
-                  )}
-                </>
-              )}
-              <li>
-                <FormField
-                  control={form.control}
-                  name="paymentMode"
-                  render={({ field }) => (
-                    <FormItem className="flex-row gap-x-4 justify-between items-center">
-                      <FormLabel className="font-normal text-16 flex-shrink-0">
-                        Payment Mode
-                      </FormLabel>
-                      <FormItem className="min-w-[250px]">
-                        <FormControl>
-                          <PaymentSelect
-                            value={field.value}
-                            onChange={(value) => field.onChange(value)}
-                            options={paymentMethods}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    </FormItem>
-                  )}
-                />
-              </li>
               {totalAmountSum > 0 && !isOnCash && !receiveChecked && (
                 <li className="flex justify-between gap-3">
                   <FormField
@@ -1225,43 +1358,52 @@ function CreateEditSalesForm({
         <div className="flex justify-end gap-3 mt-8">
           <div className="flex">
             <ButtonWithLoader
-              disabledAndLoading={
-                !saveAndAddNewMode && createOrUpdateSalesMutation?.isPending
-              }
+              disabledAndLoading={!saveAndAddNewMode && invoicePending}
+              ref={submitBtnRef}
               onClick={() => {
                 setSaveAndAddNewMode(false);
               }}
-              className="rounded-tr-none rounded-br-none"
+              className={!editMode && "rounded-tr-none rounded-br-none"}
               intent="primary"
               type="submit"
             >
-              {editMode ? `Update Sales Invoice` : `Save Sales Invoice`}
+              {isConvertToSale
+                ? "Convert To Sale"
+                : editMode
+                ? `Update `
+                : `Save `}
+              {!isConvertToSale && INVOICE_TYPE_TITLE[type]}
             </ButtonWithLoader>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <IconButton
-                  label="Generate Invoice"
-                  className="rounded-tl-none rounded-bl-none bg-fill-primary-hover h-11.5"
-                >
-                  <ChevronDown />
-                </IconButton>
-              </DropdownMenuTrigger>
+            {!editMode && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <IconButton
+                    label="Generate Invoice"
+                    className="rounded-tl-none rounded-bl-none bg-fill-primary-hover h-11.5"
+                  >
+                    <ChevronDown />
+                  </IconButton>
+                </DropdownMenuTrigger>
 
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem>
-                  <DropdownMenuIcon>
-                    <PdfIcon />
-                  </DropdownMenuIcon>
-                  Generate Invoice
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem
+                    onSelect={() => {
+                      setGenerateInvoice(true);
+                      submitBtnRef.current.click();
+                    }}
+                  >
+                    <DropdownMenuIcon>
+                      <PdfIcon />
+                    </DropdownMenuIcon>
+                    Generate Invoice
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
           </div>
           {!editMode && (
             <ButtonWithLoader
-              disabledAndLoading={
-                saveAndAddNewMode && createOrUpdateSalesMutation?.isPending
-              }
+              disabledAndLoading={saveAndAddNewMode && invoicePending}
               className="-order-1"
               intent="outline"
               onClick={() => {
@@ -1364,4 +1506,45 @@ const invoiceSchema = z
       });
     }
   });
-export { CreateEditSalesForm };
+const INVOICE_TYPE_TITLE = {
+  sale: "Sales Invoice",
+  "sale-return": "Sales Return",
+  estimate: "Quotation",
+  purchase: "Purchase Bill",
+  "purchase-return": "Purchase Return",
+};
+const INVOICE_TYPE_MESSAGE_TITLE = {
+  sale: "Sales invoice",
+  "sale-return": "Sales return",
+  estimate: "Quotation",
+  purchase: "Purchase bill",
+  "purchase-return": "Purchase return",
+};
+const INVOICE_TYPE_LINK = {
+  sale: "/sales-invoices",
+  "sale-return": "/sales-return",
+  estimate: "/quotations",
+  purchase: "/purchase",
+  "purchase-return": "/purchase-return",
+};
+const INVOICR_TYPE_NUMBER = {
+  sale: "Invoice No.",
+  "sale-return": "Return No.",
+  estimate: "Quotation No.",
+  purchase: "Bill No.",
+  "purchase-return": "Return No.",
+};
+const INVOICR_TYPE_AMOUNT = {
+  sale: "Received",
+  "sale-return": "Paid",
+  purchase: "Paid",
+  "purchase-return": "Received",
+};
+export {
+  CreateEditInvoiceForm,
+  INVOICE_TYPE_TITLE,
+  INVOICE_TYPE_MESSAGE_TITLE,
+  INVOICE_TYPE_LINK,
+  INVOICR_TYPE_NUMBER,
+  INVOICR_TYPE_AMOUNT,
+};

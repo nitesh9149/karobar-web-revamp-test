@@ -1,5 +1,5 @@
 import { SettingsIcon } from "@/components/icons";
-import { CreateEditSalesForm } from "@/components/sales/sales-invoices/create-edit-sales-form";
+import { CreateEditInvoiceForm } from "@/components/sales/create-edit-invoice-form";
 import { IconButton } from "@/components/ui/icon-button";
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -22,7 +22,7 @@ import { InvoiceLayoutWrapper } from "@/layouts/dashboard";
 import { NextSeo } from "next-seo";
 import { useRouter } from "next/router";
 
-export default function CreateSalesPage() {
+export default function EditSalesPage() {
   const { data: paymentMethods, isLoading: isLoadingPaymentAccount } =
     usePaymentAccounts();
 
@@ -55,7 +55,7 @@ export default function CreateSalesPage() {
           {isLoading ? (
             <InvoiceLoadingSkeleton />
           ) : (
-            <CreateEditSalesForm
+            <CreateEditInvoiceForm
               type="sale"
               editMode={true}
               transactionDetail={transactionDetail}
@@ -140,4 +140,4 @@ function InvoiceLoadingSkeleton() {
   );
 }
 export { InvoiceLoadingSkeleton };
-InvoiceLayoutWrapper(CreateSalesPage);
+InvoiceLayoutWrapper(EditSalesPage);

@@ -1,6 +1,6 @@
 "use client";
 import { PlusIcon, SettingsIcon } from "@/components/icons";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { PageActions } from "@/components/ui/page";
 import {
@@ -15,15 +15,23 @@ function PurchaseReturnPageAction() {
       <PageActions className="max-[600px]:ml-auto max-[600px]:flex-row-reverse max-[600px]:flex-grow flex-row">
         <Tooltip>
           <TooltipTrigger asChild>
-            <IconButton intent="neutralOutline">
+            <IconButton
+              href="/settings/feature-settings/transactions"
+              intent="neutralOutline"
+            >
               <SettingsIcon />
             </IconButton>
           </TooltipTrigger>
           <TooltipContent title="Transaction Settings" />
         </Tooltip>
-        <Button className="w-full" size="2" iconStart={PlusIcon}>
+        <ButtonLink
+          href="/purchase-return/create-purchase-return"
+          className="w-full"
+          size="2"
+          iconStart={PlusIcon}
+        >
           Create Purchase Return
-        </Button>
+        </ButtonLink>
       </PageActions>
     </>
   );

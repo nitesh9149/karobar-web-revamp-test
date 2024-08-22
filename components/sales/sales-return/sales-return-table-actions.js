@@ -20,8 +20,10 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
-function SalesReturnTableActions({ children }) {
+import { useRouter } from "next/router";
+function SalesReturnTableActions({ children, idx }) {
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
+  const router = useRouter();
   return (
     <>
       <DropdownMenu>
@@ -32,7 +34,9 @@ function SalesReturnTableActions({ children }) {
           <TooltipContent title="More Actions" />
         </Tooltip>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem>
+          <DropdownMenuItem
+            onSelect={() => router.push("/sales-return/" + idx)}
+          >
             <DropdownMenuIcon>
               <EditIcon />
             </DropdownMenuIcon>

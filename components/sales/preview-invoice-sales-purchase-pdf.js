@@ -17,6 +17,10 @@ import {
   usePDFStyle,
 } from "@/components/pdf-components";
 import { capitalize } from "@/utils";
+import {
+  INVOICR_TYPE_AMOUNT,
+  INVOICR_TYPE_NUMBER,
+} from "./create-edit-invoice-form";
 
 const InfoText = ({ label, value }) => {
   const { scale, pdfStyle } = usePDFStyle();
@@ -77,9 +81,12 @@ const InvoiceDetailsection = ({ invoiceDetails, type = "standard" }) => {
             />
           </View>
           <View style={pdfStyle.paymentDetailCol}>
-            <InfoText label="Invoice No:" value={invoiceDetails?.number} />
             <InfoText
-              label="Date:"
+              label={INVOICR_TYPE_NUMBER[invoiceDetails?.type]}
+              value={invoiceDetails?.number}
+            />
+            <InfoText
+              label="Invoice Date:"
               value={
                 invoiceDetails?.date
                   ? dateFormatter(new Date(invoiceDetails.date))
@@ -158,7 +165,11 @@ const InvoiceTable = ({ billingItems, type = "standard" }) => {
   return (
     <PDFInvoiceTable>
       <PDFTableRow>
-        <PDFInvoiceTableHead backgroundColor={backgroundColor} color={color} flexBasis="6%">
+        <PDFInvoiceTableHead
+          backgroundColor={backgroundColor}
+          color={color}
+          flexBasis="6%"
+        >
           S.N
         </PDFInvoiceTableHead>
         <PDFInvoiceTableHead
@@ -349,16 +360,16 @@ const BillingDetailSection = ({ invoiceDetails, type = "standard" }) => {
     <View style={{ ...pdfStyle.flexCol, rowGap: 6 * scale }}>
       <View style={pdfStyle.flexRow}>
         <PDFBodySm style={{ width: "90px" }}>Sub Total:</PDFBodySm>
-        <PDFBodyNormal>
-          {currencyPositionFormatter(subtotal)}
-        </PDFBodyNormal>
+        <PDFBodyNormal>{currencyPositionFormatter(subtotal)}</PDFBodyNormal>
       </View>
       {Number(invoiceDetails?.details.discount_percent) && (
         <View style={pdfStyle.flexRow}>
           <PDFBodySm style={{ width: "90px" }}>
             Discount({Number(invoiceDetails?.details.discount_percent)}%):
           </PDFBodySm>
-          <PDFBodyNormal>{currencyPositionFormatter(discountAmount)}</PDFBodyNormal>
+          <PDFBodyNormal>
+            {currencyPositionFormatter(discountAmount)}
+          </PDFBodyNormal>
         </View>
       )}
       {Number(invoiceDetails?.details.tax_percent) && (
@@ -372,7 +383,9 @@ const BillingDetailSection = ({ invoiceDetails, type = "standard" }) => {
       {additionalCharges?.map((charge, i) => (
         <View key={i} style={pdfStyle.flexRow}>
           <PDFBodySm style={{ width: "90px" }}>{charge.title}</PDFBodySm>
-          <PDFBodyNormal>{currencyPositionFormatter(charge.charge)}</PDFBodyNormal>
+          <PDFBodyNormal>
+            {currencyPositionFormatter(charge.charge)}
+          </PDFBodyNormal>
         </View>
       ))}
       {roundOff && (
@@ -388,8 +401,12 @@ const BillingDetailSection = ({ invoiceDetails, type = "standard" }) => {
       </View>
       {receivedAmount && (
         <View style={pdfStyle.flexRow}>
-          <PDFBodySm style={{ width: "90px" }}>Received Amount:</PDFBodySm>
-          <PDFBodyNormal>{currencyPositionFormatter(receivedAmount)}</PDFBodyNormal>
+          <PDFBodySm style={{ width: "90px" }}>
+            {INVOICR_TYPE_AMOUNT[invoiceDetails?.type]} Amount:
+          </PDFBodySm>
+          <PDFBodyNormal>
+            {currencyPositionFormatter(receivedAmount)}
+          </PDFBodyNormal>
         </View>
       )}
       {receivedAmount && (
@@ -441,6 +458,10 @@ const SignatureSection = () => {
 
 const INVOICE_PDF_TYPE_TITLE = {
   sale: "SALES INVOICE",
+  "sale-return": "SALES RETURN",
+  estimate: "QUOTATION",
+  purchase: "PURCHASE BILL",
+  "purchase-return": "PURCHASE RETURN",
 };
 
 const StandardPreviewInvoicePdf = ({

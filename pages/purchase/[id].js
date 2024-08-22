@@ -1,0 +1,82 @@
+import { SettingsIcon } from "@/components/icons";
+import { CreateEditInvoiceForm } from "@/components/sales/create-edit-invoice-form";
+import { IconButton } from "@/components/ui/icon-button";
+import { Page, PageActions, PageHeader } from "@/components/ui/page";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableHead,
+  TableHeader,
+  TableRow,
+  TableSkeleton,
+} from "@/components/ui/table";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import { useTransactionDetail } from "@/features/transaction/queries-mutations";
+import { InvoiceLayoutWrapper } from "@/layouts/dashboard";
+import { NextSeo } from "next-seo";
+import { useRouter } from "next/router";
+import { InvoiceLoadingSkeleton } from "../sales-invoices/[id]";
+
+export default function EditPurchasePage() {
+  const { data: paymentMethods, isLoading: isLoadingPaymentAccount } =
+    usePaymentAccounts();
+
+  const router = useRouter();
+
+  const { data: transactionDetail, isLoading: isLoadingTransactions } =
+    useTransactionDetail(router.query.id);
+
+  const isLoading = isLoadingPaymentAccount || isLoadingTransactions;
+  return (
+    <>
+      <NextSeo title="Edit Purchase Bill" />
+      <Page className="bg-secondary">
+        <PageHeader back title="Edit Purchase Bill">
+          <PageActions>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <IconButton
+                  href="/settings/feature-settings/transactions"
+                  intent="neutralOutline"
+                >
+                  <SettingsIcon />
+                </IconButton>
+              </TooltipTrigger>
+              <TooltipContent title="Transaction Settings" />
+            </Tooltip>
+          </PageActions>
+        </PageHeader>
+        <div className="min-h-16 mt-7 mb-8">
+          {isLoading ? (
+            <InvoiceLoadingSkeleton />
+          ) : (
+            <CreateEditInvoiceForm
+              type="purchase"
+              editMode={true}
+              transactionDetail={transactionDetail}
+              paymentMethods={paymentMethods}
+              showDiscountSection={
+                Number(transactionDetail?.details.discount_percent) > 0
+                  ? true
+                  : false
+              }
+              showTaxSection={
+                transactionDetail?.details.tax_percent === null ? false : true
+              }
+              showRoundoffSection={
+                Number(transactionDetail?.details.round_off) != 0 ? true : false
+              }
+            />
+          )}
+        </div>
+      </Page>
+    </>
+  );
+}
+InvoiceLayoutWrapper(EditPurchasePage);

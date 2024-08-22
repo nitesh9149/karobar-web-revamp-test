@@ -6,6 +6,7 @@ import {
 } from "@/components/purchase/purchase/filter";
 import { PurchasePageAction } from "@/components/purchase/purchase/purchase-page-actions";
 import { PurchaseTable } from "@/components/purchase/purchase/purchase-table";
+import { SalesTable } from "@/components/sales/sales-invoices/sales-table";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -69,8 +70,9 @@ export default function PurchaseListPage() {
               status={status}
               setStatus={setStatus}
             />
-            <PurchaseTable
-              purchaseList={purchaseList}
+            <SalesTable
+              type="purchase"
+              salesList={purchaseList}
               isLoading={isLoading}
               fetchNextPage={fetchNextPage}
               hasNextPage={hasNextPage}

@@ -9,7 +9,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { AddNewItemDialog } from "../add-new-item-dialog";
 import {
   Tooltip,
   TooltipContent,
@@ -19,6 +18,7 @@ import { cn } from "@/utils";
 import { IconButton } from "@/components/ui/icon-button";
 import { useEffect, useState } from "react";
 import { useUserStore } from "@/stores/user";
+import { AddNewItemDialog } from "./add-new-item-dialog";
 
 const InvoiceTableRow = ({
   settings,
@@ -33,6 +33,7 @@ const InvoiceTableRow = ({
   append,
   remove,
   transactionItem,
+  type,
 }) => {
   const [showItemDialog, setShowItemDialog] = useState(false);
   const [itemName, setItemName] = useState("");
@@ -48,9 +49,19 @@ const InvoiceTableRow = ({
     transactionItem?.secondary_unit_sales_price || 0
   );
 
+  const isPurchase = type === "purchase" || type === "purchase-return";
+
   const invoiceItems = form.watch("invoiceItems");
 
   const quantity = invoiceItems[index]?.quantity;
+
+  const SaleOrPurchasePrice = isPurchase
+    ? invoiceItems[index].name?.purchase_price
+    : invoiceItems[index].name?.sales_price;
+
+  const transactionSaleOrPurchasePrice = isPurchase
+    ? transactionItem?.purchase_price
+    : transactionItem?.sales_price;
 
   const rate = invoiceItems[index]?.rate;
 
@@ -150,7 +161,9 @@ const InvoiceTableRow = ({
                       form.setValue(`invoiceItems.${index}.quantity`, 1);
                       form.setValue(
                         `invoiceItems.${index}.rate`,
-                        Number(data?.sales_price)
+                        isPurchase
+                          ? Number(data?.purchase_price)
+                          : Number(data?.sales_price)
                       );
                       form.setValue(
                         `invoiceItems.${index}.taxPercent`,
@@ -240,20 +253,19 @@ const InvoiceTableRow = ({
                     Number(quantity) >= wholeSale.wholesaleQuantity &&
                     wholeSale.wholesaleQuantity
                       ? wholeSale.wholesalePrice
-                      : invoiceItems[index].name.sales_price;
+                      : SaleOrPurchasePrice;
                   const salesPrice =
-                    secondaryUnitSalesPrice && conversionRate
+                    secondaryUnitSalesPrice && conversionRate && !isPurchase
                       ? secondaryUnitSalesPrice
                       : conversionRate
                       ? Number(
                           (
-                            Number(invoiceItems[index].name.sales_price) /
-                            conversionRate
+                            Number(SaleOrPurchasePrice) / conversionRate
                           ).toFixed(2)
                         )
                       : Number(
                           editMode && transactionItem
-                            ? transactionItem?.sales_price
+                            ? transactionSaleOrPurchasePrice
                             : wholesalePriceOrSalePrice
                         );
 
@@ -280,10 +292,9 @@ const InvoiceTableRow = ({
                     wholeSale.wholesaleQuantity &&
                     !isSecondaryUnitEnabled
                   ) {
-                    const salesPrice = invoiceItems[index].name.sales_price;
                     form.setValue(
                       `invoiceItems.${index}.rate`,
-                      Number(salesPrice)
+                      Number(SaleOrPurchasePrice)
                     );
                   }
                   if (!value) {
