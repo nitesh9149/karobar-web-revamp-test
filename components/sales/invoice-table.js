@@ -11,8 +11,8 @@ import {
 import { BodySm } from "@/components/ui/typography";
 import { useFieldArray } from "react-hook-form";
 import { Fragment } from "react";
-import { InvoiceTableRow } from "./invoice-table-row";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { InvoiceTableRow } from "./invoice-table-row";
 
 function InvoiceTable({
   form,
@@ -22,6 +22,7 @@ function InvoiceTable({
   transactionItems,
   taxRate,
   editMode,
+  type
 }) {
   const currencyFormatter = useCurrencyPositionFormatter();
 
@@ -81,6 +82,7 @@ function InvoiceTable({
                 remove={remove}
                 update={update}
                 transactionItem={transactionItems?.[index]}
+                type={type}
               />
             ))}
             <TableRow className="border-none">

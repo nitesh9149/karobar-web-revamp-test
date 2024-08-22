@@ -1,5 +1,6 @@
 import React, { Fragment, useEffect, useRef, useState } from "react";
 import {
+  AutoRenewIcon,
   DownloadIcon,
   EditIcon,
   PdfIcon,
@@ -42,7 +43,7 @@ import {
   DialogFooterBordered,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button, ButtonLink, buttonVariants } from "@/components/ui/button";
 import { useTransactionDetail } from "@/features/transaction/queries-mutations";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ImageUploadSkeleton } from "../transactions-form-skeletons";
@@ -56,13 +57,27 @@ import { useBusinessStore } from "@/stores/business";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
+import {
+  INVOICE_TYPE_TITLE,
+  INVOICR_TYPE_AMOUNT,
+  INVOICR_TYPE_NUMBER,
+} from "../create-edit-invoice-form";
+import Image from "next/image";
 
-function SalesTable({ salesList, isLoading, hasNextPage, fetchNextPage }) {
+function SalesTable({
+  type,
+  salesList,
+  isLoading,
+  hasNextPage,
+  fetchNextPage,
+}) {
   const containerRef = useRef();
   const { ref, inView } = useInView({
     rootMargin: "0px 0px 200px 0px",
     root: containerRef.current,
   });
+
+  const isQuotation = type === "estimate";
 
   useEffect(() => {
     if (hasNextPage && inView) {
@@ -76,19 +91,25 @@ function SalesTable({ salesList, isLoading, hasNextPage, fetchNextPage }) {
         <Table ref={containerRef}>
           <TableHeader className="sticky top-0 z-10">
             <TableRow>
-              <TableHead>Invoice No.</TableHead>
+              <TableHead>{INVOICR_TYPE_NUMBER[type]}</TableHead>
               <TableHead>Party Name</TableHead>
               <TableHead>Date</TableHead>
-              <TableHead>Status</TableHead>
+              {!isQuotation && <TableHead>Status</TableHead>}
               <TableHead>Total Amount</TableHead>
-              <TableHead>Unpaid Amount</TableHead>
+              <TableHead>
+                {isQuotation ? "Valid Upto" : "Unpaid Amount"}
+              </TableHead>
               <TableHead>Action</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {!isLoading ? (
               salesList?.map((sale) => (
-                <SalesTableRow key={sale.idx} sale={sale} />
+                <SalesTableRow
+                  key={sale.idx}
+                  sale={sale}
+                  isQuotation={isQuotation}
+                />
               ))
             ) : (
               <TableSkeleton col={7} row={20} />
@@ -119,7 +140,7 @@ function ViewDueAmountAndPeriod({ totalAmount, usedAmount, dueDate }) {
     TABLE_FALLBACK_TEXT
   );
 }
-const SalesTableRow = ({ sale }) => {
+const SalesTableRow = ({ sale, isQuotation }) => {
   const [showSalesDialog, setShowSalesDialog] = useState(false);
   const {
     idx,
@@ -130,10 +151,10 @@ const SalesTableRow = ({ sale }) => {
     used_amount,
     due_date,
     images,
+    type,
     from_account_name,
   } = sale;
   const currencyFormatter = useCurrencyPositionFormatter();
-
   return (
     <>
       <TableRow
@@ -156,30 +177,52 @@ const SalesTableRow = ({ sale }) => {
         <TableCell>
           <DateTooltip date={date} />
         </TableCell>
-        <TableCell>
-          <Badge
-            intent={
-              getInvoiceStatus(total_amount, used_amount) === "PAID"
-                ? "primarySoft"
-                : getInvoiceStatus(total_amount, used_amount) === "UNPAID"
-                ? "errorSoft"
-                : "cyanSoft"
-            }
-          >
-            {getInvoiceStatus(total_amount, used_amount)}
-          </Badge>
-        </TableCell>
+        {!isQuotation && (
+          <TableCell>
+            <Badge
+              intent={
+                getInvoiceStatus(total_amount, used_amount) === "PAID"
+                  ? "primarySoft"
+                  : getInvoiceStatus(total_amount, used_amount) === "UNPAID"
+                  ? "errorSoft"
+                  : "cyanSoft"
+              }
+            >
+              {getInvoiceStatus(total_amount, used_amount)}
+            </Badge>
+          </TableCell>
+        )}
         <TableCell>{currencyFormatter(total_amount)}</TableCell>
         <TableCell>
-          <ViewDueAmountAndPeriod
-            totalAmount={total_amount}
-            usedAmount={used_amount}
-            date={date}
-            dueDate={due_date}
-          />
+          {isQuotation ? (
+            <>
+              {due_date ? <DateTooltip date={due_date} /> : TABLE_FALLBACK_TEXT}
+            </>
+          ) : (
+            <ViewDueAmountAndPeriod
+              totalAmount={total_amount}
+              usedAmount={used_amount}
+              date={date}
+              dueDate={due_date}
+            />
+          )}
         </TableCell>
-        <TableCell onClick={(e) => e.stopPropagation()}>
-          <div className="gap-x-6 flex items-center">
+        <TableCell
+          className={isQuotation ? "w-[250px] pl-0" : ""}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="gap-x-6 flex items-center justify-end w-fit">
+            {isQuotation && (
+              <ButtonLink
+                iconStart={AutoRenewIcon}
+                intent="ghost"
+                size="2"
+                href={`/quotations/convert-to-sale/${idx}`}
+                className="min-w-[10rem]"
+              >
+                Convert To Sale
+              </ButtonLink>
+            )}
             <Tooltip>
               <TooltipTrigger asChild>
                 <IconButton
@@ -190,9 +233,9 @@ const SalesTableRow = ({ sale }) => {
                   <PdfIcon />
                 </IconButton>
               </TooltipTrigger>
-              <TooltipContent title="Preview Invoice" />
+              <TooltipContent title={"Preview " + INVOICE_TYPE_TITLE[type]} />
             </Tooltip>
-            <SalesTableActions idx={idx}>
+            <SalesTableActions idx={idx} type={type}>
               <IconButton
                 label="More Actions"
                 intent="neutralSoft"
@@ -207,7 +250,7 @@ const SalesTableRow = ({ sale }) => {
       <Dialog open={showSalesDialog} onOpenChange={setShowSalesDialog}>
         <DialogContentBordered
           className="max-w-[1100px] bg-background overflow-hidden"
-          title={"Sales Invoice#1"}
+          title={INVOICE_TYPE_TITLE[type] + " #" + number}
           headerClassName="bg-secondary"
         >
           <SalesDialogContent idx={idx} />
@@ -232,12 +275,11 @@ const SalesDialogContent = ({ idx }) => {
       invoiceSettings: state.settings.invoiceSettings,
     }))
   );
-  const { data: paymentMethods, isPaymentMethodsLoading } =
-    usePaymentAccounts();
+  const { data: paymentMethods } = usePaymentAccounts();
   const accountDetail = paymentMethods?.find(
     (account) => account.idx == invoiceSettings?.defaultAccount
   );
-  
+
   const subtotal =
     Number(invoiceDetails?.billing_total) > 0
       ? Number(invoiceDetails?.billing_total)
@@ -317,7 +359,7 @@ const SalesDialogContent = ({ idx }) => {
                 <ul className="space-y-3">
                   <li className="flex">
                     <BodyMd className="text-default-secondary w-[123px]">
-                      Invoice No.
+                      {INVOICR_TYPE_NUMBER[invoiceDetails?.type]}
                     </BodyMd>
                     <BodyMd className="font-medium">
                       #{invoiceDetails.number}
@@ -331,14 +373,16 @@ const SalesDialogContent = ({ idx }) => {
                       {dateFormatter(new Date(invoiceDetails.date))}
                     </BodyMd>
                   </li>
-                  <li className="flex">
-                    <BodyMd className="text-default-secondary w-[123px]">
-                      Payment Mode:
-                    </BodyMd>
-                    <BodyMd className="font-medium">
-                      {invoiceDetails.from_account_name}
-                    </BodyMd>
-                  </li>
+                  {invoiceDetails.from_account_name && (
+                    <li className="flex">
+                      <BodyMd className="text-default-secondary w-[123px]">
+                        Payment Mode:
+                      </BodyMd>
+                      <BodyMd className="font-medium">
+                        {invoiceDetails.from_account_name}
+                      </BodyMd>
+                    </li>
+                  )}
                   {invoiceDetails.due_date && (
                     <li className="flex">
                       <BodyMd className="text-default-secondary w-[123px]">
@@ -407,10 +451,23 @@ const SalesDialogContent = ({ idx }) => {
                       Attach Images
                     </Label>
                   )}
-                  <ImageGridWithPreviews
-                    imageClassName="w-16 h-16"
-                    images={invoiceDetails?.images?.map((image) => image.image)}
-                  />
+                  <div className="flex gap-1">
+                    {invoiceDetails?.images?.map(({ idx, image }) => (
+                      <figure
+                        key={idx}
+                        className="relative w-16 h-16 rounded-1 overflow-hidden"
+                      >
+                        <a href={image} target="_blank">
+                          <Image
+                            alt={`image_${idx + 1}`}
+                            fill
+                            className="object-cover"
+                            src={image}
+                          />
+                        </a>
+                      </figure>
+                    ))}
+                  </div>
                 </div>
                 <ul className="space-y-3 min-w-[20rem]">
                   {invoiceDetails.billing_total > 0 && (
@@ -475,7 +532,7 @@ const SalesDialogContent = ({ idx }) => {
                   {receivedAmount > 0 && (
                     <li className="flex justify-between">
                       <BodyMd className="text-default-secondary">
-                        Received Amount
+                        {INVOICR_TYPE_AMOUNT[invoiceDetails?.type]} Amount
                       </BodyMd>
                       <BodyMd className="font-medium">
                         {currencyFormatter(receivedAmount)}
@@ -660,10 +717,6 @@ const SalesDialogSkeleton = () => {
       </DialogFooterBordered>
     </>
   );
-};
-
-const INVOICE_TYPE_TITLE = {
-  sale: "Sales Invoice",
 };
 
 export { SalesTable, ViewDueAmountAndPeriod };
