@@ -16,7 +16,7 @@ import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { TextHoverCard } from "@/components/hover-cards";
 import {
-  businessReportsKeys,
+  cashRelatedReportKeys,
   useReportsCashStatement,
   useReportsCashStatementOverview,
   useReportsVATSale,
@@ -109,7 +109,7 @@ const CashInHandReportSection = () => {
           }}
           columnMap={VAT_SALES_COLUMN_MAP}
           fetchFn={getReportsCashStatment}
-          querykeyFn={businessReportsKeys.cashStatementInfiniteList}
+          querykeyFn={cashRelatedReportKeys.cashStatementInfiniteList}
           pdfComponent={CashInHandPdf}
         />
         <div className="flex items-start justify-start flex-wrap gap-3">

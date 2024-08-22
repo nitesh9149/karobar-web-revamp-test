@@ -16,7 +16,7 @@ import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { TextHoverCard } from "@/components/hover-cards";
 import {
-  businessReportsKeys,
+  cashRelatedReportKeys,
   useReportsVATSale,
   useReportsVATSaleOverview,
 } from "@/features/reports/queries-mutations";
@@ -31,9 +31,9 @@ import { ReportCard, ReportCardWrapper } from "../report-card";
 const VAT_SALES_COLUMN_MAP = [
   { column: "Invoice No.", accessor: (value) => value?.number },
   { column: "Party Name", accessor: (value) => value?.party_name },
-  { column: "Taxable Name", accessor: (value) => value?.tax_amount },
-  { column: "VAT Name", accessor: (value) => value?.after_discount_amount },
-  { column: "Total Name", accessor: (value) => value?.total_amount },
+  { column: "Taxable Amount", accessor: (value) => value?.tax_amount },
+  { column: "VAT Amount", accessor: (value) => value?.after_discount_amount },
+  { column: "Total Amount", accessor: (value) => value?.total_amount },
 ];
 
 const VATSalesReportSection = () => {
@@ -94,7 +94,7 @@ const VATSalesReportSection = () => {
           }}
           columnMap={VAT_SALES_COLUMN_MAP}
           fetchFn={getReportsVATSale}
-          querykeyFn={businessReportsKeys.vatSaleInfiniteList}
+          querykeyFn={cashRelatedReportKeys.vatSaleInfiniteList}
           pdfComponent={VATSalesPdf}
         />
         <div className="flex items-start justify-start flex-wrap gap-3">

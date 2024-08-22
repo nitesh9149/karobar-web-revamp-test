@@ -94,6 +94,14 @@ function getReportsBankStatment(params) {
     return response.data;
   };
 }
+function getReportsDiscount(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get("/reports/discount-report/", {
+      params: { page: pageParam, ...params },
+    });
+    return response.data;
+  };
+}
 function getAllPartyOverview(params) {
   return async ({ pageParam }) => {
     const response = await authAxios.get("/reports/parties-breakdown/", {
@@ -126,6 +134,14 @@ function getBankStatementOverview(params) {
     return response.data;
   };
 }
+function getDiscountOverview(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get("/reports/discount-report-overview/", {
+      params: { page: pageParam, ...params },
+    });
+    return response.data;
+  };
+}
 
 export {
   getReportsStockSummary,
@@ -138,9 +154,11 @@ export {
   getReportsVATSale,
   getReportsCashStatment,
   getReportsBankStatment,
+  getReportsDiscount,
   getPartyStatementOverview,
   getAllPartyOverview,
   getVATSaleOverview,
   getCashStatementOverview,
   getBankStatementOverview,
+  getDiscountOverview,
 };

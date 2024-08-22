@@ -7,9 +7,11 @@ import {
   getAllPartyOverview,
   getBankStatementOverview,
   getCashStatementOverview,
+  getDiscountOverview,
   getPartyStatementOverview,
   getReportsBankStatment,
   getReportsCashStatment,
+  getReportsDiscount,
   getReportsLowStock,
   getReportsStockQuantity,
   getReportsStockRate,
@@ -20,45 +22,70 @@ import {
   getVATSaleOverview,
 } from "./services";
 
-export const businessReportsKeys = {
-  all: ["reports", "business"],
+const reportKeys = {
+  all: ["business", "reports"],
+};
+
+export const partyReportsKeys = {
+  all: [...reportKeys.all, "party"],
+  partyStatementOverview: (params) => [
+    ...partyReportsKeys.all,
+    "overview",
+    "statement",
+    { ...params },
+  ],
+};
+
+export const cashRelatedReportKeys = {
+  all: [...reportKeys.all, "cash"],
   vatSaleInfiniteList: (params) => [
-    ...businessReportsKeys.all,
+    ...cashRelatedReportKeys.all,
     "vat-sale",
     { ...params },
   ],
   cashStatementInfiniteList: (params) => [
-    ...businessReportsKeys.all,
+    ...cashRelatedReportKeys.all,
     "cash-statement",
     { ...params },
   ],
   bankStatementInfiniteList: (params) => [
-    ...businessReportsKeys.all,
+    ...cashRelatedReportKeys.all,
     "bank-statement",
     { ...params },
   ],
+  discountInfiniteList: (params) => [
+    ...cashRelatedReportKeys.all,
+    "discount",
+    { ...params },
+  ],
   vatSaleOverview: (params) => [
-    ...businessReportsKeys.all,
+    ...cashRelatedReportKeys.all,
     "vat-sale",
     "overview",
     { ...params },
   ],
   cashStatementOverview: (params) => [
-    ...businessReportsKeys.all,
+    ...cashRelatedReportKeys.all,
     "cash-statement",
     "overview",
     { ...params },
   ],
   bankStatementOverview: (params) => [
-    ...businessReportsKeys.all,
+    ...cashRelatedReportKeys.all,
     "bank-statement",
+    "overview",
+    { ...params },
+  ],
+  discountOverview: (params) => [
+    ...cashRelatedReportKeys.all,
+    "discount",
     "overview",
     { ...params },
   ],
 };
 
 export const stockReportsKeys = {
-  all: ["reports", "stock"],
+  all: [...reportKeys.all, "stock"],
 
   stockSummaryInfiniteList: (params) => [
     ...stockReportsKeys.all,
@@ -75,13 +102,6 @@ export const stockReportsKeys = {
     ...stockReportsKeys.all,
     "overview",
     "item-detail",
-    { ...params },
-  ],
-  partyStatementOverview: (params) => [
-    ...stockReportsKeys.all,
-    "overview",
-    "party",
-    "statement",
     { ...params },
   ],
   lowStockInfiniteList: (params) => [
@@ -162,7 +182,7 @@ function useReportsStockRate(params, options) {
 function useReportsVATSale(params, options) {
   return useInfiniteQuery({
     initialPageParam: 1,
-    queryKey: businessReportsKeys.vatSaleInfiniteList(params),
+    queryKey: cashRelatedReportKeys.vatSaleInfiniteList(params),
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
@@ -173,7 +193,7 @@ function useReportsVATSale(params, options) {
 function useReportsCashStatement(params, options) {
   return useInfiniteQuery({
     initialPageParam: 1,
-    queryKey: businessReportsKeys.cashStatementInfiniteList(params),
+    queryKey: cashRelatedReportKeys.cashStatementInfiniteList(params),
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
@@ -184,11 +204,22 @@ function useReportsCashStatement(params, options) {
 function useReportsBankStatement(params, options) {
   return useInfiniteQuery({
     initialPageParam: 1,
-    queryKey: businessReportsKeys.bankStatementInfiniteList(params),
+    queryKey: cashRelatedReportKeys.bankStatementInfiniteList(params),
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
     queryFn: getReportsBankStatment(params),
+    ...options,
+  });
+}
+function useReportsDiscount(params, options) {
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: cashRelatedReportKeys.discountInfiniteList(params),
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+    queryFn: getReportsDiscount(params),
     ...options,
   });
 }
@@ -214,7 +245,7 @@ function useReportsStockDetailOverview(params, options) {
 function useReportsPartyStatementOverview(params, options) {
   return useQuery({
     initialPageParam: 1,
-    queryKey: stockReportsKeys.partyStatementOverview(params),
+    queryKey: partyReportsKeys.partyStatementOverview(params),
     queryFn: getPartyStatementOverview(params),
     placeholderData: keepPreviousData,
     ...options,
@@ -232,7 +263,7 @@ function useReportsAllPartyOverview(params, options) {
 function useReportsVATSaleOverview(params, options) {
   return useQuery({
     initialPageParam: 1,
-    queryKey: businessReportsKeys.vatSaleOverview(params),
+    queryKey: cashRelatedReportKeys.vatSaleOverview(params),
     queryFn: getVATSaleOverview(params),
     placeholderData: keepPreviousData,
     ...options,
@@ -241,7 +272,7 @@ function useReportsVATSaleOverview(params, options) {
 function useReportsCashStatementOverview(params, options) {
   return useQuery({
     initialPageParam: 1,
-    queryKey: businessReportsKeys.cashStatementOverview(params),
+    queryKey: cashRelatedReportKeys.cashStatementOverview(params),
     queryFn: getCashStatementOverview(params),
     placeholderData: keepPreviousData,
     ...options,
@@ -250,8 +281,17 @@ function useReportsCashStatementOverview(params, options) {
 function useReportsBankStatementOverview(params, options) {
   return useQuery({
     initialPageParam: 1,
-    queryKey: businessReportsKeys.bankStatementOverview(params),
+    queryKey: cashRelatedReportKeys.bankStatementOverview(params),
     queryFn: getBankStatementOverview(params),
+    placeholderData: keepPreviousData,
+    ...options,
+  });
+}
+function useReportsDiscountOverview(params, options) {
+  return useQuery({
+    initialPageParam: 1,
+    queryKey: cashRelatedReportKeys.discountOverview(params),
+    queryFn: getDiscountOverview(params),
     placeholderData: keepPreviousData,
     ...options,
   });
@@ -267,9 +307,11 @@ export {
   useReportsVATSale,
   useReportsCashStatement,
   useReportsBankStatement,
+  useReportsDiscount,
   useReportsPartyStatementOverview,
   useReportsAllPartyOverview,
   useReportsVATSaleOverview,
   useReportsCashStatementOverview,
   useReportsBankStatementOverview,
+  useReportsDiscountOverview,
 };
