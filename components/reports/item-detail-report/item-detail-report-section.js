@@ -1,10 +1,7 @@
 "use client";
-import { SearchInput } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
-  SelectItem,
-  SelectItemText,
   SelectItemWithItemText,
   SelectTrigger,
   SelectValue,
@@ -17,73 +14,160 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "@/components/ui/table";
-import { ReportCard, ReportCardWrapper } from "../report-card";
-import { ReportSectionHeaders } from "../report-section-headers";
 import { NotFoundSection } from "../not-found-section";
-import { dueTypes, stockCategories, stockItems } from "../static-data";
-import { DateRangeFilter } from "@/components/date-range-filter";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { formatDate } from "@/utils";
-import Avatar from "@/components/avatar";
+  inventoryKeys,
+  useInfiniteInventoryTransactionList,
+} from "@/query-mutations/inventory";
+import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
+import { ReportSectionHeaders } from "../report-section-headers";
+import { TextHoverCard } from "@/components/hover-cards";
+import { useReportsStockDetailOverview } from "@/features/reports/queries-mutations";
+import { DateRangeFilter } from "@/components/date-range-filter";
+import { format } from "date-fns";
+import { ReportsItemCombobox } from "../item-detail-report/reports-item-combobox";
+import { DateTooltip } from "@/components/date-tooltip";
+import { ItemDetailPdf } from "./item-detail-pdf";
+import { getInventoryTransactionList } from "@/services/inventory";
+import { ReportCard, ReportCardWrapper } from "../report-card";
 
-const ItemDetailReportSection = () => {
-  const [item, setItem] = useState("");
-  const [categoryType, setCategoryType] = useState(stockCategories[0].value);
+const STOCK_QUANTITY_COLUMN_MAP = [
+  { column: "Date", accessor: (value) => value?.date },
+  {
+    column: "Transaction Type",
+    accessor: (value) => value?.type_title,
+  },
+  {
+    column: "Party Name",
+    accessor: (value) => value?.party_name,
+  },
+  {
+    column: "Quantity",
+    accessor: (value) =>
+      `${
+        value?.type === "sale" ||
+        value?.type === "purchase-return" ||
+        value?.type === "reduce"
+          ? "-"
+          : "+"
+      } ${value?.quantity ?? 0} ${value?.unit_title || ""}`,
+  },
+  {
+    column: "CLosing Quantity",
+    accessor: (value) =>
+      `${value?.net_quantity ?? 0} ${value?.primary_unit_title || ""}`,
+  },
+];
+
+const StockDetailReportSection = () => {
+  const [type, setType] = useState("all");
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
     range: undefined,
   });
+  const [item, setItem] = useState("");
+  const filterObj = {
+    page_size: 10,
+    type: type === "all" ? null : type,
+    itemId: item?.idx || null,
+    start_date: selectedDate?.from
+      ? format(new Date(selectedDate.from), "yyyy-MM-dd")
+      : null,
+    end_date: selectedDate?.to
+      ? format(new Date(selectedDate.to), "yyyy-MM-dd")
+      : null,
+  };
+
+  const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
+    useInfiniteInventoryTransactionList(
+      {
+        ...filterObj,
+      },
+      { enabled: !!item?.idx }
+    );
+
+  const { data: overview } = useReportsStockDetailOverview(
+    {
+      item: item?.idx,
+    },
+    {
+      enabled: !!item?.idx,
+    }
+  );
+
+  const stockCount = data?.pages?.[0]?.count ?? 0;
+  const stockData = data?.pages.flatMap((page) => page.results);
+
+  const [tableContainerRef, fetchMoreOnBottomReached] =
+    useFetchNextDataOnBottomReached({
+      fetchNextPage,
+      isFetching,
+      totalFetchedCount: stockData?.length,
+      totalDbRowCount: stockCount,
+    });
+
+  const quantityFormatter = useQuantityFormatter();
+
   return (
     <div className="h-full pb-6">
       <div className="space-y-4">
-        <ReportSectionHeaders title="Item Detail Report" />
+        <ReportSectionHeaders
+          title="Item Detail Report"
+          filterObj={filterObj}
+          disabled={isLoading || stockCount < 1}
+          pdfProps={{
+            itemName: item?.name,
+            totalEntries: stockCount,
+            fromDate: selectedDate?.from,
+            toDate: selectedDate?.to,
+          }}
+          columnMap={STOCK_QUANTITY_COLUMN_MAP}
+          fetchFn={getInventoryTransactionList}
+          querykeyFn={inventoryKeys.infiniteTransactionList}
+          pdfComponent={ItemDetailPdf}
+        />
         <div className="flex items-start justify-start flex-wrap gap-3">
-          <Select value={item} onValueChange={setItem}>
-            <SelectTrigger intent="outline" className="w-full sm:max-w-80">
-              <SelectValue placeholder="Select Item" />
-            </SelectTrigger>
-            <SelectContent sameAsTriggerWidth>
-              {stockItems.map(({ label, value }) => (
-                <SelectItem key={value} value={value}>
-                  <div className="flex gap-2 items-center">
-                    <Avatar size="2" fallback="i" className="size-6" />
-                    <SelectItemText>{label}</SelectItemText>
-                  </div>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select value={categoryType} onValueChange={setCategoryType}>
+          <ReportsItemCombobox value={item} onChange={setItem} />
+          <Select value={type} onValueChange={setType}>
             <SelectTrigger intent="outline">
-              <SelectValue placeholder="All Categories" />
+              <SelectValue />
             </SelectTrigger>
-            <SelectContent>
-              {stockCategories.map(({ label, value }) => (
-                <SelectItemWithItemText key={value} value={value}>
-                  {label}
+            <SelectContent className="max-w-[250px]">
+              {itemActivityFilterOptions.map((option) => (
+                <SelectItemWithItemText key={option.value} value={option.value}>
+                  {option.label}
                 </SelectItemWithItemText>
               ))}
             </SelectContent>
           </Select>
           <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
         </div>
-        <ReportCardWrapper>
-          <ReportCard
-            amount="10"
-            type="stock"
-            description="Current Stock Quantity"
-          />
-          <ReportCard amount="100" description="Stock Value" />
-        </ReportCardWrapper>
-        {!item ? (
-          <NotFoundSection type="items" title="Select Item to View Report" />
-        ) : 1 === 1 ? (
-          <Table>
+        {item?.idx && (
+          <ReportCardWrapper>
+            <ReportCard
+              amount={overview?.quantity ?? 0}
+              description="Current Stock Quantity"
+            />
+            <ReportCard
+              amount={overview?.stock_value ?? 0}
+              description="Stock Value"
+            />
+          </ReportCardWrapper>
+        )}
+        {!item?.idx ? (
+          <NotFoundSection title="Select Item to View Report" type="items" />
+        ) : !isLoading && stockCount < 1 ? (
+          <NotFoundSection title="No Transactions Found!" />
+        ) : (
+          <Table
+            ref={tableContainerRef}
+            containerClassName="max-h-[400px] overflow-y-auto"
+            onTableContainerScroll={fetchMoreOnBottomReached}
+          >
             <TableHeader>
               <TableRow>
                 <TableHead>Date</TableHead>
@@ -94,30 +178,87 @@ const ItemDetailReportSection = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {new Array(5).fill().map((_, i) => (
-                <TableRow key={i}>
-                  <TableCell>
-                    <Tooltip>
-                      <TooltipTrigger>{formatDate(new Date())}</TooltipTrigger>
-                      <TooltipContent
-                        title={formatDate(new Date(), "dd MMM yyyy h:mm a")}
-                      />
-                    </Tooltip>
-                  </TableCell>
-                  <TableCell>Purchase #1</TableCell>
-                  <TableCell>Sabin Thapa</TableCell>
-                  <TableCell>-10 pcs</TableCell>
-                  <TableCell>10 pcs</TableCell>
-                </TableRow>
-              ))}
+              {isLoading ? (
+                <TableSkeleton col={5} />
+              ) : (
+                stockData?.map(
+                  ({
+                    idx,
+                    date,
+                    type,
+                    type_title,
+                    party_name,
+                    quantity,
+                    unit_title,
+                    net_quantity,
+                    primary_unit_title,
+                  }) => (
+                    <TableRow key={idx}>
+                      <TableCell>
+                        {date ? <DateTooltip date={date} /> : null}
+                      </TableCell>
+                      <TableCell>{type_title || TABLE_FALLBACK_TEXT}</TableCell>
+                      <TableCell>
+                        {party_name ? (
+                          <TextHoverCard text={party_name} />
+                        ) : (
+                          TABLE_FALLBACK_TEXT
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        {type === "reduce" ||
+                        type === "sale" ||
+                        type === "purchase-return"
+                          ? "-"
+                          : "+"}{" "}
+                        {quantityFormatter(quantity ?? 0)} {unit_title || ""}
+                      </TableCell>
+                      <TableCell>
+                        {quantityFormatter(net_quantity ?? 0)}{" "}
+                        {primary_unit_title}
+                      </TableCell>
+                    </TableRow>
+                  )
+                )
+              )}
+              {isFetchingNextPage && <TableSkeleton row={10} col={5} />}
             </TableBody>
           </Table>
-        ) : (
-          <NotFoundSection title="No Item Found" />
         )}
       </div>
     </div>
   );
 };
 
-export { ItemDetailReportSection };
+const itemActivityFilterOptions = [
+  {
+    label: "All Transactions",
+    value: "all",
+  },
+  {
+    label: "Sales",
+    value: "sale",
+  },
+  {
+    label: "Purchase",
+    value: "purchase",
+  },
+  {
+    label: "Added Stock",
+    value: "add",
+  },
+  {
+    label: "Reduced Stock",
+    value: "reduce",
+  },
+  {
+    label: "Sales Return",
+    value: "sale-return",
+  },
+  {
+    label: "Purchase Return",
+    value: "purchase-return",
+  },
+];
+
+export { StockDetailReportSection };

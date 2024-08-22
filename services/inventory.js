@@ -1,8 +1,21 @@
 import { authAxios } from "@/lib/axios";
 
-async function getInventoryItemList(params) {
-  const response = await authAxios.get("/inventory-items/", { params });
-  return response.data;
+function getInventoryItemList(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get("/inventory-items/", {
+      params: { ...params, page: pageParam },
+    });
+    return response.data;
+  };
+}
+
+function getInventoryReportsOverview(params) {
+  return async () => {
+    const response = await authAxios.get(`/reports/stock-summary-overview/`, {
+      params: { ...params },
+    });
+    return response.data;
+  };
 }
 
 function getInventoryItemDetail(idx) {
@@ -54,14 +67,16 @@ function getAllInventoryBatches(idx) {
   };
 }
 
-async function getInventoryTransactionList({ idx, ...params }) {
-  const response = await authAxios.get(
-    `/inventory-items/${idx}/transactions/`,
-    {
-      params,
-    }
-  );
-  return response.data;
+function getInventoryTransactionList({ itemId, ...params }) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get(
+      `/inventory-items/${itemId}/transactions/`,
+      {
+        params: { ...params, page: pageParam },
+      }
+    );
+    return response.data;
+  };
 }
 
 function getInventoryBatchList(params) {
@@ -180,6 +195,7 @@ async function deleteItemPermanently(params) {
 
 export {
   getInventoryItemList,
+  getInventoryReportsOverview,
   getAllInventoryCategories,
   getInventoryBatchList,
   getAllInventoryUnits,

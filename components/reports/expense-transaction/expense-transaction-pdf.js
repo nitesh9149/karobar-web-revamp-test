@@ -73,7 +73,7 @@ export const ExpenseTransactionPdf = ({ reports, pdfProps }) => {
                   <PDFTableCell>
                     {report?.date
                       ? dateFormatter(report.date, "MMM dd, yyyy")
-                      : null}
+                      : PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
                     {report?.category_name || PDF_FALLBACK_TEXT}

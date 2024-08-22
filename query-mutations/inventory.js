@@ -20,6 +20,7 @@ import {
   updateInventoryItem,
   updateItemStock,
   updateSerialNumber,
+  getInventoryReportsOverview,
 } from "@/services/inventory";
 import {
   keepPreviousData,
@@ -58,7 +59,7 @@ export const inventoryKeys = {
 };
 
 // queries
-function useInfiniteInventoryList(params) {
+function useInfiniteInventoryList(params, options) {
   return useInfiniteQuery({
     initialPageParam: 1,
     queryKey: inventoryKeys.infiniteList(params),
@@ -66,8 +67,15 @@ function useInfiniteInventoryList(params) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
     placeholderData: keepPreviousData,
-    queryFn: ({ pageParam }) =>
-      getInventoryItemList({ page: pageParam, ...params }),
+    queryFn: getInventoryItemList(params),
+    ...options,
+  });
+}
+
+function useInventoryTransactionsOverview(params) {
+  return useQuery({
+    queryKey: ["inventory", "overview", params],
+    queryFn: getInventoryReportsOverview(params),
   });
 }
 
@@ -131,16 +139,16 @@ function useAllInventoryUnits() {
 }
 
 //inventory item transaction
-function useInfiniteInventoryTransactionList(params) {
+function useInfiniteInventoryTransactionList(params, options) {
   return useInfiniteQuery({
     initialPageParam: 1,
     queryKey: inventoryKeys.infiniteTransactionList(params),
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
-    queryFn: ({ pageParam }) =>
-      getInventoryTransactionList({ page: pageParam, ...params }),
+    queryFn: getInventoryTransactionList(params),
     placeholderData: keepPreviousData,
+    ...options,
   });
 }
 
@@ -349,6 +357,7 @@ function useDeleteInventorySerialNumber(
 export {
   useInfiniteInventoryList,
   useAllInventoryCategories,
+  useInventoryTransactionsOverview,
   useAllInventoryUnits,
   useInfiniteInventoryTransactionList,
   useInventoryItemDetail,

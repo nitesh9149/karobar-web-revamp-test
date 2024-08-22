@@ -14,73 +14,173 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "@/components/ui/table";
-import { DateRangeFilter } from "@/components/date-range-filter";
-import { ReportCard, ReportCardWrapper } from "../report-card";
-import { ReportSectionHeaders } from "../report-section-headers";
 import { NotFoundSection } from "../not-found-section";
-import { transactionTypes } from "../static-data";
+import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { ReportSectionHeaders } from "../report-section-headers";
+import { useReportsPartyStatementOverview } from "@/features/reports/queries-mutations";
+import { DateRangeFilter } from "@/components/date-range-filter";
+import { format } from "date-fns";
+import { DateTooltip } from "@/components/date-tooltip";
+import { ReportCard, ReportCardWrapper } from "../report-card";
+import { ReportsPartyCombobox } from "./reports-party-combobox";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { formatDate } from "@/utils";
-import { PartiesCombobox } from "@/components/parties-combobox";
+  transactionKeys,
+  useInfiniteTransactions,
+} from "@/features/transaction/queries-mutations";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { PartyStatementPdf } from "./party-statement-pdf";
+import { getTransactions } from "@/features/transaction/services";
 
-const PartyStatementSection = () => {
-  const [selectedParty, setSelectedParty] = useState("");
-  const [transactionType, setTransactiionType] = useState(
-    transactionTypes[0].value
-  );
+const PARTY_STATEMENT_COLUMN_MAP = [
+  { column: "Date", accessor: (value) => value?.date },
+  {
+    column: "Transaction Type",
+    accessor: (value) => value?.type_name,
+  },
+  {
+    column: "Debit",
+    accessor: (value) => value?.used_amount,
+  },
+  {
+    column: "Credit",
+    accessor: (value) => value?.balance_amount,
+  },
+  {
+    column: "Total Amount",
+    accessor: (value) => value?.total_amount,
+  },
+];
+
+const PartyStatementReportSection = () => {
+  const [type, setType] = useState("all");
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
     range: undefined,
   });
+  const [party, setParty] = useState("");
+  const filterObj = {
+    page_size: 10,
+    type: type === "all" ? null : type,
+    party: party?.idx || null,
+    start_date: selectedDate?.from
+      ? format(new Date(selectedDate.from), "yyyy-MM-dd")
+      : null,
+    end_date: selectedDate?.to
+      ? format(new Date(selectedDate.to), "yyyy-MM-dd")
+      : null,
+  };
+
+  const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
+    useInfiniteTransactions(
+      {
+        ...filterObj,
+      },
+      { enabled: !!party?.idx }
+    );
+
+  const { data: overview } = useReportsPartyStatementOverview(
+    {
+      party: party?.idx,
+    },
+    {
+      enabled: !!party?.idx,
+    }
+  );
+
+  const partiesCount = data?.pages?.[0]?.count ?? 0;
+  const partiesData = data?.pages.flatMap((page) => page.results);
+
+  const [tableContainerRef, fetchMoreOnBottomReached] =
+    useFetchNextDataOnBottomReached({
+      fetchNextPage,
+      isFetching,
+      totalFetchedCount: partiesData?.length,
+      totalDbRowCount: partiesCount,
+    });
+
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
+
   return (
     <div className="h-full pb-6">
       <div className="space-y-4">
-        <ReportSectionHeaders title="Party Statement Report" />
+        <ReportSectionHeaders
+          title="Party Statement"
+          filterObj={filterObj}
+          disabled={isLoading || partiesCount < 1}
+          pdfProps={{
+            partyName: party?.name,
+            totalEntries: partiesCount,
+            fromDate: selectedDate?.from,
+            toDate: selectedDate?.to,
+            totalSales: overview?.total_sales,
+            totalPurchases: overview?.total_purchases,
+            moneyIn: overview?.total_money_in,
+            moneyOut: overview?.total_money_out,
+            balance: overview?.balance,
+          }}
+          columnMap={PARTY_STATEMENT_COLUMN_MAP}
+          fetchFn={getTransactions}
+          querykeyFn={transactionKeys.infiniteList}
+          pdfComponent={PartyStatementPdf}
+        />
         <div className="flex items-start justify-start flex-wrap gap-3">
-          <PartiesCombobox
-            intent="outline"
-            className="w-full sm:max-w-80"
-            size="1"
-            value={selectedParty}
-            onChange={(value) => setSelectedParty(value)}
-          />
-          <Select value={transactionType} onValueChange={setTransactiionType}>
+          <ReportsPartyCombobox value={party} onChange={setParty} />
+          <Select value={type} onValueChange={setType}>
             <SelectTrigger intent="outline">
-              <SelectValue placeholder="All Transactions" />
+              <SelectValue />
             </SelectTrigger>
-            <SelectContent>
-              {transactionTypes.map(({ label, value }) => (
-                <SelectItemWithItemText key={value} value={value}>
-                  {label}
+            <SelectContent className="max-w-[250px]">
+              {itemActivityFilterOptions.map((option) => (
+                <SelectItemWithItemText key={option.value} value={option.value}>
+                  {option.label}
                 </SelectItemWithItemText>
               ))}
             </SelectContent>
           </Select>
           <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
         </div>
-        <ReportCardWrapper>
-          <ReportCard amount="100" description="Closing Balance" />
-          <ReportCard amount="100" type="entries" description="Total Entries" />
-          <ReportCard
-            amount="500"
-            description="Total Sales"
-            message="Sales - Sales Return"
-          />
-          <ReportCard
-            amount="500"
-            description="Total Purchase"
-            message="Purchase - Purchase Return"
-          />
-          <ReportCard amount="800" description="Money In" />
-          <ReportCard amount="200" description="Money Out" />
-        </ReportCardWrapper>
-        {1 === 1 ? (
-          <Table>
+        {party?.idx && (
+          <ReportCardWrapper>
+            <ReportCard
+              amount={overview?.balance ?? 0}
+              amountClassName="text-primary"
+              description="Closing Balance"
+            />
+            <ReportCard
+              amount={overview?.count ?? 0}
+              description="Total Entries"
+            />
+            <ReportCard
+              amount={overview?.total_sales ?? 0}
+              description="Total Sales"
+            />
+            <ReportCard
+              amount={overview?.total_purchases ?? 0}
+              description="Total Purchases"
+            />
+            <ReportCard
+              amount={overview?.total_money_in ?? 0}
+              description="Money In"
+            />
+            <ReportCard
+              amount={overview?.total_money_out ?? 0}
+              description="Money Out"
+            />
+          </ReportCardWrapper>
+        )}
+        {!party?.idx ? (
+          <NotFoundSection title="Select Party to View Report" />
+        ) : !isLoading && partiesCount < 1 ? (
+          <NotFoundSection title="No Transactions Found!" />
+        ) : (
+          <Table
+            ref={tableContainerRef}
+            containerClassName="max-h-[400px] overflow-y-auto"
+            onTableContainerScroll={fetchMoreOnBottomReached}
+          >
             <TableHeader>
               <TableRow>
                 <TableHead>Date</TableHead>
@@ -91,30 +191,84 @@ const PartyStatementSection = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {new Array(5).fill().map((_, i) => (
-                <TableRow key={i}>
-                  <TableCell>
-                    <Tooltip>
-                      <TooltipTrigger>{formatDate(new Date())}</TooltipTrigger>
-                      <TooltipContent
-                        title={formatDate(new Date(), "dd MMM yyyy h:mm a")}
-                      />
-                    </Tooltip>
-                  </TableCell>
-                  <TableCell>Sales #{i + 1}</TableCell>
-                  <TableCell>Rs. 70,000</TableCell>
-                  <TableCell>Rs. 70,000</TableCell>
-                  <TableCell>Rs. 70,000</TableCell>
-                </TableRow>
-              ))}
+              {isLoading ? (
+                <TableSkeleton col={5} />
+              ) : (
+                partiesData?.map(
+                  ({
+                    idx,
+                    date,
+                    type_name,
+                    total_amount,
+                    balance_amount,
+                    used_amount,
+                  }) => (
+                    <TableRow key={idx}>
+                      <TableCell>
+                        {date ? <DateTooltip date={date} /> : null}
+                      </TableCell>
+                      <TableCell>{type_name || TABLE_FALLBACK_TEXT}</TableCell>
+                      <TableCell>
+                        {used_amount
+                          ? currencyPositionFormatter(used_amount ?? 0)
+                          : TABLE_FALLBACK_TEXT}
+                      </TableCell>
+                      <TableCell>
+                        {balance_amount
+                          ? currencyPositionFormatter(balance_amount ?? 0)
+                          : TABLE_FALLBACK_TEXT}
+                      </TableCell>
+                      <TableCell>
+                        {total_amount
+                          ? currencyPositionFormatter(total_amount ?? 0)
+                          : TABLE_FALLBACK_TEXT}
+                      </TableCell>
+                    </TableRow>
+                  )
+                )
+              )}
+              {isFetchingNextPage && <TableSkeleton row={10} col={5} />}
             </TableBody>
           </Table>
-        ) : (
-          <NotFoundSection />
         )}
       </div>
     </div>
   );
 };
 
-export { PartyStatementSection };
+const itemActivityFilterOptions = [
+  {
+    label: "All Transactions",
+    value: "all",
+  },
+  {
+    label: "Sales",
+    value: "sale",
+  },
+  {
+    label: "Purchase",
+    value: "purchase",
+  },
+  {
+    label: "Payment In",
+    value: "payment-in",
+  },
+  {
+    label: "Payment Out",
+    value: "payment-out",
+  },
+  {
+    label: "Sales Return",
+    value: "sale-return",
+  },
+  {
+    label: "Purchase Return",
+    value: "purchase-return",
+  },
+  {
+    label: "Quotation",
+    value: "quotation",
+  },
+];
+
+export { PartyStatementReportSection };
