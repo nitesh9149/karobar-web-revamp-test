@@ -1,4 +1,5 @@
 "use client";
+import { SearchInput } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -14,119 +15,271 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "@/components/ui/table";
-import { ReportSectionHeaders } from "../report-section-headers";
 import { NotFoundSection } from "../not-found-section";
-import { stockCategories } from "../static-data";
-import { SearchInput } from "@/components/ui/input";
+import { useDebounce } from "@/hooks/use-debounce";
+import { useAllInventoryCategories } from "@/query-mutations/inventory";
+import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { ReportSectionHeaders } from "../report-section-headers";
+import { TextHoverCard } from "@/components/hover-cards";
 import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+  stockReportsKeys,
+  useReportsStockRate,
+} from "@/features/reports/queries-mutations";
+import { keepPreviousData } from "@tanstack/react-query";
+import { ItemRateListPdf } from "./item-rate-list-pdf";
+import { getReportsStockRate } from "@/features/reports/services";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { ChevronDown } from "@/components/icons";
+import { Label } from "@/components/ui/label";
+import { cn } from "@/utils";
 
-const ItemRateListReportSection = () => {
+const STOCK_RATE_COLUMN_MAP = [
+  { column: "Item Name", accessor: (value) => value?.name },
+  {
+    column: "Purchase Price",
+    accessor: (value) => value?.purchase_price,
+  },
+  {
+    column: "Sales Price",
+    accessor: (value) => value?.sales_price,
+  },
+  {
+    column: "MRP",
+    accessor: (value) => value?.market_price,
+  },
+  {
+    column: "Wholesale Price",
+    accessor: (value) => value?.wholesale_price,
+  },
+];
+
+const ITEM_RATE_COLUMN_OPTIONS = [
+  "Sales Price",
+  "Purchase Price",
+  "MRP",
+  "Wholesale Price",
+];
+
+const StockRateListReportSection = () => {
   const [search, setSearch] = useState("");
-  const [categoryType, setCategoryType] = useState(stockCategories[0].value);
-  const [prices, setPrices] = useState(priceList.map((price) => price.value));
+  const [category, setCategory] = useState("all");
+  const [columns, setColumns] = useState(ITEM_RATE_COLUMN_OPTIONS);
+  const debouncedSearch = useDebounce(search);
+  const { data: categories } = useAllInventoryCategories();
+
+  const filterObj = {
+    search: debouncedSearch,
+    page_size: 10,
+    category: category === "all" ? null : category,
+  };
+
+  const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
+    useReportsStockRate(
+      {
+        ...filterObj,
+      },
+      { placeholderData: keepPreviousData }
+    );
+
+  const stockCount = data?.pages?.[0]?.count ?? 0;
+  const stockData = data?.pages.flatMap((page) => page.results);
+
+  const [tableContainerRef, fetchMoreOnBottomReached] =
+    useFetchNextDataOnBottomReached({
+      fetchNextPage,
+      isFetching,
+      totalFetchedCount: stockData?.length,
+      totalDbRowCount: stockCount,
+    });
+
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
   return (
     <div className="h-full pb-6">
       <div className="space-y-4">
-        <ReportSectionHeaders title="Item Rate List Report" />
+        <ReportSectionHeaders
+          title="Item Rate List"
+          filterObj={filterObj}
+          disabled={isLoading || stockCount < 1}
+          pdfProps={{
+            totalEntries: stockCount,
+            category:
+              categories?.find((cat) => cat.idx === category)?.name ||
+              "All Category",
+            columns,
+          }}
+          columnMap={STOCK_RATE_COLUMN_MAP}
+          fetchFn={getReportsStockRate}
+          querykeyFn={stockReportsKeys.stockRateInfiniteList}
+          pdfComponent={ItemRateListPdf}
+        />
         <div className="flex items-start justify-start flex-wrap gap-3">
           <div className="w-full sm:max-w-80">
             <SearchInput
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onValueChange={(value) => setSearch(value)}
               size="slim"
-              placeholder={`Search sales report...`}
+              placeholder={`Search...`}
             />
           </div>
-          <Select value={categoryType} onValueChange={setCategoryType}>
+          <Select value={category} onValueChange={setCategory}>
             <SelectTrigger intent="outline">
               <SelectValue placeholder="All Categories" />
             </SelectTrigger>
-            <SelectContent>
-              {stockCategories.map(({ label, value }) => (
-                <SelectItemWithItemText key={value} value={value}>
-                  {label}
+            <SelectContent className="max-w-[200px]">
+              <SelectItemWithItemText value="all">
+                All Categories
+              </SelectItemWithItemText>
+              {categories?.map(({ idx, name }) => (
+                <SelectItemWithItemText key={idx} value={idx}>
+                  {name}
                 </SelectItemWithItemText>
               ))}
             </SelectContent>
           </Select>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button size="2" intent="outline" iconEnd={ChevronDown}>
-                Price List
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {priceList.map(({ label, value }) => (
-                <DropdownMenuCheckboxItem
-                  key={value}
-                  checked={prices.includes(value)}
-                  onCheckedChange={() => {
-                    prices.includes(value)
-                      ? setPrices(prices.filter((price) => price !== value))
-                      : setPrices([...prices, value]);
-                  }}
-                  value={value}
-                >
-                  {label}
-                </DropdownMenuCheckboxItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <ColumnsCombobox
+            value={columns}
+            onChange={setColumns}
+            options={ITEM_RATE_COLUMN_OPTIONS}
+          />
         </div>
-        {1 === 1 ? (
-          <Table>
+        {!isLoading && stockCount < 1 ? (
+          <NotFoundSection type="items" title="No Item Found" />
+        ) : (
+          <Table
+            ref={tableContainerRef}
+            containerClassName="max-h-[400px] overflow-y-auto"
+            onTableContainerScroll={fetchMoreOnBottomReached}
+          >
             <TableHeader>
               <TableRow>
                 <TableHead>Item Name</TableHead>
-                {prices.includes("purchase") && (
+                {columns.includes("Purchase Price") && (
                   <TableHead>Purchase Price</TableHead>
                 )}
-                {prices.includes("sales") && <TableHead>Sales Price</TableHead>}
-                {prices.includes("mrp") && <TableHead>MRP</TableHead>}
-                {prices.includes("wholesale") && (
+                {columns.includes("Sales Price") && (
+                  <TableHead>Sales Price</TableHead>
+                )}
+                {columns.includes("MRP") && <TableHead>MRP</TableHead>}
+                {columns.includes("Wholesale Price") && (
                   <TableHead>Wholesale Price</TableHead>
                 )}
               </TableRow>
             </TableHeader>
             <TableBody>
-              {new Array(5).fill().map((_, i) => (
-                <TableRow key={i}>
-                  <TableCell>Cheese</TableCell>
-                  {prices.includes("purchase") && (
-                    <TableCell>Rs. 10,000</TableCell>
-                  )}
-                  {prices.includes("sales") && (
-                    <TableCell>Rs. 10,000</TableCell>
-                  )}
-                  {prices.includes("mrp") && <TableCell>Rs. 10,000</TableCell>}
-                  {prices.includes("wholesale") && (
-                    <TableCell>Rs. 10,000</TableCell>
-                  )}
-                </TableRow>
-              ))}
+              {isLoading ? (
+                <TableSkeleton col={columns?.length ?? 5} />
+              ) : (
+                stockData?.map(
+                  ({
+                    idx,
+                    name,
+                    sales_price,
+                    purchase_price,
+                    market_price,
+                    wholesale_price,
+                  }) => (
+                    <TableRow key={idx}>
+                      <TableCell>
+                        {name ? (
+                          <TextHoverCard text={name} />
+                        ) : (
+                          TABLE_FALLBACK_TEXT
+                        )}
+                      </TableCell>
+                      {columns.includes("Purchase Price") && (
+                        <TableCell>
+                          {purchase_price
+                            ? currencyPositionFormatter(purchase_price)
+                            : TABLE_FALLBACK_TEXT}
+                        </TableCell>
+                      )}
+                      {columns.includes("Sales Price") && (
+                        <TableCell>
+                          {sales_price
+                            ? currencyPositionFormatter(sales_price)
+                            : TABLE_FALLBACK_TEXT}
+                        </TableCell>
+                      )}
+                      {columns.includes("MRP") && (
+                        <TableCell>
+                          {market_price
+                            ? currencyPositionFormatter(market_price)
+                            : TABLE_FALLBACK_TEXT}
+                        </TableCell>
+                      )}
+                      {columns.includes("Wholesale Price") && (
+                        <TableCell>
+                          {wholesale_price
+                            ? currencyPositionFormatter(wholesale_price)
+                            : TABLE_FALLBACK_TEXT}
+                        </TableCell>
+                      )}
+                    </TableRow>
+                  )
+                )
+              )}
+              {isFetchingNextPage && (
+                <TableSkeleton row={10} col={columns?.length ?? 5} />
+              )}
             </TableBody>
           </Table>
-        ) : (
-          <NotFoundSection type="items" title="No Item Found" />
         )}
       </div>
     </div>
   );
 };
 
-const priceList = [
-  { label: "Purchase", value: "purchase" },
-  { label: "Sales", value: "sales" },
-  { label: "MRP", value: "mrp" },
-  { label: "Wholesale Price", value: "wholesale" },
-];
+const ColumnsCombobox = ({ value, onChange, options }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          intent="outline"
+          className={cn(
+            "text-default-tertiary font-normal",
+            open && "text-default"
+          )}
+          size="2"
+          iconEnd={ChevronDown}
+        >
+          Rate List
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent
+        className="w-[210px] bg-background p-2"
+        align="start"
+        sideOffest="1"
+      >
+        <div>
+          {options.map((option) => (
+            <div key={option} className="flex gap-2 p-1.5">
+              <Checkbox
+                id={option}
+                checked={value.includes(option)}
+                onCheckedChange={(checked) =>
+                  checked
+                    ? onChange([...value, option])
+                    : onChange(value.filter((opt) => opt !== option))
+                }
+              />
+              <Label htmlFor={option}>{option}</Label>
+            </div>
+          ))}
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+};
 
-export { ItemRateListReportSection };
+export { StockRateListReportSection };

@@ -51,7 +51,7 @@ function useInfinitePartiesList({ params, ...options } = {}) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
     placeholderData: keepPreviousData,
-    queryFn: ({ pageParam }) => getPartiesList({ page: pageParam, ...params }),
+    queryFn: getPartiesList(params),
     ...options,
   });
 }

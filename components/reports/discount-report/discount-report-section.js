@@ -1,4 +1,3 @@
-"use client";
 import { SearchInput } from "@/components/ui/input";
 import React, { useState } from "react";
 import {
@@ -8,11 +7,35 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "@/components/ui/table";
-import { DateRangeFilter } from "@/components/date-range-filter";
-import { ReportCard, ReportCardWrapper } from "../report-card";
-import { ReportSectionHeaders } from "../report-section-headers";
 import { NotFoundSection } from "../not-found-section";
+import { useDebounce } from "@/hooks/use-debounce";
+import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { ReportSectionHeaders } from "../report-section-headers";
+import { TextHoverCard } from "@/components/hover-cards";
+import {
+  cashRelatedReportKeys,
+  useReportsDiscount,
+  useReportsDiscountOverview,
+} from "@/features/reports/queries-mutations";
+import { keepPreviousData } from "@tanstack/react-query";
+import { getReportsDiscount } from "@/features/reports/services";
+import { DateRangeFilter } from "@/components/date-range-filter";
+import { format } from "date-fns";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { ReportCard, ReportCardWrapper } from "../report-card";
+import { DiscountPdf } from "./discount-pdf";
+
+const DISCOUNT_REPORT_COLUMN_MAP = [
+  { column: "Party Name", accessor: (value) => value?.name },
+  { column: "Total Sales Amount", accessor: (value) => value?.sales_amount },
+  {
+    column: "Total Purchase Amount",
+    accessor: (value) => value?.purchase_amount,
+  },
+];
 
 const DiscountReportSection = () => {
   const [search, setSearch] = useState("");
@@ -20,15 +43,65 @@ const DiscountReportSection = () => {
     from: undefined,
     range: undefined,
   });
+  const debouncedSearch = useDebounce(search);
+
+  const filterObj = {
+    search: debouncedSearch,
+    page_size: 10,
+    start_date: selectedDate?.from
+      ? format(new Date(selectedDate.from), "yyyy-MM-dd")
+      : null,
+    end_date: selectedDate?.to
+      ? format(new Date(selectedDate.to), "yyyy-MM-dd")
+      : null,
+  };
+
+  const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
+    useReportsDiscount(
+      {
+        ...filterObj,
+      },
+      { placeholderData: keepPreviousData }
+    );
+
+  const { data: overview } = useReportsDiscountOverview({ ...filterObj });
+
+  const salesCount = data?.pages?.[0]?.count ?? 0;
+  const salesData = data?.pages.flatMap((page) => page.results);
+
+  const [tableContainerRef, fetchMoreOnBottomReached] =
+    useFetchNextDataOnBottomReached({
+      fetchNextPage,
+      isFetching,
+      totalFetchedCount: salesData?.length,
+      totalDbRowCount: salesCount,
+    });
+
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
   return (
     <div className="h-full pb-6">
       <div className="space-y-4">
-        <ReportSectionHeaders title="Discount Report" />
+        <ReportSectionHeaders
+          title="Discount Report"
+          filterObj={filterObj}
+          disabled={isLoading || salesCount < 1}
+          pdfProps={{
+            totalEntries: salesCount,
+            fromDate: selectedDate?.from,
+            toDate: selectedDate?.to,
+            totalSalesDiscount: overview?.total_sales_discount,
+            totalPurchaseDiscount: overview?.total_purchase_discount,
+          }}
+          columnMap={DISCOUNT_REPORT_COLUMN_MAP}
+          fetchFn={getReportsDiscount}
+          querykeyFn={cashRelatedReportKeys.discountInfiniteList}
+          pdfComponent={DiscountPdf}
+        />
         <div className="flex items-start justify-start flex-wrap gap-3">
           <div className="w-full sm:max-w-80">
             <SearchInput
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onValueChange={(value) => setSearch(value)}
               size="slim"
               placeholder={`Search...`}
             />
@@ -36,11 +109,23 @@ const DiscountReportSection = () => {
           <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
         </div>
         <ReportCardWrapper>
-          <ReportCard amount="10,000" description="Total Sales Discount" />
-          <ReportCard amount="10,000" description="Total Purchase Discount" />
+          <ReportCard
+            amount={overview?.total_sales_discount ?? 0}
+            description="Total Sales Discount"
+          />
+          <ReportCard
+            amount={overview?.total_purchase_discount ?? 0}
+            description="Total Purcahse Discount"
+          />
         </ReportCardWrapper>
-        {1 === 1 ? (
-          <Table>
+        {!isLoading && salesCount < 1 ? (
+          <NotFoundSection title="No Transactions Found!" />
+        ) : (
+          <Table
+            ref={tableContainerRef}
+            containerClassName="max-h-[400px] overflow-y-auto"
+            onTableContainerScroll={fetchMoreOnBottomReached}
+          >
             <TableHeader>
               <TableRow>
                 <TableHead>Party Name</TableHead>
@@ -49,17 +134,30 @@ const DiscountReportSection = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {new Array(5).fill().map((_, i) => (
-                <TableRow key={i}>
-                  <TableCell>Sabin Thapa</TableCell>
-                  <TableCell>Rs. 70,000</TableCell>
-                  <TableCell>Rs. 70,000</TableCell>
-                </TableRow>
-              ))}
+              {isLoading ? (
+                <TableSkeleton col={3} />
+              ) : (
+                salesData?.map(
+                  ({ idx, name, sale_discount, purchase_discount }) => (
+                    <TableRow key={idx}>
+                      <TableCell>{name || TABLE_FALLBACK_TEXT}</TableCell>
+                      <TableCell>
+                        {sale_discount
+                          ? currencyPositionFormatter(sale_discount ?? 0)
+                          : TABLE_FALLBACK_TEXT}
+                      </TableCell>
+                      <TableCell>
+                        {purchase_discount
+                          ? currencyPositionFormatter(purchase_discount ?? 0)
+                          : TABLE_FALLBACK_TEXT}
+                      </TableCell>
+                    </TableRow>
+                  )
+                )
+              )}
+              {isFetchingNextPage && <TableSkeleton row={10} col={3} />}
             </TableBody>
           </Table>
-        ) : (
-          <NotFoundSection />
         )}
       </div>
     </div>

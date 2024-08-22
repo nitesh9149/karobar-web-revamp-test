@@ -1,4 +1,3 @@
-"use client";
 import { SearchInput } from "@/components/ui/input";
 import React, { useState } from "react";
 import {
@@ -8,60 +7,128 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "@/components/ui/table";
-import { DateRangeFilter } from "@/components/date-range-filter";
-import { ReportCard, ReportCardWrapper } from "../report-card";
-import { ReportSectionHeaders } from "../report-section-headers";
 import { NotFoundSection } from "../not-found-section";
-import { RemarkHoverCard } from "@/components/hover-cards";
+import { useDebounce } from "@/hooks/use-debounce";
+import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { ReportSectionHeaders } from "../report-section-headers";
+import { TextHoverCard } from "@/components/hover-cards";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { formatDate } from "@/utils";
-import { bankTypes, transactionTypes } from "../static-data";
+  cashRelatedReportKeys,
+  useReportsCashStatement,
+  useReportsCashStatementOverview,
+  useReportsVATSale,
+  useReportsVATSaleOverview,
+} from "@/features/reports/queries-mutations";
+import { keepPreviousData } from "@tanstack/react-query";
+import {
+  getReportsCashStatment,
+  getReportsVATSale,
+} from "@/features/reports/services";
+import { DateRangeFilter } from "@/components/date-range-filter";
+import { format } from "date-fns";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { ReportCard, ReportCardWrapper } from "../report-card";
+import { CashInHandPdf } from "./cash-in-hand-pdf";
+import { DateTooltip } from "@/components/date-tooltip";
 import {
   Select,
   SelectContent,
-  SelectItem,
-  SelectItemText,
   SelectItemWithItemText,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import Avatar from "@/components/avatar";
 
-const CashInHandStatementSection = () => {
+const VAT_SALES_COLUMN_MAP = [
+  { column: "Invoice No.", accessor: (value) => value?.number },
+  { column: "Party Name", accessor: (value) => value?.party_name },
+  { column: "Taxable Name", accessor: (value) => value?.tax_amount },
+  { column: "VAT Name", accessor: (value) => value?.after_discount_amount },
+  { column: "Total Name", accessor: (value) => value?.total_amount },
+];
+
+const CashInHandReportSection = () => {
   const [search, setSearch] = useState("");
-  const [transactionType, setTransactionType] = useState(
-    transactionTypes[0].value
-  );
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
     range: undefined,
   });
+  const [type, setType] = useState("all");
+  const debouncedSearch = useDebounce(search);
+
+  const filterObj = {
+    search: debouncedSearch,
+    page_size: 10,
+    type: type === "all" ? null : type,
+    start_date: selectedDate?.from
+      ? format(new Date(selectedDate.from), "yyyy-MM-dd")
+      : null,
+    end_date: selectedDate?.to
+      ? format(new Date(selectedDate.to), "yyyy-MM-dd")
+      : null,
+  };
+
+  const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
+    useReportsCashStatement(
+      {
+        ...filterObj,
+      },
+      { placeholderData: keepPreviousData }
+    );
+
+  const { data: overview } = useReportsCashStatementOverview({ ...filterObj });
+
+  const salesCount = data?.pages?.[0]?.count ?? 0;
+  const salesData = data?.pages.flatMap((page) => page.results);
+
+  const [tableContainerRef, fetchMoreOnBottomReached] =
+    useFetchNextDataOnBottomReached({
+      fetchNextPage,
+      isFetching,
+      totalFetchedCount: salesData?.length,
+      totalDbRowCount: salesCount,
+    });
+
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
   return (
     <div className="h-full pb-6">
       <div className="space-y-4">
-        <ReportSectionHeaders title="Cash In Hand Statement" />
+        <ReportSectionHeaders
+          title="Cash In Hand Statement"
+          filterObj={filterObj}
+          disabled={isLoading || salesCount < 1}
+          pdfProps={{
+            totalEntries: salesCount,
+            fromDate: selectedDate?.from,
+            toDate: selectedDate?.to,
+            totalAmount: overview?.total_amount,
+            vatAmount: overview?.vatAmount,
+            taxableAmount: overview?.taxable_amount,
+          }}
+          columnMap={VAT_SALES_COLUMN_MAP}
+          fetchFn={getReportsCashStatment}
+          querykeyFn={cashRelatedReportKeys.cashStatementInfiniteList}
+          pdfComponent={CashInHandPdf}
+        />
         <div className="flex items-start justify-start flex-wrap gap-3">
           <div className="w-full sm:max-w-80">
             <SearchInput
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onValueChange={(value) => setSearch(value)}
               size="slim"
               placeholder={`Search...`}
             />
           </div>
-          <Select value={transactionType} onValueChange={setTransactionType}>
+          <Select value={type} onValueChange={setType}>
             <SelectTrigger intent="outline">
-              <SelectValue placeholder="All Transactions" />
+              <SelectValue />
             </SelectTrigger>
-            <SelectContent>
-              {transactionTypes.map(({ label, value }) => (
-                <SelectItemWithItemText key={value} value={value}>
-                  {label}
+            <SelectContent className="max-w-[250px]">
+              {transactionTypes.map((option) => (
+                <SelectItemWithItemText key={option.value} value={option.value}>
+                  {option.label}
                 </SelectItemWithItemText>
               ))}
             </SelectContent>
@@ -69,10 +136,19 @@ const CashInHandStatementSection = () => {
           <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
         </div>
         <ReportCardWrapper>
-          <ReportCard amount="10,000" description="Curent Balance" />
+          <ReportCard
+            amount={overview?.total_amount ?? 0}
+            description="Current Balance"
+          />
         </ReportCardWrapper>
-        {1 === 1 ? (
-          <Table>
+        {!isLoading && salesCount < 1 ? (
+          <NotFoundSection title="No Transactions Found!" />
+        ) : (
+          <Table
+            ref={tableContainerRef}
+            containerClassName="max-h-[400px] overflow-y-auto"
+            onTableContainerScroll={fetchMoreOnBottomReached}
+          >
             <TableHeader>
               <TableRow>
                 <TableHead>Date</TableHead>
@@ -83,32 +159,73 @@ const CashInHandStatementSection = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {new Array(5).fill().map((_, i) => (
-                <TableRow key={i}>
-                  <TableCell>
-                    <Tooltip>
-                      <TooltipTrigger>{formatDate(new Date())}</TooltipTrigger>
-                      <TooltipContent
-                        title={formatDate(new Date(), "dd MMM yyyy h:mm a")}
-                      />
-                    </Tooltip>
-                  </TableCell>
-                  <TableCell>Purchase #1</TableCell>
-                  <TableCell>
-                    <RemarkHoverCard remark="Something is written" />
-                  </TableCell>
-                  <TableCell>Rs. 70,000</TableCell>
-                  <TableCell>Rs. 70,000</TableCell>
-                </TableRow>
-              ))}
+              {isLoading ? (
+                <TableSkeleton col={5} />
+              ) : (
+                salesData?.map(
+                  ({ idx, date, note, type_title, total_amount }) => (
+                    <TableRow key={idx}>
+                      <TableCell>
+                        {date ? (
+                          <DateTooltip date={date} />
+                        ) : (
+                          TABLE_FALLBACK_TEXT
+                        )}
+                      </TableCell>
+                      <TableCell>{type_title || TABLE_FALLBACK_TEXT}</TableCell>
+                      <TableCell>
+                        {note ? (
+                          <TextHoverCard text={note} />
+                        ) : (
+                          TABLE_FALLBACK_TEXT
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  )
+                )
+              )}
+              {isFetchingNextPage && <TableSkeleton row={10} col={5} />}
             </TableBody>
           </Table>
-        ) : (
-          <NotFoundSection />
         )}
       </div>
     </div>
   );
 };
 
-export { CashInHandStatementSection };
+const transactionTypes = [
+  {
+    label: "All Transactions",
+    value: "all",
+  },
+  {
+    label: "Sales",
+    value: "sale",
+  },
+  {
+    label: "Purchase",
+    value: "purchase",
+  },
+  {
+    label: "Payment In",
+    value: "payment-in",
+  },
+  {
+    label: "Payment Out",
+    value: "payment-out",
+  },
+  {
+    label: "Sales Return",
+    value: "sale-return",
+  },
+  {
+    label: "Purchase Return",
+    value: "purchase-return",
+  },
+  {
+    label: "Quotation",
+    value: "quotation",
+  },
+];
+
+export { CashInHandReportSection };

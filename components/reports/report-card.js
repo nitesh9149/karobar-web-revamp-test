@@ -6,11 +6,17 @@ import { IconButton } from "../ui/icon-button";
 import { InfoIcon } from "../icons";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
-const ReportCard = ({ amount, type = "cash", description, message }) => {
+const ReportCard = ({
+  amount,
+  type = "cash",
+  description,
+  message,
+  amountClassName,
+}) => {
   const currencyFormatter = useCurrencyPositionFormatter();
   return (
     <div className="p-4 grow bg-secondary rounded-2 space-y-2 max-w-[250px]">
-      <HeadingSm>
+      <HeadingSm className={cn("", amountClassName)}>
         {type === "cash"
           ? currencyFormatter(amount ?? 0)
           : type === "stock"

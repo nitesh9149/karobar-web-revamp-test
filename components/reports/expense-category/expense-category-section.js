@@ -26,6 +26,7 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { ExpenseCategoryPdf } from "./expense-category-pdf";
 import { getIncomeExpenseCategories } from "@/features/income-expense/services";
+import { TextHoverCard } from "@/components/hover-cards";
 
 const EXPENSE_CATEGORY_COLUMN_MAP = [
   { column: "Category", accessor: (value) => value.name },
@@ -142,7 +143,13 @@ const IncomeExpenseCategorySection = ({ type = "income" }) => {
                     categoriesData?.map(
                       ({ idx, name, total_transactions, total_amount }) => (
                         <TableRow key={idx}>
-                          <TableCell>{name || TABLE_FALLBACK_TEXT}</TableCell>
+                          <TableCell>
+                            {name ? (
+                              <TextHoverCard text={name} />
+                            ) : (
+                              TABLE_FALLBACK_TEXT
+                            )}
+                          </TableCell>
                           <TableCell>{total_transactions ?? 0}</TableCell>
                           <TableCell>
                             {currencyFormatter(total_amount ?? 0)}

@@ -1,0 +1,103 @@
+import {
+  PDF_FALLBACK_TEXT,
+  PDFHeaderSection,
+  PDFTable,
+  PDFTableCell,
+  PDFTableHead,
+  PDFTableRow,
+  usePDFStyle,
+} from "@/components/pdf-components";
+import { Document, Page, Text, View } from "@react-pdf/renderer";
+import React from "react";
+import {
+  ReportPDFLabelValueDisplay,
+  ReportPDFInfoSection,
+  ReportPDFSeparator,
+  ReportPDFTableInfo,
+} from "../reports-pdf-components";
+import { useBridgeContext } from "@/context/bridge-context";
+
+export const CashInHandPdf = ({ reports, pdfProps }) => {
+  const { pdfStyle, pageSize } = usePDFStyle();
+  const { currencyPositionFormatter, dateFormatter } = useBridgeContext();
+  return (
+    <Document>
+      <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
+        <View>
+          <PDFHeaderSection />
+          <ReportPDFSeparator />
+          <ReportPDFInfoSection>
+            <View style={pdfStyle.flexCol}>
+              <Text style={pdfStyle.reportTitle}>Cash In Hand Report</Text>
+              <ReportPDFLabelValueDisplay
+                label="From"
+                type="date"
+                value={
+                  pdfProps?.fromDate ? dateFormatter(pdfProps.fromDate) : null
+                }
+              />
+              <ReportPDFLabelValueDisplay
+                label="To"
+                type="date"
+                value={pdfProps?.toDate ? dateFormatter(pdfProps.toDate) : null}
+              />
+            </View>
+            <View style={pdfStyle.flexCol}>
+              <ReportPDFLabelValueDisplay
+                label="Taxable Amount"
+                value={pdfProps?.taxableAmount}
+              />
+              <ReportPDFLabelValueDisplay
+                label="VAT Amount"
+                value={pdfProps?.vatAmount}
+              />
+              <ReportPDFLabelValueDisplay
+                label="Total Amount"
+                value={pdfProps?.totalAmount}
+              />
+            </View>
+          </ReportPDFInfoSection>
+          <ReportPDFSeparator />
+          <ReportPDFTableInfo
+            infoTitle="Total Transactions"
+            infoValue={pdfProps?.totalEntries}
+          />
+          <PDFTable>
+            <PDFTableRow>
+              <PDFTableHead>Invoice No.</PDFTableHead>
+              <PDFTableHead>Party Name</PDFTableHead>
+              <PDFTableHead>Taxable Amount</PDFTableHead>
+              <PDFTableHead>VAT Amount</PDFTableHead>
+              <PDFTableHead>Total Amount</PDFTableHead>
+            </PDFTableRow>
+            {reports?.map((report) => (
+              <PDFTableRow key={report.idx}>
+                <PDFTableCell>
+                  {report?.number || PDF_FALLBACK_TEXT}
+                </PDFTableCell>
+                <PDFTableCell>
+                  {report?.party_name || PDF_FALLBACK_TEXT}
+                </PDFTableCell>
+                <PDFTableCell>
+                  {report?.tax_amount
+                    ? currencyPositionFormatter(report.tax_amount)
+                    : PDF_FALLBACK_TEXT}
+                </PDFTableCell>
+                <PDFTableCell>
+                  {report?.after_discount_amount
+                    ? currencyPositionFormatter(report.after_discount_amount)
+                    : PDF_FALLBACK_TEXT}
+                </PDFTableCell>
+                <PDFTableCell>
+                  {report?.total_amount
+                    ? currencyPositionFormatter(report.total_amount)
+                    : PDF_FALLBACK_TEXT}
+                </PDFTableCell>
+              </PDFTableRow>
+            ))}
+          </PDFTable>
+        </View>
+      </Page>
+    </Document>
+  );
+};

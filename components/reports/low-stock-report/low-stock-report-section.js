@@ -15,42 +15,122 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "@/components/ui/table";
-import { ReportSectionHeaders } from "../report-section-headers";
 import { NotFoundSection } from "../not-found-section";
-import { stockCategories } from "../static-data";
+import { useDebounce } from "@/hooks/use-debounce";
+import { useAllInventoryCategories } from "@/query-mutations/inventory";
+import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
+import { ReportSectionHeaders } from "../report-section-headers";
+import { getInventoryItemList } from "@/services/inventory";
+import { TextHoverCard } from "@/components/hover-cards";
+import { LowStockPdf } from "./low-stock-pdf";
+import {
+  stockReportsKeys,
+  useReportsLowStock,
+} from "@/features/reports/queries-mutations";
+import { keepPreviousData } from "@tanstack/react-query";
+import { getReportsLowStock } from "@/features/reports/services";
+
+const LOW_STOCK_COLUMN_MAP = [
+  { column: "Item Name", accessor: (value) => value?.name },
+  {
+    column: "Stock Quantity",
+    accessor: (value) =>
+      `${value?.net_quantity ?? 0} ${value?.primary_unit_title || ""}`,
+  },
+  {
+    column: "Low Stock Level",
+    accessor: (value) =>
+      `${value?.low_stock} ${value?.primary_unit_title || ""}`,
+  },
+];
 
 const LowStockReportSection = () => {
   const [search, setSearch] = useState("");
-  const [categoryType, setCategoryType] = useState(stockCategories[0].value);
+  const [category, setCategory] = useState("all");
+  const debouncedSearch = useDebounce(search);
+  const { data: categories } = useAllInventoryCategories();
+
+  const filterObj = {
+    search: debouncedSearch,
+    page_size: 10,
+    category: category === "all" ? null : category,
+  };
+
+  const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
+    useReportsLowStock(
+      {
+        ...filterObj,
+      },
+      { placeholderData: keepPreviousData }
+    );
+
+  const stockCount = data?.pages?.[0]?.count ?? 0;
+  const stockData = data?.pages.flatMap((page) => page.results);
+
+  const [tableContainerRef, fetchMoreOnBottomReached] =
+    useFetchNextDataOnBottomReached({
+      fetchNextPage,
+      isFetching,
+      totalFetchedCount: stockData?.length,
+      totalDbRowCount: stockCount,
+    });
+
+  const quantityFormatter = useQuantityFormatter();
   return (
     <div className="h-full pb-6">
       <div className="space-y-4">
-        <ReportSectionHeaders title="Low Stock Report" />
+        <ReportSectionHeaders
+          title="Low Stock"
+          filterObj={filterObj}
+          disabled={isLoading || stockCount < 1}
+          pdfProps={{
+            totalEntries: stockCount,
+            category:
+              categories?.find((cat) => cat.idx === category)?.name ||
+              "All Category",
+          }}
+          columnMap={LOW_STOCK_COLUMN_MAP}
+          fetchFn={getReportsLowStock}
+          querykeyFn={stockReportsKeys.lowStockInfiniteList}
+          pdfComponent={LowStockPdf}
+        />
         <div className="flex items-start justify-start flex-wrap gap-3">
           <div className="w-full sm:max-w-80">
             <SearchInput
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onValueChange={(value) => setSearch(value)}
               size="slim"
               placeholder={`Search...`}
             />
           </div>
-          <Select value={categoryType} onValueChange={setCategoryType}>
+          <Select value={category} onValueChange={setCategory}>
             <SelectTrigger intent="outline">
               <SelectValue placeholder="All Categories" />
             </SelectTrigger>
-            <SelectContent>
-              {stockCategories.map(({ label, value }) => (
-                <SelectItemWithItemText key={value} value={value}>
-                  {label}
+            <SelectContent className="max-w-[200px]">
+              <SelectItemWithItemText value="all">
+                All Categories
+              </SelectItemWithItemText>
+              {categories?.map(({ idx, name }) => (
+                <SelectItemWithItemText key={idx} value={idx}>
+                  {name}
                 </SelectItemWithItemText>
               ))}
             </SelectContent>
           </Select>
         </div>
-        {1 === 1 ? (
-          <Table>
+        {!isLoading && stockCount < 1 ? (
+          <NotFoundSection type="items" title="No Item Found" />
+        ) : (
+          <Table
+            ref={tableContainerRef}
+            containerClassName="max-h-[400px] overflow-y-auto"
+            onTableContainerScroll={fetchMoreOnBottomReached}
+          >
             <TableHeader>
               <TableRow>
                 <TableHead>Item Name</TableHead>
@@ -59,17 +139,43 @@ const LowStockReportSection = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {new Array(5).fill().map((_, i) => (
-                <TableRow key={i}>
-                  <TableCell>Easy Cheese</TableCell>
-                  <TableCell>10 pcs</TableCell>
-                  <TableCell>10 pcs</TableCell>
-                </TableRow>
-              ))}
+              {isLoading ? (
+                <TableSkeleton col={3} />
+              ) : (
+                stockData?.map(
+                  ({
+                    idx,
+                    name,
+                    net_quantity,
+                    low_stock,
+                    primary_unit_title,
+                  }) => (
+                    <TableRow key={idx}>
+                      <TableCell>
+                        {name ? (
+                          <TextHoverCard text={name} />
+                        ) : (
+                          TABLE_FALLBACK_TEXT
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        {quantityFormatter(net_quantity ?? 0)}{" "}
+                        {primary_unit_title}
+                      </TableCell>
+                      <TableCell>
+                        {low_stock
+                          ? `${quantityFormatter(low_stock ?? 0)} ${
+                              primary_unit_title || ""
+                            }`
+                          : TABLE_FALLBACK_TEXT}
+                      </TableCell>
+                    </TableRow>
+                  )
+                )
+              )}
+              {isFetchingNextPage && <TableSkeleton row={10} col={3} />}
             </TableBody>
           </Table>
-        ) : (
-          <NotFoundSection type="items" title="No Item Found" />
         )}
       </div>
     </div>
