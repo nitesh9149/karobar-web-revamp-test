@@ -46,34 +46,50 @@ export const ItemRateListPdf = ({ reports, pdfProps }) => {
           <PDFTable>
             <PDFTableRow>
               <PDFTableHead>Item Name</PDFTableHead>
-              <PDFTableHead>Sales Price</PDFTableHead>
-              <PDFTableHead>Purchase Price</PDFTableHead>
-              <PDFTableHead>MRP</PDFTableHead>
-              <PDFTableHead>Wholesale Price</PDFTableHead>
+              {pdfProps.columns.includes("Sales Price") && (
+                <PDFTableHead>Sales Price</PDFTableHead>
+              )}
+              {pdfProps.columns.includes("Purchase Price") && (
+                <PDFTableHead>Purchase Price</PDFTableHead>
+              )}
+              {pdfProps.columns.includes("MRP") && (
+                <PDFTableHead>MRP</PDFTableHead>
+              )}
+              {pdfProps.columns.includes("Wholesale Price") && (
+                <PDFTableHead>Wholesale Price</PDFTableHead>
+              )}
             </PDFTableRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>
                 <PDFTableCell>{report?.name || PDF_FALLBACK_TEXT}</PDFTableCell>
-                <PDFTableCell>
-                  {report?.sales_price
-                    ? currencyPositionFormatter(report.sales_price)
-                    : PDF_FALLBACK_TEXT}
-                </PDFTableCell>
-                <PDFTableCell>
-                  {report?.purchase_price
-                    ? currencyPositionFormatter(report.purchase_price)
-                    : PDF_FALLBACK_TEXT}
-                </PDFTableCell>
-                <PDFTableCell>
-                  {report?.market_price
-                    ? currencyPositionFormatter(report.market_price)
-                    : PDF_FALLBACK_TEXT}
-                </PDFTableCell>
-                <PDFTableCell>
-                  {report?.wholesale_price
-                    ? currencyPositionFormatter(report.wholesale_price)
-                    : PDF_FALLBACK_TEXT}
-                </PDFTableCell>
+                {pdfProps.columns.includes("Sales Price") && (
+                  <PDFTableCell>
+                    {report?.sales_price
+                      ? currencyPositionFormatter(report.sales_price)
+                      : PDF_FALLBACK_TEXT}
+                  </PDFTableCell>
+                )}
+                {pdfProps.columns.includes("Purchase Price") && (
+                  <PDFTableCell>
+                    {report?.purchase_price
+                      ? currencyPositionFormatter(report.purchase_price)
+                      : PDF_FALLBACK_TEXT}
+                  </PDFTableCell>
+                )}
+                {pdfProps.columns.includes("MRP") && (
+                  <PDFTableCell>
+                    {report?.market_price
+                      ? currencyPositionFormatter(report.market_price)
+                      : PDF_FALLBACK_TEXT}
+                  </PDFTableCell>
+                )}
+                {pdfProps.columns.includes("Wholesale Price") && (
+                  <PDFTableCell>
+                    {report?.wholesale_price
+                      ? currencyPositionFormatter(report.wholesale_price)
+                      : PDF_FALLBACK_TEXT}
+                  </PDFTableCell>
+                )}
               </PDFTableRow>
             ))}
           </PDFTable>

@@ -20,9 +20,13 @@ async function deleteParty(idx) {
   return response.data;
 }
 
-async function getPartiesList(params) {
-  const response = await authAxios.get("/parties/", { params });
-  return response.data;
+function getPartiesList(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get("/parties/", {
+      params: { page: pageParam, ...params },
+    });
+    return response.data;
+  };
 }
 
 function getPartyDetail(idx) {

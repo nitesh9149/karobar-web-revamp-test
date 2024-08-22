@@ -32,6 +32,16 @@ import { keepPreviousData } from "@tanstack/react-query";
 import { ItemRateListPdf } from "./item-rate-list-pdf";
 import { getReportsStockRate } from "@/features/reports/services";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ChevronDown } from "@/components/icons";
+import { Label } from "@/components/ui/label";
+import { cn } from "@/utils";
 
 const STOCK_RATE_COLUMN_MAP = [
   { column: "Item Name", accessor: (value) => value?.name },
@@ -53,9 +63,17 @@ const STOCK_RATE_COLUMN_MAP = [
   },
 ];
 
+const ITEM_RATE_COLUMN_OPTIONS = [
+  "Sales Price",
+  "Purchase Price",
+  "MRP",
+  "Wholesale Price",
+];
+
 const StockRateListReportSection = () => {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
+  const [columns, setColumns] = useState(ITEM_RATE_COLUMN_OPTIONS);
   const debouncedSearch = useDebounce(search);
   const { data: categories } = useAllInventoryCategories();
 
@@ -97,6 +115,7 @@ const StockRateListReportSection = () => {
             category:
               categories?.find((cat) => cat.idx === category)?.name ||
               "All Category",
+            columns,
           }}
           columnMap={STOCK_RATE_COLUMN_MAP}
           fetchFn={getReportsStockRate}
@@ -127,6 +146,11 @@ const StockRateListReportSection = () => {
               ))}
             </SelectContent>
           </Select>
+          <ColumnsCombobox
+            value={columns}
+            onChange={setColumns}
+            options={ITEM_RATE_COLUMN_OPTIONS}
+          />
         </div>
         {!isLoading && stockCount < 1 ? (
           <NotFoundSection type="items" title="No Item Found" />
@@ -139,15 +163,21 @@ const StockRateListReportSection = () => {
             <TableHeader>
               <TableRow>
                 <TableHead>Item Name</TableHead>
-                <TableHead>Purchase Price</TableHead>
-                <TableHead>Sales Price</TableHead>
-                <TableHead>MRP</TableHead>
-                <TableHead>Wholesale Price</TableHead>
+                {columns.includes("Purchase Price") && (
+                  <TableHead>Purchase Price</TableHead>
+                )}
+                {columns.includes("Sales Price") && (
+                  <TableHead>Sales Price</TableHead>
+                )}
+                {columns.includes("MRP") && <TableHead>MRP</TableHead>}
+                {columns.includes("Wholesale Price") && (
+                  <TableHead>Wholesale Price</TableHead>
+                )}
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                <TableSkeleton col={5} />
+                <TableSkeleton col={columns?.length ?? 5} />
               ) : (
                 stockData?.map(
                   ({
@@ -166,36 +196,89 @@ const StockRateListReportSection = () => {
                           TABLE_FALLBACK_TEXT
                         )}
                       </TableCell>
-                      <TableCell>
-                        {purchase_price
-                          ? currencyPositionFormatter(purchase_price)
-                          : TABLE_FALLBACK_TEXT}
-                      </TableCell>
-                      <TableCell>
-                        {sales_price
-                          ? currencyPositionFormatter(sales_price)
-                          : TABLE_FALLBACK_TEXT}
-                      </TableCell>
-                      <TableCell>
-                        {market_price
-                          ? currencyPositionFormatter(market_price)
-                          : TABLE_FALLBACK_TEXT}
-                      </TableCell>
-                      <TableCell>
-                        {wholesale_price
-                          ? currencyPositionFormatter(wholesale_price)
-                          : TABLE_FALLBACK_TEXT}
-                      </TableCell>
+                      {columns.includes("Purchase Price") && (
+                        <TableCell>
+                          {purchase_price
+                            ? currencyPositionFormatter(purchase_price)
+                            : TABLE_FALLBACK_TEXT}
+                        </TableCell>
+                      )}
+                      {columns.includes("Sales Price") && (
+                        <TableCell>
+                          {sales_price
+                            ? currencyPositionFormatter(sales_price)
+                            : TABLE_FALLBACK_TEXT}
+                        </TableCell>
+                      )}
+                      {columns.includes("MRP") && (
+                        <TableCell>
+                          {market_price
+                            ? currencyPositionFormatter(market_price)
+                            : TABLE_FALLBACK_TEXT}
+                        </TableCell>
+                      )}
+                      {columns.includes("Wholesale Price") && (
+                        <TableCell>
+                          {wholesale_price
+                            ? currencyPositionFormatter(wholesale_price)
+                            : TABLE_FALLBACK_TEXT}
+                        </TableCell>
+                      )}
                     </TableRow>
                   )
                 )
               )}
-              {isFetchingNextPage && <TableSkeleton row={10} col={5} />}
+              {isFetchingNextPage && (
+                <TableSkeleton row={10} col={columns?.length ?? 5} />
+              )}
             </TableBody>
           </Table>
         )}
       </div>
     </div>
+  );
+};
+
+const ColumnsCombobox = ({ value, onChange, options }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          intent="outline"
+          className={cn(
+            "text-default-tertiary font-normal",
+            open && "text-default"
+          )}
+          size="2"
+          iconEnd={ChevronDown}
+        >
+          Rate List
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent
+        className="w-[210px] bg-background p-2"
+        align="start"
+        sideOffest="1"
+      >
+        <div>
+          {options.map((option) => (
+            <div key={option} className="flex gap-2 p-1.5">
+              <Checkbox
+                id={option}
+                checked={value.includes(option)}
+                onCheckedChange={(checked) =>
+                  checked
+                    ? onChange([...value, option])
+                    : onChange(value.filter((opt) => opt !== option))
+                }
+              />
+              <Label htmlFor={option}>{option}</Label>
+            </div>
+          ))}
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 };
 

@@ -1,4 +1,3 @@
-"use client";
 import { SearchInput } from "@/components/ui/input";
 import React, { useState } from "react";
 import {
@@ -8,11 +7,34 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "@/components/ui/table";
-import { DateRangeFilter } from "@/components/date-range-filter";
-import { ReportCard, ReportCardWrapper } from "../report-card";
-import { ReportSectionHeaders } from "../report-section-headers";
 import { NotFoundSection } from "../not-found-section";
+import { useDebounce } from "@/hooks/use-debounce";
+import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { ReportSectionHeaders } from "../report-section-headers";
+import { TextHoverCard } from "@/components/hover-cards";
+import {
+  businessReportsKeys,
+  useReportsVATSale,
+  useReportsVATSaleOverview,
+} from "@/features/reports/queries-mutations";
+import { keepPreviousData } from "@tanstack/react-query";
+import { getReportsVATSale } from "@/features/reports/services";
+import { DateRangeFilter } from "@/components/date-range-filter";
+import { format } from "date-fns";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { VATSalesPdf } from "./vat-sales-pdf";
+import { ReportCard, ReportCardWrapper } from "../report-card";
+
+const VAT_SALES_COLUMN_MAP = [
+  { column: "Invoice No.", accessor: (value) => value?.number },
+  { column: "Party Name", accessor: (value) => value?.party_name },
+  { column: "Taxable Name", accessor: (value) => value?.tax_amount },
+  { column: "VAT Name", accessor: (value) => value?.after_discount_amount },
+  { column: "Total Name", accessor: (value) => value?.total_amount },
+];
 
 const VATSalesReportSection = () => {
   const [search, setSearch] = useState("");
@@ -20,15 +42,66 @@ const VATSalesReportSection = () => {
     from: undefined,
     range: undefined,
   });
+  const debouncedSearch = useDebounce(search);
+
+  const filterObj = {
+    search: debouncedSearch,
+    page_size: 10,
+    start_date: selectedDate?.from
+      ? format(new Date(selectedDate.from), "yyyy-MM-dd")
+      : null,
+    end_date: selectedDate?.to
+      ? format(new Date(selectedDate.to), "yyyy-MM-dd")
+      : null,
+  };
+
+  const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
+    useReportsVATSale(
+      {
+        ...filterObj,
+      },
+      { placeholderData: keepPreviousData }
+    );
+
+  const { data: overview } = useReportsVATSaleOverview({ ...filterObj });
+
+  const salesCount = data?.pages?.[0]?.count ?? 0;
+  const salesData = data?.pages.flatMap((page) => page.results);
+
+  const [tableContainerRef, fetchMoreOnBottomReached] =
+    useFetchNextDataOnBottomReached({
+      fetchNextPage,
+      isFetching,
+      totalFetchedCount: salesData?.length,
+      totalDbRowCount: salesCount,
+    });
+
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
   return (
     <div className="h-full pb-6">
       <div className="space-y-4">
-        <ReportSectionHeaders title="VAT Sales Report" />
+        <ReportSectionHeaders
+          title="VAT Sales Report"
+          filterObj={filterObj}
+          disabled={isLoading || salesCount < 1}
+          pdfProps={{
+            totalEntries: salesCount,
+            fromDate: selectedDate?.from,
+            toDate: selectedDate?.to,
+            totalAmount: overview?.total_amount,
+            vatAmount: overview?.vatAmount,
+            taxableAmount: overview?.taxable_amount,
+          }}
+          columnMap={VAT_SALES_COLUMN_MAP}
+          fetchFn={getReportsVATSale}
+          querykeyFn={businessReportsKeys.vatSaleInfiniteList}
+          pdfComponent={VATSalesPdf}
+        />
         <div className="flex items-start justify-start flex-wrap gap-3">
           <div className="w-full sm:max-w-80">
             <SearchInput
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onValueChange={(value) => setSearch(value)}
               size="slim"
               placeholder={`Search...`}
             />
@@ -36,12 +109,27 @@ const VATSalesReportSection = () => {
           <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
         </div>
         <ReportCardWrapper>
-          <ReportCard amount="10,000" description="Total Amount" />
-          <ReportCard amount="10,000" description="Total Taxable Amount" />
-          <ReportCard amount="10,000" description="Total VAT Amount" />
+          <ReportCard
+            amount={overview?.total_amount ?? 0}
+            description="Total Amount"
+          />
+          <ReportCard
+            amount={overview?.tax_amount ?? 0}
+            description="Taxable Amount"
+          />
+          <ReportCard
+            amount={overview?.vat_amount ?? 0}
+            description="VAT Amount"
+          />
         </ReportCardWrapper>
-        {1 === 1 ? (
-          <Table>
+        {!isLoading && salesCount < 1 ? (
+          <NotFoundSection title="No VAT Sales Data Found!" />
+        ) : (
+          <Table
+            ref={tableContainerRef}
+            containerClassName="max-h-[400px] overflow-y-auto"
+            onTableContainerScroll={fetchMoreOnBottomReached}
+          >
             <TableHeader>
               <TableRow>
                 <TableHead>Invoice No.</TableHead>
@@ -52,19 +140,51 @@ const VATSalesReportSection = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {new Array(5).fill().map((_, i) => (
-                <TableRow key={i}>
-                  <TableCell>#56839</TableCell>
-                  <TableCell>Sabin Thapa</TableCell>
-                  <TableCell>Rs. 70,000</TableCell>
-                  <TableCell>Rs. 7,000</TableCell>
-                  <TableCell>Rs. 70,000</TableCell>
-                </TableRow>
-              ))}
+              {isLoading ? (
+                <TableSkeleton col={5} />
+              ) : (
+                salesData?.map(
+                  ({
+                    idx,
+                    number,
+                    party_name,
+                    tax_amount,
+                    after_discount_amount,
+                    total_amount,
+                  }) => (
+                    <TableRow key={idx}>
+                      <TableCell>
+                        {number ? (
+                          <TextHoverCard text={number} />
+                        ) : (
+                          TABLE_FALLBACK_TEXT
+                        )}
+                      </TableCell>
+                      <TableCell>{party_name || TABLE_FALLBACK_TEXT}</TableCell>
+                      <TableCell>
+                        {tax_amount
+                          ? currencyPositionFormatter(tax_amount ?? 0)
+                          : TABLE_FALLBACK_TEXT}
+                      </TableCell>
+                      <TableCell>
+                        {after_discount_amount
+                          ? currencyPositionFormatter(
+                              after_discount_amount ?? 0
+                            )
+                          : TABLE_FALLBACK_TEXT}
+                      </TableCell>
+                      <TableCell>
+                        {total_amount
+                          ? currencyPositionFormatter(total_amount ?? 0)
+                          : TABLE_FALLBACK_TEXT}
+                      </TableCell>
+                    </TableRow>
+                  )
+                )
+              )}
+              {isFetchingNextPage && <TableSkeleton row={10} col={5} />}
             </TableBody>
           </Table>
-        ) : (
-          <NotFoundSection />
         )}
       </div>
     </div>

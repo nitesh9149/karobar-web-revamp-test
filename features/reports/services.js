@@ -62,6 +62,70 @@ function getReportsStockQuantity(params) {
     return response.data;
   };
 }
+function getPartyStatementOverview(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get("/reports/party-statement/", {
+      params: { page: pageParam, ...params },
+    });
+    return response.data;
+  };
+}
+function getReportsVATSale(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get("/reports/vat-sale/", {
+      params: { page: pageParam, ...params },
+    });
+    return response.data;
+  };
+}
+function getReportsCashStatment(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get("/reports/cash-statement/", {
+      params: { page: pageParam, ...params },
+    });
+    return response.data;
+  };
+}
+function getReportsBankStatment(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get("/reports/bank-statement/", {
+      params: { page: pageParam, ...params },
+    });
+    return response.data;
+  };
+}
+function getAllPartyOverview(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get("/reports/parties-breakdown/", {
+      params: { page: pageParam, ...params },
+    });
+    return response.data;
+  };
+}
+function getVATSaleOverview(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get("/reports/vat-sale-overview/", {
+      params: { page: pageParam, ...params },
+    });
+    return response.data;
+  };
+}
+function getCashStatementOverview(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get("/reports/cash-statement-overview/", {
+      params: { page: pageParam, ...params },
+    });
+    return response.data;
+  };
+}
+function getBankStatementOverview(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get("/reports/bank-statement-overview/", {
+      params: { page: pageParam, ...params },
+    });
+    return response.data;
+  };
+}
 
 export {
   getReportsStockSummary,
@@ -71,4 +135,12 @@ export {
   getReportsStockDetail,
   getReportsStockRate,
   getReportsStockQuantity,
+  getReportsVATSale,
+  getReportsCashStatment,
+  getReportsBankStatment,
+  getPartyStatementOverview,
+  getAllPartyOverview,
+  getVATSaleOverview,
+  getCashStatementOverview,
+  getBankStatementOverview,
 };

@@ -1,7 +1,7 @@
-import { AllPartyReportSection } from "@/components/reports/all-party-report/all-party-report-section";
+import { ALlPartyReportSection } from "@/components/reports/all-party-report/all-party-report-section";
 import { AllTransactionsReportSection } from "@/components/reports/all-transactions-report/all-transactions-report-section";
 import { BankStatementSection } from "@/components/reports/bank-satatement/bank-statement-section";
-import { CashInHandStatementSection } from "@/components/reports/cash-in-hand-statement/cash-in-hand-statement-section";
+import { CashInHandReportSection } from "@/components/reports/cash-in-hand-statement/cash-in-hand-statement-section";
 import { DayBookReportSection } from "@/components/reports/day-book-report/day-book-report-section";
 import { DiscountReportSection } from "@/components/reports/discount-report/discount-report-section";
 import { IncomeExpenseCategorySection } from "@/components/reports/expense-category/expense-category-section";
@@ -9,7 +9,7 @@ import { ExpenseTransactionSection } from "@/components/reports/expense-transact
 import { StockDetailReportSection } from "@/components/reports/item-detail-report/item-detail-report-section";
 import { StockRateListReportSection } from "@/components/reports/item-rate-list-report/item-rate-list-report-section";
 import { LowStockReportSection } from "@/components/reports/low-stock-report/low-stock-report-section";
-import { PartyStatementSection } from "@/components/reports/party-statement/party-statement-section";
+import { PartyStatementReportSection } from "@/components/reports/party-statement/party-statement-section";
 import { SalesReportSection } from "@/components/reports/sales-report/sales-report-section";
 import { StockQuantityReportSection } from "@/components/reports/stock-quantity-report/stock-quantity-report-section";
 import { StockSummaryReportSection } from "@/components/reports/stock-summary-report/stock-summary-report-section";
@@ -47,10 +47,10 @@ const ReportTypePage = () => {
       Comp = AllTransactionsReportSection;
       break;
     case "party-statement":
-      Comp = PartyStatementSection;
+      Comp = PartyStatementReportSection;
       break;
-    case "all-party-report":
-      Comp = AllPartyReportSection;
+    case "all-party":
+      Comp = ALlPartyReportSection;
       break;
     case "stock-summary":
       Comp = StockSummaryReportSection;
@@ -84,7 +84,7 @@ const ReportTypePage = () => {
       type = "income";
       break;
     case "cash-in-hand-statement":
-      Comp = CashInHandStatementSection;
+      Comp = CashInHandReportSection;
       break;
     case "bank-statement":
       Comp = BankStatementSection;
