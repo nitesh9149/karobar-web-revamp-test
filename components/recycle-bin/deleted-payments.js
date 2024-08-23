@@ -12,7 +12,6 @@ import {
   TableSkeleton,
 } from "../ui/table";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
-import { formatDate, formatNumber } from "@/utils";
 import { Badge } from "../ui/badge";
 import { HeaderSection } from "./header-section";
 import { DeleteAllDialog } from "./delete-all-dialog";
@@ -221,10 +220,8 @@ const PaymentTableRow = ({ payment }) => {
         </TableCell>
         <TableCell>
           <Tooltip>
-            <TooltipTrigger>{formatDate(payment?.deleted_on)}</TooltipTrigger>
-            <TooltipContent
-              title={formatDate(payment?.deleted_on, "dd MMM yyyy h:mm a")}
-            />
+            <TooltipTrigger>{payment?.deleted_on}</TooltipTrigger>
+            <TooltipContent title={payment?.deleted_on} />
           </Tooltip>
         </TableCell>
         <TableCell onClick={(e) => e.stopPropagation()}>

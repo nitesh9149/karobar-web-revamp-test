@@ -49,6 +49,7 @@ import {
 import { ReportSectionHeaders } from "../report-section-headers";
 import { getTransactions } from "@/features/transaction/services";
 import { SalesPdf } from "./sales-pdf";
+import { TextHoverCard } from "@/components/hover-cards";
 
 const SALES_TYPE_TITLE_MAP = {
   sale: "Sales",
@@ -57,7 +58,7 @@ const SALES_TYPE_TITLE_MAP = {
   "purchase-return": "Purchase Return",
 };
 
-const SALES_TYPE_COLUMN_MAP = [
+const getSalesTypeColumns = (type) => [
   {
     column: "Date",
     accessor: (value) => value?.date,
@@ -74,13 +75,24 @@ const SALES_TYPE_COLUMN_MAP = [
     column: "Total Amount",
     accessor: (value) => value?.total_amount,
   },
+  {
+    column:
+      type === "sale" || type === "purchase-retutn"
+        ? "Received Amount"
+        : "Paid Amount",
+    accessor: (value) => value?.used_amount,
+  },
+  {
+    column: "Balance Amount",
+    accessor: (value) => value?.balance_amount,
+  },
 ];
 
 const SalesReportSection = ({ type = "sale" }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState(salesStatusTypes[0].value);
-  const [sortBy, setSortBy] = useState(sortOptions[0].value);
+  const [sortBy, setSortBy] = useState(salesReportSortOptions[0].value);
 
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
@@ -99,7 +111,7 @@ const SalesReportSection = ({ type = "sale" }) => {
       ? format(new Date(selectedDate.to), "yyyy-MM-dd")
       : null,
     invoice_status: status === salesStatusTypes[0]?.value ? null : status,
-    ordering: sortBy === sortOptions[0]?.value ? null : sortBy,
+    ordering: sortBy === salesReportSortOptions[0]?.value ? null : sortBy,
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -132,7 +144,7 @@ const SalesReportSection = ({ type = "sale" }) => {
         <div className="space-y-4 h-full">
           <ReportSectionHeaders
             type={type}
-            title={SALES_TYPE_TITLE_MAP[type]}
+            title={`${SALES_TYPE_TITLE_MAP[type]} Report`}
             filterObj={filterObj}
             pdfProps={{
               type,
@@ -140,11 +152,12 @@ const SalesReportSection = ({ type = "sale" }) => {
               toDate: selectedDate?.to,
               unpaid: overview?.unpaid_amount,
               received: overview?.received_amount,
+              paid: overview?.paid_amount,
               totalAmount: overview?.total_amount,
               totalTransactions: overview?.count,
             }}
             disabled={isLoading || salesCount < 1}
-            columnMap={SALES_TYPE_COLUMN_MAP}
+            columnMap={getSalesTypeColumns(type)}
             fetchFn={getTransactions}
             querykeyFn={transactionKeys.infiniteList}
             pdfComponent={SalesPdf}
@@ -190,7 +203,7 @@ const SalesReportSection = ({ type = "sale" }) => {
                   value={sortBy}
                   onValueChange={setSortBy}
                 >
-                  {sortOptions.map(({ label, value }) => (
+                  {salesReportSortOptions.map(({ label, value }) => (
                     <DropdownMenuRadioItem key={label} value={value}>
                       {label}
                     </DropdownMenuRadioItem>
@@ -209,10 +222,17 @@ const SalesReportSection = ({ type = "sale" }) => {
               amount={overview?.total_amount ?? 0}
               description={`Total ${SALES_TYPE_TITLE_MAP[type]} Amount`}
             />
-            <ReportCard
-              amount={overview?.received_amount ?? 0}
-              description="Paid"
-            />
+            {type === "sale" || type === "purchase-return" ? (
+              <ReportCard
+                amount={overview?.received_amount ?? 0}
+                description="Received"
+              />
+            ) : (
+              <ReportCard
+                amount={overview?.paid_amount ?? 0}
+                description="Paid"
+              />
+            )}
             <ReportCard
               amount={overview?.unpaid_amount ?? 0}
               description="Unpaid"
@@ -273,9 +293,19 @@ const SalesReportSection = ({ type = "sale" }) => {
                             )}
                           </TableCell>
                           <TableCell>
-                            {party_details?.name || TABLE_FALLBACK_TEXT}
+                            {party_details?.name ? (
+                              <TextHoverCard text={party_details.name} />
+                            ) : (
+                              TABLE_FALLBACK_TEXT
+                            )}
                           </TableCell>
-                          <TableCell>{number || TABLE_FALLBACK_TEXT}</TableCell>
+                          <TableCell>
+                            {number ? (
+                              <TextHoverCard text={number} />
+                            ) : (
+                              TABLE_FALLBACK_TEXT
+                            )}
+                          </TableCell>
                           <TableCell>
                             <Badge
                               intent={
@@ -294,13 +324,19 @@ const SalesReportSection = ({ type = "sale" }) => {
                             </Badge>
                           </TableCell>
                           <TableCell>
-                            {currencyFormatter(total_amount ?? 0)}
+                            {Number(total_amount)
+                              ? currencyFormatter(total_amount ?? 0)
+                              : TABLE_FALLBACK_TEXT}
                           </TableCell>
                           <TableCell>
-                            {currencyFormatter(balance_amount ?? 0)}
+                            {Number(used_amount)
+                              ? currencyFormatter(used_amount ?? 0)
+                              : TABLE_FALLBACK_TEXT}
                           </TableCell>
                           <TableCell>
-                            {currencyFormatter(used_amount ?? 0)}
+                            {Number(balance_amount)
+                              ? currencyFormatter(balance_amount ?? 0)
+                              : TABLE_FALLBACK_TEXT}
                           </TableCell>
                         </TableRow>
                       )
@@ -324,9 +360,24 @@ const salesStatusTypes = [
   { label: "Partially Paid", value: "partial" },
 ];
 
-const sortOptions = [
-  { label: "Latest", value: "latest" },
-  { label: "Oldest", value: "oldest" },
+const salesReportSortOptions = [
+  {
+    label: "Latest",
+    value: "-created_on",
+  },
+  {
+    label: "Oldest",
+    value: "created_on",
+  },
+  {
+    label: "Amount: Low to High",
+    value: "total_amount",
+  },
+
+  {
+    label: "Amount: High to Low",
+    value: "-total_amount",
+  },
 ];
 
 export { SalesReportSection, SALES_TYPE_TITLE_MAP };

@@ -209,7 +209,6 @@ const ReportSectionHeaders = ({
 
   return (
     <>
-      <iframe ref={targetRef} className="hidden" />
       {(isReportsLoading || isFetchingNextReportPage || !!downloadMode) && (
         <RedirectLoader>Preparing PDF. Please Wait...</RedirectLoader>
       )}
@@ -259,6 +258,7 @@ const ReportSectionHeaders = ({
           </div>
         </PageActions>
       </div>
+      <iframe ref={targetRef} style={{ display: "none" }} />
     </>
   );
 };

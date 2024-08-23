@@ -23,30 +23,30 @@ import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { TextHoverCard } from "@/components/hover-cards";
-import { DateRangeFilter } from "@/components/date-range-filter";
-import { format } from "date-fns";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import {
-  partyKeys,
-  useInfinitePartiesList,
-} from "@/features/parties/queries-mutations";
-import { getPartiesList } from "@/features/parties/services";
+import { partyKeys } from "@/features/parties/queries-mutations";
 import { AllPartyPdf } from "./all-party-pdf";
-import { useReportsAllPartyOverview } from "@/features/reports/queries-mutations";
+import {
+  useReportsAllParty,
+  useReportsAllPartyOverview,
+} from "@/features/reports/queries-mutations";
+import { getReportsAllParty } from "@/features/reports/services";
+import { ReportCard, ReportCardWrapper } from "../report-card";
+import { keepPreviousData } from "@tanstack/react-query";
 
-const STOCK_QUANTITY_COLUMN_MAP = [
+const ALL_PARTY_COLUMN_MAP = [
   { column: "Party Name", accessor: (value) => value?.name },
   {
     column: "Contact",
-    accessor: () => value?.phone_number,
+    accessor: (value) => value?.phone_number,
   },
   {
     column: "Receivable",
-    accessor: (value) => value?.balance > 0 && value.balance,
+    accessor: (value) => (value?.amount > 0 ? value.amount : null),
   },
   {
     column: "Payable",
-    accessor: (value) => value?.balance < 0 && value.balance,
+    accessor: (value) => (value?.amount < 0 ? Math.abs(value.amount) : null),
   },
 ];
 
@@ -55,10 +55,6 @@ const ALlPartyReportSection = () => {
   const [search, setSearch] = useState("");
   const [dueType, setDueType] = useState("all");
   const [partyType, setPartyType] = useState("all");
-  const [selectedDate, setSelectedDate] = useState({
-    from: undefined,
-    range: undefined,
-  });
 
   const debouncedSearch = useDebounce(search);
 
@@ -67,18 +63,10 @@ const ALlPartyReportSection = () => {
     page_size: 10,
     party_type: partyType === "all" ? null : partyType,
     amount_type: dueType === "all" ? null : dueType,
-    start_date: selectedDate?.from
-      ? format(new Date(selectedDate.from), "yyyy-MM-dd")
-      : null,
-    end_date: selectedDate?.to
-      ? format(new Date(selectedDate.to), "yyyy-MM-dd")
-      : null,
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
-    useInfinitePartiesList({
-      params: { ...filterObj },
-    });
+    useReportsAllParty({ ...filterObj }, { placeholderData: keepPreviousData });
 
   const { data: overview } = useReportsAllPartyOverview({ ...filterObj });
   const partiesCount = data?.pages?.[0]?.count ?? 0;
@@ -101,11 +89,17 @@ const ALlPartyReportSection = () => {
           disabled={isLoading || partiesCount < 1}
           pdfProps={{
             totalEntries: partiesCount,
-            fromDate: selectedDate?.from,
-            toDate: selectedDate?.to,
+            partyType:
+              partyTypes.find((type) => type.value === partyType)?.label ||
+              "All Type",
+            dueType:
+              partyAmountTypes.find((type) => type.value === dueType)?.label ||
+              "All Type",
+            receivable: overview?.to_receive,
+            payable: overview?.to_give,
           }}
-          columnMap={STOCK_QUANTITY_COLUMN_MAP}
-          fetchFn={getPartiesList}
+          columnMap={ALL_PARTY_COLUMN_MAP}
+          fetchFn={getReportsAllParty}
           querykeyFn={partyKeys.infiniteList}
           pdfComponent={AllPartyPdf}
         />
@@ -154,10 +148,19 @@ const ALlPartyReportSection = () => {
               ))}
             </SelectContent>
           </Select>
-          <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
         </div>
+        <ReportCardWrapper>
+          <ReportCard
+            amount={overview?.to_receive ?? 0}
+            description="Total Receivables"
+          />
+          <ReportCard
+            amount={Math.abs(overview?.to_give ?? 0)}
+            description="Total Payables"
+          />
+        </ReportCardWrapper>
         {!isLoading && partiesCount < 1 ? (
-          <NotFoundSection title="No Parties Found" />
+          <NotFoundSection type="parties" title="No Parties Data Found" />
         ) : (
           <Table
             ref={tableContainerRef}
@@ -176,7 +179,7 @@ const ALlPartyReportSection = () => {
               {isLoading ? (
                 <TableSkeleton col={4} />
               ) : (
-                partiesData?.map(({ idx, name, phone_number, balance }) => (
+                partiesData?.map(({ idx, name, phone_number, amount }) => (
                   <TableRow key={idx}>
                     <TableCell>
                       {name ? (
@@ -187,13 +190,13 @@ const ALlPartyReportSection = () => {
                     </TableCell>
                     <TableCell>{phone_number || TABLE_FALLBACK_TEXT}</TableCell>
                     <TableCell>
-                      {Number(balance) > 0
-                        ? currencyPositionFormatter(balance ?? 0)
+                      {Number(amount) > 0
+                        ? currencyPositionFormatter(amount ?? 0)
                         : TABLE_FALLBACK_TEXT}
                     </TableCell>
                     <TableCell>
-                      {Number(balance) < 0
-                        ? currencyPositionFormatter(Math.abs(balance ?? 0))
+                      {Number(amount) < 0
+                        ? currencyPositionFormatter(Math.abs(amount ?? 0))
                         : TABLE_FALLBACK_TEXT}
                     </TableCell>
                   </TableRow>
@@ -221,11 +224,11 @@ const partyTypes = [
 
 const partyAmountTypes = [
   {
-    label: "To Recieve",
+    label: "Receivable",
     value: "receivable",
   },
   {
-    label: "To Give",
+    label: "Payable",
     value: "payable",
   },
   {

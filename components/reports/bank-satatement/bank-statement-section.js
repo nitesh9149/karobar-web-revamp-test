@@ -1,4 +1,3 @@
-"use client";
 import { SearchInput } from "@/components/ui/input";
 import React, { useState } from "react";
 import {
@@ -8,126 +7,280 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "@/components/ui/table";
-import { DateRangeFilter } from "@/components/date-range-filter";
-import { ReportCard, ReportCardWrapper } from "../report-card";
-import { ReportSectionHeaders } from "../report-section-headers";
 import { NotFoundSection } from "../not-found-section";
-import { RemarkHoverCard } from "@/components/hover-cards";
+import { useDebounce } from "@/hooks/use-debounce";
+import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { ReportSectionHeaders } from "../report-section-headers";
+import { TextHoverCard } from "@/components/hover-cards";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { formatDate } from "@/utils";
-import { bankTypes, transactionTypes } from "../static-data";
+  cashRelatedReportKeys,
+  useReportsBankStatement,
+  useReportsBankStatementOverview,
+} from "@/features/reports/queries-mutations";
+import { keepPreviousData } from "@tanstack/react-query";
+import { getReportsBankStatment } from "@/features/reports/services";
+import { DateRangeFilter } from "@/components/date-range-filter";
+import { format } from "date-fns";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { ReportCard, ReportCardWrapper } from "../report-card";
+import { DateTooltip } from "@/components/date-tooltip";
 import {
   Select,
   SelectContent,
-  SelectItem,
-  SelectItemText,
   SelectItemWithItemText,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import Image from "next/image";
-import Avatar from "@/components/avatar";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import { BankStatementPdf } from "./bank-statement-pdf";
 
-const BankStatementSection = () => {
+const BANK_STATEMENT_COLUMN_MAP = [
+  { column: "Date", accessor: (value) => value?.date },
+  { column: "Particular", accessor: (value) => value?.type_title },
+  { column: "Bank Name", accessor: (value) => value?.bank_name },
+  { column: "Notes/Remarks", accessor: (value) => value?.note },
+  { column: "Money In", accessor: (value) => value?.money_in },
+  { column: "Money Out", accessor: (value) => value?.money_out },
+];
+
+const BankStatementReportSection = () => {
   const [search, setSearch] = useState("");
-  const [transactionType, setTransactionType] = useState(
-    transactionTypes[0].value
-  );
-  const [bankType, setBankType] = useState(bankTypes[0].value);
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
     range: undefined,
   });
+  const [type, setType] = useState("all");
+  const [bankAccount, setBankAccount] = useState("all");
+  const debouncedSearch = useDebounce(search);
+
+  const filterObj = {
+    search: debouncedSearch,
+    page_size: 10,
+    from_account: bankAccount === "all" ? null : bankAccount,
+    type: type === "all" ? null : type,
+    start_date: selectedDate?.from
+      ? format(new Date(selectedDate.from), "yyyy-MM-dd")
+      : null,
+    end_date: selectedDate?.to
+      ? format(new Date(selectedDate.to), "yyyy-MM-dd")
+      : null,
+  };
+
+  const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
+    useReportsBankStatement(
+      {
+        ...filterObj,
+      },
+      { placeholderData: keepPreviousData }
+    );
+
+  const { data: overview } = useReportsBankStatementOverview({ ...filterObj });
+  const { data: accounts, isLoading: isAccountsLoading } = usePaymentAccounts();
+
+  const transactionCount = data?.pages?.[0]?.count ?? 0;
+  const transactionData = data?.pages.flatMap((page) => page.results);
+
+  const [tableContainerRef, fetchMoreOnBottomReached] =
+    useFetchNextDataOnBottomReached({
+      fetchNextPage,
+      isFetching,
+      totalFetchedCount: transactionData?.length,
+      totalDbRowCount: transactionCount,
+    });
+
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
   return (
     <div className="h-full pb-6">
       <div className="space-y-4">
-        <ReportSectionHeaders title="Bank Statement" />
+        <ReportSectionHeaders
+          title="Bank Statement"
+          filterObj={filterObj}
+          disabled={isLoading || transactionCount < 1}
+          pdfProps={{
+            totalEntries: transactionCount,
+            fromDate: selectedDate?.from,
+            toDate: selectedDate?.to,
+            transaction:
+              transactionTypes.find((t) => t.value === type)?.label ||
+              "All Transactions",
+            bankName:
+              accounts?.find((account) => account?.idx === bankAccount)?.name ||
+              "All Bank",
+            totalAmount: overview?.total_amount,
+          }}
+          columnMap={BANK_STATEMENT_COLUMN_MAP}
+          fetchFn={getReportsBankStatment}
+          querykeyFn={cashRelatedReportKeys.bankStatementInfiniteList}
+          pdfComponent={BankStatementPdf}
+        />
         <div className="flex items-start justify-start flex-wrap gap-3">
           <div className="w-full sm:max-w-80">
             <SearchInput
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onValueChange={(value) => setSearch(value)}
               size="slim"
               placeholder={`Search...`}
             />
           </div>
-          <Select value={transactionType} onValueChange={setTransactionType}>
-            <SelectTrigger intent="outline">
-              <SelectValue placeholder="All Transactions" />
+          <Select value={bankAccount} onValueChange={setBankAccount}>
+            <SelectTrigger intent="outline" className="max-w-[150px]">
+              <SelectValue />
             </SelectTrigger>
-            <SelectContent>
-              {transactionTypes.map(({ label, value }) => (
-                <SelectItemWithItemText key={value} value={value}>
-                  {label}
-                </SelectItemWithItemText>
-              ))}
+            <SelectContent className="max-w-[250px]" align="start">
+              <SelectItemWithItemText value="all">
+                All Bank
+              </SelectItemWithItemText>
+              {isAccountsLoading || accounts?.length < 2 ? (
+                <div className="text-14 text-default grid place-content-center">
+                  No Results Found.
+                </div>
+              ) : (
+                accounts
+                  .filter((acc) => acc.account_type !== "cash")
+                  .map(({ idx, account_name }) => (
+                    <SelectItemWithItemText key={idx} value={idx}>
+                      {account_name}
+                    </SelectItemWithItemText>
+                  ))
+              )}
             </SelectContent>
           </Select>
-          <Select value={bankType} onValueChange={setBankType}>
+          <Select value={type} onValueChange={setType}>
             <SelectTrigger intent="outline">
-              <SelectValue placeholder="All Transactions" />
+              <SelectValue />
             </SelectTrigger>
-            <SelectContent className="!min-w-[250px]">
-              {bankTypes.map(({ label, value }) => (
-                <SelectItem key={value} value={value}>
-                  <div className="flex justify-start gap-2 items-center">
-                    <Avatar size="2" fallback="A" src="img/avatar.png" />
-                    <SelectItemText>{label}</SelectItemText>
-                  </div>{" "}
-                </SelectItem>
+            <SelectContent className="max-w-[250px]" align="start">
+              {transactionTypes.map((option) => (
+                <SelectItemWithItemText key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItemWithItemText>
               ))}
             </SelectContent>
           </Select>
           <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
         </div>
         <ReportCardWrapper>
-          <ReportCard amount="10,000" description="Overall Balance" />
+          <ReportCard
+            amount={overview?.total_amount ?? 0}
+            description="Overall Balance"
+          />
         </ReportCardWrapper>
-        {1 === 1 ? (
-          <Table>
+        {!isLoading && transactionCount < 1 ? (
+          <NotFoundSection title="No Transactions Found!" />
+        ) : (
+          <Table
+            ref={tableContainerRef}
+            containerClassName="max-h-[400px] overflow-y-auto"
+            onTableContainerScroll={fetchMoreOnBottomReached}
+          >
             <TableHeader>
               <TableRow>
                 <TableHead>Date</TableHead>
                 <TableHead>Particular</TableHead>
-                <TableHead>Bank Name</TableHead>
+                {bankAccount === "all" && <TableHead>Bank Name</TableHead>}
                 <TableHead>Notes/Remarks</TableHead>
                 <TableHead>Money In</TableHead>
                 <TableHead>Money Out</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {new Array(5).fill().map((_, i) => (
-                <TableRow key={i}>
-                  <TableCell>
-                    <Tooltip>
-                      <TooltipTrigger>{formatDate(new Date())}</TooltipTrigger>
-                      <TooltipContent
-                        title={formatDate(new Date(), "dd MMM yyyy h:mm a")}
-                      />
-                    </Tooltip>
-                  </TableCell>
-                  <TableCell>Purchase #1</TableCell>
-                  <TableCell>Bank</TableCell>
-                  <TableCell>
-                    <RemarkHoverCard remark="Something is written" />
-                  </TableCell>
-                  <TableCell>Rs. 70,000</TableCell>
-                  <TableCell>Rs. 70,000</TableCell>
-                </TableRow>
-              ))}
+              {isLoading ? (
+                <TableSkeleton col={5} />
+              ) : (
+                transactionData?.map(
+                  ({
+                    idx,
+                    date,
+                    note,
+                    type_title,
+                    bank_name,
+                    money_in,
+                    money_out,
+                  }) => (
+                    <TableRow key={idx}>
+                      <TableCell>
+                        {date ? (
+                          <DateTooltip date={date} />
+                        ) : (
+                          TABLE_FALLBACK_TEXT
+                        )}
+                      </TableCell>
+                      <TableCell>{type_title || TABLE_FALLBACK_TEXT}</TableCell>
+                      {bankAccount === "all" && (
+                        <TableCell>
+                          {bank_name ? (
+                            <TextHoverCard text={bank_name} />
+                          ) : (
+                            TABLE_FALLBACK_TEXT
+                          )}
+                        </TableCell>
+                      )}
+                      <TableCell>
+                        {note ? (
+                          <TextHoverCard text={note} />
+                        ) : (
+                          TABLE_FALLBACK_TEXT
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        {money_in
+                          ? currencyPositionFormatter(money_in)
+                          : TABLE_FALLBACK_TEXT}
+                      </TableCell>
+                      <TableCell>
+                        {money_out
+                          ? currencyPositionFormatter(money_out)
+                          : TABLE_FALLBACK_TEXT}
+                      </TableCell>
+                    </TableRow>
+                  )
+                )
+              )}
+              {isFetchingNextPage && <TableSkeleton row={10} col={5} />}
             </TableBody>
           </Table>
-        ) : (
-          <NotFoundSection />
         )}
       </div>
     </div>
   );
 };
 
-export { BankStatementSection };
+const transactionTypes = [
+  {
+    label: "All Transactions",
+    value: "all",
+  },
+  {
+    label: "Sales",
+    value: "sale",
+  },
+  {
+    label: "Purchase",
+    value: "purchase",
+  },
+  {
+    label: "Payment In",
+    value: "payment-in",
+  },
+  {
+    label: "Payment Out",
+    value: "payment-out",
+  },
+  {
+    label: "Sales Return",
+    value: "sale-return",
+  },
+  {
+    label: "Purchase Return",
+    value: "purchase-return",
+  },
+  {
+    label: "Quotation",
+    value: "quotation",
+  },
+];
+
+export { BankStatementReportSection };

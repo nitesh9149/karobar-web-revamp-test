@@ -3,7 +3,20 @@ import { extendTailwindMerge } from "tailwind-merge";
 import { formatDate as fd } from "date-fns/format";
 import { formatDistance } from "date-fns";
 import _debounce from "lodash/debounce";
-import { LAST_USED_PREFIX_KEY } from "./data/constants";
+import { DATE_FILTERS, LAST_USED_PREFIX_KEY } from "./data/constants";
+import {
+  endOfMonth,
+  endOfWeek,
+  endOfYear,
+  isSameDay,
+  isToday,
+  isYesterday,
+  startOfMonth,
+  startOfWeek,
+  startOfYear,
+  subDays,
+  subMonths,
+} from "date-fns";
 
 function debounce(fn, wait = 300, options) {
   return _debounce(fn, wait, options);
@@ -36,12 +49,6 @@ function parseBoolean(string) {
 
 function sleep(delay = 1000) {
   return new Promise((resolve) => setTimeout(resolve, delay));
-}
-
-// Will be removed
-function formatNumber(number) {
-  return "use formatter returned by useNumberFormatter";
-  // return new Intl.NumberFormat().format(number);
 }
 
 // Will be removed
@@ -339,12 +346,102 @@ function formatNumberToMetricPrefix(value) {
   return value.toString();
 }
 
+function getDateRangeFromFilterKeyword(keyword) {
+  const currentDate = new Date();
+
+  switch (keyword) {
+    case DATE_FILTERS.allDate: {
+      return { from: undefined, to: undefined };
+    }
+    case DATE_FILTERS.today: {
+      return { from: new Date(), to: new Date() };
+    }
+    case DATE_FILTERS.yesterday: {
+      const yesterday = subDays(new Date(), 1);
+      return { from: yesterday, to: yesterday };
+    }
+    case DATE_FILTERS.thisWeek: {
+      const weekStartDate = startOfWeek(currentDate);
+      const weekEndDate = endOfWeek(currentDate);
+      return { from: weekStartDate, to: weekEndDate };
+    }
+    case DATE_FILTERS.thisMonth: {
+      const monthStartDate = startOfMonth(currentDate);
+      const monthEndDate = endOfMonth(currentDate);
+      return { from: monthStartDate, to: monthEndDate };
+    }
+    case DATE_FILTERS.lastMonth: {
+      const lastMonthDate = subMonths(currentDate, 1);
+      const lastMonthStartDate = startOfMonth(lastMonthDate);
+      const lastMonthEndDate = endOfMonth(lastMonthDate);
+      return { from: lastMonthStartDate, to: lastMonthEndDate };
+    }
+
+    case DATE_FILTERS.thisYear: {
+      const yearStartDate = startOfYear(currentDate);
+      const yearEndDate = endOfYear(currentDate);
+      return { from: yearStartDate, to: yearEndDate };
+    }
+    default: {
+      break;
+    }
+  }
+}
+
+function getFilterKeywordFromDateRange(range) {
+  const currentDate = new Date();
+  const lastMonthDate = subMonths(currentDate, 1);
+
+  if (range?.from && (range?.to || range.from)) {
+    const weekStartDate = startOfWeek(currentDate);
+    const weekEndDate = endOfWeek(currentDate);
+
+    const monthStartDate = startOfMonth(currentDate);
+    const monthEndDate = endOfMonth(currentDate);
+
+    const lastMonthStartDate = startOfMonth(lastMonthDate);
+    const lastMonthEndDate = endOfMonth(lastMonthDate);
+
+    const yearStartDate = startOfYear(currentDate);
+    const yearEndDate = endOfYear(currentDate);
+
+    if (isToday(range.from) && isToday(range.to)) {
+      return "Today";
+    } else if (isYesterday(range.from) && isYesterday(range.to)) {
+      return "Yesterday";
+    } else if (
+      isSameDay(range.from, weekStartDate) &&
+      isSameDay(range.to, weekEndDate)
+    ) {
+      return "This Week";
+    } else if (
+      isSameDay(range.from, monthStartDate) &&
+      isSameDay(range.to, monthEndDate)
+    ) {
+      return "This Month";
+    } else if (
+      isSameDay(range.from, lastMonthStartDate) &&
+      isSameDay(range.to, lastMonthEndDate)
+    ) {
+      return "Last Month";
+    } else if (
+      isSameDay(range.from, yearStartDate) &&
+      isSameDay(range.to, yearEndDate)
+    ) {
+      return "This Year";
+    } else {
+      return null;
+    }
+  } else if (!range?.from && !range?.to) {
+    return "All Date";
+  }
+}
+
 export {
   cn,
   sleep,
   debounce,
   parseBoolean,
-  formatNumber,
   formatDate,
   writeToClipboard,
   getYoutubeIdFromEmbedLink,
@@ -372,4 +469,6 @@ export {
   extractImageFiles,
   roundOffUptoTwoDecimalPlaces,
   formatNumberToMetricPrefix,
+  getDateRangeFromFilterKeyword,
+  getFilterKeywordFromDateRange,
 };

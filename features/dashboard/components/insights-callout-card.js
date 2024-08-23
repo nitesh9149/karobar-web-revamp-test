@@ -1,8 +1,8 @@
 import React from "react";
-import { BodySm, HeadingSm } from "./ui/typography";
-import { IconButton } from "./ui/icon-button";
-import { CrossIcon } from "./icons";
-import VisuallyHidden from "./ui/visually-hidden";
+import { BodySm, HeadingSm } from "../../../components/ui/typography";
+import { IconButton } from "../../../components/ui/icon-button";
+import { CrossIcon } from "../../../components/icons";
+import VisuallyHidden from "../../../components/ui/visually-hidden";
 
 export function InsightsCalloutCard({ title, description, children, onClose }) {
   return (

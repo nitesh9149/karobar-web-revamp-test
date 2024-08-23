@@ -1,8 +1,4 @@
-import { paymentAccountKeys } from "@/features/payment-accounts/queries-mutations";
-import {
-  transactionKeys,
-  useInvalidateAllQueriesRelatedToTransaction,
-} from "@/features/transaction/queries-mutations";
+import { useInvalidateAllQueriesRelatedToTransaction } from "@/features/transaction/queries-mutations";
 import {
   createIncomeExpense,
   createIncomeExpenseCategory,

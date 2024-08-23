@@ -4,8 +4,10 @@ import { NextSeo } from "next-seo";
 import { RedirectLoader } from "@/components/redirect-loader";
 import Cookies from "js-cookie";
 import { APPLOCK_STATUS, BUSINESS_IDX, TOKEN_KEY } from "@/data/constants";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function LoginPage() {
+  const queryClient = useQueryClient();
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
@@ -13,8 +15,9 @@ export default function LoginPage() {
     Cookies.remove(TOKEN_KEY);
     Cookies.remove(APPLOCK_STATUS);
     localStorage.removeItem("isMultiusersVideo");
+    queryClient.clear();
     setIsMounted(true);
-  }, []);
+  }, [queryClient]);
 
   return !isMounted ? (
     <RedirectLoader portal={false}>Getting things ready</RedirectLoader>

@@ -143,10 +143,12 @@ const usePDFStyle = () => {
       flexDirection: "column",
       gap: 4 * scale,
     },
-    table: {},
-    th: {},
-    tr: {},
-    td: {},
+    reportsLabelValueWrapper: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 6 * scale,
+      alignItems: "start",
+    },
   });
   return { scale, pdfStyle, pageSize };
 };

@@ -9,8 +9,6 @@ import {
 } from "@/components/ui/table";
 import { NotificationIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { formatDate } from "@/utils";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useToast } from "@/hooks/use-toast";
 import { useSendReminder } from "@/features/refer-and-earn/queries-mutations";
 import { DateTooltip } from "@/components/date-tooltip";

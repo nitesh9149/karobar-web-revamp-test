@@ -45,8 +45,7 @@ const STOCK_SUMMARY_COLUMN_MAP = [
   { column: "Item Name", accessor: (value) => value?.name },
   {
     column: "Stock Quantity",
-    accessor: (value) =>
-      `${value?.net_quantity ?? 0} ${value?.primary_unit_title || ""}`,
+    accessor: (value) => value?.net_quantity,
   },
   { column: "Stock Value", accessor: (value) => value?.stock_value },
 ];
@@ -71,7 +70,7 @@ const StockSummaryReportSection = () => {
       { placeholderData: keepPreviousData }
     );
 
-  const { data: overview } = useReportsStockSummaryOverview();
+  const { data: overview } = useReportsStockSummaryOverview({ ...filterObj });
 
   const stockCount = data?.pages?.[0]?.count ?? 0;
   const stockData = data?.pages.flatMap((page) => page.results);
@@ -115,7 +114,7 @@ const StockSummaryReportSection = () => {
             />
           </div>
           <Select value={category} onValueChange={setCategory}>
-            <SelectTrigger intent="outline">
+            <SelectTrigger intent="outline" className="max-w-[150px]">
               <SelectValue placeholder="All Categories" />
             </SelectTrigger>
             <SelectContent className="max-w-[200px]">
@@ -137,7 +136,7 @@ const StockSummaryReportSection = () => {
           />
         </ReportCardWrapper>
         {!isLoading && stockCount < 1 ? (
-          <NotFoundSection type="items" title="No Item Found" />
+          <NotFoundSection type="items" title="No Item Found!" />
         ) : (
           <Table
             ref={tableContainerRef}

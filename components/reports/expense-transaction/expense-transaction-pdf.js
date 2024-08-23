@@ -51,6 +51,7 @@ export const ExpenseTransactionPdf = ({ reports, pdfProps }) => {
               <ReportPDFLabelValueDisplay
                 label="Total Amount"
                 color="dark"
+                weight="500"
                 value={pdfProps?.totalAmount}
               />
             </View>

@@ -24,7 +24,7 @@ const ReportsPartyCombobox = React.forwardRef(function (
     onChange,
     placeholder = "Search for party",
     contentClassname,
-    autoFocus = false,
+    autoFocus = true,
     ...props
   },
   ref

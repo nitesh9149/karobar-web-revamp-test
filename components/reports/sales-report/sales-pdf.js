@@ -46,18 +46,42 @@ export const SalesPdf = ({ reports, pdfProps }) => {
               />
             </View>
             <View style={pdfStyle.flexCol}>
-              <ReportPDFLabelValueDisplay
-                label="Received"
-                value={pdfProps?.received}
-              />
+              {pdfProps?.type === "sale" ||
+              pdfProps?.type === "purchase-return" ? (
+                <ReportPDFLabelValueDisplay
+                  label="Received"
+                  value={
+                    pdfProps?.received
+                      ? currencyPositionFormatter(pdfProps.received)
+                      : null
+                  }
+                />
+              ) : (
+                <ReportPDFLabelValueDisplay
+                  label="Paid"
+                  value={
+                    pdfProps?.paid
+                      ? currencyPositionFormatter(pdfProps.paid)
+                      : null
+                  }
+                />
+              )}
               <ReportPDFLabelValueDisplay
                 label="Unpaid"
-                value={pdfProps?.unpaid}
+                value={
+                  pdfProps?.unpaid
+                    ? currencyPositionFormatter(pdfProps.unpaid)
+                    : null
+                }
               />
               <ReportPDFLabelValueDisplay
-                label="Total Sales"
+                label={`Total ${SALES_TYPE_TITLE_MAP[pdfProps?.type]}`}
                 color="dark"
-                value={pdfProps?.totalAmount}
+                value={
+                  pdfProps?.totalAmount
+                    ? currencyPositionFormatter(pdfProps.totalAmount)
+                    : null
+                }
               />
             </View>
           </ReportPDFInfoSection>
@@ -95,13 +119,19 @@ export const SalesPdf = ({ reports, pdfProps }) => {
                     {report?.number || PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
-                    {currencyPositionFormatter(report?.total_amount ?? 0)}
+                    {Number(report?.total_amount)
+                      ? currencyPositionFormatter(report.total_amount)
+                      : PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
-                    {currencyPositionFormatter(report?.balance_amount ?? 0)}
+                    {Number(report?.used_amount)
+                      ? currencyPositionFormatter(report.used_amount)
+                      : PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
-                    {currencyPositionFormatter(report?.used_amount ?? 0)}
+                    {Number(report?.balance_amount)
+                      ? currencyPositionFormatter(report.balance_amount)
+                      : PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                 </PDFTableRow>
               ))}

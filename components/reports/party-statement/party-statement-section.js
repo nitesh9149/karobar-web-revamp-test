@@ -83,7 +83,7 @@ const PartyStatementReportSection = () => {
 
   const { data: overview } = useReportsPartyStatementOverview(
     {
-      party: party?.idx,
+      ...filterObj,
     },
     {
       enabled: !!party?.idx,
@@ -145,8 +145,10 @@ const PartyStatementReportSection = () => {
         {party?.idx && (
           <ReportCardWrapper>
             <ReportCard
-              amount={overview?.balance ?? 0}
-              amountClassName="text-primary"
+              amount={Math.abs(overview?.balance ?? 0)}
+              amountClassName={
+                overview?.balance >= 0 ? "text-primary" : "text-error"
+              }
               description="Closing Balance"
             />
             <ReportCard
@@ -156,10 +158,12 @@ const PartyStatementReportSection = () => {
             <ReportCard
               amount={overview?.total_sales ?? 0}
               description="Total Sales"
+              info="Sales - Sales Return"
             />
             <ReportCard
               amount={overview?.total_purchases ?? 0}
               description="Total Purchases"
+              info="Purchase - Purchase Return"
             />
             <ReportCard
               amount={overview?.total_money_in ?? 0}

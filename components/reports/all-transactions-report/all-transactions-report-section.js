@@ -59,11 +59,11 @@ const ALL_TRANSACTIONS_COLUMN_MAP = [
   },
   {
     column: "Received Amount",
-    accessor: (value) => value?.balance_amount,
+    accessor: (value) => value?.used_amount,
   },
   {
     column: "Balance Amount",
-    accessor: (value) => value?.used_amount,
+    accessor: (value) => value?.balance_amount,
   },
 ];
 
@@ -236,13 +236,19 @@ const AllTransactionsReportSection = () => {
                             )}
                           </TableCell>
                           <TableCell>
-                            {currencyFormatter(total_amount ?? 0)}
+                            {Number(total_amount)
+                              ? currencyFormatter(total_amount)
+                              : TABLE_FALLBACK_TEXT}
                           </TableCell>
                           <TableCell>
-                            {currencyFormatter(balance_amount ?? 0)}
+                            {Number(used_amount)
+                              ? currencyFormatter(used_amount)
+                              : TABLE_FALLBACK_TEXT}
                           </TableCell>
                           <TableCell>
-                            {currencyFormatter(used_amount ?? 0)}
+                            {Number(balance_amount)
+                              ? currencyFormatter(balance_amount)
+                              : TABLE_FALLBACK_TEXT}
                           </TableCell>
                         </TableRow>
                       )

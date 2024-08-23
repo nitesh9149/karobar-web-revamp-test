@@ -1,7 +1,9 @@
 import { authAxios } from "@/lib/axios";
 
 async function getDashboardOverview() {
-  const response = await authAxios.get("/reports/dashboard-overview/");
+  const response = await authAxios.get("/reports/dashboard-overview/", {
+    params: { calendar: "AD" },
+  });
   return response.data;
 }
 

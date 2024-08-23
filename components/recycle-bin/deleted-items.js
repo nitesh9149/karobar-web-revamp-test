@@ -9,7 +9,6 @@ import {
   TableSkeleton,
 } from "../ui/table";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
-import { formatDate } from "@/utils";
 import { HeaderSection } from "./header-section";
 import Avatar from "../avatar";
 import { BodySm } from "../ui/typography";
@@ -170,10 +169,8 @@ const ItemRow = ({ item }) => {
       </TableCell>
       <TableCell>
         <Tooltip>
-          <TooltipTrigger>{formatDate(item?.deleted_on)}</TooltipTrigger>
-          <TooltipContent
-            title={formatDate(item?.deleted_on, "dd MMM yyyy h:mm a")}
-          />
+          <TooltipTrigger>{item?.deleted_on}</TooltipTrigger>
+          <TooltipContent title={item?.deleted_on} />
         </Tooltip>
       </TableCell>
       <TableCell>

@@ -20,11 +20,6 @@ import { DateRangeFilter } from "@/components/date-range-filter";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { NotFoundSection } from "../not-found-section";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { format, formatDate } from "date-fns";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
@@ -33,13 +28,11 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { reportTransactionTypes } from "../static-data";
 import {
   transactionKeys,
-  useAllTransactionReportsOverview,
   useDaybookReportsOverview,
   useInfiniteTransactions,
 } from "@/features/transaction/queries-mutations";
 import { getTransactions } from "@/features/transaction/services";
 import { TextHoverCard } from "@/components/hover-cards";
-import { TODAY } from "@/components/calendar-range-popover";
 import { DaybookPdf } from "./day-book-pdf";
 
 const DAY_BOOK_COLUMN_MAP = [
@@ -69,7 +62,6 @@ const DayBookReportSection = () => {
   const currencyFormatter = useCurrencyPositionFormatter();
   const [search, setSearch] = useState("");
   const [type, setSelectedType] = useState(reportTransactionTypes[0].value);
-
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
     range: undefined,
@@ -142,8 +134,6 @@ const DayBookReportSection = () => {
               </SelectContent>
             </Select>
             <DateRangeFilter
-              initialDate={TODAY}
-              disabled
               selected={selectedDate}
               onSelect={setSelectedDate}
             />

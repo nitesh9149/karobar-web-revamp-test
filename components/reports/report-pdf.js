@@ -1,8 +1,7 @@
-import React, { useRef } from "react";
+import React from "react";
 import Avatar from "../avatar";
 import { cn } from "@/utils";
 import { format } from "date-fns";
-import { useBusinessDetail } from "@/features/business/queries-mutations";
 
 const ReportPDFWrapper = React.forwardRef(
   ({ className, children, infoSection }, ref) => {
@@ -21,7 +20,7 @@ const ReportPDFWrapper = React.forwardRef(
 ReportPDFWrapper.displayName = "ReportPDFWrapper";
 
 const ReportHeader = () => {
-  const { data: businessDetail } = useBusinessDetail();
+  const businessDetail = {};
   return (
     <div className="flex justify-between items-center">
       <div className="flex gap-3 items-center">

@@ -2,10 +2,13 @@ import React from "react";
 import {
   Empty,
   EmptyDescription,
+  EmptyFooter,
   EmptyHeader,
   EmptyTitle,
-} from "./ui/empty-state";
+} from "../ui/empty-state";
 import Image from "next/image";
+import { Button, ButtonLink } from "../ui/button";
+import { PlusIcon } from "../icons";
 
 export const PageNotSelectedState = ({ title, description }) => {
   return (
@@ -23,6 +26,15 @@ export const PageNotSelectedState = ({ title, description }) => {
           <EmptyTitle>{title}</EmptyTitle>
           <EmptyDescription>{description} </EmptyDescription>
         </EmptyHeader>
+        <EmptyFooter>
+          <ButtonLink
+            href="/sales-invoices/create-sales"
+            size="3"
+            iconStart={PlusIcon}
+          >
+            Create Sales Invoice
+          </ButtonLink>
+        </EmptyFooter>
       </Empty>
     </div>
   );
