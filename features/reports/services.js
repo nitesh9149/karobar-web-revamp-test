@@ -62,6 +62,14 @@ function getReportsStockQuantity(params) {
     return response.data;
   };
 }
+function getReportsAllParty(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get("/reports/all-party-report/", {
+      params: { page: pageParam, ...params },
+    });
+    return response.data;
+  };
+}
 function getPartyStatementOverview(params) {
   return async ({ pageParam }) => {
     const response = await authAxios.get("/reports/party-statement/", {
@@ -70,9 +78,9 @@ function getPartyStatementOverview(params) {
     return response.data;
   };
 }
-function getReportsVATSale(params) {
+function getReportsVATSale({ type, ...params }) {
   return async ({ pageParam }) => {
-    const response = await authAxios.get("/reports/vat-sale/", {
+    const response = await authAxios.get(`/reports/vat-${type}/`, {
       params: { page: pageParam, ...params },
     });
     return response.data;
@@ -104,15 +112,18 @@ function getReportsDiscount(params) {
 }
 function getAllPartyOverview(params) {
   return async ({ pageParam }) => {
-    const response = await authAxios.get("/reports/parties-breakdown/", {
-      params: { page: pageParam, ...params },
-    });
+    const response = await authAxios.get(
+      "/reports/all-party-report-overview/",
+      {
+        params: { page: pageParam, ...params },
+      }
+    );
     return response.data;
   };
 }
-function getVATSaleOverview(params) {
+function getVATSaleOverview({ type, ...params }) {
   return async ({ pageParam }) => {
-    const response = await authAxios.get("/reports/vat-sale-overview/", {
+    const response = await authAxios.get(`/reports/vat-${type}-overview/`, {
       params: { page: pageParam, ...params },
     });
     return response.data;
@@ -155,6 +166,7 @@ export {
   getReportsCashStatment,
   getReportsBankStatment,
   getReportsDiscount,
+  getReportsAllParty,
   getPartyStatementOverview,
   getAllPartyOverview,
   getVATSaleOverview,

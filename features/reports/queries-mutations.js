@@ -9,6 +9,7 @@ import {
   getCashStatementOverview,
   getDiscountOverview,
   getPartyStatementOverview,
+  getReportsAllParty,
   getReportsBankStatment,
   getReportsCashStatment,
   getReportsDiscount,
@@ -27,11 +28,22 @@ const reportKeys = {
 };
 
 export const partyReportsKeys = {
-  all: [...reportKeys.all, "party"],
+  all: [...reportKeys.all, "party-report"],
+  allPartyInfiniteList: (params) => [
+    ...partyReportsKeys.all,
+    "all-party",
+    { ...params },
+  ],
   partyStatementOverview: (params) => [
     ...partyReportsKeys.all,
     "overview",
     "statement",
+    { ...params },
+  ],
+  allPartyOverview: (params) => [
+    ...partyReportsKeys.all,
+    "overview",
+    "all-party",
     { ...params },
   ],
 };
@@ -223,6 +235,17 @@ function useReportsDiscount(params, options) {
     ...options,
   });
 }
+function useReportsAllParty(params, options) {
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: partyReportsKeys.allPartyInfiniteList(params),
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+    queryFn: getReportsAllParty(params),
+    ...options,
+  });
+}
 
 function useReportsStockSummaryOverview(params, options) {
   return useQuery({
@@ -254,7 +277,7 @@ function useReportsPartyStatementOverview(params, options) {
 function useReportsAllPartyOverview(params, options) {
   return useQuery({
     initialPageParam: 1,
-    queryKey: stockReportsKeys.partyStatementOverview(params),
+    queryKey: partyReportsKeys.allPartyOverview(params),
     queryFn: getAllPartyOverview(params),
     placeholderData: keepPreviousData,
     ...options,
@@ -308,6 +331,7 @@ export {
   useReportsCashStatement,
   useReportsBankStatement,
   useReportsDiscount,
+  useReportsAllParty,
   useReportsPartyStatementOverview,
   useReportsAllPartyOverview,
   useReportsVATSaleOverview,

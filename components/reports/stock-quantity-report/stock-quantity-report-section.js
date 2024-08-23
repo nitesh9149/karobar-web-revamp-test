@@ -34,29 +34,24 @@ import { StockQuantityPdf } from "./stock-quantity-pdf";
 import { getReportsStockQuantity } from "@/features/reports/services";
 import { DateRangeFilter } from "@/components/date-range-filter";
 import { format } from "date-fns";
-import { ReportsItemCombobox } from "../item-detail-report/reports-item-combobox";
 
 const STOCK_QUANTITY_COLUMN_MAP = [
   { column: "Item Name", accessor: (value) => value?.name },
   {
     column: "Opening Stock",
-    accessor: (value) =>
-      `${value?.opening_stock ?? 0} ${value?.primary_unit_title || ""}`,
+    accessor: (value) => value?.opening_stock,
   },
   {
     column: "Quantity In",
-    accessor: (value) =>
-      `${value?.quantity_in ?? 0} ${value?.primary_unit_title || ""}`,
+    accessor: (value) => value?.quantity_in,
   },
   {
     column: "Quantity Out",
-    accessor: (value) =>
-      `${value?.quantity_out ?? 0} ${value?.primary_unit_title || ""}`,
+    accessor: (value) => value?.quantity_out,
   },
   {
     column: "Closing Stock",
-    accessor: (value) =>
-      `${value?.net_quantity ?? 0} ${value?.primary_unit_title || ""}`,
+    accessor: (value) => value?.net_quantity,
   },
 ];
 
@@ -67,7 +62,6 @@ const StockQuantityReportSection = () => {
     from: undefined,
     range: undefined,
   });
-  const [item, setItem] = useState("");
 
   const debouncedSearch = useDebounce(search);
   const { data: categories } = useAllInventoryCategories();
@@ -108,7 +102,7 @@ const StockQuantityReportSection = () => {
     <div className="h-full pb-6">
       <div className="space-y-4">
         <ReportSectionHeaders
-          title="Stock Quantity"
+          title="Stock Quantity Report"
           filterObj={filterObj}
           disabled={isLoading || stockCount < 1}
           pdfProps={{
@@ -133,7 +127,6 @@ const StockQuantityReportSection = () => {
               placeholder={`Search...`}
             />
           </div>
-          <ReportsItemCombobox value={item} onChange={setItem} />
           <Select value={category} onValueChange={setCategory}>
             <SelectTrigger intent="outline">
               <SelectValue placeholder="All Categories" />
@@ -152,7 +145,7 @@ const StockQuantityReportSection = () => {
           <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
         </div>
         {!isLoading && stockCount < 1 ? (
-          <NotFoundSection type="items" title="No Item Found" />
+          <NotFoundSection type="items" title="No Item Found!" />
         ) : (
           <Table
             ref={tableContainerRef}

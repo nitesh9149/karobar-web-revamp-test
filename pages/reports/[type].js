@@ -1,6 +1,6 @@
 import { ALlPartyReportSection } from "@/components/reports/all-party-report/all-party-report-section";
 import { AllTransactionsReportSection } from "@/components/reports/all-transactions-report/all-transactions-report-section";
-import { BankStatementSection } from "@/components/reports/bank-satatement/bank-statement-section";
+import { BankStatementReportSection } from "@/components/reports/bank-satatement/bank-statement-section";
 import { CashInHandReportSection } from "@/components/reports/cash-in-hand-statement/cash-in-hand-statement-section";
 import { DayBookReportSection } from "@/components/reports/day-book-report/day-book-report-section";
 import { DiscountReportSection } from "@/components/reports/discount-report/discount-report-section";
@@ -87,17 +87,19 @@ const ReportTypePage = () => {
       Comp = CashInHandReportSection;
       break;
     case "bank-statement":
-      Comp = BankStatementSection;
+      Comp = BankStatementReportSection;
       break;
     case "discount-report":
       Comp = DiscountReportSection;
       break;
     case "vat-sales":
       Comp = VATSalesReportSection;
+      type = "sale";
       break;
-    // case "vat-purchase":
-    //   Comp = ;
-    //   break;
+    case "vat-purchase":
+      Comp = VATSalesReportSection;
+      type = "purchase";
+      break;
     default:
       Comp = SalesReportSection;
       break;

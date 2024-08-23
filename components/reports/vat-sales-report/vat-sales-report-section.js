@@ -28,7 +28,7 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { VATSalesPdf } from "./vat-sales-pdf";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 
-const VAT_SALES_COLUMN_MAP = [
+const VAT_REPORT_COLUMN_MAP = [
   { column: "Invoice No.", accessor: (value) => value?.number },
   { column: "Party Name", accessor: (value) => value?.party_name },
   { column: "Taxable Amount", accessor: (value) => value?.tax_amount },
@@ -36,7 +36,12 @@ const VAT_SALES_COLUMN_MAP = [
   { column: "Total Amount", accessor: (value) => value?.total_amount },
 ];
 
-const VATSalesReportSection = () => {
+export const VAT_REPORT_TYPE_TITLE = {
+  sale: "Sales",
+  purchase: "Purchase",
+};
+
+const VATSalesReportSection = ({ type = "sale" }) => {
   const [search, setSearch] = useState("");
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
@@ -46,6 +51,7 @@ const VATSalesReportSection = () => {
 
   const filterObj = {
     search: debouncedSearch,
+    type,
     page_size: 10,
     start_date: selectedDate?.from
       ? format(new Date(selectedDate.from), "yyyy-MM-dd")
@@ -81,7 +87,7 @@ const VATSalesReportSection = () => {
     <div className="h-full pb-6">
       <div className="space-y-4">
         <ReportSectionHeaders
-          title="VAT Sales Report"
+          title={`VAT ${VAT_REPORT_TYPE_TITLE[type]} Report`}
           filterObj={filterObj}
           disabled={isLoading || salesCount < 1}
           pdfProps={{
@@ -91,8 +97,9 @@ const VATSalesReportSection = () => {
             totalAmount: overview?.total_amount,
             vatAmount: overview?.vatAmount,
             taxableAmount: overview?.taxable_amount,
+            type,
           }}
-          columnMap={VAT_SALES_COLUMN_MAP}
+          columnMap={VAT_REPORT_COLUMN_MAP}
           fetchFn={getReportsVATSale}
           querykeyFn={cashRelatedReportKeys.vatSaleInfiniteList}
           pdfComponent={VATSalesPdf}
@@ -123,7 +130,9 @@ const VATSalesReportSection = () => {
           />
         </ReportCardWrapper>
         {!isLoading && salesCount < 1 ? (
-          <NotFoundSection title="No VAT Sales Data Found!" />
+          <NotFoundSection
+            title={`No VAT ${VAT_REPORT_TYPE_TITLE[type]} Data Found!`}
+          />
         ) : (
           <Table
             ref={tableContainerRef}
