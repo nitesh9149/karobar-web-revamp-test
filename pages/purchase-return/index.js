@@ -6,6 +6,7 @@ import {
 } from "@/components/purchase/purchase-return/filter";
 import { PurchaseReturnPageAction } from "@/components/purchase/purchase-return/purchase-return-page-actions";
 import { PurchaseReturnTable } from "@/components/purchase/purchase-return/purchase-return-table";
+import { SalesTable } from "@/components/sales/sales-invoices/sales-table";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -69,8 +70,9 @@ export default function PurchaseReturnListPage() {
               status={status}
               setStatus={setStatus}
             />
-            <PurchaseReturnTable
-              purchaseReturnList={purchaseReturnList}
+            <SalesTable
+              type="purchase-return"
+              salesList={purchaseReturnList}
               isLoading={isLoading}
               fetchNextPage={fetchNextPage}
               hasNextPage={hasNextPage}

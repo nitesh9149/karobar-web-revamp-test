@@ -1,6 +1,7 @@
 import { authAxios } from "@/lib/axios";
 
 // party related services
+
 async function createParty({ formData, params }) {
   const response = await authAxios.post("/parties/", formData, { params });
   return response.data;

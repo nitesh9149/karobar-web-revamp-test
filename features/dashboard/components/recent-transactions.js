@@ -16,6 +16,7 @@ import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { DashboardCard, DashboardHeader } from "./dashboard-card";
 import { ChevronRight } from "@/components/icons";
 import { DateTooltip } from "@/components/date-tooltip";
+import { TextHoverCard } from "@/components/hover-cards";
 
 function RecentTransactions() {
   const dateFormatter = useDateFormatter();
@@ -50,7 +51,11 @@ function RecentTransactions() {
                   </TableCell>
                   <TableCell>{transaction.type_name}</TableCell>
                   <TableCell>
-                    {transaction.party_details?.name ?? TABLE_FALLBACK_TEXT}
+                    {transaction.party_details?.name ? (
+                      <TextHoverCard text={transaction.party_details.name} />
+                    ) : (
+                      TABLE_FALLBACK_TEXT
+                    )}
                   </TableCell>
 
                   <TableCell>

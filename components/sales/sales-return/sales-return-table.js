@@ -1,4 +1,4 @@
-import React, { Fragment, useEffect, useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import { PdfIcon, VerticalDotIcon } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
 import {
@@ -10,8 +10,6 @@ import {
   TableRow,
   TableSkeleton,
 } from "@/components/ui/table";
-import { BodyXs } from "@/components/ui/typography";
-import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import {
   Tooltip,
   TooltipContent,
@@ -20,12 +18,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { SalesReturnTableActions } from "./sales-return-table-actions";
 import { NoInvoiceEmptyView } from "@/components/no-invoice-empty-view";
-import {
-  formatDate,
-  formatNumber,
-  getDueDuration,
-  getInvoiceStatus,
-} from "@/utils";
+import { getInvoiceStatus } from "@/utils";
 import { useInView } from "react-intersection-observer";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { DateTooltip } from "@/components/date-tooltip";
@@ -116,7 +109,7 @@ function SalesReturnTable({
                           </TooltipTrigger>
                           <TooltipContent title="Preview Invoice" />
                         </Tooltip>
-                        <SalesReturnTableActions>
+                        <SalesReturnTableActions idx={idx}>
                           <IconButton
                             label="More Actions"
                             intent="neutralSoft"

@@ -1,8 +1,9 @@
-import { Page } from "@/components/ui/page";
-import { HeadingXl } from "@/components/ui/typography";
-import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { useUserStore } from "@/stores/user";
 import { Fragment } from "react";
+import { Page } from "@/components/ui/page";
+import { useUserStore } from "@/stores/user";
+import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import { useBusinessStore } from "@/stores/business";
+import { HeadingXl } from "@/components/ui/typography";
 import { DashboardQuickStats } from "@/features/dashboard/components/dashboard-quick-stats";
 import { UpcomingReminders } from "@/features/dashboard/components/upcoming-reminders";
 import { RecentTransactions } from "@/features/dashboard/components/recent-transactions";
@@ -11,7 +12,6 @@ import { CashFlowSection } from "@/features/dashboard/components/cash-flow-secti
 import { DashboardPageActions } from "@/features/dashboard/components/dashboard-actions";
 import { TotalBalanceSection } from "@/features/dashboard/components/total-balance-section";
 import { PersonalCallOutCardSlider } from "@/features/dashboard/components/personal-call-out-card-slider";
-import { useBusinessStore } from "@/stores/business";
 
 function DashboardGreeting() {
   const userFullname = useUserStore((state) => state.user.fullName);

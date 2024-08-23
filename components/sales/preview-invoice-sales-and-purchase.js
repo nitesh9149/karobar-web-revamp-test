@@ -17,8 +17,12 @@ import { buttonVariants } from "../ui/button";
 import { cn } from "@/utils";
 import dynamic from "next/dynamic";
 import { BridgeContextProvider } from "@/context/bridge-context";
-import { CompactPreviewInvoicePdf, StandardPreviewInvoicePdf } from "./preview-invoice-sales-purchase-pdf";
+import {
+  CompactPreviewInvoicePdf,
+  StandardPreviewInvoicePdf,
+} from "./preview-invoice-sales-purchase-pdf";
 import { InvoicePdfActions } from "./invoice-pdf-actions";
+import { INVOICE_TYPE_TITLE } from "./create-edit-invoice-form";
 const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
   ssr: false,
 });
@@ -44,7 +48,7 @@ const PreviewInvoice = () => {
   const accountDetail = paymentMethods?.find(
     (account) => account.idx == invoiceSettings?.defaultAccount
   );
-  
+
   const targetRef = useRef(null);
 
   const handlePrint = (url) => {
@@ -193,8 +197,5 @@ const PreviewInvoice = () => {
       <iframe ref={targetRef} className="hidden" />
     </>
   );
-};
-const INVOICE_TYPE_TITLE = {
-  sale: "Sales Invoice",
 };
 export { PreviewInvoice };

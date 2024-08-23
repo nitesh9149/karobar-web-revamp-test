@@ -1,9 +1,9 @@
-import { DATE_FILTERS } from "@/components/calendar-range-popover";
 import {
   DateRangeFilter,
   useDateRangeFilter,
 } from "@/components/date-range-filter";
 import { Page } from "@/components/ui/page";
+import { DATE_FILTERS } from "@/data/constants";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 
 export default function Demo2() {

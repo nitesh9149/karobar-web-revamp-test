@@ -11,7 +11,6 @@ import {
 } from "../ui/table";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { IconButton } from "../ui/icon-button";
-import { formatDate, formatNumber } from "@/utils";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -49,7 +48,7 @@ export const DeletedParties = () => {
           {new Array(5).fill().map((_, idx) => (
             <TableRow key={idx}>
               <TableCell>Party {idx + 1}</TableCell>
-              <TableCell>Rs. {formatNumber(7000)}</TableCell>
+              <TableCell>Rs. {7000}</TableCell>
               {/* change based on party type */}
               <TableCell>
                 <Badge
@@ -70,10 +69,8 @@ export const DeletedParties = () => {
               </TableCell>
               <TableCell>
                 <Tooltip>
-                  <TooltipTrigger>{formatDate(new Date())}</TooltipTrigger>
-                  <TooltipContent
-                    title={formatDate(new Date(), "dd MMM yyyy h:mm a")}
-                  />
+                  <TooltipTrigger>{new Date()}</TooltipTrigger>
+                  <TooltipContent title={new Date()} />
                 </Tooltip>
               </TableCell>
               <TableCell>

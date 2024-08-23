@@ -194,7 +194,7 @@ function DashboardQuickStats() {
       {isPersonalFinance ? null : (
         <DashboardQuickStatCard
           value={data?.total_sales}
-          label="Sales (Month)"
+          label={`Sales (${data?.month ?? "Month"})`}
           className="bg-[#00D0681B]"
           href="/sale-insights/"
           additionalInfo="View Sales Insight"

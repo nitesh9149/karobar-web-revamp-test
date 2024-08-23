@@ -31,51 +31,47 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { CalendarIcon } from "@/components/icons";
-import { cn, formatBackendDate, formatNumberToMetricPrefix } from "@/utils";
 import {
-  endOfMonth,
-  endOfWeek,
-  endOfYear,
-  startOfMonth,
-  startOfWeek,
-  startOfYear,
-  subDays,
-} from "date-fns";
+  cn,
+  formatBackendDate,
+  formatNumberToMetricPrefix,
+  getDateRangeFromFilterKeyword,
+} from "@/utils";
+import { DATE_FILTERS } from "@/data/constants";
+
+// There are the fields that are not included for date range filter in cash flow section
+const EXCLUDED_FIELDS = [DATE_FILTERS.allDate, DATE_FILTERS.lastMonth];
+
+// Rather than defining a whole new object and writing all the properties
+// manually. I have chosen to derive it from the existing DATE_FILTERS
+// Right now, CASHFLOW_DATE_FILTERS is not type safe but once we introduce
+// typescript we can make this typesafe as well.
+const CASHFLOW_DATE_FILTERS = Object.entries(DATE_FILTERS).reduce(
+  (acc, [key, value]) => {
+    if (!EXCLUDED_FIELDS.includes(value)) {
+      acc[key] = value;
+    }
+    return acc;
+  },
+  {}
+);
 
 function CashFlowSection() {
-  const [duration, setDuration] = useState("This Year");
   const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const [durationKeyword, setDurationKeyword] = useState(
+    CASHFLOW_DATE_FILTERS.thisYear
+  );
 
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance
   );
 
-  const currentDate = new Date();
-  const yesterdayDate = subDays(currentDate, 1);
-
-  const weekStartDate = startOfWeek(currentDate);
-  const weekEndDate = endOfWeek(currentDate);
-
-  const monthStartDate = startOfMonth(currentDate);
-  const monthEndDate = endOfMonth(currentDate);
-
-  const yearStartDate = startOfYear(currentDate);
-  const yearEndDate = endOfYear(currentDate);
-
-  const durationOptions = {
-    Today: [currentDate, currentDate],
-    Yesterday: [yesterdayDate, yesterdayDate],
-    "This Week": [weekStartDate, weekEndDate],
-    "This Month": [monthStartDate, monthEndDate],
-    "This Year": [yearStartDate, yearEndDate],
-  };
-
-  const [startDate, endDate] = durationOptions[duration];
+  const dateRange = getDateRangeFromFilterKeyword(durationKeyword);
 
   const { data, isLoading } = useCashFlow({
     params: {
-      start_date: formatBackendDate(startDate),
-      end_date: formatBackendDate(endDate),
+      start_date: formatBackendDate(dateRange.from),
+      end_date: formatBackendDate(dateRange.to),
     },
   });
 
@@ -101,13 +97,13 @@ function CashFlowSection() {
       <DashboardHeader>
         <HeadingMd>Cashflow</HeadingMd>
 
-        <Select value={duration} onValueChange={setDuration}>
+        <Select value={durationKeyword} onValueChange={setDurationKeyword}>
           <SelectTrigger intent="outline" startIcon={<CalendarIcon />}>
             <SelectValue />
           </SelectTrigger>
 
           <SelectContent>
-            {Object.keys(durationOptions).map((option) => (
+            {Object.values(CASHFLOW_DATE_FILTERS).map((option) => (
               <SelectItemWithItemText key={option} value={option}>
                 {option}
               </SelectItemWithItemText>

@@ -17,4 +17,48 @@ async function deleteSales(idx) {
   return response.data;
 }
 
-export { createSales, updateSales, deleteSales };
+async function createQuotation(formData) {
+  const response = await authAxios.post(`/quotation/`, formData);
+  return response.data;
+}
+
+function updateQuotation(idx) {
+  return async (formData) => {
+    const response = await authAxios.patch(`/quotation/${idx}/`, formData);
+    return response.data;
+  };
+}
+
+async function deleteQuotation(idx) {
+  const response = await authAxios.delete(`/quotation/${idx}/`);
+  return response.data;
+}
+
+async function createPurchase(formData) {
+  const response = await authAxios.post(`/purchase/`, formData);
+  return response.data;
+}
+
+function updatePurchase(idx) {
+  return async (formData) => {
+    const response = await authAxios.patch(`/purchase/${idx}/`, formData);
+    return response.data;
+  };
+}
+
+async function deletePurchase(idx) {
+  const response = await authAxios.delete(`/purchase/${idx}/`);
+  return response.data;
+}
+
+export {
+  createSales,
+  updateSales,
+  deleteSales,
+  createQuotation,
+  updateQuotation,
+  deleteQuotation,
+  createPurchase,
+  updatePurchase,
+  deletePurchase,
+};

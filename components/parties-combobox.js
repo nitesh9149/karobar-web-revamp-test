@@ -30,6 +30,7 @@ const PartiesCombobox = React.forwardRef(function (
     placeholder = "Search for party",
     contentClassname,
     autoFocus = false,
+    type,
     ...props
   },
   ref
@@ -37,6 +38,8 @@ const PartiesCombobox = React.forwardRef(function (
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebounce(query);
   const currencyFormatter = useCurrencyPositionFormatter();
+
+  const isPurchase = type === "purchase" || type === "purchase-return";
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
     useInfinitePartiesList({
@@ -134,7 +137,10 @@ const PartiesCombobox = React.forwardRef(function (
             {viewOnCashItem && (
               <ComboboxItem
                 className="break-all"
-                value={{ idx: "cash", name: "Cash Sales" }}
+                value={{
+                  idx: "cash",
+                  name: `Cash ${isPurchase ? "Purchase" : "Sale"}`,
+                }}
               >
                 <div className="flex justify-start gap-2 items-center">
                   <Image
@@ -144,7 +150,9 @@ const PartiesCombobox = React.forwardRef(function (
                     height={24}
                     className="rounded-3"
                   />
-                  <BodySm className="text-default">Cash Sales</BodySm>
+                  <BodySm className="text-default">
+                    {`Cash ${isPurchase ? "Purchase" : "Sale"}`}
+                  </BodySm>
                 </div>
               </ComboboxItem>
             )}
