@@ -2,13 +2,13 @@ import React, { useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { Button } from "./ui/button";
 import { CalendarIcon } from "./icons";
-import {
-  CalendarRangePopover,
-  DATE_FILTERS,
-  getCalendarRangeFromFilterValue,
-  getFilterValueFromCalendarRange,
-} from "./calendar-range-popover";
+import { CalendarRangePopover } from "./calendar-range-popover";
 import { format, isSameYear } from "date-fns";
+import { DATE_FILTERS } from "@/data/constants";
+import {
+  getDateRangeFromFilterKeyword,
+  getFilterKeywordFromDateRange,
+} from "@/utils";
 
 function useDateRangeFilter({
   keyword = DATE_FILTERS.allDate,
@@ -18,7 +18,7 @@ function useDateRangeFilter({
     if (initialValue.from && initialValue.to) {
       return initialValue;
     }
-    return getCalendarRangeFromFilterValue(keyword);
+    return getDateRangeFromFilterKeyword(keyword);
   });
 
   return [selected, setSelected];
@@ -27,7 +27,7 @@ function useDateRangeFilter({
 function DateRangeFilter({ side, selected, onSelect }) {
   let dateToDisplay;
 
-  const filterVal = getFilterValueFromCalendarRange(selected);
+  const filterVal = getFilterKeywordFromDateRange(selected);
 
   if (filterVal) {
     dateToDisplay = filterVal;

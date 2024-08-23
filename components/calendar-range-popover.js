@@ -1,38 +1,12 @@
 import * as React from "react";
 import { Input } from "@/components/ui/input";
-import {
-  endOfMonth,
-  endOfWeek,
-  endOfYear,
-  format,
-  isAfter,
-  isBefore,
-  isSameDay,
-  isToday,
-  isValid,
-  isYesterday,
-  parse,
-  startOfMonth,
-  startOfWeek,
-  startOfYear,
-  subDays,
-  subMonths,
-} from "date-fns";
 import { Label } from "@/components/ui/label";
 import { PopoverClose } from "./ui/popover";
 import { Button } from "./ui/button";
 import { Calendar } from "./ui/calendar";
-import { cn } from "@/utils";
-
-const DATE_FILTERS = {
-  allDate: "All Date",
-  today: "Today",
-  yesterday: "Yesterday",
-  thisWeek: "This Week",
-  thisMonth: "This Month",
-  lastMonth: "Last Month",
-  thisYear: "This Year",
-};
+import { cn, getFilterKeywordFromDateRange } from "@/utils";
+import { DATE_FILTERS } from "@/data/constants";
+import { format, isAfter, isBefore, isValid, parse } from "date-fns";
 
 function CalendarRangePopover({ selected, onSelect }) {
   const [selectedRange, setSelectedRange] = React.useState({
@@ -40,7 +14,7 @@ function CalendarRangePopover({ selected, onSelect }) {
     to: selected.to,
   });
 
-  const filter = getFilterValueFromCalendarRange(selectedRange);
+  const filter = getFilterKeywordFromDateRange(selectedRange);
 
   const [fromValue, setFromValue] = React.useState(
     selectedRange.from ? format(selectedRange.from, "MMM dd, yyyy") : ""
@@ -237,97 +211,6 @@ function CalendarRangePopover({ selected, onSelect }) {
   );
 }
 
-function getCalendarRangeFromFilterValue(calendarFilterOption) {
-  const currentDate = new Date();
-
-  switch (calendarFilterOption) {
-    case DATE_FILTERS.allDate: {
-      return { from: undefined, to: undefined };
-    }
-    case DATE_FILTERS.today: {
-      return { from: new Date(), to: new Date() };
-    }
-    case DATE_FILTERS.yesterday: {
-      const yesterday = subDays(new Date(), 1);
-      return { from: yesterday, to: yesterday };
-    }
-    case DATE_FILTERS.thisWeek: {
-      const weekStartDate = startOfWeek(currentDate);
-      const weekEndDate = endOfWeek(currentDate);
-      return { from: weekStartDate, to: weekEndDate };
-    }
-    case DATE_FILTERS.thisMonth: {
-      const monthStartDate = startOfMonth(currentDate);
-      const monthEndDate = endOfMonth(currentDate);
-      return { from: monthStartDate, to: monthEndDate };
-    }
-    case DATE_FILTERS.lastMonth: {
-      const lastMonthDate = subMonths(currentDate, 1);
-      const lastMonthStartDate = startOfMonth(lastMonthDate);
-      const lastMonthEndDate = endOfMonth(lastMonthDate);
-      return { from: lastMonthStartDate, to: lastMonthEndDate };
-    }
-
-    case DATE_FILTERS.thisYear: {
-      const yearStartDate = startOfYear(currentDate);
-      const yearEndDate = endOfYear(currentDate);
-      return { from: yearStartDate, to: yearEndDate };
-    }
-    default: {
-      break;
-    }
-  }
-}
-
-function getFilterValueFromCalendarRange(range) {
-  const currentDate = new Date();
-  const lastMonthDate = subMonths(currentDate, 1);
-
-  if (range?.from && (range?.to || range.from)) {
-    const weekStartDate = startOfWeek(currentDate);
-    const weekEndDate = endOfWeek(currentDate);
-
-    const monthStartDate = startOfMonth(currentDate);
-    const monthEndDate = endOfMonth(currentDate);
-
-    const lastMonthStartDate = startOfMonth(lastMonthDate);
-    const lastMonthEndDate = endOfMonth(lastMonthDate);
-
-    const yearStartDate = startOfYear(currentDate);
-    const yearEndDate = endOfYear(currentDate);
-
-    if (isToday(range.from) && isToday(range.to)) {
-      return "Today";
-    } else if (isYesterday(range.from) && isYesterday(range.to)) {
-      return "Yesterday";
-    } else if (
-      isSameDay(range.from, weekStartDate) &&
-      isSameDay(range.to, weekEndDate)
-    ) {
-      return "This Week";
-    } else if (
-      isSameDay(range.from, monthStartDate) &&
-      isSameDay(range.to, monthEndDate)
-    ) {
-      return "This Month";
-    } else if (
-      isSameDay(range.from, lastMonthStartDate) &&
-      isSameDay(range.to, lastMonthEndDate)
-    ) {
-      return "Last Month";
-    } else if (
-      isSameDay(range.from, yearStartDate) &&
-      isSameDay(range.to, yearEndDate)
-    ) {
-      return "This Year";
-    } else {
-      return null;
-    }
-  } else if (!range?.from && !range?.to) {
-    return "All Date";
-  }
-}
-
 function ArrowRightIcon() {
   return (
     <svg
@@ -361,9 +244,4 @@ function ArrowRightIcon() {
   );
 }
 
-export {
-  DATE_FILTERS,
-  CalendarRangePopover,
-  getCalendarRangeFromFilterValue,
-  getFilterValueFromCalendarRange,
-};
+export { CalendarRangePopover };

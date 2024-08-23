@@ -1,117 +1,50 @@
-import Avatar from "@/components/avatar";
-import { InsightsAnalytics } from "@/components/insights-analytics";
-import { InsightsPageActions } from "@/components/insights-page-actions";
-import { Page, PageHeader } from "@/components/ui/page";
-import { BodyMd, BodySm, HeadingMd } from "@/components/ui/typography";
+import React, { useState } from "react";
+import { InsightsAnalytics } from "@/features/dashboard/components/insights-analytics";
 import {
-  DashboardCard,
-  DashboardContent,
-  DashboardHeader,
-} from "@/features/dashboard/components/dashboard-card";
+  INSIGHT_DURATIONS,
+  InsightsPageActions,
+} from "@/features/dashboard/components/insights-page-actions";
+import { Page, PageHeader } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import React from "react";
+import { AccountsBreakDownCard } from "@/features/dashboard/components/accounts-breakdown-card";
+import { TopCustomerOrSupplierCard } from "@/features/dashboard/components/top-customer-or-supplier-card";
+import { TopSellingOrPurchasedItemCard } from "@/features/dashboard/components/top-selling-or-purchased-item-card";
 
 export default function PurchaseInsightsPage() {
+  const [duration, setDuration] = useState(INSIGHT_DURATIONS.daily);
   return (
     <Page>
       <PageHeader back title="Purchase Insights">
-        <InsightsPageActions activeIntent="blue" />
+        <InsightsPageActions
+          value={duration}
+          activeIntent="blue"
+          onValueChange={setDuration}
+        />
       </PageHeader>
       <div className="mt-6 space-y-6">
-        <InsightsAnalytics intent="blue" title="Total Purchase (Falgun)" />
+        <InsightsAnalytics duration={duration} intent="blue" />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-          <TopSuppliersCard />
+          <TopCustomerOrSupplierCard
+            type="purchase"
+            duration={duration}
+            title="Top Suppliers"
+          />
           <div className="space-y-6">
-            <PurchaseBreakDownCard />
-            <TopPurchasedItemsCard />
+            <AccountsBreakDownCard
+              type="purchase"
+              duration={duration}
+              title="Purchased Breakdown"
+            />
+
+            <TopSellingOrPurchasedItemCard
+              type="purchase"
+              duration={duration}
+              title="Top Purchased Items"
+            />
           </div>
         </div>
       </div>
     </Page>
-  );
-}
-
-function TopSuppliersCard() {
-  return (
-    <DashboardCard>
-      <DashboardHeader>
-        <HeadingMd>Top Suppliers of the Month</HeadingMd>
-      </DashboardHeader>
-      <DashboardContent>
-        <ul>
-          {[...Array(6).keys()].map((id) => (
-            <li key={id} className="py-4 flex gap-x-3">
-              <Avatar fallback={"R"} size="2" className="rounded-full" />
-              <div className="flex-grow flex flex-col gap-1">
-                <BodyMd as="h3" className="font-medium">
-                  Rakesh Shahi
-                </BodyMd>
-                <BodySm>200 pcs sold</BodySm>
-              </div>
-              <BodyMd as="span" className="flex-shrink-0 font-semibold">
-                Rs. 70,000
-              </BodyMd>
-            </li>
-          ))}
-        </ul>
-      </DashboardContent>
-    </DashboardCard>
-  );
-}
-
-function PurchaseBreakDownCard() {
-  return (
-    <DashboardCard>
-      <DashboardHeader>
-        <HeadingMd>Purchase Breakdown of the Month</HeadingMd>
-      </DashboardHeader>
-      <DashboardContent>
-        <ul>
-          {[...Array(6).keys()].map((id) => (
-            <li key={id} className="py-4 flex gap-x-3">
-              <Avatar fallback={"R"} size="2" className="rounded-full" />
-              <div className="flex-grow flex flex-col gap-1">
-                <BodyMd as="h3" className="font-medium">
-                  Coke
-                </BodyMd>
-                <BodySm>200 pcs purchased</BodySm>
-              </div>
-              <BodyMd as="span" className="flex-shrink-0 font-semibold">
-                Rs. 70,000
-              </BodyMd>
-            </li>
-          ))}
-        </ul>
-      </DashboardContent>
-    </DashboardCard>
-  );
-}
-
-function TopPurchasedItemsCard() {
-  return (
-    <DashboardCard>
-      <DashboardHeader>
-        <HeadingMd>Top Purchased Items of the Month</HeadingMd>
-      </DashboardHeader>
-      <DashboardContent>
-        <ul>
-          {[...Array(6).keys()].map((id) => (
-            <li key={id} className="py-4 flex gap-x-3">
-              <Avatar fallback={"R"} size="2" className="rounded-full" />
-              <div className="flex-grow flex flex-col gap-1">
-                <BodyMd as="h3" className="font-medium">
-                  Coke
-                </BodyMd>
-                <BodySm>200 pcs purchased</BodySm>
-              </div>
-              <BodyMd as="span" className="flex-shrink-0 font-semibold">
-                Rs. 70,000
-              </BodyMd>
-            </li>
-          ))}
-        </ul>
-      </DashboardContent>
-    </DashboardCard>
   );
 }
 
