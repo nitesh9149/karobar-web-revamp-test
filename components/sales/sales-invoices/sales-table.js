@@ -26,8 +26,11 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Badge } from "@/components/ui/badge";
-import { SalesTableActions } from "./sales-table-actions";
-import { cn, getDueDuration, getInvoiceStatus } from "@/utils";
+import {
+  AlertDialogDeleteInvoice,
+  SalesTableActions,
+} from "./sales-table-actions";
+import { capitalize, cn, getDueDuration, getInvoiceStatus } from "@/utils";
 import { NoInvoiceEmptyView } from "@/components/no-invoice-empty-view";
 import { useInView } from "react-intersection-observer";
 import { DateTooltip } from "@/components/date-tooltip";
@@ -59,8 +62,9 @@ import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
 import {
   INVOICE_TYPE_TITLE,
-  INVOICR_TYPE_AMOUNT,
-  INVOICR_TYPE_NUMBER,
+  INVOICE_TYPE_AMOUNT,
+  INVOICE_TYPE_NUMBER,
+  INVOICE_TYPE_LINK,
 } from "../create-edit-invoice-form";
 import Image from "next/image";
 
@@ -91,7 +95,7 @@ function SalesTable({
         <Table ref={containerRef}>
           <TableHeader className="sticky top-0 z-10">
             <TableRow>
-              <TableHead>{INVOICR_TYPE_NUMBER[type]}</TableHead>
+              <TableHead>{INVOICE_TYPE_NUMBER[type]}</TableHead>
               <TableHead>Party Name</TableHead>
               <TableHead>Date</TableHead>
               {!isQuotation && <TableHead>Status</TableHead>}
@@ -142,6 +146,8 @@ function ViewDueAmountAndPeriod({ totalAmount, usedAmount, dueDate }) {
 }
 const SalesTableRow = ({ sale, isQuotation }) => {
   const [showSalesDialog, setShowSalesDialog] = useState(false);
+  const [openDeleteModal, setOpenDeleteModal] = useState(false);
+  const [dialogHidden, setDialogHidden] = useState(false);
   const {
     idx,
     number,
@@ -249,18 +255,33 @@ const SalesTableRow = ({ sale, isQuotation }) => {
       </TableRow>
       <Dialog open={showSalesDialog} onOpenChange={setShowSalesDialog}>
         <DialogContentBordered
-          className="max-w-[1100px] bg-background overflow-hidden"
+          hidden={openDeleteModal || dialogHidden}
+          className="max-w-[1100px] bg-background"
           title={INVOICE_TYPE_TITLE[type] + " #" + number}
           headerClassName="bg-secondary"
         >
-          <SalesDialogContent idx={idx} />
+          <SalesDialogContent
+            idx={idx}
+            type={type}
+            openDeleteModal={openDeleteModal}
+            setOpenDeleteModal={setOpenDeleteModal}
+            afterSuccess={() => {
+              setDialogHidden(true);
+            }}
+          />
         </DialogContentBordered>
       </Dialog>
     </>
   );
 };
 
-const SalesDialogContent = ({ idx }) => {
+const SalesDialogContent = ({
+  idx,
+  type,
+  openDeleteModal,
+  setOpenDeleteModal,
+  afterSuccess,
+}) => {
   const { data: invoiceDetails, isLoading } = useTransactionDetail(idx);
   const dateFormatter = useDateFormatter();
   const quantityFormatter = useQuantityFormatter();
@@ -275,6 +296,8 @@ const SalesDialogContent = ({ idx }) => {
       invoiceSettings: state.settings.invoiceSettings,
     }))
   );
+  const isQuotation = type === "estimate";
+
   const { data: paymentMethods } = usePaymentAccounts();
   const accountDetail = paymentMethods?.find(
     (account) => account.idx == invoiceSettings?.defaultAccount
@@ -323,236 +346,256 @@ const SalesDialogContent = ({ idx }) => {
         <SalesDialogSkeleton />
       ) : (
         <>
-          <DialogContentBorderedScrollableArea>
-            <section className="py-6 space-y-6">
-              <div className="flex justify-between">
-                <ul className="space-y-3">
-                  <li className="flex">
-                    <BodyMd className="text-default-secondary w-[90px]">
-                      Party:
-                    </BodyMd>
-                    <BodyMd className="font-medium">
-                      {invoiceDetails?.party_details.name}
-                    </BodyMd>
-                  </li>
-                  {invoiceDetails?.party_details.phone_number && (
+          <div className="pt-4">
+            <DialogContentBorderedScrollableArea>
+              <section className="py-6 space-y-6">
+                <div className="flex justify-between">
+                  <ul className="space-y-3">
                     <li className="flex">
                       <BodyMd className="text-default-secondary w-[90px]">
-                        Phone No.
+                        Party:
                       </BodyMd>
                       <BodyMd className="font-medium">
-                        {invoiceDetails?.party_details.phone_number}
+                        {capitalize(invoiceDetails?.party_details.name) ||
+                          "On " + invoiceDetails?.from_account_name}
                       </BodyMd>
                     </li>
-                  )}
-                  {invoiceDetails?.party_details.address && (
-                    <li className="flex">
-                      <BodyMd className="text-default-secondary w-[90px]">
-                        Address:
-                      </BodyMd>
-                      <BodyMd className="font-medium">
-                        {invoiceDetails?.party_details.address}
-                      </BodyMd>
-                    </li>
-                  )}
-                </ul>
-                <ul className="space-y-3">
-                  <li className="flex">
-                    <BodyMd className="text-default-secondary w-[123px]">
-                      {INVOICR_TYPE_NUMBER[invoiceDetails?.type]}
-                    </BodyMd>
-                    <BodyMd className="font-medium">
-                      #{invoiceDetails.number}
-                    </BodyMd>
-                  </li>
-                  <li className="flex">
-                    <BodyMd className="text-default-secondary w-[123px]">
-                      Invoice Date:
-                    </BodyMd>
-                    <BodyMd className="font-medium">
-                      {dateFormatter(new Date(invoiceDetails.date))}
-                    </BodyMd>
-                  </li>
-                  {invoiceDetails.from_account_name && (
+                    {invoiceDetails?.party_details.phone_number && (
+                      <li className="flex">
+                        <BodyMd className="text-default-secondary w-[90px]">
+                          Phone No.
+                        </BodyMd>
+                        <BodyMd className="font-medium">
+                          {invoiceDetails?.party_details.phone_number}
+                        </BodyMd>
+                      </li>
+                    )}
+                    {invoiceDetails?.party_details.address && (
+                      <li className="flex">
+                        <BodyMd className="text-default-secondary w-[90px]">
+                          Address:
+                        </BodyMd>
+                        <BodyMd className="font-medium">
+                          {invoiceDetails?.party_details.address}
+                        </BodyMd>
+                      </li>
+                    )}
+                  </ul>
+                  <ul className="space-y-3">
                     <li className="flex">
                       <BodyMd className="text-default-secondary w-[123px]">
-                        Payment Mode:
+                        {INVOICE_TYPE_NUMBER[invoiceDetails?.type]}
                       </BodyMd>
                       <BodyMd className="font-medium">
-                        {invoiceDetails.from_account_name}
+                        #{invoiceDetails.number}
                       </BodyMd>
                     </li>
-                  )}
-                  {invoiceDetails.due_date && (
                     <li className="flex">
                       <BodyMd className="text-default-secondary w-[123px]">
-                        Due Date:
+                        Invoice Date:
                       </BodyMd>
                       <BodyMd className="font-medium">
-                        {dateFormatter(new Date(invoiceDetails.due_date))}
+                        {dateFormatter(new Date(invoiceDetails.date))}
                       </BodyMd>
                     </li>
-                  )}
-                </ul>
-              </div>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="border-r border-soft">S.N</TableHead>
-                    <TableHead className="border-r border-soft">Name</TableHead>
-                    <TableHead className="border-r border-soft">
-                      Quantity
-                    </TableHead>
-                    <TableHead className="border-r border-soft">Rate</TableHead>
-                    <TableHead className="border-r border-soft">
-                      Discount
-                    </TableHead>
-                    <TableHead>Amount</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {invoiceDetails.items.map((item, index) => {
-                    const normalAmount =
-                      Number(item.quantity) * Number(item.rate);
-                    const discountAmount =
-                      (normalAmount * Number(item.discount_percent)) / 100;
-                    const itemTotal = normalAmount - discountAmount;
-                    return (
-                      <TableRow key={item.idx}>
-                        <TableCell className="border-r border-soft">
-                          {index + 1}
-                        </TableCell>
-                        <TableCell className="border-r border-soft">
-                          {item.item_name}
-                        </TableCell>
-                        <TableCell className="border-r border-soft">
-                          <p className="text-nowrap">
-                            {quantityFormatter(item?.quantity ?? 0)}{" "}
-                            {item?.primary_unit_title}
-                          </p>
-                        </TableCell>
-                        <TableCell className="border-r border-soft">
-                          {currencyFormatter(item.rate)}
-                        </TableCell>
-                        <TableCell className="border-r border-soft">
-                          {currencyFormatter(discountAmount)} {"  "}
-                          <span className="text-default-secondary text-12">{`(${item.discount_percent}%)`}</span>
-                        </TableCell>
-                        <TableCell>{currencyFormatter(itemTotal)}</TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-              <div className="flex justify-between">
-                <div>
-                  {invoiceDetails?.images.length > 0 && (
-                    <Label className="font-semibold text-18">
-                      Attach Images
-                    </Label>
-                  )}
-                  <div className="flex gap-1">
-                    {invoiceDetails?.images?.map(({ idx, image }) => (
-                      <figure
-                        key={idx}
-                        className="relative w-16 h-16 rounded-1 overflow-hidden"
-                      >
-                        <a href={image} target="_blank">
-                          <Image
-                            alt={`image_${idx + 1}`}
-                            fill
-                            className="object-cover"
-                            src={image}
-                          />
-                        </a>
-                      </figure>
-                    ))}
-                  </div>
+                    {invoiceDetails.from_account_name && (
+                      <li className="flex">
+                        <BodyMd className="text-default-secondary w-[123px]">
+                          Payment Mode:
+                        </BodyMd>
+                        <BodyMd className="font-medium">
+                          {invoiceDetails.from_account_name}
+                        </BodyMd>
+                      </li>
+                    )}
+                    {invoiceDetails.due_date && (
+                      <li className="flex">
+                        <BodyMd className="text-default-secondary w-[123px]">
+                          Due Date:
+                        </BodyMd>
+                        <BodyMd className="font-medium">
+                          {dateFormatter(new Date(invoiceDetails.due_date))}
+                        </BodyMd>
+                      </li>
+                    )}
+                  </ul>
                 </div>
-                <ul className="space-y-3 min-w-[20rem]">
-                  {invoiceDetails.billing_total > 0 && (
+                {invoiceDetails?.items.length > 0 ? (
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="border-r border-soft">
+                          S.N
+                        </TableHead>
+                        <TableHead className="border-r border-soft">
+                          Name
+                        </TableHead>
+                        <TableHead className="border-r border-soft">
+                          Quantity
+                        </TableHead>
+                        <TableHead className="border-r border-soft">
+                          Rate
+                        </TableHead>
+                        <TableHead className="border-r border-soft">
+                          Discount
+                        </TableHead>
+                        <TableHead>Amount</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {invoiceDetails.items.map((item, index) => {
+                        const normalAmount =
+                          Number(item.quantity) * Number(item.rate);
+                        const discountAmount =
+                          (normalAmount * Number(item.discount_percent)) / 100;
+                        const itemTotal = normalAmount - discountAmount;
+                        return (
+                          <TableRow key={item.idx}>
+                            <TableCell className="border-r border-soft">
+                              {index + 1}
+                            </TableCell>
+                            <TableCell className="border-r border-soft">
+                              {item.item_name}
+                            </TableCell>
+                            <TableCell className="border-r border-soft">
+                              <p className="text-nowrap">
+                                {quantityFormatter(item?.quantity ?? 0)}{" "}
+                                {item?.primary_unit_title}
+                              </p>
+                            </TableCell>
+                            <TableCell className="border-r border-soft">
+                              {currencyFormatter(item.rate)}
+                            </TableCell>
+                            <TableCell className="border-r border-soft">
+                              {currencyFormatter(discountAmount)} {"  "}
+                              <span className="text-default-secondary text-12">{`(${item.discount_percent}%)`}</span>
+                            </TableCell>
+                            <TableCell>
+                              {currencyFormatter(itemTotal)}
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                ) : (
+                  <hr className="text-primary border-2" />
+                )}
+
+                <div className="flex justify-between">
+                  <div>
+                    {invoiceDetails?.images.length > 0 && (
+                      <Label className="font-semibold text-18">
+                        Attach Images
+                      </Label>
+                    )}
+                    <div className="flex gap-1">
+                      {invoiceDetails?.images?.map(({ idx, image }) => (
+                        <figure
+                          key={idx}
+                          className="relative w-16 h-16 rounded-1 overflow-hidden"
+                        >
+                          <a href={image} target="_blank">
+                            <Image
+                              alt={`image_${idx + 1}`}
+                              fill
+                              className="object-cover"
+                              src={image}
+                            />
+                          </a>
+                        </figure>
+                      ))}
+                    </div>
+                  </div>
+                  <ul className="space-y-3 min-w-[20rem]">
+                    {invoiceDetails.billing_total > 0 && (
+                      <li className="flex justify-between">
+                        <BodyMd className="text-default-secondary">
+                          Sub Total:
+                        </BodyMd>
+                        <BodyMd className="font-medium">
+                          {currencyFormatter(invoiceDetails.billing_total)}
+                        </BodyMd>
+                      </li>
+                    )}
+                    {Number(invoiceDetails?.details.discount_percent) > 0 && (
+                      <li className="flex justify-between">
+                        <BodyMd className="text-default-secondary">
+                          Discount (
+                          {Number(invoiceDetails?.details.discount_percent)}%):
+                        </BodyMd>
+                        <BodyMd className="font-medium">
+                          {currencyFormatter(discountAmount)}
+                        </BodyMd>
+                      </li>
+                    )}
+                    {Number(invoiceDetails?.details.tax_percent) > 0 && (
+                      <li className="flex justify-between">
+                        <BodyMd className="text-default-secondary">
+                          Tax({Number(invoiceDetails?.details.tax_percent)}%):
+                        </BodyMd>
+                        <BodyMd className="font-medium">
+                          {currencyFormatter(taxAmount)}
+                        </BodyMd>
+                      </li>
+                    )}
+                    {additionalCharges.map((charge, i) => (
+                      <li key={i} className="flex justify-between">
+                        <BodyMd className="text-default-secondary">
+                          {charge.title}
+                        </BodyMd>
+                        <BodyMd className="font-medium">
+                          {currencyFormatter(charge.charge)}
+                        </BodyMd>
+                      </li>
+                    ))}
+                    {Math.abs(roundOff) > 0 && (
+                      <li className="flex justify-between">
+                        <BodyMd className="text-default-secondary">
+                          Round Off:
+                        </BodyMd>
+                        <BodyMd className="font-medium">
+                          {currencyFormatter(Math.abs(roundOff))}
+                        </BodyMd>
+                      </li>
+                    )}
                     <li className="flex justify-between">
                       <BodyMd className="text-default-secondary">
-                        Sub Total
+                        Total Amount:
                       </BodyMd>
                       <BodyMd className="font-medium">
-                        {currencyFormatter(invoiceDetails.billing_total)}
+                        {currencyFormatter(totalAmount)}
                       </BodyMd>
                     </li>
-                  )}
-                  {Number(invoiceDetails?.details.discount_percent) > 0 && (
-                    <li className="flex justify-between">
-                      <BodyMd className="text-default-secondary">
-                        Discount (
-                        {Number(invoiceDetails?.details.discount_percent)}%)
-                      </BodyMd>
-                      <BodyMd className="font-medium">
-                        {currencyFormatter(discountAmount)}
-                      </BodyMd>
-                    </li>
-                  )}
-                  {Number(invoiceDetails?.details.tax_percent) > 0 && (
-                    <li className="flex justify-between">
-                      <BodyMd className="text-default-secondary">
-                        Tax({Number(invoiceDetails?.details.tax_percent)}%)
-                      </BodyMd>
-                      <BodyMd className="font-medium">
-                        {currencyFormatter(taxAmount)}
-                      </BodyMd>
-                    </li>
-                  )}
-                  {additionalCharges.map((charge, i) => (
-                    <li key={i} className="flex justify-between">
-                      <BodyMd className="text-default-secondary">
-                        {charge.title}
-                      </BodyMd>
-                      <BodyMd className="font-medium">
-                        {currencyFormatter(charge.charge)}
-                      </BodyMd>
-                    </li>
-                  ))}
-                  {roundOff > 0 && (
-                    <li className="flex justify-between">
-                      <BodyMd className="text-default-secondary">
-                        Round Off
-                      </BodyMd>
-                      <BodyMd className="font-medium">
-                        {currencyFormatter(roundOff)}
-                      </BodyMd>
-                    </li>
-                  )}
-                  <li className="flex justify-between">
-                    <BodyMd className="text-default-secondary">
-                      Total Amount
-                    </BodyMd>
-                    <BodyMd className="font-medium">
-                      {currencyFormatter(totalAmount)}
-                    </BodyMd>
-                  </li>
-                  {receivedAmount > 0 && (
-                    <li className="flex justify-between">
-                      <BodyMd className="text-default-secondary">
-                        {INVOICR_TYPE_AMOUNT[invoiceDetails?.type]} Amount
-                      </BodyMd>
-                      <BodyMd className="font-medium">
-                        {currencyFormatter(receivedAmount)}
-                      </BodyMd>
-                    </li>
-                  )}
-                  {amountDue > 0 && (
-                    <li className="flex justify-between border-t-[1px] border-b-[1px] py-3 border-border border-dotted">
-                      <HeadingLg>Amount Due</HeadingLg>
-                      <HeadingLg>{currencyFormatter(amountDue)}</HeadingLg>
-                    </li>
-                  )}
-                </ul>
-              </div>
-            </section>
-          </DialogContentBorderedScrollableArea>
+                    {receivedAmount > 0 &&
+                      invoiceDetails.party_details?.name && (
+                        <li className="flex justify-between">
+                          <BodyMd className="text-default-secondary">
+                            {INVOICE_TYPE_AMOUNT[invoiceDetails?.type]} Amount:
+                          </BodyMd>
+                          <BodyMd className="font-medium">
+                            {currencyFormatter(receivedAmount)}
+                          </BodyMd>
+                        </li>
+                      )}
+                    {amountDue > 0 && !isQuotation && (
+                      <li className="flex justify-between border-t-[1px] border-b-[1px] py-3 border-border border-dotted">
+                        <HeadingLg>Amount Due:</HeadingLg>
+                        <HeadingLg>{currencyFormatter(amountDue)}</HeadingLg>
+                      </li>
+                    )}
+                  </ul>
+                </div>
+              </section>
+            </DialogContentBorderedScrollableArea>
+          </div>
           <DialogFooterBordered>
             <Tooltip>
               <TooltipTrigger asChild>
                 <IconButton
+                  onClick={() => {
+                    setOpenDeleteModal(true);
+                  }}
                   label="Delete Invoice"
                   intent="neutralOutline"
                   className="bg-transparent"
@@ -562,9 +605,17 @@ const SalesDialogContent = ({ idx }) => {
               </TooltipTrigger>
               <TooltipContent title="Delete Invoice" />
             </Tooltip>
+            <AlertDialogDeleteInvoice
+              openDeleteModal={openDeleteModal}
+              setOpenDeleteModal={setOpenDeleteModal}
+              afterSuccess={afterSuccess}
+              type={type}
+              idx={idx}
+            />
             <Tooltip>
               <TooltipTrigger asChild>
                 <IconButton
+                  href={`${INVOICE_TYPE_LINK[type]}/${idx}`}
                   label="Edit Invoice"
                   intent="neutralOutline"
                   className="bg-transparent"

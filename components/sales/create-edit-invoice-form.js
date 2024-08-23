@@ -84,7 +84,9 @@ function CreateEditInvoiceForm({
   const [showDiscount, setShowDiscount] = useState(showDiscountSection);
   const [showTax, setShowTax] = useState(showTaxSection);
   const [showRoundoff, setShowRoundoff] = useState(showRoundoffSection);
-  const [isAddRoundOff, setIsAddRoundOff] = useState(true);
+  const [isAddRoundOff, setIsAddRoundOff] = useState(
+    Number(transactionDetail?.details.round_off) < 0 ? false : true
+  );
   const [receiveChecked, setReceiveChecked] = useState(false);
   const [isDiscountAmountFocused, setIsDiscountAmountFocused] = useState(false);
   const [dueDays, setDueDays] = useState("none");
@@ -173,9 +175,7 @@ function CreateEditInvoiceForm({
       : editMode || transactionSettings.setCashSaleByDefault
       ? { idx: "cash", name: "Cash Sales" }
       : "",
-    invoiceNumber: editMode
-      ? extractSerialNumber(transactionDetail?.number, type, false)
-      : prevSerialNumber,
+    invoiceNumber: prevSerialNumber,
     date: transactionDetail?.date
       ? new Date(transactionDetail?.date)
       : new Date(),
@@ -205,7 +205,7 @@ function CreateEditInvoiceForm({
     },
     charges: additionalCharges || [],
     subtotal: "",
-    roundOff: Number(transactionDetail?.details.round_off) || "",
+    roundOff: Math.abs(Number(transactionDetail?.details.round_off)) || "",
     receivedAmount: Number(transactionDetail?.used_amount) || "",
     paymentMode: transactionDetail?.from_account || paymentMethods[0]?.idx,
     dueDate: "",
@@ -542,7 +542,7 @@ function CreateEditInvoiceForm({
             tax_percent: data.tax.taxPercent,
           }),
           discount_percent: data.discount.discountPercent,
-          round_off: data.roundOff,
+          round_off: isAddRoundOff ? data.roundOff : -data.roundOff,
           additional_charges: additionalCharges,
           ...(data.dueDate && {
             due_date: formatISO(new Date(data.dueDate)),
@@ -634,7 +634,7 @@ function CreateEditInvoiceForm({
                 name="invoiceNumber"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{INVOICR_TYPE_NUMBER[type]}</FormLabel>
+                    <FormLabel>{INVOICE_TYPE_NUMBER[type]}</FormLabel>
                     <FormControl>
                       <PrefixAndSerialInput
                         type={type}
@@ -1178,7 +1178,7 @@ function CreateEditInvoiceForm({
                                     }
                                   }}
                                 />
-                                {INVOICR_TYPE_AMOUNT[type]} Amount
+                                {INVOICE_TYPE_AMOUNT[type]} Amount
                               </Label>
                               <FormControl>
                                 <FormItem className="max-w-[250px]">
@@ -1236,7 +1236,7 @@ function CreateEditInvoiceForm({
                                   </svg>
                                 </span>
                                 <span class="text-error">
-                                  {INVOICR_TYPE_AMOUNT[type]} amount can&apos;t
+                                  {INVOICE_TYPE_AMOUNT[type]} amount can&apos;t
                                   be greater than total amount
                                 </span>
                               </BodyMd>
@@ -1527,14 +1527,14 @@ const INVOICE_TYPE_LINK = {
   purchase: "/purchase",
   "purchase-return": "/purchase-return",
 };
-const INVOICR_TYPE_NUMBER = {
+const INVOICE_TYPE_NUMBER = {
   sale: "Invoice No.",
   "sale-return": "Return No.",
   estimate: "Quotation No.",
   purchase: "Bill No.",
   "purchase-return": "Return No.",
 };
-const INVOICR_TYPE_AMOUNT = {
+const INVOICE_TYPE_AMOUNT = {
   sale: "Received",
   "sale-return": "Paid",
   purchase: "Paid",
@@ -1545,6 +1545,6 @@ export {
   INVOICE_TYPE_TITLE,
   INVOICE_TYPE_MESSAGE_TITLE,
   INVOICE_TYPE_LINK,
-  INVOICR_TYPE_NUMBER,
-  INVOICR_TYPE_AMOUNT,
+  INVOICE_TYPE_NUMBER,
+  INVOICE_TYPE_AMOUNT,
 };

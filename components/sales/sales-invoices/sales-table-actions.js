@@ -35,61 +35,7 @@ import {
 function SalesTableActions({ children, idx, type }) {
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const router = useRouter();
-  const { toast } = useToast();
 
-  const deleteSalesMutation = useDeleteSales({
-    onSuccess() {
-      toast({
-        intent: "successOutline",
-        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
-      });
-      setOpenDeleteModal(false);
-    },
-  });
-
-  const deleteQuotationMutation = useDeleteQuotation({
-    onSuccess() {
-      toast({
-        intent: "successOutline",
-        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
-      });
-      setOpenDeleteModal(false);
-    },
-  });
-
-  const deletePurchaseMutation = useDeletePurchase({
-    onSuccess() {
-      toast({
-        intent: "successOutline",
-        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
-      });
-      setOpenDeleteModal(false);
-    },
-  });
-
-  const isPending =
-    deleteSalesMutation.isPending ||
-    deleteQuotationMutation.isPending ||
-    deletePurchaseMutation.isPending;
-
-  function deleteInvoice() {
-    switch (type) {
-      case "sale":
-        deleteSalesMutation.mutate(idx);
-        break;
-      case "sale-return":
-        deleteSalesMutation.mutate(idx);
-        break;
-      case "estimate":
-        deleteQuotationMutation.mutate(idx);
-        break;
-      case "purchase":
-        deletePurchaseMutation.mutate(idx);
-        break;
-      case "purchase-return":
-        deletePurchaseMutation.mutate(idx);
-    }
-  }
   return (
     <>
       <DropdownMenu>
@@ -121,37 +67,111 @@ function SalesTableActions({ children, idx, type }) {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <AlertDialog
-        open={openDeleteModal}
-        onOpenChange={() => {
-          setOpenDeleteModal(false);
-        }}
-      >
-        <AlertDialogContentBasic
-          title={`Delete ${INVOICE_TYPE_TITLE[type]}?`}
-          description="Are you sure you want to delete this transaction? The transaction
-          cannot be recovered once it has been deleted."
-          className="max-w-[432px]"
-        >
-          <AlertDialogFooter>
-            <ButtonWithLoader
-              disabledAndLoading={isPending}
-              onClick={deleteInvoice}
-              size="2"
-              intent="outline"
-            >
-              Yes, Delete
-            </ButtonWithLoader>
-            <AlertDialogCancel asChild>
-              <Button size="2" intent="danger">
-                Cancel
-              </Button>
-            </AlertDialogCancel>
-          </AlertDialogFooter>
-        </AlertDialogContentBasic>
-      </AlertDialog>
+      <AlertDialogDeleteInvoice
+        openDeleteModal={openDeleteModal}
+        setOpenDeleteModal={setOpenDeleteModal}
+        type={type}
+        idx={idx}
+      />
     </>
   );
 }
+const AlertDialogDeleteInvoice = ({
+  openDeleteModal,
+  setOpenDeleteModal,
+  afterSuccess,
+  type,
+  idx,
+}) => {
+  const { toast } = useToast();
 
-export { SalesTableActions };
+  const deleteSalesMutation = useDeleteSales({
+    onSuccess() {
+      toast({
+        intent: "successOutline",
+        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
+      });
+      afterSuccess();
+      setOpenDeleteModal(false);
+    },
+  });
+
+  const deleteQuotationMutation = useDeleteQuotation({
+    onSuccess() {
+      toast({
+        intent: "successOutline",
+        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
+      });
+      afterSuccess();
+      setOpenDeleteModal(false);
+    },
+  });
+
+  const deletePurchaseMutation = useDeletePurchase({
+    onSuccess() {
+      toast({
+        intent: "successOutline",
+        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
+      });
+      afterSuccess();
+      setOpenDeleteModal(false);
+    },
+  });
+
+  const isPending =
+    deleteSalesMutation.isPending ||
+    deleteQuotationMutation.isPending ||
+    deletePurchaseMutation.isPending;
+
+  function deleteInvoice() {
+    switch (type) {
+      case "sale":
+        deleteSalesMutation.mutate(idx);
+        break;
+      case "sale-return":
+        deleteSalesMutation.mutate(idx);
+        break;
+      case "estimate":
+        deleteQuotationMutation.mutate(idx);
+        break;
+      case "purchase":
+        deletePurchaseMutation.mutate(idx);
+        break;
+      case "purchase-return":
+        deletePurchaseMutation.mutate(idx);
+    }
+  }
+  return (
+    <AlertDialog
+      open={openDeleteModal}
+      onOpenChange={() => {
+        setOpenDeleteModal(false);
+      }}
+    >
+      <AlertDialogContentBasic
+        title={`Delete ${INVOICE_TYPE_TITLE[type]}?`}
+        description="Are you sure you want to delete this transaction? The transaction
+    cannot be recovered once it has been deleted."
+        className="max-w-[432px]"
+      >
+        <AlertDialogFooter>
+          <ButtonWithLoader
+            disabledAndLoading={isPending}
+            onClick={deleteInvoice}
+            size="2"
+            intent="outline"
+          >
+            Yes, Delete
+          </ButtonWithLoader>
+          <AlertDialogCancel asChild>
+            <Button size="2" intent="danger">
+              Cancel
+            </Button>
+          </AlertDialogCancel>
+        </AlertDialogFooter>
+      </AlertDialogContentBasic>
+    </AlertDialog>
+  );
+};
+
+export { SalesTableActions, AlertDialogDeleteInvoice };

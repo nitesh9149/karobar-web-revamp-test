@@ -521,7 +521,7 @@ const customizationOptions = [
     mutateValue: "default_account",
   },
   {
-    title: "Show PAN no. on Invoice",
+    title: "Show Registration No. on Invoice",
     value: "showPanNumberOnInvoice",
     mutateValue: "show_pan_number_on_invoice",
   },
