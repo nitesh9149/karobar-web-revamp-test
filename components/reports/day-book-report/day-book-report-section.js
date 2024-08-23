@@ -16,11 +16,14 @@ import {
   TableRow,
   TableSkeleton,
 } from "@/components/ui/table";
-import { DateRangeFilter } from "@/components/date-range-filter";
+import {
+  DateRangeFilter,
+  useDateRangeFilter,
+} from "@/components/date-range-filter";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { NotFoundSection } from "../not-found-section";
-import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { format, formatDate } from "date-fns";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -62,9 +65,8 @@ const DayBookReportSection = () => {
   const currencyFormatter = useCurrencyPositionFormatter();
   const [search, setSearch] = useState("");
   const [type, setSelectedType] = useState(reportTransactionTypes[0].value);
-  const [selectedDate, setSelectedDate] = useState({
-    from: undefined,
-    range: undefined,
+  const [selectedDate, setSelectedDate] = useDateRangeFilter({
+    keyword: DATE_FILTERS.today,
   });
 
   const debouncedSearch = useDebounce(search);
@@ -134,6 +136,7 @@ const DayBookReportSection = () => {
               </SelectContent>
             </Select>
             <DateRangeFilter
+              disabled={true}
               selected={selectedDate}
               onSelect={setSelectedDate}
             />
