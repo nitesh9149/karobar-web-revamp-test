@@ -1,4 +1,3 @@
-import { formatNumber } from "@/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BodySm, HeadingLg } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";

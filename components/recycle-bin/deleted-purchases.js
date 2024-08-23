@@ -1,4 +1,3 @@
-"use client";
 import React, { useState } from "react";
 import {
   Table,
@@ -9,7 +8,6 @@ import {
   TableRow,
 } from "../ui/table";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
-import { formatDate, formatNumber } from "@/utils";
 import { Badge } from "../ui/badge";
 import { HeaderSection } from "./header-section";
 import { DeleteAllDialog } from "./delete-all-dialog";
@@ -74,13 +72,11 @@ export const DeletedPurchases = () => {
                   {idx % 2 === 0 ? "Purchase return #1" : "Purchase #1"}
                 </Badge>
               </TableCell>
-              <TableCell>Rs. {formatNumber(7000)}</TableCell>
+              <TableCell>Rs. {7000}</TableCell>
               <TableCell>
                 <Tooltip>
-                  <TooltipTrigger>{formatDate(new Date())}</TooltipTrigger>
-                  <TooltipContent
-                    title={formatDate(new Date(), "dd MMM yyyy h:mm a")}
-                  />
+                  <TooltipTrigger>{new Date()}</TooltipTrigger>
+                  <TooltipContent title={new Date()} />
                 </Tooltip>
               </TableCell>
               <TableCell>

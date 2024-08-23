@@ -1,5 +1,13 @@
 import React, { useEffect, useRef } from "react";
-import { AutoRenewIcon, DownloadIcon, EditIcon, PdfIcon, PrintIcon, TrashIcon, VerticalDotIcon } from "@/components/icons";
+import {
+  AutoRenewIcon,
+  DownloadIcon,
+  EditIcon,
+  PdfIcon,
+  PrintIcon,
+  TrashIcon,
+  VerticalDotIcon,
+} from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
 import {
   Table,
@@ -19,23 +27,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { QuotationTableActions } from "./quotation-table-actions";
 import { useInView } from "react-intersection-observer";
-import { formatDate, formatNumber } from "@/utils";
 import { NoInvoiceEmptyView } from "@/components/no-invoice-empty-view";
 import { DateTooltip } from "@/components/date-tooltip";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { Dialog, DialogContentBordered, DialogContentBorderedScrollableArea, DialogFooterBordered } from "@/components/ui/dialog";
-import { BodyMd, HeadingLg } from "@/components/ui/typography";
-import { Label } from "@/components/ui/label";
-import Image from "next/image";
-import { BlobProvider, PDFDownloadLink } from "@react-pdf/renderer";
-import { BridgeContextProvider } from "@/context/bridge-context";
-import { StandardPreviewInvoicePdf } from "../preview-invoice-sales-purchase-pdf";
-import { Skeleton } from "@/components/ui/skeleton";
-import { ImageUploadSkeleton } from "../transactions-form-skeletons";
-import { ImageGridWithPreviews } from "@/components/image-preview";
-import { Badge } from "@/components/ui/badge";
-import { ViewDueAmountAndPeriod } from "../sales-invoices/sales-table";
-import { SalesTableActions } from "../sales-invoices/sales-table-actions";
 
 function QuotationTable({
   quotationList,

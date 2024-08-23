@@ -22,6 +22,7 @@ import {
 
 function useFaqs(params = {}) {
   const user = useUserStore((state) => state.user);
+
   params.country = user?.country.code;
   params.platform = "web";
   params.language = "english";
@@ -39,10 +40,12 @@ function useFaqs(params = {}) {
 
 function useFaqsCategories(params = {}) {
   const user = useUserStore((state) => state.user);
+
   params.country = user?.country.code;
   params.platform = "web";
   params.language = "english";
   params.ordering = "order";
+
   return useInfiniteQuery({
     initialPageParam: 1,
     queryKey: ["faq-categories", params],
@@ -151,6 +154,7 @@ function useSendFeedback({ onSuccess, onError }) {
     },
   });
 }
+
 function useRequestCallback({ onSuccess, onError }) {
   return useMutation({
     mutationFn: requestCallback,
@@ -162,6 +166,7 @@ function useRequestCallback({ onSuccess, onError }) {
     },
   });
 }
+
 export {
   useFaqs,
   useFaqsCategories,

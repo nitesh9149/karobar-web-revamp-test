@@ -7,7 +7,6 @@ import {
 import { Badge } from "../ui/badge";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
-import { formatDate } from "@/utils";
 import { Button } from "../ui/button";
 import { CycleIcon, TrashIcon } from "../icons";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
@@ -45,11 +44,7 @@ const DeletedPaymentDetail = ({ paymentDetails, onClose }) => {
               />
               <ReadOnlyLabel
                 label="Date"
-                value={
-                  paymentDetails?.date
-                    ? formatDate(paymentDetails.date, "yyyy-MM-dd")
-                    : ""
-                }
+                value={paymentDetails?.date ? paymentDetails.date : ""}
               />
             </div>
             <ReadOnlyLabel

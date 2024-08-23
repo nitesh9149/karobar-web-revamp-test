@@ -52,12 +52,6 @@ function sleep(delay = 1000) {
 }
 
 // Will be removed
-function formatNumber(number) {
-  return "use formatter returned by useNumberFormatter";
-  // return new Intl.NumberFormat().format(number);
-}
-
-// Will be removed
 function formatDate(date, format = "yyyy MMM dd") {
   return "use formatter returned by useDateFormatter";
   // return fd(date, format);
@@ -448,7 +442,6 @@ export {
   sleep,
   debounce,
   parseBoolean,
-  formatNumber,
   formatDate,
   writeToClipboard,
   getYoutubeIdFromEmbedLink,

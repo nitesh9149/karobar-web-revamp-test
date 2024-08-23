@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/tooltip";
 import { useInfiniteInventoryList } from "@/query-mutations/inventory";
 import { useRouter } from "next/router";
-import { formatNumber, getFirstCharUpperCase } from "@/utils";
+import { getFirstCharUpperCase } from "@/utils";
 import {
   Empty,
   EmptyDescription,

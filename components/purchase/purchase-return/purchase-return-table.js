@@ -1,4 +1,4 @@
-import React, { Fragment, useEffect, useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import { PdfIcon, VerticalDotIcon } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
 import {
@@ -10,20 +10,13 @@ import {
   TableRow,
   TableSkeleton,
 } from "@/components/ui/table";
-import { BodyXs } from "@/components/ui/typography";
-import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Badge } from "@/components/ui/badge";
-import {
-  formatDate,
-  formatNumber,
-  getDueDuration,
-  getInvoiceStatus,
-} from "@/utils";
+import { getInvoiceStatus } from "@/utils";
 import { useInView } from "react-intersection-observer";
 import { NoInvoiceEmptyView } from "@/components/no-invoice-empty-view";
 import { PurchaseReturnTableActions } from "./purchase-return-table-actions";

@@ -3,7 +3,6 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   createBusiness,
   getBusinessCategories,
-  getBusinessDetail,
   updateBusinessInfo,
 } from "./services";
 import { useUserStore } from "@/stores/user";
@@ -14,31 +13,14 @@ import { snakeToCamelCase } from "@/utils";
 
 const businessKeys = {
   all: ["user", "business"],
-
-  lists: () => [...businessKeys.all, "list"],
-  infiniteLists: () => [...businessKeys.lists(), "infinite"],
-  categoryLists: () => [...businessKeys.all, "category", "list"],
-
-  list: (filters) => [...businessKeys.lists(), { filters }],
-  infiniteList: (filters) => [...businessKeys.lists(), "infinite", filters],
+  categoryLists: () => [...businessKeys.all, "list", "category"],
   categoryList: (filters) => [...businessKeys.categoryLists(), filters],
-
-  details: () => [...businessKeys.all, "detail"],
-  detail: (id) => [...businessKeys.details(), id],
 };
 
 function useBusinessCategories() {
   return useQuery({
     queryKey: businessKeys.categoryLists(),
     queryFn: getBusinessCategories,
-  });
-}
-
-function useBusinessDetail() {
-  const businessIdx = useBusinessStore((state) => state.business.idx);
-  return useQuery({
-    queryKey: businessKeys.detail(businessIdx),
-    queryFn: () => getBusinessDetail(businessIdx),
   });
 }
 
@@ -118,9 +100,4 @@ function useCreateBusiness({ onSuccess, onError, ...options } = {}) {
   });
 }
 
-export {
-  useCreateBusiness,
-  useBusinessCategories,
-  useBusinessDetail,
-  useUpdateBusinessInfo,
-};
+export { useCreateBusiness, useBusinessCategories, useUpdateBusinessInfo };

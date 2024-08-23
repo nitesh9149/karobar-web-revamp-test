@@ -10,8 +10,6 @@ import {
 import Image from "next/image";
 import { BodySm } from "@/components/ui/typography";
 import { Badge } from "@/components/ui/badge";
-import { formatDate, formatNumber } from "@/utils";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { DateTooltip } from "@/components/date-tooltip";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 

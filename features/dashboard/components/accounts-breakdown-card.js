@@ -1,6 +1,6 @@
+import React from "react";
 import { authAxios } from "@/lib/axios";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import React from "react";
 import {
   DashboardCard,
   DashboardContent,
