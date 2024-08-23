@@ -30,28 +30,34 @@ export const AllPartyPdf = ({ reports, pdfProps }) => {
             <View style={pdfStyle.flexCol}>
               <Text style={pdfStyle.reportTitle}>All Party Report</Text>
               <ReportPDFLabelValueDisplay
-                label="From"
-                type="date"
-                value={
-                  pdfProps?.fromDate ? dateFormatter(pdfProps.fromDate) : null
-                }
+                label="Party Type"
+                value={pdfProps?.partyType}
               />
               <ReportPDFLabelValueDisplay
-                label="To"
-                type="date"
-                value={pdfProps?.toDate ? dateFormatter(pdfProps.toDate) : null}
+                label="Due Type"
+                value={pdfProps?.dueType}
               />
             </View>
             <View style={pdfStyle.flexCol}>
               <ReportPDFLabelValueDisplay
-                label="Receivalbe Amount"
+                label="Receivable Amount"
+                width="75"
                 color="dark"
-                value={pdfProps?.receivable}
+                value={
+                  pdfProps?.receivable
+                    ? currencyPositionFormatter(pdfProps.receivable)
+                    : null
+                }
               />
               <ReportPDFLabelValueDisplay
                 label="Payable Amount"
+                width="75"
                 color="dark"
-                value={Math.abs(pdfProps?.payable ?? 0)}
+                value={
+                  pdfProps?.payable
+                    ? currencyPositionFormatter(Math.abs(pdfProps.payable))
+                    : null
+                }
               />
             </View>
           </ReportPDFInfoSection>

@@ -99,13 +99,19 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
                     {report?.party_details?.name || PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
-                    {currencyPositionFormatter(report?.total_amount ?? 0)}
+                    {Number(report?.total_amount)
+                      ? currencyPositionFormatter(report.total_amount)
+                      : PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
-                    {currencyPositionFormatter(report?.balance_amount ?? 0)}
+                    {Number(report?.used_amount)
+                      ? currencyPositionFormatter(report.used_amount)
+                      : PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
-                    {currencyPositionFormatter(report?.used_amount ?? 0)}
+                    {Number(report?.balance_amount)
+                      ? currencyPositionFormatter(report.balance_amount)
+                      : PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                 </PDFTableRow>
               ))}

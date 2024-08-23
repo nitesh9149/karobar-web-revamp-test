@@ -70,7 +70,9 @@ export const StockSummaryPdf = ({ reports, pdfProps }) => {
                   {report?.primary_unit_title}
                 </PDFTableCell>
                 <PDFTableCell>
-                  {currencyPositionFormatter(report?.stock_value ?? 0)}
+                  {report?.stock_value
+                    ? currencyPositionFormatter(report.stock_value)
+                    : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
               </PDFTableRow>
             ))}

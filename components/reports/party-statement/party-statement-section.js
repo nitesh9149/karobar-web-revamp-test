@@ -83,7 +83,7 @@ const PartyStatementReportSection = () => {
 
   const { data: overview } = useReportsPartyStatementOverview(
     {
-      party: party?.idx,
+      ...filterObj,
     },
     {
       enabled: !!party?.idx,

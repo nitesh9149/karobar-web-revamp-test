@@ -23,14 +23,8 @@ import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { TextHoverCard } from "@/components/hover-cards";
-import { DateRangeFilter } from "@/components/date-range-filter";
-import { format } from "date-fns";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import {
-  partyKeys,
-  useInfinitePartiesList,
-} from "@/features/parties/queries-mutations";
-import { getPartiesList } from "@/features/parties/services";
+import { partyKeys } from "@/features/parties/queries-mutations";
 import { AllPartyPdf } from "./all-party-pdf";
 import {
   useReportsAllParty,
@@ -38,20 +32,21 @@ import {
 } from "@/features/reports/queries-mutations";
 import { getReportsAllParty } from "@/features/reports/services";
 import { ReportCard, ReportCardWrapper } from "../report-card";
+import { keepPreviousData } from "@tanstack/react-query";
 
-const STOCK_QUANTITY_COLUMN_MAP = [
+const ALL_PARTY_COLUMN_MAP = [
   { column: "Party Name", accessor: (value) => value?.name },
   {
     column: "Contact",
-    accessor: () => value?.phone_number,
+    accessor: (value) => value?.phone_number,
   },
   {
     column: "Receivable",
-    accessor: (value) => value?.amount > 0 && value.amount,
+    accessor: (value) => (value?.amount > 0 ? value.amount : null),
   },
   {
     column: "Payable",
-    accessor: (value) => value?.amount < 0 && value.amount,
+    accessor: (value) => (value?.amount < 0 ? Math.abs(value.amount) : null),
   },
 ];
 
@@ -60,10 +55,6 @@ const ALlPartyReportSection = () => {
   const [search, setSearch] = useState("");
   const [dueType, setDueType] = useState("all");
   const [partyType, setPartyType] = useState("all");
-  const [selectedDate, setSelectedDate] = useState({
-    from: undefined,
-    range: undefined,
-  });
 
   const debouncedSearch = useDebounce(search);
 
@@ -72,18 +63,10 @@ const ALlPartyReportSection = () => {
     page_size: 10,
     party_type: partyType === "all" ? null : partyType,
     amount_type: dueType === "all" ? null : dueType,
-    start_date: selectedDate?.from
-      ? format(new Date(selectedDate.from), "yyyy-MM-dd")
-      : null,
-    end_date: selectedDate?.to
-      ? format(new Date(selectedDate.to), "yyyy-MM-dd")
-      : null,
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
-    useReportsAllParty({
-      params: { ...filterObj },
-    });
+    useReportsAllParty({ ...filterObj }, { placeholderData: keepPreviousData });
 
   const { data: overview } = useReportsAllPartyOverview({ ...filterObj });
   const partiesCount = data?.pages?.[0]?.count ?? 0;
@@ -106,12 +89,16 @@ const ALlPartyReportSection = () => {
           disabled={isLoading || partiesCount < 1}
           pdfProps={{
             totalEntries: partiesCount,
-            fromDate: selectedDate?.from,
-            toDate: selectedDate?.to,
+            partyType:
+              partyTypes.find((type) => type.value === partyType)?.label ||
+              "All Type",
+            dueType:
+              partyAmountTypes.find((type) => type.value === dueType)?.label ||
+              "All Type",
             receivable: overview?.to_receive,
             payable: overview?.to_give,
           }}
-          columnMap={STOCK_QUANTITY_COLUMN_MAP}
+          columnMap={ALL_PARTY_COLUMN_MAP}
           fetchFn={getReportsAllParty}
           querykeyFn={partyKeys.infiniteList}
           pdfComponent={AllPartyPdf}
@@ -161,7 +148,6 @@ const ALlPartyReportSection = () => {
               ))}
             </SelectContent>
           </Select>
-          <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
         </div>
         <ReportCardWrapper>
           <ReportCard

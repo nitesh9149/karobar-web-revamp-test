@@ -24,7 +24,7 @@ function useDateRangeFilter({
   return [selected, setSelected];
 }
 
-function DateRangeFilter({ side, selected, onSelect, disabled = false }) {
+function DateRangeFilter({ side, selected, onSelect }) {
   let dateToDisplay;
 
   const filterVal = getFilterValueFromCalendarRange(selected);
@@ -49,7 +49,6 @@ function DateRangeFilter({ side, selected, onSelect, disabled = false }) {
           size="2"
           intent="outline"
           iconEnd={CalendarIcon}
-          disabled={disabled}
           className="text-default-secondary font-normal h-9"
         >
           {dateToDisplay}

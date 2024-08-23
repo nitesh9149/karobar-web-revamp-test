@@ -4,8 +4,8 @@ import { BodyMd, BodySm, HeadingSm } from "../ui/typography";
 import Link from "next/link";
 import { PageActions, PageHeader } from "../ui/page";
 import { SearchInput } from "../ui/input";
-import { PageNotSelectedState } from "../page-not-selected-state";
 import { ReportNavigationSection } from "./report-navigation-section";
+import { PageNotSelectedState } from "./page-not-selected-state";
 
 function filterCards(reportCards, searchValue, activeButton) {
   const searchTerm = searchValue.toLowerCase().split(" ").join("");
@@ -129,25 +129,25 @@ const reportCards = [
         label: "Sales",
         value: "sales",
         href: "sales",
-        description: "Sales trends, top products & customers",
+        description: "View your sales data on a given time",
       },
       {
         label: "Purchase",
         value: "purchase",
         href: "purchase",
-        description: "Purchase trends, top products & customers",
+        description: "View your purchase data on a given time",
       },
       {
         label: "Sales Return",
         value: "salesReturn",
         href: "sales-return",
-        description: "View all sales return record",
+        description: "View your sales return data on a given time",
       },
       {
         label: "Purchase Return",
         value: "purchaseReturn",
         href: "purchase-return",
-        description: "View all purchase return record",
+        description: "View your purchase return data on a given time",
       },
       {
         label: "Day Book",
@@ -208,13 +208,13 @@ const reportCards = [
         label: "Low Stock Summary Report",
         value: "lowStockSummaryReport",
         href: "low-stock-summary",
-        description: "Shows all quantity of items whose quantity is low",
+        description: "View all items which are getting low on quantity",
       },
       {
         label: "Stock Quantity Report",
         value: "stockQuantityReport",
         href: "stock-quantity",
-        description: "Shows opening and closing quantity for each",
+        description: "View opening & closing quantity of each item",
       },
     ],
   },
@@ -269,7 +269,8 @@ const reportCards = [
         label: "Discount Report",
         value: "discountReport",
         href: "discount-report",
-        description: "Check the total discounted amount made by each ",
+        description:
+          "Check the total discounted amount made by each parties in purchase & sales.",
       },
       {
         label: "VAT Sales",

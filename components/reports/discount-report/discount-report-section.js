@@ -140,7 +140,13 @@ const DiscountReportSection = () => {
                 salesData?.map(
                   ({ idx, name, sale_discount, purchase_discount }) => (
                     <TableRow key={idx}>
-                      <TableCell>{name || TABLE_FALLBACK_TEXT}</TableCell>
+                      <TableCell>
+                        {name ? (
+                          <TextHoverCard text={name} />
+                        ) : (
+                          TABLE_FALLBACK_TEXT
+                        )}
+                      </TableCell>
                       <TableCell>
                         {sale_discount
                           ? currencyPositionFormatter(sale_discount ?? 0)

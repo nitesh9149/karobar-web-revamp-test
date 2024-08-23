@@ -92,6 +92,7 @@ const StockDetailReportSection = () => {
 
   const { data: overview } = useReportsStockDetailOverview(
     {
+      ...filterObj,
       item: item?.idx,
     },
     {
@@ -131,7 +132,7 @@ const StockDetailReportSection = () => {
           pdfComponent={ItemDetailPdf}
         />
         <div className="flex items-start justify-start flex-wrap gap-3">
-          <ReportsItemCombobox value={item} onChange={setItem} />
+          <ReportsItemCombobox autoFocus value={item} onChange={setItem} />
           <Select value={type} onValueChange={setType}>
             <SelectTrigger intent="outline">
               <SelectValue />

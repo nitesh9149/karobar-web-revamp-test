@@ -106,7 +106,7 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
             filterObj={filterObj}
             disabled={isLoading || transactionCount < 1}
             pdfProps={{
-              totalAmount: overview?.total_amount ?? 0,
+              totalAmount: overview?.total ?? 0,
               totalEntries: transactionCount,
               fromDate: selectedDate?.from,
               toDate: selectedDate?.to,
@@ -129,7 +129,7 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
               />
             </div>
             <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger intent="outline">
+              <SelectTrigger intent="outline" className="max-w-[150px]">
                 <SelectValue placeholder="All Category" />
               </SelectTrigger>
               <SelectContent className="max-w-[200px]">

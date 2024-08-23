@@ -202,6 +202,7 @@ export const ReportPDFLabelValueDisplay = ({
           ...pdfStyle.bodySm,
           weight,
           color: color === "light" ? "#65636d" : "#211f26",
+          maxWidth: 100 * scale,
         }}
       >
         {value}

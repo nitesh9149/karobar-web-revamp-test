@@ -28,7 +28,7 @@ export const CashInHandPdf = ({ reports, pdfProps }) => {
           <ReportPDFSeparator />
           <ReportPDFInfoSection>
             <View style={pdfStyle.flexCol}>
-              <Text style={pdfStyle.reportTitle}>Cash In Hand Report</Text>
+              <Text style={pdfStyle.reportTitle}>Cash In Hand Statement</Text>
               <ReportPDFLabelValueDisplay
                 label="From"
                 type="date"
@@ -44,53 +44,54 @@ export const CashInHandPdf = ({ reports, pdfProps }) => {
             </View>
             <View style={pdfStyle.flexCol}>
               <ReportPDFLabelValueDisplay
-                label="Taxable Amount"
-                value={pdfProps?.taxableAmount}
-              />
-              <ReportPDFLabelValueDisplay
-                label="VAT Amount"
-                value={pdfProps?.vatAmount}
+                label="Transaction"
+                color="dark"
+                value={pdfProps?.transaction}
               />
               <ReportPDFLabelValueDisplay
                 label="Total Amount"
-                value={pdfProps?.totalAmount}
+                color="dark"
+                weight="500"
+                value={
+                  pdfProps?.totalAmount
+                    ? currencyPositionFormatter(pdfProps.totalAmount)
+                    : null
+                }
               />
             </View>
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
-            infoTitle="Total Transactions"
+            infoTitle="Total Entries"
             infoValue={pdfProps?.totalEntries}
           />
           <PDFTable>
             <PDFTableRow>
-              <PDFTableHead>Invoice No.</PDFTableHead>
-              <PDFTableHead>Party Name</PDFTableHead>
-              <PDFTableHead>Taxable Amount</PDFTableHead>
-              <PDFTableHead>VAT Amount</PDFTableHead>
-              <PDFTableHead>Total Amount</PDFTableHead>
+              <PDFTableHead>Date</PDFTableHead>
+              <PDFTableHead>Particular</PDFTableHead>
+              <PDFTableHead>Notes/Remarks</PDFTableHead>
+              <PDFTableHead>Cash In</PDFTableHead>
+              <PDFTableHead>Cash Out</PDFTableHead>
             </PDFTableRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>
                 <PDFTableCell>
-                  {report?.number || PDF_FALLBACK_TEXT}
-                </PDFTableCell>
-                <PDFTableCell>
-                  {report?.party_name || PDF_FALLBACK_TEXT}
-                </PDFTableCell>
-                <PDFTableCell>
-                  {report?.tax_amount
-                    ? currencyPositionFormatter(report.tax_amount)
+                  {report?.date
+                    ? dateFormatter(report.date)
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
-                  {report?.after_discount_amount
-                    ? currencyPositionFormatter(report.after_discount_amount)
+                  {report?.type_title || PDF_FALLBACK_TEXT}
+                </PDFTableCell>
+                <PDFTableCell>{report?.note || PDF_FALLBACK_TEXT}</PDFTableCell>
+                <PDFTableCell>
+                  {report?.money_in
+                    ? currencyPositionFormatter(report.money_in)
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
-                  {report?.total_amount
-                    ? currencyPositionFormatter(report.total_amount)
+                  {report?.money_out
+                    ? currencyPositionFormatter(report.money_out)
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
               </PDFTableRow>

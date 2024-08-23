@@ -24,7 +24,6 @@ import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { ReportSectionHeaders } from "../report-section-headers";
-import { getInventoryItemList } from "@/services/inventory";
 import { TextHoverCard } from "@/components/hover-cards";
 import { LowStockPdf } from "./low-stock-pdf";
 import {
@@ -38,13 +37,11 @@ const LOW_STOCK_COLUMN_MAP = [
   { column: "Item Name", accessor: (value) => value?.name },
   {
     column: "Stock Quantity",
-    accessor: (value) =>
-      `${value?.net_quantity ?? 0} ${value?.primary_unit_title || ""}`,
+    accessor: (value) => value?.net_quantity,
   },
   {
     column: "Low Stock Level",
-    accessor: (value) =>
-      `${value?.low_stock} ${value?.primary_unit_title || ""}`,
+    accessor: (value) => value?.low_stock,
   },
 ];
 
@@ -124,7 +121,7 @@ const LowStockReportSection = () => {
           </Select>
         </div>
         {!isLoading && stockCount < 1 ? (
-          <NotFoundSection type="items" title="No Item Found" />
+          <NotFoundSection type="items" title="No Item Found!" />
         ) : (
           <Table
             ref={tableContainerRef}

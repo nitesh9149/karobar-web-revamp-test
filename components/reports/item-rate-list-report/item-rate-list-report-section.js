@@ -153,7 +153,7 @@ const StockRateListReportSection = () => {
           />
         </div>
         {!isLoading && stockCount < 1 ? (
-          <NotFoundSection type="items" title="No Item Found" />
+          <NotFoundSection type="items" title="No Item Found!" />
         ) : (
           <Table
             ref={tableContainerRef}

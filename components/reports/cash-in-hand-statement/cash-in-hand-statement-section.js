@@ -19,14 +19,9 @@ import {
   cashRelatedReportKeys,
   useReportsCashStatement,
   useReportsCashStatementOverview,
-  useReportsVATSale,
-  useReportsVATSaleOverview,
 } from "@/features/reports/queries-mutations";
 import { keepPreviousData } from "@tanstack/react-query";
-import {
-  getReportsCashStatment,
-  getReportsVATSale,
-} from "@/features/reports/services";
+import { getReportsCashStatment } from "@/features/reports/services";
 import { DateRangeFilter } from "@/components/date-range-filter";
 import { format } from "date-fns";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
@@ -41,12 +36,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-const VAT_SALES_COLUMN_MAP = [
-  { column: "Invoice No.", accessor: (value) => value?.number },
-  { column: "Party Name", accessor: (value) => value?.party_name },
-  { column: "Taxable Name", accessor: (value) => value?.tax_amount },
-  { column: "VAT Name", accessor: (value) => value?.after_discount_amount },
-  { column: "Total Name", accessor: (value) => value?.total_amount },
+const CASH_STATEMENT_COLUMN_MAP = [
+  { column: "Date", accessor: (value) => value?.date },
+  { column: "Particular", accessor: (value) => value?.type_title },
+  { column: "Notes/Remarks", accessor: (value) => value?.note },
+  { column: "Cash In", accessor: (value) => value?.money_in },
+  { column: "Cash Out", accessor: (value) => value?.money_out },
 ];
 
 const CashInHandReportSection = () => {
@@ -103,11 +98,12 @@ const CashInHandReportSection = () => {
             totalEntries: salesCount,
             fromDate: selectedDate?.from,
             toDate: selectedDate?.to,
+            transaction:
+              transactionTypes.find((t) => t.value === type)?.label ||
+              "All Transactions",
             totalAmount: overview?.total_amount,
-            vatAmount: overview?.vatAmount,
-            taxableAmount: overview?.taxable_amount,
           }}
-          columnMap={VAT_SALES_COLUMN_MAP}
+          columnMap={CASH_STATEMENT_COLUMN_MAP}
           fetchFn={getReportsCashStatment}
           querykeyFn={cashRelatedReportKeys.cashStatementInfiniteList}
           pdfComponent={CashInHandPdf}
@@ -163,7 +159,7 @@ const CashInHandReportSection = () => {
                 <TableSkeleton col={5} />
               ) : (
                 salesData?.map(
-                  ({ idx, date, note, type_title, total_amount }) => (
+                  ({ idx, date, note, type_title, money_in, money_out }) => (
                     <TableRow key={idx}>
                       <TableCell>
                         {date ? (
@@ -179,6 +175,16 @@ const CashInHandReportSection = () => {
                         ) : (
                           TABLE_FALLBACK_TEXT
                         )}
+                      </TableCell>
+                      <TableCell>
+                        {money_in
+                          ? currencyPositionFormatter(money_in)
+                          : TABLE_FALLBACK_TEXT}
+                      </TableCell>
+                      <TableCell>
+                        {money_out
+                          ? currencyPositionFormatter(money_out)
+                          : TABLE_FALLBACK_TEXT}
                       </TableCell>
                     </TableRow>
                   )
