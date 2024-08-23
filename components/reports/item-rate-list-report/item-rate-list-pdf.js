@@ -1,0 +1,100 @@
+import {
+  PDF_FALLBACK_TEXT,
+  PDFHeaderSection,
+  PDFTable,
+  PDFTableCell,
+  PDFTableHead,
+  PDFTableRow,
+  usePDFStyle,
+} from "@/components/pdf-components";
+import { Document, Page, Text, View } from "@react-pdf/renderer";
+import React from "react";
+import {
+  ReportPDFLabelValueDisplay,
+  ReportPDFInfoSection,
+  ReportPDFSeparator,
+  ReportPDFTableInfo,
+} from "../reports-pdf-components";
+import { useBridgeContext } from "@/context/bridge-context";
+
+export const ItemRateListPdf = ({ reports, pdfProps }) => {
+  const { pdfStyle, pageSize } = usePDFStyle();
+  const { currencyPositionFormatter } = useBridgeContext();
+  return (
+    <Document>
+      <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
+        <View>
+          <PDFHeaderSection />
+          <ReportPDFSeparator />
+          <ReportPDFInfoSection>
+            <View style={pdfStyle.flexCol}>
+              <Text style={pdfStyle.reportTitle}>Item Rate List</Text>
+            </View>
+            <View style={pdfStyle.flexCol}>
+              <ReportPDFLabelValueDisplay
+                label="Category"
+                color="dark"
+                value={pdfProps?.category}
+              />
+            </View>
+          </ReportPDFInfoSection>
+          <ReportPDFSeparator />
+          <ReportPDFTableInfo
+            infoTitle="Total Items"
+            infoValue={pdfProps?.totalEntries}
+          />
+          <PDFTable>
+            <PDFTableRow>
+              <PDFTableHead>Item Name</PDFTableHead>
+              {pdfProps.columns.includes("Sales Price") && (
+                <PDFTableHead>Sales Price</PDFTableHead>
+              )}
+              {pdfProps.columns.includes("Purchase Price") && (
+                <PDFTableHead>Purchase Price</PDFTableHead>
+              )}
+              {pdfProps.columns.includes("MRP") && (
+                <PDFTableHead>MRP</PDFTableHead>
+              )}
+              {pdfProps.columns.includes("Wholesale Price") && (
+                <PDFTableHead>Wholesale Price</PDFTableHead>
+              )}
+            </PDFTableRow>
+            {reports?.map((report) => (
+              <PDFTableRow key={report.idx}>
+                <PDFTableCell>{report?.name || PDF_FALLBACK_TEXT}</PDFTableCell>
+                {pdfProps.columns.includes("Sales Price") && (
+                  <PDFTableCell>
+                    {report?.sales_price
+                      ? currencyPositionFormatter(report.sales_price)
+                      : PDF_FALLBACK_TEXT}
+                  </PDFTableCell>
+                )}
+                {pdfProps.columns.includes("Purchase Price") && (
+                  <PDFTableCell>
+                    {report?.purchase_price
+                      ? currencyPositionFormatter(report.purchase_price)
+                      : PDF_FALLBACK_TEXT}
+                  </PDFTableCell>
+                )}
+                {pdfProps.columns.includes("MRP") && (
+                  <PDFTableCell>
+                    {report?.market_price
+                      ? currencyPositionFormatter(report.market_price)
+                      : PDF_FALLBACK_TEXT}
+                  </PDFTableCell>
+                )}
+                {pdfProps.columns.includes("Wholesale Price") && (
+                  <PDFTableCell>
+                    {report?.wholesale_price
+                      ? currencyPositionFormatter(report.wholesale_price)
+                      : PDF_FALLBACK_TEXT}
+                  </PDFTableCell>
+                )}
+              </PDFTableRow>
+            ))}
+          </PDFTable>
+        </View>
+      </Page>
+    </Document>
+  );
+};

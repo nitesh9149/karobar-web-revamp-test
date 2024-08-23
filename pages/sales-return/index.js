@@ -1,4 +1,5 @@
 import { EmptyTransactionState } from "@/components/empty-transaction-state";
+import { SalesTable } from "@/components/sales/sales-invoices/sales-table";
 import {
   Filter,
   sortByOptions,
@@ -68,8 +69,9 @@ export default function SalesReturnPage() {
               status={status}
               setStatus={setStatus}
             />
-            <SalesReturnTable
-              salesReturnList={salesReturnList}
+            <SalesTable
+              type="sale-return"
+              salesList={salesReturnList}
               isLoading={isLoading}
               fetchNextPage={fetchNextPage}
               hasNextPage={hasNextPage}

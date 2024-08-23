@@ -116,7 +116,7 @@ function SalesReturnTable({
                           </TooltipTrigger>
                           <TooltipContent title="Preview Invoice" />
                         </Tooltip>
-                        <SalesReturnTableActions>
+                        <SalesReturnTableActions idx={idx}>
                           <IconButton
                             label="More Actions"
                             intent="neutralSoft"

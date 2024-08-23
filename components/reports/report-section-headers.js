@@ -20,6 +20,7 @@ import { useBusinessStore } from "@/stores/business";
 import { usePDF } from "@react-pdf/renderer";
 import * as XLSX from "xlsx";
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 
 const REPORTS_PDF_PAGE_SIZE = 500;
 
@@ -41,6 +42,7 @@ const ReportSectionHeaders = ({
   const dateFormatter = useDateFormatter();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   const numberToWordFormatter = useNumberToWordFormatter();
+  const quantityFormatter = useQuantityFormatter();
   const { business, invoiceSettings } = useBusinessStore((state) => ({
     business: state.business,
     invoiceSettings: state.settings.invoiceSettings,
@@ -87,6 +89,7 @@ const ReportSectionHeaders = ({
           numberToWordFormatter,
           currencyPositionFormatter,
           dateFormatter,
+          quantityFormatter,
         }}
       >
         <PDFComponent
@@ -138,6 +141,7 @@ const ReportSectionHeaders = ({
             numberToWordFormatter,
             currencyPositionFormatter,
             dateFormatter,
+            quantityFormatter,
           }}
         >
           <PDFComponent
@@ -159,7 +163,7 @@ const ReportSectionHeaders = ({
 
   // Handle download and print modes
   useEffect(() => {
-    if (pdfReady && downloadMode) {
+    if (pdfReady && downloadMode && !instance.loading) {
       if (downloadMode === "download" && instance.url) {
         const link = document.createElement("a");
         link.href = instance.url;
@@ -167,17 +171,12 @@ const ReportSectionHeaders = ({
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        setDownloadMode(""); // Reset download mode after download
       } else if (downloadMode === "print" && instance.url) {
         const iframe = targetRef.current;
         iframe.src = instance.url;
         iframe.onload = () => {
           iframe.contentWindow.focus();
           iframe.contentWindow.print();
-          setDownloadMode(""); // Reset download mode after print
-        };
-        iframe.contentWindow.onafterprint = () => {
-          setDownloadMode("");
         };
       } else if (downloadMode === "excel") {
         const columns = memoizedColumnMap.map((column) => column.column);
@@ -194,8 +193,8 @@ const ReportSectionHeaders = ({
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
         XLSX.writeFile(workbook, `${title}.xlsx`);
-        setDownloadMode(null);
       }
+      setDownloadMode(""); // Reset download mode after print
     }
   }, [
     instance.url,
@@ -211,7 +210,7 @@ const ReportSectionHeaders = ({
   return (
     <>
       <iframe ref={targetRef} className="hidden" />
-      {(isReportsLoading || isFetchingNextReportPage) && (
+      {(isReportsLoading || isFetchingNextReportPage || !!downloadMode) && (
         <RedirectLoader>Preparing PDF. Please Wait...</RedirectLoader>
       )}
       <div className="flex flex-col md:flex-row jsutify-start md:items-center gap-2">

@@ -54,7 +54,7 @@ export function ItemActivityTabbedView({ item }) {
     isFetching,
     isFetchingNextPage,
   } = useInfiniteInventoryTransactionList({
-    idx: itemId,
+    itemId,
     q: debouncedSearch,
     type: filter === "all" ? "" : filter,
     ordering: sortBy,
@@ -233,13 +233,17 @@ const TransactionRow = ({ transaction, item }) => {
           <p
             className={cn(
               "capitalize text-14 font-medium",
-              transaction?.type === "reduce" || transaction?.type === "sale"
+              transaction?.type === "reduce" ||
+                transaction?.type === "sale" ||
+                transaction?.type === "purchase-return"
                 ? "text-secondary-hover"
                 : "text-primary-hover"
             )}
           >
             <span>
-              {transaction?.type === "reduce" || transaction?.type === "sale"
+              {transaction?.type === "reduce" ||
+              transaction?.type === "sale" ||
+              transaction?.type === "purchase-return"
                 ? "-"
                 : "+"}{" "}
             </span>

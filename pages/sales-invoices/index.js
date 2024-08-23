@@ -65,6 +65,7 @@ export default function SalesListPage() {
               setStatus={setStatus}
             />
             <SalesTable
+              type="sale"
               salesList={salesList}
               isLoading={isLoading}
               hasNextPage={hasNextPage}

@@ -33,7 +33,12 @@ import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/router";
-import { useDeleteSales } from "@/query-mutations/sales";
+import {
+  useDeletePurchase,
+  useDeleteQuotation,
+  useDeleteSales,
+} from "@/query-mutations/sales";
+import { INVOICE_TYPE_LINK } from "./create-edit-invoice-form";
 
 const InvoicePdfActions = ({
   type = "sale",
@@ -41,7 +46,6 @@ const InvoicePdfActions = ({
   isPdfActions = true,
   disabled = false,
 }) => {
-  const [showPaymentDialog, setShowPaymentDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const {
     dropdownOpen,
@@ -58,7 +62,7 @@ const InvoicePdfActions = ({
             <DropdownMenuTrigger asChild>
               <IconButton
                 disabled={disabled}
-                label="payment actions"
+                label="invoice actions"
                 intent={isPdfActions ? "neutralOutline" : "ghost"}
               >
                 <VerticalDotsIcon />
@@ -70,7 +74,7 @@ const InvoicePdfActions = ({
         <DropdownMenuContent align="end" hidden={dialogOpen}>
           {isPdfActions && (
             <>
-              <DropdownMenuItem>
+              {/* <DropdownMenuItem>
                 <DropdownMenuIcon>
                   <ShareIcon />
                 </DropdownMenuIcon>
@@ -93,10 +97,12 @@ const InvoicePdfActions = ({
                 Invoice Settings
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuLabel>Actions</DropdownMenuLabel>
+              <DropdownMenuLabel>Actions</DropdownMenuLabel> */}
               <DropdownMenuItem
                 onSelect={() =>
-                  router.push(`/sales-invoices/${invoiceDetails?.idx}`)
+                  router.push(
+                    `${INVOICE_TYPE_LINK[type]}/${invoiceDetails?.idx}`
+                  )
                 }
               >
                 <DropdownMenuIcon>
@@ -145,12 +151,14 @@ export function DeleteInvoiceAlertDialog({
   isPdfActions,
   idx,
   children,
+  type,
 }) {
   const { toast } = useToast();
   const router = useRouter();
-  const deleteInvoiceMutation = useDeleteSales({
+
+  const deleteSalesMutation = useDeleteSales({
     onSuccess: (response) => {
-      isPdfActions && router.push("/sales-invoices");
+      isPdfActions && router.push(INVOICE_TYPE_LINK[type]);
 
       const message = response?.detail;
       toast({
@@ -171,6 +179,79 @@ export function DeleteInvoiceAlertDialog({
       }
     },
   });
+
+  const deleteQuotationMutation = useDeleteQuotation({
+    onSuccess: (response) => {
+      isPdfActions && router.push(INVOICE_TYPE_LINK[type]);
+
+      const message = response?.detail;
+      toast({
+        title: message || `Invoice deleted successfully.`,
+      });
+      afterSuccess();
+    },
+
+    onError: ({ response }) => {
+      const message =
+        response?.non_field_errors?.[0] ?? response?.field_errors?.[0];
+
+      if (message) {
+        toast({
+          intent: "destructiveOutline",
+          title: message || "Something went wrong",
+        });
+      }
+    },
+  });
+
+  const deletePurchaseMutation = useDeletePurchase({
+    onSuccess: (response) => {
+      isPdfActions && router.push(INVOICE_TYPE_LINK[type]);
+
+      const message = response?.detail;
+      toast({
+        title: message || `Invoice deleted successfully.`,
+      });
+      afterSuccess();
+    },
+
+    onError: ({ response }) => {
+      const message =
+        response?.non_field_errors?.[0] ?? response?.field_errors?.[0];
+
+      if (message) {
+        toast({
+          intent: "destructiveOutline",
+          title: message || "Something went wrong",
+        });
+      }
+    },
+  });
+
+  const isPending =
+    deleteSalesMutation.isPending ||
+    deleteQuotationMutation.isPending ||
+    deletePurchaseMutation.isPending;
+
+  function deleteInvoice() {
+    switch (type) {
+      case "sale":
+        deleteSalesMutation.mutate(idx);
+        break;
+      case "sale-return":
+        deleteSalesMutation.mutate(idx);
+        break;
+      case "estimate":
+        deleteQuotationMutation.mutate(idx);
+        break;
+      case "purchase":
+        deletePurchaseMutation.mutate(idx);
+        break;
+      case "purchase-return":
+        deletePurchaseMutation.mutate(idx);
+    }
+  }
+
   return (
     <Fragment>
       <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
@@ -182,10 +263,10 @@ export function DeleteInvoiceAlertDialog({
       >
         <AlertDialogFooter>
           <ButtonWithLoader
-            disabledAndLoading={deleteInvoiceMutation.isPending}
+            disabledAndLoading={isPending}
             intent="outline"
             size="2"
-            onClick={() => deleteInvoiceMutation.mutate(idx)}
+            onClick={deleteInvoice}
           >
             Yes, Delete
           </ButtonWithLoader>

@@ -17,6 +17,25 @@ function getTransactionReportsOverview({ type, ...params }) {
     return response.data;
   };
 }
+function getAllTransactionReportsOverview(params) {
+  return async () => {
+    const response = await authAxios.get(
+      "/reports/all-transactions-overview/",
+      {
+        params,
+      }
+    );
+    return response.data;
+  };
+}
+function getDaybookReportsOverview(params) {
+  return async () => {
+    const response = await authAxios.get("/reports/day-book/", {
+      params,
+    });
+    return response.data;
+  };
+}
 
 function getDeletedTransactionList({ type, ...params }) {
   return async ({ pageParam }) => {
@@ -108,4 +127,6 @@ export {
   deleteTransaction,
   deleteTransactionPermanently,
   getTransactionReportsOverview,
+  getAllTransactionReportsOverview,
+  getDaybookReportsOverview,
 };

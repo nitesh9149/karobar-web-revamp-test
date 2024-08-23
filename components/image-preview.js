@@ -31,6 +31,7 @@ function ImageGridWithPreviews({
   className,
   onOpen,
   onClose,
+  imageClassName,
   ...props
 }) {
   const [lightboxController, setLightboxController] = useState({
@@ -60,7 +61,10 @@ function ImageGridWithPreviews({
           <figure
             key={idx}
             onClick={() => openLightboxOnSlide(idx + 1)}
-            className="cursor-pointer relative w-6 h-6 rounded-1 overflow-hidden"
+            className={cn(
+              "cursor-pointer relative w-6 h-6 rounded-1 overflow-hidden",
+              imageClassName
+            )}
           >
             <Image
               alt={`image_${idx + 1}`}

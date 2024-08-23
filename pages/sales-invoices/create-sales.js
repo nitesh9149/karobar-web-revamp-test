@@ -1,5 +1,5 @@
 import { SettingsIcon } from "@/components/icons";
-import { CreateEditSalesForm } from "@/components/sales/sales-invoices/create-edit-sales-form";
+import { CreateEditInvoiceForm } from "@/components/sales/create-edit-invoice-form";
 import { IconButton } from "@/components/ui/icon-button";
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
 import {
@@ -55,7 +55,7 @@ export default function CreateSalesPage() {
           {isLoading ? (
             <InvoiceLoadingSkeleton />
           ) : (
-            <CreateEditSalesForm
+            <CreateEditInvoiceForm
               type="sale"
               editMode={false}
               paymentMethods={paymentMethods}

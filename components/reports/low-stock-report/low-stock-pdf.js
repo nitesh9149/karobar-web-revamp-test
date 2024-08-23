@@ -1,0 +1,68 @@
+import {
+  PDF_FALLBACK_TEXT,
+  PDFHeaderSection,
+  PDFTable,
+  PDFTableCell,
+  PDFTableHead,
+  PDFTableRow,
+  usePDFStyle,
+} from "@/components/pdf-components";
+import { Document, Page, Text, View } from "@react-pdf/renderer";
+import React from "react";
+import {
+  ReportPDFLabelValueDisplay,
+  ReportPDFInfoSection,
+  ReportPDFSeparator,
+  ReportPDFTableInfo,
+} from "../reports-pdf-components";
+import { useBridgeContext } from "@/context/bridge-context";
+
+export const LowStockPdf = ({ reports, pdfProps }) => {
+  const { pdfStyle, pageSize } = usePDFStyle();
+  const { quantityFormatter } = useBridgeContext();
+  return (
+    <Document>
+      <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
+        <View>
+          <PDFHeaderSection />
+          <ReportPDFSeparator />
+          <ReportPDFInfoSection>
+            <View style={pdfStyle.flexCol}>
+              <Text style={pdfStyle.reportTitle}>Low Stock Report</Text>
+            </View>
+            <View style={pdfStyle.flexCol}>
+              <ReportPDFLabelValueDisplay
+                label="Category"
+                color="dark"
+                value={pdfProps?.category}
+              />
+            </View>
+          </ReportPDFInfoSection>
+          <ReportPDFSeparator />
+          <ReportPDFTableInfo
+            infoTitle="Total Items"
+            infoValue={pdfProps?.totalEntries}
+          />
+          <PDFTable>
+            <PDFTableRow>
+              <PDFTableHead>Item Name</PDFTableHead>
+              <PDFTableHead>Low Stock QTY</PDFTableHead>
+            </PDFTableRow>
+            {reports?.map((report) => (
+              <PDFTableRow key={report.idx}>
+                <PDFTableCell>{report?.name || PDF_FALLBACK_TEXT}</PDFTableCell>
+                <PDFTableCell>
+                  {report?.low_stock
+                    ? `${quantityFormatter(report.low_stock ?? 0)} ${
+                        report?.primary_unit_title || ""
+                      }`
+                    : PDF_FALLBACK_TEXT}
+                </PDFTableCell>
+              </PDFTableRow>
+            ))}
+          </PDFTable>
+        </View>
+      </Page>
+    </Document>
+  );
+};

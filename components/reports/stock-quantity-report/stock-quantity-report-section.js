@@ -15,71 +15,210 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "@/components/ui/table";
-import { ReportSectionHeaders } from "../report-section-headers";
 import { NotFoundSection } from "../not-found-section";
-import { stockCategories } from "../static-data";
+import { useDebounce } from "@/hooks/use-debounce";
+import { useAllInventoryCategories } from "@/query-mutations/inventory";
+import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
+import { ReportSectionHeaders } from "../report-section-headers";
+import { TextHoverCard } from "@/components/hover-cards";
+import {
+  stockReportsKeys,
+  useReportsStockQuantity,
+} from "@/features/reports/queries-mutations";
+import { keepPreviousData } from "@tanstack/react-query";
+import { StockQuantityPdf } from "./stock-quantity-pdf";
+import { getReportsStockQuantity } from "@/features/reports/services";
 import { DateRangeFilter } from "@/components/date-range-filter";
+import { format } from "date-fns";
+import { ReportsItemCombobox } from "../item-detail-report/reports-item-combobox";
+
+const STOCK_QUANTITY_COLUMN_MAP = [
+  { column: "Item Name", accessor: (value) => value?.name },
+  {
+    column: "Opening Stock",
+    accessor: (value) =>
+      `${value?.opening_stock ?? 0} ${value?.primary_unit_title || ""}`,
+  },
+  {
+    column: "Quantity In",
+    accessor: (value) =>
+      `${value?.quantity_in ?? 0} ${value?.primary_unit_title || ""}`,
+  },
+  {
+    column: "Quantity Out",
+    accessor: (value) =>
+      `${value?.quantity_out ?? 0} ${value?.primary_unit_title || ""}`,
+  },
+  {
+    column: "Closing Stock",
+    accessor: (value) =>
+      `${value?.net_quantity ?? 0} ${value?.primary_unit_title || ""}`,
+  },
+];
 
 const StockQuantityReportSection = () => {
   const [search, setSearch] = useState("");
-  const [categoryType, setCategoryType] = useState(stockCategories[0].value);
+  const [category, setCategory] = useState("all");
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
     range: undefined,
   });
+  const [item, setItem] = useState("");
+
+  const debouncedSearch = useDebounce(search);
+  const { data: categories } = useAllInventoryCategories();
+
+  const filterObj = {
+    search: debouncedSearch,
+    page_size: 10,
+    category: category === "all" ? null : category,
+    start_date: selectedDate?.from
+      ? format(new Date(selectedDate.from), "yyyy-MM-dd")
+      : null,
+    end_date: selectedDate?.to
+      ? format(new Date(selectedDate.to), "yyyy-MM-dd")
+      : null,
+  };
+
+  const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
+    useReportsStockQuantity(
+      {
+        ...filterObj,
+      },
+      { placeholderData: keepPreviousData }
+    );
+
+  const stockCount = data?.pages?.[0]?.count ?? 0;
+  const stockData = data?.pages.flatMap((page) => page.results);
+
+  const [tableContainerRef, fetchMoreOnBottomReached] =
+    useFetchNextDataOnBottomReached({
+      fetchNextPage,
+      isFetching,
+      totalFetchedCount: stockData?.length,
+      totalDbRowCount: stockCount,
+    });
+
+  const quantityFormatter = useQuantityFormatter();
   return (
     <div className="h-full pb-6">
       <div className="space-y-4">
-        <ReportSectionHeaders title="Stock Quantity Report" />
+        <ReportSectionHeaders
+          title="Stock Quantity"
+          filterObj={filterObj}
+          disabled={isLoading || stockCount < 1}
+          pdfProps={{
+            totalEntries: stockCount,
+            fromDate: selectedDate?.from,
+            toDate: selectedDate?.to,
+            category:
+              categories?.find((cat) => cat.idx === category)?.name ||
+              "All Category",
+          }}
+          columnMap={STOCK_QUANTITY_COLUMN_MAP}
+          fetchFn={getReportsStockQuantity}
+          querykeyFn={stockReportsKeys.stockQuantityInfiniteList}
+          pdfComponent={StockQuantityPdf}
+        />
         <div className="flex items-start justify-start flex-wrap gap-3">
           <div className="w-full sm:max-w-80">
             <SearchInput
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onValueChange={(value) => setSearch(value)}
               size="slim"
               placeholder={`Search...`}
             />
           </div>
-          <Select value={categoryType} onValueChange={setCategoryType}>
+          <ReportsItemCombobox value={item} onChange={setItem} />
+          <Select value={category} onValueChange={setCategory}>
             <SelectTrigger intent="outline">
               <SelectValue placeholder="All Categories" />
             </SelectTrigger>
-            <SelectContent>
-              {stockCategories.map(({ label, value }) => (
-                <SelectItemWithItemText key={value} value={value}>
-                  {label}
+            <SelectContent className="max-w-[200px]">
+              <SelectItemWithItemText value="all">
+                All Categories
+              </SelectItemWithItemText>
+              {categories?.map(({ idx, name }) => (
+                <SelectItemWithItemText key={idx} value={idx}>
+                  {name}
                 </SelectItemWithItemText>
               ))}
             </SelectContent>
           </Select>
           <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
         </div>
-        {1 === 1 ? (
-          <Table>
+        {!isLoading && stockCount < 1 ? (
+          <NotFoundSection type="items" title="No Item Found" />
+        ) : (
+          <Table
+            ref={tableContainerRef}
+            containerClassName="max-h-[400px] overflow-y-auto"
+            onTableContainerScroll={fetchMoreOnBottomReached}
+          >
             <TableHeader>
               <TableRow>
                 <TableHead>Item Name</TableHead>
-                <TableHead>Opening Quantity</TableHead>
+                <TableHead>Opening Stock</TableHead>
                 <TableHead>Quantity In</TableHead>
                 <TableHead>Quantity Out</TableHead>
                 <TableHead>Closing Quantity</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {new Array(5).fill().map((_, i) => (
-                <TableRow key={i}>
-                  <TableCell>Easy Cheese</TableCell>
-                  <TableCell>10 pcs</TableCell>
-                  <TableCell>10 pcs</TableCell>
-                  <TableCell>10 pcs</TableCell>
-                  <TableCell>10 pcs</TableCell>
-                </TableRow>
-              ))}
+              {isLoading ? (
+                <TableSkeleton col={5} />
+              ) : (
+                stockData?.map(
+                  ({
+                    idx,
+                    name,
+                    net_quantity,
+                    opening_stock,
+                    quantity_in,
+                    quantity_out,
+                    primary_unit_title,
+                  }) => (
+                    <TableRow key={idx}>
+                      <TableCell>
+                        {name ? (
+                          <TextHoverCard text={name} />
+                        ) : (
+                          TABLE_FALLBACK_TEXT
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        {opening_stock
+                          ? `${quantityFormatter(opening_stock ?? 0)}
+                        ${primary_unit_title || ""}`
+                          : TABLE_FALLBACK_TEXT}
+                      </TableCell>
+                      <TableCell>
+                        {quantity_in
+                          ? `${quantityFormatter(quantity_in ?? 0)}
+                        ${primary_unit_title || ""}`
+                          : TABLE_FALLBACK_TEXT}
+                      </TableCell>
+                      <TableCell>
+                        {quantity_out
+                          ? `${quantityFormatter(quantity_out ?? 0)}
+                        ${primary_unit_title || ""}`
+                          : TABLE_FALLBACK_TEXT}
+                      </TableCell>
+                      <TableCell>
+                        {quantityFormatter(net_quantity ?? 0)}{" "}
+                        {primary_unit_title}
+                      </TableCell>
+                    </TableRow>
+                  )
+                )
+              )}
+              {isFetchingNextPage && <TableSkeleton row={10} col={5} />}
             </TableBody>
           </Table>
-        ) : (
-          <NotFoundSection type="items" title="No Item Found" />
         )}
       </div>
     </div>
