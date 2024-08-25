@@ -379,7 +379,7 @@ const PDFTable = ({ children }) => {
         width: "100%",
         borderRadius: 8,
         overflow: "hidden",
-        borderColor: "whiteSmoke",
+        borderColor: "whitesmoke",
         borderWidth: 1,
         zIndex: "100",
       }}

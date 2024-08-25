@@ -40,7 +40,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { UnfoldIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
-import { getInvoiceStatus } from "@/utils";
+import { formatReportExcelDate, getInvoiceStatus } from "@/utils";
 import {
   transactionKeys,
   useInfiniteTransactions,
@@ -61,7 +61,7 @@ const SALES_TYPE_TITLE_MAP = {
 const getSalesTypeColumns = (type) => [
   {
     column: "Date",
-    accessor: (value) => value?.date,
+    accessor: (value) => formatReportExcelDate(value?.date),
   },
   {
     column: "Party Name",

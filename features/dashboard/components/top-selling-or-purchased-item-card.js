@@ -8,9 +8,8 @@ import { HeadingMd } from "@/components/ui/typography";
 import { InsightItem, InsightItemSkeleton, InsightList } from "./insight-item";
 import Avatar from "@/components/avatar";
 import { getInitialsOfFirstTwoWords } from "@/utils";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { authAxios } from "@/lib/axios";
 import { DURATION_TITLE_MAPPING } from "./insights-page-actions";
+import { useItemsBreakDown } from "../queries-mutations";
 
 function TopSellingOrPurchasedItemCard({ type, title, duration }) {
   const {
@@ -20,8 +19,9 @@ function TopSellingOrPurchasedItemCard({ type, title, duration }) {
   } = useItemsBreakDown({
     type,
     duration,
-    calendar: "BS",
   });
+
+  console.log({ topItems });
 
   return isLoading || topItems?.length > 0 ? (
     <DashboardCard>
@@ -35,38 +35,38 @@ function TopSellingOrPurchasedItemCard({ type, title, duration }) {
           {isLoading ? (
             <InsightItemSkeleton />
           ) : (
-            topItems.map(({ name, total_transactions, total_amount, idx }) => (
-              <InsightItem
-                key={idx}
-                name={name}
-                totalAmount={total_amount}
-                totalTransactions={total_transactions}
-              >
-                <Avatar
-                  size="2"
-                  className="rounded-full"
-                  fallback={getInitialsOfFirstTwoWords(name)}
-                />
-              </InsightItem>
-            ))
+            topItems.map(
+              ({
+                item_image,
+                primary_unit_title,
+                name,
+                total_quantity,
+                total_amount,
+                idx,
+              }) => (
+                <InsightItem
+                  key={idx}
+                  name={name}
+                  type={type}
+                  totalAmount={total_amount}
+                  totalQuantity={total_quantity}
+                  primaryUnit={primary_unit_title}
+                >
+                  <Avatar
+                    size="2"
+                    src={item_image}
+                    alt={name}
+                    className="rounded-full"
+                    fallback={getInitialsOfFirstTwoWords(name)}
+                  />
+                </InsightItem>
+              )
+            )
           )}
         </InsightList>
       </DashboardContent>
     </DashboardCard>
   ) : null;
-}
-
-function useItemsBreakDown(params = {}) {
-  return useQuery({
-    queryKey: ["business", "items", "breakdown", params],
-    placeholderData: keepPreviousData,
-    queryFn: async () => {
-      const response = await authAxios.get("/reports/items-breakdown/", {
-        params,
-      });
-      return response.data;
-    },
-  });
 }
 
 export { TopSellingOrPurchasedItemCard };

@@ -36,9 +36,10 @@ import {
 } from "@/components/ui/select";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { BankStatementPdf } from "./bank-statement-pdf";
+import { formatReportExcelDate } from "@/utils";
 
 const BANK_STATEMENT_COLUMN_MAP = [
-  { column: "Date", accessor: (value) => value?.date },
+  { column: "Date", accessor: (value) => formatReportExcelDate(value?.date) },
   { column: "Particular", accessor: (value) => value?.type_title },
   { column: "Bank Name", accessor: (value) => value?.bank_name },
   { column: "Notes/Remarks", accessor: (value) => value?.note },
@@ -91,6 +92,12 @@ const BankStatementReportSection = () => {
       totalDbRowCount: transactionCount,
     });
 
+  console.log("acc", accounts);
+  console.log(
+    "find",
+    accounts?.find((acc) => acc.idx === bankAccount)
+  );
+
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   return (
     <div className="h-full pb-6">
@@ -107,8 +114,8 @@ const BankStatementReportSection = () => {
               transactionTypes.find((t) => t.value === type)?.label ||
               "All Transactions",
             bankName:
-              accounts?.find((account) => account?.idx === bankAccount)?.name ||
-              "All Bank",
+              accounts?.find((account) => account?.idx === bankAccount)
+                ?.account_name || "All Bank",
             totalAmount: overview?.total_amount,
           }}
           columnMap={BANK_STATEMENT_COLUMN_MAP}

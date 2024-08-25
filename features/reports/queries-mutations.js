@@ -15,6 +15,7 @@ import {
   getReportsDayBook,
   getReportsDiscount,
   getReportsLowStock,
+  getReportsPartyStatement,
   getReportsStockQuantity,
   getReportsStockRate,
   getReportsStockSummary,
@@ -42,6 +43,11 @@ export const partyReportsKeys = {
   allPartyInfiniteList: (params) => [
     ...partyReportsKeys.all,
     "all-party",
+    { ...params },
+  ],
+  partyStatementInfiniteList: (params) => [
+    ...partyReportsKeys.all,
+    "statement",
     { ...params },
   ],
   partyStatementOverview: (params) => [
@@ -256,6 +262,17 @@ function useReportsDayBook(params, options) {
     ...options,
   });
 }
+function useReportsPartyStatements(params, options) {
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: partyReportsKeys.partyStatementInfiniteList(params),
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+    queryFn: getReportsPartyStatement(params),
+    ...options,
+  });
+}
 function useReportsAllParty(params, options) {
   return useInfiniteQuery({
     initialPageParam: 1,
@@ -353,6 +370,7 @@ export {
   useReportsBankStatement,
   useReportsDiscount,
   useReportsDayBook,
+  useReportsPartyStatements,
   useReportsAllParty,
   useReportsPartyStatementOverview,
   useReportsAllPartyOverview,

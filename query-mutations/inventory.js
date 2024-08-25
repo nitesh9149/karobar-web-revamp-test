@@ -142,7 +142,10 @@ function useAllInventoryUnits() {
 function useInfiniteInventoryTransactionList(params, options) {
   return useInfiniteQuery({
     initialPageParam: 1,
-    queryKey: inventoryKeys.infiniteTransactionList(params),
+    queryKey: inventoryKeys.infiniteTransactionList({
+      ...params,
+      idx: params?.itemId,
+    }),
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },

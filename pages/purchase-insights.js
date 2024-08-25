@@ -24,11 +24,13 @@ export default function PurchaseInsightsPage() {
       <div className="mt-6 space-y-6">
         <InsightsAnalytics duration={duration} intent="blue" />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-          <TopCustomerOrSupplierCard
-            type="purchase"
-            duration={duration}
-            title="Top Suppliers"
-          />
+          <div>
+            <TopCustomerOrSupplierCard
+              type="purchase"
+              duration={duration}
+              title="Top Suppliers"
+            />
+          </div>
           <div className="space-y-6">
             <AccountsBreakDownCard
               type="purchase"

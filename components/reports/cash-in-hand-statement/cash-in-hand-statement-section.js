@@ -35,9 +35,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { formatReportExcelDate } from "@/utils";
 
 const CASH_STATEMENT_COLUMN_MAP = [
-  { column: "Date", accessor: (value) => value?.date },
+  { column: "Date", accessor: (value) => formatReportExcelDate(value?.date) },
   { column: "Particular", accessor: (value) => value?.type_title },
   { column: "Notes/Remarks", accessor: (value) => value?.note },
   { column: "Cash In", accessor: (value) => value?.money_in },

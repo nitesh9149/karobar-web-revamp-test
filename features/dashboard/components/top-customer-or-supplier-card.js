@@ -8,11 +8,8 @@ import { HeadingMd } from "@/components/ui/typography";
 import { InsightItem, InsightItemSkeleton, InsightList } from "./insight-item";
 import Avatar from "@/components/avatar";
 import { getFirstCharUpperCase } from "@/utils";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { authAxios } from "@/lib/axios";
 import { DURATION_TITLE_MAPPING } from "./insights-page-actions";
-
-const TYPE_TITLE_MAPPING = {};
+import { usePartiesBreakdown } from "../queries-mutations";
 
 function TopCustomerOrSupplierCard({ title, type, duration }) {
   const {
@@ -22,7 +19,6 @@ function TopCustomerOrSupplierCard({ title, type, duration }) {
   } = usePartiesBreakdown({
     type,
     duration,
-    calendar: "AD",
   });
 
   return isLoading || topCustomers?.length > 0 ? (
@@ -39,7 +35,13 @@ function TopCustomerOrSupplierCard({ title, type, duration }) {
             <InsightItemSkeleton />
           ) : (
             topCustomers?.map(
-              ({ idx, name, total_transactions, total_amount }) => (
+              ({
+                idx,
+                name,
+                total_transactions,
+                total_amount,
+                party_image,
+              }) => (
                 <InsightItem
                   key={idx}
                   name={name}
@@ -48,6 +50,8 @@ function TopCustomerOrSupplierCard({ title, type, duration }) {
                 >
                   <Avatar
                     size="2"
+                    alt={name}
+                    src={party_image}
                     className="rounded-full"
                     fallback={getFirstCharUpperCase(name)}
                   />
@@ -59,19 +63,6 @@ function TopCustomerOrSupplierCard({ title, type, duration }) {
       </DashboardContent>
     </DashboardCard>
   ) : null;
-}
-
-function usePartiesBreakdown(params = {}) {
-  return useQuery({
-    queryKey: ["business", "party", "breakdown", params],
-    placeholderData: keepPreviousData,
-    queryFn: async () => {
-      const response = await authAxios.get("/reports/parties-breakdown/", {
-        params,
-      });
-      return response.data;
-    },
-  });
 }
 
 export { TopCustomerOrSupplierCard };

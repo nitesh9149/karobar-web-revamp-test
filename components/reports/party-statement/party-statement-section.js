@@ -20,7 +20,11 @@ import { NotFoundSection } from "../not-found-section";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { ReportSectionHeaders } from "../report-section-headers";
-import { useReportsPartyStatementOverview } from "@/features/reports/queries-mutations";
+import {
+  partyReportsKeys,
+  useReportsPartyStatementOverview,
+  useReportsPartyStatements,
+} from "@/features/reports/queries-mutations";
 import { DateRangeFilter } from "@/components/date-range-filter";
 import { format } from "date-fns";
 import { DateTooltip } from "@/components/date-tooltip";
@@ -33,20 +37,22 @@ import {
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { PartyStatementPdf } from "./party-statement-pdf";
 import { getTransactions } from "@/features/transaction/services";
+import { formatReportExcelDate } from "@/utils";
+import { getReportsPartyStatement } from "@/features/reports/services";
 
 const PARTY_STATEMENT_COLUMN_MAP = [
-  { column: "Date", accessor: (value) => value?.date },
+  { column: "Date", accessor: (value) => formatReportExcelDate(value?.date) },
   {
     column: "Transaction Type",
-    accessor: (value) => value?.type_name,
+    accessor: (value) => value?.type_title,
   },
   {
     column: "Debit",
-    accessor: (value) => value?.used_amount,
+    accessor: (value) => value?.money_out,
   },
   {
     column: "Credit",
-    accessor: (value) => value?.balance_amount,
+    accessor: (value) => value?.money_in,
   },
   {
     column: "Total Amount",
@@ -74,7 +80,7 @@ const PartyStatementReportSection = () => {
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
-    useInfiniteTransactions(
+    useReportsPartyStatements(
       {
         ...filterObj,
       },
@@ -122,8 +128,8 @@ const PartyStatementReportSection = () => {
             balance: overview?.balance,
           }}
           columnMap={PARTY_STATEMENT_COLUMN_MAP}
-          fetchFn={getTransactions}
-          querykeyFn={transactionKeys.infiniteList}
+          fetchFn={getReportsPartyStatement}
+          querykeyFn={partyReportsKeys.partyStatementInfiniteList}
           pdfComponent={PartyStatementPdf}
         />
         <div className="flex items-start justify-start flex-wrap gap-3">
@@ -202,24 +208,24 @@ const PartyStatementReportSection = () => {
                   ({
                     idx,
                     date,
-                    type_name,
+                    type_title,
                     total_amount,
-                    balance_amount,
-                    used_amount,
+                    money_in,
+                    money_out,
                   }) => (
                     <TableRow key={idx}>
                       <TableCell>
                         {date ? <DateTooltip date={date} /> : null}
                       </TableCell>
-                      <TableCell>{type_name || TABLE_FALLBACK_TEXT}</TableCell>
+                      <TableCell>{type_title || TABLE_FALLBACK_TEXT}</TableCell>
                       <TableCell>
-                        {used_amount
-                          ? currencyPositionFormatter(used_amount ?? 0)
+                        {money_out
+                          ? currencyPositionFormatter(money_out ?? 0)
                           : TABLE_FALLBACK_TEXT}
                       </TableCell>
                       <TableCell>
-                        {balance_amount
-                          ? currencyPositionFormatter(balance_amount ?? 0)
+                        {money_in
+                          ? currencyPositionFormatter(money_in ?? 0)
                           : TABLE_FALLBACK_TEXT}
                       </TableCell>
                       <TableCell>

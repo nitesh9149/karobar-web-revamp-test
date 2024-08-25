@@ -70,6 +70,14 @@ function getReportsDayBook(params) {
     return response.data;
   };
 }
+function getReportsPartyStatement(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get("/reports/party-statement-list/", {
+      params: { page: pageParam, ...params },
+    });
+    return response.data;
+  };
+}
 function getReportsAllParty(params) {
   return async ({ pageParam }) => {
     const response = await authAxios.get("/reports/all-party-report/", {
@@ -175,6 +183,7 @@ export {
   getReportsBankStatment,
   getReportsDiscount,
   getReportsDayBook,
+  getReportsPartyStatement,
   getReportsAllParty,
   getPartyStatementOverview,
   getAllPartyOverview,

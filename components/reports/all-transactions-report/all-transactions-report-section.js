@@ -39,11 +39,12 @@ import {
 import { getTransactions } from "@/features/transaction/services";
 import { AllTransactionsPdf } from "./all-transactions-pdf";
 import { TextHoverCard } from "@/components/hover-cards";
+import { formatReportExcelDate } from "@/utils";
 
 const ALL_TRANSACTIONS_COLUMN_MAP = [
   {
     column: "Date",
-    accessor: (value) => value?.date,
+    accessor: (value) => formatReportExcelDate(value?.date),
   },
   {
     column: "Transaction Type",

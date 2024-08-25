@@ -51,6 +51,9 @@ const UploadSignatureForm = ({
   });
 
   const { mutate: updateBusinessInfo, isPending } = useUpdateBusinessInfo({
+    onSuccess: () => {
+      form.reset();
+    },
     error: () => {},
   });
 
@@ -61,7 +64,13 @@ const UploadSignatureForm = ({
     });
     mutate({ meta: { show_signature_on_invoice: showOnInvoice } });
     const formData = new FormData();
-    formData.append("signature", signature);
+    console.log("si", signature);
+    if (signature === "") {
+      formData.append("signature", "");
+    }
+    if (typeof signature === "object" && signature?.type) {
+      formData.append("signature", signature);
+    }
     formData.append("idx", business.idx);
     updateBusinessInfo(formData);
     onClose();

@@ -15,10 +15,10 @@ import React, { useEffect, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 
 export const ManageStylesAndColorsSection = () => {
-  const { updateInvoiceSetting, invoiceSettings } = useBusinessStore(
+  const { updateInvoiceSettings, invoiceSettings } = useBusinessStore(
     useShallow((state) => ({
       invoiceSettings: state.settings.invoiceSettings,
-      updateInvoiceSetting: state.updateInvoiceSetting,
+      updateInvoiceSettings: state.updateInvoiceSettings,
     }))
   );
 
@@ -63,7 +63,7 @@ export const ManageStylesAndColorsSection = () => {
             value={selectedStyle}
             onValueChange={debounce((value) => {
               setSelectedStyle(value);
-              updateInvoiceSetting({
+              updateInvoiceSettings({
                 defaultInvoiceStyle: {
                   style: value,
                   color: currentColor,
@@ -148,7 +148,7 @@ export const ManageStylesAndColorsSection = () => {
                 key={color}
                 onClick={debounce(() => {
                   setCurrentColor(color);
-                  updateInvoiceSetting({
+                  updateInvoiceSettings({
                     defaultInvoiceStyle: {
                       style: selectedStyle,
                       color,
