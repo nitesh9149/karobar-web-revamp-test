@@ -8,7 +8,7 @@ const businessTypes = [
   },
 
   {
-    label: "WholeSaler",
+    label: "Wholesaler",
     value: "wholesaler",
   },
 

@@ -148,7 +148,7 @@ function PartiesRelatedTransactions() {
                 </DropdownMenuContent>
               </DropdownMenu>
 
-              <AddTransactionDropdownMenu>
+              <AddTransactionDropdownMenu party>
                 <Button iconStart={PlusIcon} size="2">
                   Add Transaction
                 </Button>
@@ -222,8 +222,10 @@ function PartyTransactionRow({ transaction, paymentAccounts }) {
     images,
   } = transaction;
 
+  const balance = type === "estimate" ? 0 : party_net_balance;
+
   const status = getInvoiceStatus(total_amount, used_amount);
-  const partyStatus = getPartyStatus(party_net_balance);
+  const partyStatus = getPartyStatus(balance);
 
   const transactionTypesWithoutUserAddedSerialNumber = [
     "party-opening-balance",
@@ -274,7 +276,7 @@ function PartyTransactionRow({ transaction, paymentAccounts }) {
           )}
         </TableCell>
         <TableCell className={BALANCE_CLASSNAME_MAPPINGS[partyStatus]}>
-          {currencyFormatter(Math.abs(party_net_balance))}
+          {currencyFormatter(Math.abs(balance))}
         </TableCell>
         <TableCell>
           {note ? <RemarkHoverCard remark={note} /> : TABLE_FALLBACK_TEXT}

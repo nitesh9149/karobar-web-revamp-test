@@ -1,12 +1,7 @@
 import { AddTransactionDropdownMenu } from "@/components/add-transaction-dropdown-menu";
 import { DateRangeFilter } from "@/components/date-range-filter";
 import { RemarkHoverCard, TextHoverCard } from "@/components/hover-cards";
-import {
-  ChevronDown,
-  NoResultsIcon,
-  PlusIcon,
-  UnfoldIcon,
-} from "@/components/icons";
+import { NoResultsIcon, PlusIcon, UnfoldIcon } from "@/components/icons";
 import { ImageGridWithPreviews } from "@/components/image-preview";
 import { Button, ButtonLink } from "@/components/ui/button";
 import {
@@ -47,8 +42,9 @@ import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import { useBusinessStore } from "@/stores/business";
 import { formatBackendDate } from "@/utils";
-import React, { useState } from "react";
+import React, { Fragment, useState } from "react";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -58,12 +54,17 @@ export default function TransactionsPage() {
 
   const dateFormatter = useDateFormatter();
   const currencyFormatter = useCurrencyPositionFormatter();
+
   const [transactionType, setTransactionType] = useState(ALL_TRANSACTIONS);
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
     to: undefined,
   });
+
+  const isPersonalFinance = useBusinessStore(
+    (state) => state.business.isPersonalFinance
+  );
 
   const { data, fetchNextPage, isFetching, isLoading, isFetchingNextPage } =
     useInfiniteTransactions({
@@ -99,23 +100,31 @@ export default function TransactionsPage() {
     <Page>
       <PageHeader back title={`All Transactions (${totalTransactionDBCount})`}>
         <PageActions>
-          <ButtonLink
-            size="2"
-            iconStart={PlusIcon}
-            href="/sales-invoices/create-sales"
-          >
-            Add Sales
-          </ButtonLink>
+          {isPersonalFinance ? null : (
+            <Fragment>
+              <ButtonLink
+                size="2"
+                iconStart={PlusIcon}
+                href="/sales-invoices/create-sales"
+              >
+                Add Sales
+              </ButtonLink>
 
-          <Button
-            size="2"
-            intent="blue"
-            iconStart={PlusIcon}
-            href="/sales-invoices/create-sales"
+              <ButtonLink
+                size="2"
+                intent="blue"
+                iconStart={PlusIcon}
+                href="/sales-invoices/create-sales"
+              >
+                Add Purchase
+              </ButtonLink>
+            </Fragment>
+          )}
+
+          <AddTransactionDropdownMenu
+            hideSales={!isPersonalFinance}
+            hidePurchase={!isPersonalFinance}
           >
-            Add Purchase
-          </Button>
-          <AddTransactionDropdownMenu>
             <Button size="2" intent="outline" iconStart={UnfoldIcon}>
               Add More
             </Button>

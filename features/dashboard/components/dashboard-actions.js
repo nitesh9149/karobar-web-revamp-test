@@ -57,7 +57,13 @@ function DashboardPageActions() {
           </ButtonLink>
         </Fragment>
       )}
-      <AddTransactionDropdownMenu>
+
+      <AddTransactionDropdownMenu
+        hideExpense={isPersonalFinance}
+        hideIncome={isPersonalFinance}
+        hideSales={!isPersonalFinance}
+        hidePurchase={!isPersonalFinance}
+      >
         <Button size="2" intent="outline" iconStart={UnfoldIcon}>
           Add More
         </Button>
