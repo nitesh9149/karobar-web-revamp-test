@@ -175,7 +175,10 @@ function CreateEditInvoiceForm({
       : editMode || transactionSettings.setCashSaleByDefault
       ? { idx: "cash", name: "Cash Sales" }
       : "",
-    invoiceNumber: prevSerialNumber,
+    invoiceNumber:
+      editMode && !isConvertToSale
+        ? extractSerialNumber(transactionDetail?.number, type, false)
+        : prevSerialNumber,
     date: transactionDetail?.date
       ? new Date(transactionDetail?.date)
       : new Date(),

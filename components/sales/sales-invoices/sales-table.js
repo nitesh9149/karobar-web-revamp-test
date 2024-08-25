@@ -26,10 +26,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Badge } from "@/components/ui/badge";
-import {
-  AlertDialogDeleteInvoice,
-  SalesTableActions,
-} from "./sales-table-actions";
+import { SalesTableActions } from "./sales-table-actions";
 import { capitalize, cn, getDueDuration, getInvoiceStatus } from "@/utils";
 import { NoInvoiceEmptyView } from "@/components/no-invoice-empty-view";
 import { useInView } from "react-intersection-observer";
@@ -46,7 +43,12 @@ import {
   DialogFooterBordered,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { Button, ButtonLink, buttonVariants } from "@/components/ui/button";
+import {
+  Button,
+  ButtonLink,
+  buttonVariants,
+  ButtonWithLoader,
+} from "@/components/ui/button";
 import { useTransactionDetail } from "@/features/transaction/queries-mutations";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ImageUploadSkeleton } from "../transactions-form-skeletons";
@@ -65,8 +67,22 @@ import {
   INVOICE_TYPE_AMOUNT,
   INVOICE_TYPE_NUMBER,
   INVOICE_TYPE_LINK,
+  INVOICE_TYPE_MESSAGE_TITLE,
 } from "../create-edit-invoice-form";
 import Image from "next/image";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContentBasic,
+  AlertDialogFooter,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { useToast } from "@/hooks/use-toast";
+import {
+  useDeletePurchase,
+  useDeleteQuotation,
+  useDeleteSales,
+} from "@/query-mutations/sales";
 
 function SalesTable({
   type,
@@ -147,7 +163,7 @@ function ViewDueAmountAndPeriod({ totalAmount, usedAmount, dueDate }) {
 const SalesTableRow = ({ sale, isQuotation }) => {
   const [showSalesDialog, setShowSalesDialog] = useState(false);
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
-  const [dialogHidden, setDialogHidden] = useState(false);
+  const [hideSalesModal, setHideSalesModal] = useState(false);
   const {
     idx,
     number,
@@ -255,7 +271,7 @@ const SalesTableRow = ({ sale, isQuotation }) => {
       </TableRow>
       <Dialog open={showSalesDialog} onOpenChange={setShowSalesDialog}>
         <DialogContentBordered
-          hidden={openDeleteModal || dialogHidden}
+          hidden={openDeleteModal || hideSalesModal}
           className="max-w-[1100px] bg-background"
           title={INVOICE_TYPE_TITLE[type] + " #" + number}
           headerClassName="bg-secondary"
@@ -266,7 +282,7 @@ const SalesTableRow = ({ sale, isQuotation }) => {
             openDeleteModal={openDeleteModal}
             setOpenDeleteModal={setOpenDeleteModal}
             afterSuccess={() => {
-              setDialogHidden(true);
+              setHideSalesModal(true);
             }}
           />
         </DialogContentBordered>
@@ -387,7 +403,7 @@ const SalesDialogContent = ({
                         {INVOICE_TYPE_NUMBER[invoiceDetails?.type]}
                       </BodyMd>
                       <BodyMd className="font-medium">
-                        #{invoiceDetails.number}
+                        #{invoiceDetails?.number}
                       </BodyMd>
                     </li>
                     <li className="flex">
@@ -590,28 +606,16 @@ const SalesDialogContent = ({
             </DialogContentBorderedScrollableArea>
           </div>
           <DialogFooterBordered>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <IconButton
-                  onClick={() => {
-                    setOpenDeleteModal(true);
-                  }}
-                  label="Delete Invoice"
-                  intent="neutralOutline"
-                  className="bg-transparent"
-                >
-                  <TrashIcon />
-                </IconButton>
-              </TooltipTrigger>
-              <TooltipContent title="Delete Invoice" />
-            </Tooltip>
             <AlertDialogDeleteInvoice
               openDeleteModal={openDeleteModal}
               setOpenDeleteModal={setOpenDeleteModal}
-              afterSuccess={afterSuccess}
+              afterSuccess={() => {
+                afterSuccess();
+              }}
               type={type}
               idx={idx}
             />
+
             <Tooltip>
               <TooltipTrigger asChild>
                 <IconButton
@@ -690,6 +694,112 @@ const SalesDialogContent = ({
         </>
       )}
     </>
+  );
+};
+const AlertDialogDeleteInvoice = ({
+  openDeleteModal,
+  setOpenDeleteModal,
+  afterSuccess,
+  type,
+  idx,
+}) => {
+  const { toast } = useToast();
+
+  const deleteSalesMutation = useDeleteSales({
+    onSuccess() {
+      toast({
+        intent: "successOutline",
+        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
+      });
+      afterSuccess();
+      setOpenDeleteModal(false);
+    },
+  });
+
+  const deleteQuotationMutation = useDeleteQuotation({
+    onSuccess() {
+      toast({
+        intent: "successOutline",
+        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
+      });
+      afterSuccess();
+      setOpenDeleteModal(false);
+    },
+  });
+
+  const deletePurchaseMutation = useDeletePurchase({
+    onSuccess() {
+      toast({
+        intent: "successOutline",
+        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
+      });
+      afterSuccess();
+      setOpenDeleteModal(false);
+    },
+  });
+
+  const isPending =
+    deleteSalesMutation.isPending ||
+    deleteQuotationMutation.isPending ||
+    deletePurchaseMutation.isPending;
+
+  function deleteInvoice() {
+    switch (type) {
+      case "sale":
+        deleteSalesMutation.mutate(idx);
+        break;
+      case "sale-return":
+        deleteSalesMutation.mutate(idx);
+        break;
+      case "estimate":
+        deleteQuotationMutation.mutate(idx);
+        break;
+      case "purchase":
+        deletePurchaseMutation.mutate(idx);
+        break;
+      case "purchase-return":
+        deletePurchaseMutation.mutate(idx);
+    }
+  }
+  return (
+    <AlertDialog open={openDeleteModal} onOpenChange={setOpenDeleteModal}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <AlertDialogTrigger asChild>
+            <IconButton
+              label="Delete Invoice"
+              intent="neutralOutline"
+              className="bg-transparent"
+            >
+              <TrashIcon />
+            </IconButton>
+          </AlertDialogTrigger>
+        </TooltipTrigger>
+        <TooltipContent title="Delete Invoice" />
+      </Tooltip>
+      <AlertDialogContentBasic
+        title={`Delete ${INVOICE_TYPE_TITLE[type]}?`}
+        description="Are you sure you want to delete this transaction? The transaction
+    cannot be recovered once it has been deleted."
+        className="max-w-[432px]"
+      >
+        <AlertDialogFooter>
+          <ButtonWithLoader
+            disabledAndLoading={isPending}
+            onClick={deleteInvoice}
+            size="2"
+            intent="outline"
+          >
+            Yes, Delete
+          </ButtonWithLoader>
+          <AlertDialogCancel asChild>
+            <Button size="2" intent="danger">
+              Cancel
+            </Button>
+          </AlertDialogCancel>
+        </AlertDialogFooter>
+      </AlertDialogContentBasic>
+    </AlertDialog>
   );
 };
 
