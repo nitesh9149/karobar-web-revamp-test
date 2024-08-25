@@ -42,7 +42,11 @@ import { ExpenseTransactionPdf } from "./expense-transaction-pdf";
 import { getIncomeExpenseTransaction } from "@/features/income-expense/services";
 
 const EXPENSE_TRANSACTION_COLUMN_MAP = [
-  { column: "Date", accessor: (value) => value.date },
+  {
+    column: "Date",
+    accessor: (value) =>
+      value?.date ? formatDate(value.date, "yyyy-MM-dd") : null,
+  },
   { column: "Category", accessor: (value) => value.category_name },
   { column: "Notes/Remarks", accessor: (value) => value.note },
   { column: "Amount", accessor: (value) => value.total_amount },

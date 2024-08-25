@@ -379,7 +379,7 @@ const PDFTable = ({ children }) => {
         width: "100%",
         borderRadius: 8,
         overflow: "hidden",
-        borderColor: "whitesmoke",
+        borderColor: "whiteSmoke",
         borderWidth: 1,
         zIndex: "100",
       }}
@@ -422,7 +422,16 @@ const PDFTableRow = ({ children }) => {
 const PDFTableHead = ({ children, flexValue = 1 }) => {
   const { pdfStyle } = usePDFStyle();
   return (
-    <View style={{ flex: flexValue, padding: 12, backgroundColor: "#faf9fb" }}>
+    <View
+      style={{
+        flex: flexValue,
+        paddingHorizontal: 12,
+        paddingVertical: 10,
+        borderTopLeftRadius: 8,
+        borderTopRightRadius: 8,
+        backgroundColor: "#faf9fb",
+      }}
+    >
       <Text
         style={{
           ...pdfStyle.bodyMd,
@@ -476,7 +485,8 @@ const PDFTableCell = ({ children, flexValue = 1 }) => {
     <View
       style={{
         flex: flexValue,
-        padding: 12,
+        paddingHorizontal: 12,
+        paddingVertical: 10,
         borderColor: "whitesmoke",
         borderLeftWidth: 0,
         borderRightWidth: 0,
