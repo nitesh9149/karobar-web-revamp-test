@@ -24,28 +24,29 @@ import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { NotFoundSection } from "../not-found-section";
 import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { format, formatDate } from "date-fns";
+import { format } from "date-fns";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { reportTransactionTypes } from "../static-data";
-import {
-  transactionKeys,
-  useDaybookReportsOverview,
-  useInfiniteTransactions,
-} from "@/features/transaction/queries-mutations";
-import { getTransactions } from "@/features/transaction/services";
+import { useDaybookReportsOverview } from "@/features/transaction/queries-mutations";
 import { TextHoverCard } from "@/components/hover-cards";
 import { DaybookPdf } from "./day-book-pdf";
+import {
+  transactionRelatedKeys,
+  useReportsDayBook,
+} from "@/features/reports/queries-mutations";
+import { getReportsDayBook } from "@/features/reports/services";
+import { keepPreviousData } from "@tanstack/react-query";
 
 const DAY_BOOK_COLUMN_MAP = [
   {
     column: "Transaction Type",
-    accessor: (value) => value?.type_name,
+    accessor: (value) => value?.type_title,
   },
   {
     column: "Party Name",
-    accessor: (value) => value?.party_details?.name,
+    accessor: (value) => value?.party_name,
   },
   {
     column: "Total Amount",
@@ -53,11 +54,11 @@ const DAY_BOOK_COLUMN_MAP = [
   },
   {
     column: "Money In",
-    accessor: (value) => value?.balance_amount,
+    accessor: (value) => value?.money_in,
   },
   {
     column: "Money Out",
-    accessor: (value) => value?.used_amount,
+    accessor: (value) => value?.money_out,
   },
 ];
 
@@ -74,11 +75,13 @@ const DayBookReportSection = () => {
     type: type === "all" ? null : type,
     search: debouncedSearch,
     page_size: 10,
-    start_date: format(new Date(), "yyyy-MM-dd"),
+    start_date: selectedDate?.from
+      ? format(selectedDate.from, "yyyy-MM-dd")
+      : null,
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
-    useInfiniteTransactions({ ...filterObj });
+    useReportsDayBook({ ...filterObj }, { placeholderData: keepPreviousData });
 
   const { data: overview } = useDaybookReportsOverview({ ...filterObj }, {});
 
@@ -107,11 +110,12 @@ const DayBookReportSection = () => {
               moneyOut: overview?.money_out,
               totalAmount: overview?.total_amount,
               totalTransactions: overview?.count,
+              currentDate: selectedDate?.from,
             }}
             disabled={isLoading || transactionCount < 1}
             columnMap={DAY_BOOK_COLUMN_MAP}
-            fetchFn={getTransactions}
-            querykeyFn={transactionKeys.infiniteList}
+            fetchFn={getReportsDayBook}
+            querykeyFn={transactionRelatedKeys.dayBookInfiniteList}
             pdfComponent={DaybookPdf}
           />
           <div className="flex items-start justify-start flex-wrap gap-3">
@@ -185,31 +189,37 @@ const DayBookReportSection = () => {
                     transactionData?.map(
                       ({
                         idx,
-                        party_details,
-                        type_name,
+                        party_name,
+                        type_title,
                         total_amount,
-                        balance_amount,
-                        used_amount,
+                        money_in,
+                        money_out,
                       }) => (
                         <TableRow key={idx}>
                           <TableCell>
-                            {type_name || TABLE_FALLBACK_TEXT}
+                            {type_title || TABLE_FALLBACK_TEXT}
                           </TableCell>
                           <TableCell>
-                            {party_details?.name ? (
-                              <TextHoverCard text={party_details.name} />
+                            {party_name ? (
+                              <TextHoverCard text={party_name} />
                             ) : (
                               TABLE_FALLBACK_TEXT
                             )}
                           </TableCell>
                           <TableCell>
-                            {currencyFormatter(total_amount ?? 0)}
+                            {total_amount
+                              ? currencyFormatter(total_amount ?? 0)
+                              : TABLE_FALLBACK_TEXT}
                           </TableCell>
                           <TableCell>
-                            {currencyFormatter(balance_amount ?? 0)}
+                            {money_in
+                              ? currencyFormatter(money_in ?? 0)
+                              : TABLE_FALLBACK_TEXT}
                           </TableCell>
                           <TableCell>
-                            {currencyFormatter(used_amount ?? 0)}
+                            {money_out
+                              ? currencyFormatter(money_out ?? 0)
+                              : TABLE_FALLBACK_TEXT}
                           </TableCell>
                         </TableRow>
                       )

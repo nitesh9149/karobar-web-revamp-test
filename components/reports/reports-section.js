@@ -83,14 +83,6 @@ export const ReportsSection = () => {
                             <BodyMd className="font-medium">
                               {card.label}
                             </BodyMd>
-                            {/* need to discuss */}
-                            {/* <Button
-                              intent="plain"
-                              className="py-0 opacity-0 group-hover:opacity-100 hidden md:block"
-                              iconEnd={ChevronRight}
-                            >
-                              View Report
-                            </Button> */}
                           </div>
                           <BodySm>{card.description}</BodySm>
                         </Link>
