@@ -40,12 +40,12 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { ReportSectionHeaders } from "../report-section-headers";
 import { ExpenseTransactionPdf } from "./expense-transaction-pdf";
 import { getIncomeExpenseTransaction } from "@/features/income-expense/services";
+import { formatReportExcelDate } from "@/utils";
 
 const EXPENSE_TRANSACTION_COLUMN_MAP = [
   {
     column: "Date",
-    accessor: (value) =>
-      value?.date ? formatDate(value.date, "yyyy-MM-dd") : null,
+    accessor: (value) => formatReportExcelDate(value?.date),
   },
   { column: "Category", accessor: (value) => value.category_name },
   { column: "Notes/Remarks", accessor: (value) => value.note },
