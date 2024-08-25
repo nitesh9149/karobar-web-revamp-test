@@ -61,11 +61,16 @@ import {
   IncomeExpenseDialogContent,
   IncomeExpenseForm,
 } from "@/features/income-expense/components/add-edit-income-expense-form";
+import { useBusinessStore } from "@/stores/business";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
 function Transactions() {
-  const accountId = useRouter().query.id;
+  const router = useRouter();
+  const isPersonalFinance = useBusinessStore(
+    (state) => state.business.isPersonalFinance
+  );
+  const accountId = router.query.id;
 
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
@@ -106,6 +111,8 @@ function Transactions() {
     totalDbRowCount: totalTransactionsCount,
     totalFetchedCount: transactions.length,
   });
+
+  const transactionTypes = getTransactionTypes(isPersonalFinance);
 
   return isDefaultParams &&
     !transactionsQuery.isLoading &&
@@ -558,20 +565,30 @@ function TransactionRow({ transaction }) {
   );
 }
 
-const transactionTypes = [
-  { label: "All Transactions", value: ALL_TRANSACTIONS },
-  { label: "Sales", value: "sale" },
-  { label: "Purchase", value: "purchase" },
-  { label: "Income", value: "income" },
-  { label: "Payment In", value: "payment-in" },
-  { label: "Payment Out", value: "payment-out" },
-  { label: "Sales Return", value: "sale-return" },
-  { label: "Purchase Return", value: "purchase-return" },
-  { label: "Expense", value: "expense" },
-  { label: "Add Money", value: "add-money" },
-  { label: "Reduce Money", value: "reduce-money" },
-  { label: "Transfer", value: "transfer-balance" },
-];
+function getTransactionTypes(isPersonalFinance) {
+  const transactionTypes = [
+    { label: "All Transactions", value: ALL_TRANSACTIONS },
+    isPersonalFinance ? null : { label: "Sales", value: "sale" },
+    isPersonalFinance ? null : { label: "Purchase", value: "purchase" },
+    { label: "Income", value: "income" },
+    { label: "Payment In", value: "payment-in" },
+    { label: "Payment Out", value: "payment-out" },
+    isPersonalFinance ? null : { label: "Sales Return", value: "sale-return" },
+    isPersonalFinance
+      ? null
+      : { label: "Purchase Return", value: "purchase-return" },
+    { label: "Expense", value: "expense" },
+    { label: "Add Money", value: "add-money" },
+    { label: "Reduce Money", value: "reduce-money" },
+    { label: "Transfer", value: "transfer-balance" },
+  ];
+
+  if (isPersonalFinance) {
+    // filter out the null
+    return transactionTypes.filter(Boolean);
+  }
+  return transactionTypes;
+}
 
 const sortByOptions = [
   {

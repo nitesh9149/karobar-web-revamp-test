@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from "react";
+import React, { useState } from "react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,7 +25,14 @@ import { useRouter } from "next/router";
 import { usePartyDetail } from "@/features/parties/queries-mutations";
 import { useBusinessStore } from "@/stores/business";
 
-export function AddTransactionDropdownMenu({ party = false, children }) {
+export function AddTransactionDropdownMenu({
+  party = false,
+  children,
+  hideSales = false,
+  hidePurchase = false,
+  hideIncome = false,
+  hideExpense = false,
+}) {
   const router = useRouter();
 
   const isPersonalFinance = useBusinessStore(
@@ -63,6 +70,28 @@ export function AddTransactionDropdownMenu({ party = false, children }) {
           expenseDialogOpen
         }
       >
+        {isPersonalFinance || hideSales ? null : (
+          <DropdownMenuItem
+            onSelect={(e) => {
+              e.preventDefault();
+              router.push("/sales-invoices/create-sales");
+            }}
+          >
+            Sales
+          </DropdownMenuItem>
+        )}
+
+        {isPersonalFinance || hidePurchase ? null : (
+          <DropdownMenuItem
+            onSelect={(e) => {
+              e.preventDefault();
+              router.push("/purchase/create-purchase");
+            }}
+          >
+            Purchase
+          </DropdownMenuItem>
+        )}
+
         <PaymentInOutDropdownMenuItem
           open={paymentInDialogOpen}
           onOpenChange={setPaymentInDialogOpen}
@@ -82,114 +111,126 @@ export function AddTransactionDropdownMenu({ party = false, children }) {
         />
 
         {isPersonalFinance ? null : (
-          <Fragment>
-            <DropdownMenuItem
-              onSelect={(e) => {
-                e.preventDefault();
-                router.push("/sales-invoices/create-sales");
-              }}
-            >
-              <DropdownMenuIcon>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="12"
-                  height="14"
-                  fill="none"
-                  viewBox="0 0 12 14"
-                >
-                  <path
-                    fill="currentColor"
-                    fillRule="evenodd"
-                    d="M7.217 13.817c.377 0 .694-.128.95-.384L11.1 10.5H9.217l-2 2-5.884-5.9V1.833H6.1L8.76 4.5h1.896L7.066.9A1.384 1.384 0 006.1.5H1.333C.967.5.653.63.392.892A1.284 1.284 0 000 1.833V6.6c0 .189.036.367.108.533.073.167.17.311.292.434l5.867 5.866c.255.256.572.384.95.384zM3.708 4.208A.964.964 0 013 4.5a.964.964 0 01-.708-.292A.964.964 0 012 3.5c0-.278.097-.514.292-.708A.964.964 0 013 2.5c.278 0 .514.097.708.292.195.194.292.43.292.708a.964.964 0 01-.292.708z"
-                    clipRule="evenodd"
-                  ></path>
-                </svg>
-              </DropdownMenuIcon>
-              Sales Return
-            </DropdownMenuItem>
-
-            <DropdownMenuItem
-              onSelect={() => router.push("/sales-invoices/create-sales")}
-            >
-              <DropdownMenuIcon>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
+          <DropdownMenuItem
+            onSelect={(e) => {
+              e.preventDefault();
+              router.push("/quotations/create-quotation");
+            }}
+          >
+            <DropdownMenuIcon>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                fill="none"
+                viewBox="0 0 16 16"
+              >
+                <mask
+                  id="mask0_6985_13030"
+                  style={{ maskType: "alpha" }}
                   width="16"
                   height="16"
-                  fill="none"
-                  viewBox="0 0 16 16"
+                  x="0"
+                  y="0"
+                  maskUnits="userSpaceOnUse"
                 >
+                  <path fill="#D9D9D9" d="M0 0H16V16H0z"></path>
+                </mask>
+                <g mask="url(#mask0_6985_13030)">
                   <path
                     fill="currentColor"
-                    fillRule="evenodd"
-                    d="M3.983 14.313c.234.236.516.353.847.353.33 0 .614-.116.85-.35.235-.233.353-.515.353-.846 0-.331-.116-.614-.35-.85a1.147 1.147 0 00-.846-.354c-.331 0-.615.117-.85.35a1.147 1.147 0 00-.354.847c0 .33.117.614.35.85zm6.733 0c.234.236.516.353.847.353.331 0 .614-.116.85-.35.236-.233.354-.515.354-.846 0-.331-.117-.614-.35-.85a1.147 1.147 0 00-.847-.354c-.33 0-.614.117-.85.35a1.147 1.147 0 00-.354.847c0 .33.117.614.35.85zM1.534 2.333h.8l2.467 5.4L3.733 9.7c-.189.344-.174.683.045 1.016.218.334.537.5.955.5h7.534a.488.488 0 00.5-.497.488.488 0 00-.144-.358.482.482 0 00-.356-.145H4.583l.934-1.733h5.05c.232 0 .445-.064.64-.192.195-.127.354-.297.476-.508L14 3.45a.459.459 0 00-.008-.484.469.469 0 00-.43-.233.481.481 0 00-.429.25L10.6 7.4H5.8L3.1 1.616a.456.456 0 00-.18-.21.504.504 0 00-.27-.073H1.533a.488.488 0 00-.5.497c0 .143.048.262.144.358a.482.482 0 00.356.145zM5.5 4.01v-.026a.604.604 0 000 .026z"
-                    clipRule="evenodd"
+                    d="M11.333 13.334a.32.32 0 00.234-.1.32.32 0 00.1-.234v-2a.32.32 0 00-.1-.233.32.32 0 00-.467 0A.32.32 0 0011 11v2a.32.32 0 00.1.233.32.32 0 00.233.1zm0-3.334a.32.32 0 00.234-.1.32.32 0 000-.466.32.32 0 00-.467 0 .32.32 0 00-.1.233.32.32 0 00.1.233.32.32 0 00.233.1zm-6-.666h1.784A4.394 4.394 0 018.084 8h-2.75a.645.645 0 00-.476.19.645.645 0 00-.191.476c0 .189.064.347.191.475a.645.645 0 00.475.192zm0 2.666h1.384a4.489 4.489 0 010-1.333H5.333a.645.645 0 00-.475.191.645.645 0 00-.191.476c0 .188.064.347.191.475a.645.645 0 00.475.191zm-2 2.667c-.366 0-.68-.13-.941-.392A1.284 1.284 0 012 13.334V2.667c0-.367.13-.68.392-.942.26-.261.575-.392.941-.392h4.784a1.316 1.316 0 01.933.384l3.233 3.233a1.318 1.318 0 01.383.933v.984a4.247 4.247 0 00-.65-.15 4.602 4.602 0 00-.683-.05V6H8.667a.645.645 0 01-.475-.191A.645.645 0 018 5.333V2.667H3.333v10.666h3.784a4.395 4.395 0 00.967 1.333h-4.75zm8-6.667c.923 0 1.709.325 2.359.975.65.65.975 1.436.975 2.359 0 .922-.325 1.708-.975 2.358-.65.65-1.436.975-2.359.975a3.213 3.213 0 01-2.358-.975A3.213 3.213 0 018 11.334c0-.923.325-1.709.975-2.359A3.213 3.213 0 0111.333 8z"
                   ></path>
-                  <path fill="currentColor" d="M10 4H6h4z"></path>
-                  <path
-                    stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="1.5"
-                    d="M10 4H6M7.5 5.5L6 4l1.5-1.5"
-                  ></path>
-                </svg>
-              </DropdownMenuIcon>
-              Purchase Return
-            </DropdownMenuItem>
+                </g>
+              </svg>
+            </DropdownMenuIcon>
+            Quotation
+          </DropdownMenuItem>
+        )}
 
-            <IncomeExpenseDropdownMenuItem
-              type="expense"
-              open={expenseDialogOpen}
-              paymentAccounts={paymentAccounts}
-              onOpenChange={setExpenseDialogOpen}
-              closeDropdownMenu={closeDropdownMenu}
-            />
+        {isPersonalFinance ? null : (
+          <DropdownMenuItem
+            onSelect={(e) => {
+              e.preventDefault();
+              router.push("/sales-return/create-sales-return");
+            }}
+          >
+            <DropdownMenuIcon>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                fill="none"
+                viewBox="0 0 16 16"
+              >
+                <path
+                  fill="currentColor"
+                  fillRule="evenodd"
+                  d="M8.217 14.817c.377 0 .694-.128.95-.384L12.1 11.5h-1.883l-2 2-5.884-5.9V2.833H7.1L9.76 5.5h1.896l-3.59-3.6a1.384 1.384 0 00-.966-.4H2.333c-.366 0-.68.13-.941.392A1.284 1.284 0 001 2.833V7.6c0 .189.036.367.108.533.073.167.17.311.292.434l5.867 5.866c.255.256.572.384.95.384zM4.708 5.208A.964.964 0 014 5.5a.964.964 0 01-.708-.292A.964.964 0 013 4.5c0-.278.097-.514.292-.708A.964.964 0 014 3.5c.278 0 .514.097.708.292.195.194.292.43.292.708a.964.964 0 01-.292.708z"
+                  clipRule="evenodd"
+                ></path>
+                <path
+                  fill="currentColor"
+                  d="M11.23 9.93v.82c.976 0 1.77-.79 1.77-1.76 0-.971-.794-1.761-1.77-1.761h-.65l.4-.399-.583-.58L9 7.64l1.397 1.389.584-.58-.401-.4h.65c.52 0 .945.422.945.94 0 .519-.424.94-.945.94z"
+                ></path>
+              </svg>
+            </DropdownMenuIcon>
+            Sales Return
+          </DropdownMenuItem>
+        )}
 
-            <DropdownMenuItem
-              onSelect={(e) => {
-                e.preventDefault();
-                router.push("/sales-invoices/create-sales");
-              }}
-            >
-              <DropdownMenuIcon>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="16"
-                  height="16"
-                  fill="none"
-                  viewBox="0 0 16 16"
-                >
-                  <mask
-                    id="mask0_6985_13030"
-                    style={{ maskType: "alpha" }}
-                    width="16"
-                    height="16"
-                    x="0"
-                    y="0"
-                    maskUnits="userSpaceOnUse"
-                  >
-                    <path fill="#D9D9D9" d="M0 0H16V16H0z"></path>
-                  </mask>
-                  <g mask="url(#mask0_6985_13030)">
-                    <path
-                      fill="currentColor"
-                      d="M11.333 13.334a.32.32 0 00.234-.1.32.32 0 00.1-.234v-2a.32.32 0 00-.1-.233.32.32 0 00-.467 0A.32.32 0 0011 11v2a.32.32 0 00.1.233.32.32 0 00.233.1zm0-3.334a.32.32 0 00.234-.1.32.32 0 000-.466.32.32 0 00-.467 0 .32.32 0 00-.1.233.32.32 0 00.1.233.32.32 0 00.233.1zm-6-.666h1.784A4.394 4.394 0 018.084 8h-2.75a.645.645 0 00-.476.19.645.645 0 00-.191.476c0 .189.064.347.191.475a.645.645 0 00.475.192zm0 2.666h1.384a4.489 4.489 0 010-1.333H5.333a.645.645 0 00-.475.191.645.645 0 00-.191.476c0 .188.064.347.191.475a.645.645 0 00.475.191zm-2 2.667c-.366 0-.68-.13-.941-.392A1.284 1.284 0 012 13.334V2.667c0-.367.13-.68.392-.942.26-.261.575-.392.941-.392h4.784a1.316 1.316 0 01.933.384l3.233 3.233a1.318 1.318 0 01.383.933v.984a4.247 4.247 0 00-.65-.15 4.602 4.602 0 00-.683-.05V6H8.667a.645.645 0 01-.475-.191A.645.645 0 018 5.333V2.667H3.333v10.666h3.784a4.395 4.395 0 00.967 1.333h-4.75zm8-6.667c.923 0 1.709.325 2.359.975.65.65.975 1.436.975 2.359 0 .922-.325 1.708-.975 2.358-.65.65-1.436.975-2.359.975a3.213 3.213 0 01-2.358-.975A3.213 3.213 0 018 11.334c0-.923.325-1.709.975-2.359A3.213 3.213 0 0111.333 8z"
-                    ></path>
-                  </g>
-                </svg>
-              </DropdownMenuIcon>
-              Quotation
-            </DropdownMenuItem>
+        {isPersonalFinance ? null : (
+          <DropdownMenuItem
+            onSelect={() =>
+              router.push("/purchase-return/create-purchase-return")
+            }
+          >
+            <DropdownMenuIcon>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                fill="none"
+                viewBox="0 0 16 16"
+              >
+                <path
+                  fill="currentColor"
+                  fillRule="evenodd"
+                  d="M3.983 14.313c.234.236.516.353.847.353.33 0 .614-.116.85-.35.235-.233.353-.515.353-.846 0-.331-.116-.614-.35-.85a1.147 1.147 0 00-.846-.354c-.331 0-.615.117-.85.35a1.147 1.147 0 00-.354.847c0 .33.117.614.35.85zm6.733 0c.234.236.516.353.847.353.331 0 .614-.116.85-.35.236-.233.354-.515.354-.846 0-.331-.117-.614-.35-.85a1.147 1.147 0 00-.847-.354c-.33 0-.614.117-.85.35a1.147 1.147 0 00-.354.847c0 .33.117.614.35.85zM1.534 2.333h.8l2.467 5.4L3.733 9.7c-.189.344-.174.683.045 1.016.218.334.537.5.955.5h7.534a.488.488 0 00.5-.497.488.488 0 00-.144-.358.482.482 0 00-.356-.145H4.583l.934-1.733h5.05c.232 0 .445-.064.64-.192.195-.127.354-.297.476-.508L14 3.45a.459.459 0 00-.008-.484.469.469 0 00-.43-.233.481.481 0 00-.429.25L10.6 7.4H5.8L3.1 1.616a.456.456 0 00-.18-.21.504.504 0 00-.27-.073H1.533a.488.488 0 00-.5.497c0 .143.048.262.144.358a.482.482 0 00.356.145zM5.5 4.01v-.026a.604.604 0 000 .026z"
+                  clipRule="evenodd"
+                ></path>
+                <path fill="currentColor" d="M10 4H6h4z"></path>
+                <path
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="1.5"
+                  d="M10 4H6M7.5 5.5L6 4l1.5-1.5"
+                ></path>
+              </svg>
+            </DropdownMenuIcon>
+            Purchase Return
+          </DropdownMenuItem>
+        )}
 
-            <IncomeExpenseDropdownMenuItem
-              type="income"
-              open={incomeDialogOpen}
-              paymentAccounts={paymentAccounts}
-              onOpenChange={setIncomeDialogOpen}
-              closeDropdownMenu={closeDropdownMenu}
-            />
-          </Fragment>
+        {party || hideExpense ? null : (
+          <IncomeExpenseDropdownMenuItem
+            type="expense"
+            open={expenseDialogOpen}
+            paymentAccounts={paymentAccounts}
+            onOpenChange={setExpenseDialogOpen}
+            closeDropdownMenu={closeDropdownMenu}
+          />
+        )}
+
+        {party || hideIncome ? null : (
+          <IncomeExpenseDropdownMenuItem
+            type="income"
+            open={incomeDialogOpen}
+            paymentAccounts={paymentAccounts}
+            onOpenChange={setIncomeDialogOpen}
+            closeDropdownMenu={closeDropdownMenu}
+          />
         )}
       </DropdownMenuContent>
     </DropdownMenu>
