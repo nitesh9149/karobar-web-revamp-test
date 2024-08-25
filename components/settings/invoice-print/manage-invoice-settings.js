@@ -138,10 +138,8 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
                   terms: invoiceSettings.termsAndConditions,
                   showOnInvoice: invoiceSettings.showTermsAndConditionOnInvoice,
                 }}
-                mutationFn={(values) => {
-                  updateInvoiceSettings(snakeToCamelCase(values));
-                  mutate({ meta: { ...values } });
-                }}
+                updateInvoiceSetting={(value) => updateInvoiceSettings(value)}
+                mutate={mutate}
               />
             </TermsAndConditionsDialogContent>
           </Dialog>
@@ -149,7 +147,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
       </InvoiceSettingsSectionWrapper>
       {/* printer settings section */}
       <InvoiceSettingsSectionWrapper sectionTitle="Printer Settings">
-        <SettingsCardWrapper
+        {/* <SettingsCardWrapper
           title="Print Text Size"
           description="To adjust text size, choose from three preset options"
         >
@@ -171,7 +169,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
               ))}
             </SelectContent>
           </Select>
-        </SettingsCardWrapper>
+        </SettingsCardWrapper> */}
         <SettingsCardWrapper
           title="Page Size"
           description="To adjust page size, choose from two preset options"
@@ -222,14 +220,14 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
                   }, 300)}
                 >
                   <SelectTrigger intent="ghost">
-                    <SelectValue placeholder="Cash" />
+                    <SelectValue placeholder="None" />
                   </SelectTrigger>
                   <SelectContent>
                     {paymentMethods?.length > 0 ? (
                       paymentMethods.map(({ idx, account_name }) => {
                         return (
                           <SelectItemWithItemText key={idx} value={idx}>
-                            {account_name}
+                            {account_name === "Cash" ? "None" : account_name}
                           </SelectItemWithItemText>
                         );
                       })
@@ -530,16 +528,16 @@ const customizationOptions = [
     value: "showPartyBalanceOnInvoice",
     mutateValue: "show_party_balance_on_invoice",
   },
-  {
-    title: "Show Item Description on Invoice",
-    value: "showItemDescriptionOnInvoice",
-    mutateValue: "show_item_description_on_invoice",
-  },
-  {
-    title: "Show Item Image on Invoice",
-    value: "showItemImageOnInvoice",
-    mutateValue: "show_item_image_on_invoice",
-  },
+  // {
+  //   title: "Show Item Description on Invoice",
+  //   value: "showItemDescriptionOnInvoice",
+  //   mutateValue: "show_item_description_on_invoice",
+  // },
+  // {
+  //   title: "Show Item Image on Invoice",
+  //   value: "showItemImageOnInvoice",
+  //   mutateValue: "show_item_image_on_invoice",
+  // },
   {
     title: "Show Item Unit on Invoice",
     value: "showItemUnitOnInvoice",

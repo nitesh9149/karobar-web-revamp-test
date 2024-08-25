@@ -209,7 +209,9 @@ const ReportSectionHeaders = ({
 
   return (
     <>
-      {(isReportsLoading || isFetchingNextReportPage || !!downloadMode) && (
+      {(isReportsLoading ||
+        isFetchingNextReportPage ||
+        downloadMode !== "") && (
         <RedirectLoader>Preparing PDF. Please Wait...</RedirectLoader>
       )}
       <div className="flex flex-col md:flex-row jsutify-start md:items-center gap-2">

@@ -12,8 +12,10 @@ import {
   getReportsAllParty,
   getReportsBankStatment,
   getReportsCashStatment,
+  getReportsDayBook,
   getReportsDiscount,
   getReportsLowStock,
+  getReportsPartyStatement,
   getReportsStockQuantity,
   getReportsStockRate,
   getReportsStockSummary,
@@ -27,11 +29,25 @@ const reportKeys = {
   all: ["business", "reports"],
 };
 
+export const transactionRelatedKeys = {
+  all: [...reportKeys.all, "transaction"],
+  dayBookInfiniteList: (params) => [
+    ...transactionRelatedKeys.all,
+    "day-book",
+    { ...params },
+  ],
+};
+
 export const partyReportsKeys = {
   all: [...reportKeys.all, "party-report"],
   allPartyInfiniteList: (params) => [
     ...partyReportsKeys.all,
     "all-party",
+    { ...params },
+  ],
+  partyStatementInfiniteList: (params) => [
+    ...partyReportsKeys.all,
+    "statement",
     { ...params },
   ],
   partyStatementOverview: (params) => [
@@ -235,6 +251,28 @@ function useReportsDiscount(params, options) {
     ...options,
   });
 }
+function useReportsDayBook(params, options) {
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: transactionRelatedKeys.dayBookInfiniteList(params),
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+    queryFn: getReportsDayBook(params),
+    ...options,
+  });
+}
+function useReportsPartyStatements(params, options) {
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: partyReportsKeys.partyStatementInfiniteList(params),
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+    queryFn: getReportsPartyStatement(params),
+    ...options,
+  });
+}
 function useReportsAllParty(params, options) {
   return useInfiniteQuery({
     initialPageParam: 1,
@@ -331,6 +369,8 @@ export {
   useReportsCashStatement,
   useReportsBankStatement,
   useReportsDiscount,
+  useReportsDayBook,
+  useReportsPartyStatements,
   useReportsAllParty,
   useReportsPartyStatementOverview,
   useReportsAllPartyOverview,

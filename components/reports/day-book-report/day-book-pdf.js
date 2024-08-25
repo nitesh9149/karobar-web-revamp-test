@@ -32,22 +32,38 @@ export const DaybookPdf = ({ reports, pdfProps }) => {
               <ReportPDFLabelValueDisplay
                 label="Date"
                 type="date"
-                value={dateFormatter(new Date())}
+                value={
+                  pdfProps?.currentDate
+                    ? dateFormatter(pdfProps.currentDate)
+                    : null
+                }
               />
             </View>
             <View style={pdfStyle.flexCol}>
               <ReportPDFLabelValueDisplay
                 label="Money In"
-                value={pdfProps?.moneyIn}
+                value={
+                  pdfProps?.moneyIn
+                    ? currencyPositionFormatter(pdfProps.moneyIn)
+                    : null
+                }
               />
               <ReportPDFLabelValueDisplay
                 label="Money Out"
-                value={pdfProps?.moneyOut}
+                value={
+                  pdfProps?.moneyOut
+                    ? currencyPositionFormatter(pdfProps.moneyOut)
+                    : null
+                }
               />
               <ReportPDFLabelValueDisplay
                 label="Total Amount"
                 color="dark"
-                value={pdfProps?.totalAmount}
+                value={
+                  pdfProps?.totalAmount
+                    ? currencyPositionFormatter(pdfProps.totalAmount)
+                    : null
+                }
               />
             </View>
           </ReportPDFInfoSection>
@@ -68,19 +84,25 @@ export const DaybookPdf = ({ reports, pdfProps }) => {
               reports.map((report) => (
                 <PDFTableRow key={report.idx}>
                   <PDFTableCell>
-                    {report?.type_name || PDF_FALLBACK_TEXT}
+                    {report?.type_title || PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
-                    {report?.party_details?.name || PDF_FALLBACK_TEXT}
+                    {report?.party_name || PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
-                    {currencyPositionFormatter(report?.total_amount ?? 0)}
+                    {report?.total_amount
+                      ? currencyPositionFormatter(report.total_amount)
+                      : PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
-                    {currencyPositionFormatter(report?.balance_amount ?? 0)}
+                    {report?.money_in
+                      ? currencyPositionFormatter(report.money_in)
+                      : PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
-                    {currencyPositionFormatter(report?.used_amount ?? 0)}
+                    {report?.money_out
+                      ? currencyPositionFormatter(report.money_out)
+                      : PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                 </PDFTableRow>
               ))}

@@ -86,7 +86,9 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
     },
     onError: ({ response }) => {
       const message =
-        response?.non_field_errors?.[0] ?? response?.field_errors?.[0];
+        response?.data?.non_field_errors?.[0] ??
+        response?.data?.field_errors?.[0] ??
+        response?.data?.detail;
 
       if (message) {
         toast({

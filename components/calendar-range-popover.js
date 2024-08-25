@@ -4,7 +4,11 @@ import { Label } from "@/components/ui/label";
 import { PopoverClose } from "./ui/popover";
 import { Button } from "./ui/button";
 import { Calendar } from "./ui/calendar";
-import { cn, getFilterKeywordFromDateRange } from "@/utils";
+import {
+  cn,
+  getDateRangeFromFilterKeyword,
+  getFilterKeywordFromDateRange,
+} from "@/utils";
 import { DATE_FILTERS } from "@/data/constants";
 import { format, isAfter, isBefore, isValid, parse } from "date-fns";
 
@@ -65,7 +69,7 @@ function CalendarRangePopover({ selected, onSelect }) {
 
   function updateCalendarFilterWithRange(calendarFilterOption) {
     const formatStr = "MMM dd, yyyy";
-    const { from, to } = getCalendarRangeFromFilterValue(calendarFilterOption);
+    const { from, to } = getDateRangeFromFilterKeyword(calendarFilterOption);
     setFromValue(from ? format(from, formatStr) : "");
     setToValue(to ? format(to, formatStr) : "");
     setSelectedRange({ from, to });

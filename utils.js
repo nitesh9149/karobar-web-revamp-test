@@ -437,6 +437,10 @@ function getFilterKeywordFromDateRange(range) {
   }
 }
 
+const formatReportExcelDate = (date) => {
+  return date ? fd(date, "yyyy-MM-dd") : null;
+};
+
 export {
   cn,
   sleep,
@@ -471,4 +475,5 @@ export {
   formatNumberToMetricPrefix,
   getDateRangeFromFilterKeyword,
   getFilterKeywordFromDateRange,
+  formatReportExcelDate,
 };

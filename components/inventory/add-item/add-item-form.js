@@ -66,12 +66,12 @@ export const AddItemForm = ({
       toast({
         title: `Item ${isEditMode ? "updated" : "added"} successfully`,
       });
+      form.reset();
       if (isSaveAndNewMode) {
         const itemImage = form.getValues()?.images?.[0];
         if (itemImage?.preview) {
           URL.revokeObjectURL(itemImage.preview);
         }
-        form.reset();
         return setSaveAndNewMode(false);
       }
       router.push(`/inventory/item-detail/${data.idx}`);
@@ -164,8 +164,6 @@ export const AddItemForm = ({
       wholesaleQuantity: Number(initialvalues?.wholesale_quantity) || "",
       wholesalePrice: Number(initialvalues?.wholesale_price) || "",
       code: initialvalues?.code || "",
-      mfgDate: new Date(),
-      expiryDate: new Date(),
       asOfDate: new Date(),
       description: initialvalues?.description || "",
       images: initialvalues?.item_image
@@ -945,8 +943,6 @@ const addInventoryFormSchema = z
       .optional()
       .default(() => new Date()),
     batchName: z.string().optional(),
-    mfgDate: z.coerce.date(),
-    expiryDate: z.coerce.date(),
     hsn: z.coerce.number().optional(),
     gst: z.string().optional(),
     sac: z.string().optional(),

@@ -16,7 +16,15 @@ function InsightList({ style, isPlaceholderData, ...props }) {
   );
 }
 
-function InsightItem({ totalTransactions, name, totalAmount, children }) {
+function InsightItem({
+  totalTransactions,
+  name,
+  totalAmount,
+  children,
+  type,
+  totalQuantity,
+  primaryUnit,
+}) {
   const numberFormatter = useNumberFormatter();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
 
@@ -28,8 +36,22 @@ function InsightItem({ totalTransactions, name, totalAmount, children }) {
           {name}
         </BodyMd>
 
-        <BodySm>{numberFormatter(totalTransactions)} transactions</BodySm>
+        <BodySm>
+          {numberFormatter(totalQuantity ? totalQuantity : totalTransactions)}{" "}
+          {totalQuantity
+            ? `${primaryUnit || "units"} ${
+                type === "purchase"
+                  ? "purchased"
+                  : type === "sale"
+                  ? "sold"
+                  : ""
+              }`
+            : totalTransactions > 1
+            ? "transactions"
+            : "transaction"}
+        </BodySm>
       </div>
+
       <BodyMd as="span" className="flex-shrink-0 font-semibold">
         {currencyPositionFormatter(totalAmount)}
       </BodyMd>

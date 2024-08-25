@@ -8,8 +8,8 @@ const dateFormats = {
 };
 
 const calendarTypes = {
-  bs: "B.S.",
-  ad: "A.D.",
+  bs: "BS",
+  ad: "AD",
 };
 
 const numberFormats = {
