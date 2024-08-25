@@ -27,7 +27,7 @@ export const ExpenseCategoryPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection />
           <ReportPDFSeparator />
           <ReportPDFInfoSection>
-            <View style={pdfStyle.flexCol}>
+            <View style={pdfStyle.reportsLabelValueWrapper}>
               <Text style={pdfStyle.reportTitle}>Expense Categories</Text>
               <ReportPDFLabelValueDisplay
                 label="From"
@@ -42,11 +42,16 @@ export const ExpenseCategoryPdf = ({ reports, pdfProps }) => {
                 value={pdfProps?.toDate ? dateFormatter(pdfProps.toDate) : null}
               />
             </View>
-            <View style={pdfStyle.flexCol}>
+            <View style={pdfStyle.reportsLabelValueWrapper}>
               <ReportPDFLabelValueDisplay
                 label="Total Amount"
                 color="dark"
-                value={pdfProps?.totalAmount}
+                weight="500"
+                value={
+                  pdfProps?.totalAmount
+                    ? currencyPositionFormatter(pdfProps.totalAmount)
+                    : null
+                }
               />
             </View>
           </ReportPDFInfoSection>
@@ -66,7 +71,7 @@ export const ExpenseCategoryPdf = ({ reports, pdfProps }) => {
                 <PDFTableCell>{report?.name || PDF_FALLBACK_TEXT}</PDFTableCell>
                 <PDFTableCell>{report?.total_transactions ?? 0}</PDFTableCell>
                 <PDFTableCell>
-                  {currencyPositionFormatter(report?.totalAmount ?? 0)}
+                  {currencyPositionFormatter(report?.total_amount ?? 0)}
                 </PDFTableCell>
               </PDFTableRow>
             ))}

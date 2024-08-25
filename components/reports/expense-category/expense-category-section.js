@@ -15,18 +15,18 @@ import { ReportSectionHeaders } from "../report-section-headers";
 import { NotFoundSection } from "../not-found-section";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { format } from "date-fns";
-import {
-  incomeExpenseKeys,
-  useIncomeExpenseCategories,
-  useIncomeExpenseCategoriesOverview,
-} from "@/features/income-expense/queries-mutations";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { keepPreviousData } from "@tanstack/react-query";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { ExpenseCategoryPdf } from "./expense-category-pdf";
-import { getIncomeExpenseCategories } from "@/features/income-expense/services";
 import { TextHoverCard } from "@/components/hover-cards";
+import {
+  transactionRelatedKeys,
+  useReportsIncomeExpenseCategories,
+  useReportsIncomeExpenseCategoriesOverview,
+} from "@/features/reports/queries-mutations";
+import { getReportsIncomeExpenseCategories } from "@/features/reports/services";
 
 const EXPENSE_CATEGORY_COLUMN_MAP = [
   { column: "Category", accessor: (value) => value.name },
@@ -59,14 +59,14 @@ const IncomeExpenseCategorySection = ({ type = "income" }) => {
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
-    useIncomeExpenseCategories({
-      params: { ...filterObj },
-      options: {
+    useReportsIncomeExpenseCategories(
+      { ...filterObj },
+      {
         placeholderData: keepPreviousData,
-      },
-    });
+      }
+    );
 
-  const { data: overview } = useIncomeExpenseCategoriesOverview({
+  const { data: overview } = useReportsIncomeExpenseCategoriesOverview({
     ...filterObj,
   });
   const categoriesCount = data?.pages?.[0]?.count ?? 0;
@@ -89,15 +89,17 @@ const IncomeExpenseCategorySection = ({ type = "income" }) => {
             title={`${type === "income" ? "Income" : "Expense"} Category`}
             filterObj={filterObj}
             pdfProps={{
-              totalAmount: overview?.total_amount,
+              totalAmount: overview?.total,
               totalEntries: categoriesCount,
               fromDate: selectedDate?.from,
               toDate: selectedDate?.to,
             }}
             disabled={isLoading || categoriesCount < 1}
             columnMap={EXPENSE_CATEGORY_COLUMN_MAP}
-            fetchFn={getIncomeExpenseCategories}
-            querykeyFn={incomeExpenseKeys.infiniteCategoryList}
+            fetchFn={getReportsIncomeExpenseCategories}
+            querykeyFn={
+              transactionRelatedKeys.incomeExpenseCategoryInfiniteList
+            }
             pdfComponent={ExpenseCategoryPdf}
           />
           <div className="flex items-start justify-start flex-wrap gap-3">
