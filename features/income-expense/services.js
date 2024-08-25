@@ -21,12 +21,6 @@ function getAllIncomeExpenseCategories(params) {
   };
 }
 
-function getIncomeExpenseCategoriesDetail(idx) {
-  return async () => {
-    const response = await authAxios.get(`/income-expense-categories/${idx}/`);
-    return response.data;
-  };
-}
 async function createIncomeExpenseCategory(payload) {
   const response = await authAxios.post("/income-expense-categories/", payload);
   return response.data;
@@ -42,14 +36,7 @@ async function deleteIncomeExpenseCategory(idx) {
   const response = await authAxios.delete(`/income-expense-categories/${idx}/`);
   return response.data;
 }
-function getIncomeExpenseTransaction(params) {
-  return async ({ pageParam }) => {
-    const response = await authAxios.get("/transactions/", {
-      params: { page: pageParam, ...params },
-    });
-    return response.data;
-  };
-}
+
 function getIncomeExpenseTransactionOverview(params) {
   return async () => {
     const response = await authAxios.get("/reports/income-expense-overview/", {
@@ -86,13 +73,11 @@ async function deleteIncomeExpense(idx) {
 export {
   getIncomeExpenseCategories,
   getAllIncomeExpenseCategories,
-  getIncomeExpenseCategoriesDetail,
   createIncomeExpenseCategory,
   getIncomeExpenseTransactionOverview,
   getIncomeExpenseCategoryOverview,
   updateIncomeExpenseCategory,
   deleteIncomeExpenseCategory,
-  getIncomeExpenseTransaction,
   createIncomeExpense,
   updateIncomeExpense,
   deleteIncomeExpense,

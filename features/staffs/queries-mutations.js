@@ -16,7 +16,7 @@ import {
 function useInfiniteStaffs() {
   return useInfiniteQuery({
     initialPageParam: 1,
-    queryKey: ["staffs"],
+    queryKey: ["business", "staffs"],
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
@@ -27,7 +27,7 @@ function useInfiniteStaffs() {
 
 function usePermissions() {
   return useQuery({
-    queryKey: ["permissions"],
+    queryKey: ["business", "permissions"],
     queryFn: getPermissions(),
   });
 }
@@ -37,7 +37,7 @@ function useCreateOrUpdateStaff({ isEditMode = false, onSuccess, onError }) {
   return useMutation({
     mutationFn: isEditMode ? updateStaff : createStaff,
     onSuccess(data) {
-      queryClient.invalidateQueries({ queryKey: ["staffs"] });
+      queryClient.invalidateQueries({ queryKey: ["business", "staffs"] });
       onSuccess?.(data);
     },
     onError(errorResponse) {
@@ -51,7 +51,7 @@ function useDeleteStaff({ onSuccess }) {
   return useMutation({
     mutationFn: deleteStaff,
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["staffs"] });
+      queryClient.invalidateQueries({ queryKey: ["business", "staffs"] });
       onSuccess?.(data);
     },
   });
