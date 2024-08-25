@@ -89,7 +89,7 @@ const IncomeExpenseCategorySection = ({ type = "income" }) => {
             title={`${type === "income" ? "Income" : "Expense"} Category`}
             filterObj={filterObj}
             pdfProps={{
-              totalAmount: overview?.total_amount,
+              totalAmount: overview?.total,
               totalEntries: categoriesCount,
               fromDate: selectedDate?.from,
               toDate: selectedDate?.to,
