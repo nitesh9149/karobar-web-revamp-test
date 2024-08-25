@@ -1,15 +1,10 @@
-import {
-  DateRangeFilter,
-  useDateRangeFilter,
-} from "@/components/date-range-filter";
+import { DateRangeFilter } from "@/components/date-range-filter";
 import { Page } from "@/components/ui/page";
-import { DATE_FILTERS } from "@/data/constants";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import { useState } from "react";
 
 export default function Demo2() {
-  const [date, setDate] = useDateRangeFilter({
-    keyword: DATE_FILTERS.lastMonth,
-  });
+  const [date, setDate] = useState({ from: undefined, to: undefined });
 
   return (
     <Page>
