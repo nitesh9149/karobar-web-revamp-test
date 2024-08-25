@@ -19,6 +19,7 @@ import {
   AlertDialogCancel,
   AlertDialogContentBasic,
   AlertDialogFooter,
+  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useRouter } from "next/router";
 import {
@@ -32,20 +33,27 @@ import {
   INVOICE_TYPE_MESSAGE_TITLE,
   INVOICE_TYPE_TITLE,
 } from "../create-edit-invoice-form";
+import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
 function SalesTableActions({ children, idx, type }) {
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
+  const {
+    dropdownOpen,
+    dialogOpen,
+    setDropdownOpen,
+    handleDialogItemOpenChange,
+  } = useDialogWithDropdown();
   const router = useRouter();
 
   return (
     <>
-      <DropdownMenu>
+      <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
         <Tooltip>
           <DropdownMenuTrigger asChild>
             <TooltipTrigger asChild>{children}</TooltipTrigger>
           </DropdownMenuTrigger>
           <TooltipContent title="More Actions" />
         </Tooltip>
-        <DropdownMenuContent align="end">
+        <DropdownMenuContent align="end" hidden={dialogOpen}>
           <DropdownMenuItem
             onSelect={() => router.push(INVOICE_TYPE_LINK[type] + "/" + idx)}
           >
@@ -54,25 +62,17 @@ function SalesTableActions({ children, idx, type }) {
             </DropdownMenuIcon>
             Edit {INVOICE_TYPE_TITLE[type]}
           </DropdownMenuItem>
-          <DropdownMenuItem
-            onClick={() => {
-              setOpenDeleteModal(true);
+          <AlertDialogDeleteInvoice
+            openDeleteModal={openDeleteModal}
+            setOpenDeleteModal={() => {
+              setOpenDeleteModal(!openDeleteModal);
+              handleDialogItemOpenChange(!openDeleteModal);
             }}
-            intent="error"
-          >
-            <DropdownMenuIcon>
-              <TrashIcon />
-            </DropdownMenuIcon>
-            Delete {INVOICE_TYPE_TITLE[type]}
-          </DropdownMenuItem>
+            type={type}
+            idx={idx}
+          />
         </DropdownMenuContent>
       </DropdownMenu>
-      <AlertDialogDeleteInvoice
-        openDeleteModal={openDeleteModal}
-        setOpenDeleteModal={setOpenDeleteModal}
-        type={type}
-        idx={idx}
-      />
     </>
   );
 }
@@ -142,12 +142,20 @@ const AlertDialogDeleteInvoice = ({
     }
   }
   return (
-    <AlertDialog
-      open={openDeleteModal}
-      onOpenChange={() => {
-        setOpenDeleteModal(false);
-      }}
-    >
+    <AlertDialog open={openDeleteModal} onOpenChange={setOpenDeleteModal}>
+      <AlertDialogTrigger asChild>
+        <DropdownMenuItem
+          onSelect={(e) => {
+            e.preventDefault();
+          }}
+          intent="error"
+        >
+          <DropdownMenuIcon>
+            <TrashIcon />
+          </DropdownMenuIcon>
+          Delete {INVOICE_TYPE_TITLE[type]}
+        </DropdownMenuItem>
+      </AlertDialogTrigger>
       <AlertDialogContentBasic
         title={`Delete ${INVOICE_TYPE_TITLE[type]}?`}
         description="Are you sure you want to delete this transaction? The transaction
