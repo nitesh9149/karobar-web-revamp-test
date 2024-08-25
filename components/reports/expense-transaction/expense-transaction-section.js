@@ -64,7 +64,11 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
 
   const debouncedSearch = useDebounce(search);
 
-  const { data: categories } = useAllIncomeExpenseCategories({ type });
+  const { data: categories } = useAllIncomeExpenseCategories({
+    params: {
+      type,
+    },
+  });
 
   const filterObj = {
     type,
