@@ -32,7 +32,12 @@ const termsSchema = z.object({
   showOnInvoice: z.boolean().default(false).optional(),
 });
 
-const TermsAndConditionsForm = ({ initialvalues, mutationFn, ...props }) => {
+const TermsAndConditionsForm = ({
+  initialvalues,
+  mutate,
+  updateInvoiceSetting,
+  ...props
+}) => {
   const form = useForm({
     resolver: zodResolver(termsSchema),
     defaultValues: {
@@ -43,9 +48,15 @@ const TermsAndConditionsForm = ({ initialvalues, mutationFn, ...props }) => {
 
   function onSubmit(values) {
     const { terms, showOnInvoice } = values;
-    mutationFn({
-      terms_and_conditions: terms,
-      show_terms_and_condition_on_invoice: showOnInvoice,
+    updateInvoiceSetting({
+      termsAndConditions: terms,
+      showTermsAndConditionOnInvoice: showOnInvoice,
+    });
+    mutate({
+      meta: {
+        terms_and_conditions: terms,
+        show_terms_and_condition_on_invoice: showOnInvoice,
+      },
     });
   }
 
