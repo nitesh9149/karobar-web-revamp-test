@@ -9,6 +9,7 @@ import {
   getCashStatementOverview,
   getDiscountOverview,
   getPartyStatementOverview,
+  getReportsIncomeExpenseCategories,
   getReportsAllParty,
   getReportsBankStatment,
   getReportsCashStatment,
@@ -23,6 +24,9 @@ import {
   getReportsVATSale,
   getStockDetailOverview,
   getVATSaleOverview,
+  getReportsIncomeExpenseTransactions,
+  getIncomeExpenseOverview,
+  getIncomeExpenseCategoriesOverview,
 } from "./services";
 
 const reportKeys = {
@@ -34,6 +38,28 @@ export const transactionRelatedKeys = {
   dayBookInfiniteList: (params) => [
     ...transactionRelatedKeys.all,
     "day-book",
+    { ...params },
+  ],
+  incomeExpenseInfiniteList: (params) => [
+    ...transactionRelatedKeys.all,
+    "income-expense",
+    { ...params },
+  ],
+  incomeExpenseCategoryInfiniteList: (params) => [
+    ...transactionRelatedKeys.all,
+    "income-expense-category",
+    { ...params },
+  ],
+  incomeExpenseOverview: (params) => [
+    ...transactionRelatedKeys.all,
+    "income-expense",
+    "overview",
+    { ...params },
+  ],
+  incomeExpenseCategoryOverview: (params) => [
+    ...transactionRelatedKeys.all,
+    "income-expense-category",
+    "overview",
     { ...params },
   ],
 };
@@ -158,6 +184,30 @@ export const stockReportsKeys = {
     { ...params },
   ],
 };
+
+function useReportsIncomeExpenseList(params, options) {
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: transactionRelatedKeys.incomeExpenseInfiniteList(params),
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+    queryFn: getReportsIncomeExpenseTransactions(params),
+    ...options,
+  });
+}
+
+function useReportsIncomeExpenseCategories(params, options) {
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: transactionRelatedKeys.incomeExpenseCategoryInfiniteList(params),
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+    queryFn: getReportsIncomeExpenseCategories(params),
+    ...options,
+  });
+}
 
 function useReportsStockSummary(params, options) {
   return useInfiniteQuery({
@@ -357,8 +407,28 @@ function useReportsDiscountOverview(params, options) {
     ...options,
   });
 }
+function useReportsIncomeExpenseOverview(params, options) {
+  return useQuery({
+    initialPageParam: 1,
+    queryKey: transactionRelatedKeys.incomeExpenseOverview(params),
+    queryFn: getIncomeExpenseOverview(params),
+    placeholderData: keepPreviousData,
+    ...options,
+  });
+}
+function useReportsIncomeExpenseCategoriesOverview(params, options) {
+  return useQuery({
+    initialPageParam: 1,
+    queryKey: transactionRelatedKeys.incomeExpenseCategoryOverview(params),
+    queryFn: getIncomeExpenseCategoriesOverview(params),
+    placeholderData: keepPreviousData,
+    ...options,
+  });
+}
 
 export {
+  useReportsIncomeExpenseList,
+  useReportsIncomeExpenseCategories,
   useReportsStockSummary,
   useReportsStockDetailOverview,
   useReportsStockSummaryOverview,
@@ -378,4 +448,6 @@ export {
   useReportsCashStatementOverview,
   useReportsBankStatementOverview,
   useReportsDiscountOverview,
+  useReportsIncomeExpenseOverview,
+  useReportsIncomeExpenseCategoriesOverview,
 };

@@ -77,11 +77,11 @@ export const ExpenseTransactionPdf = ({ reports, pdfProps }) => {
                 <PDFTableRow key={report.idx}>
                   <PDFTableCell>
                     {report?.date
-                      ? dateFormatter(report.date, "MMM dd, yyyy")
+                      ? dateFormatter(report.date)
                       : PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
-                    {report?.category_name || PDF_FALLBACK_TEXT}
+                    {report?.category_title || PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
                     {report?.note || PDF_FALLBACK_TEXT}
