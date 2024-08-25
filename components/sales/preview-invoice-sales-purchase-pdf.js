@@ -380,7 +380,10 @@ const BillingDetailSection = ({ invoiceDetails, type = "standard" }) => {
         </View>
       )}
       {additionalCharges?.map((charge, i) => (
-        <View key={i} style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
+        <View
+          key={i}
+          style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}
+        >
           <PDFBodySm style={{ width: "90px" }}>{charge.title}</PDFBodySm>
           <PDFBodyNormal>
             {currencyPositionFormatter(charge.charge)}
@@ -483,7 +486,9 @@ const StandardPreviewInvoicePdf = ({
           <View style={{ height: 2.5, backgroundColor: "#3AB98D" }} />
         )}
         <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}>
-          <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
+          <View
+            style={{ ...pdfStyle.flexCol, gap: 18.5 * scale, height: "100%" }}
+          >
             <AmountDetailSection invoiceDetails={invoiceDetails} />
             <RemarksSection invoiceDetails={invoiceDetails} />
             <TermsSection invoiceSettings={invoiceSettings} />
