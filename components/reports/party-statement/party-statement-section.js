@@ -33,9 +33,10 @@ import {
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { PartyStatementPdf } from "./party-statement-pdf";
 import { getTransactions } from "@/features/transaction/services";
+import { formatReportExcelDate } from "@/utils";
 
 const PARTY_STATEMENT_COLUMN_MAP = [
-  { column: "Date", accessor: (value) => value?.date },
+  { column: "Date", accessor: (value) => formatReportExcelDate(value?.date) },
   {
     column: "Transaction Type",
     accessor: (value) => value?.type_name,

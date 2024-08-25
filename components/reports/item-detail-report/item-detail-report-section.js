@@ -34,9 +34,10 @@ import { DateTooltip } from "@/components/date-tooltip";
 import { ItemDetailPdf } from "./item-detail-pdf";
 import { getInventoryTransactionList } from "@/services/inventory";
 import { ReportCard, ReportCardWrapper } from "../report-card";
+import { formatReportExcelDate } from "@/utils";
 
 const STOCK_QUANTITY_COLUMN_MAP = [
-  { column: "Date", accessor: (value) => value?.date },
+  { column: "Date", accessor: (value) => formatReportExcelDate(value?.date) },
   {
     column: "Transaction Type",
     accessor: (value) => value?.type_title,
