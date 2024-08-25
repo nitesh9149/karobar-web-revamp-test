@@ -1,5 +1,24 @@
 import { authAxios } from "@/lib/axios";
 
+function getReportsIncomeExpenseTransactions(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get("/reports/income-expense/", {
+      params: { page: pageParam, ...params },
+    });
+    return response.data;
+  };
+}
+function getReportsIncomeExpenseCategories(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get(
+      "/reports/income-expense-categories/",
+      {
+        params: { page: pageParam, ...params },
+      }
+    );
+    return response.data;
+  };
+}
 function getReportsStockSummary(params) {
   return async ({ pageParam }) => {
     const response = await authAxios.get("/reports/stock-summary/", {
@@ -169,8 +188,29 @@ function getDiscountOverview(params) {
     return response.data;
   };
 }
+function getIncomeExpenseOverview(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get("/reports/income-expense-overview/", {
+      params: { page: pageParam, ...params },
+    });
+    return response.data;
+  };
+}
+function getIncomeExpenseCategoriesOverview(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get(
+      "/reports/income-expense-category-overview/",
+      {
+        params: { page: pageParam, ...params },
+      }
+    );
+    return response.data;
+  };
+}
 
 export {
+  getReportsIncomeExpenseTransactions,
+  getReportsIncomeExpenseCategories,
   getReportsStockSummary,
   getStockDetailOverview,
   getReportsStockSummaryOverview,
@@ -191,4 +231,6 @@ export {
   getCashStatementOverview,
   getBankStatementOverview,
   getDiscountOverview,
+  getIncomeExpenseOverview,
+  getIncomeExpenseCategoriesOverview,
 };
