@@ -1,14 +1,25 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { getCashFlow, getDashboardOverview } from "./services";
+import {
+  getCashFlow,
+  getDashboardOverview,
+  getExpensesCategoryBreakdown,
+  getInsightsChartData,
+  getItemsBreakdown,
+  getPartiesBreakdown,
+} from "./services";
+import { useUserStore } from "@/stores/user";
 
 export const dashboardKeys = {
   all: ["business", "dashboard"],
 };
 
 function useDashboardOverview() {
+  const calendarType = useUserStore((state) => state.preferences.calendarType);
+  const params = { calendarType };
   return useQuery({
-    queryKey: [...dashboardKeys.all, "overview"],
-    queryFn: getDashboardOverview,
+    queryKey: [...dashboardKeys.all, "overview", params],
+    queryFn: () => getDashboardOverview(params),
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -20,4 +31,57 @@ function useCashFlow({ params }) {
   });
 }
 
-export { useCashFlow, useDashboardOverview };
+function useInsightsChart(params = {}) {
+  const calendarType = useUserStore((state) => state.preferences.calendarType);
+  const newParams = { ...params, calendarType };
+  return useQuery({
+    queryKey: [...dashboardKeys.all, "insights", "chart", newParams],
+    placeholderData: keepPreviousData,
+    queryFn: () => getInsightsChartData(newParams),
+  });
+}
+
+function useExpenseCategoriesBreakdown(params = {}) {
+  const calendarType = useUserStore((state) => state.preferences.calendarType);
+  const newParams = { ...params, calendarType };
+  return useQuery({
+    queryKey: [
+      dashboardKeys.all,
+      "expense",
+      "category",
+      "breakdown",
+      newParams,
+    ],
+    placeholderData: keepPreviousData,
+    queryFn: () => getExpensesCategoryBreakdown(newParams),
+  });
+}
+
+function usePartiesBreakdown(params = {}) {
+  const calendarType = useUserStore((state) => state.preferences.calendarType);
+  const newParams = { ...params, calendarType };
+  return useQuery({
+    queryKey: [dashboardKeys.all, "party", "breakdown", newParams],
+    placeholderData: keepPreviousData,
+    queryFn: () => getPartiesBreakdown(newParams),
+  });
+}
+
+function useItemsBreakDown(params = {}) {
+  const calendarType = useUserStore((state) => state.preferences.calendarType);
+  const newParams = { ...params, calendarType };
+  return useQuery({
+    queryKey: [dashboardKeys.all, "items", "breakdown", newParams],
+    placeholderData: keepPreviousData,
+    queryFn: () => getItemsBreakdown(newParams),
+  });
+}
+
+export {
+  useCashFlow,
+  useDashboardOverview,
+  useExpenseCategoriesBreakdown,
+  usePartiesBreakdown,
+  useItemsBreakDown,
+  useInsightsChart,
+};

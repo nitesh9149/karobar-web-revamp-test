@@ -14,13 +14,12 @@ import {
 } from "@/features/dashboard/components/dashboard-card";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { AccountsBreakDownCard } from "@/features/dashboard/components/accounts-breakdown-card";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { authAxios } from "@/lib/axios";
 import {
   InsightItem,
   InsightItemSkeleton,
   InsightList,
 } from "@/features/dashboard/components/insight-item";
+import { useExpenseCategoriesBreakdown } from "@/features/dashboard/queries-mutations";
 
 export default function ExpenseInsightsPage() {
   const [duration, setDuration] = useState(INSIGHT_DURATIONS.daily);
@@ -80,27 +79,6 @@ function CategoriesBreakDownCard({ duration }) {
       </DashboardContent>
     </DashboardCard>
   ) : null;
-}
-
-function useExpenseCategoriesBreakdown(params = {}) {
-  return useQuery({
-    queryKey: [
-      "business",
-      "dashboard",
-      "expense",
-      "category",
-      "breakdown",
-      params,
-    ],
-
-    placeholderData: keepPreviousData,
-    queryFn: async () => {
-      const response = await authAxios.get("/reports/expenses-breakdown/", {
-        params,
-      });
-      return response.data;
-    },
-  });
 }
 
 DashboardLayoutWrapper(ExpenseInsightsPage);

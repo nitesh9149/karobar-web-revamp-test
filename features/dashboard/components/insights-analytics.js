@@ -16,9 +16,8 @@ import {
 } from "recharts";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { formatNumberToMetricPrefix } from "@/utils";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { authAxios } from "@/lib/axios";
 import { INSIGHT_DURATIONS } from "./insights-page-actions";
+import { useInsightsChart } from "../queries-mutations";
 
 const TYPE_TITLE_MAPPING = {
   sale: "Total Sales",
@@ -171,18 +170,4 @@ function CustomToolTip({ active, payload, label }) {
       </div>
     );
   }
-}
-
-function useInsightsChart(params = {}) {
-  return useQuery({
-    queryKey: ["business", "insights", "chart", params],
-    placeholderData: keepPreviousData,
-    queryFn: async () => {
-      const response = await authAxios.get("/reports/ad-chart/", {
-        params,
-      });
-
-      return response.data;
-    },
-  });
 }
