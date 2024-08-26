@@ -71,13 +71,10 @@ export function AddTransactionDropdownMenu({
         }
       >
         {isPersonalFinance || hideSales ? null : (
-          <DropdownMenuItem
-            onSelect={(e) => {
-              e.preventDefault();
-              router.push("/sales-invoices/create-sales");
-            }}
-          >
-            <DropdownMenuIcon>
+          <DropdownMenuItemLink
+            party={party}
+            href="/sales-invoices/create-sales"
+            icon={
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="16"
@@ -103,19 +100,17 @@ export function AddTransactionDropdownMenu({
                   ></path>
                 </g>
               </svg>
-            </DropdownMenuIcon>
+            }
+          >
             Sales Invoice
-          </DropdownMenuItem>
+          </DropdownMenuItemLink>
         )}
 
         {isPersonalFinance || hidePurchase ? null : (
-          <DropdownMenuItem
-            onSelect={(e) => {
-              e.preventDefault();
-              router.push("/purchase/create-purchase");
-            }}
-          >
-            <DropdownMenuIcon>
+          <DropdownMenuItemLink
+            party={party}
+            href="/purchase/create-purchase"
+            icon={
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="16"
@@ -141,9 +136,10 @@ export function AddTransactionDropdownMenu({
                   ></path>
                 </g>
               </svg>
-            </DropdownMenuIcon>
+            }
+          >
             Purchase
-          </DropdownMenuItem>
+          </DropdownMenuItemLink>
         )}
 
         <PaymentInOutDropdownMenuItem
@@ -165,13 +161,9 @@ export function AddTransactionDropdownMenu({
         />
 
         {isPersonalFinance ? null : (
-          <DropdownMenuItem
-            onSelect={(e) => {
-              e.preventDefault();
-              router.push("/quotations/create-quotation");
-            }}
-          >
-            <DropdownMenuIcon>
+          <DropdownMenuItemLink
+            party={party}
+            icon={
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="16"
@@ -197,19 +189,17 @@ export function AddTransactionDropdownMenu({
                   ></path>
                 </g>
               </svg>
-            </DropdownMenuIcon>
+            }
+            href="/quotations/create-quotation"
+          >
             Quotation
-          </DropdownMenuItem>
+          </DropdownMenuItemLink>
         )}
 
         {isPersonalFinance ? null : (
-          <DropdownMenuItem
-            onSelect={(e) => {
-              e.preventDefault();
-              router.push("/sales-return/create-sales-return");
-            }}
-          >
-            <DropdownMenuIcon>
+          <DropdownMenuItemLink
+            party={party}
+            icon={
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="16"
@@ -228,18 +218,17 @@ export function AddTransactionDropdownMenu({
                   d="M11.23 9.93v.82c.976 0 1.77-.79 1.77-1.76 0-.971-.794-1.761-1.77-1.761h-.65l.4-.399-.583-.58L9 7.64l1.397 1.389.584-.58-.401-.4h.65c.52 0 .945.422.945.94 0 .519-.424.94-.945.94z"
                 ></path>
               </svg>
-            </DropdownMenuIcon>
+            }
+            href="/sales-return/create-sales-return"
+          >
             Sales Return
-          </DropdownMenuItem>
+          </DropdownMenuItemLink>
         )}
 
         {isPersonalFinance ? null : (
-          <DropdownMenuItem
-            onSelect={() =>
-              router.push("/purchase-return/create-purchase-return")
-            }
-          >
-            <DropdownMenuIcon>
+          <DropdownMenuItemLink
+            party={party}
+            icon={
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="16"
@@ -262,9 +251,11 @@ export function AddTransactionDropdownMenu({
                   d="M10 4H6M7.5 5.5L6 4l1.5-1.5"
                 ></path>
               </svg>
-            </DropdownMenuIcon>
+            }
+            href="/purchase-return/create-purchase-return"
+          >
             Purchase Return
-          </DropdownMenuItem>
+          </DropdownMenuItemLink>
         )}
 
         {party || hideExpense ? null : (
@@ -288,6 +279,28 @@ export function AddTransactionDropdownMenu({
         )}
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+function DropdownMenuItemLink({ party, href, icon, children }) {
+  const router = useRouter();
+
+  return (
+    <DropdownMenuItem
+      onSelect={(e) => {
+        e.preventDefault();
+
+        const params = new URLSearchParams();
+        if (party) {
+          const partyId = router.query.id;
+          params.set("partyId", partyId);
+        }
+        router.push(`${href}?${params.toString()}`);
+      }}
+    >
+      <DropdownMenuIcon>{icon}</DropdownMenuIcon>
+      {children}
+    </DropdownMenuItem>
   );
 }
 
