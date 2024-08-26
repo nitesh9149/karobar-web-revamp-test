@@ -32,10 +32,7 @@ import { NoInvoiceEmptyView } from "@/components/no-invoice-empty-view";
 import { useInView } from "react-intersection-observer";
 import { DateTooltip } from "@/components/date-tooltip";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import {
-  ImageGridWithPreviews,
-  ImagePreview,
-} from "@/components/image-preview";
+import { ImageGridWithPreviews } from "@/components/image-preview";
 import {
   Dialog,
   DialogContentBordered,
@@ -160,6 +157,7 @@ function ViewDueAmountAndPeriod({ totalAmount, usedAmount, dueDate }) {
     TABLE_FALLBACK_TEXT
   );
 }
+
 const SalesTableRow = ({ sale, isQuotation }) => {
   const [showSalesDialog, setShowSalesDialog] = useState(false);
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
@@ -176,6 +174,7 @@ const SalesTableRow = ({ sale, isQuotation }) => {
     type,
     from_account_name,
   } = sale;
+
   const currencyFormatter = useCurrencyPositionFormatter();
   return (
     <>
@@ -306,12 +305,14 @@ const SalesDialogContent = ({
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   const numberToWordFormatter = useNumberToWordFormatter();
   const targetRef = useRef(null);
+
   const { business, invoiceSettings } = useBusinessStore(
     useShallow((state) => ({
       business: state.business,
       invoiceSettings: state.settings.invoiceSettings,
     }))
   );
+
   const isQuotation = type === "estimate";
 
   const { data: paymentMethods } = usePaymentAccounts();
@@ -696,6 +697,7 @@ const SalesDialogContent = ({
     </>
   );
 };
+
 const AlertDialogDeleteInvoice = ({
   openDeleteModal,
   setOpenDeleteModal,
@@ -880,4 +882,4 @@ const SalesDialogSkeleton = () => {
   );
 };
 
-export { SalesTable, ViewDueAmountAndPeriod };
+export { SalesTable, ViewDueAmountAndPeriod, SalesDialogContent };

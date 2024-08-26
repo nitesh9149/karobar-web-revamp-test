@@ -34,7 +34,11 @@ import {
 import { useDebounce } from "@/hooks/use-debounce";
 import { getInvoiceStatus } from "@/utils";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
-import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContentBordered,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { ImageGridWithPreviews } from "@/components/image-preview";
 import { usePartyDetail } from "../queries-mutations";
 import {
@@ -52,6 +56,8 @@ import { getPartyStatus } from "../utils";
 import { BALANCE_CLASSNAME_MAPPINGS } from "../constants";
 import { useBusinessStore } from "@/stores/business";
 import { AddTransactionDropdownMenu } from "@/components/add-transaction-dropdown-menu";
+import { SalesDialogContent } from "@/components/sales/sales-invoices/sales-table";
+import { INVOICE_TYPE_TITLE } from "@/components/sales/create-edit-invoice-form";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -317,6 +323,29 @@ function PartyTransactionRow({ transaction, paymentAccounts }) {
               setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
             />
           </PaymentDialogContent>
+        </Dialog>
+      )}
+
+      {Object.keys(INVOICE_TYPE_TITLE).includes(transaction.type) && (
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogContentBordered
+            hidden={deleteConfirmationDialogOpen}
+            className="max-w-[1100px] bg-background"
+            title={
+              INVOICE_TYPE_TITLE[transaction.type] + " #" + transaction.number
+            }
+            headerClassName="bg-secondary"
+          >
+            <SalesDialogContent
+              idx={transaction.idx}
+              type={transaction.type}
+              openDeleteModal={deleteConfirmationDialogOpen}
+              setOpenDeleteModal={setDeleteConfirmationDialogOpen}
+              afterSuccess={() => {
+                setOpen(false);
+              }}
+            />
+          </DialogContentBordered>
         </Dialog>
       )}
     </Fragment>

@@ -1516,6 +1516,7 @@ const INVOICE_TYPE_TITLE = {
   purchase: "Purchase Bill",
   "purchase-return": "Purchase Return",
 };
+
 const INVOICE_TYPE_MESSAGE_TITLE = {
   sale: "Sales invoice",
   "sale-return": "Sales return",
@@ -1523,6 +1524,7 @@ const INVOICE_TYPE_MESSAGE_TITLE = {
   purchase: "Purchase bill",
   "purchase-return": "Purchase return",
 };
+
 const INVOICE_TYPE_LINK = {
   sale: "/sales-invoices",
   "sale-return": "/sales-return",
@@ -1530,6 +1532,7 @@ const INVOICE_TYPE_LINK = {
   purchase: "/purchase",
   "purchase-return": "/purchase-return",
 };
+
 const INVOICE_TYPE_NUMBER = {
   sale: "Invoice No.",
   "sale-return": "Return No.",
@@ -1537,12 +1540,14 @@ const INVOICE_TYPE_NUMBER = {
   purchase: "Bill No.",
   "purchase-return": "Return No.",
 };
+
 const INVOICE_TYPE_AMOUNT = {
   sale: "Received",
   "sale-return": "Paid",
   purchase: "Paid",
   "purchase-return": "Received",
 };
+
 export {
   CreateEditInvoiceForm,
   INVOICE_TYPE_TITLE,
