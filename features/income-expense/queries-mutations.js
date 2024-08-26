@@ -4,12 +4,10 @@ import {
   createIncomeExpenseCategory,
   deleteIncomeExpense,
   deleteIncomeExpenseCategory,
-  getIncomeExpenseCategoriesDetail,
   getIncomeExpenseCategories,
   updateIncomeExpense,
   updateIncomeExpenseCategory,
   getAllIncomeExpenseCategories,
-  getIncomeExpenseTransaction,
   getIncomeExpenseTransactionOverview,
   getIncomeExpenseCategoryOverview,
 } from "./services";
@@ -22,22 +20,13 @@ import {
 } from "@tanstack/react-query";
 
 const incomeExpenseKeys = {
-  all: ["business", "transaction"],
-
-  lists: () => [...incomeExpenseKeys.all, "list"],
-  infiniteLists: () => [...incomeExpenseKeys.lists(), "infinite"],
+  all: ["business", "income-expense"],
   categoryLists: () => [...incomeExpenseKeys.all, "category", "list"],
   infiniteCategoryLists: () => [
     ...incomeExpenseKeys.categoryLists(),
     "infinite",
   ],
   categoryDetails: () => [...incomeExpenseKeys.all, "category", "detail"],
-
-  list: (filters) => [...incomeExpenseKeys.lists(), { filters }],
-  infiniteList: (filters) => [
-    ...incomeExpenseKeys.infiniteLists(),
-    { filters },
-  ],
   categoryList: (filters) => [
     ...incomeExpenseKeys.categoryLists(),
     { filters },
@@ -47,9 +36,6 @@ const incomeExpenseKeys = {
     filters,
   ],
   categoryDetail: (id) => [...incomeExpenseKeys.categoryDetails(), id],
-
-  details: () => [...incomeExpenseKeys.all, "detail"],
-  detail: (id) => [...incomeExpenseKeys.details(), id],
 };
 
 function useIncomeExpenseCategories({ params, options } = {}) {
@@ -73,24 +59,6 @@ function useAllIncomeExpenseCategories({ params } = {}) {
   });
 }
 
-function useIncomeExpenseCategoriesDetail(idx) {
-  return useQuery({
-    queryKey: incomeExpenseKeys.categoryDetail(idx),
-    enabled: idx ? true : false,
-    queryFn: getIncomeExpenseCategoriesDetail(idx),
-  });
-}
-function useIncomeExpenseTransactions({ params, options } = {}) {
-  return useInfiniteQuery({
-    initialPageParam: 1,
-    queryKey: incomeExpenseKeys.infiniteList(params),
-    getNextPageParam(lastPage, allPages) {
-      return lastPage.next ? allPages.length + 1 : undefined;
-    },
-    queryFn: getIncomeExpenseTransaction(params),
-    ...options,
-  });
-}
 function useIncomeExpenseTransactionsOverview(params) {
   return useQuery({
     queryKey: ["income-expense-transactions", "overview", params],
@@ -184,8 +152,6 @@ function useDeleteIncomeExpense({
 export {
   useIncomeExpenseCategories,
   useAllIncomeExpenseCategories,
-  useIncomeExpenseCategoriesDetail,
-  useIncomeExpenseTransactions,
   useIncomeExpenseTransactionsOverview,
   useIncomeExpenseCategoriesOverview,
   useCreateOrUpdateIncomeExpenseCategory,
