@@ -564,6 +564,7 @@ export {
   usePDFStyle,
   PDF_SCALE_MAP,
   PDF_FALLBACK_TEXT,
+  PDFEllipsis,
   PDFHeaderSection,
   PDFTitle,
   PDFHeadingLg,
