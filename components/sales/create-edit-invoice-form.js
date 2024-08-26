@@ -534,7 +534,7 @@ function CreateEditInvoiceForm({
     formData.append("date", formatISO(new Date(data.date)));
     formData.append("party", data.party.idx === "cash" ? "" : data.party.idx);
     formData.append("note", data.remarks);
-    formData.append("billing_total", subtotal);
+    formData.append("billing_total", subtotal.toFixed(2));
     formData.append("total_amount", data.totalAmount);
 
     formData.append(

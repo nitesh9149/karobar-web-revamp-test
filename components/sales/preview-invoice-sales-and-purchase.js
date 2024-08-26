@@ -60,6 +60,24 @@ const PreviewInvoice = () => {
     };
   };
 
+  const defaultInvoiceStyle = invoiceSettings?.defaultInvoiceStyle;
+
+  const previewInvoiceStyle =
+    defaultInvoiceStyle.style === "compact" ? (
+      <CompactPreviewInvoicePdf
+        invoiceSettings={invoiceSettings}
+        invoiceDetails={invoiceDetails}
+        accountDetail={accountDetail}
+      />
+    ) : (
+      <StandardPreviewInvoicePdf
+        invoiceSettings={invoiceSettings}
+        invoiceDetails={invoiceDetails}
+        accountDetail={accountDetail}
+      />
+    );
+
+
   const contextValues = {
     preferences,
     business,
@@ -87,11 +105,7 @@ const PreviewInvoice = () => {
           <PDFDownloadLink
             document={
               <BridgeContextProvider value={contextValues}>
-                <StandardPreviewInvoicePdf
-                  invoiceSettings={invoiceSettings}
-                  invoiceDetails={invoiceDetails}
-                  accountDetail={accountDetail}
-                />
+                {previewInvoiceStyle}
               </BridgeContextProvider>
             }
             fileName={`${invoiceDetails?.party_details?.name} ${
@@ -117,11 +131,7 @@ const PreviewInvoice = () => {
           <BlobProvider
             document={
               <BridgeContextProvider value={contextValues}>
-                <StandardPreviewInvoicePdf
-                  invoiceSettings={invoiceSettings}
-                  invoiceDetails={invoiceDetails}
-                  accountDetail={accountDetail}
-                />
+                {previewInvoiceStyle}
               </BridgeContextProvider>
             }
           >
@@ -156,11 +166,7 @@ const PreviewInvoice = () => {
       <BlobProvider
         document={
           <BridgeContextProvider value={contextValues}>
-            <StandardPreviewInvoicePdf
-              invoiceSettings={invoiceSettings}
-              invoiceDetails={invoiceDetails}
-              accountDetail={accountDetail}
-            />
+            {previewInvoiceStyle}
           </BridgeContextProvider>
         }
       >

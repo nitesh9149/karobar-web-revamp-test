@@ -91,6 +91,7 @@ const usePDFStyle = () => {
       borderRadius: 4,
     },
     karobarLogo: { width: 78 * scale, height: 24 * scale },
+    compactKarobarLogo: { width: 63 * scale, height: 18 * scale },
     signature: {
       width: 80 * scale,
       height: 50 * scale,
@@ -250,20 +251,18 @@ const PDFCompactHeaderSection = () => {
             {invoiceSettings?.showPhoneNumberOnInvoice &&
               business?.phoneNumber && (
                 <>
-                  <PDFBodySm fontSize={7 * scale}>
-                    {business.phoneNumber}
-                  </PDFBodySm>
+                  <PDFBodySmCompact>{business.phoneNumber}</PDFBodySmCompact>
                   <PDFEllipsis />
                 </>
               )}
             {invoiceSettings?.showEmailOnInvoice && business?.email && (
               <>
-                <PDFBodySm fontSize={7 * scale}>{business.email}</PDFBodySm>
+                <PDFBodySmCompact>{business.email}</PDFBodySmCompact>
                 <PDFEllipsis />
               </>
             )}
             {invoiceSettings?.showAddressOnInvoice && business?.address && (
-              <PDFBodySm fontSize={7 * scale}>{business.address}</PDFBodySm>
+              <PDFBodySmCompact>{business.address}</PDFBodySmCompact>
             )}
           </View>
         </View>
@@ -271,7 +270,7 @@ const PDFCompactHeaderSection = () => {
       {!invoiceSettings?.hideKarobarBranding && (
         <View>
           <Image
-            style={pdfStyle.karobarLogo}
+            style={pdfStyle.compactKarobarLogo}
             src="/img/karobar-branding.png"
             alt="logo of Karobar"
           />
@@ -336,25 +335,13 @@ const PDFHeadingLg = ({ children, fontSize }) => {
   );
 };
 
-const PDFHeadingMd = ({ children }) => {
+const PDFHeadingMd = ({ children, fontSize }) => {
   const fontFamily = getFontFamily(children);
   const { pdfStyle } = usePDFStyle();
-  return <Text style={{ ...pdfStyle.headingMd, fontFamily }}>{children}</Text>;
-};
-
-const PDFBodyMd = ({ children }) => {
-  const { pdfStyle } = usePDFStyle();
-  const fontFamily = getFontFamily(children);
-  return <Text style={{ ...pdfStyle.bodyMd, fontFamily }}>{children}</Text>;
-};
-const PDFBodyNormal = ({ children, fontSize }) => {
-  const { pdfStyle } = usePDFStyle();
-  const fontFamily = getFontFamily(children);
   return (
     <Text
       style={{
-        ...pdfStyle.bodySm,
-        color: "#211f26",
+        ...pdfStyle.headingMd,
         fontFamily,
         ...(fontSize && {
           fontSize: fontSize,
@@ -365,7 +352,13 @@ const PDFBodyNormal = ({ children, fontSize }) => {
     </Text>
   );
 };
-const PDFBodySm = ({ children, fontSize }) => {
+
+const PDFBodyMd = ({ children }) => {
+  const { pdfStyle } = usePDFStyle();
+  const fontFamily = getFontFamily(children);
+  return <Text style={{ ...pdfStyle.bodyMd, fontFamily }}>{children}</Text>;
+};
+const PDFBodyNormal = ({ children }) => {
   const { pdfStyle } = usePDFStyle();
   const fontFamily = getFontFamily(children);
   return (
@@ -373,9 +366,52 @@ const PDFBodySm = ({ children, fontSize }) => {
       style={{
         ...pdfStyle.bodySm,
         fontFamily,
-        ...(fontSize && {
-          fontSize: fontSize,
-        }),
+        color: "#211f26"
+      }}
+    >
+      {children}
+    </Text>
+  );
+};
+const PDFBodyNormalCompact = ({ children }) => {
+  const { pdfStyle, scale } = usePDFStyle();
+  const fontFamily = getFontFamily(children);
+  return (
+    <Text
+      style={{
+        ...pdfStyle.bodySm,
+        color: "#211f26",
+        fontFamily,
+        fontSize: 7 * scale,
+      }}
+    >
+      {children}
+    </Text>
+  );
+};
+const PDFBodySm = ({ children }) => {
+  const { pdfStyle } = usePDFStyle();
+  const fontFamily = getFontFamily(children);
+  return (
+    <Text
+      style={{
+        ...pdfStyle.bodySm,
+        fontFamily,
+      }}
+    >
+      {children}
+    </Text>
+  );
+};
+const PDFBodySmCompact = ({ children }) => {
+  const { pdfStyle, scale } = usePDFStyle();
+  const fontFamily = getFontFamily(children);
+  return (
+    <Text
+      style={{
+        ...pdfStyle.bodySm,
+        fontFamily,
+        fontSize: 7 * scale,
       }}
     >
       {children}
@@ -461,7 +497,6 @@ const PDFInvoiceTableHead = ({
   textAlign = "center",
   backgroundColor,
   borderRightWidth = 1,
-  color,
 }) => {
   const { pdfStyle, scale } = usePDFStyle();
   return (
@@ -478,8 +513,40 @@ const PDFInvoiceTableHead = ({
       <Text
         style={{
           ...pdfStyle.bodyMd,
-          color: color,
+          color: "#ffffff",
           fontSize: 7 * scale,
+          textAlign: textAlign,
+        }}
+      >
+        {children}
+      </Text>
+    </View>
+  );
+};
+const PDFInvoiceTableHeadCompact = ({
+  children,
+  flexBasis = "17%",
+  flexValue = 1,
+  textAlign = "center",
+  borderRightWidth = 1,
+}) => {
+  const { pdfStyle, scale } = usePDFStyle();
+  return (
+    <View
+      style={{
+        flex: flexValue,
+        flexBasis: flexBasis,
+        padding: 6,
+        backgroundColor: "#FAF9FB",
+        borderColor: "#E6E3E9",
+        borderRightWidth: borderRightWidth,
+      }}
+    >
+      <Text
+        style={{
+          ...pdfStyle.bodyMd,
+          color: "#211F26",
+          fontSize: 6 * scale,
           textAlign: textAlign,
         }}
       >
@@ -553,6 +620,42 @@ const PDFInvoiceTableCell = ({
     </View>
   );
 };
+const PDFInvoiceTableCellCompact = ({
+  children,
+  flexBasis = "17%",
+  flexValue = 1,
+  borderRightWidth = 1,
+  textAlign = "center",
+}) => {
+  const fontFamily = getFontFamily(children);
+  const { pdfStyle, scale } = usePDFStyle();
+  return (
+    <View
+      style={{
+        flex: flexValue,
+        padding: 6,
+        flexBasis: flexBasis,
+        borderColor: "#E6E3E9",
+        borderLeftWidth: 0,
+        borderRightWidth: borderRightWidth,
+        borderBottomWidth: 0,
+        borderTopWidth: 0.5,
+      }}
+    >
+      <Text
+        style={{
+          ...pdfStyle.bodySm,
+          color: "#211F26",
+          fontSize: 6 * scale,
+          textAlign: textAlign,
+          fontFamily,
+        }}
+      >
+        {children}
+      </Text>
+    </View>
+  );
+};
 const PDFInvoiceTableSubcell = ({ children }) => {
   const fontFamily = getFontFamily(children);
   const { pdfStyle, scale } = usePDFStyle();
@@ -593,4 +696,8 @@ export {
   PDFInvoiceTableSubcell,
   PDFCompactHeaderSection,
   PDFBodyNormal,
+  PDFBodySmCompact,
+  PDFBodyNormalCompact,
+  PDFInvoiceTableHeadCompact,
+  PDFInvoiceTableCellCompact,
 };

@@ -13,6 +13,7 @@ import { debounce } from "lodash";
 import Image from "next/image";
 import React, { useEffect, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
+import { InvoiceStyleCompact, InvoiceStyleStandard } from "./invoice-style";
 
 export const ManageStylesAndColorsSection = () => {
   const { updateInvoiceSettings, invoiceSettings } = useBusinessStore(
@@ -209,15 +210,13 @@ export const ManageStylesAndColorsSection = () => {
           </div>
         </div>
       </div>
-      <div className="p-4 rounded-4 border border-soft bg-background w-full">
-        <figure className="relative overflow-hidden aspect-[0.8]">
-          <Image
-            key={selectedStyle}
-            src={`/img/${selectedStyle}-invoice.png`}
-            alt=""
-            fill
-          />
-        </figure>
+      <div className="p-8 rounded-4 border border-soft bg-background w-full">
+        {selectedStyle === "standard" && (
+          <InvoiceStyleStandard currentColor={currentColor} />
+        )}
+        {selectedStyle === "compact" && (
+          <InvoiceStyleCompact />
+        )}
       </div>
     </div>
   );
