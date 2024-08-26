@@ -13,6 +13,10 @@ import { DATE_FILTERS } from "@/data/constants";
 import { format, isAfter, isBefore, isValid, parse } from "date-fns";
 
 function CalendarRangePopover({ selected, onSelect }) {
+  const [month, setMonth] = React.useState(
+    selected?.from ?? selected?.to ?? new Date()
+  );
+
   const [selectedRange, setSelectedRange] = React.useState({
     from: selected.from,
     to: selected.to,
@@ -67,9 +71,11 @@ function CalendarRangePopover({ selected, onSelect }) {
     setToValue(nextValue);
   }
 
-  function updateCalendarFilterWithRange(calendarFilterOption) {
+  function updateCalendarFilterWithRange(filterKeyword) {
     const formatStr = "MMM dd, yyyy";
-    const { from, to } = getDateRangeFromFilterKeyword(calendarFilterOption);
+    const { from, to } = getDateRangeFromFilterKeyword(filterKeyword);
+
+    from && setMonth(from);
     setFromValue(from ? format(from, formatStr) : "");
     setToValue(to ? format(to, formatStr) : "");
     setSelectedRange({ from, to });
@@ -186,6 +192,8 @@ function CalendarRangePopover({ selected, onSelect }) {
               today={false}
               selected={selectedRange}
               onSelect={handleCalendarRange}
+              month={month}
+              onMonthChange={setMonth}
               className="w-full border-soft bg-inherit shadow-none"
             />
           </div>

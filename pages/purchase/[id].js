@@ -2,15 +2,6 @@ import { SettingsIcon } from "@/components/icons";
 import { CreateEditInvoiceForm } from "@/components/sales/create-edit-invoice-form";
 import { IconButton } from "@/components/ui/icon-button";
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
-import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableHead,
-  TableHeader,
-  TableRow,
-  TableSkeleton,
-} from "@/components/ui/table";
 import {
   Tooltip,
   TooltipContent,

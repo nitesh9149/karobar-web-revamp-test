@@ -46,14 +46,14 @@ export const LowStockPdf = ({ reports, pdfProps }) => {
           <PDFTable>
             <PDFTableRow>
               <PDFTableHead>Item Name</PDFTableHead>
-              <PDFTableHead>Low Stock QTY</PDFTableHead>
+              <PDFTableHead>Stock QTY.</PDFTableHead>
             </PDFTableRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>
                 <PDFTableCell>{report?.name || PDF_FALLBACK_TEXT}</PDFTableCell>
                 <PDFTableCell>
                   {report?.low_stock
-                    ? `${quantityFormatter(report.low_stock ?? 0)} ${
+                    ? `${quantityFormatter(report.net_quantity ?? 0)} ${
                         report?.primary_unit_title || ""
                       }`
                     : PDF_FALLBACK_TEXT}

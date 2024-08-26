@@ -515,6 +515,6 @@ const pricingOptions = [
     title: "Item Wise Discount",
     value: "itemWiseDiscount",
     mutateValue: "item_wise_discount",
-    info: "It enables you to apply discount separately for ach item in your sales and purchase transactions. You can use it if you are giving discount on each item separately.",
+    info: "It enables you to apply discount separately for each item in your sales and purchase transactions. You can use it if you are giving discount on each item separately.",
   },
 ];

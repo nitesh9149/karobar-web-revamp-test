@@ -326,6 +326,7 @@ export const AddItemForm = ({
                 <FormControl>
                   <Input
                     autoFocus={!isEditMode}
+                    maxLength="100"
                     placeholder="eg. Noodles"
                     {...field}
                   />

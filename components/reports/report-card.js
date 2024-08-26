@@ -9,6 +9,7 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 const ReportCard = ({
   amount,
   type = "cash",
+  primaryUnit,
   description,
   info,
   amountClassName,
@@ -20,7 +21,7 @@ const ReportCard = ({
         {type === "cash"
           ? currencyFormatter(amount ?? 0)
           : type === "stock"
-          ? `${amount} pcs`
+          ? `${amount} ${primaryUnit ?? ""}`
           : `${amount} Entries`}
       </HeadingSm>
       <div className="flex items-center gap-1.5">

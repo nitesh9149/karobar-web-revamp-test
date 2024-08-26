@@ -1,15 +1,49 @@
-import { DateRangeFilter } from "@/components/date-range-filter";
+import {
+  DateRangeFilter,
+  useDateRangeFilter,
+} from "@/components/date-range-filter";
+import { Form, FormField, FormItem, FormLabel } from "@/components/ui/form";
+import { DatePicker } from "@/components/ui/input";
 import { Page } from "@/components/ui/page";
+import { DATE_FILTERS } from "@/data/constants";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { useState } from "react";
+import { useForm } from "react-hook-form";
 
 export default function Demo2() {
-  const [date, setDate] = useState({ from: undefined, to: undefined });
+  const [date, setSelectedDate] = useDateRangeFilter({
+    keyword: DATE_FILTERS.thisMonth,
+  });
+
+  const form = useForm({
+    defaultValues: {
+      date: new Date(),
+    },
+  });
+
+  function onSubmit(values) {
+    console.log({ values });
+  }
 
   return (
     <Page>
-      <DateRangeFilter selected={date} onSelect={setDate} />
-      <p>{JSON.stringify(date)}</p>
+      <div className="flex flex-col gap-4">
+        <DateRangeFilter selected={date} onSelect={setSelectedDate} />
+
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)}>
+            <FormField
+              name="date"
+              control={form.control}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Date: </FormLabel>
+                  <DatePicker date={field.value} setDate={field.onChange} />
+                </FormItem>
+              )}
+            />
+          </form>
+        </Form>
+      </div>
     </Page>
   );
 }

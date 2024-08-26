@@ -54,7 +54,7 @@ import {
   PaymentForm,
 } from "@/components/sales/payment/payment-form";
 import { DateRangeFilter } from "@/components/date-range-filter";
-import { Dialog } from "@/components/ui/dialog";
+import { Dialog, DialogContentBordered } from "@/components/ui/dialog";
 import { DateTooltip } from "@/components/date-tooltip";
 import { RemarkHoverCard } from "@/components/hover-cards";
 import {
@@ -62,6 +62,8 @@ import {
   IncomeExpenseForm,
 } from "@/features/income-expense/components/add-edit-income-expense-form";
 import { useBusinessStore } from "@/stores/business";
+import { INVOICE_TYPE_TITLE } from "@/components/sales/create-edit-invoice-form";
+import { SalesDialogContent } from "@/components/sales/sales-invoices/sales-table";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -361,14 +363,9 @@ function Transactions() {
 function TransactionRow({ transaction }) {
   const { data } = useSerialNumbers();
   const { data: paymentAccounts } = usePaymentAccounts();
-
-  const [paymentInOutDialogOpen, setPaymentInOutDialogOpen] = useState(false);
-  const [incomeExpenseDialogOpen, setIncomeExpenseDialogOpen] = useState(false);
   const [showPrefixDialog, setShowPrefixDialog] = useState(false);
-  const [addReduceMoneyDialogOpen, setAddReduceMoneyDialogOpen] =
-    useState(false);
-  const [transferBalanceDialogOpen, setTransferBalanceDialogOpen] =
-    useState(false);
+  const [open, setOpen] = useState(false);
+
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
     useState(false);
 
@@ -386,24 +383,7 @@ function TransactionRow({ transaction }) {
       <TableRow
         className="cursor-pointer"
         onClick={() => {
-          if (
-            transaction.type === "reduce-money" ||
-            transaction.type === "add-money"
-          ) {
-            setAddReduceMoneyDialogOpen(true);
-          } else if (transaction.type === "transfer-balance") {
-            setTransferBalanceDialogOpen(true);
-          } else if (
-            transaction.type === "payment-in" ||
-            transaction.type === "payment-out"
-          ) {
-            setPaymentInOutDialogOpen(true);
-          } else if (
-            transaction.type === "income" ||
-            transaction.type === "expense"
-          ) {
-            setIncomeExpenseDialogOpen(true);
-          }
+          setOpen(true);
         }}
       >
         <TableCell>
@@ -448,10 +428,7 @@ function TransactionRow({ transaction }) {
       </TableRow>
 
       {transaction.type === "transfer-balance" && (
-        <Dialog
-          open={transferBalanceDialogOpen}
-          onOpenChange={setTransferBalanceDialogOpen}
-        >
+        <Dialog open={open} onOpenChange={setOpen}>
           <BalanceDialogContent
             title="Transfer Balance"
             hidden={deleteConfirmationDialogOpen}
@@ -460,7 +437,7 @@ function TransactionRow({ transaction }) {
               editMode
               deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
               setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-              afterSuccess={() => setTransferBalanceDialogOpen(false)}
+              afterSuccess={() => setOpen(false)}
               transactionIdx={transaction.idx}
               defaultValues={{
                 transferFrom: transaction.from_account,
@@ -476,10 +453,7 @@ function TransactionRow({ transaction }) {
 
       {(transaction.type === "add-money" ||
         transaction.type === "reduce-money") && (
-        <Dialog
-          open={addReduceMoneyDialogOpen}
-          onOpenChange={setAddReduceMoneyDialogOpen}
-        >
+        <Dialog open={open} onOpenChange={setOpen}>
           <BalanceDialogContent
             hidden={deleteConfirmationDialogOpen}
             title={`${
@@ -491,7 +465,7 @@ function TransactionRow({ transaction }) {
               transactionIdx={transaction.idx}
               deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
               setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-              afterSuccess={() => setAddReduceMoneyDialogOpen(false)}
+              afterSuccess={() => setOpen(false)}
               adjustBalanceType={transaction.type}
               defaultValues={{
                 account: transaction.from_account,
@@ -506,10 +480,7 @@ function TransactionRow({ transaction }) {
 
       {(transaction.type === PAYMENT_TYPE.paymentIn ||
         transaction.type === PAYMENT_TYPE.paymentOut) && (
-        <Dialog
-          open={paymentInOutDialogOpen}
-          onOpenChange={setPaymentInOutDialogOpen}
-        >
+        <Dialog open={open} onOpenChange={setOpen}>
           <PaymentDialogContent
             isEditMode
             type={transaction.type}
@@ -521,17 +492,14 @@ function TransactionRow({ transaction }) {
               paymentMethods={paymentAccounts}
               deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
               setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-              closeDialog={() => setPaymentInOutDialogOpen(false)}
+              closeDialog={() => setOpen(false)}
             />
           </PaymentDialogContent>
         </Dialog>
       )}
 
-      {(transaction.type === "income" || transaction.type === "expense") && (
-        <Dialog
-          open={incomeExpenseDialogOpen}
-          onOpenChange={setIncomeExpenseDialogOpen}
-        >
+      {["income", "expense"].includes(transaction.type) && (
+        <Dialog open={open} onOpenChange={setOpen}>
           <IncomeExpenseDialogContent
             hidden={showPrefixDialog || deleteConfirmationDialogOpen}
             title={`Edit ${
@@ -555,10 +523,33 @@ function TransactionRow({ transaction }) {
               togglePrefixDialog={setShowPrefixDialog}
               paymentMethods={paymentAccounts}
               onSaveExpense={() => {
-                setIncomeExpenseDialogOpen(false);
+                setOpen(false);
               }}
             />
           </IncomeExpenseDialogContent>
+        </Dialog>
+      )}
+
+      {Object.keys(INVOICE_TYPE_TITLE).includes(transaction.type) && (
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogContentBordered
+            hidden={deleteConfirmationDialogOpen}
+            className="max-w-[1100px] bg-background"
+            title={
+              INVOICE_TYPE_TITLE[transaction.type] + " #" + transaction.number
+            }
+            headerClassName="bg-secondary"
+          >
+            <SalesDialogContent
+              idx={transaction.idx}
+              type={transaction.type}
+              openDeleteModal={deleteConfirmationDialogOpen}
+              setOpenDeleteModal={setDeleteConfirmationDialogOpen}
+              afterSuccess={() => {
+                setOpen(false);
+              }}
+            />
+          </DialogContentBordered>
         </Dialog>
       )}
     </Fragment>

@@ -28,7 +28,7 @@ const TermsAndConditionsDialogContent = ({ title, children, ...props }) => {
 };
 
 const termsSchema = z.object({
-  terms: z.string().min(1, { message: "Terms & Condition is required" }),
+  terms: z.string().min(1, { message: "Terms & Conditions are required" }),
   showOnInvoice: z.boolean().default(false).optional(),
 });
 
@@ -70,7 +70,7 @@ const TermsAndConditionsForm = ({
               name="terms"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Terms & Condition</FormLabel>
+                  <FormLabel>Terms & Conditions</FormLabel>
                   <FormControl>
                     <Textarea
                       placeholder="Enter terms and conditions here..."
