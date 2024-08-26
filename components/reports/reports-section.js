@@ -6,6 +6,8 @@ import { PageActions, PageHeader } from "../ui/page";
 import { SearchInput } from "../ui/input";
 import { ReportNavigationSection } from "./report-navigation-section";
 import { PageNotSelectedState } from "./page-not-selected-state";
+import { Button } from "../ui/button";
+import { ChevronRight } from "../icons";
 
 function filterCards(reportCards, searchValue, activeButton) {
   const searchTerm = searchValue.toLowerCase().split(" ").join("");
@@ -80,9 +82,16 @@ export const ReportsSection = () => {
                           className="group space-y-2 bg-background hover:bg-secondary p-4 rounded-5 border border-soft"
                         >
                           <div className="flex justify-between gap-2 items-center">
-                            <BodyMd className="font-medium">
+                            <BodyMd className="font-medium truncate">
                               {card.label}
                             </BodyMd>
+                            <Button
+                              intent="plain"
+                              className="py-0 hidden group-hover:flex flex-shrink-0 gap-x-1"
+                              iconEnd={ArrowRight}
+                            >
+                              View Report
+                            </Button>{" "}
                           </div>
                           <BodySm>{card.description}</BodySm>
                         </Link>
@@ -100,6 +109,23 @@ export const ReportsSection = () => {
         )}
       </section>
     </>
+  );
+};
+
+const ArrowRight = () => {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="12"
+      height="8"
+      viewBox="0 0 12 8"
+      fill="none"
+    >
+      <path
+        d="M8.76699 4.66684H1.33366C1.14477 4.66684 0.986437 4.60295 0.858659 4.47517C0.730881 4.34739 0.666992 4.18906 0.666992 4.00017C0.666992 3.81128 0.730881 3.65295 0.858659 3.52517C0.986437 3.39739 1.14477 3.3335 1.33366 3.3335H8.76699L6.86699 1.4335C6.73366 1.30017 6.66977 1.14462 6.67533 0.966837C6.68088 0.789059 6.74477 0.633504 6.86699 0.500171C7.00033 0.366837 7.15866 0.297393 7.34199 0.291837C7.52533 0.286282 7.68366 0.350171 7.81699 0.483504L10.867 3.5335C10.9337 3.60017 10.9809 3.67239 11.0087 3.75017C11.0364 3.82795 11.0503 3.91128 11.0503 4.00017C11.0503 4.08906 11.0364 4.17239 11.0087 4.25017C10.9809 4.32795 10.9337 4.40017 10.867 4.46684L7.81699 7.51684C7.68366 7.65017 7.52533 7.71406 7.34199 7.7085C7.15866 7.70295 7.00033 7.6335 6.86699 7.50017C6.74477 7.36684 6.68088 7.21128 6.67533 7.0335C6.66977 6.85573 6.73366 6.70017 6.86699 6.56684L8.76699 4.66684Z"
+        fill="#3AB98D"
+      />
+    </svg>
   );
 };
 

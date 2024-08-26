@@ -18,8 +18,14 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { useNumberToWordFormatter } from "@/hooks/use-number-to-words-formatter";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
-import { PDFBodySm, PDFStyleFn, usePDFStyle } from "../pdf-components";
+import {
+  PDFBodySm,
+  PDFEllipsis,
+  PDFStyleFn,
+  usePDFStyle,
+} from "../pdf-components";
 import { cn } from "@/utils";
+import { format } from "date-fns";
 
 export const DemoPDFViewer = ({ children }) => {
   const preferences = useUserStore((state) => state.preferences);
@@ -241,7 +247,11 @@ export const ReportPDFTableInfo = ({ infoTitle, infoValue }) => {
         <Text style={{ ...pdfStyle.bodySm, color: "#211f26" }}>
           Report Generated On
         </Text>
-        <PDFBodySm>{dateFormatter(new Date())}</PDFBodySm>
+        <>
+          <PDFBodySm>{dateFormatter(new Date())}</PDFBodySm>
+          <PDFEllipsis />
+          <PDFBodySm>{format(new Date(), "h:mm a")}</PDFBodySm>
+        </>
       </View>
     </View>
   );
