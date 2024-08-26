@@ -17,7 +17,10 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
-import { useTransactionDetail } from "@/features/transaction/queries-mutations";
+import {
+  useSerialNumbers,
+  useTransactionDetail,
+} from "@/features/transaction/queries-mutations";
 import { InvoiceLayoutWrapper } from "@/layouts/dashboard";
 import { NextSeo } from "next-seo";
 import { useRouter } from "next/router";
@@ -26,12 +29,22 @@ export default function EditSalesPage() {
   const { data: paymentMethods, isLoading: isLoadingPaymentAccount } =
     usePaymentAccounts();
 
+  const {
+    data: serialNumbers,
+    isLoading: isLoadingSerialNumber,
+    isFetching: isSerialFetching,
+  } = useSerialNumbers();
+
   const router = useRouter();
 
   const { data: transactionDetail, isLoading: isLoadingTransactions } =
     useTransactionDetail(router.query.id);
 
-  const isLoading = isLoadingPaymentAccount || isLoadingTransactions;
+  const isLoading =
+    isLoadingPaymentAccount ||
+    isLoadingTransactions ||
+    isLoadingSerialNumber ||
+    isSerialFetching;
   return (
     <>
       <NextSeo title="Edit Sales Invoice" />
@@ -60,6 +73,7 @@ export default function EditSalesPage() {
               editMode={true}
               transactionDetail={transactionDetail}
               paymentMethods={paymentMethods}
+              serialNumbers={serialNumbers}
               showDiscountSection={
                 Number(transactionDetail?.details.discount_percent) > 0
                   ? true

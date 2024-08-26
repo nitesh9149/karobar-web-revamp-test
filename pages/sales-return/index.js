@@ -6,7 +6,6 @@ import {
   statusOptions,
 } from "@/components/sales/sales-return/filter";
 import { SalesReturnPageAction } from "@/components/sales/sales-return/sales-return-page-actions";
-import { SalesReturnTable } from "@/components/sales/sales-return/sales-return-table";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { useDebounce } from "@/hooks/use-debounce";

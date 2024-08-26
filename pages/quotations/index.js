@@ -1,7 +1,6 @@
 import { EmptyTransactionState } from "@/components/empty-transaction-state";
 import { Filter, sortByOptions } from "@/components/sales/quotations/filter";
 import { QuotationsPageAction } from "@/components/sales/quotations/quotation-page-actions";
-import { QuotationTable } from "@/components/sales/quotations/quotation-table";
 import { SalesTable } from "@/components/sales/sales-invoices/sales-table";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
@@ -58,12 +57,6 @@ export default function QuotationListPage() {
               sortBy={sortBy}
               setSortBy={setSortBy}
             />
-            {/* <QuotationTable
-              quotationList={quotationList}
-              isLoading={isLoading}
-              hasNextPage={hasNextPage}
-              fetchNextPage={fetchNextPage}
-            /> */}
             <SalesTable
               type="estimate"
               salesList={quotationList}
