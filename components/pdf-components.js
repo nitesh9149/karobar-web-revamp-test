@@ -390,7 +390,7 @@ const PDFTable = ({ children }) => {
         width: "100%",
         borderRadius: 8,
         overflow: "hidden",
-        borderColor: "whitesmoke",
+        borderColor: "#E6E3E9",
         borderWidth: 1,
         zIndex: "100",
       }}
@@ -440,7 +440,7 @@ const PDFTableHead = ({ children, flexValue = 1 }) => {
         paddingVertical: 10,
         borderTopLeftRadius: 8,
         borderTopRightRadius: 8,
-        backgroundColor: "#faf9fb",
+        backgroundColor: "#FAF9FB",
       }}
     >
       <Text
@@ -498,7 +498,7 @@ const PDFTableCell = ({ children, flexValue = 1 }) => {
         flex: flexValue,
         paddingHorizontal: 12,
         paddingVertical: 10,
-        borderColor: "whitesmoke",
+        borderColor: "#E6E3E9",
         borderLeftWidth: 0,
         borderRightWidth: 0,
         borderBottomWidth: 0,

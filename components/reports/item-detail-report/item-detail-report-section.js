@@ -151,6 +151,8 @@ const StockDetailReportSection = () => {
         {item?.idx && (
           <ReportCardWrapper>
             <ReportCard
+              type="stock"
+              primaryUnit={overview?.primary_unit_title}
               amount={overview?.quantity ?? 0}
               description="Current Stock Quantity"
             />
