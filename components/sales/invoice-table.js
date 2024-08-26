@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/table";
 import { BodySm } from "@/components/ui/typography";
 import { useFieldArray } from "react-hook-form";
-import { Fragment } from "react";
+import { Fragment, useEffect } from "react";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { InvoiceTableRow } from "./invoice-table-row";
 
@@ -22,7 +22,7 @@ function InvoiceTable({
   transactionItems,
   taxRate,
   editMode,
-  type
+  type,
 }) {
   const currencyFormatter = useCurrencyPositionFormatter();
 
@@ -30,6 +30,7 @@ function InvoiceTable({
     name: "invoiceItems",
     control: form.control,
   });
+  const { setValue } = form;
 
   const { subtotal, totalTaxAmount, totalDiscountAmount } = form
     .watch("invoiceItems")
@@ -46,6 +47,11 @@ function InvoiceTable({
         totalDiscountAmount: 0,
       }
     );
+  useEffect(() => {
+    if (!subtotal) {
+      setValue("totalAmount", "");
+    }
+  }, [subtotal, setValue]);
 
   return (
     <>
@@ -53,14 +59,16 @@ function InvoiceTable({
         <Table containerClassName="border-none rounded-b-none max-h-none">
           <TableHeader>
             <TableRow>
-              <TableHead className="border-r border-soft">Name</TableHead>
-              <TableHead className="border-r border-soft">Quantity</TableHead>
-              <TableHead className="border-r border-soft">Rate</TableHead>
+              <TableHead className="border-r border-border">Name</TableHead>
+              <TableHead className="border-r border-border">Quantity</TableHead>
+              <TableHead className="border-r border-border">Rate</TableHead>
               {inventorySettings?.itemWiseDiscount && (
-                <TableHead className="border-r border-soft">Discount</TableHead>
+                <TableHead className="border-r border-border">
+                  Discount
+                </TableHead>
               )}
               {inventorySettings?.itemWiseTax && (
-                <TableHead className="border-r border-soft">Tax</TableHead>
+                <TableHead className="border-r border-border">Tax</TableHead>
               )}
               <TableHead>Amount</TableHead>
             </TableRow>
@@ -109,7 +117,7 @@ function InvoiceTable({
               </TableCell>
               <Fragment>
                 <TableCell></TableCell>
-                <TableCell className="py-0 bg-secondary border-l border-soft">
+                <TableCell className="py-0 bg-secondary border-l border-border">
                   <BodySm className="font-medium text-default">
                     Sub Total
                   </BodySm>

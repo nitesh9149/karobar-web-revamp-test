@@ -52,7 +52,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
           onFocus={() => !isContentOpen && setIsContentOpen(true)}
           displayValue={(item) => item?.name}
           onChange={(event) => {
-            setQuery(event.target.value)
+            setQuery(event.target.value);
             addNewRow();
           }}
           isIconDisplay={false}
@@ -68,7 +68,10 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
       >
         {items?.length ? (
           <>
-            <ComboboxItem className="border-b border-disabled rounded-none">
+            <ComboboxItem
+              disabled
+              className="border-b border-disabled rounded-none"
+            >
               <div className="grid grid-cols-5 gap-x-3 w-full">
                 <BodyXs className="col-span-2 font-medium text-default-secondary">
                   Item Name
@@ -93,10 +96,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
                 <div className="grid grid-cols-5 gap-x-3 items-center flex-grow">
                   <div className="flex gap-3 items-center col-span-2">
                     <Avatar className="w-6">
-                      <AvatarImage
-                        src={item?.item_image}
-                        alt={item?.name}
-                      />
+                      <AvatarImage src={item?.item_image} alt={item?.name} />
                       <AvatarFallback className="text-14">
                         {item?.name[0]}
                       </AvatarFallback>

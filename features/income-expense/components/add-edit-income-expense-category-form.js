@@ -51,8 +51,8 @@ const AddEditCategoryForm = ({
           intent: "successOutline",
           title:
             mode == "add"
-              ? "Category added successfullly!"
-              : "Category updated successfullly!",
+              ? "Category added successfully!"
+              : "Category updated successfully!",
         });
       },
       onError: (error) => {
