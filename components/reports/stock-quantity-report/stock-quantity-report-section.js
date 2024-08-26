@@ -128,7 +128,7 @@ const StockQuantityReportSection = () => {
             />
           </div>
           <Select value={category} onValueChange={setCategory}>
-            <SelectTrigger intent="outline">
+            <SelectTrigger intent="outline" className="max-w-[150px]">
               <SelectValue placeholder="All Categories" />
             </SelectTrigger>
             <SelectContent className="max-w-[200px]">

@@ -118,7 +118,7 @@ function DeleteCategoryModal({ type, isExpenseList, categoryIdx, isLoading }) {
   const { mutate, isPending } = useDeleteIncomeExpenseCategory({
     onSuccess: () => {
       toast({
-        title: `${typeTitle} category deleted successfullly`,
+        title: `${typeTitle} category deleted successfully`,
       });
       setShowDeleteCategoryDialog(false);
     },

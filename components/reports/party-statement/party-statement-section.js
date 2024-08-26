@@ -39,6 +39,7 @@ import { PartyStatementPdf } from "./party-statement-pdf";
 import { getTransactions } from "@/features/transaction/services";
 import { formatReportExcelDate } from "@/utils";
 import { getReportsPartyStatement } from "@/features/reports/services";
+import { keepPreviousData } from "@tanstack/react-query";
 
 const PARTY_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => formatReportExcelDate(value?.date) },
@@ -84,7 +85,7 @@ const PartyStatementReportSection = () => {
       {
         ...filterObj,
       },
-      { enabled: !!party?.idx }
+      { enabled: !!party?.idx, placeholderData: keepPreviousData }
     );
 
   const { data: overview } = useReportsPartyStatementOverview(

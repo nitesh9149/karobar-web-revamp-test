@@ -174,7 +174,7 @@ const PDFEllipsis = () => {
 
 const PDFHeaderSection = () => {
   const { business, invoiceSettings } = useBridgeContext();
-  const { pdfStyle } = usePDFStyle();
+  const { pdfStyle, scale } = usePDFStyle();
   return (
     <View style={{ ...pdfStyle.justifyBetween }}>
       <View style={{ ...pdfStyle.flexRow }}>
@@ -185,7 +185,8 @@ const PDFHeaderSection = () => {
             alt={business?.name}
           />
         )}
-        <View style={{ ...pdfStyle.flexCol, width: "70%" }}>
+
+        <View style={{ ...pdfStyle.flexCol, gap: 2 * scale }}>
           <PDFHeadingLg>{capitalize(business?.name)}</PDFHeadingLg>
           <View style={{ ...pdfStyle.flexRow, flexWrap: "wrap" }}>
             {invoiceSettings?.showPhoneNumberOnInvoice &&
@@ -205,6 +206,15 @@ const PDFHeaderSection = () => {
               <PDFBodySm>{business.address}</PDFBodySm>
             )}
           </View>
+          {invoiceSettings?.showPanNumberOnInvoice &&
+            business?.meta?.registrationDetail.number && (
+              <View style={pdfStyle.flexRow}>
+                <PDFBodySm>Reg. No</PDFBodySm>
+                <PDFBodySm>
+                  {business?.meta?.registrationDetail.number}
+                </PDFBodySm>
+              </View>
+            )}
         </View>
       </View>
       {!invoiceSettings?.hideKarobarBranding && (
@@ -315,6 +325,7 @@ const PDFHeadingLg = ({ children, fontSize }) => {
       style={{
         ...pdfStyle.headingLg,
         fontFamily,
+        width: "65%",
         ...(fontSize && {
           fontSize: fontSize,
         }),
@@ -564,6 +575,7 @@ export {
   usePDFStyle,
   PDF_SCALE_MAP,
   PDF_FALLBACK_TEXT,
+  PDFEllipsis,
   PDFHeaderSection,
   PDFTitle,
   PDFHeadingLg,

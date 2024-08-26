@@ -5,7 +5,6 @@ import {
   statusOptions,
 } from "@/components/purchase/purchase/filter";
 import { PurchasePageAction } from "@/components/purchase/purchase/purchase-page-actions";
-import { PurchaseTable } from "@/components/purchase/purchase/purchase-table";
 import { SalesTable } from "@/components/sales/sales-invoices/sales-table";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
