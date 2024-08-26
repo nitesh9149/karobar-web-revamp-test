@@ -65,6 +65,7 @@ const DAY_BOOK_COLUMN_MAP = [
 const DayBookReportSection = () => {
   const currencyFormatter = useCurrencyPositionFormatter();
   const [search, setSearch] = useState("");
+  const [status, setStatus] = useState(dayBookStatusTypes[0].value);
   const [type, setSelectedType] = useState(reportTransactionTypes[0].value);
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.today,
@@ -75,6 +76,7 @@ const DayBookReportSection = () => {
     type: type === "all" ? null : type,
     search: debouncedSearch,
     page_size: 10,
+    invoice_status: status === dayBookStatusTypes[0]?.value ? null : status,
     start_date: selectedDate?.from
       ? format(selectedDate.from, "yyyy-MM-dd")
       : null,
@@ -133,6 +135,18 @@ const DayBookReportSection = () => {
               </SelectTrigger>
               <SelectContent>
                 {reportTransactionTypes?.map(({ label, value }) => (
+                  <SelectItemWithItemText key={value} value={value}>
+                    {label}
+                  </SelectItemWithItemText>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={status} onValueChange={setStatus}>
+              <SelectTrigger intent="outline">
+                <SelectValue placeholder="All Status" />
+              </SelectTrigger>
+              <SelectContent>
+                {dayBookStatusTypes?.map(({ label, value }) => (
                   <SelectItemWithItemText key={value} value={value}>
                     {label}
                   </SelectItemWithItemText>
@@ -235,5 +249,12 @@ const DayBookReportSection = () => {
     </>
   );
 };
+
+const dayBookStatusTypes = [
+  { label: "All Status", value: "all" },
+  { label: "Paid", value: "paid" },
+  { label: "Unpaid", value: "unpaid" },
+  { label: "Partially Paid", value: "partial" },
+];
 
 export { DayBookReportSection };

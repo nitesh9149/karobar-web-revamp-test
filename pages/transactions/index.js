@@ -1,9 +1,8 @@
-import { AddTransactionDropdownMenu } from "@/components/add-transaction-dropdown-menu";
 import { DateRangeFilter } from "@/components/date-range-filter";
 import { RemarkHoverCard, TextHoverCard } from "@/components/hover-cards";
-import { NoResultsIcon, PlusIcon, UnfoldIcon } from "@/components/icons";
+import { NoResultsIcon, UnfoldIcon } from "@/components/icons";
 import { ImageGridWithPreviews } from "@/components/image-preview";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -36,15 +35,15 @@ import {
 } from "@/components/ui/table";
 import { BodySm } from "@/components/ui/typography";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { DashboardQuickActions } from "@/features/dashboard/components/dashboard-quick-actions";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { useBusinessStore } from "@/stores/business";
 import { formatBackendDate } from "@/utils";
-import React, { Fragment, useState } from "react";
+import React, { useState } from "react";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -61,10 +60,6 @@ export default function TransactionsPage() {
     from: undefined,
     to: undefined,
   });
-
-  const isPersonalFinance = useBusinessStore(
-    (state) => state.business.isPersonalFinance
-  );
 
   const { data, fetchNextPage, isFetching, isLoading, isFetchingNextPage } =
     useInfiniteTransactions({
@@ -99,36 +94,8 @@ export default function TransactionsPage() {
   return (
     <Page>
       <PageHeader back title={`All Transactions (${totalTransactionDBCount})`}>
-        <PageActions>
-          {isPersonalFinance ? null : (
-            <Fragment>
-              <ButtonLink
-                size="2"
-                iconStart={PlusIcon}
-                href="/sales-invoices/create-sales"
-              >
-                Add Sales
-              </ButtonLink>
-
-              <ButtonLink
-                size="2"
-                intent="blue"
-                iconStart={PlusIcon}
-                href="/sales-invoices/create-sales"
-              >
-                Add Purchase
-              </ButtonLink>
-            </Fragment>
-          )}
-
-          <AddTransactionDropdownMenu
-            hideSales={!isPersonalFinance}
-            hidePurchase={!isPersonalFinance}
-          >
-            <Button size="2" intent="outline" iconStart={UnfoldIcon}>
-              Add More
-            </Button>
-          </AddTransactionDropdownMenu>
+        <PageActions className="flex-row sm:ml-0 md:ml-auto">
+          <DashboardQuickActions />
         </PageActions>
       </PageHeader>
       <div className="space-y-6 pt-6">

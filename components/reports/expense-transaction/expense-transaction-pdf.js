@@ -27,7 +27,7 @@ export const ExpenseTransactionPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection />
           <ReportPDFSeparator />
           <ReportPDFInfoSection>
-            <View style={pdfStyle.flexCol}>
+            <View style={pdfStyle.reportsLabelValueWrapper}>
               <Text style={pdfStyle.reportTitle}>Expense Report</Text>
               <ReportPDFLabelValueDisplay
                 label="From"
@@ -42,7 +42,7 @@ export const ExpenseTransactionPdf = ({ reports, pdfProps }) => {
                 value={pdfProps?.toDate ? dateFormatter(pdfProps.toDate) : null}
               />
             </View>
-            <View style={pdfStyle.flexCol}>
+            <View style={pdfStyle.reportsLabelValueWrapper}>
               <ReportPDFLabelValueDisplay
                 label="Category"
                 color="dark"
@@ -77,11 +77,11 @@ export const ExpenseTransactionPdf = ({ reports, pdfProps }) => {
                 <PDFTableRow key={report.idx}>
                   <PDFTableCell>
                     {report?.date
-                      ? dateFormatter(report.date, "MMM dd, yyyy")
+                      ? dateFormatter(report.date)
                       : PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
-                    {report?.category_name || PDF_FALLBACK_TEXT}
+                    {report?.category_title || PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
                     {report?.note || PDF_FALLBACK_TEXT}

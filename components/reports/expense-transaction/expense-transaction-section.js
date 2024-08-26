@@ -27,27 +27,27 @@ import {
 import { RemarkHoverCard, TextHoverCard } from "@/components/hover-cards";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { format, formatDate } from "date-fns";
-import {
-  incomeExpenseKeys,
-  useAllIncomeExpenseCategories,
-  useIncomeExpenseTransactions,
-  useIncomeExpenseTransactionsOverview,
-} from "@/features/income-expense/queries-mutations";
+import { useAllIncomeExpenseCategories } from "@/features/income-expense/queries-mutations";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { keepPreviousData } from "@tanstack/react-query";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { ExpenseTransactionPdf } from "./expense-transaction-pdf";
-import { getIncomeExpenseTransaction } from "@/features/income-expense/services";
 import { formatReportExcelDate } from "@/utils";
+import {
+  transactionRelatedKeys,
+  useReportsIncomeExpenseList,
+  useReportsIncomeExpenseOverview,
+} from "@/features/reports/queries-mutations";
+import { getReportsIncomeExpenseTransactions } from "@/features/reports/services";
 
 const EXPENSE_TRANSACTION_COLUMN_MAP = [
   {
     column: "Date",
     accessor: (value) => formatReportExcelDate(value?.date),
   },
-  { column: "Category", accessor: (value) => value.category_name },
+  { column: "Category", accessor: (value) => value.category_title },
   { column: "Notes/Remarks", accessor: (value) => value.note },
   { column: "Amount", accessor: (value) => value.total_amount },
 ];
@@ -84,14 +84,14 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
-    useIncomeExpenseTransactions({
-      params: { ...filterObj },
-      options: {
+    useReportsIncomeExpenseList(
+      { ...filterObj },
+      {
         placeholderData: keepPreviousData,
-      },
-    });
+      }
+    );
 
-  const { data: overview } = useIncomeExpenseTransactionsOverview({
+  const { data: overview } = useReportsIncomeExpenseOverview({
     ...filterObj,
   });
   const transactionCount = data?.pages?.[0]?.count ?? 0;
@@ -123,8 +123,8 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
                 "All Category",
             }}
             columnMap={EXPENSE_TRANSACTION_COLUMN_MAP}
-            fetchFn={getIncomeExpenseTransaction}
-            querykeyFn={incomeExpenseKeys.infiniteList}
+            fetchFn={getReportsIncomeExpenseTransactions}
+            querykeyFn={transactionRelatedKeys.incomeExpenseInfiniteList}
             pdfComponent={ExpenseTransactionPdf}
           />
           <div className="flex items-start justify-start flex-wrap gap-3">
@@ -184,7 +184,7 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
                     <TableSkeleton col={4} />
                   ) : (
                     transactionData?.map(
-                      ({ idx, date, category_name, note, total_amount }) => (
+                      ({ idx, date, category_title, note, total_amount }) => (
                         <TableRow key={idx}>
                           <TableCell>
                             {date ? (
@@ -201,8 +201,8 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
                             )}
                           </TableCell>
                           <TableCell>
-                            {category_name ? (
-                              <TextHoverCard text={category_name} />
+                            {category_title ? (
+                              <TextHoverCard text={category_title} />
                             ) : (
                               TABLE_FALLBACK_TEXT
                             )}
