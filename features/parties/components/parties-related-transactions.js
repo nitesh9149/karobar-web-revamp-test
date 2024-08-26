@@ -268,7 +268,7 @@ function PartyTransactionRow({ transaction, paymentAccounts }) {
             TABLE_FALLBACK_TEXT
           ) : (
             <Badge
-              size="2"
+              size="1"
               intent={
                 status === "PAID"
                   ? "primarySoft"
