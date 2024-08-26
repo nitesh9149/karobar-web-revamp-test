@@ -11,13 +11,13 @@ import {
   TableRow,
   TableSkeleton,
 } from "@/components/ui/table";
-import { HeadingLg } from "@/components/ui/typography";
+import { BodySm, BodyXs, HeadingLg } from "@/components/ui/typography";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useInfiniteInventoryTransactionList } from "@/query-mutations/inventory";
 import { cn } from "@/utils";
 import { useState } from "react";
 import { TableEmptySection } from "./table-empty";
-import { RemarkHoverCard } from "@/components/hover-cards";
+import { RemarkHoverCard, TextHoverCard } from "@/components/hover-cards";
 import { useDebounce } from "@/hooks/use-debounce";
 import { Badge } from "@/components/ui/badge";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
@@ -180,6 +180,9 @@ export function ItemActivityTabbedView({ item }) {
 const TRANSACTION_PATH_MAP = {
   sale: "sales-invoices",
   "sale-return": "sales-return",
+  purchase: "purchase",
+  "purchase-return": "purchase-return",
+  estimate: "quotations",
 };
 
 const TransactionRow = ({ transaction, item }) => {
@@ -212,18 +215,23 @@ const TransactionRow = ({ transaction, item }) => {
       >
         <TableCell className="min-w-28">
           <div className="space-y-1">
-            <h3>{transaction.type_title}</h3>
-            {transaction?.image_1 ||
-              transaction?.image_2 ||
-              (transaction?.image_3 && (
-                <ImageGridWithPreviews
-                  images={[
-                    transaction?.image_1,
-                    transaction?.image_2,
-                    transaction?.image_3,
-                  ]}
-                />
-              ))}
+            <BodySm className="text-default">
+              <TextHoverCard
+                text={`${transaction.type_title} ${
+                  transaction?.number ? `#${transaction.number}` : ""
+                }`}
+              />
+            </BodySm>
+            <BodyXs className="capitalize">
+              {transaction?.party_name ? (
+                <TextHoverCard text="asdyad adshjsahjdhja ahjsdahjsjda" />
+              ) : null}
+            </BodyXs>
+            {transaction?.images?.length > 0 ? (
+              <ImageGridWithPreviews
+                images={transaction.images.map((image) => image.image)}
+              />
+            ) : null}
           </div>
         </TableCell>
         <TableCell className="min-w-28">
