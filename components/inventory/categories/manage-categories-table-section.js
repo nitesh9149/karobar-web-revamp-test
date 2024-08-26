@@ -124,7 +124,7 @@ function DeleteCategoryDialog({ idx, totalItems }) {
   const { mutate, isPending } = useDeleteInventoryCategory({
     onSuccess: () => {
       toast({
-        title: "Inventory category deleted successfullly",
+        title: "Inventory category deleted successfully",
       });
       setShowDeleteDialog(false);
     },
