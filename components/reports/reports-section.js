@@ -203,12 +203,12 @@ const reportCards = [
     title: "Inventory Report",
     value: "inventory",
     cards: [
-      {
-        label: "Stock Summary Report",
-        value: "stockSummaryReport",
-        href: "stock-summary",
-        description: "Check stock quantity and value of each item",
-      },
+      // {
+      //   label: "Stock Summary Report",
+      //   value: "stockSummaryReport",
+      //   href: "stock-summary",
+      //   description: "Check stock quantity and value of each item",
+      // },
       {
         label: "Item Detail Report",
         value: "itemDetailReport",

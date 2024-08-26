@@ -81,6 +81,7 @@ const StockRateListReportSection = () => {
     search: debouncedSearch,
     page_size: 10,
     category: category === "all" ? null : category,
+    columns,
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -256,11 +257,7 @@ const ColumnsCombobox = ({ value, onChange, options }) => {
           Rate List
         </Button>
       </PopoverTrigger>
-      <PopoverContent
-        className="w-[210px] bg-background p-2"
-        align="start"
-        sideOffest="1"
-      >
+      <PopoverContent className="w-[210px] bg-background p-2" align="start">
         <div>
           {options.map((option) => (
             <div key={option} className="flex gap-2 p-1.5">
