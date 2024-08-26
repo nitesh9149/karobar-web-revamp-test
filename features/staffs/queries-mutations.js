@@ -27,7 +27,7 @@ function useInfiniteStaffs() {
 
 function usePermissions() {
   return useQuery({
-    queryKey: ["business", "permissions"],
+    queryKey: ["business", "staffs", "permissions"],
     queryFn: getPermissions(),
   });
 }
