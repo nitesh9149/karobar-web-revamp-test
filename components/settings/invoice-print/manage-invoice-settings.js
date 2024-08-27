@@ -97,53 +97,56 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
             </IconButton>
           </SettingsCardWrapper>
         </Link>
-        <SettingsCardWrapper
-          title="Signature"
-          description="Add your signature or create one for invoices"
+        <Dialog
+          open={showSignatureDialog}
+          onOpenChange={setShowSignatureDialog}
         >
-          <Dialog
-            open={showSignatureDialog}
-            onOpenChange={setShowSignatureDialog}
-          >
-            <DialogTrigger asChild>
+          <DialogTrigger asChild>
+            <SettingsCardWrapper
+              className="cursor-pointer"
+              title="Signature"
+              description="Add your signature or create one for invoices"
+            >
               <IconButton label="Manage signature" intent="ghost">
                 <CaretRight />
               </IconButton>
-            </DialogTrigger>
-            <UploadSignatureDialogContent title="Add Signature for Invoices">
-              <UploadSignatureForm
-                initialvalues={{
-                  showOnInvoice: invoiceSettings.showSignatureOnInvoice,
-                }}
-                mutate={mutate}
-                updateInvoiceSetting={updateInvoiceSettings}
-                onClose={() => setShowSignatureDialog(false)}
-              />
-            </UploadSignatureDialogContent>
-          </Dialog>
-        </SettingsCardWrapper>
-        <SettingsCardWrapper
-          title="Terms & Conditions"
-          description="Thank you for Doing business with us."
-        >
-          <Dialog>
-            <DialogTrigger asChild>
+            </SettingsCardWrapper>
+          </DialogTrigger>
+          <UploadSignatureDialogContent title="Add Signature for Invoices">
+            <UploadSignatureForm
+              initialvalues={{
+                showOnInvoice: invoiceSettings.showSignatureOnInvoice,
+              }}
+              mutate={mutate}
+              updateInvoiceSetting={updateInvoiceSettings}
+              onClose={() => setShowSignatureDialog(false)}
+            />
+          </UploadSignatureDialogContent>
+        </Dialog>
+
+        <Dialog>
+          <DialogTrigger asChild>
+            <SettingsCardWrapper
+              title="Terms & Conditions"
+              description="Thank you for Doing business with us."
+              className="cursor-pointer"
+            >
               <IconButton label="Manage Terms and Conditions" intent="ghost">
                 <CaretRight />
               </IconButton>
-            </DialogTrigger>
-            <TermsAndConditionsDialogContent title="Terms & Conditions">
-              <TermsAndConditionsForm
-                initialvalues={{
-                  terms: invoiceSettings.termsAndConditions,
-                  showOnInvoice: invoiceSettings.showTermsAndConditionOnInvoice,
-                }}
-                updateInvoiceSetting={(value) => updateInvoiceSettings(value)}
-                mutate={mutate}
-              />
-            </TermsAndConditionsDialogContent>
-          </Dialog>
-        </SettingsCardWrapper>
+            </SettingsCardWrapper>
+          </DialogTrigger>
+          <TermsAndConditionsDialogContent title="Terms & Conditions">
+            <TermsAndConditionsForm
+              initialvalues={{
+                terms: invoiceSettings.termsAndConditions,
+                showOnInvoice: invoiceSettings.showTermsAndConditionOnInvoice,
+              }}
+              updateInvoiceSetting={(value) => updateInvoiceSettings(value)}
+              mutate={mutate}
+            />
+          </TermsAndConditionsDialogContent>
+        </Dialog>
       </InvoiceSettingsSectionWrapper>
       {/* printer settings section */}
       <InvoiceSettingsSectionWrapper sectionTitle="Printer Settings">

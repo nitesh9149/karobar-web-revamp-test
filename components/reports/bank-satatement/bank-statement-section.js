@@ -140,19 +140,15 @@ const BankStatementReportSection = () => {
               <SelectItemWithItemText value="all">
                 All Bank
               </SelectItemWithItemText>
-              {isAccountsLoading || accounts?.length < 2 ? (
-                <div className="text-14 text-default grid place-content-center">
-                  No Results Found.
-                </div>
-              ) : (
+              {!isAccountsLoading &&
+                accounts?.length > 1 &&
                 accounts
                   .filter((acc) => acc.account_type !== "cash")
                   .map(({ idx, account_name }) => (
                     <SelectItemWithItemText key={idx} value={idx}>
                       {account_name}
                     </SelectItemWithItemText>
-                  ))
-              )}
+                  ))}
             </SelectContent>
           </Select>
           <Select value={type} onValueChange={setType}>

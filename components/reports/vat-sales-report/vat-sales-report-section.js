@@ -121,7 +121,7 @@ const VATSalesReportSection = ({ type = "sale" }) => {
             description="Total Amount"
           />
           <ReportCard
-            amount={overview?.tax_amount ?? 0}
+            amount={overview?.taxable_amount ?? 0}
             description="Taxable Amount"
           />
           <ReportCard
