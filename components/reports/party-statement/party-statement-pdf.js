@@ -19,7 +19,8 @@ import { useBridgeContext } from "@/context/bridge-context";
 
 export const PartyStatementPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { currencyPositionFormatter, dateFormatter } = useBridgeContext();
+  const { currencyPositionFormatter, dateFormatter, invoiceSettings } =
+    useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -27,7 +28,7 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection />
           <ReportPDFSeparator />
           <ReportPDFInfoSection>
-            <View style={pdfStyle.flexCol}>
+            <View style={pdfStyle.reportsLabelValueWrapper}>
               <Text style={pdfStyle.reportTitle}>
                 Party Statement of {pdfProps?.partyName}
               </Text>
@@ -44,7 +45,7 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                 value={pdfProps?.toDate ? dateFormatter(pdfProps.toDate) : null}
               />
             </View>
-            <View style={pdfStyle.flexCol}>
+            <View style={pdfStyle.reportsLabelValueWrapper}>
               <ReportPDFLabelValueDisplay
                 width="180"
                 label="Total Sales( Sales - Sales Return)"
@@ -87,6 +88,7 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                 label="Closing Balance"
                 color="dark"
                 value={
+                  invoiceSettings?.showPartyBalanceOnInvoice &&
                   pdfProps?.balance
                     ? currencyPositionFormatter(pdfProps.balance)
                     : null

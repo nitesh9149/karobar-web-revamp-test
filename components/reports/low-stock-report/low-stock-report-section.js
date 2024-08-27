@@ -32,6 +32,7 @@ import {
 } from "@/features/reports/queries-mutations";
 import { keepPreviousData } from "@tanstack/react-query";
 import { getReportsLowStock } from "@/features/reports/services";
+import { useBusinessStore } from "@/stores/business";
 
 const LOW_STOCK_COLUMN_MAP = [
   { column: "Item Name", accessor: (value) => value?.name },
@@ -64,6 +65,13 @@ const LowStockReportSection = () => {
       },
       { placeholderData: keepPreviousData }
     );
+
+  const { business, invoiceSettings } = useBusinessStore((state) => ({
+    business: state.business,
+    invoiceSettings: state.settings.invoiceSettings,
+  }));
+
+  console.log("in", invoiceSettings);
 
   const stockCount = data?.pages?.[0]?.count ?? 0;
   const stockData = data?.pages.flatMap((page) => page.results);

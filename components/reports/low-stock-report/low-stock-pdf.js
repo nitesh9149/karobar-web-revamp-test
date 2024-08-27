@@ -19,7 +19,7 @@ import { useBridgeContext } from "@/context/bridge-context";
 
 export const LowStockPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { quantityFormatter } = useBridgeContext();
+  const { quantityFormatter, invoiceSettings } = useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -54,7 +54,9 @@ export const LowStockPdf = ({ reports, pdfProps }) => {
                 <PDFTableCell>
                   {report?.low_stock
                     ? `${quantityFormatter(report.net_quantity ?? 0)} ${
-                        report?.primary_unit_title || ""
+                        (invoiceSettings?.showItemUnitOnInvoice &&
+                          report?.primary_unit_title) ||
+                        ""
                       }`
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>

@@ -19,7 +19,8 @@ import { useBridgeContext } from "@/context/bridge-context";
 
 export const ItemDetailPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { quantityFormatter, dateFormatter } = useBridgeContext();
+  const { quantityFormatter, dateFormatter, invoiceSettings } =
+    useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -27,7 +28,9 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection />
           <ReportPDFSeparator />
           <ReportPDFInfoSection>
-            <View style={pdfStyle.flexCol}>
+            <View
+              style={{ ...pdfStyle.reportsLabelValueWrapper, maxWidth: "100%" }}
+            >
               <Text style={pdfStyle.reportTitle}>
                 Item Detail Report of {pdfProps?.itemName}
               </Text>
@@ -78,11 +81,14 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
                     ? "-"
                     : "+"}{" "}
                   {quantityFormatter(report?.quantity ?? 0)}{" "}
-                  {report?.unit_title || ""}
+                  {(invoiceSettings?.showItemUnitOnInvoice &&
+                    report?.unit_title) ||
+                    ""}
                 </PDFTableCell>
                 <PDFTableCell>
                   {quantityFormatter(report?.net_quantity ?? 0)}{" "}
-                  {report?.primary_unit_title}
+                  {invoiceSettings?.showItemUnitOnInvoice &&
+                    report?.primary_unit_title}
                 </PDFTableCell>
               </PDFTableRow>
             ))}
