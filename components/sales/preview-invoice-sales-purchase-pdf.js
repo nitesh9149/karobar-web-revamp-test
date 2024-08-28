@@ -25,6 +25,7 @@ import {
   INVOICE_TYPE_AMOUNT,
   INVOICE_TYPE_NUMBER,
 } from "./create-edit-invoice-form";
+import { CASH_TITLE } from "./sales-invoices/sales-table";
 
 const InfoText = ({ label, value }) => {
   const { scale, pdfStyle } = usePDFStyle();
@@ -80,7 +81,7 @@ const InvoiceDetailsection = ({
               label="Party:"
               value={
                 capitalize(invoiceDetails?.party_details.name) ||
-                "On " + invoiceDetails?.from_account_name
+                CASH_TITLE[invoiceDetails?.type]
               }
             />
             <InfoText
@@ -91,14 +92,15 @@ const InvoiceDetailsection = ({
               label="Address:"
               value={invoiceDetails?.party_details?.address}
             />
-            {invoiceSettings?.showPartyBalanceOnInvoice && (
-              <InfoText
-                label="Balance:"
-                value={currencyPositionFormatter(
-                  Math.abs(invoiceDetails?.party_details?.balance)
-                )}
-              />
-            )}
+            {invoiceSettings?.showPartyBalanceOnInvoice &&
+              invoiceDetails?.party_details?.balance && (
+                <InfoText
+                  label="Balance:"
+                  value={currencyPositionFormatter(
+                    Math.abs(invoiceDetails?.party_details?.balance)
+                  )}
+                />
+              )}
           </View>
           <View style={pdfStyle.paymentDetailCol}>
             <InfoText
@@ -161,7 +163,7 @@ const InvoiceDetailsection = ({
             label="Party"
             value={
               invoiceDetails?.party_details?.name ||
-              `On ${invoiceDetails?.from_account_name}`
+              CASH_TITLE[invoiceDetails?.type]
             }
           />
           <InfoTextCompact
@@ -172,14 +174,15 @@ const InvoiceDetailsection = ({
             label="Address"
             value={invoiceDetails?.party_details?.address}
           />
-          {invoiceSettings?.showPartyBalanceOnInvoice && (
-            <InfoTextCompact
-              label="Balance"
-              value={currencyPositionFormatter(
-                Math.abs(invoiceDetails?.party_details?.balance)
-              )}
-            />
-          )}
+          {invoiceSettings?.showPartyBalanceOnInvoice &&
+            invoiceDetails?.party_details?.balance && (
+              <InfoTextCompact
+                label="Balance"
+                value={currencyPositionFormatter(
+                  Math.abs(invoiceDetails?.party_details?.balance)
+                )}
+              />
+            )}
         </View>
       )}
     </>
