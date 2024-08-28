@@ -308,6 +308,10 @@ function CreateEditInvoiceForm({
         setValue("dueDate", new Date(transactionDetail?.due_date));
       }
     }
+    if (!totalAmountSum) {
+      setDueDays("none");
+      setValue("dueDate", "");
+    }
     setValue(
       "receivedAmount",
       receiveChecked || isOnCash ? watchTotalAmount : watchreceivedAmount
@@ -330,6 +334,7 @@ function CreateEditInvoiceForm({
     watchTotalAmount,
     watchreceivedAmount,
     isOnCash,
+    totalAmountSum,
   ]);
 
   const createOrUpdateSalesMutation = useCreateOrUpdateSales({
