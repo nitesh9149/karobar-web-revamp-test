@@ -27,7 +27,9 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection />
           <ReportPDFSeparator />
           <ReportPDFInfoSection>
-            <View style={pdfStyle.flexCol}>
+            <View
+              style={{ ...pdfStyle.reportsLabelValueWrapper, maxWidth: "100%" }}
+            >
               <Text style={pdfStyle.reportTitle}>
                 Item Detail Report of {pdfProps?.itemName}
               </Text>

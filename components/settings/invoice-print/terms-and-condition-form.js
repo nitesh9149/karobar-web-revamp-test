@@ -28,7 +28,10 @@ const TermsAndConditionsDialogContent = ({ title, children, ...props }) => {
 };
 
 const termsSchema = z.object({
-  terms: z.string().min(1, { message: "Terms & Conditions are required" }),
+  terms: z
+    .string()
+    .max(500, { message: "Terms & Conditions cannot exceed 500 characters" })
+    .optional(),
   showOnInvoice: z.boolean().default(false).optional(),
 });
 
@@ -75,6 +78,7 @@ const TermsAndConditionsForm = ({
                     <Textarea
                       placeholder="Enter terms and conditions here..."
                       intent="transparent"
+                      maxLength="500"
                       {...field}
                     />
                   </FormControl>

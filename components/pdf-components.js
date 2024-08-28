@@ -149,6 +149,7 @@ const usePDFStyle = () => {
       flexDirection: "column",
       gap: 6 * scale,
       alignItems: "start",
+      maxWidth: "48%",
     },
   });
   return { scale, pdfStyle, pageSize };
@@ -375,7 +376,7 @@ const PDFBodyNormal = ({ children }) => {
       style={{
         ...pdfStyle.bodySm,
         fontFamily,
-        color: "#211f26"
+        color: "#211f26",
       }}
     >
       {children}
