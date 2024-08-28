@@ -25,7 +25,7 @@ function PurchasePageAction() {
           <TooltipContent title="Transaction Settings" />
         </Tooltip>
         <ButtonLink
-          href="/purchase/create-purchase"
+          href="/purchase/create"
           className="w-full"
           size="2"
           iconStart={PlusIcon}

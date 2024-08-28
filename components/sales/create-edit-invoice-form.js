@@ -451,6 +451,7 @@ function CreateEditInvoiceForm({
         billingItem.name ||
         billingItem.amount
     );
+
     isBillingItems.forEach((billingItem) => {
       if (
         !billingItem.rate ||
@@ -460,6 +461,7 @@ function CreateEditInvoiceForm({
         billingItemsError = true;
       }
     });
+
     if (billingItemsError) {
       toast({
         intent: "destructiveOutline",
@@ -483,6 +485,25 @@ function CreateEditInvoiceForm({
       return;
     }
 
+    const duplicateItem = () => {
+      for (let i = 0; i < isBillingItems.length; i++) {
+        for (let j = i + 1; j < isBillingItems.length; j++) {
+          if (isBillingItems[i].name.idx === isBillingItems[j].name.idx) {
+            return isBillingItems[i].name;
+          }
+        }
+      }
+      return null;
+    };
+    if (duplicateItem()) {
+      toast({
+        intent: "destructiveOutline",
+        title: `${
+          duplicateItem().name
+        } is repeated multiple times. Please fix the entry to record the transaction.`,
+      });
+      return;
+    }
     let isChargeError = false;
     const additionalCharges = data.charges.filter((charge) => {
       if (charge.title || charge.charge) {
@@ -497,6 +518,17 @@ function CreateEditInvoiceForm({
       toast({
         intent: "destructiveOutline",
         title: "Please enter additional charge detail",
+      });
+      return;
+    }
+
+    const isOverdue =
+      new Date(data.dueDate).getTime() < new Date(data.date).getTime();
+
+    if (isOverdue) {
+      toast({
+        intent: "destructiveOutline",
+        title: "Due date cannot be older than invoice date",
       });
       return;
     }

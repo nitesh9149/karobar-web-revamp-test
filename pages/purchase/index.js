@@ -83,7 +83,7 @@ export default function PurchaseListPage() {
           title="Create Your First Purchase Bill"
           description="Click on the create purchase bill button and start managing your purchases."
           linkTitle="Create Purchase Bill"
-          link="/purchase/create-purchase"
+          link="/purchase/create"
         />
       )}
     </>

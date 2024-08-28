@@ -82,7 +82,7 @@ export default function SalesReturnPage() {
           title="Create Your First Sales Return"
           description="Click on the create sales return button and start managing your sales returns."
           linkTitle="Create Sales Return"
-          link="/sales-return/create-sales-return"
+          link="/sales-return/create"
         />
       )}
     </>

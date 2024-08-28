@@ -68,12 +68,14 @@ const PreviewInvoice = () => {
         invoiceSettings={invoiceSettings}
         invoiceDetails={invoiceDetails}
         accountDetail={accountDetail}
+        isLoading={isLoading}
       />
     ) : (
       <StandardPreviewInvoicePdf
         invoiceSettings={invoiceSettings}
         invoiceDetails={invoiceDetails}
         accountDetail={accountDetail}
+        isLoading={isLoading}
       />
     );
 
@@ -172,7 +174,7 @@ const PreviewInvoice = () => {
       >
         {({ url, loading, error }) => (
           <div className="py-6 bg-secondary">
-            {loading || error ? (
+            {loading || isLoading || error ? (
               <div
                 className={cn(
                   "w-[595px] h-[842px] mx-auto bg-surface animate-pulse rounded-3",

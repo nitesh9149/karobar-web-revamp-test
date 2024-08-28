@@ -73,7 +73,7 @@ export function AddTransactionDropdownMenu({
         {isPersonalFinance || hideSales ? null : (
           <DropdownMenuItemLink
             party={party}
-            href="/sales-invoices/create-sales"
+            href="/sales-invoices/create"
             icon={
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -109,7 +109,7 @@ export function AddTransactionDropdownMenu({
         {isPersonalFinance || hidePurchase ? null : (
           <DropdownMenuItemLink
             party={party}
-            href="/purchase/create-purchase"
+            href="/purchase/create"
             icon={
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -190,7 +190,7 @@ export function AddTransactionDropdownMenu({
                 </g>
               </svg>
             }
-            href="/quotations/create-quotation"
+            href="/quotations/create"
           >
             Quotation
           </DropdownMenuItemLink>
@@ -219,7 +219,7 @@ export function AddTransactionDropdownMenu({
                 ></path>
               </svg>
             }
-            href="/sales-return/create-sales-return"
+            href="/sales-return/create"
           >
             Sales Return
           </DropdownMenuItemLink>
@@ -252,7 +252,7 @@ export function AddTransactionDropdownMenu({
                 ></path>
               </svg>
             }
-            href="/purchase-return/create-purchase-return"
+            href="/purchase-return/create"
           >
             Purchase Return
           </DropdownMenuItemLink>
