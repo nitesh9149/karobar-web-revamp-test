@@ -40,7 +40,8 @@ const STOCK_QUANTITY_COLUMN_MAP = [
   { column: "Date", accessor: (value) => formatReportExcelDate(value?.date) },
   {
     column: "Transaction Type",
-    accessor: (value) => value?.type_title,
+    accessor: (value) =>
+      `${value?.type_title || ""} ${value?.number ? `#${value.number}` : ""}`,
   },
   {
     column: "Party Name",
@@ -191,6 +192,7 @@ const StockDetailReportSection = () => {
                     date,
                     type,
                     type_title,
+                    number,
                     party_name,
                     quantity,
                     unit_title,
@@ -201,7 +203,15 @@ const StockDetailReportSection = () => {
                       <TableCell>
                         {date ? <DateTooltip date={date} /> : null}
                       </TableCell>
-                      <TableCell>{type_title || TABLE_FALLBACK_TEXT}</TableCell>
+                      <TableCell>
+                        {type_title ? (
+                          <TextHoverCard
+                            text={`${type_title} ${number ? `#${number}` : ""}`}
+                          />
+                        ) : (
+                          TABLE_FALLBACK_TEXT
+                        )}
+                      </TableCell>
                       <TableCell>
                         {party_name ? (
                           <TextHoverCard text={party_name} />

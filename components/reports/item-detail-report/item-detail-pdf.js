@@ -1,5 +1,6 @@
 import {
   PDF_FALLBACK_TEXT,
+  PDFBodyMd,
   PDFHeaderSection,
   PDFTable,
   PDFTableCell,
@@ -31,7 +32,8 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
               style={{ ...pdfStyle.reportsLabelValueWrapper, maxWidth: "100%" }}
             >
               <Text style={pdfStyle.reportTitle}>
-                Item Detail Report of {pdfProps?.itemName}
+                Item Detail Report of{" "}
+                <PDFBodyMd>{pdfProps?.itemName}</PDFBodyMd>
               </Text>
               <ReportPDFLabelValueDisplay
                 label="From"
@@ -68,7 +70,11 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
-                  {report?.type_title || PDF_FALLBACK_TEXT}
+                  {report?.type_title
+                    ? `${report.type_title} ${
+                        report?.number ? `#${report.number}` : ""
+                      }`
+                    : TABLE_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
                   {report?.party_name || PDF_FALLBACK_TEXT}

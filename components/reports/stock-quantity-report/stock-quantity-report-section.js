@@ -145,7 +145,7 @@ const StockQuantityReportSection = () => {
           <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
         </div>
         {!isLoading && stockCount < 1 ? (
-          <NotFoundSection type="items" title="No Item Found!" />
+          <NotFoundSection type="items" title="No Items Found!" />
         ) : (
           <Table
             ref={tableContainerRef}

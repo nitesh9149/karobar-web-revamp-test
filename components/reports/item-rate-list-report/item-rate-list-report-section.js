@@ -108,7 +108,7 @@ const StockRateListReportSection = () => {
     <div className="h-full pb-6">
       <div className="space-y-4">
         <ReportSectionHeaders
-          title="Item Rate List"
+          title="Item Rate List Report"
           filterObj={filterObj}
           disabled={isLoading || stockCount < 1}
           pdfProps={{

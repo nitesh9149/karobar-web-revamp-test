@@ -245,7 +245,7 @@ export const ReportPDFTableInfo = ({ infoTitle, infoValue }) => {
       </View>
       <View style={{ ...pdfStyle.flexRow, gap: 4 }}>
         <Text style={{ ...pdfStyle.bodySm, color: "#211f26" }}>
-          Report Generated On
+          Report Generated on
         </Text>
         <>
           <PDFBodySm>{dateFormatter(new Date())}</PDFBodySm>

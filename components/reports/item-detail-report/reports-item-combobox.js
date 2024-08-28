@@ -29,7 +29,10 @@ const ReportsItemCombobox = React.forwardRef(function (
   const debouncedQuery = useDebounce(query);
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
-    useInfiniteInventoryList({ search: debouncedQuery }, { gcTime: 0 });
+    useInfiniteInventoryList(
+      { search: debouncedQuery, ordering: "-created_on" },
+      { gcTime: 0 }
+    );
 
   const itemsCount = data?.pages?.[0]?.count ?? 0;
   const itemsData = data?.pages.flatMap((page) => page.results);

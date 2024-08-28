@@ -58,10 +58,10 @@ export const StockQuantityPdf = ({ reports, pdfProps }) => {
           <PDFTable>
             <PDFTableRow>
               <PDFTableHead>Item Name</PDFTableHead>
-              <PDFTableHead>Opening QTY.</PDFTableHead>
-              <PDFTableHead>QTY. In</PDFTableHead>
-              <PDFTableHead>QTY. Out</PDFTableHead>
-              <PDFTableHead>Closing QTY.</PDFTableHead>
+              <PDFTableHead>Opening Qty.</PDFTableHead>
+              <PDFTableHead>Qty. In</PDFTableHead>
+              <PDFTableHead>Qty. Out</PDFTableHead>
+              <PDFTableHead>Closing Qty.</PDFTableHead>
             </PDFTableRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>
