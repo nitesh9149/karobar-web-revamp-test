@@ -18,7 +18,12 @@ import {
   TableRow,
   TableSkeleton,
 } from "@/components/ui/table";
-import { BodyMd, BodyXs, HeadingLg } from "@/components/ui/typography";
+import {
+  BodyMd,
+  BodyXs,
+  HeadingLg,
+  HeadingSm,
+} from "@/components/ui/typography";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import {
   Tooltip,
@@ -271,7 +276,7 @@ const SalesTableRow = ({ sale, isQuotation }) => {
       <Dialog open={showSalesDialog} onOpenChange={setShowSalesDialog}>
         <DialogContentBordered
           hidden={openDeleteModal || hideSalesModal}
-          className="max-w-[1100px] bg-background"
+          className="max-w-[1100px] bg-background overflow-hidden"
           title={INVOICE_TYPE_TITLE[type] + " #" + number}
           headerClassName="bg-secondary"
         >
@@ -500,28 +505,34 @@ const SalesDialogContent = ({
                 )}
 
                 <div className="flex justify-between">
-                  <div>
-                    {invoiceDetails?.images.length > 0 && (
-                      <Label className="font-semibold text-18">
-                        Attach Images
-                      </Label>
+                  <div className="flex flex-col gap-6 max-w-[50%]">
+                    {invoiceDetails?.note && (
+                      <div>
+                        <HeadingSm className="">Remarks</HeadingSm>
+                        <BodyMd>{invoiceDetails?.note}</BodyMd>
+                      </div>
                     )}
-                    <div className="flex gap-1">
-                      {invoiceDetails?.images?.map(({ idx, image }) => (
-                        <figure
-                          key={idx}
-                          className="relative w-16 h-16 rounded-1 overflow-hidden"
-                        >
-                          <a href={image} target="_blank">
-                            <Image
-                              alt={`image_${idx + 1}`}
-                              fill
-                              className="object-cover"
-                              src={image}
-                            />
-                          </a>
-                        </figure>
-                      ))}
+                    <div>
+                      {invoiceDetails?.images.length > 0 && (
+                        <HeadingSm className="mb-1">Images</HeadingSm>
+                      )}
+                      <div className="flex gap-1">
+                        {invoiceDetails?.images?.map(({ idx, image }) => (
+                          <figure
+                            key={idx}
+                            className="relative w-16 h-16 rounded-1 overflow-hidden"
+                          >
+                            <a href={image} target="_blank">
+                              <Image
+                                alt={`image_${idx + 1}`}
+                                fill
+                                className="object-cover"
+                                src={image}
+                              />
+                            </a>
+                          </figure>
+                        ))}
+                      </div>
                     </div>
                   </div>
                   <ul className="space-y-3 min-w-[20rem]">

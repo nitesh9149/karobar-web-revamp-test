@@ -13,8 +13,10 @@ import { NextSeo } from "next-seo";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { InvoiceLoadingSkeleton } from "../sales-invoices/[id]";
+import { useRouter } from "next/router";
+import { usePartyDetail } from "@/features/parties/queries-mutations";
 
-export default function CreateSalesReturnPage() {
+export default function CreateQuotationPage() {
   const {
     data: serialNumbers,
     isLoading: isLoadingSerialNumber,
@@ -23,20 +25,41 @@ export default function CreateSalesReturnPage() {
 
   const prevSerialNumber = useIncrementSerialNumber({
     data: serialNumbers,
-    type: "sale-return",
+    type: "estimate",
   });
+
+  const router = useRouter();
+
+  const partyId = router.query.partyId;
+
+  const { data: partyDetail, isLoading: isPartyLoading } = usePartyDetail(
+    partyId,
+    { enabled: partyId ? true : false }
+  );
+
+  const createInvoiceSelectedparty = {
+    party: partyId,
+    party_details: {
+      balance: partyDetail?.balance,
+      idx: partyDetail?.idx,
+      name: partyDetail?.name,
+    },
+  };
 
   const { data: paymentMethods, isLoading: isLoadingPaymentAccount } =
     usePaymentAccounts();
 
   const isLoading =
-    isLoadingSerialNumber || isLoadingPaymentAccount || isSerialFetching;
+    isLoadingSerialNumber ||
+    isLoadingPaymentAccount ||
+    isSerialFetching ||
+    isPartyLoading;
 
   return (
     <>
-      <NextSeo title="Create Sales Return" />
+      <NextSeo title="Create Quotation" />
       <Page className="bg-secondary">
-        <PageHeader back title="Create Sales Return">
+        <PageHeader back title="Create Quotation">
           <PageActions>
             <Tooltip>
               <TooltipTrigger asChild>
@@ -56,11 +79,13 @@ export default function CreateSalesReturnPage() {
             <InvoiceLoadingSkeleton />
           ) : (
             <CreateEditInvoiceForm
-              type="sale-return"
+              type="estimate"
               editMode={false}
               paymentMethods={paymentMethods}
               serialNumbers={serialNumbers}
               prevSerialNumber={prevSerialNumber}
+              transactionDetail={createInvoiceSelectedparty}
+              isPartyRoute={partyId ? true : false}
             />
           )}
         </div>
@@ -69,4 +94,4 @@ export default function CreateSalesReturnPage() {
   );
 }
 
-InvoiceLayoutWrapper(CreateSalesReturnPage);
+InvoiceLayoutWrapper(CreateQuotationPage);

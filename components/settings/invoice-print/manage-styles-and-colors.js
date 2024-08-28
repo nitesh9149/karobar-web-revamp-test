@@ -210,7 +210,7 @@ export const ManageStylesAndColorsSection = () => {
           </div>
         </div>
       </div>
-      <div className="p-8 rounded-4 border border-soft bg-background w-full">
+      <div className="p-8 rounded-4 border border-soft bg-white w-full pointer-events-none select-none">
         {selectedStyle === "standard" && (
           <InvoiceStyleStandard currentColor={currentColor} />
         )}

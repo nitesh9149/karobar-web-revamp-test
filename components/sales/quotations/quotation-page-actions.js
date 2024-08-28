@@ -8,7 +8,7 @@ function QuotationsPageAction() {
     <>
       <PageActions className="max-[600px]:ml-auto max-[600px]:flex-row-reverse max-[600px]:flex-grow flex-row">
         <ButtonLink
-          href="/quotations/create-quotation"
+          href="/quotations/create"
           className="w-full"
           size="2"
           iconStart={PlusIcon}

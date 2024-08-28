@@ -28,7 +28,7 @@ export const PageNotSelectedState = ({ title, description }) => {
         </EmptyHeader>
         <EmptyFooter>
           <ButtonLink
-            href="/sales-invoices/create-sales"
+            href="/sales-invoices/create"
             size="3"
             iconStart={PlusIcon}
           >

@@ -71,7 +71,7 @@ export default function QuotationListPage() {
           title="Create Your First Quotation"
           description="Click on the create new quotation button and start managing your quotations."
           linkTitle="Create New Quotation"
-          link="/quotations/create-quotation"
+          link="/quotations/create"
         />
       )}
     </>

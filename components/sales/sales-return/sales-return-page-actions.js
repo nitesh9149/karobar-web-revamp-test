@@ -22,7 +22,7 @@ function SalesReturnPageAction() {
           <TooltipContent title="Transaction Settings" />
         </Tooltip>
         <ButtonLink
-          href="/sales-return/create-sales-return"
+          href="/sales-return/create"
           className="w-full"
           size="2"
           iconStart={PlusIcon}

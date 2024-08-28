@@ -86,8 +86,8 @@ const usePDFStyle = () => {
     },
     businessLogo: { width: 34 * scale, height: 34 * scale, borderRadius: 4 },
     compactBusinessLogo: {
-      width: 24 * scale,
-      height: 24 * scale,
+      width: 28 * scale,
+      height: 28 * scale,
       borderRadius: 4,
     },
     karobarLogo: { width: 78 * scale, height: 24 * scale },
@@ -244,7 +244,7 @@ const PDFCompactHeaderSection = () => {
             alt={business?.name}
           />
         )}
-        <View style={{ ...pdfStyle.flexCol, width: "70%" }}>
+        <View style={{ ...pdfStyle.flexCol,  gap: 1 * scale, width: "70%" }}>
           <PDFHeadingLg fontSize={10 * scale}>
             {capitalize(business?.name)}
           </PDFHeadingLg>
@@ -266,6 +266,15 @@ const PDFCompactHeaderSection = () => {
               <PDFBodySmCompact>{business.address}</PDFBodySmCompact>
             )}
           </View>
+          {invoiceSettings?.showPanNumberOnInvoice &&
+            business?.meta?.registrationDetail.number && (
+              <View style={pdfStyle.flexRow}>
+                <PDFBodySmCompact>Reg. No</PDFBodySmCompact>
+                <PDFBodySmCompact>
+                  {business?.meta?.registrationDetail.number}
+                </PDFBodySmCompact>
+              </View>
+            )}
         </View>
       </View>
       {!invoiceSettings?.hideKarobarBranding && (

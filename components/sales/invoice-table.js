@@ -30,6 +30,7 @@ function InvoiceTable({
     name: "invoiceItems",
     control: form.control,
   });
+  const invoiceItems = form.watch("invoiceItems");
   const { setValue } = form;
 
   const { subtotal, totalTaxAmount, totalDiscountAmount } = form
@@ -48,10 +49,10 @@ function InvoiceTable({
       }
     );
   useEffect(() => {
-    if (!subtotal) {
+    if (invoiceItems.length && !subtotal) {
       setValue("totalAmount", "");
     }
-  }, [subtotal, setValue]);
+  }, [subtotal, setValue, invoiceItems]);
 
   return (
     <>

@@ -25,7 +25,7 @@ function PurchaseReturnPageAction() {
           <TooltipContent title="Transaction Settings" />
         </Tooltip>
         <ButtonLink
-          href="/purchase-return/create-purchase-return"
+          href="/purchase-return/create"
           className="w-full"
           size="2"
           iconStart={PlusIcon}
