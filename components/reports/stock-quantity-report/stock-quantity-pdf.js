@@ -19,8 +19,7 @@ import { useBridgeContext } from "@/context/bridge-context";
 
 export const StockQuantityPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { quantityFormatter, dateFormatter, invoiceSettings } =
-    useBridgeContext();
+  const { quantityFormatter, dateFormatter } = useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -70,34 +69,27 @@ export const StockQuantityPdf = ({ reports, pdfProps }) => {
                 <PDFTableCell>
                   {report?.opening_stock
                     ? `${quantityFormatter(report?.opening_stock ?? 0)} ${
-                        (invoiceSettings?.showItemUnitOnInvoice &&
-                          report?.primary_unit_title) ||
-                        ""
+                        report?.primary_unit_title || ""
                       }`
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
                   {report?.quantity_in
                     ? `${quantityFormatter(report?.quantity_in ?? 0)} ${
-                        (invoiceSettings?.showItemUnitOnInvoice &&
-                          report?.primary_unit_title) ||
-                        ""
+                        report?.primary_unit_title || ""
                       }`
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
                   {report?.quantity_out
                     ? `${quantityFormatter(report?.quantity_out ?? 0)} ${
-                        (invoiceSettings?.showItemUnitOnInvoice &&
-                          report?.primary_unit_title) ||
-                        ""
+                        report?.primary_unit_title || ""
                       }`
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
                   {quantityFormatter(report?.net_quantity ?? 0)}{" "}
-                  {invoiceSettings?.showItemUnitOnInvoice &&
-                    report?.primary_unit_title}
+                  {report?.primary_unit_title}
                 </PDFTableCell>
               </PDFTableRow>
             ))}
