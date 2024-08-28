@@ -78,6 +78,7 @@ function CreateEditInvoiceForm({
   showTaxSection = false,
   showRoundoffSection = false,
   isConvertToSale = false,
+  isPartyRoute = false,
 }) {
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
   const [generateInvoice, setGenerateInvoice] = useState(false);
@@ -85,7 +86,7 @@ function CreateEditInvoiceForm({
   const [showTax, setShowTax] = useState(showTaxSection);
   const [showRoundoff, setShowRoundoff] = useState(showRoundoffSection);
   const [isAddRoundOff, setIsAddRoundOff] = useState(
-    Number(transactionDetail?.details.round_off) < 0 ? false : true
+    Number(transactionDetail?.details?.round_off) < 0 ? false : true
   );
   const [receiveChecked, setReceiveChecked] = useState(false);
   const [isDiscountAmountFocused, setIsDiscountAmountFocused] = useState(false);
@@ -127,9 +128,9 @@ function CreateEditInvoiceForm({
     })
   );
 
-  const additionalCharges = transactionDetail?.details.meta.additional_charges;
+  const additionalCharges = transactionDetail?.details?.meta.additional_charges;
 
-  const invoiceItemsDetail = transactionDetail?.items.map((item) => {
+  const invoiceItemsDetail = transactionDetail?.items?.map((item) => {
     const obj = {
       name: {
         idx: item.item,
@@ -162,7 +163,7 @@ function CreateEditInvoiceForm({
   const requiredDueDay = dueDates.find((day) => day.value == daysInDueDate);
 
   const taxDropdownValue = editMode
-    ? transactionDetail?.details.tax_percent
+    ? transactionDetail?.details?.tax_percent
     : "None";
 
   const defaultValues = {
@@ -203,12 +204,12 @@ function CreateEditInvoiceForm({
     totalAmount: Number(transactionDetail?.total_amount) || "",
     discount: {
       discountPercent:
-        Number(transactionDetail?.details.discount_percent) || "",
+        Number(transactionDetail?.details?.discount_percent) || "",
       discountAmount: "",
     },
     charges: additionalCharges || [],
     subtotal: "",
-    roundOff: Math.abs(Number(transactionDetail?.details.round_off)) || "",
+    roundOff: Math.abs(Number(transactionDetail?.details?.round_off)) || "",
     receivedAmount: Number(transactionDetail?.used_amount) || "",
     paymentMode: transactionDetail?.from_account || paymentMethods[0]?.idx,
     dueDate: "",
@@ -344,7 +345,11 @@ function CreateEditInvoiceForm({
         if (generateInvoice) {
           router.push(`/sales-invoices/preview-invoice/?invoiceId=${data.idx}`);
         } else {
-          router.push(INVOICE_TYPE_LINK[type]);
+          if (isPartyRoute) {
+            router.push(`/parties/${transactionDetail?.party}`);
+          } else {
+            router.push(INVOICE_TYPE_LINK[type]);
+          }
         }
       }
 
@@ -380,7 +385,11 @@ function CreateEditInvoiceForm({
         if (generateInvoice) {
           router.push(`/sales-invoices/preview-invoice/?invoiceId=${data.idx}`);
         } else {
-          router.push(INVOICE_TYPE_LINK[type]);
+          if (isPartyRoute) {
+            router.push(`/parties/${transactionDetail?.party}`);
+          } else {
+            router.push(INVOICE_TYPE_LINK[type]);
+          }
         }
       }
 
@@ -415,7 +424,11 @@ function CreateEditInvoiceForm({
         if (generateInvoice) {
           router.push(`/sales-invoices/preview-invoice/?invoiceId=${data.idx}`);
         } else {
-          router.push(INVOICE_TYPE_LINK[type]);
+          if (isPartyRoute) {
+            router.push(`/parties/${transactionDetail?.party}`);
+          } else {
+            router.push(INVOICE_TYPE_LINK[type]);
+          }
         }
       }
 
@@ -651,7 +664,9 @@ function CreateEditInvoiceForm({
                   <PartiesCombobox
                     {...field}
                     autoFocus={
-                      !editMode && !transactionSettings.setCashSaleByDefault
+                      !editMode &&
+                      !transactionSettings.setCashSaleByDefault &&
+                      !transactionDetail?.party
                     }
                     type={type}
                     viewOnCashItem={!isQuotation}
@@ -1250,7 +1265,7 @@ function CreateEditInvoiceForm({
                           {totalAmountSum < 0 && (
                             <div className="flex flex-col gap-4">
                               <BodyMd className="flex items-center gap-2 text-error">
-                                <span class="text-icon-error">
+                                <span className="text-icon-error">
                                   <svg
                                     xmlns="http://www.w3.org/2000/svg"
                                     width="20"
@@ -1264,13 +1279,13 @@ function CreateEditInvoiceForm({
                                     ></path>
                                     <path
                                       fill="currentcolor"
-                                      fill-rule="evenodd"
+                                      fillRule="evenodd"
                                       d="M17 10a7 7 0 11-14 0 7 7 0 0114 0zm-1.5 0a5.5 5.5 0 11-11 0 5.5 5.5 0 0111 0z"
-                                      clip-rule="evenodd"
+                                      clipRule="evenodd"
                                     ></path>
                                   </svg>
                                 </span>
-                                <span class="text-error">
+                                <span className="text-error">
                                   {INVOICE_TYPE_AMOUNT[type]} amount can&apos;t
                                   be greater than total amount
                                 </span>

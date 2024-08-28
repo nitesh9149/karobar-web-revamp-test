@@ -13,6 +13,8 @@ import { NextSeo } from "next-seo";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { InvoiceLoadingSkeleton } from "../sales-invoices/[id]";
+import { useRouter } from "next/router";
+import { usePartyDetail } from "@/features/parties/queries-mutations";
 
 export default function CreateQuotationPage() {
   const {
@@ -26,11 +28,32 @@ export default function CreateQuotationPage() {
     type: "estimate",
   });
 
+  const router = useRouter();
+
+  const partyId = router.query.partyId;
+
+  const { data: partyDetail, isLoading: isPartyLoading } = usePartyDetail(
+    partyId,
+    { enabled: partyId ? true : false }
+  );
+
+  const createInvoiceSelectedparty = {
+    party: partyId,
+    party_details: {
+      balance: partyDetail?.balance,
+      idx: partyDetail?.idx,
+      name: partyDetail?.name,
+    },
+  };
+
   const { data: paymentMethods, isLoading: isLoadingPaymentAccount } =
     usePaymentAccounts();
 
   const isLoading =
-    isLoadingSerialNumber || isLoadingPaymentAccount || isSerialFetching;
+    isLoadingSerialNumber ||
+    isLoadingPaymentAccount ||
+    isSerialFetching ||
+    isPartyLoading;
 
   return (
     <>
@@ -61,6 +84,8 @@ export default function CreateQuotationPage() {
               paymentMethods={paymentMethods}
               serialNumbers={serialNumbers}
               prevSerialNumber={prevSerialNumber}
+              transactionDetail={createInvoiceSelectedparty}
+              isPartyRoute={partyId ? true : false}
             />
           )}
         </div>
