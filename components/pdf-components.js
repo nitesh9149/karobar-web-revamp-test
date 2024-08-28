@@ -211,7 +211,7 @@ const PDFHeaderSection = () => {
           {invoiceSettings?.showPanNumberOnInvoice &&
             business?.meta?.registrationDetail.number && (
               <View style={pdfStyle.flexRow}>
-                <PDFBodySm>Reg. No</PDFBodySm>
+                <PDFBodySm>Reg. No:</PDFBodySm>
                 <PDFBodySm>
                   {business?.meta?.registrationDetail.number}
                 </PDFBodySm>
@@ -269,7 +269,7 @@ const PDFCompactHeaderSection = () => {
           {invoiceSettings?.showPanNumberOnInvoice &&
             business?.meta?.registrationDetail.number && (
               <View style={pdfStyle.flexRow}>
-                <PDFBodySmCompact>Reg. No</PDFBodySmCompact>
+                <PDFBodySmCompact>Reg. No:</PDFBodySmCompact>
                 <PDFBodySmCompact>
                   {business?.meta?.registrationDetail.number}
                 </PDFBodySmCompact>

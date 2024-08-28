@@ -172,6 +172,14 @@ const InvoiceDetailsection = ({
             label="Address"
             value={invoiceDetails?.party_details?.address}
           />
+          {invoiceSettings?.showPartyBalanceOnInvoice && (
+            <InfoTextCompact
+              label="Balance"
+              value={currencyPositionFormatter(
+                Math.abs(invoiceDetails?.party_details?.balance)
+              )}
+            />
+          )}
         </View>
       )}
     </>
@@ -782,7 +790,7 @@ const CompactPreviewInvoicePdf = ({
   invoiceSettings,
   invoiceDetails,
   accountDetail,
-  isLoading
+  isLoading,
 }) => {
   const { pdfStyle, pageSize, scale } = usePDFStyle();
   if (isLoading) return <Document></Document>;
