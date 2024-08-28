@@ -177,7 +177,6 @@ const SalesTableRow = ({ sale, isQuotation }) => {
     due_date,
     images,
     type,
-    from_account_name,
   } = sale;
 
   const currencyFormatter = useCurrencyPositionFormatter();
@@ -196,9 +195,7 @@ const SalesTableRow = ({ sale, isQuotation }) => {
           </div>
         </TableCell>
         <TableCell>
-          {party_details?.name
-            ? party_details?.name
-            : "On " + from_account_name}
+          {party_details?.name ? party_details?.name : CASH_TITLE[type]}
         </TableCell>
         <TableCell>
           <DateTooltip date={date} />
@@ -276,9 +273,9 @@ const SalesTableRow = ({ sale, isQuotation }) => {
       <Dialog open={showSalesDialog} onOpenChange={setShowSalesDialog}>
         <DialogContentBordered
           hidden={openDeleteModal || hideSalesModal}
-          className="max-w-[1100px] bg-background overflow-hidden"
+          className="max-w-[1100px] bg-background"
           title={INVOICE_TYPE_TITLE[type] + " #" + number}
-          headerClassName="bg-secondary"
+          headerClassName="bg-secondary rounded-tl-4 rounded-tr-4"
         >
           <SalesDialogContent
             idx={idx}
@@ -379,7 +376,7 @@ const SalesDialogContent = ({
                       </BodyMd>
                       <BodyMd className="font-medium">
                         {capitalize(invoiceDetails?.party_details.name) ||
-                          "On " + invoiceDetails?.from_account_name}
+                          CASH_TITLE[type]}
                       </BodyMd>
                     </li>
                     {invoiceDetails?.party_details.phone_number && (
@@ -399,6 +396,18 @@ const SalesDialogContent = ({
                         </BodyMd>
                         <BodyMd className="font-medium">
                           {invoiceDetails?.party_details.address}
+                        </BodyMd>
+                      </li>
+                    )}
+                    {invoiceDetails?.party_details.balance && (
+                      <li className="flex">
+                        <BodyMd className="text-default-secondary w-[90px]">
+                          Balance:
+                        </BodyMd>
+                        <BodyMd className="font-medium">
+                          {currencyFormatter(
+                            Math.abs(invoiceDetails?.party_details.balance)
+                          )}
                         </BodyMd>
                       </li>
                     )}
@@ -893,4 +902,11 @@ const SalesDialogSkeleton = () => {
   );
 };
 
-export { SalesTable, ViewDueAmountAndPeriod, SalesDialogContent };
+const CASH_TITLE = {
+  sale: "Cash Sale",
+  "sale-return": "Cash Sale",
+  purchase: "Cash Purchase",
+  "purchase-return": "Cash Purchase",
+};
+
+export { SalesTable, ViewDueAmountAndPeriod, SalesDialogContent, CASH_TITLE };

@@ -112,111 +112,111 @@ export const ManageStylesAndColorsSection = () => {
             ))}
           </ButtonRadioGroup>
         </div>
-        <div className="space-y-4">
-          <div className="flex justify-between items-center">
-            <HeadingSm>Select Color</HeadingSm>
-            <div>
-              <IconButton
-                onClick={() => scrollTo("left", scrollRef, 200)}
-                as={motion.button}
-                disabled={prevBtnDisabled}
-                intent="neutralSoft"
-                label="Business card icon for left slide"
-                className="rounded-tr-none rounded-br-none border-r-[1px] border-soft"
-              >
-                <ChevronLeft />
-              </IconButton>
+        {selectedStyle === "standard" && (
+          <div className="space-y-4">
+            <div className="flex justify-between items-center">
+              <HeadingSm>Select Color</HeadingSm>
+              <div>
+                <IconButton
+                  onClick={() => scrollTo("left", scrollRef, 200)}
+                  as={motion.button}
+                  disabled={prevBtnDisabled}
+                  intent="neutralSoft"
+                  label="Business card icon for left slide"
+                  className="rounded-tr-none rounded-br-none border-r-[1px] border-soft"
+                >
+                  <ChevronLeft />
+                </IconButton>
 
-              <IconButton
-                onClick={() => scrollTo("right", scrollRef, 200)}
-                disabled={nextBtnDisabled}
-                as={motion.button}
-                intent="neutralSoft"
-                label="Business card icon for right slide"
-                className="rounded-tl-none rounded-bl-none"
-              >
-                <ChevronRight />
-              </IconButton>
+                <IconButton
+                  onClick={() => scrollTo("right", scrollRef, 200)}
+                  disabled={nextBtnDisabled}
+                  as={motion.button}
+                  intent="neutralSoft"
+                  label="Business card icon for right slide"
+                  className="rounded-tl-none rounded-bl-none"
+                >
+                  <ChevronRight />
+                </IconButton>
+              </div>
             </div>
-          </div>
-          <div
-            ref={scrollRef}
-            className="flex gap-2 overflow-x-auto p-1"
-            style={{ scrollbarWidth: "none" }}
-          >
-            {colorOptions.map(({ color }) => (
-              <IconButton
-                key={color}
-                onClick={debounce(() => {
-                  setCurrentColor(color);
-                  updateInvoiceSettings({
-                    defaultInvoiceStyle: {
-                      style: selectedStyle,
-                      color,
-                    },
-                  });
-                  mutate({
-                    meta: {
-                      default_invoice_style: {
+            <div
+              ref={scrollRef}
+              className="flex gap-2 overflow-x-auto p-1"
+              style={{ scrollbarWidth: "none" }}
+            >
+              {colorOptions.map(({ color }) => (
+                <IconButton
+                  key={color}
+                  onClick={debounce(() => {
+                    setCurrentColor(color);
+                    updateInvoiceSettings({
+                      defaultInvoiceStyle: {
                         style: selectedStyle,
                         color,
                       },
-                    },
-                  });
-                }, 300)}
-                aria-checked={currentColor === color}
-                style={{ backgroundColor: color }}
-                className={cn(
-                  "w-[48px] h-[36px] rounded-4 leading-4 flex-shrink-0"
-                )}
-                intent="primary"
-                label="checkicon"
-              >
-                <span
-                  aria-hidden
+                    });
+                    mutate({
+                      meta: {
+                        default_invoice_style: {
+                          style: selectedStyle,
+                          color,
+                        },
+                      },
+                    });
+                  }, 300)}
+                  aria-checked={currentColor === color}
+                  style={{ backgroundColor: color }}
                   className={cn(
-                    "opacity-0 text-white pointer-events-none",
-                    currentColor === color && "opacity-1"
+                    "w-[48px] h-[36px] rounded-4 leading-4 flex-shrink-0"
                   )}
+                  intent="primary"
+                  label="checkicon"
                 >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="16"
-                    height="16"
-                    fill="none"
-                    viewBox="0 0 16 16"
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "opacity-0 text-white pointer-events-none",
+                      currentColor === color && "opacity-1"
+                    )}
                   >
-                    <mask
-                      id="mask0_2094_28725"
-                      style={{ maskType: "alpha" }}
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
                       width="16"
                       height="16"
-                      x="0"
-                      y="0"
-                      maskUnits="userSpaceOnUse"
+                      fill="none"
+                      viewBox="0 0 16 16"
                     >
-                      <path fill="#D9D9D9" d="M0 0H16V16H0z"></path>
-                    </mask>
-                    <g mask="url(#mask0_2094_28725)">
-                      <path
-                        fill="currentColor"
-                        d="M6.367 10.1l5.65-5.65a.65.65 0 01.475-.2c.183 0 .341.067.475.2.133.133.2.292.2.475a.649.649 0 01-.2.475l-6.134 6.133a.64.64 0 01-.466.2.64.64 0 01-.467-.2L3.033 8.667a.62.62 0 01-.191-.475.68.68 0 01.208-.475.649.649 0 01.475-.2c.183 0 .342.066.475.2L6.367 10.1z"
-                      ></path>
-                    </g>
-                  </svg>
-                </span>
-              </IconButton>
-            ))}
+                      <mask
+                        id="mask0_2094_28725"
+                        style={{ maskType: "alpha" }}
+                        width="16"
+                        height="16"
+                        x="0"
+                        y="0"
+                        maskUnits="userSpaceOnUse"
+                      >
+                        <path fill="#D9D9D9" d="M0 0H16V16H0z"></path>
+                      </mask>
+                      <g mask="url(#mask0_2094_28725)">
+                        <path
+                          fill="currentColor"
+                          d="M6.367 10.1l5.65-5.65a.65.65 0 01.475-.2c.183 0 .341.067.475.2.133.133.2.292.2.475a.649.649 0 01-.2.475l-6.134 6.133a.64.64 0 01-.466.2.64.64 0 01-.467-.2L3.033 8.667a.62.62 0 01-.191-.475.68.68 0 01.208-.475.649.649 0 01.475-.2c.183 0 .342.066.475.2L6.367 10.1z"
+                        ></path>
+                      </g>
+                    </svg>
+                  </span>
+                </IconButton>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </div>
       <div className="p-8 rounded-4 border border-soft bg-white w-full pointer-events-none select-none">
         {selectedStyle === "standard" && (
           <InvoiceStyleStandard currentColor={currentColor} />
         )}
-        {selectedStyle === "compact" && (
-          <InvoiceStyleCompact />
-        )}
+        {selectedStyle === "compact" && <InvoiceStyleCompact />}
       </div>
     </div>
   );
