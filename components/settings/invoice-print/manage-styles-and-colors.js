@@ -57,7 +57,7 @@ export const ManageStylesAndColorsSection = () => {
 
   return (
     <div className="flex flex-col md:flex-row gap-4 items-start justify-start">
-      <div className="bg-background p-6 rounded-[16px] border border-soft space-y-8 w-full md:w-[480px]">
+      <div className="bg-background p-6 rounded-[16px] border border-soft space-y-8 w-full md:w-[480px] flex-shrink-0">
         <div className="space-y-4">
           <HeadingSm className="py-1.5">Select Styles</HeadingSm>
           <ButtonRadioGroup
