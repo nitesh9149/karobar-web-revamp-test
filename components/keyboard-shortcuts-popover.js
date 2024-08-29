@@ -53,7 +53,7 @@ function KeyboardShortCutsPopover() {
         sideOffset={30}
         collisionPadding={15}
         occupyAvailableHeight
-        className="w-fit data-[state=closed]:!fade-out-100 data-[state=open]:!fade-in-100 data-[side=bottom]:!slide-in-from-top-0 data-[side=bottom]:!slide-in-from-right  data-[state=closed]:!slide-out-to-right data-[state=closed]:!zoom-out-100 data-[state=open]:!zoom-in-100 sm:w-[400px] bg-background overflow-y-auto scrollbar-none"
+        className="w-fit data-[state=closed]:!fade-out-100 data-[state=open]:!fade-in-100 data-[side=bottom]:!slide-in-from-top-0 data-[side=bottom]:!slide-in-from-right  data-[state=closed]:!slide-out-to-right data-[state=closed]:!zoom-out-100 data-[state=open]:!zoom-in-100 sm:w-[400px] bg-secondary overflow-y-auto scrollbar-none border border-border"
       >
         <header className="flex justify-between border-b-[1px] border-border pb-4 mb-4">
           <div className="flex items-center gap-3">

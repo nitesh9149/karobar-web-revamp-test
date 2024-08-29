@@ -79,7 +79,6 @@ const PreviewInvoice = () => {
       />
     );
 
-
   const contextValues = {
     preferences,
     business,
