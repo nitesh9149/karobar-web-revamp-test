@@ -47,7 +47,7 @@ export const LowStockPdf = ({ reports, pdfProps }) => {
           <PDFTable>
             <PDFTableHeaderRow>
               <PDFTableHead>Item Name</PDFTableHead>
-              <PDFTableHead>Stock QTY.</PDFTableHead>
+              <PDFTableHead>Stock Quantity</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>

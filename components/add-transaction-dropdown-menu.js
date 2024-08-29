@@ -146,7 +146,6 @@ export function AddTransactionDropdownMenu({
           open={paymentInDialogOpen}
           onOpenChange={setPaymentInDialogOpen}
           type={PAYMENT_TYPE.paymentIn}
-          paymentAccounts={paymentAccounts}
           paymentDetails={paymentDetails}
           closeDropdownMenu={closeDropdownMenu}
         />
@@ -155,7 +154,6 @@ export function AddTransactionDropdownMenu({
           open={paymentOutDialogOpen}
           onOpenChange={setPaymentOutDialogOpen}
           type={PAYMENT_TYPE.paymentOut}
-          paymentAccounts={paymentAccounts}
           paymentDetails={paymentDetails}
           closeDropdownMenu={closeDropdownMenu}
         />
@@ -400,7 +398,6 @@ function IncomeExpenseDropdownMenuItem({
 
 function PaymentInOutDropdownMenuItem({
   type,
-  paymentAccounts,
   paymentDetails,
   open,
   onOpenChange,
@@ -487,7 +484,6 @@ function PaymentInOutDropdownMenuItem({
       <PaymentDialogContent type={type}>
         <PaymentForm
           paymentDetails={paymentDetails}
-          paymentMethods={paymentAccounts}
           closeDialog={() => {
             onOpenChange(false);
             closeDropdownMenu();

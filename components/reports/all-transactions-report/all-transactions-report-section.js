@@ -276,4 +276,14 @@ const AllTransactionsReportSection = () => {
   );
 };
 
+const TransactionRow = () => {
+  const router = useRouter();
+  const [isPaymentDialogOpen,setPaymentDialogOpen] = useState(false);
+  return (
+  <>
+
+  </>
+  )
+}
+
 export { AllTransactionsReportSection };

@@ -148,7 +148,7 @@ const usePDFStyle = () => {
       display: "flex",
       flexDirection: "column",
       gap: 6 * scale,
-      alignItems: "start",
+      alignItems: "flex-start",
       maxWidth: "48%",
     },
   });
