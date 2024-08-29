@@ -93,7 +93,11 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
                       : null}
                   </PDFTableCell>
                   <PDFTableCell>
-                    {report?.type_name || PDF_FALLBACK_TEXT}
+                    {report?.type_name
+                      ? `${report.type_name} ${
+                          report?.number ? `#${report.number}` : ""
+                        }`
+                      : PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
                     {report?.party_details?.name || PDF_FALLBACK_TEXT}

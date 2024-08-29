@@ -40,7 +40,11 @@ import { formatReportExcelDate } from "@/utils";
 
 const BANK_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => formatReportExcelDate(value?.date) },
-  { column: "Particular", accessor: (value) => value?.type_title },
+  {
+    column: "Particular",
+    accessor: (value) =>
+      `${value?.type_title} ${value?.number ? `#${value.number}` : ""}`,
+  },
   { column: "Bank Name", accessor: (value) => value?.bank_name },
   { column: "Notes/Remarks", accessor: (value) => value?.note },
   { column: "Money In", accessor: (value) => value?.money_in },
@@ -199,6 +203,7 @@ const BankStatementReportSection = () => {
                     date,
                     note,
                     type_title,
+                    number,
                     bank_name,
                     money_in,
                     money_out,
@@ -211,7 +216,15 @@ const BankStatementReportSection = () => {
                           TABLE_FALLBACK_TEXT
                         )}
                       </TableCell>
-                      <TableCell>{type_title || TABLE_FALLBACK_TEXT}</TableCell>
+                      <TableCell>
+                        {type_title ? (
+                          <TextHoverCard
+                            text={`${type_title} ${number ? `#${number}` : ""}`}
+                          />
+                        ) : (
+                          TABLE_FALLBACK_TEXT
+                        )}
+                      </TableCell>
                       {bankAccount === "all" && (
                         <TableCell>
                           {bank_name ? (

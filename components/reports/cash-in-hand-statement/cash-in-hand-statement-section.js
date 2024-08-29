@@ -39,7 +39,11 @@ import { formatReportExcelDate } from "@/utils";
 
 const CASH_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => formatReportExcelDate(value?.date) },
-  { column: "Particular", accessor: (value) => value?.type_title },
+  {
+    column: "Particular",
+    accessor: (value) =>
+      `${value?.type_title} ${value?.number ? `#${value.number}` : ""}`,
+  },
   { column: "Notes/Remarks", accessor: (value) => value?.note },
   { column: "Cash In", accessor: (value) => value?.money_in },
   { column: "Cash Out", accessor: (value) => value?.money_out },
@@ -160,7 +164,15 @@ const CashInHandReportSection = () => {
                 <TableSkeleton col={5} />
               ) : (
                 salesData?.map(
-                  ({ idx, date, note, type_title, money_in, money_out }) => (
+                  ({
+                    idx,
+                    date,
+                    note,
+                    type_title,
+                    number,
+                    money_in,
+                    money_out,
+                  }) => (
                     <TableRow key={idx}>
                       <TableCell>
                         {date ? (
@@ -169,7 +181,15 @@ const CashInHandReportSection = () => {
                           TABLE_FALLBACK_TEXT
                         )}
                       </TableCell>
-                      <TableCell>{type_title || TABLE_FALLBACK_TEXT}</TableCell>
+                      <TableCell>
+                        {type_title ? (
+                          <TextHoverCard
+                            text={`${type_title} ${number ? `#${number}` : ""}`}
+                          />
+                        ) : (
+                          TABLE_FALLBACK_TEXT
+                        )}
+                      </TableCell>
                       <TableCell>
                         {note ? (
                           <TextHoverCard text={note} />

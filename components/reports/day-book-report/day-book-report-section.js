@@ -42,7 +42,8 @@ import { keepPreviousData } from "@tanstack/react-query";
 const DAY_BOOK_COLUMN_MAP = [
   {
     column: "Transaction Type",
-    accessor: (value) => value?.type_title,
+    accessor: (value) =>
+      `${value?.type_title} ${value?.number ? `#${value.number}` : ""}`,
   },
   {
     column: "Party Name",
@@ -205,13 +206,22 @@ const DayBookReportSection = () => {
                         idx,
                         party_name,
                         type_title,
+                        number,
                         total_amount,
                         money_in,
                         money_out,
                       }) => (
                         <TableRow key={idx}>
                           <TableCell>
-                            {type_title || TABLE_FALLBACK_TEXT}
+                            {type_title ? (
+                              <TextHoverCard
+                                text={`${type_title} ${
+                                  number ? `#${number}` : ""
+                                }`}
+                              />
+                            ) : (
+                              TABLE_FALLBACK_TEXT
+                            )}{" "}
                           </TableCell>
                           <TableCell>
                             {party_name ? (

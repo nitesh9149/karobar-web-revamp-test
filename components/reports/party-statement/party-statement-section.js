@@ -30,13 +30,8 @@ import { format } from "date-fns";
 import { DateTooltip } from "@/components/date-tooltip";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportsPartyCombobox } from "./reports-party-combobox";
-import {
-  transactionKeys,
-  useInfiniteTransactions,
-} from "@/features/transaction/queries-mutations";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { PartyStatementPdf } from "./party-statement-pdf";
-import { getTransactions } from "@/features/transaction/services";
 import { formatReportExcelDate } from "@/utils";
 import { getReportsPartyStatement } from "@/features/reports/services";
 import { keepPreviousData } from "@tanstack/react-query";
@@ -45,7 +40,8 @@ const PARTY_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => formatReportExcelDate(value?.date) },
   {
     column: "Transaction Type",
-    accessor: (value) => value?.type_title,
+    accessor: (value) =>
+      `${value?.type_title} ${value?.number ? `#${value.number}` : ""}`,
   },
   {
     column: "Debit",

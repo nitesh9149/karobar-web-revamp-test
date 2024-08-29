@@ -84,7 +84,11 @@ export const DaybookPdf = ({ reports, pdfProps }) => {
               reports.map((report) => (
                 <PDFTableRow key={report.idx}>
                   <PDFTableCell>
-                    {report?.type_title || PDF_FALLBACK_TEXT}
+                    {report?.type_title
+                      ? `${report.type_title} ${
+                          report?.number ? `#${report.number}` : ""
+                        }`
+                      : PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
                     {report?.party_name || PDF_FALLBACK_TEXT}

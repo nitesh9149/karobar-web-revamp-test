@@ -85,7 +85,7 @@ export const AuthorizedSignature = ({ onChange, value, onRemove }) => {
               alt="image preview"
               fill
               onLoad={() => URL.revokeObjectURL(value.preview)}
-              className="object-cover"
+              className="object-contain"
             />
           </figure>
         </div>

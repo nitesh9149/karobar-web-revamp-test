@@ -48,7 +48,8 @@ const ALL_TRANSACTIONS_COLUMN_MAP = [
   },
   {
     column: "Transaction Type",
-    accessor: (value) => value?.type_name,
+    accessor: (value) =>
+      `${value?.type_name} ${value?.number ? `#${value.number}` : ""}`,
   },
   {
     column: "Party Name",
@@ -207,6 +208,7 @@ const AllTransactionsReportSection = () => {
                         party_details,
                         date,
                         type_name,
+                        number,
                         total_amount,
                         balance_amount,
                         used_amount,
@@ -227,7 +229,15 @@ const AllTransactionsReportSection = () => {
                             )}
                           </TableCell>
                           <TableCell>
-                            {type_name || TABLE_FALLBACK_TEXT}
+                            {type_name ? (
+                              <TextHoverCard
+                                text={`${type_name} ${
+                                  number ? `#${number}` : ""
+                                }`}
+                              />
+                            ) : (
+                              TABLE_FALLBACK_TEXT
+                            )}{" "}
                           </TableCell>
                           <TableCell>
                             {party_details?.name ? (

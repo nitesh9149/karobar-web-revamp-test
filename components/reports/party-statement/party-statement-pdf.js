@@ -116,7 +116,11 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
-                  {report?.type_name || PDF_FALLBACK_TEXT}
+                  {report?.type_title
+                    ? `${report.type_title} ${
+                        report?.number ? `#${report.number}` : ""
+                      }`
+                    : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
                   {report?.money_in

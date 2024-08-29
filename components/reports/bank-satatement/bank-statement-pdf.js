@@ -96,7 +96,11 @@ export const BankStatementPdf = ({ reports, pdfProps }) => {
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
-                  {report?.type_title || PDF_FALLBACK_TEXT}
+                  {report?.type_title
+                    ? `${report.type_title} ${
+                        report?.number ? `#${report.number}` : ""
+                      }`
+                    : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 {pdfProps?.bankName === "All Bank" && (
                   <PDFTableCell>
