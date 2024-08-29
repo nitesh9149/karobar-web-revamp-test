@@ -4,6 +4,7 @@ import {
   PDFTable,
   PDFTableCell,
   PDFTableHead,
+  PDFTableHeaderRow,
   PDFTableRow,
   usePDFStyle,
 } from "@/components/pdf-components";
@@ -66,13 +67,13 @@ export const CashInHandPdf = ({ reports, pdfProps }) => {
             infoValue={pdfProps?.totalEntries}
           />
           <PDFTable>
-            <PDFTableRow>
+            <PDFTableHeaderRow>
               <PDFTableHead>Date</PDFTableHead>
               <PDFTableHead>Particular</PDFTableHead>
               <PDFTableHead>Notes/Remarks</PDFTableHead>
               <PDFTableHead>Cash In</PDFTableHead>
               <PDFTableHead>Cash Out</PDFTableHead>
-            </PDFTableRow>
+            </PDFTableHeaderRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>
                 <PDFTableCell>
