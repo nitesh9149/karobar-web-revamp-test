@@ -88,7 +88,10 @@ function CreateEditInvoiceForm({
   const [isAddRoundOff, setIsAddRoundOff] = useState(
     Number(transactionDetail?.details?.round_off) < 0 ? false : true
   );
-  const [receiveChecked, setReceiveChecked] = useState(false);
+  const [receiveChecked, setReceiveChecked] = useState(
+    Number(transactionDetail?.total_amount) ==
+      Number(transactionDetail?.used_amount)
+  );
   const [isDiscountAmountFocused, setIsDiscountAmountFocused] = useState(false);
   const [dueDays, setDueDays] = useState("none");
   const [chargeTitleFocus, setChargeTitleFocus] = useState(false);
@@ -100,6 +103,8 @@ function CreateEditInvoiceForm({
   const router = useRouter();
 
   const submitBtnRef = useRef();
+
+  const isPurchase = type === "purchase" || type === "purchase-return";
 
   const isQuotation = type === "estimate";
 
@@ -174,7 +179,7 @@ function CreateEditInvoiceForm({
           balance: transactionDetail?.party_details.balance,
         }
       : editMode || transactionSettings.setCashSaleByDefault
-      ? { idx: "cash", name: "Cash Sales" }
+      ? { idx: "cash", name: `Cash ${isPurchase ? "Purchase" : "Sale"}` }
       : "",
     invoiceNumber:
       editMode && !isConvertToSale
@@ -1215,7 +1220,7 @@ function CreateEditInvoiceForm({
                 />
               </li>
               <>
-                {!isQuotation && (
+                {!isQuotation && watchTotalAmount > 0 && (
                   <>
                     {watchTotalAmount > 0 && !isOnCash && (
                       <li>
@@ -1226,6 +1231,7 @@ function CreateEditInvoiceForm({
                             <FormItem className="flex-row gap-x-4 justify-between items-center">
                               <Label className="font-normal text-16 flex-shrink-0 flex items-center gap-x-2">
                                 <Checkbox
+                                  checked={receiveChecked}
                                   onCheckedChange={(checked) => {
                                     setReceiveChecked(checked);
                                     if (checked) {

@@ -74,6 +74,8 @@ const InvoiceTableRow = ({
       ? 0
       : invoiceItems[index]?.taxPercent;
 
+  const { setValue } = form;
+
   useEffect(() => {
     if (!isAmountFocused) {
       const normalAmount = quantity * rate;
@@ -86,51 +88,54 @@ const InvoiceTableRow = ({
       const taxAmount = (discountedAmount * Number(taxPercent)) / 100;
       const amount = normalAmount - discountAmount + taxAmount;
       if (!isdiscountAmountFocused || Number(discountPercent) === 100) {
-        form.setValue(
+        setValue(
           `invoiceItems.${index}.discountAmount`,
           Number(discountAmount.toFixed(2)) || ""
         );
       }
 
-      if (editMode) {
-        const units = [];
-        if (field?.name.primary_unit_title) {
-          units.push({ title: field?.name.primary_unit_title, value: 0 });
-        }
-        if (field?.name.secondary_unit_title) {
-          units.push({
-            title: field?.name.secondary_unit_title,
-            value: field?.name.conversion_rate,
-          });
-        }
-        setUnits(units);
-        if (isSecondaryUnitEnabled) {
-          onUnitChange(field?.name.conversion_rate);
-        }
-      }
-
-      form.setValue(
+      setValue(
         `invoiceItems.${index}.taxAmount`,
         Number(taxAmount.toFixed(2)) || ""
       );
-      form.setValue(
-        `invoiceItems.${index}.amount`,
-        Number(amount.toFixed(2)) || ""
-      );
+      setValue(`invoiceItems.${index}.amount`, Number(amount.toFixed(2)) || "");
     }
   }, [
     quantity,
     rate,
     discountPercent,
     taxPercent,
-    form,
+    setValue,
     index,
     isdiscountAmountFocused,
     isAmountFocused,
-    field,
+  ]);
+
+  useEffect(() => {
+    if (editMode) {
+      const units = [];
+      if (field?.name.primary_unit_title) {
+        units.push({ title: field?.name.primary_unit_title, value: 0 });
+      }
+      if (field?.name.secondary_unit_title) {
+        units.push({
+          title: field?.name.secondary_unit_title,
+          value: field?.name.conversion_rate,
+        });
+      }
+      setUnits(units);
+      if (isSecondaryUnitEnabled) {
+        onUnitChange(field?.name.conversion_rate);
+      }
+    }
+  }, [
     editMode,
+    field?.name.conversion_rate,
+    field?.name.primary_unit_title,
+    field?.name.secondary_unit_title,
     isSecondaryUnitEnabled,
   ]);
+
   return (
     <>
       <TableRow className="border-none">
@@ -456,6 +461,7 @@ const InvoiceTableRow = ({
               <InvoiceInputCell
                 value={field.value}
                 name="amount"
+                disabled={Number(invoiceItems[index]?.discountPercent) === 100}
                 className="border-r-0 pr-[1px]"
                 lastCell={true}
                 onFocus={() => {
