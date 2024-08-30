@@ -92,7 +92,9 @@ function CreateEditInvoiceForm({
     Number(transactionDetail?.total_amount) ==
       Number(transactionDetail?.used_amount)
   );
-  const [isDiscountAmountFocused, setIsDiscountAmountFocused] = useState(false);
+  const [isDiscountAmountFocused, setIsDiscountAmountFocused] = useState(
+    editMode ? true : false
+  );
   const [dueDays, setDueDays] = useState("none");
   const [chargeTitleFocus, setChargeTitleFocus] = useState(false);
   const discountPercentRef = useRef();
@@ -149,8 +151,8 @@ function CreateEditInvoiceForm({
       secondaryUnit: item.secondary_unit || false,
       quantity: Number(item.quantity),
       rate: Number(item.rate),
-      discountPercent: item.discount_percent || "",
-      discountAmount: "",
+      discountPercent: "",
+      discountAmount: Number(item.discount_amount) || "",
       taxPercent: item.tax_percent,
       taxAmount: "",
       amount: "",
@@ -208,9 +210,8 @@ function CreateEditInvoiceForm({
     },
     totalAmount: Number(transactionDetail?.total_amount) || "",
     discount: {
-      discountPercent:
-        Number(transactionDetail?.details?.discount_percent) || "",
-      discountAmount: "",
+      discountPercent: "",
+      discountAmount: Number(transactionDetail?.details?.discount_amount) || "",
     },
     charges: additionalCharges || [],
     subtotal: "",
@@ -257,6 +258,8 @@ function CreateEditInvoiceForm({
 
   const discountPercent = form.watch("discount").discountPercent || 0;
 
+  const discountAmount = Number(form.watch("discount").discountAmount) || 0;
+
   const taxPercent = form.watch("tax").taxPercent;
 
   const roundOffValue = form.watch("roundOff");
@@ -265,22 +268,35 @@ function CreateEditInvoiceForm({
     .watch("charges")
     ?.reduce((total, curr) => total + Number(curr.charge), 0);
 
-  const { setValue, clearErrors } = form;
+  const { setValue, clearErrors, getValues } = form;
 
   useEffect(() => {
     if (subtotal) {
-      const discountAmount =
+      const discountPercent = getValues("discount").discountPercent;
+      const getDiscountAmount = getValues("discount").discountAmount;
+      const discountAmountFromPercent =
         Number(discountPercent) > 100
           ? 0
           : subtotal * (Number(discountPercent) / 100);
 
-      if (!isDiscountAmountFocused || Number(discountPercent) === 100) {
-        setValue(
-          "discount.discountAmount",
-          Number(discountAmount.toFixed(2)) || ""
-        );
+      const discountAmountCalculated = isDiscountAmountFocused
+        ? discountAmount
+        : discountAmountFromPercent;
+      0;
+
+      if (!isDiscountAmountFocused) {
+        setValue("discount", {
+          discountPercent: discountPercent,
+          discountAmount: Number(discountAmountCalculated.toFixed(2)),
+        });
+      } else {
+        const calculatedDiscountPercent = (getDiscountAmount / subtotal) * 100;
+        setValue("discount", {
+          discountPercent: Number(calculatedDiscountPercent.toFixed(2)),
+          discountAmount: getDiscountAmount,
+        });
       }
-      const discountedAmount = subtotal - discountAmount;
+      const discountedAmount = subtotal - discountAmountCalculated;
       const taxAmount =
         taxPercent === "None"
           ? 0
@@ -296,7 +312,11 @@ function CreateEditInvoiceForm({
         : Number(roundOffValue);
 
       const total =
-        subtotal - discountAmount + taxAmount + charges + updatedRoundOffValue;
+        subtotal -
+        discountAmountCalculated +
+        taxAmount +
+        charges +
+        updatedRoundOffValue;
       setValue("totalAmount", Number(Number(total).toFixed(2)));
       clearErrors("totalAmount");
     }
@@ -324,12 +344,13 @@ function CreateEditInvoiceForm({
   }, [
     charges,
     subtotal,
-    discountPercent,
+    discountAmount,
     taxPercent,
     roundOffValue,
     isDiscountAmountFocused,
     setValue,
     clearErrors,
+    getValues,
     isAddRoundOff,
     daysInDueDate,
     requiredDueDay,
@@ -373,6 +394,7 @@ function CreateEditInvoiceForm({
     onError: ({ response }) => {
       const errorMessage =
         response?.data?.detail?.number?.[0] ??
+        response?.data?.detail?.meta?.[0].rate?.[0] ??
         response?.data?.detail?.total_amount?.[0];
       return toast({
         intent: "destructiveOutline",
@@ -562,7 +584,7 @@ function CreateEditInvoiceForm({
         rate,
         quantity,
         taxPercent,
-        discountPercent,
+        discountAmount,
         secondaryUnit,
       } = billingItem;
       return {
@@ -571,7 +593,7 @@ function CreateEditInvoiceForm({
         rate: rate,
         quantity: quantity,
         tax_percent: taxPercent,
-        discount_percent: discountPercent || 0,
+        discount_amount: discountAmount || 0,
         secondary_unit: secondaryUnit,
       };
     });
@@ -599,7 +621,7 @@ function CreateEditInvoiceForm({
           ...(data.tax.taxPercent !== "None" && {
             tax_percent: data.tax.taxPercent,
           }),
-          discount_percent: data.discount.discountPercent,
+          discount_amount: data.discount.discountAmount,
           round_off: isAddRoundOff ? data.roundOff : -data.roundOff,
           additional_charges: additionalCharges,
           ...(data.dueDate && {
@@ -816,6 +838,7 @@ function CreateEditInvoiceForm({
                                   ref={discountPercentRef}
                                   value={value.discountPercent}
                                   onChange={(value) => {
+                                    setIsDiscountAmountFocused(false);
                                     const discountValue =
                                       Number(value) <= 100 ? value : 100;
 
@@ -835,14 +858,9 @@ function CreateEditInvoiceForm({
                                 </span>
                                 <InputWithCurrencyPrefix
                                   className="w-[130px]"
-                                  onFocus={() => {
-                                    setIsDiscountAmountFocused(true);
-                                  }}
-                                  onBlur={() => {
-                                    setIsDiscountAmountFocused(false);
-                                  }}
                                   value={value.discountAmount}
                                   onChange={(value) => {
+                                    setIsDiscountAmountFocused(true);
                                     let discountPercentValue =
                                       value && subtotal
                                         ? Number(
