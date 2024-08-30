@@ -14,6 +14,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { PlusIcon } from "./icons";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { capitalize, getFirstCharUpperCase } from "@/utils";
 
 const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
   { value, onChange, className, addNewRow, isInvoiceInput = false, ...props },
@@ -98,11 +99,11 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
                     <Avatar className="w-6">
                       <AvatarImage src={item?.item_image} alt={item?.name} />
                       <AvatarFallback className="text-14">
-                        {item?.name[0]}
+                        {getFirstCharUpperCase(item?.name)}
                       </AvatarFallback>
                     </Avatar>
                     <BodySm className="max-w-32 truncate flex-grow">
-                      {item?.name}
+                      {capitalize(item?.name)}
                     </BodySm>
                   </div>
                   <div>
