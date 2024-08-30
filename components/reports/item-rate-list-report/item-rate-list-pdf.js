@@ -4,6 +4,7 @@ import {
   PDFTable,
   PDFTableCell,
   PDFTableHead,
+  PDFTableHeaderRow,
   PDFTableRow,
   usePDFStyle,
 } from "@/components/pdf-components";
@@ -44,7 +45,7 @@ export const ItemRateListPdf = ({ reports, pdfProps }) => {
             infoValue={pdfProps?.totalEntries}
           />
           <PDFTable>
-            <PDFTableRow>
+            <PDFTableHeaderRow>
               <PDFTableHead>Item Name</PDFTableHead>
               {pdfProps.columns.includes("Sales Price") && (
                 <PDFTableHead>Sales Price</PDFTableHead>
@@ -58,7 +59,7 @@ export const ItemRateListPdf = ({ reports, pdfProps }) => {
               {pdfProps.columns.includes("Wholesale Price") && (
                 <PDFTableHead>Wholesale Price</PDFTableHead>
               )}
-            </PDFTableRow>
+            </PDFTableHeaderRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>
                 <PDFTableCell>{report?.name || PDF_FALLBACK_TEXT}</PDFTableCell>

@@ -148,7 +148,7 @@ const usePDFStyle = () => {
       display: "flex",
       flexDirection: "column",
       gap: 6 * scale,
-      alignItems: "start",
+      alignItems: "flex-start",
       maxWidth: "48%",
     },
   });
@@ -244,7 +244,7 @@ const PDFCompactHeaderSection = () => {
             alt={business?.name}
           />
         )}
-        <View style={{ ...pdfStyle.flexCol,  gap: 1 * scale, width: "70%" }}>
+        <View style={{ ...pdfStyle.flexCol, gap: 1 * scale, width: "70%" }}>
           <PDFHeadingLg fontSize={10 * scale}>
             {capitalize(business?.name)}
           </PDFHeadingLg>
@@ -468,6 +468,25 @@ const PDFTableRow = ({ children }) => {
       style={{
         display: "flex",
         flexDirection: "row",
+        overflow: "hidden",
+        border: 0,
+      }}
+    >
+      {children}
+    </View>
+  );
+};
+
+const PDFTableHeaderRow = ({ children }) => {
+  return (
+    <View
+      style={{
+        display: "flex",
+        flexDirection: "row",
+        overflow: "hidden",
+        backgroundColor: "#FAF9FB",
+        borderTopLeftRadius: 7,
+        borderTopRightRadius: 7,
         border: 0,
       }}
     >
@@ -484,9 +503,6 @@ const PDFTableHead = ({ children, flexValue = 1 }) => {
         flex: flexValue,
         paddingHorizontal: 12,
         paddingVertical: 10,
-        borderTopLeftRadius: 8,
-        borderTopRightRadius: 8,
-        backgroundColor: "#FAF9FB",
       }}
     >
       <Text
@@ -700,6 +716,7 @@ export {
   PDFInvoiceTable,
   PDFInvoiceTableHead,
   PDFTableRow,
+  PDFTableHeaderRow,
   PDFTableHead,
   PDFTableCell,
   PDFInvoiceTableCell,

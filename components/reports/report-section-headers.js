@@ -212,7 +212,9 @@ const ReportSectionHeaders = ({
       {(isReportsLoading ||
         isFetchingNextReportPage ||
         downloadMode !== "") && (
-        <RedirectLoader>Preparing PDF. Please Wait...</RedirectLoader>
+        <RedirectLoader>
+          Preparing {downloadMode === "excel" ? "excel" : "pdf"}. Please Wait...
+        </RedirectLoader>
       )}
       <div className="flex flex-col md:flex-row jsutify-start md:items-center gap-2">
         <PageHeader back title={title} />

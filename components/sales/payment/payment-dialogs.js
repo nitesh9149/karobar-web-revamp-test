@@ -11,9 +11,7 @@ import { PlusIcon } from "@/components/icons";
 const AddPaymentDialog = ({
   type,
   paymentDetails,
-  paymentMethods,
   removeSaveAndNew = false,
-  children,
 }) => {
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);
   return (
@@ -28,7 +26,6 @@ const AddPaymentDialog = ({
         <PaymentDialogContent type={type} isEditMode={false}>
           <PaymentForm
             paymentDetails={paymentDetails || null}
-            paymentMethods={paymentMethods}
             closeDialog={() => setShowPaymentDialog(false)}
             removeSaveAndNew={removeSaveAndNew}
           />

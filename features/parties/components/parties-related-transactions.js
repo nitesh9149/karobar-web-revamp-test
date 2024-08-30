@@ -47,7 +47,6 @@ import {
   PAYMENT_TYPE,
 } from "@/components/sales/payment/payment-form";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
-import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import {
   PartyOpeningBalanceDialogContent,
   PartyOpeningBalanceForm,
@@ -74,10 +73,6 @@ function PartiesRelatedTransactions() {
 
   const [filterBy, setFilterBy] = useState(ALL_TRANSACTIONS);
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
-
-  const { data: paymentAccounts } = usePaymentAccounts({
-    refetchOnMount: false,
-  });
 
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
     useInfiniteTransactions({
@@ -196,7 +191,6 @@ function PartiesRelatedTransactions() {
                   <PartyTransactionRow
                     key={transaction.idx}
                     transaction={transaction}
-                    paymentAccounts={paymentAccounts}
                   />
                 ))
               )}
@@ -209,7 +203,7 @@ function PartiesRelatedTransactions() {
   );
 }
 
-function PartyTransactionRow({ transaction, paymentAccounts }) {
+function PartyTransactionRow({ transaction }) {
   const [open, setOpen] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
 
@@ -317,7 +311,6 @@ function PartyTransactionRow({ transaction, paymentAccounts }) {
             <PaymentForm
               initialDisableField={true}
               paymentDetails={transaction}
-              paymentMethods={paymentAccounts}
               closeDialog={() => setOpen(false)}
               deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
               setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
@@ -457,7 +450,6 @@ function PaymentDialog({ type, children }) {
   const router = useRouter();
   const partyId = router.query.id;
   const [open, setOpen] = useState(false);
-  const { data: paymentAccounts } = usePaymentAccounts();
   const { data: partyDetails } = usePartyDetail(partyId);
 
   return (
@@ -465,7 +457,6 @@ function PaymentDialog({ type, children }) {
       <DialogTrigger asChild>{children}</DialogTrigger>
       <PaymentDialogContent type={type}>
         <PaymentForm
-          paymentMethods={paymentAccounts}
           paymentDetails={{
             party: partyDetails?.idx,
             party_details: {

@@ -7,7 +7,6 @@ import { PAYMENT_TYPE_TITLE } from "./payment/payment-form";
 import { useRouter } from "next/router";
 import { Skeleton } from "../ui/skeleton";
 import { useTransactionDetail } from "@/features/transaction/queries-mutations";
-import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { useUserStore } from "@/stores/user";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
@@ -28,8 +27,6 @@ const PreviewInvoice = () => {
   const router = useRouter();
   const { paymentId } = router.query;
   const { data: paymentDetails, isLoading } = useTransactionDetail(paymentId);
-  const { data: paymentMethods, isPaymentMethodsLoading } =
-    usePaymentAccounts();
 
   const preferences = useUserStore((state) => state.preferences);
   const dateFormatter = useDateFormatter();
@@ -130,9 +127,8 @@ const PreviewInvoice = () => {
           </BlobProvider>
           <PaymentActions
             type={paymentDetails?.type}
-            disabled={isLoading || isPaymentMethodsLoading}
+            disabled={isLoading}
             isPdfActions={true}
-            paymentMethods={paymentMethods}
             paymentDetails={paymentDetails}
           />
         </div>

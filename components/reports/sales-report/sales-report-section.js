@@ -50,12 +50,20 @@ import { ReportSectionHeaders } from "../report-section-headers";
 import { getTransactions } from "@/features/transaction/services";
 import { SalesPdf } from "./sales-pdf";
 import { TextHoverCard } from "@/components/hover-cards";
+import { useRouter } from "next/router";
 
 const SALES_TYPE_TITLE_MAP = {
   sale: "Sales",
   purchase: "Purchase",
   "sale-return": "Sales Return",
   "purchase-return": "Purchase Return",
+};
+
+const TRANSACTIONS_URL_MAP = {
+  sale: "sales-invoices",
+  purchase: "purchase",
+  "sale-return": "sales-return",
+  "purchase-return": "purchase-return",
 };
 
 const getSalesTypeColumns = (type) => [
@@ -89,6 +97,7 @@ const getSalesTypeColumns = (type) => [
 ];
 
 const SalesReportSection = ({ type = "sale" }) => {
+  const router = useRouter();
   const currencyFormatter = useCurrencyPositionFormatter();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState(salesStatusTypes[0].value);
@@ -277,7 +286,13 @@ const SalesReportSection = ({ type = "sale" }) => {
                         balance_amount,
                         used_amount,
                       }) => (
-                        <TableRow key={idx}>
+                        <TableRow
+                          key={idx}
+                          className="cursor-pointer"
+                          onClick={() =>
+                            router.push(`/${TRANSACTIONS_URL_MAP[type]}/${idx}`)
+                          }
+                        >
                           <TableCell>
                             {date ? (
                               <Tooltip>

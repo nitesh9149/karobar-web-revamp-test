@@ -33,6 +33,7 @@ import {
 import { keepPreviousData } from "@tanstack/react-query";
 import { getReportsLowStock } from "@/features/reports/services";
 import { useBusinessStore } from "@/stores/business";
+import { useRouter } from "next/router";
 
 const LOW_STOCK_COLUMN_MAP = [
   { column: "Item Name", accessor: (value) => value?.name },
@@ -47,6 +48,7 @@ const LOW_STOCK_COLUMN_MAP = [
 ];
 
 const LowStockReportSection = () => {
+  const router = useRouter();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const debouncedSearch = useDebounce(search);
@@ -70,8 +72,6 @@ const LowStockReportSection = () => {
     business: state.business,
     invoiceSettings: state.settings.invoiceSettings,
   }));
-
-  console.log("in", invoiceSettings);
 
   const stockCount = data?.pages?.[0]?.count ?? 0;
   const stockData = data?.pages.flatMap((page) => page.results);
@@ -155,7 +155,13 @@ const LowStockReportSection = () => {
                     low_stock,
                     primary_unit_title,
                   }) => (
-                    <TableRow key={idx}>
+                    <TableRow
+                      key={idx}
+                      className="cursor-pointer"
+                      onClick={() =>
+                        router.push(`/inventory/item-detail/${idx}`)
+                      }
+                    >
                       <TableCell>
                         {name ? (
                           <TextHoverCard text={name} />

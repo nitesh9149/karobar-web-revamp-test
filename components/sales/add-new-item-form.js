@@ -291,7 +291,13 @@ const AddnewItemForm = ({
                       <FormControl>
                         <UnitsComboBox
                           value={field.value}
-                          onChange={(value) => field.onChange(value)}
+                          onChange={(value) => {
+                            field.onChange(value);
+                            if (!value) {
+                              form.setValue("secondaryUnit", "");
+                              form.setValue("conversionRate", 1);
+                            }
+                          }}
                           units={units}
                           disabledUnit={watchSecondaryUnit}
                           placeholder={

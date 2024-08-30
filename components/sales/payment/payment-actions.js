@@ -4,17 +4,9 @@ import {
   DropdownMenuContent,
   DropdownMenuIcon,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  DuplicateIcon,
-  EditIcon,
-  ShareIcon,
-  TrashIcon,
-  VerticalDotsIcon,
-} from "@/components/icons";
+import { EditIcon, TrashIcon, VerticalDotsIcon } from "@/components/icons";
 import {
   Tooltip,
   TooltipContent,
@@ -46,7 +38,6 @@ const PaymentActions = ({
   paymentDetails,
   isPdfActions = false,
   disabled = false,
-  paymentMethods,
 }) => {
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -116,7 +107,6 @@ const PaymentActions = ({
             <PaymentDialogContent type={type} isEditMode>
               <PaymentForm
                 paymentDetails={paymentDetails}
-                paymentMethods={paymentMethods}
                 closeDialog={() => {
                   handleDialogItemOpenChange(false);
                   setShowPaymentDialog(false);

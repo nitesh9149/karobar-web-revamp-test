@@ -5,6 +5,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { IconButton } from "../ui/icon-button";
 import { InfoIcon } from "../icons";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { Skeleton } from "../ui/skeleton";
 
 const ReportCard = ({
   amount,
@@ -41,6 +42,10 @@ const ReportCard = ({
   );
 };
 
+const ReportCardSkeleton = () => {
+  return <Skeleton className="w-[250px] h-20 rounded-4" />;
+};
+
 const ReportCardWrapper = ({ children, className, ...props }) => {
   return (
     <div
@@ -51,4 +56,4 @@ const ReportCardWrapper = ({ children, className, ...props }) => {
     </div>
   );
 };
-export { ReportCard, ReportCardWrapper };
+export { ReportCard, ReportCardWrapper, ReportCardSkeleton };

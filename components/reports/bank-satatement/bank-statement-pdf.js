@@ -4,6 +4,7 @@ import {
   PDFTable,
   PDFTableCell,
   PDFTableHead,
+  PDFTableHeaderRow,
   PDFTableRow,
   usePDFStyle,
 } from "@/components/pdf-components";
@@ -47,12 +48,12 @@ export const BankStatementPdf = ({ reports, pdfProps }) => {
               />
             </View>
             <View style={pdfStyle.reportsLabelValueWrapper}>
-              <ReportPDFLabelValueDisplay
+              {/* <ReportPDFLabelValueDisplay
                 label="Bank"
                 width="65"
                 color="dark"
                 value={pdfProps?.bankName}
-              />
+              /> */}
               <ReportPDFLabelValueDisplay
                 label="Transaction"
                 width="65"
@@ -78,16 +79,13 @@ export const BankStatementPdf = ({ reports, pdfProps }) => {
             infoValue={pdfProps?.totalEntries}
           />
           <PDFTable>
-            <PDFTableRow>
+            <PDFTableHeaderRow>
               <PDFTableHead>Date</PDFTableHead>
               <PDFTableHead>Particular</PDFTableHead>
-              {pdfProps?.bankName === "All Bank" && (
-                <PDFTableHead>Bank Name</PDFTableHead>
-              )}
               <PDFTableHead>Notes/Remarks</PDFTableHead>
               <PDFTableHead>Cash In</PDFTableHead>
               <PDFTableHead>Cash Out</PDFTableHead>
-            </PDFTableRow>
+            </PDFTableHeaderRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>
                 <PDFTableCell>
@@ -102,11 +100,6 @@ export const BankStatementPdf = ({ reports, pdfProps }) => {
                       }`
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
-                {pdfProps?.bankName === "All Bank" && (
-                  <PDFTableCell>
-                    {report?.bank_name || PDF_FALLBACK_TEXT}
-                  </PDFTableCell>
-                )}
                 <PDFTableCell>{report?.note || PDF_FALLBACK_TEXT}</PDFTableCell>
                 <PDFTableCell>
                   {report?.money_in

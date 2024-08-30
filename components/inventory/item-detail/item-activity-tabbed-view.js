@@ -225,6 +225,12 @@ const TransactionRow = ({ transaction, item }) => {
             <BodyXs className="capitalize">
               {transaction?.party_name ? (
                 <TextHoverCard text="asdyad adshjsahjdhja ahjsdahjsjda" />
+              ) : transaction?.type === "sale" ||
+                transaction?.type === "sale-return" ? (
+                "Cash Sale"
+              ) : transaction?.type === "purchase" ||
+                transaction?.type === "purchase-return" ? (
+                "Cash Purchase"
               ) : null}
             </BodyXs>
             {transaction?.images?.length > 0 ? (
