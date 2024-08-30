@@ -40,7 +40,9 @@ const InvoiceTableRow = ({
   const [units, setUnits] = useState([]);
   const [currentUnitValue, onUnitChange] = useState(0);
   const [isAmountFocused, setIsAmountFocused] = useState(false);
-  const [isdiscountAmountFocused, setIsdiscountAmountFocused] = useState(false);
+  const [isDiscountAmountFocused, setIsdiscountAmountFocused] = useState(
+    editMode ? true : false
+  );
   const [wholeSale, setWholeSale] = useState({
     wholesalePrice: 0,
     wholesaleQuantity: 0,
@@ -67,6 +69,8 @@ const InvoiceTableRow = ({
 
   const discountPercent = invoiceItems[index]?.discountPercent;
 
+  const discountAmount = Number(invoiceItems[index]?.discountAmount);
+
   const isSecondaryUnitEnabled = invoiceItems[index]?.secondaryUnit;
 
   const taxPercent =
@@ -74,23 +78,41 @@ const InvoiceTableRow = ({
       ? 0
       : invoiceItems[index]?.taxPercent;
 
-  const { setValue } = form;
+  const { setValue, getValues } = form;
 
   useEffect(() => {
     if (!isAmountFocused) {
       const normalAmount = quantity * rate;
-      const discountAmount =
-        Number(discountPercent) > 100
-          ? 0
-          : (normalAmount * Number(discountPercent)) / 100;
+
+      const discountPercent = getValues(
+        `invoiceItems[${index}]`
+      ).discountPercent;
+
+      const getDiscountAmount = getValues(
+        `invoiceItems[${index}]`
+      ).discountAmount;
 
       const discountedAmount = normalAmount - discountAmount;
       const taxAmount = (discountedAmount * Number(taxPercent)) / 100;
       const amount = normalAmount - discountAmount + taxAmount;
-      if (!isdiscountAmountFocused || Number(discountPercent) === 100) {
+
+      if (isDiscountAmountFocused && normalAmount) {
+        const calculatedDiscountPercent =
+          Number(discountPercent) > 100
+            ? 0
+            : (Number(getDiscountAmount) / normalAmount) * 100;
+        setValue(
+          `invoiceItems.${index}.discountPercent`,
+          Number(calculatedDiscountPercent.toFixed(2)) || ""
+        );
+      } else {
+        const calculatedDiscountAmount =
+          Number(discountPercent) > 100
+            ? 0
+            : (Number(discountPercent) / 100) * normalAmount;
         setValue(
           `invoiceItems.${index}.discountAmount`,
-          Number(discountAmount.toFixed(2)) || ""
+          Number(calculatedDiscountAmount.toFixed(2)) || ""
         );
       }
 
@@ -103,11 +125,12 @@ const InvoiceTableRow = ({
   }, [
     quantity,
     rate,
-    discountPercent,
+    discountAmount,
     taxPercent,
     setValue,
+    getValues,
     index,
-    isdiscountAmountFocused,
+    isDiscountAmountFocused,
     isAmountFocused,
   ]);
 
@@ -339,8 +362,18 @@ const InvoiceTableRow = ({
                     value={field.value}
                     name="discountPercent"
                     onChange={(value) => {
+                      setIsdiscountAmountFocused(false);
                       const discountValue = Number(value) <= 100 ? value : 100;
                       field.onChange(discountValue);
+                      const totalAmount =
+                        Number(invoiceItems[index]?.quantity) *
+                        Number(invoiceItems[index]?.rate);
+                      const calculatedDiscountAmount =
+                        (Number(discountValue) / 100) * totalAmount;
+                      setValue(
+                        `invoiceItems.${index}.discountAmount`,
+                        Number(calculatedDiscountAmount.toFixed(2)) || ""
+                      );
                       if (discountValue === 100) {
                         form.setValue("totalAmount", "");
                       }
@@ -354,14 +387,9 @@ const InvoiceTableRow = ({
                 render={({ field }) => (
                   <DiscountCell
                     value={field.value}
-                    onFocus={() => {
-                      setIsdiscountAmountFocused(true);
-                    }}
-                    onBlur={() => {
-                      setIsdiscountAmountFocused(false);
-                    }}
                     name="discountAmount"
                     onChange={(value) => {
+                      setIsdiscountAmountFocused(true);
                       const totalAmount =
                         Number(invoiceItems[index]?.quantity) *
                         Number(invoiceItems[index]?.rate);
@@ -377,10 +405,6 @@ const InvoiceTableRow = ({
                           field.onChange(totalAmount);
                           form.setValue("totalAmount", "");
                         } else {
-                          form.setValue(
-                            `invoiceItems.${index}.discountPercent`,
-                            discountPercent
-                          );
                           field.onChange(value);
                         }
                       }
