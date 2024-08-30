@@ -42,6 +42,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ChevronDown } from "@/components/icons";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/utils";
+import { useRouter } from "next/router";
 
 const STOCK_RATE_COLUMN_MAP = [
   { column: "Item Name", accessor: (value) => value?.name },
@@ -71,6 +72,7 @@ const ITEM_RATE_COLUMN_OPTIONS = [
 ];
 
 const StockRateListReportSection = () => {
+  const router = useRouter();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [columns, setColumns] = useState(ITEM_RATE_COLUMN_OPTIONS);
@@ -189,7 +191,13 @@ const StockRateListReportSection = () => {
                     market_price,
                     wholesale_price,
                   }) => (
-                    <TableRow key={idx}>
+                    <TableRow
+                      key={idx}
+                      className="cursor-pointer"
+                      onClick={() =>
+                        router.push(`/inventory/item-detail/${idx}`)
+                      }
+                    >
                       <TableCell>
                         {name ? (
                           <TextHoverCard text={name} />

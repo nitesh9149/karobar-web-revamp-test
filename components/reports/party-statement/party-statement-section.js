@@ -35,6 +35,7 @@ import { PartyStatementPdf } from "./party-statement-pdf";
 import { formatReportExcelDate } from "@/utils";
 import { getReportsPartyStatement } from "@/features/reports/services";
 import { keepPreviousData } from "@tanstack/react-query";
+import { TextHoverCard } from "@/components/hover-cards";
 
 const PARTY_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => formatReportExcelDate(value?.date) },
@@ -206,6 +207,7 @@ const PartyStatementReportSection = () => {
                     idx,
                     date,
                     type_title,
+                    number,
                     total_amount,
                     money_in,
                     money_out,
@@ -214,7 +216,15 @@ const PartyStatementReportSection = () => {
                       <TableCell>
                         {date ? <DateTooltip date={date} /> : null}
                       </TableCell>
-                      <TableCell>{type_title || TABLE_FALLBACK_TEXT}</TableCell>
+                      <TableCell>
+                        {type_title ? (
+                          <TextHoverCard
+                            text={`${type_title} ${number ? `#${number}` : ""}`}
+                          />
+                        ) : (
+                          TABLE_FALLBACK_TEXT
+                        )}
+                      </TableCell>
                       <TableCell>
                         {money_out
                           ? currencyPositionFormatter(money_out ?? 0)

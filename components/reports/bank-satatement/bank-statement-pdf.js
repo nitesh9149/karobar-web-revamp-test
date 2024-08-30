@@ -48,12 +48,12 @@ export const BankStatementPdf = ({ reports, pdfProps }) => {
               />
             </View>
             <View style={pdfStyle.reportsLabelValueWrapper}>
-              <ReportPDFLabelValueDisplay
+              {/* <ReportPDFLabelValueDisplay
                 label="Bank"
                 width="65"
                 color="dark"
                 value={pdfProps?.bankName}
-              />
+              /> */}
               <ReportPDFLabelValueDisplay
                 label="Transaction"
                 width="65"
@@ -82,9 +82,6 @@ export const BankStatementPdf = ({ reports, pdfProps }) => {
             <PDFTableHeaderRow>
               <PDFTableHead>Date</PDFTableHead>
               <PDFTableHead>Particular</PDFTableHead>
-              {pdfProps?.bankName === "All Bank" && (
-                <PDFTableHead>Bank Name</PDFTableHead>
-              )}
               <PDFTableHead>Notes/Remarks</PDFTableHead>
               <PDFTableHead>Cash In</PDFTableHead>
               <PDFTableHead>Cash Out</PDFTableHead>
@@ -103,11 +100,6 @@ export const BankStatementPdf = ({ reports, pdfProps }) => {
                       }`
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
-                {pdfProps?.bankName === "All Bank" && (
-                  <PDFTableCell>
-                    {report?.bank_name || PDF_FALLBACK_TEXT}
-                  </PDFTableCell>
-                )}
                 <PDFTableCell>{report?.note || PDF_FALLBACK_TEXT}</PDFTableCell>
                 <PDFTableCell>
                   {report?.money_in

@@ -87,7 +87,7 @@ export function BrowseItems() {
           <IconButton
             label="Go Back"
             size="2"
-            onClick={() => router.push("/inventory")}
+            onClick={() => router.back()}
             intent="neutralSoft"
             className="bg-transparent"
           >

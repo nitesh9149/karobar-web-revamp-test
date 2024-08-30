@@ -47,6 +47,7 @@ import {
 import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { useBusinessStore } from "@/stores/business";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 
 const PAYMENT_TYPE = {
   paymentIn: "payment-in",
@@ -105,14 +106,21 @@ const PaymentDialogContent = ({
 
 const PaymentFormWrapper = ({ type, isEditMode, children, ...props }) => {
   const { data, isLoading, isFetching } = useSerialNumbers();
+  const {
+    data: paymentMethods,
+    isLoading: isPaymentsLoading,
+    isFetching: isPaymentsFetching,
+  } = usePaymentAccounts();
   const serialNumber = useIncrementSerialNumber({ data, type, isEditMode });
-  if (isLoading || isFetching) return <PaymentFormSkeleton />;
+  if (isLoading || isFetching || isPaymentsLoading || isPaymentsFetching)
+    return <PaymentFormSkeleton />;
   return (
     <Slot
       type={type}
       isEditMode={isEditMode}
       serialNumber={serialNumber}
       serialNumbers={data}
+      paymentMethods={paymentMethods}
       {...props}
     >
       {children}
@@ -127,12 +135,9 @@ const PaymentForm = ({
   serialNumbers,
   initialDisableField,
   removeSaveAndNew = false,
-
   paymentDetails,
   paymentMethods,
-
   closeDialog,
-
   deleteConfirmationDialogOpen,
   setDeleteConfirmationDialogOpen,
   ...props

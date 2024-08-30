@@ -89,7 +89,7 @@ const AmountDetailSection = ({ paymentDetails }) => {
         style={{
           ...pdfStyle.justifyBetween,
           width: "44%",
-          alignItems: "start",
+          alignItems: "flex-start",
         }}
       >
         <PDFHeadingXL>

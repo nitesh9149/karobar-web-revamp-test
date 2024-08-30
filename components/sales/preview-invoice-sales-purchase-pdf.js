@@ -346,7 +346,7 @@ const AmountDetailSection = ({ invoiceDetails }) => {
   const { numberToWordFormatter } = useBridgeContext();
   const { pdfStyle } = usePDFStyle();
   return (
-    <View style={{ ...pdfStyle.justifyBetween, alignItems: "start" }}>
+    <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}>
       <View style={{ ...pdfStyle.flexCol, width: "54%" }}>
         <PDFHeadingMd>Amount in Words</PDFHeadingMd>
         <PDFBodySm>
@@ -361,7 +361,7 @@ const AmountDetailSectionCompact = ({ invoiceDetails }) => {
   const { numberToWordFormatter } = useBridgeContext();
   const { pdfStyle, scale } = usePDFStyle();
   return (
-    <View style={{ ...pdfStyle.justifyBetween, alignItems: "start" }}>
+    <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}>
       <View style={{ ...pdfStyle.flexCol, width: "54%" }}>
         <PDFHeadingMd fontSize={7 * scale}>Amount in Words</PDFHeadingMd>
         <PDFBodySmCompact>

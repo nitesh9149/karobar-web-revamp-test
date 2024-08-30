@@ -46,7 +46,6 @@ import {
   useSerialNumbers,
   useInfiniteTransactions,
 } from "@/features/transaction/queries-mutations";
-import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { ImageGridWithPreviews } from "@/components/image-preview";
 import {
   PAYMENT_TYPE,
@@ -362,7 +361,6 @@ function Transactions() {
 
 function TransactionRow({ transaction }) {
   const { data } = useSerialNumbers();
-  const { data: paymentAccounts } = usePaymentAccounts();
   const [showPrefixDialog, setShowPrefixDialog] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -489,7 +487,6 @@ function TransactionRow({ transaction }) {
             <PaymentForm
               initialDisableField
               paymentDetails={transaction}
-              paymentMethods={paymentAccounts}
               deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
               setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
               closeDialog={() => setOpen(false)}
@@ -521,7 +518,6 @@ function TransactionRow({ transaction }) {
               }}
               showPrefixDialog={showPrefixDialog}
               togglePrefixDialog={setShowPrefixDialog}
-              paymentMethods={paymentAccounts}
               onSaveExpense={() => {
                 setOpen(false);
               }}

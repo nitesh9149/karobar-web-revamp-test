@@ -1,5 +1,5 @@
 import { SearchInput } from "@/components/ui/input";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Table,
   TableBody,
@@ -25,7 +25,11 @@ import { getReportsBankStatment } from "@/features/reports/services";
 import { DateRangeFilter } from "@/components/date-range-filter";
 import { format } from "date-fns";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { ReportCard, ReportCardWrapper } from "../report-card";
+import {
+  ReportCard,
+  ReportCardSkeleton,
+  ReportCardWrapper,
+} from "../report-card";
 import { DateTooltip } from "@/components/date-tooltip";
 import {
   Select,
@@ -37,6 +41,7 @@ import {
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { BankStatementPdf } from "./bank-statement-pdf";
 import { formatReportExcelDate } from "@/utils";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const BANK_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => formatReportExcelDate(value?.date) },
@@ -58,13 +63,13 @@ const BankStatementReportSection = () => {
     range: undefined,
   });
   const [type, setType] = useState("all");
-  const [bankAccount, setBankAccount] = useState("all");
+  const [bankAccount, setBankAccount] = useState("");
   const debouncedSearch = useDebounce(search);
 
   const filterObj = {
     search: debouncedSearch,
     page_size: 10,
-    from_account: bankAccount === "all" ? null : bankAccount,
+    from_account: bankAccount ? bankAccount : null,
     type: type === "all" ? null : type,
     start_date: selectedDate?.from
       ? format(new Date(selectedDate.from), "yyyy-MM-dd")
@@ -79,10 +84,13 @@ const BankStatementReportSection = () => {
       {
         ...filterObj,
       },
-      { placeholderData: keepPreviousData }
+      { placeholderData: keepPreviousData, enabled: !!bankAccount }
     );
 
-  const { data: overview } = useReportsBankStatementOverview({ ...filterObj });
+  const { data: overview } = useReportsBankStatementOverview(
+    { ...filterObj },
+    { enabled: !!bankAccount }
+  );
   const { data: accounts, isLoading: isAccountsLoading } = usePaymentAccounts();
 
   const transactionCount = data?.pages?.[0]?.count ?? 0;
@@ -96,11 +104,11 @@ const BankStatementReportSection = () => {
       totalDbRowCount: transactionCount,
     });
 
-  console.log("acc", accounts);
-  console.log(
-    "find",
-    accounts?.find((acc) => acc.idx === bankAccount)
-  );
+  useEffect(() => {
+    if (accounts && accounts?.length > 1) {
+      setBankAccount(accounts[1]?.idx);
+    }
+  }, [accounts]);
 
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   return (
@@ -119,7 +127,7 @@ const BankStatementReportSection = () => {
               "All Transactions",
             bankName:
               accounts?.find((account) => account?.idx === bankAccount)
-                ?.account_name || "All Bank",
+                ?.account_name || "",
             totalAmount: overview?.total_amount,
           }}
           columnMap={BANK_STATEMENT_COLUMN_MAP}
@@ -127,55 +135,75 @@ const BankStatementReportSection = () => {
           querykeyFn={cashRelatedReportKeys.bankStatementInfiniteList}
           pdfComponent={BankStatementPdf}
         />
-        <div className="flex items-start justify-start flex-wrap gap-3">
-          <div className="w-full sm:max-w-80">
-            <SearchInput
-              value={search}
-              onValueChange={(value) => setSearch(value)}
-              size="slim"
-              placeholder={`Search...`}
+        {isAccountsLoading ? (
+          <div className="flex items-start justify-start flex-wrap gap-3">
+            <Skeleton className="h-9 w-80 rounded-4" />
+            <Skeleton className="h-9 w-[150px] rounded-4" />
+            <Skeleton className="h-9 w-40 rounded-4" />
+            <Skeleton className="h-9 w-24 rounded-4" />
+          </div>
+        ) : (
+          <div className="flex items-start justify-start flex-wrap gap-3">
+            <div className="w-full sm:max-w-80">
+              <SearchInput
+                value={search}
+                onValueChange={(value) => setSearch(value)}
+                size="slim"
+                placeholder={`Search...`}
+              />
+            </div>
+            <Select value={bankAccount} onValueChange={setBankAccount}>
+              <SelectTrigger intent="outline" className="max-w-[150px]">
+                <SelectValue placeholder="Select Bank" />
+              </SelectTrigger>
+              <SelectContent className="max-w-[250px]" align="start">
+                {!isAccountsLoading && accounts?.length > 1 ? (
+                  accounts
+                    .filter((acc) => acc.account_type !== "cash")
+                    .map(({ idx, account_name }) => (
+                      <SelectItemWithItemText key={idx} value={idx}>
+                        {account_name}
+                      </SelectItemWithItemText>
+                    ))
+                ) : (
+                  <div className="text-14 text-center">No results found</div>
+                )}
+              </SelectContent>
+            </Select>
+            <Select value={type} onValueChange={setType}>
+              <SelectTrigger intent="outline">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="max-w-[250px]" align="start">
+                {transactionTypes.map((option) => (
+                  <SelectItemWithItemText
+                    key={option.value}
+                    value={option.value}
+                  >
+                    {option.label}
+                  </SelectItemWithItemText>
+                ))}
+              </SelectContent>
+            </Select>
+            <DateRangeFilter
+              selected={selectedDate}
+              onSelect={setSelectedDate}
             />
           </div>
-          <Select value={bankAccount} onValueChange={setBankAccount}>
-            <SelectTrigger intent="outline" className="max-w-[150px]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="max-w-[250px]" align="start">
-              <SelectItemWithItemText value="all">
-                All Bank
-              </SelectItemWithItemText>
-              {!isAccountsLoading &&
-                accounts?.length > 1 &&
-                accounts
-                  .filter((acc) => acc.account_type !== "cash")
-                  .map(({ idx, account_name }) => (
-                    <SelectItemWithItemText key={idx} value={idx}>
-                      {account_name}
-                    </SelectItemWithItemText>
-                  ))}
-            </SelectContent>
-          </Select>
-          <Select value={type} onValueChange={setType}>
-            <SelectTrigger intent="outline">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="max-w-[250px]" align="start">
-              {transactionTypes.map((option) => (
-                <SelectItemWithItemText key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItemWithItemText>
-              ))}
-            </SelectContent>
-          </Select>
-          <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
-        </div>
+        )}
         <ReportCardWrapper>
-          <ReportCard
-            amount={overview?.total_amount ?? 0}
-            description="Overall Balance"
-          />
+          {isAccountsLoading ? (
+            <ReportCardSkeleton />
+          ) : (
+            <ReportCard
+              amount={overview?.total_amount ?? 0}
+              description="Overall Balance"
+            />
+          )}
         </ReportCardWrapper>
-        {!isLoading && transactionCount < 1 ? (
+        {!isLoading &&
+        !isAccountsLoading &&
+        (transactionCount < 1 || accounts?.length < 2) ? (
           <NotFoundSection title="No Transactions Found!" />
         ) : (
           <Table
@@ -187,14 +215,13 @@ const BankStatementReportSection = () => {
               <TableRow>
                 <TableHead>Date</TableHead>
                 <TableHead>Particular</TableHead>
-                {bankAccount === "all" && <TableHead>Bank Name</TableHead>}
                 <TableHead>Notes/Remarks</TableHead>
                 <TableHead>Money In</TableHead>
                 <TableHead>Money Out</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {isLoading ? (
+              {isLoading || isAccountsLoading ? (
                 <TableSkeleton col={5} />
               ) : (
                 transactionData?.map(
@@ -204,7 +231,6 @@ const BankStatementReportSection = () => {
                     note,
                     type_title,
                     number,
-                    bank_name,
                     money_in,
                     money_out,
                   }) => (
@@ -225,15 +251,6 @@ const BankStatementReportSection = () => {
                           TABLE_FALLBACK_TEXT
                         )}
                       </TableCell>
-                      {bankAccount === "all" && (
-                        <TableCell>
-                          {bank_name ? (
-                            <TextHoverCard text={bank_name} />
-                          ) : (
-                            TABLE_FALLBACK_TEXT
-                          )}
-                        </TableCell>
-                      )}
                       <TableCell>
                         {note ? (
                           <TextHoverCard text={note} />

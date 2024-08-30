@@ -34,6 +34,7 @@ import { StockQuantityPdf } from "./stock-quantity-pdf";
 import { getReportsStockQuantity } from "@/features/reports/services";
 import { DateRangeFilter } from "@/components/date-range-filter";
 import { format } from "date-fns";
+import { useRouter } from "next/router";
 
 const STOCK_QUANTITY_COLUMN_MAP = [
   { column: "Item Name", accessor: (value) => value?.name },
@@ -56,6 +57,7 @@ const STOCK_QUANTITY_COLUMN_MAP = [
 ];
 
 const StockQuantityReportSection = () => {
+  const router = useRouter();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [selectedDate, setSelectedDate] = useState({
@@ -175,7 +177,13 @@ const StockQuantityReportSection = () => {
                     quantity_out,
                     primary_unit_title,
                   }) => (
-                    <TableRow key={idx}>
+                    <TableRow
+                      key={idx}
+                      className="cursor-pointer"
+                      onClick={() =>
+                        router.push(`/inventory/item-detail/${idx}`)
+                      }
+                    >
                       <TableCell>
                         {name ? (
                           <TextHoverCard text={name} />

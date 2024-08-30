@@ -102,14 +102,14 @@ const PaymentSection = ({ type }) => {
   return (
     <>
       {isInitialFetch && paymentsCount === 0 ? (
-        <PaymentEmptySection type={type} paymentMethods={paymentMethods} />
+        <PaymentEmptySection type={type} />
       ) : (
         <div className="h-full pb-6">
           <div className="flex flex-col sm:flex-row justify-start sm:justify-between items=start sm:items-center pb-6 gap-y-2">
             <HeadingLg>
               {PAYMENT_TYPE_TITLE[type]} ({paymentsCount})
             </HeadingLg>
-            <AddPaymentDialog type={type} paymentMethods={paymentMethods} />
+            <AddPaymentDialog type={type} />
           </div>
           <div className="space-y-4">
             <div className="flex flex-wrap gap-3">
@@ -206,7 +206,6 @@ const PaymentSection = ({ type }) => {
                         payment={payment}
                         key={payment.idx}
                         type={type}
-                        paymentMethods={paymentMethods}
                       />
                     ))
                   )}
@@ -221,7 +220,7 @@ const PaymentSection = ({ type }) => {
   );
 };
 
-const PaymentRow = ({ payment, type, paymentMethods }) => {
+const PaymentRow = ({ payment, type }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
   const [isPaymentDialogOpen, setIsPaymentDialogOpen] = useState(false);
   return (
@@ -279,18 +278,13 @@ const PaymentRow = ({ payment, type, paymentMethods }) => {
             </TooltipTrigger>
             <TooltipContent title="Preview Receipt" />
           </Tooltip>
-          <PaymentActions
-            type={type}
-            paymentDetails={payment}
-            paymentMethods={paymentMethods}
-          />
+          <PaymentActions type={type} paymentDetails={payment} />
         </TableCell>
       </TableRow>
       <Dialog open={isPaymentDialogOpen} onOpenChange={setIsPaymentDialogOpen}>
         <PaymentDialogContent type={type} isEditMode>
           <PaymentForm
             paymentDetails={payment}
-            paymentMethods={paymentMethods}
             closeDialog={() => {
               setIsPaymentDialogOpen(false);
             }}
@@ -301,7 +295,7 @@ const PaymentRow = ({ payment, type, paymentMethods }) => {
   );
 };
 
-const PaymentEmptySection = ({ type, paymentMethods }) => {
+const PaymentEmptySection = ({ type }) => {
   return (
     <Empty className="w-full pt-[88px] flex flex-col items-center justify-center gap-6">
       <span aria-hidden>
@@ -438,11 +432,7 @@ const PaymentEmptySection = ({ type, paymentMethods }) => {
           your transactions.
         </EmptyDescription>
         <EmptyFooter>
-          <AddPaymentDialog
-            type={type}
-            removeSaveAndNew
-            paymentMethods={paymentMethods}
-          />
+          <AddPaymentDialog type={type} removeSaveAndNew />
         </EmptyFooter>
       </div>
     </Empty>
