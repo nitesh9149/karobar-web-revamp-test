@@ -39,6 +39,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { UnfoldIcon } from "@/components/icons";
 import { ItemOperationDropdown } from "./item-detail-operations";
+import { TRANSACTION_PARTY_NAME_MAP } from "@/components/reports/all-transactions-report/all-transactions-report-section";
 
 export function ItemActivityTabbedView({ item }) {
   const router = useRouter();
@@ -223,15 +224,14 @@ const TransactionRow = ({ transaction, item }) => {
               />
             </BodySm>
             <BodyXs className="capitalize">
-              {transaction?.party_name ? (
-                <TextHoverCard text="asdyad adshjsahjdhja ahjsdahjsjda" />
-              ) : transaction?.type === "sale" ||
-                transaction?.type === "sale-return" ? (
-                "Cash Sale"
-              ) : transaction?.type === "purchase" ||
-                transaction?.type === "purchase-return" ? (
-                "Cash Purchase"
-              ) : null}
+              <TextHoverCard
+                text={
+                  transaction?.party_name
+                    ? transaction.party_name
+                    : TRANSACTION_PARTY_NAME_MAP[transaction.type] ||
+                      TABLE_FALLBACK_TEXT
+                }
+              />
             </BodyXs>
             {transaction?.images?.length > 0 ? (
               <ImageGridWithPreviews

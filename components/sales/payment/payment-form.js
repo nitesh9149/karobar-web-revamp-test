@@ -81,7 +81,7 @@ export const PaymentFormSkeleton = () => {
 };
 
 const PaymentDialogContent = ({
-  type,
+  type = "payment-in",
   title,
   isEditMode = false,
   children,

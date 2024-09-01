@@ -38,6 +38,7 @@ import {
 } from "@/features/reports/queries-mutations";
 import { getReportsDayBook } from "@/features/reports/services";
 import { keepPreviousData } from "@tanstack/react-query";
+import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-transactions-report-section";
 
 const DAY_BOOK_COLUMN_MAP = [
   {
@@ -47,7 +48,10 @@ const DAY_BOOK_COLUMN_MAP = [
   },
   {
     column: "Party Name",
-    accessor: (value) => value?.party_name,
+    accessor: (value) =>
+      value?.party_name
+        ? value.party_name
+        : TRANSACTION_PARTY_NAME_MAP[value?.type] || "",
   },
   {
     column: "Total Amount",
@@ -205,6 +209,7 @@ const DayBookReportSection = () => {
                       ({
                         idx,
                         party_name,
+                        type,
                         type_title,
                         number,
                         total_amount,
@@ -224,11 +229,14 @@ const DayBookReportSection = () => {
                             )}{" "}
                           </TableCell>
                           <TableCell>
-                            {party_name ? (
-                              <TextHoverCard text={party_name} />
-                            ) : (
-                              TABLE_FALLBACK_TEXT
-                            )}
+                            <TextHoverCard
+                              text={
+                                party_name
+                                  ? party_name
+                                  : TRANSACTION_PARTY_NAME_MAP[type] ||
+                                    TABLE_FALLBACK_TEXT
+                              }
+                            />
                           </TableCell>
                           <TableCell>
                             {total_amount

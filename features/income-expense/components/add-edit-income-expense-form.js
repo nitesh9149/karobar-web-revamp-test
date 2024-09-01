@@ -48,7 +48,16 @@ const IncomeExpenseDialogContent = ({
   ...props
 }) => {
   return (
-    <DialogContentBordered className="max-w-[550px]" title={title} {...props}>
+    <DialogContentBordered
+      className="max-w-[550px]"
+      title={
+        title ||
+        `${editMode ? "Edit" : "Add"} ${
+          type === "income" ? "Income" : "Expense"
+        }`
+      }
+      {...props}
+    >
       {isSerialLoading ? (
         <IncomeExpenseFormSkeleton />
       ) : (

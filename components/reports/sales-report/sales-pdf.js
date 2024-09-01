@@ -18,6 +18,7 @@ import {
 } from "../reports-pdf-components";
 import { useBridgeContext } from "@/context/bridge-context";
 import { SALES_TYPE_TITLE_MAP } from "./sales-report-section";
+import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-transactions-report-section";
 
 export const SalesPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
@@ -114,7 +115,10 @@ export const SalesPdf = ({ reports, pdfProps }) => {
                       : null}
                   </PDFTableCell>
                   <PDFTableCell>
-                    {report?.party_details?.name || PDF_FALLBACK_TEXT}
+                    {report?.party_details?.name
+                      ? report.party_details.name
+                      : TRANSACTION_PARTY_NAME_MAP[report?.type] ||
+                        PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
                     {report?.number || PDF_FALLBACK_TEXT}
