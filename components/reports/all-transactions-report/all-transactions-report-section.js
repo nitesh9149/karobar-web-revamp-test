@@ -91,6 +91,7 @@ export const TRANSACTIONS_URL_MAP = {
   purchase: "purchase",
   "sale-return": "sales-return",
   "purchase-return": "purchase-return",
+  estimate: "quotations",
 };
 
 const AllTransactionsReportSection = () => {
