@@ -27,10 +27,17 @@ import { format } from "date-fns";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { VATSalesPdf } from "./vat-sales-pdf";
 import { ReportCard, ReportCardWrapper } from "../report-card";
+import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-transactions-report-section";
 
-const VAT_REPORT_COLUMN_MAP = [
+const VAT_REPORT_COLUMN_MAP = (type) => [
   { column: "Invoice No.", accessor: (value) => value?.number },
-  { column: "Party Name", accessor: (value) => value?.party_name },
+  {
+    column: "Party Name",
+    accessor: (value) =>
+      value?.party_name
+        ? value.party_name
+        : TRANSACTION_PARTY_NAME_MAP[type] || "",
+  },
   { column: "Taxable Amount", accessor: (value) => value?.tax_amount },
   { column: "VAT Amount", accessor: (value) => value?.after_discount_amount },
   { column: "Total Amount", accessor: (value) => value?.total_amount },
@@ -99,7 +106,7 @@ const VATSalesReportSection = ({ type = "sale" }) => {
             taxableAmount: overview?.taxable_amount,
             type,
           }}
-          columnMap={VAT_REPORT_COLUMN_MAP}
+          columnMap={VAT_REPORT_COLUMN_MAP(type)}
           fetchFn={getReportsVATSale}
           querykeyFn={cashRelatedReportKeys.vatSaleInfiniteList}
           pdfComponent={VATSalesPdf}
@@ -169,7 +176,12 @@ const VATSalesReportSection = ({ type = "sale" }) => {
                           TABLE_FALLBACK_TEXT
                         )}
                       </TableCell>
-                      <TableCell>{party_name || TABLE_FALLBACK_TEXT}</TableCell>
+                      <TableCell>
+                        {party_name
+                          ? party_name
+                          : TRANSACTION_PARTY_NAME_MAP[type] ||
+                            TABLE_FALLBACK_TEXT}
+                      </TableCell>
                       <TableCell>
                         {tax_amount
                           ? currencyPositionFormatter(tax_amount ?? 0)
