@@ -38,7 +38,21 @@ import {
 } from "@/features/reports/queries-mutations";
 import { getReportsDayBook } from "@/features/reports/services";
 import { keepPreviousData } from "@tanstack/react-query";
-import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-transactions-report-section";
+import {
+  TRANSACTION_PARTY_NAME_MAP,
+  TRANSACTIONS_URL_MAP,
+} from "../all-transactions-report/all-transactions-report-section";
+import { useRouter } from "next/router";
+import { Dialog } from "@/components/ui/dialog";
+import {
+  IncomeExpenseDialogContent,
+  IncomeExpenseForm,
+} from "@/features/income-expense/components/add-edit-income-expense-form";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import {
+  PaymentDialogContent,
+  PaymentForm,
+} from "@/components/sales/payment/payment-form";
 
 const DAY_BOOK_COLUMN_MAP = [
   {
@@ -91,6 +105,7 @@ const DayBookReportSection = () => {
     useReportsDayBook({ ...filterObj }, { placeholderData: keepPreviousData });
 
   const { data: overview } = useDaybookReportsOverview({ ...filterObj }, {});
+  const { data: paymentMethods } = usePaymentAccounts();
 
   const transactionCount = data?.pages?.[0]?.count ?? 0;
   const transactionData = data?.pages.flatMap((page) => page.results);
@@ -205,57 +220,13 @@ const DayBookReportSection = () => {
                   {isLoading ? (
                     <TableSkeleton col={5} />
                   ) : (
-                    transactionData?.map(
-                      ({
-                        idx,
-                        party_name,
-                        type,
-                        type_title,
-                        number,
-                        total_amount,
-                        money_in,
-                        money_out,
-                      }) => (
-                        <TableRow key={idx}>
-                          <TableCell>
-                            {type_title ? (
-                              <TextHoverCard
-                                text={`${type_title} ${
-                                  number ? `#${number}` : ""
-                                }`}
-                              />
-                            ) : (
-                              TABLE_FALLBACK_TEXT
-                            )}{" "}
-                          </TableCell>
-                          <TableCell>
-                            <TextHoverCard
-                              text={
-                                party_name
-                                  ? party_name
-                                  : TRANSACTION_PARTY_NAME_MAP[type] ||
-                                    TABLE_FALLBACK_TEXT
-                              }
-                            />
-                          </TableCell>
-                          <TableCell>
-                            {total_amount
-                              ? currencyFormatter(total_amount ?? 0)
-                              : TABLE_FALLBACK_TEXT}
-                          </TableCell>
-                          <TableCell>
-                            {money_in
-                              ? currencyFormatter(money_in ?? 0)
-                              : TABLE_FALLBACK_TEXT}
-                          </TableCell>
-                          <TableCell>
-                            {money_out
-                              ? currencyFormatter(money_out ?? 0)
-                              : TABLE_FALLBACK_TEXT}
-                          </TableCell>
-                        </TableRow>
-                      )
-                    )
+                    transactionData?.map((transaction) => (
+                      <TransactionRow
+                        key={transaction.idx}
+                        transaction={transaction}
+                        paymentMethods={paymentMethods}
+                      />
+                    ))
                   )}
                   {isFetchingNextPage && <TableSkeleton row={10} col={5} />}
                 </TableBody>
@@ -264,6 +235,96 @@ const DayBookReportSection = () => {
           </div>
         </div>
       </div>
+    </>
+  );
+};
+
+const TransactionRow = ({ transaction, paymentMethods }) => {
+  const router = useRouter();
+  const currencyFormatter = useCurrencyPositionFormatter();
+  const [isPaymentOpen, setPaymentOpen] = useState(false);
+  const [isIcomeExpenseOpen, setIncomeExpenseOpen] = useState(false);
+  return (
+    <>
+      <TableRow
+        className="cursor-pointer"
+        onClick={() =>
+          transaction?.type === "payment-in" ||
+          transaction?.type === "payment-out"
+            ? setPaymentOpen(true)
+            : transaction?.type === "income" || transaction?.type === "expense"
+            ? setIncomeExpenseOpen(true)
+            : router.push(
+                `/${TRANSACTIONS_URL_MAP[transaction.type]}/${transaction.idx}`
+              )
+        }
+      >
+        <TableCell>
+          {transaction?.type_title ? (
+            <TextHoverCard
+              text={`${transaction.type_title} ${
+                transaction?.number ? `#${transaction.number}` : ""
+              }`}
+            />
+          ) : (
+            TABLE_FALLBACK_TEXT
+          )}{" "}
+        </TableCell>
+        <TableCell>
+          <TextHoverCard
+            text={
+              transaction?.party_name
+                ? transaction.party_name
+                : TRANSACTION_PARTY_NAME_MAP[transaction?.type] ||
+                  TABLE_FALLBACK_TEXT
+            }
+          />
+        </TableCell>
+        <TableCell>
+          {transaction?.total_amount
+            ? currencyFormatter(transaction.total_amount ?? 0)
+            : TABLE_FALLBACK_TEXT}
+        </TableCell>
+        <TableCell>
+          {transaction?.money_in
+            ? currencyFormatter(transaction.money_in ?? 0)
+            : TABLE_FALLBACK_TEXT}
+        </TableCell>
+        <TableCell>
+          {transaction?.money_out
+            ? currencyFormatter(transaction.money_out ?? 0)
+            : TABLE_FALLBACK_TEXT}
+        </TableCell>
+      </TableRow>
+
+      <Dialog open={isPaymentOpen} onOpenChange={setPaymentOpen}>
+        <PaymentDialogContent type={transaction?.type} isEditMode>
+          <PaymentForm
+            paymentDetails={transaction}
+            closeDialog={() => {
+              setPaymentOpen(false);
+            }}
+          />
+        </PaymentDialogContent>
+      </Dialog>
+      <Dialog open={isIcomeExpenseOpen} onOpenChange={setIncomeExpenseOpen}>
+        <IncomeExpenseDialogContent editMode={true} type={transaction.type}>
+          <IncomeExpenseForm
+            editMode={true}
+            type={transaction?.type}
+            expenseDetail={transaction}
+            category={{
+              idx: transaction?.category,
+              name: transaction?.category_title,
+              type: transaction?.type,
+            }}
+            paymentMethods={paymentMethods}
+            onSaveExpense={() => {
+              setIncomeExpenseOpen(false);
+            }}
+          />
+        </IncomeExpenseDialogContent>
+      </Dialog>
     </>
   );
 };

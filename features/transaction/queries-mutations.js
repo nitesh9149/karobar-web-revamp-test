@@ -23,6 +23,7 @@ import {
 import { partyKeys } from "../parties/queries-mutations";
 import { paymentAccountKeys } from "../payment-accounts/queries-mutations";
 import { dashboardKeys } from "../dashboard/queries-mutations";
+import { transactionRelatedKeys } from "../reports/queries-mutations";
 
 // queries
 const transactionKeys = {
@@ -30,17 +31,11 @@ const transactionKeys = {
 
   lists: () => [...transactionKeys.all, "list"],
   infiniteLists: () => [...transactionKeys.lists(), "infinite"],
-  overView: (filters) => [...transactionKeys.all, "overview", filters],
-  daybookOverView: (filters) => [
-    ...transactionKeys.all,
-    "overview",
-    "daybook",
-    filters,
-  ],
+  overView: () => [...transactionKeys.all, "reports", "overview"],
+  salesRelatedOverview: (filters) => [...transactionKeys.overView(), filters],
+  daybookOverView: (filters) => [...transactionKeys.overView(), filters],
   allTransactionsOverView: (filters) => [
-    ...transactionKeys.all,
-    "overview",
-    "all",
+    ...transactionKeys.overView(),
     { filters },
   ],
 
@@ -182,7 +177,7 @@ function useUpdateTransaction({ onSuccess, ...rest } = {}) {
 
 function useTransactionReportsOverview(params, options) {
   return useQuery({
-    queryKey: transactionKeys.overView(params),
+    queryKey: transactionKeys.salesRelatedOverview(params),
     queryFn: getTransactionReportsOverview(params),
     placeholderData: keepPreviousData,
     ...options,
@@ -220,6 +215,9 @@ function useInvalidateAllQueriesRelatedToTransaction({
     queryClient.invalidateQueries({ queryKey: paymentAccountKeys.details() });
 
     queryClient.invalidateQueries({ queryKey: transactionKeys.lists() });
+    // for reports
+    queryClient.invalidateQueries({ queryKey: transactionKeys.overView() });
+    queryClient.invalidateQueries({ queryKey: transactionRelatedKeys.all });
 
     if (invalidateSerialNumbers) {
       queryClient.invalidateQueries({

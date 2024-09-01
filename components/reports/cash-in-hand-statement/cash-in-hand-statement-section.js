@@ -36,6 +36,18 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { formatReportExcelDate } from "@/utils";
+import {
+  IncomeExpenseDialogContent,
+  IncomeExpenseForm,
+} from "@/features/income-expense/components/add-edit-income-expense-form";
+import { Dialog } from "@/components/ui/dialog";
+import {
+  PaymentDialogContent,
+  PaymentForm,
+} from "@/components/sales/payment/payment-form";
+import { useRouter } from "next/router";
+import { TRANSACTIONS_URL_MAP } from "../all-transactions-report/all-transactions-report-section";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 
 const CASH_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => formatReportExcelDate(value?.date) },
@@ -79,6 +91,7 @@ const CashInHandReportSection = () => {
     );
 
   const { data: overview } = useReportsCashStatementOverview({ ...filterObj });
+  const { data: paymentMethods } = usePaymentAccounts();
 
   const salesCount = data?.pages?.[0]?.count ?? 0;
   const salesData = data?.pages.flatMap((page) => page.results);
@@ -163,53 +176,13 @@ const CashInHandReportSection = () => {
               {isLoading ? (
                 <TableSkeleton col={5} />
               ) : (
-                salesData?.map(
-                  ({
-                    idx,
-                    date,
-                    note,
-                    type_title,
-                    number,
-                    money_in,
-                    money_out,
-                  }) => (
-                    <TableRow key={idx}>
-                      <TableCell>
-                        {date ? (
-                          <DateTooltip date={date} />
-                        ) : (
-                          TABLE_FALLBACK_TEXT
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        {type_title ? (
-                          <TextHoverCard
-                            text={`${type_title} ${number ? `#${number}` : ""}`}
-                          />
-                        ) : (
-                          TABLE_FALLBACK_TEXT
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        {note ? (
-                          <TextHoverCard text={note} />
-                        ) : (
-                          TABLE_FALLBACK_TEXT
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        {money_in
-                          ? currencyPositionFormatter(money_in)
-                          : TABLE_FALLBACK_TEXT}
-                      </TableCell>
-                      <TableCell>
-                        {money_out
-                          ? currencyPositionFormatter(money_out)
-                          : TABLE_FALLBACK_TEXT}
-                      </TableCell>
-                    </TableRow>
-                  )
-                )
+                salesData?.map((transaction) => (
+                  <TransactionRow
+                    key={transaction.idx}
+                    transaction={transaction}
+                    paymentMethods={paymentMethods}
+                  />
+                ))
               )}
               {isFetchingNextPage && <TableSkeleton row={10} col={5} />}
             </TableBody>
@@ -217,6 +190,94 @@ const CashInHandReportSection = () => {
         )}
       </div>
     </div>
+  );
+};
+
+const TransactionRow = ({ transaction, paymentMethods }) => {
+  const router = useRouter();
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const [isPaymentOpen, setPaymentOpen] = useState(false);
+  const [isIcomeExpenseOpen, setIncomeExpenseOpen] = useState(false);
+  return (
+    <>
+      <TableRow
+        className="cursor-pointer"
+        onClick={() =>
+          transaction?.type === "payment-in" ||
+          transaction?.type === "payment-out"
+            ? setPaymentOpen(true)
+            : transaction?.type === "income" || transaction?.type === "expense"
+            ? setIncomeExpenseOpen(true)
+            : router.push(
+                `/${TRANSACTIONS_URL_MAP[transaction.type]}/${transaction.idx}`
+              )
+        }
+      >
+        <TableCell>
+          {transaction?.date ? (
+            <DateTooltip date={transaction.date} />
+          ) : (
+            TABLE_FALLBACK_TEXT
+          )}
+        </TableCell>
+        <TableCell>
+          {transaction?.type_title ? (
+            <TextHoverCard
+              text={`${transaction.type_title} ${
+                transaction?.number ? `#${transaction.number}` : ""
+              }`}
+            />
+          ) : (
+            TABLE_FALLBACK_TEXT
+          )}
+        </TableCell>
+        <TableCell>
+          {transaction?.note ? (
+            <TextHoverCard text={transaction.note} />
+          ) : (
+            TABLE_FALLBACK_TEXT
+          )}
+        </TableCell>
+        <TableCell>
+          {transaction?.money_in
+            ? currencyPositionFormatter(transaction.money_in)
+            : TABLE_FALLBACK_TEXT}
+        </TableCell>
+        <TableCell>
+          {transaction?.money_out
+            ? currencyPositionFormatter(transaction.money_out)
+            : TABLE_FALLBACK_TEXT}
+        </TableCell>
+      </TableRow>
+      <Dialog open={isPaymentOpen} onOpenChange={setPaymentOpen}>
+        <PaymentDialogContent type={transaction?.type} isEditMode>
+          <PaymentForm
+            paymentDetails={transaction}
+            closeDialog={() => {
+              setPaymentOpen(false);
+            }}
+          />
+        </PaymentDialogContent>
+      </Dialog>
+      <Dialog open={isIcomeExpenseOpen} onOpenChange={setIncomeExpenseOpen}>
+        <IncomeExpenseDialogContent editMode={true} type={transaction.type}>
+          <IncomeExpenseForm
+            editMode={true}
+            type={transaction?.type}
+            expenseDetail={transaction}
+            category={{
+              idx: transaction?.category,
+              name: transaction?.category_title,
+              type: transaction?.type,
+            }}
+            paymentMethods={paymentMethods}
+            onSaveExpense={() => {
+              setIncomeExpenseOpen(false);
+            }}
+          />
+        </IncomeExpenseDialogContent>
+      </Dialog>
+    </>
   );
 };
 

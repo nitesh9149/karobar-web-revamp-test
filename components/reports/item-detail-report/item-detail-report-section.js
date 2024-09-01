@@ -34,7 +34,12 @@ import { DateTooltip } from "@/components/date-tooltip";
 import { ItemDetailPdf } from "./item-detail-pdf";
 import { getInventoryTransactionList } from "@/services/inventory";
 import { ReportCard, ReportCardWrapper } from "../report-card";
-import { formatReportExcelDate } from "@/utils";
+import { cn, formatReportExcelDate } from "@/utils";
+import {
+  TRANSACTION_PARTY_NAME_MAP,
+  TRANSACTIONS_URL_MAP,
+} from "../all-transactions-report/all-transactions-report-section";
+import { useRouter } from "next/router";
 
 const STOCK_QUANTITY_COLUMN_MAP = [
   { column: "Date", accessor: (value) => formatReportExcelDate(value?.date) },
@@ -45,7 +50,10 @@ const STOCK_QUANTITY_COLUMN_MAP = [
   },
   {
     column: "Party Name",
-    accessor: (value) => value?.party_name,
+    accessor: (value) =>
+      value?.party_name
+        ? value.party_name
+        : TRANSACTION_PARTY_NAME_MAP[value?.type],
   },
   {
     column: "Quantity",
@@ -66,6 +74,7 @@ const STOCK_QUANTITY_COLUMN_MAP = [
 ];
 
 const StockDetailReportSection = () => {
+  const router = useRouter();
   const [type, setType] = useState("all");
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
@@ -199,7 +208,16 @@ const StockDetailReportSection = () => {
                     net_quantity,
                     primary_unit_title,
                   }) => (
-                    <TableRow key={idx}>
+                    <TableRow
+                      key={idx}
+                      className={cn(
+                        type in TRANSACTIONS_URL_MAP && "cursor-pointer"
+                      )}
+                      onClick={() =>
+                        type in TRANSACTIONS_URL_MAP &&
+                        router.push(`/${TRANSACTIONS_URL_MAP[type]}/${idx}`)
+                      }
+                    >
                       <TableCell>
                         {date ? <DateTooltip date={date} /> : null}
                       </TableCell>
@@ -213,11 +231,14 @@ const StockDetailReportSection = () => {
                         )}
                       </TableCell>
                       <TableCell>
-                        {party_name ? (
-                          <TextHoverCard text={party_name} />
-                        ) : (
-                          TABLE_FALLBACK_TEXT
-                        )}
+                        <TextHoverCard
+                          text={
+                            party_name
+                              ? party_name
+                              : TRANSACTION_PARTY_NAME_MAP[type] ||
+                                TABLE_FALLBACK_TEXT
+                          }
+                        />
                       </TableCell>
                       <TableCell>
                         {type === "reduce" ||
