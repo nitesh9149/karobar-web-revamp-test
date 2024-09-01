@@ -228,8 +228,7 @@ const TransactionRow = ({ transaction, item }) => {
                 text={
                   transaction?.party_name
                     ? transaction.party_name
-                    : TRANSACTION_PARTY_NAME_MAP[transaction.type] ||
-                      TABLE_FALLBACK_TEXT
+                    : TRANSACTION_PARTY_NAME_MAP[transaction.type] || ""
                 }
               />
             </BodyXs>
