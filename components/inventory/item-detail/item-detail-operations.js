@@ -405,7 +405,9 @@ export function ItemActionDropdown({ item }) {
     },
     onError: ({ response }) => {
       const message =
-        response?.non_field_errors?.[0] ?? response?.field_errors?.[0];
+        response?.non_field_errors?.[0] ??
+        response?.field_errors?.[0] ??
+        response?.detail;
 
       if (message) {
         toast({
