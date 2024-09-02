@@ -27,7 +27,11 @@ import { format } from "date-fns";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { VATSalesPdf } from "./vat-sales-pdf";
 import { ReportCard, ReportCardWrapper } from "../report-card";
-import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-transactions-report-section";
+import {
+  TRANSACTION_PARTY_NAME_MAP,
+  TRANSACTIONS_URL_MAP,
+} from "../all-transactions-report/all-transactions-report-section";
+import { useRouter } from "next/router";
 
 const VAT_REPORT_COLUMN_MAP = (type) => [
   { column: "Invoice No.", accessor: (value) => value?.number },
@@ -49,6 +53,7 @@ export const VAT_REPORT_TYPE_TITLE = {
 };
 
 const VATSalesReportSection = ({ type = "sale" }) => {
+  const router = useRouter();
   const [search, setSearch] = useState("");
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
@@ -168,7 +173,13 @@ const VATSalesReportSection = ({ type = "sale" }) => {
                     after_discount_amount,
                     total_amount,
                   }) => (
-                    <TableRow key={idx}>
+                    <TableRow
+                      key={idx}
+                      className="cursor-pointer"
+                      onClick={() =>
+                        router.push(`/${TRANSACTIONS_URL_MAP[type]}/${idx}`)
+                      }
+                    >
                       <TableCell>
                         {number ? (
                           <TextHoverCard text={number} />
