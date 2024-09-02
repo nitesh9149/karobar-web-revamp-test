@@ -465,6 +465,7 @@ const PDFInvoiceTable = ({ children }) => {
 const PDFTableRow = ({ children }) => {
   return (
     <View
+      wrap={false}
       style={{
         display: "flex",
         flexDirection: "row",
