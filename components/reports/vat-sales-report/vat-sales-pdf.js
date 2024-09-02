@@ -18,6 +18,7 @@ import {
 } from "../reports-pdf-components";
 import { useBridgeContext } from "@/context/bridge-context";
 import { VAT_REPORT_TYPE_TITLE } from "./vat-sales-report-section";
+import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-transactions-report-section";
 
 export const VATSalesPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
@@ -29,7 +30,7 @@ export const VATSalesPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection />
           <ReportPDFSeparator />
           <ReportPDFInfoSection>
-            <View style={pdfStyle.flexCol}>
+            <View style={pdfStyle.reportsLabelValueWrapper}>
               <Text style={pdfStyle.reportTitle}>
                 VAT {VAT_REPORT_TYPE_TITLE[pdfProps?.type]} Report
               </Text>
@@ -46,7 +47,7 @@ export const VATSalesPdf = ({ reports, pdfProps }) => {
                 value={pdfProps?.toDate ? dateFormatter(pdfProps.toDate) : null}
               />
             </View>
-            <View style={pdfStyle.flexCol}>
+            <View style={pdfStyle.reportsLabelValueWrapper}>
               <ReportPDFLabelValueDisplay
                 label="Taxable Amount"
                 value={pdfProps?.taxableAmount}
@@ -80,7 +81,10 @@ export const VATSalesPdf = ({ reports, pdfProps }) => {
                   {report?.number || PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
-                  {report?.party_name || PDF_FALLBACK_TEXT}
+                  {report?.party_name
+                    ? report.party_name
+                    : TRANSACTION_PARTY_NAME_MAP[pdfProps?.type] ||
+                      PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
                   {report?.tax_amount

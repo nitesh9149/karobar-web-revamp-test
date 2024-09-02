@@ -28,10 +28,10 @@ export const ItemRateListPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection />
           <ReportPDFSeparator />
           <ReportPDFInfoSection>
-            <View style={pdfStyle.flexCol}>
+            <View style={pdfStyle.reportsLabelValueWrapper}>
               <Text style={pdfStyle.reportTitle}>Item Rate List</Text>
             </View>
-            <View style={pdfStyle.flexCol}>
+            <View style={pdfStyle.reportsLabelValueWrapper}>
               <ReportPDFLabelValueDisplay
                 label="Category"
                 color="dark"

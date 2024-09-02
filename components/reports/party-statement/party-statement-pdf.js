@@ -48,43 +48,43 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
             </View>
             <View style={pdfStyle.reportsLabelValueWrapper}>
               <ReportPDFLabelValueDisplay
-                width="180"
-                label="Total Sales( Sales - Sales Return)"
+                width="70"
+                label="Total Sales"
                 value={
-                  pdfProps?.total_sales
-                    ? currencyPositionFormatter(pdfProps.total_sales)
+                  pdfProps?.totalSales
+                    ? currencyPositionFormatter(pdfProps.totalSales)
                     : null
                 }
               />
               <ReportPDFLabelValueDisplay
-                width="180"
-                label="Total Purchases( Purchase - Purchase Return)"
+                width="70"
+                label="Total Purchases"
                 value={
-                  pdfProps?.total_purchases
-                    ? currencyPositionFormatter(pdfProps.total_purchases)
+                  pdfProps?.totalPurchases
+                    ? currencyPositionFormatter(pdfProps.totalPurchases)
                     : null
                 }
               />
               <ReportPDFLabelValueDisplay
-                width="180"
+                width="70"
                 label="Money In"
                 value={
-                  pdfProps?.money_in
-                    ? currencyPositionFormatter(pdfProps.money_in)
+                  pdfProps?.moneyIn
+                    ? currencyPositionFormatter(pdfProps.moneyIn)
                     : null
                 }
               />
               <ReportPDFLabelValueDisplay
-                width="180"
+                width="70"
                 label="Money Out"
                 value={
-                  pdfProps?.money_out
-                    ? currencyPositionFormatter(pdfProps.money_out)
+                  pdfProps?.moneyOut
+                    ? currencyPositionFormatter(pdfProps.moneyOut)
                     : null
                 }
               />
               <ReportPDFLabelValueDisplay
-                width="180"
+                width="70"
                 weight="500"
                 label="Closing Balance"
                 color="dark"
