@@ -23,7 +23,11 @@ import {
 import { partyKeys } from "../parties/queries-mutations";
 import { paymentAccountKeys } from "../payment-accounts/queries-mutations";
 import { dashboardKeys } from "../dashboard/queries-mutations";
-import { transactionRelatedKeys } from "../reports/queries-mutations";
+import {
+  cashRelatedReportKeys,
+  partyReportsKeys,
+  transactionRelatedKeys,
+} from "../reports/queries-mutations";
 
 // queries
 const transactionKeys = {
@@ -218,6 +222,8 @@ function useInvalidateAllQueriesRelatedToTransaction({
     // for reports
     queryClient.invalidateQueries({ queryKey: transactionKeys.overView() });
     queryClient.invalidateQueries({ queryKey: transactionRelatedKeys.all });
+    queryClient.invalidateQueries({ queryKey: partyReportsKeys.all });
+    queryClient.invalidateQueries({ queryKey: cashRelatedReportKeys.all });
 
     if (invalidateSerialNumbers) {
       queryClient.invalidateQueries({
