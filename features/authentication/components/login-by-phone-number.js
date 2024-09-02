@@ -77,6 +77,7 @@ function LoginByPhoneNumberForm({ afterSubmit, country, setCountry }) {
               <FormLabel>Phone Number</FormLabel>
               <FormControl>
                 <PhoneNumberInput
+                  autoComplete="off"
                   className="pl-[87px]"
                   maxLength={country.phoneNumberLength}
                   startIcon={
