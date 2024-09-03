@@ -58,8 +58,8 @@ const InvoiceTableRow = ({
   const quantity = invoiceItems[index]?.quantity;
 
   const SaleOrPurchasePrice = isPurchase
-    ? invoiceItems[index].name?.purchase_price
-    : invoiceItems[index].name?.sales_price;
+    ? invoiceItems[index]?.name?.purchase_price
+    : invoiceItems[index]?.name?.sales_price;
 
   const transactionSaleOrPurchasePrice = isPurchase
     ? transactionItem?.purchase_price
@@ -499,7 +499,7 @@ const InvoiceTableRow = ({
                 }}
                 onDeleteClick={() => {
                   remove(index);
-                  if (index == 0) {
+                  if (invoiceItems.length == 1 && index == 0) {
                     clearAdditionalDetails();
                   }
                 }}

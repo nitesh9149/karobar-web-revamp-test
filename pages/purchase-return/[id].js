@@ -30,11 +30,8 @@ export default function EditPurchaseReturnPage() {
   const { data: paymentMethods, isLoading: isLoadingPaymentAccount } =
     usePaymentAccounts();
 
-  const {
-    data: serialNumbers,
-    isLoading: isLoadingSerialNumber,
-    isFetching: isSerialFetching,
-  } = useSerialNumbers();
+  const { data: serialNumbers, isLoading: isLoadingSerialNumber } =
+    useSerialNumbers();
 
   const router = useRouter();
 
@@ -42,10 +39,7 @@ export default function EditPurchaseReturnPage() {
     useTransactionDetail(router.query.id);
 
   const isLoading =
-    isLoadingPaymentAccount ||
-    isLoadingTransactions ||
-    isLoadingSerialNumber ||
-    isSerialFetching;
+    isLoadingPaymentAccount || isLoadingTransactions || isLoadingSerialNumber;
   return (
     <>
       <NextSeo title="Edit Purchase Return" />

@@ -126,20 +126,21 @@ function InvoiceTable({
                 {inventorySettings?.itemWiseDiscount && (
                   <TableCell className="bg-secondary py-0">
                     <BodySm className="font-medium text-default">
-                      {currencyFormatter(totalDiscountAmount)}
+                      {totalDiscountAmount > 0 &&
+                        currencyFormatter(totalDiscountAmount)}
                     </BodySm>
                   </TableCell>
                 )}
-                {inventorySettings?.itemWiseTax && (
+                {/* {inventorySettings?.itemWiseTax && (
                   <TableCell className="bg-secondary py-0">
                     <BodySm className="font-medium text-default">
                       {currencyFormatter(totalTaxAmount)}
                     </BodySm>
                   </TableCell>
-                )}
+                )} */}
                 <TableCell className="py-0 bg-secondary">
                   <BodySm className="font-medium text-default">
-                    {currencyFormatter(subtotal)}
+                    {subtotal > 0 && currencyFormatter(subtotal)}
                   </BodySm>
                 </TableCell>
               </Fragment>

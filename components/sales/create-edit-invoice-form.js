@@ -173,16 +173,17 @@ function CreateEditInvoiceForm({
     ? transactionDetail?.details?.tax_percent
     : "None";
 
+  const defaultParty = transactionDetail?.party
+    ? {
+        idx: transactionDetail?.party,
+        name: transactionDetail?.party_details.name,
+        balance: transactionDetail?.party_details.balance,
+      }
+    : editMode || transactionSettings.setCashSaleByDefault
+    ? { idx: "cash", name: `Cash ${isPurchase ? "Purchase" : "Sale"}` }
+    : "";
   const defaultValues = {
-    party: transactionDetail?.party
-      ? {
-          idx: transactionDetail?.party,
-          name: transactionDetail?.party_details.name,
-          balance: transactionDetail?.party_details.balance,
-        }
-      : editMode || transactionSettings.setCashSaleByDefault
-      ? { idx: "cash", name: `Cash ${isPurchase ? "Purchase" : "Sale"}` }
-      : "",
+    party: isQuotation && !editMode ? "" : defaultParty,
     invoiceNumber:
       editMode && !isConvertToSale
         ? extractSerialNumber(transactionDetail?.number, type, false)
@@ -319,6 +320,8 @@ function CreateEditInvoiceForm({
         updatedRoundOffValue;
       setValue("totalAmount", Number(Number(total).toFixed(2)));
       clearErrors("totalAmount");
+    } else if (charges) {
+      setValue("totalAmount", Number(Number(charges).toFixed(2)));
     }
     if (daysInDueDate) {
       if (requiredDueDay) {
@@ -363,6 +366,32 @@ function CreateEditInvoiceForm({
     totalAmountSum,
   ]);
 
+  const showAdditionalDetails = invoiceItems?.some(
+    (item) => Number(item.quantity) > 0 || Number(item.rate) > 0
+  );
+  useEffect(() => {
+    if (!showAdditionalDetails) {
+      setShowDiscount(false);
+      setValue("discount", {
+        discountPercent: "",
+        discountAmount: "",
+      });
+      setShowTax(false);
+      setValue("tax", {
+        taxPercent: "None",
+        taxAmount: "",
+      });
+      setValue("charges", []);
+      setShowRoundoff(false);
+      setIsAddRoundOff(true);
+      setValue("roundOff", 0);
+      setValue("totalAmount", "");
+    }
+    if (prevSerialNumber) {
+      setValue("invoiceNumber", prevSerialNumber);
+    }
+  }, [showAdditionalDetails, setValue, prevSerialNumber]);
+
   const createOrUpdateSalesMutation = useCreateOrUpdateSales({
     editMode,
     onSuccess: (data) => {
@@ -371,6 +400,7 @@ function CreateEditInvoiceForm({
         updatePrefixInLocalStorage({ [type]: invoiceNumber.prefix });
       }
       if (saveAndAddNewMode) {
+        form.reset(defaultValues);
         setSaveAndAddNewMode(false);
       } else {
         if (generateInvoice) {
@@ -392,10 +422,11 @@ function CreateEditInvoiceForm({
       });
     },
     onError: ({ response }) => {
-      const errorMessage =
-        response?.data?.detail?.number?.[0] ??
-        response?.data?.detail?.meta?.[0].rate?.[0] ??
-        response?.data?.detail?.total_amount?.[0];
+      const errorMessage = response?.data?.detail?.number?.[0]
+        ? "Invoice with this number already exists"
+        : null ??
+          response?.data?.detail?.meta?.[0].rate?.[0] ??
+          response?.data?.detail?.total_amount?.[0];
       return toast({
         intent: "destructiveOutline",
         title: errorMessage || response?.data?.detail || "Something went wrong",
@@ -412,6 +443,7 @@ function CreateEditInvoiceForm({
         updatePrefixInLocalStorage({ [type]: invoiceNumber.prefix });
       }
       if (saveAndAddNewMode) {
+        form.reset(defaultValues);
         setSaveAndAddNewMode(false);
       } else {
         if (generateInvoice) {
@@ -433,9 +465,11 @@ function CreateEditInvoiceForm({
       });
     },
     onError: ({ response }) => {
-      const errorMessage =
-        response?.data?.detail?.number?.[0] ??
-        response?.data?.detail?.total_amount?.[0];
+      const errorMessage = response?.data?.detail?.number?.[0]
+        ? "Invoice with this number already exists"
+        : null ??
+          response?.data?.detail?.meta?.[0].rate?.[0] ??
+          response?.data?.detail?.total_amount?.[0];
       return toast({
         intent: "destructiveOutline",
         title: errorMessage || response?.data?.detail || "Something went wrong",
@@ -451,6 +485,7 @@ function CreateEditInvoiceForm({
         updatePrefixInLocalStorage({ [type]: invoiceNumber.prefix });
       }
       if (saveAndAddNewMode) {
+        form.reset(defaultValues);
         setSaveAndAddNewMode(false);
       } else {
         if (generateInvoice) {
@@ -472,9 +507,11 @@ function CreateEditInvoiceForm({
       });
     },
     onError: ({ response }) => {
-      const errorMessage =
-        response?.data?.detail?.number?.[0] ??
-        response?.data?.detail?.total_amount?.[0];
+      const errorMessage = response?.data?.detail?.number?.[0]
+        ? "Invoice with this number already exists"
+        : null ??
+          response?.data?.detail?.meta?.[0].rate?.[0] ??
+          response?.data?.detail?.total_amount?.[0];
       return toast({
         intent: "destructiveOutline",
         title: errorMessage || response?.data?.detail || "Something went wrong",
@@ -498,11 +535,7 @@ function CreateEditInvoiceForm({
     );
 
     isBillingItems.forEach((billingItem) => {
-      if (
-        !billingItem.rate ||
-        !Number(billingItem.quantity) ||
-        !billingItem.name
-      ) {
+      if (!Number(billingItem.quantity) || !billingItem.name) {
         billingItemsError = true;
       }
     });
@@ -510,7 +543,7 @@ function CreateEditInvoiceForm({
     if (billingItemsError) {
       toast({
         intent: "destructiveOutline",
-        title: "Please fill billing items details",
+        title: "Please fill all billing item details",
       });
       return;
     }
@@ -696,9 +729,11 @@ function CreateEditInvoiceForm({
                   <PartiesCombobox
                     {...field}
                     autoFocus={
-                      !editMode &&
-                      !transactionSettings.setCashSaleByDefault &&
-                      !transactionDetail?.party
+                      isQuotation && !editMode
+                        ? true
+                        : !editMode &&
+                          !transactionSettings.setCashSaleByDefault &&
+                          !transactionDetail?.party
                     }
                     type={type}
                     viewOnCashItem={!isQuotation}
@@ -794,7 +829,7 @@ function CreateEditInvoiceForm({
                       <Textarea
                         className="w-full sm:w-[400px]"
                         rows="3"
-                        placeholder="eg. It was great doing business with you."
+                        placeholder="Enter note or description ..."
                         maxLength="500"
                         {...field}
                       />
@@ -818,7 +853,7 @@ function CreateEditInvoiceForm({
               />
             </div>
             <ul className="w-[450px] flex flex-col gap-4">
-              {subtotal > 0 && (
+              {showAdditionalDetails && (
                 <Fragment>
                   {showDiscount && (
                     <li>
@@ -1228,6 +1263,7 @@ function CreateEditInvoiceForm({
                         <FormControl>
                           <InputWithCurrencyPrefix
                             disabled={isTotalAmountDisabled}
+                            autoComplete="off"
                             {...field}
                           />
                         </FormControl>
@@ -1263,6 +1299,7 @@ function CreateEditInvoiceForm({
                                 <FormItem className="max-w-[250px]">
                                   <InputWithCurrencyPrefix
                                     disabled={receiveChecked}
+                                    autoComplete="off"
                                     {...field}
                                   />
                                 </FormItem>
@@ -1501,9 +1538,14 @@ function CreateEditInvoiceForm({
 
 const AmountIndicator = ({ value }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
+  if (value === "") return;
   return (
     <BodySm
-      className={cn("text-primary font-medium", value < 0 && "text-error")}
+      className={cn(
+        "text-primary font-medium",
+        value === 0 && "text-default",
+        value < 0 && "text-error"
+      )}
     >
       {currencyFormatter(Math.abs(value ?? 0))}
     </BodySm>
