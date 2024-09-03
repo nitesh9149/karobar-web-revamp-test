@@ -171,7 +171,10 @@ function PartiesRelatedTransactions() {
         ) : (
           <Table
             ref={tableRef}
-            onTableContainerScroll={fetchMoreOnBottomReached}
+            onTableContainerScroll={(event) => {
+              console.log("onScroll callback invoked");
+              fetchMoreOnBottomReached(event);
+            }}
           >
             <TableHeader>
               <TableRow>
