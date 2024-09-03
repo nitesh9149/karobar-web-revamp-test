@@ -138,6 +138,8 @@ function CreateEditInvoiceForm({
   const additionalCharges = transactionDetail?.details?.meta.additional_charges;
 
   const invoiceItemsDetail = transactionDetail?.items?.map((item) => {
+    const normalAmount = Number(item.quantity) * Number(item.rate);
+    const discountPercent = (Number(item.discount_amount) / normalAmount) * 100;
     const obj = {
       name: {
         idx: item.item,
@@ -151,7 +153,9 @@ function CreateEditInvoiceForm({
       secondaryUnit: item.secondary_unit || false,
       quantity: Number(item.quantity),
       rate: Number(item.rate),
-      discountPercent: "",
+      discountPercent: Number(item.discount_amount)
+        ? Number(discountPercent.toFixed(2))
+        : "",
       discountAmount: Number(item.discount_amount) || "",
       taxPercent: item.tax_percent,
       taxAmount: "",
@@ -182,6 +186,12 @@ function CreateEditInvoiceForm({
     : editMode || transactionSettings.setCashSaleByDefault
     ? { idx: "cash", name: `Cash ${isPurchase ? "Purchase" : "Sale"}` }
     : "";
+
+  const discountPercentFromTransactionDetail =
+    (Number(transactionDetail?.details?.discount_amount) /
+      Number(transactionDetail?.billing_total)) *
+    100;
+
   const defaultValues = {
     party: isQuotation && !editMode ? "" : defaultParty,
     invoiceNumber:
@@ -211,7 +221,9 @@ function CreateEditInvoiceForm({
     },
     totalAmount: Number(transactionDetail?.total_amount) || "",
     discount: {
-      discountPercent: "",
+      discountPercent: Number(transactionDetail?.details?.discount_amount)
+        ? Number(discountPercentFromTransactionDetail.toFixed(2))
+        : "",
       discountAmount: Number(transactionDetail?.details?.discount_amount) || "",
     },
     charges: additionalCharges || [],
@@ -273,31 +285,22 @@ function CreateEditInvoiceForm({
 
   useEffect(() => {
     if (subtotal) {
-      const discountPercent = getValues("discount").discountPercent;
       const getDiscountAmount = getValues("discount").discountAmount;
-      const discountAmountFromPercent =
-        Number(discountPercent) > 100
-          ? 0
-          : subtotal * (Number(discountPercent) / 100);
-
-      const discountAmountCalculated = isDiscountAmountFocused
-        ? discountAmount
-        : discountAmountFromPercent;
-      0;
+      const discountAmount = isDiscountAmountFocused
+        ? getDiscountAmount
+        : subtotal * (Number(discountPercent) / 100);
 
       if (!isDiscountAmountFocused) {
+        const discountAmountFromPercent =
+          Number(discountPercent) > 100
+            ? 0
+            : subtotal * (Number(discountPercent) / 100);
         setValue("discount", {
-          discountPercent: discountPercent,
-          discountAmount: Number(discountAmountCalculated.toFixed(2)),
-        });
-      } else {
-        const calculatedDiscountPercent = (getDiscountAmount / subtotal) * 100;
-        setValue("discount", {
-          discountPercent: Number(calculatedDiscountPercent.toFixed(2)),
-          discountAmount: getDiscountAmount,
+          discountPercent: discountPercent || "",
+          discountAmount: Number(discountAmountFromPercent.toFixed(2) || ""),
         });
       }
-      const discountedAmount = subtotal - discountAmountCalculated;
+      const discountedAmount = subtotal - discountAmount;
       const taxAmount =
         taxPercent === "None"
           ? 0
@@ -313,11 +316,7 @@ function CreateEditInvoiceForm({
         : Number(roundOffValue);
 
       const total =
-        subtotal -
-        discountAmountCalculated +
-        taxAmount +
-        charges +
-        updatedRoundOffValue;
+        subtotal - discountAmount + taxAmount + charges + updatedRoundOffValue;
       setValue("totalAmount", Number(Number(total).toFixed(2)));
       clearErrors("totalAmount");
     } else if (charges) {
@@ -347,7 +346,7 @@ function CreateEditInvoiceForm({
   }, [
     charges,
     subtotal,
-    discountAmount,
+    discountPercent,
     taxPercent,
     roundOffValue,
     isDiscountAmountFocused,
@@ -815,6 +814,7 @@ function CreateEditInvoiceForm({
                 setValue("roundOff", 0);
                 setValue("totalAmount", "");
               }}
+              setIsDiscountAmountFocused={setIsDiscountAmountFocused}
             />
           </div>
           <div className="flex justify-between flex-wrap gap-6 items-start">
@@ -873,17 +873,18 @@ function CreateEditInvoiceForm({
                                   ref={discountPercentRef}
                                   value={value.discountPercent}
                                   onChange={(value) => {
-                                    setIsDiscountAmountFocused(false);
+                                    setIsDiscountAmountFocused(true);
                                     const discountValue =
                                       Number(value) <= 100 ? value : 100;
 
                                     onChange({
-                                      discountAmount: Number(
-                                        (
-                                          subtotal *
-                                          (discountValue / 100)
-                                        ).toFixed(2)
-                                      ),
+                                      discountAmount:
+                                        Number(
+                                          (
+                                            subtotal *
+                                            (discountValue / 100)
+                                          ).toFixed(2)
+                                        ) || "",
                                       discountPercent: discountValue,
                                     });
                                   }}

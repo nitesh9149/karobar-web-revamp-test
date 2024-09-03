@@ -23,6 +23,7 @@ function InvoiceTable({
   taxRate,
   editMode,
   type,
+  setIsDiscountAmountFocused,
 }) {
   const currencyFormatter = useCurrencyPositionFormatter();
 
@@ -31,7 +32,7 @@ function InvoiceTable({
     control: form.control,
   });
   const invoiceItems = form.watch("invoiceItems");
-  const { setValue } = form;
+  const { setValue, getValues } = form;
 
   const { subtotal, totalTaxAmount, totalDiscountAmount } = form
     .watch("invoiceItems")
@@ -50,9 +51,19 @@ function InvoiceTable({
     );
   useEffect(() => {
     if (invoiceItems.length && !subtotal) {
+      const discountPercent = getValues("discount").discountPercent;
+      const taxPercent = getValues("tax").taxPercent;
       setValue("totalAmount", "");
+      setValue("discount", {
+        discountPercent: discountPercent,
+        discountAmount: "",
+      });
+      setValue("tax", {
+        taxPercent: taxPercent,
+        taxAmount: "",
+      });
     }
-  }, [subtotal, setValue, invoiceItems]);
+  }, [subtotal, setValue, getValues, invoiceItems]);
 
   return (
     <>
@@ -92,6 +103,7 @@ function InvoiceTable({
                 update={update}
                 transactionItem={transactionItems?.[index]}
                 type={type}
+                setIsTotalDiscountFocused={setIsDiscountAmountFocused}
               />
             ))}
             <TableRow className="border-none">

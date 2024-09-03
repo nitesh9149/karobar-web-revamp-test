@@ -77,7 +77,7 @@ export default function ConvertToSalePage() {
               paymentMethods={paymentMethods}
               serialNumbers={serialNumbers}
               showDiscountSection={
-                Number(transactionDetail?.details.discount_percent) > 0
+                Number(transactionDetail?.details.discount_amount) > 0
                   ? true
                   : false
               }
