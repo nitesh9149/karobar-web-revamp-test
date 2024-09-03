@@ -19,6 +19,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { useEffect, useState } from "react";
 import { useUserStore } from "@/stores/user";
 import { AddNewItemDialog } from "./add-new-item-dialog";
+import { currencies } from "@/config/region";
 
 const InvoiceTableRow = ({
   settings,
@@ -598,7 +599,8 @@ const InvoiceInputCell = ({
     Number.isNaN(Number(text)) ? "" : onChange(text);
   };
   const { preferences } = useUserStore();
-  const startIcon = preferences.currency.code;
+  const isNepaliRupees = currencies.npr.code === preferences.currency.code;
+  const startIcon = `${preferences.currency.code}${isNepaliRupees ? "." : ""}`;
   return (
     <td className={cn("relative p-0 h-12 border-border border", className)}>
       {(name === "amount" || name === "rate") && (
@@ -782,7 +784,8 @@ const DiscountCell = ({ name, onChange, decimalPlace = 2, ...props }) => {
     onChange(text);
   };
   const { preferences } = useUserStore();
-  const startIcon = preferences.currency.code;
+  const isNepaliRupees = currencies.npr.code === preferences.currency.code;
+  const startIcon = `${preferences.currency.code}${isNepaliRupees ? "." : ""}`;
   return (
     <>
       {name === "discountPercent" ? (
