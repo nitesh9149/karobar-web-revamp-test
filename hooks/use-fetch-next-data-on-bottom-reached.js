@@ -1,5 +1,11 @@
 import { useCallback, useRef } from "react";
 
+function bottomReached(element, offset = 200) {
+  return (
+    element.scrollHeight - element.scrollTop - element.clientHeight < offset
+  );
+}
+
 function useFetchNextDataOnBottomReached({
   fetchNextPage,
   isFetching,
