@@ -1,10 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
-
-function bottomReached(element, offset = 200) {
-  return (
-    element.scrollHeight - element.scrollTop - element.clientHeight < offset
-  );
-}
+import { useCallback, useRef } from "react";
 
 function useFetchNextDataOnBottomReached({
   fetchNextPage,
@@ -17,6 +11,7 @@ function useFetchNextDataOnBottomReached({
   const fetchMoreOnBottomReached = useCallback(
     (event) => {
       const element = event?.target;
+
       if (
         element &&
         bottomReached(element) &&
@@ -29,9 +24,9 @@ function useFetchNextDataOnBottomReached({
     [fetchNextPage, isFetching, totalDbRowCount, totalFetchedCount]
   );
 
-  useEffect(() => {
-    fetchMoreOnBottomReached(scrollableContainerRef.current);
-  }, [fetchMoreOnBottomReached]);
+  // useEffect(() => {
+  //   fetchMoreOnBottomReached(scrollableContainerRef.current);
+  // }, [fetchMoreOnBottomReached]);
 
   return [scrollableContainerRef, fetchMoreOnBottomReached];
 }
