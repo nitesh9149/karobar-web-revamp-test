@@ -283,6 +283,7 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
           <IncomeExpenseForm
             editMode={true}
             type={transaction?.type}
+            initialDisableField
             deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
             setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
             expenseDetail={transaction}
