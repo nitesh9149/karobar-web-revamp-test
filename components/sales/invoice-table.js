@@ -23,6 +23,7 @@ function InvoiceTable({
   taxRate,
   editMode,
   type,
+  setIsDiscountAmountFocused,
 }) {
   const currencyFormatter = useCurrencyPositionFormatter();
 
@@ -31,7 +32,7 @@ function InvoiceTable({
     control: form.control,
   });
   const invoiceItems = form.watch("invoiceItems");
-  const { setValue } = form;
+  const { setValue, getValues } = form;
 
   const { subtotal, totalTaxAmount, totalDiscountAmount } = form
     .watch("invoiceItems")
@@ -50,9 +51,19 @@ function InvoiceTable({
     );
   useEffect(() => {
     if (invoiceItems.length && !subtotal) {
+      const discountPercent = getValues("discount").discountPercent;
+      const taxPercent = getValues("tax").taxPercent;
       setValue("totalAmount", "");
+      setValue("discount", {
+        discountPercent: discountPercent,
+        discountAmount: "",
+      });
+      setValue("tax", {
+        taxPercent: taxPercent,
+        taxAmount: "",
+      });
     }
-  }, [subtotal, setValue, invoiceItems]);
+  }, [subtotal, setValue, getValues, invoiceItems]);
 
   return (
     <>
@@ -92,6 +103,7 @@ function InvoiceTable({
                 update={update}
                 transactionItem={transactionItems?.[index]}
                 type={type}
+                setIsTotalDiscountFocused={setIsDiscountAmountFocused}
               />
             ))}
             <TableRow className="border-none">
@@ -126,20 +138,21 @@ function InvoiceTable({
                 {inventorySettings?.itemWiseDiscount && (
                   <TableCell className="bg-secondary py-0">
                     <BodySm className="font-medium text-default">
-                      {currencyFormatter(totalDiscountAmount)}
+                      {totalDiscountAmount > 0 &&
+                        currencyFormatter(totalDiscountAmount)}
                     </BodySm>
                   </TableCell>
                 )}
-                {inventorySettings?.itemWiseTax && (
+                {/* {inventorySettings?.itemWiseTax && (
                   <TableCell className="bg-secondary py-0">
                     <BodySm className="font-medium text-default">
                       {currencyFormatter(totalTaxAmount)}
                     </BodySm>
                   </TableCell>
-                )}
+                )} */}
                 <TableCell className="py-0 bg-secondary">
                   <BodySm className="font-medium text-default">
-                    {currencyFormatter(subtotal)}
+                    {subtotal > 0 && currencyFormatter(subtotal)}
                   </BodySm>
                 </TableCell>
               </Fragment>

@@ -15,6 +15,7 @@ import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-
 import { PlusIcon } from "./icons";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { capitalize, getFirstCharUpperCase } from "@/utils";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 
 const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
   { value, onChange, className, addNewRow, isInvoiceInput = false, ...props },
@@ -107,9 +108,13 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
                     </BodySm>
                   </div>
                   <div>
-                    <BodySm className="text-default">
-                      {item?.net_quantity} {item?.primary_unit_title}
-                    </BodySm>
+                    {item?.item_type === "service" ? (
+                      TABLE_FALLBACK_TEXT
+                    ) : (
+                      <BodySm className="text-default">
+                        {item?.net_quantity} {item?.primary_unit_title}
+                      </BodySm>
+                    )}
                   </div>
                   <div>
                     <BodySm>
