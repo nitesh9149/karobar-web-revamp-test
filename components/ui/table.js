@@ -11,6 +11,7 @@ const Table = React.forwardRef(
     <div
       ref={ref}
       onScroll={onTableContainerScroll}
+      style={{ overflowAnchor: "none" }}
       className={cn(
         "max-h-[500px] border h-full border-border rounded-4 relative w-full overflow-x-auto scrollbar-thin",
         containerClassName

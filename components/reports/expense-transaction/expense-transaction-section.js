@@ -102,6 +102,7 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
   const { data: overview } = useReportsIncomeExpenseOverview({
     ...filterObj,
   });
+
   const transactionCount = data?.pages?.[0]?.count ?? 0;
   const transactionData = data?.pages.flatMap((page) => page.results);
 
