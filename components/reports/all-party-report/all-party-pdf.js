@@ -28,7 +28,7 @@ export const AllPartyPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection />
           <ReportPDFSeparator />
           <ReportPDFInfoSection>
-            <View style={pdfStyle.flexCol}>
+            <View style={pdfStyle.reportsLabelValueWrapper}>
               <Text style={pdfStyle.reportTitle}>All Party Report</Text>
               <ReportPDFLabelValueDisplay
                 label="Party Type"
@@ -39,7 +39,7 @@ export const AllPartyPdf = ({ reports, pdfProps }) => {
                 value={pdfProps?.dueType}
               />
             </View>
-            <View style={pdfStyle.flexCol}>
+            <View style={pdfStyle.reportsLabelValueWrapper}>
               <ReportPDFLabelValueDisplay
                 label="Receivable Amount"
                 width="75"

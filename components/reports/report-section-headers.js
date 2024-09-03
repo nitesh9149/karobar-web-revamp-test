@@ -212,8 +212,9 @@ const ReportSectionHeaders = ({
       {(isReportsLoading ||
         isFetchingNextReportPage ||
         downloadMode !== "") && (
-        <RedirectLoader>
-          Preparing {downloadMode === "excel" ? "excel" : "pdf"}. Please Wait...
+        <RedirectLoader className="max-w-sm">
+          Preparing {downloadMode === "excel" ? "excel file" : "pdf"}. Please
+          Wait...
         </RedirectLoader>
       )}
       <div className="flex flex-col md:flex-row jsutify-start md:items-center gap-2">

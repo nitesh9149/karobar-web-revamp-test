@@ -30,7 +30,7 @@ export const SalesPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection />
           <ReportPDFSeparator />
           <ReportPDFInfoSection>
-            <View style={pdfStyle.flexCol}>
+            <View style={pdfStyle.reportsLabelValueWrapper}>
               <Text style={pdfStyle.reportTitle}>
                 {SALES_TYPE_TITLE_MAP[pdfProps?.type]} Report
               </Text>
@@ -47,10 +47,11 @@ export const SalesPdf = ({ reports, pdfProps }) => {
                 value={pdfProps?.toDate ? dateFormatter(pdfProps.toDate) : null}
               />
             </View>
-            <View style={pdfStyle.flexCol}>
+            <View style={pdfStyle.reportsLabelValueWrapper}>
               {pdfProps?.type === "sale" ||
               pdfProps?.type === "purchase-return" ? (
                 <ReportPDFLabelValueDisplay
+                  width="70"
                   label="Received"
                   value={
                     pdfProps?.received
@@ -60,6 +61,7 @@ export const SalesPdf = ({ reports, pdfProps }) => {
                 />
               ) : (
                 <ReportPDFLabelValueDisplay
+                  width="70"
                   label="Paid"
                   value={
                     pdfProps?.paid
@@ -69,6 +71,7 @@ export const SalesPdf = ({ reports, pdfProps }) => {
                 />
               )}
               <ReportPDFLabelValueDisplay
+                width="70"
                 label="Unpaid"
                 value={
                   pdfProps?.unpaid
@@ -77,6 +80,7 @@ export const SalesPdf = ({ reports, pdfProps }) => {
                 }
               />
               <ReportPDFLabelValueDisplay
+                width="70"
                 label={`Total ${SALES_TYPE_TITLE_MAP[pdfProps?.type]}`}
                 color="dark"
                 value={

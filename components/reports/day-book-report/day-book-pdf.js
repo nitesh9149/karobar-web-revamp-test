@@ -29,7 +29,7 @@ export const DaybookPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection />
           <ReportPDFSeparator />
           <ReportPDFInfoSection>
-            <View style={pdfStyle.flexCol}>
+            <View style={pdfStyle.reportsLabelValueWrapper}>
               <Text style={pdfStyle.reportTitle}>Day Book Report</Text>
               <ReportPDFLabelValueDisplay
                 label="Date"
@@ -41,7 +41,7 @@ export const DaybookPdf = ({ reports, pdfProps }) => {
                 }
               />
             </View>
-            <View style={pdfStyle.flexCol}>
+            <View style={pdfStyle.reportsLabelValueWrapper}>
               <ReportPDFLabelValueDisplay
                 label="Money In"
                 value={
