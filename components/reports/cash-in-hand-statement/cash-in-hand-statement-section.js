@@ -251,8 +251,15 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
         </TableCell>
       </TableRow>
       <Dialog open={isPaymentOpen} onOpenChange={setPaymentOpen}>
-        <PaymentDialogContent type={transaction?.type} isEditMode>
+        <PaymentDialogContent
+          hidden={deleteConfirmationDialogOpen}
+          type={transaction?.type}
+          isEditMode
+        >
           <PaymentForm
+            initialDisableField
+            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
             paymentDetails={transaction}
             closeDialog={() => {
               setPaymentOpen(false);
@@ -260,14 +267,15 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
           />
         </PaymentDialogContent>
       </Dialog>
-      <Dialog
-        hidden={deleteConfirmationDialogOpen}
-        open={isIcomeExpenseOpen}
-        onOpenChange={setIncomeExpenseOpen}
-      >
-        <IncomeExpenseDialogContent editMode={true} type={transaction.type}>
+      <Dialog open={isIcomeExpenseOpen} onOpenChange={setIncomeExpenseOpen}>
+        <IncomeExpenseDialogContent
+          hidden={deleteConfirmationDialogOpen}
+          editMode={true}
+          type={transaction.type}
+        >
           <IncomeExpenseForm
             editMode={true}
+            initialDisableField
             deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
             setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
             type={transaction?.type}

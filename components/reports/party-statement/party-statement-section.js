@@ -285,13 +285,14 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
             : TABLE_FALLBACK_TEXT}
         </TableCell>
       </TableRow>
-      <Dialog
-        hidden={deleteConfirmationDialogOpen}
-        open={isPaymentOpen}
-        onOpenChange={setPaymentOpen}
-      >
-        <PaymentDialogContent type={transaction?.type} isEditMode>
+      <Dialog open={isPaymentOpen} onOpenChange={setPaymentOpen}>
+        <PaymentDialogContent
+          hidden={deleteConfirmationDialogOpen}
+          type={transaction?.type}
+          isEditMode
+        >
           <PaymentForm
+            initialDisableField
             paymentDetails={transaction}
             deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
             setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
@@ -301,14 +302,15 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
           />
         </PaymentDialogContent>
       </Dialog>
-      <Dialog
-        hidden={deleteConfirmationDialogOpen}
-        open={isIcomeExpenseOpen}
-        onOpenChange={setIncomeExpenseOpen}
-      >
-        <IncomeExpenseDialogContent editMode={true} type={transaction.type}>
+      <Dialog open={isIcomeExpenseOpen} onOpenChange={setIncomeExpenseOpen}>
+        <IncomeExpenseDialogContent
+          hidden={deleteConfirmationDialogOpen}
+          editMode={true}
+          type={transaction.type}
+        >
           <IncomeExpenseForm
             editMode={true}
+            initialDisableField
             deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
             setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
             type={transaction?.type}
