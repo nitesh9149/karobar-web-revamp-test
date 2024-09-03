@@ -25,7 +25,7 @@ export const ExpenseTransactionPdf = ({ reports, pdfProps }) => {
     <Document>
       <Page size={pageSize === "a4" ? "A4" : "A4"} style={pdfStyle.page}>
         <View>
-          <PDFHeaderSection />
+          <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection>
             <View style={pdfStyle.reportsLabelValueWrapper}>

@@ -27,17 +27,11 @@ import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { format } from "date-fns";
 import { useAllIncomeExpenseCategories } from "@/features/income-expense/queries-mutations";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
-import { keepPreviousData } from "@tanstack/react-query";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { ExpenseTransactionPdf } from "./expense-transaction-pdf";
-import {
-  transactionRelatedKeys,
-  useReportsIncomeExpenseList,
-  useReportsIncomeExpenseOverview,
-} from "@/features/reports/queries-mutations";
-import { getReportsIncomeExpenseTransactions } from "@/features/reports/services";
+import { useReportsIncomeExpenseOverview } from "@/features/reports/queries-mutations";
 import {
   IncomeExpenseDialogContent,
   IncomeExpenseForm,
@@ -45,6 +39,11 @@ import {
 import { Dialog } from "@/components/ui/dialog";
 import { DateTooltip } from "@/components/date-tooltip";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import {
+  transactionKeys,
+  useInfiniteTransactions,
+} from "@/features/transaction/queries-mutations";
+import { getTransactions } from "@/features/transaction/services";
 
 const EXPENSE_TRANSACTION_COLUMN_MAP = (type) => [
   {
@@ -80,6 +79,7 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
   });
 
   const debouncedSearch = useDebounce(search);
+  const { data: paymentMethods } = usePaymentAccounts();
 
   const { data: categories } = useAllIncomeExpenseCategories({
     params: {
@@ -99,12 +99,7 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
-    useReportsIncomeExpenseList(
-      { ...filterObj },
-      {
-        placeholderData: keepPreviousData,
-      }
-    );
+    useInfiniteTransactions({ ...filterObj });
 
   const { data: overview } = useReportsIncomeExpenseOverview({
     ...filterObj,
@@ -120,8 +115,6 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
       totalFetchedCount: transactionData?.length,
       totalDbRowCount: transactionCount,
     });
-
-  const { data: paymentMethods } = usePaymentAccounts();
 
   return (
     <>
@@ -141,8 +134,8 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
                 "All Category",
             }}
             columnMap={EXPENSE_TRANSACTION_COLUMN_MAP(type)}
-            fetchFn={getReportsIncomeExpenseTransactions}
-            querykeyFn={transactionRelatedKeys.incomeExpenseInfiniteList}
+            fetchFn={getTransactions}
+            querykeyFn={transactionKeys.infiniteList}
             pdfComponent={ExpenseTransactionPdf}
           />
           <div className="flex items-start justify-start flex-wrap gap-3">
