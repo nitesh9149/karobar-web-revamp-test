@@ -18,21 +18,23 @@ import {
 } from "@/components/ui/table";
 import { NotFoundSection } from "../not-found-section";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
-import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { ReportSectionHeaders } from "../report-section-headers";
 import {
   partyReportsKeys,
   useReportsPartyStatementOverview,
   useReportsPartyStatements,
 } from "@/features/reports/queries-mutations";
-import { DateRangeFilter } from "@/components/date-range-filter";
+import {
+  DateRangeFilter,
+  useDateRangeFilter,
+} from "@/components/date-range-filter";
 import { format } from "date-fns";
 import { DateTooltip } from "@/components/date-tooltip";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportsPartyCombobox } from "./reports-party-combobox";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { PartyStatementPdf } from "./party-statement-pdf";
-import { formatReportExcelDate } from "@/utils";
 import { getReportsPartyStatement } from "@/features/reports/services";
 import { keepPreviousData } from "@tanstack/react-query";
 import { TextHoverCard } from "@/components/hover-cards";
@@ -50,7 +52,7 @@ import { TRANSACTIONS_URL_MAP } from "../all-transactions-report/all-transaction
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 
 const PARTY_STATEMENT_COLUMN_MAP = [
-  { column: "Date", accessor: (value) => formatReportExcelDate(value?.date) },
+  { column: "Date", accessor: (value) => value?.date, type: "date" },
   {
     column: "Transaction Type",
     accessor: (value) =>
@@ -59,22 +61,24 @@ const PARTY_STATEMENT_COLUMN_MAP = [
   {
     column: "Debit",
     accessor: (value) => value?.money_out,
+    type: "amount",
   },
   {
     column: "Credit",
     accessor: (value) => value?.money_in,
+    type: "amount",
   },
   {
     column: "Total Amount",
     accessor: (value) => value?.total_amount,
+    type: "amount",
   },
 ];
 
 const PartyStatementReportSection = () => {
   const [type, setType] = useState("all");
-  const [selectedDate, setSelectedDate] = useState({
-    from: undefined,
-    range: undefined,
+  const [selectedDate, setSelectedDate] = useDateRangeFilter({
+    keyword: DATE_FILTERS.thisMonth,
   });
   const [party, setParty] = useState("");
   const filterObj = {
@@ -82,11 +86,9 @@ const PartyStatementReportSection = () => {
     type: type === "all" ? null : type,
     party: party?.idx || null,
     start_date: selectedDate?.from
-      ? format(new Date(selectedDate.from), "yyyy-MM-dd")
+      ? format(selectedDate.from, "yyyy-MM-dd")
       : null,
-    end_date: selectedDate?.to
-      ? format(new Date(selectedDate.to), "yyyy-MM-dd")
-      : null,
+    end_date: selectedDate?.to ? format(selectedDate.to, "yyyy-MM-dd") : null,
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -236,6 +238,8 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   const [isPaymentOpen, setPaymentOpen] = useState(false);
   const [isIcomeExpenseOpen, setIncomeExpenseOpen] = useState(false);
+  const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
+    useState(false);
   return (
     <>
       <TableRow
@@ -281,20 +285,32 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
             : TABLE_FALLBACK_TEXT}
         </TableCell>
       </TableRow>
-      <Dialog open={isPaymentOpen} onOpenChange={setPaymentOpen}>
+      <Dialog
+        hidden={deleteConfirmationDialogOpen}
+        open={isPaymentOpen}
+        onOpenChange={setPaymentOpen}
+      >
         <PaymentDialogContent type={transaction?.type} isEditMode>
           <PaymentForm
             paymentDetails={transaction}
+            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
             closeDialog={() => {
               setPaymentOpen(false);
             }}
           />
         </PaymentDialogContent>
       </Dialog>
-      <Dialog open={isIcomeExpenseOpen} onOpenChange={setIncomeExpenseOpen}>
+      <Dialog
+        hidden={deleteConfirmationDialogOpen}
+        open={isIcomeExpenseOpen}
+        onOpenChange={setIncomeExpenseOpen}
+      >
         <IncomeExpenseDialogContent editMode={true} type={transaction.type}>
           <IncomeExpenseForm
             editMode={true}
+            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
             type={transaction?.type}
             expenseDetail={transaction}
             category={{

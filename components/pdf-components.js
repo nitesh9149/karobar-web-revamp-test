@@ -699,6 +699,15 @@ const PDFInvoiceTableSubcell = ({ children }) => {
     </Text>
   );
 };
+
+const PDFReportTitle = ({ children }) => {
+  const { pdfStyle } = usePDFStyle();
+  const fontFamily = getFontFamily(children);
+  return (
+    <Text style={{ ...pdfStyle.reportTitle, fontFamily }}>{children}</Text>
+  );
+};
+
 const PDF_FALLBACK_TEXT = "---";
 
 export {
@@ -728,4 +737,6 @@ export {
   PDFBodyNormalCompact,
   PDFInvoiceTableHeadCompact,
   PDFInvoiceTableCellCompact,
+  PDFReportTitle,
+  getFontFamily,
 };

@@ -21,8 +21,21 @@ import { usePDF } from "@react-pdf/renderer";
 import * as XLSX from "xlsx";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
+import { format } from "date-fns";
 
 const REPORTS_PDF_PAGE_SIZE = 500;
+
+const getReportTitle = ({ title, fromDate, toDate }) => {
+  const formattedFromDate = fromDate ? format(fromDate, "yyyy-MM-dd") : null;
+  const formattedToDate = toDate ? format(toDate, "yyyy-MM-dd") : null;
+  if (formattedFromDate && formattedToDate) {
+    return `${title}_${formattedFromDate}_TO_${formattedToDate}`;
+  }
+  if (formattedFromDate || formattedToDate) {
+    return `${title}_${formattedFromDate || formattedToDate}`;
+  }
+  return title;
+};
 
 const ReportSectionHeaders = ({
   type,
@@ -130,6 +143,7 @@ const ReportSectionHeaders = ({
       !isReportsLoading &&
       !isFetchingNextReportPage &&
       !hasReportNextPage &&
+      (downloadMode === "print" || downloadMode === "download") &&
       memoizedReports.length > 0
     ) {
       updateInstance(
@@ -155,6 +169,7 @@ const ReportSectionHeaders = ({
     }
   }, [
     memoizedReports,
+    downloadMode,
     isReportsLoading,
     isFetchingNextReportPage,
     hasReportNextPage,
@@ -163,11 +178,24 @@ const ReportSectionHeaders = ({
 
   // Handle download and print modes
   useEffect(() => {
-    if (pdfReady && downloadMode && !instance.loading) {
+    if (
+      ((pdfReady && downloadMode && !instance.loading) ||
+        downloadMode === "excel") &&
+      !isFetchingNextReportPage &&
+      !hasReportNextPage &&
+      memoizedReports?.length > 0
+    ) {
       if (downloadMode === "download" && instance.url) {
         const link = document.createElement("a");
         link.href = instance.url;
-        link.setAttribute("download", `${title} Report.pdf`);
+        link.setAttribute(
+          "download",
+          `${getReportTitle({
+            title,
+            fromDate: memoizedFilterObj?.start_date,
+            toDate: memoizedFilterObj?.end_date,
+          })}.pdf`
+        );
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -180,19 +208,38 @@ const ReportSectionHeaders = ({
         };
       } else if (downloadMode === "excel") {
         const columns = memoizedColumnMap.map((column) => column.column);
-        const transformedReports = memoizedReports?.map((report) => {
+        // Transform the data, format cells, and determine types
+        const transformedReports = memoizedReports.map((report) => {
           const transformedReport = {};
           memoizedColumnMap.forEach((column) => {
-            transformedReport[column.column] = column.accessor(report);
+            const accessedValue = column.accessor(report);
+            const formattedValue =
+              column.type === "amount" || column.type === "quantity"
+                ? Number(accessedValue)
+                : column.type === "date"
+                ? new Date(accessedValue)
+                : accessedValue;
+            transformedReport[column.column] = formattedValue;
           });
           return transformedReport;
         });
+
         const worksheet = XLSX.utils.json_to_sheet(transformedReports, {
           header: columns,
+          raw: false,
+          dateNF: 'dd"/"mm"/"yyyy',
         });
+        worksheet["!cols"] = columns.map(() => ({ wch: 25 })); // 50 characters wide
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
-        XLSX.writeFile(workbook, `${title}.xlsx`);
+        XLSX.writeFile(
+          workbook,
+          `${getReportTitle({
+            title,
+            fromDate: memoizedFilterObj?.start_date,
+            toDate: memoizedFilterObj?.end_date,
+          })}.xlsx`
+        );
       }
       setDownloadMode(""); // Reset download mode after print
     }
@@ -205,6 +252,9 @@ const ReportSectionHeaders = ({
     memoizedColumnMap,
     title,
     memoizedReports,
+    memoizedFilterObj,
+    isFetchingNextReportPage,
+    hasReportNextPage,
   ]);
 
   return (
@@ -232,31 +282,31 @@ const ReportSectionHeaders = ({
           </Button>
           <div className="flex">
             <Button
-              iconStart={DownloadIcon}
+              iconStart={ExcelIcon}
               size="2"
               className="rounded-r-none"
-              onClick={() => setDownloadMode("download")}
+              onClick={() => setDownloadMode("excel")}
               disabled={disabled}
             >
-              Download PDF
+              Download Excel
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <IconButton
                   size="2"
                   label="View PDF Options"
-                  className="rounded-l-none bg-fill-primary-hover disabled:bg-surface-disabled"
+                  className="rounded-l-none bg-fill-primary-hover disabled:bg-surface-disabled disabled:pointer-events-none"
                   disabled={disabled}
                 >
                   <ChevronDown />
                 </IconButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => setDownloadMode("excel")}>
+                <DropdownMenuItem onClick={() => setDownloadMode("download")}>
                   <DropdownMenuIcon>
-                    <ExcelIcon />
+                    <DownloadIcon />
                   </DropdownMenuIcon>
-                  Download Excel
+                  Download PDF
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

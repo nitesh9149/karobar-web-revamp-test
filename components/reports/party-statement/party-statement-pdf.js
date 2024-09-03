@@ -2,6 +2,7 @@ import {
   PDF_FALLBACK_TEXT,
   PDFBodyMd,
   PDFHeaderSection,
+  PDFReportTitle,
   PDFTable,
   PDFTableCell,
   PDFTableHead,
@@ -30,9 +31,9 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
           <ReportPDFSeparator />
           <ReportPDFInfoSection>
             <View style={pdfStyle.reportsLabelValueWrapper}>
-              <Text style={pdfStyle.reportTitle}>
-                Party Statement of <PDFBodyMd>{pdfProps?.partyName}</PDFBodyMd>
-              </Text>
+              <PDFReportTitle>
+                Party Statement of {pdfProps?.partyName}
+              </PDFReportTitle>
               <ReportPDFLabelValueDisplay
                 label="From"
                 type="date"

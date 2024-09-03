@@ -69,14 +69,16 @@ export const AllPartyPdf = ({ reports, pdfProps }) => {
           />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead>Party Name</PDFTableHead>
+              <PDFTableHead flexValue="1 1 28%">Party Name</PDFTableHead>
               <PDFTableHead>Contact</PDFTableHead>
               <PDFTableHead>Receivable</PDFTableHead>
               <PDFTableHead>Payable</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>
-                <PDFTableCell>{report?.name || PDF_FALLBACK_TEXT}</PDFTableCell>
+                <PDFTableCell flexValue="1 1 28%">
+                  {report?.name || PDF_FALLBACK_TEXT}
+                </PDFTableCell>
                 <PDFTableCell>
                   {report?.phone_number || PDF_FALLBACK_TEXT}
                 </PDFTableCell>
