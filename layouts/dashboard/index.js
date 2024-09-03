@@ -91,6 +91,7 @@ function DashboardLayoutWrapper(component) {
     </ProtectedLayout>
   );
 }
+
 function InvoiceLayoutWrapper(component) {
   component.getLayout = (page) => (
     <ProtectedLayout>

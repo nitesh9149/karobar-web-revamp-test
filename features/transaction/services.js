@@ -1,10 +1,7 @@
 import { authAxios } from "@/lib/axios";
-import { sleep } from "@/utils";
 
 function getTransactions(params) {
   return async ({ pageParam }) => {
-    // await sleep(5000);
-    console.log({ params, pageParam }, "getTransactions queryFn executed");
     const response = await authAxios.get("/transactions/", {
       params: { page: pageParam, ...params },
     });
