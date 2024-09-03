@@ -28,6 +28,7 @@ const PartiesCombobox = React.forwardRef(function (
     disabled,
     onChange,
     placeholder = "Search for party",
+    className,
     contentClassname,
     autoFocus = false,
     type,
@@ -104,7 +105,21 @@ const PartiesCombobox = React.forwardRef(function (
           placeholder={placeholder}
           disabled={disabled}
           displayValue={(val) => val?.name}
-          onChange={(event) => setQuery(event.target.value)}
+          className={cn("pr-8", className)}
+          onChange={(event) => {
+            const typedValue = event.target.value;
+            if (
+              typedValue.toLowerCase() ===
+                `cash ${isPurchase ? "purchase" : "sale"}` &&
+              viewOnCashItem
+            ) {
+              onChange({
+                idx: "cash",
+                name: `Cash ${isPurchase ? "Purchase" : "Sale"}`,
+              });
+            }
+            setQuery(event.target.value);
+          }}
           {...props}
         />
       </FormControl>
@@ -134,7 +149,7 @@ const PartiesCombobox = React.forwardRef(function (
           <ComboboxEmpty />
         ) : (
           <>
-            {viewOnCashItem && (
+            {viewOnCashItem && !query.length && (
               <ComboboxItem
                 className="break-all"
                 value={{

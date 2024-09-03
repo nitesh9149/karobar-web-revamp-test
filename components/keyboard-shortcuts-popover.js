@@ -1,3 +1,4 @@
+import { useRouter } from "next/router";
 import { CrossIcon } from "./icons";
 import { IconButton } from "./ui/icon-button";
 import {
@@ -8,10 +9,72 @@ import {
 } from "./ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import { BodyMd, HeadingLg, HeadingMd } from "./ui/typography";
+import { useEffect, useState } from "react";
 
 function KeyboardShortCutsPopover() {
+  const { push } = useRouter();
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    function handleKeyDown(event) {
+      // https://blog.andri.co/022-should-i-use-ecode-or-ekey-when-handling-keyboard-events/
+
+      // key must be case insensitive
+      const eKey = event.key.toLowerCase();
+      const altKey = event.altKey;
+      const shiftKey = event.shiftKey;
+
+      let href;
+
+      if (altKey && eKey === "s") {
+        href = "/sales-invoices/create";
+      } else if (altKey && eKey === "p") {
+        href = "/purchase/create";
+      } else if (altKey && eKey === "l") {
+        href = "/payment-in/";
+      } else if (altKey && eKey === "o") {
+        href = "/payment-out/";
+      } else if (altKey && eKey === "c") {
+        href = "/sales-return/create";
+      } else if (altKey && eKey === "d") {
+        href = "/purchase-return/create";
+      } else if (altKey && eKey === "q") {
+        href = "/quotations/create";
+      } else if (altKey && eKey === "x") {
+        href = "/expense";
+      } else if (altKey && eKey === "m") {
+        href = "/inventory/add";
+      } else if (altKey && eKey === "n") {
+        href = "/parties";
+      } else if (shiftKey && eKey === "s") {
+        href = "/";
+      } else if (shiftKey && eKey === "p") {
+        href = "/parties";
+      } else if (shiftKey && eKey === "i") {
+        href = "/inventory";
+      } else if (shiftKey && eKey === "x") {
+        href = "/expense";
+      } else if (shiftKey && eKey === "s") {
+        href = "/settings/general-settings/";
+      } else if (shiftKey && eKey === "r") {
+        href = "/reports";
+      } else if (shiftKey && eKey === "h") {
+        href = "/help-and-supports";
+      } else if (shiftKey && eKey === "k") {
+        setOpen((prev) => !prev);
+      }
+
+      if (href) {
+        push(href);
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [push]);
+
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <Tooltip>
         <PopoverTrigger asChild>
           <TooltipTrigger asChild>
@@ -101,7 +164,7 @@ function KeyboardShortCutsPopover() {
             ))}
           </ul>
           <HeadingMd className="pb-2">For Going to Pages</HeadingMd>
-          <ul className="border-b-[1px] border-border pb-4 mb-4">
+          <ul>
             {keyboardShortcutList.toPages.map(({ label, key }) => (
               <li key={key} className="flex justify-between gap-x-2 px-2 py-2">
                 <BodyMd>{label}</BodyMd>
@@ -109,7 +172,7 @@ function KeyboardShortCutsPopover() {
               </li>
             ))}
           </ul>
-          <HeadingMd className="pb-2">Navigation</HeadingMd>
+          {/* <HeadingMd className="pb-2">Navigation</HeadingMd>
           <ul>
             {keyboardShortcutList.navigation.map(({ label, key }) => (
               <li key={key} className="flex justify-between gap-x-2 px-2 py-2">
@@ -117,7 +180,7 @@ function KeyboardShortCutsPopover() {
                 <BodyMd className="text-default-secondary">{key}</BodyMd>
               </li>
             ))}
-          </ul>
+          </ul> */}
         </div>
       </PopoverContent>
     </Popover>
@@ -138,25 +201,25 @@ const keyboardShortcutList = {
     { label: "Party", key: "Alt + N" },
   ],
   toPages: [
-    { label: "Home", key: "Alt + S" },
-    { label: "Parties", key: "Alt + P" },
-    { label: "Inventory", key: "Alt + I" },
-    { label: "Expense", key: "Alt + O" },
-    { label: "Settings", key: "Alt + C" },
-    { label: "Reports", key: "Alt + D" },
-    { label: "Help & Support", key: "Alt + Q" },
-    { label: "Keyboard Shortcuts", key: "Alt + X" },
+    { label: "Dashboard", key: "Shift + S" },
+    { label: "Parties", key: "Shift + P" },
+    { label: "Inventory", key: "Shift + I" },
+    { label: "Expense", key: "Shift + X" },
+    { label: "Settings", key: "Shift + S" },
+    { label: "Reports", key: "Shift + R" },
+    { label: "Help & Support", key: "Shift + H" },
+    { label: "Keyboard Shortcuts", key: "Shift + K" },
   ],
-  navigation: [
-    { label: "Home", key: "Alt + S" },
-    { label: "Parties", key: "Alt + P" },
-    { label: "Inventory", key: "Alt + I" },
-    { label: "Expense", key: "Alt + O" },
-    { label: "Settings", key: "Alt + C" },
-    { label: "Reports", key: "Alt + D" },
-    { label: "Help & Support", key: "Alt + Q" },
-    { label: "Keyboard Shortcuts", key: "Alt + X" },
-  ],
+  // navigation: [
+  //   { label: "Home", key: "Alt + S" },
+  //   { label: "Parties", key: "Alt + P" },
+  //   { label: "Inventory", key: "Alt + I" },
+  //   { label: "Expense", key: "Alt + O" },
+  //   { label: "Settings", key: "Alt + C" },
+  //   { label: "Reports", key: "Alt + D" },
+  //   { label: "Help & Support", key: "Alt + Q" },
+  //   { label: "Keyboard Shortcuts", key: "Alt + X" },
+  // ],
 };
 
 export { KeyboardShortCutsPopover };

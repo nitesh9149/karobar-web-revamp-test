@@ -20,11 +20,8 @@ import { InvoiceLoadingSkeleton } from "../sales-invoices/[id]";
 export default function EditPurchasePage() {
   const { data: paymentMethods, isLoading: isLoadingPaymentAccount } =
     usePaymentAccounts();
-  const {
-    data: serialNumbers,
-    isLoading: isLoadingSerialNumber,
-    isFetching: isSerialFetching,
-  } = useSerialNumbers();
+  const { data: serialNumbers, isLoading: isLoadingSerialNumber } =
+    useSerialNumbers();
 
   const router = useRouter();
 
@@ -32,10 +29,7 @@ export default function EditPurchasePage() {
     useTransactionDetail(router.query.id);
 
   const isLoading =
-    isLoadingPaymentAccount ||
-    isLoadingTransactions ||
-    isLoadingSerialNumber ||
-    isSerialFetching;
+    isLoadingPaymentAccount || isLoadingTransactions || isLoadingSerialNumber;
   return (
     <>
       <NextSeo title="Edit Purchase Bill" />
@@ -66,7 +60,7 @@ export default function EditPurchasePage() {
               paymentMethods={paymentMethods}
               serialNumbers={serialNumbers}
               showDiscountSection={
-                Number(transactionDetail?.details.discount_percent) > 0
+                Number(transactionDetail?.details.discount_amount) > 0
                   ? true
                   : false
               }

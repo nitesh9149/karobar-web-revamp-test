@@ -30,11 +30,8 @@ import { useRouter } from "next/router";
 export default function ConvertToSalePage() {
   const { data: paymentMethods, isLoading: isLoadingPaymentAccount } =
     usePaymentAccounts();
-  const {
-    data: serialNumbers,
-    isLoading: isLoadingSerialNumber,
-    isFetching: isSerialFetching,
-  } = useSerialNumbers();
+  const { data: serialNumbers, isLoading: isLoadingSerialNumber } =
+    useSerialNumbers();
 
   const prevSerialNumber = useIncrementSerialNumber({
     data: serialNumbers,
@@ -47,10 +44,7 @@ export default function ConvertToSalePage() {
     useTransactionDetail(router.query.id);
 
   const isLoading =
-    isLoadingPaymentAccount ||
-    isLoadingTransactions ||
-    isLoadingSerialNumber ||
-    isSerialFetching;
+    isLoadingPaymentAccount || isLoadingTransactions || isLoadingSerialNumber;
   return (
     <>
       <NextSeo title="Convert To Sale" />
@@ -83,7 +77,7 @@ export default function ConvertToSalePage() {
               paymentMethods={paymentMethods}
               serialNumbers={serialNumbers}
               showDiscountSection={
-                Number(transactionDetail?.details.discount_percent) > 0
+                Number(transactionDetail?.details.discount_amount) > 0
                   ? true
                   : false
               }

@@ -33,7 +33,6 @@ export default function EditQuotationPage() {
   const {
     data: serialNumbers,
     isLoading: isLoadingSerialNumber,
-    isFetching: isSerialFetching,
   } = useSerialNumbers();
 
   const router = useRouter();
@@ -42,10 +41,7 @@ export default function EditQuotationPage() {
     useTransactionDetail(router.query.id);
 
   const isLoading =
-    isLoadingPaymentAccount ||
-    isLoadingTransactions ||
-    isLoadingSerialNumber ||
-    isSerialFetching;
+    isLoadingPaymentAccount || isLoadingTransactions || isLoadingSerialNumber;
   return (
     <>
       <NextSeo title="Edit Quotation" />
@@ -76,7 +72,7 @@ export default function EditQuotationPage() {
               paymentMethods={paymentMethods}
               serialNumbers={serialNumbers}
               showDiscountSection={
-                Number(transactionDetail?.details.discount_percent) > 0
+                Number(transactionDetail?.details.discount_amount) > 0
                   ? true
                   : false
               }

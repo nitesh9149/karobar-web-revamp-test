@@ -1,49 +1,35 @@
-import {
-  DateRangeFilter,
-  useDateRangeFilter,
-} from "@/components/date-range-filter";
-import { Form, FormField, FormItem, FormLabel } from "@/components/ui/form";
-import { DatePicker } from "@/components/ui/input";
 import { Page } from "@/components/ui/page";
-import { DATE_FILTERS } from "@/data/constants";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { useForm } from "react-hook-form";
+import { useEffect, useState } from "react";
 
 export default function Demo2() {
-  const [date, setSelectedDate] = useDateRangeFilter({
-    keyword: DATE_FILTERS.thisMonth,
+  const [items, setItems] = useState(() => {
+    return [...Array(9).keys()].map(() => Date.now() + Math.random());
   });
 
-  const form = useForm({
-    defaultValues: {
-      date: new Date(),
-    },
-  });
+  let id = useEffect(() => {
+    setInterval(() => {
+      const newItems = [...Array(9).keys()].map(
+        () => Date.now() + Math.random()
+      );
+      setItems((prev) => [...newItems, ...prev]);
+    }, 2500);
 
-  function onSubmit(values) {
-    console.log({ values });
-  }
+    return () => clearInterval(id);
+  }, []);
 
   return (
     <Page>
-      <div className="flex flex-col gap-4">
-        <DateRangeFilter selected={date} onSelect={setSelectedDate} />
-
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)}>
-            <FormField
-              name="date"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Date: </FormLabel>
-                  <DatePicker date={field.value} setDate={field.onChange} />
-                </FormItem>
-              )}
-            />
-          </form>
-        </Form>
-      </div>
+      <ul
+        style={{ overflowAnchor: "auto" }}
+        className="max-h-96 overflow-y-auto space-y-4"
+      >
+        {items.map((id) => (
+          <li className="p-4 bg-secondary rounded-4 " key={id}>
+            Item -- {id}
+          </li>
+        ))}
+      </ul>
     </Page>
   );
 }
