@@ -438,7 +438,7 @@ function getFilterKeywordFromDateRange(range) {
 }
 
 const formatReportExcelDate = (date) => {
-  return date ? fd(date, "yyyy-MM-dd") : null;
+  return date ? fd(date, "dd-MM-yyyy") : null;
 };
 
 export {

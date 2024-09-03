@@ -12,7 +12,7 @@ import {
 import { NotFoundSection } from "../not-found-section";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
-import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { TextHoverCard } from "@/components/hover-cards";
 import {
@@ -22,7 +22,10 @@ import {
 } from "@/features/reports/queries-mutations";
 import { keepPreviousData } from "@tanstack/react-query";
 import { getReportsVATSale } from "@/features/reports/services";
-import { DateRangeFilter } from "@/components/date-range-filter";
+import {
+  DateRangeFilter,
+  useDateRangeFilter,
+} from "@/components/date-range-filter";
 import { format } from "date-fns";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { VATSalesPdf } from "./vat-sales-pdf";
@@ -42,9 +45,21 @@ const VAT_REPORT_COLUMN_MAP = (type) => [
         ? value.party_name
         : TRANSACTION_PARTY_NAME_MAP[type] || "",
   },
-  { column: "Taxable Amount", accessor: (value) => value?.tax_amount },
-  { column: "VAT Amount", accessor: (value) => value?.after_discount_amount },
-  { column: "Total Amount", accessor: (value) => value?.total_amount },
+  {
+    column: "Taxable Amount",
+    accessor: (value) => value?.tax_amount,
+    type: "amount",
+  },
+  {
+    column: "VAT Amount",
+    accessor: (value) => value?.after_discount_amount,
+    type: "amount",
+  },
+  {
+    column: "Total Amount",
+    accessor: (value) => value?.total_amount,
+    type: "amount",
+  },
 ];
 
 export const VAT_REPORT_TYPE_TITLE = {
@@ -55,9 +70,8 @@ export const VAT_REPORT_TYPE_TITLE = {
 const VATSalesReportSection = ({ type = "sale" }) => {
   const router = useRouter();
   const [search, setSearch] = useState("");
-  const [selectedDate, setSelectedDate] = useState({
-    from: undefined,
-    range: undefined,
+  const [selectedDate, setSelectedDate] = useDateRangeFilter({
+    keyword: DATE_FILTERS.thisMonth,
   });
   const debouncedSearch = useDebounce(search);
 
@@ -66,11 +80,9 @@ const VATSalesReportSection = ({ type = "sale" }) => {
     type,
     page_size: 10,
     start_date: selectedDate?.from
-      ? format(new Date(selectedDate.from), "yyyy-MM-dd")
+      ? format(selectedDate.from, "yyyy-MM-dd")
       : null,
-    end_date: selectedDate?.to
-      ? format(new Date(selectedDate.to), "yyyy-MM-dd")
-      : null,
+    end_date: selectedDate?.to ? format(selectedDate.to, "yyyy-MM-dd") : null,
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =

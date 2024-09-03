@@ -38,12 +38,18 @@ import { useRouter } from "next/router";
 const LOW_STOCK_COLUMN_MAP = [
   { column: "Item Name", accessor: (value) => value?.name },
   {
-    column: "Stock Quantity",
-    accessor: (value) => value?.net_quantity,
-  },
-  {
     column: "Low Stock Level",
     accessor: (value) => value?.low_stock,
+    type: "quantity",
+  },
+  {
+    column: "Stock Quantity",
+    accessor: (value) => value?.net_quantity,
+    type: "quantity",
+  },
+  {
+    column: "Unit",
+    accessor: (value) => value?.primary_unit_title,
   },
 ];
 
@@ -139,8 +145,8 @@ const LowStockReportSection = () => {
             <TableHeader>
               <TableRow>
                 <TableHead>Item Name</TableHead>
-                <TableHead>Stock Quantity</TableHead>
                 <TableHead>Low Stock Level</TableHead>
+                <TableHead>Stock Quantity</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -170,15 +176,15 @@ const LowStockReportSection = () => {
                         )}
                       </TableCell>
                       <TableCell>
-                        {quantityFormatter(net_quantity ?? 0)}{" "}
-                        {primary_unit_title}
-                      </TableCell>
-                      <TableCell>
                         {low_stock
                           ? `${quantityFormatter(low_stock ?? 0)} ${
                               primary_unit_title || ""
                             }`
                           : TABLE_FALLBACK_TEXT}
+                      </TableCell>
+                      <TableCell>
+                        {quantityFormatter(net_quantity ?? 0)}{" "}
+                        {primary_unit_title}
                       </TableCell>
                     </TableRow>
                   )

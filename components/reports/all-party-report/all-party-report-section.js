@@ -44,10 +44,12 @@ const ALL_PARTY_COLUMN_MAP = [
   {
     column: "Receivable",
     accessor: (value) => (value?.amount > 0 ? value.amount : null),
+    type: "amount",
   },
   {
     column: "Payable",
     accessor: (value) => (value?.amount < 0 ? Math.abs(value.amount) : null),
+    type: "amount",
   },
 ];
 
@@ -189,7 +191,7 @@ const ALlPartyReportSection = () => {
                   >
                     <TableCell>
                       {name ? (
-                        <TextHoverCard text={name} />
+                        <TextHoverCard className="max-w-[500px]" text={name} />
                       ) : (
                         TABLE_FALLBACK_TEXT
                       )}

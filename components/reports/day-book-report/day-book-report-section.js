@@ -82,7 +82,6 @@ const DAY_BOOK_COLUMN_MAP = [
 ];
 
 const DayBookReportSection = () => {
-  const currencyFormatter = useCurrencyPositionFormatter();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState(dayBookStatusTypes[0].value);
   const [type, setSelectedType] = useState(reportTransactionTypes[0].value);
@@ -244,6 +243,8 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
   const [isPaymentOpen, setPaymentOpen] = useState(false);
   const [isIcomeExpenseOpen, setIncomeExpenseOpen] = useState(false);
+  const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
+    useState(false);
   return (
     <>
       <TableRow
@@ -297,9 +298,15 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
         </TableCell>
       </TableRow>
 
-      <Dialog open={isPaymentOpen} onOpenChange={setPaymentOpen}>
+      <Dialog
+        hidden={deleteConfirmationDialogOpen}
+        open={isPaymentOpen}
+        onOpenChange={setPaymentOpen}
+      >
         <PaymentDialogContent type={transaction?.type} isEditMode>
           <PaymentForm
+            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
             paymentDetails={transaction}
             closeDialog={() => {
               setPaymentOpen(false);
@@ -307,9 +314,15 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
           />
         </PaymentDialogContent>
       </Dialog>
-      <Dialog open={isIcomeExpenseOpen} onOpenChange={setIncomeExpenseOpen}>
+      <Dialog
+        hidden={deleteConfirmationDialogOpen}
+        open={isIcomeExpenseOpen}
+        onOpenChange={setIncomeExpenseOpen}
+      >
         <IncomeExpenseDialogContent editMode={true} type={transaction.type}>
           <IncomeExpenseForm
+            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
             editMode={true}
             type={transaction?.type}
             expenseDetail={transaction}

@@ -19,6 +19,7 @@ import { useNumberToWordFormatter } from "@/hooks/use-number-to-words-formatter"
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
 import {
+  getFontFamily,
   PDFBodySm,
   PDFEllipsis,
   PDFStyleFn,
@@ -189,6 +190,9 @@ export const ReportPDFLabelValueDisplay = ({
   type,
 }) => {
   const { pdfStyle, scale } = usePDFStyle();
+  const labelFontFamily = getFontFamily(label);
+  const valueFontFamily = getFontFamily(value);
+
   if (!value) return null;
   return (
     <View style={pdfStyle.flexRow}>
@@ -198,6 +202,7 @@ export const ReportPDFLabelValueDisplay = ({
             ...pdfStyle.bodySm,
             weight,
             color: color === "light" ? "#65636d" : "#211f26",
+            fontFamily: labelFontFamily,
           }}
         >
           {label}:
@@ -209,6 +214,7 @@ export const ReportPDFLabelValueDisplay = ({
           weight,
           color: color === "light" ? "#65636d" : "#211f26",
           maxWidth: 100 * scale,
+          fontFamily: valueFontFamily,
         }}
       >
         {value}

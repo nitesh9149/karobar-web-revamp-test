@@ -16,17 +16,15 @@ import {
   TableRow,
   TableSkeleton,
 } from "@/components/ui/table";
-import { DateRangeFilter } from "@/components/date-range-filter";
+import {
+  DateRangeFilter,
+  useDateRangeFilter,
+} from "@/components/date-range-filter";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { NotFoundSection } from "../not-found-section";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { RemarkHoverCard, TextHoverCard } from "@/components/hover-cards";
-import { TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { format, formatDate } from "date-fns";
+import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { format } from "date-fns";
 import { useAllIncomeExpenseCategories } from "@/features/income-expense/queries-mutations";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { keepPreviousData } from "@tanstack/react-query";
@@ -34,7 +32,6 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { ExpenseTransactionPdf } from "./expense-transaction-pdf";
-import { formatReportExcelDate } from "@/utils";
 import {
   transactionRelatedKeys,
   useReportsIncomeExpenseList,
@@ -46,28 +43,40 @@ import {
   IncomeExpenseForm,
 } from "@/features/income-expense/components/add-edit-income-expense-form";
 import { Dialog } from "@/components/ui/dialog";
-import { useRouter } from "next/router";
 import { DateTooltip } from "@/components/date-tooltip";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 
-const EXPENSE_TRANSACTION_COLUMN_MAP = [
+const EXPENSE_TRANSACTION_COLUMN_MAP = (type) => [
+  {
+    column: `${type === "income" ? "Inc" : "Exp"} No.`,
+    accessor: (value) => value?.number,
+  },
+  { column: "Category", accessor: (value) => value?.category_title },
   {
     column: "Date",
-    accessor: (value) => formatReportExcelDate(value?.date),
+    accessor: (value) => value?.date,
+    type: "date",
   },
-  { column: "Category", accessor: (value) => value.category_title },
-  { column: "Notes/Remarks", accessor: (value) => value.note },
-  { column: "Amount", accessor: (value) => value.total_amount },
+  { column: "Payment Mode", accessor: (value) => value?.from_account_name },
+  {
+    column: "Total Amount",
+    accessor: (value) => value?.total_amount,
+    type: "amount",
+    showTotal: true,
+  },
+  {
+    column: "Notes/Remarks",
+    accessor: (value) => value?.note,
+    type: "remarks",
+  },
 ];
 
 const ExpenseTransactionSection = ({ type = "income" }) => {
-  const currencyFormatter = useCurrencyPositionFormatter();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
 
-  const [selectedDate, setSelectedDate] = useState({
-    from: undefined,
-    range: undefined,
+  const [selectedDate, setSelectedDate] = useDateRangeFilter({
+    keyword: DATE_FILTERS.thisMonth,
   });
 
   const debouncedSearch = useDebounce(search);
@@ -83,11 +92,9 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
     search: debouncedSearch,
     page_size: 10,
     start_date: selectedDate.from
-      ? format(new Date(selectedDate.from), "yyyy-MM-dd")
+      ? format(selectedDate.from, "yyyy-MM-dd")
       : null,
-    end_date: selectedDate.from
-      ? format(new Date(selectedDate.to), "yyyy-MM-dd")
-      : null,
+    end_date: selectedDate.from ? format(selectedDate.to, "yyyy-MM-dd") : null,
     category: category === "all" ? null : category,
   };
 
@@ -132,7 +139,7 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
                 categories?.find((cat) => cat.idx === category)?.name ||
                 "All Category",
             }}
-            columnMap={EXPENSE_TRANSACTION_COLUMN_MAP}
+            columnMap={EXPENSE_TRANSACTION_COLUMN_MAP(type)}
             fetchFn={getReportsIncomeExpenseTransactions}
             querykeyFn={transactionRelatedKeys.incomeExpenseInfiniteList}
             pdfComponent={ExpenseTransactionPdf}
@@ -183,15 +190,19 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
               >
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Date</TableHead>
+                    <TableHead>
+                      {type === "income" ? "Inc" : "Exp"} No.
+                    </TableHead>
                     <TableHead>Category</TableHead>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Payment Mode</TableHead>
+                    <TableHead>Total Amount</TableHead>
                     <TableHead>Notes/Remarks</TableHead>
-                    <TableHead>Amount</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {isLoading ? (
-                    <TableSkeleton col={4} />
+                    <TableSkeleton col={6} />
                   ) : (
                     transactionData?.map((transaction) => (
                       <TransactionRow
@@ -201,7 +212,7 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
                       />
                     ))
                   )}
-                  {isFetchingNextPage && <TableSkeleton row={10} col={4} />}
+                  {isFetchingNextPage && <TableSkeleton row={10} col={6} />}
                 </TableBody>
               </Table>
             )}
@@ -213,9 +224,10 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
 };
 
 const TransactionRow = ({ transaction, paymentMethods }) => {
-  const router = useRouter();
   const currencyFormatter = useCurrencyPositionFormatter();
   const [isIcomeExpenseOpen, setIncomeExpenseOpen] = useState(false);
+  const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
+    useState(false);
   return (
     <>
       <TableRow
@@ -223,8 +235,8 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
         onClick={() => setIncomeExpenseOpen(true)}
       >
         <TableCell>
-          {transaction?.date ? (
-            <DateTooltip date={transaction.date} />
+          {transaction?.number ? (
+            <TextHoverCard text={transaction.number} />
           ) : (
             TABLE_FALLBACK_TEXT
           )}
@@ -237,8 +249,15 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
           )}
         </TableCell>
         <TableCell>
-          {transaction?.note ? (
-            <RemarkHoverCard remark={transaction.note} />
+          {transaction?.date ? (
+            <DateTooltip date={transaction.date} />
+          ) : (
+            TABLE_FALLBACK_TEXT
+          )}
+        </TableCell>
+        <TableCell>
+          {transaction?.from_account_name ? (
+            <TextHoverCard text={transaction.from_account_name} />
           ) : (
             TABLE_FALLBACK_TEXT
           )}
@@ -246,12 +265,25 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
         <TableCell>
           {currencyFormatter(transaction?.total_amount ?? 0)}
         </TableCell>
+        <TableCell>
+          {transaction?.note ? (
+            <RemarkHoverCard remark={transaction.note} />
+          ) : (
+            TABLE_FALLBACK_TEXT
+          )}
+        </TableCell>
       </TableRow>
       <Dialog open={isIcomeExpenseOpen} onOpenChange={setIncomeExpenseOpen}>
-        <IncomeExpenseDialogContent editMode={true} type={transaction.type}>
+        <IncomeExpenseDialogContent
+          hidden={deleteConfirmationDialogOpen}
+          editMode={true}
+          type={transaction.type}
+        >
           <IncomeExpenseForm
             editMode={true}
             type={transaction?.type}
+            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
             expenseDetail={transaction}
             category={{
               idx: transaction?.category,

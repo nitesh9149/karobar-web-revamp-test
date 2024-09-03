@@ -12,7 +12,7 @@ import {
 import { NotFoundSection } from "../not-found-section";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
-import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { TextHoverCard } from "@/components/hover-cards";
 import {
@@ -22,7 +22,10 @@ import {
 } from "@/features/reports/queries-mutations";
 import { keepPreviousData } from "@tanstack/react-query";
 import { getReportsBankStatment } from "@/features/reports/services";
-import { DateRangeFilter } from "@/components/date-range-filter";
+import {
+  DateRangeFilter,
+  useDateRangeFilter,
+} from "@/components/date-range-filter";
 import { format } from "date-fns";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import {
@@ -40,11 +43,10 @@ import {
 } from "@/components/ui/select";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { BankStatementPdf } from "./bank-statement-pdf";
-import { formatReportExcelDate } from "@/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const BANK_STATEMENT_COLUMN_MAP = [
-  { column: "Date", accessor: (value) => formatReportExcelDate(value?.date) },
+  { column: "Date", accessor: (value) => value?.date, type: "date" },
   {
     column: "Particular",
     accessor: (value) =>
@@ -52,15 +54,18 @@ const BANK_STATEMENT_COLUMN_MAP = [
   },
   { column: "Bank Name", accessor: (value) => value?.bank_name },
   { column: "Notes/Remarks", accessor: (value) => value?.note },
-  { column: "Money In", accessor: (value) => value?.money_in },
-  { column: "Money Out", accessor: (value) => value?.money_out },
+  { column: "Money In", accessor: (value) => value?.money_in, type: "amount" },
+  {
+    column: "Money Out",
+    accessor: (value) => value?.money_out,
+    type: "amount",
+  },
 ];
 
 const BankStatementReportSection = () => {
   const [search, setSearch] = useState("");
-  const [selectedDate, setSelectedDate] = useState({
-    from: undefined,
-    range: undefined,
+  const [selectedDate, setSelectedDate] = useDateRangeFilter({
+    keyword: DATE_FILTERS.thisMonth,
   });
   const [type, setType] = useState("all");
   const [bankAccount, setBankAccount] = useState("");
@@ -72,11 +77,9 @@ const BankStatementReportSection = () => {
     from_account: bankAccount ? bankAccount : null,
     type: type === "all" ? null : type,
     start_date: selectedDate?.from
-      ? format(new Date(selectedDate.from), "yyyy-MM-dd")
+      ? format(selectedDate.from, "yyyy-MM-dd")
       : null,
-    end_date: selectedDate?.to
-      ? format(new Date(selectedDate.to), "yyyy-MM-dd")
-      : null,
+    end_date: selectedDate?.to ? format(selectedDate.to, "yyyy-MM-dd") : null,
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
