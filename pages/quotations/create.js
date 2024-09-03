@@ -17,11 +17,8 @@ import { useRouter } from "next/router";
 import { usePartyDetail } from "@/features/parties/queries-mutations";
 
 export default function CreateQuotationPage() {
-  const {
-    data: serialNumbers,
-    isLoading: isLoadingSerialNumber,
-    isFetching: isSerialFetching,
-  } = useSerialNumbers();
+  const { data: serialNumbers, isLoading: isLoadingSerialNumber } =
+    useSerialNumbers();
 
   const prevSerialNumber = useIncrementSerialNumber({
     data: serialNumbers,
@@ -50,10 +47,7 @@ export default function CreateQuotationPage() {
     usePaymentAccounts();
 
   const isLoading =
-    isLoadingSerialNumber ||
-    isLoadingPaymentAccount ||
-    isSerialFetching ||
-    isPartyLoading;
+    isLoadingSerialNumber || isLoadingPaymentAccount || isPartyLoading;
 
   return (
     <>

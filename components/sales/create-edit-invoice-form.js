@@ -138,6 +138,8 @@ function CreateEditInvoiceForm({
   const additionalCharges = transactionDetail?.details?.meta.additional_charges;
 
   const invoiceItemsDetail = transactionDetail?.items?.map((item) => {
+    const normalAmount = Number(item.quantity) * Number(item.rate);
+    const discountPercent = (Number(item.discount_amount) / normalAmount) * 100;
     const obj = {
       name: {
         idx: item.item,
@@ -151,7 +153,9 @@ function CreateEditInvoiceForm({
       secondaryUnit: item.secondary_unit || false,
       quantity: Number(item.quantity),
       rate: Number(item.rate),
-      discountPercent: "",
+      discountPercent: Number(item.discount_amount)
+        ? Number(discountPercent.toFixed(2))
+        : "",
       discountAmount: Number(item.discount_amount) || "",
       taxPercent: item.tax_percent,
       taxAmount: "",
@@ -173,16 +177,23 @@ function CreateEditInvoiceForm({
     ? transactionDetail?.details?.tax_percent
     : "None";
 
+  const defaultParty = transactionDetail?.party
+    ? {
+        idx: transactionDetail?.party,
+        name: transactionDetail?.party_details.name,
+        balance: transactionDetail?.party_details.balance,
+      }
+    : editMode || transactionSettings.setCashSaleByDefault
+    ? { idx: "cash", name: `Cash ${isPurchase ? "Purchase" : "Sale"}` }
+    : "";
+
+  const discountPercentFromTransactionDetail =
+    (Number(transactionDetail?.details?.discount_amount) /
+      Number(transactionDetail?.billing_total)) *
+    100;
+
   const defaultValues = {
-    party: transactionDetail?.party
-      ? {
-          idx: transactionDetail?.party,
-          name: transactionDetail?.party_details.name,
-          balance: transactionDetail?.party_details.balance,
-        }
-      : editMode || transactionSettings.setCashSaleByDefault
-      ? { idx: "cash", name: `Cash ${isPurchase ? "Purchase" : "Sale"}` }
-      : "",
+    party: isQuotation && !editMode ? "" : defaultParty,
     invoiceNumber:
       editMode && !isConvertToSale
         ? extractSerialNumber(transactionDetail?.number, type, false)
@@ -210,7 +221,9 @@ function CreateEditInvoiceForm({
     },
     totalAmount: Number(transactionDetail?.total_amount) || "",
     discount: {
-      discountPercent: "",
+      discountPercent: Number(transactionDetail?.details?.discount_amount)
+        ? Number(discountPercentFromTransactionDetail.toFixed(2))
+        : "",
       discountAmount: Number(transactionDetail?.details?.discount_amount) || "",
     },
     charges: additionalCharges || [],
@@ -272,31 +285,22 @@ function CreateEditInvoiceForm({
 
   useEffect(() => {
     if (subtotal) {
-      const discountPercent = getValues("discount").discountPercent;
       const getDiscountAmount = getValues("discount").discountAmount;
-      const discountAmountFromPercent =
-        Number(discountPercent) > 100
-          ? 0
-          : subtotal * (Number(discountPercent) / 100);
-
-      const discountAmountCalculated = isDiscountAmountFocused
-        ? discountAmount
-        : discountAmountFromPercent;
-      0;
+      const discountAmount = isDiscountAmountFocused
+        ? getDiscountAmount
+        : subtotal * (Number(discountPercent) / 100);
 
       if (!isDiscountAmountFocused) {
+        const discountAmountFromPercent =
+          Number(discountPercent) > 100
+            ? 0
+            : subtotal * (Number(discountPercent) / 100);
         setValue("discount", {
-          discountPercent: discountPercent,
-          discountAmount: Number(discountAmountCalculated.toFixed(2)),
-        });
-      } else {
-        const calculatedDiscountPercent = (getDiscountAmount / subtotal) * 100;
-        setValue("discount", {
-          discountPercent: Number(calculatedDiscountPercent.toFixed(2)),
-          discountAmount: getDiscountAmount,
+          discountPercent: discountPercent || "",
+          discountAmount: Number(discountAmountFromPercent.toFixed(2) || ""),
         });
       }
-      const discountedAmount = subtotal - discountAmountCalculated;
+      const discountedAmount = subtotal - discountAmount;
       const taxAmount =
         taxPercent === "None"
           ? 0
@@ -312,13 +316,11 @@ function CreateEditInvoiceForm({
         : Number(roundOffValue);
 
       const total =
-        subtotal -
-        discountAmountCalculated +
-        taxAmount +
-        charges +
-        updatedRoundOffValue;
+        subtotal - discountAmount + taxAmount + charges + updatedRoundOffValue;
       setValue("totalAmount", Number(Number(total).toFixed(2)));
       clearErrors("totalAmount");
+    } else if (charges) {
+      setValue("totalAmount", Number(Number(charges).toFixed(2)));
     }
     if (daysInDueDate) {
       if (requiredDueDay) {
@@ -344,7 +346,7 @@ function CreateEditInvoiceForm({
   }, [
     charges,
     subtotal,
-    discountAmount,
+    discountPercent,
     taxPercent,
     roundOffValue,
     isDiscountAmountFocused,
@@ -363,6 +365,32 @@ function CreateEditInvoiceForm({
     totalAmountSum,
   ]);
 
+  const showAdditionalDetails = invoiceItems?.some(
+    (item) => Number(item.quantity) > 0 || Number(item.rate) > 0
+  );
+  useEffect(() => {
+    if (!showAdditionalDetails) {
+      setShowDiscount(false);
+      setValue("discount", {
+        discountPercent: "",
+        discountAmount: "",
+      });
+      setShowTax(false);
+      setValue("tax", {
+        taxPercent: "None",
+        taxAmount: "",
+      });
+      setValue("charges", []);
+      setShowRoundoff(false);
+      setIsAddRoundOff(true);
+      setValue("roundOff", 0);
+      setValue("totalAmount", "");
+    }
+    if (prevSerialNumber) {
+      setValue("invoiceNumber", prevSerialNumber);
+    }
+  }, [showAdditionalDetails, setValue, prevSerialNumber]);
+
   const createOrUpdateSalesMutation = useCreateOrUpdateSales({
     editMode,
     onSuccess: (data) => {
@@ -371,6 +399,7 @@ function CreateEditInvoiceForm({
         updatePrefixInLocalStorage({ [type]: invoiceNumber.prefix });
       }
       if (saveAndAddNewMode) {
+        form.reset(defaultValues);
         setSaveAndAddNewMode(false);
       } else {
         if (generateInvoice) {
@@ -392,10 +421,11 @@ function CreateEditInvoiceForm({
       });
     },
     onError: ({ response }) => {
-      const errorMessage =
-        response?.data?.detail?.number?.[0] ??
-        response?.data?.detail?.meta?.[0].rate?.[0] ??
-        response?.data?.detail?.total_amount?.[0];
+      const errorMessage = response?.data?.detail?.number?.[0]
+        ? "Invoice with this number already exists"
+        : null ??
+          response?.data?.detail?.meta?.[0].rate?.[0] ??
+          response?.data?.detail?.total_amount?.[0];
       return toast({
         intent: "destructiveOutline",
         title: errorMessage || response?.data?.detail || "Something went wrong",
@@ -412,6 +442,7 @@ function CreateEditInvoiceForm({
         updatePrefixInLocalStorage({ [type]: invoiceNumber.prefix });
       }
       if (saveAndAddNewMode) {
+        form.reset(defaultValues);
         setSaveAndAddNewMode(false);
       } else {
         if (generateInvoice) {
@@ -433,9 +464,11 @@ function CreateEditInvoiceForm({
       });
     },
     onError: ({ response }) => {
-      const errorMessage =
-        response?.data?.detail?.number?.[0] ??
-        response?.data?.detail?.total_amount?.[0];
+      const errorMessage = response?.data?.detail?.number?.[0]
+        ? "Invoice with this number already exists"
+        : null ??
+          response?.data?.detail?.meta?.[0].rate?.[0] ??
+          response?.data?.detail?.total_amount?.[0];
       return toast({
         intent: "destructiveOutline",
         title: errorMessage || response?.data?.detail || "Something went wrong",
@@ -451,6 +484,7 @@ function CreateEditInvoiceForm({
         updatePrefixInLocalStorage({ [type]: invoiceNumber.prefix });
       }
       if (saveAndAddNewMode) {
+        form.reset(defaultValues);
         setSaveAndAddNewMode(false);
       } else {
         if (generateInvoice) {
@@ -472,9 +506,11 @@ function CreateEditInvoiceForm({
       });
     },
     onError: ({ response }) => {
-      const errorMessage =
-        response?.data?.detail?.number?.[0] ??
-        response?.data?.detail?.total_amount?.[0];
+      const errorMessage = response?.data?.detail?.number?.[0]
+        ? "Invoice with this number already exists"
+        : null ??
+          response?.data?.detail?.meta?.[0].rate?.[0] ??
+          response?.data?.detail?.total_amount?.[0];
       return toast({
         intent: "destructiveOutline",
         title: errorMessage || response?.data?.detail || "Something went wrong",
@@ -498,11 +534,7 @@ function CreateEditInvoiceForm({
     );
 
     isBillingItems.forEach((billingItem) => {
-      if (
-        !billingItem.rate ||
-        !Number(billingItem.quantity) ||
-        !billingItem.name
-      ) {
+      if (!Number(billingItem.quantity) || !billingItem.name) {
         billingItemsError = true;
       }
     });
@@ -510,7 +542,7 @@ function CreateEditInvoiceForm({
     if (billingItemsError) {
       toast({
         intent: "destructiveOutline",
-        title: "Please fill billing items details",
+        title: "Please fill all billing item details",
       });
       return;
     }
@@ -696,9 +728,11 @@ function CreateEditInvoiceForm({
                   <PartiesCombobox
                     {...field}
                     autoFocus={
-                      !editMode &&
-                      !transactionSettings.setCashSaleByDefault &&
-                      !transactionDetail?.party
+                      isQuotation && !editMode
+                        ? true
+                        : !editMode &&
+                          !transactionSettings.setCashSaleByDefault &&
+                          !transactionDetail?.party
                     }
                     type={type}
                     viewOnCashItem={!isQuotation}
@@ -780,6 +814,7 @@ function CreateEditInvoiceForm({
                 setValue("roundOff", 0);
                 setValue("totalAmount", "");
               }}
+              setIsDiscountAmountFocused={setIsDiscountAmountFocused}
             />
           </div>
           <div className="flex justify-between flex-wrap gap-6 items-start">
@@ -794,7 +829,7 @@ function CreateEditInvoiceForm({
                       <Textarea
                         className="w-full sm:w-[400px]"
                         rows="3"
-                        placeholder="eg. It was great doing business with you."
+                        placeholder="Enter note or description ..."
                         maxLength="500"
                         {...field}
                       />
@@ -818,7 +853,7 @@ function CreateEditInvoiceForm({
               />
             </div>
             <ul className="w-[450px] flex flex-col gap-4">
-              {subtotal > 0 && (
+              {showAdditionalDetails && (
                 <Fragment>
                   {showDiscount && (
                     <li>
@@ -838,17 +873,18 @@ function CreateEditInvoiceForm({
                                   ref={discountPercentRef}
                                   value={value.discountPercent}
                                   onChange={(value) => {
-                                    setIsDiscountAmountFocused(false);
+                                    setIsDiscountAmountFocused(true);
                                     const discountValue =
                                       Number(value) <= 100 ? value : 100;
 
                                     onChange({
-                                      discountAmount: Number(
-                                        (
-                                          subtotal *
-                                          (discountValue / 100)
-                                        ).toFixed(2)
-                                      ),
+                                      discountAmount:
+                                        Number(
+                                          (
+                                            subtotal *
+                                            (discountValue / 100)
+                                          ).toFixed(2)
+                                        ) || "",
                                       discountPercent: discountValue,
                                     });
                                   }}
@@ -1228,6 +1264,7 @@ function CreateEditInvoiceForm({
                         <FormControl>
                           <InputWithCurrencyPrefix
                             disabled={isTotalAmountDisabled}
+                            autoComplete="off"
                             {...field}
                           />
                         </FormControl>
@@ -1263,6 +1300,7 @@ function CreateEditInvoiceForm({
                                 <FormItem className="max-w-[250px]">
                                   <InputWithCurrencyPrefix
                                     disabled={receiveChecked}
+                                    autoComplete="off"
                                     {...field}
                                   />
                                 </FormItem>
@@ -1501,9 +1539,14 @@ function CreateEditInvoiceForm({
 
 const AmountIndicator = ({ value }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
+  if (value === "") return;
   return (
     <BodySm
-      className={cn("text-primary font-medium", value < 0 && "text-error")}
+      className={cn(
+        "text-primary font-medium",
+        value === 0 && "text-default",
+        value < 0 && "text-error"
+      )}
     >
       {currencyFormatter(Math.abs(value ?? 0))}
     </BodySm>

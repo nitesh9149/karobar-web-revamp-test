@@ -29,11 +29,8 @@ export default function EditSalesReturnPage() {
   const { data: paymentMethods, isLoading: isLoadingPaymentAccount } =
     usePaymentAccounts();
 
-  const {
-    data: serialNumbers,
-    isLoading: isLoadingSerialNumber,
-    isFetching: isSerialFetching,
-  } = useSerialNumbers();
+  const { data: serialNumbers, isLoading: isLoadingSerialNumber } =
+    useSerialNumbers();
 
   const router = useRouter();
 
@@ -41,10 +38,7 @@ export default function EditSalesReturnPage() {
     useTransactionDetail(router.query.id);
 
   const isLoading =
-    isLoadingPaymentAccount ||
-    isLoadingTransactions ||
-    isLoadingSerialNumber ||
-    isSerialFetching;
+    isLoadingPaymentAccount || isLoadingTransactions || isLoadingSerialNumber;
   return (
     <>
       <NextSeo title="Edit Sales Return" />
@@ -75,7 +69,7 @@ export default function EditSalesReturnPage() {
               paymentMethods={paymentMethods}
               serialNumbers={serialNumbers}
               showDiscountSection={
-                Number(transactionDetail?.details.discount_percent) > 0
+                Number(transactionDetail?.details.discount_amount) > 0
                   ? true
                   : false
               }

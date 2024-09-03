@@ -26,7 +26,7 @@ const ComboboxInput = React.forwardRef(
       disabled,
       intent,
       isCreating,
-      className = "pr-8",
+      className,
       isIconDisplay = true,
       isInvoiceInput,
       ...props

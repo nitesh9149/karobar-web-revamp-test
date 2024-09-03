@@ -108,6 +108,7 @@ const PrefixAndSerialInput = React.forwardRef(
             )}
             intent="transparent"
             value={value?.serialNumber}
+            autoComplete="off"
             onChange={(e) => {
               const newValue = e.target.value.replace(/[^\d]/g, "");
               if (newValue?.length <= 15) {
