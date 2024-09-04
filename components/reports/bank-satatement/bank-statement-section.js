@@ -91,6 +91,7 @@ const BankStatementReportSection = () => {
     { ...filterObj },
     { enabled: !!bankAccount }
   );
+
   const { data: accounts, isLoading: isAccountsLoading } = usePaymentAccounts();
 
   const transactionCount = data?.pages?.[0]?.count ?? 0;
