@@ -7,7 +7,7 @@ import { usePaymentAccountDetail } from "@/features/payment-accounts/queries-mut
 import { Skeleton } from "@/components/ui/skeleton";
 import { PdfIcon } from "@/components/icons";
 import { BodyMd, HeadingLg, HeadingXl } from "@/components/ui/typography";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { AccountType } from "./add-update-account-form";
 
 function AccountDetailInfoWithActions() {
@@ -56,9 +56,21 @@ function AccountDetailInfoWithActions() {
           </HeadingXl>
         </div>
 
-        <Button className="p-0" iconStart={PdfIcon} intent="plain">
-          View Report
-        </Button>
+        {isLoading ? null : (
+          <ButtonLink
+            intent="plain"
+            className="p-0"
+            iconStart={PdfIcon}
+            disabled={isLoading}
+            href={
+              type === "cash"
+                ? "/reports/cash-in-hand-statement/"
+                : `/reports/bank-statement?paymentAccountId=${data.idx}`
+            }
+          >
+            View Report
+          </ButtonLink>
+        )}
       </div>
     </div>
   );

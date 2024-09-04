@@ -74,13 +74,15 @@ const BANK_STATEMENT_COLUMN_MAP = [
 ];
 
 const BankStatementReportSection = () => {
+  const router = useRouter();
+  const initialId = router?.query?.paymentAccountId;
   const [search, setSearch] = useState("");
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
   });
   const { data: paymentMethods } = usePaymentAccounts();
   const [type, setType] = useState("all");
-  const [bankAccount, setBankAccount] = useState("");
+  const [bankAccount, setBankAccount] = useState(initialId || "");
   const debouncedSearch = useDebounce(search);
 
   const filterObj = {
@@ -106,6 +108,7 @@ const BankStatementReportSection = () => {
     { ...filterObj },
     { enabled: !!bankAccount }
   );
+
   const { data: accounts, isLoading: isAccountsLoading } = usePaymentAccounts();
 
   const transactionCount = data?.pages?.[0]?.count ?? 0;
@@ -120,10 +123,10 @@ const BankStatementReportSection = () => {
     });
 
   useEffect(() => {
-    if (accounts && accounts?.length > 1) {
+    if (!initialId && accounts && accounts?.length > 1) {
       setBankAccount(accounts[1]?.idx);
     }
-  }, [accounts]);
+  }, [accounts, initialId]);
 
   return (
     <div className="h-full pb-6">
