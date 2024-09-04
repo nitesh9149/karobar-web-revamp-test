@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { TrashIcon } from "@/components/icons";
+import { EditIcon, TrashIcon } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
 import {
   Table,
@@ -43,9 +43,11 @@ import Image from "next/image";
 import { Dialog } from "@/components/ui/dialog";
 import { useToggle } from "@/hooks/use-toggle";
 import {
+  INCOME_EXPENSE_TYPE_TITLE_MAPPING,
   IncomeExpenseDialogContent,
   IncomeExpenseForm,
 } from "./add-edit-income-expense-form";
+import { DialogTrigger } from "@radix-ui/react-dialog";
 
 function IncomeExpenseTable({
   type = "expense",
@@ -65,7 +67,7 @@ function IncomeExpenseTable({
       totalDbRowCount: incomeExpenseCount,
     });
 
-  const typeTitle = type === "income" ? "Income" : "Expense";
+  const typeTitle = INCOME_EXPENSE_TYPE_TITLE_MAPPING[type];
   return (
     <>
       {incomeExpenseList?.length || isLoading ? (
@@ -112,9 +114,11 @@ function IncomeExpenseTable({
   );
 }
 
-function DeleteOperation({ typeTitle, type, expenseIdx }) {
+function DeleteOperation({ type, expenseIdx }) {
   const [deleteIncomeExpenseDialogOpen, setDeleteIncomeExpenseDialogOpen] =
     useState(false);
+
+  const typeTitle = INCOME_EXPENSE_TYPE_TITLE_MAPPING[type];
   return (
     <AlertDialog
       open={deleteIncomeExpenseDialogOpen}
@@ -236,7 +240,7 @@ const IncomeExpenseTableRow = ({
         <TableCell onClick={(e) => e.stopPropagation()}>
           <AddEditIncomeExpenseDialog
             type={type}
-            editMode={true}
+            editMode
             expenseDetail={expense}
             category={{
               idx: expense?.category,
@@ -244,12 +248,23 @@ const IncomeExpenseTableRow = ({
               type: type,
             }}
             paymentMethods={paymentMethods}
-          />
-          <DeleteOperation
-            expenseIdx={expense.idx}
-            type={type}
-            typeTitle={typeTitle}
-          />
+          >
+            <Tooltip>
+              <DialogTrigger asChild>
+                <TooltipTrigger asChild>
+                  <IconButton intent="ghost" size="2" label="Edit Expense Item">
+                    <EditIcon />
+                  </IconButton>
+                </TooltipTrigger>
+              </DialogTrigger>
+
+              <TooltipContent
+                title={`Edit ${INCOME_EXPENSE_TYPE_TITLE_MAPPING[type]}`}
+              />
+            </Tooltip>
+          </AddEditIncomeExpenseDialog>
+
+          <DeleteOperation type={type} expenseIdx={expense.idx} />
         </TableCell>
       </TableRow>
       <Dialog open={showExpenseDialog} onOpenChange={setShowExpenseDialog}>
@@ -258,7 +273,7 @@ const IncomeExpenseTableRow = ({
           title={mode == "Add" ? `Add ${typeTitle}` : `Edit ${typeTitle}`}
         >
           <IncomeExpenseForm
-            editMode={true}
+            editMode
             type={type}
             expenseDetail={expense}
             category={{

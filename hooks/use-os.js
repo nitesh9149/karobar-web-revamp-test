@@ -3,7 +3,6 @@ import { useState, useEffect } from "react";
 
 const OS_TYPES = {
   WINDOWS: "Windows",
-  LINUX: "Linux",
   MAC: "Mac",
 };
 

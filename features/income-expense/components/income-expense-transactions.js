@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { HeadingSm } from "@/components/ui/typography";
-import { TrashIcon, UnfoldIcon } from "@/components/icons";
+import { EditIcon, TrashIcon, UnfoldIcon } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
 import {
   DropdownMenu,
@@ -52,6 +52,7 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { ImageGridWithPreviews } from "@/components/image-preview";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import { DialogTrigger } from "@/components/ui/dialog";
 
 function IncomeExpenseTransactions({ type = "expense" }) {
   const router = useRouter();
@@ -168,7 +169,7 @@ function IncomeExpenseTransactions({ type = "expense" }) {
                         <TableCell>
                           <AddEditIncomeExpenseDialog
                             type={type}
-                            editMode={true}
+                            editMode
                             expenseDetail={expense}
                             category={{
                               idx: expense?.category,
@@ -176,7 +177,21 @@ function IncomeExpenseTransactions({ type = "expense" }) {
                               type: type,
                             }}
                             paymentMethods={paymentMethods}
-                          />
+                          >
+                            <Tooltip>
+                              <DialogTrigger asChild>
+                                <TooltipTrigger asChild>
+                                  <IconButton intent="ghost" size="2">
+                                    <EditIcon />
+                                  </IconButton>
+                                </TooltipTrigger>
+                              </DialogTrigger>
+
+                              <TooltipContent
+                                title={`Edit ${INCOME_EXPENSE_TYPE_TITLE_MAPPING[type]}`}
+                              />
+                            </Tooltip>
+                          </AddEditIncomeExpenseDialog>
                           <DeleteOperation
                             expenseIdx={expense.idx}
                             type={type}

@@ -39,6 +39,11 @@ import {
 } from "@/components/sales/transactions-form-skeletons";
 import { Slot } from "@radix-ui/react-slot";
 
+const INCOME_EXPENSE_TYPE_TITLE_MAPPING = {
+  income: "Income",
+  expense: "Expense",
+};
+
 const IncomeExpenseDialogContent = ({
   title,
   type,
@@ -53,7 +58,7 @@ const IncomeExpenseDialogContent = ({
       title={
         title ||
         `${editMode ? "Edit" : "Add"} ${
-          type === "income" ? "Income" : "Expense"
+          INCOME_EXPENSE_TYPE_TITLE_MAPPING[type]
         }`
       }
       {...props}
@@ -503,4 +508,8 @@ export const IncomeExpenseFormSkeleton = () => {
   );
 };
 
-export { IncomeExpenseDialogContent, IncomeExpenseForm };
+export {
+  IncomeExpenseDialogContent,
+  IncomeExpenseForm,
+  INCOME_EXPENSE_TYPE_TITLE_MAPPING,
+};
