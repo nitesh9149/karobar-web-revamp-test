@@ -30,8 +30,19 @@ function KeyboardShortCutsPopover() {
 
   useEffect(() => {
     function handleKeyDown(event) {
+      const activeElement = document.activeElement;
+
+      if (
+        activeElement.tagName === "INPUT" ||
+        activeElement.tagName === "TEXTAREA" ||
+        activeElement.isContentEditable
+      ) {
+        return;
+      }
+
       // key must be case insensitive
       // https://blog.andri.co/022-should-i-use-ecode-or-ekey-when-handling-keyboard-events/
+
       const eKey = event.key.toLowerCase();
 
       // altKey represents alt in windows and option in mac
