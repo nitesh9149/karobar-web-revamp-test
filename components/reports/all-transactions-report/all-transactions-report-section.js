@@ -16,11 +16,14 @@ import {
   TableRow,
   TableSkeleton,
 } from "@/components/ui/table";
-import { DateRangeFilter } from "@/components/date-range-filter";
+import {
+  DateRangeFilter,
+  useDateRangeFilter,
+} from "@/components/date-range-filter";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { NotFoundSection } from "../not-found-section";
-import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { format } from "date-fns";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -34,7 +37,6 @@ import {
 import { getTransactions } from "@/features/transaction/services";
 import { AllTransactionsPdf } from "./all-transactions-pdf";
 import { TextHoverCard } from "@/components/hover-cards";
-import { formatReportExcelDate } from "@/utils";
 import { DateTooltip } from "@/components/date-tooltip";
 import { useRouter } from "next/router";
 import { Dialog } from "@/components/ui/dialog";
@@ -51,7 +53,8 @@ import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutation
 const ALL_TRANSACTIONS_COLUMN_MAP = [
   {
     column: "Date",
-    accessor: (value) => formatReportExcelDate(value?.date),
+    accessor: (value) => value?.date,
+    type: "date",
   },
   {
     column: "Transaction Type",
@@ -68,14 +71,17 @@ const ALL_TRANSACTIONS_COLUMN_MAP = [
   {
     column: "Total Amount",
     accessor: (value) => value?.total_amount,
+    type: "amount",
   },
   {
     column: "Received Amount",
     accessor: (value) => value?.used_amount,
+    type: "amount",
   },
   {
     column: "Balance Amount",
     accessor: (value) => value?.balance_amount,
+    type: "amount",
   },
 ];
 
@@ -98,9 +104,8 @@ const AllTransactionsReportSection = () => {
   const [search, setSearch] = useState("");
   const [type, setSelectedType] = useState(reportTransactionTypes[0].value);
 
-  const [selectedDate, setSelectedDate] = useState({
-    from: undefined,
-    range: undefined,
+  const [selectedDate, setSelectedDate] = useDateRangeFilter({
+    keyword: DATE_FILTERS.thisMonth,
   });
 
   const debouncedSearch = useDebounce(search);
@@ -252,6 +257,8 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
   const [isPaymentOpen, setPaymentOpen] = useState(false);
   const [isIcomeExpenseOpen, setIncomeExpenseOpen] = useState(false);
+  const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
+    useState(false);
   return (
     <>
       <TableRow
@@ -312,19 +319,37 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
         </TableCell>
       </TableRow>
       <Dialog open={isPaymentOpen} onOpenChange={setPaymentOpen}>
-        <PaymentDialogContent type={transaction?.type} isEditMode>
+        <PaymentDialogContent
+          hidden={deleteConfirmationDialogOpen}
+          type={transaction?.type}
+          isEditMode
+        >
           <PaymentForm
+            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
             paymentDetails={transaction}
+            initialDisableField
             closeDialog={() => {
               setPaymentOpen(false);
             }}
           />
         </PaymentDialogContent>
       </Dialog>
-      <Dialog open={isIcomeExpenseOpen} onOpenChange={setIncomeExpenseOpen}>
-        <IncomeExpenseDialogContent editMode={true} type={transaction.type}>
+      <Dialog
+        hidden={deleteConfirmationDialogOpen}
+        open={isIcomeExpenseOpen}
+        onOpenChange={setIncomeExpenseOpen}
+      >
+        <IncomeExpenseDialogContent
+          hidden={deleteConfirmationDialogOpen}
+          editMode={true}
+          type={transaction.type}
+        >
           <IncomeExpenseForm
-            editMode={true}
+            editMode
+            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
+            initialDisableField
             type={transaction?.type}
             expenseDetail={transaction}
             category={{

@@ -16,10 +16,13 @@ import {
   TableRow,
   TableSkeleton,
 } from "@/components/ui/table";
-import { DateRangeFilter } from "@/components/date-range-filter";
+import {
+  DateRangeFilter,
+  useDateRangeFilter,
+} from "@/components/date-range-filter";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { NotFoundSection } from "../not-found-section";
-import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { format } from "date-fns";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -35,7 +38,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { UnfoldIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
-import { formatReportExcelDate, getInvoiceStatus } from "@/utils";
+import { getInvoiceStatus } from "@/utils";
 import {
   transactionKeys,
   useInfiniteTransactions,
@@ -62,7 +65,8 @@ const SALES_TYPE_TITLE_MAP = {
 const getSalesTypeColumns = (type) => [
   {
     column: "Date",
-    accessor: (value) => formatReportExcelDate(value?.date),
+    accessor: (value) => value?.date,
+    type: "date",
   },
   {
     column: "Party Name",
@@ -78,6 +82,7 @@ const getSalesTypeColumns = (type) => [
   {
     column: "Total Amount",
     accessor: (value) => value?.total_amount,
+    type: "amount",
   },
   {
     column:
@@ -85,10 +90,12 @@ const getSalesTypeColumns = (type) => [
         ? "Received Amount"
         : "Paid Amount",
     accessor: (value) => value?.used_amount,
+    type: "amount",
   },
   {
     column: "Balance Amount",
     accessor: (value) => value?.balance_amount,
+    type: "amount",
   },
 ];
 
@@ -99,9 +106,8 @@ const SalesReportSection = ({ type = "sale" }) => {
   const [status, setStatus] = useState(salesStatusTypes[0].value);
   const [sortBy, setSortBy] = useState(salesReportSortOptions[0].value);
 
-  const [selectedDate, setSelectedDate] = useState({
-    from: undefined,
-    range: undefined,
+  const [selectedDate, setSelectedDate] = useDateRangeFilter({
+    keyword: DATE_FILTERS.thisMonth,
   });
 
   const debouncedSearch = useDebounce(search);

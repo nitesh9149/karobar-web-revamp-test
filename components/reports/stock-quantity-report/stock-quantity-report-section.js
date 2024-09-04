@@ -21,7 +21,7 @@ import { NotFoundSection } from "../not-found-section";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useAllInventoryCategories } from "@/query-mutations/inventory";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
-import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { TextHoverCard } from "@/components/hover-cards";
@@ -32,7 +32,10 @@ import {
 import { keepPreviousData } from "@tanstack/react-query";
 import { StockQuantityPdf } from "./stock-quantity-pdf";
 import { getReportsStockQuantity } from "@/features/reports/services";
-import { DateRangeFilter } from "@/components/date-range-filter";
+import {
+  DateRangeFilter,
+  useDateRangeFilter,
+} from "@/components/date-range-filter";
 import { format } from "date-fns";
 import { useRouter } from "next/router";
 
@@ -41,18 +44,26 @@ const STOCK_QUANTITY_COLUMN_MAP = [
   {
     column: "Opening Stock",
     accessor: (value) => value?.opening_stock,
+    type: "quantity",
+  },
+  {
+    column: "Unit",
+    accessor: (value) => value?.primary_unit_title,
   },
   {
     column: "Quantity In",
     accessor: (value) => value?.quantity_in,
+    type: "quantity",
   },
   {
     column: "Quantity Out",
     accessor: (value) => value?.quantity_out,
+    type: "quantity",
   },
   {
     column: "Closing Stock",
     accessor: (value) => value?.net_quantity,
+    type: "quantity",
   },
 ];
 
@@ -60,9 +71,9 @@ const StockQuantityReportSection = () => {
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
-  const [selectedDate, setSelectedDate] = useState({
-    from: undefined,
-    range: undefined,
+
+  const [selectedDate, setSelectedDate] = useDateRangeFilter({
+    keyword: DATE_FILTERS.thisMonth,
   });
 
   const debouncedSearch = useDebounce(search);
@@ -73,11 +84,9 @@ const StockQuantityReportSection = () => {
     page_size: 10,
     category: category === "all" ? null : category,
     start_date: selectedDate?.from
-      ? format(new Date(selectedDate.from), "yyyy-MM-dd")
+      ? format(selectedDate.from, "yyyy-MM-dd")
       : null,
-    end_date: selectedDate?.to
-      ? format(new Date(selectedDate.to), "yyyy-MM-dd")
-      : null,
+    end_date: selectedDate?.to ? format(selectedDate.to, "yyyy-MM-dd") : null,
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =

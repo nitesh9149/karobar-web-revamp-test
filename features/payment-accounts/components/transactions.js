@@ -55,7 +55,7 @@ import {
 import { DateRangeFilter } from "@/components/date-range-filter";
 import { Dialog, DialogContentBordered } from "@/components/ui/dialog";
 import { DateTooltip } from "@/components/date-tooltip";
-import { RemarkHoverCard } from "@/components/hover-cards";
+import { RemarkHoverCard, TextHoverCard } from "@/components/hover-cards";
 import {
   IncomeExpenseDialogContent,
   IncomeExpenseForm,
@@ -63,6 +63,7 @@ import {
 import { useBusinessStore } from "@/stores/business";
 import { INVOICE_TYPE_TITLE } from "@/components/sales/create-edit-invoice-form";
 import { SalesDialogContent } from "@/components/sales/sales-invoices/sales-table";
+import { TRANSACTION_PARTY_NAME_MAP } from "@/components/reports/all-transactions-report/all-transactions-report-section";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -392,12 +393,15 @@ function TransactionRow({ transaction }) {
                 ? null
                 : `#${transaction.number}`}
             </BodySm>
-            {transaction.party_details?.name ? (
-              <BodyXs>
-                {transaction.party_details?.name ?? TABLE_FALLBACK_TEXT}
-              </BodyXs>
-            ) : null}
 
+            <TextHoverCard
+              className="font-normal text-12 text-default-secondary"
+              text={
+                transaction.party_details?.name ||
+                TRANSACTION_PARTY_NAME_MAP[transaction.type] ||
+                ""
+              }
+            />
             <ImageGridWithPreviews
               images={transaction.images.map((image) => image.image)}
             />

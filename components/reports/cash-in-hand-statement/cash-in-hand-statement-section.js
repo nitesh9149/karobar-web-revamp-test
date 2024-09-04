@@ -12,7 +12,7 @@ import {
 import { NotFoundSection } from "../not-found-section";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
-import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { TextHoverCard } from "@/components/hover-cards";
 import {
@@ -22,7 +22,10 @@ import {
 } from "@/features/reports/queries-mutations";
 import { keepPreviousData } from "@tanstack/react-query";
 import { getReportsCashStatment } from "@/features/reports/services";
-import { DateRangeFilter } from "@/components/date-range-filter";
+import {
+  DateRangeFilter,
+  useDateRangeFilter,
+} from "@/components/date-range-filter";
 import { format } from "date-fns";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { ReportCard, ReportCardWrapper } from "../report-card";
@@ -35,7 +38,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { formatReportExcelDate } from "@/utils";
 import {
   IncomeExpenseDialogContent,
   IncomeExpenseForm,
@@ -50,22 +52,21 @@ import { TRANSACTIONS_URL_MAP } from "../all-transactions-report/all-transaction
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 
 const CASH_STATEMENT_COLUMN_MAP = [
-  { column: "Date", accessor: (value) => formatReportExcelDate(value?.date) },
+  { column: "Date", accessor: (value) => value?.date, type: "date" },
   {
     column: "Particular",
     accessor: (value) =>
       `${value?.type_title} ${value?.number ? `#${value.number}` : ""}`,
   },
   { column: "Notes/Remarks", accessor: (value) => value?.note },
-  { column: "Cash In", accessor: (value) => value?.money_in },
-  { column: "Cash Out", accessor: (value) => value?.money_out },
+  { column: "Cash In", accessor: (value) => value?.money_in, type: "amount" },
+  { column: "Cash Out", accessor: (value) => value?.money_out, type: "amount" },
 ];
 
 const CashInHandReportSection = () => {
   const [search, setSearch] = useState("");
-  const [selectedDate, setSelectedDate] = useState({
-    from: undefined,
-    range: undefined,
+  const [selectedDate, setSelectedDate] = useDateRangeFilter({
+    keyword: DATE_FILTERS.thisMonth,
   });
   const [type, setType] = useState("all");
   const debouncedSearch = useDebounce(search);
@@ -75,11 +76,9 @@ const CashInHandReportSection = () => {
     page_size: 10,
     type: type === "all" ? null : type,
     start_date: selectedDate?.from
-      ? format(new Date(selectedDate.from), "yyyy-MM-dd")
+      ? format(selectedDate.from, "yyyy-MM-dd")
       : null,
-    end_date: selectedDate?.to
-      ? format(new Date(selectedDate.to), "yyyy-MM-dd")
-      : null,
+    end_date: selectedDate?.to ? format(selectedDate.to, "yyyy-MM-dd") : null,
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -198,6 +197,8 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   const [isPaymentOpen, setPaymentOpen] = useState(false);
   const [isIcomeExpenseOpen, setIncomeExpenseOpen] = useState(false);
+  const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
+    useState(false);
   return (
     <>
       <TableRow
@@ -250,8 +251,15 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
         </TableCell>
       </TableRow>
       <Dialog open={isPaymentOpen} onOpenChange={setPaymentOpen}>
-        <PaymentDialogContent type={transaction?.type} isEditMode>
+        <PaymentDialogContent
+          hidden={deleteConfirmationDialogOpen}
+          type={transaction?.type}
+          isEditMode
+        >
           <PaymentForm
+            initialDisableField
+            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
             paymentDetails={transaction}
             closeDialog={() => {
               setPaymentOpen(false);
@@ -260,9 +268,16 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
         </PaymentDialogContent>
       </Dialog>
       <Dialog open={isIcomeExpenseOpen} onOpenChange={setIncomeExpenseOpen}>
-        <IncomeExpenseDialogContent editMode={true} type={transaction.type}>
+        <IncomeExpenseDialogContent
+          hidden={deleteConfirmationDialogOpen}
+          editMode={true}
+          type={transaction.type}
+        >
           <IncomeExpenseForm
             editMode={true}
+            initialDisableField
+            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
             type={transaction?.type}
             expenseDetail={transaction}
             category={{
