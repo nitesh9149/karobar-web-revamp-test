@@ -83,7 +83,7 @@ export const ExpenseTransactionPdf = ({ reports, pdfProps }) => {
                     {report?.number || PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
-                    {report?.category_name || PDF_FALLBACK_TEXT}
+                    {report?.category_title || PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
                     {report?.date
