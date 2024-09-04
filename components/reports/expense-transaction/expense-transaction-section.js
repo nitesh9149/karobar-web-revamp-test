@@ -31,7 +31,11 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { ExpenseTransactionPdf } from "./expense-transaction-pdf";
-import { useReportsIncomeExpenseOverview } from "@/features/reports/queries-mutations";
+import {
+  transactionRelatedKeys,
+  useReportsIncomeExpenseList,
+  useReportsIncomeExpenseOverview,
+} from "@/features/reports/queries-mutations";
 import {
   IncomeExpenseDialogContent,
   IncomeExpenseForm,
@@ -44,6 +48,7 @@ import {
   useInfiniteTransactions,
 } from "@/features/transaction/queries-mutations";
 import { getTransactions } from "@/features/transaction/services";
+import { getReportsIncomeExpenseTransactions } from "@/features/reports/services";
 
 const EXPENSE_TRANSACTION_COLUMN_MAP = (type) => [
   {
@@ -99,7 +104,7 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
-    useInfiniteTransactions({ ...filterObj });
+    useReportsIncomeExpenseList({ ...filterObj });
 
   const { data: overview } = useReportsIncomeExpenseOverview({
     ...filterObj,
@@ -134,8 +139,8 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
                 "All Category",
             }}
             columnMap={EXPENSE_TRANSACTION_COLUMN_MAP(type)}
-            fetchFn={getTransactions}
-            querykeyFn={transactionKeys.infiniteList}
+            fetchFn={getReportsIncomeExpenseTransactions}
+            querykeyFn={transactionRelatedKeys.incomeExpenseInfiniteList}
             pdfComponent={ExpenseTransactionPdf}
           />
           <div className="flex items-start justify-start flex-wrap gap-3">
