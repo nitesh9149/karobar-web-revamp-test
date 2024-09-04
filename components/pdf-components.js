@@ -174,41 +174,42 @@ const PDFEllipsis = () => {
   );
 };
 
-const PDFHeaderSection = () => {
+const PDFHeaderSection = ({ showAll = false }) => {
   const { business, invoiceSettings } = useBridgeContext();
   const { pdfStyle, scale } = usePDFStyle();
   return (
     <View style={{ ...pdfStyle.justifyBetween }}>
       <View style={{ ...pdfStyle.flexRow }}>
-        {invoiceSettings?.showBusinessLogoOnInvoice && business?.photo && (
-          <Image
-            style={pdfStyle.businessLogo}
-            src={business.photo}
-            alt={business?.name}
-          />
-        )}
+        {(showAll || invoiceSettings?.showBusinessLogoOnInvoice) &&
+          business?.photo && (
+            <Image
+              style={pdfStyle.businessLogo}
+              src={business.photo}
+              alt={business?.name}
+            />
+          )}
 
         <View style={{ ...pdfStyle.flexCol, gap: 2 * scale }}>
           <PDFHeadingLg>{capitalize(business?.name)}</PDFHeadingLg>
           <View style={{ ...pdfStyle.flexRow, flexWrap: "wrap" }}>
-            {invoiceSettings?.showPhoneNumberOnInvoice &&
+            {(showAll || invoiceSettings?.showPhoneNumberOnInvoice) &&
               business?.phoneNumber && (
                 <>
                   <PDFBodySm>{business.phoneNumber}</PDFBodySm>
                   <PDFEllipsis />
                 </>
               )}
-            {invoiceSettings?.showEmailOnInvoice && business?.email && (
-              <>
-                <PDFBodySm>{business.email}</PDFBodySm>
-                <PDFEllipsis />
-              </>
-            )}
-            {invoiceSettings?.showAddressOnInvoice && business?.address && (
-              <PDFBodySm>{business.address}</PDFBodySm>
-            )}
+            {(showAll || invoiceSettings?.showEmailOnInvoice) &&
+              business?.email && (
+                <>
+                  <PDFBodySm>{business.email}</PDFBodySm>
+                  <PDFEllipsis />
+                </>
+              )}
+            {(showAll || invoiceSettings?.showAddressOnInvoice) &&
+              business?.address && <PDFBodySm>{business.address}</PDFBodySm>}
           </View>
-          {invoiceSettings?.showPanNumberOnInvoice &&
+          {(showAll || invoiceSettings?.showPanNumberOnInvoice) &&
             business?.meta?.registrationDetail.number && (
               <View style={pdfStyle.flexRow}>
                 <PDFBodySm>Reg. No:</PDFBodySm>
@@ -219,7 +220,7 @@ const PDFHeaderSection = () => {
             )}
         </View>
       </View>
-      {!invoiceSettings?.hideKarobarBranding && (
+      {(showAll || !invoiceSettings?.hideKarobarBranding) && (
         <View>
           <Image
             style={pdfStyle.karobarLogo}
@@ -699,6 +700,15 @@ const PDFInvoiceTableSubcell = ({ children }) => {
     </Text>
   );
 };
+
+const PDFReportTitle = ({ children }) => {
+  const { pdfStyle } = usePDFStyle();
+  const fontFamily = getFontFamily(children);
+  return (
+    <Text style={{ ...pdfStyle.reportTitle, fontFamily }}>{children}</Text>
+  );
+};
+
 const PDF_FALLBACK_TEXT = "---";
 
 export {
@@ -728,4 +738,6 @@ export {
   PDFBodyNormalCompact,
   PDFInvoiceTableHeadCompact,
   PDFInvoiceTableCellCompact,
+  PDFReportTitle,
+  getFontFamily,
 };

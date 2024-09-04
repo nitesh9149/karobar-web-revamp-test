@@ -25,7 +25,7 @@ export const ExpenseTransactionPdf = ({ reports, pdfProps }) => {
     <Document>
       <Page size={pageSize === "a4" ? "A4" : "A4"} style={pdfStyle.page}>
         <View>
-          <PDFHeaderSection />
+          <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection>
             <View style={pdfStyle.reportsLabelValueWrapper}>
@@ -46,7 +46,6 @@ export const ExpenseTransactionPdf = ({ reports, pdfProps }) => {
             <View style={pdfStyle.reportsLabelValueWrapper}>
               <ReportPDFLabelValueDisplay
                 label="Category"
-                color="dark"
                 value={pdfProps?.category}
               />
               <ReportPDFLabelValueDisplay
@@ -68,27 +67,37 @@ export const ExpenseTransactionPdf = ({ reports, pdfProps }) => {
           />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead>Date</PDFTableHead>
+              <PDFTableHead>
+                {pdfProps?.type === "income" ? "Inc" : "Exp"} No.
+              </PDFTableHead>
               <PDFTableHead>Category</PDFTableHead>
+              <PDFTableHead>Date</PDFTableHead>
+              <PDFTableHead>Payment Mode</PDFTableHead>
+              <PDFTableHead>Total Amount</PDFTableHead>
               <PDFTableHead>Notes / Remarks</PDFTableHead>
-              <PDFTableHead>Amount</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.length > 0 &&
               reports.map((report) => (
                 <PDFTableRow key={report.idx}>
+                  <PDFTableCell>
+                    {report?.number || PDF_FALLBACK_TEXT}
+                  </PDFTableCell>
+                  <PDFTableCell>
+                    {report?.category_name || PDF_FALLBACK_TEXT}
+                  </PDFTableCell>
                   <PDFTableCell>
                     {report?.date
                       ? dateFormatter(report.date)
                       : PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
-                    {report?.category_title || PDF_FALLBACK_TEXT}
-                  </PDFTableCell>
-                  <PDFTableCell>
-                    {report?.note || PDF_FALLBACK_TEXT}
+                    {report?.from_account_name || PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
                     {currencyPositionFormatter(report?.total_amount ?? 0)}
+                  </PDFTableCell>
+                  <PDFTableCell>
+                    {report?.note || PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                 </PDFTableRow>
               ))}

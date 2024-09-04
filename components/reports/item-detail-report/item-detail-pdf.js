@@ -2,6 +2,7 @@ import {
   PDF_FALLBACK_TEXT,
   PDFBodyMd,
   PDFHeaderSection,
+  PDFReportTitle,
   PDFTable,
   PDFTableCell,
   PDFTableHead,
@@ -27,16 +28,15 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
         <View>
-          <PDFHeaderSection />
+          <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection>
             <View
               style={{ ...pdfStyle.reportsLabelValueWrapper, maxWidth: "100%" }}
             >
-              <Text style={pdfStyle.reportTitle}>
-                Item Detail Report of{" "}
-                <PDFBodyMd>{pdfProps?.itemName}</PDFBodyMd>
-              </Text>
+              <PDFReportTitle>
+                Item Detail Report of {pdfProps?.itemName}
+              </PDFReportTitle>
               <ReportPDFLabelValueDisplay
                 label="From"
                 type="date"
@@ -77,9 +77,6 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
                         report?.number ? `#${report.number}` : ""
                       }`
                     : TABLE_FALLBACK_TEXT}
-                </PDFTableCell>
-                <PDFTableCell>
-                  {report?.party_name || PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
                   {report?.party_name
