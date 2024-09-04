@@ -50,7 +50,7 @@ const EXPENSE_TRANSACTION_COLUMN_MAP = (type) => [
     column: `${type === "income" ? "Inc" : "Exp"} No.`,
     accessor: (value) => value?.number,
   },
-  { column: "Category", accessor: (value) => value?.category_title },
+  { column: "Category", accessor: (value) => value?.category_name },
   {
     column: "Date",
     accessor: (value) => value?.date,
@@ -236,8 +236,8 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
           )}
         </TableCell>
         <TableCell>
-          {transaction?.category_title ? (
-            <TextHoverCard text={transaction.category_title} />
+          {transaction?.category_name ? (
+            <TextHoverCard text={transaction.category_name} />
           ) : (
             TABLE_FALLBACK_TEXT
           )}
@@ -282,7 +282,7 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
             expenseDetail={transaction}
             category={{
               idx: transaction?.category,
-              name: transaction?.category_title,
+              name: transaction?.category_name,
               type: transaction?.type,
             }}
             paymentMethods={paymentMethods}

@@ -46,7 +46,6 @@ export const ExpenseTransactionPdf = ({ reports, pdfProps }) => {
             <View style={pdfStyle.reportsLabelValueWrapper}>
               <ReportPDFLabelValueDisplay
                 label="Category"
-                color="dark"
                 value={pdfProps?.category}
               />
               <ReportPDFLabelValueDisplay
@@ -84,7 +83,7 @@ export const ExpenseTransactionPdf = ({ reports, pdfProps }) => {
                     {report?.number || PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
-                    {report?.category_title || PDF_FALLBACK_TEXT}
+                    {report?.category_name || PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
                     {report?.date
