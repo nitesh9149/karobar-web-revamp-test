@@ -45,7 +45,7 @@ export const StockQuantityPdf = ({ reports, pdfProps }) => {
           />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead>Item Name</PDFTableHead>
+              <PDFTableHead flexBasis="15%">Item Name</PDFTableHead>
               <PDFTableHead>Opening Qty.</PDFTableHead>
               <PDFTableHead>Qty. In</PDFTableHead>
               <PDFTableHead>Qty. Out</PDFTableHead>
@@ -53,7 +53,7 @@ export const StockQuantityPdf = ({ reports, pdfProps }) => {
             </PDFTableHeaderRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>
-                <PDFTableCell>{report?.name || PDF_FALLBACK_TEXT}</PDFTableCell>
+                <PDFTableCell flexBasis="15%">{report?.name || PDF_FALLBACK_TEXT}</PDFTableCell>
                 <PDFTableCell>
                   {report?.opening_stock
                     ? `${quantityFormatter(report?.opening_stock ?? 0)} ${

@@ -44,7 +44,7 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
             <PDFTableHeaderRow>
               <PDFTableHead>Date</PDFTableHead>
               <PDFTableHead>Txn Type</PDFTableHead>
-              <PDFTableHead>Party Name</PDFTableHead>
+              <PDFTableHead flexBasis="15%">Party Name</PDFTableHead>
               <PDFTableHead>Quantity</PDFTableHead>
               <PDFTableHead>Closing Quantity</PDFTableHead>
             </PDFTableHeaderRow>
@@ -62,7 +62,7 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
                       }`
                     : TABLE_FALLBACK_TEXT}
                 </PDFTableCell>
-                <PDFTableCell>
+                <PDFTableCell flexBasis="15%">
                   {report?.party_name
                     ? report.party_name
                     : TRANSACTION_PARTY_NAME_MAP[report?.type] ||

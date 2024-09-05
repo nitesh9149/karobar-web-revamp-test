@@ -217,6 +217,7 @@ export const ReportPDFLabelValueDisplay = ({
         <Text
           style={{
             ...pdfStyle.bodySm,
+            fontSize: 7 * scale,
             weight,
             color: color === "light" ? "#65636d" : "#211f26",
             fontFamily: labelFontFamily,
@@ -228,6 +229,7 @@ export const ReportPDFLabelValueDisplay = ({
       <Text
         style={{
           ...pdfStyle.bodySm,
+          fontSize: 7 * scale,
           weight,
           color: color === "light" ? "#65636d" : "#211f26",
           maxWidth: 100 * scale,
@@ -247,8 +249,8 @@ export const ReportPDFSeparator = () => {
       style={{
         width: "100%",
         height: 1,
-        marginTop: 10 * scale,
-        marginBottom: 10 * scale,
+        marginTop: 8 * scale,
+        marginBottom: 8 * scale,
         backgroundColor: "#2500490E",
       }}
     ></View>
@@ -256,18 +258,22 @@ export const ReportPDFSeparator = () => {
 };
 
 export const ReportPDFTableInfo = ({ infoTitle, infoValue }) => {
-  const { pdfStyle } = usePDFStyle();
+  const { pdfStyle, scale } = usePDFStyle();
   const { dateFormatter } = useBridgeContext();
   return (
     <View style={{ ...pdfStyle.justifyBetween, marginBottom: 8 }}>
       <View style={{ ...pdfStyle.flexRow, gap: 4 }}>
-        <Text style={{ ...pdfStyle.bodySm, color: "#211f26" }}>
+        <Text
+          style={{ ...pdfStyle.bodySm, fontSize: 7 * scale, color: "#211f26" }}
+        >
           {infoTitle}:
         </Text>
         <PDFBodySm>{infoValue}</PDFBodySm>
       </View>
       <View style={{ ...pdfStyle.flexRow, gap: 4 }}>
-        <Text style={{ ...pdfStyle.bodySm, color: "#211f26" }}>
+        <Text
+          style={{ ...pdfStyle.bodySm, fontSize: 7 * scale, color: "#211f26" }}
+        >
           Report Generated on
         </Text>
         <>
