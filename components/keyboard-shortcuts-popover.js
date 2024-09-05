@@ -18,8 +18,9 @@ import { Dialog } from "./ui/dialog";
 import { AddEditPartyWithCustomField } from "@/features/parties/components/add-edit-party-with-custom-field";
 import { OS_TYPES, useOsMatch } from "@/hooks/use-os";
 import { AddEditIncomeExpenseDialogWrapper } from "@/features/income-expense/components/add-edit-income-expense-dialog";
+import { useBusinessStore } from "@/stores/business";
 
-function KeyboardShortCutsPopover() {
+function KeyboardShortCutsPopover({ handleToggleSidebar }) {
   const { push } = useRouter();
   const [open, setOpen] = useState(false);
   const [paymentInDialogOpen, setPaymentInDialogOpen] = useState(false);
@@ -27,6 +28,9 @@ function KeyboardShortCutsPopover() {
   const [partyDialogOpen, setPartyDialogOpen] = useState(false);
   const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);
   const isMacOs = useOsMatch({ initialValue: false, os: OS_TYPES.MAC });
+  const isPersonalFinance = useBusinessStore(
+    (state) => state.business.isPersonalFinance
+  );
 
   useEffect(() => {
     function handleKeyDown(event) {
@@ -42,7 +46,6 @@ function KeyboardShortCutsPopover() {
 
       // key must be case insensitive
       // https://blog.andri.co/022-should-i-use-ecode-or-ekey-when-handling-keyboard-events/
-
       const eKey = event.key.toLowerCase();
 
       // altKey represents alt in windows and option in mac
@@ -51,47 +54,86 @@ function KeyboardShortCutsPopover() {
 
       let href;
 
-      if (altKey && eKey === "s") {
-        href = "/sales-invoices/create";
-      } else if (altKey && eKey === "p") {
-        href = "/purchase/create";
-      } else if (altKey && eKey === "i") {
-        setPaymentInDialogOpen((prev) => !prev);
-      } else if (altKey && eKey === "o") {
-        setPaymentOutDialogOpen((prev) => !prev);
-      } else if (altKey && eKey === "c") {
-        href = "/sales-return/create";
-      } else if (altKey && eKey === "d") {
-        // prevent the default behavior of this key combination
-        event.preventDefault();
-        href = "/purchase-return/create";
-      } else if (altKey && eKey === "q") {
-        href = "/quotations/create";
-      } else if (altKey && eKey === "x") {
-        setExpenseDialogOpen((prev) => !prev);
-      } else if (altKey && eKey === "m") {
-        href = "/inventory/add";
-      } else if (altKey && eKey === "n") {
-        setPartyDialogOpen((prev) => !prev);
-      } else if (shiftKey && eKey === "d") {
-        href = "/";
-      } else if (shiftKey && eKey === "p") {
-        href = "/parties";
-      } else if (shiftKey && eKey === "i") {
-        href = "/inventory";
-      } else if (shiftKey && eKey === "x") {
-        href = "/expense";
-      } else if (shiftKey && eKey === "s") {
-        href = "/settings/general-settings/";
-      } else if (shiftKey && eKey === "r") {
-        href = "/reports";
-      } else if (shiftKey && eKey === "h") {
-        href = "/help-and-supports";
-      } else if (shiftKey && eKey === "k") {
-        setOpen((prev) => !prev);
+      // These shortcuts are only available for business profile
+      if (!isPersonalFinance) {
+        if (altKey && eKey === "s") {
+          href = "/sales-invoices/create";
+        }
+
+        if (altKey && eKey === "p") {
+          href = "/purchase/create";
+        }
+
+        if (altKey && eKey === "c") {
+          href = "/sales-return/create";
+        }
+
+        if (altKey && eKey === "d") {
+          // prevent the default behavior of this key combination
+          event.preventDefault();
+          href = "/purchase-return/create";
+        }
+
+        if (altKey && eKey === "q") {
+          href = "/quotations/create";
+        }
+
+        if (altKey && eKey === "m") {
+          href = "/inventory/add";
+        }
+
+        if (shiftKey && eKey === "i") {
+          href = "/inventory";
+        }
       }
 
-      console.log({ href, shiftKey, eKey });
+      if (altKey && eKey === "i") {
+        setPaymentInDialogOpen((prev) => !prev);
+      }
+
+      if (altKey && eKey === "o") {
+        setPaymentOutDialogOpen((prev) => !prev);
+      }
+
+      if (altKey && eKey === "x") {
+        setExpenseDialogOpen((prev) => !prev);
+      }
+
+      if (altKey && eKey === "n") {
+        setPartyDialogOpen((prev) => !prev);
+      }
+
+      if (shiftKey && eKey === "m") {
+        handleToggleSidebar();
+      }
+
+      if (shiftKey && eKey === "d") {
+        href = "/";
+      }
+
+      if (shiftKey && eKey === "p") {
+        href = "/parties";
+      }
+
+      if (shiftKey && eKey === "x") {
+        href = "/expense";
+      }
+
+      if (shiftKey && eKey === "s") {
+        href = "/settings/general-settings/";
+      }
+
+      if (shiftKey && eKey === "r") {
+        href = "/reports";
+      }
+
+      if (shiftKey && eKey === "h") {
+        href = "/help-and-supports";
+      }
+
+      if (shiftKey && eKey === "k") {
+        setOpen((prev) => !prev);
+      }
 
       if (href) {
         push(href);
@@ -100,9 +142,12 @@ function KeyboardShortCutsPopover() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [push]);
+  }, [handleToggleSidebar, isPersonalFinance, push]);
 
-  const keyboardShortcutList = getOsSpecificKeyboardSortcutList(isMacOs);
+  const keyboardShortcutList = getOsAndProfileTypeSpecificKeyboardShortcutList(
+    isMacOs,
+    isPersonalFinance
+  );
 
   return (
     <Fragment>
@@ -220,7 +265,7 @@ function KeyboardShortCutsPopover() {
 
       <Dialog open={paymentInDialogOpen} onOpenChange={setPaymentInDialogOpen}>
         <PaymentDialogContent type="payment-in" isEditMode={false}>
-          <PaymentForm closeDialog={() => setShowPaymentDialog(false)} />
+          <PaymentForm closeDialog={() => setPaymentInDialogOpen(false)} />
         </PaymentDialogContent>
       </Dialog>
 
@@ -229,7 +274,7 @@ function KeyboardShortCutsPopover() {
         onOpenChange={setPaymentOutDialogOpen}
       >
         <PaymentDialogContent type="payment-out" isEditMode={false}>
-          <PaymentForm closeDialog={() => setShowPaymentDialog(false)} />
+          <PaymentForm closeDialog={() => setPaymentOutDialogOpen(false)} />
         </PaymentDialogContent>
       </Dialog>
 
@@ -242,32 +287,44 @@ function KeyboardShortCutsPopover() {
   );
 }
 
-function getOsSpecificKeyboardSortcutList(isMacOs) {
+function getOsAndProfileTypeSpecificKeyboardShortcutList(
+  isMacOs,
+  isPersonalFinance
+) {
   const altKey = isMacOs ? "⌥ " : "Alt +  ";
 
   return {
     addingData: [
-      { label: "Sales Invoice", key: `${altKey} S` },
-      { label: "Purchase Invoice", key: `${altKey} P` },
+      isPersonalFinance ? null : { label: "Sales Invoice", key: `${altKey} S` },
+      isPersonalFinance
+        ? null
+        : { label: "Purchase Invoice", key: `${altKey} P` },
       { label: "Payment In", key: `${altKey} I` },
       { label: "Payment Out", key: `${altKey} O` },
-      { label: "Sales Return", key: `${altKey} C` },
-      { label: "Purchase Return", key: `${altKey} D` },
-      { label: "Quotation", key: `${altKey} Q` },
+      isPersonalFinance ? null : { label: "Sales Return", key: `${altKey} C` },
+      isPersonalFinance
+        ? null
+        : { label: "Purchase Return", key: `${altKey} D` },
+      isPersonalFinance ? null : { label: "Quotation", key: `${altKey} Q` },
       { label: "Expense", key: `${altKey} X` },
-      { label: "Add Item", key: `${altKey} M` },
+      isPersonalFinance ? null : { label: "Add Item", key: `${altKey} M` },
       { label: "Party", key: `${altKey} N` },
-    ],
+      // filter null
+    ].filter(Boolean),
+
     toPages: [
       { label: "Dashboard", key: "Shift + D" },
       { label: "Parties", key: "Shift + P" },
-      { label: "Inventory", key: "Shift + I" },
+      isPersonalFinance ? null : { label: "Inventory", key: "Shift + I" },
       { label: "Expense", key: "Shift + X" },
       { label: "Settings", key: "Shift + S" },
       { label: "Reports", key: "Shift + R" },
       { label: "Help & Support", key: "Shift + H" },
       { label: "Keyboard Shortcuts", key: "Shift + K" },
-    ],
+      { label: "Toggle Sidebar", key: "Shift + M" },
+      { label: "Close Dialog", key: "Esc" },
+      // filter null
+    ].filter(Boolean),
   };
 }
 
