@@ -86,7 +86,6 @@ const PartiesCombobox = React.forwardRef(function (
       disabled={disabled}
       value={value}
       onChange={(value) => {
-        console.log("onPartiesComboboxChange", value);
         if (query?.length > 100) {
           return toast({
             title: "Party Name cannot be more than 100 characters",
@@ -110,6 +109,7 @@ const PartiesCombobox = React.forwardRef(function (
           className={cn("pr-8", className)}
           onChange={(event) => {
             const typedValue = event.target.value;
+            console.log("onPartiesComboboxChange", typedValue);
             if (
               viewOnCashItem &&
               typedValue?.toLowerCase() ===

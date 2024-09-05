@@ -38,6 +38,7 @@ import {
   SkeletonSeparator,
 } from "@/components/sales/transactions-form-skeletons";
 import { Slot } from "@radix-ui/react-slot";
+import { PartiesCombobox } from "@/components/parties-combobox";
 
 const INCOME_EXPENSE_TYPE_TITLE_MAPPING = {
   income: "Income",
@@ -321,7 +322,28 @@ const IncomeExpenseForm = ({
                     )}
                   />
                 </div>
+
                 <FormField
+                  control={form.control}
+                  name="party"
+                  render={({ field }) => {
+                    return (
+                      <FormItem>
+                        <div className="flex items-center justify-between">
+                          <FormLabel>Party Name</FormLabel>
+                        </div>
+                        <PartiesCombobox
+                          {...field}
+                          autoFocus={!editMode}
+                          disabled={disableField}
+                          placeholder="Search for party"
+                        />
+                        <FormMessage />
+                      </FormItem>
+                    );
+                  }}
+                />
+                {/* <FormField
                   control={form.control}
                   name="category"
                   render={({ field }) => (
@@ -337,7 +359,7 @@ const IncomeExpenseForm = ({
                       <FormMessage />
                     </FormItem>
                   )}
-                />
+                /> */}
                 <AddEditIncomeExpenseItem
                   disabled={disableField}
                   editMode={editMode}

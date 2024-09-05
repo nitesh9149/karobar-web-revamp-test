@@ -236,7 +236,7 @@ function KeyboardShortCutsPopover({ handleToggleSidebar }) {
       </Dialog>
 
       <AddEditIncomeExpenseDialogWrapper
-        type="income"
+        type="expense"
         open={expenseDialogOpen}
         onOpenChange={setExpenseDialogOpen}
       />
