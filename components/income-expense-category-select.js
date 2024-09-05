@@ -27,7 +27,7 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
   const { toast } = useToast();
   const [query, setQuery] = useState("");
   const { data: categoryData } = useAllIncomeExpenseCategories({
-    params: { type: type },
+    params: { type },
   });
 
   const getFilteredCategoriesByName = (searchQuery) => {
