@@ -79,10 +79,10 @@ function KeyboardShortCutsPopover({ handleToggleSidebar }) {
     setPaymentOutDialogOpen((prev) => !prev);
   });
 
-  // useHotkeys("alt+x", () => {
-  //   closeAllDialog();
-  //   setExpenseDialogOpen((prev) => !prev);
-  // });
+  useHotkeys("alt+i", () => {
+    closeAllDialog();
+    setExpenseDialogOpen((prev) => !prev);
+  });
 
   useHotkeys("alt+n", () => {
     closeAllDialog();
