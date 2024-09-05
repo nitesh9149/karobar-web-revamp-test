@@ -19,6 +19,7 @@ import { AddEditPartyWithCustomField } from "@/features/parties/components/add-e
 import { OS_TYPES, useOsMatch } from "@/hooks/use-os";
 import { AddEditIncomeExpenseDialogWrapper } from "@/features/income-expense/components/add-edit-income-expense-dialog";
 import { useBusinessStore } from "@/stores/business";
+import { useHotkeys } from "react-hotkeys-hook";
 
 function KeyboardShortCutsPopover({ handleToggleSidebar }) {
   const { push } = useRouter();
@@ -32,117 +33,73 @@ function KeyboardShortCutsPopover({ handleToggleSidebar }) {
     (state) => state.business.isPersonalFinance
   );
 
-  useEffect(() => {
-    function handleKeyDown(event) {
-      const activeElement = document.activeElement;
+  function closeAllDialog() {
+    setPaymentInDialogOpen(false);
+    setPaymentOutDialogOpen(false);
+    setPartyDialogOpen(false);
+    setExpenseDialogOpen(false);
+  }
 
-      if (
-        activeElement.tagName === "INPUT" ||
-        activeElement.tagName === "TEXTAREA" ||
-        activeElement.isContentEditable
-      ) {
-        return;
-      }
+  useHotkeys("alt+s", () => push("/sales-invoices/create"), {
+    enabled: !isPersonalFinance,
+  });
 
-      // key must be case insensitive
-      // https://blog.andri.co/022-should-i-use-ecode-or-ekey-when-handling-keyboard-events/
-      const eKey = event.key.toLowerCase();
+  useHotkeys("alt+p", () => push("/purchase/create"), {
+    enabled: !isPersonalFinance,
+  });
 
-      // altKey represents alt in windows and option in mac
-      const altKey = event.altKey;
-      const shiftKey = event.shiftKey;
+  useHotkeys("alt+c", () => push("/sales-return/create"), {
+    enabled: !isPersonalFinance,
+  });
 
-      let href;
+  useHotkeys("alt+d", () => push("/purchase-return/create"), {
+    preventDefault: true,
+    enabled: !isPersonalFinance,
+  });
 
-      // These shortcuts are only available for business profile
-      if (!isPersonalFinance) {
-        if (altKey && eKey === "s") {
-          href = "/sales-invoices/create";
-        }
+  useHotkeys("alt+q", () => push("/quotations/create"), {
+    enabled: !isPersonalFinance,
+  });
 
-        if (altKey && eKey === "p") {
-          href = "/purchase/create";
-        }
+  useHotkeys("alt+m", () => push("/inventory/add"), {
+    enabled: !isPersonalFinance,
+  });
 
-        if (altKey && eKey === "c") {
-          href = "/sales-return/create";
-        }
+  useHotkeys("shift+i", () => push("/inventory"), {
+    enabled: !isPersonalFinance,
+  });
 
-        if (altKey && eKey === "d") {
-          // prevent the default behavior of this key combination
-          event.preventDefault();
-          href = "/purchase-return/create";
-        }
+  useHotkeys("alt+i", () => {
+    closeAllDialog();
+    setPaymentInDialogOpen((prev) => !prev);
+  });
 
-        if (altKey && eKey === "q") {
-          href = "/quotations/create";
-        }
+  useHotkeys("alt+o", () => {
+    closeAllDialog();
+    setPaymentOutDialogOpen((prev) => !prev);
+  });
 
-        if (altKey && eKey === "m") {
-          href = "/inventory/add";
-        }
+  useHotkeys("alt+x", () => {
+    closeAllDialog();
+    setExpenseDialogOpen((prev) => !prev);
+  });
 
-        if (shiftKey && eKey === "i") {
-          href = "/inventory";
-        }
-      }
+  useHotkeys("alt+n", () => {
+    closeAllDialog();
+    setPartyDialogOpen((prev) => !prev);
+  });
 
-      if (altKey && eKey === "i") {
-        setPaymentInDialogOpen((prev) => !prev);
-      }
+  useHotkeys("shift+m", () => {
+    handleToggleSidebar();
+  });
 
-      if (altKey && eKey === "o") {
-        setPaymentOutDialogOpen((prev) => !prev);
-      }
-
-      if (altKey && eKey === "x") {
-        setExpenseDialogOpen((prev) => !prev);
-      }
-
-      if (altKey && eKey === "n") {
-        setPartyDialogOpen((prev) => !prev);
-      }
-
-      if (shiftKey && eKey === "m") {
-        handleToggleSidebar();
-      }
-
-      if (shiftKey && eKey === "d") {
-        href = "/";
-      }
-
-      if (shiftKey && eKey === "p") {
-        href = "/parties";
-      }
-
-      if (shiftKey && eKey === "x") {
-        href = "/expense";
-      }
-
-      if (shiftKey && eKey === "s") {
-        href = "/settings/general-settings/";
-      }
-
-      if (shiftKey && eKey === "r") {
-        href = "/reports";
-      }
-
-      if (shiftKey && eKey === "h") {
-        href = "/help-and-supports";
-      }
-
-      if (shiftKey && eKey === "k") {
-        setOpen((prev) => !prev);
-      }
-
-      if (href) {
-        push(href);
-      }
-    }
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [handleToggleSidebar, isPersonalFinance, push]);
+  useHotkeys("shift+d", () => push("/"));
+  useHotkeys("shift+p", () => push("/parties"));
+  useHotkeys("shift+x", () => push("/expense"));
+  useHotkeys("shift+s", () => push("/settings/general-settings/"));
+  useHotkeys("shift+r", () => push("/reports"));
+  useHotkeys("shift+h", () => push("/help-and-supports"));
+  useHotkeys("shift+k", () => setOpen((prev) => !prev));
 
   const keyboardShortcutList = getOsAndProfileTypeSpecificKeyboardShortcutList(
     isMacOs,

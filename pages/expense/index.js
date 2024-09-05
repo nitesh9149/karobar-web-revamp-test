@@ -27,6 +27,7 @@ import { AddEditIncomeExpenseDialog } from "@/features/income-expense/components
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { PlusIcon } from "@/components/icons";
 
 export default function ExpensesPage() {
   const [searchTerm, setSearchTerm] = useState("");
