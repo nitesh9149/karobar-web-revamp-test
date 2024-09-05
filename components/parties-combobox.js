@@ -108,9 +108,9 @@ const PartiesCombobox = React.forwardRef(function (
           onChange={(event) => {
             const typedValue = event.target.value;
             if (
-              typedValue.toLowerCase() ===
-                INVOICE_TYPE_TITLE_CASH[type].toLowerCase() &&
-              viewOnCashItem
+              viewOnCashItem &&
+              typedValue?.toLowerCase() ===
+                INVOICE_TYPE_TITLE_CASH[type]?.toLowerCase()
             ) {
               onChange({
                 idx: "cash",
@@ -136,8 +136,8 @@ const PartiesCombobox = React.forwardRef(function (
           <ComboboxItem
             className="break-all"
             value={
-              query.toLowerCase() ===
-              INVOICE_TYPE_TITLE_CASH[type].toLowerCase()
+              query?.toLowerCase() ===
+              INVOICE_TYPE_TITLE_CASH[type]?.toLowerCase()
                 ? { idx: "cash", name: INVOICE_TYPE_TITLE_CASH[type] }
                 : { idx: null, name: debouncedQuery, balance: 0 }
             }
