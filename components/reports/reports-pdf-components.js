@@ -25,7 +25,7 @@ import {
   PDFStyleFn,
   usePDFStyle,
 } from "../pdf-components";
-import { cn } from "@/utils";
+import { areDatesEqual, cn } from "@/utils";
 import { format } from "date-fns";
 
 export const DemoPDFViewer = ({ children }) => {
@@ -172,11 +172,28 @@ export const ReportPDFPrint = ({ children, disabled = false }) => {
   );
 };
 
-export const ReportPDFInfoSection = ({ children }) => {
+export const ReportPDFInfoSection = ({ title, fromDate, toDate, children }) => {
   const { pdfStyle } = usePDFStyle();
+  const { dateFormatter } = useBridgeContext();
+  const showSingleDate = areDatesEqual(fromDate, toDate);
   return (
     <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}>
-      {children}
+      <View style={pdfStyle.reportsLabelValueWrapper}>
+        <Text style={pdfStyle.reportTitle}>{title}</Text>
+        <ReportPDFLabelValueDisplay
+          label={showSingleDate || !toDate ? "Date" : "From"}
+          type="date"
+          value={fromDate ? dateFormatter(fromDate) : null}
+        />
+        {!showSingleDate && (
+          <ReportPDFLabelValueDisplay
+            label="To"
+            type="date"
+            value={toDate ? dateFormatter(toDate) : null}
+          />
+        )}
+      </View>
+      <View style={pdfStyle.reportsLabelValueWrapper}>{children}</View>
     </View>
   );
 };

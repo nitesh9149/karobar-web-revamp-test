@@ -28,47 +28,36 @@ export const DaybookPdf = ({ reports, pdfProps }) => {
         <View>
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
-          <ReportPDFInfoSection>
-            <View style={pdfStyle.reportsLabelValueWrapper}>
-              <Text style={pdfStyle.reportTitle}>Day Book Report</Text>
-              <ReportPDFLabelValueDisplay
-                label="Date"
-                type="date"
-                value={
-                  pdfProps?.currentDate
-                    ? dateFormatter(pdfProps.currentDate)
-                    : null
-                }
-              />
-            </View>
-            <View style={pdfStyle.reportsLabelValueWrapper}>
-              <ReportPDFLabelValueDisplay
-                label="Money In"
-                value={
-                  pdfProps?.moneyIn
-                    ? currencyPositionFormatter(pdfProps.moneyIn)
-                    : null
-                }
-              />
-              <ReportPDFLabelValueDisplay
-                label="Money Out"
-                value={
-                  pdfProps?.moneyOut
-                    ? currencyPositionFormatter(pdfProps.moneyOut)
-                    : null
-                }
-              />
-              <ReportPDFLabelValueDisplay
-                label="Total Amount"
-                color="dark"
-                weight="500"
-                value={
-                  pdfProps?.totalAmount
-                    ? currencyPositionFormatter(pdfProps.totalAmount)
-                    : null
-                }
-              />
-            </View>
+          <ReportPDFInfoSection
+            title="Day Book Report"
+            fromDate={pdfProps?.currentDate}
+          >
+            <ReportPDFLabelValueDisplay
+              label="Money In"
+              value={
+                pdfProps?.moneyIn
+                  ? currencyPositionFormatter(pdfProps.moneyIn)
+                  : null
+              }
+            />
+            <ReportPDFLabelValueDisplay
+              label="Money Out"
+              value={
+                pdfProps?.moneyOut
+                  ? currencyPositionFormatter(pdfProps.moneyOut)
+                  : null
+              }
+            />
+            <ReportPDFLabelValueDisplay
+              label="Total Amount"
+              color="dark"
+              weight="500"
+              value={
+                pdfProps?.totalAmount
+                  ? currencyPositionFormatter(pdfProps.totalAmount)
+                  : null
+              }
+            />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo

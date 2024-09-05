@@ -8,7 +8,7 @@ import {
   PDFTableRow,
   usePDFStyle,
 } from "@/components/pdf-components";
-import { Document, Page, Text, View } from "@react-pdf/renderer";
+import { Document, Page, View } from "@react-pdf/renderer";
 import React from "react";
 import {
   ReportPDFLabelValueDisplay,
@@ -27,38 +27,25 @@ export const ExpenseTransactionPdf = ({ reports, pdfProps }) => {
         <View>
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
-          <ReportPDFInfoSection>
-            <View style={pdfStyle.reportsLabelValueWrapper}>
-              <Text style={pdfStyle.reportTitle}>Expense Report</Text>
-              <ReportPDFLabelValueDisplay
-                label="From"
-                type="date"
-                value={
-                  pdfProps?.fromDate ? dateFormatter(pdfProps.fromDate) : null
-                }
-              />
-              <ReportPDFLabelValueDisplay
-                label="To"
-                type="date"
-                value={pdfProps?.toDate ? dateFormatter(pdfProps.toDate) : null}
-              />
-            </View>
-            <View style={pdfStyle.reportsLabelValueWrapper}>
-              <ReportPDFLabelValueDisplay
-                label="Category"
-                value={pdfProps?.category}
-              />
-              <ReportPDFLabelValueDisplay
-                label="Total Amount"
-                color="dark"
-                weight="500"
-                value={
-                  pdfProps?.totalAmount
-                    ? currencyPositionFormatter(pdfProps.totalAmount)
-                    : null
-                }
-              />
-            </View>
+          <ReportPDFInfoSection
+            title="Expense Report"
+            fromDate={pdfProps?.fromDate}
+            toDate={pdfProps?.toDate}
+          >
+            <ReportPDFLabelValueDisplay
+              label="Category"
+              value={pdfProps?.category}
+            />
+            <ReportPDFLabelValueDisplay
+              label="Total Amount"
+              color="dark"
+              weight="500"
+              value={
+                pdfProps?.totalAmount
+                  ? currencyPositionFormatter(pdfProps.totalAmount)
+                  : null
+              }
+            />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
