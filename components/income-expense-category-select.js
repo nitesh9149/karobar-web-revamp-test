@@ -26,11 +26,8 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
 ) {
   const { toast } = useToast();
   const [query, setQuery] = useState("");
-
   const { data: categoryData } = useAllIncomeExpenseCategories({
-    params: {
-      type: type,
-    },
+    params: { type: type },
   });
 
   const getFilteredCategoriesByName = (searchQuery) => {
@@ -64,6 +61,9 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
       );
     },
   });
+
+  console.log("IncomeExpenseCategorySelect", query);
+
   return (
     <Combobox
       by="idx"
@@ -71,6 +71,7 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
       value={value}
       disabled={createCategoryMutation.isPending || disabled}
       onChange={(value) => {
+        console.log("onIncomeExpenseInputChange", value);
         if (query?.length > 100) {
           return toast({
             intent: "destructiveOutline",

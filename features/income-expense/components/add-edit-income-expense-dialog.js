@@ -27,6 +27,7 @@ const AddEditIncomeExpenseDialog = ({
   );
   const [showExpenseDialog, setShowExpenseDialog] = useState(false);
   const [showPrefixDialog, togglePrefixDialog] = useToggle(false);
+
   const openCategoryDialog = () => {
     setShowExpenseDialog(false);
   };

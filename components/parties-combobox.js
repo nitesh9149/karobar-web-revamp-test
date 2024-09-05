@@ -77,6 +77,8 @@ const PartiesCombobox = React.forwardRef(function (
     },
   });
 
+  console.log("PartiesCombobox", query);
+
   return (
     <Combobox
       by="idx"
@@ -84,6 +86,7 @@ const PartiesCombobox = React.forwardRef(function (
       disabled={disabled}
       value={value}
       onChange={(value) => {
+        console.log("onPartiesComboboxChange", value);
         if (query?.length > 100) {
           return toast({
             title: "Party Name cannot be more than 100 characters",

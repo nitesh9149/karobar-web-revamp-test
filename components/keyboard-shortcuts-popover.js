@@ -69,7 +69,7 @@ function KeyboardShortCutsPopover({ handleToggleSidebar }) {
     enabled: !isPersonalFinance,
   });
 
-  useHotkeys("alt+x", () => {
+  useHotkeys("alt+i", () => {
     closeAllDialog();
     setPaymentInDialogOpen((prev) => !prev);
   });
@@ -79,7 +79,7 @@ function KeyboardShortCutsPopover({ handleToggleSidebar }) {
     setPaymentOutDialogOpen((prev) => !prev);
   });
 
-  useHotkeys("alt+i", () => {
+  useHotkeys("alt+x", () => {
     closeAllDialog();
     setExpenseDialogOpen((prev) => !prev);
   });
