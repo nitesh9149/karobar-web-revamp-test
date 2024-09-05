@@ -91,7 +91,9 @@ const IncomeExpenseCategorySection = ({ type = "income" }) => {
         <div className="space-y-4 h-full">
           <ReportSectionHeaders
             type={type}
-            title={`${type === "income" ? "Income" : "Expense"} Category`}
+            title={`${
+              type === "income" ? "Income" : "Expense"
+            } Category Report`}
             filterObj={filterObj}
             pdfProps={{
               totalAmount: overview?.total,

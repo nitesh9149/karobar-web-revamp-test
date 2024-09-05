@@ -126,7 +126,9 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
       <div className="h-full mb-6">
         <div className="space-y-4 h-full">
           <ReportSectionHeaders
-            title={`${type === "income" ? "Income" : "Expense"} Transaction`}
+            title={`${
+              type === "income" ? "Income" : "Expense"
+            } Transaction Report`}
             filterObj={filterObj}
             disabled={isLoading || transactionCount < 1}
             pdfProps={{
