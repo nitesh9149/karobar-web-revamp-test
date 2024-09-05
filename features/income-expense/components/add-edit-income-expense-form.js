@@ -325,26 +325,6 @@ const IncomeExpenseForm = ({
 
                 <FormField
                   control={form.control}
-                  name="party"
-                  render={({ field }) => {
-                    return (
-                      <FormItem>
-                        <div className="flex items-center justify-between">
-                          <FormLabel>Party Name</FormLabel>
-                        </div>
-                        <PartiesCombobox
-                          {...field}
-                          autoFocus={!editMode}
-                          disabled={disableField}
-                          placeholder="Search for party"
-                        />
-                        <FormMessage />
-                      </FormItem>
-                    );
-                  }}
-                />
-                {/* <FormField
-                  control={form.control}
                   name="category"
                   render={({ field }) => (
                     <FormItem>
@@ -359,7 +339,7 @@ const IncomeExpenseForm = ({
                       <FormMessage />
                     </FormItem>
                   )}
-                /> */}
+                />
                 <AddEditIncomeExpenseItem
                   disabled={disableField}
                   editMode={editMode}
