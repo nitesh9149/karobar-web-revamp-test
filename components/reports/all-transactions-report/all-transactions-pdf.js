@@ -28,30 +28,17 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
         <View>
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
-          <ReportPDFInfoSection>
-            <View style={pdfStyle.reportsLabelValueWrapper}>
-              <Text style={pdfStyle.reportTitle}>All Transactions Report</Text>
-              <ReportPDFLabelValueDisplay
-                label="From"
-                type="date"
-                value={
-                  pdfProps?.fromDate ? dateFormatter(pdfProps.fromDate) : null
-                }
-              />
-              <ReportPDFLabelValueDisplay
-                label="To"
-                type="date"
-                value={pdfProps?.toDate ? dateFormatter(pdfProps.toDate) : null}
-              />
-            </View>
-            <View style={pdfStyle.reportsLabelValueWrapper}>
-              <ReportPDFLabelValueDisplay
-                label="Type"
-                color="dark"
-                weight="500"
-                value={pdfProps?.transactionType}
-              />
-            </View>
+          <ReportPDFInfoSection
+            title="All Transactions Pdf"
+            fromDate={pdfProps?.fromDate}
+            toDate={pdfProps?.toDate}
+          >
+            <ReportPDFLabelValueDisplay
+              label="Type"
+              color="dark"
+              weight="500"
+              value={pdfProps?.transactionType}
+            />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo

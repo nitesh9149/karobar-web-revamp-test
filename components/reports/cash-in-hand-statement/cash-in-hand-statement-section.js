@@ -202,13 +202,15 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
   return (
     <>
       <TableRow
-        className="cursor-pointer"
+        className={transaction?.type !== "balance_bd" && "cursor-pointer"}
         onClick={() =>
           transaction?.type === "payment-in" ||
           transaction?.type === "payment-out"
             ? setPaymentOpen(true)
             : transaction?.type === "income" || transaction?.type === "expense"
             ? setIncomeExpenseOpen(true)
+            : transaction?.type === "balance_bd"
+            ? null
             : router.push(
                 `/${TRANSACTIONS_URL_MAP[transaction.type]}/${transaction.idx}`
               )

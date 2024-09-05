@@ -119,7 +119,7 @@ const DayBookReportSection = () => {
               moneyOut: overview?.money_out,
               totalAmount: overview?.total_amount,
               totalTransactions: overview?.count,
-              currentDate: selectedDate?.from,
+              currentDate: selectedDate,
             }}
             disabled={isLoading || transactionCount < 1}
             columnMap={DAY_BOOK_COLUMN_MAP}

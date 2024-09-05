@@ -30,27 +30,11 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
         <View>
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
-          <ReportPDFInfoSection>
-            <View
-              style={{ ...pdfStyle.reportsLabelValueWrapper, maxWidth: "100%" }}
-            >
-              <PDFReportTitle>
-                Item Detail Report of {pdfProps?.itemName}
-              </PDFReportTitle>
-              <ReportPDFLabelValueDisplay
-                label="From"
-                type="date"
-                value={
-                  pdfProps?.fromDate ? dateFormatter(pdfProps.fromDate) : null
-                }
-              />
-              <ReportPDFLabelValueDisplay
-                label="To"
-                type="date"
-                value={pdfProps?.toDate ? dateFormatter(pdfProps.toDate) : null}
-              />
-            </View>
-          </ReportPDFInfoSection>
+          <ReportPDFInfoSection
+            title={`Item Detail Report of ${pdfProps?.itemName}`}
+            fromDate={pdfProps?.fromDate}
+            toDate={pdfProps?.toDate}
+          ></ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
             infoTitle="Total Activity"
