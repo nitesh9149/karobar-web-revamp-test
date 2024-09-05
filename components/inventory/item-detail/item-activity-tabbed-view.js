@@ -56,6 +56,7 @@ export function ItemActivityTabbedView({ item }) {
     isFetchingNextPage,
   } = useInfiniteInventoryTransactionList({
     itemId,
+    show_quotations: true,
     q: debouncedSearch,
     type: filter === "all" ? "" : filter,
     ordering: sortBy,
