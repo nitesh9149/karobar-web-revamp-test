@@ -46,29 +46,10 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
             </View>
             <View style={pdfStyle.reportsLabelValueWrapper}>
               <ReportPDFLabelValueDisplay
-                label="To Give"
-                value={
-                  pdfProps?.toGive
-                    ? currencyPositionFormatter(pdfProps?.toGive ?? 0)
-                    : null
-                }
-              />
-              <ReportPDFLabelValueDisplay
-                label="To Receive"
-                value={
-                  pdfProps?.paid
-                    ? currencyPositionFormatter(pdfProps?.paid ?? 0)
-                    : null
-                }
-              />
-              <ReportPDFLabelValueDisplay
-                label="Total Amount"
+                label="Type"
                 color="dark"
-                value={
-                  pdfProps?.totalAmount
-                    ? currencyPositionFormatter(pdfProps?.totalAmount ?? 0)
-                    : null
-                }
+                weight="500"
+                value={pdfProps?.transactionType}
               />
             </View>
           </ReportPDFInfoSection>
@@ -83,7 +64,7 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
               <PDFTableHead>Txn Type</PDFTableHead>
               <PDFTableHead>Party Name</PDFTableHead>
               <PDFTableHead>Total</PDFTableHead>
-              <PDFTableHead>Received</PDFTableHead>
+              <PDFTableHead>Rec/Paid Amt</PDFTableHead>
               <PDFTableHead>Balance</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.length > 0 &&
