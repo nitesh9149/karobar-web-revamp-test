@@ -79,7 +79,7 @@ function KeyboardShortCutsPopover({ handleToggleSidebar }) {
     setPaymentOutDialogOpen((prev) => !prev);
   });
 
-  useHotkeys("alt+x,alt+≈", () => {
+  useHotkeys("alt+x", () => {
     closeAllDialog();
     setExpenseDialogOpen((prev) => !prev);
   });
@@ -236,7 +236,7 @@ function KeyboardShortCutsPopover({ handleToggleSidebar }) {
       </Dialog>
 
       <AddEditIncomeExpenseDialogWrapper
-        type="expense"
+        type="income"
         open={expenseDialogOpen}
         onOpenChange={setExpenseDialogOpen}
       />
