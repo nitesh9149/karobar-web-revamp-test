@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Dialog,
   DialogContentBordered,
@@ -8,20 +8,27 @@ import { AddEditPartyForm } from "./add-update-party-form";
 
 function AddEditPartyWithCustomField({
   editMode = false,
+  open,
   onOpenChange,
   children,
 }) {
+  const isControlledRef = useRef(
+    typeof open === "boolean" && typeof onOpenChange === "function"
+  );
+
   const [addEditPartyDialogOpen, setAddEditPartyDialogOpen] = useState(false);
   const [customFieldDialogOpen, setCustomFieldDialogOpen] = useState(false);
   return (
     <Dialog
-      open={addEditPartyDialogOpen}
+      open={isControlledRef.current ? open : addEditPartyDialogOpen}
       onOpenChange={(open) => {
-        setAddEditPartyDialogOpen(open);
+        if (!isControlledRef.current) {
+          setAddEditPartyDialogOpen(open);
+        }
         onOpenChange?.(open);
       }}
     >
-      <DialogTrigger asChild>{children}</DialogTrigger>
+      {children ? <DialogTrigger asChild>{children}</DialogTrigger> : null}
       <DialogContentBordered
         title={editMode ? "Update Party" : "Add New Party"}
         className="max-w-[850px]"
