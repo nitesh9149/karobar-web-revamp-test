@@ -70,7 +70,7 @@ export const VATSalesPdf = ({ reports, pdfProps }) => {
           <PDFTable>
             <PDFTableHeaderRow>
               <PDFTableHead>Invoice No.</PDFTableHead>
-              <PDFTableHead>Party Name</PDFTableHead>
+              <PDFTableHead flexBasis="15%">Party Name</PDFTableHead>
               <PDFTableHead>Taxable Amount</PDFTableHead>
               <PDFTableHead>VAT Amount</PDFTableHead>
               <PDFTableHead>Total Amount</PDFTableHead>
@@ -80,7 +80,7 @@ export const VATSalesPdf = ({ reports, pdfProps }) => {
                 <PDFTableCell>
                   {report?.number || PDF_FALLBACK_TEXT}
                 </PDFTableCell>
-                <PDFTableCell>
+                <PDFTableCell flexBasis="15%">
                   {report?.party_name
                     ? report.party_name
                     : TRANSACTION_PARTY_NAME_MAP[pdfProps?.type] ||

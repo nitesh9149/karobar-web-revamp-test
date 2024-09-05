@@ -147,7 +147,7 @@ const usePDFStyle = () => {
     reportsLabelValueWrapper: {
       display: "flex",
       flexDirection: "column",
-      gap: 6 * scale,
+      gap: 4 * scale,
       alignItems: "flex-start",
       maxWidth: "48%",
     },
@@ -401,12 +401,13 @@ const PDFBodyNormalCompact = ({ children }) => {
   );
 };
 const PDFBodySm = ({ children }) => {
-  const { pdfStyle } = usePDFStyle();
+  const { pdfStyle, scale } = usePDFStyle();
   const fontFamily = getFontFamily(children);
   return (
     <Text
       style={{
         ...pdfStyle.bodySm,
+        fontSize: 7 * scale,
         fontFamily,
       }}
     >
@@ -497,19 +498,23 @@ const PDFTableHeaderRow = ({ children }) => {
   );
 };
 
-const PDFTableHead = ({ children, flexValue = 1 }) => {
-  const { pdfStyle } = usePDFStyle();
+const PDFTableHead = ({ children, flexValue = 1,flexBasis }) => {
+  const { pdfStyle, scale } = usePDFStyle();
   return (
     <View
       style={{
         flex: flexValue,
         paddingHorizontal: 12,
-        paddingVertical: 10,
+        paddingVertical: 8,
+        ...(flexBasis && {
+          flexBasis: flexBasis,
+        }),
       }}
     >
       <Text
         style={{
           ...pdfStyle.bodyMd,
+          fontSize: 7 * scale,
           text: "#65636D",
         }}
       >
@@ -584,25 +589,29 @@ const PDFInvoiceTableHeadCompact = ({
   );
 };
 
-const PDFTableCell = ({ children, flexValue = 1 }) => {
+const PDFTableCell = ({ children, flexValue = 1, flexBasis }) => {
   const fontFamily = getFontFamily(children);
-  const { pdfStyle } = usePDFStyle();
+  const { pdfStyle, scale } = usePDFStyle();
   return (
     <View
       style={{
         flex: flexValue,
         paddingHorizontal: 12,
-        paddingVertical: 10,
+        paddingVertical: 8,
         borderColor: "#E6E3E9",
         borderLeftWidth: 0,
         borderRightWidth: 0,
         borderBottomWidth: 0,
         borderTopWidth: 0.5,
+        ...(flexBasis && {
+          flexBasis: flexBasis,
+        }),
       }}
     >
       <Text
         style={{
           ...pdfStyle.bodySm,
+          fontSize: 7 * scale,
           color: "#211F26",
           fontFamily,
         }}
