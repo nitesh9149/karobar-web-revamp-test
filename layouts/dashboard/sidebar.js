@@ -1,6 +1,5 @@
 import Link from "next/link";
 import Image from "next/image";
-import { useKeyPress } from "@/hooks/use-key-press";
 import { DoubleChevronLeftIcon, MenuIcon } from "@/components/icons";
 import VisuallyHidden from "@/components/ui/visually-hidden";
 import {
@@ -14,7 +13,6 @@ import { useRouter } from "next/router";
 import { cn } from "@/utils";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { PROFILE_TYPES } from "@/data/constants";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
 
@@ -53,6 +51,7 @@ function Sidebar({
   className = "",
 }) {
   const { pathname } = useRouter();
+  const [activeHref, setActiveHref] = useState(() => pathname);
 
   const { business, settings } = useBusinessStore(
     useShallow((state) => ({
@@ -61,22 +60,9 @@ function Sidebar({
     }))
   );
 
-  const [activeHref, setActiveHref] = useState(() => pathname);
-
   const settingHrefs = useMemo(
     () => collectAllHrefs(getSettingLinks(business)),
     [business]
-  );
-
-  const handleKeyPress = useCallback(
-    (event) => {
-      // since \ is used for escaping special character's in javascript
-      // we have to use use two \\ for javascript compiler to treat it as a \ character
-      if (event.ctrlKey && event.key == "\\") {
-        handleToggleSidebar();
-      }
-    },
-    [handleToggleSidebar]
   );
 
   function updateActiveHref(href, expandable) {
@@ -89,8 +75,6 @@ function Sidebar({
       return href;
     });
   }
-
-  useKeyPress("keydown", handleKeyPress);
 
   useEffect(() => {
     if (pathname) {

@@ -32,7 +32,7 @@ export function Header({ handleToggleSidebar, isOpen }) {
           )}
         </AnimatePresence>
         <div className="flex gap-x-3 ml-auto items-center">
-          <KeyboardShortCutsPopover />
+          <KeyboardShortCutsPopover handleToggleSidebar={handleToggleSidebar} />
           <ThemeSwitchButton />
           <UserProfileDropdown />
         </div>
