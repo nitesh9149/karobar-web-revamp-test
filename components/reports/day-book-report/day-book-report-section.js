@@ -1,11 +1,4 @@
 import { SearchInput } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItemWithItemText,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import React, { useState } from "react";
 import {
   Table,
@@ -16,19 +9,14 @@ import {
   TableRow,
   TableSkeleton,
 } from "@/components/ui/table";
-import {
-  DateRangeFilter,
-  useDateRangeFilter,
-} from "@/components/date-range-filter";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { NotFoundSection } from "../not-found-section";
-import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { format } from "date-fns";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { format, isToday, isYesterday } from "date-fns";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { reportTransactionTypes } from "../static-data";
 import { useDaybookReportsOverview } from "@/features/transaction/queries-mutations";
 import { TextHoverCard } from "@/components/hover-cards";
 import { DaybookPdf } from "./day-book-pdf";
@@ -53,6 +41,15 @@ import {
   PaymentDialogContent,
   PaymentForm,
 } from "@/components/sales/payment/payment-form";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { CalendarIcon } from "@/components/icons";
+import { useDateFormatter } from "@/hooks/use-date-formatter";
+import { Button } from "@/components/ui/button";
 
 const DAY_BOOK_COLUMN_MAP = [
   {
@@ -83,21 +80,14 @@ const DAY_BOOK_COLUMN_MAP = [
 
 const DayBookReportSection = () => {
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState(dayBookStatusTypes[0].value);
-  const [type, setSelectedType] = useState(reportTransactionTypes[0].value);
-  const [selectedDate, setSelectedDate] = useDateRangeFilter({
-    keyword: DATE_FILTERS.today,
-  });
+  const [selectedDate, setSelectedDate] = useState(new Date());
 
   const debouncedSearch = useDebounce(search);
   const filterObj = {
-    type: type === "all" ? null : type,
     search: debouncedSearch,
     page_size: 10,
-    invoice_status: status === dayBookStatusTypes[0]?.value ? null : status,
-    start_date: selectedDate?.from
-      ? format(selectedDate.from, "yyyy-MM-dd")
-      : null,
+    start_date: selectedDate ? format(selectedDate, "yyyy-MM-dd") : null,
+    end_date: selectedDate ? format(selectedDate, "yyyy-MM-dd") : null,
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -122,16 +112,14 @@ const DayBookReportSection = () => {
       <div className="h-full mb-6">
         <div className="space-y-4 h-full">
           <ReportSectionHeaders
-            type={type}
             title="Day Book Report"
             filterObj={filterObj}
             pdfProps={{
-              type,
               moneyIn: overview?.money_in,
               moneyOut: overview?.money_out,
               totalAmount: overview?.total_amount,
               totalTransactions: overview?.count,
-              currentDate: selectedDate?.from,
+              currentDate: selectedDate,
             }}
             disabled={isLoading || transactionCount < 1}
             columnMap={DAY_BOOK_COLUMN_MAP}
@@ -148,35 +136,7 @@ const DayBookReportSection = () => {
                 placeholder={`Search entries...`}
               />
             </div>
-            <Select value={type} onValueChange={setSelectedType}>
-              <SelectTrigger intent="outline">
-                <SelectValue placeholder="All Transactions" />
-              </SelectTrigger>
-              <SelectContent>
-                {reportTransactionTypes?.map(({ label, value }) => (
-                  <SelectItemWithItemText key={value} value={value}>
-                    {label}
-                  </SelectItemWithItemText>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={status} onValueChange={setStatus}>
-              <SelectTrigger intent="outline">
-                <SelectValue placeholder="All Status" />
-              </SelectTrigger>
-              <SelectContent>
-                {dayBookStatusTypes?.map(({ label, value }) => (
-                  <SelectItemWithItemText key={value} value={value}>
-                    {label}
-                  </SelectItemWithItemText>
-                ))}
-              </SelectContent>
-            </Select>
-            <DateRangeFilter
-              disabled={true}
-              selected={selectedDate}
-              onSelect={setSelectedDate}
-            />
+            <DayBookDatePicker date={selectedDate} setDate={setSelectedDate} />
           </div>
           <ReportCardWrapper>
             <ReportCard
@@ -343,11 +303,76 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
   );
 };
 
-const dayBookStatusTypes = [
-  { label: "All Status", value: "all" },
-  { label: "Paid", value: "paid" },
-  { label: "Unpaid", value: "unpaid" },
-  { label: "Partially Paid", value: "partial" },
-];
+const DayBookDatePicker = React.forwardRef(
+  (
+    {
+      placeholder = "Pick a date",
+      date,
+      disabled,
+      setDate,
+      prevDateDisabled = false,
+    },
+    ref
+  ) => {
+    const dateFormatter = useDateFormatter();
+    const [open, setOpen] = React.useState(false);
+    return (
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <Button
+            ref={ref}
+            intent="outline"
+            size="2"
+            disabled={disabled}
+            iconEnd={CalendarIcon}
+            className="pl-3 text-default-secondary font-normal h-9 text-14 disabled:hover:text-default-secondary"
+          >
+            {date
+              ? isToday(date)
+                ? "Today"
+                : isYesterday(date)
+                ? "Yesterday"
+                : dateFormatter(date)
+              : placeholder}
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-auto p-0" sideOffset="1">
+          <Calendar
+            defaultMonth={date}
+            initialFocus
+            mode="single"
+            selected={date}
+            onSelect={(date) => {
+              setOpen(false);
+              const currentDateAndTime = new Date();
+              const dateWithTimeAttached = new Date(
+                date.getFullYear(),
+                date.getMonth(),
+                date.getDate(),
+                currentDateAndTime.getHours(),
+                currentDateAndTime.getMinutes(),
+                currentDateAndTime.getSeconds(),
+                currentDateAndTime.getMilliseconds()
+              );
+              setDate(dateWithTimeAttached);
+            }}
+            disabled={
+              prevDateDisabled
+                ? (date) => {
+                    return isBefore(
+                      date,
+                      new Date(new Date().setHours(0, 0, 0, 0))
+                    );
+                  }
+                : false
+            }
+          />
+        </PopoverContent>
+      </Popover>
+    );
+  }
+);
+
+DayBookDatePicker.displayName = "DayBookDatePicker";
 
 export { DayBookReportSection };

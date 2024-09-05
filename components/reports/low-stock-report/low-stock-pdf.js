@@ -27,7 +27,9 @@ export const LowStockPdf = ({ reports, pdfProps }) => {
         <View>
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
-          <ReportPDFInfoSection>
+          <View
+            style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}
+          >
             <View style={pdfStyle.reportsLabelValueWrapper}>
               <Text style={pdfStyle.reportTitle}>Low Stock Report</Text>
             </View>
@@ -38,7 +40,7 @@ export const LowStockPdf = ({ reports, pdfProps }) => {
                 value={pdfProps?.category}
               />
             </View>
-          </ReportPDFInfoSection>
+          </View>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
             infoTitle="Total Items"

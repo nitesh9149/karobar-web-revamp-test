@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 import { formatDate as fd } from "date-fns/format";
-import { formatDistance } from "date-fns";
+import { formatDistance, isEqual } from "date-fns";
 import _debounce from "lodash/debounce";
 import { DATE_FILTERS, LAST_USED_PREFIX_KEY } from "./data/constants";
 import {
@@ -437,9 +437,15 @@ function getFilterKeywordFromDateRange(range) {
   }
 }
 
-const formatReportExcelDate = (date) => {
-  return date ? fd(date, "dd-MM-yyyy") : null;
-};
+function areDatesEqual(date1, date2) {
+  if (!date1 || !date2) {
+    return false;
+  }
+  const d1 = new Date(date1);
+  const d2 = new Date(date2);
+
+  return isEqual(d1, d2);
+}
 
 export {
   cn,
@@ -475,5 +481,5 @@ export {
   formatNumberToMetricPrefix,
   getDateRangeFromFilterKeyword,
   getFilterKeywordFromDateRange,
-  formatReportExcelDate,
+  areDatesEqual,
 };

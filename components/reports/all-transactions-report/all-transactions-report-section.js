@@ -31,7 +31,6 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { reportTransactionTypes } from "../static-data";
 import {
   transactionKeys,
-  useAllTransactionReportsOverview,
   useInfiniteTransactions,
 } from "@/features/transaction/queries-mutations";
 import { getTransactions } from "@/features/transaction/services";
@@ -124,11 +123,6 @@ const AllTransactionsReportSection = () => {
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
     useInfiniteTransactions({ ...filterObj });
 
-  const { data: overview } = useAllTransactionReportsOverview(
-    { ...filterObj },
-    {}
-  );
-
   const transactionCount = data?.pages?.[0]?.count ?? 0;
   const transactionData = data?.pages.flatMap((page) => page.results);
 
@@ -147,17 +141,15 @@ const AllTransactionsReportSection = () => {
       <div className="h-full mb-6">
         <div className="space-y-4 h-full">
           <ReportSectionHeaders
-            type={type}
             title="All Transactions Report"
             filterObj={filterObj}
             pdfProps={{
-              type,
               fromDate: selectedDate?.from,
               toDate: selectedDate?.to,
-              toGive: overview?.paid_amount,
-              paid: overview?.received_amount,
-              totalAmount: overview?.total_amount,
-              totalTransactions: overview?.total_entries,
+              totalTransactions: transactionCount,
+              transactionType:
+                reportTransactionTypes?.find(({ value }) => value === type)
+                  ?.label || "All Transactions",
             }}
             disabled={isLoading || transactionCount < 1}
             columnMap={ALL_TRANSACTIONS_COLUMN_MAP}
@@ -191,25 +183,7 @@ const AllTransactionsReportSection = () => {
               onSelect={setSelectedDate}
             />
           </div>
-          <ReportCardWrapper>
-            <ReportCard
-              amount={overview?.total_entries ?? 0}
-              type="entries"
-              description="Total Entries"
-            />
-            <ReportCard
-              amount={overview?.total_amount ?? 0}
-              description="Total Amount"
-            />
-            <ReportCard
-              amount={overview?.received_amount ?? 0}
-              description="To Receive"
-            />
-            <ReportCard
-              amount={overview?.paid_amount ?? 0}
-              description="To Give"
-            />
-          </ReportCardWrapper>
+
           <div>
             {!isLoading && transactionCount < 1 ? (
               <NotFoundSection />
@@ -225,7 +199,7 @@ const AllTransactionsReportSection = () => {
                     <TableHead>Transaction Type</TableHead>
                     <TableHead>Party Name</TableHead>
                     <TableHead>Total Amount</TableHead>
-                    <TableHead>Received Amount</TableHead>
+                    <TableHead>Rec/Paid Amount</TableHead>
                     <TableHead>Balance Amount</TableHead>
                   </TableRow>
                 </TableHeader>

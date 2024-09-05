@@ -22,45 +22,30 @@ import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-trans
 
 export const VATSalesPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { currencyPositionFormatter, dateFormatter } = useBridgeContext();
+  const { currencyPositionFormatter } = useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
         <View>
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
-          <ReportPDFInfoSection>
-            <View style={pdfStyle.reportsLabelValueWrapper}>
-              <Text style={pdfStyle.reportTitle}>
-                VAT {VAT_REPORT_TYPE_TITLE[pdfProps?.type]} Report
-              </Text>
-              <ReportPDFLabelValueDisplay
-                label="From"
-                type="date"
-                value={
-                  pdfProps?.fromDate ? dateFormatter(pdfProps.fromDate) : null
-                }
-              />
-              <ReportPDFLabelValueDisplay
-                label="To"
-                type="date"
-                value={pdfProps?.toDate ? dateFormatter(pdfProps.toDate) : null}
-              />
-            </View>
-            <View style={pdfStyle.reportsLabelValueWrapper}>
-              <ReportPDFLabelValueDisplay
-                label="Taxable Amount"
-                value={pdfProps?.taxableAmount}
-              />
-              <ReportPDFLabelValueDisplay
-                label="VAT Amount"
-                value={pdfProps?.vatAmount}
-              />
-              <ReportPDFLabelValueDisplay
-                label="Total Amount"
-                value={pdfProps?.totalAmount}
-              />
-            </View>
+          <ReportPDFInfoSection
+            title={`VAT ${VAT_REPORT_TYPE_TITLE[pdfProps?.type]} Report`}
+            fromDate={pdfProps?.fromDate}
+            toDate={pdfProps?.toDate}
+          >
+            <ReportPDFLabelValueDisplay
+              label="Taxable Amount"
+              value={pdfProps?.taxableAmount}
+            />
+            <ReportPDFLabelValueDisplay
+              label="VAT Amount"
+              value={pdfProps?.vatAmount}
+            />
+            <ReportPDFLabelValueDisplay
+              label="Total Amount"
+              value={pdfProps?.totalAmount}
+            />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
@@ -70,7 +55,7 @@ export const VATSalesPdf = ({ reports, pdfProps }) => {
           <PDFTable>
             <PDFTableHeaderRow>
               <PDFTableHead>Invoice No.</PDFTableHead>
-              <PDFTableHead>Party Name</PDFTableHead>
+              <PDFTableHead flexBasis="15%">Party Name</PDFTableHead>
               <PDFTableHead>Taxable Amount</PDFTableHead>
               <PDFTableHead>VAT Amount</PDFTableHead>
               <PDFTableHead>Total Amount</PDFTableHead>
@@ -80,7 +65,7 @@ export const VATSalesPdf = ({ reports, pdfProps }) => {
                 <PDFTableCell>
                   {report?.number || PDF_FALLBACK_TEXT}
                 </PDFTableCell>
-                <PDFTableCell>
+                <PDFTableCell flexBasis="15%">
                   {report?.party_name
                     ? report.party_name
                     : TRANSACTION_PARTY_NAME_MAP[pdfProps?.type] ||

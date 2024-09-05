@@ -27,32 +27,19 @@ export const DiscountPdf = ({ reports, pdfProps }) => {
         <View>
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
-          <ReportPDFInfoSection>
-            <View style={pdfStyle.reportsLabelValueWrapper}>
-              <Text style={pdfStyle.reportTitle}>Discount Report</Text>
-              <ReportPDFLabelValueDisplay
-                label="From"
-                type="date"
-                value={
-                  pdfProps?.fromDate ? dateFormatter(pdfProps.fromDate) : null
-                }
-              />
-              <ReportPDFLabelValueDisplay
-                label="To"
-                type="date"
-                value={pdfProps?.toDate ? dateFormatter(pdfProps.toDate) : null}
-              />
-            </View>
-            <View style={pdfStyle.reportsLabelValueWrapper}>
-              <ReportPDFLabelValueDisplay
-                label="Total Sales Discount"
-                value={pdfProps?.totalSalesDiscount}
-              />
-              <ReportPDFLabelValueDisplay
-                label="Total Purchase Discount"
-                value={pdfProps?.totalPurchaseDiscount}
-              />
-            </View>
+          <ReportPDFInfoSection
+            title="Discount Report"
+            fromDate={pdfProps?.fromDate}
+            toDate={pdfProps?.toDate}
+          >
+            <ReportPDFLabelValueDisplay
+              label="Total Sales Discount"
+              value={pdfProps?.totalSalesDiscount}
+            />
+            <ReportPDFLabelValueDisplay
+              label="Total Purchase Discount"
+              value={pdfProps?.totalPurchaseDiscount}
+            />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo

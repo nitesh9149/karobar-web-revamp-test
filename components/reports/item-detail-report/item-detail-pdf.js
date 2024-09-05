@@ -30,27 +30,11 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
         <View>
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
-          <ReportPDFInfoSection>
-            <View
-              style={{ ...pdfStyle.reportsLabelValueWrapper, maxWidth: "100%" }}
-            >
-              <PDFReportTitle>
-                Item Detail Report of {pdfProps?.itemName}
-              </PDFReportTitle>
-              <ReportPDFLabelValueDisplay
-                label="From"
-                type="date"
-                value={
-                  pdfProps?.fromDate ? dateFormatter(pdfProps.fromDate) : null
-                }
-              />
-              <ReportPDFLabelValueDisplay
-                label="To"
-                type="date"
-                value={pdfProps?.toDate ? dateFormatter(pdfProps.toDate) : null}
-              />
-            </View>
-          </ReportPDFInfoSection>
+          <ReportPDFInfoSection
+            title={`Item Detail Report of ${pdfProps?.itemName}`}
+            fromDate={pdfProps?.fromDate}
+            toDate={pdfProps?.toDate}
+          ></ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
             infoTitle="Total Activity"
@@ -60,7 +44,7 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
             <PDFTableHeaderRow>
               <PDFTableHead>Date</PDFTableHead>
               <PDFTableHead>Txn Type</PDFTableHead>
-              <PDFTableHead>Party Name</PDFTableHead>
+              <PDFTableHead flexBasis="15%">Party Name</PDFTableHead>
               <PDFTableHead>Quantity</PDFTableHead>
               <PDFTableHead>Closing Quantity</PDFTableHead>
             </PDFTableHeaderRow>
@@ -78,7 +62,7 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
                       }`
                     : TABLE_FALLBACK_TEXT}
                 </PDFTableCell>
-                <PDFTableCell>
+                <PDFTableCell flexBasis="15%">
                   {report?.party_name
                     ? report.party_name
                     : TRANSACTION_PARTY_NAME_MAP[report?.type] ||
