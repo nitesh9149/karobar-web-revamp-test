@@ -329,23 +329,6 @@ const IncomeExpenseForm = ({
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>{typeTitle} Category</FormLabel>
-                      <Input
-                        intent="transparent"
-                        autoFocus={!editMode}
-                        placeholder="Search for category"
-                        {...field}
-                      />
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                {/* <FormField
-                  control={form.control}
-                  name="category"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{typeTitle} Category</FormLabel>
                       <IncomeExpenseCategorySelect
                         {...field}
                         disabled={disableField}
@@ -356,7 +339,7 @@ const IncomeExpenseForm = ({
                       <FormMessage />
                     </FormItem>
                   )}
-                /> */}
+                />
                 <AddEditIncomeExpenseItem
                   disabled={disableField}
                   editMode={editMode}

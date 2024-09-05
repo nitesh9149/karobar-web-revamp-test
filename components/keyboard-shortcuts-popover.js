@@ -74,15 +74,19 @@ function KeyboardShortCutsPopover({ handleToggleSidebar }) {
     setPaymentInDialogOpen((prev) => !prev);
   });
 
-  useHotkeys("alt+x", () => {
+  useHotkeys("alt+o", () => {
     closeAllDialog();
     setPaymentOutDialogOpen((prev) => !prev);
   });
 
-  useHotkeys("alt+o", () => {
-    closeAllDialog();
-    setExpenseDialogOpen((prev) => !prev);
-  });
+  useHotkeys(
+    "alt+e",
+    () => {
+      closeAllDialog();
+      setExpenseDialogOpen((prev) => !prev);
+    },
+    { preventDefault: true }
+  );
 
   useHotkeys("alt+n", () => {
     closeAllDialog();
