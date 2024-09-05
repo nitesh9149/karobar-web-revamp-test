@@ -125,7 +125,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
                   </div>
                   <div>
                     <BodySm>
-                      {item?.purchase_price
+                      {item?.purchase_price && item?.item_type !== "service"
                         ? currencyFormatter(item.purchase_price)
                         : TABLE_FALLBACK_TEXT}
                     </BodySm>

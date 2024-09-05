@@ -69,6 +69,7 @@ import {
   INVOICE_TYPE_NUMBER,
   INVOICE_TYPE_LINK,
   INVOICE_TYPE_MESSAGE_TITLE,
+  INVOICE_TYPE_TITLE_CASH,
 } from "../create-edit-invoice-form";
 import Image from "next/image";
 import {
@@ -194,7 +195,7 @@ const SalesTableRow = ({ sale, isQuotation }) => {
           </div>
         </TableCell>
         <TableCell>
-          {party_details?.name ? party_details?.name : CASH_TITLE[type]}
+          {party_details?.name ? party_details?.name : INVOICE_TYPE_TITLE_CASH[type]}
         </TableCell>
         <TableCell>
           <DateTooltip date={date} />
@@ -322,10 +323,7 @@ const SalesDialogContent = ({
     (account) => account.idx == invoiceSettings?.defaultAccount
   );
 
-  const subtotal =
-    Number(invoiceDetails?.billing_total) > 0
-      ? Number(invoiceDetails?.billing_total)
-      : Number(invoiceDetails?.total_amount);
+  const subtotal = Number(invoiceDetails?.billing_total);
   const discountAmount = Number(invoiceDetails?.details.discount_amount);
   const discountPercent = Number(invoiceDetails?.details.discount_amount)
     ? (Number(invoiceDetails?.details.discount_amount) / subtotal) * 100
@@ -382,7 +380,7 @@ const SalesDialogContent = ({
                       </BodyMd>
                       <BodyMd className="font-medium">
                         {capitalize(invoiceDetails?.party_details.name) ||
-                          CASH_TITLE[type]}
+                          INVOICE_TYPE_TITLE_CASH[type]}
                       </BodyMd>
                     </li>
                     {invoiceDetails?.party_details.phone_number && (
@@ -507,12 +505,15 @@ const SalesDialogContent = ({
                             <TableCell className="border-r border-soft">
                               {currencyFormatter(item.rate)}
                             </TableCell>
-                            {showDiscountColumn && <TableCell className="border-r border-soft">
-                              {currencyFormatter(item?.discount_amount)} {"  "}
-                              <span className="text-default-secondary text-12">{`(${Number(
-                                discountPercent.toFixed(2)
-                              )}%)`}</span>
-                            </TableCell>}
+                            {showDiscountColumn && (
+                              <TableCell className="border-r border-soft">
+                                {currencyFormatter(item?.discount_amount)}{" "}
+                                {"  "}
+                                <span className="text-default-secondary text-12">{`(${Number(
+                                  discountPercent.toFixed(2)
+                                )}%)`}</span>
+                              </TableCell>
+                            )}
                             <TableCell>
                               {currencyFormatter(itemTotal)}
                             </TableCell>
@@ -612,7 +613,11 @@ const SalesDialogContent = ({
                         Total Amount:
                       </BodyMd>
                       <BodyMd className="font-medium">
-                        {currencyFormatter(totalAmount)}
+                        {currencyFormatter(
+                          totalAmount > 0
+                            ? totalAmount
+                            : Number(invoiceDetails?.total_amount)
+                        )}
                       </BodyMd>
                     </li>
                     {receivedAmount > 0 &&
@@ -913,11 +918,4 @@ const SalesDialogSkeleton = () => {
   );
 };
 
-const CASH_TITLE = {
-  sale: "Cash Sale",
-  "sale-return": "Cash Sale",
-  purchase: "Cash Purchase",
-  "purchase-return": "Cash Purchase",
-};
-
-export { SalesTable, ViewDueAmountAndPeriod, SalesDialogContent, CASH_TITLE };
+export { SalesTable, ViewDueAmountAndPeriod, SalesDialogContent };

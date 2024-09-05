@@ -24,8 +24,8 @@ import { capitalize } from "@/utils";
 import {
   INVOICE_TYPE_AMOUNT,
   INVOICE_TYPE_NUMBER,
+  INVOICE_TYPE_TITLE_CASH,
 } from "./create-edit-invoice-form";
-import { CASH_TITLE } from "./sales-invoices/sales-table";
 
 const InfoText = ({ label, value }) => {
   const { scale, pdfStyle } = usePDFStyle();
@@ -81,7 +81,7 @@ const InvoiceDetailsection = ({
               label="Party:"
               value={
                 capitalize(invoiceDetails?.party_details.name) ||
-                CASH_TITLE[invoiceDetails?.type]
+                INVOICE_TYPE_TITLE_CASH[invoiceDetails?.type]
               }
             />
             <InfoText
@@ -163,7 +163,7 @@ const InvoiceDetailsection = ({
             label="Party"
             value={
               invoiceDetails?.party_details?.name ||
-              CASH_TITLE[invoiceDetails?.type]
+              INVOICE_TYPE_TITLE_CASH[invoiceDetails?.type]
             }
           />
           <InfoTextCompact
@@ -524,10 +524,7 @@ const BillingDetailSection = ({ invoiceDetails }) => {
   );
   const roundOff = Number(invoiceDetails?.details.round_off);
   const receivedAmount = Number(invoiceDetails?.used_amount);
-  const subtotal =
-    Number(invoiceDetails?.billing_total) > 0
-      ? Number(invoiceDetails?.billing_total)
-      : Number(invoiceDetails?.total_amount);
+  const subtotal = Number(invoiceDetails?.billing_total);
   const discountAmount = Number(invoiceDetails?.details.discount_amount);
   const discountPercent = discountAmount
     ? (discountAmount / subtotal) * 100
@@ -589,7 +586,11 @@ const BillingDetailSection = ({ invoiceDetails }) => {
 
       <View style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
         <PDFBodySm style={{ width: "90px" }}>Total Amount:</PDFBodySm>
-        <PDFBodyNormal>{currencyPositionFormatter(totalAmount)}</PDFBodyNormal>
+        <PDFBodyNormal>
+          {currencyPositionFormatter(
+            totalAmount > 0 ? totalAmount : Number(invoiceDetails?.total_amount)
+          )}
+        </PDFBodyNormal>
       </View>
       {receivedAmount > 0 && invoiceDetails.party_details?.name && (
         <View style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
@@ -625,10 +626,7 @@ const BillingDetailSectionCompact = ({ invoiceDetails }) => {
   );
   const roundOff = Number(invoiceDetails?.details.round_off);
   const receivedAmount = Number(invoiceDetails?.used_amount);
-  const subtotal =
-    Number(invoiceDetails?.billing_total) > 0
-      ? Number(invoiceDetails?.billing_total)
-      : Number(invoiceDetails?.total_amount);
+  const subtotal = Number(invoiceDetails?.billing_total);
   const discountAmount = Number(invoiceDetails?.details.discount_amount);
   const discountedAmount = subtotal - discountAmount;
   const discountPercent = discountAmount
@@ -702,7 +700,9 @@ const BillingDetailSectionCompact = ({ invoiceDetails }) => {
           Total Amount:
         </PDFBodySmCompact>
         <PDFBodyNormalCompact>
-          {currencyPositionFormatter(totalAmount)}
+          {currencyPositionFormatter(
+            totalAmount > 0 ? totalAmount : Number(invoiceDetails?.total_amount)
+          )}
         </PDFBodyNormalCompact>
       </View>
       {receivedAmount > 0 && invoiceDetails.party_details?.name && (
