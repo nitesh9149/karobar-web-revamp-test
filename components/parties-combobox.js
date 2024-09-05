@@ -20,6 +20,7 @@ import {
   useCreateOrUpdateParty,
   useInfinitePartiesList,
 } from "@/features/parties/queries-mutations";
+import { INVOICE_TYPE_TITLE_CASH } from "./sales/create-edit-invoice-form";
 
 const PartiesCombobox = React.forwardRef(function (
   {
@@ -39,8 +40,6 @@ const PartiesCombobox = React.forwardRef(function (
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebounce(query);
   const currencyFormatter = useCurrencyPositionFormatter();
-
-  const isPurchase = type === "purchase" || type === "purchase-return";
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
     useInfinitePartiesList({
@@ -110,12 +109,12 @@ const PartiesCombobox = React.forwardRef(function (
             const typedValue = event.target.value;
             if (
               typedValue.toLowerCase() ===
-                `cash ${isPurchase ? "purchase" : "sale"}` &&
+                INVOICE_TYPE_TITLE_CASH[type].toLowerCase() &&
               viewOnCashItem
             ) {
               onChange({
                 idx: "cash",
-                name: `Cash ${isPurchase ? "Purchase" : "Sale"}`,
+                name: INVOICE_TYPE_TITLE_CASH[type],
               });
             }
             setQuery(event.target.value);
@@ -136,7 +135,12 @@ const PartiesCombobox = React.forwardRef(function (
         {query.length > 0 && partiesCount < 1 ? (
           <ComboboxItem
             className="break-all"
-            value={{ idx: null, name: debouncedQuery, balance: 0 }}
+            value={
+              query.toLowerCase() ===
+              INVOICE_TYPE_TITLE_CASH[type].toLowerCase()
+                ? { idx: "cash", name: INVOICE_TYPE_TITLE_CASH[type] }
+                : { idx: null, name: debouncedQuery, balance: 0 }
+            }
           >
             <span className="mr-2">
               <PlusIcon />
@@ -154,7 +158,7 @@ const PartiesCombobox = React.forwardRef(function (
                 className="break-all"
                 value={{
                   idx: "cash",
-                  name: `Cash ${isPurchase ? "Purchase" : "Sale"}`,
+                  name: INVOICE_TYPE_TITLE_CASH[type],
                 }}
               >
                 <div className="flex justify-start gap-2 items-center">
@@ -166,7 +170,7 @@ const PartiesCombobox = React.forwardRef(function (
                     className="rounded-3"
                   />
                   <BodySm className="text-default">
-                    {`Cash ${isPurchase ? "Purchase" : "Sale"}`}
+                    {INVOICE_TYPE_TITLE_CASH[type]}
                   </BodySm>
                 </div>
               </ComboboxItem>

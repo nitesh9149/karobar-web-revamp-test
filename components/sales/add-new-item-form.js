@@ -387,10 +387,10 @@ const AddnewItemForm = ({
                       <FormItem>
                         <FormLabel>Conversion Rate</FormLabel>
                         <FormControl>
-                          <Input
-                            type="number"
+                          <PositiveDecimalInput
+                            decimalPlace={3}
                             intent="transparent"
-                            placeholder="eg. 10"
+                            placeholder="eg. 1"
                             {...field}
                           />
                         </FormControl>
@@ -411,12 +411,12 @@ const AddnewItemForm = ({
                             </svg>
                           </span>
                           <span>
-                          1 {primaryShort}{" "}
-                          <span className="text-default-secondary">
-                            = {field.value || "?"}{" "}
-                            {watchSecondaryUnit ? secondaryShort : "?"}
+                            1 {primaryShort}{" "}
+                            <span className="text-default-secondary">
+                              = {field.value || "?"}{" "}
+                              {watchSecondaryUnit ? secondaryShort : "?"}
+                            </span>
                           </span>
-                        </span>
                         </div>
                       </FormItem>
                     )}
