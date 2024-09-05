@@ -71,7 +71,6 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
       value={value}
       disabled={createCategoryMutation.isPending || disabled}
       onChange={(value) => {
-        console.log("onIncomeExpenseInputChange", value);
         if (query?.length > 100) {
           return toast({
             intent: "destructiveOutline",
@@ -91,7 +90,10 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
           intent="transparent"
           placeholder={placeholder}
           displayValue={(val) => val?.name}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            console.log("onIncomeExpenseInputChange", value, event);
+            setQuery(event.target.value);
+          }}
           {...props}
         />
       </FormControl>
