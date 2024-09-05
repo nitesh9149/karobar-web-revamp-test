@@ -106,8 +106,6 @@ function CreateEditInvoiceForm({
 
   const submitBtnRef = useRef();
 
-  const isPurchase = type === "purchase" || type === "purchase-return";
-
   const isQuotation = type === "estimate";
 
   const showPerfixSelect =
@@ -184,7 +182,7 @@ function CreateEditInvoiceForm({
         balance: transactionDetail?.party_details.balance,
       }
     : editMode || transactionSettings.setCashSaleByDefault
-    ? { idx: "cash", name: `Cash ${isPurchase ? "Purchase" : "Sale"}` }
+    ? { idx: "cash", name: INVOICE_TYPE_TITLE_CASH[type] }
     : "";
 
   const discountPercentFromTransactionDetail =
@@ -369,7 +367,7 @@ function CreateEditInvoiceForm({
     (item) => Number(item.quantity) > 0 || Number(item.rate) > 0
   );
   useEffect(() => {
-    if (!showAdditionalDetails) {
+    if (!showAdditionalDetails && invoiceItems.length) {
       setShowDiscount(false);
       setValue("discount", {
         discountPercent: "",
@@ -389,7 +387,7 @@ function CreateEditInvoiceForm({
     if (prevSerialNumber) {
       setValue("invoiceNumber", prevSerialNumber);
     }
-  }, [showAdditionalDetails, setValue, prevSerialNumber]);
+  }, [showAdditionalDetails, invoiceItems.length, setValue, prevSerialNumber]);
 
   const createOrUpdateSalesMutation = useCreateOrUpdateSales({
     editMode,
@@ -897,22 +895,23 @@ function CreateEditInvoiceForm({
                                   value={value.discountAmount}
                                   onChange={(value) => {
                                     setIsDiscountAmountFocused(true);
-                                    let discountPercentValue =
-                                      value && subtotal
+                                    if (subtotal) {
+                                      let discountPercentValue = value
                                         ? Number(
                                             ((value / subtotal) * 100).toFixed(
                                               2
                                             )
                                           )
                                         : "";
-                                    if (discountPercentValue > 100) {
-                                      discountPercentValue = 100;
-                                      value = subtotal;
+                                      if (discountPercentValue > 100) {
+                                        discountPercentValue = 100;
+                                        value = subtotal;
+                                      }
+                                      onChange({
+                                        discountPercent: discountPercentValue,
+                                        discountAmount: value,
+                                      });
                                     }
-                                    onChange({
-                                      discountPercent: discountPercentValue,
-                                      discountAmount: value,
-                                    });
                                   }}
                                 />
                                 <IconButton
@@ -1636,6 +1635,13 @@ const INVOICE_TYPE_TITLE = {
   "purchase-return": "Purchase Return",
 };
 
+const INVOICE_TYPE_TITLE_CASH = {
+  sale: "Cash Sale",
+  "sale-return": "Cash Sale Return",
+  purchase: "Cash Purchase",
+  "purchase-return": "Cash Purchase Return",
+};
+
 const INVOICE_TYPE_MESSAGE_TITLE = {
   sale: "Sales invoice",
   "sale-return": "Sales return",
@@ -1674,4 +1680,5 @@ export {
   INVOICE_TYPE_LINK,
   INVOICE_TYPE_NUMBER,
   INVOICE_TYPE_AMOUNT,
+  INVOICE_TYPE_TITLE_CASH,
 };
