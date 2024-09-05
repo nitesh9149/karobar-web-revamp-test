@@ -9,7 +9,7 @@ import {
 } from "./ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import { BodyMd, HeadingLg, HeadingMd } from "./ui/typography";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useState } from "react";
 import {
   PaymentDialogContent,
   PaymentForm,
@@ -69,7 +69,7 @@ function KeyboardShortCutsPopover({ handleToggleSidebar }) {
     enabled: !isPersonalFinance,
   });
 
-  useHotkeys("alt+i", () => {
+  useHotkeys("alt+x", () => {
     closeAllDialog();
     setPaymentInDialogOpen((prev) => !prev);
   });
@@ -79,10 +79,10 @@ function KeyboardShortCutsPopover({ handleToggleSidebar }) {
     setPaymentOutDialogOpen((prev) => !prev);
   });
 
-  useHotkeys("alt+x", () => {
-    closeAllDialog();
-    setExpenseDialogOpen((prev) => !prev);
-  });
+  // useHotkeys("alt+x", () => {
+  //   closeAllDialog();
+  //   setExpenseDialogOpen((prev) => !prev);
+  // });
 
   useHotkeys("alt+n", () => {
     closeAllDialog();

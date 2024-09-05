@@ -94,9 +94,9 @@ const IncomeExpenseForm = ({
   initialDisableField,
   ...props
 }) => {
+  const { toast } = useToast();
   const [disableField, setDisableField] = useState(initialDisableField);
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
-  const { toast } = useToast();
 
   const {
     data: expenseTransactionDetail,
