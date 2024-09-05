@@ -1,9 +1,7 @@
 import { authAxios } from "@/lib/axios";
-import { sleep } from "@/utils";
 
 function getReportsIncomeExpenseTransactions(params) {
   return async ({ pageParam }) => {
-    await sleep(2000);
     const response = await authAxios.get("/reports/income-expense/", {
       params: { page: pageParam, ...params },
     });
