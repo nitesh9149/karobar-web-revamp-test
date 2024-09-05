@@ -27,6 +27,8 @@ import { AddEditIncomeExpenseDialog } from "@/features/income-expense/components
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { DialogTrigger } from "@radix-ui/react-dialog";
 import { Button } from "react-day-picker";
+import { PlusIcon } from "@/components/icons";
+import { INCOME_EXPENSE_TYPE_TITLE_MAPPING } from "@/features/income-expense/components/add-edit-income-expense-form";
 
 export default function IncomesPage() {
   const [searchTerm, setSearchTerm] = useState("");
