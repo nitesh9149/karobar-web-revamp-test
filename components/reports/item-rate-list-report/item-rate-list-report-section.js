@@ -88,6 +88,7 @@ const StockRateListReportSection = () => {
     page_size: 10,
     category: category === "all" ? null : category,
     columns,
+    ordering: "name",
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =

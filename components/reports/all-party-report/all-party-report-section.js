@@ -67,6 +67,7 @@ const ALlPartyReportSection = () => {
     page_size: 10,
     party_type: partyType === "all" ? null : partyType,
     amount_type: dueType === "all" ? null : dueType,
+    ordering: "name",
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
