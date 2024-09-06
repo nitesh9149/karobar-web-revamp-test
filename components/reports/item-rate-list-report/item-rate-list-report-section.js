@@ -41,28 +41,32 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ChevronDown } from "@/components/icons";
 import { Label } from "@/components/ui/label";
-import { cn } from "@/utils";
 import { useRouter } from "next/router";
 
-const STOCK_RATE_COLUMN_MAP = [
-  { column: "Item Name", accessor: (value) => value?.name },
-  {
-    column: "Purchase Price",
-    accessor: (value) => value?.purchase_price,
-  },
-  {
-    column: "Sales Price",
-    accessor: (value) => value?.sales_price,
-  },
-  {
-    column: "MRP",
-    accessor: (value) => value?.market_price,
-  },
-  {
-    column: "Wholesale Price",
-    accessor: (value) => value?.wholesale_price,
-  },
-];
+const STOCK_RATE_COLUMN_MAP = (columns) =>
+  [
+    { column: "Item Name", accessor: (value) => value?.name },
+    columns.includes("Sales Price") && {
+      column: "Sales Price",
+      accessor: (value) => value?.sales_price,
+      type: "amount",
+    },
+    columns.includes("Purchase Price") && {
+      column: "Purchase Price",
+      accessor: (value) => value?.purchase_price,
+      type: "amount",
+    },
+    columns.includes("MRP") && {
+      column: "MRP",
+      accessor: (value) => value?.market_price,
+      type: "amount",
+    },
+    columns.includes("Wholesale Price") && {
+      column: "Wholesale Price",
+      accessor: (value) => value?.wholesale_price,
+      type: "amount",
+    },
+  ].filter(Boolean);
 
 const ITEM_RATE_COLUMN_OPTIONS = [
   "Sales Price",
@@ -85,6 +89,8 @@ const StockRateListReportSection = () => {
     category: category === "all" ? null : category,
     columns,
   };
+
+  console.log(STOCK_RATE_COLUMN_MAP(columns));
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
     useReportsStockRate(
@@ -120,7 +126,7 @@ const StockRateListReportSection = () => {
               "All Category",
             columns,
           }}
-          columnMap={STOCK_RATE_COLUMN_MAP}
+          columnMap={STOCK_RATE_COLUMN_MAP(columns)}
           fetchFn={getReportsStockRate}
           querykeyFn={stockReportsKeys.stockRateInfiniteList}
           pdfComponent={ItemRateListPdf}
@@ -166,11 +172,11 @@ const StockRateListReportSection = () => {
             <TableHeader>
               <TableRow>
                 <TableHead>Item Name</TableHead>
-                {columns.includes("Purchase Price") && (
-                  <TableHead>Purchase Price</TableHead>
-                )}
                 {columns.includes("Sales Price") && (
                   <TableHead>Sales Price</TableHead>
+                )}
+                {columns.includes("Purchase Price") && (
+                  <TableHead>Purchase Price</TableHead>
                 )}
                 {columns.includes("MRP") && <TableHead>MRP</TableHead>}
                 {columns.includes("Wholesale Price") && (
@@ -205,17 +211,17 @@ const StockRateListReportSection = () => {
                           TABLE_FALLBACK_TEXT
                         )}
                       </TableCell>
-                      {columns.includes("Purchase Price") && (
-                        <TableCell>
-                          {purchase_price
-                            ? currencyPositionFormatter(purchase_price)
-                            : TABLE_FALLBACK_TEXT}
-                        </TableCell>
-                      )}
                       {columns.includes("Sales Price") && (
                         <TableCell>
                           {sales_price
                             ? currencyPositionFormatter(sales_price)
+                            : TABLE_FALLBACK_TEXT}
+                        </TableCell>
+                      )}
+                      {columns.includes("Purchase Price") && (
+                        <TableCell>
+                          {purchase_price
+                            ? currencyPositionFormatter(purchase_price)
                             : TABLE_FALLBACK_TEXT}
                         </TableCell>
                       )}
@@ -255,17 +261,17 @@ const ColumnsCombobox = ({ value, onChange, options }) => {
       <PopoverTrigger asChild>
         <Button
           intent="outline"
-          className={cn(
-            "text-default-tertiary font-normal",
-            open && "text-default"
-          )}
+          className="text-default font-normal"
           size="2"
           iconEnd={ChevronDown}
         >
-          Rate List
+          Select Rate List
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[210px] bg-background p-2" align="start">
+      <PopoverContent
+        className="w-[210px] bg-background p-2 border border-border"
+        align="start"
+      >
         <div>
           {options.map((option) => (
             <div key={option} className="flex gap-2 p-1.5">

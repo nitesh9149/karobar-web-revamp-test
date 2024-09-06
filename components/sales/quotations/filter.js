@@ -14,11 +14,11 @@ import { DateRangeFilter } from "@/components/date-range-filter";
 const sortByOptions = [
   {
     label: "Latest",
-    value: "-created_on",
+    value: "-date",
   },
   {
     label: "Oldest",
-    value: "created_on",
+    value: "date",
   },
   {
     label: "Amount: Low to High",

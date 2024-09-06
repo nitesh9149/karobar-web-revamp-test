@@ -16,6 +16,7 @@ export function RemarkHoverCard({ remark, className }) {
 }
 
 export function TextHoverCard({ text, className }) {
+  if (!text) return null;
   return (
     <HoverCard>
       <HoverCardTrigger

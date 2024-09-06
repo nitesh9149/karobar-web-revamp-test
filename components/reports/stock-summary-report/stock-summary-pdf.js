@@ -26,10 +26,10 @@ export const StockSummaryPdf = ({ reports, pdfProps }) => {
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
         <View>
-          <PDFHeaderSection />
+          <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection>
-            <View style={pdfStyle.flexCol}>
+            <View style={pdfStyle.reportsLabelValueWrapper}>
               <Text style={pdfStyle.reportTitle}>Stock Summary</Text>
               <ReportPDFLabelValueDisplay
                 label="From"
@@ -44,7 +44,7 @@ export const StockSummaryPdf = ({ reports, pdfProps }) => {
                 value={pdfProps?.toDate ? dateFormatter(pdfProps.toDate) : null}
               />
             </View>
-            <View style={pdfStyle.flexCol}>
+            <View style={pdfStyle.reportsLabelValueWrapper}>
               <ReportPDFLabelValueDisplay
                 label="Category"
                 color="dark"

@@ -2,6 +2,7 @@ import {
   PDF_FALLBACK_TEXT,
   PDFBodyMd,
   PDFHeaderSection,
+  PDFReportTitle,
   PDFTable,
   PDFTableCell,
   PDFTableHead,
@@ -18,6 +19,7 @@ import {
   ReportPDFTableInfo,
 } from "../reports-pdf-components";
 import { useBridgeContext } from "@/context/bridge-context";
+import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-transactions-report-section";
 
 export const ItemDetailPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
@@ -26,30 +28,13 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
         <View>
-          <PDFHeaderSection />
+          <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
-          <ReportPDFInfoSection>
-            <View
-              style={{ ...pdfStyle.reportsLabelValueWrapper, maxWidth: "100%" }}
-            >
-              <Text style={pdfStyle.reportTitle}>
-                Item Detail Report of{" "}
-                <PDFBodyMd>{pdfProps?.itemName}</PDFBodyMd>
-              </Text>
-              <ReportPDFLabelValueDisplay
-                label="From"
-                type="date"
-                value={
-                  pdfProps?.fromDate ? dateFormatter(pdfProps.fromDate) : null
-                }
-              />
-              <ReportPDFLabelValueDisplay
-                label="To"
-                type="date"
-                value={pdfProps?.toDate ? dateFormatter(pdfProps.toDate) : null}
-              />
-            </View>
-          </ReportPDFInfoSection>
+          <ReportPDFInfoSection
+            title={`Item Detail Report of ${pdfProps?.itemName}`}
+            fromDate={pdfProps?.fromDate}
+            toDate={pdfProps?.toDate}
+          ></ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
             infoTitle="Total Activity"
@@ -59,7 +44,7 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
             <PDFTableHeaderRow>
               <PDFTableHead>Date</PDFTableHead>
               <PDFTableHead>Txn Type</PDFTableHead>
-              <PDFTableHead>Party Name</PDFTableHead>
+              <PDFTableHead flexBasis="15%">Party Name</PDFTableHead>
               <PDFTableHead>Quantity</PDFTableHead>
               <PDFTableHead>Closing Quantity</PDFTableHead>
             </PDFTableHeaderRow>
@@ -77,8 +62,11 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
                       }`
                     : TABLE_FALLBACK_TEXT}
                 </PDFTableCell>
-                <PDFTableCell>
-                  {report?.party_name || PDF_FALLBACK_TEXT}
+                <PDFTableCell flexBasis="15%">
+                  {report?.party_name
+                    ? report.party_name
+                    : TRANSACTION_PARTY_NAME_MAP[report?.type] ||
+                      PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
                   {report?.type === "reduce" ||

@@ -1,11 +1,4 @@
 import { SearchInput } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItemWithItemText,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import React, { useState } from "react";
 import {
   Table,
@@ -16,19 +9,14 @@ import {
   TableRow,
   TableSkeleton,
 } from "@/components/ui/table";
-import {
-  DateRangeFilter,
-  useDateRangeFilter,
-} from "@/components/date-range-filter";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { NotFoundSection } from "../not-found-section";
-import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { format } from "date-fns";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { format, isToday, isYesterday } from "date-fns";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { reportTransactionTypes } from "../static-data";
 import { useDaybookReportsOverview } from "@/features/transaction/queries-mutations";
 import { TextHoverCard } from "@/components/hover-cards";
 import { DaybookPdf } from "./day-book-pdf";
@@ -38,6 +26,30 @@ import {
 } from "@/features/reports/queries-mutations";
 import { getReportsDayBook } from "@/features/reports/services";
 import { keepPreviousData } from "@tanstack/react-query";
+import {
+  TRANSACTION_PARTY_NAME_MAP,
+  TRANSACTIONS_URL_MAP,
+} from "../all-transactions-report/all-transactions-report-section";
+import { useRouter } from "next/router";
+import { Dialog } from "@/components/ui/dialog";
+import {
+  IncomeExpenseDialogContent,
+  IncomeExpenseForm,
+} from "@/features/income-expense/components/add-edit-income-expense-form";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import {
+  PaymentDialogContent,
+  PaymentForm,
+} from "@/components/sales/payment/payment-form";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { CalendarIcon } from "@/components/icons";
+import { useDateFormatter } from "@/hooks/use-date-formatter";
+import { Button } from "@/components/ui/button";
 
 const DAY_BOOK_COLUMN_MAP = [
   {
@@ -47,7 +59,10 @@ const DAY_BOOK_COLUMN_MAP = [
   },
   {
     column: "Party Name",
-    accessor: (value) => value?.party_name,
+    accessor: (value) =>
+      value?.party_name
+        ? value.party_name
+        : TRANSACTION_PARTY_NAME_MAP[value?.type] || "",
   },
   {
     column: "Total Amount",
@@ -64,29 +79,22 @@ const DAY_BOOK_COLUMN_MAP = [
 ];
 
 const DayBookReportSection = () => {
-  const currencyFormatter = useCurrencyPositionFormatter();
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState(dayBookStatusTypes[0].value);
-  const [type, setSelectedType] = useState(reportTransactionTypes[0].value);
-  const [selectedDate, setSelectedDate] = useDateRangeFilter({
-    keyword: DATE_FILTERS.today,
-  });
+  const [selectedDate, setSelectedDate] = useState(new Date());
 
   const debouncedSearch = useDebounce(search);
   const filterObj = {
-    type: type === "all" ? null : type,
     search: debouncedSearch,
     page_size: 10,
-    invoice_status: status === dayBookStatusTypes[0]?.value ? null : status,
-    start_date: selectedDate?.from
-      ? format(selectedDate.from, "yyyy-MM-dd")
-      : null,
+    start_date: selectedDate ? format(selectedDate, "yyyy-MM-dd") : null,
+    end_date: selectedDate ? format(selectedDate, "yyyy-MM-dd") : null,
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
     useReportsDayBook({ ...filterObj }, { placeholderData: keepPreviousData });
 
   const { data: overview } = useDaybookReportsOverview({ ...filterObj }, {});
+  const { data: paymentMethods } = usePaymentAccounts();
 
   const transactionCount = data?.pages?.[0]?.count ?? 0;
   const transactionData = data?.pages.flatMap((page) => page.results);
@@ -104,16 +112,14 @@ const DayBookReportSection = () => {
       <div className="h-full mb-6">
         <div className="space-y-4 h-full">
           <ReportSectionHeaders
-            type={type}
             title="Day Book Report"
             filterObj={filterObj}
             pdfProps={{
-              type,
               moneyIn: overview?.money_in,
               moneyOut: overview?.money_out,
               totalAmount: overview?.total_amount,
               totalTransactions: overview?.count,
-              currentDate: selectedDate?.from,
+              currentDate: selectedDate,
             }}
             disabled={isLoading || transactionCount < 1}
             columnMap={DAY_BOOK_COLUMN_MAP}
@@ -130,35 +136,7 @@ const DayBookReportSection = () => {
                 placeholder={`Search entries...`}
               />
             </div>
-            <Select value={type} onValueChange={setSelectedType}>
-              <SelectTrigger intent="outline">
-                <SelectValue placeholder="All Transactions" />
-              </SelectTrigger>
-              <SelectContent>
-                {reportTransactionTypes?.map(({ label, value }) => (
-                  <SelectItemWithItemText key={value} value={value}>
-                    {label}
-                  </SelectItemWithItemText>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={status} onValueChange={setStatus}>
-              <SelectTrigger intent="outline">
-                <SelectValue placeholder="All Status" />
-              </SelectTrigger>
-              <SelectContent>
-                {dayBookStatusTypes?.map(({ label, value }) => (
-                  <SelectItemWithItemText key={value} value={value}>
-                    {label}
-                  </SelectItemWithItemText>
-                ))}
-              </SelectContent>
-            </Select>
-            <DateRangeFilter
-              disabled={true}
-              selected={selectedDate}
-              onSelect={setSelectedDate}
-            />
+            <DayBookDatePicker date={selectedDate} setDate={setSelectedDate} />
           </div>
           <ReportCardWrapper>
             <ReportCard
@@ -201,53 +179,13 @@ const DayBookReportSection = () => {
                   {isLoading ? (
                     <TableSkeleton col={5} />
                   ) : (
-                    transactionData?.map(
-                      ({
-                        idx,
-                        party_name,
-                        type_title,
-                        number,
-                        total_amount,
-                        money_in,
-                        money_out,
-                      }) => (
-                        <TableRow key={idx}>
-                          <TableCell>
-                            {type_title ? (
-                              <TextHoverCard
-                                text={`${type_title} ${
-                                  number ? `#${number}` : ""
-                                }`}
-                              />
-                            ) : (
-                              TABLE_FALLBACK_TEXT
-                            )}{" "}
-                          </TableCell>
-                          <TableCell>
-                            {party_name ? (
-                              <TextHoverCard text={party_name} />
-                            ) : (
-                              TABLE_FALLBACK_TEXT
-                            )}
-                          </TableCell>
-                          <TableCell>
-                            {total_amount
-                              ? currencyFormatter(total_amount ?? 0)
-                              : TABLE_FALLBACK_TEXT}
-                          </TableCell>
-                          <TableCell>
-                            {money_in
-                              ? currencyFormatter(money_in ?? 0)
-                              : TABLE_FALLBACK_TEXT}
-                          </TableCell>
-                          <TableCell>
-                            {money_out
-                              ? currencyFormatter(money_out ?? 0)
-                              : TABLE_FALLBACK_TEXT}
-                          </TableCell>
-                        </TableRow>
-                      )
-                    )
+                    transactionData?.map((transaction) => (
+                      <TransactionRow
+                        key={transaction.idx}
+                        transaction={transaction}
+                        paymentMethods={paymentMethods}
+                      />
+                    ))
                   )}
                   {isFetchingNextPage && <TableSkeleton row={10} col={5} />}
                 </TableBody>
@@ -260,11 +198,181 @@ const DayBookReportSection = () => {
   );
 };
 
-const dayBookStatusTypes = [
-  { label: "All Status", value: "all" },
-  { label: "Paid", value: "paid" },
-  { label: "Unpaid", value: "unpaid" },
-  { label: "Partially Paid", value: "partial" },
-];
+const TransactionRow = ({ transaction, paymentMethods }) => {
+  const router = useRouter();
+  const currencyFormatter = useCurrencyPositionFormatter();
+  const [isPaymentOpen, setPaymentOpen] = useState(false);
+  const [isIcomeExpenseOpen, setIncomeExpenseOpen] = useState(false);
+  const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
+    useState(false);
+  return (
+    <>
+      <TableRow
+        className="cursor-pointer"
+        onClick={() =>
+          transaction?.type === "payment-in" ||
+          transaction?.type === "payment-out"
+            ? setPaymentOpen(true)
+            : transaction?.type === "income" || transaction?.type === "expense"
+            ? setIncomeExpenseOpen(true)
+            : router.push(
+                `/${TRANSACTIONS_URL_MAP[transaction.type]}/${transaction.idx}`
+              )
+        }
+      >
+        <TableCell>
+          {transaction?.type_title ? (
+            <TextHoverCard
+              text={`${transaction.type_title} ${
+                transaction?.number ? `#${transaction.number}` : ""
+              }`}
+            />
+          ) : (
+            TABLE_FALLBACK_TEXT
+          )}{" "}
+        </TableCell>
+        <TableCell>
+          <TextHoverCard
+            text={
+              transaction?.party_name
+                ? transaction.party_name
+                : TRANSACTION_PARTY_NAME_MAP[transaction?.type] ||
+                  TABLE_FALLBACK_TEXT
+            }
+          />
+        </TableCell>
+        <TableCell>
+          {transaction?.total_amount
+            ? currencyFormatter(transaction.total_amount ?? 0)
+            : TABLE_FALLBACK_TEXT}
+        </TableCell>
+        <TableCell>
+          {transaction?.money_in
+            ? currencyFormatter(transaction.money_in ?? 0)
+            : TABLE_FALLBACK_TEXT}
+        </TableCell>
+        <TableCell>
+          {transaction?.money_out
+            ? currencyFormatter(transaction.money_out ?? 0)
+            : TABLE_FALLBACK_TEXT}
+        </TableCell>
+      </TableRow>
+      <Dialog open={isPaymentOpen} onOpenChange={setPaymentOpen}>
+        <PaymentDialogContent
+          hidden={deleteConfirmationDialogOpen}
+          type={transaction?.type}
+          isEditMode
+        >
+          <PaymentForm
+            initialDisableField
+            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
+            paymentDetails={transaction}
+            closeDialog={() => {
+              setPaymentOpen(false);
+            }}
+          />
+        </PaymentDialogContent>
+      </Dialog>
+      <Dialog open={isIcomeExpenseOpen} onOpenChange={setIncomeExpenseOpen}>
+        <IncomeExpenseDialogContent
+          hidden={deleteConfirmationDialogOpen}
+          editMode={true}
+          type={transaction.type}
+        >
+          <IncomeExpenseForm
+            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
+            initialDisableField
+            editMode={true}
+            type={transaction?.type}
+            expenseDetail={transaction}
+            category={{
+              idx: transaction?.category,
+              name: transaction?.category_title,
+              type: transaction?.type,
+            }}
+            paymentMethods={paymentMethods}
+            onSaveExpense={() => {
+              setIncomeExpenseOpen(false);
+            }}
+          />
+        </IncomeExpenseDialogContent>
+      </Dialog>
+    </>
+  );
+};
+
+const DayBookDatePicker = React.forwardRef(
+  (
+    {
+      placeholder = "Pick a date",
+      date,
+      disabled,
+      setDate,
+      prevDateDisabled = false,
+    },
+    ref
+  ) => {
+    const dateFormatter = useDateFormatter();
+    const [open, setOpen] = React.useState(false);
+    return (
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <Button
+            ref={ref}
+            intent="outline"
+            size="2"
+            disabled={disabled}
+            iconEnd={CalendarIcon}
+            className="pl-3 text-default-secondary font-normal h-9 text-14 disabled:hover:text-default-secondary"
+          >
+            {date
+              ? isToday(date)
+                ? "Today"
+                : isYesterday(date)
+                ? "Yesterday"
+                : dateFormatter(date)
+              : placeholder}
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-auto p-0" sideOffset="1">
+          <Calendar
+            defaultMonth={date}
+            initialFocus
+            mode="single"
+            selected={date}
+            onSelect={(date) => {
+              setOpen(false);
+              const currentDateAndTime = new Date();
+              const dateWithTimeAttached = new Date(
+                date.getFullYear(),
+                date.getMonth(),
+                date.getDate(),
+                currentDateAndTime.getHours(),
+                currentDateAndTime.getMinutes(),
+                currentDateAndTime.getSeconds(),
+                currentDateAndTime.getMilliseconds()
+              );
+              setDate(dateWithTimeAttached);
+            }}
+            disabled={
+              prevDateDisabled
+                ? (date) => {
+                    return isBefore(
+                      date,
+                      new Date(new Date().setHours(0, 0, 0, 0))
+                    );
+                  }
+                : false
+            }
+          />
+        </PopoverContent>
+      </Popover>
+    );
+  }
+);
+
+DayBookDatePicker.displayName = "DayBookDatePicker";
 
 export { DayBookReportSection };

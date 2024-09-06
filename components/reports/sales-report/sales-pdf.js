@@ -18,6 +18,7 @@ import {
 } from "../reports-pdf-components";
 import { useBridgeContext } from "@/context/bridge-context";
 import { SALES_TYPE_TITLE_MAP } from "./sales-report-section";
+import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-transactions-report-section";
 
 export const SalesPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
@@ -26,65 +27,54 @@ export const SalesPdf = ({ reports, pdfProps }) => {
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
         <View>
-          <PDFHeaderSection />
+          <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
-          <ReportPDFInfoSection>
-            <View style={pdfStyle.flexCol}>
-              <Text style={pdfStyle.reportTitle}>
-                {SALES_TYPE_TITLE_MAP[pdfProps?.type]} Report
-              </Text>
+          <ReportPDFInfoSection
+            title={`${SALES_TYPE_TITLE_MAP[pdfProps?.type]} Report`}
+            fromDate={pdfProps?.fromDate}
+            toDate={pdfProps?.toDate}
+          >
+            {pdfProps?.type === "sale" ||
+            pdfProps?.type === "purchase-return" ? (
               <ReportPDFLabelValueDisplay
-                label="From"
-                type="date"
+                width="70"
+                label="Received"
                 value={
-                  pdfProps?.fromDate ? dateFormatter(pdfProps.fromDate) : null
-                }
-              />
-              <ReportPDFLabelValueDisplay
-                label="To"
-                type="date"
-                value={pdfProps?.toDate ? dateFormatter(pdfProps.toDate) : null}
-              />
-            </View>
-            <View style={pdfStyle.flexCol}>
-              {pdfProps?.type === "sale" ||
-              pdfProps?.type === "purchase-return" ? (
-                <ReportPDFLabelValueDisplay
-                  label="Received"
-                  value={
-                    pdfProps?.received
-                      ? currencyPositionFormatter(pdfProps.received)
-                      : null
-                  }
-                />
-              ) : (
-                <ReportPDFLabelValueDisplay
-                  label="Paid"
-                  value={
-                    pdfProps?.paid
-                      ? currencyPositionFormatter(pdfProps.paid)
-                      : null
-                  }
-                />
-              )}
-              <ReportPDFLabelValueDisplay
-                label="Unpaid"
-                value={
-                  pdfProps?.unpaid
-                    ? currencyPositionFormatter(pdfProps.unpaid)
+                  pdfProps?.received
+                    ? currencyPositionFormatter(pdfProps.received)
                     : null
                 }
               />
+            ) : (
               <ReportPDFLabelValueDisplay
-                label={`Total ${SALES_TYPE_TITLE_MAP[pdfProps?.type]}`}
-                color="dark"
+                width="70"
+                label="Paid"
                 value={
-                  pdfProps?.totalAmount
-                    ? currencyPositionFormatter(pdfProps.totalAmount)
+                  pdfProps?.paid
+                    ? currencyPositionFormatter(pdfProps.paid)
                     : null
                 }
               />
-            </View>
+            )}
+            <ReportPDFLabelValueDisplay
+              width="70"
+              label="Unpaid"
+              value={
+                pdfProps?.unpaid
+                  ? currencyPositionFormatter(pdfProps.unpaid)
+                  : null
+              }
+            />
+            <ReportPDFLabelValueDisplay
+              width="70"
+              label={`Total ${SALES_TYPE_TITLE_MAP[pdfProps?.type]}`}
+              color="dark"
+              value={
+                pdfProps?.totalAmount
+                  ? currencyPositionFormatter(pdfProps.totalAmount)
+                  : null
+              }
+            />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
@@ -93,8 +83,8 @@ export const SalesPdf = ({ reports, pdfProps }) => {
           />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead>Date</PDFTableHead>
-              <PDFTableHead>Party Name</PDFTableHead>
+              <PDFTableHead flexBasis="7%">Date</PDFTableHead>
+              <PDFTableHead flexBasis="20%">Party Name</PDFTableHead>
               <PDFTableHead>Invoice No.</PDFTableHead>
               <PDFTableHead>Total</PDFTableHead>
               <PDFTableHead>
@@ -108,13 +98,16 @@ export const SalesPdf = ({ reports, pdfProps }) => {
             {reports?.length > 0 &&
               reports.map((report) => (
                 <PDFTableRow key={report.idx}>
-                  <PDFTableCell>
+                  <PDFTableCell flexBasis="7%">
                     {report?.date
                       ? dateFormatter(report.date, "MMM dd, yyyy")
                       : null}
                   </PDFTableCell>
-                  <PDFTableCell>
-                    {report?.party_details?.name || PDF_FALLBACK_TEXT}
+                  <PDFTableCell flexBasis="20%">
+                    {report?.party_details?.name
+                      ? report.party_details.name
+                      : TRANSACTION_PARTY_NAME_MAP[report?.type] ||
+                        PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
                     {report?.number || PDF_FALLBACK_TEXT}

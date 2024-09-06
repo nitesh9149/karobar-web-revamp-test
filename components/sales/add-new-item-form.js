@@ -35,6 +35,9 @@ import { forwardRef, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useBusinessStore } from "@/stores/business";
+import { useShallow } from "zustand/react/shallow";
+import { PlusIcon } from "../icons";
 
 const AddNewItemDialogContent = ({ title, children, ...props }) => {
   return (
@@ -59,19 +62,26 @@ const AddnewItemForm = ({
       itemType: itemTypes[0].value,
       primaryUnit: "",
       secondaryUnit: "",
-      conversionRate: 1,
+      conversionRate: "",
       salesPrice: {
         price: "",
       },
       purchasePrice: {
         price: "",
       },
+      openingStock: "",
     },
   });
+  const [showSecondaryUnit, setShowSecondaryUnit] = useState(false);
   const [watchPrimaryUnit, watchSecondaryUnit] = form.watch([
     "primaryUnit",
     "secondaryUnit",
   ]);
+  const { inventorySettings } = useBusinessStore(
+    useShallow((state) => ({
+      inventorySettings: state.settings.inventorySettings,
+    }))
+  );
   const { data: units } = useAllInventoryUnits();
   const primaryShort =
     units?.find((unit) => unit?.idx === watchPrimaryUnit)?.short || "";
@@ -126,6 +136,7 @@ const AddnewItemForm = ({
       conversionRate,
       salesPrice,
       purchasePrice,
+      openingStock,
     } = values;
     const meta = { batch: null, serial: null };
     const formData = new FormData();
@@ -141,6 +152,7 @@ const AddnewItemForm = ({
     formData.append("primary_unit", primaryUnit || "");
     formData.append("secondary_unit", secondaryUnit || "");
     formData.append("conversion_rate", conversionRate || "");
+    formData.append("opening_stock", openingStock || "");
 
     createOrUpdateItemsMutation.mutate({
       formData,
@@ -232,12 +244,7 @@ const AddnewItemForm = ({
               </div>
 
               <hr className="w-full border-soft" />
-              <div
-                className={cn(
-                  "w-full grid content-stretch grid-cols-1 gap-6",
-                  watchItemType === "product" && "md:grid-cols-2"
-                )}
-              >
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <FormField
                   control={form.control}
                   name="salesPrice"
@@ -250,6 +257,7 @@ const AddnewItemForm = ({
                           intent="transparent"
                           onChange={(val) => onChange({ ...value, price: val })}
                           startIcon="Rs. "
+                          endIcon={primaryShort && `/${primaryShort}`}
                           {...rest}
                         />
                       </FormControl>
@@ -272,6 +280,7 @@ const AddnewItemForm = ({
                               onChange({ ...value, price: val })
                             }
                             startIcon="Rs. "
+                            endIcon={primaryShort && `/${primaryShort}`}
                             {...rest}
                           />
                         </FormControl>
@@ -280,8 +289,29 @@ const AddnewItemForm = ({
                     )}
                   />
                 )}
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {watchItemType === "product" && (
+                  <FormField
+                    control={form.control}
+                    name="openingStock"
+                    render={({ field: { value, onChange, ...rest } }) => (
+                      <FormItem>
+                        <FormLabel>Opening Stock</FormLabel>
+                        <FormControl>
+                          <PositiveDecimalInput
+                            decimalPlace={inventorySettings.decimalPlaces}
+                            value={value}
+                            intent="transparent"
+                            className={watchSecondaryUnit && "pr-16"}
+                            onChange={onChange}
+                            endIcon={primaryShort}
+                            {...rest}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
                 <FormField
                   control={form.control}
                   name="primaryUnit"
@@ -311,29 +341,44 @@ const AddnewItemForm = ({
                     </FormItem>
                   )}
                 />
-                <FormField
-                  control={form.control}
-                  name="secondaryUnit"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Secondary Unit</FormLabel>
-                      <FormControl>
-                        <UnitsComboBox
-                          value={field.value}
-                          onChange={(value) => field.onChange(value)}
-                          units={units}
-                          disabledUnit={watchPrimaryUnit}
-                          placeholder={
-                            watchItemType === "product"
-                              ? "eg. Gram"
-                              : "eg. Hours"
-                          }
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+
+                {!showSecondaryUnit && (
+                  <Button
+                    className="w-fit p-0 h-auto"
+                    iconStart={PlusIcon}
+                    onClick={() => {
+                      setShowSecondaryUnit(true);
+                    }}
+                    size="2"
+                    intent="plain"
+                  >
+                    Add Secondary Unit
+                  </Button>
+                )}
+                {showSecondaryUnit && (
+                  <FormField
+                    control={form.control}
+                    name="secondaryUnit"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Secondary Unit</FormLabel>
+                        <FormControl>
+                          <UnitsComboBox
+                            value={field.value}
+                            onChange={(value) => field.onChange(value)}
+                            units={units}
+                            disabledUnit={watchPrimaryUnit}
+                            placeholder={
+                              watchItemType === "product"
+                                ? "eg. Gram"
+                                : "eg. Hours"
+                            }
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+                )}
                 {watchPrimaryUnit && watchSecondaryUnit && (
                   <FormField
                     control={form.control}
@@ -342,10 +387,10 @@ const AddnewItemForm = ({
                       <FormItem>
                         <FormLabel>Conversion Rate</FormLabel>
                         <FormControl>
-                          <Input
-                            type="number"
+                          <PositiveDecimalInput
+                            decimalPlace={3}
                             intent="transparent"
-                            placeholder="eg. 10"
+                            placeholder="eg. 1"
                             {...field}
                           />
                         </FormControl>
@@ -368,7 +413,7 @@ const AddnewItemForm = ({
                           <span>
                             1 {primaryShort}{" "}
                             <span className="text-default-secondary">
-                              = {field.value || 1}{" "}
+                              = {field.value || "?"}{" "}
                               {watchSecondaryUnit ? secondaryShort : "?"}
                             </span>
                           </span>
@@ -461,11 +506,14 @@ const addInventoryFormSchema = z
     name: z.string().min(1, { message: "Item Name is required" }),
     category: z.any().optional(),
     itemType: z.string().optional(),
-    primaryUnit: z.string().optional(),
-    secondaryUnit: z.string().optional(),
-    conversionRate: z.any().optional(),
+    primaryUnit: z.any().optional(),
+    secondaryUnit: z.any().optional(),
+    conversionRate: z.coerce
+      .number({ invalid_type_error: "Conversion Rate must be a valid number" })
+      .optional(),
     salesPrice: z.any().optional(),
     purchasePrice: z.any().optional(),
+    openingStock: z.any().optional(),
   })
   .refine(
     (val) =>
@@ -475,6 +523,26 @@ const addInventoryFormSchema = z
     {
       message: "Category is required.",
       path: ["category"],
+    }
+  )
+  .refine(
+    (val) =>
+      //primaryUnit is required if secondary unit is selected
+      val.secondaryUnit === "" || val.primaryUnit !== "",
+    {
+      message: "Primary Unit is required.",
+      path: ["primaryUnit"],
+    }
+  )
+  .refine(
+    (val) =>
+      // Check if both primaryUnit and secondaryUnit are selected
+      val.primaryUnit === "" ||
+      val.secondaryUnit === "" ||
+      val.conversionRate > 0,
+    {
+      message: "Conversion Rate is required.",
+      path: ["conversionRate"],
     }
   );
 export { AddnewItemForm, AddNewItemDialogContent };

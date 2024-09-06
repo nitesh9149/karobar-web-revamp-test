@@ -44,7 +44,6 @@ import {
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
 } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
 import {
   Button,
   ButtonLink,
@@ -70,6 +69,7 @@ import {
   INVOICE_TYPE_NUMBER,
   INVOICE_TYPE_LINK,
   INVOICE_TYPE_MESSAGE_TITLE,
+  INVOICE_TYPE_TITLE_CASH,
 } from "../create-edit-invoice-form";
 import Image from "next/image";
 import {
@@ -195,7 +195,7 @@ const SalesTableRow = ({ sale, isQuotation }) => {
           </div>
         </TableCell>
         <TableCell>
-          {party_details?.name ? party_details?.name : CASH_TITLE[type]}
+          {party_details?.name ? party_details?.name : INVOICE_TYPE_TITLE_CASH[type]}
         </TableCell>
         <TableCell>
           <DateTooltip date={date} />
@@ -276,6 +276,7 @@ const SalesTableRow = ({ sale, isQuotation }) => {
           className="max-w-[1100px] bg-background"
           title={INVOICE_TYPE_TITLE[type] + " #" + number}
           headerClassName="bg-secondary rounded-tl-4 rounded-tr-4"
+          onOpenAutoFocus={(event) => event.preventDefault}
         >
           <SalesDialogContent
             idx={idx}
@@ -322,12 +323,11 @@ const SalesDialogContent = ({
     (account) => account.idx == invoiceSettings?.defaultAccount
   );
 
-  const subtotal =
-    Number(invoiceDetails?.billing_total) > 0
-      ? Number(invoiceDetails?.billing_total)
-      : Number(invoiceDetails?.total_amount);
-  const discountAmount =
-    subtotal * (Number(invoiceDetails?.details.discount_percent) / 100);
+  const subtotal = Number(invoiceDetails?.billing_total);
+  const discountAmount = Number(invoiceDetails?.details.discount_amount);
+  const discountPercent = Number(invoiceDetails?.details.discount_amount)
+    ? (Number(invoiceDetails?.details.discount_amount) / subtotal) * 100
+    : "";
   const discountedAmount = subtotal - discountAmount;
   const taxAmount =
     discountedAmount * (Number(invoiceDetails?.details.tax_percent) / 100);
@@ -359,6 +359,10 @@ const SalesDialogContent = ({
       iframe.contentWindow.print();
     };
   };
+
+  const showDiscountColumn = invoiceDetails?.items.some(
+    (item) => Number(item.discount_amount) > 0
+  );
   return (
     <>
       {isLoading ? (
@@ -376,7 +380,7 @@ const SalesDialogContent = ({
                       </BodyMd>
                       <BodyMd className="font-medium">
                         {capitalize(invoiceDetails?.party_details.name) ||
-                          CASH_TITLE[type]}
+                          INVOICE_TYPE_TITLE_CASH[type]}
                       </BodyMd>
                     </li>
                     {invoiceDetails?.party_details.phone_number && (
@@ -467,9 +471,11 @@ const SalesDialogContent = ({
                         <TableHead className="border-r border-soft">
                           Rate
                         </TableHead>
-                        <TableHead className="border-r border-soft">
-                          Discount
-                        </TableHead>
+                        {showDiscountColumn && (
+                          <TableHead className="border-r border-soft">
+                            Discount
+                          </TableHead>
+                        )}
                         <TableHead>Amount</TableHead>
                       </TableRow>
                     </TableHeader>
@@ -477,9 +483,11 @@ const SalesDialogContent = ({
                       {invoiceDetails.items.map((item, index) => {
                         const normalAmount =
                           Number(item.quantity) * Number(item.rate);
-                        const discountAmount =
-                          (normalAmount * Number(item.discount_percent)) / 100;
-                        const itemTotal = normalAmount - discountAmount;
+                        const discountPercent = Number(item.discount_amount)
+                          ? (Number(item.discount_amount) / normalAmount) * 100
+                          : 0;
+                        const itemTotal =
+                          normalAmount - Number(item.discount_amount);
                         return (
                           <TableRow key={item.idx}>
                             <TableCell className="border-r border-soft">
@@ -497,10 +505,15 @@ const SalesDialogContent = ({
                             <TableCell className="border-r border-soft">
                               {currencyFormatter(item.rate)}
                             </TableCell>
-                            <TableCell className="border-r border-soft">
-                              {currencyFormatter(discountAmount)} {"  "}
-                              <span className="text-default-secondary text-12">{`(${item.discount_percent}%)`}</span>
-                            </TableCell>
+                            {showDiscountColumn && (
+                              <TableCell className="border-r border-soft">
+                                {currencyFormatter(item?.discount_amount)}{" "}
+                                {"  "}
+                                <span className="text-default-secondary text-12">{`(${Number(
+                                  discountPercent.toFixed(2)
+                                )}%)`}</span>
+                              </TableCell>
+                            )}
                             <TableCell>
                               {currencyFormatter(itemTotal)}
                             </TableCell>
@@ -555,11 +568,10 @@ const SalesDialogContent = ({
                         </BodyMd>
                       </li>
                     )}
-                    {Number(invoiceDetails?.details.discount_percent) > 0 && (
+                    {Number(invoiceDetails?.details.discount_amount) > 0 && (
                       <li className="flex justify-between">
                         <BodyMd className="text-default-secondary">
-                          Discount (
-                          {Number(invoiceDetails?.details.discount_percent)}%):
+                          Discount ({Number(discountPercent.toFixed(2))}%):
                         </BodyMd>
                         <BodyMd className="font-medium">
                           {currencyFormatter(discountAmount)}
@@ -601,7 +613,11 @@ const SalesDialogContent = ({
                         Total Amount:
                       </BodyMd>
                       <BodyMd className="font-medium">
-                        {currencyFormatter(totalAmount)}
+                        {currencyFormatter(
+                          totalAmount > 0
+                            ? totalAmount
+                            : Number(invoiceDetails?.total_amount)
+                        )}
                       </BodyMd>
                     </li>
                     {receivedAmount > 0 &&
@@ -902,11 +918,4 @@ const SalesDialogSkeleton = () => {
   );
 };
 
-const CASH_TITLE = {
-  sale: "Cash Sale",
-  "sale-return": "Cash Sale",
-  purchase: "Cash Purchase",
-  "purchase-return": "Cash Purchase",
-};
-
-export { SalesTable, ViewDueAmountAndPeriod, SalesDialogContent, CASH_TITLE };
+export { SalesTable, ViewDueAmountAndPeriod, SalesDialogContent };

@@ -16,16 +16,14 @@ import {
   TableRow,
   TableSkeleton,
 } from "@/components/ui/table";
-import { DateRangeFilter } from "@/components/date-range-filter";
+import {
+  DateRangeFilter,
+  useDateRangeFilter,
+} from "@/components/date-range-filter";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { NotFoundSection } from "../not-found-section";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { format, formatDate } from "date-fns";
+import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { format } from "date-fns";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
@@ -40,7 +38,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { UnfoldIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
-import { formatReportExcelDate, getInvoiceStatus } from "@/utils";
+import { getInvoiceStatus } from "@/utils";
 import {
   transactionKeys,
   useInfiniteTransactions,
@@ -51,6 +49,11 @@ import { getTransactions } from "@/features/transaction/services";
 import { SalesPdf } from "./sales-pdf";
 import { TextHoverCard } from "@/components/hover-cards";
 import { useRouter } from "next/router";
+import { DateTooltip } from "@/components/date-tooltip";
+import {
+  TRANSACTION_PARTY_NAME_MAP,
+  TRANSACTIONS_URL_MAP,
+} from "../all-transactions-report/all-transactions-report-section";
 
 const SALES_TYPE_TITLE_MAP = {
   sale: "Sales",
@@ -59,21 +62,18 @@ const SALES_TYPE_TITLE_MAP = {
   "purchase-return": "Purchase Return",
 };
 
-const TRANSACTIONS_URL_MAP = {
-  sale: "sales-invoices",
-  purchase: "purchase",
-  "sale-return": "sales-return",
-  "purchase-return": "purchase-return",
-};
-
 const getSalesTypeColumns = (type) => [
   {
     column: "Date",
-    accessor: (value) => formatReportExcelDate(value?.date),
+    accessor: (value) => value?.date,
+    type: "date",
   },
   {
     column: "Party Name",
-    accessor: (value) => value?.party_details?.name,
+    accessor: (value) =>
+      value?.party_details?.name
+        ? value.party_details.name
+        : TRANSACTION_PARTY_NAME_MAP[value?.type],
   },
   {
     column: "Invoice Number",
@@ -82,6 +82,7 @@ const getSalesTypeColumns = (type) => [
   {
     column: "Total Amount",
     accessor: (value) => value?.total_amount,
+    type: "amount",
   },
   {
     column:
@@ -89,10 +90,12 @@ const getSalesTypeColumns = (type) => [
         ? "Received Amount"
         : "Paid Amount",
     accessor: (value) => value?.used_amount,
+    type: "amount",
   },
   {
     column: "Balance Amount",
     accessor: (value) => value?.balance_amount,
+    type: "amount",
   },
 ];
 
@@ -103,9 +106,8 @@ const SalesReportSection = ({ type = "sale" }) => {
   const [status, setStatus] = useState(salesStatusTypes[0].value);
   const [sortBy, setSortBy] = useState(salesReportSortOptions[0].value);
 
-  const [selectedDate, setSelectedDate] = useState({
-    from: undefined,
-    range: undefined,
+  const [selectedDate, setSelectedDate] = useDateRangeFilter({
+    keyword: DATE_FILTERS.thisMonth,
   });
 
   const debouncedSearch = useDebounce(search);
@@ -295,24 +297,19 @@ const SalesReportSection = ({ type = "sale" }) => {
                         >
                           <TableCell>
                             {date ? (
-                              <Tooltip>
-                                <TooltipTrigger>
-                                  {formatDate(date, "MMM dd, yyyy")}
-                                </TooltipTrigger>
-                                <TooltipContent
-                                  title={formatDate(date, "dd MMM yyyy h:mm a")}
-                                />
-                              </Tooltip>
+                              <DateTooltip date={date} />
                             ) : (
                               TABLE_FALLBACK_TEXT
                             )}
                           </TableCell>
                           <TableCell>
-                            {party_details?.name ? (
-                              <TextHoverCard text={party_details.name} />
-                            ) : (
-                              TABLE_FALLBACK_TEXT
-                            )}
+                            <TextHoverCard
+                              text={
+                                party_details?.name
+                                  ? party_details.name
+                                  : TRANSACTION_PARTY_NAME_MAP[type]
+                              }
+                            />
                           </TableCell>
                           <TableCell>
                             {number ? (

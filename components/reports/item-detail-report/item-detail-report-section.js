@@ -22,22 +22,30 @@ import {
   useInfiniteInventoryTransactionList,
 } from "@/query-mutations/inventory";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
-import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { TextHoverCard } from "@/components/hover-cards";
 import { useReportsStockDetailOverview } from "@/features/reports/queries-mutations";
-import { DateRangeFilter } from "@/components/date-range-filter";
+import {
+  DateRangeFilter,
+  useDateRangeFilter,
+} from "@/components/date-range-filter";
 import { format } from "date-fns";
 import { ReportsItemCombobox } from "../item-detail-report/reports-item-combobox";
 import { DateTooltip } from "@/components/date-tooltip";
 import { ItemDetailPdf } from "./item-detail-pdf";
 import { getInventoryTransactionList } from "@/services/inventory";
 import { ReportCard, ReportCardWrapper } from "../report-card";
-import { formatReportExcelDate } from "@/utils";
+import { cn } from "@/utils";
+import {
+  TRANSACTION_PARTY_NAME_MAP,
+  TRANSACTIONS_URL_MAP,
+} from "../all-transactions-report/all-transactions-report-section";
+import { useRouter } from "next/router";
 
 const STOCK_QUANTITY_COLUMN_MAP = [
-  { column: "Date", accessor: (value) => formatReportExcelDate(value?.date) },
+  { column: "Date", accessor: (value) => value?.date, type: "date" },
   {
     column: "Transaction Type",
     accessor: (value) =>
@@ -45,7 +53,10 @@ const STOCK_QUANTITY_COLUMN_MAP = [
   },
   {
     column: "Party Name",
-    accessor: (value) => value?.party_name,
+    accessor: (value) =>
+      value?.party_name
+        ? value.party_name
+        : TRANSACTION_PARTY_NAME_MAP[value?.type],
   },
   {
     column: "Quantity",
@@ -56,20 +67,21 @@ const STOCK_QUANTITY_COLUMN_MAP = [
         value?.type === "reduce"
           ? "-"
           : "+"
-      } ${value?.quantity ?? 0} ${value?.unit_title || ""}`,
+      } ${Number(value?.quantity ?? 0)} ${value?.unit_title || ""}`,
   },
   {
     column: "CLosing Quantity",
-    accessor: (value) =>
-      `${value?.net_quantity ?? 0} ${value?.primary_unit_title || ""}`,
+    accessor: (value) => value?.net_quantity ?? 0,
+    type: "quantity",
   },
+  { column: "Unit", accessor: (value) => value?.primary_unit_title },
 ];
 
 const StockDetailReportSection = () => {
+  const router = useRouter();
   const [type, setType] = useState("all");
-  const [selectedDate, setSelectedDate] = useState({
-    from: undefined,
-    range: undefined,
+  const [selectedDate, setSelectedDate] = useDateRangeFilter({
+    keyword: DATE_FILTERS.thisMonth,
   });
   const [item, setItem] = useState("");
   const filterObj = {
@@ -199,7 +211,16 @@ const StockDetailReportSection = () => {
                     net_quantity,
                     primary_unit_title,
                   }) => (
-                    <TableRow key={idx}>
+                    <TableRow
+                      key={idx}
+                      className={cn(
+                        type in TRANSACTIONS_URL_MAP && "cursor-pointer"
+                      )}
+                      onClick={() =>
+                        type in TRANSACTIONS_URL_MAP &&
+                        router.push(`/${TRANSACTIONS_URL_MAP[type]}/${idx}`)
+                      }
+                    >
                       <TableCell>
                         {date ? <DateTooltip date={date} /> : null}
                       </TableCell>
@@ -213,11 +234,14 @@ const StockDetailReportSection = () => {
                         )}
                       </TableCell>
                       <TableCell>
-                        {party_name ? (
-                          <TextHoverCard text={party_name} />
-                        ) : (
-                          TABLE_FALLBACK_TEXT
-                        )}
+                        <TextHoverCard
+                          text={
+                            party_name
+                              ? party_name
+                              : TRANSACTION_PARTY_NAME_MAP[type] ||
+                                TABLE_FALLBACK_TEXT
+                          }
+                        />
                       </TableCell>
                       <TableCell>
                         {type === "reduce" ||

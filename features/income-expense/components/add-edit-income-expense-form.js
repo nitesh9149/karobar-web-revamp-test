@@ -38,6 +38,12 @@ import {
   SkeletonSeparator,
 } from "@/components/sales/transactions-form-skeletons";
 import { Slot } from "@radix-ui/react-slot";
+import { PartiesCombobox } from "@/components/parties-combobox";
+
+const INCOME_EXPENSE_TYPE_TITLE_MAPPING = {
+  income: "Income",
+  expense: "Expense",
+};
 
 const IncomeExpenseDialogContent = ({
   title,
@@ -48,7 +54,16 @@ const IncomeExpenseDialogContent = ({
   ...props
 }) => {
   return (
-    <DialogContentBordered className="max-w-[550px]" title={title} {...props}>
+    <DialogContentBordered
+      className="max-w-[550px]"
+      title={
+        title ||
+        `${editMode ? "Edit" : "Add"} ${
+          INCOME_EXPENSE_TYPE_TITLE_MAPPING[type]
+        }`
+      }
+      {...props}
+    >
       {isSerialLoading ? (
         <IncomeExpenseFormSkeleton />
       ) : (
@@ -80,9 +95,9 @@ const IncomeExpenseForm = ({
   initialDisableField,
   ...props
 }) => {
+  const { toast } = useToast();
   const [disableField, setDisableField] = useState(initialDisableField);
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
-  const { toast } = useToast();
 
   const {
     data: expenseTransactionDetail,
@@ -307,6 +322,7 @@ const IncomeExpenseForm = ({
                     )}
                   />
                 </div>
+
                 <FormField
                   control={form.control}
                   name="category"
@@ -494,4 +510,8 @@ export const IncomeExpenseFormSkeleton = () => {
   );
 };
 
-export { IncomeExpenseDialogContent, IncomeExpenseForm };
+export {
+  IncomeExpenseDialogContent,
+  IncomeExpenseForm,
+  INCOME_EXPENSE_TYPE_TITLE_MAPPING,
+};

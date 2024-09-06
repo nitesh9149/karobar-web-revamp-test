@@ -26,11 +26,8 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
 ) {
   const { toast } = useToast();
   const [query, setQuery] = useState("");
-
   const { data: categoryData } = useAllIncomeExpenseCategories({
-    params: {
-      type: type,
-    },
+    params: { type },
   });
 
   const getFilteredCategoriesByName = (searchQuery) => {
@@ -64,6 +61,7 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
       );
     },
   });
+
   return (
     <Combobox
       by="idx"
@@ -100,7 +98,7 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
         afterLeave={() => setQuery("")}
         className="!max-h-[200px] overflow-y-auto scrollbar-thin z-50 w-full"
       >
-        {query.length > 0 && filteredCategories.length < 1 && (
+        {query.length > 0 && filteredCategories?.length < 1 && (
           <ComboboxItem
             className="break-all"
             value={{ idx: null, name: query }}

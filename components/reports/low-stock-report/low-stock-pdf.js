@@ -25,20 +25,22 @@ export const LowStockPdf = ({ reports, pdfProps }) => {
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
         <View>
-          <PDFHeaderSection />
+          <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
-          <ReportPDFInfoSection>
-            <View style={pdfStyle.flexCol}>
+          <View
+            style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}
+          >
+            <View style={pdfStyle.reportsLabelValueWrapper}>
               <Text style={pdfStyle.reportTitle}>Low Stock Report</Text>
             </View>
-            <View style={pdfStyle.flexCol}>
+            <View style={pdfStyle.reportsLabelValueWrapper}>
               <ReportPDFLabelValueDisplay
                 label="Category"
                 color="dark"
                 value={pdfProps?.category}
               />
             </View>
-          </ReportPDFInfoSection>
+          </View>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
             infoTitle="Total Items"
@@ -47,11 +49,19 @@ export const LowStockPdf = ({ reports, pdfProps }) => {
           <PDFTable>
             <PDFTableHeaderRow>
               <PDFTableHead>Item Name</PDFTableHead>
+              <PDFTableHead>Low Stock Level</PDFTableHead>
               <PDFTableHead>Stock Quantity</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>
                 <PDFTableCell>{report?.name || PDF_FALLBACK_TEXT}</PDFTableCell>
+                <PDFTableCell>
+                  {report?.net_quantity
+                    ? `${quantityFormatter(report.net_quantity ?? 0)} ${
+                        report?.primary_unit_title || ""
+                      }`
+                    : PDF_FALLBACK_TEXT}
+                </PDFTableCell>
                 <PDFTableCell>
                   {report?.low_stock
                     ? `${quantityFormatter(report.net_quantity ?? 0)} ${

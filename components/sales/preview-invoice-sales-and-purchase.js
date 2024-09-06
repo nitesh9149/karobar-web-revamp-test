@@ -184,9 +184,9 @@ const PreviewInvoice = () => {
             ) : (
               <div
                 className={cn(
-                  "w-[595px] h-[842px] mx-auto rounded-3 bg-surface",
+                  "w-[595px] min-h-[842px] mx-auto rounded-3 bg-surface",
                   invoiceSettings?.printPageSize === "a5" &&
-                    "w-[420px] h-[595px]"
+                    "w-[420px] min-h-[595px]"
                 )}
               >
                 <DynamicPdfViewer

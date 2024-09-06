@@ -2,6 +2,7 @@ import {
   PDF_FALLBACK_TEXT,
   PDFBodyMd,
   PDFHeaderSection,
+  PDFReportTitle,
   PDFTable,
   PDFTableCell,
   PDFTableHead,
@@ -9,7 +10,7 @@ import {
   PDFTableRow,
   usePDFStyle,
 } from "@/components/pdf-components";
-import { Document, Page, Text, View } from "@react-pdf/renderer";
+import { Document, Page, View } from "@react-pdf/renderer";
 import React from "react";
 import {
   ReportPDFInfoSection,
@@ -26,75 +27,60 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
         <View>
-          <PDFHeaderSection />
+          <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
-          <ReportPDFInfoSection>
-            <View style={pdfStyle.reportsLabelValueWrapper}>
-              <Text style={pdfStyle.reportTitle}>
-                Party Statement of <PDFBodyMd>{pdfProps?.partyName}</PDFBodyMd>
-              </Text>
-              <ReportPDFLabelValueDisplay
-                label="From"
-                type="date"
-                value={
-                  pdfProps?.fromDate ? dateFormatter(pdfProps.fromDate) : null
-                }
-              />
-              <ReportPDFLabelValueDisplay
-                label="To"
-                type="date"
-                value={pdfProps?.toDate ? dateFormatter(pdfProps.toDate) : null}
-              />
-            </View>
-            <View style={pdfStyle.reportsLabelValueWrapper}>
-              <ReportPDFLabelValueDisplay
-                width="180"
-                label="Total Sales( Sales - Sales Return)"
-                value={
-                  pdfProps?.total_sales
-                    ? currencyPositionFormatter(pdfProps.total_sales)
-                    : null
-                }
-              />
-              <ReportPDFLabelValueDisplay
-                width="180"
-                label="Total Purchases( Purchase - Purchase Return)"
-                value={
-                  pdfProps?.total_purchases
-                    ? currencyPositionFormatter(pdfProps.total_purchases)
-                    : null
-                }
-              />
-              <ReportPDFLabelValueDisplay
-                width="180"
-                label="Money In"
-                value={
-                  pdfProps?.money_in
-                    ? currencyPositionFormatter(pdfProps.money_in)
-                    : null
-                }
-              />
-              <ReportPDFLabelValueDisplay
-                width="180"
-                label="Money Out"
-                value={
-                  pdfProps?.money_out
-                    ? currencyPositionFormatter(pdfProps.money_out)
-                    : null
-                }
-              />
-              <ReportPDFLabelValueDisplay
-                width="180"
-                weight="500"
-                label="Closing Balance"
-                color="dark"
-                value={
-                  pdfProps?.balance
-                    ? currencyPositionFormatter(pdfProps.balance)
-                    : null
-                }
-              />
-            </View>
+          <ReportPDFInfoSection
+            title={`Party Statement of ${pdfProps?.partyName}`}
+            fromDate={pdfProps?.fromDate}
+            toDate={pdfProps?.toDate}
+          >
+            <ReportPDFLabelValueDisplay
+              width="70"
+              label="Total Sales"
+              value={
+                pdfProps?.totalSales
+                  ? currencyPositionFormatter(pdfProps.totalSales)
+                  : null
+              }
+            />
+            <ReportPDFLabelValueDisplay
+              width="70"
+              label="Total Purchases"
+              value={
+                pdfProps?.totalPurchases
+                  ? currencyPositionFormatter(pdfProps.totalPurchases)
+                  : null
+              }
+            />
+            <ReportPDFLabelValueDisplay
+              width="70"
+              label="Money In"
+              value={
+                pdfProps?.moneyIn
+                  ? currencyPositionFormatter(pdfProps.moneyIn)
+                  : null
+              }
+            />
+            <ReportPDFLabelValueDisplay
+              width="70"
+              label="Money Out"
+              value={
+                pdfProps?.moneyOut
+                  ? currencyPositionFormatter(pdfProps.moneyOut)
+                  : null
+              }
+            />
+            <ReportPDFLabelValueDisplay
+              width="70"
+              weight="500"
+              label="Closing Balance"
+              color="dark"
+              value={
+                pdfProps?.balance
+                  ? currencyPositionFormatter(pdfProps.balance)
+                  : null
+              }
+            />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo

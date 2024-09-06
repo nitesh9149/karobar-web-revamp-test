@@ -25,6 +25,10 @@ import {
 import { IncomeExpenseTable } from "@/features/income-expense/components/income-expense-table";
 import { AddEditIncomeExpenseDialog } from "@/features/income-expense/components/add-edit-income-expense-dialog";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
+import { DialogTrigger } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { PlusIcon } from "@/components/icons";
+import { INCOME_EXPENSE_TYPE_TITLE_MAPPING } from "@/features/income-expense/components/add-edit-income-expense-form";
 
 export default function ExpensesPage() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -134,14 +138,21 @@ export default function ExpensesPage() {
                 expense.
               </EmptyDescription>
             </EmptyHeader>
+
             <EmptyFooter>
               <AddEditIncomeExpenseDialog
+                type="expense"
                 isDisableSaveAndAddnew={true}
                 isSerialLoading={isSerialLoading || isSerialFetching}
-                type="expense"
                 paymentMethods={paymentMethods}
                 prevSerialNumber={prevSerialNumber}
-              />
+              >
+                <DialogTrigger>
+                  <Button iconStart={PlusIcon} size="2">
+                    Add New {INCOME_EXPENSE_TYPE_TITLE_MAPPING["expense"]}
+                  </Button>
+                </DialogTrigger>
+              </AddEditIncomeExpenseDialog>
             </EmptyFooter>
           </Empty>
         </section>

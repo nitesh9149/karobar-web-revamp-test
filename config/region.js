@@ -106,4 +106,11 @@ const REGIONS = {
 
 const REGION = REGIONS[process.env.NEXT_PUBLIC_REGION];
 
-export { REGION, dateFormats, calendarTypes, numberFormats, currencyPositions };
+export {
+  REGION,
+  dateFormats,
+  calendarTypes,
+  numberFormats,
+  currencyPositions,
+  currencies,
+};

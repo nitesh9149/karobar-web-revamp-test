@@ -16,35 +16,44 @@ import {
   TableRow,
   TableSkeleton,
 } from "@/components/ui/table";
-import { DateRangeFilter } from "@/components/date-range-filter";
+import {
+  DateRangeFilter,
+  useDateRangeFilter,
+} from "@/components/date-range-filter";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { NotFoundSection } from "../not-found-section";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { format, formatDate } from "date-fns";
+import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { format } from "date-fns";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { reportTransactionTypes } from "../static-data";
 import {
   transactionKeys,
-  useAllTransactionReportsOverview,
   useInfiniteTransactions,
 } from "@/features/transaction/queries-mutations";
 import { getTransactions } from "@/features/transaction/services";
 import { AllTransactionsPdf } from "./all-transactions-pdf";
 import { TextHoverCard } from "@/components/hover-cards";
-import { formatReportExcelDate } from "@/utils";
+import { DateTooltip } from "@/components/date-tooltip";
+import { useRouter } from "next/router";
+import { Dialog } from "@/components/ui/dialog";
+import {
+  PaymentDialogContent,
+  PaymentForm,
+} from "@/components/sales/payment/payment-form";
+import {
+  IncomeExpenseDialogContent,
+  IncomeExpenseForm,
+} from "@/features/income-expense/components/add-edit-income-expense-form";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 
 const ALL_TRANSACTIONS_COLUMN_MAP = [
   {
     column: "Date",
-    accessor: (value) => formatReportExcelDate(value?.date),
+    accessor: (value) => value?.date,
+    type: "date",
   },
   {
     column: "Transaction Type",
@@ -53,30 +62,49 @@ const ALL_TRANSACTIONS_COLUMN_MAP = [
   },
   {
     column: "Party Name",
-    accessor: (value) => value?.party_details?.name,
+    accessor: (value) =>
+      value?.party_details?.name
+        ? value.party_details.name
+        : TRANSACTION_PARTY_NAME_MAP[value?.type] || "",
   },
   {
     column: "Total Amount",
     accessor: (value) => value?.total_amount,
+    type: "amount",
   },
   {
     column: "Received Amount",
     accessor: (value) => value?.used_amount,
+    type: "amount",
   },
   {
     column: "Balance Amount",
     accessor: (value) => value?.balance_amount,
+    type: "amount",
   },
 ];
 
+export const TRANSACTION_PARTY_NAME_MAP = {
+  sale: "Cash Sale",
+  "sale-return": "Cash Sale Return",
+  "purchase-return": "Cash Purchase Return",
+  purchase: "Cash Purchase",
+};
+
+export const TRANSACTIONS_URL_MAP = {
+  sale: "sales-invoices",
+  purchase: "purchase",
+  "sale-return": "sales-return",
+  "purchase-return": "purchase-return",
+  estimate: "quotations",
+};
+
 const AllTransactionsReportSection = () => {
-  const currencyFormatter = useCurrencyPositionFormatter();
   const [search, setSearch] = useState("");
   const [type, setSelectedType] = useState(reportTransactionTypes[0].value);
 
-  const [selectedDate, setSelectedDate] = useState({
-    from: undefined,
-    range: undefined,
+  const [selectedDate, setSelectedDate] = useDateRangeFilter({
+    keyword: DATE_FILTERS.thisMonth,
   });
 
   const debouncedSearch = useDebounce(search);
@@ -95,11 +123,6 @@ const AllTransactionsReportSection = () => {
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
     useInfiniteTransactions({ ...filterObj });
 
-  const { data: overview } = useAllTransactionReportsOverview(
-    { ...filterObj },
-    {}
-  );
-
   const transactionCount = data?.pages?.[0]?.count ?? 0;
   const transactionData = data?.pages.flatMap((page) => page.results);
 
@@ -111,22 +134,22 @@ const AllTransactionsReportSection = () => {
       totalDbRowCount: transactionCount,
     });
 
+  const { data: paymentMethods } = usePaymentAccounts();
+
   return (
     <>
       <div className="h-full mb-6">
         <div className="space-y-4 h-full">
           <ReportSectionHeaders
-            type={type}
             title="All Transactions Report"
             filterObj={filterObj}
             pdfProps={{
-              type,
               fromDate: selectedDate?.from,
               toDate: selectedDate?.to,
-              toGive: overview?.paid_amount,
-              paid: overview?.received_amount,
-              totalAmount: overview?.total_amount,
-              totalTransactions: overview?.total_entries,
+              totalTransactions: transactionCount,
+              transactionType:
+                reportTransactionTypes?.find(({ value }) => value === type)
+                  ?.label || "All Transactions",
             }}
             disabled={isLoading || transactionCount < 1}
             columnMap={ALL_TRANSACTIONS_COLUMN_MAP}
@@ -160,25 +183,7 @@ const AllTransactionsReportSection = () => {
               onSelect={setSelectedDate}
             />
           </div>
-          <ReportCardWrapper>
-            <ReportCard
-              amount={overview?.total_entries ?? 0}
-              type="entries"
-              description="Total Entries"
-            />
-            <ReportCard
-              amount={overview?.total_amount ?? 0}
-              description="Total Amount"
-            />
-            <ReportCard
-              amount={overview?.received_amount ?? 0}
-              description="To Receive"
-            />
-            <ReportCard
-              amount={overview?.paid_amount ?? 0}
-              description="To Give"
-            />
-          </ReportCardWrapper>
+
           <div>
             {!isLoading && transactionCount < 1 ? (
               <NotFoundSection />
@@ -194,7 +199,7 @@ const AllTransactionsReportSection = () => {
                     <TableHead>Transaction Type</TableHead>
                     <TableHead>Party Name</TableHead>
                     <TableHead>Total Amount</TableHead>
-                    <TableHead>Received Amount</TableHead>
+                    <TableHead>Rec/Paid Amount</TableHead>
                     <TableHead>Balance Amount</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -202,68 +207,13 @@ const AllTransactionsReportSection = () => {
                   {isLoading ? (
                     <TableSkeleton col={6} />
                   ) : (
-                    transactionData?.map(
-                      ({
-                        idx,
-                        party_details,
-                        date,
-                        type_name,
-                        number,
-                        total_amount,
-                        balance_amount,
-                        used_amount,
-                      }) => (
-                        <TableRow key={idx}>
-                          <TableCell>
-                            {date ? (
-                              <Tooltip>
-                                <TooltipTrigger>
-                                  {formatDate(date, "MMM dd, yyyy")}
-                                </TooltipTrigger>
-                                <TooltipContent
-                                  title={formatDate(date, "dd MMM yyyy h:mm a")}
-                                />
-                              </Tooltip>
-                            ) : (
-                              TABLE_FALLBACK_TEXT
-                            )}
-                          </TableCell>
-                          <TableCell>
-                            {type_name ? (
-                              <TextHoverCard
-                                text={`${type_name} ${
-                                  number ? `#${number}` : ""
-                                }`}
-                              />
-                            ) : (
-                              TABLE_FALLBACK_TEXT
-                            )}{" "}
-                          </TableCell>
-                          <TableCell>
-                            {party_details?.name ? (
-                              <TextHoverCard text={party_details.name} />
-                            ) : (
-                              TABLE_FALLBACK_TEXT
-                            )}
-                          </TableCell>
-                          <TableCell>
-                            {Number(total_amount)
-                              ? currencyFormatter(total_amount)
-                              : TABLE_FALLBACK_TEXT}
-                          </TableCell>
-                          <TableCell>
-                            {Number(used_amount)
-                              ? currencyFormatter(used_amount)
-                              : TABLE_FALLBACK_TEXT}
-                          </TableCell>
-                          <TableCell>
-                            {Number(balance_amount)
-                              ? currencyFormatter(balance_amount)
-                              : TABLE_FALLBACK_TEXT}
-                          </TableCell>
-                        </TableRow>
-                      )
-                    )
+                    transactionData?.map((transaction) => (
+                      <TransactionRow
+                        key={transaction.idx}
+                        transaction={transaction}
+                        paymentMethods={paymentMethods}
+                      />
+                    ))
                   )}
                   {isFetchingNextPage && <TableSkeleton row={10} col={6} />}
                 </TableBody>
@@ -276,14 +226,120 @@ const AllTransactionsReportSection = () => {
   );
 };
 
-const TransactionRow = () => {
+const TransactionRow = ({ transaction, paymentMethods }) => {
   const router = useRouter();
-  const [isPaymentDialogOpen,setPaymentDialogOpen] = useState(false);
+  const currencyFormatter = useCurrencyPositionFormatter();
+  const [isPaymentOpen, setPaymentOpen] = useState(false);
+  const [isIcomeExpenseOpen, setIncomeExpenseOpen] = useState(false);
+  const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
+    useState(false);
   return (
-  <>
-
-  </>
-  )
-}
+    <>
+      <TableRow
+        className="cursor-pointer"
+        onClick={() =>
+          transaction?.type === "payment-in" ||
+          transaction?.type === "payment-out"
+            ? setPaymentOpen(true)
+            : transaction?.type === "income" || transaction?.type === "expense"
+            ? setIncomeExpenseOpen(true)
+            : router.push(
+                `/${TRANSACTIONS_URL_MAP[transaction.type]}/${transaction.idx}`
+              )
+        }
+      >
+        <TableCell>
+          {transaction?.date ? (
+            <DateTooltip date={transaction.date} />
+          ) : (
+            TABLE_FALLBACK_TEXT
+          )}
+        </TableCell>
+        <TableCell>
+          {transaction?.type_name ? (
+            <TextHoverCard
+              text={`${transaction.type_name} ${
+                transaction?.number ? `#${transaction.number}` : ""
+              }`}
+            />
+          ) : (
+            TABLE_FALLBACK_TEXT
+          )}{" "}
+        </TableCell>
+        <TableCell>
+          <TextHoverCard
+            text={
+              transaction?.party_details?.name
+                ? transaction.party_details.name
+                : TRANSACTION_PARTY_NAME_MAP[transaction?.type] ||
+                  TABLE_FALLBACK_TEXT
+            }
+          />
+        </TableCell>
+        <TableCell>
+          {Number(transaction?.total_amount)
+            ? currencyFormatter(transaction.total_amount)
+            : TABLE_FALLBACK_TEXT}
+        </TableCell>
+        <TableCell>
+          {Number(transaction?.used_amount)
+            ? currencyFormatter(transaction.used_amount)
+            : TABLE_FALLBACK_TEXT}
+        </TableCell>
+        <TableCell>
+          {Number(transaction?.balance_amount)
+            ? currencyFormatter(transaction.balance_amount)
+            : TABLE_FALLBACK_TEXT}
+        </TableCell>
+      </TableRow>
+      <Dialog open={isPaymentOpen} onOpenChange={setPaymentOpen}>
+        <PaymentDialogContent
+          hidden={deleteConfirmationDialogOpen}
+          type={transaction?.type}
+          isEditMode
+        >
+          <PaymentForm
+            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
+            paymentDetails={transaction}
+            initialDisableField
+            closeDialog={() => {
+              setPaymentOpen(false);
+            }}
+          />
+        </PaymentDialogContent>
+      </Dialog>
+      <Dialog
+        hidden={deleteConfirmationDialogOpen}
+        open={isIcomeExpenseOpen}
+        onOpenChange={setIncomeExpenseOpen}
+      >
+        <IncomeExpenseDialogContent
+          hidden={deleteConfirmationDialogOpen}
+          editMode={true}
+          type={transaction.type}
+        >
+          <IncomeExpenseForm
+            editMode
+            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
+            initialDisableField
+            type={transaction?.type}
+            expenseDetail={transaction}
+            category={{
+              idx: transaction?.category,
+              name: transaction?.category_name,
+              type: transaction?.type,
+            }}
+            paymentMethods={paymentMethods}
+            onSaveExpense={() => {
+              setIncomeExpenseOpen(false);
+            }}
+          />
+        </IncomeExpenseDialogContent>
+      </Dialog>
+    </>
+  );
+};
 
 export { AllTransactionsReportSection };

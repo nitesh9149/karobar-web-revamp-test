@@ -23,7 +23,8 @@ import { useBusinessStore } from "@/stores/business";
 function PartiesLayout({ children }) {
   const partyListQuery = useInfinitePartiesList();
   const parties = partyListQuery?.data?.pages?.flatMap((page) => page.results);
-  const noPartiesOnInitialFetch = !partyListQuery?.isLoading && !parties.length;
+  const noPartiesOnInitialFetch =
+    !partyListQuery?.isLoading && !parties?.length;
   return (
     <Fragment>
       <BrowseAndDetailLayout

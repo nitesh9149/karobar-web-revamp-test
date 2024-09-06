@@ -17,6 +17,7 @@ import {
   ReportPDFTableInfo,
 } from "../reports-pdf-components";
 import { useBridgeContext } from "@/context/bridge-context";
+import { TRANSACTION_PARTY_NAME_MAP } from "./all-transactions-report-section";
 
 export const AllTransactionsPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
@@ -25,51 +26,19 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
         <View>
-          <PDFHeaderSection />
+          <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
-          <ReportPDFInfoSection>
-            <View style={pdfStyle.flexCol}>
-              <Text style={pdfStyle.reportTitle}>All Transactions Report</Text>
-              <ReportPDFLabelValueDisplay
-                label="From"
-                type="date"
-                value={
-                  pdfProps?.fromDate ? dateFormatter(pdfProps.fromDate) : null
-                }
-              />
-              <ReportPDFLabelValueDisplay
-                label="To"
-                type="date"
-                value={pdfProps?.toDate ? dateFormatter(pdfProps.toDate) : null}
-              />
-            </View>
-            <View style={pdfStyle.flexCol}>
-              <ReportPDFLabelValueDisplay
-                label="To Give"
-                value={
-                  pdfProps?.toGive
-                    ? currencyPositionFormatter(pdfProps?.toGive ?? 0)
-                    : null
-                }
-              />
-              <ReportPDFLabelValueDisplay
-                label="To Receive"
-                value={
-                  pdfProps?.paid
-                    ? currencyPositionFormatter(pdfProps?.paid ?? 0)
-                    : null
-                }
-              />
-              <ReportPDFLabelValueDisplay
-                label="Total Amount"
-                color="dark"
-                value={
-                  pdfProps?.totalAmount
-                    ? currencyPositionFormatter(pdfProps?.totalAmount ?? 0)
-                    : null
-                }
-              />
-            </View>
+          <ReportPDFInfoSection
+            title="All Transactions Pdf"
+            fromDate={pdfProps?.fromDate}
+            toDate={pdfProps?.toDate}
+          >
+            <ReportPDFLabelValueDisplay
+              label="Type"
+              color="dark"
+              weight="500"
+              value={pdfProps?.transactionType}
+            />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
@@ -82,7 +51,7 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
               <PDFTableHead>Txn Type</PDFTableHead>
               <PDFTableHead>Party Name</PDFTableHead>
               <PDFTableHead>Total</PDFTableHead>
-              <PDFTableHead>Received</PDFTableHead>
+              <PDFTableHead>Rec/Paid Amt</PDFTableHead>
               <PDFTableHead>Balance</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.length > 0 &&
@@ -101,7 +70,10 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
                       : PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
-                    {report?.party_details?.name || PDF_FALLBACK_TEXT}
+                    {report?.party_details?.name
+                      ? report.party_details.name
+                      : TRANSACTION_PARTY_NAME_MAP[report?.type] ||
+                        PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
                     {Number(report?.total_amount)

@@ -25,53 +25,34 @@ export const BankStatementPdf = ({ reports, pdfProps }) => {
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
         <View>
-          <PDFHeaderSection />
+          <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
-          <ReportPDFInfoSection>
-            <View style={pdfStyle.reportsLabelValueWrapper}>
-              <Text style={pdfStyle.reportTitle}>
-                {pdfProps?.bankName
-                  ? `${pdfProps.bankName} Bank Statement`
-                  : "Bank Statement"}
-              </Text>
-              <ReportPDFLabelValueDisplay
-                label="From"
-                type="date"
-                value={
-                  pdfProps?.fromDate ? dateFormatter(pdfProps.fromDate) : null
-                }
-              />
-              <ReportPDFLabelValueDisplay
-                label="To"
-                type="date"
-                value={pdfProps?.toDate ? dateFormatter(pdfProps.toDate) : null}
-              />
-            </View>
-            <View style={pdfStyle.reportsLabelValueWrapper}>
-              {/* <ReportPDFLabelValueDisplay
-                label="Bank"
-                width="65"
-                color="dark"
-                value={pdfProps?.bankName}
-              /> */}
-              <ReportPDFLabelValueDisplay
-                label="Transaction"
-                width="65"
-                color="dark"
-                value={pdfProps?.transaction}
-              />
-              <ReportPDFLabelValueDisplay
-                label="Overall Balance"
-                width="65"
-                color="dark"
-                weight="500"
-                value={
-                  pdfProps?.totalAmount
-                    ? currencyPositionFormatter(pdfProps.totalAmount)
-                    : null
-                }
-              />
-            </View>
+          <ReportPDFInfoSection
+            title={`${
+              pdfProps?.bankName
+                ? `${pdfProps.bankName} Bank Statement`
+                : "Bank Statement"
+            }`}
+            fromDate={pdfProps?.fromDate}
+            toDate={pdfProps?.toDate}
+          >
+            <ReportPDFLabelValueDisplay
+              label="Transaction"
+              width="65"
+              color="dark"
+              value={pdfProps?.transaction}
+            />
+            <ReportPDFLabelValueDisplay
+              label="Overall Balance"
+              width="65"
+              color="dark"
+              weight="500"
+              value={
+                pdfProps?.totalAmount
+                  ? currencyPositionFormatter(pdfProps.totalAmount)
+                  : null
+              }
+            />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo

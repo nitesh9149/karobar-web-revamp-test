@@ -25,31 +25,18 @@ export const StockQuantityPdf = ({ reports, pdfProps }) => {
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
         <View>
-          <PDFHeaderSection />
+          <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
-          <ReportPDFInfoSection>
-            <View style={pdfStyle.flexCol}>
-              <Text style={pdfStyle.reportTitle}>Stock Quantity Report</Text>
-              <ReportPDFLabelValueDisplay
-                label="From"
-                type="date"
-                value={
-                  pdfProps?.fromDate ? dateFormatter(pdfProps.fromDate) : null
-                }
-              />
-              <ReportPDFLabelValueDisplay
-                label="To"
-                type="date"
-                value={pdfProps?.toDate ? dateFormatter(pdfProps.toDate) : null}
-              />
-            </View>
-            <View style={pdfStyle.flexCol}>
-              <ReportPDFLabelValueDisplay
-                label="Category"
-                color="dark"
-                value={pdfProps?.category}
-              />
-            </View>
+          <ReportPDFInfoSection
+            title="Stock Quantity Report"
+            fromDate={pdfProps?.fromDate}
+            toDate={pdfProps?.toDate}
+          >
+            <ReportPDFLabelValueDisplay
+              label="Category"
+              color="dark"
+              value={pdfProps?.category}
+            />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
@@ -58,7 +45,7 @@ export const StockQuantityPdf = ({ reports, pdfProps }) => {
           />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead>Item Name</PDFTableHead>
+              <PDFTableHead flexBasis="15%">Item Name</PDFTableHead>
               <PDFTableHead>Opening Qty.</PDFTableHead>
               <PDFTableHead>Qty. In</PDFTableHead>
               <PDFTableHead>Qty. Out</PDFTableHead>
@@ -66,7 +53,7 @@ export const StockQuantityPdf = ({ reports, pdfProps }) => {
             </PDFTableHeaderRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>
-                <PDFTableCell>{report?.name || PDF_FALLBACK_TEXT}</PDFTableCell>
+                <PDFTableCell flexBasis="15%">{report?.name || PDF_FALLBACK_TEXT}</PDFTableCell>
                 <PDFTableCell>
                   {report?.opening_stock
                     ? `${quantityFormatter(report?.opening_stock ?? 0)} ${

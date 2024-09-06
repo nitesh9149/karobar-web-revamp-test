@@ -19,12 +19,13 @@ import { useNumberToWordFormatter } from "@/hooks/use-number-to-words-formatter"
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
 import {
+  getFontFamily,
   PDFBodySm,
   PDFEllipsis,
   PDFStyleFn,
   usePDFStyle,
 } from "../pdf-components";
-import { cn } from "@/utils";
+import { areDatesEqual, cn } from "@/utils";
 import { format } from "date-fns";
 
 export const DemoPDFViewer = ({ children }) => {
@@ -171,11 +172,28 @@ export const ReportPDFPrint = ({ children, disabled = false }) => {
   );
 };
 
-export const ReportPDFInfoSection = ({ children }) => {
+export const ReportPDFInfoSection = ({ title, fromDate, toDate, children }) => {
   const { pdfStyle } = usePDFStyle();
+  const { dateFormatter } = useBridgeContext();
+  const showSingleDate = areDatesEqual(fromDate, toDate);
   return (
     <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}>
-      {children}
+      <View style={pdfStyle.reportsLabelValueWrapper}>
+        <Text style={pdfStyle.reportTitle}>{title}</Text>
+        <ReportPDFLabelValueDisplay
+          label={showSingleDate || !toDate ? "Date" : "From"}
+          type="date"
+          value={fromDate ? dateFormatter(fromDate) : null}
+        />
+        {!showSingleDate && (
+          <ReportPDFLabelValueDisplay
+            label="To"
+            type="date"
+            value={toDate ? dateFormatter(toDate) : null}
+          />
+        )}
+      </View>
+      <View style={pdfStyle.reportsLabelValueWrapper}>{children}</View>
     </View>
   );
 };
@@ -189,6 +207,9 @@ export const ReportPDFLabelValueDisplay = ({
   type,
 }) => {
   const { pdfStyle, scale } = usePDFStyle();
+  const labelFontFamily = getFontFamily(label);
+  const valueFontFamily = getFontFamily(value);
+
   if (!value) return null;
   return (
     <View style={pdfStyle.flexRow}>
@@ -196,8 +217,10 @@ export const ReportPDFLabelValueDisplay = ({
         <Text
           style={{
             ...pdfStyle.bodySm,
+            fontSize: 7 * scale,
             weight,
             color: color === "light" ? "#65636d" : "#211f26",
+            fontFamily: labelFontFamily,
           }}
         >
           {label}:
@@ -206,9 +229,11 @@ export const ReportPDFLabelValueDisplay = ({
       <Text
         style={{
           ...pdfStyle.bodySm,
+          fontSize: 7 * scale,
           weight,
           color: color === "light" ? "#65636d" : "#211f26",
           maxWidth: 100 * scale,
+          fontFamily: valueFontFamily,
         }}
       >
         {value}
@@ -224,8 +249,8 @@ export const ReportPDFSeparator = () => {
       style={{
         width: "100%",
         height: 1,
-        marginTop: 10 * scale,
-        marginBottom: 10 * scale,
+        marginTop: 8 * scale,
+        marginBottom: 8 * scale,
         backgroundColor: "#2500490E",
       }}
     ></View>
@@ -233,18 +258,22 @@ export const ReportPDFSeparator = () => {
 };
 
 export const ReportPDFTableInfo = ({ infoTitle, infoValue }) => {
-  const { pdfStyle } = usePDFStyle();
+  const { pdfStyle, scale } = usePDFStyle();
   const { dateFormatter } = useBridgeContext();
   return (
     <View style={{ ...pdfStyle.justifyBetween, marginBottom: 8 }}>
       <View style={{ ...pdfStyle.flexRow, gap: 4 }}>
-        <Text style={{ ...pdfStyle.bodySm, color: "#211f26" }}>
+        <Text
+          style={{ ...pdfStyle.bodySm, fontSize: 7 * scale, color: "#211f26" }}
+        >
           {infoTitle}:
         </Text>
         <PDFBodySm>{infoValue}</PDFBodySm>
       </View>
       <View style={{ ...pdfStyle.flexRow, gap: 4 }}>
-        <Text style={{ ...pdfStyle.bodySm, color: "#211f26" }}>
+        <Text
+          style={{ ...pdfStyle.bodySm, fontSize: 7 * scale, color: "#211f26" }}
+        >
           Report Generated on
         </Text>
         <>

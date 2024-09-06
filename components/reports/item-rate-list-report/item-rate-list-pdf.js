@@ -25,20 +25,22 @@ export const ItemRateListPdf = ({ reports, pdfProps }) => {
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
         <View>
-          <PDFHeaderSection />
+          <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
-          <ReportPDFInfoSection>
-            <View style={pdfStyle.flexCol}>
+          <View
+            style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}
+          >
+            <View style={pdfStyle.reportsLabelValueWrapper}>
               <Text style={pdfStyle.reportTitle}>Item Rate List</Text>
             </View>
-            <View style={pdfStyle.flexCol}>
+            <View style={pdfStyle.reportsLabelValueWrapper}>
               <ReportPDFLabelValueDisplay
                 label="Category"
                 color="dark"
                 value={pdfProps?.category}
               />
             </View>
-          </ReportPDFInfoSection>
+          </View>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
             infoTitle="Total Items"
@@ -46,7 +48,7 @@ export const ItemRateListPdf = ({ reports, pdfProps }) => {
           />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead>Item Name</PDFTableHead>
+              <PDFTableHead flexBasis="15%">Item Name</PDFTableHead>
               {pdfProps.columns.includes("Sales Price") && (
                 <PDFTableHead>Sales Price</PDFTableHead>
               )}
@@ -62,7 +64,9 @@ export const ItemRateListPdf = ({ reports, pdfProps }) => {
             </PDFTableHeaderRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>
-                <PDFTableCell>{report?.name || PDF_FALLBACK_TEXT}</PDFTableCell>
+                <PDFTableCell flexBasis="15%">
+                  {report?.name || PDF_FALLBACK_TEXT}
+                </PDFTableCell>
                 {pdfProps.columns.includes("Sales Price") && (
                   <PDFTableCell>
                     {report?.sales_price

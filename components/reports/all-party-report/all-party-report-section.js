@@ -33,6 +33,7 @@ import {
 import { getReportsAllParty } from "@/features/reports/services";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { keepPreviousData } from "@tanstack/react-query";
+import { useRouter } from "next/router";
 
 const ALL_PARTY_COLUMN_MAP = [
   { column: "Party Name", accessor: (value) => value?.name },
@@ -43,14 +44,17 @@ const ALL_PARTY_COLUMN_MAP = [
   {
     column: "Receivable",
     accessor: (value) => (value?.amount > 0 ? value.amount : null),
+    type: "amount",
   },
   {
     column: "Payable",
     accessor: (value) => (value?.amount < 0 ? Math.abs(value.amount) : null),
+    type: "amount",
   },
 ];
 
 const ALlPartyReportSection = () => {
+  const router = useRouter();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   const [search, setSearch] = useState("");
   const [dueType, setDueType] = useState("all");
@@ -180,10 +184,14 @@ const ALlPartyReportSection = () => {
                 <TableSkeleton col={4} />
               ) : (
                 partiesData?.map(({ idx, name, phone_number, amount }) => (
-                  <TableRow key={idx}>
+                  <TableRow
+                    key={idx}
+                    className="cursor-pointer"
+                    onClick={() => router.push(`/parties/${idx}`)}
+                  >
                     <TableCell>
                       {name ? (
-                        <TextHoverCard text={name} />
+                        <TextHoverCard className="max-w-[500px]" text={name} />
                       ) : (
                         TABLE_FALLBACK_TEXT
                       )}

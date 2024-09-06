@@ -81,7 +81,7 @@ export const PaymentFormSkeleton = () => {
 };
 
 const PaymentDialogContent = ({
-  type,
+  type = "payment-in",
   title,
   isEditMode = false,
   children,
@@ -166,7 +166,8 @@ const PaymentForm = ({
       party: paymentDetails?.party
         ? {
             idx: paymentDetails.party,
-            name: paymentDetails.party_details?.name,
+            name:
+              paymentDetails?.party_details?.name || paymentDetails?.party_name,
             balance: paymentDetails.party_details?.balance || "",
           }
         : "",

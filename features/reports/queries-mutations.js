@@ -29,7 +29,7 @@ import {
   getIncomeExpenseCategoriesOverview,
 } from "./services";
 
-const reportKeys = {
+export const reportKeys = {
   all: ["business", "reports"],
 };
 

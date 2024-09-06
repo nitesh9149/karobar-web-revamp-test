@@ -12,7 +12,7 @@ import {
 import { NotFoundSection } from "../not-found-section";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
-import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { TextHoverCard } from "@/components/hover-cards";
 import {
@@ -22,26 +22,35 @@ import {
 } from "@/features/reports/queries-mutations";
 import { keepPreviousData } from "@tanstack/react-query";
 import { getReportsDiscount } from "@/features/reports/services";
-import { DateRangeFilter } from "@/components/date-range-filter";
+import {
+  DateRangeFilter,
+  useDateRangeFilter,
+} from "@/components/date-range-filter";
 import { format } from "date-fns";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { DiscountPdf } from "./discount-pdf";
+import { useRouter } from "next/router";
 
 const DISCOUNT_REPORT_COLUMN_MAP = [
   { column: "Party Name", accessor: (value) => value?.name },
-  { column: "Total Sales Amount", accessor: (value) => value?.sales_amount },
+  {
+    column: "Total Sales Amount",
+    accessor: (value) => value?.sales_amount,
+    type: "amount",
+  },
   {
     column: "Total Purchase Amount",
     accessor: (value) => value?.purchase_amount,
+    type: "amount",
   },
 ];
 
 const DiscountReportSection = () => {
+  const router = useRouter();
   const [search, setSearch] = useState("");
-  const [selectedDate, setSelectedDate] = useState({
-    from: undefined,
-    range: undefined,
+  const [selectedDate, setSelectedDate] = useDateRangeFilter({
+    keyword: DATE_FILTERS.thisMonth,
   });
   const debouncedSearch = useDebounce(search);
 
@@ -49,11 +58,9 @@ const DiscountReportSection = () => {
     search: debouncedSearch,
     page_size: 10,
     start_date: selectedDate?.from
-      ? format(new Date(selectedDate.from), "yyyy-MM-dd")
+      ? format(selectedDate.from, "yyyy-MM-dd")
       : null,
-    end_date: selectedDate?.to
-      ? format(new Date(selectedDate.to), "yyyy-MM-dd")
-      : null,
+    end_date: selectedDate?.to ? format(selectedDate.to, "yyyy-MM-dd") : null,
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -139,7 +146,11 @@ const DiscountReportSection = () => {
               ) : (
                 salesData?.map(
                   ({ idx, name, sale_discount, purchase_discount }) => (
-                    <TableRow key={idx}>
+                    <TableRow
+                      key={idx}
+                      className="cursor-pointer"
+                      onClick={() => router.push(`/parties/${idx}`)}
+                    >
                       <TableCell>
                         {name ? (
                           <TextHoverCard text={name} />

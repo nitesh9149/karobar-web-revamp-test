@@ -20,15 +20,17 @@ import { useBridgeContext } from "@/context/bridge-context";
 
 export const AllPartyPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { currencyPositionFormatter, dateFormatter } = useBridgeContext();
+  const { currencyPositionFormatter } = useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
         <View>
-          <PDFHeaderSection />
+          <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
-          <ReportPDFInfoSection>
-            <View style={pdfStyle.flexCol}>
+          <View
+            style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}
+          >
+            <View style={pdfStyle.reportsLabelValueWrapper}>
               <Text style={pdfStyle.reportTitle}>All Party Report</Text>
               <ReportPDFLabelValueDisplay
                 label="Party Type"
@@ -39,7 +41,7 @@ export const AllPartyPdf = ({ reports, pdfProps }) => {
                 value={pdfProps?.dueType}
               />
             </View>
-            <View style={pdfStyle.flexCol}>
+            <View style={pdfStyle.reportsLabelValueWrapper}>
               <ReportPDFLabelValueDisplay
                 label="Receivable Amount"
                 width="75"
@@ -61,7 +63,7 @@ export const AllPartyPdf = ({ reports, pdfProps }) => {
                 }
               />
             </View>
-          </ReportPDFInfoSection>
+          </View>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
             infoTitle="Total Transactions"
@@ -69,14 +71,16 @@ export const AllPartyPdf = ({ reports, pdfProps }) => {
           />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead>Party Name</PDFTableHead>
+              <PDFTableHead flexValue="1 1 28%">Party Name</PDFTableHead>
               <PDFTableHead>Contact</PDFTableHead>
               <PDFTableHead>Receivable</PDFTableHead>
               <PDFTableHead>Payable</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>
-                <PDFTableCell>{report?.name || PDF_FALLBACK_TEXT}</PDFTableCell>
+                <PDFTableCell flexValue="1 1 28%">
+                  {report?.name || PDF_FALLBACK_TEXT}
+                </PDFTableCell>
                 <PDFTableCell>
                   {report?.phone_number || PDF_FALLBACK_TEXT}
                 </PDFTableCell>

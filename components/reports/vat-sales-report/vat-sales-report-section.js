@@ -12,7 +12,7 @@ import {
 import { NotFoundSection } from "../not-found-section";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
-import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { TextHoverCard } from "@/components/hover-cards";
 import {
@@ -22,18 +22,44 @@ import {
 } from "@/features/reports/queries-mutations";
 import { keepPreviousData } from "@tanstack/react-query";
 import { getReportsVATSale } from "@/features/reports/services";
-import { DateRangeFilter } from "@/components/date-range-filter";
+import {
+  DateRangeFilter,
+  useDateRangeFilter,
+} from "@/components/date-range-filter";
 import { format } from "date-fns";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { VATSalesPdf } from "./vat-sales-pdf";
 import { ReportCard, ReportCardWrapper } from "../report-card";
+import {
+  TRANSACTION_PARTY_NAME_MAP,
+  TRANSACTIONS_URL_MAP,
+} from "../all-transactions-report/all-transactions-report-section";
+import { useRouter } from "next/router";
 
-const VAT_REPORT_COLUMN_MAP = [
+const VAT_REPORT_COLUMN_MAP = (type) => [
   { column: "Invoice No.", accessor: (value) => value?.number },
-  { column: "Party Name", accessor: (value) => value?.party_name },
-  { column: "Taxable Amount", accessor: (value) => value?.tax_amount },
-  { column: "VAT Amount", accessor: (value) => value?.after_discount_amount },
-  { column: "Total Amount", accessor: (value) => value?.total_amount },
+  {
+    column: "Party Name",
+    accessor: (value) =>
+      value?.party_name
+        ? value.party_name
+        : TRANSACTION_PARTY_NAME_MAP[type] || "",
+  },
+  {
+    column: "Taxable Amount",
+    accessor: (value) => value?.tax_amount,
+    type: "amount",
+  },
+  {
+    column: "VAT Amount",
+    accessor: (value) => value?.after_discount_amount,
+    type: "amount",
+  },
+  {
+    column: "Total Amount",
+    accessor: (value) => value?.total_amount,
+    type: "amount",
+  },
 ];
 
 export const VAT_REPORT_TYPE_TITLE = {
@@ -42,10 +68,10 @@ export const VAT_REPORT_TYPE_TITLE = {
 };
 
 const VATSalesReportSection = ({ type = "sale" }) => {
+  const router = useRouter();
   const [search, setSearch] = useState("");
-  const [selectedDate, setSelectedDate] = useState({
-    from: undefined,
-    range: undefined,
+  const [selectedDate, setSelectedDate] = useDateRangeFilter({
+    keyword: DATE_FILTERS.thisMonth,
   });
   const debouncedSearch = useDebounce(search);
 
@@ -54,11 +80,9 @@ const VATSalesReportSection = ({ type = "sale" }) => {
     type,
     page_size: 10,
     start_date: selectedDate?.from
-      ? format(new Date(selectedDate.from), "yyyy-MM-dd")
+      ? format(selectedDate.from, "yyyy-MM-dd")
       : null,
-    end_date: selectedDate?.to
-      ? format(new Date(selectedDate.to), "yyyy-MM-dd")
-      : null,
+    end_date: selectedDate?.to ? format(selectedDate.to, "yyyy-MM-dd") : null,
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -99,7 +123,7 @@ const VATSalesReportSection = ({ type = "sale" }) => {
             taxableAmount: overview?.taxable_amount,
             type,
           }}
-          columnMap={VAT_REPORT_COLUMN_MAP}
+          columnMap={VAT_REPORT_COLUMN_MAP(type)}
           fetchFn={getReportsVATSale}
           querykeyFn={cashRelatedReportKeys.vatSaleInfiniteList}
           pdfComponent={VATSalesPdf}
@@ -161,7 +185,13 @@ const VATSalesReportSection = ({ type = "sale" }) => {
                     after_discount_amount,
                     total_amount,
                   }) => (
-                    <TableRow key={idx}>
+                    <TableRow
+                      key={idx}
+                      className="cursor-pointer"
+                      onClick={() =>
+                        router.push(`/${TRANSACTIONS_URL_MAP[type]}/${idx}`)
+                      }
+                    >
                       <TableCell>
                         {number ? (
                           <TextHoverCard text={number} />
@@ -169,7 +199,12 @@ const VATSalesReportSection = ({ type = "sale" }) => {
                           TABLE_FALLBACK_TEXT
                         )}
                       </TableCell>
-                      <TableCell>{party_name || TABLE_FALLBACK_TEXT}</TableCell>
+                      <TableCell>
+                        {party_name
+                          ? party_name
+                          : TRANSACTION_PARTY_NAME_MAP[type] ||
+                            TABLE_FALLBACK_TEXT}
+                      </TableCell>
                       <TableCell>
                         {tax_amount
                           ? currencyPositionFormatter(tax_amount ?? 0)

@@ -18,27 +18,41 @@ import {
 } from "@/components/ui/table";
 import { NotFoundSection } from "../not-found-section";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
-import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { ReportSectionHeaders } from "../report-section-headers";
 import {
   partyReportsKeys,
   useReportsPartyStatementOverview,
   useReportsPartyStatements,
 } from "@/features/reports/queries-mutations";
-import { DateRangeFilter } from "@/components/date-range-filter";
+import {
+  DateRangeFilter,
+  useDateRangeFilter,
+} from "@/components/date-range-filter";
 import { format } from "date-fns";
 import { DateTooltip } from "@/components/date-tooltip";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportsPartyCombobox } from "./reports-party-combobox";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { PartyStatementPdf } from "./party-statement-pdf";
-import { formatReportExcelDate } from "@/utils";
 import { getReportsPartyStatement } from "@/features/reports/services";
 import { keepPreviousData } from "@tanstack/react-query";
 import { TextHoverCard } from "@/components/hover-cards";
+import {
+  IncomeExpenseDialogContent,
+  IncomeExpenseForm,
+} from "@/features/income-expense/components/add-edit-income-expense-form";
+import { Dialog } from "@/components/ui/dialog";
+import {
+  PaymentDialogContent,
+  PaymentForm,
+} from "@/components/sales/payment/payment-form";
+import { useRouter } from "next/router";
+import { TRANSACTIONS_URL_MAP } from "../all-transactions-report/all-transactions-report-section";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 
 const PARTY_STATEMENT_COLUMN_MAP = [
-  { column: "Date", accessor: (value) => formatReportExcelDate(value?.date) },
+  { column: "Date", accessor: (value) => value?.date, type: "date" },
   {
     column: "Transaction Type",
     accessor: (value) =>
@@ -47,22 +61,24 @@ const PARTY_STATEMENT_COLUMN_MAP = [
   {
     column: "Debit",
     accessor: (value) => value?.money_out,
+    type: "amount",
   },
   {
     column: "Credit",
     accessor: (value) => value?.money_in,
+    type: "amount",
   },
   {
     column: "Total Amount",
     accessor: (value) => value?.total_amount,
+    type: "amount",
   },
 ];
 
 const PartyStatementReportSection = () => {
   const [type, setType] = useState("all");
-  const [selectedDate, setSelectedDate] = useState({
-    from: undefined,
-    range: undefined,
+  const [selectedDate, setSelectedDate] = useDateRangeFilter({
+    keyword: DATE_FILTERS.thisMonth,
   });
   const [party, setParty] = useState("");
   const filterObj = {
@@ -70,11 +86,9 @@ const PartyStatementReportSection = () => {
     type: type === "all" ? null : type,
     party: party?.idx || null,
     start_date: selectedDate?.from
-      ? format(new Date(selectedDate.from), "yyyy-MM-dd")
+      ? format(selectedDate.from, "yyyy-MM-dd")
       : null,
-    end_date: selectedDate?.to
-      ? format(new Date(selectedDate.to), "yyyy-MM-dd")
-      : null,
+    end_date: selectedDate?.to ? format(selectedDate.to, "yyyy-MM-dd") : null,
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -94,6 +108,8 @@ const PartyStatementReportSection = () => {
     }
   );
 
+  const { data: paymentMethods } = usePaymentAccounts();
+
   const partiesCount = data?.pages?.[0]?.count ?? 0;
   const partiesData = data?.pages.flatMap((page) => page.results);
 
@@ -104,8 +120,6 @@ const PartyStatementReportSection = () => {
       totalFetchedCount: partiesData?.length,
       totalDbRowCount: partiesCount,
     });
-
-  const currencyPositionFormatter = useCurrencyPositionFormatter();
 
   return (
     <div className="h-full pb-6">
@@ -202,47 +216,13 @@ const PartyStatementReportSection = () => {
               {isLoading ? (
                 <TableSkeleton col={5} />
               ) : (
-                partiesData?.map(
-                  ({
-                    idx,
-                    date,
-                    type_title,
-                    number,
-                    total_amount,
-                    money_in,
-                    money_out,
-                  }) => (
-                    <TableRow key={idx}>
-                      <TableCell>
-                        {date ? <DateTooltip date={date} /> : null}
-                      </TableCell>
-                      <TableCell>
-                        {type_title ? (
-                          <TextHoverCard
-                            text={`${type_title} ${number ? `#${number}` : ""}`}
-                          />
-                        ) : (
-                          TABLE_FALLBACK_TEXT
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        {money_out
-                          ? currencyPositionFormatter(money_out ?? 0)
-                          : TABLE_FALLBACK_TEXT}
-                      </TableCell>
-                      <TableCell>
-                        {money_in
-                          ? currencyPositionFormatter(money_in ?? 0)
-                          : TABLE_FALLBACK_TEXT}
-                      </TableCell>
-                      <TableCell>
-                        {total_amount
-                          ? currencyPositionFormatter(total_amount ?? 0)
-                          : TABLE_FALLBACK_TEXT}
-                      </TableCell>
-                    </TableRow>
-                  )
-                )
+                partiesData?.map((transaction) => (
+                  <TransactionRow
+                    key={transaction.idx}
+                    transaction={transaction}
+                    paymentMethods={paymentMethods}
+                  />
+                ))
               )}
               {isFetchingNextPage && <TableSkeleton row={10} col={5} />}
             </TableBody>
@@ -250,6 +230,104 @@ const PartyStatementReportSection = () => {
         )}
       </div>
     </div>
+  );
+};
+
+const TransactionRow = ({ transaction, paymentMethods }) => {
+  const router = useRouter();
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const [isPaymentOpen, setPaymentOpen] = useState(false);
+  const [isIcomeExpenseOpen, setIncomeExpenseOpen] = useState(false);
+  const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
+    useState(false);
+  return (
+    <>
+      <TableRow
+        className="cursor-pointer"
+        onClick={() =>
+          transaction?.type === "payment-in" ||
+          transaction?.type === "payment-out"
+            ? setPaymentOpen(true)
+            : transaction?.type === "income" || transaction?.type === "expense"
+            ? setIncomeExpenseOpen(true)
+            : router.push(
+                `/${TRANSACTIONS_URL_MAP[transaction.type]}/${transaction.idx}`
+              )
+        }
+      >
+        <TableCell>
+          {transaction?.date ? <DateTooltip date={transaction.date} /> : null}
+        </TableCell>
+        <TableCell>
+          {transaction?.type_title ? (
+            <TextHoverCard
+              text={`${transaction.type_title} ${
+                transaction?.number ? `#${transaction.number}` : ""
+              }`}
+            />
+          ) : (
+            TABLE_FALLBACK_TEXT
+          )}
+        </TableCell>
+        <TableCell>
+          {transaction?.money_out
+            ? currencyPositionFormatter(transaction.money_out ?? 0)
+            : TABLE_FALLBACK_TEXT}
+        </TableCell>
+        <TableCell>
+          {transaction?.money_in
+            ? currencyPositionFormatter(transaction.money_in ?? 0)
+            : TABLE_FALLBACK_TEXT}
+        </TableCell>
+        <TableCell>
+          {transaction?.total_amount
+            ? currencyPositionFormatter(transaction.total_amount ?? 0)
+            : TABLE_FALLBACK_TEXT}
+        </TableCell>
+      </TableRow>
+      <Dialog open={isPaymentOpen} onOpenChange={setPaymentOpen}>
+        <PaymentDialogContent
+          hidden={deleteConfirmationDialogOpen}
+          type={transaction?.type}
+          isEditMode
+        >
+          <PaymentForm
+            initialDisableField
+            paymentDetails={transaction}
+            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
+            closeDialog={() => {
+              setPaymentOpen(false);
+            }}
+          />
+        </PaymentDialogContent>
+      </Dialog>
+      <Dialog open={isIcomeExpenseOpen} onOpenChange={setIncomeExpenseOpen}>
+        <IncomeExpenseDialogContent
+          hidden={deleteConfirmationDialogOpen}
+          editMode={true}
+          type={transaction.type}
+        >
+          <IncomeExpenseForm
+            editMode={true}
+            initialDisableField
+            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
+            type={transaction?.type}
+            expenseDetail={transaction}
+            category={{
+              idx: transaction?.category,
+              name: transaction?.category_title,
+              type: transaction?.type,
+            }}
+            paymentMethods={paymentMethods}
+            onSaveExpense={() => {
+              setIncomeExpenseOpen(false);
+            }}
+          />
+        </IncomeExpenseDialogContent>
+      </Dialog>
+    </>
   );
 };
 

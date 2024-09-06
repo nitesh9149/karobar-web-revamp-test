@@ -56,13 +56,16 @@ function SupportMessageDialog({
         }
       }
     },
+
     [isImageModalOpen]
   );
+
   if (images.length && index === images.length) {
     setIndex(0);
   } else if (images.length && index < 0) {
     setIndex(images.length - 1);
   }
+
   useKeyPress("keydown", handleKeyPress);
   return (
     <Fragment>

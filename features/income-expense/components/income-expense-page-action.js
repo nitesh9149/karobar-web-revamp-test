@@ -1,5 +1,9 @@
 import { PageActions } from "@/components/ui/page";
 import { AddEditIncomeExpenseDialog } from "./add-edit-income-expense-dialog";
+import { Button } from "@/components/ui/button";
+import { DialogTrigger } from "@/components/ui/dialog";
+import { INCOME_EXPENSE_TYPE_TITLE_MAPPING } from "./add-edit-income-expense-form";
+import { PlusIcon } from "@/components/icons";
 
 function IncomeExpensePageAction({
   type,
@@ -15,7 +19,13 @@ function IncomeExpensePageAction({
           isSerialLoading={isSerialLoading}
           paymentMethods={paymentMethods}
           prevSerialNumber={prevSerialNumber}
-        />
+        >
+          <DialogTrigger>
+            <Button iconStart={PlusIcon} size="2">
+              Add New {INCOME_EXPENSE_TYPE_TITLE_MAPPING[type]}
+            </Button>
+          </DialogTrigger>
+        </AddEditIncomeExpenseDialog>
       </PageActions>
     </>
   );
