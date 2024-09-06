@@ -134,7 +134,7 @@ const buttonsList = [
   { label: "Transactions", value: "transactions" },
   { label: "Parties", value: "parties" },
   { label: "Inventory", value: "inventory" },
-  { label: "Income Expense Reports", value: "incomeExpense" },
+  { label: "Income Expense", value: "incomeExpense" },
   { label: "Business Status", value: "businessStatus" },
 ];
 

@@ -223,7 +223,7 @@ const SalesReportSection = ({ type = "sale" }) => {
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
-          <ReportCardWrapper>
+          <ReportCardWrapper count={salesCount}>
             <ReportCard
               amount={overview?.count ?? 0}
               type="entries"

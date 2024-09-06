@@ -154,7 +154,7 @@ const ALlPartyReportSection = () => {
             </SelectContent>
           </Select>
         </div>
-        <ReportCardWrapper>
+        <ReportCardWrapper count={partiesCount}>
           <ReportCard
             amount={overview?.to_receive ?? 0}
             description="Total Receivables"

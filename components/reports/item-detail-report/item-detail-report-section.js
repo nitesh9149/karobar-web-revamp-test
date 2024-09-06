@@ -162,7 +162,7 @@ const StockDetailReportSection = () => {
           <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
         </div>
         {item?.idx && (
-          <ReportCardWrapper>
+          <ReportCardWrapper count={stockCount}>
             <ReportCard
               type="stock"
               primaryUnit={overview?.primary_unit_title}

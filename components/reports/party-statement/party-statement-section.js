@@ -161,7 +161,7 @@ const PartyStatementReportSection = () => {
           <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
         </div>
         {party?.idx && (
-          <ReportCardWrapper>
+          <ReportCardWrapper count={partiesCount}>
             <ReportCard
               amount={Math.abs(overview?.balance ?? 0)}
               amountClassName={

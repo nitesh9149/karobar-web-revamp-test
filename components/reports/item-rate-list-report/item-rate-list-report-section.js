@@ -186,7 +186,7 @@ const StockRateListReportSection = () => {
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                <TableSkeleton col={columns?.length ?? 5} />
+                <TableSkeleton col={columns?.length ? columns.length + 1 : 5} />
               ) : (
                 stockData?.map(
                   ({
@@ -206,7 +206,10 @@ const StockRateListReportSection = () => {
                     >
                       <TableCell>
                         {name ? (
-                          <TextHoverCard text={name} />
+                          <TextHoverCard
+                            className="max-w-[400px]"
+                            text={name}
+                          />
                         ) : (
                           TABLE_FALLBACK_TEXT
                         )}
@@ -244,7 +247,10 @@ const StockRateListReportSection = () => {
                 )
               )}
               {isFetchingNextPage && (
-                <TableSkeleton row={10} col={columns?.length ?? 5} />
+                <TableSkeleton
+                  row={10}
+                  col={columns?.length ? columns.length + 1 : 5}
+                />
               )}
             </TableBody>
           </Table>
