@@ -99,7 +99,7 @@ function KeyboardShortCutsPopover({ handleToggleSidebar }) {
 
   useHotkeys("shift+d", () => push("/"));
   useHotkeys("shift+p", () => push("/parties"));
-  useHotkeys("shift+x", () => push("/expense"));
+  useHotkeys("shift+e", () => push("/expense"));
   useHotkeys("shift+s", () => push("/settings/general-settings/"));
   useHotkeys("shift+r", () => push("/reports"));
   useHotkeys("shift+h", () => push("/help-and-supports"));
@@ -151,11 +151,11 @@ function KeyboardShortCutsPopover({ handleToggleSidebar }) {
         <PopoverContent
           align="start"
           sideOffset={30}
-          collisionPadding={15}
+          collisionPadding={20}
           occupyAvailableHeight
-          className="w-fit data-[state=closed]:!fade-out-100 data-[state=open]:!fade-in-100 data-[side=bottom]:!slide-in-from-top-0 data-[side=bottom]:!slide-in-from-right  data-[state=closed]:!slide-out-to-right data-[state=closed]:!zoom-out-100 data-[state=open]:!zoom-in-100 sm:w-[400px] bg-background overflow-y-auto scrollbar-none"
+          className="shadow-5 w-fit border border-border data-[state=closed]:!fade-out-100 data-[state=open]:!fade-in-100 data-[side=bottom]:!slide-in-from-top-0 data-[side=bottom]:!slide-in-from-right  data-[state=closed]:!slide-out-to-right data-[state=closed]:!zoom-out-100 data-[state=open]:!zoom-in-100 sm:w-[400px] bg-secondary overflow-y-auto scrollbar-none"
         >
-          <header className="flex justify-between border-b-[1px] border-border pb-4 mb-4">
+          <div className="flex justify-between border-b-[1px] border-border pb-4 mb-4">
             <div className="flex items-center gap-3">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -189,7 +189,7 @@ function KeyboardShortCutsPopover({ handleToggleSidebar }) {
                 <CrossIcon />
               </IconButton>
             </PopoverClose>
-          </header>
+          </div>
           <div>
             <HeadingMd className="pb-2">For Adding Data</HeadingMd>
             <ul className="border-b-[1px] border-border pb-4 mb-4">
@@ -277,7 +277,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
       { label: "Dashboard", key: "Shift + D" },
       { label: "Parties", key: "Shift + P" },
       isPersonalFinance ? null : { label: "Inventory", key: "Shift + I" },
-      { label: "Expense", key: "Shift + X" },
+      { label: "Expense", key: "Shift + E" },
       { label: "Settings", key: "Shift + S" },
       { label: "Reports", key: "Shift + R" },
       { label: "Help & Support", key: "Shift + H" },
