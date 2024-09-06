@@ -251,7 +251,7 @@ export const ReportPDFSeparator = () => {
         height: 1,
         marginTop: 8 * scale,
         marginBottom: 8 * scale,
-        backgroundColor: "#2500490E",
+        backgroundColor: "#E6E3E9",
       }}
     ></View>
   );
