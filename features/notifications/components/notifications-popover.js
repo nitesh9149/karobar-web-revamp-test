@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/tooltip";
 import { BodyMd, BodySm, BodyXs, HeadingLg } from "@/components/ui/typography";
 import Image from "next/image";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { useInfiniteNotifications } from "../queries-mutations";
 import { formatDistanceToNow } from "date-fns";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
@@ -164,7 +164,16 @@ const notificationsTypes = [
 ];
 
 const NotificationCard = ({ card }) => {
-  const { notification_type, title, body, image, link, created_on } = card;
+  const {
+    notification_type,
+    title,
+    body,
+    image,
+    link,
+    web_redirect_url,
+    object_idx,
+    created_on,
+  } = card;
   const timeAgo = formatDistanceToNow(new Date(created_on));
   return (
     <>
@@ -177,9 +186,11 @@ const NotificationCard = ({ card }) => {
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <BodySm>{body}</BodySm>
-            <Button intent="outline" size="2">
-              View Response
-            </Button>
+            {web_redirect_url && (
+              <ButtonLink href={web_redirect_url} intent="outline" size="2">
+                View Response
+              </ButtonLink>
+            )}
             <BodyXs>{timeAgo} ago</BodyXs>
           </div>
         </div>
@@ -197,9 +208,11 @@ const NotificationCard = ({ card }) => {
             <figure className="relative w-full h-[150px]">
               <Image fill src={image} className="object-cover" alt={title} />
             </figure>
-            <Button intent="primary" size="2">
-              Join Now
-            </Button>
+            {link && (
+              <ButtonLink href={link} target="_blank" intent="primary" size="2">
+                Join Now
+              </ButtonLink>
+            )}
             <BodyXs>{timeAgo} ago</BodyXs>
           </div>
         </div>
@@ -217,9 +230,17 @@ const NotificationCard = ({ card }) => {
             <figure className="relative w-full h-[150px]">
               <Image fill src={image} className="object-cover" alt={title} />
             </figure>
-            <Button intent="plain" iconEnd={ChevronRight} size="2">
-              View full details
-            </Button>
+            {link && (
+              <ButtonLink
+                href={link}
+                target="_blank"
+                intent="plain"
+                iconEnd={ChevronRight}
+                size="2"
+              >
+                View full details
+              </ButtonLink>
+            )}
             <BodyXs>{timeAgo} ago</BodyXs>
           </div>
         </div>
@@ -277,9 +298,15 @@ const NotificationCard = ({ card }) => {
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <BodySm>{body}</BodySm>
-            <Button intent="outline" size="2">
-              Send Reminder
-            </Button>
+            {web_redirect_url && (
+              <ButtonLink
+                href={`${web_redirect_url}/${object_idx || ""}`}
+                intent="outline"
+                size="2"
+              >
+                Send Reminder
+              </ButtonLink>
+            )}
             <BodyXs>{timeAgo} ago</BodyXs>
           </div>
         </div>
@@ -298,9 +325,11 @@ const NotificationCard = ({ card }) => {
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <BodySm>{body}</BodySm>
-            <Button intent="outline" size="2">
-              Watch Video
-            </Button>
+            {link && (
+              <ButtonLink link={link} intent="outline" size="2">
+                Watch Video
+              </ButtonLink>
+            )}
             <BodyXs>{timeAgo} ago</BodyXs>
           </div>
         </div>
@@ -315,9 +344,11 @@ const NotificationCard = ({ card }) => {
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <BodySm>{body}</BodySm>
-            <Button intent="primary" size="2">
-              Try Now
-            </Button>
+            {web_redirect_url && (
+              <ButtonLink link={web_redirect_url} intent="primary" size="2">
+                Try Now
+              </ButtonLink>
+            )}
             <BodyXs>{timeAgo} ago</BodyXs>
           </div>
         </div>
@@ -332,9 +363,11 @@ const NotificationCard = ({ card }) => {
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <BodySm>{body}</BodySm>
-            <Button intent="primary" size="2">
-              Try Now
-            </Button>
+            {web_redirect_url && (
+              <ButtonLink href={web_redirect_url} intent="primary" size="2">
+                Try Now
+              </ButtonLink>
+            )}
             <BodyXs>{timeAgo} ago</BodyXs>
           </div>
         </div>
