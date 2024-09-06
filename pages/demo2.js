@@ -30,6 +30,7 @@ export default function Demo2() {
           </li>
         ))}
       </ul>
+      Page{" "}
     </Page>
   );
 }
