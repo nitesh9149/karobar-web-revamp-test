@@ -90,8 +90,6 @@ const StockRateListReportSection = () => {
     columns,
   };
 
-  console.log(STOCK_RATE_COLUMN_MAP(columns));
-
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
     useReportsStockRate(
       {
@@ -159,6 +157,7 @@ const StockRateListReportSection = () => {
             value={columns}
             onChange={setColumns}
             options={ITEM_RATE_COLUMN_OPTIONS}
+            canUncheck={columns?.length > 1}
           />
         </div>
         {!isLoading && stockCount < 1 ? (
@@ -254,7 +253,7 @@ const StockRateListReportSection = () => {
   );
 };
 
-const ColumnsCombobox = ({ value, onChange, options }) => {
+const ColumnsCombobox = ({ value, onChange, options, canUncheck }) => {
   const [open, setOpen] = useState(false);
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -281,7 +280,9 @@ const ColumnsCombobox = ({ value, onChange, options }) => {
                 onCheckedChange={(checked) =>
                   checked
                     ? onChange([...value, option])
-                    : onChange(value.filter((opt) => opt !== option))
+                    : canUncheck
+                    ? onChange(value.filter((opt) => opt !== option))
+                    : null
                 }
               />
               <Label htmlFor={option}>{option}</Label>
