@@ -99,7 +99,7 @@ function KeyboardShortCutsPopover({ handleToggleSidebar }) {
 
   useHotkeys("shift+d", () => push("/"));
   useHotkeys("shift+p", () => push("/parties"));
-  useHotkeys("shift+x", () => push("/expense"));
+  useHotkeys("shift+e", () => push("/expense"));
   useHotkeys("shift+s", () => push("/settings/general-settings/"));
   useHotkeys("shift+r", () => push("/reports"));
   useHotkeys("shift+h", () => push("/help-and-supports"));
@@ -277,7 +277,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
       { label: "Dashboard", key: "Shift + D" },
       { label: "Parties", key: "Shift + P" },
       isPersonalFinance ? null : { label: "Inventory", key: "Shift + I" },
-      { label: "Expense", key: "Shift + X" },
+      { label: "Expense", key: "Shift + E" },
       { label: "Settings", key: "Shift + S" },
       { label: "Reports", key: "Shift + R" },
       { label: "Help & Support", key: "Shift + H" },
