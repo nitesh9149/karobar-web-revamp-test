@@ -26,15 +26,16 @@ import { IncomeExpenseTable } from "@/features/income-expense/components/income-
 import { AddEditIncomeExpenseDialog } from "@/features/income-expense/components/add-edit-income-expense-dialog";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { DialogTrigger } from "@radix-ui/react-dialog";
-import { Button } from "react-day-picker";
 import { PlusIcon } from "@/components/icons";
 import { INCOME_EXPENSE_TYPE_TITLE_MAPPING } from "@/features/income-expense/components/add-edit-income-expense-form";
+import { Button } from "@/components/ui/button";
 
 export default function IncomesPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [category, setCategory] = useState("all");
   const [selectedPaymentMode, setSelectedPaymentMode] = useState("all");
+
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
     range: undefined,
@@ -150,7 +151,7 @@ export default function IncomesPage() {
                 paymentMethods={paymentMethods}
                 prevSerialNumber={prevSerialNumber}
               >
-                <DialogTrigger>
+                <DialogTrigger asChild>
                   <Button iconStart={PlusIcon} size="2">
                     Add New {INCOME_EXPENSE_TYPE_TITLE_MAPPING["income"]}
                   </Button>
