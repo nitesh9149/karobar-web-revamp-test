@@ -62,8 +62,6 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
     },
   });
 
-  console.log("IncomeExpenseCategorySelect", query);
-
   return (
     <Combobox
       by="idx"
@@ -90,10 +88,7 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
           intent="transparent"
           placeholder={placeholder}
           displayValue={(val) => val?.name}
-          onChange={(event) => {
-            console.log("onIncomeExpenseInputChange", value, event);
-            setQuery(event.target.value);
-          }}
+          onChange={(event) => setQuery(event.target.value)}
           {...props}
         />
       </FormControl>
@@ -103,7 +98,7 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
         afterLeave={() => setQuery("")}
         className="!max-h-[200px] overflow-y-auto scrollbar-thin z-50 w-full"
       >
-        {query.length > 0 && filteredCategories.length < 1 && (
+        {query.length > 0 && filteredCategories?.length < 1 && (
           <ComboboxItem
             className="break-all"
             value={{ idx: null, name: query }}

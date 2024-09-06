@@ -267,7 +267,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
         ? null
         : { label: "Purchase Return", key: `${altKey} D` },
       isPersonalFinance ? null : { label: "Quotation", key: `${altKey} Q` },
-      { label: "Expense", key: `${altKey} X` },
+      { label: "Expense", key: `${altKey} E` },
       isPersonalFinance ? null : { label: "Add Item", key: `${altKey} M` },
       { label: "Party", key: `${altKey} N` },
       // filter null

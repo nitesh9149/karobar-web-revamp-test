@@ -77,8 +77,6 @@ const PartiesCombobox = React.forwardRef(function (
     },
   });
 
-  console.log("PartiesCombobox", query);
-
   return (
     <Combobox
       by="idx"
@@ -109,7 +107,6 @@ const PartiesCombobox = React.forwardRef(function (
           className={cn("pr-8", className)}
           onChange={(event) => {
             const typedValue = event.target.value;
-            console.log("onPartiesComboboxChange", typedValue);
             if (
               viewOnCashItem &&
               typedValue?.toLowerCase() ===
