@@ -308,15 +308,13 @@ const IncomeExpenseForm = ({
                     name="date"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel id="fieldTypeDesc">Date</FormLabel>
-                        <FormControl>
-                          <DatePicker
-                            disabled={disableField}
-                            date={field.value}
-                            setDate={field.onChange}
-                            {...field}
-                          />
-                        </FormControl>
+                        <FormLabel>Date</FormLabel>
+                        <DatePicker
+                          disabled={disableField}
+                          date={field.value}
+                          setDate={field.onChange}
+                          {...field}
+                        />
                         <FormMessage />
                       </FormItem>
                     )}
@@ -346,6 +344,7 @@ const IncomeExpenseForm = ({
                   form={form}
                   type={type}
                 />
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <FormField
                     control={form.control}

@@ -20,7 +20,7 @@ function IncomeExpensePageAction({
           paymentMethods={paymentMethods}
           prevSerialNumber={prevSerialNumber}
         >
-          <DialogTrigger>
+          <DialogTrigger asChild>
             <Button iconStart={PlusIcon} size="2">
               Add New {INCOME_EXPENSE_TYPE_TITLE_MAPPING[type]}
             </Button>
