@@ -210,7 +210,7 @@ export const ReportPDFLabelValueDisplay = ({
   const labelFontFamily = getFontFamily(label);
   const valueFontFamily = getFontFamily(value);
 
-  if (!value) return null;
+  if (value === null || value === undefined || value === "") return null;
   return (
     <View style={pdfStyle.flexRow}>
       <View style={{ width: type === "date" ? 35 * scale : width * scale }}>

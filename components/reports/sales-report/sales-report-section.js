@@ -241,7 +241,7 @@ const SalesReportSection = ({ type = "sale" }) => {
             {type === "sale" || type === "purchase-return" ? (
               <ReportCard
                 amount={overview?.received_amount ?? 0}
-                description="Received"
+                description="Received Amount"
               />
             ) : (
               <ReportCard
