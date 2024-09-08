@@ -61,12 +61,12 @@ const PARTY_STATEMENT_COLUMN_MAP = [
   },
   {
     column: "Debit",
-    accessor: (value) => value?.money_out,
+    accessor: (value) => value?.debit,
     type: "amount",
   },
   {
     column: "Credit",
-    accessor: (value) => value?.money_in,
+    accessor: (value) => value?.credit,
     type: "amount",
   },
   {
@@ -256,13 +256,13 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
         )}
       </TableCell>
       <TableCell>
-        {transaction?.money_out
-          ? currencyPositionFormatter(transaction.money_out ?? 0)
+        {transaction?.debit
+          ? currencyPositionFormatter(transaction.debit ?? 0)
           : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
-        {transaction?.money_in
-          ? currencyPositionFormatter(transaction.money_in ?? 0)
+        {transaction?.credit
+          ? currencyPositionFormatter(transaction.credit ?? 0)
           : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
