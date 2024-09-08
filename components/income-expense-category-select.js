@@ -86,6 +86,7 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
           ref={ref}
           disabled={disabled}
           intent="transparent"
+          className="pr-8"
           placeholder={placeholder}
           displayValue={(val) => val?.name}
           onChange={(event) => setQuery(event.target.value)}
