@@ -106,7 +106,7 @@ export const SalesPdf = ({ reports, pdfProps }) => {
                   <PDFTableCell>
                     {report?.number || PDF_FALLBACK_TEXT}
                   </PDFTableCell>
-                  <PDFTableCell flexBasis="20%">
+                  <PDFTableCell flexBasis="12%">
                     {report?.party_details?.name
                       ? report.party_details.name
                       : TRANSACTION_PARTY_NAME_MAP[report?.type] ||

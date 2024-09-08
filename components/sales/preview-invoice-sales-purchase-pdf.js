@@ -452,17 +452,32 @@ const BankDetailSection = ({ accountDetail, invoiceSettings }) => {
     return null;
   return (
     <View style={pdfStyle.flexCol}>
-      <PDFHeadingMd>Bank Details</PDFHeadingMd>
+      <PDFHeadingMd>
+        {accountDetail?.account_type === "wallet" ? "Wallet" : "Bank"} Details
+      </PDFHeadingMd>
       <View style={pdfStyle.flexRow}>
-        <PDFBodySm style={{ width: "70px" }}>Bank Name:</PDFBodySm>
+        <PDFBodySm style={{ width: "70px" }}>
+          {accountDetail?.account_type === "wallet"
+            ? "Wallet Type"
+            : "Bank Name"}
+          :
+        </PDFBodySm>
         <PDFBodyNormal>{accountDetail?.account_name}</PDFBodyNormal>
       </View>
       <View style={pdfStyle.flexRow}>
-        <PDFBodySm style={{ width: "70px" }}>Account Name:</PDFBodySm>
+        <PDFBodySm style={{ width: "70px" }}>
+          {accountDetail?.account_type === "wallet" ? "Wallet" : "Account"}{" "}
+          Name:
+        </PDFBodySm>
         <PDFBodyNormal>{accountDetail?.account_holder}</PDFBodyNormal>
       </View>
       <View style={pdfStyle.flexRow}>
-        <PDFBodySm style={{ width: "70px" }}>Account Number:</PDFBodySm>
+        <PDFBodySm style={{ width: "70px" }}>
+          {accountDetail?.account_type === "wallet"
+            ? "Wallet ID"
+            : "Account Number"}
+          :
+        </PDFBodySm>
         <PDFBodyNormal>{accountDetail?.account_id}</PDFBodyNormal>
       </View>
     </View>
@@ -477,10 +492,15 @@ const BankDetailSectionCompact = ({ accountDetail, invoiceSettings }) => {
     return null;
   return (
     <View style={pdfStyle.flexCol}>
-      <PDFHeadingMd fontSize={7 * scale}>Bank Details</PDFHeadingMd>
+      <PDFHeadingMd fontSize={7 * scale}>
+        {accountDetail?.account_type === "wallet" ? "Wallet" : "Bank"} Details
+      </PDFHeadingMd>
       <View style={pdfStyle.flexRow}>
         <PDFBodySmCompact style={{ width: "70px" }}>
-          Bank Name:
+          {accountDetail?.account_type === "wallet"
+            ? "Wallet Type"
+            : "Bank Name"}
+          :
         </PDFBodySmCompact>
         <PDFBodyNormalCompact>
           {accountDetail?.account_name}
@@ -488,7 +508,8 @@ const BankDetailSectionCompact = ({ accountDetail, invoiceSettings }) => {
       </View>
       <View style={pdfStyle.flexRow}>
         <PDFBodySmCompact style={{ width: "70px" }}>
-          Account Name:
+          {accountDetail?.account_type === "wallet" ? "Wallet" : "Account"}{" "}
+          Name:
         </PDFBodySmCompact>
         <PDFBodyNormalCompact>
           {accountDetail?.account_holder}
@@ -496,7 +517,10 @@ const BankDetailSectionCompact = ({ accountDetail, invoiceSettings }) => {
       </View>
       <View style={pdfStyle.flexRow}>
         <PDFBodySmCompact style={{ width: "70px" }}>
-          Account Number:
+          {accountDetail?.account_type === "wallet"
+            ? "Wallet ID"
+            : "Account Number"}
+          :
         </PDFBodySmCompact>
         <PDFBodyNormalCompact>{accountDetail?.account_id}</PDFBodyNormalCompact>
       </View>
