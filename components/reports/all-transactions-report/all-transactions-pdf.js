@@ -17,7 +17,10 @@ import {
   ReportPDFTableInfo,
 } from "../reports-pdf-components";
 import { useBridgeContext } from "@/context/bridge-context";
-import { TRANSACTION_PARTY_NAME_MAP } from "./all-transactions-report-section";
+import {
+  getNameFromTransactionType,
+  TRANSACTION_PARTY_NAME_MAP,
+} from "./all-transactions-report-section";
 
 export const AllTransactionsPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
@@ -49,7 +52,7 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
             <PDFTableHeaderRow>
               <PDFTableHead>Date</PDFTableHead>
               <PDFTableHead>Txn Type</PDFTableHead>
-              <PDFTableHead>Party Name</PDFTableHead>
+              <PDFTableHead>Name</PDFTableHead>
               <PDFTableHead>Total</PDFTableHead>
               <PDFTableHead>Rec/Paid Amt</PDFTableHead>
               <PDFTableHead>Balance</PDFTableHead>
@@ -70,10 +73,7 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
                       : PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
-                    {report?.party_details?.name
-                      ? report.party_details.name
-                      : TRANSACTION_PARTY_NAME_MAP[report?.type] ||
-                        PDF_FALLBACK_TEXT}
+                    {getNameFromTransactionType(report)}
                   </PDFTableCell>
                   <PDFTableCell>
                     {Number(report?.total_amount)

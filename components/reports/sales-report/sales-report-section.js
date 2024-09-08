@@ -54,6 +54,7 @@ import {
   TRANSACTION_PARTY_NAME_MAP,
   TRANSACTIONS_URL_MAP,
 } from "../all-transactions-report/all-transactions-report-section";
+import TransactionRowWrapper from "../transaction-row-wrapper";
 
 const SALES_TYPE_TITLE_MAP = {
   sale: "Sales",
@@ -62,11 +63,16 @@ const SALES_TYPE_TITLE_MAP = {
   "purchase-return": "Purchase Return",
 };
 
+export function getTransactionTypeInvoiceHeader(type) {
+  return `${
+    type === "sale" ? "Invoice" : type === "purchase" ? "Bill" : "Return"
+  } No.`;
+}
+
 const getSalesTypeColumns = (type) => [
   {
-    column: "Date",
-    accessor: (value) => value?.date,
-    type: "date",
+    column: getTransactionTypeInvoiceHeader(type),
+    accessor: (value) => value?.number,
   },
   {
     column: "Party Name",
@@ -76,8 +82,9 @@ const getSalesTypeColumns = (type) => [
         : TRANSACTION_PARTY_NAME_MAP[value?.type],
   },
   {
-    column: "Invoice Number",
-    accessor: (value) => value?.number,
+    column: "Date",
+    accessor: (value) => value?.date,
+    type: "date",
   },
   {
     column: "Total Amount",
@@ -100,8 +107,6 @@ const getSalesTypeColumns = (type) => [
 ];
 
 const SalesReportSection = ({ type = "sale" }) => {
-  const router = useRouter();
-  const currencyFormatter = useCurrencyPositionFormatter();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState(salesStatusTypes[0].value);
   const [sortBy, setSortBy] = useState(salesReportSortOptions[0].value);
@@ -241,12 +246,12 @@ const SalesReportSection = ({ type = "sale" }) => {
             ) : (
               <ReportCard
                 amount={overview?.paid_amount ?? 0}
-                description="Paid"
+                description="Paid Amount"
               />
             )}
             <ReportCard
               amount={overview?.unpaid_amount ?? 0}
-              description="Unpaid"
+              description="Unpaid Amount"
             />
           </ReportCardWrapper>
           <div>
@@ -260,9 +265,11 @@ const SalesReportSection = ({ type = "sale" }) => {
               >
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Date</TableHead>
+                    <TableHead>
+                      {getTransactionTypeInvoiceHeader(type)}
+                    </TableHead>
                     <TableHead>Party Name</TableHead>
-                    <TableHead>Invoice No.</TableHead>
+                    <TableHead>Date</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Total Amount</TableHead>
                     <TableHead>
@@ -278,81 +285,12 @@ const SalesReportSection = ({ type = "sale" }) => {
                   {isLoading ? (
                     <TableSkeleton col={7} />
                   ) : (
-                    salesData?.map(
-                      ({
-                        idx,
-                        party_details,
-                        date,
-                        number,
-                        total_amount,
-                        balance_amount,
-                        used_amount,
-                      }) => (
-                        <TableRow
-                          key={idx}
-                          className="cursor-pointer"
-                          onClick={() =>
-                            router.push(`/${TRANSACTIONS_URL_MAP[type]}/${idx}`)
-                          }
-                        >
-                          <TableCell>
-                            {date ? (
-                              <DateTooltip date={date} />
-                            ) : (
-                              TABLE_FALLBACK_TEXT
-                            )}
-                          </TableCell>
-                          <TableCell>
-                            <TextHoverCard
-                              text={
-                                party_details?.name
-                                  ? party_details.name
-                                  : TRANSACTION_PARTY_NAME_MAP[type]
-                              }
-                            />
-                          </TableCell>
-                          <TableCell>
-                            {number ? (
-                              <TextHoverCard text={number} />
-                            ) : (
-                              TABLE_FALLBACK_TEXT
-                            )}
-                          </TableCell>
-                          <TableCell>
-                            <Badge
-                              intent={
-                                getInvoiceStatus(total_amount, used_amount) ===
-                                "PAID"
-                                  ? "primarySoft"
-                                  : getInvoiceStatus(
-                                      total_amount,
-                                      used_amount
-                                    ) === "UNPAID"
-                                  ? "errorSoft"
-                                  : "cyanSoft"
-                              }
-                            >
-                              {getInvoiceStatus(total_amount, used_amount)}
-                            </Badge>
-                          </TableCell>
-                          <TableCell>
-                            {Number(total_amount)
-                              ? currencyFormatter(total_amount ?? 0)
-                              : TABLE_FALLBACK_TEXT}
-                          </TableCell>
-                          <TableCell>
-                            {Number(used_amount)
-                              ? currencyFormatter(used_amount ?? 0)
-                              : TABLE_FALLBACK_TEXT}
-                          </TableCell>
-                          <TableCell>
-                            {Number(balance_amount)
-                              ? currencyFormatter(balance_amount ?? 0)
-                              : TABLE_FALLBACK_TEXT}
-                          </TableCell>
-                        </TableRow>
-                      )
-                    )
+                    salesData?.map((transaction) => (
+                      <TransactionRow
+                        key={transaction.idx}
+                        transaction={transaction}
+                      />
+                    ))
                   )}
                   {isFetchingNextPage && <TableSkeleton row={10} col={4} />}
                 </TableBody>
@@ -362,6 +300,75 @@ const SalesReportSection = ({ type = "sale" }) => {
         </div>
       </div>
     </>
+  );
+};
+
+const TransactionRow = ({ transaction }) => {
+  const currencyFormatter = useCurrencyPositionFormatter();
+  return (
+    <TransactionRowWrapper transaction={transaction}>
+      <TableCell>
+        {transaction?.number ? (
+          <TextHoverCard text={transaction.number} />
+        ) : (
+          TABLE_FALLBACK_TEXT
+        )}
+      </TableCell>
+      <TableCell>
+        <TextHoverCard
+          text={
+            transaction?.party_details?.name
+              ? transaction.party_details.name
+              : TRANSACTION_PARTY_NAME_MAP[transaction?.type] ||
+                TABLE_FALLBACK_TEXT
+          }
+        />
+      </TableCell>
+      <TableCell>
+        {transaction?.date ? (
+          <DateTooltip date={transaction.date} />
+        ) : (
+          TABLE_FALLBACK_TEXT
+        )}
+      </TableCell>
+      <TableCell>
+        <Badge
+          intent={
+            getInvoiceStatus(
+              transaction?.total_amount,
+              transaction?.used_amount
+            ) === "PAID"
+              ? "primarySoft"
+              : getInvoiceStatus(
+                  transaction?.total_amount,
+                  transaction?.used_amount
+                ) === "UNPAID"
+              ? "errorSoft"
+              : "cyanSoft"
+          }
+        >
+          {getInvoiceStatus(
+            transaction?.total_amount,
+            transaction?.used_amount
+          )}
+        </Badge>
+      </TableCell>
+      <TableCell>
+        {Number(transaction?.total_amount)
+          ? currencyFormatter(transaction.total_amount)
+          : TABLE_FALLBACK_TEXT}
+      </TableCell>
+      <TableCell>
+        {Number(transaction?.used_amount)
+          ? currencyFormatter(transaction.used_amount)
+          : TABLE_FALLBACK_TEXT}
+      </TableCell>
+      <TableCell>
+        {Number(transaction?.balance_amount)
+          ? currencyFormatter(transaction.balance_amount)
+          : TABLE_FALLBACK_TEXT}
+      </TableCell>
+    </TransactionRowWrapper>
   );
 };
 

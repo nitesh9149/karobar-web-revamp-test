@@ -37,17 +37,44 @@ import { getTransactions } from "@/features/transaction/services";
 import { AllTransactionsPdf } from "./all-transactions-pdf";
 import { TextHoverCard } from "@/components/hover-cards";
 import { DateTooltip } from "@/components/date-tooltip";
-import { useRouter } from "next/router";
-import { Dialog } from "@/components/ui/dialog";
-import {
-  PaymentDialogContent,
-  PaymentForm,
-} from "@/components/sales/payment/payment-form";
-import {
-  IncomeExpenseDialogContent,
-  IncomeExpenseForm,
-} from "@/features/income-expense/components/add-edit-income-expense-form";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import TransactionRowWrapper from "../transaction-row-wrapper";
+
+export function getNameFromTransactionType({
+  type,
+  from_account_name,
+  category_title,
+  category_name,
+  party_name,
+  party_details,
+}) {
+  if (
+    (type === "income" || type === "expense") &&
+    (category_title || category_name)
+  ) {
+    return category_title || category_name;
+  } else if (
+    (type === "add-money" ||
+      type === "reduce-money" ||
+      type === "transfer-balance") &&
+    from_account_name
+  ) {
+    return from_account_name;
+  } else if (
+    type === "sale" ||
+    type === "sale-return" ||
+    type === "purchase" ||
+    type === "purchase-return"
+  ) {
+    if (party_name || party_details?.name) {
+      return party_name || party_details.name;
+    } else {
+      return TRANSACTION_PARTY_NAME_MAP[type];
+    }
+  } else {
+    return party_details?.name || TABLE_FALLBACK_TEXT;
+  }
+}
 
 const ALL_TRANSACTIONS_COLUMN_MAP = [
   {
@@ -61,11 +88,8 @@ const ALL_TRANSACTIONS_COLUMN_MAP = [
       `${value?.type_name} ${value?.number ? `#${value.number}` : ""}`,
   },
   {
-    column: "Party Name",
-    accessor: (value) =>
-      value?.party_details?.name
-        ? value.party_details.name
-        : TRANSACTION_PARTY_NAME_MAP[value?.type] || "",
+    column: "Name",
+    accessor: (value) => getNameFromTransactionType(value),
   },
   {
     column: "Total Amount",
@@ -191,14 +215,14 @@ const AllTransactionsReportSection = () => {
             ) : (
               <Table
                 ref={tableContainerRef}
-                containerClassName="max-h-[400px] overflow-y-auto"
+                containerClassName="max-h-[calc(100vh-15rem)] overflow-y-auto"
                 onTableContainerScroll={fetchMoreOnBottomReached}
               >
                 <TableHeader>
                   <TableRow>
                     <TableHead>Date</TableHead>
                     <TableHead>Transaction Type</TableHead>
-                    <TableHead>Party Name</TableHead>
+                    <TableHead>Name</TableHead>
                     <TableHead>Total Amount</TableHead>
                     <TableHead>Rec/Paid Amount</TableHead>
                     <TableHead>Balance Amount</TableHead>
@@ -228,118 +252,49 @@ const AllTransactionsReportSection = () => {
 };
 
 const TransactionRow = ({ transaction, paymentMethods }) => {
-  const router = useRouter();
   const currencyFormatter = useCurrencyPositionFormatter();
-  const [isPaymentOpen, setPaymentOpen] = useState(false);
-  const [isIcomeExpenseOpen, setIncomeExpenseOpen] = useState(false);
-  const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
-    useState(false);
   return (
-    <>
-      <TableRow
-        className="cursor-pointer"
-        onClick={() =>
-          transaction?.type === "payment-in" ||
-          transaction?.type === "payment-out"
-            ? setPaymentOpen(true)
-            : transaction?.type === "income" || transaction?.type === "expense"
-            ? setIncomeExpenseOpen(true)
-            : router.push(
-                `/${TRANSACTIONS_URL_MAP[transaction.type]}/${transaction.idx}`
-              )
-        }
-      >
-        <TableCell>
-          {transaction?.date ? (
-            <DateTooltip date={transaction.date} />
-          ) : (
-            TABLE_FALLBACK_TEXT
-          )}
-        </TableCell>
-        <TableCell>
-          {transaction?.type_name ? (
-            <TextHoverCard
-              text={`${transaction.type_name} ${
-                transaction?.number ? `#${transaction.number}` : ""
-              }`}
-            />
-          ) : (
-            TABLE_FALLBACK_TEXT
-          )}{" "}
-        </TableCell>
-        <TableCell>
+    <TransactionRowWrapper
+      transaction={transaction}
+      paymentMethods={paymentMethods}
+    >
+      <TableCell>
+        {transaction?.date ? (
+          <DateTooltip date={transaction.date} />
+        ) : (
+          TABLE_FALLBACK_TEXT
+        )}
+      </TableCell>
+      <TableCell>
+        {transaction?.type_name ? (
           <TextHoverCard
-            text={
-              transaction?.party_details?.name
-                ? transaction.party_details.name
-                : TRANSACTION_PARTY_NAME_MAP[transaction?.type] ||
-                  TABLE_FALLBACK_TEXT
-            }
+            text={`${transaction.type_name} ${
+              transaction?.number ? `#${transaction.number}` : ""
+            }`}
           />
-        </TableCell>
-        <TableCell>
-          {Number(transaction?.total_amount)
-            ? currencyFormatter(transaction.total_amount)
-            : TABLE_FALLBACK_TEXT}
-        </TableCell>
-        <TableCell>
-          {Number(transaction?.used_amount)
-            ? currencyFormatter(transaction.used_amount)
-            : TABLE_FALLBACK_TEXT}
-        </TableCell>
-        <TableCell>
-          {Number(transaction?.balance_amount)
-            ? currencyFormatter(transaction.balance_amount)
-            : TABLE_FALLBACK_TEXT}
-        </TableCell>
-      </TableRow>
-      <Dialog open={isPaymentOpen} onOpenChange={setPaymentOpen}>
-        <PaymentDialogContent
-          hidden={deleteConfirmationDialogOpen}
-          type={transaction?.type}
-          isEditMode
-        >
-          <PaymentForm
-            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-            paymentDetails={transaction}
-            initialDisableField
-            closeDialog={() => {
-              setPaymentOpen(false);
-            }}
-          />
-        </PaymentDialogContent>
-      </Dialog>
-      <Dialog
-        hidden={deleteConfirmationDialogOpen}
-        open={isIcomeExpenseOpen}
-        onOpenChange={setIncomeExpenseOpen}
-      >
-        <IncomeExpenseDialogContent
-          hidden={deleteConfirmationDialogOpen}
-          editMode={true}
-          type={transaction.type}
-        >
-          <IncomeExpenseForm
-            editMode
-            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-            initialDisableField
-            type={transaction?.type}
-            expenseDetail={transaction}
-            category={{
-              idx: transaction?.category,
-              name: transaction?.category_name,
-              type: transaction?.type,
-            }}
-            paymentMethods={paymentMethods}
-            onSaveExpense={() => {
-              setIncomeExpenseOpen(false);
-            }}
-          />
-        </IncomeExpenseDialogContent>
-      </Dialog>
-    </>
+        ) : (
+          TABLE_FALLBACK_TEXT
+        )}{" "}
+      </TableCell>
+      <TableCell>
+        <TextHoverCard text={getNameFromTransactionType(transaction)} />
+      </TableCell>
+      <TableCell>
+        {Number(transaction?.total_amount)
+          ? currencyFormatter(transaction.total_amount)
+          : TABLE_FALLBACK_TEXT}
+      </TableCell>
+      <TableCell>
+        {Number(transaction?.used_amount)
+          ? currencyFormatter(transaction.used_amount)
+          : TABLE_FALLBACK_TEXT}
+      </TableCell>
+      <TableCell>
+        {Number(transaction?.balance_amount)
+          ? currencyFormatter(transaction.balance_amount)
+          : TABLE_FALLBACK_TEXT}
+      </TableCell>
+    </TransactionRowWrapper>
   );
 };
 
