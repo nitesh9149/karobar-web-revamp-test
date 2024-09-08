@@ -84,7 +84,7 @@ export const SalesPdf = ({ reports, pdfProps }) => {
           <PDFTable>
             <PDFTableHeaderRow>
               <PDFTableHead flexBasis="7%">Date</PDFTableHead>
-              <PDFTableHead flexBasis="20%">Party Name</PDFTableHead>
+              <PDFTableHead flexBasis="12%">Party Name</PDFTableHead>
               <PDFTableHead>Invoice No.</PDFTableHead>
               <PDFTableHead>Total</PDFTableHead>
               <PDFTableHead>
@@ -103,7 +103,7 @@ export const SalesPdf = ({ reports, pdfProps }) => {
                       ? dateFormatter(report.date, "MMM dd, yyyy")
                       : null}
                   </PDFTableCell>
-                  <PDFTableCell flexBasis="20%">
+                  <PDFTableCell flexBasis="12%">
                     {report?.party_details?.name
                       ? report.party_details.name
                       : TRANSACTION_PARTY_NAME_MAP[report?.type] ||

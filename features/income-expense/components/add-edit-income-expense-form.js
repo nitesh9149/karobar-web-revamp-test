@@ -38,7 +38,6 @@ import {
   SkeletonSeparator,
 } from "@/components/sales/transactions-form-skeletons";
 import { Slot } from "@radix-ui/react-slot";
-import { PartiesCombobox } from "@/components/parties-combobox";
 
 const INCOME_EXPENSE_TYPE_TITLE_MAPPING = {
   income: "Income",
