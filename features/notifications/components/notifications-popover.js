@@ -181,7 +181,7 @@ const NotificationCard = ({ card }) => {
       {notification_type === "ticket_response" && (
         <div className="flex gap-3 border-b border-soft py-4 last:border-b-0">
           <figure className="relative w-12 h-12 flex-shrink-0">
-            <Image fill src="/notificatiion-icons/ticket.png" alt="ticket" />
+            <Image fill src="/notificatiion-icons/ticket.png" alt={title} />
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
@@ -222,7 +222,7 @@ const NotificationCard = ({ card }) => {
       {notification_type === "info" && (
         <div className="flex gap-3 border-b border-soft py-4 last:border-b-0">
           <figure className="relative w-12 h-12 flex-shrink-0">
-            <Image fill src="/notificatiion-icons/info.png" alt="info" />
+            <Image fill src="/notificatiion-icons/info.png" alt={title} />
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
@@ -253,7 +253,7 @@ const NotificationCard = ({ card }) => {
             <Image
               fill
               src="/notificatiion-icons/staff-joined.png"
-              alt="staff joined"
+              alt={title}
             />
           </figure>
           <div className="space-y-3">
@@ -271,7 +271,7 @@ const NotificationCard = ({ card }) => {
             <Image
               fill
               src="/notificatiion-icons/staff-rejected.png"
-              alt="staff joined"
+              alt={title}
             />
           </figure>
           <div className="space-y-3">
@@ -292,7 +292,7 @@ const NotificationCard = ({ card }) => {
             <Image
               fill
               src="/notificatiion-icons/payment-reminder.png"
-              alt="staff joined"
+              alt={title}
             />
           </figure>
           <div className="space-y-3">
@@ -316,17 +316,13 @@ const NotificationCard = ({ card }) => {
       {notification_type === "new_video" && (
         <div className="flex gap-3 border-b border-soft py-4 last:border-b-0">
           <figure className="relative w-12 h-12 flex-shrink-0">
-            <Image
-              fill
-              src="/notificatiion-icons/new-video.png"
-              alt="staff joined"
-            />
+            <Image fill src="/notificatiion-icons/new-video.png" alt={title} />
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <BodySm>{body}</BodySm>
             {link && (
-              <ButtonLink link={link} intent="outline" size="2">
+              <ButtonLink href={link} target="_blank" intent="outline" size="2">
                 Watch Video
               </ButtonLink>
             )}
@@ -339,13 +335,13 @@ const NotificationCard = ({ card }) => {
       {notification_type === "feature" && (
         <div className="flex gap-3 border-b border-soft py-4 last:border-b-0">
           <figure className="relative w-12 h-12 flex-shrink-0">
-            <Image fill src="/notificatiion-icons/feature.png" alt="Feature" />
+            <Image fill src="/notificatiion-icons/feature.png" alt={title} />
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <BodySm>{body}</BodySm>
             {web_redirect_url && (
-              <ButtonLink link={web_redirect_url} intent="primary" size="2">
+              <ButtonLink href={web_redirect_url} intent="primary" size="2">
                 Try Now
               </ButtonLink>
             )}
@@ -358,16 +354,11 @@ const NotificationCard = ({ card }) => {
       {notification_type === "feedback_response" && (
         <div className="flex gap-3 border-b border-soft py-4 last:border-b-0">
           <figure className="relative w-12 h-12 flex-shrink-0">
-            <Image fill src="/notificatiion-icons/feedback.png" alt="Feature" />
+            <Image fill src="/notificatiion-icons/feedback.png" alt={title} />
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <BodySm>{body}</BodySm>
-            {web_redirect_url && (
-              <ButtonLink href={web_redirect_url} intent="primary" size="2">
-                Try Now
-              </ButtonLink>
-            )}
             <BodyXs>{timeAgo} ago</BodyXs>
           </div>
         </div>
