@@ -72,7 +72,7 @@ export function getNameFromTransactionType({
       return TRANSACTION_PARTY_NAME_MAP[type];
     }
   } else {
-    return party_details?.name || TABLE_FALLBACK_TEXT;
+    return party_details?.name || party_name || TABLE_FALLBACK_TEXT;
   }
 }
 

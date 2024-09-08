@@ -45,7 +45,7 @@ export const ExpenseCategoryPdf = ({ reports, pdfProps }) => {
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
-            infoTitle="Total Entries"
+            infoTitle="Total Category"
             infoValue={pdfProps?.totalEntries}
           />
           <PDFTable>

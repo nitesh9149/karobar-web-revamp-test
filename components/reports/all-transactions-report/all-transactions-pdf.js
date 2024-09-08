@@ -53,7 +53,7 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
               <PDFTableHead>Date</PDFTableHead>
               <PDFTableHead>Txn Type</PDFTableHead>
               <PDFTableHead>Name</PDFTableHead>
-              <PDFTableHead>Total</PDFTableHead>
+              <PDFTableHead>Total Amount</PDFTableHead>
               <PDFTableHead>Rec/Paid Amt</PDFTableHead>
               <PDFTableHead>Balance</PDFTableHead>
             </PDFTableHeaderRow>
