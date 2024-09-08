@@ -64,6 +64,7 @@ const LowStockReportSection = () => {
     search: debouncedSearch,
     page_size: 10,
     category: category === "all" ? null : category,
+    ordering: "net_quantity__quantity",
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =

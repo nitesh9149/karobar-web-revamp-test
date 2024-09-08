@@ -208,7 +208,7 @@ const BankStatementReportSection = () => {
             />
           </div>
         )}
-        <ReportCardWrapper>
+        <ReportCardWrapper count={transactionCount}>
           {isAccountsLoading ? (
             <ReportCardSkeleton />
           ) : (

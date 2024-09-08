@@ -129,7 +129,7 @@ const StockSummaryReportSection = () => {
             </SelectContent>
           </Select>
         </div>
-        <ReportCardWrapper>
+        <ReportCardWrapper count={stockCount}>
           <ReportCard
             amount={overview?.total}
             description="Total Stock Value"

@@ -112,6 +112,7 @@ const AllTransactionsReportSection = () => {
     type: type === "all" ? null : type,
     search: debouncedSearch,
     page_size: 10,
+    exclude_party_opening_balance: true,
     start_date: selectedDate.from
       ? format(new Date(selectedDate.from), "yyyy-MM-dd")
       : null,

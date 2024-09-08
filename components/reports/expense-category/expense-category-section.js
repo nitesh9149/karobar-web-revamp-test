@@ -123,7 +123,7 @@ const IncomeExpenseCategorySection = ({ type = "income" }) => {
               onSelect={setSelectedDate}
             />
           </div>
-          <ReportCardWrapper>
+          <ReportCardWrapper count={categoriesCount}>
             <ReportCard
               amount={overview?.total ?? 0}
               description="Total Amount"

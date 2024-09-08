@@ -138,7 +138,7 @@ const DayBookReportSection = () => {
             </div>
             <DayBookDatePicker date={selectedDate} setDate={setSelectedDate} />
           </div>
-          <ReportCardWrapper>
+          <ReportCardWrapper count={transactionCount}>
             <ReportCard
               amount={overview?.count ?? 0}
               type="entries"

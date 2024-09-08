@@ -139,7 +139,7 @@ const VATSalesReportSection = ({ type = "sale" }) => {
           </div>
           <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
         </div>
-        <ReportCardWrapper>
+        <ReportCardWrapper count={salesCount}>
           <ReportCard
             amount={overview?.total_amount ?? 0}
             description="Total Amount"

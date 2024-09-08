@@ -174,7 +174,7 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
               onSelect={setSelectedDate}
             />
           </div>
-          <ReportCardWrapper>
+          <ReportCardWrapper count={transactionCount}>
             <ReportCard
               amount={overview?.total ?? 0}
               description="Total Amount"
