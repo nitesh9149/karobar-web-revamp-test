@@ -195,7 +195,9 @@ const SalesTableRow = ({ sale, isQuotation }) => {
           </div>
         </TableCell>
         <TableCell>
-          {party_details?.name ? party_details?.name : INVOICE_TYPE_TITLE_CASH[type]}
+          {party_details?.name
+            ? party_details?.name
+            : INVOICE_TYPE_TITLE_CASH[type]}
         </TableCell>
         <TableCell>
           <DateTooltip date={date} />
