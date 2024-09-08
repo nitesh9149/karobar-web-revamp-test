@@ -44,7 +44,7 @@ export const DaybookPdf = ({ reports, pdfProps }) => {
               value={currencyPositionFormatter(pdfProps?.moneyOut ?? 0)}
             />
             <ReportPDFLabelValueDisplay
-              label="Total Amount"
+              label="Net Amount"
               color="dark"
               weight="500"
               value={currencyPositionFormatter(pdfProps?.totalAmount ?? 0)}
