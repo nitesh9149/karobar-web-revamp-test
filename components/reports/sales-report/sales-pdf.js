@@ -42,41 +42,25 @@ export const SalesPdf = ({ reports, pdfProps }) => {
               <ReportPDFLabelValueDisplay
                 width="70"
                 label="Received"
-                value={
-                  pdfProps?.received
-                    ? currencyPositionFormatter(pdfProps.received)
-                    : null
-                }
+                value={currencyPositionFormatter(pdfProps?.received ?? 0)}
               />
             ) : (
               <ReportPDFLabelValueDisplay
                 width="70"
                 label="Paid"
-                value={
-                  pdfProps?.paid
-                    ? currencyPositionFormatter(pdfProps.paid)
-                    : null
-                }
+                value={currencyPositionFormatter(pdfProps?.paid ?? 0)}
               />
             )}
             <ReportPDFLabelValueDisplay
               width="70"
               label="Unpaid"
-              value={
-                pdfProps?.unpaid
-                  ? currencyPositionFormatter(pdfProps.unpaid)
-                  : null
-              }
+              value={currencyPositionFormatter(pdfProps?.unpaid ?? 0)}
             />
             <ReportPDFLabelValueDisplay
               width="70"
               label={`Total ${SALES_TYPE_TITLE_MAP[pdfProps?.type]}`}
               color="dark"
-              value={
-                pdfProps?.totalAmount
-                  ? currencyPositionFormatter(pdfProps.totalAmount)
-                  : null
-              }
+              value={currencyPositionFormatter(pdfProps?.totalAmount ?? 0)}
             />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />

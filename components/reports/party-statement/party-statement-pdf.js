@@ -37,38 +37,22 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
             <ReportPDFLabelValueDisplay
               width="70"
               label="Total Sales"
-              value={
-                pdfProps?.totalSales
-                  ? currencyPositionFormatter(pdfProps.totalSales)
-                  : null
-              }
+              value={currencyPositionFormatter(pdfProps?.totalSales ?? 0)}
             />
             <ReportPDFLabelValueDisplay
               width="70"
               label="Total Purchases"
-              value={
-                pdfProps?.totalPurchases
-                  ? currencyPositionFormatter(pdfProps.totalPurchases)
-                  : null
-              }
+              value={currencyPositionFormatter(pdfProps?.totalPurchases ?? 0)}
             />
             <ReportPDFLabelValueDisplay
               width="70"
               label="Money In"
-              value={
-                pdfProps?.moneyIn
-                  ? currencyPositionFormatter(pdfProps.moneyIn)
-                  : null
-              }
+              value={currencyPositionFormatter(pdfProps?.moneyIn ?? 0)}
             />
             <ReportPDFLabelValueDisplay
               width="70"
               label="Money Out"
-              value={
-                pdfProps?.moneyOut
-                  ? currencyPositionFormatter(pdfProps.moneyOut)
-                  : null
-              }
+              value={currencyPositionFormatter(pdfProps?.moneyOut ?? 0)}
             />
             <ReportPDFLabelValueDisplay
               width="70"

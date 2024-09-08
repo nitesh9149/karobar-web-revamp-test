@@ -36,15 +36,15 @@ export const VATSalesPdf = ({ reports, pdfProps }) => {
           >
             <ReportPDFLabelValueDisplay
               label="Taxable Amount"
-              value={pdfProps?.taxableAmount}
+              value={currencyPositionFormatter(pdfProps?.taxableAmount ?? 0)}
             />
             <ReportPDFLabelValueDisplay
               label="VAT Amount"
-              value={pdfProps?.vatAmount}
+              value={currencyPositionFormatter(pdfProps?.vatAmount ?? 0)}
             />
             <ReportPDFLabelValueDisplay
               label="Total Amount"
-              value={pdfProps?.totalAmount}
+              value={currencyPositionFormatter(pdfProps?.totalAmount ?? 0)}
             />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />

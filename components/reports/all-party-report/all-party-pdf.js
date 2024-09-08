@@ -46,21 +46,15 @@ export const AllPartyPdf = ({ reports, pdfProps }) => {
                 label="Receivable Amount"
                 width="75"
                 color="dark"
-                value={
-                  pdfProps?.receivable
-                    ? currencyPositionFormatter(pdfProps.receivable)
-                    : null
-                }
+                value={currencyPositionFormatter(pdfProps?.receivable ?? 0)}
               />
               <ReportPDFLabelValueDisplay
                 label="Payable Amount"
                 width="75"
                 color="dark"
-                value={
-                  pdfProps?.payable
-                    ? currencyPositionFormatter(Math.abs(pdfProps.payable))
-                    : null
-                }
+                value={currencyPositionFormatter(
+                  Math.abs(pdfProps?.payable ?? 0)
+                )}
               />
             </View>
           </View>

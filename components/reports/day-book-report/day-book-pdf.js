@@ -37,35 +37,23 @@ export const DaybookPdf = ({ reports, pdfProps }) => {
           >
             <ReportPDFLabelValueDisplay
               label="Money In"
-              value={
-                pdfProps?.moneyIn
-                  ? currencyPositionFormatter(pdfProps.moneyIn)
-                  : null
-              }
+              value={currencyPositionFormatter(pdfProps?.moneyIn ?? 0)}
             />
             <ReportPDFLabelValueDisplay
               label="Money Out"
-              value={
-                pdfProps?.moneyOut
-                  ? currencyPositionFormatter(pdfProps.moneyOut)
-                  : null
-              }
+              value={currencyPositionFormatter(pdfProps?.moneyOut ?? 0)}
             />
             <ReportPDFLabelValueDisplay
               label="Total Amount"
               color="dark"
               weight="500"
-              value={
-                pdfProps?.totalAmount
-                  ? currencyPositionFormatter(pdfProps.totalAmount)
-                  : null
-              }
+              value={currencyPositionFormatter(pdfProps?.totalAmount ?? 0)}
             />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
             infoTitle="Total Transactions"
-            infoValue={pdfProps?.count}
+            infoValue={pdfProps?.totalTransactions}
           />
           <PDFTable>
             <PDFTableHeaderRow>
