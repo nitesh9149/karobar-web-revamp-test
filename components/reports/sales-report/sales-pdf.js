@@ -40,24 +40,24 @@ export const SalesPdf = ({ reports, pdfProps }) => {
             {pdfProps?.type === "sale" ||
             pdfProps?.type === "purchase-return" ? (
               <ReportPDFLabelValueDisplay
-                width="70"
+                width="80"
                 label="Received"
                 value={currencyPositionFormatter(pdfProps?.received ?? 0)}
               />
             ) : (
               <ReportPDFLabelValueDisplay
-                width="70"
+                width="80"
                 label="Paid"
                 value={currencyPositionFormatter(pdfProps?.paid ?? 0)}
               />
             )}
             <ReportPDFLabelValueDisplay
-              width="70"
+              width="80"
               label="Unpaid"
               value={currencyPositionFormatter(pdfProps?.unpaid ?? 0)}
             />
             <ReportPDFLabelValueDisplay
-              width="70"
+              width="80"
               label={`Total ${SALES_TYPE_TITLE_MAP[pdfProps?.type]}`}
               color="dark"
               value={currencyPositionFormatter(pdfProps?.totalAmount ?? 0)}
@@ -75,7 +75,7 @@ export const SalesPdf = ({ reports, pdfProps }) => {
               </PDFTableHead>
               <PDFTableHead flexBasis="20%">Party Name</PDFTableHead>
               <PDFTableHead flexBasis="7%">Date</PDFTableHead>
-              <PDFTableHead>Total</PDFTableHead>
+              <PDFTableHead>Total Amount</PDFTableHead>
               <PDFTableHead>
                 {pdfProps?.type === "sale" ||
                 pdfProps?.type === "purchase-return"

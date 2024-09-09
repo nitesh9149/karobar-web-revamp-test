@@ -39,6 +39,9 @@ const reportTransactionTypes = [
   { label: "Purchase Return", value: "purchase-return" },
   { label: "Expense", value: "expense" },
   { label: "Income", value: "income" },
+  { label: "Add Money", value: "add-money" },
+  { label: "Reduce Money", value: "reduce-money" },
+  { label: "Transfer Balance", value: "transfer-balance" },
 ];
 
 const sortByOptions = [

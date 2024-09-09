@@ -32,7 +32,7 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection
-            title="All Transactions Pdf"
+            title="All Transactions Report"
             fromDate={pdfProps?.fromDate}
             toDate={pdfProps?.toDate}
           >
