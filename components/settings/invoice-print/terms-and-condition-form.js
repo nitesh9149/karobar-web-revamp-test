@@ -79,6 +79,7 @@ const TermsAndConditionsForm = ({
                       placeholder="Enter terms and conditions here..."
                       intent="transparent"
                       maxLength="500"
+                      rows={5}
                       {...field}
                     />
                   </FormControl>

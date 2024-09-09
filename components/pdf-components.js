@@ -189,7 +189,7 @@ const PDFHeaderSection = ({ showAll = false }) => {
             />
           )}
 
-        <View style={{ ...pdfStyle.flexCol, gap: 2 * scale }}>
+        <View style={{ ...pdfStyle.flexCol, gap: 2 * scale, width: "68%" }}>
           <PDFHeadingLg>{capitalize(business?.name)}</PDFHeadingLg>
           <View style={{ ...pdfStyle.flexRow, flexWrap: "wrap" }}>
             {(showAll || invoiceSettings?.showPhoneNumberOnInvoice) &&
