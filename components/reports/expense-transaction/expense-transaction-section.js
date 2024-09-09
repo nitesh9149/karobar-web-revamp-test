@@ -49,6 +49,7 @@ import {
 } from "@/features/transaction/queries-mutations";
 import { getTransactions } from "@/features/transaction/services";
 import { getReportsIncomeExpenseTransactions } from "@/features/reports/services";
+import TransactionRowWrapper from "../transaction-row-wrapper";
 
 const EXPENSE_TRANSACTION_COLUMN_MAP = (type) => [
   {
@@ -101,6 +102,7 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
       : null,
     end_date: selectedDate.from ? format(selectedDate.to, "yyyy-MM-dd") : null,
     category: category === "all" ? null : category,
+    ordering: "-date",
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -226,80 +228,48 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
 
 const TransactionRow = ({ transaction, paymentMethods }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
-  const [isIcomeExpenseOpen, setIncomeExpenseOpen] = useState(false);
-  const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
-    useState(false);
   return (
-    <>
-      <TableRow
-        className="cursor-pointer"
-        onClick={() => setIncomeExpenseOpen(true)}
-      >
-        <TableCell>
-          {transaction?.number ? (
-            <TextHoverCard text={transaction.number} />
-          ) : (
-            TABLE_FALLBACK_TEXT
-          )}
-        </TableCell>
-        <TableCell>
-          {transaction?.category_title ? (
-            <TextHoverCard text={transaction.category_title} />
-          ) : (
-            TABLE_FALLBACK_TEXT
-          )}
-        </TableCell>
-        <TableCell>
-          {transaction?.date ? (
-            <DateTooltip date={transaction.date} />
-          ) : (
-            TABLE_FALLBACK_TEXT
-          )}
-        </TableCell>
-        <TableCell>
-          {transaction?.from_account_name ? (
-            <TextHoverCard text={transaction.from_account_name} />
-          ) : (
-            TABLE_FALLBACK_TEXT
-          )}
-        </TableCell>
-        <TableCell>
-          {currencyFormatter(transaction?.total_amount ?? 0)}
-        </TableCell>
-        <TableCell>
-          {transaction?.note ? (
-            <RemarkHoverCard remark={transaction.note} />
-          ) : (
-            TABLE_FALLBACK_TEXT
-          )}
-        </TableCell>
-      </TableRow>
-      <Dialog open={isIcomeExpenseOpen} onOpenChange={setIncomeExpenseOpen}>
-        <IncomeExpenseDialogContent
-          hidden={deleteConfirmationDialogOpen}
-          editMode={true}
-          type={transaction.type}
-        >
-          <IncomeExpenseForm
-            editMode={true}
-            type={transaction?.type}
-            initialDisableField
-            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-            expenseDetail={transaction}
-            category={{
-              idx: transaction?.category,
-              name: transaction?.category_title,
-              type: transaction?.type,
-            }}
-            paymentMethods={paymentMethods}
-            onSaveExpense={() => {
-              setIncomeExpenseOpen(false);
-            }}
-          />
-        </IncomeExpenseDialogContent>
-      </Dialog>
-    </>
+    <TransactionRowWrapper
+      transaction={transaction}
+      paymentMethods={paymentMethods}
+    >
+      <TableCell>
+        {transaction?.number ? (
+          <TextHoverCard text={transaction.number} />
+        ) : (
+          TABLE_FALLBACK_TEXT
+        )}
+      </TableCell>
+      <TableCell>
+        {transaction?.category_title ? (
+          <TextHoverCard text={transaction.category_title} />
+        ) : (
+          TABLE_FALLBACK_TEXT
+        )}
+      </TableCell>
+      <TableCell>
+        {transaction?.date ? (
+          <DateTooltip date={transaction.date} />
+        ) : (
+          TABLE_FALLBACK_TEXT
+        )}
+      </TableCell>
+      <TableCell>
+        {transaction?.from_account_name ? (
+          <TextHoverCard text={transaction.from_account_name} />
+        ) : (
+          TABLE_FALLBACK_TEXT
+        )}
+      </TableCell>
+      <TableCell>{currencyFormatter(transaction?.total_amount ?? 0)}</TableCell>
+      <TableCell>
+        {transaction?.note ? (
+          <RemarkHoverCard remark={transaction.note} />
+        ) : (
+          TABLE_FALLBACK_TEXT
+        )}
+      </TableCell>
+    </TransactionRowWrapper>
   );
 };
 

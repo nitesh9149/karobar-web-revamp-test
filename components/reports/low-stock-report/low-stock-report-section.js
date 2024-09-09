@@ -75,11 +75,6 @@ const LowStockReportSection = () => {
       { placeholderData: keepPreviousData }
     );
 
-  const { business, invoiceSettings } = useBusinessStore((state) => ({
-    business: state.business,
-    invoiceSettings: state.settings.invoiceSettings,
-  }));
-
   const stockCount = data?.pages?.[0]?.count ?? 0;
   const stockData = data?.pages.flatMap((page) => page.results);
 
@@ -140,7 +135,7 @@ const LowStockReportSection = () => {
         ) : (
           <Table
             ref={tableContainerRef}
-            containerClassName="max-h-[400px] overflow-y-auto"
+            containerClassName="max-h-[calc(100vh-15rem)] overflow-y-auto"
             onTableContainerScroll={fetchMoreOnBottomReached}
           >
             <TableHeader>

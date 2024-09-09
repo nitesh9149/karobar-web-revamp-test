@@ -149,7 +149,9 @@ const DiscountReportSection = () => {
                     <TableRow
                       key={idx}
                       className="cursor-pointer"
-                      onClick={() => router.push(`/parties/${idx}`)}
+                      onClick={() =>
+                        idx ? router.push(`/parties/${idx}`) : null
+                      }
                     >
                       <TableCell>
                         {name ? (

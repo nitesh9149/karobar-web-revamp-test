@@ -24,7 +24,7 @@ import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { ImageGridWithPreviews } from "@/components/image-preview";
 import { StockDialogContent, StockForm } from "./stock-form-dialog";
-import { Dialog } from "@/components/ui/dialog";
+import { Dialog, DialogContentBordered } from "@/components/ui/dialog";
 import { useRouter } from "next/router";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -40,6 +40,8 @@ import { Button } from "@/components/ui/button";
 import { UnfoldIcon } from "@/components/icons";
 import { ItemOperationDropdown } from "./item-detail-operations";
 import { TRANSACTION_PARTY_NAME_MAP } from "@/components/reports/all-transactions-report/all-transactions-report-section";
+import { SalesDialogContent } from "@/components/sales/sales-invoices/sales-table";
+import { INVOICE_TYPE_TITLE } from "@/components/sales/create-edit-invoice-form";
 
 export function ItemActivityTabbedView({ item }) {
   const router = useRouter();
@@ -178,17 +180,9 @@ export function ItemActivityTabbedView({ item }) {
     </div>
   );
 }
-
-const TRANSACTION_PATH_MAP = {
-  sale: "sales-invoices",
-  "sale-return": "sales-return",
-  purchase: "purchase",
-  "purchase-return": "purchase-return",
-  estimate: "quotations",
-};
-
 const TransactionRow = ({ transaction, item }) => {
   const quantityFormatter = useQuantityFormatter();
+  const [isSalesOpen, setSalesOpen] = useState(false);
   const [isAddReduceStockDialogOpen, setAddStockDialogOpen] = useState(false);
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
     useState(false);
@@ -208,11 +202,13 @@ const TransactionRow = ({ transaction, item }) => {
         onClick={() =>
           transaction.type === "add" || transaction.type === "reduce"
             ? setAddStockDialogOpen(true)
-            : router.push(
-                `/${TRANSACTION_PATH_MAP[transaction.type]}/${
-                  transaction.transaction
-                }`
-              )
+            : transaction?.type === "sale" ||
+              transaction?.type === "sale-return" ||
+              transaction?.type === "purchase" ||
+              transaction?.type === "estimate" ||
+              transaction?.type === "purchase-return"
+            ? setSalesOpen(true)
+            : null
         }
       >
         <TableCell className="min-w-28">
@@ -247,17 +243,21 @@ const TransactionRow = ({ transaction, item }) => {
           <p
             className={cn(
               "capitalize text-14 font-medium",
-              transaction?.type === "reduce" ||
-                transaction?.type === "sale" ||
-                transaction?.type === "purchase-return"
+              transaction?.type === "estimate"
+                ? "text-default"
+                : transaction?.type === "reduce" ||
+                  transaction?.type === "sale" ||
+                  transaction?.type === "purchase-return"
                 ? "text-secondary-hover"
                 : "text-primary-hover"
             )}
           >
             <span>
-              {transaction?.type === "reduce" ||
-              transaction?.type === "sale" ||
-              transaction?.type === "purchase-return"
+              {transaction?.type === "estimate"
+                ? null
+                : transaction?.type === "reduce" ||
+                  transaction?.type === "sale" ||
+                  transaction?.type === "purchase-return"
                 ? "-"
                 : "+"}{" "}
             </span>
@@ -307,6 +307,27 @@ const TransactionRow = ({ transaction, item }) => {
             setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
           />
         </StockDialogContent>
+      </Dialog>
+      <Dialog open={isSalesOpen} onOpenChange={setSalesOpen}>
+        <DialogContentBordered
+          hidden={deleteConfirmationDialogOpen}
+          className="max-w-[1100px] bg-background"
+          title={
+            INVOICE_TYPE_TITLE[transaction?.type] + " #" + transaction?.number
+          }
+          headerClassName="bg-secondary rounded-tl-4 rounded-tr-4"
+          onOpenAutoFocus={(event) => event.preventDefault}
+        >
+          <SalesDialogContent
+            idx={transaction.transaction}
+            type={transaction.type}
+            openDeleteModal={deleteConfirmationDialogOpen}
+            setOpenDeleteModal={setDeleteConfirmationDialogOpen}
+            afterSuccess={() => {
+              setSalesOpen(true);
+            }}
+          />
+        </DialogContentBordered>
       </Dialog>
     </>
   );

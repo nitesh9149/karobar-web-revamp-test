@@ -57,7 +57,7 @@ export const LowStockPdf = ({ reports, pdfProps }) => {
                 <PDFTableCell>{report?.name || PDF_FALLBACK_TEXT}</PDFTableCell>
                 <PDFTableCell>
                   {report?.net_quantity
-                    ? `${quantityFormatter(report.net_quantity ?? 0)} ${
+                    ? `${quantityFormatter(report.low_stock ?? 0)} ${
                         report?.primary_unit_title || ""
                       }`
                     : PDF_FALLBACK_TEXT}

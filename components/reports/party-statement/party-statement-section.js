@@ -50,6 +50,7 @@ import {
 import { useRouter } from "next/router";
 import { TRANSACTIONS_URL_MAP } from "../all-transactions-report/all-transactions-report-section";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import TransactionRowWrapper from "../transaction-row-wrapper";
 
 const PARTY_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
@@ -60,12 +61,12 @@ const PARTY_STATEMENT_COLUMN_MAP = [
   },
   {
     column: "Debit",
-    accessor: (value) => value?.money_out,
+    accessor: (value) => value?.debit,
     type: "amount",
   },
   {
     column: "Credit",
-    accessor: (value) => value?.money_in,
+    accessor: (value) => value?.credit,
     type: "amount",
   },
   {
@@ -234,100 +235,42 @@ const PartyStatementReportSection = () => {
 };
 
 const TransactionRow = ({ transaction, paymentMethods }) => {
-  const router = useRouter();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
-  const [isPaymentOpen, setPaymentOpen] = useState(false);
-  const [isIcomeExpenseOpen, setIncomeExpenseOpen] = useState(false);
-  const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
-    useState(false);
   return (
-    <>
-      <TableRow
-        className="cursor-pointer"
-        onClick={() =>
-          transaction?.type === "payment-in" ||
-          transaction?.type === "payment-out"
-            ? setPaymentOpen(true)
-            : transaction?.type === "income" || transaction?.type === "expense"
-            ? setIncomeExpenseOpen(true)
-            : router.push(
-                `/${TRANSACTIONS_URL_MAP[transaction.type]}/${transaction.idx}`
-              )
-        }
-      >
-        <TableCell>
-          {transaction?.date ? <DateTooltip date={transaction.date} /> : null}
-        </TableCell>
-        <TableCell>
-          {transaction?.type_title ? (
-            <TextHoverCard
-              text={`${transaction.type_title} ${
-                transaction?.number ? `#${transaction.number}` : ""
-              }`}
-            />
-          ) : (
-            TABLE_FALLBACK_TEXT
-          )}
-        </TableCell>
-        <TableCell>
-          {transaction?.money_out
-            ? currencyPositionFormatter(transaction.money_out ?? 0)
-            : TABLE_FALLBACK_TEXT}
-        </TableCell>
-        <TableCell>
-          {transaction?.money_in
-            ? currencyPositionFormatter(transaction.money_in ?? 0)
-            : TABLE_FALLBACK_TEXT}
-        </TableCell>
-        <TableCell>
-          {transaction?.total_amount
-            ? currencyPositionFormatter(transaction.total_amount ?? 0)
-            : TABLE_FALLBACK_TEXT}
-        </TableCell>
-      </TableRow>
-      <Dialog open={isPaymentOpen} onOpenChange={setPaymentOpen}>
-        <PaymentDialogContent
-          hidden={deleteConfirmationDialogOpen}
-          type={transaction?.type}
-          isEditMode
-        >
-          <PaymentForm
-            initialDisableField
-            paymentDetails={transaction}
-            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-            closeDialog={() => {
-              setPaymentOpen(false);
-            }}
+    <TransactionRowWrapper
+      transaction={transaction}
+      paymentMethods={paymentMethods}
+    >
+      <TableCell>
+        {transaction?.date ? <DateTooltip date={transaction.date} /> : null}
+      </TableCell>
+      <TableCell>
+        {transaction?.type_title ? (
+          <TextHoverCard
+            text={`${transaction.type_title} ${
+              transaction?.number ? `#${transaction.number}` : ""
+            }`}
           />
-        </PaymentDialogContent>
-      </Dialog>
-      <Dialog open={isIcomeExpenseOpen} onOpenChange={setIncomeExpenseOpen}>
-        <IncomeExpenseDialogContent
-          hidden={deleteConfirmationDialogOpen}
-          editMode={true}
-          type={transaction.type}
-        >
-          <IncomeExpenseForm
-            editMode={true}
-            initialDisableField
-            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-            type={transaction?.type}
-            expenseDetail={transaction}
-            category={{
-              idx: transaction?.category,
-              name: transaction?.category_title,
-              type: transaction?.type,
-            }}
-            paymentMethods={paymentMethods}
-            onSaveExpense={() => {
-              setIncomeExpenseOpen(false);
-            }}
-          />
-        </IncomeExpenseDialogContent>
-      </Dialog>
-    </>
+        ) : (
+          TABLE_FALLBACK_TEXT
+        )}
+      </TableCell>
+      <TableCell>
+        {transaction?.debit
+          ? currencyPositionFormatter(transaction.debit ?? 0)
+          : TABLE_FALLBACK_TEXT}
+      </TableCell>
+      <TableCell>
+        {transaction?.credit
+          ? currencyPositionFormatter(transaction.credit ?? 0)
+          : TABLE_FALLBACK_TEXT}
+      </TableCell>
+      <TableCell>
+        {transaction?.total_amount
+          ? currencyPositionFormatter(transaction.total_amount ?? 0)
+          : TABLE_FALLBACK_TEXT}
+      </TableCell>
+    </TransactionRowWrapper>
   );
 };
 

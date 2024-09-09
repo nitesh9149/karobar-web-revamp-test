@@ -8,7 +8,7 @@ import {
   PDFTableRow,
   usePDFStyle,
 } from "@/components/pdf-components";
-import { Document, Page, Text, View } from "@react-pdf/renderer";
+import { Document, Page, View } from "@react-pdf/renderer";
 import React from "react";
 import {
   ReportPDFLabelValueDisplay,
@@ -17,7 +17,10 @@ import {
   ReportPDFTableInfo,
 } from "../reports-pdf-components";
 import { useBridgeContext } from "@/context/bridge-context";
-import { SALES_TYPE_TITLE_MAP } from "./sales-report-section";
+import {
+  getTransactionTypeInvoiceHeader,
+  SALES_TYPE_TITLE_MAP,
+} from "./sales-report-section";
 import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-transactions-report-section";
 
 export const SalesPdf = ({ reports, pdfProps }) => {
@@ -39,41 +42,25 @@ export const SalesPdf = ({ reports, pdfProps }) => {
               <ReportPDFLabelValueDisplay
                 width="70"
                 label="Received"
-                value={
-                  pdfProps?.received
-                    ? currencyPositionFormatter(pdfProps.received)
-                    : null
-                }
+                value={currencyPositionFormatter(pdfProps?.received ?? 0)}
               />
             ) : (
               <ReportPDFLabelValueDisplay
                 width="70"
                 label="Paid"
-                value={
-                  pdfProps?.paid
-                    ? currencyPositionFormatter(pdfProps.paid)
-                    : null
-                }
+                value={currencyPositionFormatter(pdfProps?.paid ?? 0)}
               />
             )}
             <ReportPDFLabelValueDisplay
               width="70"
               label="Unpaid"
-              value={
-                pdfProps?.unpaid
-                  ? currencyPositionFormatter(pdfProps.unpaid)
-                  : null
-              }
+              value={currencyPositionFormatter(pdfProps?.unpaid ?? 0)}
             />
             <ReportPDFLabelValueDisplay
               width="70"
               label={`Total ${SALES_TYPE_TITLE_MAP[pdfProps?.type]}`}
               color="dark"
-              value={
-                pdfProps?.totalAmount
-                  ? currencyPositionFormatter(pdfProps.totalAmount)
-                  : null
-              }
+              value={currencyPositionFormatter(pdfProps?.totalAmount ?? 0)}
             />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
@@ -83,9 +70,11 @@ export const SalesPdf = ({ reports, pdfProps }) => {
           />
           <PDFTable>
             <PDFTableHeaderRow>
+              <PDFTableHead>
+                {getTransactionTypeInvoiceHeader(pdfProps?.type)}
+              </PDFTableHead>
+              <PDFTableHead flexBasis="20%">Party Name</PDFTableHead>
               <PDFTableHead flexBasis="7%">Date</PDFTableHead>
-              <PDFTableHead flexBasis="12%">Party Name</PDFTableHead>
-              <PDFTableHead>Invoice No.</PDFTableHead>
               <PDFTableHead>Total</PDFTableHead>
               <PDFTableHead>
                 {pdfProps?.type === "sale" ||
@@ -98,10 +87,8 @@ export const SalesPdf = ({ reports, pdfProps }) => {
             {reports?.length > 0 &&
               reports.map((report) => (
                 <PDFTableRow key={report.idx}>
-                  <PDFTableCell flexBasis="7%">
-                    {report?.date
-                      ? dateFormatter(report.date, "MMM dd, yyyy")
-                      : null}
+                  <PDFTableCell>
+                    {report?.number || PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell flexBasis="12%">
                     {report?.party_details?.name
@@ -109,8 +96,10 @@ export const SalesPdf = ({ reports, pdfProps }) => {
                       : TRANSACTION_PARTY_NAME_MAP[report?.type] ||
                         PDF_FALLBACK_TEXT}
                   </PDFTableCell>
-                  <PDFTableCell>
-                    {report?.number || PDF_FALLBACK_TEXT}
+                  <PDFTableCell flexBasis="7%">
+                    {report?.date
+                      ? dateFormatter(report.date, "MMM dd, yyyy")
+                      : null}
                   </PDFTableCell>
                   <PDFTableCell>
                     {Number(report?.total_amount)

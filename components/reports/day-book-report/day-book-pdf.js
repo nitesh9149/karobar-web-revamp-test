@@ -17,7 +17,10 @@ import {
   ReportPDFTableInfo,
 } from "../reports-pdf-components";
 import { useBridgeContext } from "@/context/bridge-context";
-import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-transactions-report-section";
+import {
+  getNameFromTransactionType,
+  TRANSACTION_PARTY_NAME_MAP,
+} from "../all-transactions-report/all-transactions-report-section";
 
 export const DaybookPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
@@ -34,43 +37,31 @@ export const DaybookPdf = ({ reports, pdfProps }) => {
           >
             <ReportPDFLabelValueDisplay
               label="Money In"
-              value={
-                pdfProps?.moneyIn
-                  ? currencyPositionFormatter(pdfProps.moneyIn)
-                  : null
-              }
+              value={currencyPositionFormatter(pdfProps?.moneyIn ?? 0)}
             />
             <ReportPDFLabelValueDisplay
               label="Money Out"
-              value={
-                pdfProps?.moneyOut
-                  ? currencyPositionFormatter(pdfProps.moneyOut)
-                  : null
-              }
+              value={currencyPositionFormatter(pdfProps?.moneyOut ?? 0)}
             />
             <ReportPDFLabelValueDisplay
-              label="Total Amount"
+              label="Net Amount"
               color="dark"
               weight="500"
-              value={
-                pdfProps?.totalAmount
-                  ? currencyPositionFormatter(pdfProps.totalAmount)
-                  : null
-              }
+              value={currencyPositionFormatter(pdfProps?.totalAmount ?? 0)}
             />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
             infoTitle="Total Transactions"
-            infoValue={pdfProps?.count}
+            infoValue={pdfProps?.totalTransactions}
           />
           <PDFTable>
             <PDFTableHeaderRow>
               <PDFTableHead flexBasis="15%">Txn Type</PDFTableHead>
-              <PDFTableHead flexBasis="15%">Party Name</PDFTableHead>
-              <PDFTableHead>Total Amount</PDFTableHead>
+              <PDFTableHead flexBasis="15%">Name</PDFTableHead>
               <PDFTableHead>Money In</PDFTableHead>
               <PDFTableHead>Money Out</PDFTableHead>
+              <PDFTableHead>Total Amount</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.length > 0 &&
               reports.map((report) => (
@@ -83,15 +74,7 @@ export const DaybookPdf = ({ reports, pdfProps }) => {
                       : PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell flexBasis="15%">
-                    {report?.party_name
-                      ? report.party_name
-                      : TRANSACTION_PARTY_NAME_MAP[report?.type] ||
-                        PDF_FALLBACK_TEXT}
-                  </PDFTableCell>
-                  <PDFTableCell>
-                    {report?.total_amount
-                      ? currencyPositionFormatter(report.total_amount)
-                      : PDF_FALLBACK_TEXT}
+                    {getNameFromTransactionType(report)}
                   </PDFTableCell>
                   <PDFTableCell>
                     {report?.money_in
@@ -101,6 +84,11 @@ export const DaybookPdf = ({ reports, pdfProps }) => {
                   <PDFTableCell>
                     {report?.money_out
                       ? currencyPositionFormatter(report.money_out)
+                      : PDF_FALLBACK_TEXT}
+                  </PDFTableCell>
+                  <PDFTableCell>
+                    {report?.total_amount
+                      ? currencyPositionFormatter(report.total_amount)
                       : PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                 </PDFTableRow>

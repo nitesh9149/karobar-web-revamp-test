@@ -36,16 +36,12 @@ export const ExpenseCategoryPdf = ({ reports, pdfProps }) => {
               label="Total Amount"
               color="dark"
               weight="500"
-              value={
-                pdfProps?.totalAmount
-                  ? currencyPositionFormatter(pdfProps.totalAmount)
-                  : null
-              }
+              value={currencyPositionFormatter(pdfProps?.totalAmount ?? 0)}
             />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
-            infoTitle="Total Entries"
+            infoTitle="Total Category"
             infoValue={pdfProps?.totalEntries}
           />
           <PDFTable>
