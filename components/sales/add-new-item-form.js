@@ -184,7 +184,8 @@ const AddnewItemForm = ({
                     <FormControl>
                       <Input
                         intent="transparent"
-                        placeholder="eg Noodles"
+                        placeholder="Enter item name"
+                        autoComplete="off"
                         {...field}
                       />
                     </FormControl>

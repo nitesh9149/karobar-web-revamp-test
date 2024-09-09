@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/utils";
 import { IconButton } from "@/components/ui/icon-button";
-import { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useUserStore } from "@/stores/user";
 import { AddNewItemDialog } from "./add-new-item-dialog";
 import { currencies } from "@/config/region";
@@ -53,6 +53,8 @@ const InvoiceTableRow = ({
     transactionItem?.secondary_unit_sales_price || 0
   );
 
+  const inputRef = useRef();
+
   const isPurchase = type === "purchase" || type === "purchase-return";
 
   const invoiceItems = form.watch("invoiceItems");
@@ -71,7 +73,7 @@ const InvoiceTableRow = ({
 
   const discountPercent = invoiceItems[index]?.discountPercent;
 
-  const discountAmount = Number(invoiceItems[index]?.discountAmount);
+  const getDiscountAmount = Number(invoiceItems[index]?.discountAmount);
 
   const isSecondaryUnitEnabled = invoiceItems[index]?.secondaryUnit;
 
@@ -80,14 +82,10 @@ const InvoiceTableRow = ({
       ? 0
       : invoiceItems[index]?.taxPercent;
 
-  const { setValue, getValues } = form;
+  const { setValue } = form;
 
   useEffect(() => {
-    if (!isAmountFocused) {
-      const getDiscountAmount = getValues(
-        `invoiceItems[${index}]`
-      ).discountAmount;
-
+    if (!isAmountFocused && quantity) {
       const normalAmount = quantity * rate;
 
       const discountAmount = isDiscountAmountFocused
@@ -113,15 +111,15 @@ const InvoiceTableRow = ({
       //   `invoiceItems.${index}.taxAmount`,
       //   Number(taxAmount.toFixed(2)) || ""
       // );
-      setValue(`invoiceItems.${index}.amount`, Number(amount.toFixed(2)) || "");
+      setValue(`invoiceItems.${index}.amount`, Number(amount.toFixed(2)));
     }
   }, [
     quantity,
     rate,
     discountPercent,
+    getDiscountAmount,
     taxPercent,
     setValue,
-    getValues,
     index,
     isDiscountAmountFocused,
     isAmountFocused,
@@ -166,12 +164,7 @@ const InvoiceTableRow = ({
                   // autoFocus={
                   //   transactionSettings.setCashSaleByDefault && !editMode
                   // }
-                  className={cn(
-                    "relative",
-                    settings.itemWiseDiscount
-                      ? "min-w-[25rem]"
-                      : "min-w-[30rem]"
-                  )}
+                  className={cn("relative min-w-[25rem]")}
                   onChange={(data) => {
                     onChange(data);
                     setIsTotalDiscountFocused(false);
@@ -270,6 +263,7 @@ const InvoiceTableRow = ({
               <InvoiceInputCell
                 value={field.value}
                 units={units}
+                ref={inputRef}
                 currentUnitValue={currentUnitValue}
                 onUnitChange={(conversionRate) => {
                   setIsTotalDiscountFocused(false);
@@ -325,7 +319,8 @@ const InvoiceTableRow = ({
                     );
                   }
                   if (!value) {
-                    form.setValue("totalAmount", "");
+                    setValue(`invoiceItems.${index}.amount`, "");
+                    setValue("totalAmount", "");
                   }
                 }}
               />
@@ -352,76 +347,74 @@ const InvoiceTableRow = ({
             );
           }}
         />
-        {settings?.itemWiseDiscount && (
-          <td className="relative p-0 h-12 border-border border">
-            <div className="flex h-full">
-              <FormField
-                control={form.control}
-                name={`invoiceItems.${index}.discountPercent`}
-                render={({ field }) => (
-                  <DiscountCell
-                    value={field.value}
-                    name="discountPercent"
-                    onChange={(value) => {
-                      setIsDiscountAmountFocused(true);
-                      setIsTotalDiscountFocused(false);
-                      const discountValue = Number(value) <= 100 ? value : 100;
-                      field.onChange(discountValue);
-                      const totalAmount =
-                        Number(invoiceItems[index]?.quantity) *
-                        Number(invoiceItems[index]?.rate);
-                      const calculatedDiscountAmount =
-                        (Number(discountValue) / 100) * totalAmount;
-                      setValue(
-                        `invoiceItems.${index}.discountAmount`,
-                        Number(calculatedDiscountAmount.toFixed(2)) || ""
+        <td className="relative p-0 h-12 border-border border">
+          <div className="flex h-full">
+            <FormField
+              control={form.control}
+              name={`invoiceItems.${index}.discountPercent`}
+              render={({ field }) => (
+                <DiscountCell
+                  value={field.value}
+                  name="discountPercent"
+                  onChange={(value) => {
+                    setIsDiscountAmountFocused(true);
+                    setIsTotalDiscountFocused(false);
+                    const discountValue = Number(value) <= 100 ? value : 100;
+                    field.onChange(discountValue);
+                    const totalAmount =
+                      Number(invoiceItems[index]?.quantity) *
+                      Number(invoiceItems[index]?.rate);
+                    const calculatedDiscountAmount =
+                      (Number(discountValue) / 100) * totalAmount;
+                    setValue(
+                      `invoiceItems.${index}.discountAmount`,
+                      Number(calculatedDiscountAmount.toFixed(2)) || ""
+                    );
+                    if (discountValue === 100) {
+                      form.setValue("totalAmount", "");
+                    }
+                  }}
+                />
+              )}
+            />
+            <FormField
+              control={form.control}
+              name={`invoiceItems.${index}.discountAmount`}
+              render={({ field }) => (
+                <DiscountCell
+                  value={field.value}
+                  name="discountAmount"
+                  onChange={(value) => {
+                    setIsDiscountAmountFocused(true);
+                    setIsTotalDiscountFocused(false);
+                    const totalAmount =
+                      Number(invoiceItems[index]?.quantity) *
+                      Number(invoiceItems[index]?.rate);
+                    if (totalAmount) {
+                      const discountPercent = Number(
+                        ((Number(value) * 100) / totalAmount).toFixed(2)
                       );
-                      if (discountValue === 100) {
-                        form.setValue("totalAmount", "");
-                      }
-                    }}
-                  />
-                )}
-              />
-              <FormField
-                control={form.control}
-                name={`invoiceItems.${index}.discountAmount`}
-                render={({ field }) => (
-                  <DiscountCell
-                    value={field.value}
-                    name="discountAmount"
-                    onChange={(value) => {
-                      setIsDiscountAmountFocused(true);
-                      setIsTotalDiscountFocused(false);
-                      const totalAmount =
-                        Number(invoiceItems[index]?.quantity) *
-                        Number(invoiceItems[index]?.rate);
-                      if (totalAmount) {
-                        const discountPercent = Number(
-                          ((Number(value) * 100) / totalAmount).toFixed(2)
+                      if (discountPercent > 100) {
+                        form.setValue(
+                          `invoiceItems.${index}.discountPercent`,
+                          100
                         );
-                        if (discountPercent > 100) {
-                          form.setValue(
-                            `invoiceItems.${index}.discountPercent`,
-                            100
-                          );
-                          field.onChange(totalAmount);
-                          form.setValue("totalAmount", "");
-                        } else {
-                          form.setValue(
-                            `invoiceItems.${index}.discountPercent`,
-                            discountPercent
-                          );
-                          field.onChange(value);
-                        }
+                        field.onChange(totalAmount);
+                        form.setValue("totalAmount", "");
+                      } else {
+                        form.setValue(
+                          `invoiceItems.${index}.discountPercent`,
+                          discountPercent
+                        );
+                        field.onChange(value);
                       }
-                    }}
-                  />
-                )}
-              />
-            </div>
-          </td>
-        )}
+                    }
+                  }}
+                />
+              )}
+            />
+          </div>
+        </td>
         {/* {settings?.itemWiseTax && (
           <FormField
             control={form.control}
@@ -525,9 +518,6 @@ const InvoiceTableRow = ({
         showItemDialog={showItemDialog}
         setShowItemDialog={(val) => {
           setShowItemDialog(val);
-          setTimeout(() => {
-            form.setFocus(`invoiceItems.${index}.name`);
-          }, 0);
         }}
         onItemCreate={(data) => {
           setIsTotalDiscountFocused(false);
@@ -541,7 +531,7 @@ const InvoiceTableRow = ({
               : Number(data?.sales_price)
           );
           setTimeout(() => {
-            form.setFocus(`invoiceItems.${index}.name`);
+            inputRef.current.focus();
           }, 0);
 
           const units = [];
@@ -560,180 +550,189 @@ const InvoiceTableRow = ({
     </>
   );
 };
-const InvoiceInputCell = ({
-  className,
-  name,
-  lastCell,
-  onDeleteClick,
-  units,
-  taxRate,
-  currentUnitValue,
-  onUnitChange,
-  decimalPlace = 2,
-  discAmount,
-  taxAmount,
-  onChange,
-  ...props
-}) => {
-  const handleChange = (e) => {
-    let text = e.target.value;
-    // Remove any non-digit or non-decimal characters, except the first decimal point
-    text = text.replace(decimalPlace === 0 ? /[^\d]/g : /[^\d.]/g, "");
+const InvoiceInputCell = React.forwardRef(
+  (
+    {
+      className,
+      name,
+      lastCell,
+      onDeleteClick,
+      units,
+      taxRate,
+      currentUnitValue,
+      onUnitChange,
+      decimalPlace = 2,
+      discAmount,
+      taxAmount,
+      onChange,
+      ...props
+    },
+    ref
+  ) => {
+    const handleChange = (e) => {
+      let text = e.target.value;
+      // Remove any non-digit or non-decimal characters, except the first decimal point
+      text = text.replace(decimalPlace === 0 ? /[^\d]/g : /[^\d.]/g, "");
 
-    // Extract the part before and after the decimal point
-    const parts = text.split(".");
+      // Extract the part before and after the decimal point
+      const parts = text.split(".");
 
-    if (parts.length > 2) {
-      // If there's more than one dot, keep only the first part and the first dot
-      text = parts[0] + "." + parts[1];
-    }
+      if (parts.length > 2) {
+        // If there's more than one dot, keep only the first part and the first dot
+        text = parts[0] + "." + parts[1];
+      }
 
-    // Ensure at most 8 digits before the decimal point
-    if (parts[0].length > 8) {
-      parts[0] = parts[0].substring(0, 8);
-    }
+      // Ensure at most 8 digits before the decimal point
+      if (parts[0].length > 8) {
+        parts[0] = parts[0].substring(0, 8);
+      }
 
-    // Ensure exact decimalPlace after the decimal point
-    if (parts.length > 1 && parts[1].length > decimalPlace) {
-      parts[1] = parts[1].substring(0, decimalPlace);
-    }
-    text = parts.length > 1 ? parts[0] + "." + parts[1] : parts[0];
-    Number.isNaN(Number(text)) ? "" : onChange(text);
-  };
-  const { preferences } = useUserStore();
-  const isNepaliRupees = currencies.npr.code === preferences.currency.code;
-  const startIcon = `${preferences.currency.code}${isNepaliRupees ? "." : ""}`;
-  return (
-    <td className={cn("relative p-0 h-12 border-border border", className)}>
-      {(name === "amount" || name === "rate") && (
-        <span className="absolute text-default inset-y-0 left-3 flex items-center pointer-events-none">
-          {startIcon}
-        </span>
-      )}
-      {name === "tax" ? (
-        <>
-          <div className="relative">
-            <div className="border-r border-border h-full absolute px-1 flex items-center">
-              <Select {...props}>
+      // Ensure exact decimalPlace after the decimal point
+      if (parts.length > 1 && parts[1].length > decimalPlace) {
+        parts[1] = parts[1].substring(0, decimalPlace);
+      }
+      text = parts.length > 1 ? parts[0] + "." + parts[1] : parts[0];
+      Number.isNaN(Number(text)) ? "" : onChange(text);
+    };
+    const { preferences } = useUserStore();
+    const isNepaliRupees = currencies.npr.code === preferences.currency.code;
+    const startIcon = `${preferences.currency.code}${
+      isNepaliRupees ? "." : ""
+    }`;
+    return (
+      <td className={cn("relative p-0 h-12 border-border border", className)}>
+        {(name === "amount" || name === "rate") && (
+          <span className="absolute text-default inset-y-0 left-3 flex items-center pointer-events-none">
+            {startIcon}
+          </span>
+        )}
+        {name === "tax" ? (
+          <>
+            <div className="relative">
+              <div className="border-r border-border h-full absolute px-1 flex items-center">
+                <Select {...props}>
+                  <SelectTrigger
+                    intent="ghost"
+                    className="w-12 text-16 m-auto p-1"
+                    endIcon={<PercentIcon />}
+                  >
+                    <SelectValue>
+                      {props.value === "None" ? "" : Number(props.value)}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {taxRate?.map((item) => (
+                      <SelectItemWithItemText
+                        key={Object.keys(item)[0]}
+                        value={Object.keys(item)[0]}
+                      >
+                        {item[Object.keys(item)[0]]}
+                      </SelectItemWithItemText>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <span className="absolute text-default inset-y-0 left-[4rem] flex items-center pointer-events-none">
+                {startIcon}
+              </span>
+              <input
+                value={taxAmount}
+                className={cn(
+                  "p-3 pl-[92px] w-full h-full ml-[1px] rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                )}
+                readOnly
+              />
+            </div>
+          </>
+        ) : name == "quantity" ? (
+          <div className="relative h-full">
+            <input
+              onChange={handleChange}
+              ref={ref}
+              className={cn(
+                "p-3 w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
+                units.length > 0 && "pr-[65px]"
+              )}
+              {...props}
+            />
+            {units.length > 0 && (
+              <Select
+                value={currentUnitValue}
+                onValueChange={(unit) => {
+                  onUnitChange(Number(unit));
+                }}
+              >
                 <SelectTrigger
                   intent="ghost"
-                  className="w-12 text-16 m-auto p-1"
-                  endIcon={<PercentIcon />}
+                  className="absolute right-1 bottom-1 top-1 my-auto p-1 h-7"
                 >
-                  <SelectValue>
-                    {props.value === "None" ? "" : Number(props.value)}
-                  </SelectValue>
+                  <SelectValue placeholder="Unit" />
                 </SelectTrigger>
-                <SelectContent>
-                  {taxRate?.map((item) => (
-                    <SelectItemWithItemText
-                      key={Object.keys(item)[0]}
-                      value={Object.keys(item)[0]}
-                    >
-                      {item[Object.keys(item)[0]]}
+                <SelectContent className="min-w-[8rem]">
+                  {units.map(({ title, value }) => (
+                    <SelectItemWithItemText key={value} value={value}>
+                      {title}
                     </SelectItemWithItemText>
                   ))}
                 </SelectContent>
               </Select>
-            </div>
-            <span className="absolute text-default inset-y-0 left-[4rem] flex items-center pointer-events-none">
+            )}
+          </div>
+        ) : name === "discountPercent" ? (
+          <div className="relative w-[8rem] mr-[1px] border-r border-border">
+            <input
+              className={cn(
+                "p-3 pr-[25px] w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+              )}
+              onChange={handleChange}
+            />
+            <span className="absolute right-2 inset-y-0 flex items-center">
+              %
+            </span>
+          </div>
+        ) : name === "discountAmount" ? (
+          <div className="relative">
+            <span className="absolute left-3 inset-y-0 flex items-center">
               {startIcon}
             </span>
             <input
-              value={taxAmount}
               className={cn(
-                "p-3 pl-[92px] w-full h-full ml-[1px] rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                "p-3 pl-10 w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               )}
-              readOnly
+              {...props}
+              onChange={handleChange}
             />
           </div>
-        </>
-      ) : name == "quantity" ? (
-        <div className="relative h-full">
+        ) : (
           <input
-            onChange={handleChange}
             className={cn(
               "p-3 w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
-              units.length > 0 && "pr-[65px]"
-            )}
-            {...props}
-          />
-          {units.length > 0 && (
-            <Select
-              value={currentUnitValue}
-              onValueChange={(unit) => {
-                onUnitChange(Number(unit));
-              }}
-            >
-              <SelectTrigger
-                intent="ghost"
-                className="absolute right-1 bottom-1 top-1 my-auto p-1 h-7"
-              >
-                <SelectValue placeholder="Unit" />
-              </SelectTrigger>
-              <SelectContent className="min-w-[8rem]">
-                {units.map(({ title, value }) => (
-                  <SelectItemWithItemText key={value} value={value}>
-                    {title}
-                  </SelectItemWithItemText>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-        </div>
-      ) : name === "discountPercent" ? (
-        <div className="relative w-[8rem] mr-[1px] border-r border-border">
-          <input
-            className={cn(
-              "p-3 pr-[25px] w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+              name === "amount" ? "px-10" : "pl-10"
             )}
             onChange={handleChange}
-          />
-          <span className="absolute right-2 inset-y-0 flex items-center">
-            %
-          </span>
-        </div>
-      ) : name === "discountAmount" ? (
-        <div className="relative">
-          <span className="absolute left-3 inset-y-0 flex items-center">
-            {startIcon}
-          </span>
-          <input
-            className={cn(
-              "p-3 pl-10 w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-            )}
             {...props}
-            onChange={handleChange}
           />
-        </div>
-      ) : (
-        <input
-          className={cn(
-            "p-3 w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
-            name === "amount" ? "px-10" : "pl-10"
-          )}
-          onChange={handleChange}
-          {...props}
-        />
-      )}
-      {name === "amount" && lastCell && (
-        <span
-          onClick={onDeleteClick}
-          className="absolute inset-y-0 right-3 text-icon-error hover:text-icon-error flex items-center cursor-pointer"
-        >
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <IconButton intent="ghost" size="1" label="Remove Item">
-                <TrashFillIcon />
-              </IconButton>
-            </TooltipTrigger>
-            <TooltipContent title="Remove Item" />
-          </Tooltip>
-        </span>
-      )}
-    </td>
-  );
-};
+        )}
+        {name === "amount" && lastCell && (
+          <span
+            onClick={onDeleteClick}
+            className="absolute inset-y-0 right-3 text-icon-error hover:text-icon-error flex items-center cursor-pointer"
+          >
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <IconButton intent="ghost" size="1" label="Remove Item">
+                  <TrashFillIcon />
+                </IconButton>
+              </TooltipTrigger>
+              <TooltipContent title="Remove Item" />
+            </Tooltip>
+          </span>
+        )}
+      </td>
+    );
+  }
+);
+InvoiceInputCell.displayName = "InvoiceInputCell";
 const DiscountCell = ({ name, onChange, decimalPlace = 2, ...props }) => {
   const handleChange = (e) => {
     let text = e.target.value;

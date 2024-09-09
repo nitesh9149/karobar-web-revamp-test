@@ -19,7 +19,7 @@ function InvoiceTable({
   inventorySettings,
   transactionSettings,
   clearAdditionalDetails,
-  transactionItems,
+  transactionDetail,
   taxRate,
   editMode,
   type,
@@ -44,7 +44,7 @@ function InvoiceTable({
           total.totalDiscountAmount + Number(curr.discountAmount),
       }),
       {
-        subtotal: 0,
+        subtotal: Number(transactionDetail?.billing_total) || 0,
         totalTaxAmount: 0,
         totalDiscountAmount: 0,
       }
@@ -74,14 +74,10 @@ function InvoiceTable({
               <TableHead className="border-r border-border">Name</TableHead>
               <TableHead className="border-r border-border">Quantity</TableHead>
               <TableHead className="border-r border-border">Rate</TableHead>
-              {inventorySettings?.itemWiseDiscount && (
-                <TableHead className="border-r border-border">
-                  Discount
-                </TableHead>
-              )}
-              {inventorySettings?.itemWiseTax && (
+              <TableHead className="border-r border-border">Discount</TableHead>
+              {/* {inventorySettings?.itemWiseTax && (
                 <TableHead className="border-r border-border">Tax</TableHead>
-              )}
+              )} */}
               <TableHead>Amount</TableHead>
             </TableRow>
           </TableHeader>
@@ -101,7 +97,7 @@ function InvoiceTable({
                 clearAdditionalDetails={clearAdditionalDetails}
                 remove={remove}
                 update={update}
-                transactionItem={transactionItems?.[index]}
+                transactionItem={transactionDetail?.items?.[index]}
                 type={type}
                 setIsTotalDiscountFocused={setIsDiscountAmountFocused}
               />
@@ -135,14 +131,12 @@ function InvoiceTable({
                     Sub Total
                   </BodySm>
                 </TableCell>
-                {inventorySettings?.itemWiseDiscount && (
-                  <TableCell className="bg-secondary py-0">
-                    <BodySm className="font-medium text-default">
-                      {totalDiscountAmount > 0 &&
-                        currencyFormatter(totalDiscountAmount)}
-                    </BodySm>
-                  </TableCell>
-                )}
+                <TableCell className="bg-secondary py-0">
+                  <BodySm className="font-medium text-default">
+                    {totalDiscountAmount > 0 &&
+                      currencyFormatter(totalDiscountAmount)}
+                  </BodySm>
+                </TableCell>
                 {/* {inventorySettings?.itemWiseTax && (
                   <TableCell className="bg-secondary py-0">
                     <BodySm className="font-medium text-default">

@@ -76,4 +76,4 @@ function PartiesCardSkeleton({ n = 10 }) {
   ));
 }
 
-export { PartiesCard, PartiesCardSkeleton };
+export { PartiesCard, PartiesCardSkeleton, BALANCE_LABEL_MAPPINGS };
