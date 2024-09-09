@@ -63,10 +63,6 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }) {
   );
 }
 
-export { Calendar };
-
-// Icon's specific to calendar
-
 function ChevronLeft({ className }) {
   return (
     <svg
@@ -89,3 +85,5 @@ function ChevronLeft({ className }) {
     </svg>
   );
 }
+
+export { Calendar };

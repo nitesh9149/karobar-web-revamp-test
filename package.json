@@ -9,6 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@askbuddie/bikram-sambat": "^1.0.0",
     "@greatsumini/react-facebook-login": "^3.3.3",
     "@headlessui/react": "^2.0.4",
     "@hookform/resolvers": "^3.3.4",
