@@ -19,7 +19,7 @@ import {
   MinusIcon,
   PdfIcon,
   PlusIcon,
-  TrashIcon,
+  TrashFillIcon,
 } from "@/components/icons";
 import { Textarea } from "@/components/ui/text-area";
 import { BodyMd, BodySm } from "@/components/ui/typography";
@@ -59,6 +59,9 @@ import {
   useCreateOrUpdatePurchase,
   useCreateOrUpdateQuotation,
   useCreateOrUpdateSales,
+  useDeletePurchase,
+  useDeleteQuotation,
+  useDeleteSales,
 } from "@/query-mutations/sales";
 import { useShallow } from "zustand/react/shallow";
 import { useRouter } from "next/router";
@@ -66,6 +69,13 @@ import { PrefixAndSerialInput } from "@/components/prefix-and-serial-input";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 import { useBusinessStore } from "@/stores/business";
 import { InvoiceTable } from "./invoice-table";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContentBasic,
+  AlertDialogFooter,
+  AlertDialogTrigger,
+} from "../ui/alert-dialog";
 
 function CreateEditInvoiceForm({
   type,
@@ -269,7 +279,7 @@ function CreateEditInvoiceForm({
 
   const discountPercent = form.watch("discount").discountPercent || 0;
 
-  const discountAmount = Number(form.watch("discount").discountAmount) || 0;
+  const getDiscountAmount = Number(form.watch("discount").discountAmount) || 0;
 
   const taxPercent = form.watch("tax").taxPercent;
 
@@ -283,7 +293,6 @@ function CreateEditInvoiceForm({
 
   useEffect(() => {
     if (subtotal) {
-      const getDiscountAmount = getValues("discount").discountAmount;
       const discountAmount = isDiscountAmountFocused
         ? getDiscountAmount
         : subtotal * (Number(discountPercent) / 100);
@@ -345,6 +354,7 @@ function CreateEditInvoiceForm({
     charges,
     subtotal,
     discountPercent,
+    getDiscountAmount,
     taxPercent,
     roundOffValue,
     isDiscountAmountFocused,
@@ -794,7 +804,7 @@ function CreateEditInvoiceForm({
               inventorySettings={inventorySettings}
               transactionSettings={transactionSettings}
               taxRate={taxRate}
-              transactionItems={transactionDetail?.items}
+              transactionDetail={transactionDetail}
               clearAdditionalDetails={() => {
                 setShowDiscount(false);
                 setValue("discount", {
@@ -863,8 +873,9 @@ function CreateEditInvoiceForm({
                             <FormLabel className="font-normal text-16 flex-shrink-0">
                               Discount
                             </FormLabel>
-                            <FormControl>
-                              <div className="flex items-center gap-2">
+
+                            <div className="flex items-center gap-2">
+                              <FormControl>
                                 <PositiveDecimalInput
                                   className="w-[100px] pr-7"
                                   endIcon="%"
@@ -887,9 +898,12 @@ function CreateEditInvoiceForm({
                                     });
                                   }}
                                 />
-                                <span className="material-symbols-outlined text-icon-primary !text-18">
-                                  link
-                                </span>
+                              </FormControl>
+
+                              <span className="material-symbols-outlined text-icon-primary !text-18">
+                                link
+                              </span>
+                              <FormControl>
                                 <InputWithCurrencyPrefix
                                   className="w-[130px]"
                                   value={value.discountAmount}
@@ -914,20 +928,21 @@ function CreateEditInvoiceForm({
                                     }
                                   }}
                                 />
-                                <IconButton
-                                  onClick={() => {
-                                    setShowDiscount(false);
-                                    setValue("discount", {
-                                      discountPercent: "",
-                                      discountAmount: "",
-                                    });
-                                  }}
-                                  intent="plain"
-                                >
-                                  <TrashIcon />
-                                </IconButton>
-                              </div>
-                            </FormControl>
+                              </FormControl>
+
+                              <IconButton
+                                onClick={() => {
+                                  setShowDiscount(false);
+                                  setValue("discount", {
+                                    discountPercent: "",
+                                    discountAmount: "",
+                                  });
+                                }}
+                                intent="plain"
+                              >
+                                <TrashFillIcon />
+                              </IconButton>
+                            </div>
                           </FormItem>
                         )}
                       />
@@ -943,8 +958,9 @@ function CreateEditInvoiceForm({
                             <FormLabel className="font-normal text-16 flex-shrink-0">
                               Tax
                             </FormLabel>
-                            <FormControl>
-                              <div className="flex items-center gap-2">
+
+                            <div className="flex items-center gap-2">
+                              <FormControl>
                                 <Select
                                   value={value.taxPercent}
                                   onValueChange={(textPercentValue) => {
@@ -984,7 +1000,6 @@ function CreateEditInvoiceForm({
                                       size="2"
                                       ref={taxSelectRef}
                                       intent="transparent"
-                                      endIcon
                                     >
                                       <SelectValue placeholder="Select Tax" />
                                     </SelectTrigger>
@@ -1000,25 +1015,28 @@ function CreateEditInvoiceForm({
                                     ))}
                                   </SelectContent>
                                 </Select>
+                              </FormControl>
+                              <FormControl>
                                 <InputWithCurrencyPrefix
                                   className="w-[130px]"
                                   disabled={true}
                                   value={value.taxAmount}
                                 />
-                                <IconButton
-                                  onClick={() => {
-                                    setShowTax(false);
-                                    setValue("tax", {
-                                      taxPercent: "None",
-                                      taxAmount: "",
-                                    });
-                                  }}
-                                  intent="plain"
-                                >
-                                  <TrashIcon />
-                                </IconButton>
-                              </div>
-                            </FormControl>
+                              </FormControl>
+
+                              <IconButton
+                                onClick={() => {
+                                  setShowTax(false);
+                                  setValue("tax", {
+                                    taxPercent: "None",
+                                    taxAmount: "",
+                                  });
+                                }}
+                                intent="plain"
+                              >
+                                <TrashFillIcon />
+                              </IconButton>
+                            </div>
                           </FormItem>
                         )}
                       />
@@ -1064,7 +1082,7 @@ function CreateEditInvoiceForm({
                                       }}
                                       intent="plain"
                                     >
-                                      <TrashIcon />
+                                      <TrashFillIcon />
                                     </IconButton>
                                   </div>
                                 </FormControl>
@@ -1101,37 +1119,36 @@ function CreateEditInvoiceForm({
                               <FormLabel className="font-normal text-16 flex-shrink-0">
                                 Round Off
                               </FormLabel>
-                              <FormControl>
-                                <div className="flex items-center gap-2">
-                                  <IconButton
-                                    intent={
-                                      !isAddRoundOff
-                                        ? "neutralOutline"
-                                        : "primary"
+
+                              <div className="flex items-center gap-2">
+                                <IconButton
+                                  intent={
+                                    !isAddRoundOff
+                                      ? "neutralOutline"
+                                      : "primary"
+                                  }
+                                  onClick={() => {
+                                    setIsAddRoundOff(true);
+                                  }}
+                                >
+                                  <PlusIcon />
+                                </IconButton>
+                                <IconButton
+                                  onClick={() => {
+                                    setIsAddRoundOff(false);
+                                    if (
+                                      Number(field.value) > calculatedTotal()
+                                    ) {
+                                      field.onChange(calculatedTotal());
                                     }
-                                    onClick={() => {
-                                      setIsAddRoundOff(true);
-                                    }}
-                                  >
-                                    <PlusIcon />
-                                  </IconButton>
-                                  <IconButton
-                                    onClick={() => {
-                                      setIsAddRoundOff(false);
-                                      if (
-                                        Number(field.value) > calculatedTotal()
-                                      ) {
-                                        field.onChange(calculatedTotal());
-                                      }
-                                    }}
-                                    intent={
-                                      isAddRoundOff
-                                        ? "neutralOutline"
-                                        : "primary"
-                                    }
-                                  >
-                                    <MinusIcon />
-                                  </IconButton>
+                                  }}
+                                  intent={
+                                    isAddRoundOff ? "neutralOutline" : "primary"
+                                  }
+                                >
+                                  <MinusIcon />
+                                </IconButton>
+                                <FormControl>
                                   <InputWithCurrencyPrefix
                                     className="w-[130px]"
                                     value={field.value}
@@ -1147,17 +1164,18 @@ function CreateEditInvoiceForm({
                                       }
                                     }}
                                   />
-                                  <IconButton
-                                    onClick={() => {
-                                      setShowRoundoff(false);
-                                      form.setValue("roundOff", 0);
-                                    }}
-                                    intent="plain"
-                                  >
-                                    <TrashIcon />
-                                  </IconButton>
-                                </div>
-                              </FormControl>
+                                </FormControl>
+
+                                <IconButton
+                                  onClick={() => {
+                                    setShowRoundoff(false);
+                                    form.setValue("roundOff", 0);
+                                  }}
+                                  intent="plain"
+                                >
+                                  <TrashFillIcon />
+                                </IconButton>
+                              </div>
                             </FormItem>
                           );
                         }}
@@ -1259,7 +1277,7 @@ function CreateEditInvoiceForm({
                       <FormLabel className="text-16 flex-shrink-0">
                         Total Amount
                       </FormLabel>
-                      <FormItem className="max-w-[250px]">
+                      <div className="max-w-[250px] relative flex flex-col gap-1">
                         <FormControl>
                           <InputWithCurrencyPrefix
                             disabled={isTotalAmountDisabled}
@@ -1268,7 +1286,7 @@ function CreateEditInvoiceForm({
                           />
                         </FormControl>
                         <FormMessage />
-                      </FormItem>
+                      </div>
                     </FormItem>
                   )}
                 />
@@ -1387,7 +1405,7 @@ function CreateEditInvoiceForm({
                         <FormLabel className="font-normal text-16 flex-shrink-0">
                           Payment Mode
                         </FormLabel>
-                        <FormItem className="min-w-[250px]">
+                        <div className="min-w-[250px] relative flex flex-col gap-1">
                           <FormControl>
                             <PaymentSelect
                               value={field.value}
@@ -1396,7 +1414,7 @@ function CreateEditInvoiceForm({
                             />
                           </FormControl>
                           <FormMessage />
-                        </FormItem>
+                        </div>
                       </FormItem>
                     )}
                   />
@@ -1412,14 +1430,14 @@ function CreateEditInvoiceForm({
                         <FormLabel className="font-normal text-16 flex-shrink-0">
                           Due Date
                         </FormLabel>
-                        <FormControl>
-                          <FormItem
-                            className={
-                              dueDays === "custom"
-                                ? "w-full flex flex-row gap-3"
-                                : "min-w-[250px]"
-                            }
-                          >
+                        <div
+                          className={
+                            dueDays === "custom"
+                              ? "w-full flex flex-row gap-3"
+                              : "min-w-[250px] relative flex flex-col gap-1"
+                          }
+                        >
+                          <FormControl>
                             <Select
                               value={dueDays}
                               onValueChange={(value) => {
@@ -1454,15 +1472,17 @@ function CreateEditInvoiceForm({
                                 ))}
                               </SelectContent>
                             </Select>
-                            {dueDays === "custom" && (
+                          </FormControl>
+                          {dueDays === "custom" && (
+                            <FormControl>
                               <DatePicker
                                 className="flex-grow"
                                 date={value}
                                 setDate={onChange}
                               />
-                            )}
-                          </FormItem>
-                        </FormControl>
+                            </FormControl>
+                          )}
+                        </div>
                       </FormItem>
                     )}
                   />
@@ -1471,7 +1491,19 @@ function CreateEditInvoiceForm({
             </ul>
           </div>
         </section>
-        <div className="flex justify-end gap-3 mt-8">
+        <div
+          className={cn(
+            "flex justify-end gap-3 mt-8",
+            editMode && "justify-between"
+          )}
+        >
+          {editMode && (
+            <AlertDialogDeleteInvoice
+              type={type}
+              idx={transactionDetail?.idx}
+            />
+          )}
+
           <div className="flex">
             <ButtonWithLoader
               disabledAndLoading={!saveAndAddNewMode && invoicePending}
@@ -1549,6 +1581,100 @@ const AmountIndicator = ({ value }) => {
     >
       {currencyFormatter(Math.abs(value ?? 0))}
     </BodySm>
+  );
+};
+
+const AlertDialogDeleteInvoice = ({ type, idx }) => {
+  const { toast } = useToast();
+
+  const router = useRouter();
+
+  const deleteSalesMutation = useDeleteSales({
+    onSuccess() {
+      toast({
+        intent: "successOutline",
+        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
+      });
+      router.push(INVOICE_TYPE_LINK[type]);
+    },
+  });
+
+  const deleteQuotationMutation = useDeleteQuotation({
+    onSuccess() {
+      toast({
+        intent: "successOutline",
+        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
+      });
+      router.push(INVOICE_TYPE_LINK[type]);
+    },
+  });
+
+  const deletePurchaseMutation = useDeletePurchase({
+    onSuccess() {
+      toast({
+        intent: "successOutline",
+        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
+      });
+      router.push(INVOICE_TYPE_LINK[type]);
+    },
+  });
+
+  const isPending =
+    deleteSalesMutation.isPending ||
+    deleteQuotationMutation.isPending ||
+    deletePurchaseMutation.isPending;
+
+  function deleteInvoice() {
+    switch (type) {
+      case "sale":
+        deleteSalesMutation.mutate(idx);
+        break;
+      case "sale-return":
+        deleteSalesMutation.mutate(idx);
+        break;
+      case "estimate":
+        deleteQuotationMutation.mutate(idx);
+        break;
+      case "purchase":
+        deletePurchaseMutation.mutate(idx);
+        break;
+      case "purchase-return":
+        deletePurchaseMutation.mutate(idx);
+    }
+  }
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <ButtonWithLoader
+          intent="dangerOutline"
+          className="border-error-solid hover:bg-fill-error hover:text-white"
+        >
+          Delete
+        </ButtonWithLoader>
+      </AlertDialogTrigger>
+      <AlertDialogContentBasic
+        title={`Delete ${INVOICE_TYPE_TITLE[type]}?`}
+        description="Are you sure you want to delete this transaction? The transaction
+    cannot be recovered once it has been deleted."
+        className="max-w-[432px]"
+      >
+        <AlertDialogFooter>
+          <ButtonWithLoader
+            disabledAndLoading={isPending}
+            onClick={deleteInvoice}
+            size="2"
+            intent="outline"
+          >
+            Yes, Delete
+          </ButtonWithLoader>
+          <AlertDialogCancel asChild>
+            <Button size="2" intent="danger">
+              Cancel
+            </Button>
+          </AlertDialogCancel>
+        </AlertDialogFooter>
+      </AlertDialogContentBasic>
+    </AlertDialog>
   );
 };
 const dueDates = [
