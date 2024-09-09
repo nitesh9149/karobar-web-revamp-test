@@ -382,11 +382,11 @@ const salesStatusTypes = [
 const salesReportSortOptions = [
   {
     label: "Latest",
-    value: "-created_on",
+    value: "-date",
   },
   {
     label: "Oldest",
-    value: "created_on",
+    value: "date",
   },
   {
     label: "Amount: Low to High",
