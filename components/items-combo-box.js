@@ -29,7 +29,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
   const { data, isFetchingNextPage, fetchNextPage, isFetching } =
     useInfiniteInventoryList({
       search: debouncedQuery,
-      ordering: "-created_on",
+      ordering: "name",
     });
 
   const itemsCount = data?.pages?.[0]?.count ?? 0;

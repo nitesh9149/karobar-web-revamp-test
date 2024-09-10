@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/table";
 import { BodySm } from "@/components/ui/typography";
 import { useFieldArray } from "react-hook-form";
-import { Fragment, useEffect } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { InvoiceTableRow } from "./invoice-table-row";
 
@@ -25,6 +25,7 @@ function InvoiceTable({
   type,
   setIsDiscountAmountFocused,
 }) {
+  const [isInitialCalculation, setIsInitialCalculation] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
 
   const { fields, append, remove, update } = useFieldArray({
@@ -44,13 +45,14 @@ function InvoiceTable({
           total.totalDiscountAmount + Number(curr.discountAmount),
       }),
       {
-        subtotal: Number(transactionDetail?.billing_total) || 0,
+        subtotal: 0,
         totalTaxAmount: 0,
         totalDiscountAmount: 0,
       }
     );
+    
   useEffect(() => {
-    if (invoiceItems.length && !subtotal) {
+    if (invoiceItems.length && !subtotal && isInitialCalculation) {
       const discountPercent = getValues("discount").discountPercent;
       const taxPercent = getValues("tax").taxPercent;
       setValue("totalAmount", "");
@@ -63,7 +65,8 @@ function InvoiceTable({
         taxAmount: "",
       });
     }
-  }, [subtotal, setValue, getValues, invoiceItems]);
+    setIsInitialCalculation(true);
+  }, [subtotal, setValue, getValues, invoiceItems, isInitialCalculation]);
 
   return (
     <>

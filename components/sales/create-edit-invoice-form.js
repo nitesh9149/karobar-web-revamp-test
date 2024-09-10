@@ -326,8 +326,12 @@ function CreateEditInvoiceForm({
         subtotal - discountAmount + taxAmount + charges + updatedRoundOffValue;
       setValue("totalAmount", Number(Number(total).toFixed(2)));
       clearErrors("totalAmount");
-    } else if (charges) {
-      setValue("totalAmount", Number(Number(charges).toFixed(2)));
+    } else if (charges || roundOffValue) {
+      const updatedRoundOffValue = !isAddRoundOff
+        ? -Number(roundOffValue)
+        : Number(roundOffValue);
+      const total = charges + updatedRoundOffValue;
+      setValue("totalAmount", Number(Number(total).toFixed(2)));
     }
     if (daysInDueDate) {
       if (requiredDueDay) {
