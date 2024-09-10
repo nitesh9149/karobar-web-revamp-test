@@ -59,9 +59,9 @@ export const DaybookPdf = ({ reports, pdfProps }) => {
             <PDFTableHeaderRow>
               <PDFTableHead flexBasis="15%">Txn Type</PDFTableHead>
               <PDFTableHead flexBasis="15%">Name</PDFTableHead>
+              <PDFTableHead>Total Amount</PDFTableHead>
               <PDFTableHead>Money In</PDFTableHead>
               <PDFTableHead>Money Out</PDFTableHead>
-              <PDFTableHead>Total Amount</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.length > 0 &&
               reports.map((report) => (
@@ -77,6 +77,11 @@ export const DaybookPdf = ({ reports, pdfProps }) => {
                     {getNameFromTransactionType(report)}
                   </PDFTableCell>
                   <PDFTableCell>
+                    {report?.total_amount
+                      ? currencyPositionFormatter(report.total_amount)
+                      : PDF_FALLBACK_TEXT}
+                  </PDFTableCell>
+                  <PDFTableCell>
                     {report?.money_in
                       ? currencyPositionFormatter(report.money_in)
                       : PDF_FALLBACK_TEXT}
@@ -84,11 +89,6 @@ export const DaybookPdf = ({ reports, pdfProps }) => {
                   <PDFTableCell>
                     {report?.money_out
                       ? currencyPositionFormatter(report.money_out)
-                      : PDF_FALLBACK_TEXT}
-                  </PDFTableCell>
-                  <PDFTableCell>
-                    {report?.total_amount
-                      ? currencyPositionFormatter(report.total_amount)
                       : PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                 </PDFTableRow>
